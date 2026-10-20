@@ -1,1 +1,5 @@
 unit_id,agent_id,started_at,last_heartbeat,outcome,work_path,req_family,req_first,req_last
+A1,7d77c65e,2026-10-20T19:49:58Z,2026-10-20T19:49:58Z,dispatched,docs/planning/work/A1/,SCOPE,100,199
+A2,0a74ec65,2026-10-20T19:49:58Z,2026-10-20T19:49:58Z,dispatched,docs/planning/work/A2/,SCOPE,200,299
+A3,d175e195,2026-10-20T19:49:58Z,2026-10-20T19:49:58Z,dispatched,docs/planning/work/A3/,ARCH,100,199
+A4,03a7fe95,2026-10-20T19:49:58Z,2026-10-20T19:49:58Z,dispatched,docs/planning/work/A4/,SCOPE,300,399

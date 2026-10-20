@@ -12,7 +12,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 ## CURRENT STATE
 
 ```
-projectStatus:   NOT_STARTED      # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
+projectStatus:   IN_PROGRESS      # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        A1
 lastCompleted:   (none)
 blockedOn:       (nothing)
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-20T19:45:43Z
+updatedAt:       2026-10-20T19:50:08Z
 ```
 
 Wave 0 (A1–A4) is dispatchable in parallel. `plan.mjs ready` lists the current dispatch set; `nextUnit` names the lowest-id ready unit for single-unit drivers.
@@ -50,10 +50,10 @@ Wave 0 (A1–A4) is dispatchable in parallel. `plan.mjs ready` lists the current
 
 | id | item | owner | status | evidence |
 |---|---|---|---|---|
-| A1 | Inventory inputs and atomize obligations | P | open | |
-| A2 | Establish evidence, code-audit and spike protocols | A | open | |
-| A3 | Seed the ontology, plane model and part map | A | open | |
-| A4 | Recover lessons from prior programs | R | open | |
+| A1 | Inventory inputs and atomize obligations | P | in-progress | |
+| A2 | Establish evidence, code-audit and spike protocols | A | in-progress | |
+| A3 | Seed the ontology, plane model and part map | A | in-progress | |
+| A4 | Recover lessons from prior programs | R | in-progress | |
 
 ## P. Positioning and landscape
 
@@ -229,3 +229,4 @@ Wave 0 (A1–A4) is dispatchable in parallel. `plan.mjs ready` lists the current
 - 2026-10-20T19:15:43Z — added unit L7 (test strategy and verification infrastructure) after self-review; amended R2/X3/K5 questions in units.json; 78 units.
 - 2026-10-20T19:37:27Z — Q-24 recorded: credentials provided in gitignored .env; Anthropic, OpenRouter (free) and E2B verified live; OpenAI blocked on credits (OBS-005). Setup-verification spend logged in resource-log.csv.
 - 2026-10-20T19:45:43Z — Q-24 addendum: operator added OpenAI/Anthropic/OpenRouter credits; all four credentials re-verified live; OBS-005 satisfied; no paid leg remains blocked.
+- 2026-10-20T19:50:08Z — wave 0 dispatched: A1 (REQ-SCOPE-100–199), A2 (REQ-SCOPE-200–299), A3 (REQ-ARCH-100–199), A4 (REQ-SCOPE-300–399) to parallel fresh-context workers; briefs persisted under docs/planning/briefs/; projectStatus IN_PROGRESS.
