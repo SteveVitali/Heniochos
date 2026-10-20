@@ -15,3 +15,6 @@ A3,elapsed_minutes,20,,estimate,"A3 recovery session wall clock from 2026-10-20T
 A2,elapsed_minutes,26,,actual,Abandoned dispatch 0a74ec65 (2026-10-20T19:49:58Z to 20:16:04Z per dispatch.csv); drafts re-verified or redone by the recovery,2026-10-20T21:00:27Z
 A2,elapsed_minutes,31,,actual,Recovery dispatch cd06fda2 (2026-10-20T20:28:30Z to note completion),2026-10-20T21:00:27Z
 A2,inference_usd,,USD,not-measured,Agent sessions for A2 (abandoned and recovery); no metered usage available; no paid API calls were made by A2; blank is unknown never zero,2026-10-20T21:00:27Z
+P2,elapsed_minutes,16,,actual,"Abandoned dispatch 6b3e2b99 (2026-10-20T21:36:11Z to last heartbeat 21:52:38Z per progress.md); slice findings not persisted, re-done by recovery",2026-10-20T22:23:32Z
+P2,elapsed_minutes,25,,estimate,"Recovery worker from 2026-10-20T22:04:07Z to note completion (static re-read of both repos and paper; no builds)",2026-10-20T22:23:32Z
+P2,inference_usd,,USD,not-measured,"Agent sessions for P2 (abandoned and recovery); no metered usage available; no paid API calls made; blank is unknown never zero",2026-10-20T22:23:32Z
