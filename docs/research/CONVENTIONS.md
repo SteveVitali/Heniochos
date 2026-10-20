@@ -38,6 +38,8 @@ Three classes were added under Q-28:
 - **`local-measurement`**: hashes, scans, counts or scripted comparisons over program files or other local files, with the exact command recorded. Measurements that need a spike tree stay `measured-spike`.
 - **`secondary`**: expert essays, encyclopedias and third-party summaries or comparisons. They may support mechanism or discovery claims, never the sole support for a C0 requirement or an ADR (rule 6).
 
+**Retrieved windows (Q-30).** For reads of pinned code or docs at a pin, `Retrieved` may be a read window `<start>–<end>`, both ends taken from `date -u` (for example from WIP heartbeats) and bracketing the reads behind that finding. Web fetches, forge metadata and measurements keep a single-point stamp taken at the fetch or measurement.
+
 ## 3. Design-note body (design / convergence units)
 
 For each part owned (meta-plan §8):
@@ -291,3 +293,4 @@ S1, L1, R2 and T1 are local-only ($0).
   - §7 rule 5: spike trees are a worker write location.
   - §8.1: worktree wording.
   - Tool paths now point to `docs/planning/tools/`.
+- 2026-10-20 — operator ruling Q-30 applied: §2 allows heartbeat-bounded `Retrieved` windows for pinned reads; web fetches, forge metadata and measurements keep single-point stamps.

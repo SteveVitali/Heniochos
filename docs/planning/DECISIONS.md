@@ -100,6 +100,8 @@ This register records operator rulings separately from interpretation. The ledge
 
 Pending. P12 prepares a readout: verified overlap matrix, own/adapt/integrate refresh, and bounded recommendations on Q-1, Q-2, Q-4, Q-10, Q-12 and Q-13. No answer is pre-filled.
 
+**Kept gated** (received ≈ 2026-10-20T23:16:40Z; recorded_at 2026-10-20T23:17:14Z). Asked after P1 and P2 closed how to treat Q-21 to Q-23, the operator selected *"Keep them gated (Recommended)"*: "Each question is presented at its gate with its readout, per RESUME. Q-1 to Q-15 keep steering workers as hypotheses. No ledger change. P1/P2 evidence so far supports the hypotheses: Mastra has no shared run identity, sandboxing off by default, no factorial experiments." This applies to Q-22 and Q-23 as well. No provisional steer was given.
+
 ## Q-22 — G2 architecture and evaluation scope
 
 Pending. X3 prepares a readout covering language/native helpers, durability engine, storage tiers, tier boundaries and evaluation scope.
@@ -206,6 +208,21 @@ The operator asked that the remaining details be put to them interactively. Thre
 - **Tools.** Copied to `docs/planning/tools/`, unchanged except for their self-referencing paths. The originals stay frozen in the A1 and A2 artifacts.
 - **Runbooks.** AGENTS.md, RESUME.md and the `plan.mjs brief` standing rules are updated.
 - **Meta-plan.** §11 gains item 11, the blind coverage check.
+
+## Q-29 — Landscape correction for Mastra (FND-P1-002)
+
+**Ruling** (received ≈ 2026-10-20T23:16:40Z; recorded_at 2026-10-20T23:17:14Z).
+- **Question as presented.** "Proposed Q-29 (FND-P1-002): landscape line 38 says Mastra has 'no coding-agent product, no OS sandbox kernel, no hosting of third-party harnesses', and the §4 matrix row matches. P1's F7 and F19 (both PASS in the spot-check) show Mastra Code, ACP/Claude/Cursor/OpenAI harness adapters and opt-in seatbelt/bwrap. The landscape is 'living, frozen at O1'. What should happen?"
+- **Selected option.** *"Dated addendum now (Recommended)"*: "I append a dated addendum to the landscape correcting the Mastra bullet and matrix row, citing P1 F7/F19, and leave the original text in place. P3 to P12 workers then read the corrected picture when judging 'Outline delta'. FND-P1-002 closes as accepted."
+- **Interpretation.** Landscape corrections from accepted notes are appended under a dated `## Addenda` section with a pointer in the header; the original text is not rewritten. Later corrections from P3 to P11 may follow the same pattern; the coordinator presents each one rather than applying it silently.
+- **Consequences.** `docs/0_landscape_and_scope.md` gains the header pointer and the 2026-10-20 Mastra addendum (§1 finding 4 bullet; three §4 matrix cells). FND-P1-002 is superseded as `accept`.
+
+## Q-30 — Retrieved stamps for pinned reads
+
+**Ruling** (received ≈ 2026-10-20T23:16:40Z; recorded_at 2026-10-20T23:17:14Z).
+- **Question as presented.** "Proposed Q-30: P1 recorded each finding's Retrieved as a read window taken from progress.md heartbeats (e.g. 'end of window 22:05:09Z to 22:08:40Z'). CONVENTIONS §2 asks for a date -u stamp at each read or fetch. For code at a fixed pin the content cannot change, but for web pages it can. Which rule should apply from now on?"
+- **Selected option.** *"Windows for pinned reads (Recommended)"*: "Amend CONVENTIONS §2: a heartbeat-bounded window (start to end, both from date -u) is allowed for reads of pinned code and docs. Web fetches still need a single-point stamp. P1 conforms as written."
+- **Consequences.** CONVENTIONS §2 is amended (Retrieved field note and change log). P1 needs no erratum for its code reads. One residual, recorded here rather than as an erratum: P1 F1 gives its web fetch of the Mastra licence page as a 12-second window (22:04:57Z–22:05:09Z), and SRC-P1-003/004 carry the window's end stamp.
 
 ## Scope-exclusion contract
 

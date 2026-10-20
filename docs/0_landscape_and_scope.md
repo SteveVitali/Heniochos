@@ -2,6 +2,8 @@
 
 Version 0.2 · 2026-10-20 · Pre-meta-plan landscape and scope survey. It is not the meta-plan ([1_meta_plan.md](1_meta_plan.md)), not the research ledger, and not the spec.
 
+**Addenda.** Dated corrections from accepted notes are appended under [Addenda](#addenda) at the end. Each supersedes only the text and cells it names; the original text stays in place.
+
 **v0.1 → v0.2 delta.**
 - *Additional research:*
   - the July 2026 eleven-harness source study (no production harness imports an agent framework; ACP's third role, harness hosting);
@@ -380,3 +382,20 @@ Superseded by the research and design meta-plan, [1_meta_plan.md](1_meta_plan.md
 - Stagehand — https://github.com/browserbase/stagehand · verifiers — https://github.com/PrimeIntellect-ai/verifiers · OpenEnv/TRL — https://huggingface.co/docs/trl/main/en/openenv
 - Bun → Anthropic — https://bun.com/blog/bun-joins-anthropic · LLM gateways — https://builderai.tools/blog/llm-gateway-comparison-litellm-portkey-bifrost
 - Harness lists used for discovery (third-party, indicative) — https://vibeshipped.io/harnesses · https://whatruns.dev/harnesses/ · https://ghdaru.github.io/harness_engineering/en/comparative.html
+
+## Addenda
+
+### Addendum 2026-10-20 — Mastra corrections from P1 (Q-29)
+
+Operator ruling Q-29 (2026-10-20). Source: [P1 note](research/P1_mastra_voltagent.md) F7 and F19 (both PASS in the coordinator's independent spot-check, FND-P1-010) and F18 (VERIFIED in the note; the first-option permission default), at `mastra-ai/mastra@bb9afad45846`. Tracked as FND-P1-002.
+
+- **§1 finding 4, Mastra bullet.** Corrected to: *agents + workflows + memory + evals + observability + Studio. Mastra now ships a coding-agent product (Mastra Code) and hosts third-party harnesses as sub-agents through ACP, Claude Agent SDK, Cursor and OpenAI Agents adapters (the ACP client picks the first permission option by default). Its local sandbox ships seatbelt and bubblewrap backends that are opt-in, with isolation `none` by default. Still no harness-as-experimental-factor.*
+- **§4 overlap matrix, Mastra row.** Three cells change; the others stand.
+
+  | Cell | Was | Now |
+  |---|---|---|
+  | Coding-agent product | ○ | ◐ (Mastra Code) |
+  | Sandbox (enforced) | ◐ (workspaces) | ◐ (opt-in seatbelt/bwrap; default none) |
+  | Host foreign harnesses | ○ | ◐ (ACP, Claude Agent SDK, Cursor, OpenAI Agents as sub-agents) |
+
+- **Consequence for positioning.** Heniochos's differentiation against Mastra on T2 and T4 rests on default-on enforcement and governed hosting (same sandbox, policy and ledger for hosted participants), not on Mastra lacking those capabilities. P12 carries this into the G1 readout.
