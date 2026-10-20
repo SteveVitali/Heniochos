@@ -8,8 +8,8 @@
 | A2 | Establish evidence, code-audit and spike protocols | 0 | 0 | research | A | — | — | — | done |
 | A3 | Seed the ontology, plane model and part map | 0 | 0 | design | A | — | — | — | done |
 | A4 | Recover lessons from prior programs | 0 | 0 | research | R | — | — | — | done |
-| P1 | Audit Mastra and VoltAgent (TS platform incumbents) | 1 | 1 | research | R | A2 | — | — | open |
-| P2 | Audit DeepSeek Harness and the Cordis runtime | 1 | 1 | research | R | A2 | — | — | open |
+| P1 | Audit Mastra and VoltAgent (TS platform incumbents) | 1 | 1 | research | R | A2 | — | — | in-progress |
+| P2 | Audit DeepSeek Harness and the Cordis runtime | 1 | 1 | research | R | A2 | — | — | in-progress |
 | P3 | Audit pi and OpenClaw (embeddable TS loop and gateway) | 1 | 1 | research | R | A2 | — | — | open |
 | P4 | Audit opencode, Kilo CLI, Qwen Code and Gemini CLI (TS product harnesses) | 1 | 1 | research | R | A2 | — | — | open |
 | P5 | Audit batteries harness libraries: Pydantic AI Harness, Deep Agents (JS), MAF Harness | 1 | 1 | research | R | A2 | — | — | open |
