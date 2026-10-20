@@ -21,3 +21,5 @@ P2,inference_usd,,USD,not-measured,"Agent sessions for P2 (abandoned and recover
 P1,elapsed_minutes,16,,estimate,"Crashed P1 dispatch 4fa53d46: 21:36:11Z start to last artifact write 21:52:02Z per progress.md and the licence-map header; crash time unknown; findings not persisted",2026-10-20T22:26:45Z
 P1,elapsed_minutes,23,,actual,"P1 recovery worker wall clock from 2026-10-20T22:04:07Z to note completion at 2026-10-20T22:26:45Z (progress.md); excludes the pre-return sweeps",2026-10-20T22:26:45Z
 P1,inference_usd,,USD,not-measured,"P1 dispatch and recovery sessions; no paid API calls; host inference not metered; blank is unknown never zero",2026-10-20T22:26:45Z
+P3,elapsed_minutes,23,,estimate,"P3 worker from 2026-10-20T23:19:38Z (start heartbeat) to 2026-10-20T23:42:29Z (closing sections written); static reading of two repos plus the study pin; no builds; sweeps afterwards not counted",2026-10-20T23:42:29Z
+P3,inference_usd,,USD,not-measured,"Agent session for P3; no metered usage available; no paid API calls made; blank is unknown never zero",2026-10-20T23:42:29Z

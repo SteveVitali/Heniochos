@@ -14,7 +14,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 ```
 projectStatus:   IN_PROGRESS      # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        P5
-lastCompleted:   P1
+lastCompleted:   P3
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-20T23:19:27Z
+updatedAt:       2026-10-20T23:50:24Z
 ```
 
 Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum: at most 2 live workers). `plan.mjs ready` lists the current dispatch set; `nextUnit` names the lowest-id ready unit for single-unit drivers.
@@ -61,7 +61,7 @@ Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum:
 |---|---|---|---|---|
 | P1 | Audit Mastra and VoltAgent (TS platform incumbents) | R | done | docs/research/P1_mastra_voltagent.md |
 | P2 | Audit DeepSeek Harness and the Cordis runtime | R | done | docs/research/P2_deepseek_harness_cordis.md |
-| P3 | Audit pi and OpenClaw (embeddable TS loop and gateway) | R | in-progress | |
+| P3 | Audit pi and OpenClaw (embeddable TS loop and gateway) | R | done | docs/research/P3_pi_openclaw.md |
 | P4 | Audit opencode, Kilo CLI, Qwen Code and Gemini CLI (TS product harnesses) | R | in-progress | |
 | P5 | Audit batteries harness libraries: Pydantic AI Harness, Deep Agents (JS), MAF Harness | R | open | |
 | P6 | Audit vendor harness SDKs: OpenAI Agents JS, Codex app-server/sandbox, Claude Agent SDK | R | open | |
@@ -257,3 +257,4 @@ Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum:
 - 2026-10-20T22:32:29Z — P1 accepted and closed (docs/research/P1_mastra_voltagent.md, recovery dispatch 18e16920; REQ-POS-100–120; 30 findings: 27 VERIFIED, 3 PARTIALLY VERIFIED). Contract: all 5 brief questions answered; every not-examined item dispositioned (VoltOps console INACCESSIBLE, closed); Mastra 6 slices examined and 3 partial, VoltAgent 8 examined and 1 partial, timebox reasons recorded; slice tables, ER diagram (§2.5), gap list (§4), licence-boundary map and steal/avoid/integrate list mapped to A3 parts present; identity acceptance item stated (Mastra trace, eval and workflow records share no identity); nothing from the crashed pass cited unless re-read; check-citations 150/0 FAIL. Confidentiality: term grep over note and artifacts and full-surface sweep clean; secrets sweep 0 hits. Independent spot-check (fresh context, 7 of 30 findings: F1, F3, F7, F10, F11, F19, F24, plus the §2.5 identity statement) 5 PASS / 2 PARTIAL / 0 FAIL; no repair unit; errata as FND-P1-010 (F11 overstates 'nullable only, no foreign key' within the experiment family, headline stands; F24 PATH passthrough; F1 MASTRA_DEV override). Merged: sources SRC-P1-001–005; findings FND-P1-001–010; observations OBS-P1-001–003 (worker placeholders OBS-P1-a/b/c renumbered); resource-log 3 rows. FND-P1-002 (landscape §1 finding 4 and the §4 Mastra row are stale: Mastra Code, hosted third-party harnesses, opt-in OS sandbox) stays open with landing "landscape §1/§4 addendum; X4 positioning"; the landscape was not edited. No §Q row proposed. P1 and P2 both closed; no worker live; nextUnit P3.
 - 2026-10-20T23:18:19Z — operator rulings recorded in DECISIONS (received ≈ 2026-10-20T23:16:40Z) and applied. **Q-21 to Q-23:** kept gated, no provisional steer (Q-21 cell annotated). **Q-29 (new):** landscape gains a header pointer and a dated Addenda § correcting the Mastra bullet in §1 finding 4 and three §4 matrix cells (coding-agent product ◐, sandbox opt-in, host foreign harnesses ◐) from P1 F7, F18 and F19; original text kept; FND-P1-002 superseded as accept. **Q-30 (new):** CONVENTIONS §2 allows heartbeat-bounded Retrieved windows for pinned reads (single-point stamps stay for web fetches, forge metadata and measurements); change log updated; P1's one web-fetch window recorded as a residual in DECISIONS.
 - 2026-10-20T23:19:27Z — wave 1 continues (2 live workers, Q-18 addendum): dispatched P3 (agent bae40037, REQ-POS-300–399) and P4 (581bc63c, REQ-POS-400–499); dispatch rows allocated before the briefs were generated (agent ids filled in after launch), briefs persisted; budget-status.mjs exit 0 (no paid leg). Pairing per RESUME: P units first; P4 is the only heavy unit in the pair. nextUnit P5.
+- 2026-10-20T23:50:24Z — P3 accepted and closed (docs/research/P3_pi_openclaw.md, dispatch bae40037; REQ-POS-300–329; 35 findings, all VERIFIED at finding level, with docs-versus-code CONTRADICTED sub-claims inside F12 and F22 and F35 a derivation). Contract: all 4 brief questions answered (question 3's premise corrected: OpenClaw internalized the pi runtime in 2026.5.22 and no longer embeds pi); every not-examined item dispositioned; pi 9 slices examined, OpenClaw 5 examined and 4 partial (timebox, about 13k files in src/); refresh deltas vs 2026-08 (§2.3, 14 rows) and embedding-pattern analysis (§4) present; steal/avoid/integrate mapped to A3 parts; check-citations 212/0 FAIL. Confidentiality: term grep over note and artifacts and full-surface sweep clean; secrets sweep 0 hits. Independent spot-check (fresh context, 8 of 35 findings: F2, F3, F9, F10, F17, F18, F23, F27) 4 PASS / 4 PARTIAL / 0 FAIL; no repair unit; errata as FND-P3-015. Merged: sources SRC-P3-001–009; findings FND-P3-001–015; observations OBS-P3-001–003; resource-log 2 rows. Landscape corrections FND-P3-001–003 (pi/OpenClaw §2 rows, pi MCP, pi durable-execution cell) stay open for operator presentation per the Q-29 interpretation. No §Q row proposed. P4 (581bc63c) returned and is in acceptance.
