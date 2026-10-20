@@ -18,3 +18,6 @@ A2,inference_usd,,USD,not-measured,Agent sessions for A2 (abandoned and recovery
 P2,elapsed_minutes,16,,actual,"Abandoned dispatch 6b3e2b99 (2026-10-20T21:36:11Z to last heartbeat 21:52:38Z per progress.md); slice findings not persisted, re-done by recovery",2026-10-20T22:23:32Z
 P2,elapsed_minutes,25,,estimate,"Recovery worker from 2026-10-20T22:04:07Z to note completion (static re-read of both repos and paper; no builds)",2026-10-20T22:23:32Z
 P2,inference_usd,,USD,not-measured,"Agent sessions for P2 (abandoned and recovery); no metered usage available; no paid API calls made; blank is unknown never zero",2026-10-20T22:23:32Z
+P1,elapsed_minutes,16,,estimate,"Crashed P1 dispatch 4fa53d46: 21:36:11Z start to last artifact write 21:52:02Z per progress.md and the licence-map header; crash time unknown; findings not persisted",2026-10-20T22:26:45Z
+P1,elapsed_minutes,23,,actual,"P1 recovery worker wall clock from 2026-10-20T22:04:07Z to note completion at 2026-10-20T22:26:45Z (progress.md); excludes the pre-return sweeps",2026-10-20T22:26:45Z
+P1,inference_usd,,USD,not-measured,"P1 dispatch and recovery sessions; no paid API calls; host inference not metered; blank is unknown never zero",2026-10-20T22:26:45Z
