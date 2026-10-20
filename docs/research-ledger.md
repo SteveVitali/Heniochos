@@ -13,7 +13,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 
 ```
 projectStatus:   IN_PROGRESS      # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextUnit:        P3
+nextUnit:        P5
 lastCompleted:   P1
 blockedOn:       (nothing)
 pauseRequested:  false
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-20T23:18:19Z
+updatedAt:       2026-10-20T23:19:27Z
 ```
 
 Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum: at most 2 live workers). `plan.mjs ready` lists the current dispatch set; `nextUnit` names the lowest-id ready unit for single-unit drivers.
@@ -61,8 +61,8 @@ Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum:
 |---|---|---|---|---|
 | P1 | Audit Mastra and VoltAgent (TS platform incumbents) | R | done | docs/research/P1_mastra_voltagent.md |
 | P2 | Audit DeepSeek Harness and the Cordis runtime | R | done | docs/research/P2_deepseek_harness_cordis.md |
-| P3 | Audit pi and OpenClaw (embeddable TS loop and gateway) | R | open | |
-| P4 | Audit opencode, Kilo CLI, Qwen Code and Gemini CLI (TS product harnesses) | R | open | |
+| P3 | Audit pi and OpenClaw (embeddable TS loop and gateway) | R | in-progress | |
+| P4 | Audit opencode, Kilo CLI, Qwen Code and Gemini CLI (TS product harnesses) | R | in-progress | |
 | P5 | Audit batteries harness libraries: Pydantic AI Harness, Deep Agents (JS), MAF Harness | R | open | |
 | P6 | Audit vendor harness SDKs: OpenAI Agents JS, Codex app-server/sandbox, Claude Agent SDK | R | open | |
 | P7 | Audit TS durable runtimes: Cloudflare Agents/Think and Vercel AI SDK 6/Workflow | R | open | |
@@ -256,3 +256,4 @@ Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum:
 - 2026-10-20T22:31:18Z — P2 accepted and closed (docs/research/P2_deepseek_harness_cordis.md, recovery dispatch 53283ca7; REQ-POS-200–223; 29 findings: 26 VERIFIED, 2 PARTIALLY VERIFIED, 1 CONTRADICTED). Contract: all 4 brief questions answered; every not-examined item dispositioned; DSH 9 slices examined, Cordis 3 examined, 1 partial, 5 n/a with reasons; Cordis paper read (§1, §5, §6); steal/avoid/integrate mapped to A3 parts; check-citations 157/0 FAIL. Confidentiality: term grep over note and artifacts and full-surface sweep clean; secrets sweep 0 hits. Independent spot-check (fresh context, 7 of 29 findings: F2, F7, F10, F11, F16, F23, F24) 5 PASS / 2 PARTIAL / 0 FAIL; no repair unit; errata as FND-P2-015 (F2 per-call maxTokens exists and one test-only grep hit; F7 write-grant details). Merged: sources SRC-P2-001–007; findings FND-P2-001–015 (two landing cells quoted on transcription so the rows parse); observations OBS-P2-001–002; resource-log 3 rows. OL-060 verdict for DeepSeek Harness (compete + host; not a dependency) recorded as FND-P2-012 for A1 coverage and P12. No §Q row proposed. P1 (18e16920) returned and is in acceptance.
 - 2026-10-20T22:32:29Z — P1 accepted and closed (docs/research/P1_mastra_voltagent.md, recovery dispatch 18e16920; REQ-POS-100–120; 30 findings: 27 VERIFIED, 3 PARTIALLY VERIFIED). Contract: all 5 brief questions answered; every not-examined item dispositioned (VoltOps console INACCESSIBLE, closed); Mastra 6 slices examined and 3 partial, VoltAgent 8 examined and 1 partial, timebox reasons recorded; slice tables, ER diagram (§2.5), gap list (§4), licence-boundary map and steal/avoid/integrate list mapped to A3 parts present; identity acceptance item stated (Mastra trace, eval and workflow records share no identity); nothing from the crashed pass cited unless re-read; check-citations 150/0 FAIL. Confidentiality: term grep over note and artifacts and full-surface sweep clean; secrets sweep 0 hits. Independent spot-check (fresh context, 7 of 30 findings: F1, F3, F7, F10, F11, F19, F24, plus the §2.5 identity statement) 5 PASS / 2 PARTIAL / 0 FAIL; no repair unit; errata as FND-P1-010 (F11 overstates 'nullable only, no foreign key' within the experiment family, headline stands; F24 PATH passthrough; F1 MASTRA_DEV override). Merged: sources SRC-P1-001–005; findings FND-P1-001–010; observations OBS-P1-001–003 (worker placeholders OBS-P1-a/b/c renumbered); resource-log 3 rows. FND-P1-002 (landscape §1 finding 4 and the §4 Mastra row are stale: Mastra Code, hosted third-party harnesses, opt-in OS sandbox) stays open with landing "landscape §1/§4 addendum; X4 positioning"; the landscape was not edited. No §Q row proposed. P1 and P2 both closed; no worker live; nextUnit P3.
 - 2026-10-20T23:18:19Z — operator rulings recorded in DECISIONS (received ≈ 2026-10-20T23:16:40Z) and applied. **Q-21 to Q-23:** kept gated, no provisional steer (Q-21 cell annotated). **Q-29 (new):** landscape gains a header pointer and a dated Addenda § correcting the Mastra bullet in §1 finding 4 and three §4 matrix cells (coding-agent product ◐, sandbox opt-in, host foreign harnesses ◐) from P1 F7, F18 and F19; original text kept; FND-P1-002 superseded as accept. **Q-30 (new):** CONVENTIONS §2 allows heartbeat-bounded Retrieved windows for pinned reads (single-point stamps stay for web fetches, forge metadata and measurements); change log updated; P1's one web-fetch window recorded as a residual in DECISIONS.
+- 2026-10-20T23:19:27Z — wave 1 continues (2 live workers, Q-18 addendum): dispatched P3 (agent bae40037, REQ-POS-300–399) and P4 (581bc63c, REQ-POS-400–499); dispatch rows allocated before the briefs were generated (agent ids filled in after launch), briefs persisted; budget-status.mjs exit 0 (no paid leg). Pairing per RESUME: P units first; P4 is the only heavy unit in the pair. nextUnit P5.

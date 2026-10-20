@@ -10,8 +10,8 @@
 | A4 | Recover lessons from prior programs | 0 | 0 | research | R | — | — | — | done |
 | P1 | Audit Mastra and VoltAgent (TS platform incumbents) | 1 | 1 | research | R | A2 | — | — | done |
 | P2 | Audit DeepSeek Harness and the Cordis runtime | 1 | 1 | research | R | A2 | — | — | done |
-| P3 | Audit pi and OpenClaw (embeddable TS loop and gateway) | 1 | 1 | research | R | A2 | — | — | open |
-| P4 | Audit opencode, Kilo CLI, Qwen Code and Gemini CLI (TS product harnesses) | 1 | 1 | research | R | A2 | — | — | open |
+| P3 | Audit pi and OpenClaw (embeddable TS loop and gateway) | 1 | 1 | research | R | A2 | — | — | in-progress |
+| P4 | Audit opencode, Kilo CLI, Qwen Code and Gemini CLI (TS product harnesses) | 1 | 1 | research | R | A2 | — | — | in-progress |
 | P5 | Audit batteries harness libraries: Pydantic AI Harness, Deep Agents (JS), MAF Harness | 1 | 1 | research | R | A2 | — | — | open |
 | P6 | Audit vendor harness SDKs: OpenAI Agents JS, Codex app-server/sandbox, Claude Agent SDK | 1 | 1 | research | R | A2 | — | — | open |
 | P7 | Audit TS durable runtimes: Cloudflare Agents/Think and Vercel AI SDK 6/Workflow | 1 | 1 | research | R | A2 | — | — | open |
