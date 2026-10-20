@@ -1,0 +1,9 @@
+unit_id,category,amount,currency,measure_kind,source,recorded_at
+PRE,inference_usd,,USD,not-measured,Landscape passes v0.1-v0.2 and meta-plan drafting in the founding session; no metered usage available; blank is unknown never zero,2026-10-20T19:14:17Z
+SETUP,inference_usd,0.0001,USD,estimate,Anthropic claude-haiku-5-5 verification call: 18 input + 4 output tokens,2026-10-20T19:37:27Z
+SETUP,inference_usd,0,USD,actual,OpenRouter :free model verification call; API-reported cost 0,2026-10-20T19:37:27Z
+SETUP,inference_usd,0,USD,actual,OpenAI gpt-5-nano verification call rejected (429 credit_balance_exhausted); no charge,2026-10-20T19:37:27Z
+SETUP,sandbox_usd,,USD,not-measured,E2B one sandbox ~1.4 s wall time (2 vCPU / ~0.5 GB); free-tier credits; cost not reported by API,2026-10-20T19:37:27Z
+SETUP,inference_usd,0.00002,USD,estimate,OpenAI gpt-5-nano re-verification call: 30 total tokens,2026-10-20T19:45:43Z
+SETUP,inference_usd,0.0001,USD,estimate,Anthropic claude-haiku-5-5 re-verification call (tiny),2026-10-20T19:45:43Z
+SETUP,inference_usd,0.0000076,USD,actual,OpenRouter qwen/qwen3-coder paid verification call; API-reported cost,2026-10-20T19:45:43Z

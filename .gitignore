@@ -1,0 +1,15 @@
+local-only-docs/
+
+# planning WIP (worker scratch; survives on disk, never committed)
+docs/planning/work/
+
+# secrets and local env
+.env
+.env.*
+!.env.example
+
+# throwaway spike outputs and dependencies
+spikes/**/node_modules/
+spikes/**/.venv/
+spikes/**/out/
+.DS_Store

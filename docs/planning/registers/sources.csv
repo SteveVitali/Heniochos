@@ -1,0 +1,26 @@
+source_id,url_or_path,title,publisher,retrieved_at,pin_or_version,evidence_class,limitations
+SRC-L0-001,docs/brief.md,Heniochos founding brief (paraphrased),Operator (paraphrased per Q-16),2026-10-20T19:14:17Z,frozen v1,operator-statement,Paraphrase; exact wording not retained by decision
+SRC-L0-002,docs/0_landscape_and_scope.md,Landscape survey and scope clarification v0.2,Coordinator (pre-program passes),2026-10-20T19:14:17Z,v0.2,prior-program,Docs/README-level reading; most claims UNVERIFIED pending wave-1 audits
+SRC-L0-003,local-only-docs/HarnessHarness/docs/3_MetaHarness_Meta_Plan_and_Research_Ledger.md,MetaHarness meta-plan (doc 3),Operator prior program (local-only),2026-10-20T19:14:17Z,local snapshot (hash at A1),prior-program,Not visible to collaborators; re-derive load-bearing claims publicly
+SRC-L0-004,local-only-docs/HarnessHarness/docs/2_Harness_Engineering_Genealogy_Anatomy_2026_Frontier_v2.md,Harness engineering genealogy/anatomy v2 (doc 2),Operator prior program (local-only),2026-10-20T19:14:17Z,local snapshot (hash at A1),prior-program,Its 2026 preprint claims are provisional by its own rule
+SRC-L0-005,local-only-docs/HarnessHarness/docs/build/OPERATIONAL_READINESS.md,HarnessHarness operational readiness (end of round 3),Operator prior program (local-only),2026-10-20T19:14:17Z,local snapshot,prior-program,Fixture-verified ceiling; no live claims
+SRC-L0-006,local-only-docs/coding-agent-harness-study/research/12-final-synthesis.md,Coding-agent harness study final synthesis,Operator prior study (local-only),2026-10-20T19:14:17Z,snapshot 2026-08-04,inspected-code,Source-pinned at 2026-08; stale for later releases
+SRC-L0-007,local-only-docs/coding-agent-harness-study/research/02-comparison-matrix.md,Coding-agent harness study comparison matrix,Operator prior study (local-only),2026-10-20T19:14:17Z,snapshot 2026-08-04,inspected-code,As above
+SRC-L0-008,https://arxiv.org/abs/2609.00006,Harness Engineering: Anatomy Architecture and Evolution of Coding Agents (eleven systems),arXiv (Barbaste et al.),2026-10-20T19:14:17Z,v1 2026-07-15,paper,Abstract only read; full text owed to P11
+SRC-L0-009,https://modelcontextprotocol.io/specification/2026-07-28/changelog,MCP 2026-07-28 key changes,Model Context Protocol,2026-10-20T19:14:17Z,2026-07-28,specification,Changelog read; full spec pin owed to A2
+SRC-L0-010,https://agentclientprotocol.com/protocol/v2/overview,ACP v2 overview and migration,Agent Client Protocol,2026-10-20T19:14:17Z,v2,specification,Overview/migration pages read
+SRC-L0-011,https://www.copilotkit.ai/blog/ag-ui-1.0,AG-UI 1.0 announcement,CopilotKit,2026-10-20T19:14:17Z,2026-09-30,vendor-claim,Announcement; spec not read
+SRC-L0-012,https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-spans.md,OTel GenAI spans,OpenTelemetry,2026-10-20T19:14:17Z,main (Development),specification,Status Development; pin revision at A2
+SRC-L0-013,https://github.com/deepseek-ai/deepseek-harness,DeepSeek Harness README,DeepSeek,2026-10-20T19:14:17Z,master (unpinned),official-docs,README-level only
+SRC-L0-014,https://github.com/pydantic/pydantic-ai-harness,Pydantic AI Harness README (archived; moved into pydantic-ai),Pydantic,2026-10-20T19:14:17Z,v0.36.0 history,official-docs,README-level only
+SRC-L0-015,https://mastra.ai/docs/license,Mastra licence,Mastra,2026-10-20T19:14:17Z,ee licence v2 (2026-09-22),official-docs,Licence page read
+SRC-L0-016,https://github.com/omnigent-ai/omnigent,Omnigent README,Databricks / Omnigent contributors,2026-10-20T19:14:17Z,main (unpinned),official-docs,Alpha; README-level only
+SRC-L0-017,https://developers.openai.com/api/docs/guides/agents/sandboxes,OpenAI Agents SDK sandbox agents,OpenAI,2026-10-20T19:14:17Z,2026-10,official-docs,Docs read
+SRC-L0-018,https://learn.chatgpt.com/docs/sandboxing,Codex sandboxing,OpenAI,2026-10-20T19:14:17Z,2026-10,official-docs,Docs read
+SRC-L0-019,https://github.com/anthropics/sandbox-runtime,Anthropic sandbox-runtime README,Anthropic,2026-10-20T19:14:17Z,main (unpinned),official-docs,Research preview; README-level only
+SRC-L0-020,https://developers.cloudflare.com/agents/harnesses/,Cloudflare Agents harnesses,Cloudflare,2026-10-20T19:14:17Z,2026-10-12,official-docs,Docs read
+SRC-L0-021,https://ai-sdk.dev/docs/agents/workflow-agent,AI SDK WorkflowAgent,Vercel,2026-10-20T19:14:17Z,Workflow 5,official-docs,Docs read
+SRC-L0-022,https://github.com/harbor-framework/harbor,Harbor README,Harbor Framework Team,2026-10-20T19:14:17Z,main (unpinned),official-docs,README-level only
+SRC-L0-023,https://github.com/langchain-ai/deepagents,Deep Agents README,LangChain,2026-10-20T19:14:17Z,0.7.x,official-docs,README/blog level
+SRC-L0-024,https://learn.microsoft.com/en-us/agent-framework/concepts/harness,MAF Agent Harness,Microsoft,2026-10-20T19:14:17Z,2026-10,official-docs,Docs read
+SRC-L0-025,https://www.docker.com/products/docker-sandboxes/,Docker Sandboxes,Docker,2026-10-20T19:14:17Z,2026-10,vendor-claim,CLI is proprietary per sbx-releases LICENSE

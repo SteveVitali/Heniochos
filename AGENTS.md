@@ -1,0 +1,37 @@
+# AGENTS.md — Heniochos
+
+## Status
+
+Pre-spec. The repository holds the planning packet for a research and design program whose output is the canonical spec for **Heniochos**: an open-source, TypeScript-first agent platform built as a library of parts (harness, durable execution, sandboxing, one run ledger feeding tracing, evals and experiments, multi-agent orchestration, and hosting of third-party harnesses). There is no product code yet. Do not write any until a ratified spec has been decomposed in a separately authorized session.
+
+## Start here
+
+- **Program:** `docs/1_meta_plan.md`
+- **Runbook:** `docs/planning/RESUME.md`
+- **State:** `docs/research-ledger.md` (CURRENT STATE, §Q)
+- **Contracts:** `docs/planning/units.json` (human view: `docs/planning/WORK_UNITS.md`, generated)
+- **Inputs:** `docs/brief.md` (paraphrased, frozen) and `docs/0_landscape_and_scope.md`
+- **Decisions:** `docs/planning/DECISIONS.md`
+- **Note format:** `docs/research/CONVENTIONS.md`
+- **Docs map with edit modes:** `docs/README.md`
+
+## Commands
+
+```sh
+node docs/planning/tools/plan.mjs check     # structure, dependencies, decisions, trace, REQ ranges, spike cap
+node docs/planning/tools/plan.mjs ready     # units dispatchable now
+node docs/planning/tools/plan.mjs levels    # dependency levels (sub-waves)
+node docs/planning/tools/plan.mjs brief ID  # bounded worker contract for one unit
+node docs/planning/tools/plan.mjs render    # regenerate docs/planning/WORK_UNITS.md after editing units.json
+bash ~/agent-skills/skills/build-memory/scripts/check-build-memory.sh . --planning docs/research-ledger.md
+grep -rinf local-only-docs/confidentiality-terms.txt $(git ls-files) || echo clean   # confidentiality sweep
+```
+
+## Rules
+
+1. **Confidentiality.** `local-only-docs/` (gitignored) may be read for context. Never name, path, quote or cite the proprietary prior project it contains in any committed file. Generic lessons only, without attribution.
+2. **Nothing cited that was not read.** Use the finding format, pins and evidence classes in CONVENTIONS.md.
+3. **One coordinator writes shared state** (ledger, registers, units.json, OUTLINE_TRACE, DECISIONS). Workers execute one unit each and write only their note, its `_artifacts/` and their WIP path (Q-18).
+4. **Spikes** are throwaway (`spikes/<UNIT>-<slug>/`), paid legs need Q-24 credentials, total paid spend is capped at about $150 (Q-17), and secrets never enter tracked files. Credentials live in the gitignored repo-root `.env` (names in `.env.example`; load with `node --env-file=.env …`). Never print or log their values.
+5. **Stamps** come from `date -u +%FT%TZ` at the moment of writing. History is append-only: accepted notes are frozen and amended by dated addenda.
+6. **Never** hand-edit generated files, run `decompose-spec`/`orchestrate-build`/`implement-spec`, push, publish, or open accounts or purchases without the operator's instruction.
