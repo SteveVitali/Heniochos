@@ -426,6 +426,7 @@
 - How do Helix fleets (desktop per agent, Zed+ACP inside, spec-task Kanban) and OpenHands Canvas hosting of rival harnesses work?
 - What does Symphony's tracker-as-control-plane pattern specify?
 - What fidelity can a black-box participant give (events, cost, permissions), and where does it break?
+- What does the Zed editor's native agent offer as a competing harness (distinct from Zed as an ACP editor host inside Helix), and is the verdict compete, integrate or host?
 
 **Deliverables**
 - Dossier with a participant-fidelity matrix (harness × observable signal)
@@ -478,7 +479,7 @@
 - **Outline obligations:** OL-002, OL-050, OL-061, OL-106, OL-107
 
 **Questions**
-- For LangGraph, CrewAI, LlamaIndex, Haystack, MAF Workflows, Google ADK 2.0, Strands TS, Inkeep, Dify, Botpress ADK, Onyx and Typesense: what does each own, and does Heniochos compete, integrate or ignore?
+- For LangGraph, CrewAI, LlamaIndex, Haystack, MAF Workflows, Google ADK 2.0, Strands TS, Inkeep, Dify, Botpress ADK, Onyx, Typesense, DSPy, AutoGen/AG2, smolagents and Agno: what does each own, and does Heniochos compete, integrate or ignore?
 - Which ideas do these platforms validate or refute for Heniochos (graph runtimes, visual/code two-way sync, agent inbox, retrieval substrates)?
 - Do the proposed non-goals (low-code builder, RAG index, SaaS) survive this screen?
 
@@ -508,6 +509,7 @@
 - What are the study's 13 cross-cutting observations, 29 design patterns, 18 recommendations and 90-line minimum-viable-harness scaffold?
 - What evidence does it give about framework aversion, deterministic retrieval, skills-vs-MCP adoption, ACP's hosting role and policy-to-configuration migration, and how strong is that evidence?
 - Which findings of our own 2026-08 study does it confirm, extend or contradict?
+- Refresh the 2026-08 dossiers for cline (including the landscape claim that its SDK auto-approves unlisted tools by default), mini-swe-agent, OpenHands app and SDK, and goose in its ACP-broker role: at the A2 pins, which study claims are confirmed, corrected or stale? Start from A4 §3.1 (stale-claim list).
 
 **Deliverables**
 - Structured digest (observations/patterns/recommendations → Heniochos implication)
@@ -516,10 +518,13 @@
 **Acceptance**
 - Full text read (HTML or PDF) or explicitly INACCESSIBLE
 - Each recommendation is dispositioned adopt / adapt / reject / not-applicable
+- cline, mini-swe-agent, OpenHands app+SDK and goose (broker role) each get a CONFIRMS / CORRECTS / STALE disposition citing both the 2026-08 baseline SHA and the A2 pin
 
 **Starting sources**
 - https://arxiv.org/html/2609.00006
 - local-only-docs/coding-agent-harness-study/research/12-final-synthesis.md
+- docs/research/A4_prior_program_lessons.md §3.1 (stale-claim list S-01–S-16)
+- docs/research/A2_artifacts/repo-pins.csv (P11 rows and baseline-2026-08 pins)
 
 ## P12 — Positioning synthesis, differentiation thesis and gate G1 readout
 
@@ -620,6 +625,7 @@
 - What are the normalized model event types and usage/cost records that the ledger and T3 consume?
 - How do per-model harness profiles work (prompt layout, tool surface, compaction policy, quirks), and how do they carry assumption-debt metadata (with I3)?
 - Where do optional gateways fit (Portkey, LiteLLM, agentgateway, OpenRouter)?
+- Which local or self-hosted model runtimes (for example Ollama, llama.cpp, vLLM) does the model plane support for local-first and offline use, and through which adapter path (OL-126)?
 
 **Deliverables**
 - Design note with an adapter decision (ADR-ready), event types and profile schema
@@ -730,6 +736,7 @@
 - How do redaction, encryption at rest and schema evolution work?
 - Does the spike show acceptable append/read throughput and latency on the candidate runtimes (with L1)?
 - Is a tamper-evident audit property (e.g. hash-chained events, signed exports) required, and at which tier?
+- How are retention, erasure and PII in captured run content handled without breaking append-only integrity (for example content blobs keyed apart from envelopes and crypto-erased, with redaction before export), and at which tier (OL-125)?
 
 **Deliverables**
 - Design note with schema, storage-tier plan and projection model
@@ -1097,7 +1104,7 @@
 
 **Questions**
 - Which OTel GenAI conventions (invoke_agent, execute_tool, inference, retrieval, memory; content capture) map from ledger events, and where are the gaps?
-- How do redaction, sampling and content upload work? Does the Q-9 hypothesis hold?
+- How do redaction, sampling and content upload work, including retention and erasure of exported content and PII (OL-125)? Does the Q-9 hypothesis hold?
 - Does a local spike export cleanly into Langfuse and/or Phoenix?
 
 **Deliverables**
@@ -1194,6 +1201,7 @@
 - How do Harbor/Terminal-Bench, SWE-bench, inspect tasks and verifiers/OpenEnv define tasks, trials and verifiers, and how does Heniochos import them and run them?
 - What is the Python interop pattern (subprocess, JSON-RPC, HTTP), and what does it imply for Q-3?
 - In a spike, what does running 1-3 Harbor tasks with a hosted participant and a minimal TS agent reveal?
+- Is mini-swe-agent viable as the null-hypothesis control arm (minimal agent; official SWE-bench output format), and how does it enter the comparison?
 
 **Deliverables**
 - Design note with an interop contract and RL-rollout export format
@@ -1201,6 +1209,7 @@
 
 **Acceptance**
 - Paid spike legs run only with Q-24 provided: yes; capped per A2 allocation
+- The mini-swe-agent control-arm verdict is explicit (adopt / adapt / reject, with the reason)
 
 ## E4 — Reproducible bundles and eval integrity
 
@@ -1410,9 +1419,10 @@
 - **Spike:** allowed · budget 0 USD · Local only.
 
 **Questions**
-- How do Node 25, Bun and Deno compare on startup, SQLite bindings, child processes/PTY, single-binary packaging (bun build --compile, Node SEA, deno compile), Windows support and ecosystem compatibility?
+- How do the current Node release lines (v26 Current and v24 LTS at the A2 probe; this host runs v25), Bun and Deno compare on startup, SQLite bindings, child processes/PTY, single-binary packaging (bun build --compile, Node SEA, deno compile), Windows support and ecosystem compatibility?
 - Which monorepo/build/test toolchain fits (pnpm + Turborepo vs Bun workspaces; Vitest vs bun test)?
 - If native helpers are needed (S1), which language (Rust/Go/Zig), and what process boundary?
+- What ownership and licence risk does Bun carry? The landscape reports an Anthropic acquisition (2025-12) with Bun staying MIT; verify this against the announcement and the LICENSE at a pin. Does it change the runtime recommendation?
 
 **Deliverables**
 - Spike note with a measurement sheet and a recommendation (ADR-ready)
@@ -1449,6 +1459,7 @@
 **Questions**
 - What licence allowlist applies for core vs optional adapters (Apache/MIT/BSD/ISC; treatment of BSL, SSPL, ELv2, proprietary CLIs)?
 - How are the 7-day release-age floor, lockfiles, provenance/SBOM and update policy enforced in CI (Q-6)?
+- Verify the primary LICENSE files at pins for the licences the landscape flags as unverified (LiteLLM, Portkey, Bifrost, Helix, Typesense, Zed, Open Agent Spec, AG-UI, verifiers/OpenEnv): where does each fall against the allowlist?
 
 **Deliverables**
 - Policy note ready to become CI checks
@@ -1468,6 +1479,7 @@
 - Does Apache-2.0 hold (Q-11)? Which contribution model (DCO/CLA), security policy and governance apply?
 - How are per-package semver, release cadence and changesets handled?
 - Is 'Heniochos' clear on npm, GitHub and trademark searches (Q-15)?
+- Which bodies govern the standards Heniochos depends on? The landscape reports MCP, goose, AGENTS.md, A2A and agentgateway under the Agentic AI Foundation (Linux Foundation); verify this. Should Heniochos align with or join any of them?
 
 **Deliverables**
 - Program note with recommendations and a naming check
@@ -1710,7 +1722,7 @@
 - Present the reviewed packet, the remaining Q rows (including final confirmation of the Q-1 to Q-15 hypotheses) and deferred findings for operator ratification (Q-23).
 
 **Deliverables**
-- Recorded verbatim decisions; spec Status flipped to canonical
+- Decisions recorded per the DECISIONS.md convention (selected option text or paraphrase, Q-16); spec Status flipped to canonical
 
 **Acceptance**
 - No canonical status without the operator's answers

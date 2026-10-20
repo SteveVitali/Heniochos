@@ -25,13 +25,18 @@ File: `<UNIT>_<slug>.md` (e.g. `P1_mastra_voltagent.md`), exactly the `output` p
 
 **Claim:** <one sentence>
 **Status:** VERIFIED | PARTIALLY VERIFIED | UNVERIFIED | CONTRADICTED | INACCESSIBLE
-**Evidence class:** inspected-code | specification | official-docs | vendor-claim | paper | measured-spike | operator-statement | prior-program
+**Evidence class:** inspected-code | specification | official-docs | vendor-claim | paper | measured-spike | local-measurement | operator-statement | prior-program | derivation | secondary
 **Evidence:** <owner/repo@sha:path#Lx-Ly | URL actually fetched | spike sheet path>, with what it showed
 **Retrieved:** <date -u +%FT%TZ, at the read/fetch/measurement>
 **Counter-evidence:** <the strongest disconfirming evidence found, or "none found after <search>">
 **Implication for the spec:** <what the design must do>
 **Outline delta:** CONFIRMS | CORRECTS | EXTENDS | CONTRADICTS <landscape §x | brief §x | OL-nnn> — <detail>
 ```
+
+Three classes were added under Q-28:
+- **`derivation`**: a first-principles argument written out in the note and reviewable on its own terms. A lesson that local-only material inspired must be supported by a public source or by a `derivation`, and never records where it came from, not even as "prior work" (rule 3).
+- **`local-measurement`**: hashes, scans, counts or scripted comparisons over program files or other local files, with the exact command recorded. Measurements that need a spike tree stay `measured-spike`.
+- **`secondary`**: expert essays, encyclopedias and third-party summaries or comparisons. They may support mechanism or discovery claims, never the sole support for a C0 requirement or an ADR (rule 6).
 
 ## 3. Design-note body (design / convergence units)
 
@@ -56,7 +61,7 @@ Diagrams use Mermaid; wireframes use ASCII.
 - Pin every repo: `owner/repo@<40-char sha>` (record the clone path in the note's Pins line; clones live outside this repo).
 - Cite as `owner/repo@<short-sha>:path/to/file.ts#L10-L42`. A claim about behaviour cites code. A claim about intent may cite docs, and must say so.
 - Vertical slices: loop · context/compaction · tools/ACI · permissions/sandbox · persistence/events · extension surface · observability/eval hooks · multi-agent · protocols. Mark an unexamined slice `n/a(<reason>)`.
-- Closed-source products are `docs-only`. Never infer internals beyond documentation (a circulated source snapshot is not an admissible source).
+- Closed-source products are `docs-only`. Workers never read a circulated or leaked source snapshot themselves and never infer internals beyond documentation. Under Q-27, a third-party publication's report of a closed product's internals (for example arXiv 2609.00006 on Claude Code) is admissible as `paper` evidence and is cited as that publication's finding. A C0 requirement or ADR that rests on such a report also needs public documentation or Heniochos's own black-box measurement.
 
 ## 5. Spike evidence (Q-17)
 
@@ -70,11 +75,18 @@ Diagrams use Mermaid; wireframes use ASCII.
   - cost per paid batch (`not measured` if unknown, never 0);
   - limitations.
 - Paid legs need Q-24 `provided: yes` and a coordinator budget check. Above the Q-17 cap, or for any new account or plan, stop and ask.
-- Secrets live only in environment variables. Never write keys, tokens or credentials to any file. Registers record `provided: yes/no`.
+- Secrets live only in the gitignored repo-root `.env` (names in `.env.example`) and the process environment it loads (§9.3). Never write keys, tokens or credentials to any tracked or committable file, log or capture. Registers record `provided: yes/no`.
 
 ## 6. Required closing sections
 
 ```
+## Question coverage
+| # | Unit question (abridged) | Answered in | Status: answered / partial / not answered |
+(one row per question in the brief; partial or not answered says why)
+
+## What I did not examine
+<each item: what was not read, run or checked, and its disposition: deferred to <unit> · out of scope (reason) · observation obligation (proposed row)>
+
 ## Open questions
 <numbered; each names who can resolve it (operator → proposed §Q row; another unit → unit id)>
 
@@ -96,7 +108,7 @@ Diagrams use Mermaid; wireframes use ASCII.
 2. A note answers its unit's questions. It does not restate the spec, other notes or the landscape survey.
 3. **Confidentiality.** Never name, path, quote or cite the proprietary prior project referenced in the brief. Generic lessons may be stated without attribution. Material from `local-only-docs/` may inform a claim, but a load-bearing claim also needs a public source or first-principles derivation.
 4. Accepted notes are **frozen**. Corrections are dated addenda at the end (`## Addendum <date -u +%F> — <reason>`), never rewrites.
-5. Workers write only their note, its `_artifacts/` and their WIP path. Shared state belongs to the coordinator.
+5. Workers write only their note, its `_artifacts/`, their WIP path and, for a unit with a spike, its own `spikes/<UNIT>-<slug>/` tree (§9.1). Shared state belongs to the coordinator.
 6. Prefer primary sources (code, specifications, official docs) over third-party summaries. Third-party comparisons are discovery aids only.
 
 ## 8. Code-audit protocol (A2)
@@ -117,8 +129,8 @@ Diagrams use Mermaid; wireframes use ASCII.
 - **Pin choice.** Code pins are the default-branch HEAD at the probe instant; the latest release at that instant is recorded beside it. Spec pins use the release-tag commit. Per-package monorepo tags are not pins. A claim about *shipped* behaviour checks the cited lines at the release tag (`git show <tag>:<path>`) or says `unreleased at pin`.
 - **Re-pin** only when the pin is unreachable, or when a release during the audit changes an audited slice. Record both SHAs in the Pins line and propose a superseding `sources.csv` row. Never move a shared clone.
 - **Clones** live outside this repo under `$HENIOCHOS_AUDIT_ROOT` (default `~/heniochos-audits/<owner>__<repo>`): one shared partial clone per repo, detached at the pin.
-  - Create and verify them with `bash docs/research/A2_artifacts/tools/clone-pins.sh [--unit <ID>]`. The script refuses a root inside the repo, never re-pins, and only fetches the commit object for `baseline-2026-08` rows.
-  - Shared clones are read-only. Builds and test runs use a per-unit worktree: `git -C <clone> worktree add ~/heniochos-audits/_worktrees/<UNIT>/<owner>__<repo> <sha>`.
+  - Create and verify them with `bash docs/planning/tools/clone-pins.sh [--unit <ID>]`. The script refuses a root inside the repo, never re-pins, and only fetches the commit object for `baseline-2026-08` rows.
+  - Never edit a shared clone's working tree or move it off its pin. Builds and test runs use a per-unit worktree, which adds only worktree metadata to the clone's `.git`: `git -C <clone> worktree add ~/heniochos-audits/_worktrees/<UNIT>/<owner>__<repo> <sha>`.
   - Never `git pull` a pinned clone. Pre-existing local clones at 2026-08 study pins are provenance, not audit clones; leave them untouched.
 - **Pins line.** The note header lists every `owner/repo@<40-hex>` with its clone path, every spec revision, and every package as `name@version` with its registry digest in hex (`dist.shasum`). Base64 integrity strings can trip the repository's text sweeps.
 
@@ -135,7 +147,7 @@ Diagrams use Mermaid; wireframes use ASCII.
 
 - **Format.** Short SHAs are 12 hex characters. A range covers the lines that carry the claim; split ranges wider than about 40 lines. The permalink is mechanical: `https://github.com/<owner>/<repo>/blob/<sha>/<path>#Lx-Ly`.
 - **Precedence.** When sources disagree, tests outrank implementation, implementation outranks in-repo docs, and in-repo docs outrank website docs and release posts. Record the disagreement as `CONTRADICTED`, citing both sides.
-- **Check.** Only lines actually read are cited. Before submitting, run `node docs/research/A2_artifacts/tools/check-citations.mjs <note>`; it must report no `FAIL`. It checks resolution only: repo pinned, SHA a known pin, path present, range inside the file. Spot-checkers still read the lines (RESUME.md).
+- **Check.** Only lines actually read are cited. Before submitting, run `node docs/planning/tools/check-citations.mjs <note>`; it must report no `FAIL`. It checks resolution only: repo pinned, SHA a known pin, path present, range inside the file. Spot-checkers still read the lines (RESUME.md).
 
 ### 8.3 Vertical slices and what each records
 
@@ -176,7 +188,7 @@ Each audit renders one slice table per project:
 
 - **Docs-only.** For closed-source products, cite official docs, public repository files (changelogs, examples, plugin manifests), published type declarations and documented CLI help.
   - Never de-obfuscate bundled code, and never infer internals beyond the documentation.
-  - A circulated or leaked source snapshot is inadmissible. This holds when a third-party paper relied on one: such claims are reported as the paper's, never adopted.
+  - Workers never read a circulated or leaked source snapshot. A third-party paper's report of a closed product's internals, even one based on such a snapshot, is admissible as `paper` evidence and is cited as the paper's finding. It may shape hypotheses and designs. A C0 requirement or ADR that rests on it also needs public documentation or Heniochos's own black-box measurement (Q-27; §4).
 - **Licence boundary.** Where the forge reports `NOASSERTION` or no licence, the audit reads the licence files at the pin and records the boundary (for example `ee/` directories or source-available terms). The spec copies nothing from code outside an OSI licence.
 
 ## 9. Spike protocol (A2, Q-17)
@@ -204,7 +216,7 @@ The owning worker writes only its own spike tree, besides its note, `_artifacts/
 
 ### 9.2 Measurement sheet
 
-Copy `docs/research/A2_artifacts/spike-sheet-template.md` to `<UNIT>_artifacts/spike-<slug>.md` and fill every field. The template covers §5's fields plus claim type, a budget pre-flight, a knob-effect check and a hygiene block.
+Copy `docs/research/A2_artifacts/spike-sheet-template.md` to `<UNIT>_artifacts/spike-<slug>.md` and fill every field. The template covers §5's fields plus claim type, a budget pre-flight, a knob-effect check and a hygiene block. The two templates are frozen artifacts and name `docs/research/A2_artifacts/tools/`; run the promoted copies in `docs/planning/tools/` instead.
 - Local timing claims: N ≥ 5 per condition, with warm-up runs discarded and counted.
 - Paid model or participant cells: N ≥ 3 where the allocation allows. Otherwise the cell is labelled `single-sample (provisional)` and cannot justify a C0 commitment (meta-plan §6.2).
 - `not-scorable` outcomes are missing data. They are counted separately, never as failures.
@@ -216,13 +228,13 @@ Copy `docs/research/A2_artifacts/spike-sheet-template.md` to `<UNIT>_artifacts/s
 - **Never print or log values.** That means no `cat .env`, `env`, `printenv`, `set -x` or verbose HTTP logging, and never a secret passed as a command-line argument.
 - **Child processes** receive an explicit environment allowlist, never the whole environment. Remote sandboxes receive no credentials unless the leg tests credential mediation.
 - **Raw captures** are redacted before anything leaves `out/`. Strip `Authorization`, `x-api-key`, `api-key` and `cookie` headers, drop environment dumps, and reduce SDK error objects to message and status.
-- **Sweep.** Before submitting, run `node --env-file=.env docs/research/A2_artifacts/tools/secrets-sweep.mjs`. Its default scope is every tracked or committable file. It prints only file names and variable or pattern names, and must report no hits.
+- **Sweep.** Before submitting, run `node --env-file=.env docs/planning/tools/secrets-sweep.mjs`. Its default scope is every tracked or committable file. It prints only file names and variable or pattern names, and must report no hits.
 - **Leaks.** If a secret reaches a tracked or committable file, the worker stops and reports it. The operator rotates the key; history rewriting is not the remedy.
 - **Registers** record `provided: yes/no` only.
 
 ### 9.4 Budget pre-flight and cost logging
 
-- **Dispatch is the budget check.** At dispatch the coordinator runs `node docs/research/A2_artifacts/tools/budget-status.mjs`, which must exit 0. It confirms that logged spend plus allocations stay within the cap and that the reserve stays at or above the floor. A paid leg within the unit's remaining allocation is then pre-approved.
+- **Dispatch is the budget check.** At dispatch the coordinator runs `node docs/planning/tools/budget-status.mjs`, which must exit 0. It confirms that logged spend plus allocations stay within the cap and that the reserve stays at or above the floor. A paid leg within the unit's remaining allocation is then pre-approved.
 - **Pre-flight.** Before each paid leg, the sheet records the provider and model, the maximum calls or trials, token caps, list prices (URL and Retrieved stamp) and the worst-case cost. The leg runs only if `budget-status.mjs --plan <UNIT>=<worst case>` exits 0. Otherwise the worker stops and proposes a reserve draw.
 - **Hard caps in code:** `max_tokens`, maximum calls or turns, a wall-clock timeout, and a running cost meter that aborts at the worst-case figure.
 - **Model tiers.** Replicates use the cheapest tier that completes the task. Each arm gets at most one mid-tier cell unless the pre-flight shows headroom. Frontier tiers need coordinator approval.
@@ -263,7 +275,7 @@ S1, L1, R2 and T1 are local-only ($0).
   - *Scheduled:* when a design unit that owns a protocol starts (K3, K5, K7, H1, H2, T1, U3, U4, W4); X5 after wave 3; O1 immediately before drafting.
   - *Event-driven:* a new tag or release in a pinned spec repo, a draft-schema commit, an SDK changing its supported-version list, or a repo that is renamed, archived or relicensed. An announced acquisition also triggers one.
 - **Delta procedure.**
-  1. Run `node docs/research/A2_artifacts/tools/delta-check.mjs --standards`. It reports renames, archival, licence changes, latest release and commits since each pin, and adds protocol-specific probes. Compare its output with the dated baseline in `docs/research/A2_artifacts/standards-baseline.txt`.
+  1. Run `node docs/planning/tools/delta-check.mjs --standards`. It reports renames, archival, licence changes, latest release and commits since each pin, and adds protocol-specific probes. Compare its output with the dated baseline in `docs/research/A2_artifacts/standards-baseline.txt`.
   2. Fetch the changelog of anything that moved.
   3. Disposition every delta as `no impact`, `addendum to <note>` or `new finding` (findings.csv).
   4. X5 records the full delta. O1 records the stamp, the delta count and the dispositions in the spec front matter.
@@ -271,3 +283,11 @@ S1, L1, R2 and T1 are local-only ($0).
 ## Change log
 - 2026-10-20 — created with the meta-plan v0.1 (extends the build-memory research-CONVENTIONS template: evidence class, counter-evidence, pins, spike sheets, proposed register entries, confidentiality).
 - 2026-10-20 — A2 amendment applied: §8 code-audit protocol, §9 spike protocol and Q-17 allocation, §10 standards pins and landscape delta (source: docs/research/A2_evidence_audit_spike_protocols.md and docs/research/A2_artifacts/).
+- 2026-10-20 — operator rulings Q-27 and Q-28 applied:
+  - §2: three new evidence classes (`derivation`, `local-measurement`, `secondary`).
+  - §4 and §8.6: third-party reports of closed-product internals are admissible as `paper` evidence, with corroboration required when load-bearing.
+  - §5: secrets wording aligned with §9.3.
+  - §6: two new required sections, "Question coverage" and "What I did not examine".
+  - §7 rule 5: spike trees are a worker write location.
+  - §8.1: worktree wording.
+  - Tool paths now point to `docs/planning/tools/`.

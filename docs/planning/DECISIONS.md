@@ -70,6 +70,18 @@ This register records operator rulings separately from interpretation. The ledge
 - Meta-plan §9. Concurrency is capped at about 6–8 for review capacity.
 - Unattended drivers are not used.
 
+**Addendum 2026-10-20 — concurrency and fan-out after the host crash** (received ≈ 2026-10-20T21:25:53Z; recorded_at 2026-10-20T21:33:06Z).
+- **Context.** The desktop host ran out of memory mid-wave-0 with 4 agent sessions live. The operator first agreed (paraphrased) that a 3–4 worker cap made sense, but asked whether workers should keep the ability to spawn subagents as they see fit, despite the risk.
+- **Question as presented.** "Wave-1 concurrency and subagent fan-out. Evidence: the crash hit at 4 live sessions (~87% of a 4 GB renderer heap); 4 sessions ran fine today. Fan-out mainly protects worker context on multi-repo audits (P4: 4 repos, P8: 5, P10: 12+). Which setting?"
+- **Selected option.** *"2 workers, free fan-out"*: "Best depth per unit with a smaller peak (about 7–9 sessions). The wave takes roughly twice as many rounds."
+- **Interpretation.**
+  - At most 2 unit workers are live at a time. Each may spawn read-only subagents as it sees fit.
+  - The coordinator's independent spot-check runs in a freed worker slot, so at most 2 top-level subagents are live.
+  - This supersedes "about 6–8" above, in meta-plan §9.2 and in RESUME.md.
+- **Consequences.**
+  - Wave 1 runs as rolling pairs.
+  - A further crash triggers meta-plan §9.4 recovery. Workers append heartbeats to their WIP path to keep recovery cheap.
+
 ## Q-19 — Spec shape ⚑
 
 **Selected option** (received ≈ 2026-10-20T18:58Z). *"Full vision, tiered (Recommended)"*: "One spec covering the whole vision with a hard Core plus extension tiers and a staged build ladder. Build round 1 is a small live-verified core (real model + real sandbox + real ledger + one eval). The readiness gate blocks canonical status without that live plan."
@@ -123,9 +135,77 @@ All paid spike legs (K4, S2, H1, E3) are therefore unblocked, subject to the Q-1
 
 Pending. Proposed by A1 (note F15, open question 1): extend the gitignored `local-only-docs/confidentiality-terms.txt` with the reviewed variant-spelling and identifier patterns held in A1's gitignored WIP. Options to present: append the reviewed list (A1's recommendation) · the operator edits the list personally · keep a second gitignored list passed via `CONF_TERMS` · no change (rely on reading review). Until answered, coordinator acceptance sweeps run the WIP candidate list in addition (OBS-006). No answer is pre-filled.
 
+**Ruling** (received ≈ 2026-10-20T21:25:53Z; recorded_at 2026-10-20T21:33:06Z).
+- **Question as presented.** "Q-25 (from A1): extend the gitignored confidentiality term list? A1's 43 reviewed patterns catch 652 more lines of the withheld corpus, with 0 hits in this repo and 0 in the two public corpora."
+- **Selected option.** *"Append A1's list"*: "Recommended (A1's recommendation). I append the 43 patterns, with comment lines stripped, to local-only-docs/confidentiality-terms.txt. Every existing sweep, including the AGENTS.md grep, picks them up with no command changes."
+- **Applied 2026-10-20T21:30Z.**
+  - The list now holds 50 patterns and no blank lines. Its SHA-256 prefix changed from `4aa559ccdab3f632` to `9d2b974644c5032c`; this is an expected difference for O4 check M3 (OBS-007).
+  - The AGENTS.md grep and the full-surface sweep over tracked and untracked files are clean.
+  - OBS-006 is satisfied.
+
 ## Q-26 — Free-credit accounting under the Q-17 cap
 
 Pending. Proposed by A2 (note open question 1; CONVENTIONS §9.4): does consumption of free or prepaid provider credit (for example E2B Hobby's one-time $100 usage credit) count toward the ≈ $150 cap? Until answered, the applied protocol logs such use as `estimate` at list price with the note `free-tier credit; cash 0` and counts it against the unit allocation, the conservative reading. Non-blocking. No answer is pre-filled.
+
+**Ruling** (received ≈ 2026-10-20T21:25:53Z; recorded_at 2026-10-20T21:33:06Z).
+- **Question as presented.** "Q-26 (from A2): does free or prepaid provider credit (e.g. E2B Hobby's one-time $100) count toward the ~$150 Q-17 cap?"
+- **Selected option.** *"Count at list price"*: "Recommended; this is the current protocol default. Credit use is logged at list price and charged to the unit's allocation. Conservative, and it costs little in practice: A2's sizing shows S2's $15 covers about 90 sandbox-hours."
+- **Interpretation.** CONVENTIONS §9.4 stands as written. `budget-status.mjs` counts free-credit `estimate` rows against the unit and the cap.
+
+## Q-27 — Third-party reports of closed-source internals
+
+**Context (paraphrased).** The operator agreed to all of A1's proposed contract amendments except one: having P6 and P11 state that Claude Code internals reported from a source snapshot are inadmissible.
+
+**Question as presented** (received ≈ 2026-10-20T21:25:53Z). "Claude Code internals reported by the eleven-system paper (arXiv 2609.00006). The landscape survey says the paper drew on a circulated source snapshot; P11 is to verify that. CONVENTIONS §4 (since seeding) and the new §8.6 already make snapshot-derived claims inadmissible, so dropping only the P6/P11 contract line would leave that rule in force. How should these claims be treated?"
+
+**Selected option.** *"Admissible; corroborate if load-bearing"*: "Recommended. Cite them as `paper` evidence (the paper's findings) to shape hypotheses and designs. A C0 requirement or ADR that rests on them also needs public docs or our own black-box measurement (e.g. the H1 spike). Workers still never read snapshots or de-obfuscate bundles themselves. I amend §4 and §8.6 to match."
+
+**Interpretation.**
+- The rule covers any third-party publication's report of a closed-source product's internals. The question used Claude Code as its case.
+- Heniochos workers stay `docs-only` for closed products.
+- The P6 and P11 contracts are not amended on this point.
+
+**Consequences.** CONVENTIONS §4 and §8.6 and meta-plan §6.3 are amended (recorded_at 2026-10-20T21:33:06Z). FND-A1-003 and FND-A2-006 are superseded as `adapt`.
+
+## Q-28 — Pre-wave-1 program amendments
+
+**Operator message (paraphrased, received ≈ 2026-10-20T21:25Z).** The operator agreed to all of A1's proposed contract amendments except the snapshot line (Q-27), and to the coordinator's proposed CONVENTIONS fixes:
+- secrets wording;
+- spike-tree write scope;
+- a `derivation` evidence class;
+- A4's note sections.
+
+The operator asked that the remaining details be put to them interactively. Three questions followed (received ≈ 2026-10-20T21:29:21Z).
+
+1. **Question as presented.** "Where should the program tools live? Today they sit in frozen note artifacts: A1's confidentiality-sweep.sh and A2's five tools (check-citations, clone-pins, secrets-sweep, budget-status, delta-check). CONVENTIONS §8–10 and my acceptance runs already depend on them."
+   **Selected option.** *"Promote to planning/tools"*: "Recommended (A1 and A2 both asked). Copy them to docs/planning/tools/ as living, coordinator-owned tools, and point AGENTS.md, RESUME.md and CONVENTIONS §8–10 at the new paths. The artifact copies stay frozen as evidence. Later fixes need no note addendum."
+2. **Question as presented.** "Evidence classes to add to CONVENTIONS §2 (approved fix; this settles the exact set). Current gaps: first-principles arguments (A1 F17); local scans and counts over program files, which A1 tagged 'measured' or 'program documents'; expert essays and encyclopedias, which A4 forced into 'official-docs'."
+   **Selected option.** *"derivation + local + secondary"*: "Recommended. Add `derivation` (an argument written in the note, reviewable on its own terms; also the required class for withheld-inspired lessons, with no recorded origin), `local-measurement` (hashes, scans and counts over program or local files, with the command recorded) and `secondary` (expert essays, encyclopedias, third-party summaries; mechanism or discovery only, never sole support for C0)."
+3. **Question as presented.** "A4's Episteme lessons (F15): add two required sections to every note before wave 1? (1) a question-coverage table (each unit question → section → answered / partial / not answered); (2) 'What I did not examine', each item with a disposition (deferred to a unit, out of scope, or an observation obligation). A blind coverage-matrix check would be added to the O4 checklist."
+   **Selected option.** *"Adopt both + O4 check"*: "Recommended. Small cost per note. It makes my contract check mechanical, and it surfaces silent gaps before dependent waves rely on a note."
+
+**Interpretation and consequences** (applied by recorded_at 2026-10-20T21:33:06Z).
+- **units.json.**
+  - **P11:** refresh cline (including the default auto-approve claim), mini-swe-agent, OpenHands app+SDK and goose's broker role.
+  - **E3:** a mini-swe-agent control arm.
+  - **P8:** a verdict on Zed's native agent.
+  - **P10:** stance rows for DSPy, AutoGen/AG2, smolagents and Agno.
+  - **L1:** current Node release lines, plus Bun ownership and licence risk.
+  - **L3:** the licences flagged as unverified.
+  - **R2 and T1:** retention, erasure and PII (OL-125).
+  - **K4:** local model runtimes (OL-126).
+  - **O5:** the deliverable wording now follows Q-16.
+  - **L4:** AAIF governance (LB-20). A1 proposed A2 for this, but A2 was already closed.
+- **CONVENTIONS.**
+  - §2: three new evidence classes.
+  - §5: secrets wording.
+  - §6: Question coverage and What I did not examine sections.
+  - §7 rule 5: spike trees.
+  - §8.1: worktree wording.
+  - §8–10: tool paths.
+- **Tools.** Copied to `docs/planning/tools/`, unchanged except for their self-referencing paths. The originals stay frozen in the A1 and A2 artifacts.
+- **Runbooks.** AGENTS.md, RESUME.md and the `plan.mjs brief` standing rules are updated.
+- **Meta-plan.** §11 gains item 11, the blind coverage check.
 
 ## Scope-exclusion contract
 

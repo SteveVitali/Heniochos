@@ -24,14 +24,17 @@ node docs/planning/tools/plan.mjs levels    # dependency levels (sub-waves)
 node docs/planning/tools/plan.mjs brief ID  # bounded worker contract for one unit
 node docs/planning/tools/plan.mjs render    # regenerate docs/planning/WORK_UNITS.md after editing units.json
 bash ~/agent-skills/skills/build-memory/scripts/check-build-memory.sh . --planning docs/research-ledger.md
-grep -rinf local-only-docs/confidentiality-terms.txt $(git ls-files) || echo clean   # confidentiality sweep
+grep -rinf local-only-docs/confidentiality-terms.txt $(git ls-files) || echo clean   # confidentiality sweep (tracked contents)
+bash docs/planning/tools/confidentiality-sweep.sh [--staged]   # full-surface sweep: contents, paths, commit messages, refs; locations only
+node --env-file=.env docs/planning/tools/secrets-sweep.mjs     # credential values and key patterns in committable files; names only
+node docs/planning/tools/budget-status.mjs [--plan ID=USD]     # Q-17 spend against allocations and the $40 reserve floor
 ```
 
 ## Rules
 
 1. **Confidentiality.** `local-only-docs/` (gitignored) may be read for context. Never name, path, quote or cite the proprietary prior project it contains in any committed file. Generic lessons only, without attribution.
 2. **Nothing cited that was not read.** Use the finding format, pins and evidence classes in CONVENTIONS.md.
-3. **One coordinator writes shared state** (ledger, registers, units.json, OUTLINE_TRACE, DECISIONS). Workers execute one unit each and write only their note, its `_artifacts/` and their WIP path (Q-18).
+3. **One coordinator writes shared state** (ledger, registers, units.json, OUTLINE_TRACE, DECISIONS). Workers execute one unit each, with at most 2 live at a time and free read-only fan-out (Q-18 addendum). They write only their note, its `_artifacts/`, their WIP path and, for a spike unit, its own `spikes/<UNIT>-<slug>/` tree.
 4. **Spikes** are throwaway (`spikes/<UNIT>-<slug>/`), paid legs need Q-24 credentials, total paid spend is capped at about $150 (Q-17), and secrets never enter tracked files. Credentials live in the gitignored repo-root `.env` (names in `.env.example`; load with `node --env-file=.env …`). Never print or log their values.
 5. **Stamps** come from `date -u +%FT%TZ` at the moment of writing. History is append-only: accepted notes are frozen and amended by dated addenda.
 6. **Never** hand-edit generated files, run `decompose-spec`/`orchestrate-build`/`implement-spec`, push, publish, or open accounts or purchases without the operator's instruction.

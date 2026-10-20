@@ -186,12 +186,13 @@ function brief(id) {
     "", "## Decisions in force", ...(u.required_decisions.length ? u.required_decisions.map((d) => `- ${d}: ${q.get(d)?.decision || "(missing)"}`) : ["- none specific; all ⚑ directions in docs/planning/DECISIONS.md apply"]),
     "", "## Outline obligations this unit discharges", ...u.outline_ids.map((x) => `- ${x}: ${trace.get(x)?.text ?? "(missing)"}`));
   if (u.sources_hint?.length) o.push("", "## Starting sources (not exhaustive)", ...u.sources_hint.map((x) => `- ${x}`));
-  o.push("", "## Standing rules", "- Follow `docs/research/CONVENTIONS.md` (finding format, evidence classes, pins, spike sheets). Nothing cited that was not read.",
+  o.push("", "## Standing rules", "- Follow `docs/research/CONVENTIONS.md`: finding format and evidence classes (§2), code-audit protocol and the A2 pin manifest (§8), spike protocol (§9) and standards pins (§10). Nothing cited that was not read.",
     "- Never cite, name or quote the proprietary prior project; generic lessons only. Read `local-only-docs/` for context only.",
-    "- Write only your note, its `_artifacts/` sibling and your WIP path. Do **not** edit the ledger, registers, units.json, OUTLINE_TRACE or other notes; return proposed entries in your note's final section.",
-    "- Read-only subagent fan-out inside this unit is allowed. Do not start other units.",
+    `- Write only your note, its \`_artifacts/\` sibling, your WIP path${u.spike ? ` and your own \`spikes/${u.id}-<slug>/\` tree` : ""}. Do **not** edit the ledger, registers, units.json, OUTLINE_TRACE or other notes; return proposed entries in your note's final section.`,
+    "- Read-only subagent fan-out inside this unit is allowed as you see fit (Q-18 addendum). Pass these standing rules to every subagent and re-read any subagent citation you rely on. Do not start other units.",
     "- If an operator decision is required, stop and report it as a proposed §Q row; do not guess.",
-    "- End the note with `## Open questions`, `## Spec requirements emitted` (only your allocated IDs) and `## Proposed register entries` (sources, findings, observation obligations, resource-log).");
+    "- Before returning, run `bash docs/planning/tools/confidentiality-sweep.sh` (must print `clean`) and `node --env-file=.env docs/planning/tools/secrets-sweep.mjs` (0 hits).",
+    "- End the note with `## Question coverage`, `## What I did not examine`, `## Open questions`, `## Spec requirements emitted` (only your allocated IDs) and `## Proposed register entries` (sources, findings, observation obligations, resource-log), per CONVENTIONS §6.");
   console.log(o.join("\n"));
 }
 

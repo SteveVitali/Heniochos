@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-20T21:09:21Z
+updatedAt:       2026-10-20T21:34:13Z
 ```
 
 Wave 0 (A1–A4) is closed. Wave 1 is ready but not dispatched: it waits for the operator's go-ahead, with concurrency capped at about 3–4 workers. `plan.mjs ready` lists the current dispatch set; `nextUnit` names the lowest-id ready unit for single-unit drivers.
@@ -215,15 +215,17 @@ Wave 0 (A1–A4) is closed. Wave 1 is ready but not dispatched: it waits for the
 | Q-15 | Name | Working hypothesis: keep Heniochos; check npm/GitHub/trademark | L4; O5 |
 | Q-16 | Founding brief capture | ⚑ Paraphrased brief only (2026-10-20) | docs/brief.md |
 | Q-17 | Research spend for spikes | ⚑ Spikes allowed; ≈ $150 total cap; approval above cap or for new accounts/plans (2026-10-20) | A2 allocation; K4, S2, H1, E3 paid legs |
-| Q-18 | Dispatch model | ⚑ Parallel waves; one coordinator; disjoint worker writes (2026-10-20) | RESUME.md |
+| Q-18 | Dispatch model | ⚑ Parallel waves; one coordinator; disjoint worker writes (2026-10-20). Addendum 2026-10-20: at most 2 live workers, free read-only fan-out, spot-checks in a freed slot | RESUME.md |
 | Q-19 | Spec shape | ⚑ Full vision, tiered; live-verified round-1 core (2026-10-20) | X4, O1, O4 |
 | Q-20 | SDK shape | ⚑ Library of parts (2026-10-20) | K7, U1, X3 |
 | Q-21 | G1: confirm or revise positioning (persona, framing, product/library, hosting priority, domain breadth, visual builder) | pending — readout produced by P12 | K1, K7, H1, U1, U2, O1 |
 | Q-22 | G2: architecture and evaluation-scope judgments (language/helpers, durability engine, storage, tier ladder) | pending — readout produced by X3 | X4, X5, O1 |
 | Q-23 | Canonical spec ratification (incl. final confirmation of Q-1–Q-15) | pending — presented at O5 | O6 |
 | Q-24 | Spike credentials (Anthropic, OpenAI, one sandbox vendor; router optional) | provided: yes. All verified live 2026-10-20: Anthropic ✓, OpenAI ✓ (funded; see addendum), OpenRouter ✓ (paid, $25 credits), E2B ✓ (CLI login; sandbox round-trip) | paid legs of K4, S2, H1, E3 (within the Q-17 cap) |
-| Q-25 | Extend the gitignored confidentiality term list with variant spellings and distinctive identifiers (candidate list in A1 WIP)? | pending — options: append reviewed list (recommended by A1) / operator edits / second gitignored list via CONF_TERMS / no change | O4 M5; coordinator acceptance sweeps (OBS-006) |
-| Q-26 | Does consumption of free or prepaid provider credit (e.g. E2B Hobby's one-time $100) count toward the Q-17 cap? | pending — protocol default until answered: counted at list price against the unit (CONVENTIONS §9.4) | resource-log accounting; paid legs of S2, E3 |
+| Q-25 | Extend the gitignored confidentiality term list with variant spellings and distinctive identifiers (candidate list in A1 WIP)? | Operator 2026-10-20: "Append A1's list" (applied; 50 patterns; OBS-006 satisfied) | O4 M5; all sweeps |
+| Q-26 | Does consumption of free or prepaid provider credit (e.g. E2B Hobby's one-time $100) count toward the Q-17 cap? | Operator 2026-10-20: "Count at list price" (CONVENTIONS §9.4 as written) | resource-log accounting; paid legs of S2, E3 |
+| Q-27 | How are third-party reports of closed-source internals (e.g. arXiv 2609.00006 on Claude Code) treated? | Operator 2026-10-20: "Admissible; corroborate if load-bearing" (paper evidence; C0/ADR use needs public docs or own black-box measurement; workers never read snapshots) | CONVENTIONS §4, §8.6; P6, P11, H1 |
+| Q-28 | Pre-wave-1 amendments: A1 contract amendments, CONVENTIONS fixes, tool home, evidence classes, note sections | Operator 2026-10-20: approved (except the A1 snapshot line, see Q-27); tools promoted to docs/planning/tools/; classes derivation, local-measurement, secondary; Question coverage and What I did not examine sections required; O4 blind coverage check | units.json; CONVENTIONS; RESUME; AGENTS.md; meta-plan §6, §9.2, §11 |
 
 ## Change log
 <!-- append-only; one line per edit; stamps from `date -u` at the moment of writing -->
@@ -237,3 +239,12 @@ Wave 0 (A1–A4) is closed. Wave 1 is ready but not dispatched: it waits for the
 - 2026-10-20T20:42:23Z — A4 accepted and closed (docs/research/A4_prior_program_lessons.md; REQ-SCOPE-300–323). Confidentiality: AGENTS.md grep, full-surface sweep and sweep + A1 WIP candidate list clean. Independent spot-check (fresh context, 7 of 24 findings: F1, F2, F5, F9, F18, F22, F23, plus the §2.1 port-row rule) 6 PASS / 2 PARTIAL / 0 FAIL; no repair unit (all quotes and numbers matched); errata as FND-A4-006 (F2 to be read PARTIALLY VERIFIED; P-08/P-12 re-derivations thin). Merged: sources SRC-A4-001–046; findings FND-A4-001–008; observations OBS-A4-001–002 and OBS-008 satisfied (A4 relies on HarnessHarness@7dbf63c); resource-log 1 row; requirement-map REQ-SCOPE-300–323 as proposed (A4's convenience rows). Q-7 evidence (supported, named port list) routed to O5 via FND-A4-005.
 - 2026-10-20T20:56:29Z — A3 accepted and closed (docs/design/A3_ontology_seed.md, recovery dispatch b10eeb4c; REQ-ARCH-100–122). Confidentiality: AGENTS.md grep, full-surface sweep and sweep + A1 WIP candidate list clean. Independent spot-check (fresh context, 6 checks over 10 of 16 findings plus glossary coverage) 5 PASS / 1 PARTIAL / 0 FAIL; no repair unit; errata as FND-A3-005 (F13's C0 count is 16 or 18 under a consistent reading of meta-plan §5, not 17; X4 re-counts). Merged: sources SRC-A3-001–016; findings A3-RF-1–4 renumbered FND-A3-001–004, plus FND-A3-005–006; observations OBS-A3-01–03 renumbered OBS-A3-001–003; resource-log 2 rows. No §Q row proposed. nextUnit stays A2 (in progress).
 - 2026-10-20T21:09:21Z — A2 accepted and closed (docs/research/A2_evidence_audit_spike_protocols.md, recovery dispatch cd06fda2; REQ-SCOPE-200–209). Confidentiality: AGENTS.md grep, full-surface sweep and sweep + A1 WIP candidate list clean; secrets sweep with .env values loaded clean (67 files). Independent spot-check (fresh context, 7 checks over F1, F3, F4, F6, F9, F14 and the amendment) 7/7 PASS; errata as FND-A2-008. **CONVENTIONS amended:** A2_artifacts/conventions-amendment.diff applied as delivered (§8 code-audit protocol, §9 spike protocol and Q-17 allocation, §10 standards pins and landscape delta); its change-log date filled. Q-17 allocation kept at meta-plan §6.4 (K4 10, S2 15, H1 25, E3 40, reserve 60, floor 40); budget-status.mjs exit 0. Merged: sources SRC-A2-001–024 and repo-pin rows SRC-A2-101–197; findings FND-A2-001–009 (FND-A2-007 amendment gaps and FND-A2-009 items A2 left unaddressed, both open); observations OBS-A2-001–005; resource-log 3 rows. Q-26 (free-credit accounting) added as pending (DECISIONS stub). Wave 0 closed; nextUnit P1; wave 1 not dispatched (awaiting operator).
+- 2026-10-20T21:34:13Z — operator rulings recorded in DECISIONS and applied before wave 1.
+  - **Q-18 addendum:** at most 2 live workers, free read-only fan-out, spot-checks in a freed slot.
+  - **Q-25:** A1's 43 patterns appended to the gitignored term list (OBS-006 satisfied; OBS-007 expected difference noted).
+  - **Q-26:** free credit counts at list price.
+  - **Q-27:** third-party reports of closed-source internals are admissible as paper evidence, with corroboration when load-bearing.
+  - **Q-28 units.json:** P11, E3, P8, P10, L1, L3, R2, T1, K4, O5 and L4 amended (no dependency, decision or spike change).
+  - **Q-28 CONVENTIONS:** §2, §4, §5, §6, §7, §8.1 and §8.6 amended.
+  - **Q-28 tools and docs:** six tools promoted to docs/planning/tools/; AGENTS.md, RESUME.md, meta-plan §6.2, §6.3, §9.1, §9.2 and §11 updated, plus the plan.mjs brief standing rules.
+  - **Findings:** superseding rows FND-A1-001–006, -009 and -014; FND-A2-005–007 and -009; FND-A4-007–008; FND-A3-006.
