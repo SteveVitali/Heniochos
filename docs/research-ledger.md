@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-20T22:02:37Z
+updatedAt:       2026-10-20T22:04:07Z
 ```
 
 Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum: at most 2 live workers). `plan.mjs ready` lists the current dispatch set; `nextUnit` names the lowest-id ready unit for single-unit drivers.
@@ -250,3 +250,4 @@ Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum:
   - **Findings:** superseding rows FND-A1-001–006, -009 and -014; FND-A2-005–007 and -009; FND-A4-007–008; FND-A3-006.
 - 2026-10-20T21:35:06Z — wave 1 started (operator go-ahead; Q-18 addendum, 2 live workers, rolling). Dispatched P1 (agent 4fa53d46, REQ-POS-100–199) and P2 (6b3e2b99, REQ-POS-200–299); briefs persisted; budget-status.mjs exit 0. Order: the P units first (the G1 critical path), never pairing two of the heaviest multi-repo units (P4, P8, P10); then R1, S1, E1 and L1, which feed wave-3 units, during the G1 wait.
 - 2026-10-20T22:02:37Z — wave-1 recovery after the coordinator host crashed again (2026-10-20T21:56:59Z; renderer out of memory from the coordinator window's own retained worker-stream history, one session open; neither worker survived). The 21:35:06Z dispatch had not been committed; it is checkpointed here with its persisted briefs. Neither unit left a note. P1 (4fa53d46) reached VoltAgent after a static Mastra pass whose slice findings were not persisted; artifacts P1_artifacts/measurements.md and licence-boundary-map.md on disk. P2 (6b3e2b99) audited both repos and had started drafting; artifacts P2_artifacts/paper-reading.md, composition-examples.md and discovered-projects.csv on disk. Both dispatches marked abandoned (last heartbeat = last on-disk activity); pinned clones intact at the manifest pins; sweeps clean. Recovery workers for P1 and P2 follow under the same WIP paths and REQ allocations (POS-100–199, POS-200–299), persisted briefs unchanged. Coordinator commits after every dispatch batch and every closure, and spot-checks through verdict-only subagents.
+- 2026-10-20T22:04:07Z — wave-1 recovery dispatched (2 live workers, Q-18 addendum): P1 (agent 18e16920, REQ-POS-100–199) and P2 (53283ca7, REQ-POS-200–299), each given its persisted brief, the recovery instruction (resume from WIP, artifacts and pinned clones; re-verify before reuse; save the note early and incrementally; summary-only return) and the on-disk state; budget-status.mjs exit 0 (no paid leg in either unit). nextUnit stays P3.
