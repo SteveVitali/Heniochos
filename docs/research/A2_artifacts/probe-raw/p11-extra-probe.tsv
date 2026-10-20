@@ -1,0 +1,3 @@
+requested	full_name	default_branch	archived	license	language	pushed_at	head_sha	head_date	latest_release	release_date	probed_at	description
+Aider-AI/aider	Aider-AI/aider	main	false	Apache-2.0	Python	2026-05-22T14:02:20Z	5dc9490bb35f9729ef2c95d00a19ccd30c26339c	2026-05-22T14:02:20Z	v0.86.0	2025-08-09T17:42:19Z	2026-10-20T20:41:47Z	aider is AI pair programming in your terminal
+mistralai/mistral-vibe	mistralai/mistral-vibe	main	false	Apache-2.0	Python	2026-10-20T13:55:39Z	dd2c04ce717c417731ab89c333cd0a72541e33ba	2026-10-20T13:53:12Z	v3.0.1	2026-10-20T13:55:39Z	2026-10-20T20:41:49Z	Minimal CLI coding agent by Mistral

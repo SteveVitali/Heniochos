@@ -8,7 +8,7 @@ Format: UTF-8 CSV with one header row, standard quoting, stable IDs and actual U
 |---|---|---|
 | `sources.csv` | source/version actually read | `source_id` (`SRC-<UNIT>-nnn`), `url_or_path`, `pin_or_version` (repo@sha, spec revision, doc date), `evidence_class` (CONVENTIONS §2), `limitations` |
 | `findings.csv` | actionable review finding or cross-note conflict | `severity` blocker/major/minor/note · `disposition` open/accept/adapt/rebut/defer · `landing` (corrected anchor or deferred home) |
-| `dispatch.csv` | unit dispatch (and recovery) | `agent_id`, `started_at`, `last_heartbeat`, `outcome` dispatched/accepted/recovered/abandoned, `work_path`, `req_family`, `req_first`, `req_last` (non-overlapping per family; checked by `plan.mjs check`) |
+| `dispatch.csv` | unit dispatch (and recovery) | `agent_id`, `started_at`, `last_heartbeat`, `outcome` dispatched/accepted/recovered/abandoned, `work_path`, `req_family`, `req_first`, `req_last` (non-overlapping per family between units; a recovery row reuses its unit's allocation; checked by `plan.mjs check`) |
 | `requirement-map.csv` | proposed or adopted requirement | `req_id`, `unit_id`, `outline_ids`, `decision_ids`, `note_anchor`, `spec_anchor`, `tier`, `acceptance_layer`, `disposition` proposed/adopted/revised/merged-into:<id>/deferred/rejected |
 | `resource-log.csv` | paid batch or measured cost | `category` inference_usd/sandbox_usd/other_usd/elapsed_minutes · `measure_kind` actual/estimate/not-measured. Cumulative spend is checked against Q-17 before each paid leg |
 | `observation-obligations.csv` | claim that needs waiting, access or operator action | `owner`, `earliest_readout`, `required_evidence`, `blocks`, `landing`, `status` open/satisfied/carried |

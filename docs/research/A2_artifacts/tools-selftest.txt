@@ -1,0 +1,50 @@
+# A2 tool self-test at 2026-10-20T20:50:50Z on Darwin arm64, node v25.2.1, git 2.39.3
+## clone-pins.sh (clone root: a mktemp dir under /tmp, deleted after the test)
+ok	agentsmd/agents.md	d001185d792e	<tmp>/agentsmd__agents.md
+exit=0
+ok	SWE-agent/mini-swe-agent	04d809ceab9d	<tmp>/SWE-agent__mini-swe-agent
+ok-baseline-object	SWE-agent/mini-swe-agent	a83fcae82d2a	<tmp>/SWE-agent__mini-swe-agent
+exit=0
+refusing: clone root <repo>/docs/planning/work/A2/inside is inside the repo <repo>
+exit=2 (expected 2: root inside repo refused)
+## check-citations.mjs on docs/planning/work/A2/cite-test-recovery.md
+    Good: agentsmd/agents.md@d001185d792e:README.md#L1-L3
+    Good baseline: SWE-agent/mini-swe-agent@a83fcae82d2a:README.md#L1-L2
+    Wide: agentsmd/agents.md@d001185d792e:README.md#L1-L45
+    Bad range: agentsmd/agents.md@d001185d792e:README.md#L1-L99999
+    Bad sha: agentsmd/agents.md@deadbeefdead:README.md#L1-L3
+    Unknown repo: foo/bar@d001185d792e:README.md#L1
+    Missing path: agentsmd/agents.md@d001185d792e:NOPE.md#L1
+    Short sha: agentsmd/agents.md@d001185:README.md#L2
+OK	agentsmd/agents.md@d001185d792e:README.md#L1-L3	
+OK	SWE-agent/mini-swe-agent@a83fcae82d2a:README.md#L1-L2	
+WARN	agentsmd/agents.md@d001185d792e:README.md#L1-L45	wide range (45 lines; split it)
+FAIL	agentsmd/agents.md@d001185d792e:README.md#L1-L99999	range L1-L99999 outside file (49 lines)
+FAIL	agentsmd/agents.md@deadbeefdead:README.md#L1-L3	sha deadbeefdead is not a known pin (d001185d792e)
+FAIL	foo/bar@d001185d792e:README.md#L1	repo has no known pin
+FAIL	agentsmd/agents.md@d001185d792e:NOPE.md#L1	path missing at d001185d792e or clone absent (<tmp>/agentsmd__agents.md)
+WARN	agentsmd/agents.md@d001185:README.md#L2	short sha < 12 chars
+check-citations: 8 unique citation(s), 4 failure(s)
+exit=1 (expected 1: four deliberate failures)
+## secrets-sweep.mjs
+HIT	<tmp>/synthetic.txt	pattern:anthropic-key
+secrets-sweep: 2 file(s), 0 env value(s) checked (no --env-file: patterns only), 1 hit(s)
+exit=1 (expected 1: synthetic key-shaped string)
+secrets-sweep: 66 file(s), 4 env value(s) checked, 0 hit(s)
+exit=0 (default scope, env values loaded; expected 0)
+## budget-status.mjs
+bucket	allocation_usd	spent_usd(actual+estimate)	remaining_usd	not_measured_rows
+K4	10	0.0000	10.0000	0
+S2	15	0.0000	15.0000	0
+H1	25	0.0000	25.0000	0
+E3	40	0.0000	40.0000	0
+RESERVE	60	0.0002	59.9998	4
+TOTAL	cap 150	0.0002	149.9998	unallocated reserve 60 (floor 40; 59.9998 left)
+exit=0
+K4	10	12.0000	-2.0000	0
+TOTAL	cap 150	12.0002	137.9998	unallocated reserve 60 (floor 40; 59.9998 left)	(includes --plan preview)
+exit=1 (expected 1: K4 overdrawn)
+RESERVE	60	25.0002	34.9998	4
+TOTAL	cap 150	25.0002	124.9998	unallocated reserve 60 (floor 40; 34.9998 left)	(includes --plan preview)
+exit=1 (expected 1: reserve below the floor)
+## delta-check.mjs: see standards-baseline.txt (run with --status spec-pin --standards)

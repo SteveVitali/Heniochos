@@ -119,6 +119,14 @@ Interpretation:
 
 All paid spike legs (K4, S2, H1, E3) are therefore unblocked, subject to the Q-17 cap and the coordinator's budget check. OBS-005 is satisfied.
 
+## Q-25 — Confidentiality term-list extension
+
+Pending. Proposed by A1 (note F15, open question 1): extend the gitignored `local-only-docs/confidentiality-terms.txt` with the reviewed variant-spelling and identifier patterns held in A1's gitignored WIP. Options to present: append the reviewed list (A1's recommendation) · the operator edits the list personally · keep a second gitignored list passed via `CONF_TERMS` · no change (rely on reading review). Until answered, coordinator acceptance sweeps run the WIP candidate list in addition (OBS-006). No answer is pre-filled.
+
+## Q-26 — Free-credit accounting under the Q-17 cap
+
+Pending. Proposed by A2 (note open question 1; CONVENTIONS §9.4): does consumption of free or prepaid provider credit (for example E2B Hobby's one-time $100 usage credit) count toward the ≈ $150 cap? Until answered, the applied protocol logs such use as `estimate` at list price with the note `free-tier credit; cash 0` and counts it against the unit allocation, the conservative reading. Non-blocking. No answer is pre-filled.
+
 ## Scope-exclusion contract
 
 No exclusion is authorized. Mechanics: meta-plan §9.5.

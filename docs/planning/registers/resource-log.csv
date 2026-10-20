@@ -7,3 +7,11 @@ SETUP,sandbox_usd,,USD,not-measured,E2B one sandbox ~1.4 s wall time (2 vCPU / ~
 SETUP,inference_usd,0.00002,USD,estimate,OpenAI gpt-5-nano re-verification call: 30 total tokens,2026-10-20T19:45:43Z
 SETUP,inference_usd,0.0001,USD,estimate,Anthropic claude-haiku-5-5 re-verification call (tiny),2026-10-20T19:45:43Z
 SETUP,inference_usd,0.0000076,USD,actual,OpenRouter qwen/qwen3-coder paid verification call; API-reported cost,2026-10-20T19:45:43Z
+A1,inference_usd,,USD,not-measured,"A1 worker session; no metered usage available; no paid API calls made; blank is unknown never zero",2026-10-20T20:11:36Z
+A1,elapsed_minutes,21,minutes,estimate,"A1 worker wall time from first read (19:51:15Z) to note draft (20:11:36Z)",2026-10-20T20:11:36Z
+A4,inference_usd,,USD,not-measured,A4 worker session; no paid API or sandbox calls made; agent inference not metered (blank is unknown never zero),2026-10-20T20:03:55Z
+A3,inference_usd,,USD,not-measured,"A3 recovery worker b10eeb4c session; no metered usage visible to the worker; blank is unknown, never zero; no paid API calls made",2026-10-20T20:49:37Z
+A3,elapsed_minutes,20,,estimate,"A3 recovery session wall clock from 2026-10-20T20:30:08Z to note completion; excludes the abandoned dispatch d175e195",2026-10-20T20:49:37Z
+A2,elapsed_minutes,26,,actual,Abandoned dispatch 0a74ec65 (2026-10-20T19:49:58Z to 20:16:04Z per dispatch.csv); drafts re-verified or redone by the recovery,2026-10-20T21:00:27Z
+A2,elapsed_minutes,31,,actual,Recovery dispatch cd06fda2 (2026-10-20T20:28:30Z to note completion),2026-10-20T21:00:27Z
+A2,inference_usd,,USD,not-measured,Agent sessions for A2 (abandoned and recovery); no metered usage available; no paid API calls were made by A2; blank is unknown never zero,2026-10-20T21:00:27Z

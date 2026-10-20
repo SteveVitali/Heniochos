@@ -4,10 +4,10 @@
 
 | id | title | wave | level | kind | owner | depends on | decisions | spike $ | status |
 |---|---|---|---|---|---|---|---|---|---|
-| A1 | Inventory inputs and atomize obligations | 0 | 0 | research | P | — | — | — | open |
-| A2 | Establish evidence, code-audit and spike protocols | 0 | 0 | research | A | — | — | — | open |
-| A3 | Seed the ontology, plane model and part map | 0 | 0 | design | A | — | — | — | open |
-| A4 | Recover lessons from prior programs | 0 | 0 | research | R | — | — | — | open |
+| A1 | Inventory inputs and atomize obligations | 0 | 0 | research | P | — | — | — | done |
+| A2 | Establish evidence, code-audit and spike protocols | 0 | 0 | research | A | — | — | — | done |
+| A3 | Seed the ontology, plane model and part map | 0 | 0 | design | A | — | — | — | done |
+| A4 | Recover lessons from prior programs | 0 | 0 | research | R | — | — | — | done |
 | P1 | Audit Mastra and VoltAgent (TS platform incumbents) | 1 | 1 | research | R | A2 | — | — | open |
 | P2 | Audit DeepSeek Harness and the Cordis runtime | 1 | 1 | research | R | A2 | — | — | open |
 | P3 | Audit pi and OpenClaw (embeddable TS loop and gateway) | 1 | 1 | research | R | A2 | — | — | open |
@@ -89,7 +89,7 @@
 - **Output:** `docs/research/A1_inputs_and_obligations.md` · **REQ family:** `REQ-SCOPE-n`
 - **Depends on:** —
 - **Required decisions:** —
-- **Outline obligations:** OL-011, OL-015, OL-016, OL-019, OL-020
+- **Outline obligations:** OL-011, OL-015, OL-016, OL-019, OL-020, OL-074, OL-075
 
 **Questions**
 - Which inputs exist (brief, landscape v0.2, decisions, local-only corpus: HarnessHarness docs 1-3/spec/ledger/ADRs, coding-agent-harness-study, prior meta-plan programs), what is each one's authority, and what is missing?
@@ -121,7 +121,7 @@
 - **Output:** `docs/research/A2_evidence_audit_spike_protocols.md` · **REQ family:** `REQ-SCOPE-n`
 - **Depends on:** —
 - **Required decisions:** —
-- **Outline obligations:** OL-013, OL-021, OL-053, OL-055
+- **Outline obligations:** OL-013, OL-021, OL-053, OL-055, OL-062, OL-079, OL-080, OL-096, OL-098, OL-101, OL-102, OL-103
 
 **Questions**
 - What is the vertical-slice code-audit protocol (slices, what each records, repo@SHA pinning, path:line citation form, time-boxing)?
@@ -181,7 +181,7 @@
 - **Output:** `docs/research/A4_prior_program_lessons.md` · **REQ family:** `REQ-SCOPE-n`
 - **Depends on:** —
 - **Required decisions:** —
-- **Outline obligations:** OL-014, OL-018, OL-025, OL-055
+- **Outline obligations:** OL-014, OL-018, OL-025, OL-055, OL-069, OL-070, OL-071, OL-072, OL-087
 
 **Questions**
 - What did HarnessHarness specify and build (kernel, hh-embed boundary, ledger, reference monitor, lab tier, participant ABI, cross-implementation replay), what worked, and why did it stay at fixture-verified?
@@ -213,7 +213,7 @@
 - **Output:** `docs/research/P1_mastra_voltagent.md` · **REQ family:** `REQ-POS-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-002, OL-013, OL-037
+- **Outline obligations:** OL-002, OL-013, OL-037, OL-061
 
 **Questions**
 - How does it implement each standard vertical slice, and what does that imply for Heniochos parts?
@@ -243,7 +243,7 @@
 - **Output:** `docs/research/P2_deepseek_harness_cordis.md` · **REQ family:** `REQ-POS-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-001, OL-013, OL-036
+- **Outline obligations:** OL-001, OL-013, OL-036, OL-060
 
 **Questions**
 - How does it implement each standard vertical slice, and what does that imply for Heniochos parts?
@@ -271,7 +271,7 @@
 - **Output:** `docs/research/P3_pi_openclaw.md` · **REQ family:** `REQ-POS-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-001, OL-013, OL-036
+- **Outline obligations:** OL-001, OL-013, OL-036, OL-060
 
 **Questions**
 - How does it implement each standard vertical slice, and what does that imply for Heniochos parts?
@@ -301,7 +301,7 @@
 - **Output:** `docs/research/P4_opencode_kilo_qwen_gemini.md` · **REQ family:** `REQ-POS-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-001, OL-013
+- **Outline obligations:** OL-001, OL-013, OL-060
 
 **Questions**
 - How does it implement each standard vertical slice, and what does that imply for Heniochos parts?
@@ -331,7 +331,7 @@
 - **Output:** `docs/research/P5_batteries_harness_libraries.md` · **REQ family:** `REQ-POS-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-001, OL-002, OL-013, OL-034, OL-036
+- **Outline obligations:** OL-001, OL-002, OL-013, OL-034, OL-036, OL-060, OL-061
 
 **Questions**
 - How does it implement each standard vertical slice, and what does that imply for Heniochos parts?
@@ -360,7 +360,7 @@
 - **Output:** `docs/research/P6_vendor_harness_sdks.md` · **REQ family:** `REQ-POS-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-001, OL-013, OL-033, OL-040
+- **Outline obligations:** OL-001, OL-013, OL-033, OL-040, OL-060
 
 **Questions**
 - How does it implement each standard vertical slice, and what does that imply for Heniochos parts?
@@ -418,7 +418,7 @@
 - **Output:** `docs/research/P8_meta_harnesses.md` · **REQ family:** `REQ-POS-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-001, OL-002, OL-013, OL-033
+- **Outline obligations:** OL-001, OL-002, OL-013, OL-033, OL-060, OL-061
 
 **Questions**
 - How does it implement each standard vertical slice, and what does that imply for Heniochos parts?
@@ -447,7 +447,7 @@
 - **Output:** `docs/research/P9_learning_loop_harnesses.md` · **REQ family:** `REQ-POS-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-001, OL-013, OL-045
+- **Outline obligations:** OL-001, OL-013, OL-045, OL-060
 
 **Questions**
 - How does it implement each standard vertical slice, and what does that imply for Heniochos parts?
@@ -475,7 +475,7 @@
 - **Output:** `docs/research/P10_orchestration_platform_screen.md` · **REQ family:** `REQ-POS-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-002, OL-050
+- **Outline obligations:** OL-002, OL-050, OL-061, OL-106, OL-107
 
 **Questions**
 - For LangGraph, CrewAI, LlamaIndex, Haystack, MAF Workflows, Google ADK 2.0, Strands TS, Inkeep, Dify, Botpress ADK, Onyx and Typesense: what does each own, and does Heniochos compete, integrate or ignore?
@@ -502,7 +502,7 @@
 - **Output:** `docs/research/P11_eleven_system_study.md` · **REQ family:** `REQ-POS-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-001, OL-013, OL-036
+- **Outline obligations:** OL-001, OL-013, OL-036, OL-060, OL-070
 
 **Questions**
 - What are the study's 13 cross-cutting observations, 29 design patterns, 18 recommendations and 90-line minimum-viable-harness scaffold?
@@ -527,7 +527,7 @@
 - **Output:** `docs/research/P12_positioning_and_g1_readout.md` · **REQ family:** `REQ-POS-n`
 - **Depends on:** A1, A3, A4, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11
 - **Required decisions:** —
-- **Outline obligations:** OL-001, OL-002, OL-003, OL-011, OL-025, OL-037, OL-050, OL-051
+- **Outline obligations:** OL-001, OL-002, OL-003, OL-011, OL-025, OL-037, OL-050, OL-051, OL-060, OL-061, OL-062, OL-075, OL-077, OL-081, OL-082, OL-084, OL-090, OL-092, OL-093, OL-104, OL-106, OL-108, OL-128
 
 **Questions**
 - Given wave-1 evidence, do the Q-1, Q-2, Q-4, Q-10, Q-12 and Q-13 hypotheses hold? What evidence would change them?
@@ -549,7 +549,7 @@
 - **Output:** `docs/design/K1_loop_control_envelope.md` · **REQ family:** `REQ-KRN-n`
 - **Depends on:** A3, P3, P5, P6, P11, P12
 - **Required decisions:** Q-21
-- **Outline obligations:** OL-005, OL-054, OL-055
+- **Outline obligations:** OL-005, OL-054, OL-055, OL-111, OL-118
 
 **Questions**
 - What is the minimal kernel loop contract (inputs, event stream, termination, typed exits), and how does it stay optional under the library-of-parts decision?
@@ -571,7 +571,7 @@
 - **Output:** `docs/design/K2_context_compaction.md` · **REQ family:** `REQ-KRN-n`
 - **Depends on:** A3, P3, P4, P5, K1
 - **Required decisions:** —
-- **Outline obligations:** OL-005, OL-043, OL-055
+- **Outline obligations:** OL-005, OL-043, OL-055, OL-115, OL-117
 
 **Questions**
 - How does provenance-aware context assembly work (stable → context → volatile tiers, prompt-cache layout, AGENTS.md/skills injection)?
@@ -592,7 +592,7 @@
 - **Output:** `docs/design/K3_tools_aci.md` · **REQ family:** `REQ-KRN-n`
 - **Depends on:** A3, P4, P6, P11, K1
 - **Required decisions:** —
-- **Outline obligations:** OL-005, OL-053, OL-055
+- **Outline obligations:** OL-005, OL-053, OL-055, OL-096, OL-116
 
 **Questions**
 - What does the tool registry hold (schema, cost/risk/permission/observability metadata, idempotency class)?
@@ -612,7 +612,7 @@
 - **Output:** `docs/design/K4_model_plane.md` · **REQ family:** `REQ-KRN-n`
 - **Depends on:** A2, A3, P3, P5, P7
 - **Required decisions:** —
-- **Outline obligations:** OL-005, OL-034, OL-055
+- **Outline obligations:** OL-005, OL-034, OL-055, OL-126
 - **Spike:** allowed · budget 10 USD · Tiny prompts only; three providers; record token and cost fields as returned.
 
 **Questions**
@@ -635,7 +635,7 @@
 - **Output:** `docs/design/K5_instructions_skills_memory.md` · **REQ family:** `REQ-KRN-n`
 - **Depends on:** A3, P3, P9, K1
 - **Required decisions:** —
-- **Outline obligations:** OL-005, OL-053
+- **Outline obligations:** OL-005, OL-053, OL-102, OL-107, OL-117, OL-127
 
 **Questions**
 - What are the semantics of AGENTS.md (nesting, precedence) and Agent Skills (progressive disclosure, triggers, scripts), and how do they interoperate with Claude/Codex/pi conventions?
@@ -676,7 +676,7 @@
 - **Output:** `docs/design/K7_composition_definitions.md` · **REQ family:** `REQ-KRN-n`
 - **Depends on:** A3, P2, P3, P5, P8, P12
 - **Required decisions:** Q-21
-- **Outline obligations:** OL-004, OL-024, OL-032, OL-036
+- **Outline obligations:** OL-004, OL-024, OL-032, OL-036, OL-093, OL-106, OL-114
 
 **Questions**
 - How do parts compose: capabilities (Pydantic), plugins (Cordis), extensions (pi), middleware (MAF), or a combination? Which mechanism best supports standalone adoption and swap-for-measurement?
@@ -721,7 +721,7 @@
 - **Output:** `docs/design/R2_ledger_design.md` · **REQ family:** `REQ-RUN-n`
 - **Depends on:** R1, A3, K1, L1
 - **Required decisions:** —
-- **Outline obligations:** OL-009, OL-030, OL-046, OL-054
+- **Outline obligations:** OL-009, OL-030, OL-046, OL-054, OL-110, OL-119, OL-121, OL-125
 - **Spike:** allowed · budget 0 USD · Local-only benchmark; no paid calls.
 
 **Questions**
@@ -745,7 +745,7 @@
 - **Output:** `docs/design/R3_effect_transaction_model.md` · **REQ family:** `REQ-RUN-n`
 - **Depends on:** R1, K3, A4
 - **Required decisions:** —
-- **Outline obligations:** OL-009, OL-055
+- **Outline obligations:** OL-009, OL-055, OL-112, OL-119
 
 **Questions**
 - How does the intent → prepared → commit → observed lifecycle apply to tool effects, and which effect classes exist (pure, idempotent, compensable, irreversible)?
@@ -764,7 +764,7 @@
 - **Output:** `docs/design/R4_recovery_fork_replay.md` · **REQ family:** `REQ-RUN-n`
 - **Depends on:** R1, R3, K2
 - **Required decisions:** —
-- **Outline obligations:** OL-009, OL-030
+- **Outline obligations:** OL-009, OL-030, OL-112, OL-115
 
 **Questions**
 - How do crash recovery and resume work from the ledger?
@@ -802,7 +802,7 @@
 - **Output:** `docs/research/R6_durable_engine_adapters.md` · **REQ family:** `REQ-RUN-n`
 - **Depends on:** R1, R3, P7
 - **Required decisions:** —
-- **Outline obligations:** OL-009, OL-025
+- **Outline obligations:** OL-009, OL-025, OL-088, OL-110
 
 **Questions**
 - For Temporal, DBOS, Restate, Inngest, Vercel Workflow and Cloudflare: licence compatibility with Apache-2.0 embedding, embedding model, how our effect semantics map, and operational burden?
@@ -820,7 +820,7 @@
 - **Output:** `docs/research/S1_local_sandbox.md` · **REQ family:** `REQ-SEC-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-008, OL-031, OL-040, OL-025
+- **Outline obligations:** OL-008, OL-025, OL-031, OL-040, OL-083, OL-121, OL-124
 - **Spike:** allowed · budget 0 USD · Local only.
 
 **Questions**
@@ -848,7 +848,7 @@
 - **Output:** `docs/design/S2_remote_sandbox_manifest.md` · **REQ family:** `REQ-SEC-n`
 - **Depends on:** S1, P6, P8, A2
 - **Required decisions:** —
-- **Outline obligations:** OL-008, OL-031
+- **Outline obligations:** OL-008, OL-031, OL-110
 - **Spike:** allowed · budget 15 USD · Free tiers first; no paid plan purchase.
 
 **Questions**
@@ -906,7 +906,7 @@
 - **Output:** `docs/design/S5_injection_ifc.md` · **REQ family:** `REQ-SEC-n`
 - **Depends on:** S3, S4, K3
 - **Required decisions:** —
-- **Outline obligations:** OL-042, OL-031
+- **Outline obligations:** OL-031, OL-042
 
 **Questions**
 - What is the threat model (indirect injection via fetched content, tool output and repo files; exfiltration; tool misuse)?
@@ -979,7 +979,7 @@
 - **Output:** `docs/design/W2_workflows_graphs.md` · **REQ family:** `REQ-ORC-n`
 - **Depends on:** K1, P1, P7, P10, R3
 - **Required decisions:** —
-- **Outline obligations:** OL-010, OL-055
+- **Outline obligations:** OL-010, OL-055, OL-111
 
 **Questions**
 - Which workflow model fits (typed step graphs, suspend/resume, branches/loops, human steps), informed by LangGraph, Mastra, ADK 2.0, MAF and Flows?
@@ -998,7 +998,7 @@
 - **Output:** `docs/design/W3_fleets.md` · **REQ family:** `REQ-ORC-n`
 - **Depends on:** W1, R5, P8
 - **Required decisions:** —
-- **Outline obligations:** OL-010
+- **Outline obligations:** OL-010, OL-111
 
 **Questions**
 - How do issue → workspace → PR fleets work (Symphony, Helix, Omnigent, cloud agents): admission, concurrency, cost windows, reconciliation?
@@ -1016,7 +1016,7 @@
 - **Output:** `docs/design/W4_multi_agent_coordination.md` · **REQ family:** `REQ-ORC-n`
 - **Depends on:** W1, W2
 - **Required decisions:** —
-- **Outline obligations:** OL-010
+- **Outline obligations:** OL-010, OL-100
 
 **Questions**
 - How are shared-state ownership, merge/conflict resolution, belief reconciliation and failure containment handled across agents?
@@ -1034,7 +1034,7 @@
 - **Output:** `docs/design/H1_participant_abi.md` · **REQ family:** `REQ-HST-n`
 - **Depends on:** P6, P8, R1, S1, P12
 - **Required decisions:** Q-21
-- **Outline obligations:** OL-033, OL-044, OL-025
+- **Outline obligations:** OL-025, OL-033, OL-044, OL-090, OL-098
 - **Spike:** allowed · budget 25 USD · Toy task; cap each participant run; record usage as reported.
 
 **Questions**
@@ -1056,7 +1056,7 @@
 - **Output:** `docs/design/H2_being_hosted.md` · **REQ family:** `REQ-HST-n`
 - **Depends on:** P4, P6, K1
 - **Required decisions:** —
-- **Outline obligations:** OL-053
+- **Outline obligations:** OL-053, OL-060, OL-097, OL-099, OL-100, OL-109, OL-123
 
 **Questions**
 - How does Heniochos act as an ACP v2 agent (session/resume, replay, plans, permissions) and get distributed via the ACP Registry (Zed, JetBrains)?
@@ -1074,7 +1074,7 @@
 - **Output:** `docs/design/H3_participant_governance.md` · **REQ family:** `REQ-HST-n`
 - **Depends on:** H1, S3, E2
 - **Required decisions:** —
-- **Outline obligations:** OL-033, OL-044
+- **Outline obligations:** OL-033, OL-044, OL-118
 
 **Questions**
 - Which policies are enforceable from outside a black-box harness (sandbox, egress, budget, time), and which are not?
@@ -1092,7 +1092,7 @@
 - **Output:** `docs/design/T1_otel_mapping.md` · **REQ family:** `REQ-OBS-n`
 - **Depends on:** R1, R2, A2
 - **Required decisions:** —
-- **Outline obligations:** OL-006, OL-030, OL-053, OL-025
+- **Outline obligations:** OL-006, OL-025, OL-030, OL-053, OL-065, OL-089, OL-103, OL-125
 - **Spike:** allowed · budget 0 USD · Local Docker backends only.
 
 **Questions**
@@ -1114,7 +1114,7 @@
 - **Output:** `docs/design/T2_trace_viewer.md` · **REQ family:** `REQ-OBS-n`
 - **Depends on:** T1, R4, P1
 - **Required decisions:** —
-- **Outline obligations:** OL-006
+- **Outline obligations:** OL-006, OL-065
 
 **Questions**
 - What do developers need from a local viewer (tree, timeline, diff two runs, fork/replay from a step, cost overlays), judged against Mastra Studio, VoltOps, Langfuse, Phoenix and LangSmith?
@@ -1132,7 +1132,7 @@
 - **Output:** `docs/design/T3_accounting_budgets.md` · **REQ family:** `REQ-OBS-n`
 - **Depends on:** K4, R2
 - **Required decisions:** —
-- **Outline obligations:** OL-006
+- **Outline obligations:** OL-006, OL-066, OL-118
 
 **Questions**
 - What is the unified resource-economics model (tokens incl. cache classes, model calls, wall-clock, sandbox minutes, network, fan-out, approvals)?
@@ -1150,7 +1150,7 @@
 - **Output:** `docs/research/E1_eval_primitives.md` · **REQ family:** `REQ-EVAL-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-007
+- **Outline obligations:** OL-007, OL-067
 
 **Questions**
 - How do Mastra scorers, promptfoo, inspect_ai, Braintrust autoevals, pydantic-evals, LangSmith, Harbor verifiers and verifiers/OpenEnv define datasets, scorers (LLM-judge, code, classifier), oracles and live scoring?
@@ -1168,7 +1168,7 @@
 - **Output:** `docs/design/E2_experiment_engine.md` · **REQ family:** `REQ-EVAL-n`
 - **Depends on:** E1, K7, A4
 - **Required decisions:** —
-- **Outline obligations:** OL-007, OL-032, OL-044, OL-045, OL-055
+- **Outline obligations:** OL-007, OL-032, OL-044, OL-045, OL-055, OL-068, OL-113, OL-114
 
 **Questions**
 - How do factorial experiments over model × harness configuration × environment × budget × seed get specified, expanded, scheduled and budgeted?
@@ -1187,7 +1187,7 @@
 - **Output:** `docs/design/E3_benchmark_interop.md` · **REQ family:** `REQ-EVAL-n`
 - **Depends on:** E1, L1, A2
 - **Required decisions:** —
-- **Outline obligations:** OL-007, OL-044, OL-025
+- **Outline obligations:** OL-007, OL-025, OL-044, OL-060, OL-067, OL-083, OL-104, OL-105, OL-124
 - **Spike:** allowed · budget 40 USD · 1-3 tasks, low concurrency, local Docker preferred.
 
 **Questions**
@@ -1208,7 +1208,7 @@
 - **Output:** `docs/design/E4_bundles_integrity.md` · **REQ family:** `REQ-EVAL-n`
 - **Depends on:** E2, R2, S1
 - **Required decisions:** —
-- **Outline obligations:** OL-007
+- **Outline obligations:** OL-007, OL-067
 
 **Questions**
 - What does a reproducible bundle contain (model snapshot, harness/component identities, profile, tools, skills, environment image, policies, budgets, grader, data, traces)?
@@ -1226,7 +1226,7 @@
 - **Output:** `docs/design/E5_production_dataset_loop.md` · **REQ family:** `REQ-EVAL-n`
 - **Depends on:** E1, E2, R2, T1
 - **Required decisions:** —
-- **Outline obligations:** OL-007, OL-030
+- **Outline obligations:** OL-007, OL-030, OL-067, OL-125
 
 **Questions**
 - How do traces become dataset items (curation, corrected outputs, labels), regression suites and CI gates?
@@ -1244,7 +1244,7 @@
 - **Output:** `docs/design/I1_promotion_pipeline.md` · **REQ family:** `REQ-IMP-n`
 - **Depends on:** E2, K7, A4
 - **Required decisions:** —
-- **Outline obligations:** OL-007, OL-045
+- **Outline obligations:** OL-007, OL-045, OL-068, OL-113
 
 **Questions**
 - What are the stages (proposal → failure hypothesis → counterexamples → matched-budget eval → holdout → security-invariant check → canary → rollout → retirement)?
@@ -1262,7 +1262,7 @@
 - **Output:** `docs/design/I2_optimizers_learning.md` · **REQ family:** `REQ-IMP-n`
 - **Depends on:** I1, P9, E1
 - **Required decisions:** —
-- **Outline obligations:** OL-007, OL-045
+- **Outline obligations:** OL-007, OL-045, OL-061, OL-068, OL-124
 
 **Questions**
 - How do GEPA/DSPy Flex-style optimizers, Hermes/Letta self-improvement loops and meta-harness loops plug in as proposers?
@@ -1298,7 +1298,7 @@
 - **Output:** `docs/design/U1_sdk_packages.md` · **REQ family:** `REQ-DX-n`
 - **Depends on:** K7, A3, P1, P3, P5, L1
 - **Required decisions:** Q-21
-- **Outline obligations:** OL-004, OL-024, OL-036
+- **Outline obligations:** OL-004, OL-024, OL-036, OL-063, OL-120
 
 **Questions**
 - What are the package boundaries and names, the dependency direction between parts, and the public API conventions (schemas: zod vs TypeBox vs other; errors; cancellation via AbortSignal; streams; Effect-TS or plain promises)?
@@ -1316,7 +1316,7 @@
 - **Output:** `docs/design/U2_reference_agent_cli.md` · **REQ family:** `REQ-DX-n`
 - **Depends on:** K1, P3, P4, P6, U1
 - **Required decisions:** Q-21
-- **Outline obligations:** OL-005, OL-012
+- **Outline obligations:** OL-005, OL-012, OL-084, OL-099, OL-123
 
 **Questions**
 - What should the reference agent's interactive UX, headless/CI contract and ACP mode look like, judged against Claude Code, Codex, opencode, pi and Kilo?
@@ -1334,7 +1334,7 @@
 - **Output:** `docs/design/U3_web_app.md` · **REQ family:** `REQ-DX-n`
 - **Depends on:** T2, U4, P1
 - **Required decisions:** —
-- **Outline obligations:** OL-006, OL-053
+- **Outline obligations:** OL-006, OL-053, OL-066, OL-101, OL-123
 
 **Questions**
 - Which surfaces does the local web app need (runs, traces, experiments, approvals, policies, participants)?
@@ -1352,7 +1352,7 @@
 - **Output:** `docs/design/U4_server_api.md` · **REQ family:** `REQ-DX-n`
 - **Depends on:** K1, R2, P6, P3
 - **Required decisions:** —
-- **Outline obligations:** OL-053
+- **Outline obligations:** OL-053, OL-120, OL-123
 
 **Questions**
 - What does the self-host server API look like (JSON-RPC over stdio/WebSocket, HTTP+SSE), informed by the Codex app-server and the OpenClaw gateway?
@@ -1388,7 +1388,7 @@
 - **Output:** `docs/design/U6_docs_onboarding.md` · **REQ family:** `REQ-DX-n`
 - **Depends on:** U1, U2
 - **Required decisions:** —
-- **Outline obligations:** OL-004
+- **Outline obligations:** OL-004, OL-064, OL-127
 
 **Questions**
 - What documentation strategy serves humans and agents (llms.txt, agent skills for using Heniochos, per-part guides, conformance tests as docs)?
@@ -1406,7 +1406,7 @@
 - **Output:** `docs/research/L1_ts_runtime_toolchain.md` · **REQ family:** `REQ-PLAT-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-012, OL-025
+- **Outline obligations:** OL-012, OL-025, OL-063, OL-083, OL-121, OL-124
 - **Spike:** allowed · budget 0 USD · Local only.
 
 **Questions**
@@ -1426,7 +1426,7 @@
 - **Output:** `docs/design/L2_python_interop.md` · **REQ family:** `REQ-PLAT-n`
 - **Depends on:** E3, L1
 - **Required decisions:** —
-- **Outline obligations:** OL-012, OL-025
+- **Outline obligations:** OL-012, OL-025, OL-083, OL-121, OL-124
 
 **Questions**
 - Which Python ecosystems must Heniochos interoperate with (Harbor, inspect, DSPy/GEPA, verifiers, OpenHands), and through what boundary?
@@ -1444,7 +1444,7 @@
 - **Output:** `docs/design/L3_dependency_policy.md` · **REQ family:** `REQ-PLAT-n`
 - **Depends on:** A2, R6, S6
 - **Required decisions:** —
-- **Outline obligations:** OL-025
+- **Outline obligations:** OL-025, OL-086
 
 **Questions**
 - What licence allowlist applies for core vs optional adapters (Apache/MIT/BSD/ISC; treatment of BSL, SSPL, ELv2, proprietary CLIs)?
@@ -1462,7 +1462,7 @@
 - **Output:** `docs/research/L4_licence_governance_naming.md` · **REQ family:** `REQ-PLAT-n`
 - **Depends on:** P12, L3
 - **Required decisions:** —
-- **Outline obligations:** OL-025
+- **Outline obligations:** OL-025, OL-063, OL-091, OL-095
 
 **Questions**
 - Does Apache-2.0 hold (Q-11)? Which contribution model (DCO/CLA), security policy and governance apply?
@@ -1481,7 +1481,7 @@
 - **Output:** `docs/design/L5_deployment_topologies.md` · **REQ family:** `REQ-PLAT-n`
 - **Depends on:** L1, R2, S2, U4
 - **Required decisions:** —
-- **Outline obligations:** OL-025
+- **Outline obligations:** OL-025, OL-085, OL-108, OL-126
 
 **Questions**
 - Which topologies ship in spec 1 (local-first single binary, self-host team server), and which come later (cloud templates)? Does Q-5 hold?
@@ -1499,7 +1499,7 @@
 - **Output:** `docs/design/L6_identity_auth.md` · **REQ family:** `REQ-PLAT-n`
 - **Depends on:** L5, S4, U4
 - **Required decisions:** —
-- **Outline obligations:** OL-025
+- **Outline obligations:** OL-025, OL-094, OL-125
 
 **Questions**
 - What identity model covers single-user and team-local use (tokens, device pairing, MCP OAuth) while leaving room for enterprise SSO/RBAC later (Q-14)?
@@ -1516,7 +1516,7 @@
 - **Output:** `docs/design/L7_test_strategy_ci.md` · **REQ family:** `REQ-PLAT-n`
 - **Depends on:** K7, R2, E3, L1, K4
 - **Required decisions:** —
-- **Outline obligations:** OL-017, OL-023, OL-055
+- **Outline obligations:** OL-017, OL-023, OL-055, OL-073, OL-079, OL-080, OL-114, OL-120
 
 **Questions**
 - How is Heniochos itself verified at each acceptance layer (engineered → fixture-verified → live-executed → public): unit and property tests, per-part conformance suites (the standalone-adoption test from K7), golden ledger traces, and record/replay model fixtures?
@@ -1557,7 +1557,7 @@
 - **Output:** `docs/design/X2_scenario_walks.md` · **REQ family:** `REQ-ARCH-n`
 - **Depends on:** X1
 - **Required decisions:** —
-- **Outline obligations:** OL-003, OL-046
+- **Outline obligations:** OL-003, OL-046, OL-064
 
 **Questions**
 - Walk each scenario across the parts and record contract gaps:
@@ -1575,7 +1575,7 @@
 - **Output:** `docs/design/X3_architecture_and_g2_readout.md` · **REQ family:** `REQ-ARCH-n`
 - **Depends on:** X1, X2, P12
 - **Required decisions:** —
-- **Outline obligations:** OL-003, OL-004, OL-011, OL-012, OL-024, OL-030, OL-046, OL-051, OL-054
+- **Outline obligations:** OL-003, OL-004, OL-011, OL-012, OL-024, OL-030, OL-046, OL-051, OL-054, OL-064, OL-077, OL-083, OL-088, OL-089, OL-110, OL-121, OL-128
 
 **Questions**
 - What is the converged architecture (part map, contracts, package graph, data flows)? What rulings resolve the conflicts between notes?
@@ -1597,7 +1597,7 @@
 - **Output:** `docs/design/X4_tier_ladder_live_core.md` · **REQ family:** `REQ-ARCH-n`
 - **Depends on:** X3
 - **Required decisions:** Q-22
-- **Outline obligations:** OL-017, OL-023, OL-050, OL-055
+- **Outline obligations:** OL-017, OL-023, OL-050, OL-055, OL-122
 
 **Questions**
 - How does every requirement family map to tiers C0 to C4 with an acyclic dependency DAG?
@@ -1617,7 +1617,7 @@
 - **Output:** `docs/research/X5_risks_landscape_delta.md` · **REQ family:** `REQ-ARCH-n`
 - **Depends on:** X3
 - **Required decisions:** Q-22
-- **Outline obligations:** OL-037, OL-052, OL-053
+- **Outline obligations:** OL-037, OL-052, OL-053, OL-062, OL-075
 
 **Questions**
 - What changed in the landscape since wave 1 (releases, standards revisions, acquisitions), and does it alter positioning or contracts?
@@ -1635,7 +1635,7 @@
 - **Output:** `docs/2_canonical_spec.md`
 - **Depends on:** A1, A2, A3, A4, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, K1, K2, K3, K4, K5, K6, K7, R1, R2, R3, R4, R5, R6, S1, S2, S3, S4, S5, S6, S7, W1, W2, W3, W4, H1, H2, H3, T1, T2, T3, E1, E2, E3, E4, E5, I1, I2, I3, U1, U2, U3, U4, U5, U6, L1, L2, L3, L4, L5, L6, L7, X1, X2, X3, X4, X5
 - **Required decisions:** Q-21, Q-22
-- **Outline obligations:** OL-016, OL-017, OL-023, OL-024
+- **Outline obligations:** OL-016, OL-017, OL-023, OL-024, OL-076
 
 **Questions**
 - Assemble docs/2_canonical_spec.md from accepted notes, decisions and validated exclusions, following synthesize-spec mode=synthesize and the readiness checklist in the meta-plan.
@@ -1653,7 +1653,7 @@
 - **Output:** `docs/planning/reviews/O2_reviews.md`
 - **Depends on:** O1
 - **Required decisions:** —
-- **Outline obligations:** OL-016
+- **Outline obligations:** OL-016, OL-072
 
 **Questions**
 - Run lens reviews in fresh contexts (architecture coherence, security, DX/API, evaluation science, MVP realism/scope, competitive positioning, confidentiality) given the brief, the notes, the ledger and the draft, without the authoring history.
@@ -1687,7 +1687,7 @@
 - **Output:** `docs/planning/READINESS_REPORT.md`
 - **Depends on:** O3
 - **Required decisions:** —
-- **Outline obligations:** OL-015, OL-016, OL-017, OL-020, OL-021, OL-023
+- **Outline obligations:** OL-015, OL-016, OL-017, OL-020, OL-021, OL-022, OL-023, OL-072, OL-075, OL-076, OL-078, OL-080
 
 **Questions**
 - Audit the spec against the meta-plan §11 readiness checklist, including confidentiality and live-verified-core requirements.
@@ -1704,7 +1704,7 @@
 - **Output:** `docs/planning/DECISIONS.md`
 - **Depends on:** O4
 - **Required decisions:** —
-- **Outline obligations:** OL-019, OL-025
+- **Outline obligations:** OL-019, OL-025, OL-077, OL-078, OL-081, OL-082, OL-083, OL-084, OL-085, OL-086, OL-087, OL-088, OL-089, OL-090, OL-091, OL-092, OL-093, OL-094, OL-095
 
 **Questions**
 - Present the reviewed packet, the remaining Q rows (including final confirmation of the Q-1 to Q-15 hypotheses) and deferred findings for operator ratification (Q-23).
@@ -1721,7 +1721,7 @@
 - **Output:** `docs/decomposition-prompt.md`
 - **Depends on:** O5
 - **Required decisions:** Q-23
-- **Outline obligations:** OL-017
+- **Outline obligations:** OL-017, OL-073, OL-079
 
 **Questions**
 - Write and verify docs/decomposition-prompt.md (exact decompose-spec invocation, binding constraints, req_id_pattern, invariants, tier/round structure, acceptance layers), then freeze the ledger.

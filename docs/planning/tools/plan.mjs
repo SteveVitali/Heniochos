@@ -132,7 +132,7 @@ function check() {
     if (!byId.has(d.unit_id)) V.push(`dispatch: unknown unit ${d.unit_id}`);
     if (d.req_family && d.req_first) {
       const a = +d.req_first, b = +d.req_last;
-      for (const [x, y, who] of fam[d.req_family] ?? []) if (a <= y && x <= b) V.push(`dispatch: REQ-${d.req_family} range ${a}-${b} (${d.unit_id}) overlaps ${x}-${y} (${who})`);
+      for (const [x, y, who] of fam[d.req_family] ?? []) if (who !== d.unit_id && a <= y && x <= b) V.push(`dispatch: REQ-${d.req_family} range ${a}-${b} (${d.unit_id}) overlaps ${x}-${y} (${who})`);
       (fam[d.req_family] ??= []).push([a, b, d.unit_id]);
     }
   }

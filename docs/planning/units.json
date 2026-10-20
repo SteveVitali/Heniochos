@@ -17,7 +17,9 @@
     "OL-015",
     "OL-016",
     "OL-019",
-    "OL-020"
+    "OL-020",
+    "OL-074",
+    "OL-075"
    ],
    "questions": [
     "Which inputs exist (brief, landscape v0.2, decisions, local-only corpus: HarnessHarness docs 1-3/spec/ledger/ADRs, coding-agent-harness-study, prior meta-plan programs), what is each one's authority, and what is missing?",
@@ -59,7 +61,15 @@
     "OL-013",
     "OL-021",
     "OL-053",
-    "OL-055"
+    "OL-055",
+    "OL-062",
+    "OL-079",
+    "OL-080",
+    "OL-096",
+    "OL-098",
+    "OL-101",
+    "OL-102",
+    "OL-103"
    ],
    "questions": [
     "What is the vertical-slice code-audit protocol (slices, what each records, repo@SHA pinning, path:line citation form, time-boxing)?",
@@ -139,7 +149,12 @@
     "OL-014",
     "OL-018",
     "OL-025",
-    "OL-055"
+    "OL-055",
+    "OL-069",
+    "OL-070",
+    "OL-071",
+    "OL-072",
+    "OL-087"
    ],
    "questions": [
     "What did HarnessHarness specify and build (kernel, hh-embed boundary, ledger, reference monitor, lab tier, participant ABI, cross-implementation replay), what worked, and why did it stay at fixture-verified?",
@@ -182,7 +197,8 @@
    "outline_ids": [
     "OL-002",
     "OL-013",
-    "OL-037"
+    "OL-037",
+    "OL-061"
    ],
    "questions": [
     "How does it implement each standard vertical slice, and what does that imply for Heniochos parts?",
@@ -223,7 +239,8 @@
    "outline_ids": [
     "OL-001",
     "OL-013",
-    "OL-036"
+    "OL-036",
+    "OL-060"
    ],
    "questions": [
     "How does it implement each standard vertical slice, and what does that imply for Heniochos parts?",
@@ -262,7 +279,8 @@
    "outline_ids": [
     "OL-001",
     "OL-013",
-    "OL-036"
+    "OL-036",
+    "OL-060"
    ],
    "questions": [
     "How does it implement each standard vertical slice, and what does that imply for Heniochos parts?",
@@ -302,7 +320,8 @@
    "required_decisions": [],
    "outline_ids": [
     "OL-001",
-    "OL-013"
+    "OL-013",
+    "OL-060"
    ],
    "questions": [
     "How does it implement each standard vertical slice, and what does that imply for Heniochos parts?",
@@ -345,7 +364,9 @@
     "OL-002",
     "OL-013",
     "OL-034",
-    "OL-036"
+    "OL-036",
+    "OL-060",
+    "OL-061"
    ],
    "questions": [
     "How does it implement each standard vertical slice, and what does that imply for Heniochos parts?",
@@ -386,7 +407,8 @@
     "OL-001",
     "OL-013",
     "OL-033",
-    "OL-040"
+    "OL-040",
+    "OL-060"
    ],
    "questions": [
     "How does it implement each standard vertical slice, and what does that imply for Heniochos parts?",
@@ -467,7 +489,9 @@
     "OL-001",
     "OL-002",
     "OL-013",
-    "OL-033"
+    "OL-033",
+    "OL-060",
+    "OL-061"
    ],
    "questions": [
     "How does it implement each standard vertical slice, and what does that imply for Heniochos parts?",
@@ -507,7 +531,8 @@
    "outline_ids": [
     "OL-001",
     "OL-013",
-    "OL-045"
+    "OL-045",
+    "OL-060"
    ],
    "questions": [
     "How does it implement each standard vertical slice, and what does that imply for Heniochos parts?",
@@ -545,7 +570,10 @@
    "required_decisions": [],
    "outline_ids": [
     "OL-002",
-    "OL-050"
+    "OL-050",
+    "OL-061",
+    "OL-106",
+    "OL-107"
    ],
    "questions": [
     "For LangGraph, CrewAI, LlamaIndex, Haystack, MAF Workflows, Google ADK 2.0, Strands TS, Inkeep, Dify, Botpress ADK, Onyx and Typesense: what does each own, and does Heniochos compete, integrate or ignore?",
@@ -583,7 +611,9 @@
    "outline_ids": [
     "OL-001",
     "OL-013",
-    "OL-036"
+    "OL-036",
+    "OL-060",
+    "OL-070"
    ],
    "questions": [
     "What are the study's 13 cross-cutting observations, 29 design patterns, 18 recommendations and 90-line minimum-viable-harness scaffold?",
@@ -637,7 +667,22 @@
     "OL-025",
     "OL-037",
     "OL-050",
-    "OL-051"
+    "OL-051",
+    "OL-060",
+    "OL-061",
+    "OL-062",
+    "OL-075",
+    "OL-077",
+    "OL-081",
+    "OL-082",
+    "OL-084",
+    "OL-090",
+    "OL-092",
+    "OL-093",
+    "OL-104",
+    "OL-106",
+    "OL-108",
+    "OL-128"
    ],
    "questions": [
     "Given wave-1 evidence, do the Q-1, Q-2, Q-4, Q-10, Q-12 and Q-13 hypotheses hold? What evidence would change them?",
@@ -678,7 +723,9 @@
    "outline_ids": [
     "OL-005",
     "OL-054",
-    "OL-055"
+    "OL-055",
+    "OL-111",
+    "OL-118"
    ],
    "questions": [
     "What is the minimal kernel loop contract (inputs, event stream, termination, typed exits), and how does it stay optional under the library-of-parts decision?",
@@ -716,7 +763,9 @@
    "outline_ids": [
     "OL-005",
     "OL-043",
-    "OL-055"
+    "OL-055",
+    "OL-115",
+    "OL-117"
    ],
    "questions": [
     "How does provenance-aware context assembly work (stable → context → volatile tiers, prompt-cache layout, AGENTS.md/skills injection)?",
@@ -753,7 +802,9 @@
    "outline_ids": [
     "OL-005",
     "OL-053",
-    "OL-055"
+    "OL-055",
+    "OL-096",
+    "OL-116"
    ],
    "questions": [
     "What does the tool registry hold (schema, cost/risk/permission/observability metadata, idempotency class)?",
@@ -789,7 +840,8 @@
    "outline_ids": [
     "OL-005",
     "OL-034",
-    "OL-055"
+    "OL-055",
+    "OL-126"
    ],
    "questions": [
     "Adopt the Vercel AI SDK provider layer, adopt pi-ai, or own a thin normalized layer? Decide on evidence (event normalization, reasoning/thinking blocks, caching, cost metadata, provider breadth, maintenance).",
@@ -830,7 +882,11 @@
    "required_decisions": [],
    "outline_ids": [
     "OL-005",
-    "OL-053"
+    "OL-053",
+    "OL-102",
+    "OL-107",
+    "OL-117",
+    "OL-127"
    ],
    "questions": [
     "What are the semantics of AGENTS.md (nesting, precedence) and Agent Skills (progressive disclosure, triggers, scripts), and how do they interoperate with Claude/Codex/pi conventions?",
@@ -905,7 +961,10 @@
     "OL-004",
     "OL-024",
     "OL-032",
-    "OL-036"
+    "OL-036",
+    "OL-093",
+    "OL-106",
+    "OL-114"
    ],
    "questions": [
     "How do parts compose: capabilities (Pydantic), plugins (Cordis), extensions (pi), middleware (MAF), or a combination? Which mechanism best supports standalone adoption and swap-for-measurement?",
@@ -977,7 +1036,11 @@
     "OL-009",
     "OL-030",
     "OL-046",
-    "OL-054"
+    "OL-054",
+    "OL-110",
+    "OL-119",
+    "OL-121",
+    "OL-125"
    ],
    "questions": [
     "What are the event envelope, identity scheme (run/turn/step/effect/artifact ids), ordering, fencing and content-addressed blob model?",
@@ -1018,7 +1081,9 @@
    "required_decisions": [],
    "outline_ids": [
     "OL-009",
-    "OL-055"
+    "OL-055",
+    "OL-112",
+    "OL-119"
    ],
    "questions": [
     "How does the intent → prepared → commit → observed lifecycle apply to tool effects, and which effect classes exist (pure, idempotent, compensable, irreversible)?",
@@ -1050,7 +1115,9 @@
    "required_decisions": [],
    "outline_ids": [
     "OL-009",
-    "OL-030"
+    "OL-030",
+    "OL-112",
+    "OL-115"
    ],
    "questions": [
     "How do crash recovery and resume work from the ledger?",
@@ -1115,7 +1182,9 @@
    "required_decisions": [],
    "outline_ids": [
     "OL-009",
-    "OL-025"
+    "OL-025",
+    "OL-088",
+    "OL-110"
    ],
    "questions": [
     "For Temporal, DBOS, Restate, Inngest, Vercel Workflow and Cloudflare: licence compatibility with Apache-2.0 embedding, embedding model, how our effect semantics map, and operational burden?",
@@ -1144,9 +1213,12 @@
    "required_decisions": [],
    "outline_ids": [
     "OL-008",
+    "OL-025",
     "OL-031",
     "OL-040",
-    "OL-025"
+    "OL-083",
+    "OL-121",
+    "OL-124"
    ],
    "questions": [
     "How do Anthropic sandbox-runtime, the Codex sandbox (Seatbelt / Landlock+seccomp / Windows MXC), Kilo's /sandbox, bubblewrap and Landlock work in detail, and what does each enforce (filesystem, network, sockets, process)?",
@@ -1191,7 +1263,8 @@
    "required_decisions": [],
    "outline_ids": [
     "OL-008",
-    "OL-031"
+    "OL-031",
+    "OL-110"
    ],
    "questions": [
     "How do E2B, Daytona, Modal, Vercel Sandbox, Cloudflare Sandbox, microsandbox and Docker Sandboxes (proprietary CLI) compare on isolation, snapshots, mounts, ports, lifecycle, cost and licence?",
@@ -1291,8 +1364,8 @@
    ],
    "required_decisions": [],
    "outline_ids": [
-    "OL-042",
-    "OL-031"
+    "OL-031",
+    "OL-042"
    ],
    "questions": [
     "What is the threat model (indirect injection via fetched content, tool output and repo files; exfiltration; tool misuse)?",
@@ -1421,7 +1494,8 @@
    "required_decisions": [],
    "outline_ids": [
     "OL-010",
-    "OL-055"
+    "OL-055",
+    "OL-111"
    ],
    "questions": [
     "Which workflow model fits (typed step graphs, suspend/resume, branches/loops, human steps), informed by LangGraph, Mastra, ADK 2.0, MAF and Flows?",
@@ -1452,7 +1526,8 @@
    ],
    "required_decisions": [],
    "outline_ids": [
-    "OL-010"
+    "OL-010",
+    "OL-111"
    ],
    "questions": [
     "How do issue → workspace → PR fleets work (Symphony, Helix, Omnigent, cloud agents): admission, concurrency, cost windows, reconciliation?",
@@ -1481,7 +1556,8 @@
    ],
    "required_decisions": [],
    "outline_ids": [
-    "OL-010"
+    "OL-010",
+    "OL-100"
    ],
    "questions": [
     "How are shared-state ownership, merge/conflict resolution, belief reconciliation and failure containment handled across agents?",
@@ -1515,9 +1591,11 @@
     "Q-21"
    ],
    "outline_ids": [
+    "OL-025",
     "OL-033",
     "OL-044",
-    "OL-025"
+    "OL-090",
+    "OL-098"
    ],
    "questions": [
     "What is the minimal observational participant ABI (start/resume/cancel, event stream, supply context/tools/skills, permission requests, cost accounting)?",
@@ -1555,7 +1633,13 @@
    ],
    "required_decisions": [],
    "outline_ids": [
-    "OL-053"
+    "OL-053",
+    "OL-060",
+    "OL-097",
+    "OL-099",
+    "OL-100",
+    "OL-109",
+    "OL-123"
    ],
    "questions": [
     "How does Heniochos act as an ACP v2 agent (session/resume, replay, plans, permissions) and get distributed via the ACP Registry (Zed, JetBrains)?",
@@ -1586,7 +1670,8 @@
    "required_decisions": [],
    "outline_ids": [
     "OL-033",
-    "OL-044"
+    "OL-044",
+    "OL-118"
    ],
    "questions": [
     "Which policies are enforceable from outside a black-box harness (sandbox, egress, budget, time), and which are not?",
@@ -1617,9 +1702,13 @@
    "required_decisions": [],
    "outline_ids": [
     "OL-006",
+    "OL-025",
     "OL-030",
     "OL-053",
-    "OL-025"
+    "OL-065",
+    "OL-089",
+    "OL-103",
+    "OL-125"
    ],
    "questions": [
     "Which OTel GenAI conventions (invoke_agent, execute_tool, inference, retrieval, memory; content capture) map from ledger events, and where are the gaps?",
@@ -1657,7 +1746,8 @@
    ],
    "required_decisions": [],
    "outline_ids": [
-    "OL-006"
+    "OL-006",
+    "OL-065"
    ],
    "questions": [
     "What do developers need from a local viewer (tree, timeline, diff two runs, fork/replay from a step, cost overlays), judged against Mastra Studio, VoltOps, Langfuse, Phoenix and LangSmith?",
@@ -1686,7 +1776,9 @@
    ],
    "required_decisions": [],
    "outline_ids": [
-    "OL-006"
+    "OL-006",
+    "OL-066",
+    "OL-118"
    ],
    "questions": [
     "What is the unified resource-economics model (tokens incl. cache classes, model calls, wall-clock, sandbox minutes, network, fan-out, approvals)?",
@@ -1714,7 +1806,8 @@
    ],
    "required_decisions": [],
    "outline_ids": [
-    "OL-007"
+    "OL-007",
+    "OL-067"
    ],
    "questions": [
     "How do Mastra scorers, promptfoo, inspect_ai, Braintrust autoevals, pydantic-evals, LangSmith, Harbor verifiers and verifiers/OpenEnv define datasets, scorers (LLM-judge, code, classifier), oracles and live scoring?",
@@ -1748,7 +1841,10 @@
     "OL-032",
     "OL-044",
     "OL-045",
-    "OL-055"
+    "OL-055",
+    "OL-068",
+    "OL-113",
+    "OL-114"
    ],
    "questions": [
     "How do factorial experiments over model × harness configuration × environment × budget × seed get specified, expanded, scheduled and budgeted?",
@@ -1780,8 +1876,14 @@
    "required_decisions": [],
    "outline_ids": [
     "OL-007",
+    "OL-025",
     "OL-044",
-    "OL-025"
+    "OL-060",
+    "OL-067",
+    "OL-083",
+    "OL-104",
+    "OL-105",
+    "OL-124"
    ],
    "questions": [
     "How do Harbor/Terminal-Bench, SWE-bench, inspect tasks and verifiers/OpenEnv define tasks, trials and verifiers, and how does Heniochos import them and run them?",
@@ -1818,7 +1920,8 @@
    ],
    "required_decisions": [],
    "outline_ids": [
-    "OL-007"
+    "OL-007",
+    "OL-067"
    ],
    "questions": [
     "What does a reproducible bundle contain (model snapshot, harness/component identities, profile, tools, skills, environment image, policies, budgets, grader, data, traces)?",
@@ -1850,7 +1953,9 @@
    "required_decisions": [],
    "outline_ids": [
     "OL-007",
-    "OL-030"
+    "OL-030",
+    "OL-067",
+    "OL-125"
    ],
    "questions": [
     "How do traces become dataset items (curation, corrected outputs, labels), regression suites and CI gates?",
@@ -1881,7 +1986,9 @@
    "required_decisions": [],
    "outline_ids": [
     "OL-007",
-    "OL-045"
+    "OL-045",
+    "OL-068",
+    "OL-113"
    ],
    "questions": [
     "What are the stages (proposal → failure hypothesis → counterexamples → matched-budget eval → holdout → security-invariant check → canary → rollout → retirement)?",
@@ -1912,7 +2019,10 @@
    "required_decisions": [],
    "outline_ids": [
     "OL-007",
-    "OL-045"
+    "OL-045",
+    "OL-061",
+    "OL-068",
+    "OL-124"
    ],
    "questions": [
     "How do GEPA/DSPy Flex-style optimizers, Hermes/Letta self-improvement loops and meta-harness loops plug in as proposers?",
@@ -1978,7 +2088,9 @@
    "outline_ids": [
     "OL-004",
     "OL-024",
-    "OL-036"
+    "OL-036",
+    "OL-063",
+    "OL-120"
    ],
    "questions": [
     "What are the package boundaries and names, the dependency direction between parts, and the public API conventions (schemas: zod vs TypeBox vs other; errors; cancellation via AbortSignal; streams; Effect-TS or plain promises)?",
@@ -2013,7 +2125,10 @@
    ],
    "outline_ids": [
     "OL-005",
-    "OL-012"
+    "OL-012",
+    "OL-084",
+    "OL-099",
+    "OL-123"
    ],
    "questions": [
     "What should the reference agent's interactive UX, headless/CI contract and ACP mode look like, judged against Claude Code, Codex, opencode, pi and Kilo?",
@@ -2044,7 +2159,10 @@
    "required_decisions": [],
    "outline_ids": [
     "OL-006",
-    "OL-053"
+    "OL-053",
+    "OL-066",
+    "OL-101",
+    "OL-123"
    ],
    "questions": [
     "Which surfaces does the local web app need (runs, traces, experiments, approvals, policies, participants)?",
@@ -2075,7 +2193,9 @@
    ],
    "required_decisions": [],
    "outline_ids": [
-    "OL-053"
+    "OL-053",
+    "OL-120",
+    "OL-123"
    ],
    "questions": [
     "What does the self-host server API look like (JSON-RPC over stdio/WebSocket, HTTP+SSE), informed by the Codex app-server and the OpenClaw gateway?",
@@ -2134,7 +2254,9 @@
    ],
    "required_decisions": [],
    "outline_ids": [
-    "OL-004"
+    "OL-004",
+    "OL-064",
+    "OL-127"
    ],
    "questions": [
     "What documentation strategy serves humans and agents (llms.txt, agent skills for using Heniochos, per-part guides, conformance tests as docs)?",
@@ -2163,7 +2285,11 @@
    "required_decisions": [],
    "outline_ids": [
     "OL-012",
-    "OL-025"
+    "OL-025",
+    "OL-063",
+    "OL-083",
+    "OL-121",
+    "OL-124"
    ],
    "questions": [
     "How do Node 25, Bun and Deno compare on startup, SQLite bindings, child processes/PTY, single-binary packaging (bun build --compile, Node SEA, deno compile), Windows support and ecosystem compatibility?",
@@ -2199,7 +2325,10 @@
    "required_decisions": [],
    "outline_ids": [
     "OL-012",
-    "OL-025"
+    "OL-025",
+    "OL-083",
+    "OL-121",
+    "OL-124"
    ],
    "questions": [
     "Which Python ecosystems must Heniochos interoperate with (Harbor, inspect, DSPy/GEPA, verifiers, OpenHands), and through what boundary?",
@@ -2229,7 +2358,8 @@
    ],
    "required_decisions": [],
    "outline_ids": [
-    "OL-025"
+    "OL-025",
+    "OL-086"
    ],
    "questions": [
     "What licence allowlist applies for core vs optional adapters (Apache/MIT/BSD/ISC; treatment of BSL, SSPL, ELv2, proprietary CLIs)?",
@@ -2258,7 +2388,10 @@
    ],
    "required_decisions": [],
    "outline_ids": [
-    "OL-025"
+    "OL-025",
+    "OL-063",
+    "OL-091",
+    "OL-095"
    ],
    "questions": [
     "Does Apache-2.0 hold (Q-11)? Which contribution model (DCO/CLA), security policy and governance apply?",
@@ -2290,7 +2423,10 @@
    ],
    "required_decisions": [],
    "outline_ids": [
-    "OL-025"
+    "OL-025",
+    "OL-085",
+    "OL-108",
+    "OL-126"
    ],
    "questions": [
     "Which topologies ship in spec 1 (local-first single binary, self-host team server), and which come later (cloud templates)? Does Q-5 hold?",
@@ -2320,7 +2456,9 @@
    ],
    "required_decisions": [],
    "outline_ids": [
-    "OL-025"
+    "OL-025",
+    "OL-094",
+    "OL-125"
    ],
    "questions": [
     "What identity model covers single-user and team-local use (tokens, device pairing, MCP OAuth) while leaving room for enterprise SSO/RBAC later (Q-14)?"
@@ -2353,7 +2491,12 @@
    "outline_ids": [
     "OL-017",
     "OL-023",
-    "OL-055"
+    "OL-055",
+    "OL-073",
+    "OL-079",
+    "OL-080",
+    "OL-114",
+    "OL-120"
    ],
    "questions": [
     "How is Heniochos itself verified at each acceptance layer (engineered → fixture-verified → live-executed → public): unit and property tests, per-part conformance suites (the standalone-adoption test from K7), golden ledger traces, and record/replay model fixtures?",
@@ -2462,7 +2605,8 @@
    "required_decisions": [],
    "outline_ids": [
     "OL-003",
-    "OL-046"
+    "OL-046",
+    "OL-064"
    ],
    "questions": [
     "Walk each scenario across the parts and record contract gaps:",
@@ -2500,7 +2644,15 @@
     "OL-030",
     "OL-046",
     "OL-051",
-    "OL-054"
+    "OL-054",
+    "OL-064",
+    "OL-077",
+    "OL-083",
+    "OL-088",
+    "OL-089",
+    "OL-110",
+    "OL-121",
+    "OL-128"
    ],
    "questions": [
     "What is the converged architecture (part map, contracts, package graph, data flows)? What rulings resolve the conflicts between notes?",
@@ -2537,7 +2689,8 @@
     "OL-017",
     "OL-023",
     "OL-050",
-    "OL-055"
+    "OL-055",
+    "OL-122"
    ],
    "questions": [
     "How does every requirement family map to tiers C0 to C4 with an acyclic dependency DAG?",
@@ -2571,7 +2724,9 @@
    "outline_ids": [
     "OL-037",
     "OL-052",
-    "OL-053"
+    "OL-053",
+    "OL-062",
+    "OL-075"
    ],
    "questions": [
     "What changed in the landscape since wave 1 (releases, standards revisions, acquisitions), and does it alter positioning or contracts?",
@@ -2676,7 +2831,8 @@
     "OL-016",
     "OL-017",
     "OL-023",
-    "OL-024"
+    "OL-024",
+    "OL-076"
    ],
    "questions": [
     "Assemble docs/2_canonical_spec.md from accepted notes, decisions and validated exclusions, following synthesize-spec mode=synthesize and the readiness checklist in the meta-plan."
@@ -2704,7 +2860,8 @@
    ],
    "required_decisions": [],
    "outline_ids": [
-    "OL-016"
+    "OL-016",
+    "OL-072"
    ],
    "questions": [
     "Run lens reviews in fresh contexts (architecture coherence, security, DX/API, evaluation science, MVP realism/scope, competitive positioning, confidentiality) given the brief, the notes, the ledger and the draft, without the authoring history."
@@ -2763,7 +2920,13 @@
     "OL-017",
     "OL-020",
     "OL-021",
-    "OL-023"
+    "OL-022",
+    "OL-023",
+    "OL-072",
+    "OL-075",
+    "OL-076",
+    "OL-078",
+    "OL-080"
    ],
    "questions": [
     "Audit the spec against the meta-plan §11 readiness checklist, including confidentiality and live-verified-core requirements."
@@ -2791,7 +2954,24 @@
    "required_decisions": [],
    "outline_ids": [
     "OL-019",
-    "OL-025"
+    "OL-025",
+    "OL-077",
+    "OL-078",
+    "OL-081",
+    "OL-082",
+    "OL-083",
+    "OL-084",
+    "OL-085",
+    "OL-086",
+    "OL-087",
+    "OL-088",
+    "OL-089",
+    "OL-090",
+    "OL-091",
+    "OL-092",
+    "OL-093",
+    "OL-094",
+    "OL-095"
    ],
    "questions": [
     "Present the reviewed packet, the remaining Q rows (including final confirmation of the Q-1 to Q-15 hypotheses) and deferred findings for operator ratification (Q-23)."
@@ -2820,7 +3000,9 @@
     "Q-23"
    ],
    "outline_ids": [
-    "OL-017"
+    "OL-017",
+    "OL-073",
+    "OL-079"
    ],
    "questions": [
     "Write and verify docs/decomposition-prompt.md (exact decompose-spec invocation, binding constraints, req_id_pattern, invariants, tier/round structure, acceptance layers), then freeze the ledger."
