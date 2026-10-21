@@ -38,3 +38,9 @@ node docs/planning/tools/budget-status.mjs [--plan ID=USD]     # Q-17 spend agai
 4. **Spikes** are throwaway (`spikes/<UNIT>-<slug>/`), paid legs need Q-24 credentials, total paid spend is capped at about $150 (Q-17), and secrets never enter tracked files. Credentials live in the gitignored repo-root `.env` (names in `.env.example`; load with `node --env-file=.env …`). Never print or log their values.
 5. **Stamps** come from `date -u +%FT%TZ` at the moment of writing. History is append-only: accepted notes are frozen and amended by dated addenda.
 6. **Never** hand-edit generated files, run `decompose-spec`/`orchestrate-build`/`implement-spec`, push, publish, or open accounts or purchases without the operator's instruction.
+
+## Operational notes
+
+- **Pushing (operator instruction, 2026-10-21).** The coordinator may commit and push incrementally to the rolling branch `program/wave-1` (PR #1 against `main` on the private repo). Never push to `main` and never merge without the operator. Run `bash docs/planning/tools/confidentiality-sweep.sh --staged` before each commit; before the first push of a new branch, also grep the full patch history and messages of the unpushed commits against the term list.
+- **Partial clones.** The audit clones under `~/heniochos-audits/` are partial (`--filter=blob:none`). Tree-wide `git grep` or `git log -p` over a commit other than the checked-out HEAD lazily fetches many blobs and can start a background `gc`. Read baselines one file at a time with `git -c gc.auto=0 -C <clone> show <sha>:<path>`; this fetches only that blob into the object store and never moves HEAD or touches the working tree. Say this in worker and spot-check prompts.
+- **Commit messages.** macOS ships bash 3.2, which fails on an apostrophe inside `$(cat <<'EOF' … EOF)`. Use repeated `-m` arguments or avoid apostrophes.
