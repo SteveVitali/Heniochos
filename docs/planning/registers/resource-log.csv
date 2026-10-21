@@ -25,3 +25,6 @@ P3,elapsed_minutes,23,,estimate,"P3 worker from 2026-10-20T23:19:38Z (start hear
 P3,inference_usd,,USD,not-measured,"Agent session for P3; no metered usage available; no paid API calls made; blank is unknown never zero",2026-10-20T23:42:29Z
 P4,elapsed_minutes,28,,actual,"Single P4 worker from 2026-10-20T23:19:34Z (start heartbeat) to 2026-10-20T23:46:57Z (checks passed) per progress.md and date -u; static reading of four repos, 3 web fetches, forge metadata; no builds; no fan-out",2026-10-20T23:46:57Z
 P4,inference_usd,,USD,not-measured,"Agent session for P4; no metered usage available; no paid API calls made; blank is unknown never zero",2026-10-20T23:46:57Z
+P5,elapsed_minutes,15,,estimate,"Crashed first P5 dispatch: 2026-10-21T00:02:42Z start to last heartbeat 00:17:42Z per progress.md; crash time unknown; nothing persisted except the skeleton",2026-10-21T00:57:57Z
+P5,elapsed_minutes,27,,actual,"P5 recovery worker wall clock from 2026-10-21T00:31:14Z to note completion and passing checks at 2026-10-21T00:57:57Z (progress.md), including writing",2026-10-21T00:57:57Z
+P5,inference_usd,,USD,not-measured,"P5 dispatch and recovery sessions; no paid API calls; host inference not metered; blank is unknown never zero",2026-10-21T00:57:57Z
