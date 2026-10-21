@@ -14,7 +14,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 ```
 projectStatus:   IN_PROGRESS      # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        P1r1
-lastCompleted:   P6
+lastCompleted:   P4r1
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-21T01:42:15Z
+updatedAt:       2026-10-21T14:26:06Z
 ```
 
 Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum: at most 2 live workers). `plan.mjs ready` lists the current dispatch set; `nextUnit` names the lowest-id ready unit for single-unit drivers.
@@ -68,7 +68,7 @@ Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum:
 | P2 | Audit DeepSeek Harness and the Cordis runtime | R | done | docs/research/P2_deepseek_harness_cordis.md |
 | P3 | Audit pi and OpenClaw (embeddable TS loop and gateway) | R | done | docs/research/P3_pi_openclaw.md |
 | P4 | Audit opencode, Kilo CLI, Qwen Code and Gemini CLI (TS product harnesses) | R | done | docs/research/P4_opencode_kilo_qwen_gemini.md |
-| P4r1 | Complete the P4 audit: Gemini CLI, Kilo CLI and Qwen Code hosting (Q-32, Q-33) | R | in-progress | |
+| P4r1 | Complete the P4 audit: Gemini CLI, Kilo CLI and Qwen Code hosting (Q-32, Q-33) | R | done | docs/research/P4r1_gemini_kilo_completion.md |
 | P5 | Audit batteries harness libraries: Pydantic AI Harness, Deep Agents (JS), MAF Harness | R | done | docs/research/P5_batteries_harness_libraries.md |
 | P6 | Audit vendor harness SDKs: OpenAI Agents JS, Codex app-server/sandbox, Claude Agent SDK | R | done | docs/research/P6_vendor_harness_sdks.md |
 | P7 | Audit TS durable runtimes: Cloudflare Agents/Think and Vercel AI SDK 6/Workflow | R | in-progress | |
@@ -282,3 +282,4 @@ Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum:
 
   Findings FND-P1-011 (adapt), FND-P4-014 (adapt), FND-P2-016, FND-P3-016, FND-P5-012 and FND-P6-016 (defer). nextUnit P1r1 (lowest-id ready). Next pair: P4r1 + P7.
 - 2026-10-21T01:42:15Z — dispatched the first interleaved pair (Q-33; 2 live workers, Q-18 addendum): P4r1 (agent f21fdc35, REQ-POS-700–799; the widened completion unit) and P7 (676cf14b, REQ-POS-800–899). Coordinator prep: P7 pins cloned and verified at PIN-020 to PIN-022 with clone-pins.sh; the P4r1 pins re-verified. Dispatch rows allocated before the briefs were generated (agent ids filled in after launch); briefs persisted. Each worker got its persisted brief plus the effort standard (Q-32, its addendum, and Q-33): every applicable slice taken to the §8.3 minimum record within the §8.4 caps; `partial(timebox)` only with the box spent, otherwise `partial(not read: …; deferred to <unit>)`; per-slice minutes and file-read counts; at least one search pass per project; each project section written to disk before the next; summary-only return. budget-status.mjs exit 0 (no paid leg). nextUnit P1r1.
+- 2026-10-21T14:26:06Z — P4r1 accepted and closed (docs/research/P4r1_gemini_kilo_completion.md, dispatch f21fdc35; REQ-POS-700–722; 22 findings: 15 VERIFIED, 4 VERIFIED with PARTIALLY VERIFIED derivation parts, 2 VERIFIED with CONTRADICTED docs-versus-code parts, 1 VERIFIED statically with its runtime part UNVERIFIED). Contract: all 4 brief questions answered, including the widened Q-33 question; every in-scope slice examined to the §8.3 minimum record (minutes 0.5–2.5 and 4–27 file reads per slice; no box spent, so no partial(timebox) label); out-of-scope rows labelled partial(not read: …; deferred to <unit>) or carried from P4; §5 changes to P4 (C1–C10) as proposed findings; §6 steal/avoid/integrate delta mapped to A3 parts; every not-examined item dispositioned; check-citations 232/0 FAIL; no `_artifacts/`. Confidentiality: term grep over the note and full-surface sweep clean; secrets sweep 0 hits. Independent spot-check (fresh context, 6 of 22 findings: F1, F10, F11, F15, F17, F20) 5 PASS / 1 PARTIAL / 0 FAIL; no repair unit; errata as FND-P4r1-011: F15 misses Kilo's durable prompt admission (packages/core/src/session/input.ts SessionInput.admit, the session_input table); only the restart claim and boot sweep are absent; plus loose F10 ranges and an F17 counter-evidence locator. Positioning result: Qwen Code already hosts Claude Code and Codex as session agents (F20, FND-P4r1-006), so hosting third-party harnesses is not unoccupied among open TS harnesses; Antigravity CLI documents two hosting routes (FND-P4r1-005). Merged: sources SRC-P4r1-001–008; findings FND-P4r1-001–011, with superseding rows FND-P4-008 and FND-P4-011 (amended by P4r1); observations OBS-P4r1-001–004, plus a superseding OBS-P4-004 narrowed to Qwen's bwrap/Landlock argv (S1); resource-log 2 rows. OBS-P4r1-001 may need a new Antigravity account and OBS-P4r1-002 has paid legs; both get a Q-17/Q-24 check before H1 runs them. A tool-usage interruption stopped this session at about 02:19Z; the P7 spot-check subagent (4d00e10e) returned a quota error with no verdicts and is re-run below. P7 (676cf14b) returned and awaits that spot-check; nextUnit P1r1.
