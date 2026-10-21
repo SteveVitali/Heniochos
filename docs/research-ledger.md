@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-21T22:05:11Z
+updatedAt:       2026-10-21T22:09:35Z
 ```
 
 Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum: at most 2 live workers). `plan.mjs ready` lists the current dispatch set; `nextUnit` names the lowest-id ready unit for single-unit drivers.
@@ -205,19 +205,19 @@ Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum:
 
 | id | question (abridged) | decision | unblocks / new rows |
 |---|---|---|---|
-| Q-1 | Primary persona / wedge | Working hypothesis (operator 2026-10-20, "Yes, as hypotheses"): SDK-building teams; researchers as differentiator; reference coding agent as dogfood | tested by P12; confirm at O5 |
-| Q-2 | Framing (platform / lab / meta-harness) | Working hypothesis: platform body + lab differentiator + hosted-participant class | P12; O5 |
+| Q-1 | Primary persona / wedge | G1 2026-10-21 (Q-21): "Parts adopters (sharpened)": TS teams building agent products or internal platforms who adopt Heniochos parts with or without the kernel; researchers and evaluators as the differentiator; reference coding agent as dogfood; confirm at O5 | tested by P12; confirm at O5 |
+| Q-2 | Framing (platform / lab / meta-harness) | G1 2026-10-21 (Q-21): "Conjunction framing": a platform of parts whose differentiator is one record and enforced safety for every run, native or hosted, with a lab on that record; governed hosting with declared fidelity; confirm at O5 | P12; O5 |
 | Q-3 | Language posture | Working hypothesis: TS-first; native helpers by ADR; Python only at interop edges | S1, L1, L2, E3, X3; O5 |
-| Q-4 | Product vs library emphasis | Working hypothesis: both; product built only on public SDK APIs | P12, U2; O5 |
+| Q-4 | Product vs library emphasis | G1 2026-10-21 (Q-21): "Both, public APIs only": product built only on public SDK APIs; product defaults live in compositions; needed hooks become typed public seams with a dated deprecation policy; confirm at O5 | P12, U2; O5 |
 | Q-5 | Deployment posture | Working hypothesis: local-first + self-host server in spec 1 | L5; O5 |
 | Q-6 | Dependency posture | Working hypothesis: curated mature deps; licence allowlist; 7-day release-age floor | L3; O5 |
 | Q-7 | Relationship to HarnessHarness | Working hypothesis: research input; selective concept port; no code port | A4; O5 |
 | Q-8 | Durable-execution engine | Working hypothesis: own semantics on the ledger; engine adapters as extensions | R6, X3; O5 |
 | Q-9 | Trace/eval storage | Working hypothesis: own ledger + local viewer; OTel GenAI export first-class | T1, X3; O5 |
-| Q-10 | Foreign-harness hosting priority | Working hypothesis: 1–2 participants in v1 | P12, H1; O5 |
+| Q-10 | Foreign-harness hosting priority | G1 2026-10-21 (Q-21): "Two adapters + ACP client": Codex app-server and Claude Agent SDK first-class plus a generic ACP client, all at C1, each with a declared fidelity record and sandboxed by default; confirm at O5 | P12, H1; O5 |
 | Q-11 | Licence | Working hypothesis: Apache-2.0 | L4; O5 |
-| Q-12 | Reference-agent domain breadth | Working hypothesis: coding + research in spec 1 | P12; O5 |
-| Q-13 | Visual builder | Working hypothesis: later; keep definitions declarative | P12, K7; O5 |
+| Q-12 | Reference-agent domain breadth | G1 2026-10-21 (Q-21): "Coding C0, research C1": coding is the C0 reference domain; research is a second published composition at C1; confirm at O5 | P12; O5 |
+| Q-13 | Visual builder | G1 2026-10-21 (Q-21): "Later; document is truth": no builder in spec 1; versioned, validated declarative definitions are the source of truth; the SDK compiles to them; confirm at O5 | P12, K7; O5 |
 | Q-14 | Tenancy/auth in spec 1 | Working hypothesis: single-user + team-local | L6; O5 |
 | Q-15 | Name | Working hypothesis: keep Heniochos; check npm/GitHub/trademark | L4; O5 |
 | Q-16 | Founding brief capture | ⚑ Paraphrased brief only (2026-10-20) | docs/brief.md |
@@ -225,7 +225,7 @@ Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum:
 | Q-18 | Dispatch model | ⚑ Parallel waves; one coordinator; disjoint worker writes (2026-10-20). Addendum 2026-10-20: at most 2 live workers, free read-only fan-out, spot-checks in a freed slot | RESUME.md |
 | Q-19 | Spec shape | ⚑ Full vision, tiered; live-verified round-1 core (2026-10-20) | X4, O1, O4 |
 | Q-20 | SDK shape | ⚑ Library of parts (2026-10-20) | K7, U1, X3 |
-| Q-21 | G1: confirm or revise positioning (persona, framing, product/library, hosting priority, domain breadth, visual builder) | pending — readout produced by P12; operator kept Q-21 to Q-23 gated (2026-10-20, no provisional steer) | K1, K7, H1, U1, U2, O1 |
+| Q-21 | G1: confirm or revise positioning (persona, framing, product/library, hosting priority, domain breadth, visual builder) | Decided at G1 2026-10-21: all six recommended options selected (persona: parts adopters; framing: the conjunction; product built only on public APIs; two adapters plus a generic ACP client at C1; coding C0 and research C1; no builder, document as source of truth); see DECISIONS | K1, K7, H1, U1, U2, O1 |
 | Q-22 | G2: architecture and evaluation-scope judgments (language/helpers, durability engine, storage, tier ladder) | pending — readout produced by X3 | X4, X5, O1 |
 | Q-23 | Canonical spec ratification (incl. final confirmation of Q-1–Q-15) | pending — presented at O5 | O6 |
 | Q-24 | Spike credentials (Anthropic, OpenAI, one sandbox vendor; router optional) | provided: yes. All verified live 2026-10-20: Anthropic ✓, OpenAI ✓ (funded; see addendum), OpenRouter ✓ (paid, $25 credits), E2B ✓ (CLI login; sandbox round-trip) | paid legs of K4, S2, H1, E3 (within the Q-17 cap) |
@@ -249,6 +249,7 @@ Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum:
 | Q-42 | Windows at C0? | Operator 2026-10-21: "Lower tier at C0" (typed refusal without a helper or MXC; Windows enforcement at C1) | REQ-SEC-111; X4 |
 | Q-43 | Accept the deprecated macOS sandbox-exec at C0? | Operator 2026-10-21: "Accept with re-check" (fixed path; re-check at every macOS major release, OBS-S1-003; fallback plan required) | REQ-SEC-102; S3; X5 |
 | Q-44 | How to cover the unmeasured Linux and Windows legs? | Operator 2026-10-21: "Linux via CI runner" (completion unit S1r1 on a throwaway GitHub Actions ubuntu runner, minutes at list price; Windows stays an observation obligation until a Windows 11 24H2 machine is available) | S1r1 (added); X4 depends on S1r1; OBS-S1-001, OBS-S1-002 |
+| Q-45 | Correct five positioning statements in the landscape (P12 F19, reworded per its spot-check)? | Operator 2026-10-21: "Dated addendum now" (applied; FND-P12-019 accepted) | docs/0_landscape_and_scope.md; X3, X5 |
 
 ## Change log
 <!-- append-only; one line per edit; stamps from `date -u` at the moment of writing -->
@@ -326,3 +327,4 @@ Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum:
 - 2026-10-21T22:02:32Z — P12 accepted and closed (docs/research/P12_positioning_and_g1_readout.md, dispatch 1b554f5e; its worker finished its final checks at 20:06:35Z and its return summary was lost to a session interruption, so the note was accepted from disk per RESUME; REQ-POS-1400–1407; 19 findings: 16 VERIFIED, 3 PARTIALLY VERIFIED; discovered-project register at docs/research/P12_artifacts/discovered-projects.csv, 79 projects). Contract: all 4 brief questions and both deliverables answered: hypotheses Q-1, Q-2, Q-4, Q-10, Q-12 and Q-13 hold, several sharpened (F1–F6); the differentiation thesis is defensible against every incumbent read, but only as the conjunction of its four legs, each of which someone ships or partly ships (F11); provisional T1–T10 marks (§4); a verified overlap matrix replaces landscape §4 (§5, F12, F13); own/adapt/integrate refreshed with hosting as an explicit own-plus-integrate layer (§6, F14); OL-060/OL-061 discharged (F15); non-goals survive (F17) and the OL-128 pieces are dispositioned (F18); the §10 G1 readout asks six bounded questions, each with a recommendation; every incumbent comparison cites wave-1 notes; check-citations 0/0 (the note cites notes, not code); sweeps clean. Independent spot-check (fresh context d09b34c4, Opus 5.5 XHigh per Q-38: F2, F4, F9, F11, F14, F19, eight matrix cells, and both acceptance rules) 3 PASS / 3 PARTIAL / 0 FAIL, 7 of 8 matrix cells holding; rule (b) passes; no repair unit; errata as FND-P12-020 (the landscape's host list is incomplete rather than calling hosting a gap; Omnigent's host cell is ◐; OpenClaw and Zed belong under permission relay; one OpenHands cell gains P8 citations; F4's implication is conditional on the G1-4 answer). Merged: sources SRC-P12-001–003; findings FND-P12-001–020; observations OBS-P12-001–004 plus a superseding OBS-P10-003 row (satisfied at docs depth); resource-log 2 rows. **G1 is now open:** Q-21 is presented to the operator next, with the spot-check corrections, together with P12's proposed landscape addendum (F19, reworded per the erratum). Wave-3 units gated on Q-21 (K1, K7, H1, U1, U2, O1) wait for the answer; units that do not depend on it continue. nextUnit K4.
 - 2026-10-21T22:04:22Z — allocated and briefed **E1** (REQ-EVAL-100–199), the eval-primitives survey, into the slot freed by the P12 closure (2 live once launched: L1 and E1); pins verified with clone-pins.sh (PIN-001, PIN-011, PIN-060 to PIN-065). Dispatch reading: field-level format descriptions from code at the pins plus fetched docs; LangSmith is docs-only (closed); it builds on earlier eval-relevant findings (Mastra scorers, Pydantic evals, goose review, Botpress span-graded evals) by reference, and adds an import/adopt shortlist. budget-status.mjs exit 0 (no paid leg). nextUnit K4.
 - 2026-10-21T22:05:11Z — launched E1 (agent a371aeb9, subagent_general on Opus 5.5 XHigh) with its persisted brief and the survey depth reading; summary-only return. 2 live workers: L1 and E1. G1 (Q-21) is presented to the operator next.
+- 2026-10-21T22:09:35Z — **G1 closed.** Operator ruling Q-21 recorded in DECISIONS (presented as P12's six bounded questions with the spot-check corrections; every recommended option selected): persona = parts adopters, sharpened (Q-1); framing = the conjunction, with governed hosting under declared fidelity (Q-2); product built only on public APIs, with defaults in compositions and typed public seams (Q-4); hosting = Codex app-server and Claude Agent SDK first-class plus a generic ACP client, all at C1, sandboxed by default with declared fidelity (Q-10); coding at C0 and research as a C1 composition (Q-12); no builder in spec 1, with declarative definitions as the source of truth (Q-13). §Q cells of Q-1, Q-2, Q-4, Q-10, Q-12 and Q-13 updated (still confirmed finally at O5). **Q-45:** "Dated addendum now": one dated landscape addendum (the host list is incomplete and hosting differentiates only when governed; default-on isolation is not Codex-only; the §4 matrix is superseded by P12's; the §4 qualifier fails for Mastra; TypeScript lacks only the conjunction); FND-P12-019 superseded as accept. Units gated on Q-21 (K1, K7, H1, U1, U2, O1) are released subject to their other dependencies. nextUnit K4.

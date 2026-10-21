@@ -444,3 +444,13 @@ Operator ruling Q-39 (2026-10-21). Source: [P11 note](research/P11_eleven_system
 - **§3.1, study bullet "behavioural policy migrated from prompt prose into configuration".** Real in direction, thin in evidence: two vendors, and the paper's flagship configuration flag is already retired in its own July snapshot. What is well supported is that prompt-level rules thin out as configuration grows.
 - **§3.1 (Harnesses as participants), "six of eleven systems ship ACP".** The paper counts Gemini CLI inconsistently, so read the figure as approximate. ACP's hosting role itself is confirmed in at least three independent hosts.
 - **§3.2, gap 3 ("No product ships them").** Narrowed: pattern-based blocking of injected context exists at paper level (Hermes); capability- or IFC-based blocking (CaMeL- or Fides-style) is still unshipped.
+
+### Addendum 2026-10-21 — positioning corrections from P12 (Q-45)
+
+Operator ruling Q-45 (2026-10-21). Source: [P12 note](research/P12_positioning_and_g1_readout.md) F2, F8, F12, F13 and F19, which cite wave-1 notes, read with the coordinator's spot-check erratum FND-P12-020. Items (b)–(e) passed the spot-check; item (a) uses the corrected wording. Tracked as FND-P12-019. Operator ruling Q-21 (G1, same day) adopts the conjunction framing this addendum supports.
+
+- **(a) §1 finding 5, §3.1 "Harnesses as participants" and §5.2 item 5.** The list of hosts is incomplete: besides Omnigent, Helix, OpenHands (through its SDK), Zed, DeepSeek Harness, Cloudflare and goose, Qwen Code, Letta Code, MAF, the Vercel AI SDK and Mastra also host third-party harnesses (P12 F2). Almost none routes the hosted harness's permissions through its own authority. Hosting differentiates only when it is governed: same sandbox, policy and ledger, with declared fidelity.
+- **(b) §3.2 gap 1 ("Only Codex ships it by default").** Default-on OS isolation is not Codex-only: Zed's terminal tool is sandboxed by default at its probe pin (unreleased at pin; P12 F8). Gap 1 still holds for harnesses as a whole.
+- **(c) §4 overlap matrix.** Superseded by P12 §5's verified matrix, which cites wave-1 notes for every cell. Read Omnigent's "host foreign harnesses" cell there as ◐ (FND-P12-020).
+- **(d) §4, closing sentence ("either not TS or put the measurement plane in closed SaaS").** Fails for Mastra, which is TypeScript with an open measurement plane (P12 F12). The bottom-row claim stands only as the conjunction of the four legs.
+- **(e) §5.2 item 4 ("TypeScript lacks an open, complete option").** True only for the conjunction: TypeScript now has open options for single legs (P12 F13).
