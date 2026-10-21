@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-21T01:40:08Z
+updatedAt:       2026-10-21T01:42:15Z
 ```
 
 Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum: at most 2 live workers). `plan.mjs ready` lists the current dispatch set; `nextUnit` names the lowest-id ready unit for single-unit drivers.
@@ -68,10 +68,10 @@ Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum:
 | P2 | Audit DeepSeek Harness and the Cordis runtime | R | done | docs/research/P2_deepseek_harness_cordis.md |
 | P3 | Audit pi and OpenClaw (embeddable TS loop and gateway) | R | done | docs/research/P3_pi_openclaw.md |
 | P4 | Audit opencode, Kilo CLI, Qwen Code and Gemini CLI (TS product harnesses) | R | done | docs/research/P4_opencode_kilo_qwen_gemini.md |
-| P4r1 | Complete the P4 audit: Gemini CLI, Kilo CLI and Qwen Code hosting (Q-32, Q-33) | R | open | |
+| P4r1 | Complete the P4 audit: Gemini CLI, Kilo CLI and Qwen Code hosting (Q-32, Q-33) | R | in-progress | |
 | P5 | Audit batteries harness libraries: Pydantic AI Harness, Deep Agents (JS), MAF Harness | R | done | docs/research/P5_batteries_harness_libraries.md |
 | P6 | Audit vendor harness SDKs: OpenAI Agents JS, Codex app-server/sandbox, Claude Agent SDK | R | done | docs/research/P6_vendor_harness_sdks.md |
-| P7 | Audit TS durable runtimes: Cloudflare Agents/Think and Vercel AI SDK 6/Workflow | R | open | |
+| P7 | Audit TS durable runtimes: Cloudflare Agents/Think and Vercel AI SDK 6/Workflow | R | in-progress | |
 | P8 | Audit meta-harnesses: Omnigent, Helix, OpenHands Canvas, Symphony pattern | R | open | |
 | P9 | Audit learning-loop harnesses: Hermes Agent, Letta Code, goose recipes | R | open | |
 | P10 | Screen orchestration and app platforms | R | open | |
@@ -281,3 +281,4 @@ Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum:
   - P2, P3, P5, P6: none. All their gaps are design-stage and already routed, except two new routings (Codex StateDbHandle to R1; Agents JS eval entry point to E1).
 
   Findings FND-P1-011 (adapt), FND-P4-014 (adapt), FND-P2-016, FND-P3-016, FND-P5-012 and FND-P6-016 (defer). nextUnit P1r1 (lowest-id ready). Next pair: P4r1 + P7.
+- 2026-10-21T01:42:15Z — dispatched the first interleaved pair (Q-33; 2 live workers, Q-18 addendum): P4r1 (agent f21fdc35, REQ-POS-700–799; the widened completion unit) and P7 (676cf14b, REQ-POS-800–899). Coordinator prep: P7 pins cloned and verified at PIN-020 to PIN-022 with clone-pins.sh; the P4r1 pins re-verified. Dispatch rows allocated before the briefs were generated (agent ids filled in after launch); briefs persisted. Each worker got its persisted brief plus the effort standard (Q-32, its addendum, and Q-33): every applicable slice taken to the §8.3 minimum record within the §8.4 caps; `partial(timebox)` only with the box spent, otherwise `partial(not read: …; deferred to <unit>)`; per-slice minutes and file-read counts; at least one search pass per project; each project section written to disk before the next; summary-only return. budget-status.mjs exit 0 (no paid leg). nextUnit P1r1.
