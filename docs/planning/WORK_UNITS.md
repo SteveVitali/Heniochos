@@ -12,6 +12,7 @@
 | P2 | Audit DeepSeek Harness and the Cordis runtime | 1 | 1 | research | R | A2 | — | — | done |
 | P3 | Audit pi and OpenClaw (embeddable TS loop and gateway) | 1 | 1 | research | R | A2 | — | — | done |
 | P4 | Audit opencode, Kilo CLI, Qwen Code and Gemini CLI (TS product harnesses) | 1 | 1 | research | R | A2 | — | — | done |
+| P4r1 | Complete the P4 audit: Gemini CLI and Kilo CLI slices (Q-32) | 1 | 2 | research | R | P4 | Q-32 | — | open |
 | P5 | Audit batteries harness libraries: Pydantic AI Harness, Deep Agents (JS), MAF Harness | 1 | 1 | research | R | A2 | — | — | open |
 | P6 | Audit vendor harness SDKs: OpenAI Agents JS, Codex app-server/sandbox, Claude Agent SDK | 1 | 1 | research | R | A2 | — | — | open |
 | P7 | Audit TS durable runtimes: Cloudflare Agents/Think and Vercel AI SDK 6/Workflow | 1 | 1 | research | R | A2 | — | — | open |
@@ -19,69 +20,69 @@
 | P9 | Audit learning-loop harnesses: Hermes Agent, Letta Code, goose recipes | 1 | 1 | research | R | A2 | — | — | open |
 | P10 | Screen orchestration and app platforms | 1 | 1 | research | R | A2 | — | — | open |
 | P11 | Read the eleven-system source study in full and refresh the 2026-08 study | 1 | 1 | research | R | A2 | — | — | open |
-| P12 | Positioning synthesis, differentiation thesis and gate G1 readout | 2 | 2 | gate | P | 14 units | — | — | open |
-| K1 | Agent loop, control strategies and the execution envelope | 3 | 3 | design | A | A3, P3, P5, P6, P11, P12 | Q-21 | — | open |
-| K2 | Context assembly and the compaction family | 3 | 4 | design | A | A3, P3, P4, P5, K1 | — | — | open |
-| K3 | Tool system, ACI typing and per-model tool surfaces | 3 | 4 | design | A | A3, P4, P6, P11, K1 | — | — | open |
+| P12 | Positioning synthesis, differentiation thesis and gate G1 readout | 2 | 3 | gate | P | 15 units | — | — | open |
+| K1 | Agent loop, control strategies and the execution envelope | 3 | 4 | design | A | A3, P3, P5, P6, P11, P12 | Q-21 | — | open |
+| K2 | Context assembly and the compaction family | 3 | 5 | design | A | A3, P3, P4, P5, K1 | — | — | open |
+| K3 | Tool system, ACI typing and per-model tool surfaces | 3 | 5 | design | A | A3, P4, P6, P11, K1 | — | — | open |
 | K4 | Model plane: adapter choice, harness profiles, caching and accounting | 3 | 2 | design | A | A2, A3, P3, P5, P7 | — | 10 | open |
-| K5 | Instructions, skills and memory | 3 | 4 | design | A | A3, P3, P9, K1 | — | — | open |
-| K6 | Verification fabric | 3 | 4 | design | A | A3, P4, P9, K1 | — | — | open |
-| K7 | Component contracts, composition and harness definitions (library of parts) | 3 | 3 | design | A | A3, P2, P3, P5, P8, P12 | Q-21 | — | open |
+| K5 | Instructions, skills and memory | 3 | 5 | design | A | A3, P3, P9, K1 | — | — | open |
+| K6 | Verification fabric | 3 | 5 | design | A | A3, P4, P9, K1 | — | — | open |
+| K7 | Component contracts, composition and harness definitions (library of parts) | 3 | 4 | design | A | A3, P2, P3, P5, P8, P12 | Q-21 | — | open |
 | R1 | Run-ledger prior art and candidate event taxonomy | 1 | 1 | research | R | A2 | — | — | open |
-| R2 | Ledger design: schema, identity, storage tiers and projections | 3 | 4 | design | A | R1, A3, K1, L1 | — | 0 | open |
-| R3 | Effect and transaction model | 3 | 5 | design | A | R1, K3, A4 | — | — | open |
-| R4 | Recovery, fork, replay and determinism boundaries | 3 | 6 | design | A | R1, R3, K2 | — | — | open |
+| R2 | Ledger design: schema, identity, storage tiers and projections | 3 | 5 | design | A | R1, A3, K1, L1 | — | 0 | open |
+| R3 | Effect and transaction model | 3 | 6 | design | A | R1, K3, A4 | — | — | open |
+| R4 | Recovery, fork, replay and determinism boundaries | 3 | 7 | design | A | R1, R3, K2 | — | — | open |
 | R5 | Scheduling, triggers and long-running agents | 3 | 2 | design | A | R1, P7, P8, P9 | — | — | open |
-| R6 | Durable-engine adapter evaluation | 3 | 6 | research | R | R1, R3, P7 | — | — | open |
+| R6 | Durable-engine adapter evaluation | 3 | 7 | research | R | R1, R3, P7 | — | — | open |
 | S1 | Local OS sandbox survey and spike | 1 | 1 | research | R | A2 | — | 0 | open |
 | S2 | Remote sandbox backends and the workspace manifest | 3 | 2 | design | A | S1, P6, P8, A2 | — | 15 | open |
-| S3 | Authority model: capabilities and the reference monitor | 3 | 5 | design | A | A3, A4, S1, K3 | — | — | open |
-| S4 | Credential mediation, secrets and egress policy | 3 | 6 | design | A | S1, S3 | — | — | open |
-| S5 | Prompt-injection defense and information-flow control | 3 | 7 | design | A | S3, S4, K3 | — | — | open |
-| S6 | Extension supply-chain trust | 3 | 6 | design | A | S3, P3, P4, P9 | — | — | open |
-| S7 | Approval UX and policy authoring | 3 | 6 | design | D | S1, S3, P4, P6 | — | — | open |
-| W1 | Subagents as processes | 3 | 5 | design | A | K1, K2, P4, P5, P6 | — | — | open |
-| W2 | Workflows, graphs and deterministic envelopes | 3 | 6 | design | A | K1, P1, P7, P10, R3 | — | — | open |
-| W3 | Fleets, triggers and tracker-as-control-plane | 3 | 6 | design | A | W1, R5, P8 | — | — | open |
-| W4 | Multi-agent coordination and shared state | 3 | 7 | design | A | W1, W2 | — | — | open |
-| H1 | Participant ABI and adapters (Claude Agent SDK, Codex app-server, ACP v2) | 3 | 3 | design | A | P6, P8, R1, S1, P12 | Q-21 | 25 | open |
-| H2 | Being hosted: ACP agent, MCP server and editor integration | 3 | 4 | design | A | P4, P6, K1 | — | — | open |
-| H3 | Participant governance: sandboxing, policy and telemetry for black boxes | 3 | 6 | design | A | H1, S3, E2 | — | — | open |
-| T1 | Ledger → OTel GenAI mapping and export | 3 | 5 | design | A | R1, R2, A2 | — | 0 | open |
-| T2 | Local trace viewer, time travel and debugging UX | 3 | 7 | design | D | T1, R4, P1 | — | — | open |
-| T3 | Cost, latency, token accounting and budgets | 3 | 5 | design | A | K4, R2 | — | — | open |
+| S3 | Authority model: capabilities and the reference monitor | 3 | 6 | design | A | A3, A4, S1, K3 | — | — | open |
+| S4 | Credential mediation, secrets and egress policy | 3 | 7 | design | A | S1, S3 | — | — | open |
+| S5 | Prompt-injection defense and information-flow control | 3 | 8 | design | A | S3, S4, K3 | — | — | open |
+| S6 | Extension supply-chain trust | 3 | 7 | design | A | S3, P3, P4, P9 | — | — | open |
+| S7 | Approval UX and policy authoring | 3 | 7 | design | D | S1, S3, P4, P6 | — | — | open |
+| W1 | Subagents as processes | 3 | 6 | design | A | K1, K2, P4, P5, P6 | — | — | open |
+| W2 | Workflows, graphs and deterministic envelopes | 3 | 7 | design | A | K1, P1, P7, P10, R3 | — | — | open |
+| W3 | Fleets, triggers and tracker-as-control-plane | 3 | 7 | design | A | W1, R5, P8 | — | — | open |
+| W4 | Multi-agent coordination and shared state | 3 | 8 | design | A | W1, W2 | — | — | open |
+| H1 | Participant ABI and adapters (Claude Agent SDK, Codex app-server, ACP v2) | 3 | 4 | design | A | P6, P8, R1, S1, P12 | Q-21 | 25 | open |
+| H2 | Being hosted: ACP agent, MCP server and editor integration | 3 | 5 | design | A | P4, P6, K1 | — | — | open |
+| H3 | Participant governance: sandboxing, policy and telemetry for black boxes | 3 | 7 | design | A | H1, S3, E2 | — | — | open |
+| T1 | Ledger → OTel GenAI mapping and export | 3 | 6 | design | A | R1, R2, A2 | — | 0 | open |
+| T2 | Local trace viewer, time travel and debugging UX | 3 | 8 | design | D | T1, R4, P1 | — | — | open |
+| T3 | Cost, latency, token accounting and budgets | 3 | 6 | design | A | K4, R2 | — | — | open |
 | E1 | Eval primitives survey | 1 | 1 | research | R | A2 | — | — | open |
-| E2 | Experiment engine and statistics | 3 | 4 | design | A | E1, K7, A4 | — | — | open |
+| E2 | Experiment engine and statistics | 3 | 5 | design | A | E1, K7, A4 | — | — | open |
 | E3 | Benchmark and environment interop | 3 | 2 | design | A | E1, L1, A2 | — | 40 | open |
-| E4 | Reproducible bundles and eval integrity | 3 | 5 | design | A | E2, R2, S1 | — | — | open |
-| E5 | Production-to-dataset loop | 3 | 6 | design | A | E1, E2, R2, T1 | — | — | open |
-| I1 | Governed promotion pipeline | 3 | 5 | design | A | E2, K7, A4 | — | — | open |
-| I2 | Optimizer plug-ins and learning loops | 3 | 6 | design | A | I1, P9, E1 | — | — | open |
-| I3 | Harness profiles and assumption-debt lifecycle | 3 | 6 | design | A | K4, I1 | — | — | open |
-| U1 | SDK API and package architecture (library of parts) | 3 | 4 | design | A | K7, A3, P1, P3, P5, L1 | Q-21 | — | open |
-| U2 | Reference agent: CLI/TUI, headless and ACP modes | 3 | 5 | design | D | K1, P3, P4, P6, U1 | Q-21 | — | open |
-| U3 | Local web app and UI protocol | 3 | 8 | design | D | T2, U4, P1 | — | — | open |
-| U4 | Server API and remote control plane | 3 | 5 | design | A | K1, R2, P6, P3 | — | — | open |
-| U5 | Plugin, package and skill distribution | 3 | 7 | design | A | K7, S6, P3 | — | — | open |
-| U6 | Documentation, examples and onboarding | 3 | 6 | design | P | U1, U2 | — | — | open |
+| E4 | Reproducible bundles and eval integrity | 3 | 6 | design | A | E2, R2, S1 | — | — | open |
+| E5 | Production-to-dataset loop | 3 | 7 | design | A | E1, E2, R2, T1 | — | — | open |
+| I1 | Governed promotion pipeline | 3 | 6 | design | A | E2, K7, A4 | — | — | open |
+| I2 | Optimizer plug-ins and learning loops | 3 | 7 | design | A | I1, P9, E1 | — | — | open |
+| I3 | Harness profiles and assumption-debt lifecycle | 3 | 7 | design | A | K4, I1 | — | — | open |
+| U1 | SDK API and package architecture (library of parts) | 3 | 5 | design | A | K7, A3, P1, P3, P5, L1 | Q-21 | — | open |
+| U2 | Reference agent: CLI/TUI, headless and ACP modes | 3 | 6 | design | D | K1, P3, P4, P6, U1 | Q-21 | — | open |
+| U3 | Local web app and UI protocol | 3 | 9 | design | D | T2, U4, P1 | — | — | open |
+| U4 | Server API and remote control plane | 3 | 6 | design | A | K1, R2, P6, P3 | — | — | open |
+| U5 | Plugin, package and skill distribution | 3 | 8 | design | A | K7, S6, P3 | — | — | open |
+| U6 | Documentation, examples and onboarding | 3 | 7 | design | P | U1, U2 | — | — | open |
 | L1 | TS runtime and toolchain spike | 1 | 1 | research | R | A2 | — | 0 | open |
 | L2 | Python and cross-language interop | 3 | 3 | design | A | E3, L1 | — | — | open |
-| L3 | Dependency, licence and supply-chain policy | 3 | 7 | design | A | A2, R6, S6 | — | — | open |
-| L4 | Licence, governance, releases, versioning and naming | 3 | 8 | research | P | P12, L3 | — | — | open |
-| L5 | Deployment topologies and packaging | 3 | 6 | design | A | L1, R2, S2, U4 | — | — | open |
-| L6 | Identity, tenancy and auth | 3 | 7 | design | A | L5, S4, U4 | — | — | open |
-| L7 | Test strategy and verification infrastructure | 3 | 5 | design | A | K7, R2, E3, L1, K4 | — | — | open |
-| X1 | Ontology and vocabulary convergence | 4 | 9 | convergence | A | 48 units | — | — | open |
-| X2 | Cross-system scenario walks | 4 | 10 | convergence | A | X1 | — | — | open |
-| X3 | Architecture convergence and gate G2 readout | 4 | 11 | gate | A | X1, X2, P12 | — | — | open |
-| X4 | Tier ladder and live-verified core plan | 4 | 12 | convergence | A | X3 | Q-22 | — | open |
-| X5 | Risk register and landscape delta refresh | 4 | 12 | convergence | R | X3 | Q-22 | — | open |
-| O1 | Synthesize the canonical spec draft | 5 | 13 | synthesis | S | 72 units | Q-21, Q-22 | — | open |
-| O2 | Independent fresh-context reviews | 5 | 14 | review | S | O1 | — | — | open |
-| O3 | Revise and disposition every finding | 5 | 15 | synthesis | S | O2 | — | — | open |
-| O4 | Readiness audit | 5 | 16 | review | S | O3 | — | — | open |
-| O5 | Operator ratification | 5 | 17 | gate | S | O4 | — | — | open |
-| O6 | Decomposition hand-off | 5 | 18 | synthesis | S | O5 | Q-23 | — | open |
+| L3 | Dependency, licence and supply-chain policy | 3 | 8 | design | A | A2, R6, S6 | — | — | open |
+| L4 | Licence, governance, releases, versioning and naming | 3 | 9 | research | P | P12, L3 | — | — | open |
+| L5 | Deployment topologies and packaging | 3 | 7 | design | A | L1, R2, S2, U4 | — | — | open |
+| L6 | Identity, tenancy and auth | 3 | 8 | design | A | L5, S4, U4 | — | — | open |
+| L7 | Test strategy and verification infrastructure | 3 | 6 | design | A | K7, R2, E3, L1, K4 | — | — | open |
+| X1 | Ontology and vocabulary convergence | 4 | 10 | convergence | A | 48 units | — | — | open |
+| X2 | Cross-system scenario walks | 4 | 11 | convergence | A | X1 | — | — | open |
+| X3 | Architecture convergence and gate G2 readout | 4 | 12 | gate | A | X1, X2, P12 | — | — | open |
+| X4 | Tier ladder and live-verified core plan | 4 | 13 | convergence | A | X3 | Q-22 | — | open |
+| X5 | Risk register and landscape delta refresh | 4 | 13 | convergence | R | X3 | Q-22 | — | open |
+| O1 | Synthesize the canonical spec draft | 5 | 14 | synthesis | S | 72 units | Q-21, Q-22 | — | open |
+| O2 | Independent fresh-context reviews | 5 | 15 | review | S | O1 | — | — | open |
+| O3 | Revise and disposition every finding | 5 | 16 | synthesis | S | O2 | — | — | open |
+| O4 | Readiness audit | 5 | 17 | review | S | O3 | — | — | open |
+| O5 | Operator ratification | 5 | 18 | gate | S | O4 | — | — | open |
+| O6 | Decomposition hand-off | 5 | 19 | synthesis | S | O5 | Q-23 | — | open |
 
 ## A1 — Inventory inputs and atomize obligations
 
@@ -325,6 +326,33 @@
 - https://geminicli.com/docs/core/subagents/
 - local-only-docs/coding-agent-harness-study/research/03-opencode.md
 
+## P4r1 — Complete the P4 audit: Gemini CLI and Kilo CLI slices (Q-32)
+
+- **Stream / wave / level / kind / owner:** P / 1 / 2 / research / R
+- **Output:** `docs/research/P4r1_gemini_kilo_completion.md` · **REQ family:** `REQ-POS-n`
+- **Depends on:** P4
+- **Required decisions:** Q-32
+- **Outline obligations:** OL-001, OL-060
+
+**Questions**
+- Audit Gemini CLI at the A2 pin across the slices P4 left partial or unread: loop and loop detection, edit and shell tools, persistence (chat recording, checkpointing, resume), hooks, and ACP session handling. Replace P4's n/a(timebox) persistence row.
+- Re-read Kilo CLI's inherited V1-line slices (loop, tools/ACI, persistence, extension surface, ACP and MCP protocols) at the A2 pin, and state where they differ from the opencode V2 pin and from the 2026-08 V1 dossier.
+- Do any P4 findings, proposed requirements or OL-060 verdicts change as a result?
+
+**Deliverables**
+- Completion dossier with full slice tables for Gemini CLI and Kilo CLI (actual minutes per slice), superseding P4's partial rows by reference
+
+**Acceptance**
+- Pinned at the A2 SHAs used by P4; each material claim cites path:line or a fetched doc URL
+- Every applicable slice is examined, or partial(timebox) with the files not read listed; n/a only for a slice that does not apply
+- Changes to P4 conclusions are stated as proposed findings (the P4 note is frozen)
+- Ends with an explicit steal / avoid / integrate delta mapped to Heniochos parts (A3)
+
+**Starting sources**
+- https://github.com/google-gemini/gemini-cli
+- https://github.com/Kilo-Org/kilocode
+- docs/research/P4_opencode_kilo_qwen_gemini.md
+
 ## P5 — Audit batteries harness libraries: Pydantic AI Harness, Deep Agents (JS), MAF Harness
 
 - **Stream / wave / level / kind / owner:** P / 1 / 1 / research / R
@@ -528,9 +556,9 @@
 
 ## P12 — Positioning synthesis, differentiation thesis and gate G1 readout
 
-- **Stream / wave / level / kind / owner:** P / 2 / 2 / gate / P
+- **Stream / wave / level / kind / owner:** P / 2 / 3 / gate / P
 - **Output:** `docs/research/P12_positioning_and_g1_readout.md` · **REQ family:** `REQ-POS-n`
-- **Depends on:** A1, A3, A4, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11
+- **Depends on:** A1, A3, A4, P1, P2, P3, P4, P4r1, P5, P6, P7, P8, P9, P10, P11
 - **Required decisions:** —
 - **Outline obligations:** OL-001, OL-002, OL-003, OL-011, OL-025, OL-037, OL-050, OL-051, OL-060, OL-061, OL-062, OL-075, OL-077, OL-081, OL-082, OL-084, OL-090, OL-092, OL-093, OL-104, OL-106, OL-108, OL-128
 
@@ -550,7 +578,7 @@
 
 ## K1 — Agent loop, control strategies and the execution envelope
 
-- **Stream / wave / level / kind / owner:** K / 3 / 3 / design / A
+- **Stream / wave / level / kind / owner:** K / 3 / 4 / design / A
 - **Output:** `docs/design/K1_loop_control_envelope.md` · **REQ family:** `REQ-KRN-n`
 - **Depends on:** A3, P3, P5, P6, P11, P12
 - **Required decisions:** Q-21
@@ -572,7 +600,7 @@
 
 ## K2 — Context assembly and the compaction family
 
-- **Stream / wave / level / kind / owner:** K / 3 / 4 / design / A
+- **Stream / wave / level / kind / owner:** K / 3 / 5 / design / A
 - **Output:** `docs/design/K2_context_compaction.md` · **REQ family:** `REQ-KRN-n`
 - **Depends on:** A3, P3, P4, P5, K1
 - **Required decisions:** —
@@ -593,7 +621,7 @@
 
 ## K3 — Tool system, ACI typing and per-model tool surfaces
 
-- **Stream / wave / level / kind / owner:** K / 3 / 4 / design / A
+- **Stream / wave / level / kind / owner:** K / 3 / 5 / design / A
 - **Output:** `docs/design/K3_tools_aci.md` · **REQ family:** `REQ-KRN-n`
 - **Depends on:** A3, P4, P6, P11, K1
 - **Required decisions:** —
@@ -637,7 +665,7 @@
 
 ## K5 — Instructions, skills and memory
 
-- **Stream / wave / level / kind / owner:** K / 3 / 4 / design / A
+- **Stream / wave / level / kind / owner:** K / 3 / 5 / design / A
 - **Output:** `docs/design/K5_instructions_skills_memory.md` · **REQ family:** `REQ-KRN-n`
 - **Depends on:** A3, P3, P9, K1
 - **Required decisions:** —
@@ -658,7 +686,7 @@
 
 ## K6 — Verification fabric
 
-- **Stream / wave / level / kind / owner:** K / 3 / 4 / design / A
+- **Stream / wave / level / kind / owner:** K / 3 / 5 / design / A
 - **Output:** `docs/design/K6_verification_fabric.md` · **REQ family:** `REQ-KRN-n`
 - **Depends on:** A3, P4, P9, K1
 - **Required decisions:** —
@@ -678,7 +706,7 @@
 
 ## K7 — Component contracts, composition and harness definitions (library of parts)
 
-- **Stream / wave / level / kind / owner:** K / 3 / 3 / design / A
+- **Stream / wave / level / kind / owner:** K / 3 / 4 / design / A
 - **Output:** `docs/design/K7_composition_definitions.md` · **REQ family:** `REQ-KRN-n`
 - **Depends on:** A3, P2, P3, P5, P8, P12
 - **Required decisions:** Q-21
@@ -723,7 +751,7 @@
 
 ## R2 — Ledger design: schema, identity, storage tiers and projections
 
-- **Stream / wave / level / kind / owner:** R / 3 / 4 / design / A
+- **Stream / wave / level / kind / owner:** R / 3 / 5 / design / A
 - **Output:** `docs/design/R2_ledger_design.md` · **REQ family:** `REQ-RUN-n`
 - **Depends on:** R1, A3, K1, L1
 - **Required decisions:** —
@@ -748,7 +776,7 @@
 
 ## R3 — Effect and transaction model
 
-- **Stream / wave / level / kind / owner:** R / 3 / 5 / design / A
+- **Stream / wave / level / kind / owner:** R / 3 / 6 / design / A
 - **Output:** `docs/design/R3_effect_transaction_model.md` · **REQ family:** `REQ-RUN-n`
 - **Depends on:** R1, K3, A4
 - **Required decisions:** —
@@ -767,7 +795,7 @@
 
 ## R4 — Recovery, fork, replay and determinism boundaries
 
-- **Stream / wave / level / kind / owner:** R / 3 / 6 / design / A
+- **Stream / wave / level / kind / owner:** R / 3 / 7 / design / A
 - **Output:** `docs/design/R4_recovery_fork_replay.md` · **REQ family:** `REQ-RUN-n`
 - **Depends on:** R1, R3, K2
 - **Required decisions:** —
@@ -805,7 +833,7 @@
 
 ## R6 — Durable-engine adapter evaluation
 
-- **Stream / wave / level / kind / owner:** R / 3 / 6 / research / R
+- **Stream / wave / level / kind / owner:** R / 3 / 7 / research / R
 - **Output:** `docs/research/R6_durable_engine_adapters.md` · **REQ family:** `REQ-RUN-n`
 - **Depends on:** R1, R3, P7
 - **Required decisions:** —
@@ -872,7 +900,7 @@
 
 ## S3 — Authority model: capabilities and the reference monitor
 
-- **Stream / wave / level / kind / owner:** S / 3 / 5 / design / A
+- **Stream / wave / level / kind / owner:** S / 3 / 6 / design / A
 - **Output:** `docs/design/S3_authority_capabilities.md` · **REQ family:** `REQ-SEC-n`
 - **Depends on:** A3, A4, S1, K3
 - **Required decisions:** —
@@ -891,7 +919,7 @@
 
 ## S4 — Credential mediation, secrets and egress policy
 
-- **Stream / wave / level / kind / owner:** S / 3 / 6 / design / A
+- **Stream / wave / level / kind / owner:** S / 3 / 7 / design / A
 - **Output:** `docs/design/S4_credentials_egress.md` · **REQ family:** `REQ-SEC-n`
 - **Depends on:** S1, S3
 - **Required decisions:** —
@@ -909,7 +937,7 @@
 
 ## S5 — Prompt-injection defense and information-flow control
 
-- **Stream / wave / level / kind / owner:** S / 3 / 7 / design / A
+- **Stream / wave / level / kind / owner:** S / 3 / 8 / design / A
 - **Output:** `docs/design/S5_injection_ifc.md` · **REQ family:** `REQ-SEC-n`
 - **Depends on:** S3, S4, K3
 - **Required decisions:** —
@@ -928,7 +956,7 @@
 
 ## S6 — Extension supply-chain trust
 
-- **Stream / wave / level / kind / owner:** S / 3 / 6 / design / A
+- **Stream / wave / level / kind / owner:** S / 3 / 7 / design / A
 - **Output:** `docs/design/S6_supply_chain_trust.md` · **REQ family:** `REQ-SEC-n`
 - **Depends on:** S3, P3, P4, P9
 - **Required decisions:** —
@@ -946,7 +974,7 @@
 
 ## S7 — Approval UX and policy authoring
 
-- **Stream / wave / level / kind / owner:** S / 3 / 6 / design / D
+- **Stream / wave / level / kind / owner:** S / 3 / 7 / design / D
 - **Output:** `docs/design/S7_approvals_policy.md` · **REQ family:** `REQ-SEC-n`
 - **Depends on:** S1, S3, P4, P6
 - **Required decisions:** —
@@ -964,7 +992,7 @@
 
 ## W1 — Subagents as processes
 
-- **Stream / wave / level / kind / owner:** W / 3 / 5 / design / A
+- **Stream / wave / level / kind / owner:** W / 3 / 6 / design / A
 - **Output:** `docs/design/W1_subagents.md` · **REQ family:** `REQ-ORC-n`
 - **Depends on:** K1, K2, P4, P5, P6
 - **Required decisions:** —
@@ -982,7 +1010,7 @@
 
 ## W2 — Workflows, graphs and deterministic envelopes
 
-- **Stream / wave / level / kind / owner:** W / 3 / 6 / design / A
+- **Stream / wave / level / kind / owner:** W / 3 / 7 / design / A
 - **Output:** `docs/design/W2_workflows_graphs.md` · **REQ family:** `REQ-ORC-n`
 - **Depends on:** K1, P1, P7, P10, R3
 - **Required decisions:** —
@@ -1001,7 +1029,7 @@
 
 ## W3 — Fleets, triggers and tracker-as-control-plane
 
-- **Stream / wave / level / kind / owner:** W / 3 / 6 / design / A
+- **Stream / wave / level / kind / owner:** W / 3 / 7 / design / A
 - **Output:** `docs/design/W3_fleets.md` · **REQ family:** `REQ-ORC-n`
 - **Depends on:** W1, R5, P8
 - **Required decisions:** —
@@ -1019,7 +1047,7 @@
 
 ## W4 — Multi-agent coordination and shared state
 
-- **Stream / wave / level / kind / owner:** W / 3 / 7 / design / A
+- **Stream / wave / level / kind / owner:** W / 3 / 8 / design / A
 - **Output:** `docs/design/W4_multi_agent_coordination.md` · **REQ family:** `REQ-ORC-n`
 - **Depends on:** W1, W2
 - **Required decisions:** —
@@ -1037,7 +1065,7 @@
 
 ## H1 — Participant ABI and adapters (Claude Agent SDK, Codex app-server, ACP v2)
 
-- **Stream / wave / level / kind / owner:** H / 3 / 3 / design / A
+- **Stream / wave / level / kind / owner:** H / 3 / 4 / design / A
 - **Output:** `docs/design/H1_participant_abi.md` · **REQ family:** `REQ-HST-n`
 - **Depends on:** P6, P8, R1, S1, P12
 - **Required decisions:** Q-21
@@ -1059,7 +1087,7 @@
 
 ## H2 — Being hosted: ACP agent, MCP server and editor integration
 
-- **Stream / wave / level / kind / owner:** H / 3 / 4 / design / A
+- **Stream / wave / level / kind / owner:** H / 3 / 5 / design / A
 - **Output:** `docs/design/H2_being_hosted.md` · **REQ family:** `REQ-HST-n`
 - **Depends on:** P4, P6, K1
 - **Required decisions:** —
@@ -1077,7 +1105,7 @@
 
 ## H3 — Participant governance: sandboxing, policy and telemetry for black boxes
 
-- **Stream / wave / level / kind / owner:** H / 3 / 6 / design / A
+- **Stream / wave / level / kind / owner:** H / 3 / 7 / design / A
 - **Output:** `docs/design/H3_participant_governance.md` · **REQ family:** `REQ-HST-n`
 - **Depends on:** H1, S3, E2
 - **Required decisions:** —
@@ -1095,7 +1123,7 @@
 
 ## T1 — Ledger → OTel GenAI mapping and export
 
-- **Stream / wave / level / kind / owner:** T / 3 / 5 / design / A
+- **Stream / wave / level / kind / owner:** T / 3 / 6 / design / A
 - **Output:** `docs/design/T1_otel_mapping.md` · **REQ family:** `REQ-OBS-n`
 - **Depends on:** R1, R2, A2
 - **Required decisions:** —
@@ -1117,7 +1145,7 @@
 
 ## T2 — Local trace viewer, time travel and debugging UX
 
-- **Stream / wave / level / kind / owner:** T / 3 / 7 / design / D
+- **Stream / wave / level / kind / owner:** T / 3 / 8 / design / D
 - **Output:** `docs/design/T2_trace_viewer.md` · **REQ family:** `REQ-OBS-n`
 - **Depends on:** T1, R4, P1
 - **Required decisions:** —
@@ -1135,7 +1163,7 @@
 
 ## T3 — Cost, latency, token accounting and budgets
 
-- **Stream / wave / level / kind / owner:** T / 3 / 5 / design / A
+- **Stream / wave / level / kind / owner:** T / 3 / 6 / design / A
 - **Output:** `docs/design/T3_accounting_budgets.md` · **REQ family:** `REQ-OBS-n`
 - **Depends on:** K4, R2
 - **Required decisions:** —
@@ -1171,7 +1199,7 @@
 
 ## E2 — Experiment engine and statistics
 
-- **Stream / wave / level / kind / owner:** E / 3 / 4 / design / A
+- **Stream / wave / level / kind / owner:** E / 3 / 5 / design / A
 - **Output:** `docs/design/E2_experiment_engine.md` · **REQ family:** `REQ-EVAL-n`
 - **Depends on:** E1, K7, A4
 - **Required decisions:** —
@@ -1213,7 +1241,7 @@
 
 ## E4 — Reproducible bundles and eval integrity
 
-- **Stream / wave / level / kind / owner:** E / 3 / 5 / design / A
+- **Stream / wave / level / kind / owner:** E / 3 / 6 / design / A
 - **Output:** `docs/design/E4_bundles_integrity.md` · **REQ family:** `REQ-EVAL-n`
 - **Depends on:** E2, R2, S1
 - **Required decisions:** —
@@ -1231,7 +1259,7 @@
 
 ## E5 — Production-to-dataset loop
 
-- **Stream / wave / level / kind / owner:** E / 3 / 6 / design / A
+- **Stream / wave / level / kind / owner:** E / 3 / 7 / design / A
 - **Output:** `docs/design/E5_production_dataset_loop.md` · **REQ family:** `REQ-EVAL-n`
 - **Depends on:** E1, E2, R2, T1
 - **Required decisions:** —
@@ -1249,7 +1277,7 @@
 
 ## I1 — Governed promotion pipeline
 
-- **Stream / wave / level / kind / owner:** I / 3 / 5 / design / A
+- **Stream / wave / level / kind / owner:** I / 3 / 6 / design / A
 - **Output:** `docs/design/I1_promotion_pipeline.md` · **REQ family:** `REQ-IMP-n`
 - **Depends on:** E2, K7, A4
 - **Required decisions:** —
@@ -1267,7 +1295,7 @@
 
 ## I2 — Optimizer plug-ins and learning loops
 
-- **Stream / wave / level / kind / owner:** I / 3 / 6 / design / A
+- **Stream / wave / level / kind / owner:** I / 3 / 7 / design / A
 - **Output:** `docs/design/I2_optimizers_learning.md` · **REQ family:** `REQ-IMP-n`
 - **Depends on:** I1, P9, E1
 - **Required decisions:** —
@@ -1285,7 +1313,7 @@
 
 ## I3 — Harness profiles and assumption-debt lifecycle
 
-- **Stream / wave / level / kind / owner:** I / 3 / 6 / design / A
+- **Stream / wave / level / kind / owner:** I / 3 / 7 / design / A
 - **Output:** `docs/design/I3_profiles_assumption_debt.md` · **REQ family:** `REQ-IMP-n`
 - **Depends on:** K4, I1
 - **Required decisions:** —
@@ -1303,7 +1331,7 @@
 
 ## U1 — SDK API and package architecture (library of parts)
 
-- **Stream / wave / level / kind / owner:** U / 3 / 4 / design / A
+- **Stream / wave / level / kind / owner:** U / 3 / 5 / design / A
 - **Output:** `docs/design/U1_sdk_packages.md` · **REQ family:** `REQ-DX-n`
 - **Depends on:** K7, A3, P1, P3, P5, L1
 - **Required decisions:** Q-21
@@ -1321,7 +1349,7 @@
 
 ## U2 — Reference agent: CLI/TUI, headless and ACP modes
 
-- **Stream / wave / level / kind / owner:** U / 3 / 5 / design / D
+- **Stream / wave / level / kind / owner:** U / 3 / 6 / design / D
 - **Output:** `docs/design/U2_reference_agent_cli.md` · **REQ family:** `REQ-DX-n`
 - **Depends on:** K1, P3, P4, P6, U1
 - **Required decisions:** Q-21
@@ -1339,7 +1367,7 @@
 
 ## U3 — Local web app and UI protocol
 
-- **Stream / wave / level / kind / owner:** U / 3 / 8 / design / D
+- **Stream / wave / level / kind / owner:** U / 3 / 9 / design / D
 - **Output:** `docs/design/U3_web_app.md` · **REQ family:** `REQ-DX-n`
 - **Depends on:** T2, U4, P1
 - **Required decisions:** —
@@ -1357,7 +1385,7 @@
 
 ## U4 — Server API and remote control plane
 
-- **Stream / wave / level / kind / owner:** U / 3 / 5 / design / A
+- **Stream / wave / level / kind / owner:** U / 3 / 6 / design / A
 - **Output:** `docs/design/U4_server_api.md` · **REQ family:** `REQ-DX-n`
 - **Depends on:** K1, R2, P6, P3
 - **Required decisions:** —
@@ -1375,7 +1403,7 @@
 
 ## U5 — Plugin, package and skill distribution
 
-- **Stream / wave / level / kind / owner:** U / 3 / 7 / design / A
+- **Stream / wave / level / kind / owner:** U / 3 / 8 / design / A
 - **Output:** `docs/design/U5_distribution.md` · **REQ family:** `REQ-DX-n`
 - **Depends on:** K7, S6, P3
 - **Required decisions:** —
@@ -1393,7 +1421,7 @@
 
 ## U6 — Documentation, examples and onboarding
 
-- **Stream / wave / level / kind / owner:** U / 3 / 6 / design / P
+- **Stream / wave / level / kind / owner:** U / 3 / 7 / design / P
 - **Output:** `docs/design/U6_docs_onboarding.md` · **REQ family:** `REQ-DX-n`
 - **Depends on:** U1, U2
 - **Required decisions:** —
@@ -1450,7 +1478,7 @@
 
 ## L3 — Dependency, licence and supply-chain policy
 
-- **Stream / wave / level / kind / owner:** L / 3 / 7 / design / A
+- **Stream / wave / level / kind / owner:** L / 3 / 8 / design / A
 - **Output:** `docs/design/L3_dependency_policy.md` · **REQ family:** `REQ-PLAT-n`
 - **Depends on:** A2, R6, S6
 - **Required decisions:** —
@@ -1469,7 +1497,7 @@
 
 ## L4 — Licence, governance, releases, versioning and naming
 
-- **Stream / wave / level / kind / owner:** L / 3 / 8 / research / P
+- **Stream / wave / level / kind / owner:** L / 3 / 9 / research / P
 - **Output:** `docs/research/L4_licence_governance_naming.md` · **REQ family:** `REQ-PLAT-n`
 - **Depends on:** P12, L3
 - **Required decisions:** —
@@ -1489,7 +1517,7 @@
 
 ## L5 — Deployment topologies and packaging
 
-- **Stream / wave / level / kind / owner:** L / 3 / 6 / design / A
+- **Stream / wave / level / kind / owner:** L / 3 / 7 / design / A
 - **Output:** `docs/design/L5_deployment_topologies.md` · **REQ family:** `REQ-PLAT-n`
 - **Depends on:** L1, R2, S2, U4
 - **Required decisions:** —
@@ -1507,7 +1535,7 @@
 
 ## L6 — Identity, tenancy and auth
 
-- **Stream / wave / level / kind / owner:** L / 3 / 7 / design / A
+- **Stream / wave / level / kind / owner:** L / 3 / 8 / design / A
 - **Output:** `docs/design/L6_identity_auth.md` · **REQ family:** `REQ-PLAT-n`
 - **Depends on:** L5, S4, U4
 - **Required decisions:** —
@@ -1524,7 +1552,7 @@
 
 ## L7 — Test strategy and verification infrastructure
 
-- **Stream / wave / level / kind / owner:** L / 3 / 5 / design / A
+- **Stream / wave / level / kind / owner:** L / 3 / 6 / design / A
 - **Output:** `docs/design/L7_test_strategy_ci.md` · **REQ family:** `REQ-PLAT-n`
 - **Depends on:** K7, R2, E3, L1, K4
 - **Required decisions:** —
@@ -1548,7 +1576,7 @@
 
 ## X1 — Ontology and vocabulary convergence
 
-- **Stream / wave / level / kind / owner:** X / 4 / 9 / convergence / A
+- **Stream / wave / level / kind / owner:** X / 4 / 10 / convergence / A
 - **Output:** `docs/design/X1_ontology_convergence.md` · **REQ family:** `REQ-ARCH-n`
 - **Depends on:** A3, K1, K2, K3, K4, K5, K6, K7, R2, R3, R4, R5, R6, S2, S3, S4, S5, S6, S7, W1, W2, W3, W4, H1, H2, H3, T1, T2, T3, E2, E3, E4, E5, I1, I2, I3, U1, U2, U3, U4, U5, U6, L2, L3, L4, L5, L6, L7
 - **Required decisions:** —
@@ -1565,7 +1593,7 @@
 
 ## X2 — Cross-system scenario walks
 
-- **Stream / wave / level / kind / owner:** X / 4 / 10 / convergence / A
+- **Stream / wave / level / kind / owner:** X / 4 / 11 / convergence / A
 - **Output:** `docs/design/X2_scenario_walks.md` · **REQ family:** `REQ-ARCH-n`
 - **Depends on:** X1
 - **Required decisions:** —
@@ -1583,7 +1611,7 @@
 
 ## X3 — Architecture convergence and gate G2 readout
 
-- **Stream / wave / level / kind / owner:** X / 4 / 11 / gate / A
+- **Stream / wave / level / kind / owner:** X / 4 / 12 / gate / A
 - **Output:** `docs/design/X3_architecture_and_g2_readout.md` · **REQ family:** `REQ-ARCH-n`
 - **Depends on:** X1, X2, P12
 - **Required decisions:** —
@@ -1605,7 +1633,7 @@
 
 ## X4 — Tier ladder and live-verified core plan
 
-- **Stream / wave / level / kind / owner:** X / 4 / 12 / convergence / A
+- **Stream / wave / level / kind / owner:** X / 4 / 13 / convergence / A
 - **Output:** `docs/design/X4_tier_ladder_live_core.md` · **REQ family:** `REQ-ARCH-n`
 - **Depends on:** X3
 - **Required decisions:** Q-22
@@ -1625,7 +1653,7 @@
 
 ## X5 — Risk register and landscape delta refresh
 
-- **Stream / wave / level / kind / owner:** X / 4 / 12 / convergence / R
+- **Stream / wave / level / kind / owner:** X / 4 / 13 / convergence / R
 - **Output:** `docs/research/X5_risks_landscape_delta.md` · **REQ family:** `REQ-ARCH-n`
 - **Depends on:** X3
 - **Required decisions:** Q-22
@@ -1643,7 +1671,7 @@
 
 ## O1 — Synthesize the canonical spec draft
 
-- **Stream / wave / level / kind / owner:** O / 5 / 13 / synthesis / S
+- **Stream / wave / level / kind / owner:** O / 5 / 14 / synthesis / S
 - **Output:** `docs/2_canonical_spec.md`
 - **Depends on:** A1, A2, A3, A4, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, K1, K2, K3, K4, K5, K6, K7, R1, R2, R3, R4, R5, R6, S1, S2, S3, S4, S5, S6, S7, W1, W2, W3, W4, H1, H2, H3, T1, T2, T3, E1, E2, E3, E4, E5, I1, I2, I3, U1, U2, U3, U4, U5, U6, L1, L2, L3, L4, L5, L6, L7, X1, X2, X3, X4, X5
 - **Required decisions:** Q-21, Q-22
@@ -1661,7 +1689,7 @@
 
 ## O2 — Independent fresh-context reviews
 
-- **Stream / wave / level / kind / owner:** O / 5 / 14 / review / S
+- **Stream / wave / level / kind / owner:** O / 5 / 15 / review / S
 - **Output:** `docs/planning/reviews/O2_reviews.md`
 - **Depends on:** O1
 - **Required decisions:** —
@@ -1678,7 +1706,7 @@
 
 ## O3 — Revise and disposition every finding
 
-- **Stream / wave / level / kind / owner:** O / 5 / 15 / synthesis / S
+- **Stream / wave / level / kind / owner:** O / 5 / 16 / synthesis / S
 - **Output:** `docs/2_canonical_spec.md`
 - **Depends on:** O2
 - **Required decisions:** —
@@ -1695,7 +1723,7 @@
 
 ## O4 — Readiness audit
 
-- **Stream / wave / level / kind / owner:** O / 5 / 16 / review / S
+- **Stream / wave / level / kind / owner:** O / 5 / 17 / review / S
 - **Output:** `docs/planning/READINESS_REPORT.md`
 - **Depends on:** O3
 - **Required decisions:** —
@@ -1712,7 +1740,7 @@
 
 ## O5 — Operator ratification
 
-- **Stream / wave / level / kind / owner:** O / 5 / 17 / gate / S
+- **Stream / wave / level / kind / owner:** O / 5 / 18 / gate / S
 - **Output:** `docs/planning/DECISIONS.md`
 - **Depends on:** O4
 - **Required decisions:** —
@@ -1729,7 +1757,7 @@
 
 ## O6 — Decomposition hand-off
 
-- **Stream / wave / level / kind / owner:** O / 5 / 18 / synthesis / S
+- **Stream / wave / level / kind / owner:** O / 5 / 19 / synthesis / S
 - **Output:** `docs/decomposition-prompt.md`
 - **Depends on:** O5
 - **Required decisions:** Q-23

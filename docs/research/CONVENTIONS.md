@@ -169,7 +169,7 @@ Each audit renders one slice table per project:
 
 `| slice | status | verdict (one line) | key citations | defaults | Heniochos part · steal / avoid / integrate | minutes |`
 
-- **Status** is `examined`, `partial(timebox: <what was not read>)` or `n/a(<reason>)`.
+- **Status** is `examined`, `partial(timebox: <what was not read>)` or `n/a(<reason>)`. `n/a` is only for a slice that does not apply to the project; an applicable slice that was not read is `partial(timebox: …)` with the files not read listed (Q-32).
 - **Dossier header.** It also records the licence boundary, the latest release against the pin, and whether anything was built or run. Static reading is the default.
 
 ### 8.4 Time-boxing
@@ -177,7 +177,7 @@ Each audit renders one slice table per project:
 - Orientation per project: at most 30 minutes (layout, entry points, package graph, licence boundary, release against pin).
 - Each slice: at most 30 minutes of wall-clock time or about 25 file reads, whichever comes first. On overrun, stop, mark the slice `partial(timebox: …)` and list what was not read.
 - Each project: at most 5 hours. Where the dispatch allows read-only fan-out, use one subagent per project. The worker re-reads at least 3 subagent citations per project before using them.
-- Actual minutes go in the slice table, and the unit logs one `elapsed_minutes` resource-log row.
+- Actual minutes go in the slice table, one figure per slice (derived from WIP heartbeats where reads interleave; never `n/r`), and the unit logs one `elapsed_minutes` resource-log row. For a unit auditing more than one project, the one-subagent-per-project rule above is the default, not an option (Q-32).
 
 ### 8.5 Refresh deltas and discovery
 
@@ -294,3 +294,4 @@ S1, L1, R2 and T1 are local-only ($0).
   - §8.1: worktree wording.
   - Tool paths now point to `docs/planning/tools/`.
 - 2026-10-20 — operator ruling Q-30 applied: §2 allows heartbeat-bounded `Retrieved` windows for pinned reads; web fetches, forge metadata and measurements keep single-point stamps.
+- 2026-10-21 — operator ruling Q-32 applied: §8.3 restricts `n/a` to slices that do not apply; §8.4 requires per-slice minutes and makes one subagent per project the default for multi-project audits.

@@ -31,7 +31,8 @@ For each unit in `plan.mjs ready`, with **at most 2 live workers at a time** (Q-
    - follows `synthesize-spec mode=run` for exactly that unit;
    - may fan out read-only subagents as it sees fit (Q-18 addendum), passing them the standing rules and re-reading any subagent citation it relies on;
    - writes only its note, `_artifacts/`, its WIP path and, for a spike unit, its own `spikes/<ID>-<slug>/` tree;
-   - ends the note with Question coverage, What I did not examine, Open questions, Spec requirements emitted and Proposed register entries.
+   - ends the note with Question coverage, What I did not examine, Open questions, Spec requirements emitted and Proposed register entries;
+   - for an audit of more than one project (Q-32): uses one read-only subagent per project, examines every applicable slice or marks it `partial(timebox: …)` with the files not read, uses `n/a` only for a slice that does not apply, and records actual minutes per slice. The coordinator restates this in the dispatch message.
 5. **Spikes.** Before a paid leg runs, confirm Q-24 `provided: yes` and that `node docs/planning/tools/budget-status.mjs --plan <ID>=<worst case>` exits 0 (CONVENTIONS §9.4). Free or prepaid credit counts at list price (Q-26). Otherwise the leg is not run and becomes an observation obligation.
 
 ## Accept and close (one unit at a time)

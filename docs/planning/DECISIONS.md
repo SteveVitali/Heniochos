@@ -224,6 +224,24 @@ The operator asked that the remaining details be put to them interactively. Thre
 - **Selected option.** *"Windows for pinned reads (Recommended)"*: "Amend CONVENTIONS §2: a heartbeat-bounded window (start to end, both from date -u) is allowed for reads of pinned code and docs. Web fetches still need a single-point stamp. P1 conforms as written."
 - **Consequences.** CONVENTIONS §2 is amended (Retrieved field note and change log). P1 needs no erratum for its code reads. One residual, recorded here rather than as an erratum: P1 F1 gives its web fetch of the Mastra licence page as a 12-second window (22:04:57Z–22:05:09Z), and SRC-P1-003/004 carry the window's end stamp.
 
+## Q-31 — Landscape corrections from P3 and P4
+
+**Ruling** (received ≈ 2026-10-20T23:59:25Z; recorded_at 2026-10-21T00:01:22Z).
+- **Question as presented.** "Proposed Q-31: P3 and P4 found five more stale landscape claims. (1) The pi and OpenClaw rows say OpenClaw embeds pi: it internalized pi's runtime in 2026.5.22 (FND-P3-001; F17 PASS on substance). (2) 'pi refuses to own MCP': pi now ships pi-mcp (FND-P3-002; F10 PASS). (3) The pi durable-execution cell should be ◐ for the experimental pi-durable (FND-P3-003; F9 PASS). (4) Kilo sandbox overstated: off by default, reads unconfined, no Windows backend (FND-P4-002; F14 PASS). (5) opencode LSP feedback and nine-stage edit cascade: at the V2 pin LSP is a TODO and the cascade has 3 stages (FND-P4-003; not spot-checked). How should I handle them?"
+- **Selected option.** *"Addenda for all five (Recommended)"*: "Same pattern as Q-29: one dated addendum per unit (P3, P4) under the landscape's Addenda section, original text kept, each citing its findings. Item 5 was not spot-checked, so its addendum says 'VERIFIED in the note'. All five findings close as accepted."
+- **Consequences.** Two addenda appended to `docs/0_landscape_and_scope.md`. FND-P3-001 to FND-P3-003 and FND-P4-002 to FND-P4-003 are superseded as `accept`.
+
+## Q-32 — P4 depth gap (FND-P4-013)
+
+**Ruling** (received ≈ 2026-10-20T23:59:25Z; recorded_at 2026-10-21T00:01:22Z).
+- **Question as presented.** "Proposed Q-32 (FND-P4-013): P4's claims held up (5 PASS, 2 PARTIAL, 0 FAIL), but the whole four-product unit took about 28 minutes against a cap of up to 5 hours per project. Gemini CLI's loop, tools and persistence were not read (persistence was labelled n/a), and Kilo's inherited V1 slices rest on the stale 2026-08 dossier. P1 to P3 also finished in about 23 to 25 minutes each. What should happen?"
+- **Selected option.** *"Add P4r1 and tighten"*: "Also add a completion unit P4r1 (units.json and ledger, append-only) to audit Gemini CLI's loop, tools and persistence and Kilo's inherited slices at the pins. Costs one worker slot (likely 30 to 60 minutes) before or alongside the next pair." The tightening is the instruction from the recommended option: "one read-only subagent per product, every applicable slice examined or partial with the files not read, n/a only for slices that truly do not apply, and actual minutes per slice", for the remaining multi-product units (P5, P6, P8, P10).
+- **Interpretation.**
+  - P4r1 is a completion unit, not an accuracy repair: P4 stays accepted and frozen, and P4r1 states any change to P4's conclusions as proposed findings. It reuses the P4 pins and takes the next free POS block.
+  - P12 depends on P4r1, so the G1 readout sees the completed audit.
+  - The tightening is applied to RESUME (dispatch step 4) and CONVENTIONS §8.3 and §8.4, so it reaches every later audit, not only the four named units.
+- **Consequences.** units.json gains P4r1 (depends on P4; requires Q-32; OL-001, OL-060) and P12's depends_on gains P4r1. The ledger gains the P4r1 row; OUTLINE_TRACE lists P4r1 under OL-001 and OL-060. FND-P4-013 is superseded as `adapt`.
+
 ## Scope-exclusion contract
 
 No exclusion is authorized. Mechanics: meta-plan §9.5.

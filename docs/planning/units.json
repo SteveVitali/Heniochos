@@ -349,6 +349,45 @@
    "req_family": "POS"
   },
   {
+   "id": "P4r1",
+   "title": "Complete the P4 audit: Gemini CLI and Kilo CLI slices (Q-32)",
+   "stream": "P",
+   "wave": 1,
+   "kind": "research",
+   "owner": "R",
+   "depends_on": [
+    "P4"
+   ],
+   "required_decisions": [
+    "Q-32"
+   ],
+   "outline_ids": [
+    "OL-001",
+    "OL-060"
+   ],
+   "questions": [
+    "Audit Gemini CLI at the A2 pin across the slices P4 left partial or unread: loop and loop detection, edit and shell tools, persistence (chat recording, checkpointing, resume), hooks, and ACP session handling. Replace P4's n/a(timebox) persistence row.",
+    "Re-read Kilo CLI's inherited V1-line slices (loop, tools/ACI, persistence, extension surface, ACP and MCP protocols) at the A2 pin, and state where they differ from the opencode V2 pin and from the 2026-08 V1 dossier.",
+    "Do any P4 findings, proposed requirements or OL-060 verdicts change as a result?"
+   ],
+   "deliverables": [
+    "Completion dossier with full slice tables for Gemini CLI and Kilo CLI (actual minutes per slice), superseding P4's partial rows by reference"
+   ],
+   "acceptance": [
+    "Pinned at the A2 SHAs used by P4; each material claim cites path:line or a fetched doc URL",
+    "Every applicable slice is examined, or partial(timebox) with the files not read listed; n/a only for a slice that does not apply",
+    "Changes to P4 conclusions are stated as proposed findings (the P4 note is frozen)",
+    "Ends with an explicit steal / avoid / integrate delta mapped to Heniochos parts (A3)"
+   ],
+   "output": "docs/research/P4r1_gemini_kilo_completion.md",
+   "sources_hint": [
+    "https://github.com/google-gemini/gemini-cli",
+    "https://github.com/Kilo-Org/kilocode",
+    "docs/research/P4_opencode_kilo_qwen_gemini.md"
+   ],
+   "req_family": "POS"
+  },
+  {
    "id": "P5",
    "title": "Audit batteries harness libraries: Pydantic AI Harness, Deep Agents (JS), MAF Harness",
    "stream": "P",
@@ -655,6 +694,7 @@
     "P2",
     "P3",
     "P4",
+    "P4r1",
     "P5",
     "P6",
     "P7",

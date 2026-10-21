@@ -399,3 +399,18 @@ Operator ruling Q-29 (2026-10-20). Source: [P1 note](research/P1_mastra_voltagen
   | Host foreign harnesses | ○ | ◐ (ACP, Claude Agent SDK, Cursor, OpenAI Agents as sub-agents) |
 
 - **Consequence for positioning.** Heniochos's differentiation against Mastra on T2 and T4 rests on default-on enforcement and governed hosting (same sandbox, policy and ledger for hosted participants), not on Mastra lacking those capabilities. P12 carries this into the G1 readout.
+
+### Addendum 2026-10-20 — pi and OpenClaw corrections from P3 (Q-31)
+
+Operator ruling Q-31 (2026-10-20). Source: [P3 note](research/P3_pi_openclaw.md) F9, F10 and F17 (all spot-checked: F9 and F10 PASS; F17 PARTIAL on a namespace detail, headline confirmed; FND-P3-015), at `earendil-works/pi@22dc6c26f3c5` and `openclaw/openclaw@0f46faecf63c`. Tracked as FND-P3-001 to FND-P3-003.
+
+- **§2 row pi.** "Embedded by OpenClaw" is superseded: OpenClaw internalized (forked) pi's runtime in release 2026.5.22 and keeps only `pi-tui` as a pi dependency. "Authored refusal to own MCP" is superseded for MCP only: pi now ships its own MCP client (`pi-mcp`, latest revision `2025-11-25`). The refusal to own permissions stands.
+- **§2 row OpenClaw.** "built on the pi SDK" is superseded: OpenClaw runs a private fork of the pi runtime (since 2026.5.22), with its own harness registry.
+- **§4 overlap matrix, pi row.** Durable execution changes from ○ to ◐ (the experimental `pi-durable` package). The other cells stand.
+
+### Addendum 2026-10-20 — Kilo CLI and opencode corrections from P4 (Q-31)
+
+Operator ruling Q-31 (2026-10-20). Source: [P4 note](research/P4_opencode_kilo_qwen_gemini.md) F9, F14 and F16 (F14 and F16 PASS in the spot-check, FND-P4-012; F9 VERIFIED in the note, not spot-checked), at `Kilo-Org/kilocode@5cc65d1212b0` and `anomalyco/opencode@d898c048ae85`. Tracked as FND-P4-002 and FND-P4-003.
+
+- **§2 row Kilo CLI.** "OS-sandboxed auto mode (workspace-only writes, read-only `.git`, optional network deny)" is superseded: the sandbox is off by default and is a separate switch from auto mode. When on, it confines writes and network but not reads, also allows writes to Kilo's own data roots, and has no Windows backend. Auto mode cannot approve a sandbox escape.
+- **§2 row opencode.** At the V2 pin (a ground-up rewrite; GitHub's "latest release" is still the V1 line), LSP feedback after edits is a TODO and the edit cascade has 3 stages, not the fuzzy multi-replacer cascade of the V1 line.
