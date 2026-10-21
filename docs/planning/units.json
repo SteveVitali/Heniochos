@@ -1339,6 +1339,55 @@
    }
   },
   {
+   "id": "S1r1",
+   "title": "Complete the S1 spike on a real Linux kernel: enforcement, Landlock and overhead (Q-44)",
+   "stream": "S",
+   "wave": 1,
+   "kind": "research",
+   "owner": "R",
+   "depends_on": [
+    "S1"
+   ],
+   "required_decisions": [
+    "Q-44"
+   ],
+   "outline_ids": [
+    "OL-031",
+    "OL-040",
+    "OL-083",
+    "OL-121"
+   ],
+   "questions": [
+    "On a real Linux kernel (a throwaway GitHub Actions ubuntu runner for this private repo), do bubblewrap with unprivileged user namespaces and sandbox-runtime (the S1-pinned version) deny a write outside the workspace and network egress, with the allowed counterparts, and what do the distribution's user-namespace restrictions (for example AppArmor) require?",
+    "Which Landlock ABI does the kernel expose, and does a Landlock-only path (as in Qwen Code's runner or Codex's rejected path) enforce the same write and network denials?",
+    "What is the sandboxed start-up overhead on Linux (N >= 5 per condition, warm-ups discarded and counted), compared with the S1 macOS reference of about +10 ms median?",
+    "Do any S1 findings, the native-helper verdict for Linux, or REQ-SEC-103, REQ-SEC-110 and REQ-SEC-113 change as a result?"
+   ],
+   "deliverables": [
+    "Measurement sheet for the Linux leg (real kernel; versions, Landlock ABI, raw results, repetitions, cost at list price)",
+    "Completion note superseding S1's Linux cells by reference, with proposed findings for any change"
+   ],
+   "acceptance": [
+    "The spike runs on a real Linux kernel (not Docker Desktop) and records kernel, distribution, bubblewrap, sandbox-runtime and Landlock ABI versions",
+    "A denied write outside the workspace and a denied egress are demonstrated on Linux, or their failure is recorded with the reason",
+    "Runner minutes are logged at list price (Q-26) within the unit's spike budget; the workflow needs no secrets and runs only on a throwaway spike branch",
+    "Changes to S1 conclusions are stated as proposed findings (the S1 note is frozen)"
+   ],
+   "output": "docs/research/S1r1_linux_enforcement.md",
+   "sources_hint": [
+    "docs/research/S1_local_sandbox.md",
+    "docs/research/S1_artifacts/spike-os-enforcement.md",
+    "spikes/S1-os-enforcement/",
+    "https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-actions/about-billing-for-github-actions"
+   ],
+   "req_family": "SEC",
+   "spike": {
+    "allowed": true,
+    "budget_usd": 1,
+    "notes": "GitHub Actions Linux runner minutes at list price (Q-26, Q-44); coordinator-approved reserve draw; no secrets; throwaway spike branch only."
+   }
+  },
+  {
    "id": "S2",
    "title": "Remote sandbox backends and the workspace manifest",
    "stream": "S",
@@ -2776,7 +2825,8 @@
    "kind": "convergence",
    "owner": "A",
    "depends_on": [
-    "X3"
+    "X3",
+    "S1r1"
    ],
    "required_decisions": [
     "Q-22"

@@ -354,6 +354,38 @@ Pending (proposed by P8, open question 2; added 2026-10-21T15:51:35Z). CONVENTIO
   - The leaked snapshot itself, and any circulated copy of it, stays off-limits (Q-27 unchanged).
 - **Consequences.** CONVENTIONS §4 and §8.6 each gain a sentence, with a change-log entry. Spot-check and worker prompts stop listing Claw Code as excluded.
 
+## Q-41 — C0 local sandbox posture (from S1)
+
+**Ruling** (received between 2026-10-21T21:53:30Z and 2026-10-21T21:57:26Z, with no clock read at receipt; recorded_at 2026-10-21T21:57:26Z).
+- **Question as presented.** "Q-41 (from S1): should the C0 local sandbox be ON by default for every agent-spawned command, and FAIL CLOSED when it can't enforce? Evidence: S1 showed this works on macOS (about +10 ms per command) and on Linux hosts with unprivileged user namespaces. Claude Code and Kilo ship their sandboxes off by default, and Claude Code falls back to running unsandboxed. This decides REQ-SEC-100 and -101 and is the core of thesis T2."
+- **Selected option.** *"On + fail-closed"*: "Recommended. Every command is sandboxed. If enforcement can't be established, the command is refused with a typed reason. Weaker modes exist only as named capabilities granted through authority and recorded on the run."
+- **Interpretation.** The C0 `sandbox` part wraps every agent-spawned command by default on supported platforms; an unenforceable policy is a typed refusal, never a silent unsandboxed run. Weaker modes are named capabilities granted through `authority` and recorded on the run (S1 REQ-SEC-100, -101, -112).
+- **Consequences.** S3 and S7 design to this posture; thesis T2 is tested against it; X4 places REQ-SEC-100 and -101 in C0.
+
+## Q-42 — Windows at C0 (from S1)
+
+**Ruling** (received between 2026-10-21T21:53:30Z and 2026-10-21T21:57:26Z, with no clock read at receipt; recorded_at 2026-10-21T21:57:26Z).
+- **Question as presented.** "Q-42 (from S1): on Windows, enforcement needs a native helper plus either an elevated install or MXC (Windows 11 24H2+). There is no Windows host to verify on, and Q-19 requires every C0 requirement to be live-verified. How should Windows be handled at C0?"
+- **Selected option.** *"Lower tier at C0"*: "Recommended. At C0, Windows refuses sandboxed execution with a typed reason unless a helper or MXC is present; full Windows enforcement is a C1 deliverable (REQ-SEC-111)."
+- **Interpretation.** Windows is a declared lower tier in round 1: restricted execution is refused with a typed reason unless a helper or MXC is present. Windows enforcement is a C1 deliverable.
+- **Consequences.** X4 places REQ-SEC-111 in C1; OBS-S1-002 stays open until a Windows 11 24H2+ machine is available.
+
+## Q-43 — Deprecated macOS sandbox-exec (from S1)
+
+**Ruling** (received between 2026-10-21T21:53:30Z and 2026-10-21T21:57:26Z, with no clock read at receipt; recorded_at 2026-10-21T21:57:26Z).
+- **Question as presented.** "Q-43 (from S1): the macOS backend relies on Apple's /usr/bin/sandbox-exec, which Apple marks DEPRECATED but still ships (macOS 14.4 here). sandbox-runtime, Codex and Kilo all rely on it, and there is no supported replacement for sandboxing CLI child processes. Accept that dependency at C0?"
+- **Selected option.** *"Accept with re-check"*: "Recommended. Depend on sandbox-exec at a fixed path, with a re-check at every macOS major release (OBS-S1-003) and an explicit fallback plan if Apple removes it."
+- **Interpretation.** The C0 macOS backend uses `/usr/bin/sandbox-exec` at a fixed path. OBS-S1-003 becomes a recurring re-check at each macOS major release. S3 owns the fallback plan (for example a remote or VM sandbox through S2) if Apple removes it.
+- **Consequences.** REQ-SEC-102 stands; X5 and later landscape deltas carry the macOS re-check.
+
+## Q-44 — Covering the unmeasured Linux and Windows legs (from S1)
+
+**Ruling** (received between 2026-10-21T21:53:30Z and 2026-10-21T21:57:26Z, with no clock read at receipt; recorded_at 2026-10-21T21:57:26Z).
+- **Question as presented.** "Q-44 (from S1): two legs went unmeasured. (1) Linux sandboxed overhead and real Landlock: Docker Desktop's kernel has no Landlock, and the daemon dropped mid-run. (2) The whole Windows leg. They don't block drafting the spec, but they do block live verification of REQ-SEC-103 (the C0 Linux backend) and REQ-SEC-111. How should they be covered?"
+- **Selected option.** *"Linux via CI runner"*: "Recommended. A small follow-up unit (S1r1) runs the Linux probes on a throwaway GitHub Actions ubuntu runner for this private repo: real kernel with Landlock, a few minutes logged at list price (Q-26), no new account. Windows stays an obligation until a Windows 11 24H2 machine is available."
+- **Interpretation.** Completion unit S1r1 is added append-only: it depends on S1, requires Q-44, and has a $1 spike budget (a coordinator-approved reserve draw; runner minutes logged at list price under Q-26). Its workflow needs no secrets and runs only on a throwaway branch `spike/s1r1-linux` in this private repo, pushed by the S1r1 worker from its own git worktree; that branch never merges. X4 depends on S1r1 so the C0 Linux live path is measured before the live-core plan. Windows stays an observation obligation.
+- **Consequences.** units.json gains S1r1 and X4's depends_on gains S1r1; the ledger gains the S1r1 row; OUTLINE_TRACE lists S1r1 under OL-031, OL-040, OL-083 and OL-121; WORK_UNITS.md is re-rendered.
+
 ## Scope-exclusion contract
 
 No exclusion is authorized. Mechanics: meta-plan §9.5.

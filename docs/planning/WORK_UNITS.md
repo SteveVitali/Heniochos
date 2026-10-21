@@ -9,19 +9,19 @@
 | A3 | Seed the ontology, plane model and part map | 0 | 0 | design | A | — | — | — | done |
 | A4 | Recover lessons from prior programs | 0 | 0 | research | R | — | — | — | done |
 | P1 | Audit Mastra and VoltAgent (TS platform incumbents) | 1 | 1 | research | R | A2 | — | — | done |
-| P1r1 | Complete the P1 audit: Mastra evented-workflow persistence (Q-33) | 1 | 2 | research | R | P1 | Q-33 | — | open |
+| P1r1 | Complete the P1 audit: Mastra evented-workflow persistence (Q-33) | 1 | 2 | research | R | P1 | Q-33 | — | done |
 | P2 | Audit DeepSeek Harness and the Cordis runtime | 1 | 1 | research | R | A2 | — | — | done |
 | P3 | Audit pi and OpenClaw (embeddable TS loop and gateway) | 1 | 1 | research | R | A2 | — | — | done |
 | P4 | Audit opencode, Kilo CLI, Qwen Code and Gemini CLI (TS product harnesses) | 1 | 1 | research | R | A2 | — | — | done |
-| P4r1 | Complete the P4 audit: Gemini CLI, Kilo CLI and Qwen Code hosting (Q-32, Q-33) | 1 | 2 | research | R | P4 | Q-32, Q-33 | — | open |
+| P4r1 | Complete the P4 audit: Gemini CLI, Kilo CLI and Qwen Code hosting (Q-32, Q-33) | 1 | 2 | research | R | P4 | Q-32, Q-33 | — | done |
 | P5 | Audit batteries harness libraries: Pydantic AI Harness, Deep Agents (JS), MAF Harness | 1 | 1 | research | R | A2 | — | — | done |
 | P6 | Audit vendor harness SDKs: OpenAI Agents JS, Codex app-server/sandbox, Claude Agent SDK | 1 | 1 | research | R | A2 | — | — | done |
-| P7 | Audit TS durable runtimes: Cloudflare Agents/Think and Vercel AI SDK 6/Workflow | 1 | 1 | research | R | A2 | — | — | open |
-| P8 | Audit meta-harnesses: Omnigent, Helix, OpenHands Canvas, Symphony pattern | 1 | 1 | research | R | A2 | — | — | open |
-| P9 | Audit learning-loop harnesses: Hermes Agent, Letta Code, goose recipes | 1 | 1 | research | R | A2 | — | — | open |
-| P10 | Screen orchestration and app platforms | 1 | 1 | research | R | A2 | — | — | open |
-| P11 | Read the eleven-system source study in full and refresh the 2026-08 study | 1 | 1 | research | R | A2 | — | — | open |
-| P12 | Positioning synthesis, differentiation thesis and gate G1 readout | 2 | 3 | gate | P | 16 units | — | — | open |
+| P7 | Audit TS durable runtimes: Cloudflare Agents/Think and Vercel AI SDK 6/Workflow | 1 | 1 | research | R | A2 | — | — | done |
+| P8 | Audit meta-harnesses: Omnigent, Helix, OpenHands Canvas, Symphony pattern | 1 | 1 | research | R | A2 | — | — | done |
+| P9 | Audit learning-loop harnesses: Hermes Agent, Letta Code, goose recipes | 1 | 1 | research | R | A2 | — | — | done |
+| P10 | Screen orchestration and app platforms | 1 | 1 | research | R | A2 | — | — | done |
+| P11 | Read the eleven-system source study in full and refresh the 2026-08 study | 1 | 1 | research | R | A2 | — | — | done |
+| P12 | Positioning synthesis, differentiation thesis and gate G1 readout | 2 | 3 | gate | P | 16 units | — | — | in-progress |
 | K1 | Agent loop, control strategies and the execution envelope | 3 | 4 | design | A | A3, P3, P5, P6, P11, P12 | Q-21 | — | open |
 | K2 | Context assembly and the compaction family | 3 | 5 | design | A | A3, P3, P4, P5, K1 | — | — | open |
 | K3 | Tool system, ACI typing and per-model tool surfaces | 3 | 5 | design | A | A3, P4, P6, P11, K1 | — | — | open |
@@ -29,13 +29,14 @@
 | K5 | Instructions, skills and memory | 3 | 5 | design | A | A3, P3, P9, K1 | — | — | open |
 | K6 | Verification fabric | 3 | 5 | design | A | A3, P4, P9, K1 | — | — | open |
 | K7 | Component contracts, composition and harness definitions (library of parts) | 3 | 4 | design | A | A3, P2, P3, P5, P8, P12 | Q-21 | — | open |
-| R1 | Run-ledger prior art and candidate event taxonomy | 1 | 1 | research | R | A2 | — | — | open |
+| R1 | Run-ledger prior art and candidate event taxonomy | 1 | 1 | research | R | A2 | — | — | done |
 | R2 | Ledger design: schema, identity, storage tiers and projections | 3 | 5 | design | A | R1, A3, K1, L1 | — | 0 | open |
 | R3 | Effect and transaction model | 3 | 6 | design | A | R1, K3, A4 | — | — | open |
 | R4 | Recovery, fork, replay and determinism boundaries | 3 | 7 | design | A | R1, R3, K2 | — | — | open |
 | R5 | Scheduling, triggers and long-running agents | 3 | 2 | design | A | R1, P7, P8, P9 | — | — | open |
 | R6 | Durable-engine adapter evaluation | 3 | 7 | research | R | R1, R3, P7 | — | — | open |
-| S1 | Local OS sandbox survey and spike | 1 | 1 | research | R | A2 | — | 0 | open |
+| S1 | Local OS sandbox survey and spike | 1 | 1 | research | R | A2 | — | 0 | done |
+| S1r1 | Complete the S1 spike on a real Linux kernel: enforcement, Landlock and overhead (Q-44) | 1 | 2 | research | R | S1 | Q-44 | 1 | open |
 | S2 | Remote sandbox backends and the workspace manifest | 3 | 2 | design | A | S1, P6, P8, A2 | — | 15 | open |
 | S3 | Authority model: capabilities and the reference monitor | 3 | 6 | design | A | A3, A4, S1, K3 | — | — | open |
 | S4 | Credential mediation, secrets and egress policy | 3 | 7 | design | A | S1, S3 | — | — | open |
@@ -76,7 +77,7 @@
 | X1 | Ontology and vocabulary convergence | 4 | 10 | convergence | A | 48 units | — | — | open |
 | X2 | Cross-system scenario walks | 4 | 11 | convergence | A | X1 | — | — | open |
 | X3 | Architecture convergence and gate G2 readout | 4 | 12 | gate | A | X1, X2, P12 | — | — | open |
-| X4 | Tier ladder and live-verified core plan | 4 | 13 | convergence | A | X3 | Q-22 | — | open |
+| X4 | Tier ladder and live-verified core plan | 4 | 13 | convergence | A | X3, S1r1 | Q-22 | — | open |
 | X5 | Risk register and landscape delta refresh | 4 | 13 | convergence | R | X3 | Q-22 | — | open |
 | O1 | Synthesize the canonical spec draft | 5 | 14 | synthesis | S | 72 units | Q-21, Q-22 | — | open |
 | O2 | Independent fresh-context reviews | 5 | 15 | review | S | O1 | — | — | open |
@@ -908,6 +909,37 @@
 - https://learn.chatgpt.com/docs/sandboxing
 - https://kilo.ai/cli
 
+## S1r1 — Complete the S1 spike on a real Linux kernel: enforcement, Landlock and overhead (Q-44)
+
+- **Stream / wave / level / kind / owner:** S / 1 / 2 / research / R
+- **Output:** `docs/research/S1r1_linux_enforcement.md` · **REQ family:** `REQ-SEC-n`
+- **Depends on:** S1
+- **Required decisions:** Q-44
+- **Outline obligations:** OL-031, OL-040, OL-083, OL-121
+- **Spike:** allowed · budget 1 USD · GitHub Actions Linux runner minutes at list price (Q-26, Q-44); coordinator-approved reserve draw; no secrets; throwaway spike branch only.
+
+**Questions**
+- On a real Linux kernel (a throwaway GitHub Actions ubuntu runner for this private repo), do bubblewrap with unprivileged user namespaces and sandbox-runtime (the S1-pinned version) deny a write outside the workspace and network egress, with the allowed counterparts, and what do the distribution's user-namespace restrictions (for example AppArmor) require?
+- Which Landlock ABI does the kernel expose, and does a Landlock-only path (as in Qwen Code's runner or Codex's rejected path) enforce the same write and network denials?
+- What is the sandboxed start-up overhead on Linux (N >= 5 per condition, warm-ups discarded and counted), compared with the S1 macOS reference of about +10 ms median?
+- Do any S1 findings, the native-helper verdict for Linux, or REQ-SEC-103, REQ-SEC-110 and REQ-SEC-113 change as a result?
+
+**Deliverables**
+- Measurement sheet for the Linux leg (real kernel; versions, Landlock ABI, raw results, repetitions, cost at list price)
+- Completion note superseding S1's Linux cells by reference, with proposed findings for any change
+
+**Acceptance**
+- The spike runs on a real Linux kernel (not Docker Desktop) and records kernel, distribution, bubblewrap, sandbox-runtime and Landlock ABI versions
+- A denied write outside the workspace and a denied egress are demonstrated on Linux, or their failure is recorded with the reason
+- Runner minutes are logged at list price (Q-26) within the unit's spike budget; the workflow needs no secrets and runs only on a throwaway spike branch
+- Changes to S1 conclusions are stated as proposed findings (the S1 note is frozen)
+
+**Starting sources**
+- docs/research/S1_local_sandbox.md
+- docs/research/S1_artifacts/spike-os-enforcement.md
+- spikes/S1-os-enforcement/
+- https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-actions/about-billing-for-github-actions
+
 ## S2 — Remote sandbox backends and the workspace manifest
 
 - **Stream / wave / level / kind / owner:** S / 3 / 2 / design / A
@@ -1666,7 +1698,7 @@
 
 - **Stream / wave / level / kind / owner:** X / 4 / 13 / convergence / A
 - **Output:** `docs/design/X4_tier_ladder_live_core.md` · **REQ family:** `REQ-ARCH-n`
-- **Depends on:** X3
+- **Depends on:** X3, S1r1
 - **Required decisions:** Q-22
 - **Outline obligations:** OL-017, OL-023, OL-050, OL-055, OL-122
 

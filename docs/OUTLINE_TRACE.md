@@ -34,14 +34,14 @@ Obligation → work unit → finding → decision → requirement → spec ancho
 | OL-024 | Q-20: SDK as a library of independently adoptable parts; kernel and reference agent optional | DECISIONS Q-20 | A3, K7, U1, X3, O1 | open | |
 | OL-025 | Q-1 to Q-15 are working hypotheses: each is tested by research and confirmed at ratification | DECISIONS Q-1–Q-15 | A4, P12, R6, S1, H1, T1, E3, L1, L2, L3, L4, L5, L6, O5 | open | |
 | OL-030 | H1 one logical ledger serving durability, tracing, audit, replay and evals | landscape §5.5 | R1, R2, R4, T1, E5, X3 | open | |
-| OL-031 | H2 enforced, default-on safety in a TS-first stack with acceptable UX | landscape §5.5 | S1, S2, S3, S4, S5, S7 | open | |
+| OL-031 | H2 enforced, default-on safety in a TS-first stack with acceptable UX | landscape §5.5 | S1, S1r1, S2, S3, S4, S5, S7 | open | |
 | OL-032 | H3 harness configuration as a cheap, decision-changing experimental factor | landscape §5.5 | K7, E2 | open | |
 | OL-033 | H4 hosted black-box participants share sandboxes, policy, ledger and evals at useful fidelity | landscape §5.5 | P6, P8, H1, H3 | open | |
 | OL-034 | H5 per-model profiles with assumption-debt records | landscape §5.5 | P5, K4, I3 | open | |
 | OL-035 | H6 verification as a runtime primitive | landscape §5.5 | K6 | open | |
 | OL-036 | H7 each part adoptable by a hand-rolled harness without the kernel | landscape §5.5 | A3, P2, P3, P5, P11, K7, U1 | open | |
 | OL-037 | H8 integration (closed loop on one data model) as a defensible position | landscape §5.5 | P1, P12, X5 | open | |
-| OL-040 | Gap 1: default-on OS-enforced isolation for local runs | landscape §3.2 | P6, S1 | open | |
+| OL-040 | Gap 1: default-on OS-enforced isolation for local runs | landscape §3.2 | P6, S1, S1r1 | open | |
 | OL-041 | Gap 2: mechanical 'requirement demonstrated' verification | landscape §3.2 | K6 | open | |
 | OL-042 | Gap 3: blocking (not advisory) prompt-injection defense | landscape §3.2 | S5 | open | |
 | OL-043 | Gap 4: compaction that provably preserves task-critical state | landscape §3.2 | K2 | open | |
@@ -77,7 +77,7 @@ Obligation → work unit → finding → decision → requirement → spec ancho
 | OL-080 | Credentials never enter tracked files or logs; registers record provided: yes/no only | DECISIONS Q-24 | A2, L7, O4 | open | |
 | OL-081 | Q-1 persona hypothesis tested; confirmed or revised at ratification | DECISIONS Q-1 (child of OL-025) | P12, O5 | open | |
 | OL-082 | Q-2 framing hypothesis tested; confirmed or revised | DECISIONS Q-2 (child of OL-025) | P12, O5 | open | |
-| OL-083 | Q-3 language-posture hypothesis tested; confirmed or revised | DECISIONS Q-3 (child of OL-025) | S1, L1, L2, E3, X3, O5 | open | |
+| OL-083 | Q-3 language-posture hypothesis tested; confirmed or revised | DECISIONS Q-3 (child of OL-025) | S1, S1r1, L1, L2, E3, X3, O5 | open | |
 | OL-084 | Q-4 product-and-library hypothesis tested; confirmed or revised | DECISIONS Q-4 (child of OL-025) | P12, U2, O5 | open | |
 | OL-085 | Q-5 deployment-posture hypothesis tested; confirmed or revised | DECISIONS Q-5 (child of OL-025) | L5, O5 | open | |
 | OL-086 | Q-6 dependency-posture hypothesis tested; confirmed or revised | DECISIONS Q-6 (child of OL-025) | L3, O5 | open | |
@@ -115,7 +115,7 @@ Obligation → work unit → finding → decision → requirement → spec ancho
 | OL-118 | Typed refusal over silent degradation: unsupported or unknown is typed, never fabricated or zero | landscape §3.4 (child of OL-055) | K1, T3, H3 | open | |
 | OL-119 | Durable before visible: state is appended durably before anything can observe it | landscape §3.4 (child of OL-055) | R2, R3 | open | |
 | OL-120 | One schema source per contract; generated artefacts; drift fails the build | landscape §3.4 (child of OL-055) | U1, U4, L7 | open | |
-| OL-121 | T9: TS-first is viable for systems layers; marked supported, weakened or refuted | ledger §0; meta-plan §4; landscape §5.6 | S1, L1, R2, L2, X3 | open | |
+| OL-121 | T9: TS-first is viable for systems layers; marked supported, weakened or refuted | ledger §0; meta-plan §4; landscape §5.6 | S1, S1r1, L1, R2, L2, X3 | open | |
 | OL-122 | T10: a small live core is feasible first; marked supported, weakened or refuted | ledger §0; meta-plan §4 | X4 | open | |
 | OL-123 | One engine behind every surface: CLI/TUI, web app, ACP agent and server API are clients of a schema-defined engine protocol | landscape §3.1 | U4, U2, U3, H2 | open | |
 | OL-124 | Interoperate with the Python evaluation, benchmark and optimizer ecosystems, and with native sandbox helpers where TypeScript cannot enforce | landscape §1 item 6 | L2, E3, I2, S1, L1 | open | |
