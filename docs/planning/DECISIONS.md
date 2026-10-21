@@ -285,6 +285,14 @@ The operator asked that the remaining details be put to them interactively. Thre
 - FND-P5-011 and FND-P6-015 are superseded as `adapt`, landing on this check.
 - No unit status changes now.
 
+## Q-34 — Helix handling under its source-available licence (FND-P8-007)
+
+Pending (proposed by P8, open question 1; added 2026-10-21T15:51:35Z). Helix is source-available under a subscription agreement that forbids derivatives and competitive use (P8 F13). Proposed question: is Helix positioning-only, with nothing copied or closely paraphrased and Helix-inspired items (P8 §10 rows 8–10) admitted only as written re-derivations? Options as proposed: (a) yes, as written in P8; (b) exclude Helix-inspired items entirely; (c) seek a licence reading. Until it is answered, notes follow the reading P8 applied: positioning only, with written re-derivations.
+
+## Q-35 — Copying rule for copyleft code
+
+Pending (proposed by P8, open question 2; added 2026-10-21T15:51:35Z). CONVENTIONS §8.6 forbids copying only from code outside an OSI licence. Zed's agent crates are GPL-3.0-or-later, and Heniochos's own licence is not yet fixed (Q-11, L4). Proposed question: should copyleft (GPL/AGPL) code get the same mechanisms-only, no-code, no-close-paraphrase rule as non-OSI code? Options as proposed: (a) yes, for all copyleft; (b) only until the Heniochos licence is fixed; (c) no, OSI is enough. Until it is answered, notes describe copyleft code by mechanism only.
+
 ## Scope-exclusion contract
 
 No exclusion is authorized. Mechanics: meta-plan §9.5.
