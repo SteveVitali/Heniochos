@@ -13,8 +13,8 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 
 ```
 projectStatus:   IN_PROGRESS      # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextUnit:        K4
-lastCompleted:   P10
+nextUnit:        P12
+lastCompleted:   P11
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-21T18:55:42Z
+updatedAt:       2026-10-21T19:35:33Z
 ```
 
 Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum: at most 2 live workers). `plan.mjs ready` lists the current dispatch set; `nextUnit` names the lowest-id ready unit for single-unit drivers.
@@ -75,7 +75,7 @@ Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum:
 | P8 | Audit meta-harnesses: Omnigent, Helix, OpenHands Canvas, Symphony pattern | R | done | docs/research/P8_meta_harnesses.md |
 | P9 | Audit learning-loop harnesses: Hermes Agent, Letta Code, goose recipes | R | done | docs/research/P9_learning_loop_harnesses.md |
 | P10 | Screen orchestration and app platforms | R | done | docs/research/P10_orchestration_platform_screen.md |
-| P11 | Read the eleven-system source study in full and refresh the 2026-08 study | R | in-progress | |
+| P11 | Read the eleven-system source study in full and refresh the 2026-08 study | R | done | docs/research/P11_eleven_system_study.md |
 | P12 | Positioning synthesis, differentiation thesis and gate G1 readout | P | open | |
 
 ## K. Harness kernel
@@ -308,3 +308,4 @@ Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum:
 - 2026-10-21T18:50:58Z — launched the P11 recovery (agent f4a3350e, subagent_general on Opus 5.5 XHigh) with its persisted brief, the earlier scope readings and the recovery instruction (the saved paper fetch of 18:24:07Z is usable as the fetched copy, but every cited passage must be re-read; the reading log is a map only; sections written incrementally). In the second slot: the Q-38 audit (agent ace7dd80, read-only, subagent_general), which re-checks the errata and one PASSed claim from each of the two past spot-checks named in the previous line. The S1 recovery waits for the audit's slot. 2 live subagents.
 - 2026-10-21T18:54:40Z — Q-38 audit returned (agent ace7dd80, Opus 5.5 XHigh, read-only): both past spot-checks re-verified as reliable. Every erratum in the two records was correct, both PASSed claims held, and there is no systematic pattern (the errata catch overstatement and drifted line ranges and do not over-correct). Recorded as one findings.csv row per audited note (the pi/OpenClaw and durable-runtimes audits), with three locator nits; no re-verification of other notes is needed under Q-38. The freed slot goes to the S1 recovery.
 - 2026-10-21T18:55:42Z — launched the S1 recovery (agent 4ae6e8a2, subagent_general on Opus 5.5 XHigh) with its persisted brief, the spike rules, the open Qwen Code obligation and the recovery instruction (keep and build on the 24-line skeleton; the progress log is a map only; never touch the unrelated containers on the host). AGENTS.md gains two operational notes (change-log wording for the V14 check; interrupts can cancel live subagents). 2 live workers: P11 and S1.
+- 2026-10-21T19:35:33Z — P11 accepted and closed (docs/research/P11_eleven_system_study.md, recovery dispatch f4a3350e; REQ-POS-1300–1311; 22 findings: 19 VERIFIED, 2 PARTIALLY VERIFIED (F4 retrieval sufficiency, F7 policy moving to configuration), 1 UNVERIFIED (F22, an OL-036 derivation)). Contract: all 4 brief questions and both deliverables answered; arXiv 2609.00006 read in full from the saved fetch (figures are images, not read, and no claim depends on them); 13 observations, 29 patterns and 18 recommendations digested (adopt 12, adapt 6, reject 0, not-applicable 0) and the ~90-line scaffold assessed (F9: a useful shape, unsafe to copy); evidence strength assessed on the five themes (F3–F7); delta table D1–D17 against the 2026-08 study; refreshes citing both SHAs: cline 10 CONFIRMS / 3 CORRECTS (the landscape's auto-approve claim holds, F11), mini-swe-agent 13 / 0, goose broker role 4 / 1 (bypass modes and auto-allow by default, F17), OpenHands 21 / 6 by reference to the meta-harness note plus its two open items (the runtime-services suffix does reach ACP agents, F19; spend rolls up at child exit, F20); OL-060 verdicts for cline and mini-swe-agent; nine discovered leads; every not-examined item dispositioned; check-citations 204/0 FAIL; no `_artifacts/`. Confidentiality: term grep over the note and full-surface sweep clean; secrets sweep 0 hits. Independent spot-check (fresh context 93ac1d2d, subagent_general on Opus 5.5 XHigh per Q-38, 7 of 22 findings: F2, F5, F7, F11, F12, F17, F20, prioritizing C0 requirements REQ-POS-1303, -1304, -1306 and the landscape items) 5 PASS / 2 PARTIAL / 0 FAIL; no repair unit; errata as FND-P11-023 (OpenHands delegate-tool children get no budget cap at all, so F20's bound holds only for task-manager children; F5 merges the registry and trust-tier lists). Merged: sources SRC-P11-001–006; findings FND-P11-001–023; observations OBS-P11-001–003 plus a superseding OBS-P8-004 row (satisfied by F20 with the erratum; budget design stays with T3); resource-log 2 rows. P11's two operator questions were presented as Q-39 (landscape qualifications) and Q-40 (Claw Code) and are recorded in the next line. P12 is now ready; nextUnit P12. S1 (4ae6e8a2) still running.

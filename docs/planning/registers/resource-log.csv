@@ -44,3 +44,5 @@ R1,elapsed_minutes,33,,actual,"R1 worker wall clock from brief read 2026-10-21T1
 R1,inference_usd,,USD,not-measured,R1 worker session and its read-only search helpers; no paid API calls; host inference not metered; blank is unknown never zero,2026-10-21T17:56:32Z
 P10,elapsed_minutes,35,,actual,"P10 worker wall clock from 2026-10-21T17:23:03Z (brief read) to note completion and passing checks at 2026-10-21T17:58:20Z (progress.md), including writing",2026-10-21T17:58:20Z
 P10,inference_usd,,USD,not-measured,P10 worker session; no paid API calls; host inference not metered; blank is unknown never zero,2026-10-21T17:58:20Z
+P11,elapsed_minutes,42,,actual,"Two P11 workers per docs/planning/work/P11/progress.md: first worker 2026-10-21T18:22:50Z-18:27:47Z (about 5 min; fetch, pandoc conversion, paper read) then cancelled; recovery worker 2026-10-21T18:50:58Z-19:27:19Z (37 min; paper re-read, note, cline, mini-swe-agent, goose and OpenHands refreshes, checks)",2026-10-21T19:27:19Z
+P11,inference_usd,,USD,not-measured,P11 worker sessions (first and recovery); no paid API calls; host inference not metered; blank is unknown never zero,2026-10-21T19:27:19Z
