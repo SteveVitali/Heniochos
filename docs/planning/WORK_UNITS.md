@@ -13,8 +13,8 @@
 | P3 | Audit pi and OpenClaw (embeddable TS loop and gateway) | 1 | 1 | research | R | A2 | — | — | done |
 | P4 | Audit opencode, Kilo CLI, Qwen Code and Gemini CLI (TS product harnesses) | 1 | 1 | research | R | A2 | — | — | done |
 | P4r1 | Complete the P4 audit: Gemini CLI and Kilo CLI slices (Q-32) | 1 | 2 | research | R | P4 | Q-32 | — | open |
-| P5 | Audit batteries harness libraries: Pydantic AI Harness, Deep Agents (JS), MAF Harness | 1 | 1 | research | R | A2 | — | — | open |
-| P6 | Audit vendor harness SDKs: OpenAI Agents JS, Codex app-server/sandbox, Claude Agent SDK | 1 | 1 | research | R | A2 | — | — | open |
+| P5 | Audit batteries harness libraries: Pydantic AI Harness, Deep Agents (JS), MAF Harness | 1 | 1 | research | R | A2 | — | — | in-progress |
+| P6 | Audit vendor harness SDKs: OpenAI Agents JS, Codex app-server/sandbox, Claude Agent SDK | 1 | 1 | research | R | A2 | — | — | in-progress |
 | P7 | Audit TS durable runtimes: Cloudflare Agents/Think and Vercel AI SDK 6/Workflow | 1 | 1 | research | R | A2 | — | — | open |
 | P8 | Audit meta-harnesses: Omnigent, Helix, OpenHands Canvas, Symphony pattern | 1 | 1 | research | R | A2 | — | — | open |
 | P9 | Audit learning-loop harnesses: Hermes Agent, Letta Code, goose recipes | 1 | 1 | research | R | A2 | — | — | open |

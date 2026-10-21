@@ -13,7 +13,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 
 ```
 projectStatus:   IN_PROGRESS      # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextUnit:        P5
+nextUnit:        P4r1
 lastCompleted:   P4
 blockedOn:       (nothing)
 pauseRequested:  false
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-21T00:01:22Z
+updatedAt:       2026-10-21T00:02:34Z
 ```
 
 Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum: at most 2 live workers). `plan.mjs ready` lists the current dispatch set; `nextUnit` names the lowest-id ready unit for single-unit drivers.
@@ -64,8 +64,8 @@ Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum:
 | P3 | Audit pi and OpenClaw (embeddable TS loop and gateway) | R | done | docs/research/P3_pi_openclaw.md |
 | P4 | Audit opencode, Kilo CLI, Qwen Code and Gemini CLI (TS product harnesses) | R | done | docs/research/P4_opencode_kilo_qwen_gemini.md |
 | P4r1 | Complete the P4 audit: Gemini CLI and Kilo CLI slices (Q-32) | R | open | |
-| P5 | Audit batteries harness libraries: Pydantic AI Harness, Deep Agents (JS), MAF Harness | R | open | |
-| P6 | Audit vendor harness SDKs: OpenAI Agents JS, Codex app-server/sandbox, Claude Agent SDK | R | open | |
+| P5 | Audit batteries harness libraries: Pydantic AI Harness, Deep Agents (JS), MAF Harness | R | in-progress | |
+| P6 | Audit vendor harness SDKs: OpenAI Agents JS, Codex app-server/sandbox, Claude Agent SDK | R | in-progress | |
 | P7 | Audit TS durable runtimes: Cloudflare Agents/Think and Vercel AI SDK 6/Workflow | R | open | |
 | P8 | Audit meta-harnesses: Omnigent, Helix, OpenHands Canvas, Symphony pattern | R | open | |
 | P9 | Audit learning-loop harnesses: Hermes Agent, Letta Code, goose recipes | R | open | |
@@ -263,3 +263,4 @@ Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum:
 - 2026-10-20T23:50:24Z — P3 accepted and closed (docs/research/P3_pi_openclaw.md, dispatch bae40037; REQ-POS-300–329; 35 findings, all VERIFIED at finding level, with docs-versus-code CONTRADICTED sub-claims inside F12 and F22 and F35 a derivation). Contract: all 4 brief questions answered (question 3's premise corrected: OpenClaw internalized the pi runtime in 2026.5.22 and no longer embeds pi); every not-examined item dispositioned; pi 9 slices examined, OpenClaw 5 examined and 4 partial (timebox, about 13k files in src/); refresh deltas vs 2026-08 (§2.3, 14 rows) and embedding-pattern analysis (§4) present; steal/avoid/integrate mapped to A3 parts; check-citations 212/0 FAIL. Confidentiality: term grep over note and artifacts and full-surface sweep clean; secrets sweep 0 hits. Independent spot-check (fresh context, 8 of 35 findings: F2, F3, F9, F10, F17, F18, F23, F27) 4 PASS / 4 PARTIAL / 0 FAIL; no repair unit; errata as FND-P3-015. Merged: sources SRC-P3-001–009; findings FND-P3-001–015; observations OBS-P3-001–003; resource-log 2 rows. Landscape corrections FND-P3-001–003 (pi/OpenClaw §2 rows, pi MCP, pi durable-execution cell) stay open for operator presentation per the Q-29 interpretation. No §Q row proposed. P4 (581bc63c) returned and is in acceptance.
 - 2026-10-20T23:53:50Z — P4 accepted and closed with recorded coverage gaps (docs/research/P4_opencode_kilo_qwen_gemini.md, dispatch 581bc63c; REQ-POS-400–425; 28 findings: 27 VERIFIED, 1 CONTRADICTED). Contract: all 5 brief questions accounted for (question 1 partial, with reasons); every not-examined item dispositioned; opencode 9 slices examined with a 13-row refresh citing both SHAs (§7); Qwen 7 examined, 2 partial; Kilo 2 examined, 7 partial (V1-line fork, only Kilo's overlay read); Gemini CLI 4 examined, 4 partial, persistence labelled n/a(timebox); per-product slice tables and cross-product delta table (§6) present; steal/avoid/integrate mapped to A3 parts; check-citations 246/0 FAIL; no _artifacts/ directory (none required). Confidentiality: term grep over the note and full-surface sweep clean; secrets sweep 0 hits. Independent spot-check (fresh context, 7 of 28 findings: F1, F5, F6, F14, F16, F21, F25) 5 PASS / 2 PARTIAL / 0 FAIL; no repair unit for accuracy; errata as FND-P4-012. Depth gap (about 28 minutes for four products; Gemini persistence, loop and tools and Kilo's inherited slices not read; per-slice minutes n/r) recorded as FND-P4-013, open for operator decision (accept the gaps or add completion unit P4r1). Merged: sources SRC-P4-001–009; findings FND-P4-001–013; observations OBS-P4-001–004; resource-log 2 rows. Landscape corrections FND-P4-002–003 (Kilo sandbox, opencode LSP and edit cascade) and the Antigravity CLI coverage gap FND-P4-008 stay open for operator presentation. No §Q row proposed by the worker. No worker live; nextUnit P5.
 - 2026-10-21T00:01:22Z — operator rulings recorded in DECISIONS (received ≈ 2026-10-20T23:59:25Z) and applied. **Q-31 (new):** two dated landscape addenda (P3: pi and OpenClaw §2 rows, pi MCP, pi §4 durable cell; P4: Kilo CLI sandbox, opencode LSP and edit cascade, the latter marked not spot-checked); FND-P3-001–003 and FND-P4-002–003 superseded as accept. **Q-32 (new):** completion unit P4r1 added append-only (units.json after P4: depends on P4, requires Q-32, OL-001 and OL-060; ledger row open; OUTLINE_TRACE OL-001 and OL-060 list it); P12 depends_on gains P4r1; RESUME dispatch step 4 and CONVENTIONS §8.3–§8.4 gain the multi-project audit rule (one subagent per project, n/a only where a slice does not apply, per-slice minutes); FND-P4-013 superseded as adapt. Operator also asked that P5 and P6 be dispatched in this session; P4r1 follows in the first freed slot.
+- 2026-10-21T00:02:34Z — dispatched P5 (agent 0c0d2024, REQ-POS-500–599) and P6 (00641edb, REQ-POS-600–699), 2 live workers; dispatch rows allocated before the briefs were generated (agent ids filled in after launch), briefs persisted; the Q-32 multi-project audit rule restated in both dispatch messages; neither unit has a spike (no paid leg). nextUnit P4r1 (ready, next free slot).
