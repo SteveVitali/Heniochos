@@ -318,6 +318,13 @@ Pending (proposed by P8, open question 2; added 2026-10-21T15:51:35Z). CONVENTIO
 - **Selected option.** *"Dated addendum now"*: "Recommended; same as Q-29 and Q-31. One dated addendum for all three, original text kept, with claims that weren't spot-checked marked as such. The three findings close as accepted."
 - **Consequences.** One dated addendum appended to `docs/0_landscape_and_scope.md`. FND-P5-006, FND-P8-007 and FND-P8-015 are superseded as `accept`.
 
+## Q-37 — Landscape corrections from P10 and R1
+
+**Ruling** (received between 2026-10-21T18:02:05Z and 18:19:23Z, the clock reads on either side, with no read at receipt; recorded_at 2026-10-21T18:19:52Z).
+- **Question as presented.** "Proposed Q-37 (from P10, plus one R1 item): should the landscape survey get another dated addendum, as with Q-29, Q-31 and Q-36? The corrections, with today's spot-check status: (a) LlamaIndex 'agent inbox, triggers' comes from a Feb 2026 vision essay and isn't shipped; LlamaIndex's focus has moved to LlamaParse. The inbox part (F20) passed; the LlamaParse part (F19) wasn't spot-checked. (b) Inkeep's licence 'Other' is actually ELv2 plus supplemental terms that ban use as an Agent Builder. Passed. (c) Botpress is listed as 'TS · MIT': the ADK repo has no source and no licence, and only the integrations repo is MIT. F26 passed; the no-source detail wasn't checked. (d) AutoGen is archived according to its own README, and AG2 is a separate project. Passed. (e) Flowise is archived. Passed. (f) MAF: still no TypeScript, but Go is now a sibling language. Passed. (g) The overlap matrix is missing Agno, whose AgentOS hosts Claude and Codex harnesses. Passed; vendor docs only. (h) From R1: the landscape's 'DeltaChannel claims up to 100x' should read 41x at 200 turns, per LangChain's own post. Passed, re-fetched live. P12 reads both the landscape and these notes."
+- **Selected option.** *"Dated addendum now"*: "Recommended; same as Q-36. One dated addendum for (a)–(h), original text kept, with the spot-check status of each claim stated. FND-P10-007 and FND-R1-002 close as accepted."
+- **Consequences.** One dated addendum appended to `docs/0_landscape_and_scope.md`. FND-P10-007 and FND-R1-002 are superseded as `accept`. FND-R1-001 (restating thesis T1 in its projection form) is not a landscape correction and stays open for R2 and X3.
+
 ## Scope-exclusion contract
 
 No exclusion is authorized. Mechanics: meta-plan §9.5.
