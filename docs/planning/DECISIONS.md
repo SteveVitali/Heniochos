@@ -289,9 +289,34 @@ The operator asked that the remaining details be put to them interactively. Thre
 
 Pending (proposed by P8, open question 1; added 2026-10-21T15:51:35Z). Helix is source-available under a subscription agreement that forbids derivatives and competitive use (P8 F13). Proposed question: is Helix positioning-only, with nothing copied or closely paraphrased and Helix-inspired items (P8 §10 rows 8–10) admitted only as written re-derivations? Options as proposed: (a) yes, as written in P8; (b) exclude Helix-inspired items entirely; (c) seek a licence reading. Until it is answered, notes follow the reading P8 applied: positioning only, with written re-derivations.
 
+**Ruling** (received ≈ 2026-10-21T16:15:31Z, the first clock read after receipt; recorded_at 2026-10-21T16:15:31Z).
+- **Question as presented.** "Q-34: How should Helix be treated? Evidence (P8 F13, verified from the licence files at the pin): everything outside for-mac/ is under the 'Helix Subscription Service Agreement'. It forbids derivative works and use 'for the purpose of creating a product or service competitive with the Helix Platform'. It does not say whether reading the public source counts as use. P8 copied nothing, and three ideas it took from Helix (proxy-side metering with 'usage unknown', reserving a capacity slot atomically with dispatch, a configuration snapshot per model step) are written up as first-principles re-derivations."
+- **Selected option.** *"Positioning-only, re-derive"*: "Recommended; this is P8's handling. Nothing is copied or closely paraphrased. The three items stay as written re-derivations. Helix is a competitor or a host target, never a dependency. Later units may still read Helix code for positioning."
+- **Interpretation.**
+  - Helix's stance (OL-002, OL-061) is compete, and possibly host; it is never an integration dependency.
+  - No Heniochos artefact copies or closely paraphrases Helix code or text. A Helix-inspired mechanism enters a note or the spec only as a written `derivation` or with an independent public source, and cites Helix only for positioning.
+  - Later units (P10, P12, H1, W3) may read Helix code for positioning under the same rule.
+- **Consequences.** P8 §10 rows 8–10 stand as written. FND-P8-007 is superseded as `accept`. No CONVENTIONS change.
+
 ## Q-35 — Copying rule for copyleft code
 
 Pending (proposed by P8, open question 2; added 2026-10-21T15:51:35Z). CONVENTIONS §8.6 forbids copying only from code outside an OSI licence. Zed's agent crates are GPL-3.0-or-later, and Heniochos's own licence is not yet fixed (Q-11, L4). Proposed question: should copyleft (GPL/AGPL) code get the same mechanisms-only, no-code, no-close-paraphrase rule as non-OSI code? Options as proposed: (a) yes, for all copyleft; (b) only until the Heniochos licence is fixed; (c) no, OSI is enough. Until it is answered, notes describe copyleft code by mechanism only.
+
+**Ruling** (received ≈ 2026-10-21T16:15:31Z, the first clock read after receipt; recorded_at 2026-10-21T16:15:31Z).
+- **Question as presented.** "Q-35: CONVENTIONS §8.6 forbids copying only from code outside an OSI licence. Copyleft code is OSI-approved, so it isn't covered. Evidence (P8 §7.1): 207 Zed crates are GPL-3.0-or-later, including every agent crate read, and only 36 are Apache-2.0. A P9 discovery lead (honcho) is AGPL-3.0. Q-11's working hypothesis is Apache-2.0 for Heniochos, and GPL code can't be copied into Apache-2.0 code. This question covers copying and close paraphrase only; whether Heniochos may depend on copyleft libraries stays with L3/Q-6." The coordinator recommended "All copyleft: mechanisms only".
+- **Selected option.** *"OSI is enough"*: "No change: copying from any OSI-licensed code is allowed, subject to that licence's obligations. Risks an implementation agent porting GPL code into an Apache-2.0 codebase."
+- **Interpretation.**
+  - CONVENTIONS §8.6 stands as written: the spec copies nothing from code outside an OSI licence, and copyleft code is not singled out.
+  - Anything copied from OSI-licensed code carries that licence's obligations. Because Q-11's working hypothesis is Apache-2.0, a copy from copyleft code would conflict with it. L3 (dependency and licence policy) and L4 (licence) therefore own the check, and the O6 hand-off restates "copying carries the source licence's obligations" with the licence policy that L3 and L4 make concrete (meta-plan §11 item 6).
+  - The interim "mechanisms only" practice ends. P8 §7.1 stays frozen as written; it is stricter than this ruling requires.
+- **Consequences.** No CONVENTIONS change. L3 and L4 carry the risk named in the selected option.
+
+## Q-36 — Landscape corrections from P5 and P8
+
+**Ruling** (received ≈ 2026-10-21T16:15:31Z, the first clock read after receipt; recorded_at 2026-10-21T16:15:31Z).
+- **Question as presented.** "New Q-36: three corrections to the landscape survey are open and waiting for you (Q-29 practice). (1) FND-P8-015: the landscape says 'Canvas hosts rival harnesses'. In fact the OpenHands SDK's ACPAgent hosts them and Canvas only configures it (P8 F27; F21 was spot-checked). (2) FND-P8-007: the landscape lists Helix's licence as 'Other (commercial; language unverified)'. The language is now verified: source-available, no derivatives, no competitive use. (3) FND-P5-006: the Deep Agents row is stale; its todo/planning tool has been opt-in since 1.12.0 and its default base prompt is blank. P12 reads the landscape, so corrections made now reach the G1 readout."
+- **Selected option.** *"Dated addendum now"*: "Recommended; same as Q-29 and Q-31. One dated addendum for all three, original text kept, with claims that weren't spot-checked marked as such. The three findings close as accepted."
+- **Consequences.** One dated addendum appended to `docs/0_landscape_and_scope.md`. FND-P5-006, FND-P8-007 and FND-P8-015 are superseded as `accept`.
 
 ## Scope-exclusion contract
 
