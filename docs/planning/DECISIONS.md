@@ -242,6 +242,49 @@ The operator asked that the remaining details be put to them interactively. Thre
   - The tightening is applied to RESUME (dispatch step 4) and CONVENTIONS §8.3 and §8.4, so it reaches every later audit, not only the four named units.
 - **Consequences.** units.json gains P4r1 (depends on P4; requires Q-32; OL-001, OL-060) and P12's depends_on gains P4r1. The ledger gains the P4r1 row; OUTLINE_TRACE lists P4r1 under OL-001 and OL-060. FND-P4-013 is superseded as `adapt`.
 
+**Addendum 2026-10-21 — how the per-project fan-out is staffed** (received ≈ 2026-10-21T01:31:31Z; recorded_at 2026-10-21T01:32:16Z).
+- **Context.** Unit workers can read files, run commands and call one search helper at a time, but cannot launch their own sub-workers. Every wave-1 worker has had these same tools. So Q-32's "one read-only subagent per project" could only ever run as one sequential search pass per project, which is how P5 and P6 ran.
+- **First-round answer (paraphrased).** The operator was unsure what the question meant, asked whether it arose because recursive subagents were no longer allowed, and asked whether the program could simply continue as it started.
+- **Question as presented (confirmation).** "Confirm how multi-project units are staffed: one worker per unit, using its search helper once per project and saving each project's section to disk before the next (exactly how P1–P6 ran). This counts as meeting Q-32."
+- **Selected option.** *"Continue as started"*: "Recommended, and what you asked. No structural change; I record it as the reading of Q-32."
+- **Interpretation.**
+  - Nothing about subagents was withdrawn; the Q-18 addendum's free read-only fan-out still stands.
+  - A multi-project unit has one worker. It runs at least one read-only search pass per project, and writes that project's dossier section to disk before it starts the next.
+  - This satisfies Q-32. P8 and P10 are not split into per-project units.
+- **Consequences.** CONVENTIONS §8.4 and RESUME dispatch step 4 are reworded to match. There is no change to units.json.
+
+## Q-33 — Audit effort standard and the P1–P6 shortfall
+
+**Context presented.** CONVENTIONS §8.3–§8.4 (from A2) cap a slice at 30 minutes or about 25 file reads and a project at 5 hours, with no floor. The label `partial(timebox: …)` implies the box was spent. In P1–P6, though, 35 slices carry that label after 0.2 to 10 minutes each. 24 of them fall outside P4r1's scope: P1 4, P2 1, P3 4, P4-Qwen 2, P5 11, P6 2. Many `examined` slices also took under a minute (P1, P3, P5; P4 recorded no minutes). Spot-checks test accuracy, not completeness. They found 0 FAIL across P1–P6.
+
+**First-round answers** (no clock read was taken at receipt; received before 2026-10-21T01:31:31Z).
+- *Effort standard* (paraphrased). The operator was unsure. They suspected the current practice is fine and needs no change, and said otherwise to follow the recommendation.
+- *Rectifying P1–P6* (paraphrased). The operator was unsure, and asked the coordinator to do whatever, on reflection, is most effective.
+- *Order.* Selected *"Interleave"*: "Recommended. Each session pairs one completion unit with one new unit, starting with P4r1 + P7. New work keeps moving, and the standard is exercised on both kinds of unit at once. Never pairs two of P4r1, P8 and P10."
+
+**Question as presented (confirmation, per meta-plan §9.6).** "Shall I adopt this: keep the A2 caps with no minimum (as we have been doing); relabel unfinished slices as 'partial (not read: …; handed to unit X)' unless the time actually ran out; and run a cheap check of P1–P6 (one read-only reviewer per note, verdicts only) so that completion units are added only where a gap matters for positioning? Completion units interleave with new units."
+
+**Selected option** (received ≈ 2026-10-21T01:31:31Z; recorded_at 2026-10-21T01:32:16Z). *"Yes, check next session"*: "Recommended. I record the decision and the one-sentence format fix now and commit. The next session runs the P1–P6 check first (2 reviewers at a time), then adds any completion units, widens P4r1 if Qwen's 2 gaps matter, and dispatches P4r1 + P7."
+
+**Interpretation.**
+- **Effort standard.** The §8.4 time-boxes are caps, not targets, and there is no floor. A slice is done when every §8.3 question has its minimum record.
+- **The label.** `partial(timebox: …)` is used only when the slice's box was actually spent, as shown by its minutes or file-read count. A slice stopped earlier is labelled `partial(not read: <files>; deferred to <unit>)`. Accepted notes are frozen and keep their labels; the completeness check reclassifies them by reference.
+- **Completeness check, run before the next dispatch.** One fresh read-only reviewer per note for P1–P6, at most two at a time, returning verdicts only. Each reviewer reads the note, CONVENTIONS §8.3 and P12's unit questions. For every slice row it reports:
+  1. whether the §8.3 minimum record is present, and which items are missing if not;
+  2. for each partial slice or missing item, whether it is *positioning-relevant* (needed for P12/G1: the overlap matrix, the own/adapt/integrate stance, OL-001, OL-002 and OL-060 verdicts) or a *design-stage detail* already routed to an owning unit.
+- **Rectification.**
+  - Positioning-relevant gaps become append-only completion units `<ID>r1`, like P4r1. Each one is added to units.json and the ledger, and P12 depends on it.
+  - P4r1, still open, is widened to Qwen Code's two partial slices if the check finds them positioning-relevant.
+  - Design-stage gaps stay with their owning units. The coordinator records each one as a finding or observation obligation unless the note already did.
+- **Order.** Each session runs one pair: one completion unit and one new unit, starting with P4r1 + P7. No session pairs two of P4r1, P8 and P10.
+
+**Consequences.**
+- CONVENTIONS §8.3 gains the label rule, and its change log is updated.
+- RESUME dispatch step 4 restates the label rule.
+- The ledger records the check as the first step of the next session.
+- FND-P5-011 and FND-P6-015 are superseded as `adapt`, landing on this check.
+- No unit status changes now.
+
 ## Scope-exclusion contract
 
 No exclusion is authorized. Mechanics: meta-plan §9.5.

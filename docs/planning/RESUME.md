@@ -33,6 +33,8 @@ For each unit in `plan.mjs ready`, with **at most 2 live workers at a time** (Q-
    - writes only its note, `_artifacts/`, its WIP path and, for a spike unit, its own `spikes/<ID>-<slug>/` tree;
    - ends the note with Question coverage, What I did not examine, Open questions, Spec requirements emitted and Proposed register entries;
    - for an audit of more than one project (Q-32): uses one read-only subagent per project, examines every applicable slice or marks it `partial(timebox: …)` with the files not read, uses `n/a` only for a slice that does not apply, and records actual minutes per slice. The coordinator restates this in the dispatch message.
+     - A worker with only a sequential search helper meets the subagent rule with at least one read-only search pass per project. It writes each project's section to disk before starting the next (Q-32 addendum).
+     - Boxes are caps, not targets (Q-33). `partial(timebox: …)` is used only when the slice's box was spent, as its minutes or file-read count must show. A slice stopped earlier is `partial(not read: <files>; deferred to <unit>)`.
 5. **Spikes.** Before a paid leg runs, confirm Q-24 `provided: yes` and that `node docs/planning/tools/budget-status.mjs --plan <ID>=<worst case>` exits 0 (CONVENTIONS §9.4). Free or prepaid credit counts at list price (Q-26). Otherwise the leg is not run and becomes an observation obligation.
 
 ## Accept and close (one unit at a time)
