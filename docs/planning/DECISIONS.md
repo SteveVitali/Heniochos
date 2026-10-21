@@ -325,6 +325,17 @@ Pending (proposed by P8, open question 2; added 2026-10-21T15:51:35Z). CONVENTIO
 - **Selected option.** *"Dated addendum now"*: "Recommended; same as Q-36. One dated addendum for (a)–(h), original text kept, with the spot-check status of each claim stated. FND-P10-007 and FND-R1-002 close as accepted."
 - **Consequences.** One dated addendum appended to `docs/0_landscape_and_scope.md`. FND-P10-007 and FND-R1-002 are superseded as `accept`. FND-R1-001 (restating thesis T1 in its projection form) is not a landscape correction and stays open for R2 and X3.
 
+## Q-38 — Model and reasoning effort for the program
+
+**Ruling** (received between 2026-10-21T18:40:19Z and 18:48:29Z, the clock reads on either side, with no read at receipt; recorded_at 2026-10-21T18:49:22Z).
+- **Context.** The coordinator explained that unit workers (`subagent_general`) inherit this session's model, Claude Opus 5.5 (1M) at XHigh, while most acceptance spot-checks had used `subagent_explore`, which the Devin docs say runs on a router-chosen default subagent model. The local session database and logs do not record which model a subagent used.
+- **Questions as presented.** (1) "From now on, how should acceptance spot-checks run?" Options: XHigh through a read-only general subagent (recommended); a custom pinned profile; keep the router model. (2) "Should past acceptances be re-verified on XHigh?" Options: a targeted XHigh audit (recommended); a full XHigh re-check; positioning notes only; no re-verification.
+- **Answers (free text, paraphrased per Q-16).** (1) Judging from the Devin UI, the operator saw no subagent running on a model other than Opus 5.5 1M XHigh, so no full re-verification is needed; continue where the program left off, using XHigh always. (2) Run a very cheap audit of one or two cases most likely to have had a weaker checker, and infer whether there is a systematic issue to address.
+- **Interpretation.**
+  - Every program context runs on Claude Opus 5.5 (1M) at XHigh: the coordinator, unit workers, spot-checkers, reviewers and the synthesis units. Spot-checkers are launched as `subagent_general` (which inherits the session's model) with a read-only instruction in the prompt, not as `subagent_explore`, so the model is guaranteed rather than inferred. The same applies to any later reviewer or audit subagent.
+  - The audit re-checks two past spot-checks on XHigh: P3 (4 of 8 PARTIAL, the highest rate) and P7 (whose first checker hit a usage-quota error and was re-run). For each it re-checks every erratum written from that check and one claim that was PASSed. A systematic discrepancy would be brought back to the operator with options; isolated ones are recorded as findings.
+- **Consequences.** RESUME "Accept and close" step 2 and the AGENTS.md operational notes name the spot-check profile. No unit status changes.
+
 ## Scope-exclusion contract
 
 No exclusion is authorized. Mechanics: meta-plan §9.5.
