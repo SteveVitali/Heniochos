@@ -34,3 +34,5 @@ P4r1,elapsed_minutes,30,,actual,"Single P4r1 worker from 2026-10-21T01:42:15Z (f
 P4r1,inference_usd,,USD,not-measured,"Agent session for P4r1; no metered usage available; no paid API calls made; blank is unknown never zero",2026-10-21T02:11:52Z
 P7,elapsed_minutes,32,,estimate,"P7 worker 2026-10-21T01:42:15Z-02:14:09Z: three code audits (cloudflare/agents, vercel/ai, vercel/workflow) by static reading at A2 pins, three read-only search passes, 2 web fetches, forge metadata for 8 discovery leads; no builds; sweeps included",2026-10-21T02:14:09Z
 P7,inference_usd,,USD,not-measured,"P7 worker session and its read-only search helper; no paid API calls; host inference not metered; blank is unknown never zero",2026-10-21T02:14:09Z
+P1r1,elapsed_minutes,12,,actual,"P1r1 worker wall clock 2026-10-21T14:33:26Z (brief read) to note complete with citation, confidentiality and secrets checks passed 2026-10-21T14:45:12Z per progress.md; slice reading 14:34:06Z-14:38:44Z (5 min, 27 file reads)",2026-10-21T14:45:12Z
+P1r1,inference_usd,,USD,not-measured,"P1r1 session; no paid API calls; host inference not metered; blank is unknown never zero",2026-10-21T14:45:12Z
