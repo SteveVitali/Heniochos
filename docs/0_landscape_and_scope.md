@@ -435,3 +435,12 @@ Operator ruling Q-37 (2026-10-21). Sources: [P10 note](research/P10_orchestratio
 - **§2.1 row Microsoft Agent Framework.** "No TypeScript" stands; Go is now a sibling language in a separate repository, alongside .NET and Python.
 - **§4 overlap matrix.** Agno is missing: its AgentOS runs Claude and Codex harnesses as services beside native agents, with documented fidelity limits (vendor docs only). P12's verified overlap matrix carries it.
 - **§3.2, gap-7 counter-evidence bullet.** "LangGraph's `DeltaChannel` claims up to 100× less checkpoint storage" is superseded: LangChain's own post reports 5.3 GB to 129 MB at 200 turns, a 41× reduction. The ratio grows with run length, and that 41× figure is the one published.
+
+### Addendum 2026-10-21 — qualifications from P11's full read of the eleven-system study (Q-39)
+
+Operator ruling Q-39 (2026-10-21). Source: [P11 note](research/P11_eleven_system_study.md) F2, F5, F7 and F10, from the full text of arXiv 2609.00006v1 (fetched 2026-10-21T18:24:07Z). The coordinator's independent spot-check passed F2 and F7 and F5's counts (F5's only PARTIAL concerns a merged registry list, FND-P11-023). F10 is VERIFIED in the note and was not spot-checked. Tracked as FND-P11-005, FND-P11-007 and FND-P11-010. These qualify wording; none changes direction.
+
+- **§3.1, study bullet "Agent Skills lead MCP in adoption (9/11 vs 8/11)".** The counts are the paper's, but the lead is a one-system margin resting on Pi. The robust finding is convergence: SKILL.md bundles, the `.agents/skills/` path and deferred loading.
+- **§3.1, study bullet "behavioural policy migrated from prompt prose into configuration".** Real in direction, thin in evidence: two vendors, and the paper's flagship configuration flag is already retired in its own July snapshot. What is well supported is that prompt-level rules thin out as configuration grows.
+- **§3.3 (Harnesses as participants), "six of eleven systems ship ACP".** The paper counts Gemini CLI inconsistently, so read the figure as approximate. ACP's hosting role itself is confirmed in at least three independent hosts.
+- **§3.2, gap 3 ("No product ships them").** Narrowed: pattern-based blocking of injected context exists at paper level (Hermes); capability- or IFC-based blocking (CaMeL- or Fides-style) is still unshipped.

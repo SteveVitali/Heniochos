@@ -63,7 +63,7 @@ Diagrams use Mermaid; wireframes use ASCII.
 - Pin every repo: `owner/repo@<40-char sha>` (record the clone path in the note's Pins line; clones live outside this repo).
 - Cite as `owner/repo@<short-sha>:path/to/file.ts#L10-L42`. A claim about behaviour cites code. A claim about intent may cite docs, and must say so.
 - Vertical slices: loop · context/compaction · tools/ACI · permissions/sandbox · persistence/events · extension surface · observability/eval hooks · multi-agent · protocols. Mark an unexamined slice `n/a(<reason>)`.
-- Closed-source products are `docs-only`. Workers never read a circulated or leaked source snapshot themselves and never infer internals beyond documentation. Under Q-27, a third-party publication's report of a closed product's internals (for example arXiv 2609.00006 on Claude Code) is admissible as `paper` evidence and is cited as that publication's finding. A C0 requirement or ADR that rests on such a report also needs public documentation or Heniochos's own black-box measurement.
+- Closed-source products are `docs-only`. Workers never read a circulated or leaked source snapshot themselves and never infer internals beyond documentation. A public reimplementation derived from such a leak (for example Claw Code) may be read and cited as an ordinary public repository; what it says or implies about the closed product counts as `paper`-level evidence under Q-27 (Q-40). Under Q-27, a third-party publication's report of a closed product's internals (for example arXiv 2609.00006 on Claude Code) is admissible as `paper` evidence and is cited as that publication's finding. A C0 requirement or ADR that rests on such a report also needs public documentation or Heniochos's own black-box measurement.
 
 ## 5. Spike evidence (Q-17)
 
@@ -191,7 +191,7 @@ Each audit renders one slice table per project:
 
 - **Docs-only.** For closed-source products, cite official docs, public repository files (changelogs, examples, plugin manifests), published type declarations and documented CLI help.
   - Never de-obfuscate bundled code, and never infer internals beyond the documentation.
-  - Workers never read a circulated or leaked source snapshot. A third-party paper's report of a closed product's internals, even one based on such a snapshot, is admissible as `paper` evidence and is cited as the paper's finding. It may shape hypotheses and designs. A C0 requirement or ADR that rests on it also needs public documentation or Heniochos's own black-box measurement (Q-27; §4).
+  - Workers never read a circulated or leaked source snapshot. Public leak-derived reimplementations are ordinary public repositories for reading purposes, and their statements about the closed product are `paper`-level evidence (Q-40). A third-party paper's report of a closed product's internals, even one based on such a snapshot, is admissible as `paper` evidence and is cited as the paper's finding. It may shape hypotheses and designs. A C0 requirement or ADR that rests on it also needs public documentation or Heniochos's own black-box measurement (Q-27; §4).
 - **Licence boundary.** Where the forge reports `NOASSERTION` or no licence, the audit reads the licence files at the pin and records the boundary (for example `ee/` directories or source-available terms). The spec copies nothing from code outside an OSI licence.
 
 ## 9. Spike protocol (A2, Q-17)
@@ -297,3 +297,4 @@ S1, L1, R2 and T1 are local-only ($0).
 - 2026-10-20 — operator ruling Q-30 applied: §2 allows heartbeat-bounded `Retrieved` windows for pinned reads; web fetches, forge metadata and measurements keep single-point stamps.
 - 2026-10-21 — operator ruling Q-32 applied: §8.3 restricts `n/a` to slices that do not apply; §8.4 requires per-slice minutes and makes one subagent per project the default for multi-project audits.
 - 2026-10-21 — operator rulings Q-32 addendum and Q-33 applied: §8.4 accepts one sequential search pass per project, with each project's section written before the next; §8.3 gains the label rule (boxes are caps; `partial(timebox)` only when the box was spent, otherwise `partial(not read: …; deferred to <unit>)`).
+- 2026-10-21 — operator ruling Q-40 applied: §4 and §8.6 admit public reimplementations derived from a leaked snapshot (for example Claw Code) as ordinary public repositories; their statements about the closed product are `paper`-level evidence; the snapshot itself stays excluded.

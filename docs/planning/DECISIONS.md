@@ -336,6 +336,24 @@ Pending (proposed by P8, open question 2; added 2026-10-21T15:51:35Z). CONVENTIO
   - The audit re-checks two past spot-checks on XHigh: P3 (4 of 8 PARTIAL, the highest rate) and P7 (whose first checker hit a usage-quota error and was re-run). For each it re-checks every erratum written from that check and one claim that was PASSed. A systematic discrepancy would be brought back to the operator with options; isolated ones are recorded as findings.
 - **Consequences.** RESUME "Accept and close" step 2 and the AGENTS.md operational notes name the spot-check profile. No unit status changes.
 
+## Q-39 — Landscape qualifications from P11's full read of the eleven-system study
+
+**Ruling** (received between 2026-10-21T19:01Z and 19:27:19Z, with no clock read at receipt; recorded_at 2026-10-21T19:36:47Z).
+- **Question as presented.** "Proposed Q-39 (from P11's full read of the eleven-system study, arXiv 2609.00006): should a dated landscape addendum qualify four statements that came from the paper? (a) 'Agent Skills lead MCP in adoption (9/11 vs 8/11)' is a one-system margin that rests on Pi (F5; the counts passed the spot-check). (b) 'Behavioural policy migrated from prompt prose into configuration' is real in direction but thin: the paper's flagship flag is retired in its own July snapshot, and the evidence is two vendors (F7; passed). (c) The paper's 'six of eleven ship ACP' counts Gemini CLI inconsistently (F2; passed). (d) Reword §3.2 gap 3: pattern-based blocking of injected context exists at paper level (Hermes); capability- or IFC-based blocking does not (F10; not spot-checked). These qualify wording; none changes direction."
+- **Selected option.** *"Dated addendum now"*: "Recommended; same as Q-36 and Q-37. One dated addendum for (a)–(d), original text kept, with the spot-check status of each claim stated."
+- **Consequences.** One dated addendum appended to `docs/0_landscape_and_scope.md`. FND-P11-005, FND-P11-007 and FND-P11-010 are superseded as `accept`.
+
+## Q-40 — Reading Claw Code, a public reimplementation derived from the leaked Claude Code source
+
+**Ruling** (received between 2026-10-21T19:01Z and 19:27:19Z, with no clock read at receipt; recorded_at 2026-10-21T19:36:47Z).
+- **Question as presented.** "Proposed Q-40: may workers read or audit 'Claw Code' (claw-code.codes)? The paper describes it as a 'self-described clean-room derivative' of the March 2026 Claude Code source exposure. Q-27 bars workers from reading leaked snapshots but admits third-party publications' reports of closed internals as paper evidence. P11 did not read Claw Code. Nothing in the program needs it: Claude Code is covered by its public docs, the paper's reports (admissible under Q-27), and H1's planned black-box runs." The coordinator recommended "No; treat as the snapshot".
+- **Selected option.** *"Readable as public code"*: "Treat it as any public repository, with its claims about Claude Code counting as paper-level evidence that needs corroboration (Q-27). Highest exposure to leak-derived material."
+- **Interpretation.**
+  - Claw Code, and by the same reasoning any public reimplementation that describes itself as derived from a leak, may be read and audited like any public repository: pinned per CONVENTIONS §8.1, cited at the pin, licence boundary read per §8.6, and copying governed by Q-35.
+  - Its code is evidence about Claw Code itself. Anything it says or implies about the closed product it imitates counts as `paper`-level evidence under Q-27: admissible, but a C0 requirement or ADR resting on it also needs public documentation or Heniochos's own black-box measurement.
+  - The leaked snapshot itself, and any circulated copy of it, stays off-limits (Q-27 unchanged).
+- **Consequences.** CONVENTIONS §4 and §8.6 each gain a sentence, with a change-log entry. Spot-check and worker prompts stop listing Claw Code as excluded.
+
 ## Scope-exclusion contract
 
 No exclusion is authorized. Mechanics: meta-plan §9.5.
