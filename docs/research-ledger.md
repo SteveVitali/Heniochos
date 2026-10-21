@@ -14,7 +14,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 ```
 projectStatus:   IN_PROGRESS      # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        K4
-lastCompleted:   P11
+lastCompleted:   S1
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-21T19:38:25Z
+updatedAt:       2026-10-21T21:53:30Z
 ```
 
 Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum: at most 2 live workers). `plan.mjs ready` lists the current dispatch set; `nextUnit` names the lowest-id ready unit for single-unit drivers.
@@ -105,7 +105,7 @@ Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum:
 
 | id | item | owner | status | evidence |
 |---|---|---|---|---|
-| S1 | Local OS sandbox survey and spike | R | in-progress | |
+| S1 | Local OS sandbox survey and spike | R | done | docs/research/S1_local_sandbox.md |
 | S2 | Remote sandbox backends and the workspace manifest | A | open | |
 | S3 | Authority model: capabilities and the reference monitor | A | open | |
 | S4 | Credential mediation, secrets and egress policy | A | open | |
@@ -314,3 +314,4 @@ Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum:
 - 2026-10-21T19:36:47Z — operator rulings Q-39 and Q-40 recorded in DECISIONS and applied. **Q-39:** "Dated addendum now": one dated landscape addendum qualifies four statements drawn from the eleven-system study (the skills-over-MCP lead is a one-system margin; policy-to-configuration is thinly evidenced; the ACP six-count is approximate; gap 3 narrowed to capability- or IFC-based blocking), original text kept, spot-check status stated; three findings from the study digest superseded as accept. **Q-40:** "Readable as public code", against the coordinator's recommendation: Claw Code and similar public leak-derived reimplementations may be read as ordinary public repositories, and their statements about the closed product are paper-level evidence needing corroboration under Q-27; the snapshot itself stays excluded; CONVENTIONS §4 and §8.6 amended, with a change-log entry. No unit status changed; nextUnit P12.
 - 2026-10-21T19:37:40Z — allocated and briefed **P12** (REQ-POS-1400–1499), the positioning synthesis and G1 readout, into the slot freed by the P11 closure (2 live once launched: P12 and the S1 recovery). All 16 prerequisite notes are accepted. Dispatch reading: P12 reads the notes through their summaries, slice tables, finding headings, verdict tables and closing sections, opening finding bodies only where a comparison rests on them; applies the latest findings.csv row per id (supersessions and spot-check errata) and the landscape addenda of Q-29, Q-31, Q-36, Q-37 and Q-39; may also consult the accepted R1 note for thesis T1; writes incrementally; and presents Q-21 as bounded questions without pre-filled answers. budget-status.mjs exit 0 (no paid leg). nextUnit K4.
 - 2026-10-21T19:38:25Z — launched P12 (agent 1b554f5e, subagent_general on Opus 5.5 XHigh) with its persisted brief and the reading, binding-ruling and incremental-write instructions recorded in the previous line; summary-only return. 2 live workers: P12 and the S1 recovery.
+- 2026-10-21T21:53:30Z — S1 accepted and closed (docs/research/S1_local_sandbox.md, recovery dispatch 4ae6e8a2; REQ-SEC-100–113; 26 findings: 24 VERIFIED, 2 PARTIALLY VERIFIED (F10, F26); measurement sheet docs/research/S1_artifacts/spike-os-enforcement.md; spike tree spikes/S1-os-enforcement/ committed with its lockfile, node_modules and out/ gitignored). Contract: all 4 brief questions accounted for (question 4 partial: Linux sandboxed overhead and the Windows leg not measured; OBS-S1-001, OBS-S1-002); deliverables present (§9 enforcement matrix, §10 network-proxy designs, sheet); acceptance met on macOS (a write outside the workspace, egress and a proxy bypass all denied under a hand-written Seatbelt profile and under sandbox-runtime 0.0.79, adding about +9–10 ms median per command over two batches of N=20) and on Linux in a container with user namespaces (bubblewrap and sandbox-runtime deny the same; no sandbox can start under Docker's default profile; no Landlock in Docker Desktop's kernel). Native-helper verdict explicit: macOS needs no shipped helper (the OS's deprecated sandbox-exec enforces); Linux needs one (bubblewrap plus a small seccomp/Landlock loader); Windows needs one plus an elevated install or MXC. Q-3 holds with that revision; thesis T9 weakened. OBS-P4-004 answered (F15) and closed by a superseding row; every not-examined item dispositioned; check-citations 119/0 FAIL. Confidentiality: term grep over the note, artifacts and spike tree, and the full-surface sweep, clean; secrets sweep 0 hits. Incident: the Docker Desktop daemon went down at about 19:35Z during the Linux leg and came back on its own about two minutes later; the operator's long-lived containers restarted, and two short-lived containers from other work exited and were left alone. Independent spot-check (fresh context acf7c4b6, Opus 5.5 XHigh per Q-38, 7 of 26 findings: F2, F8, F12, F15, F16, F19, F22, the spike medians re-derived from the raw outputs) 4 PASS / 3 PARTIAL / 0 FAIL; no repair unit; errata as FND-S1-013 (Codex's fail-closed branch emits no outbound IP allowance but keeps AF_SYSTEM and mach-lookup; Kilo's bwrap digest check is build-time optional and bypassable by an environment override; Claude Code's excludedCommands still run unsandboxed). Merged: sources SRC-S1-001–019; findings FND-S1-001–013; observations OBS-S1-001–004 plus the superseding OBS-P4-004 row; resource-log 3 rows (spike cost 0). S1's four operator questions are presented next. The P12 note is complete on disk (worker 1b554f5e finished its final checks at 20:06:35Z; its return was lost to a session interruption) and is in acceptance. nextUnit K4.

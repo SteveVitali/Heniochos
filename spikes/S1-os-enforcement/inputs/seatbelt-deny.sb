@@ -1,0 +1,9 @@
+; S1 spike, hand-written minimal Seatbelt profile (throwaway).
+; deny by default; reads allowed; writes only to the WS parameter and /dev/null; no network.
+(version 1)
+(deny default)
+(import "system.sb")
+(allow process-exec)
+(allow process-fork)
+(allow file-read*)
+(allow file-write* (subpath (param "WS")) (literal "/dev/null"))

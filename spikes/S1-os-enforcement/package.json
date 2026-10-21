@@ -1,0 +1,14 @@
+{
+  "name": "@spike/s1-os-enforcement",
+  "version": "0.0.0",
+  "private": true,
+  "description": "THROWAWAY S1 spike: OS sandbox enforcement probes and start-up overhead (macOS Seatbelt and srt; Linux bubblewrap, Landlock and srt in a local container). Not product code.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "node run.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sandbox-runtime": "0.0.79"
+  }
+}
