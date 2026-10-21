@@ -226,6 +226,45 @@
    "req_family": "POS"
   },
   {
+   "id": "P1r1",
+   "title": "Complete the P1 audit: Mastra evented-workflow persistence (Q-33)",
+   "stream": "P",
+   "wave": 1,
+   "kind": "research",
+   "owner": "R",
+   "depends_on": [
+    "P1"
+   ],
+   "required_decisions": [
+    "Q-33"
+   ],
+   "outline_ids": [
+    "OL-002",
+    "OL-061"
+   ],
+   "questions": [
+    "Read Mastra's evented workflow engine (packages/core/src/workflows/evented/) at the A2 pin used by P1, and record the persistence/events slice to the CONVENTIONS §8.3 minimum record: record types, storage format and path, ordering, resume, fork and replay semantics, idempotency, checkpoint-before-side-effect.",
+    "Does Mastra keep an append-only run or workflow event log, and does any record share identity with traces, evals or experiments? State whether P1's durability overlap cell and FND-P1-001 are confirmed or corrected.",
+    "Do any P1 findings, proposed requirements or OL-061 stances change as a result?"
+   ],
+   "deliverables": [
+    "Completion dossier for Mastra persistence/events (actual minutes and file reads), superseding P1's persistence row by reference"
+   ],
+   "acceptance": [
+    "Pinned at the A2 SHA used by P1; each material claim cites path:line",
+    "The slice is examined to the §8.3 minimum record, or partial(timebox) only with the box spent (Q-33); otherwise partial(not read: …; deferred to <unit>)",
+    "Changes to P1 conclusions are stated as proposed findings (the P1 note is frozen)",
+    "Ends with a steal / avoid / integrate delta mapped to Heniochos parts (A3)"
+   ],
+   "output": "docs/research/P1r1_mastra_evented_persistence.md",
+   "sources_hint": [
+    "https://github.com/mastra-ai/mastra",
+    "docs/research/P1_mastra_voltagent.md",
+    "docs/planning/reviews/Q33_completeness_check.md"
+   ],
+   "req_family": "POS"
+  },
+  {
    "id": "P2",
    "title": "Audit DeepSeek Harness and the Cordis runtime",
    "stream": "P",
@@ -350,7 +389,7 @@
   },
   {
    "id": "P4r1",
-   "title": "Complete the P4 audit: Gemini CLI and Kilo CLI slices (Q-32)",
+   "title": "Complete the P4 audit: Gemini CLI, Kilo CLI and Qwen Code hosting (Q-32, Q-33)",
    "stream": "P",
    "wave": 1,
    "kind": "research",
@@ -359,7 +398,8 @@
     "P4"
    ],
    "required_decisions": [
-    "Q-32"
+    "Q-32",
+    "Q-33"
    ],
    "outline_ids": [
     "OL-001",
@@ -368,14 +408,15 @@
    "questions": [
     "Audit Gemini CLI at the A2 pin across the slices P4 left partial or unread: loop and loop detection, edit and shell tools, persistence (chat recording, checkpointing, resume), hooks, and ACP session handling. Replace P4's n/a(timebox) persistence row.",
     "Re-read Kilo CLI's inherited V1-line slices (loop, tools/ACI, persistence, extension surface, ACP and MCP protocols) at the A2 pin, and state where they differ from the opencode V2 pin and from the 2026-08 V1 dossier.",
+    "Close the positioning gaps found by the Q-33 completeness check (docs/planning/reviews/Q33_completeness_check.md): Kilo CLI's multi-agent slice (the VS Code Agent Manager: spawn path, isolation, budget propagation); Qwen Code's protocols and hosting surface (daemon event schema docs/developers/daemon/09-event-schema.md, qwen-serve-protocol.md, A2A handling in packages/cli/src/serve/routes/a2a.ts, managed-agent-server); and the Gemini CLI to Antigravity migration documentation, for the incumbent-direction reading.",
     "Do any P4 findings, proposed requirements or OL-060 verdicts change as a result?"
    ],
    "deliverables": [
-    "Completion dossier with full slice tables for Gemini CLI and Kilo CLI (actual minutes per slice), superseding P4's partial rows by reference"
+    "Completion dossier with full slice tables for Gemini CLI and Kilo CLI (actual minutes and file reads per slice), plus the Qwen Code protocols/hosting row and the Antigravity migration reading, superseding P4's rows by reference"
    ],
    "acceptance": [
     "Pinned at the A2 SHAs used by P4; each material claim cites path:line or a fetched doc URL",
-    "Every applicable slice is examined, or partial(timebox) with the files not read listed; n/a only for a slice that does not apply",
+    "Every applicable slice is examined to the §8.3 minimum record, or partial(timebox) only with the box spent (Q-33), otherwise partial(not read: …; deferred to <unit>); n/a only for a slice that does not apply",
     "Changes to P4 conclusions are stated as proposed findings (the P4 note is frozen)",
     "Ends with an explicit steal / avoid / integrate delta mapped to Heniochos parts (A3)"
    ],
@@ -383,7 +424,9 @@
    "sources_hint": [
     "https://github.com/google-gemini/gemini-cli",
     "https://github.com/Kilo-Org/kilocode",
-    "docs/research/P4_opencode_kilo_qwen_gemini.md"
+    "docs/research/P4_opencode_kilo_qwen_gemini.md",
+    "https://github.com/QwenLM/qwen-code",
+    "docs/planning/reviews/Q33_completeness_check.md"
    ],
    "req_family": "POS"
   },
@@ -691,6 +734,7 @@
     "A3",
     "A4",
     "P1",
+    "P1r1",
     "P2",
     "P3",
     "P4",

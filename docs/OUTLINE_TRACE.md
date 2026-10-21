@@ -9,7 +9,7 @@ Obligation → work unit → finding → decision → requirement → spec ancho
 | OL id | obligation | source | units | status | spec anchor |
 |---|---|---|---|---|---|
 | OL-001 | Compete with the named agent harnesses (Claude Code, Codex, opencode, Qwen Code, DeepSeek Harness, goose, Zed agent, OpenHands app+SDK, Pydantic AI harness, pi-mono, cline, mini-swe-agent) and others on the market | brief §1 | P2, P3, P4, P4r1, P5, P6, P8, P9, P11, P12 | open | |
-| OL-002 | Analyse overlap with orchestration/app frameworks (LangChain, LlamaIndex, Haystack, Botpress, Dify, Helix, Onyx, Typesense, Inkeep, LangGraph, CrewAI, MAF, Pydantic AI, DSPy) and others | brief §1 | P1, P5, P8, P10, P12 | open | |
+| OL-002 | Analyse overlap with orchestration/app frameworks (LangChain, LlamaIndex, Haystack, Botpress, Dify, Helix, Onyx, Typesense, Inkeep, LangGraph, CrewAI, MAF, Pydantic AI, DSPy) and others | brief §1 | P1, P1r1, P5, P8, P10, P12 | open | |
 | OL-003 | Clarify exactly what to build, why, where it fits, and which projects it overlaps | brief §2.1 | P12, X2, X3 | open | |
 | OL-004 | One-stop-shop single open-source repository/ecosystem replacing many distinct projects | brief §1 | A3, K7, U1, U5, U6, X1, X3 | open | |
 | OL-005 | Include a general-purpose agent harness | brief §1 item 1 | K1, K2, K3, K4, K5, U2 | open | |
@@ -55,7 +55,7 @@ Obligation → work unit → finding → decision → requirement → spec ancho
 | OL-054 | Runtime/harness seam is first-class in the architecture | landscape §3.1 | A3, P7, K1, R2, X1, X3 | open | |
 | OL-055 | Prior-program lessons applied (live-first, adopt-not-rebuild, small first round, deterministic outer loops, delivery semantics, eval correctness, inert knobs, off-context handles, ACI typing, prompt inflation) | landscape §3.3–3.4 | A2, A4, K1, K2, K3, K4, R3, W2, E2, X4, L7 | open | |
 | OL-060 | Every harness named in the brief has an owning audit or screen and a recorded compete/integrate/host verdict (coverage: A1_artifacts/named-project-coverage.csv) | brief §1 (child of OL-001) | P2, P3, P4, P4r1, P5, P6, P8, P9, P11, E3, H2, P12 | open | |
-| OL-061 | Every framework named in the brief has an owning screen and a compete/integrate/ignore stance | brief §1 (child of OL-002) | P1, P5, P8, P10, I2, P12 | open | |
+| OL-061 | Every framework named in the brief has an owning screen and a compete/integrate/ignore stance | brief §1 (child of OL-002) | P1, P1r1, P5, P8, P10, I2, P12 | open | |
 | OL-062 | Projects found beyond the brief's lists are kept in a discovered-project register, each with a disposition and reason | brief §1, §2.2 (child of OL-001, OL-013) | A2, P12, X5 | open | |
 | OL-063 | All parts live in one open-source repository, independently packaged | brief §1 (child of OL-004) | U1, L1, L4 | open | |
 | OL-064 | The ecosystem covers the agent lifecycle end to end (build, run, observe, evaluate, improve, deploy), shown by worked examples and scenario walks | brief §1 (child of OL-004) | X2, X3, U6 | open | |

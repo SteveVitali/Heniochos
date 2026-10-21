@@ -24,7 +24,7 @@ Each entry has a **mode** that governs how it may change. Editing a generated or
 | `planning/RESUME.md` | living | Coordinator/worker runbook |
 | `planning/registers/*.csv` | append-only | Sources, findings, dispatch, requirements, resources, observations, exclusions |
 | `planning/briefs/` | generated | Persisted worker briefs (`plan.mjs brief <ID>`) |
-| `planning/reviews/`, `planning/READINESS_REPORT.md` | frozen once accepted | O2 reviews; O4 readiness audit |
+| `planning/reviews/`, `planning/READINESS_REPORT.md` | frozen once accepted | O2 reviews; O4 readiness audit; the Q-33 completeness check of P1–P6 |
 | `planning/work/` | gitignored | Worker WIP |
 | `2_canonical_spec.md` | living → canonical at O5 | The terminal deliverable (created by O1) |
 | `decomposition-prompt.md` | frozen | Hand-off to `decompose-spec` (created by O6) |

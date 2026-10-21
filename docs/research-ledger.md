@@ -13,7 +13,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 
 ```
 projectStatus:   IN_PROGRESS      # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextUnit:        P4r1
+nextUnit:        P1r1
 lastCompleted:   P6
 blockedOn:       (nothing)
 pauseRequested:  false
@@ -23,17 +23,14 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-21T01:32:38Z
+updatedAt:       2026-10-21T01:40:08Z
 ```
 
 Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum: at most 2 live workers). `plan.mjs ready` lists the current dispatch set; `nextUnit` names the lowest-id ready unit for single-unit drivers.
 
-**Next session, before any dispatch (Q-33):**
-1. Run the P1–P6 completeness check, as specified in DECISIONS Q-33: one fresh read-only reviewer per note, at most two at a time, verdicts only.
-2. Add completion units only for positioning-relevant gaps, and widen P4r1 if Qwen Code's two partial slices qualify.
-3. Then dispatch one interleaved pair, P4r1 + P7.
+**Q-33 status.** The P1–P6 completeness check is done; its record is `docs/planning/reviews/Q33_completeness_check.md`. P1r1 was added, and P4r1 was widened to Qwen Code's hosting surface, Kilo's Agent Manager and the Antigravity migration docs. Completion units P4r1 and P1r1 now run interleaved with new units: each pair is one completion unit plus one new unit, starting with P4r1 + P7, then P1r1 + one new unit.
 
-Each coordinator session runs at most one worker pair.
+**Sessions.** After the P5/P6 pair the operator asked to continue in the same session (2026-10-21), so the one-pair-per-session stop is at the operator's discretion. The coordinator commits after every dispatch, closure and ruling.
 
 ## 0. Working theses (to be tested, not assumed)
 
@@ -67,10 +64,11 @@ Each coordinator session runs at most one worker pair.
 | id | item | owner | status | evidence |
 |---|---|---|---|---|
 | P1 | Audit Mastra and VoltAgent (TS platform incumbents) | R | done | docs/research/P1_mastra_voltagent.md |
+| P1r1 | Complete the P1 audit: Mastra evented-workflow persistence (Q-33) | R | open | |
 | P2 | Audit DeepSeek Harness and the Cordis runtime | R | done | docs/research/P2_deepseek_harness_cordis.md |
 | P3 | Audit pi and OpenClaw (embeddable TS loop and gateway) | R | done | docs/research/P3_pi_openclaw.md |
 | P4 | Audit opencode, Kilo CLI, Qwen Code and Gemini CLI (TS product harnesses) | R | done | docs/research/P4_opencode_kilo_qwen_gemini.md |
-| P4r1 | Complete the P4 audit: Gemini CLI and Kilo CLI slices (Q-32) | R | open | |
+| P4r1 | Complete the P4 audit: Gemini CLI, Kilo CLI and Qwen Code hosting (Q-32, Q-33) | R | open | |
 | P5 | Audit batteries harness libraries: Pydantic AI Harness, Deep Agents (JS), MAF Harness | R | done | docs/research/P5_batteries_harness_libraries.md |
 | P6 | Audit vendor harness SDKs: OpenAI Agents JS, Codex app-server/sandbox, Claude Agent SDK | R | done | docs/research/P6_vendor_harness_sdks.md |
 | P7 | Audit TS durable runtimes: Cloudflare Agents/Think and Vercel AI SDK 6/Workflow | R | open | |
@@ -277,3 +275,9 @@ Each coordinator session runs at most one worker pair.
 - 2026-10-21T01:07:11Z — P5 accepted and closed (docs/research/P5_batteries_harness_libraries.md, recovery dispatch 507c85aa; REQ-POS-500–522; 37 findings, all VERIFIED). Contract: all 4 brief questions accounted for (question 1 partial: 11 of 27 slices `partial(timebox)` with the unread files listed, none n/a); deliverables present (§5 comparative composition and harness-profile dossier, §3.4 Python versus JS Deep Agents, §6 steal/avoid/integrate mapped to A3 parts, §7 discovered projects); all 15 not-examined items dispositioned; check-citations 190/0 FAIL; no `_artifacts/`. Confidentiality: term grep over the note and full-surface sweep clean; secrets sweep 0 hits. Independent spot-check (fresh context, 8 of 37 findings: F1, F3, F6, F9, F14, F20, F29, F34) 7 PASS / 1 PARTIAL / 0 FAIL; no repair unit; errata as FND-P5-010 (F14 omits the unsupported-content middleware that follows tool exclusion in agent.ts L566-L571; minor F3, F6, F34 wording and two loose ranges). Depth recorded as FND-P5-011 (open, for operator review): 27-minute recovery run after a 15-minute crashed run for three projects, sub-minute per-slice estimates, and the per-project fan-out ran as one sequential search subagent per project because workers have no parallel subagent tool. Merged: sources SRC-P5-001–008; findings FND-P5-001–011; observations OBS-P5-a–e renumbered OBS-P5-001–005; resource-log 3 rows. Landscape correction FND-P5-006 (Deep Agents row: todo tool opt-in since 1.12.0, blank default prompt) stays open for operator presentation per the Q-29 interpretation. No §Q row proposed by the worker. P6 (3670a123) returned and is in acceptance; nextUnit P4r1.
 - 2026-10-21T01:08:51Z — P6 accepted and closed (docs/research/P6_vendor_harness_sdks.md, recovery dispatch 3670a123; REQ-POS-600–628; 37 findings, all VERIFIED, 9 docs-only and F37 a derivation; one docs-versus-code disagreement inside F14). Contract: all 4 brief questions answered; deliverables present (§5 harness/compute boundary comparison, §6 participant-adapter feasibility table, §7 steal/avoid/integrate mapped to A3 parts, §8 OL-060 verdicts, §9 discovered projects); closed surfaces marked docs-only; every not-examined item dispositioned; Agents JS and Codex 9 of 9 slices examined, Claude Agent SDK 7 examined and 2 partial(timebox); check-citations 159/0 FAIL; no `_artifacts/`; the worker re-fetched every cited Claude and OpenAI page into its WIP with single-point stamps. Confidentiality: term grep over the note and full-surface sweep clean; secrets sweep 0 hits. Independent spot-check (fresh context, 8 of 37 findings: F1, F6, F14, F16, F18, F20, F27, F28) 5 PASS / 3 PARTIAL / 0 FAIL; no repair unit; errata as FND-P6-014 (F20 patch matcher has four passes and the MCP legacy fallback trigger is narrower; F27 overshoot also includes still-running subagents; F28 omits the dontAsk exception; six slightly loose ranges). Depth recorded as FND-P6-015 (open, for operator review with FND-P5-011). Merged: sources SRC-P6-001–021; findings FND-P6-001–015; observations OBS-P6-001–005; resource-log 2 rows. No landscape correction (FND-P6-003 corrects the cross-note "no competitor has a cost ceiling" pattern from P2 and P3). No §Q row proposed by the worker. P5 and P6 both closed; no worker live; nextUnit P4r1. Session hard stop: the next pair is not dispatched in this session.
 - 2026-10-21T01:32:38Z — operator rulings recorded in DECISIONS (received ≈ 2026-10-21T01:31:31Z, after a first round of hedged answers restated per meta-plan §9.6) and applied. **Q-32 addendum, "Continue as started":** workers cannot launch sub-workers, only a sequential search helper, and this has been true since wave 1 began. One worker per unit, with one read-only search pass per project and each project's section written before the next, meets the fan-out rule; P8 and P10 are not split. **Q-33 (new), "Yes, check next session":** the §8.4 boxes are caps with no floor; `partial(timebox)` is used only when the box was spent, otherwise `partial(not read: …; deferred to <unit>)`; before the next dispatch a fresh read-only reviewer per note checks P1–P6 slice rows against the §8.3 minimum record and classifies each gap as positioning-relevant or design-stage; completion units are added only for positioning-relevant gaps (P4r1 widened if Qwen Code's two partials qualify); completion and new units interleave, one pair per session, starting with P4r1 + P7. CONVENTIONS §8.3 (label rule) and §8.4 (sequential search pass) amended with change-log entries; RESUME dispatch step 4 updated; CURRENT STATE gains the next-session steps. FND-P5-011 and FND-P6-015 superseded as adapt. No unit status changed; no worker dispatched.
+- 2026-10-21T01:40:08Z — Q-33 completeness check run in this session at the operator's request (paraphrased: continue in this session rather than restart). Six fresh read-only reviewers, one per note and at most two live, returned verdicts only; record frozen at docs/planning/reviews/Q33_completeness_check.md (docs/README map updated). **Positioning gaps:**
+  - P1: Mastra persistence/events never read `packages/core/src/workflows/evented/`, so the durability cell and FND-P1-001 are unsupported for the evented engine. Completion unit **P1r1** added append-only: units.json after P1, depends on P1, requires Q-33, OL-002 and OL-061, which list it in OUTLINE_TRACE. Ledger row open; P12 depends_on gains P1r1.
+  - P4: three gaps outside P4r1's scope (Kilo multi-agent Agent Manager; Qwen Code daemon event schema, serve protocol, A2A and managed-agent-server; Gemini CLI to Antigravity migration docs). **P4r1 widened**: one question added, deliverable and acceptance updated to the Q-33 label rule, Q-33 added to required_decisions, title updated in units.json and the ledger. Qwen Code's two partial slices are design-stage.
+  - P2, P3, P5, P6: none. All their gaps are design-stage and already routed, except two new routings (Codex StateDbHandle to R1; Agents JS eval entry point to E1).
+
+  Findings FND-P1-011 (adapt), FND-P4-014 (adapt), FND-P2-016, FND-P3-016, FND-P5-012 and FND-P6-016 (defer). nextUnit P1r1 (lowest-id ready). Next pair: P4r1 + P7.

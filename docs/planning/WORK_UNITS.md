@@ -9,18 +9,19 @@
 | A3 | Seed the ontology, plane model and part map | 0 | 0 | design | A | — | — | — | done |
 | A4 | Recover lessons from prior programs | 0 | 0 | research | R | — | — | — | done |
 | P1 | Audit Mastra and VoltAgent (TS platform incumbents) | 1 | 1 | research | R | A2 | — | — | done |
+| P1r1 | Complete the P1 audit: Mastra evented-workflow persistence (Q-33) | 1 | 2 | research | R | P1 | Q-33 | — | open |
 | P2 | Audit DeepSeek Harness and the Cordis runtime | 1 | 1 | research | R | A2 | — | — | done |
 | P3 | Audit pi and OpenClaw (embeddable TS loop and gateway) | 1 | 1 | research | R | A2 | — | — | done |
 | P4 | Audit opencode, Kilo CLI, Qwen Code and Gemini CLI (TS product harnesses) | 1 | 1 | research | R | A2 | — | — | done |
-| P4r1 | Complete the P4 audit: Gemini CLI and Kilo CLI slices (Q-32) | 1 | 2 | research | R | P4 | Q-32 | — | open |
-| P5 | Audit batteries harness libraries: Pydantic AI Harness, Deep Agents (JS), MAF Harness | 1 | 1 | research | R | A2 | — | — | in-progress |
-| P6 | Audit vendor harness SDKs: OpenAI Agents JS, Codex app-server/sandbox, Claude Agent SDK | 1 | 1 | research | R | A2 | — | — | in-progress |
+| P4r1 | Complete the P4 audit: Gemini CLI, Kilo CLI and Qwen Code hosting (Q-32, Q-33) | 1 | 2 | research | R | P4 | Q-32, Q-33 | — | open |
+| P5 | Audit batteries harness libraries: Pydantic AI Harness, Deep Agents (JS), MAF Harness | 1 | 1 | research | R | A2 | — | — | done |
+| P6 | Audit vendor harness SDKs: OpenAI Agents JS, Codex app-server/sandbox, Claude Agent SDK | 1 | 1 | research | R | A2 | — | — | done |
 | P7 | Audit TS durable runtimes: Cloudflare Agents/Think and Vercel AI SDK 6/Workflow | 1 | 1 | research | R | A2 | — | — | open |
 | P8 | Audit meta-harnesses: Omnigent, Helix, OpenHands Canvas, Symphony pattern | 1 | 1 | research | R | A2 | — | — | open |
 | P9 | Audit learning-loop harnesses: Hermes Agent, Letta Code, goose recipes | 1 | 1 | research | R | A2 | — | — | open |
 | P10 | Screen orchestration and app platforms | 1 | 1 | research | R | A2 | — | — | open |
 | P11 | Read the eleven-system source study in full and refresh the 2026-08 study | 1 | 1 | research | R | A2 | — | — | open |
-| P12 | Positioning synthesis, differentiation thesis and gate G1 readout | 2 | 3 | gate | P | 15 units | — | — | open |
+| P12 | Positioning synthesis, differentiation thesis and gate G1 readout | 2 | 3 | gate | P | 16 units | — | — | open |
 | K1 | Agent loop, control strategies and the execution envelope | 3 | 4 | design | A | A3, P3, P5, P6, P11, P12 | Q-21 | — | open |
 | K2 | Context assembly and the compaction family | 3 | 5 | design | A | A3, P3, P4, P5, K1 | — | — | open |
 | K3 | Tool system, ACI typing and per-model tool surfaces | 3 | 5 | design | A | A3, P4, P6, P11, K1 | — | — | open |
@@ -238,6 +239,33 @@
 - https://mastra.ai/docs/license
 - https://voltagent.dev/docs/overview/
 
+## P1r1 — Complete the P1 audit: Mastra evented-workflow persistence (Q-33)
+
+- **Stream / wave / level / kind / owner:** P / 1 / 2 / research / R
+- **Output:** `docs/research/P1r1_mastra_evented_persistence.md` · **REQ family:** `REQ-POS-n`
+- **Depends on:** P1
+- **Required decisions:** Q-33
+- **Outline obligations:** OL-002, OL-061
+
+**Questions**
+- Read Mastra's evented workflow engine (packages/core/src/workflows/evented/) at the A2 pin used by P1, and record the persistence/events slice to the CONVENTIONS §8.3 minimum record: record types, storage format and path, ordering, resume, fork and replay semantics, idempotency, checkpoint-before-side-effect.
+- Does Mastra keep an append-only run or workflow event log, and does any record share identity with traces, evals or experiments? State whether P1's durability overlap cell and FND-P1-001 are confirmed or corrected.
+- Do any P1 findings, proposed requirements or OL-061 stances change as a result?
+
+**Deliverables**
+- Completion dossier for Mastra persistence/events (actual minutes and file reads), superseding P1's persistence row by reference
+
+**Acceptance**
+- Pinned at the A2 SHA used by P1; each material claim cites path:line
+- The slice is examined to the §8.3 minimum record, or partial(timebox) only with the box spent (Q-33); otherwise partial(not read: …; deferred to <unit>)
+- Changes to P1 conclusions are stated as proposed findings (the P1 note is frozen)
+- Ends with a steal / avoid / integrate delta mapped to Heniochos parts (A3)
+
+**Starting sources**
+- https://github.com/mastra-ai/mastra
+- docs/research/P1_mastra_voltagent.md
+- docs/planning/reviews/Q33_completeness_check.md
+
 ## P2 — Audit DeepSeek Harness and the Cordis runtime
 
 - **Stream / wave / level / kind / owner:** P / 1 / 1 / research / R
@@ -326,25 +354,26 @@
 - https://geminicli.com/docs/core/subagents/
 - local-only-docs/coding-agent-harness-study/research/03-opencode.md
 
-## P4r1 — Complete the P4 audit: Gemini CLI and Kilo CLI slices (Q-32)
+## P4r1 — Complete the P4 audit: Gemini CLI, Kilo CLI and Qwen Code hosting (Q-32, Q-33)
 
 - **Stream / wave / level / kind / owner:** P / 1 / 2 / research / R
 - **Output:** `docs/research/P4r1_gemini_kilo_completion.md` · **REQ family:** `REQ-POS-n`
 - **Depends on:** P4
-- **Required decisions:** Q-32
+- **Required decisions:** Q-32, Q-33
 - **Outline obligations:** OL-001, OL-060
 
 **Questions**
 - Audit Gemini CLI at the A2 pin across the slices P4 left partial or unread: loop and loop detection, edit and shell tools, persistence (chat recording, checkpointing, resume), hooks, and ACP session handling. Replace P4's n/a(timebox) persistence row.
 - Re-read Kilo CLI's inherited V1-line slices (loop, tools/ACI, persistence, extension surface, ACP and MCP protocols) at the A2 pin, and state where they differ from the opencode V2 pin and from the 2026-08 V1 dossier.
+- Close the positioning gaps found by the Q-33 completeness check (docs/planning/reviews/Q33_completeness_check.md): Kilo CLI's multi-agent slice (the VS Code Agent Manager: spawn path, isolation, budget propagation); Qwen Code's protocols and hosting surface (daemon event schema docs/developers/daemon/09-event-schema.md, qwen-serve-protocol.md, A2A handling in packages/cli/src/serve/routes/a2a.ts, managed-agent-server); and the Gemini CLI to Antigravity migration documentation, for the incumbent-direction reading.
 - Do any P4 findings, proposed requirements or OL-060 verdicts change as a result?
 
 **Deliverables**
-- Completion dossier with full slice tables for Gemini CLI and Kilo CLI (actual minutes per slice), superseding P4's partial rows by reference
+- Completion dossier with full slice tables for Gemini CLI and Kilo CLI (actual minutes and file reads per slice), plus the Qwen Code protocols/hosting row and the Antigravity migration reading, superseding P4's rows by reference
 
 **Acceptance**
 - Pinned at the A2 SHAs used by P4; each material claim cites path:line or a fetched doc URL
-- Every applicable slice is examined, or partial(timebox) with the files not read listed; n/a only for a slice that does not apply
+- Every applicable slice is examined to the §8.3 minimum record, or partial(timebox) only with the box spent (Q-33), otherwise partial(not read: …; deferred to <unit>); n/a only for a slice that does not apply
 - Changes to P4 conclusions are stated as proposed findings (the P4 note is frozen)
 - Ends with an explicit steal / avoid / integrate delta mapped to Heniochos parts (A3)
 
@@ -352,6 +381,8 @@
 - https://github.com/google-gemini/gemini-cli
 - https://github.com/Kilo-Org/kilocode
 - docs/research/P4_opencode_kilo_qwen_gemini.md
+- https://github.com/QwenLM/qwen-code
+- docs/planning/reviews/Q33_completeness_check.md
 
 ## P5 — Audit batteries harness libraries: Pydantic AI Harness, Deep Agents (JS), MAF Harness
 
@@ -558,7 +589,7 @@
 
 - **Stream / wave / level / kind / owner:** P / 2 / 3 / gate / P
 - **Output:** `docs/research/P12_positioning_and_g1_readout.md` · **REQ family:** `REQ-POS-n`
-- **Depends on:** A1, A3, A4, P1, P2, P3, P4, P4r1, P5, P6, P7, P8, P9, P10, P11
+- **Depends on:** A1, A3, A4, P1, P1r1, P2, P3, P4, P4r1, P5, P6, P7, P8, P9, P10, P11
 - **Required decisions:** —
 - **Outline obligations:** OL-001, OL-002, OL-003, OL-011, OL-025, OL-037, OL-050, OL-051, OL-060, OL-061, OL-062, OL-075, OL-077, OL-081, OL-082, OL-084, OL-090, OL-092, OL-093, OL-104, OL-106, OL-108, OL-128
 
