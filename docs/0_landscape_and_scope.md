@@ -442,5 +442,5 @@ Operator ruling Q-39 (2026-10-21). Source: [P11 note](research/P11_eleven_system
 
 - **§3.1, study bullet "Agent Skills lead MCP in adoption (9/11 vs 8/11)".** The counts are the paper's, but the lead is a one-system margin resting on Pi. The robust finding is convergence: SKILL.md bundles, the `.agents/skills/` path and deferred loading.
 - **§3.1, study bullet "behavioural policy migrated from prompt prose into configuration".** Real in direction, thin in evidence: two vendors, and the paper's flagship configuration flag is already retired in its own July snapshot. What is well supported is that prompt-level rules thin out as configuration grows.
-- **§3.3 (Harnesses as participants), "six of eleven systems ship ACP".** The paper counts Gemini CLI inconsistently, so read the figure as approximate. ACP's hosting role itself is confirmed in at least three independent hosts.
+- **§3.1 (Harnesses as participants), "six of eleven systems ship ACP".** The paper counts Gemini CLI inconsistently, so read the figure as approximate. ACP's hosting role itself is confirmed in at least three independent hosts.
 - **§3.2, gap 3 ("No product ships them").** Narrowed: pattern-based blocking of injected context exists at paper level (Hermes); capability- or IFC-based blocking (CaMeL- or Fides-style) is still unshipped.
