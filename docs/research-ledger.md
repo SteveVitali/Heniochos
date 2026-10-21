@@ -23,14 +23,16 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-21T22:09:35Z
+updatedAt:       2026-10-21T22:10:21Z
 ```
 
-Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum: at most 2 live workers). `plan.mjs ready` lists the current dispatch set; `nextUnit` names the lowest-id ready unit for single-unit drivers.
+Wave 0 (A1–A4) is closed. Wave 1 is closed except E1, L1 (both live) and the completion unit S1r1. Wave 2 is closed: P12 accepted and **G1 (Q-21) decided on 2026-10-21**. Wave 3 is open: its Q-21-gated units (K1, K7, H1, U1, U2) are released subject to their other dependencies. Work runs as rolling pairs (Q-18 addendum: at most 2 live workers, spot-checks in a freed slot). `plan.mjs ready` lists the current dispatch set; `nextUnit` names the lowest-id ready unit for single-unit drivers.
 
-**Q-33 status.** The P1–P6 completeness check is done; its record is `docs/planning/reviews/Q33_completeness_check.md`. P1r1 was added, and P4r1 was widened to Qwen Code's hosting surface, Kilo's Agent Manager and the Antigravity migration docs. Completion units P4r1 and P1r1 now run interleaved with new units: each pair is one completion unit plus one new unit, starting with P4r1 + P7, then P1r1 + one new unit.
+**Q-33 status.** The P1–P6 completeness check is done; its record is `docs/planning/reviews/Q33_completeness_check.md`. Its completion units P1r1 and P4r1 are accepted.
 
-**Sessions.** After the P5/P6 pair the operator asked to continue in the same session (2026-10-21), so the one-pair-per-session stop is at the operator's discretion. The coordinator commits after every dispatch, closure and ruling.
+**Model (Q-38).** Every context runs on Claude Opus 5.5 (1M) at XHigh. Workers, spot-checkers and reviewers are launched as `subagent_general`; read-only subagents get an explicit read-only instruction.
+
+**Sessions.** The operator asked to continue in one session (2026-10-21), so session stops are at the operator's discretion. The coordinator commits after every dispatch, closure and ruling, and pushes to the rolling branch `program/wave-1` (PR #1; never merged without the operator).
 
 ## 0. Working theses (to be tested, not assumed)
 
@@ -328,3 +330,4 @@ Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum:
 - 2026-10-21T22:04:22Z — allocated and briefed **E1** (REQ-EVAL-100–199), the eval-primitives survey, into the slot freed by the P12 closure (2 live once launched: L1 and E1); pins verified with clone-pins.sh (PIN-001, PIN-011, PIN-060 to PIN-065). Dispatch reading: field-level format descriptions from code at the pins plus fetched docs; LangSmith is docs-only (closed); it builds on earlier eval-relevant findings (Mastra scorers, Pydantic evals, goose review, Botpress span-graded evals) by reference, and adds an import/adopt shortlist. budget-status.mjs exit 0 (no paid leg). nextUnit K4.
 - 2026-10-21T22:05:11Z — launched E1 (agent a371aeb9, subagent_general on Opus 5.5 XHigh) with its persisted brief and the survey depth reading; summary-only return. 2 live workers: L1 and E1. G1 (Q-21) is presented to the operator next.
 - 2026-10-21T22:09:35Z — **G1 closed.** Operator ruling Q-21 recorded in DECISIONS (presented as P12's six bounded questions with the spot-check corrections; every recommended option selected): persona = parts adopters, sharpened (Q-1); framing = the conjunction, with governed hosting under declared fidelity (Q-2); product built only on public APIs, with defaults in compositions and typed public seams (Q-4); hosting = Codex app-server and Claude Agent SDK first-class plus a generic ACP client, all at C1, sandboxed by default with declared fidelity (Q-10); coding at C0 and research as a C1 composition (Q-12); no builder in spec 1, with declarative definitions as the source of truth (Q-13). §Q cells of Q-1, Q-2, Q-4, Q-10, Q-12 and Q-13 updated (still confirmed finally at O5). **Q-45:** "Dated addendum now": one dated landscape addendum (the host list is incomplete and hosting differentiates only when governed; default-on isolation is not Codex-only; the §4 matrix is superseded by P12's; the §4 qualifier fails for Mastra; TypeScript lacks only the conjunction); FND-P12-019 superseded as accept. Units gated on Q-21 (K1, K7, H1, U1, U2, O1) are released subject to their other dependencies. nextUnit K4.
+- 2026-10-21T22:10:21Z — CURRENT STATE narrative refreshed (the wave 1, wave 2 and G1 status, the Q-38 model policy, and pushing to the rolling PR); no status change.
