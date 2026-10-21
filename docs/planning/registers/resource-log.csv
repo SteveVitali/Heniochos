@@ -49,3 +49,5 @@ P11,inference_usd,,USD,not-measured,P11 worker sessions (first and recovery); no
 S1,elapsed_minutes,56,,actual,"Both S1 worker windows: cancelled worker 2026-10-21T18:22:48Z-~18:28Z (about 5 min, cancelled) + recovery worker 2026-10-21T18:55:33Z-2026-10-21T19:46:47Z (heartbeats in docs/planning/work/S1/progress.md); includes 24 min spike wall-clock",2026-10-21T19:46:47Z
 S1,inference_usd,,USD,not-measured,"Model usage of both S1 worker contexts is not metered in this session; blank is unknown, never zero",2026-10-21T19:46:47Z
 S1,sandbox_usd,0,USD,actual,"S1 spike os-enforcement: local only (macOS host + local Docker), no model calls and no paid services; cost 0 local",2026-10-21T19:36:47Z
+P12,elapsed_minutes,28,,actual,"P12 worker wall clock from 2026-10-21T19:38:55Z (brief read) to note completion and passing checks at 2026-10-21T20:06:35Z (docs/planning/work/P12/progress.md), including writing",2026-10-21T20:06:35Z
+P12,inference_usd,,USD,not-measured,P12 worker session; no paid API calls; three unmetered documentation fetches; host inference not metered; blank is unknown never zero,2026-10-21T20:06:35Z

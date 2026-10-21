@@ -14,7 +14,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 ```
 projectStatus:   IN_PROGRESS      # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        K4
-lastCompleted:   S1
+lastCompleted:   P12
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-21T21:59:20Z
+updatedAt:       2026-10-21T22:02:32Z
 ```
 
 Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum: at most 2 live workers). `plan.mjs ready` lists the current dispatch set; `nextUnit` names the lowest-id ready unit for single-unit drivers.
@@ -76,7 +76,7 @@ Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum:
 | P9 | Audit learning-loop harnesses: Hermes Agent, Letta Code, goose recipes | R | done | docs/research/P9_learning_loop_harnesses.md |
 | P10 | Screen orchestration and app platforms | R | done | docs/research/P10_orchestration_platform_screen.md |
 | P11 | Read the eleven-system source study in full and refresh the 2026-08 study | R | done | docs/research/P11_eleven_system_study.md |
-| P12 | Positioning synthesis, differentiation thesis and gate G1 readout | P | in-progress | |
+| P12 | Positioning synthesis, differentiation thesis and gate G1 readout | P | done | docs/research/P12_positioning_and_g1_readout.md |
 
 ## K. Harness kernel
 
@@ -323,3 +323,4 @@ Wave 0 (A1–A4) is closed. Wave 1 is under way as rolling pairs (Q-18 addendum:
 - 2026-10-21T21:57:26Z — operator rulings Q-41 to Q-44 (from the sandbox survey) recorded in DECISIONS and applied, each the recommended option. **Q-41** "On + fail-closed": the C0 local sandbox wraps every agent-spawned command by default and refuses with a typed reason when it cannot enforce; weaker modes are named, authority-granted, recorded capabilities. **Q-42** "Lower tier at C0": Windows refuses restricted execution without a helper or MXC; Windows enforcement at C1. **Q-43** "Accept with re-check": the deprecated /usr/bin/sandbox-exec at a fixed path, re-checked at every macOS major release (OBS-S1-003), with S3 owning a fallback plan. **Q-44** "Linux via CI runner": completion unit **S1r1** added append-only (units.json after S1: depends on S1, requires Q-44, OL-031, OL-040, OL-083 and OL-121, a $1 spike budget as a coordinator-approved reserve draw for runner minutes at list price); X4's depends_on gains S1r1; ledger row open; OUTLINE_TRACE updated; WORK_UNITS.md re-rendered. The S1r1 workflow needs no secrets and runs only on a throwaway branch spike/s1r1-linux, pushed by its worker from its own git worktree and never merged. Windows stays an observation obligation. nextUnit K4.
 - 2026-10-21T21:58:31Z — allocated and briefed **L1** (REQ-PLAT-100–199, local spike, $0) into the free slot while P12's spot-check runs (2 live once launched). L1 is the widest wave-1 unblocker left (R2, E3, U1, L2, L5 and L7). Dispatch reading: runtimes at the A2 version pins (Node v26.12.0 and the v24 LTS line, Bun 1.4.3, Deno 2.9.7) are downloaded only into ~/heniochos-audits/_tools/L1/ outside the repo (no global installs, no sudo), versions at least 7 days old; every measured command runs under a timeout, and Docker is not used (it dropped during the S1 run); the Bun ownership and licence claim is checked against the announcement and the LICENSE at the pin; the native-helper question builds on S1's verdict (Linux and Windows need helpers). budget-status.mjs exit 0. nextUnit K4.
 - 2026-10-21T21:59:20Z — launched L1 (agent 90b4ba26, subagent_general on Opus 5.5 XHigh) with its persisted brief and the spike rules recorded in the previous line; summary-only return. 2 live: L1 and the P12 spot-check.
+- 2026-10-21T22:02:32Z — P12 accepted and closed (docs/research/P12_positioning_and_g1_readout.md, dispatch 1b554f5e; its worker finished its final checks at 20:06:35Z and its return summary was lost to a session interruption, so the note was accepted from disk per RESUME; REQ-POS-1400–1407; 19 findings: 16 VERIFIED, 3 PARTIALLY VERIFIED; discovered-project register at docs/research/P12_artifacts/discovered-projects.csv, 79 projects). Contract: all 4 brief questions and both deliverables answered: hypotheses Q-1, Q-2, Q-4, Q-10, Q-12 and Q-13 hold, several sharpened (F1–F6); the differentiation thesis is defensible against every incumbent read, but only as the conjunction of its four legs, each of which someone ships or partly ships (F11); provisional T1–T10 marks (§4); a verified overlap matrix replaces landscape §4 (§5, F12, F13); own/adapt/integrate refreshed with hosting as an explicit own-plus-integrate layer (§6, F14); OL-060/OL-061 discharged (F15); non-goals survive (F17) and the OL-128 pieces are dispositioned (F18); the §10 G1 readout asks six bounded questions, each with a recommendation; every incumbent comparison cites wave-1 notes; check-citations 0/0 (the note cites notes, not code); sweeps clean. Independent spot-check (fresh context d09b34c4, Opus 5.5 XHigh per Q-38: F2, F4, F9, F11, F14, F19, eight matrix cells, and both acceptance rules) 3 PASS / 3 PARTIAL / 0 FAIL, 7 of 8 matrix cells holding; rule (b) passes; no repair unit; errata as FND-P12-020 (the landscape's host list is incomplete rather than calling hosting a gap; Omnigent's host cell is ◐; OpenClaw and Zed belong under permission relay; one OpenHands cell gains P8 citations; F4's implication is conditional on the G1-4 answer). Merged: sources SRC-P12-001–003; findings FND-P12-001–020; observations OBS-P12-001–004 plus a superseding OBS-P10-003 row (satisfied at docs depth); resource-log 2 rows. **G1 is now open:** Q-21 is presented to the operator next, with the spot-check corrections, together with P12's proposed landscape addendum (F19, reworded per the erratum). Wave-3 units gated on Q-21 (K1, K7, H1, U1, U2, O1) wait for the answer; units that do not depend on it continue. nextUnit K4.
