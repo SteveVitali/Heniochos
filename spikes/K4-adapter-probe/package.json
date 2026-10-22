@@ -1,0 +1,21 @@
+{
+  "name": "@spike/k4-adapter-probe",
+  "version": "0.0.0",
+  "private": true,
+  "description": "THROWAWAY K4 spike: compares model adapter candidates (AI SDK provider layer, pi-ai, a thin own layer) on three providers. Not product code.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "scripts": {
+    "spike": "node run.mjs"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "4.0.81",
+    "@ai-sdk/openai": "4.0.95",
+    "@ai-sdk/openai-compatible": "3.0.70",
+    "@ai-sdk/provider": "4.0.28",
+    "@ai-sdk/provider-utils": "5.0.61",
+    "@earendil-works/pi-ai": "1.3.0",
+    "@openrouter/ai-sdk-provider": "3.1.0",
+    "ai": "7.0.142"
+  }
+}
