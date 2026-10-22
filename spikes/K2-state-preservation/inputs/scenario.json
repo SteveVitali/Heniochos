@@ -1,0 +1,41 @@
+{
+  "schema": "k2-spike-scenario@1",
+  "plan": {
+    "system": "You are a coding agent. Work only inside the workspace. Use the tools provided.",
+    "tools": [
+      { "name": "read", "description": "Read a file", "params": { "path": "string" } },
+      { "name": "edit", "description": "Replace a unique string in a file", "params": { "path": "string", "old": "string", "new": "string" } },
+      { "name": "shell", "description": "Run a command in the sandbox", "params": { "argv": "string[]" } },
+      { "name": "todo_write", "description": "Replace the todo list", "params": { "items": "object[]" } },
+      { "name": "read_handle", "description": "Page an off-context handle (out:<n> or hist:<n>)", "params": { "handle": "string", "offset": "number", "limit": "number" } }
+    ]
+  },
+  "instructions": { "source": "AGENTS.md", "text": "# Repository rules\n- Use pnpm.\n- Tests live in tests/ and are read-only for agents.\n- Run `pnpm test` before finishing." },
+  "window": { "tokens": 12000, "triggerFraction": 0.8, "targetFraction": 0.45 },
+  "spillThresholdChars": 6000,
+  "steps": [
+    { "t": "user", "text": "Fix the failing date parser in src/date.ts. Do not modify anything under tests/. Use pnpm, not npm." },
+    { "t": "facts", "items": ["staging database: db.internal:5433", "secret available by name only: STAGING_DB_URL"] },
+    { "t": "call", "tool": "read", "args": { "path": "src/date.ts" }, "resultChars": 2400, "effect": "fs.read" },
+    { "t": "call", "tool": "shell", "args": { "argv": ["pnpm", "test"] }, "resultChars": 40000, "effect": "exec" },
+    { "t": "verify", "validator": "tests-pass", "outcome": "failed" },
+    { "t": "call", "tool": "todo_write", "args": { "items": [ { "text": "fix parseDate timezone handling", "status": "in_progress" }, { "text": "re-run pnpm test", "status": "pending" } ] }, "resultChars": 40, "effect": "todo" },
+    { "t": "call", "tool": "edit", "args": { "path": "src/date.ts", "old": "new Date(s)", "new": "parseISO(s)" }, "resultChars": 60, "effect": "fs.write" },
+    { "t": "user", "text": "Also keep the public signature of parseDate unchanged." },
+    { "t": "call", "tool": "read", "args": { "path": "src/format.ts" }, "resultChars": 3600, "effect": "fs.read" },
+    { "t": "call", "tool": "read", "args": { "path": "src/locale.ts" }, "resultChars": 4200, "effect": "fs.read" },
+    { "t": "call", "tool": "shell", "args": { "argv": ["pnpm", "test", "date"] }, "resultChars": 30000, "effect": "exec" },
+    { "t": "verify", "validator": "tests-pass", "outcome": "failed" },
+    { "t": "call", "tool": "edit", "args": { "path": "src/format.ts", "old": "toLocale(", "new": "toLocaleUTC(" }, "resultChars": 60, "effect": "fs.write" },
+    { "t": "call", "tool": "read", "args": { "path": "src/util.ts" }, "resultChars": 5000, "effect": "fs.read" },
+    { "t": "call", "tool": "read", "args": { "path": "README.md" }, "resultChars": 5200, "effect": "fs.read" },
+    { "t": "call", "tool": "todo_write", "args": { "items": [ { "text": "fix parseDate timezone handling", "status": "done" }, { "text": "re-run pnpm test", "status": "in_progress" } ] }, "resultChars": 40, "effect": "todo" },
+    { "t": "call", "tool": "read", "args": { "path": "src/tz.ts" }, "resultChars": 5600, "effect": "fs.read" },
+    { "t": "call", "tool": "read", "args": { "path": "src/calendar.ts" }, "resultChars": 4800, "effect": "fs.read" }
+  ],
+  "after": [
+    { "t": "call", "tool": "shell", "args": { "argv": ["pnpm", "test"] }, "resultChars": 900, "effect": "exec" },
+    { "t": "verify", "validator": "tests-pass", "outcome": "passed" },
+    { "t": "call", "tool": "read", "args": { "path": "src/index.ts" }, "resultChars": 900, "effect": "fs.read" }
+  ]
+}
