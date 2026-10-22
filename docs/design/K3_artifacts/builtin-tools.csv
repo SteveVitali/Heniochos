@@ -1,0 +1,18 @@
+tool,family_variant,effect_class,classifier_may_lower_to,idempotency,capability_requirements,placement,concurrency_default,stop_kind,tier
+read,file,observe,,natural,fs.read{paths},sandboxed-exec,shared fs:path,hard,C0
+write,file,idempotent,,precondition,"fs.write{paths,mode:create|modify}",sandboxed-exec,exclusive fs:path,hard,C0
+edit,edit/exact-unique,idempotent,,precondition,"fs.write{paths,mode:modify}",sandboxed-exec,exclusive fs:path,hard,C0
+edit,edit/drift-tolerant-cascade,idempotent,,precondition,"fs.write{paths,mode:modify}; model.call{purpose:validation} only with modelFixer",sandboxed-exec,exclusive fs:path,hard,C1
+apply_patch,edit/apply-patch,idempotent,,precondition,"fs.write{paths from headers,mode}",sandboxed-exec,exclusive on touched paths,hard,C1
+glob,search,observe,,natural,fs.read{root},sandboxed-exec,shared,hard,C0
+grep,search,observe,,natural,fs.read{root},sandboxed-exec,shared,hard,C0
+shell,exec,irreversible,observe (allowlisted read-only argv),none,"exec{program,argv,cwd,network}; exec.unsandboxed only on explicit request",sandboxed-exec,exclusive *,hard,C0
+pty_start/pty_write/pty_read,exec/interactive,irreversible,,none,"exec{...,pty:true}",sandboxed-exec (PTY),exclusive proc:session,hard,C1
+read_output,handle,pure,,natural,[],in-process,shared,cooperative,C1 (C0 via read{handle})
+tool_search,scaling,pure,,natural,[],in-process,shared,cooperative,C1
+web_fetch,web,observe,,natural,"net.fetch{hosts,methods:[GET]}",sandboxed-exec via egress,shared net:host,hard,C1
+web_search,web,observe,,natural,net.search{provider},provider-executed or adapter,shared,n/a (provider),C1
+browser (MCP server),browser,irreversible,observe (observe/extract once admitted),none,"mcp.call{server,tool}; browser{origins,actions} once admitted",mcp,exclusive mcp:server,cooperative request / hard host,C1
+browser (in-process adapter),browser,irreversible,observe (observe/extract),none,"browser{origins,actions}; model.call{purpose:tool}",in-process adapter driving a sandboxed browser,exclusive browser:context,hard (browser process),C2
+exec (code mode),code,pure (script; nested calls are separate effects),,natural,"code.exec{isolate,limits}",isolate,exclusive per cell,hard,C1
+submit,final output,pure,,natural,[],in-process (host),exclusive,cooperative,C0
