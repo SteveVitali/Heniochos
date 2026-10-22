@@ -13,7 +13,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 
 ```
 projectStatus:   IN_PROGRESS      # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextUnit:        K4
+nextUnit:        K1
 lastCompleted:   P12
 blockedOn:       (nothing)
 pauseRequested:  false
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-21T22:10:21Z
+updatedAt:       2026-10-22T01:56:56Z
 ```
 
 Wave 0 (A1–A4) is closed. Wave 1 is closed except E1, L1 (both live) and the completion unit S1r1. Wave 2 is closed: P12 accepted and **G1 (Q-21) decided on 2026-10-21**. Wave 3 is open: its Q-21-gated units (K1, K7, H1, U1, U2) are released subject to their other dependencies. Work runs as rolling pairs (Q-18 addendum: at most 2 live workers, spot-checks in a freed slot). `plan.mjs ready` lists the current dispatch set; `nextUnit` names the lowest-id ready unit for single-unit drivers.
@@ -331,3 +331,4 @@ Wave 0 (A1–A4) is closed. Wave 1 is closed except E1, L1 (both live) and the c
 - 2026-10-21T22:05:11Z — launched E1 (agent a371aeb9, subagent_general on Opus 5.5 XHigh) with its persisted brief and the survey depth reading; summary-only return. 2 live workers: L1 and E1. G1 (Q-21) is presented to the operator next.
 - 2026-10-21T22:09:35Z — **G1 closed.** Operator ruling Q-21 recorded in DECISIONS (presented as P12's six bounded questions with the spot-check corrections; every recommended option selected): persona = parts adopters, sharpened (Q-1); framing = the conjunction, with governed hosting under declared fidelity (Q-2); product built only on public APIs, with defaults in compositions and typed public seams (Q-4); hosting = Codex app-server and Claude Agent SDK first-class plus a generic ACP client, all at C1, sandboxed by default with declared fidelity (Q-10); coding at C0 and research as a C1 composition (Q-12); no builder in spec 1, with declarative definitions as the source of truth (Q-13). §Q cells of Q-1, Q-2, Q-4, Q-10, Q-12 and Q-13 updated (still confirmed finally at O5). **Q-45:** "Dated addendum now": one dated landscape addendum (the host list is incomplete and hosting differentiates only when governed; default-on isolation is not Codex-only; the §4 matrix is superseded by P12's; the §4 qualifier fails for Mastra; TypeScript lacks only the conjunction); FND-P12-019 superseded as accept. Units gated on Q-21 (K1, K7, H1, U1, U2, O1) are released subject to their other dependencies. nextUnit K4.
 - 2026-10-21T22:10:21Z — CURRENT STATE narrative refreshed (the wave 1, wave 2 and G1 status, the Q-38 model policy, and pushing to the rolling PR); no status change.
+- 2026-10-22T01:56:56Z — wave-1 recovery after both live workers stopped on a platform usage-quota error at about 22:21Z (the operator restored usage and asked to continue at about 01:56Z). **L1** (90b4ba26) finished its full measurement run (env, start-up, SQLite, spawn, PTY, packaging and helper legs at N=20, and a re-run of the toolchain leg) and wrote the measurement sheet (docs/research/L1_artifacts/spike-runtime-toolchain.md, 277 lines) and the spike tree spikes/L1-runtime-toolchain/, with runtimes outside the repo, but only a 33-line note skeleton. **E1** (a371aeb9) wrote §0 and six tool sections, §2.1–§2.6 (Mastra, pydantic-evals, promptfoo, inspect_ai, autoevals, LangSmith; F1–F12; check-citations clean); Harbor, verifiers and OpenEnv, the comparison, the shortlist and the closing sections are missing. Both dispatches marked abandoned (last heartbeat = last on-disk activity); recovery rows allocated under the same WIP paths and REQ allocations (PLAT-100–199, EVAL-100–199), agent ids filled in at launch; persisted briefs unchanged. The recovery workers continue from the files on disk rather than restarting: L1 verifies the sheet against its raw outputs before citing it, and E1 treats §2.1–§2.6 as written. Nothing is committed until acceptance. nextUnit K1.

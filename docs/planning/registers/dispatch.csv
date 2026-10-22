@@ -29,5 +29,7 @@ S1,23155bb5,2026-10-21T18:20:33Z,2026-10-21T18:27:35Z,abandoned,docs/planning/wo
 P11,f4a3350e,2026-10-21T18:49:22Z,2026-10-21T19:27:19Z,accepted,docs/planning/work/P11/,POS,1300,1399
 S1,4ae6e8a2,2026-10-21T18:49:22Z,2026-10-21T19:47:54Z,accepted,docs/planning/work/S1/,SEC,100,199
 P12,1b554f5e,2026-10-21T19:37:20Z,2026-10-21T20:06:35Z,accepted,docs/planning/work/P12/,POS,1400,1499
-L1,90b4ba26,2026-10-21T21:58:13Z,2026-10-21T21:58:13Z,dispatched,docs/planning/work/L1/,PLAT,100,199
-E1,a371aeb9,2026-10-21T22:02:50Z,2026-10-21T22:02:50Z,dispatched,docs/planning/work/E1/,EVAL,100,199
+L1,90b4ba26,2026-10-21T21:58:13Z,2026-10-21T22:20:51Z,abandoned,docs/planning/work/L1/,PLAT,100,199
+E1,a371aeb9,2026-10-21T22:02:50Z,2026-10-21T22:21:12Z,abandoned,docs/planning/work/E1/,EVAL,100,199
+L1,,2026-10-22T01:56:56Z,2026-10-22T01:56:56Z,dispatched,docs/planning/work/L1/,PLAT,100,199
+E1,,2026-10-22T01:56:56Z,2026-10-22T01:56:56Z,dispatched,docs/planning/work/E1/,EVAL,100,199
