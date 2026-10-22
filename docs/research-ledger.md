@@ -13,8 +13,8 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 
 ```
 projectStatus:   IN_PROGRESS      # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextUnit:        K4
-lastCompleted:   L1
+nextUnit:        K2
+lastCompleted:   K1
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-22T18:48:34Z
+updatedAt:       2026-10-22T18:56:20Z
 ```
 
 Wave 0 (A1–A4) is closed. Wave 1 is closed except E1, L1 (both live) and the completion unit S1r1. Wave 2 is closed: P12 accepted and **G1 (Q-21) decided on 2026-10-21**. Wave 3 is open: its Q-21-gated units (K1, K7, H1, U1, U2) are released subject to their other dependencies. Work runs as rolling pairs (Q-18 addendum: at most 2 live workers, spot-checks in a freed slot). `plan.mjs ready` lists the current dispatch set; `nextUnit` names the lowest-id ready unit for single-unit drivers.
@@ -84,7 +84,7 @@ Wave 0 (A1–A4) is closed. Wave 1 is closed except E1, L1 (both live) and the c
 
 | id | item | owner | status | evidence |
 |---|---|---|---|---|
-| K1 | Agent loop, control strategies and the execution envelope | A | in-progress | |
+| K1 | Agent loop, control strategies and the execution envelope | A | done | docs/design/K1_loop_control_envelope.md |
 | K2 | Context assembly and the compaction family | A | open | |
 | K3 | Tool system, ACI typing and per-model tool surfaces | A | open | |
 | K4 | Model plane: adapter choice, harness profiles, caching and accounting | A | open | |
@@ -344,3 +344,4 @@ Wave 0 (A1–A4) is closed. Wave 1 is closed except E1, L1 (both live) and the c
 - 2026-10-22T02:33:26Z — launched K7 (agent 99c2e706, subagent_general on Opus 5.5 XHigh) with its persisted brief and the reading recorded in the previous line; summary-only return. 2 live workers: K1 and K7.
 - 2026-10-22T18:47:15Z — coordinator move after the local Devin coordinator stopped at about 02:57Z on repeated network failures to its backend; both live workers stopped writing within the same minute and neither is live. The operator committed both unaccepted notes and a cloud bootstrap script (hand-off commit f7370bc, no shared state changed), and coordination continues from a Claude Code cloud session on the same branch (bootstrap: 50 terms, .env, agent-skills; no local-only prior-project material in the VM). The loop, control-strategy and envelope note is complete (sections 0–10 and every closing section, REQ-KRN-100–133; worker heartbeat 02:56:12Z reads check-citations, both sweeps and the term grep clean); its dispatch row stays dispatched until acceptance, which runs next in this session. The composition and definitions note has sections 0–8 and the summary but none of the closing sections; its dispatch 99c2e706 is marked abandoned (last heartbeat about 02:57Z, minute precision, because its WIP log was local-only) and a completion recovery is allocated under the same WIP path and REQ-KRN-200–299, agent id filled in at launch. The recovery treats sections 0–8 as written, fixes only defects it finds, and derives the five closing sections from the body and the persisted brief. nextUnit K4.
 - 2026-10-22T18:48:34Z — launched the composition and definitions completion recovery (agent a3ef92cc, general-purpose on the session model, Opus 5.5 XHigh per Q-38) with its persisted brief and the recovery reading recorded in the previous line; summary-only return. The two pinned clones the waiting notes cite (mini-swe-agent and oracle/agent-spec) were recreated as partial clones under ~/heniochos-audits/ with clone-pins.sh. 1 live worker; acceptance of the loop, control-strategy and envelope note runs alongside it. nextUnit K4.
+- 2026-10-22T18:56:20Z — K1 accepted and closed (docs/design/K1_loop_control_envelope.md, dispatch 82e8d40c, written in one sitting before the coordinator stop; REQ-KRN-100–133; 16 findings: 15 VERIFIED, 1 UNVERIFIED (F12, the event-taxonomy derivation for R2)). Contract: all four brief questions, both deliverables and both acceptance items answered: the kernel is an optional composition and the native Participant, a deterministic driver that ends every run with one typed TerminalOutcome and holds no durable state, authority or provider; one pure ControlStrategy contract (init, decide, reduce emitting typed directives) with tool-loop and verify-retry at C0 and plan-execute, state-graph and code-mode (RLM-style recursion) at C1; an execution envelope with a reserved, finite thirteen-dimension budget, loop-shape and no-progress guards, one bounded retry policy, hard-or-cooperative timeouts, ten invariants, output validation and step-boundary steering with bottom-up cancel; no new part (types in contracts, ExecutionGuard in budget, driver in kernel); a 41-row exhaustive terminal handling table plus a default row with a cause class on every outcome; Mermaid run, turn, step, budget and combinator machines; a scaffold and eighteen-recommendation comparison; a matched-budget measurement plan for E2. Every not-examined item dispositioned; check-citations 2/0 FAIL (mini-swe-agent and RLM pins); term grep over the note and full-surface sweep clean; secrets sweep 0 hits. Independent spot-check (fresh context acc80f4f, general-purpose on Opus 5.5 XHigh per Q-38, read-only; 5 of 16 findings: F1, F6, F10, F11, F16, with mini-swe-agent re-read at its pin and the RLM paper re-fetched at a matching sha256) 3 PASS / 2 PARTIAL / 0 FAIL; no repair unit; errata as FND-K1-019 (F1 overstates that only one host documents a cost ceiling: mini-swe-agent and Pydantic have one; F6 needs direct anchors for unpriced-as-zero). Merged: sources SRC-K1-001–004; findings FND-K1-001–019; observations OBS-K1-001–007; resource-log 2 rows. OBS-P4r1-004 (kilo --auto against its doom-loop ask, owned by this unit) superseded as carried to S7, because the guards here end runs typed instead of asking. No §Q row: the 14 open questions each name a resolving unit, including the approval-durability conflict between REQ-POS-805 and REQ-POS-520, routed to S7 with a proposal (durable until approvalDeadlineMs, then the typed default deny). Newly ready: K2, K3, K5, K6, R2 and H2. nextUnit K2.
