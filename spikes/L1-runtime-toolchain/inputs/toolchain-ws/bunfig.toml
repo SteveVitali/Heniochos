@@ -1,0 +1,3 @@
+[install]
+# Q-6 7-day release-age floor, enforced by bun install (seconds)
+minimumReleaseAge = 604800

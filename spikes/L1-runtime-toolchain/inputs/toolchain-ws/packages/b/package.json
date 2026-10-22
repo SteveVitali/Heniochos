@@ -1,0 +1,13 @@
+{
+  "name": "@ws/b",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "test": "vitest run --globals"
+  },
+  "dependencies": {
+    "@ws/a": "workspace:*"
+  }
+}

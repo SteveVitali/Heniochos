@@ -1,0 +1,4 @@
+packages:
+  - "packages/*"
+# Q-6 7-day release-age floor, enforced by pnpm for the whole dependency tree (minutes)
+minimumReleaseAge: 10080

@@ -21,8 +21,8 @@
 | P9 | Audit learning-loop harnesses: Hermes Agent, Letta Code, goose recipes | 1 | 1 | research | R | A2 | — | — | done |
 | P10 | Screen orchestration and app platforms | 1 | 1 | research | R | A2 | — | — | done |
 | P11 | Read the eleven-system source study in full and refresh the 2026-08 study | 1 | 1 | research | R | A2 | — | — | done |
-| P12 | Positioning synthesis, differentiation thesis and gate G1 readout | 2 | 3 | gate | P | 16 units | — | — | in-progress |
-| K1 | Agent loop, control strategies and the execution envelope | 3 | 4 | design | A | A3, P3, P5, P6, P11, P12 | Q-21 | — | open |
+| P12 | Positioning synthesis, differentiation thesis and gate G1 readout | 2 | 3 | gate | P | 16 units | — | — | done |
+| K1 | Agent loop, control strategies and the execution envelope | 3 | 4 | design | A | A3, P3, P5, P6, P11, P12 | Q-21 | — | in-progress |
 | K2 | Context assembly and the compaction family | 3 | 5 | design | A | A3, P3, P4, P5, K1 | — | — | open |
 | K3 | Tool system, ACI typing and per-model tool surfaces | 3 | 5 | design | A | A3, P4, P6, P11, K1 | — | — | open |
 | K4 | Model plane: adapter choice, harness profiles, caching and accounting | 3 | 2 | design | A | A2, A3, P3, P5, P7 | — | 10 | open |
@@ -53,7 +53,7 @@
 | T1 | Ledger → OTel GenAI mapping and export | 3 | 6 | design | A | R1, R2, A2 | — | 0 | open |
 | T2 | Local trace viewer, time travel and debugging UX | 3 | 8 | design | D | T1, R4, P1 | — | — | open |
 | T3 | Cost, latency, token accounting and budgets | 3 | 6 | design | A | K4, R2 | — | — | open |
-| E1 | Eval primitives survey | 1 | 1 | research | R | A2 | — | — | open |
+| E1 | Eval primitives survey | 1 | 1 | research | R | A2 | — | — | done |
 | E2 | Experiment engine and statistics | 3 | 5 | design | A | E1, K7, A4 | — | — | open |
 | E3 | Benchmark and environment interop | 3 | 2 | design | A | E1, L1, A2 | — | 40 | open |
 | E4 | Reproducible bundles and eval integrity | 3 | 6 | design | A | E2, R2, S1 | — | — | open |
@@ -67,7 +67,7 @@
 | U4 | Server API and remote control plane | 3 | 6 | design | A | K1, R2, P6, P3 | — | — | open |
 | U5 | Plugin, package and skill distribution | 3 | 8 | design | A | K7, S6, P3 | — | — | open |
 | U6 | Documentation, examples and onboarding | 3 | 7 | design | P | U1, U2 | — | — | open |
-| L1 | TS runtime and toolchain spike | 1 | 1 | research | R | A2 | — | 0 | open |
+| L1 | TS runtime and toolchain spike | 1 | 1 | research | R | A2 | — | 0 | in-progress |
 | L2 | Python and cross-language interop | 3 | 3 | design | A | E3, L1 | — | — | open |
 | L3 | Dependency, licence and supply-chain policy | 3 | 8 | design | A | A2, R6, S6 | — | — | open |
 | L4 | Licence, governance, releases, versioning and naming | 3 | 9 | research | P | P12, L3 | — | — | open |
@@ -923,6 +923,7 @@
 - Which Landlock ABI does the kernel expose, and does a Landlock-only path (as in Qwen Code's runner or Codex's rejected path) enforce the same write and network denials?
 - What is the sandboxed start-up overhead on Linux (N >= 5 per condition, warm-ups discarded and counted), compared with the S1 macOS reference of about +10 ms median?
 - Do any S1 findings, the native-helper verdict for Linux, or REQ-SEC-103, REQ-SEC-110 and REQ-SEC-113 change as a result?
+- If it fits in the same runner session and within the spike budget, also run L1's Linux legs (start-up, node:sqlite and spawn, using spikes/L1-runtime-toolchain/run.mjs) and report them as the readout of OBS-L1-001; otherwise leave OBS-L1-001 to L7.
 
 **Deliverables**
 - Measurement sheet for the Linux leg (real kernel; versions, Landlock ABI, raw results, repetitions, cost at list price)

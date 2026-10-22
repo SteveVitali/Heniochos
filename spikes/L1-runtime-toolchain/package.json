@@ -1,0 +1,15 @@
+{
+  "name": "@spike/l1-runtime-toolchain",
+  "version": "0.0.0",
+  "private": true,
+  "description": "THROWAWAY L1 spike: runtime start-up, SQLite, child process/PTY, single-binary packaging, helper boundary, toolchain trial. Not product code.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "scripts": {
+    "spike": "node run.mjs"
+  },
+  "dependencies": {
+    "node-pty": "1.1.0",
+    "postject": "1.0.0-alpha.6"
+  }
+}

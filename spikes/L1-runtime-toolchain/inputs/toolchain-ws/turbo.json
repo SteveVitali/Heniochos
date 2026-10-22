@@ -1,0 +1,9 @@
+{
+  "tasks": {
+    "test": {
+      "dependsOn": ["^test"],
+      "inputs": ["src/**", "test/**", "package.json"],
+      "outputs": []
+    }
+  }
+}

@@ -1361,7 +1361,8 @@
     "On a real Linux kernel (a throwaway GitHub Actions ubuntu runner for this private repo), do bubblewrap with unprivileged user namespaces and sandbox-runtime (the S1-pinned version) deny a write outside the workspace and network egress, with the allowed counterparts, and what do the distribution's user-namespace restrictions (for example AppArmor) require?",
     "Which Landlock ABI does the kernel expose, and does a Landlock-only path (as in Qwen Code's runner or Codex's rejected path) enforce the same write and network denials?",
     "What is the sandboxed start-up overhead on Linux (N >= 5 per condition, warm-ups discarded and counted), compared with the S1 macOS reference of about +10 ms median?",
-    "Do any S1 findings, the native-helper verdict for Linux, or REQ-SEC-103, REQ-SEC-110 and REQ-SEC-113 change as a result?"
+    "Do any S1 findings, the native-helper verdict for Linux, or REQ-SEC-103, REQ-SEC-110 and REQ-SEC-113 change as a result?",
+    "If it fits in the same runner session and within the spike budget, also run L1's Linux legs (start-up, node:sqlite and spawn, using spikes/L1-runtime-toolchain/run.mjs) and report them as the readout of OBS-L1-001; otherwise leave OBS-L1-001 to L7."
    ],
    "deliverables": [
     "Measurement sheet for the Linux leg (real kernel; versions, Landlock ABI, raw results, repetitions, cost at list price)",
