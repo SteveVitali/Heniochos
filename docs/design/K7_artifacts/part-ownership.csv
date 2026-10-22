@@ -1,0 +1,38 @@
+part_id,plane,k7_adoption_class,contract_owner,co_owners,primary_seam_or_slot,sat_stages,tier_hypothesis,owner_status,notes
+contracts,Foundation,foundation,U1,R2;K7,all seam types; slot and manifest types (K7 F2),S0,C0,firm,"Types only, no I/O (REQ-ARCH-113)"
+compose,Foundation,foundation-standalone,K7,,Compose (load/validate/compile/assemble/explain),S0-S4;S-HR4,C0 plans and assembly; C1 documents,firm,
+testkit,Foundation,tooling-standalone,L7,K7,BareLoop; StandaloneKit,S0-S1,C0,firm,K7 owns the SAT contract and census rules
+ledger,Run,standalone-required (Q-20),R2,R1,EventSink; LedgerReader,S0-S4;S6;S-HR1,C0,firm,
+effects,Run,standalone-required (Q-20),R3,R4,EffectGate,S0-S4,C0 (fork/replay C1),firm,
+budget,Run,standalone-required (K7 confirms A3 F11),T3,K1,BudgetMeter,S0-S4;S5 (C1);S-HR2,C0,firm,
+scheduler,Run,standalone,R5,,timers and triggers,S0-S4,C2,firm,
+engine-adapters,Run,extension,R3,R6,EffectGate mapping per engine,S0-S3 per adapter,C2,provisional,R6 is a research unit (K7 open question 9)
+model,Model,standalone-required (Q-20),K4,,ModelClient,S0-S4;S6,C0,firm,
+profiles,Model,standalone,K4,I3,overlays or model/request (K7 open question 4),S0-S4,C1,firm,
+sandbox,Compute,standalone-required (Q-20),S2,S1,ExecHandle,S0-S4;S6;S-HR1,C0 local; C1 remote,provisional,S1 (research) holds the C0 local-backend evidence and REQ-SEC rows (K7 open question 9)
+egress,Compute,standalone,S4,,egress decision,S0-S4;S6,C1 (C0 rule: no secrets in context),firm,
+authority,Authority,standalone-required (K7 confirms A3 F11),S3,S7,DecisionPoint,S0-S4;S5 (C1);S-HR2,C0 minimal; C1 full policy,firm,
+trust,Authority,standalone,S6,,admission records,S0-S4,C1,firm,
+ifc,Authority,standalone,S5,,labels and blocking,S0-S4,C2,firm,
+identity,Authority,standalone,L6,,principals,S0-S4,C1,firm,
+context,Harness,standalone (next adoption tier),K2,,context/assemble; context/compact,S0-S4,C0 (family C1),firm,
+tools,Harness,standalone (next adoption tier),K3,,tools/provider; tools/args; tools/output,S0-S4,C0 (search and code mode C1),firm,
+instructions,Harness,standalone (next adoption tier),K5,,instructions/source,S0-S4,C0 (memory hierarchy C1),firm,
+verify,Harness,standalone (next adoption tier),K6,,verify/validator,S0-S4,C0 test-command validator; C1 fabric,firm,
+kernel,Harness,composition,K1,,implements Participant; consumes Assembly,census,C0,firm,
+hosting,Harness,standalone-required (K7 confirms A3 F11),H1,H3,Participant (hosted),S0-S4;S6;S-HR3,C1 (governance C2),firm,
+subagents,Coordination,standalone,W1,,Spawner,S0-S4,C1,firm,
+workflows,Coordination,standalone,W2,,WorkflowDefinition body; Participant,S0-S4,C1,firm,
+fleet,Coordination,standalone,W3,,work-item reconciler,S0-S4,C3,firm,
+shared-state,Coordination,standalone,W4,,shared state,S0-S4,C3,firm,
+trace,Measurement,standalone-required (Q-20),T1,T2,ledger-to-OTel projection,S0-S4,C1,firm,
+evals,Measurement,standalone-required (Q-20),E3,E1;E5,Scorer; datasets,S0-S4;S6;S-HR1,C0 (one eval path),provisional,E1 (research) holds the scorer and dataset evidence and REQ-EVAL rows (K7 open question 9)
+experiments,Measurement,standalone-required (Q-20),E2,E4,cells keyed by plan digest,S0-S4,C1,firm,
+improve,Measurement,standalone,I1,I2;I3,candidate definition versions,S0-S4,C2-C3,firm,
+interop,Measurement,standalone,L2,,bridges,S0-S4,C1,firm,
+reference-agent,Surfaces,composition,U2,,public APIs only (Q-21 G1-3),census,C0 (full TUI C1),firm,
+server,Surfaces,composition,U4,,public part APIs,census,C1,firm,
+web,Surfaces,composition,U3,,server,census,C1-C2,firm,
+expose,Surfaces,composition,H2,,any Participant,census,C1,firm,
+distribution,Surfaces,tooling,U5,,package and skill distribution,S0-S1,C2,firm,
+sdk,Surfaces,composition (re-exports only),U1,,re-exports; default compositions,census;S0,C0,firm,
