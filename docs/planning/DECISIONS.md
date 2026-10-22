@@ -405,6 +405,22 @@ Pending (proposed by P8, open question 2; added 2026-10-21T15:51:35Z). CONVENTIO
 - **Selected option.** *"Dated addendum now"*: "Recommended; same as Q-36, Q-37 and Q-39. One dated addendum for (a)–(e), original text kept, with the spot-check status stated."
 - **Consequences.** One dated addendum appended to `docs/0_landscape_and_scope.md`. FND-P12-019 is superseded as `accept`.
 
+## Q-46 — Runtime support tiers (from L1)
+
+**Ruling** (received between 2026-10-22T02:31:01Z and 2026-10-22T02:32:15Z, with no clock read at receipt; recorded_at 2026-10-22T02:32:15Z).
+- **Question as presented.** "Q-46 (from L1): which JavaScript runtimes does Heniochos support, and at which tier? Evidence (L1, spot-checked): Node 22.8 ms vs Bun 4.9 ms vs Deno in between for a trivial start-up; node:sqlite is unflagged in Node 24.22 and 26.12 and commits about 2x faster than Bun's binding on macOS (Bun uses Apple's system SQLite); Bun has a built-in PTY and the smallest single binary, but its own compatibility page marks Node APIs Heniochos would rely on as partial; Node is Tier 1 on Windows."
+- **Selected option.** *"Node LTS + portable core"*: "Recommended. Node LTS is the reference runtime (v26 from 2026-10-28; v24 as the floor until 2028-04-30). Core parts use only node: APIs. Bun and Deno get conformance runs at C1, with no C0 promise."
+- **Interpretation.** Node LTS is the C0 reference runtime; core parts use only `node:` APIs so they stay portable; Bun and Deno conformance runs are C1. This refines Q-3 (TS-first) and feeds the X3 language/runtime ADR.
+- **Consequences.** REQ-PLAT-100, -101 and -104 stand as proposed. L3, L5, L7 and U1 design to Node LTS. X3 records the runtime ADR with L1's refresh conditions.
+
+## Q-47 — Security releases and the 7-day release-age floor (from L1)
+
+**Ruling** (received between 2026-10-22T02:31:01Z and 2026-10-22T02:32:15Z, with no clock read at receipt; recorded_at 2026-10-22T02:32:15Z).
+- **Question as presented.** "Q-47 (from L1): Q-6's working hypothesis is a 7-day release-age floor for dependencies. Applied as written, it held back Node v24.22.1 and v26.12.1, both security releases. pnpm and Bun can enforce such a floor, but neither does by default. Should security releases be exempt? (L3 owns the detailed policy once the direction is set.)"
+- **Selected option.** *"Exempt after review"*: "Recommended. Releases flagged as security fixes (of the runtime, or of a dependency with a published advisory) may skip the floor after a recorded review: the advisory, the release notes and a checksum or provenance check, noted in the dependency record."
+- **Interpretation.** Q-6's 7-day floor stands, with one exception: a release flagged as a security fix (runtime, or a dependency with a published advisory) may be adopted earlier after a recorded review of the advisory, the release notes and a checksum or provenance check. L3 turns this into the concrete dependency policy and its CI check. For this program's own spikes, the same exception applies.
+- **Consequences.** REQ-PLAT-105 and -112 are worded with the exception; L3 owns the policy text.
+
 ## Scope-exclusion contract
 
 No exclusion is authorized. Mechanics: meta-plan §9.5.
