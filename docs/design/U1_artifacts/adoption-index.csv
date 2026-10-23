@@ -1,0 +1,34 @@
+part,section,packages,tier,status
+budget,§7.2,budget,C0,from K1 §5.4 (T3 owns the meter)
+authority,§7.2,authority,C0,from S3 §4.9 and K7 §3.3
+sandbox,§7.2,sandbox-local,C0,from K7 §3.3 (S2 owns the contract)
+model,§7.2,model;model-aisdk,C0,from K4 §3.3 with DU1-15
+ledger,§7.2,ledger,C0,from R2 §3.4
+effects,§7.2,effects;ledger,C0,from R3 §3.5
+profiles,§7.2,profiles,C1,illustrative (I3 on K4's design)
+scheduler,§7.2,scheduler;ledger,C2,illustrative (R5)
+engine-adapters,§7.2,engine-<name>,C2,illustrative (R6)
+egress,§7.3,egress;authority,C1,illustrative (S4)
+trust,§7.3,trust,C1,illustrative (S6)
+ifc,§7.3,ifc,C2,illustrative (S5)
+identity,§7.3,identity,C1,illustrative (L6)
+hosting,§7.3,hosting;hosting-codex;sandbox-local;egress;authority;budget,C1,from H1 §3.4
+context,§7.3,context;model,C0,component kinds from K2 §8.4; factory names illustrative
+tools,§7.3,tools;tools-mcp;authority;sandbox-local;effects,C0,from K1 §3.3 ToolRuntime and K3; names illustrative
+instructions,§7.3,instructions;sandbox-local,C0,illustrative (K5)
+verify,§7.3,verify;sandbox-local,C0,illustrative (K6)
+strategies,§7.3,strategies,C0,from K1 §4.3 and §4.5
+subagents,§7.4,subagents;budget;authority,C1,illustrative (W1)
+workflows,§7.4,workflows;ledger,C1,illustrative (W2)
+fleet,§7.4,fleet;ledger,C3,illustrative (W3)
+shared-state,§7.4,shared-state;ledger,C3,illustrative (W4)
+trace,§7.4,trace;ledger,C1,illustrative (T1)
+evals,§7.4,evals;ledger;sandbox-local,C0,illustrative (E3 provisional)
+experiments,§7.4,experiments;ledger;evals,C1,from E2 §3.7; names illustrative
+improve,§7.4,improve;experiments,C2,illustrative (I1)
+interop,§7.4,interop;sandbox-local,C1,illustrative (L2)
+distribution,§7.4,distribution;trust,C2,illustrative (U5)
+contracts,§7.4,contracts,C0,U1 (§4.4)
+compose,§7.4,compose,C0,from K7 §3.3 (S-HR4)
+documents,§7.4,documents,C1,U1 (§3.6)
+testkit,§7.4,testkit,C0,from K7 §6.3 (L7 owns)
