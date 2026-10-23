@@ -421,6 +421,30 @@ Pending (proposed by P8, open question 2; added 2026-10-21T15:51:35Z). CONVENTIO
 - **Interpretation.** Q-6's 7-day floor stands, with one exception: a release flagged as a security fix (runtime, or a dependency with a published advisory) may be adopted earlier after a recorded review of the advisory, the release notes and a checksum or provenance check. L3 turns this into the concrete dependency policy and its CI check. For this program's own spikes, the same exception applies.
 - **Consequences.** REQ-PLAT-105 and -112 are worded with the exception; L3 owns the policy text.
 
+## Q-48 — Default encryption of captured run content (from R2)
+
+**Ruling** (received just before 2026-10-23T01:23:27Z, with no clock read at receipt; recorded_at 2026-10-23T01:23:27Z).
+- **Question as presented.** "Q-48 (from R2): Should captured run content (prompts, tool inputs/outputs, model responses) be encrypted by default from C0, with per-conversation keys in a separate local keystore so deleting a conversation = destroying its key? R2 measured ~0.1 ms per commit; NIST SP 800-88r2 (citing ISO/IEC 27040) counts crypto-erase only for data never stored in plaintext, so plaintext written at C0 could never be crypto-erased later. Costs: losing the keystore loses the content; backups must handle it separately; plaintext export needs an explicit opt-in."
+- **Selected option.** *"Yes, from C0"*: "R2's design as written (REQ-RUN-220). The C0 fixture must use a separate keystore with zeroization (the spot-check found the spike's erasure was logical only)."
+- **Interpretation.** Captured content is encrypted under its erasure scope's data key from its first write at C0, and plaintext captured content is never stored; erasure is key destruction plus ciphertext deletion. Keys live in a keystore separate from the stores they protect, and the C0 erasure fixture destroys and zeroizes keys there rather than clearing a column in the measured store (FND-R2-025). Plaintext export is an explicit, recorded opt-in.
+- **Consequences.** REQ-RUN-220 stands as adopted direction (still dispositioned at synthesis). S4 and L6 own key custody, backup treatment of the keystore and who may read content (with the authority note's F18: reading or exporting captured content is a principal's action decided by authority); L7 builds the erasure fixture; the legal sufficiency of crypto-erasure stays with L6 (R2 open question 2).
+
+## Q-49 — Gemini credential for the remaining hosting legs (from H1)
+
+**Ruling** (received just before 2026-10-23T01:23:27Z, with no clock read at receipt; recorded_at 2026-10-23T01:23:27Z).
+- **Question as presented.** "Q-49 (from H1): Obtain a Gemini API credential (possibly a new Google account, so Q-17 approval) so the Gemini CLI hosting leg, an Antigravity session leg and R3's interactive Gemini checkpoint leg can run? None blocks a ready unit; they stay as observation obligations (S2, H3) otherwise."
+- **Selected option.** *"No, keep as obligations"*: "H1's recommendation. Gemini is not a first-class participant under G1 (Q-10); revisit if a later unit needs it."
+- **Interpretation.** No Gemini credential is obtained and no account is opened. The Gemini CLI part of the hosted-credential obligation, the Antigravity session leg and the interactive Gemini checkpoint leg stay open observation obligations under their current owners (S2 and H3); a later unit that needs them raises a new §Q row.
+- **Consequences.** Q-24 is unchanged (Anthropic, OpenAI, OpenRouter, E2B). Gemini stays outside the C1 first-class hosting set fixed by Q-10.
+
+## Q-50 — Build-round budget for C1 experiments (from E2)
+
+**Ruling** (received just before 2026-10-23T01:23:27Z, with no clock read at receipt; recorded_at 2026-10-23T01:23:27Z).
+- **Question as presented.** "Q-50 (from E2): Fund a build-round budget of about USD 1,000 (cheap-tier list prices, outside the Q-17 USD 150 research cap) for the C1 experiments E2 designed (the compaction comparison's pilot ~USD 39 and main run ~USD 394, plus the sized obligation designs, ~USD 540)? Nothing in the specification program spends it."
+- **Selected option.** *"Defer to X4"*: "Decide when X4 plans the C1 live rounds; the spec records the designs and cost estimates now."
+- **Interpretation.** No build-round budget is approved now. The specification records E2's experiment designs and cost estimates; X4, when it plans the live-verified core and the C1 rounds, presents the budget question again with its plan. The Q-17 research cap is unchanged and nothing in this program spends against the estimate.
+- **Consequences.** X4 owns a follow-up budget question; E2's obligation designs stay open under their owners.
+
 ## Scope-exclusion contract
 
 No exclusion is authorized. Mechanics: meta-plan §9.5.
