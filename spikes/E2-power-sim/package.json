@@ -1,0 +1,9 @@
+{
+  "name": "@spike/e2-power-sim",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "THROWAWAY E2 spike: model-free power, error-rate and cost simulation. No dependencies.",
+  "scripts": { "start": "node run.mjs --part all" },
+  "dependencies": {}
+}

@@ -1,0 +1,34 @@
+{
+  "_comment": "E2 power and cost simulation inputs. Assumptions are declared here; nothing is measured from a model. Prices are list prices read on 2026-10-23 (sources in docs/design/E2_artifacts/spike-power-sim.md).",
+  "seed": 20261023,
+  "alpha": 0.05,
+  "power": 0.8,
+  "dgm": { "p0": 0.5, "sigmaCase": 1.5, "sigmaInt": 0.5, "piNS": 0.05 },
+  "sensitivity": { "sigmaCase": [1.0, 1.5, 2.0], "sigmaInt": [0.25, 0.5, 1.0], "p0": [0.3, 0.5] },
+  "typeI": { "n": 60, "K": [1, 3, 5], "sigmaInt": [0, 0.5, 1.0], "reps": 1000, "m": 999 },
+  "power_grid": { "n": [30, 60, 100, 150, 200], "K": [1, 2, 3, 5], "delta": [0.05, 0.10, 0.15], "familySize": 11, "reps": 2000 },
+  "exact_check": { "configs": [[60, 3, 0.10], [100, 3, 0.10], [150, 3, 0.10]], "reps": 400, "m": 1999 },
+  "family": {
+    "n": 150, "K": 3, "deltaEq": 0.10, "reps": 1000, "alternatives": [[200, 3], [150, 5], [100, 3], [100, 6]],
+    "models": {
+      "claude-haiku-5-5": { "p0": 0.45, "levels": { "L1-evict": 0.0, "L2-clear-then-summarize": 0.10, "L3-provider-native": -0.10, "L4-state-off": -0.05 } },
+      "gpt-6-luna":       { "p0": 0.50, "levels": { "L1-evict": 0.0, "L2-clear-then-summarize": 0.0,  "L3-provider-native": -0.10, "L4-state-off": -0.10 } },
+      "deepseek-v4-flash":{ "p0": 0.40, "levels": { "L1-evict": 0.05, "L2-clear-then-summarize": 0.10, "L4-state-off": -0.05 } }
+    }
+  },
+  "peek": { "looks": [30, 60, 90, 120, 150], "K": 3, "reps": 4000 },
+  "missing": { "n": 150, "K": 3, "piDiff": [0.0, 0.10, 0.20], "piExtraB": [0.10], "reps": 2000, "m": 999 },
+  "cost": {
+    "trial": { "steps": 45, "stepsCap": 80, "declaredWindow": 64000, "triggerFraction": 0.8, "targetFraction": 0.45,
+               "stableTokens": 8000, "growth": 1500, "outputPerStep": 500, "summaryOutput": 2000, "summaryTemplate": 1500,
+               "maxOutputPerCall": 4096 },
+    "costCeilingUsd": 0.25,
+    "overshootUsd": 0.01,
+    "prices": {
+      "claude-haiku-5-5": { "input": 0.10, "cacheWrite": 0.125, "cacheRead": 0.01, "output": 0.50, "tierBreakTokens": 100000 },
+      "gpt-6-luna":       { "input": 0.10, "cacheWrite": 0.125, "cacheRead": 0.01, "output": 0.50, "tierBreakTokens": 272000 },
+      "deepseek-v4-flash":{ "input": 0.09, "cacheWrite": 0.09,  "cacheRead": 0.018, "output": 0.18, "tierBreakTokens": null }
+    },
+    "midTierSensitivity": { "claude-sonnet-5-5": { "input": 2.0, "cacheWrite": 2.5, "cacheRead": 0.10, "output": 10.0 } }
+  }
+}
