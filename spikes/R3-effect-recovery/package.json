@@ -1,0 +1,10 @@
+{
+  "name": "@spike/r3-effect-recovery",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Throwaway R3 spike: crash-injection fixture for the effect lifecycle, plus a Gemini CLI restore probe",
+  "dependencies": {
+    "@google/gemini-cli-core": "0.64.0"
+  }
+}
