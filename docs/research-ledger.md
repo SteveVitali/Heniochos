@@ -14,7 +14,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        K5
-lastCompleted:   W2
+lastCompleted:   T2
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -23,12 +23,12 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-26T20:15:57Z
+updatedAt:       2026-10-26T20:17:34Z
 ```
 
 Wave 0 (A1–A4) is closed. Wave 1 is closed except the completion unit S1r1. Wave 2 is closed: P12 accepted and **G1 (Q-21) decided on 2026-10-21**. Wave 3 is open: K1, K7, K4, R2, H1, K3, K2, S3, R3, E2, U1 and T1 are accepted (2026-10-22 to 2026-10-23); their cross-note conflicts are recorded as findings routed to X1, X3, U1, S7 and W1 (notably FND-K2-022 on the mediation vocabulary and FND-R3-020 on effects against authority). The program paused for the move back to a local machine, resumed there on 2026-10-23, and paused again at the operator's request after two more acceptances, with no live worker, before a move to a fresh Devin Desktop session; it resumed there on 2026-10-26. In that session U4, S6, S4, W1, R4, S2, I1, R6 and E3 were accepted (each with an independent read-only spot-check, 0 FAIL, no repair unit; their design gaps and cross-note conflicts are routed as findings, chiefly to X1, X3, L7 and S7). On 2026-10-26 both live workers, L3 and L5, stopped when the session's usage quota ran out; their dispatch rows are abandoned and their ledger rows stay in-progress, so the next session first re-dispatches both as recoveries of the same units with the same REQ blocks. The program then paused at the operator's request for a move to a fresh Codex session; the hand-off record is `docs/planning/reviews/2026-10-26_codex_handoff.md`. Work runs as rolling pairs (Q-18 addendum: at most 2 live workers, spot-checks in a freed slot). `plan.mjs ready` lists the current dispatch set; `nextUnit` names the lowest-id ready unit for single-unit drivers.
 
-Codex resumed with verified full access on 2026-10-26. Both recovery units, L3 and L5, are now accepted after fresh independent reviews with no FAIL; U2 and R5 are now accepted after independent reviews with no FAIL. W2 is now accepted after independent review with no FAIL; T2 has returned and is awaiting coordinator acceptance after its independent review. Docker work is held after a later daemon HTTP500; captured spike cleanup completed before that error.
+Codex resumed with verified full access on 2026-10-26. Both recovery units, L3 and L5, are now accepted after fresh independent reviews with no FAIL; U2 and R5 are now accepted after independent reviews with no FAIL. W2 and T2 are now accepted after independent reviews with no FAIL; verification strategy and approval policy are next by current dispatch priority. Docker work is held after a later daemon HTTP500; captured spike cleanup completed before that error.
 
 **Q-33 status.** The P1–P6 completeness check is done; its record is `docs/planning/reviews/Q33_completeness_check.md`. Its completion units P1r1 and P4r1 are accepted.
 
@@ -140,7 +140,7 @@ Codex resumed with verified full access on 2026-10-26. Both recovery units, L3 a
 | id | item | owner | status | evidence |
 |---|---|---|---|---|
 | T1 | Ledger → OTel GenAI mapping and export | A | done | docs/design/T1_otel_mapping.md |
-| T2 | Local trace viewer, time travel and debugging UX | D | in-progress | |
+| T2 | Local trace viewer, time travel and debugging UX | D | done | docs/design/T2_trace_viewer.md |
 | T3 | Cost, latency, token accounting and budgets | A | open | |
 
 ## E. Evaluation and experiments
@@ -438,3 +438,5 @@ Codex resumed with verified full access on 2026-10-26. Both recovery units, L3 a
 - 2026-10-26T19:41:44Z — launched T2 (native agent 01a179bb-67a3-7711-8d76-f98ff25c0269, path /root/t2_viewer) as a fresh gpt-6-astra xhigh context with danger-full-access verified from runtime metadata. Full contract and first-read heartbeat delivered, with explicit recovery-mode/public-API mapping, revocation/custody and bounded inspection requirements. Own-path, no-product, paid-call veto and Docker hold retained. Two live unit workers in the rolling pair. nextUnit K5.
 
 - 2026-10-26T20:15:57Z — accepted **W2** (docs/design/W2_workflows_graphs.md; 38 requirements, REQ-ORC-200–237). Contract met: typed inert graph definitions, fixed-frontier identity and ordered adoption, effect-safe recovery, explicit public workflow-to-agent and agent-to-workflow traces, and bound human continuations. Five routed finding claims and prior landings preserved; three resolved at design level and two shared rows remain open. One mandatory pinned-code reading obligation satisfied with a negative parallel-barrier completeness result; two future fixture/live obligations remain open. Contract checks: 13 citations/0 FAIL, CSV/landings/structure/range pass, confidentiality clean and secrets 0. Independent fresh native read-only reviewer 01a179d5-2f9e-7cf0-8a90-fcf0aa3845ce on verified gpt-6-astra xhigh full access: 8 PASS / 1 PARTIAL / 0 FAIL, no repair unit. FND-W2-004 records review; FND-W2-005 corrects the multi-wave latency bound to scheduling makespan plus observation/adoption overhead with availability and reconciliation qualifications. Reservation transfer, journal limits and reserved closure remain explicit synthesis proposals; no runtime, security enforcement or performance claim. Merged 1 source, 8 worker findings plus 2 coordinator rows, 3 obligation rows and 3 resource rows. Paid spend USD 0; cumulative USD 0.6970 of 150, reserve 58.9935; native inference unmetered. No new §Q row. nextUnit K5.
+
+- 2026-10-26T20:17:34Z — accepted **T2** (docs/design/T2_trace_viewer.md; 27 requirements, REQ-OBS-200–226). Contract met: concrete run-tree/timeline/diff/recovery wireframes and flows, full public action-to-mode mapping, cost provenance and coverage, protected content and revocation, configured trace links, accessibility and bounded read-only inspection. All three routed claims and prior landings preserved; existing revocation required fields and open status unchanged, with its receipt-reauthorization landing extended. Three new runtime obligations remain open. Contract checks: CSV/landing/structure/range pass, 0 code citation locators/0 FAIL with manual source verification, all 13 source hashes match, confidentiality clean and secrets 0. Independent fresh native read-only reviewer 01a179d5-f74d-79c2-a893-53a755c9393f on verified gpt-6-astra xhigh full access: 8 PASS / 1 PARTIAL / 0 FAIL, no repair unit; all nine official web sources independently read and prior code anchors spot-checked. FND-T2-007 records review; FND-T2-008 routes committed-only initial display or explicit provisional cursor/ordinal labelling, committed replacement and no-replay semantics; OBS-T2-001 gains those fixtures. Merged 23 sources, 9 worker findings plus 2 coordinator rows, 4 worker obligation rows plus 1 qualification, and 3 resource rows. No implementation, live UX, accessibility, security-enforcement or runtime result claimed. Paid spend USD 0; cumulative USD 0.6970 of 150, reserve 58.9935; native inference unmetered. No new §Q row. nextUnit K5.

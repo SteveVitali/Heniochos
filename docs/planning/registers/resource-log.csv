@@ -144,3 +144,6 @@ R5,inference_usd,,USD,not-measured,"Native GPT-6 Astra xhigh worker inference no
 W2,elapsed_minutes,30.57,,actual,First-read heartbeat 2026-10-26T19:37:42Z through final submission preparation and initial required checks; local elapsed not CPU time; WIP records read and validation windows,2026-10-26T20:08:16Z
 W2,spike_spend,0,USD,actual,No spike paid provider hosted service model or runtime execution; STOP-PAID honored; static reads and design only,2026-10-26T20:08:16Z
 W2,inference_usd,,USD,not-measured,Native GPT-6 Astra xhigh session inference not metered; no paid API legs; blank is unknown never zero,2026-10-26T20:08:16Z
+T2,elapsed_minutes,27.52,,actual,Worker wall clock from first heartbeat 2026-10-26T19:41:37Z through validation-record write 2026-10-26T20:09:08Z; includes final structural checks and excludes subsequent handoff sweeps,2026-10-26T20:09:08Z
+T2,paid_calls,0,,actual,No paid model/provider/hosted calls; STOP-PAID honored; documentation fetches only,2026-10-26T20:02:42Z
+T2,native_inference_cost,,USD,not-measured,Codex native-worker inference billing unavailable; no zero-cost inference claim,2026-10-26T20:02:42Z
