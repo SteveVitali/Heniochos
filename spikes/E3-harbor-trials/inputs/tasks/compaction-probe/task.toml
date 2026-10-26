@@ -1,0 +1,23 @@
+schema_version = "1.4"
+
+[task]
+name = "e3spike/compaction-probe"
+version = "0.1.0"
+description = "E3 spike probe: grows a hosted participant's context past a lowered auto-compaction threshold, then checks a fact and a constraint seeded before it."
+
+[metadata]
+difficulty = "easy"
+category = "probe"
+
+[verifier]
+timeout_sec = 120.0
+environment_mode = "shared"
+network_mode = "no-network"
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+network_mode = "no-network"
+cpus = 1
+memory_mb = 2048
