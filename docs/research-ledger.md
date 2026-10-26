@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-26T02:47:40Z
+updatedAt:       2026-10-26T02:48:29Z
 ```
 
 Wave 0 (A1–A4) is closed. Wave 1 is closed except the completion unit S1r1. Wave 2 is closed: P12 accepted and **G1 (Q-21) decided on 2026-10-21**. Wave 3 is open: K1, K7, K4, R2, H1, K3, K2, S3, R3, E2, U1 and T1 are accepted (2026-10-22 to 2026-10-23); their cross-note conflicts are recorded as findings routed to X1, X3, U1, S7 and W1 (notably FND-K2-022 on the mediation vocabulary and FND-R3-020 on effects against authority). The program paused for the move back to a local machine, resumed there on 2026-10-23, and paused again at the operator's request after two more acceptances, with no live worker, before a move to a fresh Devin Desktop session; it resumed there on 2026-10-26. Work runs as rolling pairs (Q-18 addendum: at most 2 live workers, spot-checks in a freed slot). `plan.mjs ready` lists the current dispatch set; `nextUnit` names the lowest-id ready unit for single-unit drivers.
