@@ -449,6 +449,14 @@ Pending (proposed by P8, open question 2; added 2026-10-21T15:51:35Z). CONVENTIO
 
 Pending. Proposed by S2 (`docs/design/S2_remote_sandbox_manifest.md`, Open questions, proposed §Q row), presented at the S2 checkpoint on 2026-10-26. Question: open one more remote-sandbox free-tier account (Modal, Vercel or Daytona) and allow installing a local microVM runtime (microsandbox or Docker `sbx`) on this host for the C1 conformance legs? Options as proposed: (a) no, keep OBS-S2-001 and OBS-S2-004 as obligations until X4 plans the C1 rounds; (b) one account now; (c) an account and the local runtime now. S2 recommends (a): E2B covers the C1 remote path and nothing in the specification blocks on a second backend; the acceptance spot-check confirmed that no C0 requirement needs either. A new account needs operator approval under Q-17. No answer is pre-filled.
 
+## Q-52 — Model for the Codex session (amends Q-38)
+
+**Ruling** (received just before 2026-10-26T17:34:57Z, with no clock read at receipt; recorded_at 2026-10-26T17:36:00Z).
+- **Context.** The program paused for a move from Devin Desktop to a fresh Codex session. Q-38 fixes Claude Opus 5.5 (1M) at XHigh for every program context, with workers launched as Devin `subagent_general`, which a Codex session cannot do literally. The hand-off record raised this as a required amendment.
+- **Operator statement (paraphrased, per Q-16).** The program will use GPT-6 Astra at Extra High reasoning effort in place of Claude Opus 5.5 at XHigh.
+- **Interpretation.** From the Codex session on, the coordinator, every worker, every spot-checker, reviewer and audit runs on GPT-6 Astra at Extra High. Everything else in Q-38 and Q-18 stands: each worker and each spot-checker is a separate fresh context on that model, at most two live; read-only subagents or processes get an explicit read-only instruction; no router-chosen or lower-tier model is used for program contexts. Units accepted before this ruling (on Opus 5.5) are not re-run; their spot-checks stand (Q-38's no-re-verification rule carries over).
+- **Consequences.** AGENTS.md, RESUME.md and the ledger's model note name GPT-6 Astra Extra High. The Codex coordinator confirms with the operator, before its first dispatch, how fresh-context workers are launched in Codex (verified from Codex's own help, not assumed) and which sandbox, network and approval mode workers may use; dispatch lines record the model.
+
 ## Scope-exclusion contract
 
 No exclusion is authorized. Mechanics: meta-plan §9.5.
