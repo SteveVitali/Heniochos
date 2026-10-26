@@ -14,7 +14,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        K5
-lastCompleted:   S7
+lastCompleted:   L7
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -23,12 +23,12 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-26T20:57:54Z
+updatedAt:       2026-10-26T21:15:19Z
 ```
 
 Wave 0 (A1–A4) is closed. Wave 1 is closed except the completion unit S1r1. Wave 2 is closed: P12 accepted and **G1 (Q-21) decided on 2026-10-21**. Wave 3 is open: K1, K7, K4, R2, H1, K3, K2, S3, R3, E2, U1 and T1 are accepted (2026-10-22 to 2026-10-23); their cross-note conflicts are recorded as findings routed to X1, X3, U1, S7 and W1 (notably FND-K2-022 on the mediation vocabulary and FND-R3-020 on effects against authority). The program paused for the move back to a local machine, resumed there on 2026-10-23, and paused again at the operator's request after two more acceptances, with no live worker, before a move to a fresh Devin Desktop session; it resumed there on 2026-10-26. In that session U4, S6, S4, W1, R4, S2, I1, R6 and E3 were accepted (each with an independent read-only spot-check, 0 FAIL, no repair unit; their design gaps and cross-note conflicts are routed as findings, chiefly to X1, X3, L7 and S7). On 2026-10-26 both live workers, L3 and L5, stopped when the session's usage quota ran out; their dispatch rows are abandoned and their ledger rows stay in-progress, so the next session first re-dispatches both as recoveries of the same units with the same REQ blocks. The program then paused at the operator's request for a move to a fresh Codex session; the hand-off record is `docs/planning/reviews/2026-10-26_codex_handoff.md`. Work runs as rolling pairs (Q-18 addendum: at most 2 live workers, spot-checks in a freed slot). `plan.mjs ready` lists the current dispatch set; `nextUnit` names the lowest-id ready unit for single-unit drivers.
 
-Codex resumed with verified full access on 2026-10-26. Both recovery units, L3 and L5, are now accepted after fresh independent reviews with no FAIL; U2 and R5 are now accepted after independent reviews with no FAIL. W2 and T2 are now accepted after independent reviews with no FAIL; S7 is now accepted after independent review with no FAIL; L7 remains in progress in the rolling pair. Docker work is held after a later daemon HTTP500; captured spike cleanup completed before that error.
+Codex resumed with verified full access on 2026-10-26. Both recovery units, L3 and L5, are now accepted after fresh independent reviews with no FAIL; U2 and R5 are now accepted after independent reviews with no FAIL. W2 and T2 are now accepted after independent reviews with no FAIL; The approval and verification design pair is accepted after independent reviews with no FAIL; the hosted-protocol unit remains in progress. Docker work is held after a later daemon HTTP500; captured spike cleanup completed before that error.
 
 **Q-33 status.** The P1–P6 completeness check is done; its record is `docs/planning/reviews/Q33_completeness_check.md`. Its completion units P1r1 and P4r1 are accepted.
 
@@ -182,7 +182,7 @@ Codex resumed with verified full access on 2026-10-26. Both recovery units, L3 a
 | L4 | Licence, governance, releases, versioning and naming | P | open | |
 | L5 | Deployment topologies and packaging | A | done | docs/design/L5_deployment_topologies.md |
 | L6 | Identity, tenancy and auth | A | open | |
-| L7 | Test strategy and verification infrastructure | A | in-progress | |
+| L7 | Test strategy and verification infrastructure | A | done | docs/design/L7_test_strategy_ci.md |
 
 ## X. Cross-stream convergence
 
@@ -450,3 +450,5 @@ Codex resumed with verified full access on 2026-10-26. Both recovery units, L3 a
 - 2026-10-26T20:56:50Z — allocated and briefed **H2** (REQ-HST-200–299; ACP agent, MCP server and editor integration). Fresh order: eleven transitive dependents, 35 routed findings and 12 obligations; the protocol unit leads the accounting tie by outstanding observations. Prompt requires pinned standards delta/initialize/constant reads, admitted no-model protocol probes, public Engine mappings for load/resume/fork/cancel/approval and explicit version/fidelity refusals. Accepted approval-policy and viewer inputs require delegated principal identity, recipient-bound disclosure, revocation/receipt reauthorization and an atomic or idempotent answer-to-authorization transition. Credential-blocked runtime legs and future surface studies remain open; no subscription login or unapproved provider call. Current rows and 16 accepted-question groups persisted; next free family block confirmed. Fresh native gpt-6-astra xhigh full access, own paths only; paid-call veto and Docker hold retained. No new §Q row or reserve draw; budget check passed. nextUnit K5.
 
 - 2026-10-26T20:57:54Z — launched H2 (native agent 01a17a01-0d74-7841-b3b4-197ce389b08b, path /root/h2_protocols) as a fresh gpt-6-astra xhigh context; danger-full-access and never approval verified from runtime metadata. Full persisted contract and first-read heartbeat instructions delivered, with exact standards and package-constant probes, bounded public protocol behavior, current approval/disclosure qualifications and immutable evidence routing. Own-path restrictions, no product work, paid-call veto, no subscription authentication and Docker hold retained. Two live unit workers in the rolling program. nextUnit K5.
+
+- 2026-10-26T21:15:19Z — accepted **L7** (docs/design/L7_test_strategy_ci.md; 30 requirements, REQ-PLAT-400–429). Contract met: layered evidence reports, deterministic fixture and fault corpus, standalone public adoption and composition census, all 21 core package fixture/live paths, finite CI and smoke budgets, and explicit platform/credential/authority gates. All 116 inherited claims and 65 obligation questions/evidence/readout gates retained; all observations remain open. Ten shared findings and two shared observations retain both approval-policy and verification contributions. Independent fresh native read-only reviewer 01a17a09-20aa-7c31-893d-8ad5118af063 on verified gpt-6-astra xhigh full access: 7 PASS / 2 PARTIAL / 0 FAIL, no repair unit. FND-L7-007 records review; FND-L7-008 qualifies C1 review fixtures versus C2 governed artifact promotion and C3 code-promotion hypothesis; FND-L7-009 records onward execution ownership, with 62 owner strings re-routed and historical owners retained. Checks: six final hashes match, exact current-row preservation, 54-trial/648-call/USD20 proposed inventory independently recomputed, CSV/landings pass, zero recognized upstream citations with accepted local inputs manually reviewed, confidentiality clean and secrets 0. Merged 2 sources, 122 worker findings plus 13 coordinator rows, 65 worker obligation rows plus 63 ownership/combined rows, and 2 resource rows. No product/live test or fresh upstream audit claimed; future smoke budget is not current spending authorization. Direct paid spend USD 0; cumulative USD 0.6970 of 150, reserve 58.9935; native inference unmetered. No new §Q row. nextUnit K5.

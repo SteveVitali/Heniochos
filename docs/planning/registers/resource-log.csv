@@ -150,3 +150,5 @@ T2,native_inference_cost,,USD,not-measured,Codex native-worker inference billing
 S7,inference_usd,0,USD,actual,Local-only source diagnostic; zero provider requests/tool behavior trials; no paid batches,2026-10-26T20:43:16Z
 S7,elapsed_minutes,27.63,,actual,S7 wall-clock from first heartbeat through final handoff preparation; includes source reads design and checks,2026-10-26T20:48:09Z
 S7,native_inference_cost,,USD,not-measured,Codex native worker and read-only helper/reviewer inference billing unavailable; zero provider diagnostic is not zero native inference,2026-10-26T20:54:49Z
+L7,paid-api,0,USD,measured,No paid/model/hosted service calls executed by this unit; design and local documentation checks only,2026-10-26T20:52:58Z
+L7,session-inference,,USD,not-measured,Native design-worker inference is not metered in this session,2026-10-26T20:52:58Z
