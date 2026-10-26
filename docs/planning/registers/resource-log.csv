@@ -173,3 +173,7 @@ H3,spike_provider_usd,0,USD,actual,No provider request was made by H3 experiment
 H3,download_bytes,36864965,,actual,Verified exact Qwen0.25.3 archive receipt; no optional dependencies,2026-10-26T22:36:08Z
 H3,extracted_bytes,135789515,,actual,Exact Qwen0.25.3 extraction receipt;1434files,2026-10-26T22:36:14Z
 H3,inference_usd,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from zero provider calls and worker inference row,2026-10-26T23:04:04Z
+U3,elapsed_minutes,30.55,,actual,Worker first heartbeat2026-10-26T22:32:34Z through final content freeze at2026-10-26T23:03:07Z; validation commands separately stamped in U3_artifacts/validation.md,2026-10-26T23:03:07Z
+U3,paid_spend,0,USD,actual,No paid API hosted sandbox model or install legs; STOP-PAID preserved; source metadata fetches only,2026-10-26T23:03:07Z
+U3,inference_usd,,USD,not-measured,Fresh worker GPT-6 Astra/xhigh; no subagents; platform inference not metered; blank unknown never zero,2026-10-26T23:03:07Z
+U3,inference_usd,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from zero paid execution and worker inference row,2026-10-26T23:12:45Z

@@ -14,7 +14,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        K5
-lastCompleted:   H3
+lastCompleted:   U3
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -23,12 +23,12 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-26T23:06:28Z
+updatedAt:       2026-10-26T23:12:45Z
 ```
 
 Wave 0 (A1–A4) is closed. Wave 1 is closed except the completion unit S1r1. Wave 2 is closed: P12 accepted and **G1 (Q-21) decided on 2026-10-21**. Wave 3 is open: K1, K7, K4, R2, H1, K3, K2, S3, R3, E2, U1 and T1 are accepted (2026-10-22 to 2026-10-23); their cross-note conflicts are recorded as findings routed to X1, X3, U1, S7 and W1 (notably FND-K2-022 on the mediation vocabulary and FND-R3-020 on effects against authority). The program paused for the move back to a local machine, resumed there on 2026-10-23, and paused again at the operator's request after two more acceptances, with no live worker, before a move to a fresh Devin Desktop session; it resumed there on 2026-10-26. In that session U4, S6, S4, W1, R4, S2, I1, R6 and E3 were accepted (each with an independent read-only spot-check, 0 FAIL, no repair unit; their design gaps and cross-note conflicts are routed as findings, chiefly to X1, X3, L7 and S7). On 2026-10-26 both live workers, L3 and L5, stopped when the session's usage quota ran out; their dispatch rows are abandoned and their ledger rows stay in-progress, so the next session first re-dispatches both as recoveries of the same units with the same REQ blocks. The program then paused at the operator's request for a move to a fresh Codex session; the hand-off record is `docs/planning/reviews/2026-10-26_codex_handoff.md`. Work runs as rolling pairs (Q-18 addendum: at most 2 live workers, spot-checks in a freed slot). `plan.mjs ready` lists the current dispatch set; `nextUnit` names the lowest-id ready unit for single-unit drivers.
 
-Codex resumed with verified full access on 2026-10-26. Both recovery units, L3 and L5, are now accepted after fresh independent reviews with no FAIL; U2 and R5 are now accepted after independent reviews with no FAIL. W2 and T2 are now accepted after independent reviews with no FAIL; The approval and verification design pair is accepted after independent reviews with no FAIL; the hosted-protocol and accounting design pair is accepted after independent reviews with no FAIL. The identity/privacy design is accepted after independent review with no FAIL; participant governance is accepted after independent review with no FAIL. The web application design remains in progress. Docker work is held after a later daemon HTTP500; captured spike cleanup completed before that error.
+Codex resumed with verified full access on 2026-10-26. Both recovery units, L3 and L5, are now accepted after fresh independent reviews with no FAIL; U2 and R5 are now accepted after independent reviews with no FAIL. W2 and T2 are now accepted after independent reviews with no FAIL; The approval and verification design pair is accepted after independent reviews with no FAIL; the hosted-protocol and accounting design pair is accepted after independent reviews with no FAIL. The identity/privacy design is accepted after independent review with no FAIL; participant governance is accepted after independent review with no FAIL. The web application design is accepted after independent review with no FAIL; licence/governance/naming research is in progress. Docker work is held after a later daemon HTTP500; captured spike cleanup completed before that error.
 
 **Q-33 status.** The P1–P6 completeness check is done; its record is `docs/planning/reviews/Q33_completeness_check.md`. Its completion units P1r1 and P4r1 are accepted.
 
@@ -167,7 +167,7 @@ Codex resumed with verified full access on 2026-10-26. Both recovery units, L3 a
 |---|---|---|---|---|
 | U1 | SDK API and package architecture (library of parts) | A | done | docs/design/U1_sdk_packages.md |
 | U2 | Reference agent: CLI/TUI, headless and ACP modes | D | done | docs/design/U2_reference_agent_cli.md |
-| U3 | Local web app and UI protocol | D | in-progress | — |
+| U3 | Local web app and UI protocol | D | done | docs/design/U3_web_app.md |
 | U4 | Server API and remote control plane | A | done | docs/design/U4_server_api.md |
 | U5 | Plugin, package and skill distribution | A | open | |
 | U6 | Documentation, examples and onboarding | P | open | |
@@ -482,3 +482,5 @@ Codex resumed with verified full access on 2026-10-26. Both recovery units, L3 a
 - 2026-10-26T23:05:04Z — allocated **L4** (Licence, governance, releases, versioning and naming) as the next rolling worker from the refreshed ready/dependency order. REQ-PLAT-600–699 reserved; full bounded dispatch and generated brief persisted. Twenty-one incoming findings, nine open obligations and ten accepted-note question groups supplied. Scope covers exact distribution licence obligations, project governance, release/versioning and bounded naming/foundation research; no registration, joining, filing or name reservation. STOP-PAID remains a veto; no new installs, paid execution, Docker, product implementation or publication authorized. At most two live workers; no new operator question.
 
 - 2026-10-26T23:06:28Z — launched the licence/governance/naming worker L4 as fresh native agent 01a17a76-d36b-7a92-a35e-502cddd19d10; runtime metadata independently verified gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and REQ-PLAT-600–699 allocation supplied. The web application return is in fresh read-only review in the other rolling slot. No paid execution, package installation, Docker or publication authorized; STOP-PAID retained. No new operator question.
+
+- 2026-10-26T23:12:45Z — accepted **U3** (docs/design/U3_web_app.md;38requirements, REQ-DX-400–437). Contract met:13scoped screen projections,9wireframes,4owned-part lifecycles and independently adoptable public-client contracts for receipts/current authority, exact accounting, committed streams, inert rendering and accessible tasks. All31 inherited claims and previous evidence/history preserved; design-only presentation-segment mapping resolved, while the newer-minor/uninterpretable-declaration correction remains explicitly routed. Twelve original observation questions/evidence/readout gates/blocks and owner history preserved, allopen. Fresh read-only reviewer 01a17a76-5254-79b0-837b-8aed39989dc2 verified gpt-6-astra xhigh full access: 7 PASS 2 PARTIAL 0 FAIL; no repair unit. Explicit authenticated-channel-loss plaintext/draft clearing and structured governance caveat projections are routed as qualifications; the concurrent verification-backlog row retains both contributions. Actual browser/assistive, presence and exact renderer evidence remain open. Frozen primary and6artifact hashes retained. Seventeen pinned citations/0FAIL, CSV/landings/structure/ranges,6accepted-question groups, full confidentiality clean and secrets0. Merged13sources,41worker findings plus combined concurrent routing and3coordinator qualifications,12open observations plus1explicit-loss-test qualification and4resource rows. No browser/assistive/performance/renderer/actual-presence/custody claim inferred. Unit paid execution0; recorded program subtotal USD0.6984160222 of150, reserve USD58.9920819778 above40; native inference unmetered. STOP-PAID retained; no new operator question; nextUnit K5.

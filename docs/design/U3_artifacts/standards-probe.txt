@@ -1,0 +1,110 @@
+# delta-check at 2026-10-26T22:34:19Z against docs/research/A2_artifacts/repo-pins.csv
+repo	pin	status	deltas
+mastra-ai/mastra	bb9afad45846	code-audit	RELEASE @mastra/core@1.78.0->@mastra/core@1.79.0; AHEAD 398
+VoltAgent/voltagent	72a46c76b450	code-audit	none
+deepseek-ai/deepseek-harness	687f282e8625	code-audit	AHEAD 1539
+cordiverse/cordis	df4431eb4308	code-audit	RELEASE v4.0.0-rc.11->v4.0.0-rc.12; AHEAD 15
+earendil-works/pi	22dc6c26f3c5	code-audit	RELEASE v1.3.0->v1.4.0; AHEAD 98
+openclaw/openclaw	0f46faecf63c	code-audit	RELEASE v2026.10.5->v2026.10.7; AHEAD 4726
+anomalyco/opencode	d898c048ae85	code-audit	RELEASE v1.19.3->v1.19.4; AHEAD 776
+Kilo-Org/kilocode	5cc65d1212b0	code-audit	RELEASE v7.8.15->v7.8.18; AHEAD 113
+QwenLM/qwen-code	82bd240ad0d3	code-audit	RELEASE sdk-typescript-v0.1.21->sdk-typescript-v0.1.23; AHEAD 349
+google-gemini/gemini-cli	b041de017114	code-audit	RELEASE v0.64.0->v0.65.0; AHEAD 23
+pydantic/pydantic-ai	1935d2890277	code-audit	RELEASE v2.58.0->v2.61.0; AHEAD 385
+langchain-ai/deepagentsjs	3f2460333e24	code-audit	RELEASE deepagents-acp@0.1.36->deepagents-acp@0.1.37; AHEAD 7
+langchain-ai/deepagents	ac8d8e942a46	screen	RELEASE deepagents==0.7.29->deepagents==0.7.32; AHEAD 186
+microsoft/agent-framework	08851e69d722	code-audit	RELEASE python-1.22.0->dotnet-1.26.0; AHEAD 83
+openai/openai-agents-js	9687b544c8c8	code-audit	RELEASE @openai/agents-extensions@0.20.0->@openai/agents-extensions@0.21.0; AHEAD 4
+openai/codex	c465563aa962	code-audit	RELEASE rust-v0.163.0->rust-v0.164.0; AHEAD 261
+anthropics/claude-agent-sdk-typescript	b8060fa5ac70	docs-only	RELEASE v0.3.304->v0.3.311; AHEAD 7
+anthropics/claude-code	5a2676e1079c	docs-only	RELEASE none->v2.1.311; AHEAD 13
+cloudflare/agents	fc7f59fb00e7	code-audit	RELEASE @cloudflare/think@0.21.0->agents@0.30.1; AHEAD 40
+vercel/ai	bc1a2e9879ce	code-audit	RELEASE @ai-sdk/tool-bash@1.0.1->@ai-sdk/xai@5.0.31; AHEAD 120
+vercel/workflow	d9bcbf62d39a	code-audit	RELEASE workflow@5.2.2->workflow@5.2.3; AHEAD 21
+omnigent-ai/omnigent	efabd5cb2894	code-audit	RELEASE v0.19.0->v0.19.1; AHEAD 299
+helixml/helix	3757f381499f	code-audit	RELEASE 2.12.36->2.12.40; AHEAD 95
+OpenHands/software-agent-sdk	0996c33916c2	code-audit	RELEASE v1.56.0->v1.58.2; AHEAD 68
+OpenHands/OpenHands	975441627b2c	code-audit	RELEASE v1.28.1->v1.33.0; AHEAD 91
+openai/symphony	be10a1b79df7	code-audit	none
+NousResearch/hermes-agent	7f84237298f1	code-audit	RELEASE v0.22.2->v0.22.5; AHEAD 2207
+letta-ai/letta-code	0c173edfa0ed	code-audit	RELEASE v0.34.18->v0.34.24; AHEAD 55
+aaif-goose/goose	9920efa16d07	code-audit	RELEASE v1.55.0->v1.56.0; AHEAD 31
+langchain-ai/langgraph	a24fc97778fc	code-audit	RELEASE cli==0.4.37->1.2.18; AHEAD 44
+langchain-ai/langgraphjs	e0d15d6cab4a	code-audit	RELEASE @langchain/langgraph-sdk@1.8.11->@langchain/langgraph-cli@1.5.6; AHEAD 25
+crewAIInc/crewAI	a8877f0cdfbc	screen	RELEASE 1.15.28->1.15.30; AHEAD 51
+run-llama/llama_index	619d74664e84	screen	none
+deepset-ai/haystack	68c782c5085b	screen	RELEASE v3.4.0->v3.4.1; AHEAD 39
+google/adk-js	df491a96e70c	screen	AHEAD 14
+google/adk-python	81311b7abd54	screen	RELEASE v2.12.0->v2.13.0; AHEAD 77
+strands-agents/harness-sdk	0a99337e2793	screen	RELEASE python/v1.61.1->harness-cli/v0.2.2; AHEAD 103
+inkeep/agents	54b65a0acee9	screen	AHEAD 3
+langgenius/dify	e7c2c6fad5ac	screen	RELEASE 1.17.1->1.18.0; AHEAD 166
+botpress/adk	4b914e8eae1c	screen	none
+botpress/botpress	4dbedde32c59	screen	AHEAD 5
+onyx-dot-app/onyx	79088479c700	screen	RELEASE v4.9.2->v5.0.1; AHEAD 241
+typesense/typesense	a9d9b6905893	screen	AHEAD 63
+SteveVitali/coding-agent-harness-study	098da71c8dbd	screen	none
+cline/cline	0870796e9e0c	code-audit	RELEASE desktop-v0.0.48->v4.1.26; AHEAD 61
+SWE-agent/mini-swe-agent	04d809ceab9d	code-audit	none
+Aider-AI/aider	5dc9490bb35f	screen	none
+mistralai/mistral-vibe	dd2c04ce717c	screen	RELEASE v3.0.1->v3.0.3; AHEAD 4
+temporalio/temporal	4fa3ed47e7d0	code-audit	AHEAD 48
+temporalio/sdk-typescript	dd05c44628df	code-audit	AHEAD 14
+restatedev/restate	989a0ee25b1c	code-audit	RELEASE v1.8.0->v1.8.1; AHEAD 42
+restatedev/sdk-typescript	b1080a11984b	code-audit	none
+dbos-inc/dbos-transact-ts	69e4805fd8c8	code-audit	AHEAD 5
+langfuse/langfuse	6343bd819089	code-audit	RELEASE v4.66.0->v4.70.1; AHEAD 163
+anthropics/sandbox-runtime	c40cf14a65d0	code-audit	AHEAD 4
+containers/bubblewrap	1fb0aa26d3eb	code-audit	none
+promptfoo/promptfoo	3d6cdf20755e	code-audit	RELEASE code-scan-action-0.2.2->0.125.1; AHEAD 41
+UKGovernmentBEIS/inspect_ai	e3310b753cd2	code-audit	RELEASE 0.3.282->0.3.285; AHEAD 81
+braintrustdata/autoevals	510ec11d4aed	code-audit	RELEASE py-0.4.0->py-0.4.1; AHEAD 3
+harbor-framework/harbor	96ff9c6db90c	code-audit	RELEASE v0.24.0->v0.25.0; AHEAD 42
+PrimeIntellect-ai/verifiers	c5fd0582ed76	code-audit	AHEAD 29
+huggingface/OpenEnv	c696fe24f754	code-audit	RENAMED->openenv/OpenEnv; RELEASE v0.9.0->v0.10.0; AHEAD 24
+nodejs/node	678c5551b261	version-pin	RELEASE v26.12.0->v26.12.1; AHEAD 96
+oven-sh/bun	4a5e6eb04adc	version-pin	RELEASE bun-v1.4.3->bun-v1.4.4; AHEAD 60
+denoland/deno	5f2241642635	version-pin	RELEASE v2.9.7->v2.9.8; AHEAD 10
+modelcontextprotocol/typescript-sdk	46d9c9921b65	screen	RELEASE v2.3.1->v2.4.0; AHEAD 14
+ag-ui-protocol/ag-ui	195215c274fe	spec-pin	RELEASE release/2026-10-19->release/2026-10-21; AHEAD 123
+open-telemetry/semantic-conventions-genai	547934afa90a	spec-pin	AHEAD 7
+agentskills/agentskills	69ef37e9424c	spec-pin	none
+agentsmd/agents.md	d001185d792e	spec-pin	none
+a2ui-project/a2ui	e9c2552b6b58	spec-pin	AHEAD 68
+truefoundry/trueforge	d233f4477daf	discovery-lead	RELEASE @truefoundry/trueforge@0.179.2->@truefoundry/trueforge-ui@0.180.0; AHEAD 54
+earendil-works/gondolin	0705083ebf71	discovery-lead	RELEASE v0.13.0->v0.14.0; AHEAD 7
+BitMiracle-AI/Dormice	771dc1cddc1a	discovery-lead	none
+superradcompany/microsandbox	59d14ba8eb92	discovery-lead	RELEASE v0.7.8->v0.7.11; AHEAD 32
+stablyai/orca	177acb83f700	discovery-lead	RELEASE v1.4.233->v1.4.241; AHEAD 1362
+can1357/oh-my-pi	d24971e3fc35	discovery-lead	RELEASE v18.12.4->v18.13.0; AHEAD 730
+zai-org/ZCode	3c5b22764937	discovery-lead	none
+onecli/onecli	9319d08be0b1	discovery-lead	RELEASE v2.14.0->v2.16.0; AHEAD 4
+continuedev/continue	5522c6f44ca0	discovery-lead	none
+FailproofAI/failproofai	f3849de77130	discovery-lead	RELEASE v1.0.11->v1.0.12; AHEAD 8
+mksglu/context-mode	a1712dbb7af1	discovery-lead	AHEAD 8
+modelcontextprotocol/modelcontextprotocol	5f5440bb26a6	spec-pin	AHEAD 361
+agentclientprotocol/agent-client-protocol	e2d83349bc9e	spec-pin	AHEAD 84
+a2aproject/A2A	3303592588e3	spec-pin	AHEAD 89
+open-telemetry/semantic-conventions	e10a930844c6	spec-pin	AHEAD 130
+oracle/agent-spec	592a94a46cf5	spec-pin	AHEAD 12
+
+# standards probes
+MCP releases (newest 3)	2026-07-28@2026-07-28, 2026-07-28-RC@2026-05-29(pre), 2025-11-25@2025-11-25
+MCP schema/draft last commit	271ecc9accaf 2026-07-28T16:42:34Z
+ACP releases (newest 3)	v1.12.0, schema-v1.26.0, schema-v2.0.0-alpha.9(pre)
+ACP non-alpha v2 schema tags	none
+AG-UI spec dirs	1.0, draft, generator, harness, tools
+AG-UI spec/1.0 last commit	751904a1022f 2026-09-17T17:04:47Z
+OTel GenAI releases	none
+OTel GenAI docs/gen-ai last commit	760c1da52f3a 2026-10-26T19:11:24Z
+Agent Skills docs/specification.mdx last commit	217be548739f 2026-08-04T22:52:17Z
+AGENTS.md repo last commit	d001185d792e 2026-09-10T18:46:16Z
+A2A releases (newest 3)	v1.0.1, v1.0.0, v0.3.0
+A2A specification/ last commit	cfc9d34bc41e 2026-07-21T16:48:19Z
+Open Agent Spec latest release	agent-spec-26.3.1
+npm @modelcontextprotocol/sdk latest	1.32.2
+npm @modelcontextprotocol/core latest	2.4.0
+npm @agentclientprotocol/sdk latest	2.0.2
+npm @ag-ui/core latest	1.0.3
+npm @a2a-js/sdk latest	1.3.0
+npm @opentelemetry/semantic-conventions latest	1.43.0
