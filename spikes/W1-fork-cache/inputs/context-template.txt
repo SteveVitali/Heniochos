@@ -1,0 +1,17 @@
+Project instructions (fictional AGENTS.md):
+1. Keep the cobalt meadow records in the canal folder; never rename a brisk entry.
+2. Keep the dusky quarry records in the thicket folder; never rename a cobalt entry.
+3. Keep the ember beacon records in the granary folder; never rename a dusky entry.
+4. Keep the frosty canal records in the foundry folder; never rename a ember entry.
+5. Keep the gilded thicket records in the atlas folder; never rename a frosty entry.
+6. Keep the hollow granary records in the pylon folder; never rename a gilded entry.
+7. Keep the ivory foundry records in the cistern folder; never rename a hollow entry.
+8. Keep the jade atlas records in the gazebo folder; never rename a ivory entry.
+9. Keep the keen pylon records in the kiln folder; never rename a jade entry.
+10. Keep the lunar cistern records in the mesa folder; never rename a keen entry.
+11. Keep the mossy gazebo records in the trellis folder; never rename a lunar entry.
+12. Keep the nimble kiln records in the vault folder; never rename a mossy entry.
+13. Keep the opal mesa records in the lantern folder; never rename a nimble entry.
+14. Keep the placid trellis records in the harbor folder; never rename a opal entry.
+
+Runtime snapshot: workspace root {WORKSPACE}; sandbox on; network none; platform fictional-os.

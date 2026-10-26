@@ -1,0 +1,278 @@
+[
+  {
+    "name": "amber_harbor_tool",
+    "description": "Fictional tool 1 of 12 for the W1 cache spike. The amber ledger reconciles every dusky beacon in the fictional valley of Orvale, returning entry 0 of the compass register with its gilded margin. The frosty beacon balances every ivory atlas in the fictional valley of Orvale, returning entry 5 of the thicket register with its lunar margin. The keen atlas reconciles every nimble mesa in the fictional valley of Orvale, returning entry 10 of the cistern register with its quiet margin. The placid mesa balances every silver ledger in the fictional valley of Orvale, returning entry 15 of the vault register with its brisk margin. The amber ledger reconciles every dusky beacon in the fictional valley of Orvale, returning entry 20 of the compass register with its gilded margin. The frosty beacon balances every ivory atlas in the fictional valley of Orvale, returning entry 25 of the thicket register with its lunar margin.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Which meadow to inspect."
+        },
+        "depth": {
+          "type": "integer",
+          "description": "How many levels to examine.",
+          "minimum": 1,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "brisk_compass_tool",
+    "description": "Fictional tool 2 of 12 for the W1 cache spike. The russet vault collects every amber compass in the fictional valley of Orvale, returning entry 17 of the harbor register with its dusky margin. The cobalt compass archives every frosty thicket in the fictional valley of Orvale, returning entry 22 of the quarry register with its ivory margin. The hollow thicket collects every keen cistern in the fictional valley of Orvale, returning entry 27 of the foundry register with its nimble margin. The mossy cistern archives every placid vault in the fictional valley of Orvale, returning entry 32 of the kiln register with its silver margin. The russet vault collects every amber compass in the fictional valley of Orvale, returning entry 37 of the harbor register with its dusky margin. The cobalt compass archives every frosty thicket in the fictional valley of Orvale, returning entry 42 of the quarry register with its ivory margin.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Which quarry to inspect."
+        },
+        "depth": {
+          "type": "integer",
+          "description": "How many levels to examine.",
+          "minimum": 1,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "cobalt_beacon_tool",
+    "description": "Fictional tool 3 of 12 for the W1 cache spike. The opal kiln indexes every russet harbor in the fictional valley of Orvale, returning entry 34 of the trellis register with its amber margin. The tidal harbor catalogues every cobalt quarry in the fictional valley of Orvale, returning entry 39 of the orchard register with its frosty margin. The ember quarry indexes every hollow foundry in the fictional valley of Orvale, returning entry 44 of the canal register with its keen margin. The jade foundry catalogues every mossy kiln in the fictional valley of Orvale, returning entry 49 of the pylon register with its placid margin. The opal kiln indexes every russet harbor in the fictional valley of Orvale, returning entry 54 of the trellis register with its amber margin. The tidal harbor catalogues every cobalt quarry in the fictional valley of Orvale, returning entry 59 of the orchard register with its frosty margin.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Which beacon to inspect."
+        },
+        "depth": {
+          "type": "integer",
+          "description": "How many levels to examine.",
+          "minimum": 1,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "dusky_granary_tool",
+    "description": "Fictional tool 4 of 12 for the W1 cache spike. The lunar pylon inspects every opal trellis in the fictional valley of Orvale, returning entry 51 of the gazebo register with its russet margin. The quiet trellis charts every tidal orchard in the fictional valley of Orvale, returning entry 56 of the lantern register with its cobalt margin. The brisk orchard inspects every ember canal in the fictional valley of Orvale, returning entry 61 of the meadow register with its hollow margin. The gilded canal charts every jade pylon in the fictional valley of Orvale, returning entry 66 of the granary register with its mossy margin. The lunar pylon inspects every opal trellis in the fictional valley of Orvale, returning entry 71 of the gazebo register with its russet margin. The quiet trellis charts every tidal orchard in the fictional valley of Orvale, returning entry 76 of the lantern register with its cobalt margin.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Which canal to inspect."
+        },
+        "depth": {
+          "type": "integer",
+          "description": "How many levels to examine.",
+          "minimum": 1,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "ember_pylon_tool",
+    "description": "Fictional tool 5 of 12 for the W1 cache spike. The ivory granary validates every lunar gazebo in the fictional valley of Orvale, returning entry 68 of the atlas register with its opal margin. The nimble gazebo measures every quiet lantern in the fictional valley of Orvale, returning entry 73 of the mesa register with its tidal margin. The silver lantern validates every brisk meadow in the fictional valley of Orvale, returning entry 78 of the ledger register with its ember margin. The dusky meadow measures every gilded granary in the fictional valley of Orvale, returning entry 83 of the beacon register with its jade margin. The ivory granary validates every lunar gazebo in the fictional valley of Orvale, returning entry 88 of the atlas register with its opal margin. The nimble gazebo measures every quiet lantern in the fictional valley of Orvale, returning entry 93 of the mesa register with its tidal margin.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Which thicket to inspect."
+        },
+        "depth": {
+          "type": "integer",
+          "description": "How many levels to examine.",
+          "minimum": 1,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "frosty_kiln_tool",
+    "description": "Fictional tool 6 of 12 for the W1 cache spike. The frosty beacon balances every ivory atlas in the fictional valley of Orvale, returning entry 85 of the thicket register with its lunar margin. The keen atlas reconciles every nimble mesa in the fictional valley of Orvale, returning entry 90 of the cistern register with its quiet margin. The placid mesa balances every silver ledger in the fictional valley of Orvale, returning entry 95 of the vault register with its brisk margin. The amber ledger reconciles every dusky beacon in the fictional valley of Orvale, returning entry 100 of the compass register with its gilded margin. The frosty beacon balances every ivory atlas in the fictional valley of Orvale, returning entry 105 of the thicket register with its lunar margin. The keen atlas reconciles every nimble mesa in the fictional valley of Orvale, returning entry 110 of the cistern register with its quiet margin.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Which granary to inspect."
+        },
+        "depth": {
+          "type": "integer",
+          "description": "How many levels to examine.",
+          "minimum": 1,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "gilded_vault_tool",
+    "description": "Fictional tool 7 of 12 for the W1 cache spike. The cobalt compass archives every frosty thicket in the fictional valley of Orvale, returning entry 102 of the quarry register with its ivory margin. The hollow thicket collects every keen cistern in the fictional valley of Orvale, returning entry 107 of the foundry register with its nimble margin. The mossy cistern archives every placid vault in the fictional valley of Orvale, returning entry 112 of the kiln register with its silver margin. The russet vault collects every amber compass in the fictional valley of Orvale, returning entry 117 of the harbor register with its dusky margin. The cobalt compass archives every frosty thicket in the fictional valley of Orvale, returning entry 122 of the quarry register with its ivory margin. The hollow thicket collects every keen cistern in the fictional valley of Orvale, returning entry 127 of the foundry register with its nimble margin.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Which foundry to inspect."
+        },
+        "depth": {
+          "type": "integer",
+          "description": "How many levels to examine.",
+          "minimum": 1,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "hollow_ledger_tool",
+    "description": "Fictional tool 8 of 12 for the W1 cache spike. The tidal harbor catalogues every cobalt quarry in the fictional valley of Orvale, returning entry 119 of the orchard register with its frosty margin. The ember quarry indexes every hollow foundry in the fictional valley of Orvale, returning entry 124 of the canal register with its keen margin. The jade foundry catalogues every mossy kiln in the fictional valley of Orvale, returning entry 129 of the pylon register with its placid margin. The opal kiln indexes every russet harbor in the fictional valley of Orvale, returning entry 134 of the trellis register with its amber margin. The tidal harbor catalogues every cobalt quarry in the fictional valley of Orvale, returning entry 139 of the orchard register with its frosty margin. The ember quarry indexes every hollow foundry in the fictional valley of Orvale, returning entry 144 of the canal register with its keen margin.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Which atlas to inspect."
+        },
+        "depth": {
+          "type": "integer",
+          "description": "How many levels to examine.",
+          "minimum": 1,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "ivory_meadow_tool",
+    "description": "Fictional tool 9 of 12 for the W1 cache spike. The quiet trellis charts every tidal orchard in the fictional valley of Orvale, returning entry 136 of the lantern register with its cobalt margin. The brisk orchard inspects every ember canal in the fictional valley of Orvale, returning entry 141 of the meadow register with its hollow margin. The gilded canal charts every jade pylon in the fictional valley of Orvale, returning entry 146 of the granary register with its mossy margin. The lunar pylon inspects every opal trellis in the fictional valley of Orvale, returning entry 151 of the gazebo register with its russet margin. The quiet trellis charts every tidal orchard in the fictional valley of Orvale, returning entry 156 of the lantern register with its cobalt margin. The brisk orchard inspects every ember canal in the fictional valley of Orvale, returning entry 161 of the meadow register with its hollow margin.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Which pylon to inspect."
+        },
+        "depth": {
+          "type": "integer",
+          "description": "How many levels to examine.",
+          "minimum": 1,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "jade_canal_tool",
+    "description": "Fictional tool 10 of 12 for the W1 cache spike. The nimble gazebo measures every quiet lantern in the fictional valley of Orvale, returning entry 153 of the mesa register with its tidal margin. The silver lantern validates every brisk meadow in the fictional valley of Orvale, returning entry 158 of the ledger register with its ember margin. The dusky meadow measures every gilded granary in the fictional valley of Orvale, returning entry 163 of the beacon register with its jade margin. The ivory granary validates every lunar gazebo in the fictional valley of Orvale, returning entry 168 of the atlas register with its opal margin. The nimble gazebo measures every quiet lantern in the fictional valley of Orvale, returning entry 173 of the mesa register with its tidal margin. The silver lantern validates every brisk meadow in the fictional valley of Orvale, returning entry 178 of the ledger register with its ember margin.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Which cistern to inspect."
+        },
+        "depth": {
+          "type": "integer",
+          "description": "How many levels to examine.",
+          "minimum": 1,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "keen_foundry_tool",
+    "description": "Fictional tool 11 of 12 for the W1 cache spike. The keen atlas reconciles every nimble mesa in the fictional valley of Orvale, returning entry 170 of the cistern register with its quiet margin. The placid mesa balances every silver ledger in the fictional valley of Orvale, returning entry 175 of the vault register with its brisk margin. The amber ledger reconciles every dusky beacon in the fictional valley of Orvale, returning entry 180 of the compass register with its gilded margin. The frosty beacon balances every ivory atlas in the fictional valley of Orvale, returning entry 185 of the thicket register with its lunar margin. The keen atlas reconciles every nimble mesa in the fictional valley of Orvale, returning entry 190 of the cistern register with its quiet margin. The placid mesa balances every silver ledger in the fictional valley of Orvale, returning entry 195 of the vault register with its brisk margin.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Which gazebo to inspect."
+        },
+        "depth": {
+          "type": "integer",
+          "description": "How many levels to examine.",
+          "minimum": 1,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "lunar_cistern_tool",
+    "description": "Fictional tool 12 of 12 for the W1 cache spike. The hollow thicket collects every keen cistern in the fictional valley of Orvale, returning entry 187 of the foundry register with its nimble margin. The mossy cistern archives every placid vault in the fictional valley of Orvale, returning entry 192 of the kiln register with its silver margin. The russet vault collects every amber compass in the fictional valley of Orvale, returning entry 197 of the harbor register with its dusky margin. The cobalt compass archives every frosty thicket in the fictional valley of Orvale, returning entry 202 of the quarry register with its ivory margin. The hollow thicket collects every keen cistern in the fictional valley of Orvale, returning entry 207 of the foundry register with its nimble margin. The mossy cistern archives every placid vault in the fictional valley of Orvale, returning entry 212 of the kiln register with its silver margin.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Which kiln to inspect."
+        },
+        "depth": {
+          "type": "integer",
+          "description": "How many levels to examine.",
+          "minimum": 1,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "additionalProperties": false
+    }
+  }
+]
