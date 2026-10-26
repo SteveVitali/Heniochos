@@ -1,0 +1,14 @@
+{
+  "name": "@spike/u4-live-delivery",
+  "version": "0.0.0",
+  "private": true,
+  "description": "THROWAWAY U4 spike: cross-process live-delivery latency (committed-to-delivered) for Postgres LISTEN/NOTIFY plus a cursor read and for node:sqlite data_version polling by a second process. Not product code.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "scripts": {
+    "spike": "node run.mjs"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  }
+}
