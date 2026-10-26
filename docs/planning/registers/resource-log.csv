@@ -103,3 +103,5 @@ T1,inference_usd,,USD,not-measured,"T1 worker session and two read-only subagent
 T1,other_usd,0,USD,actual,"T1 spike otel-export: local Docker only (Phoenix 20.22.0 pulled and removed; pre-existing Jaeger 2.22.0); npm packages; no paid calls or services; cost 0 local",2026-10-23T01:48:34Z
 U4,elapsed_minutes,36,,actual,"U4 worker wall-clock from start (2026-10-26T02:01:22Z) to the final checks, including the 13-minute local spike",2026-10-26T02:37:27Z
 U4,inference_usd,,USD,not-measured,"U4 worker session (no subagents) and its read-only acceptance spot-check; host model inference not metered; blank is unknown, never zero; no paid API calls; local Docker Postgres only",2026-10-26T02:46:19Z
+S6,elapsed_minutes,42,,actual,"S6 worker wall-clock from 2026-10-26T02:01:27Z to 2026-10-26T02:43:16Z (WIP heartbeats), including the npm-provenance spike (about 3 minutes of runs)",2026-10-26T02:43:16Z
+S6,inference_usd,,USD,not-measured,"S6 worker session; host model inference not metered; blank is unknown, never zero; no paid API calls; the spike read the public npm registry only",2026-10-26T02:43:16Z

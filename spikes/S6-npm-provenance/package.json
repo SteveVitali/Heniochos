@@ -1,0 +1,17 @@
+{
+  "name": "@spike/s6-npm-provenance",
+  "private": true,
+  "version": "0.0.0",
+  "description": "S6 throwaway spike: npm registry-signature and provenance-attestation coverage and verification cost for a sample of candidate dependencies and one MCP stdio server package. Installed with --ignore-scripts; no package code is executed.",
+  "dependencies": {
+    "@modelcontextprotocol/client": "2.3.1",
+    "@modelcontextprotocol/server-filesystem": "1.0.0",
+    "@modelcontextprotocol/ext-tasks": "0.2.2",
+    "typebox": "1.4.2",
+    "yaml": "2.9.1",
+    "@cedar-policy/cedar-wasm": "4.13.0",
+    "quickjs-emscripten": "0.32.0",
+    "@anthropic-ai/sandbox-runtime": "0.0.80",
+    "zod": "4.6.7"
+  }
+}
