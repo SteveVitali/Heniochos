@@ -1,0 +1,11 @@
+{
+  "name": "@spike/s4-egress-broker",
+  "version": "0.0.0",
+  "private": true,
+  "description": "THROWAWAY S4 spike: child-process egress broker with placeholder injection under macOS sandbox-exec. node: built-ins only; no dependencies.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=22" },
+  "scripts": { "spike": "node run.mjs --reps 30 --warmup 5" },
+  "dependencies": {}
+}
