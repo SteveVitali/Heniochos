@@ -1,0 +1,198 @@
+[
+  {
+    "timestamp": "2026-10-26T23:11:25Z",
+    "surface": "npm package",
+    "query": "exact package heniochos",
+    "url": "https://registry.npmjs.org/heniochos",
+    "http_status": 404,
+    "results": {
+      "status": "Not Found"
+    },
+    "jurisdiction": "global online namespace",
+    "classes": "not applicable",
+    "limit": "read-only unauthenticated response; no reservation or ownership guarantee; at most 50 search hits"
+  },
+  {
+    "timestamp": "2026-10-26T23:11:25Z",
+    "surface": "npm search",
+    "query": "heniochos",
+    "url": "https://registry.npmjs.org/-/v1/search?text=heniochos&size=50",
+    "http_status": 200,
+    "results": {
+      "total": 0,
+      "names": []
+    },
+    "jurisdiction": "global online namespace",
+    "classes": "not applicable",
+    "limit": "read-only unauthenticated response; no reservation or ownership guarantee; at most 50 search hits"
+  },
+  {
+    "timestamp": "2026-10-26T23:11:26Z",
+    "surface": "GitHub repository name",
+    "query": "heniochos in:name",
+    "url": "https://api.github.com/search/repositories?q=heniochos%20in%3Aname&per_page=50",
+    "http_status": 200,
+    "results": {
+      "total_count": 0,
+      "incomplete_results": false,
+      "items": []
+    },
+    "jurisdiction": "global online namespace",
+    "classes": "not applicable",
+    "limit": "read-only unauthenticated response; no reservation or ownership guarantee; at most 50 search hits"
+  },
+  {
+    "timestamp": "2026-10-26T23:11:26Z",
+    "surface": "npm package",
+    "query": "exact package heniokhos",
+    "url": "https://registry.npmjs.org/heniokhos",
+    "http_status": 404,
+    "results": {
+      "status": "Not Found"
+    },
+    "jurisdiction": "global online namespace",
+    "classes": "not applicable",
+    "limit": "read-only unauthenticated response; no reservation or ownership guarantee; at most 50 search hits"
+  },
+  {
+    "timestamp": "2026-10-26T23:11:26Z",
+    "surface": "npm search",
+    "query": "heniokhos",
+    "url": "https://registry.npmjs.org/-/v1/search?text=heniokhos&size=50",
+    "http_status": 200,
+    "results": {
+      "total": 0,
+      "names": []
+    },
+    "jurisdiction": "global online namespace",
+    "classes": "not applicable",
+    "limit": "read-only unauthenticated response; no reservation or ownership guarantee; at most 50 search hits"
+  },
+  {
+    "timestamp": "2026-10-26T23:11:26Z",
+    "surface": "GitHub repository name",
+    "query": "heniokhos in:name",
+    "url": "https://api.github.com/search/repositories?q=heniokhos%20in%3Aname&per_page=50",
+    "http_status": 200,
+    "results": {
+      "total_count": 6,
+      "incomplete_results": false,
+      "items": [
+        {
+          "full_name": "Heniokhos-Systems/KernRift",
+          "description": null,
+          "url": "https://github.com/Heniokhos-Systems/KernRift"
+        },
+        {
+          "full_name": "Heniokhos-Systems/.github",
+          "description": "Profile README and org-wide config for Rift-Intelligence",
+          "url": "https://github.com/Heniokhos-Systems/.github"
+        },
+        {
+          "full_name": "Heniokhos-Systems/MLRift",
+          "description": null,
+          "url": "https://github.com/Heniokhos-Systems/MLRift"
+        },
+        {
+          "full_name": "Heniokhos-Systems/homebrew-mlrift",
+          "description": null,
+          "url": "https://github.com/Heniokhos-Systems/homebrew-mlrift"
+        },
+        {
+          "full_name": "Heniokhos-Systems/homebrew-kernrift",
+          "description": null,
+          "url": "https://github.com/Heniokhos-Systems/homebrew-kernrift"
+        },
+        {
+          "full_name": "Heniokhos-Systems/KernRift-bootstrap",
+          "description": null,
+          "url": "https://github.com/Heniokhos-Systems/KernRift-bootstrap"
+        }
+      ]
+    },
+    "jurisdiction": "global online namespace",
+    "classes": "not applicable",
+    "limit": "read-only unauthenticated response; no reservation or ownership guarantee; at most 50 search hits"
+  },
+  {
+    "timestamp": "2026-10-26T23:11:27Z",
+    "surface": "npm package",
+    "query": "exact package heniochus",
+    "url": "https://registry.npmjs.org/heniochus",
+    "http_status": 404,
+    "results": {
+      "status": "Not Found"
+    },
+    "jurisdiction": "global online namespace",
+    "classes": "not applicable",
+    "limit": "read-only unauthenticated response; no reservation or ownership guarantee; at most 50 search hits"
+  },
+  {
+    "timestamp": "2026-10-26T23:11:27Z",
+    "surface": "npm search",
+    "query": "heniochus",
+    "url": "https://registry.npmjs.org/-/v1/search?text=heniochus&size=50",
+    "http_status": 200,
+    "results": {
+      "total": 0,
+      "names": []
+    },
+    "jurisdiction": "global online namespace",
+    "classes": "not applicable",
+    "limit": "read-only unauthenticated response; no reservation or ownership guarantee; at most 50 search hits"
+  },
+  {
+    "timestamp": "2026-10-26T23:11:27Z",
+    "surface": "GitHub repository name",
+    "query": "heniochus in:name",
+    "url": "https://api.github.com/search/repositories?q=heniochus%20in%3Aname&per_page=50",
+    "http_status": 200,
+    "results": {
+      "total_count": 0,
+      "incomplete_results": false,
+      "items": []
+    },
+    "jurisdiction": "global online namespace",
+    "classes": "not applicable",
+    "limit": "read-only unauthenticated response; no reservation or ownership guarantee; at most 50 search hits"
+  },
+  {
+    "timestamp": "2026-10-26T23:11:28Z",
+    "surface": "npm package",
+    "query": "@heniochos/sdk",
+    "url": "https://registry.npmjs.org/@heniochos%2Fsdk",
+    "http_status": 404,
+    "results": {
+      "status": "Not Found"
+    },
+    "jurisdiction": "global online namespace",
+    "classes": "not applicable",
+    "limit": "read-only unauthenticated response; no reservation or ownership guarantee; at most 50 search hits"
+  },
+  {
+    "timestamp": "2026-10-26T23:11:28Z",
+    "surface": "npm package",
+    "query": "@heniochos/contracts",
+    "url": "https://registry.npmjs.org/@heniochos%2Fcontracts",
+    "http_status": 404,
+    "results": {
+      "status": "Not Found"
+    },
+    "jurisdiction": "global online namespace",
+    "classes": "not applicable",
+    "limit": "read-only unauthenticated response; no reservation or ownership guarantee; at most 50 search hits"
+  },
+  {
+    "timestamp": "2026-10-26T23:11:28Z",
+    "surface": "GitHub user/org",
+    "query": "heniochos",
+    "url": "https://api.github.com/users/heniochos",
+    "http_status": 404,
+    "results": {
+      "status": "Not Found"
+    },
+    "jurisdiction": "global online namespace",
+    "classes": "not applicable",
+    "limit": "read-only unauthenticated response; no reservation or ownership guarantee; at most 50 search hits"
+  }
+]

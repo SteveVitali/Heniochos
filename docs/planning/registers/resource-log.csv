@@ -177,3 +177,7 @@ U3,elapsed_minutes,30.55,,actual,Worker first heartbeat2026-10-26T22:32:34Z thro
 U3,paid_spend,0,USD,actual,No paid API hosted sandbox model or install legs; STOP-PAID preserved; source metadata fetches only,2026-10-26T23:03:07Z
 U3,inference_usd,,USD,not-measured,Fresh worker GPT-6 Astra/xhigh; no subagents; platform inference not metered; blank unknown never zero,2026-10-26T23:03:07Z
 U3,inference_usd,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from zero paid execution and worker inference row,2026-10-26T23:12:45Z
+L4,elapsed_minutes,31.92,,actual,First required-read heartbeat to proposal freeze; final checks logged separately in WIP,2026-10-26T23:38:16Z
+L4,inference_usd,,USD,not-measured,Native worker and read-only helper inference not metered; no paid provider experiment or service call; STOP-PAID retained,2026-10-26T23:38:16Z
+L4,spike_usd,0,USD,actual,No spike or paid execution performed; read-only source and naming requests only,2026-10-26T23:38:16Z
+L4,inference_usd,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from zero paid execution and worker/helper inference row,2026-10-26T23:50:59Z

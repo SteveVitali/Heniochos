@@ -1,0 +1,75 @@
+Browser tab: 4, Title: "EUIPO - eSearch", URL: "https://euipo.europa.eu/eSearch/#basic/1+1+1+1/100+100+100+100/Heniochus".
+0 AXWebArea EUIPO - eSearch, URL: euipo.europa.eu/eSearch/#basic/1+1+1+1/100+100+100+100/Heniochus
+	1 container
+		57 container login-info
+			58 container
+				59 container p_p_id_com_liferay_site_navigation_language_web_portlet_SiteNavigationLanguagePortlet_INSTANCE_portallanguagemenu6_
+					60 link Description: English, Help: Change language, Value: euipo.europa.eu/eSearch/#
+				61 link Description: A A, Value: euipo.europa.eu/eSearch/#
+			62 link Description: Login, Value: euipo.europa.eu/copla/login?service=https%3A%2F%2Feuipo.europa.eu%2FeSearch%2F%23basic%2F1%2B1%2B1%2B1%2F100%2B100%2B100%2B100%2FHeniochus
+		63 link Description: European Union Intellectual Property Office, Value: euipo.europa.eu/, ID: page-title
+		64 text Protect your intellectual property in the European Union
+		3 container main
+			4 heading eSearch plus The EUIPO’s database access, Value: 1, ID: esearchTitle
+				5 link Description: eSearch plus The EUIPO’s database access, Value: euipo.europa.eu/eSearch/#basic
+			6 container basicPage
+				65 container
+					66 text field (settable) Value: Heniochus, ID: basicSearchSmallInput
+					67 button Search, ID: basicSearchSmallButton
+					68 button 
+						117 text 
+				70 link Description: Advanced search, Value: euipo.europa.eu/eSearch/#advanced/trademarks
+				71 content list
+					72 link Description: Trade marks (0), Value: euipo.europa.eu/eSearch/#basic-tab-trademarks
+					73 link Description: Designs (0), Value: euipo.europa.eu/eSearch/#basic-tab-designs
+					74 link Description: Owners (0), Value: euipo.europa.eu/eSearch/#basic-tab-owners
+					75 link Description: Representatives (0), Value: euipo.europa.eu/eSearch/#basic-tab-representatives
+				118 container
+					119 text No results were found using the criteria introduced. Please try again with different criteria. Additional information can be found in 
+					120 link Description: Help Centre, Value: euipo.europa.eu/the-office/help-centre
+					121 text . In case of problems, please use the form 
+					122 link Description: Contact us, Value: euipo.europa.eu/info/contact-form?selectedGround=09_esearch_case_law
+		76 container p_p_id_footerviewer_WAR_footerviewerportlet_INSTANCE_observatoryfooter_
+			77 container footerWrapper
+				78 link Description: About EUIPO, Value: euipo.europa.eu/the-office/about-us
+				79 text European Union Intellectual Property Office
+				80 link Description: Public procurement, Value: euipo.europa.eu/the-office/about-us/procurement-and-grants
+				81 link Description: Jobs, Value: euipo.europa.eu/the-office/about-us/who-we-are/employer-of-choice
+				82 link Description: Press, Value: euipo.europa.eu/the-office/news-and-events/euipo-for-journalists/press-contacts, ID: 01
+				83 link Description: Transparency portal, Value: euipo.europa.eu/the-office/about-us/who-we-are/transparency-portal
+				84 link Description:  An agency of the European Union , Value: europa.eu/
+				85 link Description:  EU Agencies Network , Value: euagencies.eu/
+				86 link Description: Help & FAQs, Value: euipo.europa.eu/the-office/help-centre
+				87 text Find the answers to all your questions on trade marks, designs and our online services
+				88 link Description: Contact us, Value: euipo.europa.eu/the-office/about-us/who-we-are/contact-us
+				89 text Our Information Centre staff can guide you before and during the application process
+				90 container
+					91 text Avenida de Europa, 4, 03008 Alicante, Spain
+					92 text Information Centre: +34 965139100
+				93 link Description:   Twitter, Value: twitter.com/EU_IPO
+				94 link Description:   LinkedIn, Value: linkedin.com/company/euipo
+				95 link Description:   Facebook, Value: facebook.com/EUIPO.eu
+				96 link Description:   YouTube, Value: youtube.com/euipo
+				97 link Description:   Instagram, Value: instagram.com/euipo
+			98 container
+				99 text © EUIPO 1995- 
+				100 text 2025
+				101 link Description: Data Protection, Value: euipo.europa.eu/info/data-protection
+				102 link Description: Cookies, Value: euipo.europa.eu/info/cookies
+				103 link Description: Legal Notices, Value: euipo.europa.eu/info/legal-notices
+				104 link Description: Transparency portal, Value: euipo.europa.eu/about-us/the-office/who-we-are/transparency-portal
+				105 link Description: Request administrative documents, Value: euipo.europa.eu/info/public-register
+				106 link Description: Forms and Filings, Value: euipo.europa.eu/online-services
+			107 container
+				108 text Translated from English into the other languages of EU by the 
+				109 link Description: Translation Centre for the Bodies of EU, Value: cdt.europa.eu/
+				110 link Description: EUIPO Language policy, Value: euipo.europa.eu/info/language-policy
+			111 container
+				112 text This site uses cookies to offer you a better browsing experience, including for anonymized analytics. Find out more on how we use 
+				113 link Description: Cookies, Value: euipo.europa.eu/info/cookies
+				114 text .
+				115 text Accept all cookies
+				116 text No thanks, only essential cookies
+		56 button Choose Files
+
+The focused UI element is 67 button Search, ID: basicSearchSmallButton
