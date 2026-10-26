@@ -445,6 +445,10 @@ Pending (proposed by P8, open question 2; added 2026-10-21T15:51:35Z). CONVENTIO
 - **Interpretation.** No build-round budget is approved now. The specification records E2's experiment designs and cost estimates; X4, when it plans the live-verified core and the C1 rounds, presents the budget question again with its plan. The Q-17 research cap is unchanged and nothing in this program spends against the estimate.
 - **Consequences.** X4 owns a follow-up budget question; E2's obligation designs stay open under their owners.
 
+## Q-51 — A second remote-sandbox account and a local microVM runtime (from S2)
+
+Pending. Proposed by S2 (`docs/design/S2_remote_sandbox_manifest.md`, Open questions, proposed §Q row), presented at the S2 checkpoint on 2026-10-26. Question: open one more remote-sandbox free-tier account (Modal, Vercel or Daytona) and allow installing a local microVM runtime (microsandbox or Docker `sbx`) on this host for the C1 conformance legs? Options as proposed: (a) no, keep OBS-S2-001 and OBS-S2-004 as obligations until X4 plans the C1 rounds; (b) one account now; (c) an account and the local runtime now. S2 recommends (a): E2B covers the C1 remote path and nothing in the specification blocks on a second backend; the acceptance spot-check confirmed that no C0 requirement needs either. A new account needs operator approval under Q-17. No answer is pre-filled.
+
 ## Scope-exclusion contract
 
 No exclusion is authorized. Mechanics: meta-plan §9.5.
