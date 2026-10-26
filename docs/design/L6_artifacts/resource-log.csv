@@ -1,0 +1,4 @@
+unit_id,category,amount,currency,measure_kind,source,recorded_at
+L6,elapsed_minutes,26.40,minutes,actual,WIP first heartbeat through final register refresh; reading design and validation; not a performance measurement,2026-10-26T22:14:13Z
+L6,paid_spike_spend,0,USD,actual,No paid provider calls or purchases; STOP-PAID remained active; model orchestration cost not measured,2026-10-26T22:14:13Z
+L6,inference_usd,,USD,not-measured,Native GPT-6 Astra xhigh worker inference billing unavailable; distinct from zero paid provider calls,2026-10-26T22:14:13Z

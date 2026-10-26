@@ -163,3 +163,7 @@ T3,inference_usd,0.0000950222,USD,actual,RESERVE; OpenRouter deepseek/deepseek-v
 T3,inference_usd,,USD,not-measured,Native GPT-6 Astra/xhigh T3 worker inference unmeasured; excluded from54-call subtotal; never zero,2026-10-26T21:50:42Z
 T3,elapsed_minutes,35.400,,actual,T3 first heartbeat through final validation 2026-10-26T21:53:04Z; reading writing instrument review and measurement; no performance claim,2026-10-26T21:53:04Z
 T3,native_reviewer_inference_cost,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from zero provider calls,2026-10-26T22:05:23Z
+L6,elapsed_minutes,26.40,minutes,actual,WIP first heartbeat through final register refresh; reading design and validation; not a performance measurement,2026-10-26T22:14:13Z
+L6,paid_spike_spend,0,USD,actual,No paid provider calls or purchases; STOP-PAID remained active; model orchestration cost not measured,2026-10-26T22:14:13Z
+L6,inference_usd,,USD,not-measured,Native GPT-6 Astra xhigh worker inference billing unavailable; distinct from zero paid provider calls,2026-10-26T22:14:13Z
+L6,inference_usd,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from zero provider calls and worker inference row,2026-10-26T22:24:53Z
