@@ -1,0 +1,24 @@
+# delta-check at 2026-10-26T20:59:47Z against docs/research/A2_artifacts/repo-pins.csv
+repo	pin	status	deltas
+agentclientprotocol/agent-client-protocol	e2d83349bc9e	spec-pin	AHEAD 80
+
+# standards probes
+MCP releases (newest 3)	2026-07-28@2026-07-28, 2026-07-28-RC@2026-05-29(pre), 2025-11-25@2025-11-25
+MCP schema/draft last commit	271ecc9accaf 2026-07-28T16:42:34Z
+ACP releases (newest 3)	v1.12.0, schema-v1.26.0, schema-v2.0.0-alpha.9(pre)
+ACP non-alpha v2 schema tags	none
+AG-UI spec dirs	1.0, draft, generator, harness, tools
+AG-UI spec/1.0 last commit	751904a1022f 2026-09-17T17:04:47Z
+OTel GenAI releases	none
+OTel GenAI docs/gen-ai last commit	760c1da52f3a 2026-10-26T19:11:24Z
+Agent Skills docs/specification.mdx last commit	217be548739f 2026-08-04T22:52:17Z
+AGENTS.md repo last commit	d001185d792e 2026-09-10T18:46:16Z
+A2A releases (newest 3)	v1.0.1, v1.0.0, v0.3.0
+A2A specification/ last commit	cfc9d34bc41e 2026-07-21T16:48:19Z
+Open Agent Spec latest release	agent-spec-26.3.1
+npm @modelcontextprotocol/sdk latest	1.32.2
+npm @modelcontextprotocol/core latest	2.4.0
+npm @agentclientprotocol/sdk latest	2.0.2
+npm @ag-ui/core latest	1.0.3
+npm @a2a-js/sdk latest	1.3.0
+npm @opentelemetry/semantic-conventions latest	1.43.0

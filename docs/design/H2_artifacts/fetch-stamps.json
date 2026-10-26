@@ -1,0 +1,26 @@
+[
+  {
+    "name": "python-acp",
+    "url": "https://files.pythonhosted.org/packages/eb/13/3b893421369767e7043cc115d6ef0df417c298b84563be3a12df0416158d/agent_client_protocol-0.9.0.tar.gz",
+    "retrieved": "2026-10-26T21:11:09Z",
+    "sha256": "f744c48ab9af0f0b4452e5ab5498d61bcab97c26dbe7d6feec5fd36de49be30b"
+  },
+  {
+    "name": "python-a2a",
+    "url": "https://files.pythonhosted.org/packages/32/13/b00cf93d0cb46010d2ea0e3132c33212bd27e44f775c98ee84ca1ba6382f/a2a_sdk-1.2.1.tar.gz",
+    "retrieved": "2026-10-26T21:11:09Z",
+    "sha256": "05231ade9e05989a344414474440bf2ab04950312ded5519cf779fea1fb918d6"
+  },
+  {
+    "name": "a2a-spec",
+    "url": "https://raw.githubusercontent.com/a2aproject/A2A/3303592588e388e62e0f69f701af531d2f4e3991/docs/specification.md",
+    "retrieved": "2026-10-26T21:11:09Z",
+    "sha256": "627ccfe6ffb1be2c56811c3dcc18780deb419f41cdc98248095c939b2d9dc9cb"
+  },
+  {
+    "name": "a2a-proto",
+    "url": "https://raw.githubusercontent.com/a2aproject/A2A/3303592588e388e62e0f69f701af531d2f4e3991/specification/a2a.proto",
+    "retrieved": "2026-10-26T21:11:10Z",
+    "sha256": "e195bf96ab630c69797851970203e1b2b6b19528f2e9803b7d904b91a5104016"
+  }
+]

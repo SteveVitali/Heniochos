@@ -14,7 +14,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        K5
-lastCompleted:   L7
+lastCompleted:   H2
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -23,12 +23,12 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-26T21:36:23Z
+updatedAt:       2026-10-26T21:45:07Z
 ```
 
 Wave 0 (A1–A4) is closed. Wave 1 is closed except the completion unit S1r1. Wave 2 is closed: P12 accepted and **G1 (Q-21) decided on 2026-10-21**. Wave 3 is open: K1, K7, K4, R2, H1, K3, K2, S3, R3, E2, U1 and T1 are accepted (2026-10-22 to 2026-10-23); their cross-note conflicts are recorded as findings routed to X1, X3, U1, S7 and W1 (notably FND-K2-022 on the mediation vocabulary and FND-R3-020 on effects against authority). The program paused for the move back to a local machine, resumed there on 2026-10-23, and paused again at the operator's request after two more acceptances, with no live worker, before a move to a fresh Devin Desktop session; it resumed there on 2026-10-26. In that session U4, S6, S4, W1, R4, S2, I1, R6 and E3 were accepted (each with an independent read-only spot-check, 0 FAIL, no repair unit; their design gaps and cross-note conflicts are routed as findings, chiefly to X1, X3, L7 and S7). On 2026-10-26 both live workers, L3 and L5, stopped when the session's usage quota ran out; their dispatch rows are abandoned and their ledger rows stay in-progress, so the next session first re-dispatches both as recoveries of the same units with the same REQ blocks. The program then paused at the operator's request for a move to a fresh Codex session; the hand-off record is `docs/planning/reviews/2026-10-26_codex_handoff.md`. Work runs as rolling pairs (Q-18 addendum: at most 2 live workers, spot-checks in a freed slot). `plan.mjs ready` lists the current dispatch set; `nextUnit` names the lowest-id ready unit for single-unit drivers.
 
-Codex resumed with verified full access on 2026-10-26. Both recovery units, L3 and L5, are now accepted after fresh independent reviews with no FAIL; U2 and R5 are now accepted after independent reviews with no FAIL. W2 and T2 are now accepted after independent reviews with no FAIL; The approval and verification design pair is accepted after independent reviews with no FAIL; the hosted-protocol unit remains in progress. Docker work is held after a later daemon HTTP500; captured spike cleanup completed before that error.
+Codex resumed with verified full access on 2026-10-26. Both recovery units, L3 and L5, are now accepted after fresh independent reviews with no FAIL; U2 and R5 are now accepted after independent reviews with no FAIL. W2 and T2 are now accepted after independent reviews with no FAIL; The approval and verification design pair is accepted after independent reviews with no FAIL; the hosted-protocol design is now accepted after independent review with no FAIL, and the accounting unit remains in progress. Docker work is held after a later daemon HTTP500; captured spike cleanup completed before that error.
 
 **Q-33 status.** The P1–P6 completeness check is done; its record is `docs/planning/reviews/Q33_completeness_check.md`. Its completion units P1r1 and P4r1 are accepted.
 
@@ -132,7 +132,7 @@ Codex resumed with verified full access on 2026-10-26. Both recovery units, L3 a
 | id | item | owner | status | evidence |
 |---|---|---|---|---|
 | H1 | Participant ABI and adapters (Claude Agent SDK, Codex app-server, ACP v2) | A | done | docs/design/H1_participant_abi.md |
-| H2 | Being hosted: ACP agent, MCP server and editor integration | A | in-progress | |
+| H2 | Being hosted: ACP agent, MCP server and editor integration | A | done | docs/design/H2_being_hosted.md |
 | H3 | Participant governance: sandboxing, policy and telemetry for black boxes | A | open | |
 
 ## T. Observability
@@ -458,3 +458,5 @@ Codex resumed with verified full access on 2026-10-26. Both recovery units, L3 a
 - 2026-10-26T21:17:41Z — verified and launched native worker **T3**, session 01a17a13-4194-74f0-b8d3-55b9f762f57e, in a fresh context on gpt-6-astra xhigh with full access and approval never. Runtime metadata checked; coordinator retains shared-state ownership, at most two live unit workers, paid-plan veto and Docker hold. Hosted-protocol work continues in the other slot; no new operator question or spend. nextUnit K5.
 
 - 2026-10-26T21:36:23Z — coordinator approved a T3 reserve draw up to USD 0.10 under the operator-authorized research policy, after concrete instrument and current primary-price review, eleven offline guard cases and a fresh budget preflight (exit 0: planned cumulative USD 0.7970; reserve USD 58.8935, floor USD 40). Operator notified before execution. Exact reviewed instrument SHA256 9b37ec7a1931ab99fe981672b80a53b3d039a3a7779daf7fae25da555a99d769; three fixed cheapest-model routes, at most 18 calls each and 54 total, 256 output tokens, 2048 whole-request bytes, one sequential launch per route, USD 0.025 per-leg envelope, no retries or substitutions. Each leg requires an immediate successful budget preflight; unknown charges retain reservations, provider/error/tier/usage anomalies stop, and paid veto returns afterward. This is authorization only, not incurred-spend or live-evidence acceptance. Docker hold and own-path restrictions remain. No new operator question; nextUnit K5.
+
+- 2026-10-26T21:45:07Z — accepted **H2** (docs/design/H2_being_hosted.md; 50 requirements, REQ-HST-200–249). Contract met: public-only ACP editor adapter, separate delegated MCP control and inspection, and optional authenticated A2A facade, with version and feature gates, durable receipts, approval issuance and recipient-bound disclosure. All35 inherited claims and12 observation questions/evidence/readout gates/blocks and prior landings retained. Three mandatory static package/handler readings satisfied; nine inherited and three new execution obligations remain open. Exact admitted no-model probes retain four final conditions, seven matching script/lock/raw hashes and125installed package identities older than seven days; zero prompts/authentication/provider calls, actual network denial, empty-history/fork/authentication limitations explicit. Independent fresh native read-only reviewer 01a17a25-de51-7e60-bf42-3f47f33ceb0b on verified gpt-6-astra xhigh full access: 6 PASS / 3 PARTIAL / 0 FAIL, no repair unit. FND-H2-012 records review; FND-H2-013 qualifies revision-specific auth/login/auth/logout and required v2 session methods, with OBS-H2-001 extended for peer fixtures and profile refusal. Checks:46 pinned citations/0 FAIL, CSV/landings/structure/range pass, inherited fields exact, full confidentiality clean and secrets0. Merged18sources,46worker findings plus2coordinator rows,15worker observations plus1qualification and5resource rows. No product implementation, full interoperability or security-enforcement pass claimed. Unit provider spend USD0; native inference unmetered; separately approved accounting readout remains pending acceptance. No new operator question; nextUnit K5.

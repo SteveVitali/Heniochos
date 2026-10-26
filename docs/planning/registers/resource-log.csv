@@ -152,3 +152,8 @@ S7,elapsed_minutes,27.63,,actual,S7 wall-clock from first heartbeat through fina
 S7,native_inference_cost,,USD,not-measured,Codex native worker and read-only helper/reviewer inference billing unavailable; zero provider diagnostic is not zero native inference,2026-10-26T20:54:49Z
 L7,paid-api,0,USD,measured,No paid/model/hosted service calls executed by this unit; design and local documentation checks only,2026-10-26T20:52:58Z
 L7,session-inference,,USD,not-measured,Native design-worker inference is not metered in this session,2026-10-26T20:52:58Z
+H2,inference_usd,,USD,not-measured,Native Astra worker and read-only helper inference billing unavailable; blank is unknown never zero; no provider inference calls,2026-10-26T21:31:42Z
+H2,provider_calls,0,calls,actual,STOP-PAID active; no model prompts or authentication requests; no-model child network denied,2026-10-26T21:31:42Z
+H2,provider_spend_usd,0,USD,actual,Zero provider calls in this unit; excludes unmeasured native agent inference,2026-10-26T21:31:42Z
+H2,elapsed_minutes,33.98,minutes,actual,From first required-read heartbeat through CSV draft; excludes later final checks; not a performance measurement,2026-10-26T21:31:42Z
+H2,native_reviewer_inference_cost,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from zero provider calls,2026-10-26T21:45:07Z
