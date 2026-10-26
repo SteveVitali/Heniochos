@@ -1,0 +1,47 @@
+{
+  "retained_at": "2026-10-26T22:04:04Z",
+  "retained_by": "coordinator acceptance addendum; frozen worker note and measurement sheet unchanged",
+  "source": "original T3 native worker session tool call/output records",
+  "records": [
+    {
+      "leg": "anthropic",
+      "native_call_id": "call_72cb91ba055d4eeba9b58b0d6896c64a",
+      "command_started_at": "2026-10-26T21:37:35.816Z",
+      "output_captured_at": "2026-10-26T21:37:36.986Z",
+      "command": "node docs/planning/tools/budget-status.mjs --plan T3=0.10",
+      "record_kind": "original native tool output before launch progress",
+      "original_output": "bucket\tallocation_usd\tspent_usd(actual+estimate)\tremaining_usd\tnot_measured_rows\nK4\t10\t0.0265\t9.9735\t1\nS1r1\t1\t0.0000\t1.0000\t0\nS2\t15\t0.0130\t14.9870\t1\nH1\t25\t0.2418\t24.7582\t0\nE3\t40\t0.4092\t39.5908\t1\nRESERVE\t59\t0.1065\t58.8935\t43\nTOTAL\tcap 150\t0.7970\t149.2030\tunallocated reserve 59 (floor 40; 58.8935 left)\t(includes --plan preview)\n",
+      "separate_preflight_exit_field": "not emitted separately in combined shell session",
+      "qualification": "The table satisfies the checked budget-status.mjs success predicates. OpenAI and OpenRouter used set -e; the first leg did not. No separate preflight exit code is fabricated."
+    },
+    {
+      "leg": "openai",
+      "native_call_id": "call_a3f093ad61ee43ba9276f9bf996ad936",
+      "command_started_at": "2026-10-26T21:39:01.138Z",
+      "output_captured_at": "2026-10-26T21:39:02.300Z",
+      "command": "node docs/planning/tools/budget-status.mjs --plan T3=0.10",
+      "record_kind": "original native tool output before launch progress",
+      "original_output": "bucket\tallocation_usd\tspent_usd(actual+estimate)\tremaining_usd\tnot_measured_rows\nK4\t10\t0.0265\t9.9735\t1\nS1r1\t1\t0.0000\t1.0000\t0\nS2\t15\t0.0130\t14.9870\t1\nH1\t25\t0.2418\t24.7582\t0\nE3\t40\t0.4092\t39.5908\t1\nRESERVE\t59\t0.1065\t58.8935\t43\nTOTAL\tcap 150\t0.7970\t149.2030\tunallocated reserve 59 (floor 40; 58.8935 left)\t(includes --plan preview)\n",
+      "separate_preflight_exit_field": "not emitted separately in combined shell session",
+      "qualification": "The table satisfies the checked budget-status.mjs success predicates. OpenAI and OpenRouter used set -e; the first leg did not. No separate preflight exit code is fabricated."
+    },
+    {
+      "leg": "openrouter",
+      "native_call_id": "call_32d557f4294c47eb8104180fe8d3a841",
+      "command_started_at": "2026-10-26T21:42:16.414Z",
+      "output_captured_at": "2026-10-26T21:42:18.055Z",
+      "command": "node docs/planning/tools/budget-status.mjs --plan T3=0.10",
+      "record_kind": "original native tool output before launch progress",
+      "original_output": "bucket\tallocation_usd\tspent_usd(actual+estimate)\tremaining_usd\tnot_measured_rows\nK4\t10\t0.0265\t9.9735\t1\nS1r1\t1\t0.0000\t1.0000\t0\nS2\t15\t0.0130\t14.9870\t1\nH1\t25\t0.2418\t24.7582\t0\nE3\t40\t0.4092\t39.5908\t1\nRESERVE\t59\t0.1065\t58.8935\t43\nTOTAL\tcap 150\t0.7970\t149.2030\tunallocated reserve 59 (floor 40; 58.8935 left)\t(includes --plan preview)\n",
+      "separate_preflight_exit_field": "not emitted separately in combined shell session",
+      "qualification": "The table satisfies the checked budget-status.mjs success predicates. OpenAI and OpenRouter used set -e; the first leg did not. No separate preflight exit code is fabricated."
+    }
+  ],
+  "protocol_metadata_addendum": {
+    "anthropic_api_revision": "2023-06-01",
+    "evidence": "approved run.mjs line47",
+    "approved_run_sha256": "9b37ec7a1931ab99fe981672b80a53b3d039a3a7779daf7fae25da555a99d769",
+    "scope": "Configured request header in approved instrument; not a separately echoed provider response field"
+  },
+  "budget_qualification": "These repeated previews reserve the whole USD0.10 envelope, not three extra draws. Original registered total excludes all not-yet-accepted T3 calls; whole-run envelope covers those calls. Preview is not actual spend."
+}

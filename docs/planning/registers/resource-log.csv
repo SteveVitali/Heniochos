@@ -157,3 +157,9 @@ H2,provider_calls,0,calls,actual,STOP-PAID active; no model prompts or authentic
 H2,provider_spend_usd,0,USD,actual,Zero provider calls in this unit; excludes unmeasured native agent inference,2026-10-26T21:31:42Z
 H2,elapsed_minutes,33.98,minutes,actual,From first required-read heartbeat through CSV draft; excludes later final checks; not a performance measurement,2026-10-26T21:31:42Z
 H2,native_reviewer_inference_cost,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from zero provider calls,2026-10-26T21:45:07Z
+T3,inference_usd,0.0010537,USD,estimate,RESERVE; Anthropic claude-haiku-5-5;18 calls;4647input/1178output; reported tokens x small-prompt standard list price; T3_artifacts/spike-estimator-probe.md; not invoice,2026-10-26T21:50:42Z
+T3,inference_usd,0.00029970,USD,estimate,RESERVE; OpenAI gpt-5-nano-2025-08-07;18 calls;3258input/342output; default tier reported tokens x list price; T3_artifacts/spike-estimator-probe.md; not invoice,2026-10-26T21:50:42Z
+T3,inference_usd,0.0000950222,USD,actual,RESERVE; OpenRouter deepseek/deepseek-v4-flash GMICloud;18 calls;2889input incl2396cached/36output; provider-reported per-response cost equals list-price estimate; not invoice; counted once,2026-10-26T21:50:42Z
+T3,inference_usd,,USD,not-measured,Native GPT-6 Astra/xhigh T3 worker inference unmeasured; excluded from54-call subtotal; never zero,2026-10-26T21:50:42Z
+T3,elapsed_minutes,35.400,,actual,T3 first heartbeat through final validation 2026-10-26T21:53:04Z; reading writing instrument review and measurement; no performance claim,2026-10-26T21:53:04Z
+T3,native_reviewer_inference_cost,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from zero provider calls,2026-10-26T22:05:23Z
