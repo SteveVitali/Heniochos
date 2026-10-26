@@ -1,0 +1,26 @@
+{
+  "comment": "THROWAWAY I1 spike inputs. Every number is a declared assumption, not a measurement of any agent.",
+  "seed": 20261026,
+  "reps": 2000,
+  "permutations": 999,
+  "alpha": 0.05,
+  "model": {
+    "baselineLogit": 0.0,
+    "sigmaCase": 1.5,
+    "sigmaInt": 0.5,
+    "notScorableRate": 0.05
+  },
+  "candidates": 10,
+  "dev": { "cases": 60, "K": 2 },
+  "devConfirm": { "cases": 60, "K": 3 },
+  "holdout": { "cases": 100, "K": 3 },
+  "holdoutK1": { "cases": 100, "K": 1 },
+  "naive": { "cases": 60, "K": 1 },
+  "effects": {
+    "improvementDelta": 0.10,
+    "harmDelta": -0.05,
+    "overfitDevLogit": 1.5,
+    "overfitDevShare": 0.5
+  },
+  "scenarios": ["null", "improvement", "overfit", "harm"]
+}
