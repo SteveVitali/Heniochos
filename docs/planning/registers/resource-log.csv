@@ -131,3 +131,5 @@ E3,inference_usd,0.252493,USD,estimate,"spike harbor-trials mid-tier cell (L6, 3
 E3,inference_usd,0.027364,USD,estimate,"spike harbor-trials mini-swe-agent 2.4.6 control arm (L3, debug, gate test); litellm 1.106.0; Anthropic claude-haiku-5-5; 43 calls; in 110 cache-write 44307 cache-read 150377 out 40622; participant-reported equal; pricing page as above",2026-10-26T05:55:11Z
 E3,elapsed_minutes,75,,actual,"E3 worker session 2026-10-26T05:03:31Z to 2026-10-26T06:19:13Z per docs/planning/work/E3/progress.md: accepted-note reads 5, source reads 14, spike build and runs 33 (88 trials plus 2 superseded), sheet and note writing and checks remainder; no subagents",2026-10-26T06:19:13Z
 E3,inference_usd,,USD,not-measured,"E3 worker session (Claude Opus 5.5 XHigh) host inference not metered; spike model calls are logged in the five rows above; blank is unknown never zero",2026-10-26T06:19:13Z
+L5,inference_usd,0,USD,actual,Local-only design and fixture; no paid model/provider/cloud calls; STOP-PAID honored,2026-10-26T18:28:53Z
+L5,elapsed_minutes,29.60,,actual,Recovery from first logged required read through final validation preparation,2026-10-26T18:32:44Z

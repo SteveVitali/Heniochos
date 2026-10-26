@@ -524,3 +524,7 @@ L1,elapsed_minutes,50,,actual,"Both L1 worker windows: first worker 2026-10-21T2
 L1,inference_usd,,USD,not-measured,"Model usage of both L1 worker contexts is not metered in this session; blank is unknown, never zero",2026-10-22T02:25:18Z
 L1,other_usd,0,USD,actual,"L1 spike runtime-toolchain: local only (macOS host); official runtime archives, npm packages and host toolchains; no paid calls or services; cost 0 local",2026-10-21T22:19:27Z
 ```
+
+## Addendum 2026-10-26 — Reading the macOS FULL measurements
+
+Recorded 2026-10-26T18:47:50Z by the coordinator. F3 and the original measurement sheet remain unchanged. F3 already states that its macOS FULL arm did not enable `fullfsync`; its throughput is therefore not a measured power-loss-durable commit rate and cannot establish the durable append target. The accepted ledger note, `docs/design/R2_ledger_design.md` F3/F21 and REQ-RUN-205, requires WAL/FULL plus macOS `fullfsync=ON` for the host-durable profile; the deployment note, `docs/design/L5_deployment_topologies.md` §4.1, adds effective-setting readback. Their requirements are design and prior-program evidence, not a new measurement. The macOS cost and target remain open under OBS-R2-002 and L7. This discharges only the coordinator annotation in FND-R2-003.

@@ -1,0 +1,1 @@
+{"name":"@spike/l5-blob-threshold","version":"0.0.0","private":true,"type":"module","description":"THROWAWAY L5 local blob threshold measurement; never product code","dependencies":{"pg":"8.16.3","s3rver":"3.7.1"}}
