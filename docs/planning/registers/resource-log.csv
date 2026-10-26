@@ -136,3 +136,5 @@ L5,elapsed_minutes,29.60,,actual,Recovery from first logged required read throug
 L3,spike_spend,0,USD,observed,Local synthetic fixtures and public source/package reads only; STOP-PAID,2026-10-26T18:40:39Z
 L3,elapsed_minutes,37.65,minutes,observed,Recovery first-read heartbeat to register synthesis; excludes interrupted prior attempt,2026-10-26T18:40:39Z
 L3,inference_cost,not measured,USD,not measured,Native design and read-only helper context; no paid spike inference calls,2026-10-26T18:40:39Z
+U2,elapsed_minutes,35.68,,actual,date -u first read heartbeat to final review preparation; local elapsed not CPU time,2026-10-26T19:26:02Z
+U2,paid_spend,0,USD,actual,No paid/model/hosted execution legs; STOP-PAID present; static read/design/check work only,2026-10-26T19:26:02Z

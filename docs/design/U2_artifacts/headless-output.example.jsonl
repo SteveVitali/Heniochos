@@ -1,0 +1,2 @@
+{"schema":"heniochos/cli-output@1","kind":"receipt","outputSeq":1,"operationId":"op-example","status":"accepted","runId":"run-example"}
+{"schema":"heniochos/cli-output@1","kind":"result","outputSeq":2,"runId":"run-example","operation":{"status":"accepted"},"observed":"completed","terminal":{"kind":"completed","reason":"submitted","cause":"subject","verification":{"required":true,"status":"passed"}},"verification":{"required":true,"status":"passed"},"content":[],"outputComplete":true,"exitCode":0}
