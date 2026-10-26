@@ -1,0 +1,10 @@
+{
+  "name": "@spike/s2-e2b-lifecycle",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "THROWAWAY S2 spike: E2B create, exec, write log, pause/resume, snapshot, fence, egress and host relay probes",
+  "dependencies": {
+    "e2b": "2.56.0"
+  }
+}

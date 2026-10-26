@@ -113,3 +113,9 @@ S4,elapsed_minutes,49,,actual,"S4 worker wall clock from the first heartbeat (20
 S4,inference_usd,,USD,not-measured,"No model or provider call in S4: the spike used a local mock upstream only; S4 has no paid allocation (Q-17)",2026-10-26T03:38:42Z
 R4,elapsed_minutes,48,,actual,"R4 worker wall clock from brief read 2026-10-26T03:47:11Z to closing checks 2026-10-26T04:34:57Z per docs/planning/work/R4/progress.md; spike build and measured run 48 s (2026-10-26T04:05:55Z-04:06:43Z); static reading of 17 accepted notes and three pinned repos; no web fetches; no subagents",2026-10-26T04:34:57Z
 R4,inference_usd,,USD,not-measured,"R4 worker session; no paid API calls; the spike is local and model-free; host inference not metered; blank is unknown never zero",2026-10-26T04:34:57Z
+S2,sandbox_usd,0.006295,USD,estimate,"E2B sandboxes (base, 2 vCPU 512 MiB) invocation 1: 9 sandboxes 208.1 sandbox-s at $0.000014/vCPU-s + $0.0000045/GiB-s (https://e2b.dev/pricing retrieved 2026-10-26T04:00:16Z); free-tier credit; cash 0",2026-10-26T04:09:04Z
+S2,sandbox_usd,0.006142,USD,estimate,"E2B sandboxes invocation 2: 12 sandboxes 203.0 sandbox-s at list price (same page); free-tier credit; cash 0",2026-10-26T04:13:39Z
+S2,sandbox_usd,0.000219,USD,estimate,"E2B sandboxes invocation 3 (egress only): 3 sandboxes 7.2 sandbox-s at list price (same page); free-tier credit; cash 0",2026-10-26T04:14:44Z
+S2,sandbox_usd,0.000368,USD,estimate,"E2B sandboxes invocation 4 (egress only): 3 sandboxes 12.2 sandbox-s at list price (same page); free-tier credit; cash 0",2026-10-26T04:15:17Z
+S2,elapsed_minutes,50,,actual,"S2 worker session 2026-10-26T03:55:06Z to the final check (WIP heartbeats), including the E2B spike (04:04:50Z-04:15:28Z)",2026-10-26T04:44:54Z
+S2,inference_usd,,USD,not-measured,"S2 worker session; no paid model calls; host inference not metered; blank is unknown never zero",2026-10-26T04:44:54Z
