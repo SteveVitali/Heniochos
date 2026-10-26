@@ -1,0 +1,14 @@
+{
+  "name": "@spike/l3-shell-parser",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "THROWAWAY L3 spike (OBS-S3-002): shell parser decomposition comparison",
+  "dependencies": {
+    "web-tree-sitter": "0.27.1",
+    "tree-sitter-bash": "0.25.1",
+    "unbash": "6.0.0",
+    "sh-syntax": "0.7.0",
+    "shell-quote": "1.12.0"
+  }
+}

@@ -1,0 +1,8 @@
+[
+ {"id":"ordinary","schema":{"type":"object","properties":{"name":{"type":"string"}},"required":["name"],"additionalProperties":false},"good":{"name":"ok"},"bad":{"name":3}},
+ {"id":"code-property","schema":{"type":"object","properties":{"x\"];globalThis.__L3_SENTINEL=1;//":{"type":"string"}},"required":["x\"];globalThis.__L3_SENTINEL=1;//"],"additionalProperties":false},"good":{"x\"];globalThis.__L3_SENTINEL=1;//":"ok"},"bad":{"x\"];globalThis.__L3_SENTINEL=1;//":3}},
+ {"id":"code-pattern","schema":{"type":"string","pattern":"^x\\);globalThis\\.__L3_SENTINEL=1;//$"},"good":"x);globalThis.__L3_SENTINEL=1;//","bad":"ordinary"},
+ {"id":"code-pattern-property","schema":{"type":"object","patternProperties":{"^x\\);globalThis\\.__L3_SENTINEL=1;//$":{"type":"number"}},"additionalProperties":false},"good":{"x);globalThis.__L3_SENTINEL=1;//":4},"bad":{"x);globalThis.__L3_SENTINEL=1;//":"bad"}},
+ {"id":"prototype-key","schema":{"type":"object","properties":{"__proto__":{"type":"string"}},"required":["__proto__"]},"good":{"__proto__":"ok"},"bad":{"__proto__":3}},
+ {"id":"local-ref","schema":{"$defs":{"v":{"type":"string"}},"$ref":"#/$defs/v"},"good":"ok","bad":3}
+]

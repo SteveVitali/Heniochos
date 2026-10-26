@@ -133,3 +133,6 @@ E3,elapsed_minutes,75,,actual,"E3 worker session 2026-10-26T05:03:31Z to 2026-10
 E3,inference_usd,,USD,not-measured,"E3 worker session (Claude Opus 5.5 XHigh) host inference not metered; spike model calls are logged in the five rows above; blank is unknown never zero",2026-10-26T06:19:13Z
 L5,inference_usd,0,USD,actual,Local-only design and fixture; no paid model/provider/cloud calls; STOP-PAID honored,2026-10-26T18:28:53Z
 L5,elapsed_minutes,29.60,,actual,Recovery from first logged required read through final validation preparation,2026-10-26T18:32:44Z
+L3,spike_spend,0,USD,observed,Local synthetic fixtures and public source/package reads only; STOP-PAID,2026-10-26T18:40:39Z
+L3,elapsed_minutes,37.65,minutes,observed,Recovery first-read heartbeat to register synthesis; excludes interrupted prior attempt,2026-10-26T18:40:39Z
+L3,inference_cost,not measured,USD,not measured,Native design and read-only helper context; no paid spike inference calls,2026-10-26T18:40:39Z
