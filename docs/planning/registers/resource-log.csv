@@ -138,3 +138,6 @@ L3,elapsed_minutes,37.65,minutes,observed,Recovery first-read heartbeat to regis
 L3,inference_cost,not measured,USD,not measured,Native design and read-only helper context; no paid spike inference calls,2026-10-26T18:40:39Z
 U2,elapsed_minutes,35.68,,actual,date -u first read heartbeat to final review preparation; local elapsed not CPU time,2026-10-26T19:26:02Z
 U2,paid_spend,0,USD,actual,No paid/model/hosted execution legs; STOP-PAID present; static read/design/check work only,2026-10-26T19:26:02Z
+R5,elapsed_minutes,34.18,,actual,Worker first-read heartbeat through final validation preparation; exact start 2026-10-26T18:56:23Z; source reads and incremental writing in docs/planning/work/R5/progress.md; no subagents,2026-10-26T19:30:34Z
+R5,spike_spend,0,USD,actual,"No spike, paid provider, hosted service, live scheduler or webhook call; STOP-PAID honored",2026-10-26T19:30:34Z
+R5,inference_usd,,USD,not-measured,"Native GPT-6 Astra xhigh worker inference not metered; no paid API inference calls; blank is unknown, never zero",2026-10-26T19:30:34Z
