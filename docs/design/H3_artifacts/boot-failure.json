@@ -1,0 +1,20 @@
+{
+  "recordedAt": "2026-10-26T22:39:41Z",
+  "command": "python3 spikes/H3-qwen-admission/boot-gate.py --coordinator-reviewed",
+  "executions": 1,
+  "shellExitCode": 1,
+  "wrapperOutput": {
+    "status": "refused",
+    "class": "PermissionError",
+    "action": "stop; no automatic retry, writable fallback or dependency fetch"
+  },
+  "filesObserved": {
+    "readonly-home": true,
+    "readonly-workspace": true,
+    "readonly-boot.sb": true,
+    "readonly-boot-receipt.json": false
+  },
+  "scope": "no successful import/help or actual-daemon claim; no child census recorded; exact failed stage unlocalized",
+  "paidProviderCalls": 0,
+  "retry": "not authorized or attempted"
+}

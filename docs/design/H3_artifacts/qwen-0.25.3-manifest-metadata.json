@@ -1,0 +1,45 @@
+{
+  "name": "@qwen-code/qwen-code",
+  "version": "0.25.3",
+  "bin": {
+    "qwen": "cli-entry.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {},
+  "optionalDependencies": {
+    "sharp": "0.35.4",
+    "@lydell/node-pty": "1.2.0-beta.10",
+    "@teddyzhu/clipboard": "0.0.5",
+    "@qwen-code/audio-capture": "0.25.3",
+    "@lydell/node-pty-linux-x64": "1.2.0-beta.10",
+    "@lydell/node-pty-win32-x64": "1.2.0-beta.10",
+    "@lydell/node-pty-darwin-x64": "1.2.0-beta.10",
+    "@lydell/node-pty-linux-arm64": "1.2.0-beta.10",
+    "@lydell/node-pty-win32-arm64": "1.2.0-beta.10",
+    "@lydell/node-pty-darwin-arm64": "1.2.0-beta.10",
+    "@teddyzhu/clipboard-darwin-x64": "0.0.5",
+    "@teddyzhu/clipboard-darwin-arm64": "0.0.5",
+    "@teddyzhu/clipboard-linux-x64-gnu": "0.0.5",
+    "@teddyzhu/clipboard-win32-x64-msvc": "0.0.5",
+    "@teddyzhu/clipboard-linux-arm64-gnu": "0.0.5",
+    "@teddyzhu/clipboard-win32-arm64-msvc": "0.0.5"
+  },
+  "dist": {
+    "shasum": "77c5db396d69f0849f66c96c003e5f0e52c82d64",
+    "unpackedSize": 135789515,
+    "fileCount": 1434,
+    "tarball": "https://registry.npmjs.org/@qwen-code/qwen-code/-/qwen-code-0.25.3.tgz",
+    "integrityAlgorithm": "sha512",
+    "integrityHex": "a04425c4b4501ea20c3bfce013d095a9eb19a4903a16ba6224c0cb0bcb65e1ce4046273260fe00e447ce2bf17fe9ce8d5ee5612cb362ae5a08180fa2bea6698b"
+  },
+  "tarballHead": {
+    "Content-Length": null,
+    "Content-Type": "application/octet-stream",
+    "ETag": "\"dc5c087067a43dd6b289ead307df48af\""
+  },
+  "url": "https://registry.npmjs.org/@qwen-code%2Fqwen-code/0.25.3",
+  "retrievedAt": "2026-10-26T22:22:17Z",
+  "integrityRetrievedAt": "2026-10-26T22:33:39Z"
+}

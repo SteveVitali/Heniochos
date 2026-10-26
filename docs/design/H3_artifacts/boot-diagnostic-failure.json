@@ -1,0 +1,9 @@
+{
+  "status": "refused",
+  "class": "PermissionError",
+  "errno": 1,
+  "stage": "before_killpg",
+  "childPid": 99589,
+  "parentUid": 501,
+  "action": "stop; no automatic retry, writable fallback or dependency fetch"
+}

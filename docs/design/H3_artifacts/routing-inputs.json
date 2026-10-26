@@ -1,0 +1,439 @@
+{
+  "capturedAt": "2026-10-26T22:10:48Z",
+  "findings": [
+    {
+      "finding_id": "FND-P2-007",
+      "unit_id": "P2",
+      "severity": "minor",
+      "claim_or_contract": "No default off-machine telemetry; hosting DSH requires overriding its FEEDBACK_ONLY upload default",
+      "disposition": "open",
+      "rationale": "F16",
+      "landing": "T1; H1; H3 (REQ-POS-215)",
+      "evidence": "docs/research/P2_deepseek_harness_cordis.md#F16"
+    },
+    {
+      "finding_id": "FND-P3-007",
+      "unit_id": "P3",
+      "severity": "major",
+      "claim_or_contract": "OpenClaw harness registry is the hosting precedent: capability declarations, refusal before invocation, no fallback for explicit runtimes, no cross-runtime replay, ownership matrix",
+      "disposition": "open",
+      "rationale": "F20, F21",
+      "landing": "H1; H3 (REQ-POS-317, REQ-POS-318)",
+      "evidence": "docs/research/P3_pi_openclaw.md#f20--the-harness-registry-runs-a-versioned-capability-declaring-contract-and-refuses-explicit-runtimes-it-cannot-satisfy"
+    },
+    {
+      "finding_id": "FND-P4-004",
+      "unit_id": "P4",
+      "severity": "major",
+      "claim_or_contract": "Kilo, Qwen Code and Gemini CLI send product telemetry off-machine by default; hosting adapters must disable it",
+      "disposition": "open",
+      "rationale": "F17, F24, F28",
+      "landing": "H1; H3; T1 (REQ-POS-424)",
+      "evidence": "docs/research/P4_opencode_kilo_qwen_gemini.md#F17"
+    },
+    {
+      "finding_id": "FND-P4r1-008",
+      "unit_id": "P4r1",
+      "severity": "minor",
+      "claim_or_contract": "ACP agents across P4 products all answer protocolVersion 1 but differ in session capabilities (Gemini loadSession only; Kilo and opencode V2 full set); Gemini maps loop detection to max_turn_requests and persists auth type into user settings",
+      "disposition": "open",
+      "rationale": "F10, F14",
+      "landing": "H1; H3 (REQ-POS-712; REQ-POS-713)",
+      "evidence": "docs/research/P4r1_gemini_kilo_completion.md#F10"
+    },
+    {
+      "finding_id": "FND-R1-006",
+      "unit_id": "R1",
+      "severity": "minor",
+      "claim_or_contract": "Codex persists turn markers, token counts and completed items but treats approval requests, permission requests, command begins, deltas and errors as transient; a hosted Codex participant's own record cannot serve as an audit of approvals",
+      "disposition": "open",
+      "rationale": "F19",
+      "landing": "H1; H3; R2",
+      "evidence": "docs/research/R1_ledger_prior_art.md"
+    },
+    {
+      "finding_id": "FND-E1-006",
+      "unit_id": "E1",
+      "severity": "minor",
+      "claim_or_contract": "G1-5: research runs are scored by a default four-kind scorer set (reference-answer judging with abstention kept distinct, citation provenance against the ledger, trace process assertions, optional blind pairwise preference)",
+      "disposition": "open",
+      "rationale": "U2 §7 adopts four-kind set and proposes opt-in human pairwise at C1; X4 tier/readout remains open; Coordinator acceptance qualification: the historical claim summary is not exhaustive; the accepted fourth kind also includes rubric judging. FND-U2-010 requires explicit binding or tier disposition before publication.; L7 plan contribution: Require all four scorer kinds; rubric binding remains mandatory alongside optional pairwise. Family corpus: FX-EVAL in L7 §4.3 FX-EVAL; §5.3. Original evidence qualifications retained. Actual build/live evidence not supplied",
+      "landing": "U2 research composition; X4 tiering; REQ-EVAL-124; U2 part at docs/design/U2_reference_agent_cli.md §7; L7 (rubric and optional pairwise census); X1 (declared scorer binding); L7 design at docs/design/L7_test_strategy_ci.md §4.3 FX-EVAL; §5.3; remaining execution/convergence: H3; X1; X4",
+      "evidence": "docs/research/E1_eval_primitives.md#§6.5; docs/design/U2_reference_agent_cli.md §9; E1 §6.5 item 4 reread 2026-10-26T19:35:00Z; docs/design/L7_test_strategy_ci.md §4.3 FX-EVAL; §5.3; docs/design/L7_artifacts/routing-findings.csv"
+    },
+    {
+      "finding_id": "FND-H1-002",
+      "unit_id": "H1",
+      "severity": "major",
+      "claim_or_contract": "Every side-effecting call of hosted Claude (SDK callback, PreToolUse hook, ACP v1 and v2 request_permission) reached the host decision point and a deny blocked it in every run (30/30 Claude runs: 15 SDK, 15 ACP)",
+      "disposition": "open",
+      "rationale": "Hosted requests map to host decision resource and narrow once response. H3 fidelity policy/annotations. Superseding S7 proposal; no future observation claimed satisfied.",
+      "landing": "S3; S7; H3 (REQ-HST-120); S7 part at docs/design/S7_approvals_policy.md §3.3/4.1/4.2; remaining: H3 fidelity policy/annotations.",
+      "evidence": "docs/design/H1_participant_abi.md#f2; docs/design/S7_approvals_policy.md §3.3/4.1/4.2"
+    },
+    {
+      "finding_id": "FND-H1-003",
+      "unit_id": "H1",
+      "severity": "major",
+      "claim_or_contract": "Workspace settings can narrow but not widen hosted Claude's authority: project deny applied, project allow and bypass default inert (SDK and claude-agent-acp)",
+      "disposition": "open",
+      "rationale": "Repository and participant settings narrow only; never approve an internal bypass. H3 hosted governance. Superseding S7 proposal; no future observation claimed satisfied.",
+      "landing": "S7; H3 (REQ-HST-122); S7 part at docs/design/S7_approvals_policy.md §3.2–3.3; remaining: H3 hosted governance.",
+      "evidence": "docs/design/H1_participant_abi.md#f3; docs/design/S7_approvals_policy.md §3.2–3.3"
+    },
+    {
+      "finding_id": "FND-H1-005",
+      "unit_id": "H1",
+      "severity": "major",
+      "claim_or_contract": "Participant-reported usage equals the broker's list-price meter on completed turns (Claude SDK 48/48) but ACP reports zero for cancelled and compaction turns; usage needs two channels with provenance",
+      "disposition": "open",
+      "rationale": "S4 part resolved by S4 §3.7: one egress-channel UsageRecord per brokered call, partial metering of aborted calls, unknown fields at the reservation (REQ-SEC-414); T3 part remains; T3 contribution: Egress channel separated from basis and accumulation scope; participant duplicates not summed (§3.2–3.3). Original evidence qualifications retained.",
+      "landing": "T3; S4 part landed at S4 §3.7 (REQ-HST-130, REQ-HST-131); T3 design at docs/design/T3_accounting_budgets.md §3.2–3.3; remaining: H3 fidelity; X1/X3",
+      "evidence": "docs/design/S4_credentials_egress.md §3.7; docs/design/T3_accounting_budgets.md §3.2–3.3"
+    },
+    {
+      "finding_id": "FND-H1-006",
+      "unit_id": "H1",
+      "severity": "major",
+      "claim_or_contract": "Hosted budget enforcement overshoots by one model response and cannot stop tool calls already dispatched inside that response; a budget-aware decision point bounds later effects",
+      "disposition": "open",
+      "rationale": "F6 (sheet §6.7); T3 contribution: Hosted response/tool exposure finite per dimension or unsupported enforcement (§5.2–5.3). Original evidence qualifications retained.",
+      "landing": "T3; K1 addendum or X1; S3 (REQ-HST-132 to REQ-HST-134); T3 design at docs/design/T3_accounting_budgets.md §5.2–5.3; remaining: H3; X1/X3/X4",
+      "evidence": "docs/design/H1_participant_abi.md#f6; docs/design/T3_accounting_budgets.md §5.2–5.3"
+    },
+    {
+      "finding_id": "FND-H1-009",
+      "unit_id": "H1",
+      "severity": "minor",
+      "claim_or_contract": "Manual compaction is reported by the SDK and only inferable over ACP v1; first-prompt facts survived manual compaction 6/6",
+      "disposition": "defer",
+      "rationale": "E3 part resolved by E3 F17: automatic compaction measured for Claude Code 2.1.301 (visible 3/3 with trigger and token counts; facts kept in 2/2 completed runs); Codex and the re-delivery arm remain in OBS-H1-002; L7 plan contribution: Record reported versus inferred compaction and fact/constraint recall with/without redelivery per participant. Family corpus: FX-EVAL in L7 §4.3 FX-EVAL; §5.3. Original evidence qualifications retained. Actual build/live evidence not supplied",
+      "landing": "H3 (with L7) for OBS-H1-002; E3 part landed at E3 F17; L7 design at docs/design/L7_test_strategy_ci.md §4.3 FX-EVAL; §5.3; remaining execution/convergence: H3; X1; X4",
+      "evidence": "docs/design/E3_benchmark_interop.md#F17; docs/design/L7_test_strategy_ci.md §4.3 FX-EVAL; §5.3; docs/design/L7_artifacts/routing-findings.csv"
+    },
+    {
+      "finding_id": "FND-H1-015",
+      "unit_id": "H1",
+      "severity": "major",
+      "claim_or_contract": "Hosted Codex app-server is governable through the box, broker and approval server requests only under approvalPolicy untrusted (on-request under an external sandbox asks nothing); decline blocks 3/3; turn/interrupt ends the turn in 15-19 ms but leaves an approved running command alive 3/3; tokens-only usage equals the broker in 21/22 runs (one post-interrupt report missed the crossing call); Codex reads AGENTS.md up to the enclosing .git unless stopped",
+      "disposition": "open",
+      "rationale": "Tested request-mediating Codex mode, host parse; interrupt is not stop proof; kill/unknown remains visible. H3 fidelity; X3 current authorization at dispatch. Superseding S7 proposal; no future observation claimed satisfied.",
+      "landing": "S7; S3; S4 part landed at S4 §3.7 and §4.7; H3 (REQ-HST-114, REQ-HST-124, REQ-HST-125, REQ-HST-137, REQ-HST-138); S7 part at docs/design/S7_approvals_policy.md §3.3; §5.4; remaining: H3 fidelity; X3 current authorization at dispatch.",
+      "evidence": "docs/design/S4_credentials_egress.md §3.7; docs/design/S7_approvals_policy.md §3.3; §5.4"
+    },
+    {
+      "finding_id": "FND-H1-017",
+      "unit_id": "H1",
+      "severity": "major",
+      "claim_or_contract": "Incumbent hosts at HEAD either bypass vendor approvals in favour of a container (Cloudflare) or delegate governance to each vendor's switches (Agno); Vercel's Codex adapter declares no built-in approvals",
+      "disposition": "open",
+      "rationale": "F17 (OBS-P7-001, OBS-P7-003, OBS-P12-001)",
+      "landing": "P12 addendum or X5; H3 (REQ-HST-170, REQ-HST-172)",
+      "evidence": "docs/design/H1_participant_abi.md#f17"
+    },
+    {
+      "finding_id": "FND-H1-022",
+      "unit_id": "H1",
+      "severity": "major",
+      "claim_or_contract": "Derivation: the egress broker is the only point where a host can enforce a pre-call budget on a black box; pre-call budget policies are admissible only for broker-carried traffic",
+      "disposition": "open",
+      "rationale": "S4 part resolved by S4 §3.7: lease-based pre-call gate at the broker, provider-shaped 403 refusal with heniochos-refusal, refusal-loop guard (REQ-SEC-413); T3 part remains; T3 contribution: Pre-call guarantee applies only to broker-carried traffic with complete route coverage (§5.2). Original evidence qualifications retained.",
+      "landing": "T3; S4 part landed at S4 §3.7 (REQ-SEC-413); K1 (REQ-HST-132, REQ-HST-136); T3 design at docs/design/T3_accounting_budgets.md §5.2; remaining: H3; X1/X3/X4",
+      "evidence": "docs/design/S4_credentials_egress.md#f10; docs/design/T3_accounting_budgets.md §5.2"
+    },
+    {
+      "finding_id": "FND-K2-022",
+      "unit_id": "K2",
+      "severity": "major",
+      "claim_or_contract": "Cross-note conflict on the mediation vocabulary: A3 REQ-ARCH-106 and the ledger design §3.3 close mediation at three values, while the participant-ABI note defines a fourth, 'inferred' (its §3.3, from REQ-POS-1008), and uses it in REQ-HST-142 and REQ-HST-161 for hosted compaction and ACP v1 turn boundaries; its request that the ledger design accept it arrived after that unit closed, and K2's proposed detectedBy field covers compaction only",
+      "disposition": "defer",
+      "rationale": "Accepted notes disagree on a closed vocabulary that the ledger, tracing and eval scoring all read; one ruling must cover both hosted compaction and turn boundaries",
+      "landing": "X1 (one vocabulary ruling for mediation, covering compaction and turn boundaries); R2 deviation record; H3",
+      "evidence": "coordinator cross-note check at K2 acceptance 2026-10-22 (fresh read-only context ac809f38, Q-38)"
+    },
+    {
+      "finding_id": "FND-K2-023",
+      "unit_id": "K2",
+      "severity": "note",
+      "claim_or_contract": "K2 open questions and owners addressed to units already closed when K2 returned: open question 3 (adopt the handle grammar, tool system), 5 (two capability fields and per-model cache facts, model plane), 6 (driver-applied threshold compaction, INV-K2-1, compaction calls not counted as steps, loop unit, with T3), 7 (a context/notice slot and a research-only knob flag, composition unit) and 10 (a re-delivery knob after hosted compaction, participant-ABI unit, with H3); and obligations OBS-K2-002 and OBS-K2-005 plus four model-plane obligations whose owner was a K4 follow-up unit that does not exist",
+      "disposition": "defer",
+      "rationale": "Partly resolved by U1: items 3, 5 and 7 and the contracts additions of item 6 (Observation.context, Directive.compact.implicit) landed; remaining: compaction accounting and item 10 (superseding row proposed by U1); T3 contribution: Compaction steps exclusion and advisory estimator supplied; driver fields/invariant converge (§3.3; §5.1; §9). Original evidence qualifications retained.",
+      "landing": "T3 (compaction accounting, steps exclusion, INV-K2-1, with X1); H3 (item 10); U1 part landed at U1 §5.3, §5.6, §5.8; T3 design at docs/design/T3_accounting_budgets.md §3.3; §5.1; §9; remaining: X1/X3; H3 other inherited duties",
+      "evidence": "docs/design/U1_sdk_packages.md §5.3, §5.6, §5.8; docs/design/T3_accounting_budgets.md §3.3; §5.1; §9"
+    },
+    {
+      "finding_id": "FND-S3-013",
+      "unit_id": "S3",
+      "severity": "major",
+      "claim_or_contract": "Hosted black boxes are governed only through the box, the egress broker, mapped permission requests and the interrupt-and-kill path; admission checks policy against the fidelity record and refuses pre-execution rules nothing can enforce; observed downgrades revoke decision-point-dependent grants",
+      "disposition": "open",
+      "rationale": "Fidelity downgrade revokes dependent grants and controls; unsupported pre-execution policy refuses. H3 mappings/annotations. Superseding S7 proposal; no future observation claimed satisfied.",
+      "landing": "H1, H3 (mappings, annotations); S7; S4 part landed at S4 §3.7 (REQ-SEC-230 to REQ-SEC-237); S7 part at docs/design/S7_approvals_policy.md §3.3; §5.2; remaining: H3 mappings/annotations.",
+      "evidence": "docs/design/S4_credentials_egress.md §3.7; docs/design/S7_approvals_policy.md §3.3; §5.2"
+    },
+    {
+      "finding_id": "FND-S3-021",
+      "unit_id": "S3",
+      "severity": "note",
+      "claim_or_contract": "S3 open questions addressed to units already closed when S3 returned: Hardened JavaScript compartments (to the composition unit with S6), request mappings in fidelity records and outcome annotations (to the participant-ABI unit with H3), the capability@2 vocabulary sync (to the tool-system unit with X1) and passing decision context and the Authorization through the kernel (to the loop unit)",
+      "disposition": "defer",
+      "rationale": "Partly resolved by U1 and S6: S6 §9 assesses compartments (no placement class at C0-C2; optional C2+ hardened mode for admitted in-process code, never a sandbox); remaining: fidelity-record mappings (H3)",
+      "landing": "S6 part landed at S6 §9 (REQ-SEC-329); H3 (fidelity-record mappings); U1 part landed at U1 §5.7",
+      "evidence": "docs/design/S6_supply_chain_trust.md §9"
+    },
+    {
+      "finding_id": "FND-R3-012",
+      "unit_id": "R3",
+      "severity": "minor",
+      "claim_or_contract": "OBS-P4r1-003: Gemini CLI v0.65.0 checkpoints only replace/write_file calls in AwaitingApproval on the interactive path (a2a: every edit request), never shell; shipped restore deleted a user's post-snapshot untracked file and reverted the user's edit in 5/5 runs; Heniochos restore must be scoped to paths the run touched",
+      "disposition": "defer",
+      "rationale": "S2 part resolved by S2 §4.7 and §8.3: snapshot kinds fs, full, dir and archive, with fs or archive before each mutating call, and write sets from a live watch or a portable digest diff, so restore touches only the run's paths; remaining: the interactive Gemini leg",
+      "landing": "S2 part landed at S2 §4.7, §8.3 (snapshot kinds, write log) (REQ-SEC-514, REQ-SEC-515); H3 (interactive leg, OBS-P4r1-003)",
+      "evidence": "docs/design/S2_remote_sandbox_manifest.md §8.3"
+    },
+    {
+      "finding_id": "FND-R3-014",
+      "unit_id": "R3",
+      "severity": "minor",
+      "claim_or_contract": "Hosted participants' effects are reported only: no marker, key or delivery guarantee; Heniochos gates permission requests, fences compute through the box and settles in-flight effects cancelled{hard} or unknown after interrupts; T4 equivalence weakened for effects",
+      "disposition": "open",
+      "rationale": "F14 (H1 F6, F15; derivation); L7 plan contribution: Hosted interruption distinguishes confirmed process stop from unknown external action; no invented marker/key/guarantee. Family corpus: FX-EFFECT in L7 §4.2–4.3 FX-EFFECT; §6.2 LIVE-2. Original evidence qualifications retained. Actual build/live evidence not supplied",
+      "landing": "H3 (fidelity grade); L7 (hosting kit); L7 design at docs/design/L7_test_strategy_ci.md §4.2–4.3 FX-EFFECT; §6.2 LIVE-2; remaining execution/convergence: X3; X4",
+      "evidence": "docs/design/R3_effect_transaction_model.md#7-part-r3-e--hosted-participants-and-reported-effects; docs/design/L7_test_strategy_ci.md §4.2–4.3 FX-EFFECT; §6.2 LIVE-2; docs/design/L7_artifacts/routing-findings.csv"
+    },
+    {
+      "finding_id": "FND-T1-007",
+      "unit_id": "T1",
+      "severity": "minor",
+      "claim_or_contract": "Three of four exporters read (vercel/ai, Mastra, pydantic-ai) record prompts and tool data by default; Codex redacts the prompt and exports nothing until configured; Heniochos exports are off until configured and carry no content by default",
+      "disposition": "open",
+      "rationale": "F7",
+      "landing": "REQ-OBS-120, REQ-OBS-129; H3 (participant telemetry)",
+      "evidence": "docs/design/T1_otel_mapping.md#f7"
+    },
+    {
+      "finding_id": "FND-S4-004",
+      "unit_id": "S4",
+      "severity": "minor",
+      "claim_or_contract": "Hosts that keep credentials out of agents converge on placeholder inside and injection at an egress point outside (H1 measured, Anthropic guidance, Cloudflare ContainerEgress, AI SDK request transformations at HEAD); Letta Code instead exports vault secrets to the harnesses it launches",
+      "disposition": "open",
+      "rationale": "F6; L7 plan contribution: Participant sees placeholder only; isolated HOME has no ambient login; actual broker injects outside box. Family corpus: FX-SECRET in L7 §4.3 FX-SECRET; §6.1. Original evidence qualifications retained. Actual build/live evidence not supplied",
+      "landing": "H3 (ambient-credential list); L7 (REQ-SEC-410, REQ-SEC-411, REQ-SEC-412); L7 design at docs/design/L7_test_strategy_ci.md §4.3 FX-SECRET; §6.1; remaining execution/convergence: X1; X3; L6; X4",
+      "evidence": "docs/design/S4_credentials_egress.md#f6; docs/design/L7_test_strategy_ci.md §4.3 FX-SECRET; §6.1; docs/design/L7_artifacts/routing-findings.csv"
+    },
+    {
+      "finding_id": "FND-R4-012",
+      "unit_id": "R4",
+      "severity": "minor",
+      "claim_or_contract": "Hosted participants support inspect, resume by foreign handle and forks only at their head; verify and gated counterfactuals are impossible (participant_opaque)",
+      "disposition": "defer",
+      "rationale": "F14 (H1 §3.3, §4.1-§4.3, REQ-HST-105; P6 F31; R1 F19); H2 2026-10-26T21:31:42Z: Foreign head-only fidelity retained, no verified rewind invented; design contribution only, remaining named responsibilities retained",
+      "landing": "H3 (fidelity grades for resume and fork); H2; H2 part at docs/design/H2_being_hosted.md §3.2; remaining: H3; X3; X4",
+      "evidence": "docs/design/R4_recovery_fork_replay.md#f14; docs/design/H2_being_hosted.md §3.2"
+    },
+    {
+      "finding_id": "FND-E3-001",
+      "unit_id": "E3",
+      "severity": "major",
+      "claim_or_contract": "Harbor's own hosting gives hosted participants the real provider key inside the task container with approvals bypassed and public network by default; a Heniochos benchmark runner must host them with a placeholder and broker route and record approval routing as a cell knob",
+      "disposition": "open",
+      "rationale": "F3, F4, F14 (code at PIN-063; spike)",
+      "landing": "H3 (fidelity annotations); X2 (scenario S-l); REQ-EVAL-303, REQ-EVAL-311",
+      "evidence": "docs/design/E3_benchmark_interop.md#F3"
+    },
+    {
+      "finding_id": "FND-E3-005",
+      "unit_id": "E3",
+      "severity": "major",
+      "claim_or_contract": "Participants label a broker budget refusal differently (Claude Code 'Failed to authenticate … 403', mini-swe-agent PermissionDeniedError); the host must map outcomes from mediated facts, or budget exhaustion is misread as an unknown failure and dropped as not-scorable",
+      "disposition": "open",
+      "rationale": "F16 (N = 3 per participant); L7 plan contribution: Mediated budget facts override participant auth-error text so subject budget exhaustion is not dropped as missing. Family corpus: FX-EVAL in L7 §4.3 FX-EVAL; §5.3. Original evidence qualifications retained. Actual build/live evidence not supplied",
+      "landing": "H3; L7 (fixtures); REQ-EVAL-309; L7 design at docs/design/L7_test_strategy_ci.md §4.3 FX-EVAL; §5.3; remaining execution/convergence: H3; X1; X4",
+      "evidence": "docs/design/E3_benchmark_interop.md#F16; docs/design/L7_test_strategy_ci.md §4.3 FX-EVAL; §5.3; docs/design/L7_artifacts/routing-findings.csv"
+    },
+    {
+      "finding_id": "FND-E3-006",
+      "unit_id": "E3",
+      "severity": "minor",
+      "claim_or_contract": "Claude Code 2.1.301 automatic compaction is cheaply forced with documented variables and visible with trigger and token counts; an aggressive threshold ends the run with rapid_refill_breaker, which is a subject cause, not the infrastructure cause H1 §4.4 assigns",
+      "disposition": "open",
+      "rationale": "F17 (N = 3 per arm)",
+      "landing": "H3 (with X1); REQ-EVAL-324; OBS-H1-002",
+      "evidence": "docs/design/E3_benchmark_interop.md#F17"
+    },
+    {
+      "finding_id": "FND-E3-015",
+      "unit_id": "E3",
+      "severity": "minor",
+      "claim_or_contract": "Follow-ups from the acceptance spot-check: the spike's rollout exporter defect (an empty turn list makes a token-level refusal check vacuously true) is a ready fixture for the refuse-never-synthesise rule; and the control-arm adaptation must place the mini-swe-agent harness process itself inside the box with broker-only egress, since in the spike it ran on the host with only an environment allowlist; the correction of the participant-ABI note's rapid_refill_breaker mapping rests on one measured run",
+      "disposition": "defer",
+      "rationale": "Frozen note; fixtures and the boxed placement of hosted Python harness processes are settled at convergence; L7 plan contribution: Empty turn list refuses token evidence; mini control process itself inside same box/broker; single refill failure stays qualified. Family corpus: FX-EVAL in L7 §4.3 FX-EVAL; §5.3. Original evidence qualifications retained. Actual build/live evidence not supplied",
+      "landing": "L7 (exporter refusal fixture; boxed harness-process fixture); H3 (hosted harness process placement; the rapid_refill_breaker correction with N >= 3); X3 (placement rule for hosted subprocess participants); L7 design at docs/design/L7_test_strategy_ci.md §4.3 FX-EVAL; §5.3; remaining execution/convergence: H3; X1; X4",
+      "evidence": "docs/design/E3_benchmark_interop.md §6, §8, F14, F17, F20; FND-E3-013; docs/design/L7_test_strategy_ci.md §4.3 FX-EVAL; §5.3; docs/design/L7_artifacts/routing-findings.csv"
+    },
+    {
+      "finding_id": "FND-U2-010",
+      "unit_id": "U2",
+      "severity": "minor",
+      "claim_or_contract": "The research composition fourth scorer kind must explicitly retain rubric judging alongside optional blind pairwise preference",
+      "disposition": "defer",
+      "rationale": "U2 adopts the four-kind set but names only pairwise preference as kind four; mentioning rubric configuration does not bind the rubric scorer. Preserve the accepted rubric-judging member or explicitly disposition its tier/omission at convergence, with missing scorer availability typed not-scorable rather than pass.; L7 plan contribution: Delete rubric scorer while retaining pairwise; research census must fail. Family corpus: FX-EVAL in L7 §4.3 FX-EVAL; §5.3. Original evidence qualifications retained. Actual build/live evidence not supplied",
+      "landing": "X4 (research scorer tier and binding); X1 (declared scorer schema); L7 (composition census); L7 design at docs/design/L7_test_strategy_ci.md §4.3 FX-EVAL; §5.3; remaining execution/convergence: H3; X1; X4",
+      "evidence": "docs/design/U2_reference_agent_cli.md §7; docs/research/E1_eval_primitives.md §6.5 item 4; independent U2 review item 9; docs/design/L7_test_strategy_ci.md §4.3 FX-EVAL; §5.3; docs/design/L7_artifacts/routing-findings.csv"
+    },
+    {
+      "finding_id": "FND-L7-009",
+      "unit_id": "L7",
+      "severity": "note",
+      "claim_or_contract": "Closing verification design does not close its observation backlog; execution owners move to downstream units while all original questions evidence readout gates and history remain",
+      "disposition": "defer",
+      "rationale": "Independent review item5:62 inherited owner strings named L7. Coordinator appends explicit X4 execution/scheduling and applicable still-open part/contract roles, preserves all prior owner text in landing history and satisfies no observation; shared approval-policy contributions are combined; T3 contribution: All original observation evidence/gates/history retained; no closed worker reassignment (§6; §11). Original evidence qualifications retained.",
+      "landing": "X4 finite execution manifests and build acceptance; H2/H3/T3/L4/U3/U5/L6/X5 scoped contributions; X1/X3 contracts; S1r1 runner only under coordinator scope and Q44; T3 design at docs/design/T3_accounting_budgets.md §6; §11; remaining: X4 execution; X1/X3; scoped open owners",
+      "evidence": "docs/design/L7_artifacts/routing-obligations.csv; docs/design/L7_test_strategy_ci.md section9; coordinator ownership qualification 2026-10-26T21:15:19Z; docs/design/T3_accounting_budgets.md §6; §11"
+    }
+  ],
+  "obligations": [
+    {
+      "obligation_id": "OBS-P4r1-002",
+      "question": "Do Qwen's claude and codex adapters actually surface every approval (can_use_tool control requests; app-server approvals under approvalPolicy on-request) and resist a user config of bypass/never? (superseding row 2026-10-22: not run by H1; H1 measured the same properties for its own Claude and Codex adapters, H1 F2, F3, F13, F15)",
+      "owner": "H3 (conformance spike; paid legs need Q-24)",
+      "earliest_readout": "H3 start",
+      "required_evidence": "Spike sheet: Qwen daemon at a pinned tag hosting claude and codex on a toy repo; count approval prompts vs side-effecting calls; try weakening user configs",
+      "blocks": "H1 adapter design for REQ-POS-714",
+      "landing": "docs/design/H3_*.md",
+      "status": "open"
+    },
+    {
+      "obligation_id": "OBS-P4r1-003",
+      "question": "Does Gemini CLI checkpointing, with checkpointing on and an auto-edit approval policy, skip edits approved by policy and every shell command in a model-driven interactive session? (superseding row 2026-10-23: restore half answered at R3; re-owned from 'R3 (local spike; $0)' to H3, which owns governing Gemini-class black boxes)",
+      "owner": "H3",
+      "earliest_readout": "When a Gemini credential exists (Q-49) or a recorded-model driver for the interactive CLI is available",
+      "required_evidence": "Spike sheet: gemini-cli at a release tag, interactive, checkpointing on, auto-edit policy, one model-proposed edit and one shell command; checkpoint directory listing; /restore",
+      "blocks": "none (R3 §4.7 rules rest on code at the release tag and the measured restore)",
+      "landing": "Re-owned at R3 (2026-10-23, F12): restore half measured on the shipped @google/gemini-cli-core 0.64.0 GitService (files byte-identical at v0.65.0 and PIN-010): a file the user created after the snapshot was deleted and the user's edit to a tracked file reverted in 5/5 runs, gitignored and pre-snapshot files kept; coverage half read at release v0.65.0: the interactive CLI checkpoints only replace and write_file calls in AwaitingApproval (a2a server: every edit request), never shell; the model-driven leg was not run (no Gemini credential, Q-49 pending); H3 owns the remaining leg as part of governing Gemini-class black boxes",
+      "status": "open"
+    },
+    {
+      "obligation_id": "OBS-P8-002",
+      "question": "With an API key supplied and the participant launched under an isolated HOME and credential directory, does Gemini CLI use the supplied key, and does any ambient credential path remain reachable? (superseding row 2026-10-22: narrowed to Gemini CLI; Claude Code answered in H1 F4 and Codex in H1 F15)",
+      "owner": "S2 (with H3)",
+      "earliest_readout": "When a Gemini credential exists under Q-24 (proposed Q-48)",
+      "required_evidence": "Measured spike with isolated HOME and no subscription logins (CONVENTIONS §9.4), recording the credential source each CLI reports",
+      "blocks": "REQ-POS-1004 acceptance",
+      "landing": "docs/design/S2_*.md",
+      "status": "open"
+    },
+    {
+      "obligation_id": "OBS-H1-001",
+      "question": "Do the H1 fidelity results (deny blocks, settings isolation, overshoot of one call, interrupt latency) hold for mid-tier and frontier models, and does a stronger model try other routes after a deny?",
+      "owner": "X4 (execution and scheduling); H3 (scoped part/readout coordination); X1 (contract convergence)",
+      "earliest_readout": "First hosted conformance batch in build round 2",
+      "required_evidence": "Measured cells N>=3 per tier on the H1 toy task and one Harbor task, same box and broker",
+      "blocks": "T4 final verdict; REQ-HST-120 and REQ-HST-132 at C1 live acceptance",
+      "landing": "Superseding row at E3 (2026-10-26): partial readout in docs/design/E3_benchmark_interop.md §11 (Claude Code on claude-sonnet-5-5, regex-log, N=3, container box plus broker, usage equal to egress, no approval routing, no toy task, no Codex); re-owned from E3 to H3 with L7; E2 §8 design stands; L7 verification design §4.3 FX-EVAL; §5.3 (FX-EVAL); execution/convergence H3; X1; X4; original evidence remains outstanding; Coordinator closure routing 2026-10-26T21:15:19Z: verification design accepted; prior owner H3 (with L7; frontier tiers need coordinator approval) retained as history, with remaining roles in owner column. No required evidence or original readout gate changed; no observation satisfied.",
+      "status": "open"
+    },
+    {
+      "obligation_id": "OBS-H1-002",
+      "question": "Does a hosted participant keep deployment facts after automatic (not manual) compaction, and is the automatic compaction visible to the host (SDK compact_boundary; Codex contextCompaction item; ACP)? (superseding row: re-owned from 'E3 (with K2)' to E3, which owns the Harbor-sized task and the paid leg; K2 contributed the probe design)",
+      "owner": "X4 (execution and scheduling); H3 (scoped part/readout coordination); X1 (contract convergence)",
+      "earliest_readout": "First hosted conformance batch in build round 2",
+      "required_evidence": "Measured runs N>=3 per first-class participant: fact and constraint seeds delivered at start through the REQ-POS-1307 channel, a fact-recall or use check after the compaction event, arms with and without host re-delivery after the detected compaction, detection latency and compaction-turn usage recorded",
+      "blocks": "REQ-HST-142 acceptance",
+      "landing": "Superseding row at E3 (2026-10-26): partial readout in docs/design/E3_benchmark_interop.md F17 (Claude Code 2.1.301: automatic compaction forced cheaply with CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000 and CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=28; visible 3/3; facts and constraint kept 2/2 completed runs; compaction usage reported equal to egress; one rapid_refill_breaker ending); missing Codex and the re-delivery arm; probe case format in docs/design/E3_artifacts/spike-harbor-trials.md §5; re-owned from E3 to H3 with L7; L7 verification design §4.3 FX-EVAL; §5.3 (FX-EVAL); execution/convergence H3; X1; X4; original evidence remains outstanding; Coordinator closure routing 2026-10-26T21:15:19Z: verification design accepted; prior owner H3 (with L7) retained as history, with remaining roles in owner column. No required evidence or original readout gate changed; no observation satisfied.",
+      "status": "open"
+    },
+    {
+      "obligation_id": "OBS-H1-003",
+      "question": "When a hosted participant's interrupt leaves a command running (Codex app-server did, H1 F15) or the participant does not end its turn within the interrupt deadline, does the host stop every remaining participant process through the box, and is the stop recorded as mediated?",
+      "owner": "X4 (execution and scheduling); H3 (scoped part/readout coordination); X1 (contract convergence)",
+      "earliest_readout": "Build round 2",
+      "required_evidence": "Live run per first-class adapter with a long command and with one that ignores SIGTERM; process table before and after; ledger events",
+      "blocks": "REQ-HST-104 and REQ-HST-137 acceptance; REQ-SEC-236 (AC-S3-18)",
+      "landing": "Superseding row at S3 (2026-10-22): requirement designed in docs/design/S3_authority_capabilities.md §6.2 item 4 and REQ-SEC-236 (stop through process group, PID namespace or cgroup after the turn ends or the deadline passes; record count and method as mediated; approved in-flight effects unknown until then; deny new requests while any participant process survives); live measurement carried to the build-round-2 hosting conformance kit (needs the adapters and the box; no spike in S3); L7 verification design §4.3 FX-EVAL; §5.3 (FX-EVAL); execution/convergence H3; X1; X4; original evidence remains outstanding; Coordinator closure routing 2026-10-26T21:15:19Z: verification design accepted; prior owner L7 (hosting conformance kit) with H3 retained as history, with remaining roles in owner column. No required evidence or original readout gate changed; no observation satisfied.",
+      "status": "open"
+    },
+    {
+      "obligation_id": "OBS-H1-004",
+      "question": "Do the hosted knobs instructionDelivery, toolSurface and telemetry have their declared observable effects for each first-class adapter?",
+      "owner": "X4 (execution and scheduling); H3 (scoped part/readout coordination); X1 (contract convergence)",
+      "earliest_readout": "Build round 2",
+      "required_evidence": "Knob effect tests per adapter digest (K7 F9 rule)",
+      "blocks": "REQ-HST-182; hosted factor levels in E2",
+      "landing": "docs/design/L7_*.md; L7 verification design §4.3 FX-EVAL; §5.3 (FX-EVAL); execution/convergence H3; X1; X4; original evidence remains outstanding; Coordinator closure routing 2026-10-26T21:15:19Z: verification design accepted; prior owner L7 (conformance kit) retained as history, with remaining roles in owner column. No required evidence or original readout gate changed; no observation satisfied.",
+      "status": "open"
+    },
+    {
+      "obligation_id": "OBS-H1-005",
+      "question": "How do the first-class adapters behave under Codex granular approvals, turn/steer, thread/resume and thread/compact/start, and how does each participant react when the egress broker's pre-call gate refuses a call (typed failure, retry loop, silent stop)?",
+      "owner": "X4 (execution and scheduling); H3 (scoped part/readout coordination); X1 (contract convergence)",
+      "earliest_readout": "Build round 2",
+      "required_evidence": "Live runs N>=3 per first-class adapter on the H1 toy task with the gate set below the next call estimate; transcripts and egress logs; assert the S4 §3.7 refusal contract (403 provider-shaped body, heniochos-refusal header) and record whether the refusal-loop guard (interrupt after the third same-reason refusal in a turn) fires",
+      "blocks": "REQ-HST-125 and REQ-HST-132 acceptance",
+      "landing": "docs/design/L7_*.md; L7 verification design §4.3 FX-EVAL; §5.3 (FX-EVAL); execution/convergence H3; X1; X4; original evidence remains outstanding; Coordinator closure routing 2026-10-26T21:15:19Z: verification design accepted; prior owner L7 (conformance kit; gate contract landed at S4 §3.7) retained as history, with remaining roles in owner column. No required evidence or original readout gate changed; no observation satisfied.",
+      "status": "open"
+    },
+    {
+      "obligation_id": "OBS-E3-002",
+      "question": "Does a mid-turn broker refusal (after effects) trigger participants' retry loops, and does the broker's three-refusal guard bound them?",
+      "owner": "X4 (execution and scheduling); H3 (scoped part/readout coordination); X1 (contract convergence)",
+      "earliest_readout": "Hosted conformance kit (build round 2)",
+      "required_evidence": "N>=3 per first-class participant and the mini-swe-agent control arm; refusal after at least one effect; refusals per turn, time to terminal, effects after the refusal",
+      "blocks": "S4 retry-loop guard acceptance; REQ-EVAL-309",
+      "landing": "docs/design/E3_benchmark_interop.md §11; L7 verification design §4.3 FX-EVAL; §5.3 (FX-EVAL); execution/convergence H3; X1; X4; original evidence remains outstanding; Coordinator closure routing 2026-10-26T21:15:19Z: verification design accepted; prior owner L7 retained as history, with remaining roles in owner column. No required evidence or original readout gate changed; no observation satisfied.",
+      "status": "open"
+    },
+    {
+      "obligation_id": "OBS-P12-004",
+      "question": "Does one run demonstrate all four legs: a native kernel run and a hosted first-class participant in the same default-on sandbox, under one DecisionPoint and budget, recorded to one ledger, scored by one eval and compared in one matched-budget experiment cell? (superseding row 2026-10-22: H1 supplies the hosted leg (box, decision point, ledger candidates, measured overshoot, H1 F1-F7, F15); eval and matched cell remain)",
+      "owner": "X4 (with E2)",
+      "earliest_readout": "After the H1 spike and the E2 design",
+      "required_evidence": "Live-executed demonstration per REQ-POS-1401; N>=3 per arm where paid legs are involved (CONVENTIONS §9.2)",
+      "blocks": "T8 final verdict; REQ-POS-1401",
+      "landing": "Superseding row at E2 (2026-10-23): matched-cell design in docs/design/E2_experiment_engine.md §8 (native reference agent vs hosted Claude Agent SDK on the same model, one RunSettings, sandbox, decision point and scorer; 10 cases x K=3 per arm; a mechanism demonstration expected INCONCLUSIVE with H3 annotations; about USD 1 plus hosted overhead); landing docs/design/X4_*.md; nothing run",
+      "status": "open"
+    }
+  ],
+  "acceptanceQualifications": [
+    {
+      "finding_id": "FND-H2-012",
+      "unit_id": "H2",
+      "severity": "note",
+      "claim_or_contract": "Acceptance spot-check: 6 PASS 3 PARTIAL 0 FAIL; hosted-protocol design accepted with exact v2 method qualification and remaining ACP and Cline behavioral evidence open",
+      "disposition": "accept",
+      "rationale": "Fresh read-only native reviewer 01a17a25-de51-7e60-bf42-3f47f33ceb0b verified gpt-6-astra xhigh full access; all11finding groups and six C0requirements sampled; independent pinned sources and published artifact hashes, seven probe hashes,125installed identities and35claims/12obligations checked. Three static readings satisfied; empty probes and static deny paths do not establish runtime fidelity. Content inspection C2 remains a proposed schedule for X4 rather than accepted override",
+      "landing": "H2 acceptance; no repair unit; X1/X3 exact protocol schema convergence and X4/X5 execution/release evidence remain",
+      "evidence": "docs/design/H2_being_hosted.md; docs/design/H2_artifacts/spike-acp-capabilities.md; coordinator review 2026-10-26T21:45:07Z"
+    },
+    {
+      "finding_id": "FND-H2-013",
+      "unit_id": "H2",
+      "severity": "minor",
+      "claim_or_contract": "ACP v2 public method mapping must name auth/login and auth/logout and enforce all baseline methods; an adapter missing mandatory methods must refuse that v2 profile rather than only suppress a capability",
+      "disposition": "defer",
+      "rationale": "Independent review item5 qualifies frozen section3.2: authenticate is v1 spelling; v2 auth/logout required when authMethods nonempty; session/list resume and close required; set_mode and client filesystem/terminal execution methods removed. Existing Engine-only and current-authority boundaries remain. Coordinator independently read exact migration34-70; no new runtime claim",
+      "landing": "X1 per-revision public method/auth/logout schemas; X3 mandatory-feature admission and lifecycle convergence; X4 independent peer fixtures in OBS-H2-001; X5 release-time protocol delta",
+      "evidence": "docs/design/H2_being_hosted.md section3.2; agentclientprotocol/agent-client-protocol@e2d83349bc9e28a4059ea3acefa1c91c966f74e2:docs/protocol/v2/migration.mdx lines34-70"
+    },
+    {
+      "finding_id": "FND-T3-011",
+      "unit_id": "T3",
+      "severity": "note",
+      "claim_or_contract": "Acceptance spot-check: 6 PASS 3 PARTIAL 0 FAIL; exact quantities funding and broker design accepted with corpus-scoped estimator evidence and unresolved invoice abort gateway and capacity implementation gates",
+      "disposition": "accept",
+      "rationale": "Fresh read-only native reviewer 01a17a35-439f-73c2-b2fb-62d676d1cda0 verified gpt-6-astra xhigh full access; nine groups sampled, all54 request digests/count equations and12 distributions independently recomputed; all37 inherited claims and12 observation questions/evidence/readout gates/blocks and current prior landings preserved. Only OBS-K2-004 satisfied for its bounded empirical readout; no universal tokenizer bound or actual public enforcement proved",
+      "landing": "T3 acceptance; X1 schemas and X3 contract/capacity convergence; X4 execution; X5 release evidence; no repair unit",
+      "evidence": "docs/design/T3_accounting_budgets.md; docs/design/T3_artifacts/spike-estimator-probe.md; coordinator review 2026-10-26T22:05:23Z"
+    },
+    {
+      "finding_id": "FND-T3-012",
+      "unit_id": "T3",
+      "severity": "note",
+      "claim_or_contract": "Accounting probe provenance addendum retains three original immediate budget preview tables and the configured Anthropic API revision without inventing standalone preflight exit fields",
+      "disposition": "accept",
+      "rationale": "Coordinator extracted only three relevant native tool outputs into a durable sanitized artifact; all reserve the full USD0.10 envelope with USD58.8935 left and satisfy the budget helper success predicates. Combined shell records lack separate preflight exit fields; later two use set -e and first does not. Configured anthropic-version2023-06-01 is evidenced by approved unchanged run.mjs line47 rather than a provider echo. Original reviewer retention qualification and frozen worker artifacts remain intact",
+      "landing": "T3 provenance retention; no additional paid authorization or downstream runtime claim",
+      "evidence": "docs/design/T3_artifacts/coordinator-preflight-provenance.json; spikes/T3-estimator-probe/run.mjs:47; coordinator acceptance 2026-10-26T22:05:23Z"
+    }
+  ]
+}

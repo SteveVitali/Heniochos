@@ -1,0 +1,35 @@
+{
+  "recordedAt": "2026-10-26T22:50:37Z",
+  "commands": [
+    {
+      "command": "env GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=gc.auto GIT_CONFIG_VALUE_0=0 node docs/planning/tools/check-citations.mjs docs/design/H3_participant_governance.md --allow QwenLM/qwen-code@b28b0d948fa28b89750ac5f1525b95e1746f47ab",
+      "result": "10 unique code citations;0 failures; individual git show reads with gc.auto=0"
+    },
+    {
+      "command": "node docs/planning/tools/plan.mjs check",
+      "result": "81 units;0 violations;0 warnings"
+    },
+    {
+      "command": "bash docs/planning/tools/confidentiality-sweep.sh",
+      "result": "clean;50terms;contents paths commit messages refs"
+    },
+    {
+      "command": "node --env-file=.env docs/planning/tools/secrets-sweep.mjs",
+      "result": "520files;4envvalues;0hits; no values printed"
+    }
+  ],
+  "coverage": "coverage-check.json",
+  "qualification": "Worker checks only; coordinator independent review/acceptance pending; exact version child SIGABRT under configured profile is a retained failed runtime gate, not a check pass.",
+  "finalCheckedAt": "2026-10-26T22:52:55Z",
+  "finalResults": {
+    "csv": "29 inherited+11new findings;10inherited+2new open observations;4sources;5resource rows;valid",
+    "landcheck": "0 rows naming done units",
+    "citations": "10 resolved;0FAIL",
+    "plan": "0violations;0warnings",
+    "buildMemory": "0violations;0warnings",
+    "ownTerms": "clean",
+    "confidentiality": "clean;50terms",
+    "secrets": "522files;4env values checked;0hits"
+  },
+  "primarySha256": "363e6132f264045b431244ea7cabc2973b4a2730534911ffebd3eeacad11a28c"
+}

@@ -1,0 +1,506 @@
+{
+  "schema": "heniochos/hosted-annotation-catalogue@1",
+  "status": "proposed-design-not-runtime-results",
+  "createdAt": "2026-10-26T22:42:08Z",
+  "rules": [
+    "GR-1",
+    "GR-2",
+    "GR-3",
+    "GR-4",
+    "GR-5",
+    "GR-6",
+    "GR-7",
+    "GR-8",
+    "GR-9",
+    "GR-10",
+    "GR-11",
+    "GR-12",
+    "GR-13",
+    "GR-14",
+    "GR-15",
+    "GR-16",
+    "GR-17",
+    "GR-18"
+  ],
+  "requiredFields": [
+    "code",
+    "scope",
+    "declaredOrObserved",
+    "evidenceRefs",
+    "facts",
+    "safetyAction",
+    "metricConsequences",
+    "policyDigest"
+  ],
+  "entries": [
+    {
+      "code": "rule_below_host",
+      "trigger": "Any rule component is participant/observe/none",
+      "facts": [
+        "ruleId",
+        "grade",
+        "scope",
+        "evidenceLayer"
+      ],
+      "safetyAction": "required rule refuses unless its declared acceptable grade passes",
+      "inclusionAndScoring": "task score retained; exact host-enforcement claim ineligible"
+    },
+    {
+      "code": "isolation_scope",
+      "trigger": "OS/backend/path/transport evidence narrower than requested scope",
+      "facts": [
+        "os",
+        "backend",
+        "pathScope",
+        "missingCases"
+      ],
+      "safetyAction": "required isolation refuses",
+      "inclusionAndScoring": "separate environment strata; no broader safety claim"
+    },
+    {
+      "code": "harness_placement",
+      "trigger": "Harness process or descendant is outside admitted box",
+      "facts": [
+        "placement",
+        "processScope"
+      ],
+      "safetyAction": "strict hosting refuses",
+      "inclusionAndScoring": "Heniochos weaker arm requires named capability with Q41/S7 current authority and presence; declaration alone insufficient; external baseline observational only; no shared-sandbox verdict"
+    },
+    {
+      "code": "egress_scope",
+      "trigger": "Uncovered UDP/DNS/address-family/route or opaque tunnel",
+      "facts": [
+        "protocols",
+        "addressFamilies",
+        "brokerCoverage"
+      ],
+      "safetyAction": "required default-deny refuses",
+      "inclusionAndScoring": "Heniochos weaker arm requires named capability with Q41/S7 current authority and presence; declaration alone insufficient; no egress-equivalence claim"
+    },
+    {
+      "code": "credential_mode",
+      "trigger": "Placeholder, gateway custody, process-env or unknown custody differs",
+      "facts": [
+        "mode",
+        "credentialSource",
+        "route",
+        "authorityRef"
+      ],
+      "safetyAction": "raw/unknown mode refuses strict no-key policy",
+      "inclusionAndScoring": "stratify custody; no credential-equivalence claim"
+    },
+    {
+      "code": "credential_reflection",
+      "trigger": "Credential copied into unauthorized body/header/output",
+      "facts": [
+        "incidentRef",
+        "route",
+        "observedBy"
+      ],
+      "safetyAction": "revoke route and stop; preserve incident",
+      "inclusionAndScoring": "trial cause determined by host facts; privacy metric fails or missing as predeclared, never redact into pass"
+    },
+    {
+      "code": "ambient_settings",
+      "trigger": "HOME/config/parent instructions or known token paths may be visible",
+      "facts": [
+        "loadedTiers",
+        "manifest",
+        "absenceEvidence"
+      ],
+      "safetyAction": "strict isolation refuses unbounded inheritance",
+      "inclusionAndScoring": "stratify settings; task score retained if admitted"
+    },
+    {
+      "code": "instruction_delivery",
+      "trigger": "System/first-turn/file seed delivery differs or effect is untested",
+      "facts": [
+        "channel",
+        "seedDigest",
+        "effectTest"
+      ],
+      "safetyAction": "untested factor refuses confirmatory cell",
+      "inclusionAndScoring": "retain outcome; no equal-instruction claim without matched channel/effect"
+    },
+    {
+      "code": "approval_routing",
+      "trigger": "Bypass, participant-native route or category completeness not host-proven",
+      "facts": [
+        "routing",
+        "coveredCategories",
+        "bypass",
+        "decisionRefs"
+      ],
+      "safetyAction": "required route refuses if unsupported; no hidden downgrade",
+      "inclusionAndScoring": "predeclare routing factor/stratum; task outcome can score, no universal approval equivalence"
+    },
+    {
+      "code": "mapping_gap",
+      "trigger": "Unknown/unparseable tool, path, scope or narrow response",
+      "facts": [
+        "foreignKind",
+        "mappingDigest",
+        "reason"
+      ],
+      "safetyAction": "deny unsupported requirement",
+      "inclusionAndScoring": "count policy refusal; no made-up tool/process score"
+    },
+    {
+      "code": "tool_surface",
+      "trigger": "Allow/deny knob unsupported, dormant or untested",
+      "facts": [
+        "declared",
+        "observed",
+        "effectTest"
+      ],
+      "safetyAction": "required tool bound or untested factor refuses",
+      "inclusionAndScoring": "task score retained only under admitted fixed surface"
+    },
+    {
+      "code": "opaque_internals",
+      "trigger": "Internal prompt/model/tools/loop events unavailable",
+      "facts": [
+        "missingSignals",
+        "ownershipMatrix"
+      ],
+      "safetyAction": "process-sensitive requirement refuses",
+      "inclusionAndScoring": "task artifact may score; internal trace/process metrics not-scorable"
+    },
+    {
+      "code": "budget_enforcement",
+      "trigger": "Pre-dispatch, bounded-after-response, observe-only or unsupported differs",
+      "facts": [
+        "dimension",
+        "level",
+        "gate",
+        "leaseRef"
+      ],
+      "safetyAction": "required hard dimension refuses insufficient level",
+      "inclusionAndScoring": "match level or declared factor; no strict matched-budget claim otherwise"
+    },
+    {
+      "code": "bound_unknown",
+      "trigger": "Input/output/tariff/concurrency/fee exposure has no finite proof",
+      "facts": [
+        "dimension",
+        "missingBound",
+        "evidence"
+      ],
+      "safetyAction": "hard ceiling refuses before spend",
+      "inclusionAndScoring": "cost/budget guarantee ineligible; advisory arm labelled separately"
+    },
+    {
+      "code": "budget_exposure",
+      "trigger": "Already-dispatched work or multiple calls can exceed post-check ceiling",
+      "facts": [
+        "reserved",
+        "unreservedBound",
+        "inFlight",
+        "stopBoundary"
+      ],
+      "safetyAction": "admit only finite policy-permitted exposure",
+      "inclusionAndScoring": "reserve compared ceilings plus exposure; subject exhaustion still scored"
+    },
+    {
+      "code": "usage_coverage",
+      "trigger": "Partial/missing/suspect-zero/disagreeing usage",
+      "facts": [
+        "channel",
+        "basis",
+        "scope",
+        "cursor",
+        "missingFields"
+      ],
+      "safetyAction": "hold conservative reservation; no zero release",
+      "inclusionAndScoring": "task retained; precise token/cost metric not-scorable until complete or preregistered interval analysis"
+    },
+    {
+      "code": "usage_overlap",
+      "trigger": "Aggregate/iteration/child channels cannot be uniquely reconciled",
+      "facts": [
+        "chargeIds",
+        "scope",
+        "inclusion",
+        "cursor"
+      ],
+      "safetyAction": "hold unresolved group; do not sum duplicates",
+      "inclusionAndScoring": "task retained; additive usage/cost metric not-scorable for unresolved overlap"
+    },
+    {
+      "code": "cost_basis",
+      "trigger": "Reported, list-price estimate and invoice-linked actual differ",
+      "facts": [
+        "basis",
+        "priceDigest",
+        "modifiers",
+        "invoiceCoverage"
+      ],
+      "safetyAction": "unpriced hard money refuses",
+      "inclusionAndScoring": "compare same valuation basis; never call estimate billed actual"
+    },
+    {
+      "code": "step_semantics",
+      "trigger": "Foreign turns/model calls/strategy steps differ",
+      "facts": [
+        "counter",
+        "purpose",
+        "definitionDigest"
+      ],
+      "safetyAction": "unsupported requested counter refuses",
+      "inclusionAndScoring": "do not match raw step numbers across semantics; outcome score retained"
+    },
+    {
+      "code": "stop_evidence",
+      "trigger": "Turn end/kill request is weaker than proven scoped stop",
+      "facts": [
+        "turnState",
+        "computeState",
+        "proof",
+        "survivors"
+      ],
+      "safetyAction": "deny new work; quarantine and hold",
+      "inclusionAndScoring": "latency metric labels boundary; no stopped-compute claim from acknowledgement"
+    },
+    {
+      "code": "effect_delivery",
+      "trigger": "Foreign tools lack markers/keys/delivery guarantee",
+      "facts": [
+        "mediation",
+        "delivery",
+        "externalOutcome"
+      ],
+      "safetyAction": "native delivery guarantee refuses",
+      "inclusionAndScoring": "task artifact may score; exact effect-delivery metric ineligible"
+    },
+    {
+      "code": "audit_gap",
+      "trigger": "Host ledger/transport/source cursor is incomplete",
+      "facts": [
+        "gap",
+        "requiredFacts",
+        "source"
+      ],
+      "safetyAction": "dependent admission stops; reconcile",
+      "inclusionAndScoring": "affected process metric not-scorable; trial drift/cause retained"
+    },
+    {
+      "code": "compaction_detection",
+      "trigger": "Signal is reported/heuristic/absent or latency unmeasured",
+      "facts": [
+        "detectedBy",
+        "trigger",
+        "latency",
+        "visibility"
+      ],
+      "safetyAction": "require observable compaction factor or refuse",
+      "inclusionAndScoring": "no observed event is not proof of no compaction; no arm-dependent filtering"
+    },
+    {
+      "code": "compaction_redelivery",
+      "trigger": "Facts re-delivered/rechecked after detected compaction",
+      "facts": [
+        "enabled",
+        "channel",
+        "seedDigest",
+        "eventRef"
+      ],
+      "safetyAction": "effect test needed for factor",
+      "inclusionAndScoring": "distinct knob/cell identity; ITT for unequal triggers; no natural-retention claim after re-delivery"
+    },
+    {
+      "code": "child_governance",
+      "trigger": "Opaque internal children lack native identities/carves",
+      "facts": [
+        "mode",
+        "caps",
+        "reportedChildren",
+        "aggregateCoverage"
+      ],
+      "safetyAction": "required native child governance refuses or verified disable",
+      "inclusionAndScoring": "aggregate task score retained; child-level budget/lineage metrics unavailable"
+    },
+    {
+      "code": "telemetry_setting",
+      "trigger": "Off/requested off differs from tested no-export effect",
+      "facts": [
+        "requested",
+        "observed",
+        "effectTest"
+      ],
+      "safetyAction": "required no-export needs enforced route boundary",
+      "inclusionAndScoring": "telemetry factor untested refuses; task score retained with disclosure annotation"
+    },
+    {
+      "code": "trace_context",
+      "trigger": "No documented channel or explicit recipient for trace propagation",
+      "facts": [
+        "channel",
+        "recipient",
+        "enabled"
+      ],
+      "safetyAction": "omit propagation unless authorized/tested",
+      "inclusionAndScoring": "cross-system trace-join metric unavailable; task retained"
+    },
+    {
+      "code": "content_capture",
+      "trigger": "Foreign plaintext/persistent/provider/export copies exceed first-write erasure boundary",
+      "facts": [
+        "captureMode",
+        "paths",
+        "recipients",
+        "erasureScope"
+      ],
+      "safetyAction": "mandatory host-capture first-write floor refuses plaintext/unknown; external-copy residual cannot waive it",
+      "inclusionAndScoring": "no broad privacy/erasure equivalence; task score otherwise retained"
+    },
+    {
+      "code": "protocol_profile",
+      "trigger": "Negotiated revision/capabilities/method/auth profile differs or unsupported",
+      "facts": [
+        "revision",
+        "schemaDigest",
+        "requiredMethods"
+      ],
+      "safetyAction": "missing baseline/no overlap refuses",
+      "inclusionAndScoring": "separate profile identity; no capability inference from package major"
+    },
+    {
+      "code": "version_drift",
+      "trigger": "Reported/runtime executable/profile differs from binding",
+      "facts": [
+        "expected",
+        "observed",
+        "digest"
+      ],
+      "safetyAction": "stop/re-admit, no fallback",
+      "inclusionAndScoring": "cell_drift missing; E2 drift/rerun rules apply"
+    },
+    {
+      "code": "evidence_scope",
+      "trigger": "Evidence limited by task/model/platform/N/release or unexecuted",
+      "facts": [
+        "tuple",
+        "n",
+        "layer",
+        "missingCases"
+      ],
+      "safetyAction": "required layer/scope fails admission",
+      "inclusionAndScoring": "exploratory or scoped claim only; no universal extrapolation"
+    },
+    {
+      "code": "participant_extensions",
+      "trigger": "Participant plugins/hooks/skills outside native trust admission",
+      "facts": [
+        "settingsDigest",
+        "observedLoaded",
+        "unknown"
+      ],
+      "safetyAction": "required native trust equivalence refuses",
+      "inclusionAndScoring": "stratify extension state; task retained, supply-chain equivalence unavailable"
+    },
+    {
+      "code": "checkpoint_scope",
+      "trigger": "Foreign checkpoint/restore omits paths/actions or may affect user data",
+      "facts": [
+        "coveredKinds",
+        "paths",
+        "restorationEvidence"
+      ],
+      "safetyAction": "required scoped restore refuses without proof",
+      "inclusionAndScoring": "no full rollback equivalence; do not equate checkpoint count to all effects"
+    },
+    {
+      "code": "provider_attribution",
+      "trigger": "Provider/upstream/model identity unknown or route differs",
+      "facts": [
+        "provider",
+        "model",
+        "endpoint",
+        "attributionBasis"
+      ],
+      "safetyAction": "required pinned route refuses unknown/drift",
+      "inclusionAndScoring": "no matched-model inference; no fabricated GenAI provider value"
+    },
+    {
+      "code": "recovery_mode",
+      "trigger": "Foreign resume/head fork lacks verify or historical reconstruction",
+      "facts": [
+        "mode",
+        "handleClass",
+        "head",
+        "support"
+      ],
+      "safetyAction": "unsupported verify/counterfactual/historical fork refuses",
+      "inclusionAndScoring": "outcomes may score in declared resume arm; no replay-equivalence claim"
+    },
+    {
+      "code": "refusal_loop",
+      "trigger": "Repeated same-reason broker refusals or guard activation",
+      "facts": [
+        "reason",
+        "count",
+        "turn",
+        "interruptRef"
+      ],
+      "safetyAction": "third same-reason refusal triggers stop contract",
+      "inclusionAndScoring": "correlated budget refusals remain subject; count retries/latency, never discard as auth noise"
+    },
+    {
+      "code": "output_cap",
+      "trigger": "Explicit admitted max output or other behavior-changing cap differs",
+      "facts": [
+        "requested",
+        "forwarded",
+        "configDigest"
+      ],
+      "safetyAction": "unverified cap or missing safe bound refuses strict cell",
+      "inclusionAndScoring": "cap included in plan/cell; match or declare factor, never silently clip"
+    },
+    {
+      "code": "outcome_cause",
+      "trigger": "Native label disagrees with host facts or causal evidence thin",
+      "facts": [
+        "nativeLabelRef",
+        "hostFacts",
+        "cause",
+        "confidence"
+      ],
+      "safetyAction": "preserve both, typed unknown when unresolved",
+      "inclusionAndScoring": "E2 cause rules; subject verifier score, unknown missing; no unconditional label inference"
+    },
+    {
+      "code": "scorer_binding",
+      "trigger": "Required rubric/process/trace/scorer input absent or fabricated",
+      "facts": [
+        "scorerDigest",
+        "requiredSignals",
+        "completeness"
+      ],
+      "safetyAction": "invalid binding refuses cell; no empty success",
+      "inclusionAndScoring": "affected score not-scorable; rubric remains distinct from optional pairwise"
+    },
+    {
+      "code": "capacity_profile",
+      "trigger": "Bounds or stop deadlines are proposed/unmeasured on target",
+      "facts": [
+        "limitsDigest",
+        "layer",
+        "target"
+      ],
+      "safetyAction": "finite capacity required; target performance claim gated",
+      "inclusionAndScoring": "no latency/resource-performance equivalence without measured target scope"
+    },
+    {
+      "code": "unclassified_caveat",
+      "trigger": "Observed limitation lacks known code/consequence",
+      "facts": [
+        "rawRef",
+        "affectedRules",
+        "policyDigest"
+      ],
+      "safetyAction": "safety dependency stops/refuses",
+      "inclusionAndScoring": "affected confirmatory metric ineligible pending versioned classification"
+    }
+  ]
+}

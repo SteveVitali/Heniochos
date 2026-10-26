@@ -1,0 +1,17 @@
+{
+  "recordedAt": "2026-10-26T22:49:53Z",
+  "inheritedFindings": 29,
+  "inheritedObservations": 10,
+  "preservedFields": "claims and current landing/rationale/evidence prefixes; observation question/required_evidence/earliest_readout/blocks",
+  "observationsSatisfied": 0,
+  "newOpenObservations": 2,
+  "acceptedQuestionGroups": 14,
+  "governanceRules": 18,
+  "annotationCodes": 41,
+  "requirements": {
+    "count": 34,
+    "range": "REQ-HST-300\u2013333"
+  },
+  "catalogueSha256": "dad04055dfec17ec5f137bac34ce9adf30b760323bd41cdca3b7bf9987083497",
+  "STOP-PAID": "present"
+}
