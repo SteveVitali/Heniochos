@@ -46,5 +46,5 @@ R3,ac0419da,2026-10-22T23:37:44Z,2026-10-23T00:43:18Z,accepted,docs/planning/wor
 E2,a139c9e1,2026-10-22T23:54:53Z,2026-10-23T00:44:19Z,accepted,docs/planning/work/E2/,EVAL,200,299
 T1,a76f5d05,2026-10-23T01:24:19Z,2026-10-23T02:09:55Z,accepted,docs/planning/work/T1/,OBS,100,199
 U1,a87d60cc,2026-10-23T01:24:19Z,2026-10-23T02:08:55Z,accepted,docs/planning/work/U1/,DX,100,199
-S6,,2026-10-26T01:56:07Z,2026-10-26T01:56:07Z,dispatched,docs/planning/work/S6/,SEC,300,399
-U4,,2026-10-26T01:56:07Z,2026-10-26T01:56:07Z,dispatched,docs/planning/work/U4/,DX,200,299
+S6,6f4893e0,2026-10-26T01:56:07Z,2026-10-26T01:56:07Z,dispatched,docs/planning/work/S6/,SEC,300,399
+U4,cb07d71f,2026-10-26T01:56:07Z,2026-10-26T01:56:07Z,dispatched,docs/planning/work/U4/,DX,200,299
