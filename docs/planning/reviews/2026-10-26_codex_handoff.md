@@ -101,3 +101,84 @@ STEP 4 — accept each return, one at a time (RESUME "Accept and close" and hand
 
 STEP 5 — report at a checkpoint after each pair, or when I ask: what was accepted; spot-check results and repair units; new §Q rows as focused questions with options and a recommendation; spend against Q-17; the next pair. Still pending with me: Q-51 (recommended: no), the E2B plan tier and credit (OBS-A2-004, owner coordinator), one Docker build-cache entry only I may prune. If I ask to pause: finish in-flight work, set pauseRequested true and projectStatus PAUSED with a stamped line, and push.
 ```
+
+## 9. Addendum 2026-10-26T17:45Z — operator rulings Q-51 and Q-53; helpers promoted
+
+- **Q-51:** "No, defer to X4" — no second remote-sandbox account, no local microVM runtime; OBS-S2-001 and OBS-S2-004 stay open.
+- **Q-53 (Codex operating mode):** workers and spot-checkers are Codex native sub-agents (the `multi_agent` feature is stable and enabled here), each a fresh context on gpt-6-astra at xhigh; fallback a separate `codex exec` process. The coordinator and workers run with full access, bound by the program rules. OBS-A2-004 re-owned to X4 (open). E3's BuildKit cache entry stays; nothing prunes Docker. Coordinator helpers promoted, unchanged in behaviour and with repo-relative paths, to `docs/planning/tools/coordinator/` (README there); the gitignored copies in `docs/planning/work/_coordinator/` are superseded.
+- **Codex facts on this Mac:** CLI `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex`, version 0.163.0-alpha.11.2, not on PATH; `~/.codex/config.toml` has `model = "gpt-6-astra"` and `model_reasoning_effort = "xhigh"`; `codex exec` options include `-m`, `-c key=value`, `-s read-only|workspace-write|danger-full-access`, `--dangerously-bypass-approvals-and-sandbox`, `-C <dir>`, `--add-dir <dir>`, `--json`, `-o <file>`, `--ephemeral`.
+- Nothing is pending with the operator now except the gates Q-22 (after X3) and Q-23 (at O5). The §8 prompt is superseded by §10.
+
+## 10. Final resume prompt for the Codex session (supersedes §8)
+
+Paste the block below into a fresh Codex session (gpt-6-astra, reasoning xhigh, full access) opened at `/Users/stevenvitali/Heniochos`.
+
+```text
+You are the coordinator for the Heniochos specification program, resuming in a fresh Codex session on this Mac. You run on gpt-6-astra at xhigh reasoning effort (Q-52) with full access (Q-53). Repo root: /Users/stevenvitali/Heniochos; branch program/wave-1 (PR #1 against main). The previous coordinator (Devin Desktop) accepted nine units on 2026-10-26, lost its two live workers (L3, L5) to usage-quota exhaustion, paused cleanly, and recorded operator rulings Q-51, Q-52 and Q-53. Follow AGENTS.md and docs/planning/RESUME.md exactly. You are the only writer of shared state (ledger, registers, units.json, OUTLINE_TRACE, DECISIONS). Never push to main, never merge, never run decompose-spec / orchestrate-build / implement-spec, never open accounts or buy anything, never print or log secret values, never run docker prune or any destructive or system-wide Docker command.
+
+READ FIRST, IN FULL: AGENTS.md; docs/planning/RESUME.md; docs/planning/reviews/2026-10-26_codex_handoff.md (all sections; §7, §9 and this §10 supersede older items); docs/research/CONVENTIONS.md; docs/1_meta_plan.md §8–§9; docs/research-ledger.md (CURRENT STATE, the §Q table, the last ~15 change-log lines); docs/planning/DECISIONS.md (Q-16, Q-17, Q-18, Q-38, Q-41 to Q-53); docs/planning/tools/coordinator/README.md; docs/planning/reviews/2026-10-23_cloud_handoff.md §"Remaining gap".
+
+STEP 0 — VERIFY BEFORE ANYTHING ELSE (print names and counts only, never secret values)
+1. git: `git branch --show-current` is program/wave-1; `git fetch origin program/wave-1 && git merge --ff-only origin/program/wave-1`; HEAD is at or after the commit that records Q-53. `git status --short` must list exactly two untracked paths, both left by the interrupted L3 worker: `docs/design/L3_dependency_policy.md` and `spikes/L3-shell-parser/`. Anything else, or a failed fast-forward: stop and tell me.
+2. Inputs: `local-only-docs/confidentiality-terms.txt` has at least 50 non-empty lines; `.env` defines ANTHROPIC_API_KEY, OPENAI_API_KEY, OPENROUTER_API_KEY and E2B_API_KEY (check names only, for example `grep -cE '^NAME=.+' .env`); `~/agent-skills/skills/build-memory/scripts/check-build-memory.sh` exists. Do NOT run docs/planning/tools/cloud-bootstrap.sh (cloud only).
+3. Host: `df -h ~` (25 GiB free at the last check); read-only Docker check `docker info` and `docker system df` (passed at 2026-10-26T17:34:57Z). If Docker errors, do no Docker work and tell me.
+4. Sub-agent launcher (Q-53): workers, spot-checkers and reviewers are Codex native sub-agents. Before the first dispatch, spawn one trivial read-only sub-agent that reports (a) its model and reasoning effort and (b) whether it can see any of your conversation; it must write nothing. Accept the launcher only if the sub-agent runs on gpt-6-astra at xhigh with a fresh context. Otherwise use the fallback: a separate background process `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex exec -m gpt-6-astra -c model_reasoning_effort="xhigh" --dangerously-bypass-approvals-and-sandbox -C /Users/stevenvitali/Heniochos --json -o docs/planning/work/<ID>/last-message.md - < docs/planning/work/<ID>/dispatch-prompt.md > docs/planning/work/<ID>/codex.jsonl 2>&1 &` (re-check every flag with `codex exec --help` first; that binary is not on PATH). Record which launcher you use in the change-log line that lifts the pause, and record a sub-agent or session id (or the process id) as agent_id for every dispatch.
+
+STEP 1 — ORIENT
+Run `node docs/planning/tools/plan.mjs check`, then `bash ~/agent-skills/skills/build-memory/scripts/check-build-memory.sh . --planning docs/research-ledger.md` (treat any "✗" as a failure; test the checker's own exit code, never through a pipe), then `node docs/planning/tools/plan.mjs ready` and `node docs/planning/tools/coordinator/regcheck.mjs`. Confirm and report any difference from:
+- projectStatus PAUSED, pauseRequested true, lastCompleted E3, nextUnit K5;
+- dispatch.csv has no `dispatched` row; L3 (3db77af6) and L5 (7ef02294) are `abandoned`, and their ledger rows are `in-progress`;
+- §Q: Q-51, Q-52 and Q-53 decided; Q-22 and Q-23 pending by design (gates G2 after X3, G3 at O5); nothing else pending;
+- ready: K5 K6 R5 S1r1 S5 S7 W2 H2 H3 T2 T3 E4 E5 I2 I3 U2 U5 L2 L7;
+- budget (`node docs/planning/tools/budget-status.mjs`, exit 0): spent 0.697 of 150; reserve 58.99 against the 40 floor.
+
+STEP 2 — LIFT THE PAUSE
+Set pauseRequested false and projectStatus IN_PROGRESS, set updatedAt to the same `date -u +%FT%TZ` stamp as the single change-log line you append (it states the resume in Codex on gpt-6-astra xhigh with full access, the launcher verified in Step 0 item 4, the host checks, and nextUnit K5). Run both checks and `bash docs/planning/tools/confidentiality-sweep.sh --staged` (must print `clean`), then commit with repeated `-m` arguments (macOS bash 3.2: no apostrophes inside heredocs) and push to program/wave-1.
+
+STEP 3 — RECOVER L3 AND L5, THEN CONTINUE IN ROLLING PAIRS (AT MOST 2 LIVE)
+Recovery (both now, as the first pair): re-dispatch L3 with REQ-PLAT-200–299 and L5 with REQ-PLAT-300–399, the same units with the same REQ blocks.
+- Append a new dispatch.csv row per unit: `<ID>,,<stamp>,<stamp>,dispatched,docs/planning/work/<ID>/,PLAT,<first>,<last>`.
+- Regenerate each brief: `node docs/planning/tools/plan.mjs brief <ID> > docs/planning/briefs/<ID>.md`.
+- Append one dispatch line, commit and push; launch both; then fill in agent_id with one launch line, commit and push.
+- The original dispatch readings are the change-log lines stamped 2026-10-26T06:28:27Z (L3) and 2026-10-26T06:39:54Z (L5). Regenerate each unit's routed findings and obligations with `node docs/planning/tools/coordinator/rows.mjs <ID>` (L3 now shows 23 findings and 3 obligations, L5 13 and 4).
+- Recovery instruction to both workers: the WIP path, saved fetches and partial files are a map, not evidence; re-read every cited source; write the note incrementally. L3 may continue or replace its untracked 43-line skeleton and its spike tree; its spike lockfile was moved unchanged to docs/planning/work/L3/spike-shell-parser-package-lock.json (sha256 c46e5a08df632850d332ad6e48066ade7f4689e0809d69cf8c509bd7abef4184) because chance matches in its integrity strings trip the term sweep. L5 left reads only.
+Then dispatch from `node docs/planning/tools/plan.mjs ready`, ordered by `node docs/planning/tools/coordinator/order.mjs <ready ids…>`: highest transitive dependents first, near-ties broken by routed open or deferred findings. At the pause: U2, R5, W2, T2, then L7 (heavy: 80 findings, 45 obligations), S7, T3, H2. S1r1 runs only on a GitHub Actions ubuntu runner (Q-44): ask me before pushing any workflow file. Allocate the next free 100-id block in the unit's family, checking dispatch.csv (at the pause: PLAT 400, DX 300, SEC 600, RUN 600, EVAL 400, ORC 200, IMP 200, KRN 600, OBS 200, HST 200). Paid legs: units with Q-17 allocations (K4, S2, H1, E3, S1r1) spend within them; any other paid leg is a reserve draw you approve only while the reserve stays at or above $40, after a `budget-status.mjs --plan` pre-flight, and you tell me before it runs.
+Each worker prompt contains:
+- an instruction to read its persisted brief, AGENTS.md and CONVENTIONS.md in full first, and to log that as its first heartbeat;
+- design depth per meta-plan §8 (per part: boundary, alternatives with sources, TypeScript-flavoured interfaces with a standalone-adoption story, data model and ledger events, Mermaid state transitions, producers and consumers, failure and recovery, authority obligations, resources, acceptance criteria with layers, tier and round, theses);
+- the accepted notes it builds on, named and read at anchors: its prerequisites, plus the open questions accepted notes address to it (grep their "## Open questions" sections for the unit id);
+- every routed finding from `rows.mjs`, to be dispositioned in a table: resolved here with a superseding row (claim text copied verbatim; other units' landings kept; close as accept only if every other named unit is accepted and its note covers its part), routed onward to an unaccepted unit, or out of scope;
+- every open obligation it owns or shares: satisfied only with the required evidence; re-owned rows stay open; superseding status exactly `open` or `satisfied`;
+- the decisions in force: always Q-48 (captured content encrypted from its first write), Q-41, Q-6/Q-47, Q-20/Q-21, plus the unit's own;
+- incremental writing with `date -u +%FT%TZ` heartbeats and a source-read log in docs/planning/work/<ID>/progress.md, and no duplicate or empty skeleton headings;
+- the partial-clone rule: `git -c gc.auto=0 -C <clone> show <sha>:<path>`; no tree-wide `git grep` or `git log -p` on a non-HEAD commit; never move a clone's HEAD;
+- new pins as `sources.csv` rows with full 40-hex shas, checked with `--allow owner/repo@<sha>`;
+- spikes under spikes/<ID>-<slug>/ with out/ gitignored; exact-pinned dependencies at least 7 days old; a lockfile that trips the term grep moved unchanged to the WIP path with its sha256 and a version list; only its own Docker objects removed, by id; no new system software;
+- paid legs only after `node docs/planning/tools/budget-status.mjs --plan <ID>=<worst case>` exits 0, cheapest tier, never frontier, hard caps in code, and a STOP-PAID file in the WIP path that vetoes reserve draws; hosted participants on `.env` API keys under an isolated HOME, never a subscription login;
+- writes only to its own note, `_artifacts/`, WIP path and spike tree; never commits or pushes;
+- open questions only to units not yet accepted (follow-ups for accepted units go to X1, X3, L7, O1 …);
+- the CONVENTIONS §6 closing sections, with new rows' landings and owners naming only unaccepted units;
+- check-citations, both sweeps and the term grep before returning;
+- a summary of at most 25 lines.
+
+STEP 4 — ACCEPT EACH RETURN, ONE AT A TIME (RESUME "Accept and close"; hand-off record §6)
+1. Contract check:
+   - question coverage accounts for every brief question and acceptance item; every "What I did not examine" item has a disposition; REQ ids inside the allocation; no duplicate headings;
+   - `bash -c 'node docs/planning/tools/check-citations.mjs <note> [--allow owner/repo@<sha> …]'` reports 0 FAIL;
+   - `grep -rinf local-only-docs/confidentiality-terms.txt <note> <artifacts> <spike tree> --exclude-dir=node_modules --exclude-dir=out --exclude-dir=.venv` prints nothing;
+   - `bash docs/planning/tools/confidentiality-sweep.sh` prints `clean`;
+   - `node --env-file=.env docs/planning/tools/secrets-sweep.mjs` reports 0 hits;
+   - `node docs/planning/tools/coordinator/csvcheck.mjs <note> <ID>` exits 0, and `landcheck.mjs <note> <ID>` flags nothing that assigns work to a closed unit.
+2. Independent read-only spot-check by a fresh sub-agent on gpt-6-astra xhigh (verdicts only, writes nothing): 5–9 items prioritising C0 and ADR-feeding claims; measured figures recomputed from raw outputs; a sample of superseding rows; cross-note checks against notes accepted in the same pair.
+3. Merge: `node docs/planning/tools/coordinator/merge.mjs <note>` (dry run), then `--apply`. Then append:
+   - the spot-check erratum FND-<ID>-NNN (disposition `accept`; the note stays frozen);
+   - rows for design gaps and cross-note conflicts (`defer` to X1, X3, L7, S7 …);
+   - routing rows for questions or landings aimed at closed units;
+   - a combined row wherever two workers superseded the same shared finding;
+   - corrected copies of superseding rows that overreached.
+   Then run `regcheck.mjs`.
+4. Close: ledger row `done` with the note path; dispatch outcome `accepted`, last_heartbeat from progress.md; lastCompleted; updatedAt equal to the stamp of the single closure line. The closure line names only the closed unit: no other done unit id anywhere in it, not inside finding ids, not as an incidental token such as "S3-compatible". Run both checks and the staged sweep; commit; push. A FAIL opens a repair unit `<ID>r1` (append-only in units.json, then `plan.mjs render`).
+
+STEP 5 — REPORT
+At a checkpoint after each pair, or when I ask: what was accepted; spot-check results and any repair units; new §Q rows as focused questions with options and a recommendation; spend against Q-17; the next pair. Nothing is pending with me now except the gates. If I ask to pause: finish in-flight work, set pauseRequested true and projectStatus PAUSED with a stamped line, and push.
+```
