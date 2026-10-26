@@ -181,3 +181,7 @@ L4,elapsed_minutes,31.92,,actual,First required-read heartbeat to proposal freez
 L4,inference_usd,,USD,not-measured,Native worker and read-only helper inference not metered; no paid provider experiment or service call; STOP-PAID retained,2026-10-26T23:38:16Z
 L4,spike_usd,0,USD,actual,No spike or paid execution performed; read-only source and naming requests only,2026-10-26T23:38:16Z
 L4,inference_usd,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from zero paid execution and worker/helper inference row,2026-10-26T23:50:59Z
+U5,elapsed_minutes,24.97,,actual,date-u first heartbeat to register finalization; read-only sources and design; no spike,2026-10-26T23:40:19Z
+U5,paid_calls_usd,0,USD,actual,"No paid provider/API call, purchase, installation or hosted probe; STOP-PAID retained",2026-10-26T23:40:19Z
+U5,inference_usd,,USD,not-measured,Codex worker session inference not metered by unit; unknown not zero,2026-10-26T23:40:19Z
+U5,inference_usd,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from zero paid execution and worker inference row,2026-10-26T23:53:52Z
