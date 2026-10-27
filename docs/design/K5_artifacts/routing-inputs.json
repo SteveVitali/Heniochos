@@ -1,0 +1,72 @@
+[
+  {
+    "finding_id": "FND-P5-012",
+    "unit_id": "P5",
+    "severity": "note",
+    "claim_or_contract": "Q-33 completeness check (fresh read-only reviewer): Pydantic AI Harness 1 slice complete and 8 with gaps, Deep Agents JS 3 and 6, MAF Harness 3 and 6; no positioning gap; the Python/JS parity table meets the brief",
+    "disposition": "defer",
+    "rationale": "MAF Python obligation answered; Deep Agents HITL wiring read; external LangChain internals unexamined. X3 conditional HITL binding read; other original owners retain unrelated gaps. Superseding S7 proposal; no future observation claimed satisfied.; H2 2026-10-26T21:31:42Z: Locked A2A read complete; broader hosting/AG-UI unread; design contribution only, remaining named responsibilities retained; U3 scoped design: §§1/3.2/4.2/5.2: canonical controls and durable HITL binding; no claim to fill unrelated harness audit gaps; X3 conditional binding convergence; X5 wider audit",
+    "landing": "K1, K2, K3, R1, R3, S1, S7, T1, E1, H2, P10 per docs/planning/reviews/Q33_completeness_check.md; U4 part landed at U4 §9; S6 part landed at S6 F10; E3 part landed at E3 F21; K5 (Deep Agents Python skills, routed by S6); S7 part at docs/design/S7_approvals_policy.md F1/F12; §4.2/4.5; remaining: X3 conditional HITL binding read; other original owners retain unrelated gaps.; H2 part at docs/design/H2_being_hosted.md F7; §6; remaining: X3; U3; X5; U3 part at docs/design/U3_web_app.md §8.1 and cited anchors; remaining: X3 conditional binding convergence; X5 wider audit",
+    "evidence": "docs/design/U4_server_api.md §9; docs/design/S6_supply_chain_trust.md §10; docs/design/E3_benchmark_interop.md#F21; docs/design/S7_approvals_policy.md F1/F12; §4.2/4.5; docs/design/H2_being_hosted.md F7; §6; docs/design/U3_web_app.md §8.1"
+  },
+  {
+    "finding_id": "FND-P6-016",
+    "unit_id": "P6",
+    "severity": "note",
+    "claim_or_contract": "Q-33 completeness check (fresh read-only reviewer): Agents JS 4 slices complete and 5 with gaps, Codex 3 and 6, Claude Agent SDK 5 and 4 (docs-only); no positioning gap; two not previously routed (Codex StateDbHandle state database to R1; Agents JS eval entry point to E1)",
+    "disposition": "defer",
+    "rationale": "Partly resolved by W1 F2 (Codex child policy inheritance read at the pin) and by S2 F16: the Agents JS hosted sandbox clients read at the pin (network policy plumbed only for E2B and Vercel, native snapshots with a tar fallback, Cloudflare refuses cross-process resume, Daytona state carries an apiKey field); remaining: the other units' design-stage gaps",
+    "landing": "S1, H1, K2, K3, K5, R1, T1, E1 per docs/planning/reviews/Q33_completeness_check.md; S2 part landed at S2 F16; S6 part landed at S6 F1, F2, F11; K5 (Agents JS memory and skills capabilities; Claude Code skills and settings pages, routed by S6); W1 part landed at W1 F2 and §9.14",
+    "evidence": "docs/design/W1_subagents.md#f2; docs/design/S2_remote_sandbox_manifest.md#f16"
+  },
+  {
+    "finding_id": "FND-K2-015",
+    "unit_id": "K2",
+    "severity": "minor",
+    "claim_or_contract": "Prompt inflation is measurable only with per-tier and per-source token accounting; static budgets, silent truncation and adapter injection are the growth paths",
+    "disposition": "open",
+    "rationale": "AssemblyRecord counts by tier and source; static budgets with typed refusal; static-prefix admission check; T3 contribution: Tier/source allocation records estimates and unattributed residual without false billing partitions (§3.3; §5.1). Original evidence qualifications retained.",
+    "landing": "K2 §3.11; REQ-KRN-508, REQ-KRN-509, REQ-KRN-512; OL-117; K5, T3; T3 design at docs/design/T3_accounting_budgets.md §3.3; §5.1; remaining: X1/X3; X4 context fixture",
+    "evidence": "docs/design/K2_context_compaction.md#F15; docs/design/T3_accounting_budgets.md §3.3; §5.1"
+  },
+  {
+    "finding_id": "FND-S6-004",
+    "unit_id": "S6",
+    "severity": "major",
+    "claim_or_contract": "pi project trust is a directory-keyed boolean that gates loading of repository resources, not actions, and later content inherits it; Heniochos has no widening trust switch, admits repository code-bearing resources per content digest and treats repository instructions as untrusted input",
+    "disposition": "open",
+    "rationale": "F4 (pi security.md, project-trust.ts, trust-manager.ts at pin; P4r1 F8; H1 F3); S5 proposal 2026-10-27T01:04:03Z: Sections3/4/6 preserve repository instruction provenance and separate digest-bound code admission from text trust and principal authority. Prior history and co-owner responsibilities retained; no runtime obligation satisfied.; S5r1 routing repair 2026-10-27T01:23:50Z: Restore pre-return open so unfinished co-owner work remains dispatchable after the original proposal; full submitted history retained; no runtime observation satisfied.",
+    "landing": "S6 (REQ-SEC-325 to REQ-SEC-328); S5 (instructions as untrusted input); K5 (foreign config imports); S5 design at docs/design/S5_injection_ifc.md sections3-8; remaining: X1 provenance vocabulary; X3 loaded-context integration; X4 boundary evidence; S5r1 repair record at docs/design/S5r1_routing_repair.md section3; unresolved downstream routes retained exactly",
+    "evidence": "docs/design/S6_supply_chain_trust.md#f4; docs/design/S5_injection_ifc.md sections3-8; docs/design/S5_artifacts/evidence-scope.md; docs/design/S5r1_routing_repair.md sections2-4; docs/design/S5r1_artifacts/routing-results.md"
+  },
+  {
+    "finding_id": "FND-S6-010",
+    "unit_id": "S6",
+    "severity": "minor",
+    "claim_or_contract": "Agent Skills define no version, digest or signature and allow executable scripts; Deep Agents JS, MAF and Pydantic AI Harness loaders verify nothing; Heniochos admits skills as content-addressed directories, loads bodies as untrusted text and runs scripts only as sandboxed effects",
+    "disposition": "open",
+    "rationale": "F10 (agentskills spec at pin; deepagentsjs loader; MAF _skills.py; pydantic-ai harness skills docs; pi security.md)",
+    "landing": "S6 (REQ-SEC-321, REQ-SEC-322); K5 (skill semantics, per-field conformance)",
+    "evidence": "docs/design/S6_supply_chain_trust.md#f10"
+  },
+  {
+    "finding_id": "FND-I1-002",
+    "unit_id": "I1",
+    "severity": "minor",
+    "claim_or_contract": "OBS-P9-002 readout: the open Letta server code does not re-validate MemFS pushes (the retired V1 proxy syncs read_only and values from the pushed HEAD through a lenient parser); validation sits in a client hook and a closed memfs service; /dream is Letta Cloud-only; Heniochos validates where versions are accepted",
+    "disposition": "open",
+    "rationale": "F2 (inspected code at letta-ai/letta@56ba9c255526 and letta-code PIN-029; docs at letta-ai/letta@8816d3a85168)",
+    "landing": "K5 (loaders as the accepting components, REQ-POS-1106); X5 (letta-ai/letta at HEAD is a landing page; P9 discovery lead stale)",
+    "evidence": "docs/design/I1_promotion_pipeline.md#f2"
+  },
+  {
+    "finding_id": "FND-I1-009",
+    "unit_id": "I1",
+    "severity": "major",
+    "claim_or_contract": "Promotable artefacts are content-addressed documents and admitted package versions selected by channel pointers resolved at compile and recorded on every run; principal edits are a separately labelled lane with no evidence claim",
+    "disposition": "open",
+    "rationale": "F9 (derivation over K7 §4.3, REQ-KRN-218, F6; P9 F13, F30; S6 §8.2)",
+    "landing": "K5 (learned-artefact versions inside the plan digest); X1 (channel@1 and record schema ids)",
+    "evidence": "docs/design/I1_promotion_pipeline.md#f9"
+  }
+]

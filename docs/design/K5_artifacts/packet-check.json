@@ -1,0 +1,19 @@
+{
+  "stamp": "2026-10-27T02:24:00Z",
+  "headings": 42,
+  "duplicate_headings": [],
+  "requirements": 37,
+  "range": "REQ-KRN-700–736",
+  "inherited_claims_preserved": 7,
+  "prior_history_prefixes_preserved": 21,
+  "inherited_routing_open_or_defer": 7,
+  "new_open_obligations": 5,
+  "claude_hook_names": 33,
+  "codex_hook_names": 14,
+  "pi_sample_names": 6,
+  "agent_skills_fields": 6,
+  "code_citations": {
+    "OK": 49
+  },
+  "scope": "Static packet checks only; no product parser hook memory or boundary fixture executed"
+}
