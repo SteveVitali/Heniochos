@@ -3163,6 +3163,48 @@
    "output": "docs/decomposition-prompt.md",
    "sources_hint": [],
    "req_family": null
+  },
+  {
+   "id": "S5r1",
+   "title": "Repair unfinished finding routing in the injection-defense return",
+   "stream": "S",
+   "wave": 3,
+   "kind": "review",
+   "owner": "A",
+   "depends_on": [
+    "S3",
+    "S4",
+    "K3"
+   ],
+   "required_decisions": [],
+   "outline_ids": [
+    "OL-031",
+    "OL-042"
+   ],
+   "questions": [
+    "Which six proposed adapt rows in the frozen injection-defense return would hide unfinished work from rows.mjs, and what exact open/defer statuses and co-owner landings must remain?",
+    "Can append-only corrected rows preserve every original claim and the full submitted rationale, evidence and landing history while restoring dispatch visibility, including the foreign-configuration co-owner?",
+    "What bounded qualification must downstream statistical consumers retain for ordinary Wilson intervals versus clustered adaptive case outcomes?"
+   ],
+   "deliverables": [
+    "A repair addendum referencing the frozen return and failed review, six complete corrected register rows, and a reproducible read-only in-memory routing check with before/after evidence"
+   ],
+   "acceptance": [
+    "Preserve the frozen primary and all artifacts; no shared-state edits by the worker",
+    "All six statuses match their pre-return open/defer values; all original claims and every submitted history/landing string are retained; both other defer rows remain routed",
+    "Demonstrate expected rows.mjs-equivalent selection for every unresolved downstream landing after overlaying the original return then the six corrected rows, including the still-unaccepted foreign-configuration unit",
+    "Report no runtime defense evidence or completed observation; retain the original review tally and identify exactly the failed group repaired",
+    "All closing sections, pinned/local source references, evidence layers and register validation are complete; no new product requirement is needed for a register-only repair"
+   ],
+   "output": "docs/design/S5r1_routing_repair.md",
+   "sources_hint": [
+    "docs/design/S5_injection_ifc.md",
+    "docs/design/S5_artifacts/findings.csv",
+    "docs/planning/tools/coordinator/rows.mjs",
+    "docs/planning/reviews/2026-10-27_S5_acceptance_routing_failure.md",
+    "https://arxiv.org/html/2503.01747v3"
+   ],
+   "req_family": "SEC"
   }
  ]
 }

@@ -22,58 +22,58 @@
 | P10 | Screen orchestration and app platforms | 1 | 1 | research | R | A2 | — | — | done |
 | P11 | Read the eleven-system source study in full and refresh the 2026-08 study | 1 | 1 | research | R | A2 | — | — | done |
 | P12 | Positioning synthesis, differentiation thesis and gate G1 readout | 2 | 3 | gate | P | 16 units | — | — | done |
-| K1 | Agent loop, control strategies and the execution envelope | 3 | 4 | design | A | A3, P3, P5, P6, P11, P12 | Q-21 | — | in-progress |
-| K2 | Context assembly and the compaction family | 3 | 5 | design | A | A3, P3, P4, P5, K1 | — | — | open |
-| K3 | Tool system, ACI typing and per-model tool surfaces | 3 | 5 | design | A | A3, P4, P6, P11, K1 | — | — | open |
-| K4 | Model plane: adapter choice, harness profiles, caching and accounting | 3 | 2 | design | A | A2, A3, P3, P5, P7 | — | 10 | open |
+| K1 | Agent loop, control strategies and the execution envelope | 3 | 4 | design | A | A3, P3, P5, P6, P11, P12 | Q-21 | — | done |
+| K2 | Context assembly and the compaction family | 3 | 5 | design | A | A3, P3, P4, P5, K1 | — | — | done |
+| K3 | Tool system, ACI typing and per-model tool surfaces | 3 | 5 | design | A | A3, P4, P6, P11, K1 | — | — | done |
+| K4 | Model plane: adapter choice, harness profiles, caching and accounting | 3 | 2 | design | A | A2, A3, P3, P5, P7 | — | 10 | done |
 | K5 | Instructions, skills and memory | 3 | 5 | design | A | A3, P3, P9, K1 | — | — | open |
-| K6 | Verification fabric | 3 | 5 | design | A | A3, P4, P9, K1 | — | — | open |
-| K7 | Component contracts, composition and harness definitions (library of parts) | 3 | 4 | design | A | A3, P2, P3, P5, P8, P12 | Q-21 | — | open |
+| K6 | Verification fabric | 3 | 5 | design | A | A3, P4, P9, K1 | — | — | done |
+| K7 | Component contracts, composition and harness definitions (library of parts) | 3 | 4 | design | A | A3, P2, P3, P5, P8, P12 | Q-21 | — | done |
 | R1 | Run-ledger prior art and candidate event taxonomy | 1 | 1 | research | R | A2 | — | — | done |
-| R2 | Ledger design: schema, identity, storage tiers and projections | 3 | 5 | design | A | R1, A3, K1, L1 | — | 0 | open |
-| R3 | Effect and transaction model | 3 | 6 | design | A | R1, K3, A4 | — | — | open |
-| R4 | Recovery, fork, replay and determinism boundaries | 3 | 7 | design | A | R1, R3, K2 | — | — | open |
-| R5 | Scheduling, triggers and long-running agents | 3 | 2 | design | A | R1, P7, P8, P9 | — | — | open |
-| R6 | Durable-engine adapter evaluation | 3 | 7 | research | R | R1, R3, P7 | — | — | open |
+| R2 | Ledger design: schema, identity, storage tiers and projections | 3 | 5 | design | A | R1, A3, K1, L1 | — | 0 | done |
+| R3 | Effect and transaction model | 3 | 6 | design | A | R1, K3, A4 | — | — | done |
+| R4 | Recovery, fork, replay and determinism boundaries | 3 | 7 | design | A | R1, R3, K2 | — | — | done |
+| R5 | Scheduling, triggers and long-running agents | 3 | 2 | design | A | R1, P7, P8, P9 | — | — | done |
+| R6 | Durable-engine adapter evaluation | 3 | 7 | research | R | R1, R3, P7 | — | — | done |
 | S1 | Local OS sandbox survey and spike | 1 | 1 | research | R | A2 | — | 0 | done |
 | S1r1 | Complete the S1 spike on a real Linux kernel: enforcement, Landlock and overhead (Q-44) | 1 | 2 | research | R | S1 | Q-44 | 1 | open |
-| S2 | Remote sandbox backends and the workspace manifest | 3 | 2 | design | A | S1, P6, P8, A2 | — | 15 | open |
-| S3 | Authority model: capabilities and the reference monitor | 3 | 6 | design | A | A3, A4, S1, K3 | — | — | open |
-| S4 | Credential mediation, secrets and egress policy | 3 | 7 | design | A | S1, S3 | — | — | open |
-| S5 | Prompt-injection defense and information-flow control | 3 | 8 | design | A | S3, S4, K3 | — | — | open |
-| S6 | Extension supply-chain trust | 3 | 7 | design | A | S3, P3, P4, P9 | — | — | open |
-| S7 | Approval UX and policy authoring | 3 | 7 | design | D | S1, S3, P4, P6 | — | — | open |
-| W1 | Subagents as processes | 3 | 6 | design | A | K1, K2, P4, P5, P6 | — | — | open |
-| W2 | Workflows, graphs and deterministic envelopes | 3 | 7 | design | A | K1, P1, P7, P10, R3 | — | — | open |
+| S2 | Remote sandbox backends and the workspace manifest | 3 | 2 | design | A | S1, P6, P8, A2 | — | 15 | done |
+| S3 | Authority model: capabilities and the reference monitor | 3 | 6 | design | A | A3, A4, S1, K3 | — | — | done |
+| S4 | Credential mediation, secrets and egress policy | 3 | 7 | design | A | S1, S3 | — | — | done |
+| S5 | Prompt-injection defense and information-flow control | 3 | 8 | design | A | S3, S4, K3 | — | — | in-progress |
+| S6 | Extension supply-chain trust | 3 | 7 | design | A | S3, P3, P4, P9 | — | — | done |
+| S7 | Approval UX and policy authoring | 3 | 7 | design | D | S1, S3, P4, P6 | — | — | done |
+| W1 | Subagents as processes | 3 | 6 | design | A | K1, K2, P4, P5, P6 | — | — | done |
+| W2 | Workflows, graphs and deterministic envelopes | 3 | 7 | design | A | K1, P1, P7, P10, R3 | — | — | done |
 | W3 | Fleets, triggers and tracker-as-control-plane | 3 | 7 | design | A | W1, R5, P8 | — | — | open |
 | W4 | Multi-agent coordination and shared state | 3 | 8 | design | A | W1, W2 | — | — | open |
-| H1 | Participant ABI and adapters (Claude Agent SDK, Codex app-server, ACP v2) | 3 | 4 | design | A | P6, P8, R1, S1, P12 | Q-21 | 25 | open |
-| H2 | Being hosted: ACP agent, MCP server and editor integration | 3 | 5 | design | A | P4, P6, K1 | — | — | open |
-| H3 | Participant governance: sandboxing, policy and telemetry for black boxes | 3 | 7 | design | A | H1, S3, E2 | — | — | open |
-| T1 | Ledger → OTel GenAI mapping and export | 3 | 6 | design | A | R1, R2, A2 | — | 0 | open |
-| T2 | Local trace viewer, time travel and debugging UX | 3 | 8 | design | D | T1, R4, P1 | — | — | open |
-| T3 | Cost, latency, token accounting and budgets | 3 | 6 | design | A | K4, R2 | — | — | open |
+| H1 | Participant ABI and adapters (Claude Agent SDK, Codex app-server, ACP v2) | 3 | 4 | design | A | P6, P8, R1, S1, P12 | Q-21 | 25 | done |
+| H2 | Being hosted: ACP agent, MCP server and editor integration | 3 | 5 | design | A | P4, P6, K1 | — | — | done |
+| H3 | Participant governance: sandboxing, policy and telemetry for black boxes | 3 | 7 | design | A | H1, S3, E2 | — | — | done |
+| T1 | Ledger → OTel GenAI mapping and export | 3 | 6 | design | A | R1, R2, A2 | — | 0 | done |
+| T2 | Local trace viewer, time travel and debugging UX | 3 | 8 | design | D | T1, R4, P1 | — | — | done |
+| T3 | Cost, latency, token accounting and budgets | 3 | 6 | design | A | K4, R2 | — | — | done |
 | E1 | Eval primitives survey | 1 | 1 | research | R | A2 | — | — | done |
-| E2 | Experiment engine and statistics | 3 | 5 | design | A | E1, K7, A4 | — | — | open |
-| E3 | Benchmark and environment interop | 3 | 2 | design | A | E1, L1, A2 | — | 40 | open |
-| E4 | Reproducible bundles and eval integrity | 3 | 6 | design | A | E2, R2, S1 | — | — | open |
-| E5 | Production-to-dataset loop | 3 | 7 | design | A | E1, E2, R2, T1 | — | — | open |
-| I1 | Governed promotion pipeline | 3 | 6 | design | A | E2, K7, A4 | — | — | open |
+| E2 | Experiment engine and statistics | 3 | 5 | design | A | E1, K7, A4 | — | — | done |
+| E3 | Benchmark and environment interop | 3 | 2 | design | A | E1, L1, A2 | — | 40 | done |
+| E4 | Reproducible bundles and eval integrity | 3 | 6 | design | A | E2, R2, S1 | — | — | done |
+| E5 | Production-to-dataset loop | 3 | 7 | design | A | E1, E2, R2, T1 | — | — | done |
+| I1 | Governed promotion pipeline | 3 | 6 | design | A | E2, K7, A4 | — | — | done |
 | I2 | Optimizer plug-ins and learning loops | 3 | 7 | design | A | I1, P9, E1 | — | — | open |
 | I3 | Harness profiles and assumption-debt lifecycle | 3 | 7 | design | A | K4, I1 | — | — | open |
-| U1 | SDK API and package architecture (library of parts) | 3 | 5 | design | A | K7, A3, P1, P3, P5, L1 | Q-21 | — | open |
-| U2 | Reference agent: CLI/TUI, headless and ACP modes | 3 | 6 | design | D | K1, P3, P4, P6, U1 | Q-21 | — | open |
-| U3 | Local web app and UI protocol | 3 | 9 | design | D | T2, U4, P1 | — | — | open |
-| U4 | Server API and remote control plane | 3 | 6 | design | A | K1, R2, P6, P3 | — | — | open |
-| U5 | Plugin, package and skill distribution | 3 | 8 | design | A | K7, S6, P3 | — | — | open |
+| U1 | SDK API and package architecture (library of parts) | 3 | 5 | design | A | K7, A3, P1, P3, P5, L1 | Q-21 | — | done |
+| U2 | Reference agent: CLI/TUI, headless and ACP modes | 3 | 6 | design | D | K1, P3, P4, P6, U1 | Q-21 | — | done |
+| U3 | Local web app and UI protocol | 3 | 9 | design | D | T2, U4, P1 | — | — | done |
+| U4 | Server API and remote control plane | 3 | 6 | design | A | K1, R2, P6, P3 | — | — | done |
+| U5 | Plugin, package and skill distribution | 3 | 8 | design | A | K7, S6, P3 | — | — | done |
 | U6 | Documentation, examples and onboarding | 3 | 7 | design | P | U1, U2 | — | — | open |
-| L1 | TS runtime and toolchain spike | 1 | 1 | research | R | A2 | — | 0 | in-progress |
+| L1 | TS runtime and toolchain spike | 1 | 1 | research | R | A2 | — | 0 | done |
 | L2 | Python and cross-language interop | 3 | 3 | design | A | E3, L1 | — | — | open |
-| L3 | Dependency, licence and supply-chain policy | 3 | 8 | design | A | A2, R6, S6 | — | — | open |
-| L4 | Licence, governance, releases, versioning and naming | 3 | 9 | research | P | P12, L3 | — | — | open |
-| L5 | Deployment topologies and packaging | 3 | 7 | design | A | L1, R2, S2, U4 | — | — | open |
-| L6 | Identity, tenancy and auth | 3 | 8 | design | A | L5, S4, U4 | — | — | open |
-| L7 | Test strategy and verification infrastructure | 3 | 6 | design | A | K7, R2, E3, L1, K4 | — | — | open |
+| L3 | Dependency, licence and supply-chain policy | 3 | 8 | design | A | A2, R6, S6 | — | — | done |
+| L4 | Licence, governance, releases, versioning and naming | 3 | 9 | research | P | P12, L3 | — | — | done |
+| L5 | Deployment topologies and packaging | 3 | 7 | design | A | L1, R2, S2, U4 | — | — | done |
+| L6 | Identity, tenancy and auth | 3 | 8 | design | A | L5, S4, U4 | — | — | done |
+| L7 | Test strategy and verification infrastructure | 3 | 6 | design | A | K7, R2, E3, L1, K4 | — | — | done |
 | X1 | Ontology and vocabulary convergence | 4 | 10 | convergence | A | 48 units | — | — | open |
 | X2 | Cross-system scenario walks | 4 | 11 | convergence | A | X1 | — | — | open |
 | X3 | Architecture convergence and gate G2 readout | 4 | 12 | gate | A | X1, X2, P12 | — | — | open |
@@ -85,6 +85,7 @@
 | O4 | Readiness audit | 5 | 17 | review | S | O3 | — | — | open |
 | O5 | Operator ratification | 5 | 18 | gate | S | O4 | — | — | open |
 | O6 | Decomposition hand-off | 5 | 19 | synthesis | S | O5 | Q-23 | — | open |
+| S5r1 | Repair unfinished finding routing in the injection-defense return | 3 | 8 | review | A | S3, S4, K3 | — | — | in-progress |
 
 ## A1 — Inventory inputs and atomize obligations
 
@@ -1835,3 +1836,33 @@
 
 **Acceptance**
 - Reconciled against current skill defaults; the ledger is frozen only after O6 is accepted
+
+## S5r1 — Repair unfinished finding routing in the injection-defense return
+
+- **Stream / wave / level / kind / owner:** S / 3 / 8 / review / A
+- **Output:** `docs/design/S5r1_routing_repair.md` · **REQ family:** `REQ-SEC-n`
+- **Depends on:** S3, S4, K3
+- **Required decisions:** —
+- **Outline obligations:** OL-031, OL-042
+
+**Questions**
+- Which six proposed adapt rows in the frozen injection-defense return would hide unfinished work from rows.mjs, and what exact open/defer statuses and co-owner landings must remain?
+- Can append-only corrected rows preserve every original claim and the full submitted rationale, evidence and landing history while restoring dispatch visibility, including the foreign-configuration co-owner?
+- What bounded qualification must downstream statistical consumers retain for ordinary Wilson intervals versus clustered adaptive case outcomes?
+
+**Deliverables**
+- A repair addendum referencing the frozen return and failed review, six complete corrected register rows, and a reproducible read-only in-memory routing check with before/after evidence
+
+**Acceptance**
+- Preserve the frozen primary and all artifacts; no shared-state edits by the worker
+- All six statuses match their pre-return open/defer values; all original claims and every submitted history/landing string are retained; both other defer rows remain routed
+- Demonstrate expected rows.mjs-equivalent selection for every unresolved downstream landing after overlaying the original return then the six corrected rows, including the still-unaccepted foreign-configuration unit
+- Report no runtime defense evidence or completed observation; retain the original review tally and identify exactly the failed group repaired
+- All closing sections, pinned/local source references, evidence layers and register validation are complete; no new product requirement is needed for a register-only repair
+
+**Starting sources**
+- docs/design/S5_injection_ifc.md
+- docs/design/S5_artifacts/findings.csv
+- docs/planning/tools/coordinator/rows.mjs
+- docs/planning/reviews/2026-10-27_S5_acceptance_routing_failure.md
+- https://arxiv.org/html/2503.01747v3

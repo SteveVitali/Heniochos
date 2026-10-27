@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-27T01:15:53Z
+updatedAt:       2026-10-27T01:18:24Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design work continues toward architecture convergence. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -115,6 +115,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 | S3 | Authority model: capabilities and the reference monitor | A | done | docs/design/S3_authority_capabilities.md |
 | S4 | Credential mediation, secrets and egress policy | A | done | docs/design/S4_credentials_egress.md |
 | S5 | Prompt-injection defense and information-flow control | A | in-progress | — |
+| S5r1 | Repair unfinished finding routing in the injection-defense return | A | in-progress | — |
 | S6 | Extension supply-chain trust | A | done | docs/design/S6_supply_chain_trust.md |
 | S7 | Approval UX and policy authoring | D | done | docs/design/S7_approvals_policy.md |
 
@@ -514,3 +515,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-10-27T00:29:54Z — launched **S5** as fresh native sub-agent 01a17ac3-6499-7bb2-8be5-ea1e3b0c4905; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
 
 - 2026-10-27T01:15:53Z — accepted **E4** (docs/design/E4_bundles_integrity.md; 36 requirements, REQ-EVAL-500–535). Contract met: three independently adoptable bundle sealer/verifier/disclosure, reproduction planner and eval-integrity validator parts. All inherited claims and prior rationale/evidence/landings retained; 3 bounded design-only dispositions independently confirmed. Two original source-read obligations are satisfied solely by their exact required static reads; the original cache/cost live gate stays open with unchanged question, readout, required evidence and blocks, and ownership routed to X4 with owner history retained. Two new execution obligations remain open. Fresh read-only reviewer 01a17ae5-d9b8-71e2-bcf7-e471ad991a55 verified gpt-6-astra xhigh full access: 9 PASS 0 PARTIAL 0 FAIL; no repair unit. The original live cache/cost gate remains open under X4 with all original evidence requirements. Token projections require actual endpoint fields; no reconstruction or training execution is inferred. Replication methodology still requires X3 convergence. The parallel injection-defense return was cross-read as unaccepted and supplies no closure evidence. All runtime, fixture, custody-race, statistical-replication and public-adoption claims remain gated. Frozen primary and 8 artifact hashes preserved. Citations0FAIL; CSV/landing/structure/ranges and accepted-question coverage checked; confidentiality and secret scans clean. No runtime, live isolation, custody race, statistical replication or defense-utility result inferred. Unit paid execution0; recorded program subtotal USD0.6984160222 of150, reserve USD58.9920819778 above40; native inference unmetered. STOP-PAID retained; no new operator question.
+
+- 2026-10-27T01:18:24Z — opened **S5r1** after the injection-defense return received 8 PASS / 0 PARTIAL / 1 FAIL from the fresh independent reviewer. The failed group is register routing: six proposed adapt statuses would hide unfinished responsibilities from the open/defer dispatch filter. The primary and artifacts remain frozen and unaccepted; the repair will preserve all claims and submitted history while restoring routing, then receive a fresh independent review. No defense mechanism or runtime result is declared refuted or proved; no new operator question.
+
+- 2026-10-27T01:18:24Z — allocated **S5r1** (Repair unfinished finding routing in the injection-defense return) as the next rolling worker from the refreshed ready/dependency order. REQ-SEC-800–899 reserved; full bounded dispatch and generated brief persisted. Mandatory repair after independent routing failure; original return remains unaccepted and frozen. Exact six inherited statuses and all history must survive append-only correction; fresh review required. STOP-PAID remains a veto; no new installs, paid execution, Docker, product implementation or publication authorized. At most two live workers; no new operator question.
