@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-27T01:20:50Z
+updatedAt:       2026-10-27T01:26:48Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design work continues toward architecture convergence. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -521,3 +521,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-10-27T01:18:24Z — allocated **S5r1** (Repair unfinished finding routing in the injection-defense return) as the next rolling worker from the refreshed ready/dependency order. REQ-SEC-800–899 reserved; full bounded dispatch and generated brief persisted. Mandatory repair after independent routing failure; original return remains unaccepted and frozen. Exact six inherited statuses and all history must survive append-only correction; fresh review required. STOP-PAID remains a veto; no new installs, paid execution, Docker, product implementation or publication authorized. At most two live workers; no new operator question.
 
 - 2026-10-27T01:20:50Z — launched **S5r1** as fresh native sub-agent 01a17af1-e598-7a82-aafd-eb8dd3202558; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
+
+- 2026-10-27T01:26:48Z — appended three deferred routing rows for the accepted bundle/integrity note: exact replication methodology, public bundle/finalization declarations, and aggregation/validation schema convergence. Independent reviewer follow-up confirms these tasks were substantively preserved in open questions but omitted by the adapt-filtered dispatch index; bounded routing suffices, original 9 PASS / 0 PARTIAL / 0 FAIL unchanged and no repair needed. Existing source-only satisfactions and all live observation gates remain unchanged. The injection-defense routing repair continues separately.
