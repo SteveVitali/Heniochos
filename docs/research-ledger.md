@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-27T02:34:19Z
+updatedAt:       2026-10-27T02:35:34Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design work continues toward architecture convergence. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -160,7 +160,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 |---|---|---|---|---|
 | I1 | Governed promotion pipeline | A | done | docs/design/I1_promotion_pipeline.md |
 | I2 | Optimizer plug-ins and learning loops | A | done | docs/design/I2_optimizers_learning.md |
-| I3 | Harness profiles and assumption-debt lifecycle | A | open | |
+| I3 | Harness profiles and assumption-debt lifecycle | A | in-progress | — |
 
 ## U. Surfaces and developer experience
 
@@ -545,3 +545,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-10-27T02:33:18Z — launched **L2** as fresh native sub-agent 01a17b34-6593-72e0-8707-23e6d088e3ae; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
 
 - 2026-10-27T02:34:19Z — accepted **K5** (docs/design/K5_instructions_skills_memory.md; 37 requirements, REQ-KRN-700–736). Contract met: four standalone instruction, skill, memory and migration contracts; explicit field conformance, fixed artifact bindings, current eligibility, atomic publication and inert imports. All inherited claims and prior rationale/evidence/landings retained; 0 bounded design-only dispositions independently confirmed. Five new loader, memory, calibration, import and external-memory observations remain open; no original observation is satisfied. Fresh read-only reviewer 01a17b2d-9268-7252-9abe-f65b48c8c910 verified gpt-6-astra xhigh full access: 9 PASS 0 PARTIAL 0 FAIL; no further repair unit. All inherited finding dispositions remain open/defer. The late optimizer loader finding retains its complete original history and open status with the completed contribution appended. Frozen-version versus hot-instruction convergence, exact publication transactions, statistical/current-authority integration and runtime conformance remain downstream duties. No repair unit is required. Frozen primary and 4 artifact hashes preserved. Citations0FAIL; CSV/landing/structure/ranges and accepted-question coverage checked; confidentiality and secret scans clean. No unexecuted runtime, fixture, live or public evidence inferred. Unit paid execution0; recorded program subtotal USD0.6984160222 of150, reserve USD58.9920819778 above40; native inference unmetered. STOP-PAID retained; no new operator question.
+
+- 2026-10-27T02:35:34Z — allocated **I3** (Harness profiles and assumption-debt lifecycle) as the next rolling worker from the refreshed ready/dependency order. REQ-IMP-300–399 reserved; full bounded dispatch and generated brief persisted. Four active findings, the unchanged original live removal-test obligation and five accepted-question groups are included. Require full experiment-plan-shaped removal examples, current authority before exposure, immutable profile identity and explicit statistical-method blockers; no execution evidence is presumed. STOP-PAID remains a veto; no new installs, paid execution, Docker, product implementation or publication authorized. At most two live workers; no new operator question.
