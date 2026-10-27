@@ -185,3 +185,7 @@ U5,elapsed_minutes,24.97,,actual,date-u first heartbeat to register finalization
 U5,paid_calls_usd,0,USD,actual,"No paid provider/API call, purchase, installation or hosted probe; STOP-PAID retained",2026-10-26T23:40:19Z
 U5,inference_usd,,USD,not-measured,Codex worker session inference not metered by unit; unknown not zero,2026-10-26T23:40:19Z
 U5,inference_usd,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from zero paid execution and worker inference row,2026-10-26T23:53:52Z
+E5,elapsed_minutes,21.52,,actual,date-u first heartbeat to register finalization; source reading and design; no spike,2026-10-27T00:14:29Z
+E5,paid_calls_usd,0,USD,actual,No paid API calls hosted execution installation Docker or purchases; STOP-PAID retained,2026-10-27T00:14:29Z
+E5,inference_usd,,USD,not-measured,Native worker session inference billing unavailable; unknown not zero,2026-10-27T00:14:29Z
+E5,inference_usd,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from worker inference and zero paid test spend,2026-10-27T00:26:20Z

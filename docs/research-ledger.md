@@ -14,7 +14,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        K5
-lastCompleted:   U5
+lastCompleted:   E5
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -23,12 +23,12 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-26T23:54:54Z
+updatedAt:       2026-10-27T00:26:20Z
 ```
 
 Wave 0 (A1–A4) is closed. Wave 1 is closed except the completion unit S1r1. Wave 2 is closed: P12 accepted and **G1 (Q-21) decided on 2026-10-21**. Wave 3 is open: K1, K7, K4, R2, H1, K3, K2, S3, R3, E2, U1 and T1 are accepted (2026-10-22 to 2026-10-23); their cross-note conflicts are recorded as findings routed to X1, X3, U1, S7 and W1 (notably FND-K2-022 on the mediation vocabulary and FND-R3-020 on effects against authority). The program paused for the move back to a local machine, resumed there on 2026-10-23, and paused again at the operator's request after two more acceptances, with no live worker, before a move to a fresh Devin Desktop session; it resumed there on 2026-10-26. In that session U4, S6, S4, W1, R4, S2, I1, R6 and E3 were accepted (each with an independent read-only spot-check, 0 FAIL, no repair unit; their design gaps and cross-note conflicts are routed as findings, chiefly to X1, X3, L7 and S7). On 2026-10-26 both live workers, L3 and L5, stopped when the session's usage quota ran out; their dispatch rows are abandoned and their ledger rows stay in-progress, so the next session first re-dispatches both as recoveries of the same units with the same REQ blocks. The program then paused at the operator's request for a move to a fresh Codex session; the hand-off record is `docs/planning/reviews/2026-10-26_codex_handoff.md`. Work runs as rolling pairs (Q-18 addendum: at most 2 live workers, spot-checks in a freed slot). `plan.mjs ready` lists the current dispatch set; `nextUnit` names the lowest-id ready unit for single-unit drivers.
 
-Codex resumed with verified full access on 2026-10-26. Both recovery units, L3 and L5, are now accepted after fresh independent reviews with no FAIL; U2 and R5 are now accepted after independent reviews with no FAIL. W2 and T2 are now accepted after independent reviews with no FAIL; The approval and verification design pair is accepted after independent reviews with no FAIL; the hosted-protocol and accounting design pair is accepted after independent reviews with no FAIL. The identity/privacy design is accepted after independent review with no FAIL; participant governance is accepted after independent review with no FAIL. The web application design is accepted after independent review with no FAIL; licence/governance/naming research is accepted after independent review with no FAIL. Distribution design is accepted after independent review with no FAIL. Docker work is held after a later daemon HTTP500; captured spike cleanup completed before that error.
+Codex resumed with verified full access on 2026-10-26. Both recovery units, L3 and L5, are now accepted after fresh independent reviews with no FAIL; U2 and R5 are now accepted after independent reviews with no FAIL. W2 and T2 are now accepted after independent reviews with no FAIL; The approval and verification design pair is accepted after independent reviews with no FAIL; the hosted-protocol and accounting design pair is accepted after independent reviews with no FAIL. The identity/privacy design is accepted after independent review with no FAIL; participant governance is accepted after independent review with no FAIL. The web application design is accepted after independent review with no FAIL; licence/governance/naming research is accepted after independent review with no FAIL. Distribution design is accepted after independent review with no FAIL. Production-to-dataset design is accepted after independent review with no FAIL. Docker work is held after a later daemon HTTP500; captured spike cleanup completed before that error.
 
 **Q-33 status.** The P1–P6 completeness check is done; its record is `docs/planning/reviews/Q33_completeness_check.md`. Its completion units P1r1 and P4r1 are accepted.
 
@@ -151,7 +151,7 @@ Codex resumed with verified full access on 2026-10-26. Both recovery units, L3 a
 | E2 | Experiment engine and statistics | A | done | docs/design/E2_experiment_engine.md |
 | E3 | Benchmark and environment interop | A | done | docs/design/E3_benchmark_interop.md |
 | E4 | Reproducible bundles and eval integrity | A | open | |
-| E5 | Production-to-dataset loop | A | in-progress | — |
+| E5 | Production-to-dataset loop | A | done | docs/design/E5_production_dataset_loop.md |
 
 ## I. Improvement
 
@@ -500,3 +500,5 @@ Codex resumed with verified full access on 2026-10-26. Both recovery units, L3 a
 - 2026-10-26T23:54:24Z — allocated **K6** (Verification fabric) as the next rolling worker from the refreshed ready/dependency order. REQ-KRN-600–699 reserved; full bounded dispatch and generated brief persisted. Scope: versioned task contracts, evidence and oracle adequacy, bounded validator/critic scheduling, stop-veto integration and explicit requirement verdicts. All10 routed findings and9 accepted-note question groups are included; no inherited observation is claimed satisfied. STOP-PAID remains a veto; no new installs, paid execution, Docker, product implementation or publication authorized. At most two live workers; no new operator question.
 
 - 2026-10-26T23:54:54Z — launched **K6** as fresh native sub-agent 01a17aa3-4ca1-7b32-927c-49fa8944613d; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
+
+- 2026-10-27T00:26:20Z — accepted **E5** (docs/design/E5_production_dataset_loop.md; 31 requirements, REQ-EVAL-400–430). Contract met: four independently adoptable curation, dataset/split governance, live-scoring and regression/handoff parts. All inherited claims and prior rationale/evidence/landings retained; 4 bounded design-only dispositions independently confirmed. Two inherited observation questions, evidence, readouts, owners, blocks and open status remain exact; two new execution observations remain open. Fresh read-only reviewer 01a17ab9-3502-74b2-b42a-6745c4a2fd73 verified gpt-6-astra xhigh full access: 8 PASS 1 PARTIAL 0 FAIL; no repair unit. Historical ledger raw JSONL was absent at both documented locations; durable sheet replicates support selected medians and throughput but not an independent recomputation of every inherited read figure. Existing rollout and snapshot errata remain effective. Shared outcome/refusal vocabulary is routed to X1/X3. The example development suite is lineage/context only; confirmatory handoff requires its own exact registered suite and protected holdout manifest. Follow-up reviewer classifies that example ambiguity PARTIAL and nonblocking; original nine-item tally unchanged. Frozen primary and 6 artifact hashes preserved. Citations10/0FAIL; CSV/landing/structure/ranges and accepted-question coverage checked; confidentiality and secret scans clean. No runtime, live custody, oracle isolation, queue performance, critic quality or supported-destination behavior inferred. Unit paid execution0; recorded program subtotal USD0.6984160222 of150, reserve USD58.9920819778 above40; native inference unmetered. STOP-PAID retained; no new operator question.

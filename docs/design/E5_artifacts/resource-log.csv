@@ -1,0 +1,4 @@
+unit_id,category,amount,currency,measure_kind,source,recorded_at
+E5,elapsed_minutes,21.52,,actual,date-u first heartbeat to register finalization; source reading and design; no spike,2026-10-27T00:14:29Z
+E5,paid_calls_usd,0,USD,actual,No paid API calls hosted execution installation Docker or purchases; STOP-PAID retained,2026-10-27T00:14:29Z
+E5,inference_usd,,USD,not-measured,Native worker session inference billing unavailable; unknown not zero,2026-10-27T00:14:29Z
