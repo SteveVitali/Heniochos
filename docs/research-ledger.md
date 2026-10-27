@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-27T01:37:54Z
+updatedAt:       2026-10-27T01:39:09Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design work continues toward architecture convergence. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -527,3 +527,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-10-27T01:37:53Z — recorded **S5** dispatch outcome review-failed: the original worker and initial reviewer have returned, so this row is not a live-worker slot. Its ledger status remains in-progress and acceptance is held for **S5r1**, whose fresh review is active. The explicit returned outcome does not reopen execution or discard the frozen note; complete the repair and parent acceptance sequence before treating the design as accepted. Live-agent inventory confirms room for one independent next worker under the two-live limit.
 
 - 2026-10-27T01:37:54Z — allocated **K5** (Instructions, skills and memory) as the next rolling worker from the refreshed ready/dependency order. REQ-KRN-700–799 reserved; full bounded dispatch and generated brief persisted. Fresh instructions, skill-conformance and memory design worker; exact primary sources and instruction/skill/memory trust boundaries required. The injection-defense returned row is review-failed and not live; its repair reviewer is the other live context. STOP-PAID remains a veto; no new installs, paid execution, Docker, product implementation or publication authorized. At most two live workers; no new operator question.
+
+- 2026-10-27T01:39:09Z — launched **K5** as fresh native sub-agent 01a17b02-bf0c-7093-b2f3-c199eb6085c2; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
