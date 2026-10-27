@@ -189,3 +189,7 @@ E5,elapsed_minutes,21.52,,actual,date-u first heartbeat to register finalization
 E5,paid_calls_usd,0,USD,actual,No paid API calls hosted execution installation Docker or purchases; STOP-PAID retained,2026-10-27T00:14:29Z
 E5,inference_usd,,USD,not-measured,Native worker session inference billing unavailable; unknown not zero,2026-10-27T00:14:29Z
 E5,inference_usd,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from worker inference and zero paid test spend,2026-10-27T00:26:20Z
+K6,elapsed_minutes,21.52,minutes,actual,WIP heartbeat 2026-10-26T23:55:00Z to register-proposal stamp; document/source work,2026-10-27T00:16:31Z
+K6,paid_api,0,USD,actual,No paid API or model test calls; STOP-PAID honored,2026-10-27T00:16:31Z
+K6,inference_usd,,USD,not-measured,Native worker inference billing unavailable; zero paid test spend does not imply zero inference cost,2026-10-27T00:27:51Z
+K6,inference_usd,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from worker inference and zero paid test spend,2026-10-27T00:27:51Z
