@@ -1,0 +1,523 @@
+{
+  "result": "PASS",
+  "assertions": 3082,
+  "check_current": true,
+  "guarantee": "Read-only; no secret/env access; no real register mutation; no defense/statistical experiment",
+  "original_review": "8 PASS / 0 PARTIAL / 1 FAIL; group9 only",
+  "frozen_file_count": 8,
+  "input_sha256": {
+    "docs/planning/registers/findings.csv": "26c5b022f72005f91406e57d1ff5730879ba175dd38b00ed3aed9b395468ffc3",
+    "docs/planning/registers/observation-obligations.csv": "30d190421979011a52ba18e935e48e3e1677eca70027baee28c2ac03a0246489",
+    "docs/planning/tools/coordinator/rows.mjs": "693ab85cf630d70b30ef4e41ac63fc124457e3ba29f9d5bac305accab7eadb56",
+    "docs/planning/tools/coordinator/csv.mjs": "a778f5d53a6b339c138bd6858d948d072644e0366f43c94c9800638a50facc13"
+  },
+  "preservation": [
+    {
+      "id": "FND-S3-010",
+      "prior": "open",
+      "original": "adapt",
+      "final": "open",
+      "identity_claim_exact": true,
+      "all_prior_history_prefixes": true,
+      "all_submitted_history_prefixes": true
+    },
+    {
+      "id": "FND-S3-011",
+      "prior": "open",
+      "original": "adapt",
+      "final": "open",
+      "identity_claim_exact": true,
+      "all_prior_history_prefixes": true,
+      "all_submitted_history_prefixes": true
+    },
+    {
+      "id": "FND-S3-012",
+      "prior": "defer",
+      "original": "adapt",
+      "final": "defer",
+      "identity_claim_exact": true,
+      "all_prior_history_prefixes": true,
+      "all_submitted_history_prefixes": true
+    },
+    {
+      "id": "FND-S3-016",
+      "prior": "open",
+      "original": "defer",
+      "final": "defer",
+      "identity_claim_exact": true,
+      "all_prior_history_prefixes": true,
+      "all_submitted_history_prefixes": true
+    },
+    {
+      "id": "FND-S6-004",
+      "prior": "open",
+      "original": "adapt",
+      "final": "open",
+      "identity_claim_exact": true,
+      "all_prior_history_prefixes": true,
+      "all_submitted_history_prefixes": true
+    },
+    {
+      "id": "FND-W1-008",
+      "prior": "open",
+      "original": "adapt",
+      "final": "open",
+      "identity_claim_exact": true,
+      "all_prior_history_prefixes": true,
+      "all_submitted_history_prefixes": true
+    },
+    {
+      "id": "FND-S2-002",
+      "prior": "open",
+      "original": "defer",
+      "final": "defer",
+      "identity_claim_exact": true,
+      "all_prior_history_prefixes": true,
+      "all_submitted_history_prefixes": true
+    },
+    {
+      "id": "FND-I1-008",
+      "prior": "open",
+      "original": "adapt",
+      "final": "open",
+      "identity_claim_exact": true,
+      "all_prior_history_prefixes": true,
+      "all_submitted_history_prefixes": true
+    }
+  ],
+  "expected_unresolved_downstream": {
+    "FND-S3-010": [
+      "X3",
+      "X4"
+    ],
+    "FND-S3-011": [
+      "X1",
+      "X3",
+      "X4"
+    ],
+    "FND-S3-012": [
+      "X3",
+      "X4"
+    ],
+    "FND-S3-016": [
+      "X2",
+      "X3",
+      "X4"
+    ],
+    "FND-S6-004": [
+      "K5",
+      "X1",
+      "X3",
+      "X4"
+    ],
+    "FND-W1-008": [
+      "X3",
+      "X4"
+    ],
+    "FND-S2-002": [
+      "X1",
+      "X3",
+      "X4"
+    ],
+    "FND-I1-008": [
+      "X1",
+      "X3",
+      "X4"
+    ],
+    "FND-S5-001": [
+      "O1",
+      "X1",
+      "X3",
+      "X4"
+    ],
+    "FND-S5-002": [
+      "O1",
+      "X3"
+    ],
+    "FND-S5-003": [
+      "O1",
+      "X3",
+      "X4"
+    ],
+    "FND-S5-004": [
+      "X1",
+      "X3",
+      "X4"
+    ],
+    "FND-S5-005": [
+      "X3",
+      "X4"
+    ],
+    "FND-S5-006": [
+      "O1",
+      "X1",
+      "X3",
+      "X4"
+    ],
+    "FND-S5-007": [
+      "X1",
+      "X3",
+      "X4"
+    ]
+  },
+  "downstream_selection": {
+    "current": {
+      "K5": [
+        "FND-S6-004"
+      ],
+      "X1": [
+        "FND-I1-008",
+        "FND-S2-002"
+      ],
+      "X2": [
+        "FND-S3-016"
+      ],
+      "X3": [
+        "FND-I1-008",
+        "FND-S2-002"
+      ],
+      "X4": [
+        "FND-I1-008",
+        "FND-S2-002"
+      ]
+    },
+    "original": {
+      "X1": [
+        "FND-S2-002",
+        "FND-S5-001",
+        "FND-S5-004",
+        "FND-S5-006",
+        "FND-S5-007"
+      ],
+      "X2": [
+        "FND-S3-016"
+      ],
+      "X3": [
+        "FND-S2-002",
+        "FND-S3-016",
+        "FND-S5-001",
+        "FND-S5-002",
+        "FND-S5-003",
+        "FND-S5-004",
+        "FND-S5-005",
+        "FND-S5-006",
+        "FND-S5-007"
+      ],
+      "X4": [
+        "FND-S2-002",
+        "FND-S3-016",
+        "FND-S5-001",
+        "FND-S5-003",
+        "FND-S5-004",
+        "FND-S5-005",
+        "FND-S5-006",
+        "FND-S5-007"
+      ],
+      "O1": [
+        "FND-S5-001",
+        "FND-S5-002",
+        "FND-S5-003",
+        "FND-S5-006"
+      ]
+    },
+    "repaired": {
+      "K5": [
+        "FND-S6-004"
+      ],
+      "X1": [
+        "FND-I1-008",
+        "FND-S2-002",
+        "FND-S3-011",
+        "FND-S5-001",
+        "FND-S5-004",
+        "FND-S5-006",
+        "FND-S5-007",
+        "FND-S6-004"
+      ],
+      "X2": [
+        "FND-S3-016"
+      ],
+      "X3": [
+        "FND-I1-008",
+        "FND-S2-002",
+        "FND-S3-010",
+        "FND-S3-011",
+        "FND-S3-012",
+        "FND-S3-016",
+        "FND-S5-001",
+        "FND-S5-002",
+        "FND-S5-003",
+        "FND-S5-004",
+        "FND-S5-005",
+        "FND-S5-006",
+        "FND-S5-007",
+        "FND-S6-004",
+        "FND-W1-008"
+      ],
+      "X4": [
+        "FND-I1-008",
+        "FND-S2-002",
+        "FND-S3-010",
+        "FND-S3-011",
+        "FND-S3-012",
+        "FND-S3-016",
+        "FND-S5-001",
+        "FND-S5-003",
+        "FND-S5-004",
+        "FND-S5-005",
+        "FND-S5-006",
+        "FND-S5-007",
+        "FND-S6-004",
+        "FND-W1-008"
+      ],
+      "O1": [
+        "FND-S5-001",
+        "FND-S5-002",
+        "FND-S5-003",
+        "FND-S5-006"
+      ]
+    }
+  },
+  "all_unit_selection": {
+    "current": {
+      "K1": [
+        "FND-S3-010",
+        "FND-S3-012"
+      ],
+      "K3": [
+        "FND-S3-010"
+      ],
+      "K5": [
+        "FND-S6-004"
+      ],
+      "K6": [
+        "FND-S3-016"
+      ],
+      "S3": [
+        "FND-S3-011"
+      ],
+      "S4": [
+        "FND-S3-016"
+      ],
+      "S5": [
+        "FND-I1-008",
+        "FND-S2-002",
+        "FND-S3-010",
+        "FND-S3-011",
+        "FND-S3-012",
+        "FND-S3-016",
+        "FND-S6-004",
+        "FND-W1-008"
+      ],
+      "S6": [
+        "FND-S6-004"
+      ],
+      "S7": [
+        "FND-S2-002"
+      ],
+      "W1": [
+        "FND-S3-012",
+        "FND-W1-008"
+      ],
+      "I1": [
+        "FND-I1-008"
+      ],
+      "L7": [
+        "FND-I1-008",
+        "FND-S2-002"
+      ],
+      "X1": [
+        "FND-I1-008",
+        "FND-S2-002"
+      ],
+      "X2": [
+        "FND-S3-016"
+      ],
+      "X3": [
+        "FND-I1-008",
+        "FND-S2-002"
+      ],
+      "X4": [
+        "FND-I1-008",
+        "FND-S2-002"
+      ]
+    },
+    "original": {
+      "K6": [
+        "FND-S3-016"
+      ],
+      "S4": [
+        "FND-S3-016"
+      ],
+      "S5": [
+        "FND-S2-002",
+        "FND-S3-016",
+        "FND-S5-001",
+        "FND-S5-002",
+        "FND-S5-003",
+        "FND-S5-004",
+        "FND-S5-005",
+        "FND-S5-006",
+        "FND-S5-007"
+      ],
+      "S7": [
+        "FND-S2-002"
+      ],
+      "L7": [
+        "FND-S2-002"
+      ],
+      "X1": [
+        "FND-S2-002",
+        "FND-S5-001",
+        "FND-S5-004",
+        "FND-S5-006",
+        "FND-S5-007"
+      ],
+      "X2": [
+        "FND-S3-016"
+      ],
+      "X3": [
+        "FND-S2-002",
+        "FND-S3-016",
+        "FND-S5-001",
+        "FND-S5-002",
+        "FND-S5-003",
+        "FND-S5-004",
+        "FND-S5-005",
+        "FND-S5-006",
+        "FND-S5-007"
+      ],
+      "X4": [
+        "FND-S2-002",
+        "FND-S3-016",
+        "FND-S5-001",
+        "FND-S5-003",
+        "FND-S5-004",
+        "FND-S5-005",
+        "FND-S5-006",
+        "FND-S5-007"
+      ],
+      "O1": [
+        "FND-S5-001",
+        "FND-S5-002",
+        "FND-S5-003",
+        "FND-S5-006"
+      ]
+    },
+    "repaired": {
+      "K1": [
+        "FND-S3-010",
+        "FND-S3-012"
+      ],
+      "K3": [
+        "FND-S3-010"
+      ],
+      "K5": [
+        "FND-S6-004"
+      ],
+      "K6": [
+        "FND-S3-016"
+      ],
+      "S3": [
+        "FND-S3-011"
+      ],
+      "S4": [
+        "FND-S3-016"
+      ],
+      "S5": [
+        "FND-I1-008",
+        "FND-S2-002",
+        "FND-S3-010",
+        "FND-S3-011",
+        "FND-S3-012",
+        "FND-S3-016",
+        "FND-S5-001",
+        "FND-S5-002",
+        "FND-S5-003",
+        "FND-S5-004",
+        "FND-S5-005",
+        "FND-S5-006",
+        "FND-S5-007",
+        "FND-S6-004",
+        "FND-W1-008"
+      ],
+      "S5r1": [
+        "FND-I1-008",
+        "FND-S3-010",
+        "FND-S3-011",
+        "FND-S3-012",
+        "FND-S6-004",
+        "FND-W1-008"
+      ],
+      "S6": [
+        "FND-S6-004"
+      ],
+      "S7": [
+        "FND-S2-002"
+      ],
+      "W1": [
+        "FND-S3-012",
+        "FND-W1-008"
+      ],
+      "I1": [
+        "FND-I1-008"
+      ],
+      "L7": [
+        "FND-I1-008",
+        "FND-S2-002"
+      ],
+      "X1": [
+        "FND-I1-008",
+        "FND-S2-002",
+        "FND-S3-011",
+        "FND-S5-001",
+        "FND-S5-004",
+        "FND-S5-006",
+        "FND-S5-007",
+        "FND-S6-004"
+      ],
+      "X2": [
+        "FND-S3-016"
+      ],
+      "X3": [
+        "FND-I1-008",
+        "FND-S2-002",
+        "FND-S3-010",
+        "FND-S3-011",
+        "FND-S3-012",
+        "FND-S3-016",
+        "FND-S5-001",
+        "FND-S5-002",
+        "FND-S5-003",
+        "FND-S5-004",
+        "FND-S5-005",
+        "FND-S5-006",
+        "FND-S5-007",
+        "FND-S6-004",
+        "FND-W1-008"
+      ],
+      "X4": [
+        "FND-I1-008",
+        "FND-S2-002",
+        "FND-S3-010",
+        "FND-S3-011",
+        "FND-S3-012",
+        "FND-S3-016",
+        "FND-S5-001",
+        "FND-S5-003",
+        "FND-S5-004",
+        "FND-S5-005",
+        "FND-S5-006",
+        "FND-S5-007",
+        "FND-S6-004",
+        "FND-W1-008"
+      ],
+      "O1": [
+        "FND-S5-001",
+        "FND-S5-002",
+        "FND-S5-003",
+        "FND-S5-006"
+      ]
+    }
+  }
+}

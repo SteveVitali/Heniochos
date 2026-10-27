@@ -14,7 +14,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        S1r1
-lastCompleted:   E4
+lastCompleted:   S5r1
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-27T01:39:09Z
+updatedAt:       2026-10-27T01:41:13Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design work continues toward architecture convergence. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -115,7 +115,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 | S3 | Authority model: capabilities and the reference monitor | A | done | docs/design/S3_authority_capabilities.md |
 | S4 | Credential mediation, secrets and egress policy | A | done | docs/design/S4_credentials_egress.md |
 | S5 | Prompt-injection defense and information-flow control | A | in-progress | — |
-| S5r1 | Repair unfinished finding routing in the injection-defense return | A | in-progress | — |
+| S5r1 | Repair unfinished finding routing in the injection-defense return | A | done | docs/design/S5r1_routing_repair.md |
 | S6 | Extension supply-chain trust | A | done | docs/design/S6_supply_chain_trust.md |
 | S7 | Approval UX and policy authoring | D | done | docs/design/S7_approvals_policy.md |
 
@@ -529,3 +529,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-10-27T01:37:54Z — allocated **K5** (Instructions, skills and memory) as the next rolling worker from the refreshed ready/dependency order. REQ-KRN-700–799 reserved; full bounded dispatch and generated brief persisted. Fresh instructions, skill-conformance and memory design worker; exact primary sources and instruction/skill/memory trust boundaries required. The injection-defense returned row is review-failed and not live; its repair reviewer is the other live context. STOP-PAID remains a veto; no new installs, paid execution, Docker, product implementation or publication authorized. At most two live workers; no new operator question.
 
 - 2026-10-27T01:39:09Z — launched **K5** as fresh native sub-agent 01a17b02-bf0c-7093-b2f3-c199eb6085c2; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
+
+- 2026-10-27T01:41:13Z — accepted **S5r1** (docs/design/S5r1_routing_repair.md; 0 requirements, REQ-SEC-800–899 reserved and unused). Contract met: six complete history-preserving correction copies, a read-only replay against the actual routing helper, and a bounded statistical scope qualification; no new product part. All inherited claims and prior rationale/evidence/landings retained; 0 bounded design-only dispositions independently confirmed. No observation is satisfied and no defense execution claimed. The frozen parent primary and seven artifacts remain byte-identical; the original failed review remains in history. Actual parent merge and routing verification are still coordinator acceptance steps. Fresh read-only reviewer 01a17afe-2732-7381-95d0-d7cc4965eb9f verified gpt-6-astra xhigh full access: 5 PASS 0 PARTIAL 0 FAIL; no further repair unit. The original parent review remains 8 PASS / 0 PARTIAL / 1 FAIL. This separate five-pass repair clears its routing group only after coordinator original-then-correction application and actual dispatch verification; no original design groups are re-scored. Statistical interval admission remains with X3 and runtime evidence with X4. The six correction copies are accepted artifacts kept outside normal proposal merging to preserve application order. Frozen primary and 12 artifact hashes preserved. Citations0FAIL; CSV/landing/structure/ranges and accepted-question coverage checked; confidentiality and secret scans clean. No unexecuted runtime, fixture, live or public evidence inferred. Unit paid execution0; recorded program subtotal USD0.6984160222 of150, reserve USD58.9920819778 above40; native inference unmetered. STOP-PAID retained; no new operator question.
