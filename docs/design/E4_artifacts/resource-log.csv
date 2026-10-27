@@ -1,0 +1,4 @@
+unit_id,category,amount,currency,measure_kind,source,recorded_at
+E4,elapsed_minutes,34.17,,actual,date-u first heartbeat to register finalization; bounded source/design work including read-only helper; no runtime spike,2026-10-27T01:04:18Z
+E4,paid_calls_usd,0,USD,actual,No paid API calls hosted execution dependency installation Docker purchases or reserve draw; STOP-PAID retained,2026-10-27T01:04:18Z
+E4,inference_usd,,USD,not-measured,Native worker/helper inference billing unavailable; blank means unknown not zero,2026-10-27T01:04:18Z
