@@ -14,7 +14,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        S1r1
-lastCompleted:   S5r1
+lastCompleted:   S5
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-27T01:41:13Z
+updatedAt:       2026-10-27T01:44:17Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design work continues toward architecture convergence. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -114,7 +114,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 | S2 | Remote sandbox backends and the workspace manifest | A | done | docs/design/S2_remote_sandbox_manifest.md |
 | S3 | Authority model: capabilities and the reference monitor | A | done | docs/design/S3_authority_capabilities.md |
 | S4 | Credential mediation, secrets and egress policy | A | done | docs/design/S4_credentials_egress.md |
-| S5 | Prompt-injection defense and information-flow control | A | in-progress | — |
+| S5 | Prompt-injection defense and information-flow control | A | done | docs/design/S5_injection_ifc.md |
 | S5r1 | Repair unfinished finding routing in the injection-defense return | A | done | docs/design/S5r1_routing_repair.md |
 | S6 | Extension supply-chain trust | A | done | docs/design/S6_supply_chain_trust.md |
 | S7 | Approval UX and policy authoring | D | done | docs/design/S7_approvals_policy.md |
@@ -531,3 +531,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-10-27T01:39:09Z — launched **K5** as fresh native sub-agent 01a17b02-bf0c-7093-b2f3-c199eb6085c2; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
 
 - 2026-10-27T01:41:13Z — accepted **S5r1** (docs/design/S5r1_routing_repair.md; 0 requirements, REQ-SEC-800–899 reserved and unused). Contract met: six complete history-preserving correction copies, a read-only replay against the actual routing helper, and a bounded statistical scope qualification; no new product part. All inherited claims and prior rationale/evidence/landings retained; 0 bounded design-only dispositions independently confirmed. No observation is satisfied and no defense execution claimed. The frozen parent primary and seven artifacts remain byte-identical; the original failed review remains in history. Actual parent merge and routing verification are still coordinator acceptance steps. Fresh read-only reviewer 01a17afe-2732-7381-95d0-d7cc4965eb9f verified gpt-6-astra xhigh full access: 5 PASS 0 PARTIAL 0 FAIL; no further repair unit. The original parent review remains 8 PASS / 0 PARTIAL / 1 FAIL. This separate five-pass repair clears its routing group only after coordinator original-then-correction application and actual dispatch verification; no original design groups are re-scored. Statistical interval admission remains with X3 and runtime evidence with X4. The six correction copies are accepted artifacts kept outside normal proposal merging to preserve application order. Frozen primary and 12 artifact hashes preserved. Citations0FAIL; CSV/landing/structure/ranges and accepted-question coverage checked; confidentiality and secret scans clean. No unexecuted runtime, fixture, live or public evidence inferred. Unit paid execution0; recorded program subtotal USD0.6984160222 of150, reserve USD58.9920819778 above40; native inference unmetered. STOP-PAID retained; no new operator question.
+
+- 2026-10-27T01:44:17Z — accepted **S5** (docs/design/S5_injection_ifc.md; 35 requirements, REQ-SEC-700–734). Contract met: four independently adoptable flow-fact, effect/disclosure guard, plan/quarantine isolation and defense-evaluation contracts. All inherited claims and prior rationale/evidence/landings retained; 0 bounded design-only dispositions independently confirmed. Three new execution and engine-admission observations remain open; no inherited observation is satisfied. All six repaired inherited routes preserve their original statuses and complete submitted histories; the other two defer rows remain discoverable. Fresh read-only reviewer 01a17ae4-9941-7172-aaad-0ef7b3bb852a verified gpt-6-astra xhigh full access: original 8 PASS 0 PARTIAL 1 FAIL; blocking routing group repaired by the accepted routing repair with fresh reviewer 01a17afe-2732-7381-95d0-d7cc4965eb9f and 5 PASS 0 PARTIAL 0 FAIL; accepted routing repair; original failed review preserved. The mandatory routing repair independently resolves only the failed routing group, with the original review preserved. Actual helper output must retain every declared downstream route including foreign-configuration work before parent closure. Ordinary Wilson remains restricted to declared independent Bernoulli units; a justified case-aware method is required before clustered-rate confirmatory claims. All defense evaluation cases remain unrun, and runtime/utility/engine admission gates stay open. Frozen primary and 7 artifact hashes preserved. Citations0FAIL; CSV/landing/structure/ranges and accepted-question coverage checked; confidentiality and secret scans clean. No runtime, live isolation, custody race, statistical replication or defense-utility result inferred. Unit paid execution0; recorded program subtotal USD0.6984160222 of150, reserve USD58.9920819778 above40; native inference unmetered. STOP-PAID retained; no new operator question.
