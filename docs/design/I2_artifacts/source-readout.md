@@ -1,0 +1,10 @@
+# I2 source and execution boundary
+
+- Primary note: `docs/design/I2_optimizers_learning.md`; all dependencies and code citations were read by the worker. A fresh read-only framework screen supplied leads only; every relied-on source was fetched/reread directly before use.
+- Initial prerequisite reads: first WIP heartbeat `2026-10-27T01:51:35Z`. Accepted-design and pinned-source read window through actual `date -u` stamp `2026-10-27T02:08:45Z`. Exact source slices are in the note; no whole predecessor histories or unit catalogue were loaded.
+- DSPy exact pin was already recorded by P10. Worker fetched raw `gepa.py` and `gepa_utils.py` at `2026-10-27T01:53:56Z`; coordinator separately created the shared detached audit clone at the same pin. New I2 source row adds code scope, not a repin or release claim. An attempted `dspy/predict/flex.py` fetch was unavailable; it is not cited or relied on.
+- Web source fetches and ranges are in `web-read-manifest.json`; actual source timestamps are in `sources.csv`. Framework/Lightning/Letta discovery citations were reread at `2026-10-27T02:01:01Z`; licence/core overview reads at `2026-10-27T02:01:15Z`.
+- Letta meta-harness interface addition was directly read in `external-coding-agent.ts` lines55–75/98–116/234–270, bounded by actual stamps `2026-10-27T02:17:11Z` and `2026-10-27T02:17:19Z`.
+- Existing Hermes, Letta and goose clones remained at their shared pins. No build, install, local optimizer experiment, benchmark, paid call, Docker action, external memory write or product implementation was performed.
+- All Heniochos mechanisms are proposed design. Acceptance tables are future evidence requirements. No raw runtime/effect/efficacy evidence exists from this unit; original OBS-I1-003 remains open.
+- Inherited finding claim strings and prior rationale/landing/evidence prefixes were mechanically compared. The original observation question, earliest readout, required evidence and blocking requirements are unchanged; ownership alone is proposed to move to X4.

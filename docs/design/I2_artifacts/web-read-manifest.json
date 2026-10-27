@@ -1,0 +1,118 @@
+[
+  {
+    "name": "prime",
+    "repo": "PrimeIntellect-ai/prime-agent",
+    "pin": "c4c238ca025e382d96fb5f37e6328ca77fb82ef3",
+    "path": "README.md",
+    "url": "https://raw.githubusercontent.com/PrimeIntellect-ai/prime-agent/c4c238ca025e382d96fb5f37e6328ca77fb82ef3/README.md",
+    "retrieved": "2026-10-27T02:01:01Z",
+    "ranges": [
+      [
+        36,
+        39
+      ],
+      [
+        59,
+        67
+      ],
+      [
+        117,
+        124
+      ]
+    ]
+  },
+  {
+    "name": "openharness",
+    "repo": "HKUDS/OpenHarness",
+    "pin": "9b2efd795c6aa09f88b0c257d269a9e518da6ae7",
+    "path": "README.md",
+    "url": "https://raw.githubusercontent.com/HKUDS/OpenHarness/9b2efd795c6aa09f88b0c257d269a9e518da6ae7/README.md",
+    "retrieved": "2026-10-27T02:01:01Z",
+    "ranges": [
+      [
+        14,
+        16
+      ],
+      [
+        446,
+        461
+      ],
+      [
+        852,
+        854
+      ]
+    ]
+  },
+  {
+    "name": "dgm",
+    "repo": "jennyzzt/dgm",
+    "pin": "a565fd2d1dca504ef5104a7cc0f3bdc4ab9b4fd2",
+    "path": "README.md",
+    "url": "https://raw.githubusercontent.com/jennyzzt/dgm/a565fd2d1dca504ef5104a7cc0f3bdc4ab9b4fd2/README.md",
+    "retrieved": "2026-10-27T02:01:01Z",
+    "ranges": [
+      [
+        1,
+        18
+      ],
+      [
+        86,
+        92
+      ]
+    ]
+  },
+  {
+    "name": "aios",
+    "repo": "agiresearch/AIOS",
+    "pin": "292d98f78c835499df18cdb6de6325bba1895862",
+    "path": "README.md",
+    "url": "https://raw.githubusercontent.com/agiresearch/AIOS/292d98f78c835499df18cdb6de6325bba1895862/README.md",
+    "retrieved": "2026-10-27T02:01:01Z",
+    "ranges": [
+      [
+        12,
+        26
+      ]
+    ]
+  },
+  {
+    "name": "lightning",
+    "repo": "microsoft/agent-lightning",
+    "pin": "05c7fe133175653e48c990546a3509e52dc56512",
+    "path": "skills/README.md",
+    "url": "https://raw.githubusercontent.com/microsoft/agent-lightning/05c7fe133175653e48c990546a3509e52dc56512/skills/README.md",
+    "retrieved": "2026-10-27T02:01:01Z",
+    "ranges": [
+      [
+        3,
+        3
+      ],
+      [
+        19,
+        23
+      ],
+      [
+        43,
+        59
+      ]
+    ]
+  },
+  {
+    "name": "letta-lead",
+    "repo": "letta-ai/letta",
+    "pin": "8816d3a8516893bfdc0fa14bfb1235226012e295",
+    "path": "README.md",
+    "url": "https://raw.githubusercontent.com/letta-ai/letta/8816d3a8516893bfdc0fa14bfb1235226012e295/README.md",
+    "retrieved": "2026-10-27T02:01:01Z",
+    "ranges": [
+      [
+        3,
+        5
+      ],
+      [
+        36,
+        38
+      ]
+    ]
+  }
+]

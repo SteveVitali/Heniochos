@@ -14,7 +14,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        S1r1
-lastCompleted:   S5
+lastCompleted:   I2
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-27T01:51:20Z
+updatedAt:       2026-10-27T02:30:44Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design work continues toward architecture convergence. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -159,7 +159,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 | id | item | owner | status | evidence |
 |---|---|---|---|---|
 | I1 | Governed promotion pipeline | A | done | docs/design/I1_promotion_pipeline.md |
-| I2 | Optimizer plug-ins and learning loops | A | in-progress | — |
+| I2 | Optimizer plug-ins and learning loops | A | done | docs/design/I2_optimizers_learning.md |
 | I3 | Harness profiles and assumption-debt lifecycle | A | open | |
 
 ## U. Surfaces and developer experience
@@ -537,3 +537,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-10-27T01:50:28Z — allocated **I2** (Optimizer plug-ins and learning loops) as the next rolling worker from the refreshed ready/dependency order. REQ-IMP-200–299 reserved; full bounded dispatch and generated brief persisted. K5 remains the other live design worker. Six routed findings and the original optimizer gap/query-count obligation are supplied in full. Accepted bundle, dataset and security designs are inputs; unaccepted instruction/memory and Python bridge designs remain explicit seams. The optimizer controller retains its accepted no-exec authority floor; all outputs enter governed proposals, with no promotion authority. STOP-PAID remains a veto; no new installs, paid execution, Docker, product implementation or publication authorized. At most two live workers; no new operator question.
 
 - 2026-10-27T01:51:20Z — launched **I2** as fresh native sub-agent 01a17b0d-f594-7a62-99ce-98a609f5a426; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
+
+- 2026-10-27T02:30:44Z — accepted **I2** (docs/design/I2_optimizers_learning.md; 24 requirements, REQ-IMP-200–223). Contract met: three standalone proposer-executor, immutable-evidence and evaluation-admission contracts; exact source-qualified adapters, matched all-in accounting, non-resetting exposure and a qualified worked adoption/rollback flow. All inherited claims and prior rationale/evidence/landings retained; 1 bounded design-only dispositions independently confirmed. The original optimizer gap/query readout remains open with unchanged required evidence and readout, re-owned to future execution; two new execution/method observations remain open. Fresh read-only reviewer 01a17b29-2789-7571-8ac9-af0c56865679 verified gpt-6-astra xhigh full access: 8 PASS 1 PARTIAL 0 FAIL; no further repair unit. The original8PASS/1PARTIAL/0FAIL tally is retained. The append-only canary/rollback qualification was independently confirmed before closure; schema, transition, statistical-method and live-evidence gates remain deferred. Completed proposer/statistics contributions justify one inherited design-only closure; no runtime obligation closes. Frozen primary and 7 artifact hashes preserved. Citations0FAIL; CSV/landing/structure/ranges and accepted-question coverage checked; confidentiality and secret scans clean. No unexecuted runtime, fixture, live or public evidence inferred. Unit paid execution0; recorded program subtotal USD0.6984160222 of150, reserve USD58.9920819778 above40; native inference unmetered. STOP-PAID retained; no new operator question.
