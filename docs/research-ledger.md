@@ -13,7 +13,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextUnit:        K5
+nextUnit:        S1r1
 lastCompleted:   E4
 blockedOn:       (nothing)
 pauseRequested:  false
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-10-27T01:26:48Z
+updatedAt:       2026-10-27T01:37:54Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design work continues toward architecture convergence. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -90,7 +90,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 | K2 | Context assembly and the compaction family | A | done | docs/design/K2_context_compaction.md |
 | K3 | Tool system, ACI typing and per-model tool surfaces | A | done | docs/design/K3_tools_aci.md |
 | K4 | Model plane: adapter choice, harness profiles, caching and accounting | A | done | docs/design/K4_model_plane.md |
-| K5 | Instructions, skills and memory | A | open | |
+| K5 | Instructions, skills and memory | A | in-progress | — |
 | K6 | Verification fabric | A | done | docs/design/K6_verification_fabric.md |
 | K7 | Component contracts, composition and harness definitions (library of parts) | A | done | docs/design/K7_composition_definitions.md |
 
@@ -523,3 +523,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-10-27T01:20:50Z — launched **S5r1** as fresh native sub-agent 01a17af1-e598-7a82-aafd-eb8dd3202558; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
 
 - 2026-10-27T01:26:48Z — appended three deferred routing rows for the accepted bundle/integrity note: exact replication methodology, public bundle/finalization declarations, and aggregation/validation schema convergence. Independent reviewer follow-up confirms these tasks were substantively preserved in open questions but omitted by the adapt-filtered dispatch index; bounded routing suffices, original 9 PASS / 0 PARTIAL / 0 FAIL unchanged and no repair needed. Existing source-only satisfactions and all live observation gates remain unchanged. The injection-defense routing repair continues separately.
+
+- 2026-10-27T01:37:53Z — recorded **S5** dispatch outcome review-failed: the original worker and initial reviewer have returned, so this row is not a live-worker slot. Its ledger status remains in-progress and acceptance is held for **S5r1**, whose fresh review is active. The explicit returned outcome does not reopen execution or discard the frozen note; complete the repair and parent acceptance sequence before treating the design as accepted. Live-agent inventory confirms room for one independent next worker under the two-live limit.
+
+- 2026-10-27T01:37:54Z — allocated **K5** (Instructions, skills and memory) as the next rolling worker from the refreshed ready/dependency order. REQ-KRN-700–799 reserved; full bounded dispatch and generated brief persisted. Fresh instructions, skill-conformance and memory design worker; exact primary sources and instruction/skill/memory trust boundaries required. The injection-defense returned row is review-failed and not live; its repair reviewer is the other live context. STOP-PAID remains a veto; no new installs, paid execution, Docker, product implementation or publication authorized. At most two live workers; no new operator question.
