@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-01T21:02:18Z
+updatedAt:       2026-11-01T22:23:13Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design work continues toward architecture convergence. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -567,3 +567,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-01T21:01:41Z — allocated **W4** (Multi-agent coordination and shared state) as the next rolling worker from the refreshed ready/dependency order. REQ-ORC-400–499 reserved; full bounded dispatch and generated brief persisted. Coordination work covers bounded state, messages, proposals, conflicts and separately admitted remote delegation; no live peer execution. STOP-PAID remains a veto; no new installs, paid execution, Docker, product implementation or publication authorized. At most two live workers; no new operator question.
 
 - 2026-11-01T21:02:18Z — launched **W4** as fresh native sub-agent 01a198eb-89a6-7113-af25-b92c264d0ff1; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
+
+- 2026-11-01T22:23:13Z — verified continued **W3** and **W4** native contexts after a wall-clock/inactivity gap between approximately21:09Z and22:21Z. Both workers report healthy retained context, no pending tool/subprocess and renewed incremental writes at22:22Z; original dispatches remain live, no duplicate launch or abandoned row. Source reads and prior heartbeats retained; no active duration inferred from the gap. Rolling-pair limits, full-access boundaries, STOP-PAID and the workflow-push operator gate remain unchanged.
