@@ -229,3 +229,5 @@ W3,paid_api_cost,0,USD,actual,No paid API or hosted participant calls authorized
 W3,worker_inference_cost,,USD,not-measured,Native research-worker inference unavailable; not represented as zero,2026-11-01T22:27:50Z
 W3,elapsed_minutes,,,not-measured,Observed inactivity/wall-clock gap; cause not diagnosed; reliable active elapsed measure unavailable; inactive gap excluded from effort claims,2026-11-01T22:27:50Z
 W3,inference_usd,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from worker inference and zero paid test spend,2026-11-01T23:06:48Z
+S1r1,inference_usd,,USD,not-measured,Completed fresh read-only prior-probe and finite runner preparation helper 01a198db-a049-74a2-a4b1-8192b5c67eaa; native inference billing unavailable; no paid execution or dependency acquisition,2026-11-01T23:09:49Z
+S1r1,inference_usd,,USD,not-measured,Completed fresh read-only action runtime and package supply metadata preparation helper 01a198e9-373e-76b1-b2f9-9c83d16af31a; native inference billing unavailable; no paid execution or dependency acquisition,2026-11-01T23:09:49Z
