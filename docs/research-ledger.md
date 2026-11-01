@@ -14,7 +14,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        S1r1
-lastCompleted:   W4
+lastCompleted:   W3
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-01T23:05:32Z
+updatedAt:       2026-11-01T23:06:48Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design work continues toward architecture convergence. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -125,7 +125,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 |---|---|---|---|---|
 | W1 | Subagents as processes | A | done | docs/design/W1_subagents.md |
 | W2 | Workflows, graphs and deterministic envelopes | A | done | docs/design/W2_workflows_graphs.md |
-| W3 | Fleets, triggers and tracker-as-control-plane | A | in-progress | — |
+| W3 | Fleets, triggers and tracker-as-control-plane | A | done | docs/design/W3_fleets.md |
 | W4 | Multi-agent coordination and shared state | A | done | docs/design/W4_multi_agent_coordination.md |
 
 ## H. Hosted participants
@@ -575,3 +575,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-01T23:04:37Z — allocated **U6** (Documentation, examples and onboarding) as the next rolling worker from the refreshed ready/dependency order. REQ-DX-600–699 reserved; full bounded dispatch and generated brief persisted. Documentation scope requires a full part/package/subpath census, exact public examples and evidence-labelled human/agent journeys. The coordination design is accepted; the fleet return is still under independent review and must remain provisional until accepted. STOP-PAID remains a veto; no new installs, paid execution, Docker, product implementation or publication authorized. At most two live workers; no new operator question.
 
 - 2026-11-01T23:05:32Z — launched **U6** as fresh native sub-agent 01a1995c-3b06-75e1-9e8f-4edb034e4bf5; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
+
+- 2026-11-01T23:06:48Z — accepted **W3** (docs/design/W3_fleets.md; 39 requirements, REQ-ORC-300–338). Contract met: four public fleet source/snapshot, deterministic admission/account/window, participant/workspace and publication/reconciliation contracts; narrow local polling composition with independent current effect gates. All inherited claims and prior rationale/evidence/landings retained; 0 bounded design-only dispositions independently confirmed. The inherited after-wave-3 source refresh remains open with original question, evidence, readout, blocks and literal owner history; two new live/public verification obligations remain open. Fresh read-only reviewer 01a1993b-8ebb-72c0-99a2-97a07828f08b verified gpt-6-astra xhigh full access: 8 PASS 1 PARTIAL 0 FAIL; no further repair unit. The sole policy-summary partial is corrected by a dated independently confirmed acceptance qualification; frozen historical text remains. No dependency was selected or code copied. Canonical synthesis and handoff preserve the actual operator rulings. All original after-wave refresh and real transaction, stop, custody, publication and public-adoption evidence gates stay open. Two observed inactivity gaps and review continuity recovery are not active-time evidence; cause undiagnosed. Frozen primary and 3 artifact hashes preserved. Citations0FAIL; CSV/landing/structure/ranges and accepted-question coverage checked; confidentiality and secret scans clean. No unexecuted runtime, fixture, live or public evidence inferred. Unit paid execution0; recorded program subtotal USD0.6984160222 of150, reserve USD58.9920819778 above40; native inference unmetered. STOP-PAID retained; no new operator question.

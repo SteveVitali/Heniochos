@@ -225,3 +225,7 @@ W4,paid_execution,0,USD,actual,No paid experimental provider or peer execution; 
 W4,native_worker_inference,,USD,not-measured,Native worker inference usage or billing not exposed to this unit,2026-11-01T22:29:57Z
 W4,elapsed_minutes,,minutes,not-measured,Observed inactivity/wall-clock gap of undiagnosed cause prevents reliable active-duration accounting; source and work heartbeats retained in W4 WIP,2026-11-01T22:29:57Z
 W4,inference_usd,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from worker inference and zero paid test spend,2026-11-01T23:03:37Z
+W3,paid_api_cost,0,USD,actual,No paid API or hosted participant calls authorized or made; STOP-PAID respected,2026-11-01T22:27:50Z
+W3,worker_inference_cost,,USD,not-measured,Native research-worker inference unavailable; not represented as zero,2026-11-01T22:27:50Z
+W3,elapsed_minutes,,,not-measured,Observed inactivity/wall-clock gap; cause not diagnosed; reliable active elapsed measure unavailable; inactive gap excluded from effort claims,2026-11-01T22:27:50Z
+W3,inference_usd,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from worker inference and zero paid test spend,2026-11-01T23:06:48Z
