@@ -14,7 +14,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        S1r1
-lastCompleted:   K5
+lastCompleted:   L2
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-01T20:43:43Z
+updatedAt:       2026-11-01T20:56:20Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design work continues toward architecture convergence. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -178,7 +178,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 | id | item | owner | status | evidence |
 |---|---|---|---|---|
 | L1 | TS runtime and toolchain spike | R | done | docs/research/L1_ts_runtime_toolchain.md |
-| L2 | Python and cross-language interop | A | in-progress | — |
+| L2 | Python and cross-language interop | A | done | docs/design/L2_python_interop.md |
 | L3 | Dependency, licence and supply-chain policy | A | done | docs/design/L3_dependency_policy.md |
 | L4 | Licence, governance, releases, versioning and naming | P | done | docs/research/L4_licence_governance_naming.md |
 | L5 | Deployment topologies and packaging | A | done | docs/design/L5_deployment_topologies.md |
@@ -555,3 +555,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-01T20:43:43Z — launched **L2** as fresh native sub-agent 01a198da-5c76-7f82-a2bf-387cb0e0dd40; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
 
 - 2026-11-01T20:43:43Z — launched **I3** as fresh native sub-agent 01a198da-7d19-7ef0-a14b-ba588e27b1d4; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
+
+- 2026-11-01T20:56:20Z — accepted **L2** (docs/design/L2_python_interop.md; 30 requirements, REQ-PLAT-700–729). Contract met: four standalone format, bounded Python bridge, immutable environment and qualified protocol-client contracts; exact framing, stop/effect distinctions, supply closure and current authority. All inherited claims and prior rationale/evidence/landings retained; 0 bounded design-only dispositions independently confirmed. All three inherited and two new observations remain open with original readouts, required evidence and blocks retained; the dialect obligation is re-owned for later live and convergence work. Fresh read-only reviewer 01a198e2-b00e-75f3-a112-02f0b4f03511 verified gpt-6-astra xhigh full access: 9 PASS 0 PARTIAL 0 FAIL; no further repair unit. No embedding, installed-package admission, runtime compatibility, descendant-stop, live dialect or client-conformance evidence inferred. All inherited finding dispositions stay open/defer; exact schema/authority integration, independent fixtures, live tests and later source refresh remain routed. No repair unit required. Frozen primary and 11 artifact hashes preserved. Citations0FAIL; CSV/landing/structure/ranges and accepted-question coverage checked; confidentiality and secret scans clean. No unexecuted runtime, fixture, live or public evidence inferred. Unit paid execution0; recorded program subtotal USD0.6984160222 of150, reserve USD58.9920819778 above40; native inference unmetered. STOP-PAID retained; no new operator question.

@@ -212,3 +212,7 @@ K5,elapsed_minutes,43.98,,actual,Worker wall clock from first heartbeat 2026-10-
 K5,inference_usd,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from worker inference and zero paid test spend,2026-10-27T02:34:19Z
 L2,inference_usd,,USD,not-measured,Interrupted native worker inference billing unavailable; abandoned dispatch recovered on 2026-11-01; distinct from recovery worker and paid spike spend,2026-11-01T20:42:47Z
 I3,inference_usd,,USD,not-measured,Interrupted native worker inference billing unavailable; abandoned dispatch recovered on 2026-11-01; distinct from recovery worker and paid spike spend,2026-11-01T20:42:47Z
+L2,paid_api_usd,0,USD,actual,No paid experiment or hosted service call; STOP-PAID retained; native inference excluded,2026-11-01T20:51:08Z
+L2,inference_usd,,USD,not-measured,Fresh recovery worker inference billing unavailable; interrupted predecessor separately logged by coordinator; not a zero-cost claim,2026-11-01T20:51:08Z
+L2,elapsed_minutes,25.97,,estimate,Active source/design windows only: predecessor first to last persisted heartbeat 18.55 min; recovery first heartbeat to final validation preparation 7.42 min; interruption excluded; final validation follows,2026-11-01T20:51:08Z
+L2,inference_usd,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from worker inference and zero paid test spend,2026-11-01T20:56:20Z

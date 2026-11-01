@@ -1,0 +1,84 @@
+{
+  "window_start": "2026-11-01T20:43:43Z",
+  "window_end": "2026-11-01T20:45:53Z",
+  "sources": [
+    {
+      "path": "docs/1_meta_plan.md",
+      "anchors": "\u00a78",
+      "sha256": "c227653629e89715a7f6c7cc15bf0159ccc1b26c5bad301b25789c32de6a0056",
+      "evidence_class": "derivation"
+    },
+    {
+      "path": "docs/planning/DECISIONS.md",
+      "anchors": "Q-3/Q-6/Q-19/Q-20/Q-21; Q-41\u201349; Q-52/Q-53",
+      "sha256": "d109d6d0707f097397fb181ddb61d8f869e00ed90a39a8663022876d517134b5",
+      "evidence_class": "derivation"
+    },
+    {
+      "path": "docs/design/E3_benchmark_interop.md",
+      "anchors": "F1/F2; \u00a7\u00a74.5\u20135.6",
+      "sha256": "a368250f40d39a98c09d071be21daa883a56bdb99638c6bc61bd2fa769b7fee3",
+      "evidence_class": "derivation"
+    },
+    {
+      "path": "docs/research/L1_ts_runtime_toolchain.md",
+      "anchors": "\u00a7\u00a79\u201310; 2026-10-26 FULL addendum",
+      "sha256": "dd74f125beba7d84357379a0e014db41880ce08a7a6c30b629ae30c165b8bb68",
+      "evidence_class": "derivation"
+    },
+    {
+      "path": "docs/design/L3_dependency_policy.md",
+      "anchors": "F9/F10; \u00a74",
+      "sha256": "0d5ba83b0409e6e45c246b52f3a4e66c707146e5a6cedca3e0902374e56a2d1b",
+      "evidence_class": "derivation"
+    },
+    {
+      "path": "docs/research/L4_licence_governance_naming.md",
+      "anchors": "\u00a74",
+      "sha256": "6769651382fcd3341dec61dabe3245ee75c6914e4e5664a1c32b3aaf729deafe",
+      "evidence_class": "derivation"
+    },
+    {
+      "path": "docs/design/I2_optimizers_learning.md",
+      "anchors": "\u00a71; F1; \u00a7\u00a73.1\u20134.3",
+      "sha256": "a6e4a87c197c723566f551b857bf8cb354a5fc5860ceb6f5e0beb8cddeaf77c3",
+      "evidence_class": "derivation"
+    },
+    {
+      "path": "docs/planning/reviews/2026-10-27_I2_acceptance_qualification.md",
+      "anchors": "full",
+      "sha256": "a7b040ebc7e939654f643c91a479571cb79074bca2981a2e75ba770393ccbea9",
+      "evidence_class": "derivation"
+    },
+    {
+      "path": "docs/design/K5_instructions_skills_memory.md",
+      "anchors": "\u00a7\u00a75.3\u20135.6 (binding \u00a7\u00a75.3\u20135.5 fully read)",
+      "sha256": "2564fcf9a7b804bb504fd0fc9180c0defca78fabebd04b1ed5b0718c14d9b124",
+      "evidence_class": "derivation"
+    },
+    {
+      "path": "docs/design/T3_accounting_budgets.md",
+      "anchors": "\u00a7\u00a73.2\u20133.5; \u00a7\u00a74.5\u20135.3",
+      "sha256": "bbddc23c610639441f145312799a9302636491b68e1fe2d8f1f9085153e13128",
+      "evidence_class": "derivation"
+    },
+    {
+      "path": "docs/design/L6_identity_auth.md",
+      "anchors": "\u00a73.2; \u00a74.3; \u00a75.1; \u00a7\u00a76.3\u20136.5",
+      "sha256": "a49352398f9702142af3a5fd9250b873fabd8f7046701a0b3c0131f35b1f58a6",
+      "evidence_class": "derivation"
+    },
+    {
+      "path": "docs/design/H2_being_hosted.md",
+      "anchors": "\u00a7\u00a73.2\u20133.5; \u00a7\u00a74.1\u20134.2; \u00a7\u00a75.1\u20135.3",
+      "sha256": "53ca63703d514c34f39d55c63abbe8255e1a02d918a599e3460ec71a062b00f3",
+      "evidence_class": "derivation"
+    },
+    {
+      "path": "docs/design/K7_composition_definitions.md",
+      "anchors": "F3; \u00a7\u00a75.1\u20135.2; \u00a75.4",
+      "sha256": "9775e277371fc917a263708840be53ab2aa0ede14e04199b363a96476d814b13",
+      "evidence_class": "derivation"
+    }
+  ]
+}

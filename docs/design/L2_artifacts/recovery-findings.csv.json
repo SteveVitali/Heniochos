@@ -1,0 +1,72 @@
+[
+  {
+    "finding_id": "FND-P4-007",
+    "unit_id": "P4",
+    "severity": "minor",
+    "claim_or_contract": "Gemini CLI A2A client and server are on the 0.3 line while the A2A pin is v1.0.1; interop must shim and record versions",
+    "disposition": "defer",
+    "rationale": "F26; H2 2026-10-26T21:31:42Z: Default refuse0.3; future shim must enumerate losses; design contribution only, remaining named responsibilities retained",
+    "landing": "L2; H2 (REQ-POS-420); H2 part at docs/design/H2_being_hosted.md F7; \u00a75.1; remaining: X3; X4",
+    "evidence": "docs/research/P4_opencode_kilo_qwen_gemini.md#F26; docs/design/H2_being_hosted.md F7; \u00a75.1"
+  },
+  {
+    "finding_id": "FND-P4r1-007",
+    "unit_id": "P4r1",
+    "severity": "minor",
+    "claim_or_contract": "Qwen daemon event contract (versioned capabilities, typed envelope, epoch cursors, four resync reasons) and A2A v1.0 inbound (per-caller hashed grants; no streaming/push) read; OBS-P4-004 discharged except bwrap/Landlock argv",
+    "disposition": "defer",
+    "rationale": "U4 part resolved by U4 \u00a75.3 and \u00a78.1 (F5): versioned envelope, feature tags, a store-id cursor in the epoch's role, typed resync reasons with frame positions and id-less control frames adopted; the A2A inbound part stays with H2 and L2; H2 2026-10-26T21:31:42Z: Typed cursors/resync and restricted inbound capabilities retained; design contribution only, remaining named responsibilities retained",
+    "landing": "U4 part landed at U4 \u00a75.3, \u00a78.1; R2; H2; L2 (REQ-POS-718; REQ-POS-719); H2 part at docs/design/H2_being_hosted.md \u00a7\u00a73.4/5.2; remaining: X1; X3; X4",
+    "evidence": "docs/research/P4r1_gemini_kilo_completion.md#F19; docs/design/U4_server_api.md \u00a75.3; docs/design/H2_being_hosted.md \u00a7\u00a73.4/5.2"
+  },
+  {
+    "finding_id": "FND-K7-003",
+    "unit_id": "K7",
+    "severity": "minor",
+    "claim_or_contract": "Open Agent Spec 26.3.1 is a data-only component language with references, disaggregated secrets and a one-year deprecation cycle, but has no content identity, slots, ordering, budgets, authority references or knob-effect rule; Heniochos adopts four ideas and not the format",
+    "disposition": "open",
+    "rationale": "VERIFIED (specification at PIN-090; TS SDK README as docs at pin): the TypeScript SDK is unpublished and covers a subset",
+    "landing": "K7 \u00a75; X4 and L2 (import/export adapter as a C2 candidate; open question 5); REQ-KRN-208; REQ-KRN-213; REQ-KRN-214",
+    "evidence": "docs/design/K7_composition_definitions.md#F3"
+  },
+  {
+    "finding_id": "FND-E3-008",
+    "unit_id": "E3",
+    "severity": "major",
+    "claim_or_contract": "Python interop edge pattern for benchmarks: formats parsed in TypeScript, Python programs as sandboxed subprocesses behind heniochos/pybridge@1, services over HTTP; no in-process Python; Q-3 confirmed with this sharpening",
+    "disposition": "open",
+    "rationale": "F11, F12, F18, F20 (derivation and spike); L3 F9/\u00a74 defines per-file PyPI policy; L2 bridge and X3 wording remain open",
+    "landing": "L2 (bridge package); L3 (PyPI policy); X3 (Q-3 ADR wording); REQ-EVAL-313, REQ-EVAL-314",
+    "evidence": "docs/design/E3_benchmark_interop.md#\u00a75; docs/design/L3_dependency_policy.md#7-routed-findings-and-observation-readouts"
+  },
+  {
+    "finding_id": "FND-L3-003",
+    "unit_id": "L3",
+    "severity": "major",
+    "claim_or_contract": "Seven-day age applies to every artifact including frozen locks and selected Python files; unknown timestamps reject; Q-47 exceptions bind exact evidence",
+    "disposition": "open",
+    "rationale": "F3/F9 and \u00a74 rules; L7 plan contribution: Direct/transitive/optional/config/build/late-wheel young or missing times reject; exact Q47 exception with unchanged provenance. Family corpus: FX-SUPPLY in L7 \u00a74.3 FX-SUPPLY; \u00a75.1; \u00a76.1. Original evidence qualifications retained. Actual build/live evidence not supplied; L4 proposed 2026-10-26T23:38:16Z: \u00a74; every-artifact floor and OBS-L3-004 unchanged; no legal clearance or fixture/live/public satisfaction inferred",
+    "landing": "L7 (OBS-L3-004); L2 (PyBridge policy); L7 design at docs/design/L7_test_strategy_ci.md \u00a74.3 FX-SUPPLY; \u00a75.1; \u00a76.1; remaining execution/convergence: L4; X1; X4; L4 scoped policy at docs/research/L4_licence_governance_naming.md \u00a74; every-artifact floor and OBS-L3-004 unchanged; remaining convergence/execution: X1; X3; X4; applicable refresh X5",
+    "evidence": "docs/design/L3_dependency_policy.md#f3; docs/design/L7_test_strategy_ci.md \u00a74.3 FX-SUPPLY; \u00a75.1; \u00a76.1; docs/design/L7_artifacts/routing-findings.csv; docs/research/L4_licence_governance_naming.md \u00a74; every-artifact floor and OBS-L3-004 unchanged"
+  },
+  {
+    "finding_id": "FND-L3-009",
+    "unit_id": "L3",
+    "severity": "minor",
+    "claim_or_contract": "PyBridge dependency decisions apply to each selected wheel or sdist upload and include extras and build dependencies",
+    "disposition": "open",
+    "rationale": "F9; uv documentation and accepted bridge contract; L7 plan contribution: Selected wheel/sdist upload timestamp plus features/extras/build closure in empty-cache target matrix. Family corpus: FX-SUPPLY in L7 \u00a74.3 FX-SUPPLY; \u00a75.1; \u00a76.1. Original evidence qualifications retained. Actual build/live evidence not supplied; L4 proposed 2026-10-26T23:38:16Z: \u00a74; per-upload wheel/sdist extras/build closure unchanged; no legal clearance or fixture/live/public satisfaction inferred",
+    "landing": "L2 (bridge); L7 (late-wheel fixture); L7 design at docs/design/L7_test_strategy_ci.md \u00a74.3 FX-SUPPLY; \u00a75.1; \u00a76.1; remaining execution/convergence: L4; X1; X4; L4 scoped policy at docs/research/L4_licence_governance_naming.md \u00a74; per-upload wheel/sdist extras/build closure unchanged; remaining convergence/execution: X1; X3; X4; applicable refresh X5",
+    "evidence": "docs/design/L3_dependency_policy.md#f9; docs/design/L7_test_strategy_ci.md \u00a74.3 FX-SUPPLY; \u00a75.1; \u00a76.1; docs/design/L7_artifacts/routing-findings.csv; docs/research/L4_licence_governance_naming.md \u00a74; per-upload wheel/sdist extras/build closure unchanged"
+  },
+  {
+    "finding_id": "FND-I2-001",
+    "unit_id": "I2",
+    "severity": "major",
+    "claim_or_contract": "Host launch of an admitted optimizer implementation grants no exec capability to its controller; full Flex or generated-code execution needs a separately authorized lane and never bypasses I1",
+    "disposition": "open",
+    "rationale": "F3; sections3.1\u20133.3 distinguish implementation launch from requested effects and retain missing Python conformance gate",
+    "landing": "L2 Python bridge; X1 role/action vocabulary; X3 no-exec and executable-lane conformance; O1 supported scope",
+    "evidence": "docs/design/I2_optimizers_learning.md F3; sections3/4"
+  }
+]
