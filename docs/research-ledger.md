@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-01T23:06:48Z
+updatedAt:       2026-11-01T23:08:12Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design work continues toward architecture convergence. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -110,7 +110,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 | id | item | owner | status | evidence |
 |---|---|---|---|---|
 | S1 | Local OS sandbox survey and spike | R | done | docs/research/S1_local_sandbox.md |
-| S1r1 | Complete the S1 spike on a real Linux kernel: enforcement, Landlock and overhead (Q-44) | R | open | |
+| S1r1 | Complete the S1 spike on a real Linux kernel: enforcement, Landlock and overhead (Q-44) | R | in-progress | — |
 | S2 | Remote sandbox backends and the workspace manifest | A | done | docs/design/S2_remote_sandbox_manifest.md |
 | S3 | Authority model: capabilities and the reference monitor | A | done | docs/design/S3_authority_capabilities.md |
 | S4 | Credential mediation, secrets and egress policy | A | done | docs/design/S4_credentials_egress.md |
@@ -577,3 +577,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-01T23:05:32Z — launched **U6** as fresh native sub-agent 01a1995c-3b06-75e1-9e8f-4edb034e4bf5; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
 
 - 2026-11-01T23:06:48Z — accepted **W3** (docs/design/W3_fleets.md; 39 requirements, REQ-ORC-300–338). Contract met: four public fleet source/snapshot, deterministic admission/account/window, participant/workspace and publication/reconciliation contracts; narrow local polling composition with independent current effect gates. All inherited claims and prior rationale/evidence/landings retained; 0 bounded design-only dispositions independently confirmed. The inherited after-wave-3 source refresh remains open with original question, evidence, readout, blocks and literal owner history; two new live/public verification obligations remain open. Fresh read-only reviewer 01a1993b-8ebb-72c0-99a2-97a07828f08b verified gpt-6-astra xhigh full access: 8 PASS 1 PARTIAL 0 FAIL; no further repair unit. The sole policy-summary partial is corrected by a dated independently confirmed acceptance qualification; frozen historical text remains. No dependency was selected or code copied. Canonical synthesis and handoff preserve the actual operator rulings. All original after-wave refresh and real transaction, stop, custody, publication and public-adoption evidence gates stay open. Two observed inactivity gaps and review continuity recovery are not active-time evidence; cause undiagnosed. Frozen primary and 3 artifact hashes preserved. Citations0FAIL; CSV/landing/structure/ranges and accepted-question coverage checked; confidentiality and secret scans clean. No unexecuted runtime, fixture, live or public evidence inferred. Unit paid execution0; recorded program subtotal USD0.6984160222 of150, reserve USD58.9920819778 above40; native inference unmetered. STOP-PAID retained; no new operator question.
+
+- 2026-11-01T23:08:12Z — allocated **S1r1** as the next rolling worker from the refreshed ready/dependency order. REQ-SEC-900–999 reserved; full bounded dispatch and generated brief persisted. Preparation only: exact Linux probe code, prerequisite qualification, finite runner manifest and workflow draft under own WIP. No execution or workflow push until independent coordinator review and the specific operator workflow-push approval; no local Linux, host changes or installs. STOP-PAID remains a veto; no new installs, paid execution, Docker, product implementation or publication authorized. At most two live workers; no new operator question.
