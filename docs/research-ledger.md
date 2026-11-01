@@ -14,7 +14,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        S1r1
-lastCompleted:   I3
+lastCompleted:   W4
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-01T22:23:13Z
+updatedAt:       2026-11-01T23:03:37Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design work continues toward architecture convergence. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -126,7 +126,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 | W1 | Subagents as processes | A | done | docs/design/W1_subagents.md |
 | W2 | Workflows, graphs and deterministic envelopes | A | done | docs/design/W2_workflows_graphs.md |
 | W3 | Fleets, triggers and tracker-as-control-plane | A | in-progress | — |
-| W4 | Multi-agent coordination and shared state | A | in-progress | — |
+| W4 | Multi-agent coordination and shared state | A | done | docs/design/W4_multi_agent_coordination.md |
 
 ## H. Hosted participants
 
@@ -569,3 +569,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-01T21:02:18Z — launched **W4** as fresh native sub-agent 01a198eb-89a6-7113-af25-b92c264d0ff1; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
 
 - 2026-11-01T22:23:13Z — verified continued **W3** and **W4** native contexts after a wall-clock/inactivity gap between approximately21:09Z and22:21Z. Both workers report healthy retained context, no pending tool/subprocess and renewed incremental writes at22:22Z; original dispatches remain live, no duplicate launch or abandoned row. Source reads and prior heartbeats retained; no active duration inferred from the gap. Rolling-pair limits, full-access boundaries, STOP-PAID and the workflow-push operator gate remain unchanged.
+
+- 2026-11-01T23:03:37Z — accepted **W4** (docs/design/W4_multi_agent_coordination.md; 36 requirements, REQ-ORC-400–435). Contract met: five standalone board, mailbox, delegated-task, provenance-claim and protected-patch public contracts; current scoped authority and bounded receipts with separately qualified remote parentage. All inherited claims and prior rationale/evidence/landings retained; 0 bounded design-only dispositions independently confirmed. Three new local-coordination, protected-workspace and independent-peer execution obligations remain open; none were satisfied by design. Fresh read-only reviewer 01a19956-78d9-7623-9c82-fa95ca73fd29 verified gpt-6-astra xhigh full access: 9 PASS 0 PARTIAL 0 FAIL; no further repair unit. Acceptance is engineered design only. Actual store/current-authority CAS, inbox adoption, protected publication, custody, stop and independent remote-peer evidence remain open. Later standards metadata is separately appended with its exact source and limited read scope; the original dated comparison is preserved. Observed inactivity gaps are not active-duration measurements and their cause remains undiagnosed. Frozen primary and 2 artifact hashes preserved. Citations0FAIL; CSV/landing/structure/ranges and accepted-question coverage checked; confidentiality and secret scans clean. No unexecuted runtime, fixture, live or public evidence inferred. Unit paid execution0; recorded program subtotal USD0.6984160222 of150, reserve USD58.9920819778 above40; native inference unmetered. STOP-PAID retained; no new operator question.
