@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-01T20:42:47Z
+updatedAt:       2026-11-01T20:43:43Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design work continues toward architecture convergence. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -551,3 +551,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-10-27T02:36:26Z — launched **I3** as fresh native sub-agent 01a17b37-40d1-77b2-af47-a56859db44d6; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
 
 - 2026-11-01T20:42:47Z — resumed after operator-requested interruption recovery. No prior native worker remains live; incomplete **L2** and **I3** returns are preserved as unaccepted drafts. Prior dispatches marked abandoned and new recovery dispatches appended for the same units and requirement blocks (PLAT700–799; IMP300–399); briefs, routed findings, original obligations and accepted-note questions refreshed. Coordinator runtime verifies gpt-6-astra xhigh with full access; branch is current and structure/freshness checks pass. Source reads must be repeated in fresh recovery contexts. Recorded paid subtotal USD0.6984160222 of150, reserve USD58.9920819778 above40; interrupted native inference remains unmetered. Docker hold and workflow-push approval gate remain. At most two live unit workers/reviewers; no new operator question.
+
+- 2026-11-01T20:43:43Z — launched **L2** as fresh native sub-agent 01a198da-5c76-7f82-a2bf-387cb0e0dd40; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
+
+- 2026-11-01T20:43:43Z — launched **I3** as fresh native sub-agent 01a198da-7d19-7ef0-a14b-ba588e27b1d4; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
