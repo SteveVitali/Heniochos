@@ -14,7 +14,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        S1r1
-lastCompleted:   L2
+lastCompleted:   I3
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-01T20:57:57Z
+updatedAt:       2026-11-01T21:00:29Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design work continues toward architecture convergence. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -160,7 +160,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 |---|---|---|---|---|
 | I1 | Governed promotion pipeline | A | done | docs/design/I1_promotion_pipeline.md |
 | I2 | Optimizer plug-ins and learning loops | A | done | docs/design/I2_optimizers_learning.md |
-| I3 | Harness profiles and assumption-debt lifecycle | A | in-progress | — |
+| I3 | Harness profiles and assumption-debt lifecycle | A | done | docs/design/I3_profiles_assumption_debt.md |
 
 ## U. Surfaces and developer experience
 
@@ -561,3 +561,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-01T20:57:26Z — allocated **W3** (Fleets, triggers and tracker-as-control-plane) as the next rolling worker from the refreshed ready/dependency order. REQ-ORC-300–399 reserved; full bounded dispatch and generated brief persisted. Fleet work covers immutable issue snapshots, deterministic admission, bounded external effects and exact cost windows; original after-wave refresh obligation remains open. STOP-PAID remains a veto; no new installs, paid execution, Docker, product implementation or publication authorized. At most two live workers; no new operator question.
 
 - 2026-11-01T20:57:57Z — launched **W3** as fresh native sub-agent 01a198e7-8f6c-7a71-a72f-c3f37cf925cc; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
+
+- 2026-11-01T21:00:29Z — accepted **I3** (docs/design/I3_profiles_assumption_debt.md; 18 requirements, REQ-IMP-300–317). Contract met: three standalone exact-profile resolution, assumption-debt lifecycle and removal-plan authoring contracts; immutable behavior versus current eligibility, bounded expiry and governed evidence handoff. All inherited claims and prior rationale/evidence/landings retained; 0 bounded design-only dispositions independently confirmed. The original first-improvement-cycle live removal observation remains open, with every original evidence/readout/block field unchanged and prior owner history restored verbatim in an appended coordinator row. Fresh read-only reviewer 01a198e5-850e-7602-a7e8-80a6be03f407 verified gpt-6-astra xhigh full access: 8 PASS 1 PARTIAL 0 FAIL; no further repair unit. Removal examples are engineered blocked templates, not currently executable, powered or funded plans. Target/maturity/per-metric schemas, case-aware methods, full guard power, exact bindings and current authority remain X1/X3/X4 gates. The sole history-wording partial is normalized through an appended superseding row confirmed by the reviewer; no repair unit required. Frozen primary and 12 artifact hashes preserved. Citations0FAIL; CSV/landing/structure/ranges and accepted-question coverage checked; confidentiality and secret scans clean. No unexecuted runtime, fixture, live or public evidence inferred. Unit paid execution0; recorded program subtotal USD0.6984160222 of150, reserve USD58.9920819778 above40; native inference unmetered. STOP-PAID retained; no new operator question.

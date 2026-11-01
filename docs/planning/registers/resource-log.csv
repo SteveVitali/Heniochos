@@ -216,3 +216,8 @@ L2,paid_api_usd,0,USD,actual,No paid experiment or hosted service call; STOP-PAI
 L2,inference_usd,,USD,not-measured,Fresh recovery worker inference billing unavailable; interrupted predecessor separately logged by coordinator; not a zero-cost claim,2026-11-01T20:51:08Z
 L2,elapsed_minutes,25.97,,estimate,Active source/design windows only: predecessor first to last persisted heartbeat 18.55 min; recovery first heartbeat to final validation preparation 7.42 min; interruption excluded; final validation follows,2026-11-01T20:51:08Z
 L2,inference_usd,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from worker inference and zero paid test spend,2026-11-01T20:56:20Z
+I3,elapsed_minutes,10.48,,actual,Recovery active wall time from first date-u checkpoint 2026-11-01T20:43:52Z through final validation/handoff checkpoint 2026-11-01T20:54:21Z; interrupted predecessor duration and interruption excluded,2026-11-01T20:54:21Z
+I3,prior_worker_elapsed_minutes,,,not-measured,Predecessor heartbeats record reads but not its final stop; no fabricated total duration and no interruption counted,2026-11-01T20:54:21Z
+I3,inference_usd,,USD,not-measured,Recovery worker session inference unmetered; distinct from previously logged interrupted worker; no reported amount,2026-11-01T20:54:21Z
+I3,external_api_usd,0,USD,actual,Zero external model/runtime/paid calls in this source/design recovery; STOP-PAID retained,2026-11-01T20:54:21Z
+I3,inference_usd,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from worker inference and zero paid test spend,2026-11-01T21:00:29Z
