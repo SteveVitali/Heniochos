@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-02T00:54:54Z
+updatedAt:       2026-11-02T00:56:35Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design work continues toward architecture convergence. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -590,3 +590,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-02T00:53:49Z — opened **U6r1** after the documentation return received7 PASS,1 PARTIAL,1 FAIL from fresh independent review. Baseline counts are correct but known scheduling and rollout-export adoption surfaces are missing; the recipe illustration also needs name/directory consistency. The parent primary/artifacts remain frozen and unaccepted. The repair will provide a source-complete coverage addendum and corrected census, preserving all original history and live gates; no product execution or new operator question.
 
 - 2026-11-02T00:54:54Z — allocated **U6r1** as the next rolling worker from the refreshed ready/dependency order. REQ-DX-700–799 reserved; full bounded dispatch and generated brief persisted. Mandatory source-coverage and recipe-identity repair after independent review; frozen parent remains unaccepted. Corrected census and exhaustive accepted public-responsibility mapping require fresh review. STOP-PAID remains a veto; no new installs, paid execution, Docker, product implementation or publication authorized. At most two live workers; no new operator question.
+
+- 2026-11-02T00:56:35Z — launched **U6r1** as fresh native sub-agent 01a199c2-00cd-7322-ac29-17d037e7719a; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
