@@ -26,7 +26,7 @@
 | K2 | Context assembly and the compaction family | 3 | 5 | design | A | A3, P3, P4, P5, K1 | — | — | done |
 | K3 | Tool system, ACI typing and per-model tool surfaces | 3 | 5 | design | A | A3, P4, P6, P11, K1 | — | — | done |
 | K4 | Model plane: adapter choice, harness profiles, caching and accounting | 3 | 2 | design | A | A2, A3, P3, P5, P7 | — | 10 | done |
-| K5 | Instructions, skills and memory | 3 | 5 | design | A | A3, P3, P9, K1 | — | — | open |
+| K5 | Instructions, skills and memory | 3 | 5 | design | A | A3, P3, P9, K1 | — | — | done |
 | K6 | Verification fabric | 3 | 5 | design | A | A3, P4, P9, K1 | — | — | done |
 | K7 | Component contracts, composition and harness definitions (library of parts) | 3 | 4 | design | A | A3, P2, P3, P5, P8, P12 | Q-21 | — | done |
 | R1 | Run-ledger prior art and candidate event taxonomy | 1 | 1 | research | R | A2 | — | — | done |
@@ -36,17 +36,17 @@
 | R5 | Scheduling, triggers and long-running agents | 3 | 2 | design | A | R1, P7, P8, P9 | — | — | done |
 | R6 | Durable-engine adapter evaluation | 3 | 7 | research | R | R1, R3, P7 | — | — | done |
 | S1 | Local OS sandbox survey and spike | 1 | 1 | research | R | A2 | — | 0 | done |
-| S1r1 | Complete the S1 spike on a real Linux kernel: enforcement, Landlock and overhead (Q-44) | 1 | 2 | research | R | S1 | Q-44 | 1 | open |
+| S1r1 | Complete the S1 spike on a real Linux kernel: enforcement, Landlock and overhead (Q-44) | 1 | 2 | research | R | S1 | Q-44 | 1 | in-progress |
 | S2 | Remote sandbox backends and the workspace manifest | 3 | 2 | design | A | S1, P6, P8, A2 | — | 15 | done |
 | S3 | Authority model: capabilities and the reference monitor | 3 | 6 | design | A | A3, A4, S1, K3 | — | — | done |
 | S4 | Credential mediation, secrets and egress policy | 3 | 7 | design | A | S1, S3 | — | — | done |
-| S5 | Prompt-injection defense and information-flow control | 3 | 8 | design | A | S3, S4, K3 | — | — | in-progress |
+| S5 | Prompt-injection defense and information-flow control | 3 | 8 | design | A | S3, S4, K3 | — | — | done |
 | S6 | Extension supply-chain trust | 3 | 7 | design | A | S3, P3, P4, P9 | — | — | done |
 | S7 | Approval UX and policy authoring | 3 | 7 | design | D | S1, S3, P4, P6 | — | — | done |
 | W1 | Subagents as processes | 3 | 6 | design | A | K1, K2, P4, P5, P6 | — | — | done |
 | W2 | Workflows, graphs and deterministic envelopes | 3 | 7 | design | A | K1, P1, P7, P10, R3 | — | — | done |
-| W3 | Fleets, triggers and tracker-as-control-plane | 3 | 7 | design | A | W1, R5, P8 | — | — | open |
-| W4 | Multi-agent coordination and shared state | 3 | 8 | design | A | W1, W2 | — | — | open |
+| W3 | Fleets, triggers and tracker-as-control-plane | 3 | 7 | design | A | W1, R5, P8 | — | — | done |
+| W4 | Multi-agent coordination and shared state | 3 | 8 | design | A | W1, W2 | — | — | done |
 | H1 | Participant ABI and adapters (Claude Agent SDK, Codex app-server, ACP v2) | 3 | 4 | design | A | P6, P8, R1, S1, P12 | Q-21 | 25 | done |
 | H2 | Being hosted: ACP agent, MCP server and editor integration | 3 | 5 | design | A | P4, P6, K1 | — | — | done |
 | H3 | Participant governance: sandboxing, policy and telemetry for black boxes | 3 | 7 | design | A | H1, S3, E2 | — | — | done |
@@ -59,16 +59,16 @@
 | E4 | Reproducible bundles and eval integrity | 3 | 6 | design | A | E2, R2, S1 | — | — | done |
 | E5 | Production-to-dataset loop | 3 | 7 | design | A | E1, E2, R2, T1 | — | — | done |
 | I1 | Governed promotion pipeline | 3 | 6 | design | A | E2, K7, A4 | — | — | done |
-| I2 | Optimizer plug-ins and learning loops | 3 | 7 | design | A | I1, P9, E1 | — | — | open |
-| I3 | Harness profiles and assumption-debt lifecycle | 3 | 7 | design | A | K4, I1 | — | — | open |
+| I2 | Optimizer plug-ins and learning loops | 3 | 7 | design | A | I1, P9, E1 | — | — | done |
+| I3 | Harness profiles and assumption-debt lifecycle | 3 | 7 | design | A | K4, I1 | — | — | done |
 | U1 | SDK API and package architecture (library of parts) | 3 | 5 | design | A | K7, A3, P1, P3, P5, L1 | Q-21 | — | done |
 | U2 | Reference agent: CLI/TUI, headless and ACP modes | 3 | 6 | design | D | K1, P3, P4, P6, U1 | Q-21 | — | done |
 | U3 | Local web app and UI protocol | 3 | 9 | design | D | T2, U4, P1 | — | — | done |
 | U4 | Server API and remote control plane | 3 | 6 | design | A | K1, R2, P6, P3 | — | — | done |
 | U5 | Plugin, package and skill distribution | 3 | 8 | design | A | K7, S6, P3 | — | — | done |
-| U6 | Documentation, examples and onboarding | 3 | 7 | design | P | U1, U2 | — | — | open |
+| U6 | Documentation, examples and onboarding | 3 | 7 | design | P | U1, U2 | — | — | in-progress |
 | L1 | TS runtime and toolchain spike | 1 | 1 | research | R | A2 | — | 0 | done |
-| L2 | Python and cross-language interop | 3 | 3 | design | A | E3, L1 | — | — | open |
+| L2 | Python and cross-language interop | 3 | 3 | design | A | E3, L1 | — | — | done |
 | L3 | Dependency, licence and supply-chain policy | 3 | 8 | design | A | A2, R6, S6 | — | — | done |
 | L4 | Licence, governance, releases, versioning and naming | 3 | 9 | research | P | P12, L3 | — | — | done |
 | L5 | Deployment topologies and packaging | 3 | 7 | design | A | L1, R2, S2, U4 | — | — | done |
@@ -85,7 +85,8 @@
 | O4 | Readiness audit | 5 | 17 | review | S | O3 | — | — | open |
 | O5 | Operator ratification | 5 | 18 | gate | S | O4 | — | — | open |
 | O6 | Decomposition hand-off | 5 | 19 | synthesis | S | O5 | Q-23 | — | open |
-| S5r1 | Repair unfinished finding routing in the injection-defense return | 3 | 8 | review | A | S3, S4, K3 | — | — | in-progress |
+| S5r1 | Repair unfinished finding routing in the injection-defense return | 3 | 8 | review | A | S3, S4, K3 | — | — | done |
+| U6r1 | Repair documentation public-surface coverage and recipe identity | 3 | 7 | review | P | U1, U2, R5, E3 | — | — | open |
 
 ## A1 — Inventory inputs and atomize obligations
 
@@ -1866,3 +1867,36 @@
 - docs/planning/tools/coordinator/rows.mjs
 - docs/planning/reviews/2026-10-27_S5_acceptance_routing_failure.md
 - https://arxiv.org/html/2503.01747v3
+
+## U6r1 — Repair documentation public-surface coverage and recipe identity
+
+- **Stream / wave / level / kind / owner:** U / 3 / 7 / review / P
+- **Output:** `docs/design/U6r1_coverage_repair.md` · **REQ family:** `REQ-DX-n`
+- **Depends on:** U1, U2, R5, E3
+- **Required decisions:** —
+- **Outline obligations:** OL-004, OL-064, OL-127
+
+**Questions**
+- Which accepted independently adoptable public surfaces are missing or semantically undercovered by the frozen documentation census, beyond the known scheduling and rollout-export omissions?
+- What addressable guide, agent recipe, minimal public example, negative oracle and exact tier/target/owner cover each missing surface without inventing packages or runnable APIs?
+- How does an append-only corrected census and skill-name qualification repair the failed and partial groups while preserving the frozen parent and all unfinished evidence obligations?
+
+**Deliverables**
+- Repair addendum, exhaustive accepted-source responsibility-to-coverage map, corrected complete census and explicit original-to-corrected delta, consistent recipe identity example, reproducible read-only mechanical checks and frozen-parent manifest
+
+**Acceptance**
+- Frozen parent primary and artifacts remain byte-identical; initial7PASS1PARTIAL1FAIL remains in history
+- Cover distinct trigger admission, pending/native wake, C0 waits, durable goals/inbox/funding and rollout/export/training eligibility with exact source anchors, examples and negative oracles
+- Inspect accepted public-design responsibilities and disposition every relevant surface against concrete coverage; package or heading counts alone cannot prove completeness
+- Preserve all original census identities/history and explain changed rows; safe deterministic unique addresses; exact names equal intended skill directories; no new npm packages inferred
+- Retain C0 waits, C1 deadline service, C2 full scheduler and C1 ATIF/C2 full rollout; preserve original live obligations and no product execution evidence
+- Qualify original F8/A1/FND-U6-001 completeness implication without editing original proposals; any parent finding supersession occurs only after its original coordinator merge
+- Fresh independent review verifies repaired groups and recomputes full census/delta; all closing sections and register validation complete
+
+**Starting sources**
+- docs/design/U6_docs_onboarding.md
+- docs/design/U6_artifacts/coverage.csv
+- docs/planning/reviews/2026-11-02_U6_acceptance_coverage_failure.md
+- docs/design/R5_scheduling_triggers.md
+- docs/design/E3_benchmark_interop.md
+- https://agentskills.io/specification

@@ -1,0 +1,9 @@
+{
+  "frozen_for_review_at": "2026-11-02T00:27:08Z",
+  "primary": "docs/design/U6_docs_onboarding.md",
+  "primary_sha256": "89f5bce055c13d0cdb16e0975f5bc946e3cb9501a7a12dd0843bb9274d30df02",
+  "coverage_sha256": "1880f3b17dd7aa87e0eaf343aab3d7f263ad4e46b8572f6ef89b978aea3b61c6",
+  "source_only": true,
+  "pending_processes": [],
+  "evidence_level": "engineered design plus mechanical local measurements; product fixtures/live/public unrun"
+}

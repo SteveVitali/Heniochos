@@ -1,0 +1,19 @@
+{
+  "measured_at": "2026-11-02T00:23:22Z",
+  "rows": 128,
+  "parts": 39,
+  "by_kind": {
+    "logical-facet": 43,
+    "package": 51,
+    "package-alias": 1,
+    "package-candidate": 2,
+    "package-family": 2,
+    "package-member": 4,
+    "reserved-subpath-family": 1,
+    "subpath": 23,
+    "target-family": 1
+  },
+  "baseline_packages": 51,
+  "route_encoding": "u6-route@1: ASCII slug up to64chars plus16hex SHA256 of UTF8 surface ID; collision fails",
+  "source": "Design reconciliation; all examples and executable checks are planned and unexecuted"
+}

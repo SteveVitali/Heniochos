@@ -1,0 +1,16 @@
+{
+  "retrieved_at": "2026-11-01T23:08:19Z",
+  "sources": [
+    {
+      "url": "https://llmstxt.org/",
+      "version": "v2; modified 2026-08-10",
+      "scope": "Primary specification read via web tool: proposal, format, discovery and link relations"
+    },
+    {
+      "url": "https://agentskills.io/specification",
+      "version": "current unversioned public specification",
+      "scope": "Primary specification read via web tool: complete displayed format, fields and progressive disclosure"
+    }
+  ],
+  "limitations": "Navigation/format evidence only; no runtime or ecosystem conformance. Direct urllib capture returned HTTP403; web rendering succeeded. No source HTML artifact or digest is claimed."
+}

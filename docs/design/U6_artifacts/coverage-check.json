@@ -1,0 +1,16 @@
+{
+  "checked_at": "2026-11-02T00:26:23Z",
+  "command": "python3 docs/planning/work/U6/check-census.py",
+  "rows": 128,
+  "parts": 39,
+  "baseline_counts": {
+    "A3": 37,
+    "K7": 37,
+    "packages": 51,
+    "adoption": 33
+  },
+  "emitted_requirements": 26,
+  "problems": [],
+  "status": "PASS",
+  "scope": "Mechanical design inventory and note structure only. No product fixture/live/public conformance or usability evidence."
+}
