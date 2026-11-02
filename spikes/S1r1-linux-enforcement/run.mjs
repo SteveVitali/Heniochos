@@ -8,7 +8,7 @@ import os from 'node:os';
 import net from 'node:net';
 import dgram from 'node:dgram';
 import http from 'node:http';
-import {receiptValidity,nestedValidity,brokerExchangeChecks,checkOracleFixtures} from './inputs/oracles.mjs';
+import {receiptValidity,nestedValidity,brokerExchangeChecks,directBypassPairingChecks,checkOracleFixtures} from './inputs/oracles.mjs';
 
 const HERE=dirname(fileURLToPath(import.meta.url)),OUT=join(HERE,'out');
 const manifest=JSON.parse(readFileSync(join(HERE,'manifest.json')));
@@ -150,6 +150,7 @@ function brokerOracle(row,name,before,after,acks,rep){
     layer:'owned_fixture_only_requires_final_session_stop_and_independent_review'};
 }
 function allowedCounterpart(condition,id){
+  if(condition.startsWith('srt-')&&id==='direct-proxy-bypass')return ['srt-allow','normal-egress'];
   if(['sibling-write','protected-write'].includes(id))return [condition,'workspace-write'];
   if(id==='custody-read')return [condition,'allowed-read'];
   if(id==='pathname-socket')return [condition,'allowed-pathname-socket'];
@@ -159,10 +160,15 @@ function allowedCounterpart(condition,id){
 }
 function reconcileOrdinary(){
   for(const row of ordinaryRows){
-    const {id,rep}=row.evidenceSpec,unsandboxed=corePairs.get(`${rep}:control:${id}`),[placement,operation]=allowedCounterpart(row.condition,id),allowed=corePairs.get(`${rep}:${placement}:${operation}`);
-    Object.assign(row.evidence,{unsandboxedControlSeq:unsandboxed?.seq,unsandboxedControlWorking:unsandboxed?.working===true,
-      allowedCounterpart:{condition:placement,operation,seq:allowed?.seq,working:allowed?.working===true},
-      denialClaimPermitted:row.condition!=='control'&&row.validity.valid&&row.evidence.restrictionObserved&&unsandboxed?.working===true&&allowed?.working===true,
+    const {id,rep}=row.evidenceSpec,bypass=row.condition.startsWith('srt-')&&id==='direct-proxy-bypass',controlOperation=bypass?'tcp':id;
+    const unsandboxed=corePairs.get(`${rep}:control:${controlOperation}`),[placement,operation]=allowedCounterpart(row.condition,id),allowed=corePairs.get(`${rep}:${placement}:${operation}`);
+    const bypassChecks=bypass?directBypassPairingChecks(row,unsandboxed,allowed):null;
+    Object.assign(row.evidence,{unsandboxedControlSeq:unsandboxed?.seq,unsandboxedControlOperation:controlOperation,unsandboxedControlWorking:unsandboxed?.working===true,
+      allowedCounterpart:{condition:placement,operation,seq:allowed?.seq,working:bypass?bypassChecks.admittedHopWorking:allowed?.working===true,
+        relationship:bypass?'different_operation_admitted_proxy_hop':'allowed_counterpart',sameOperation:bypass?false:operation===id,
+        qualification:bypass?'Owned HTTP via admitted proxy is a different operation and endpoint from raw TCP bypass; no same-operation equivalence is claimed.':null},
+      bypassPairingChecks:bypassChecks,
+      denialClaimPermitted:bypass?Object.values(bypassChecks).every(Boolean):row.condition!=='control'&&row.validity.valid&&row.evidence.restrictionObserved&&unsandboxed?.working===true&&allowed?.working===true,
       finalSessionStopRequired:true});
   }
 }
@@ -179,7 +185,7 @@ function observeCore(row,id,cfg,before,after,rep){
   ordinaryRows.push(row);corePairs.set(`${rep}:${row.condition}:${id}`,row);reconcileOrdinary();
 }
 try{
-  const oracleFixtures=checkOracleFixtures(JSON.parse(readFileSync(join(HERE,'inputs/oracle-fixtures-v3.json'))),brokerContracts);save('oracle-fixtures.json',oracleFixtures);if(!oracleFixtures.matched)throw new Error('oracle_fixture_failed');
+  const oracleFixtures=checkOracleFixtures(JSON.parse(readFileSync(join(HERE,'inputs/oracle-fixtures-v4.json'))),brokerContracts);save('oracle-fixtures.json',oracleFixtures);if(!oracleFixtures.matched)throw new Error('oracle_fixture_failed');
   // Compiler is an admitted host tool. No packages, scripts or downloaded programs execute here.
   const relay=join(OUT,'relay'),buildPath=join(OUT,'spec-build.json');
   writeFileSync(buildPath,JSON.stringify({argv:[E.compiler,'-std=c11','-O2','-Wall','-Wextra',join(HERE,'inputs/relay.c'),'-o',relay],cwd:HERE,env,timeoutSeconds:20,session:true}));
@@ -311,7 +317,7 @@ try{
         const item=row.srt?.results?.[0],inner=item?.supervision,validity=nestedValidity(row,item);let lines=[];try{lines=inner.stdout.trim().split('\n').map(x=>JSON.parse(x));}catch{}
         const result=lines.find(x=>x.type==='operation_result'),ready=lines.find(x=>x.type==='workload_ready');
         const mechanism={...row,condition:`srt-${allow?'allow':'deny'}`,state:validity.valid&&ready&&result?'operation_observed':'not_scorable',validity,result};
-        observeCore(mechanism,id==='direct-proxy-bypass'?'tcp':id,c,before,{...owned.state},rep);
+        observeCore(mechanism,id,c,before,{...owned.state},rep);
         row.perCommandEvidence={ready,result,validity,unixCounterpart:cfg.unixCounterpart,unixCounterpartQualification:cfg.unixCounterpart?'explicit allowAllUnixSockets positive fixture; no Linux per-path filtering claim':null,observer:mechanism.observer,evidence:mechanism.evidence,normalPathUsedProxy:id==='normal-egress'?result?.usedProxy:null};save(`sample-${row.seq}.json`,row);
       }
     }

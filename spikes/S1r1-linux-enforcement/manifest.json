@@ -1,6 +1,6 @@
 {
-  "schema": "s1r1-finite-matrix-v3",
-  "status": "phase2-v3-source-corrected-unexecuted-unadmitted",
+  "schema": "s1r1-finite-matrix-v4",
+  "status": "phase2-v4-source-corrected-unexecuted-unadmitted",
   "repetitions": 5,
   "warmups": 2,
   "maxSeconds": 1200,
@@ -135,7 +135,7 @@
   ],
   "boundsQualification": "893 is the finite scheduled outer census, not a completion promise within1200seconds; raw partial results remain not-scorable after invalid outer session. Two nested srt startup sessions each contain2warmups/5measurements, distinct from140 single-operation commands.",
   "evidenceSources": {
-    "brokerRules": "raw selected HTTP response fields plus correlated decision/upstream/auth deltas and same-placement permit/control-rule sample references",
+    "brokerRules": "exact request/decision/upstream/response contracts; explicit leakedSyntheticMarker=false from complete bounded response body/header/trailer inspection; exact bounded CONNECT wire response and false flag; missing flag refuses",
     "core": "workload ready/result plus file content or separately keyed owned server counters and per-repetition positive controls",
     "ownedProcess": "owned victim PID/start identity and per-dimension marker/errno with control sample",
     "privateDbus": "actual bounded dbus-send method response and control sample; no synthetic socket substitute",
@@ -144,7 +144,8 @@
     "lifecycle": "pidfd incarnation-bound exit observations, reaped statuses, repeated empty child censuses; external bounded-effect sizes distinct",
     "srt": "outer and inner receipt predicates and independent invalid-outer fixtures; final stage validity required; explicit process-dimension omissions",
     "scope": "owned victim PID/start bound pidfd signal plus independently counted S writes; scope abstract socket plus owned counter; paired control/landlock-net and exact declared unimplemented-ABI refusal",
-    "timing": "leader pidfd exit readiness monitored with pipes; unmeasured scheduler uncertainty, no backend-only latency inference"
+    "timing": "leader pidfd exit readiness monitored with pipes; unmeasured scheduler uncertainty, no backend-only latency inference",
+    "srtDirectBypass": "raw TCP denial with unsandboxed same TCP operation plus separately labelled srt-allow normal-egress HTTP proxy hop; requires usedProxy=true, valid nested receipts, HTTP200/owned receipt and independent HTTP counter. Different operation and endpoint; no equivalence claim."
   },
   "fixtureDiskLimitMode": "1MiB observed stop threshold monitored every50ms and at cell boundaries; not a filesystem quota, observed overshoot is retained and aborts the whole owned session",
   "finalizationReserveBytes": 4194304,
@@ -162,7 +163,7 @@
     "srtStartupCommands": 14,
     "srtSingleCommands": 140,
     "totalSrtNestedCommands": 154,
-    "oracleFixtureCases": 22,
+    "oracleFixtureCases": 36,
     "oracleFixturesAreOuterSamples": false
   },
   "timeoutArithmetic": {
@@ -261,5 +262,14 @@
       "all later rights and logging/namespace/capability controls"
     ],
     "interpretation": "implementedAbi=6 means highest declared dimension version, never full ABI6 coverage"
+  },
+  "oracleSpecifications": {
+    "activeSource": "inputs/oracle-fixtures-v4.json",
+    "historicalSourceFrozen": "inputs/oracle-fixtures-v3.json",
+    "nestedValidity": 15,
+    "broker": 13,
+    "directBypassPairing": 8,
+    "total": 36,
+    "notExecutedDuringPreparation": true
   }
 }

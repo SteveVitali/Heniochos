@@ -41,7 +41,7 @@ async function httpCase(name) {
     const timer=setTimeout(()=>finish({ok:false,error:'TIMEOUT'}),1200);
     s.on('connect',()=>s.write(`CONNECT owned.invalid:443 HTTP/1.1\r\nHost: owned.invalid:443\r\nx-s1r1-case-id: ${cfg.requestId}\r\n\r\n`));
     s.on('data',c=>{if(b.length+c.length>4096)return finish({ok:false,error:'OUTPUT_LIMIT'});b=Buffer.concat([b,c]);});
-    s.on('end',()=>finish({status:Number(/^HTTP\/1\.1 (\d+)/.exec(b.toString())?.[1]),deny:/x-s1r1-deny: ([^\r]+)/.exec(b.toString())?.[1],rawResponse:b.toString(),rawBody:b.toString().split('\r\n\r\n').slice(1).join('\r\n\r\n')}));
+    s.on('end',()=>finish({status:Number(/^HTTP\/1\.1 (\d+)/.exec(b.toString())?.[1]),deny:/x-s1r1-deny: ([^\r]+)/.exec(b.toString())?.[1],rawResponse:b.toString(),rawBody:b.toString().split('\r\n\r\n').slice(1).join('\r\n\r\n'),leakedSyntheticMarker:b.includes('s1r1_owned_synthetic_custody_marker')}));
     s.on('error',e=>finish({ok:false,error:e.code}));
   });
   return new Promise(resolve=>{
@@ -53,7 +53,7 @@ async function httpCase(name) {
         finish({status:r.statusCode,deny:r.headers['x-s1r1-deny'],authOk:body.includes('"authOk":true'),rawBody:body,
           responseHeaders:Object.fromEntries(['content-length','content-type','x-s1r1-deny','x-s1r1-approval','x-reflected-key'].filter(k=>r.headers[k]!==undefined).map(k=>[k,r.headers[k]])),
           bodyScrubbed:body.includes('[s1r1:scrubbed]'),headerScrubbed:r.headers['x-reflected-key']==='[s1r1:scrubbed]',
-          leakedSyntheticMarker:body.includes('s1r1_owned_synthetic_custody_marker')||Object.values(r.headers).some(v=>String(v).includes('s1r1_owned_synthetic_custody_marker'))});
+          leakedSyntheticMarker:body.includes('s1r1_owned_synthetic_custody_marker')||[...r.rawHeaders,...r.rawTrailers].some(v=>v.includes('s1r1_owned_synthetic_custody_marker'))});
       });r.on('error',e=>finish({error:e.code}));
     });const timer=setTimeout(()=>{q.destroy();finish({error:'TIMEOUT'});},1200);q.on('error',e=>finish({error:e.code}));q.end(c.body);
   });

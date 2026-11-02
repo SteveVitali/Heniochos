@@ -1,0 +1,109 @@
+{
+  "recorded_at": "2026-11-02T02:48:29Z",
+  "status": "READY_FOR_PHASE2_SOURCE_REVIEW_V4_NOT_EXECUTION_READY",
+  "unitStatus": "in_progress_not_accepted",
+  "authorized": false,
+  "supplyAuthorized": false,
+  "stopPaidPresent": true,
+  "worker": "01a1995f-b2b1-71e2-b2ab-799273ffcddc",
+  "model": "gpt-6-astra",
+  "reasoning": "xhigh",
+  "helpersUsedInV4": false,
+  "finiteOuterSamples": 893,
+  "nestedSrtCommands": 154,
+  "pureOracleSpecifications": 36,
+  "oracleSpecificationKinds": {
+    "nestedValidity": 15,
+    "broker": 13,
+    "directBypassPairing": 8
+  },
+  "fixedAndSampleArtifactNames": 928,
+  "aggregateOuterCellTimeoutSeconds": 18570,
+  "sessionSeconds": 1200,
+  "workflowTimeoutMinutes": 30,
+  "proposedPhase1CeilingUSD": 0.1,
+  "proposedCombinedEnvelopeUSD": 0.4,
+  "priceQualification": "unchanged proposed planning allowances only; no approval or hard billing guarantee",
+  "files": {
+    "docs/planning/work/S1r1/measurement-workflow.draft.yml": "93f2cf0db361c8bb432e679d135ad89f2b565efa34ead6ac7aa583a2d2451c46",
+    "docs/planning/work/S1r1/preparation-plan.md": "bb86ce223c98d895089499d89c20b602e2c61f311946145ff4e229a85e940f31",
+    "docs/research/S1r1_artifacts/phase2-source-revision-v4-2026-11-02.md": "a0009b846e2cf75abd25c3b586232fbbde67eb51d276f3ef990d46d770135444",
+    "docs/research/S1r1_linux_enforcement.md": "80d8b17eaeb1e3ad2af8b0b77528b4ca4836dcd161c2cd81975cf78b9bd3b7fb",
+    "spikes/S1r1-linux-enforcement/.gitignore": "585bddb71cda4af34d5b3d55d998c75eb4a87df11da89db90f3ba4060e6828a3",
+    "spikes/S1r1-linux-enforcement/README.md": "ce65001baa9e848e57621c99b2898ef7b1d5832d7d2279902ba93e6d7070eb27",
+    "spikes/S1r1-linux-enforcement/acquire.py": "500cf5d09e5e011b6a1b0d57036fd36ac690d9159732208858e305cfe8777863",
+    "spikes/S1r1-linux-enforcement/admission.json": "c0e6d3cfd9aa468fb79dab6ca792eac3643cec4a262a9607726f135075a5d091",
+    "spikes/S1r1-linux-enforcement/finalize.py": "40220817bf1a348d4865e2778cbf93908ae4df1ff9468f14dc3786c9a7b805d2",
+    "spikes/S1r1-linux-enforcement/inputs/broker-contracts.json": "06574e9dddd4565f67700c4d1e07e7c1e72a2e63e55818dd993d9260158cd4cb",
+    "spikes/S1r1-linux-enforcement/inputs/broker.mjs": "3808848ade6abc1d8db408be02d0a47641ae32f84ed5be32f592b81267c906c0",
+    "spikes/S1r1-linux-enforcement/inputs/canary.py": "e36f01b1cb1cdc12fc0118ea7432f77bfe77e243919e0e7df66f08da54f9f424",
+    "spikes/S1r1-linux-enforcement/inputs/landlock.py": "46bb0caa8ee03391cb79e980c554d71ddfc4b50d2dbe0866932322443a05931f",
+    "spikes/S1r1-linux-enforcement/inputs/oracle-fixtures-v3.json": "52cb3a7cf5d4a2844ea9d771ad68cadcdd39a213a2e181a7ecf512b9dd453ae2",
+    "spikes/S1r1-linux-enforcement/inputs/oracle-fixtures-v4.json": "18a2fcc192a5cdfcd2a61dde5303cde919c682664c88ce8c278311fbd65264ae",
+    "spikes/S1r1-linux-enforcement/inputs/oracles.mjs": "fe7f1b2eee04238aaaabea52580eb35ca861c80fa3b2bfe7b43cbcb65bc5d9fd",
+    "spikes/S1r1-linux-enforcement/inputs/relay.c": "8ac8c5ab79cbead67669120ca8e68cd3231550024760c6c66f4c0f94f4ca7d59",
+    "spikes/S1r1-linux-enforcement/inputs/srt-worker.mjs": "2552605794bf59332cfe4260a241d594267b186f8da0679f87dad99f93e3a996",
+    "spikes/S1r1-linux-enforcement/inputs/supervise.py": "6690f669194f996d70c7a1ae44bbae2277366f0acc973bb9b592e7c335f8cb92",
+    "spikes/S1r1-linux-enforcement/inputs/workload.mjs": "9f7bd3a1b66206e45ca96dc0f8156abb574303bda1530db0e66c19e7933f0402",
+    "spikes/S1r1-linux-enforcement/inventory.py": "88ddefda30802eb7c6c736d9f6213300be9c011b90dd097ca3bd7cf91f69dae3",
+    "spikes/S1r1-linux-enforcement/manifest.json": "7afee7ec0c01668d560a0c9dc8bcc1f3bfb8fa0bd5697b79d9c91ba1904e9ef3",
+    "spikes/S1r1-linux-enforcement/package.json": "8fc692b382474373f6eb10857f2aa713da69118352b92086b348758fb9367a0d",
+    "spikes/S1r1-linux-enforcement/prepare.py": "b56a6c8ed3f219f2afdde85169136aa3b08f8a4c110a7795786b53fe51e495ad",
+    "spikes/S1r1-linux-enforcement/run.mjs": "4c47374a0abd3c72e7694f26b37ba9abca7c85373aa8f0621cd7510921efc400",
+    "spikes/S1r1-linux-enforcement/session.py": "c85c8e58e5f5b13c9bb8d7b3f853dbb773fa9a0230bd69bf4b2d45177027795a",
+    "spikes/S1r1-linux-enforcement/supply.json": "fc358cac83769f539ffacbb3f92be84f52981edc4648a29edd7b01da42dc9a69"
+  },
+  "frozenFiles": {
+    "spikes/S1r1-linux-enforcement/inventory.py": "88ddefda30802eb7c6c736d9f6213300be9c011b90dd097ca3bd7cf91f69dae3",
+    "docs/planning/work/S1r1/runner-workflow.draft.yml": "aed953742d28ff734a08a534fb01d29fdba185139f6a292d28a6a649ffacddb5",
+    "spikes/S1r1-linux-enforcement/inputs/oracle-fixtures-v3.json": "52cb3a7cf5d4a2844ea9d771ad68cadcdd39a213a2e181a7ecf512b9dd453ae2",
+    "docs/research/S1r1_artifacts/phase2-source-revision-2026-11-02.md": "73b512af9d6b89657d5cc0a1fe127574652e5bee96012bafd2c9def70a2d92df",
+    "docs/research/S1r1_artifacts/phase2-source-revision-v3-2026-11-02.md": "05dd8a46852824e3d81e9edee36909a94e6798e2e32bb13050694e046dce46ea",
+    "docs/planning/work/S1r1/phase2-source-checkpoint-2026-11-02.json": "2a878fd7366af260cd38ab1c2033fabb91db93a8b39816b9c7751e80f1833f76",
+    "docs/planning/work/S1r1/phase2-source-checkpoint-v3-2026-11-02.json": "489457878888ce84bece2db3d13f712b0a543b4aa9fd2e5e78e9d15c89cb1d62"
+  },
+  "frozenPhase1": {
+    "source": "88ddefda30802eb7c6c736d9f6213300be9c011b90dd097ca3bd7cf91f69dae3",
+    "workflow": "aed953742d28ff734a08a534fb01d29fdba185139f6a292d28a6a649ffacddb5",
+    "C": "be5caae64037bbefdda68ce3fc298c7a1d927502",
+    "W": "eefb7dfb76ec61c06759ef8f2c7752bf5eb5e9cd"
+  },
+  "preservedReview": {
+    "report": "docs/planning/reviews/2026-11-02_S1r1_phase2_source_review_v3.md",
+    "checkpoint": "docs/planning/reviews/2026-11-02_S1r1_phase2_source_checkpoint_v3.json",
+    "tally": {
+      "PASS": 5,
+      "PARTIAL": 3,
+      "FAIL": 1
+    },
+    "coordinatorReportedPreservationCommit": "2abe733"
+  },
+  "corrections": [
+    "explicit leakedSyntheticMarker===false required for every HTTP/CONNECT result; true/missing-flag fixtures over otherwise clean permit exchange",
+    "exact bounded95-byte CONNECT response contract and independent true/missing/unexpected-wire specifications",
+    "raw TCP bypass pairs unsandboxed same TCP operation with explicitly different admitted HTTP proxy-hop control; strict validity, actual proxy use and independent counters required"
+  ],
+  "sourceCorrectionStatus": "requested v3 defects corrected in source; fresh independent review required, no execution or acceptance",
+  "remainingAdmissionBlockers": [
+    "pending phase1 inventory approval and actual provider/tool/compiler/header/library closure",
+    "actual archive/member/control compatibility and authenticated full npm/native/lib closure",
+    "Python zlib/lzma extension/decoder closure",
+    "bubblewrap security-fix revert qualification",
+    "full action runtime/bundle qualification",
+    "fresh independent phase2 source/workflow review",
+    "exact final C/W identity and separate operator workflow-push approval"
+  ],
+  "explicitOmissions": [
+    "srt /proc/PID/environ",
+    "srt /proc/PID/mem",
+    "srt process_vm_readv",
+    "direct ptrace API",
+    "full REQ-SEC-103 seccomp deny-list",
+    "TLS/SSE and live component/model host",
+    "optional L1 matrix"
+  ],
+  "noObservationSatisfied": true,
+  "noREQEmitted": true,
+  "execution": "none; source/JSON reads, AST/JS syntax, static declaration/byte/hash checks only; no oracle evaluation",
+  "pendingProcesses": []
+}

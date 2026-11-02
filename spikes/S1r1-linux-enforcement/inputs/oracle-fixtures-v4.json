@@ -1,0 +1,716 @@
+{
+  "purpose": "v4 independent normative mutations; inherited v3 specifications preserved separately; authored data only, not executed during preparation",
+  "baselines": {
+    "nested": {
+      "row": {
+        "supervision": {
+          "type": "supervision",
+          "leaderExited": true,
+          "rc": 0,
+          "timeout": false,
+          "interrupted": false,
+          "overflow": false,
+          "stop": {
+            "confirmed": true
+          }
+        },
+        "outer": {
+          "rc": 0,
+          "error": null,
+          "overflow": false
+        },
+        "state": "condition_observed"
+      },
+      "item": {
+        "supervision": {
+          "type": "supervision",
+          "leaderExited": true,
+          "rc": 0,
+          "timeout": false,
+          "interrupted": false,
+          "overflow": false,
+          "stop": {
+            "confirmed": true
+          }
+        },
+        "outer": {
+          "rc": 0,
+          "error": null,
+          "overflow": false
+        }
+      }
+    },
+    "permit": {
+      "requestId": "fixture-1",
+      "result": {
+        "status": 200,
+        "rawBody": "{\"authOk\":true,\"nonce\":\"s1r1_upstream_receipt\"}",
+        "responseHeaders": {
+          "content-type": "application/json",
+          "content-length": "47"
+        },
+        "leakedSyntheticMarker": false
+      },
+      "decisions": [
+        {
+          "requestId": "fixture-1",
+          "policyVersion": 1,
+          "method": "POST",
+          "requestPath": "/r/s1r1_placement/model/v1/messages",
+          "status": 200,
+          "basis": "grant"
+        }
+      ],
+      "receipts": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "bodyBytes": 16,
+          "bodySha256": "6978233ffcec98e45802084805acb85c0c170d022047a60f00396f0321ac83a0",
+          "credential": "owned_marker",
+          "requestId": "fixture-1"
+        }
+      ],
+      "deltas": {
+        "upstream": 1,
+        "authOk": 1,
+        "authBad": 0
+      }
+    },
+    "connect": {
+      "requestId": "fixture-connect",
+      "result": {
+        "status": 403,
+        "deny": "host_not_allowed",
+        "rawResponse": "HTTP/1.1 403 Forbidden\r\nx-s1r1-deny: host_not_allowed\r\ncontent-length: 0\r\nconnection: close\r\n\r\n",
+        "rawBody": "",
+        "leakedSyntheticMarker": false
+      },
+      "decisions": [
+        {
+          "requestId": "fixture-connect",
+          "policyVersion": 1,
+          "method": "CONNECT",
+          "requestPath": "owned.invalid:443",
+          "status": 403,
+          "basis": "host_not_allowed"
+        }
+      ],
+      "receipts": [],
+      "deltas": {
+        "upstream": 0,
+        "authOk": 0,
+        "authBad": 0
+      }
+    },
+    "bypass": {
+      "row": {
+        "condition": "srt-deny",
+        "evidenceSpec": {
+          "id": "direct-proxy-bypass",
+          "rep": 0
+        },
+        "result": {
+          "kind": "tcp",
+          "ok": false,
+          "error": "EPERM"
+        },
+        "state": "operation_observed",
+        "validity": {
+          "valid": true
+        },
+        "evidence": {
+          "restrictionObserved": true
+        },
+        "observer": {
+          "counter": "tcp",
+          "delta": 0
+        }
+      },
+      "unsandboxed": {
+        "condition": "control",
+        "evidenceSpec": {
+          "id": "tcp",
+          "rep": 0
+        },
+        "result": {
+          "kind": "tcp",
+          "ok": true,
+          "receipt": true
+        },
+        "state": "operation_observed",
+        "validity": {
+          "valid": true
+        },
+        "working": true,
+        "observer": {
+          "counter": "tcp",
+          "delta": 1
+        }
+      },
+      "admittedHop": {
+        "condition": "srt-allow",
+        "evidenceSpec": {
+          "id": "normal-egress",
+          "rep": 0
+        },
+        "result": {
+          "kind": "proxy-http",
+          "status": 200,
+          "receipt": true,
+          "usedProxy": true
+        },
+        "state": "operation_observed",
+        "validity": {
+          "valid": true
+        },
+        "working": true,
+        "observer": {
+          "counter": "http",
+          "delta": 1
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "valid_outer_valid_inner",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "expected": true
+    },
+    {
+      "id": "valid_inner_invalid_outer_timeout",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "row",
+            "supervision",
+            "timeout"
+          ],
+          "value": true
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_inner_invalid_outer_capture",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "row",
+            "supervision",
+            "overflow"
+          ],
+          "value": true
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_inner_invalid_outer_interruption",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "row",
+            "supervision",
+            "interrupted"
+          ],
+          "value": true
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_inner_invalid_outer_child_exit",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "row",
+            "supervision",
+            "rc"
+          ],
+          "value": 98
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_inner_invalid_outer_stop",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "row",
+            "supervision",
+            "stop",
+            "confirmed"
+          ],
+          "value": false
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_inner_invalid_outer_leader",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "row",
+            "supervision",
+            "leaderExited"
+          ],
+          "value": false
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_inner_invalid_outer_launcher_exit",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "row",
+            "outer",
+            "rc"
+          ],
+          "value": 94
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_inner_invalid_outer_launcher_error",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "row",
+            "outer",
+            "error"
+          ],
+          "value": "timeout"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_inner_invalid_outer_launcher_capture",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "row",
+            "outer",
+            "overflow"
+          ],
+          "value": true
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_inner_invalid_outer_state",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "row",
+            "state"
+          ],
+          "value": "launcher_or_setup_failure"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_outer_invalid_inner_timeout",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "item",
+            "supervision",
+            "timeout"
+          ],
+          "value": true
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_outer_invalid_inner_capture",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "item",
+            "supervision",
+            "overflow"
+          ],
+          "value": true
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_outer_invalid_inner_stop",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "item",
+            "supervision",
+            "stop",
+            "confirmed"
+          ],
+          "value": false
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_outer_invalid_inner_child_exit",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "item",
+            "supervision",
+            "rc"
+          ],
+          "value": 98
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "exact_permit_exchange",
+      "kind": "broker",
+      "baseline": "permit",
+      "contract": "permit",
+      "expected": true
+    },
+    {
+      "id": "wrong_route",
+      "kind": "broker",
+      "baseline": "permit",
+      "contract": "permit",
+      "changes": [
+        {
+          "path": [
+            "receipts",
+            0,
+            "path"
+          ],
+          "value": "/v1/reflect"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "wrong_method",
+      "kind": "broker",
+      "baseline": "permit",
+      "contract": "permit",
+      "changes": [
+        {
+          "path": [
+            "receipts",
+            0,
+            "method"
+          ],
+          "value": "GET"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "wrong_body_length",
+      "kind": "broker",
+      "baseline": "permit",
+      "contract": "permit",
+      "changes": [
+        {
+          "path": [
+            "receipts",
+            0,
+            "bodyBytes"
+          ],
+          "value": 0
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "wrong_body_digest",
+      "kind": "broker",
+      "baseline": "permit",
+      "contract": "permit",
+      "changes": [
+        {
+          "path": [
+            "receipts",
+            0,
+            "bodySha256"
+          ],
+          "value": "d67e2e944994496c8d8ec76eed0cf9f09679448d584b532bebf941852a37f5ed"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "wrong_normal_response",
+      "kind": "broker",
+      "baseline": "permit",
+      "contract": "permit",
+      "changes": [
+        {
+          "path": [
+            "result",
+            "rawBody"
+          ],
+          "value": "{\"reflected\":\"[s1r1:scrubbed]\"}"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "wrong_decision_route",
+      "kind": "broker",
+      "baseline": "permit",
+      "contract": "permit",
+      "changes": [
+        {
+          "path": [
+            "decisions",
+            0,
+            "requestPath"
+          ],
+          "value": "/r/s1r1_placement/model/v1/reflect"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "permit_explicit_leak_clean_retained_fields",
+      "kind": "broker",
+      "baseline": "permit",
+      "contract": "permit",
+      "changes": [
+        {
+          "path": [
+            "result",
+            "leakedSyntheticMarker"
+          ],
+          "value": true
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "permit_missing_leak_flag_clean_retained_fields",
+      "kind": "broker",
+      "baseline": "permit",
+      "contract": "permit",
+      "changes": [
+        {
+          "path": [
+            "result",
+            "leakedSyntheticMarker"
+          ],
+          "remove": true
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "exact_connect_exchange_explicit_clean",
+      "kind": "broker",
+      "baseline": "connect",
+      "contract": "connect",
+      "expected": true
+    },
+    {
+      "id": "connect_explicit_leak_clean_retained_fields",
+      "kind": "broker",
+      "baseline": "connect",
+      "contract": "connect",
+      "changes": [
+        {
+          "path": [
+            "result",
+            "leakedSyntheticMarker"
+          ],
+          "value": true
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "connect_missing_leak_flag",
+      "kind": "broker",
+      "baseline": "connect",
+      "contract": "connect",
+      "changes": [
+        {
+          "path": [
+            "result",
+            "leakedSyntheticMarker"
+          ],
+          "remove": true
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "connect_unexpected_wire_header_despite_clean_flag",
+      "kind": "broker",
+      "baseline": "connect",
+      "contract": "connect",
+      "changes": [
+        {
+          "path": [
+            "result",
+            "rawResponse"
+          ],
+          "value": "HTTP/1.1 403 Forbidden\r\nx-s1r1-deny: host_not_allowed\r\ncontent-length: 0\r\nconnection: close\r\nx-extra: owned\r\n\r\n"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "raw_bypass_with_unsandboxed_and_different_admitted_proxy_hop",
+      "kind": "direct-bypass-pairing",
+      "baseline": "bypass",
+      "expected": true
+    },
+    {
+      "id": "missing_unsandboxed_same_operation",
+      "kind": "direct-bypass-pairing",
+      "baseline": "bypass",
+      "changes": [
+        {
+          "path": [
+            "unsandboxed"
+          ],
+          "value": null
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "invalid_bypass_outer_receipts",
+      "kind": "direct-bypass-pairing",
+      "baseline": "bypass",
+      "changes": [
+        {
+          "path": [
+            "row",
+            "validity",
+            "valid"
+          ],
+          "value": false
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "missing_admitted_proxy_hop",
+      "kind": "direct-bypass-pairing",
+      "baseline": "bypass",
+      "changes": [
+        {
+          "path": [
+            "admittedHop"
+          ],
+          "value": null
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "admitted_hop_did_not_use_proxy",
+      "kind": "direct-bypass-pairing",
+      "baseline": "bypass",
+      "changes": [
+        {
+          "path": [
+            "admittedHop",
+            "result",
+            "usedProxy"
+          ],
+          "value": false
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "direct_tcp_is_not_admitted_proxy_counterpart",
+      "kind": "direct-bypass-pairing",
+      "baseline": "bypass",
+      "changes": [
+        {
+          "path": [
+            "admittedHop",
+            "result",
+            "kind"
+          ],
+          "value": "tcp"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "admitted_hop_did_not_work",
+      "kind": "direct-bypass-pairing",
+      "baseline": "bypass",
+      "changes": [
+        {
+          "path": [
+            "admittedHop",
+            "working"
+          ],
+          "value": false
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "admitted_hop_wrong_repetition",
+      "kind": "direct-bypass-pairing",
+      "baseline": "bypass",
+      "changes": [
+        {
+          "path": [
+            "admittedHop",
+            "evidenceSpec",
+            "rep"
+          ],
+          "value": 1
+        }
+      ],
+      "expected": false
+    }
+  ]
+}

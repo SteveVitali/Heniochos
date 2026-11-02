@@ -15,3 +15,5 @@ Budget proposal: phase1 inventory only is one5-minute Ubuntu job/attempt, ≤1Mi
 Static syntax/schema checks on this Mac are preparation only. They do not exercise Linux, native helpers, broker HTTP or downloaded code. All native mechanisms remain unexecuted until the exact runner workflow passes the coordinator/operator gates.
 
 Revision3 source scope:893 finite outer samples, including25 explicit Landlock scope/refusal cells, with2 srt startup sessions each containing2warmups/5measurements. Phase2 remains unexecuted and not ready for admission. srt environment, /proc/mem and process_vm_readv cells are explicitly omitted; no direct ptrace or full REQ-SEC-103 claim. All candidate cell evidence requires final acquisition/session validity from the post-stop finalizer as well as its own paired controls.
+
+Revision4 retains893 outer/154 nested samples and adds explicit-false broker cleanliness, exact bounded CONNECT checks and a distinct admitted HTTP proxy-hop counterpart for raw TCP bypass. The active36 authored oracle specifications are inputs/oracle-fixtures-v4.json; v3 data remain frozen. All specifications remain unexecuted.

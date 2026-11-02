@@ -165,7 +165,8 @@
     "responseBody": "",
     "responseBytes": 0,
     "reflectedHeader": null,
-    "approvalHeader": null
+    "approvalHeader": null,
+    "rawResponse": "HTTP/1.1 403 Forbidden\r\nx-s1r1-deny: host_not_allowed\r\ncontent-length: 0\r\nconnection: close\r\n\r\n"
   },
   "ask": {
     "method": "GET",
