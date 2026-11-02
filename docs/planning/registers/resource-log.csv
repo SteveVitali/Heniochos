@@ -297,3 +297,16 @@ X2,inference_usd,,USD,not-measured,Devin subagent_general recovery worker on Cla
 X2,elapsed_minutes,65.52,minutes,actual,Recovery worker first heartbeat 2026-11-02T17:34:57Z to proposal generation; excludes abandoned attempt and peer,2026-11-02T18:40:28Z
 X2,inference_usd,,USD,not-measured,Coordinator-launched read-only internal peer 2d793e77 Devin subagent_general claude-opus-5-5-xhigh; counted once; not acceptance; billing unavailable; not zero,2026-11-02T19:01:17Z
 X2,inference_usd,,USD,not-measured,Fresh read-only independent acceptance reviewer 675341d0 Devin subagent_general claude-opus-5-5-xhigh; distinct from worker and peer; billing unavailable; not zero,2026-11-02T19:01:17Z
+X3r1,paid_model_calls,0,calls,actual,No provider or model calls; STOP-PAID retained,2026-11-02T22:05:48Z
+X3r1,paid_experiment_usd,0,USD,actual,Readout repair only; no paid execution; program reserve subtotal unchanged by X3r1,2026-11-02T22:05:48Z
+X3r1,inference_usd,,USD,not-measured,Devin subagent_general X3r1 worker on Claude Opus 5.5 XHigh; one distinct context counted once; billing unavailable; not zero; coordinator-launched peer accounted separately,2026-11-02T22:05:48Z
+X3r1,elapsed_minutes,78.97,minutes,actual,Worker first heartbeat 2026-11-02T20:46:50Z to phase-1 note assembly,2026-11-02T22:05:48Z
+X3r1,inference_usd,,USD,not-measured,Coordinator-launched read-only internal peer 27f0b869 Devin subagent_general claude-opus-5-5-xhigh; counted once; not acceptance; billing unavailable; not zero,2026-11-02T22:31:41Z
+X3r1,inference_usd,,USD,not-measured,Fresh read-only independent acceptance reviewer 48ea9c9b Devin subagent_general claude-opus-5-5-xhigh; distinct from worker and peer; billing unavailable; not zero,2026-11-02T22:31:41Z
+X3,paid_model_calls,0,calls,actual,No provider or model calls; STOP-PAID retained,2026-11-02T20:20:49Z
+X3,paid_experiment_usd,0,USD,actual,Architecture synthesis only; no paid execution; program reserve subtotal unchanged by X3,2026-11-02T20:20:49Z
+X3,inference_usd,,USD,not-measured,Devin subagent_general X3 worker on Claude Opus 5.5 XHigh; one distinct context counted once; billing unavailable; not zero; coordinator-launched peer accounted separately,2026-11-02T20:20:49Z
+X3,elapsed_minutes,75.03,minutes,actual,Worker first heartbeat 2026-11-02T19:05:47Z to note assembly,2026-11-02T20:20:49Z
+X3,inference_usd,,USD,not-measured,Coordinator-launched read-only internal peer a8c2c506 Devin subagent_general claude-opus-5-5-xhigh; counted once; not acceptance; billing unavailable; not zero,2026-11-02T22:33:29Z
+X3,inference_usd,,USD,not-measured,Fresh read-only independent reviewer e6c7d0c1 Devin subagent_general claude-opus-5-5-xhigh; initial 5 PASS 5 PARTIAL 2 FAIL review; billing unavailable; not zero,2026-11-02T22:33:29Z
+X3,inference_usd,,USD,not-measured,Devin launcher verification and coordinator inference for this unit are part of the coordinator session; billing unavailable; not zero,2026-11-02T22:33:29Z
