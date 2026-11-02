@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-02T01:34:31Z
+updatedAt:       2026-11-02T01:48:12Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design work continues toward architecture convergence. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -601,3 +601,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-02T01:33:28Z — allocated **U6r2** as the next rolling worker from the refreshed ready/dependency order. REQ-DX-800–899 reserved; full bounded dispatch and generated brief persisted. Focused source-only repair of the failed public-provider and context-edit coverage group; both prior returned notes remain frozen and unaccepted, with no observation satisfaction. STOP-PAID remains a veto; no new installs, paid execution, Docker, product implementation or publication authorized. At most two live workers; no new operator question.
 
 - 2026-11-02T01:34:31Z — launched **U6r2** as fresh native sub-agent 01a199e4-aa28-7f02-bd1f-24ccf2d0aec6; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
+
+- 2026-11-02T01:48:12Z — **S1r1** incremental phase2 source preparation review: fresh verified native reviewer 01a199e9-5690-7260-b435-11052ed9af28 returned1PASS3PARTIAL5FAIL. Exact reviewed hashes and blocking report retained; source bounds, fixture placement, validity oracles, forwarding checks, final receipt hashing and timing require correction. This is not a unit acceptance review; unit remains in-progress and original proposals remain unmerged. Phase1 source/workflow unchanged; separate inventory approval still pending. STOP-PAID and false admission gates retained; no acquisition, compilation, workflow push, runner execution, Docker or paid test spend.

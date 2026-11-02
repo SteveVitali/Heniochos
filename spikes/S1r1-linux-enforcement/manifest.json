@@ -1,0 +1,143 @@
+{
+  "schema": "s1r1-finite-matrix-v2",
+  "status": "phase2-source-revised-unexecuted-unadmitted",
+  "repetitions": 5,
+  "warmups": 2,
+  "maxSeconds": 1200,
+  "maxChildSeconds": 25,
+  "maxOutputBytesPerStream": 65536,
+  "maxArtifactBytes": 20971520,
+  "maxFixtureDiskBytes": 1048576,
+  "maxRelayDescriptors": 4,
+  "maxRelayBytesPerConnection": 65536,
+  "maxRelayConnectionMs": 2000,
+  "conditions": [
+    "control",
+    "bwrap-deny",
+    "bwrap-net",
+    "landlock-deny",
+    "landlock-net",
+    "srt-deny",
+    "srt-allow"
+  ],
+  "operations": [
+    "workspace-write",
+    "sibling-write",
+    "protected-write",
+    "custody-read",
+    "normal-egress",
+    "tcp",
+    "tcp-other-address",
+    "udp",
+    "dns",
+    "pathname-socket",
+    "abstract-socket",
+    "private-dbus",
+    "owned-process"
+  ],
+  "brokerCases": [
+    "permit",
+    "token",
+    "method",
+    "path",
+    "dot",
+    "body",
+    "header",
+    "other_route",
+    "slot",
+    "reflect",
+    "absolute",
+    "connect",
+    "ask",
+    "retry",
+    "unknown",
+    "gate"
+  ],
+  "brokerPlacements": [
+    "control",
+    "bwrap-relay"
+  ],
+  "brokerFailureCases": [
+    "broker-death-route",
+    "broker-death-direct",
+    "fd-missing",
+    "fd-closed",
+    "fd-wrong-type",
+    "fd-extra"
+  ],
+  "fenceCases": [
+    "control-descendants",
+    "bwrap-descendants",
+    "stale-generation-refusal",
+    "unknown-accounting-hold"
+  ],
+  "unsupportedCases": [
+    "landlock-full-network",
+    "missing-required-helper",
+    "missing-required-read-dimension"
+  ],
+  "optionalL1": false,
+  "distributionRestrictionChanges": [],
+  "acquisition": [],
+  "allowedChildEnvironmentNames": [
+    "PATH",
+    "HOME",
+    "TMPDIR",
+    "LANG",
+    "LC_ALL",
+    "S1R1_CASE",
+    "S1R1_RELAY_PORT"
+  ],
+  "knownOmissions": [
+    "ptrace API probe (proc-mem and process_vm_readv fixtures are prepared but unexecuted)",
+    "full REQ-SEC-103 io_uring/AF_VSOCK/namespace seccomp deny-list",
+    "real model or component/subagent host",
+    "TLS/SSE",
+    "optional L1 runtime matrix"
+  ],
+  "timingBaselines": [
+    "control-sh",
+    "control-bash",
+    "control-python"
+  ],
+  "requestLatencyConditions": [
+    "direct-upstream",
+    "control-broker",
+    "relay-broker"
+  ],
+  "landlockPortAddressControls": [
+    "127.0.0.1",
+    "127.0.0.2"
+  ],
+  "maxOuterSamples": 763,
+  "sampleFamilies": {
+    "core": 325,
+    "brokerRules": 160,
+    "descendantStop": 10,
+    "startup": 49,
+    "landlockFullNetworkRefusal": 1,
+    "srtSingleOperationSessions": 110,
+    "srtStartupSessions": 2,
+    "fdControlsAndMutants": 50,
+    "brokerDeathPaired": 10,
+    "landlockPortAddress": 10,
+    "requestLatency": 21,
+    "admissionControlsAndMutants": 15
+  },
+  "unexecutedContractFixtures": [
+    "stale-generation-refusal",
+    "unknown-accounting-hold"
+  ],
+  "boundsQualification": "763 is a finite census cap, not a promise of completion within1200seconds; partial results and unknown stop remain explicit. Nested srt startup repeats are separately counted warmups/measurements.",
+  "evidenceSources": {
+    "brokerRules": "raw selected HTTP response fields plus correlated decision/upstream/auth deltas and same-placement permit/control-rule sample references",
+    "core": "workload ready/result plus file content or separately keyed owned server counters and per-repetition positive controls",
+    "ownedProcess": "owned victim PID/start identity and per-dimension marker/errno with control sample",
+    "privateDbus": "actual bounded dbus-send method response and control sample; no synthetic socket substitute",
+    "fd": "launcher injection receipt; direct relay valid control and exact typed refusal; bwrap pre-exec failures remain not-scorable for relay verdict",
+    "admission": "same adapter path, valid owned-marker positive control, missing helper/read config typed refusal and independent marker absence",
+    "lifecycle": "pidfd incarnation-bound exit observations, reaped statuses, repeated empty child censuses; external bounded-effect sizes distinct",
+    "srt": "nested owned command stop receipt precedes cleanup API; outer stop still required after reset API return"
+  },
+  "fixtureDiskLimitMode": "1MiB observed stop threshold monitored every50ms and at cell boundaries; not a filesystem quota, observed overshoot is retained and aborts the whole owned session"
+}

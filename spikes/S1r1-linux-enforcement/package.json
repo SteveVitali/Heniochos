@@ -1,0 +1,9 @@
+{
+  "name": "@spike/s1r1-linux-enforcement",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "THROWAWAY preparation draft. Not product code. No run is authorized.",
+  "engines": {"node": "24.22.1"},
+  "scripts": {}
+}
