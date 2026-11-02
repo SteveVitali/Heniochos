@@ -1,0 +1,104 @@
+{
+  "recorded_at": "2026-11-02T03:08:47Z",
+  "scope": "Current corrected pre-acceptance source/preservation and mandated checks; no runtime evidence",
+  "results": [
+    {
+      "check": "preservation",
+      "command": [
+        "python3",
+        "docs/design/X1_artifacts/preservation-check.py"
+      ],
+      "recorded_at": "2026-11-02T03:07:48Z",
+      "exit_code": 0,
+      "stdout": "{\n  \"recorded_at\": \"2026-11-02T03:07:48Z\",\n  \"checks\": [\n    {\n      \"check\": \"341 finding IDs exactly once\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"all finding incoming rows byte-value preserved\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"finding claim exact and rationale landing evidence prefixes preserved\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"only identifier convention terminal; unfinished co-owners active\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"78 obligation IDs exactly once\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"all incoming obligation histories exact\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"all obligation question readout evidence and blocks exact\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"only actual source crosswalk satisfied;77 observations open\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"all47 original question group bodies preserved\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"47 unique question groups\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"41 unique repeated-name classifications\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"32 concrete paired rulings with individualized rationale\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"294 original plus20 completion source rows\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"original crosswalk source cells exact\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"314 stored table cells match actual source body lines\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"all applicable crosswalk rows map to admitted planes/layers\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"Gemini erroneous n/a preserved historically and superseded\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"public-surface-joins.csv preserves every original field and order\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"public-case-joins.csv preserves every original field and order\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"responsibility-joins.csv preserves every original field and order\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"public-surface-joins.csv count\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"public-case-joins.csv count\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"responsibility-joins.csv count\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"ownership-map.csv count\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"72 frozen accepted source hashes unchanged\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"all machine-readable X1 resolution anchors exist\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"four new finding anchors exist\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"no duplicate or empty headings\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"32 emitted REQs in allocated block\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"required closing headings\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"helper native inference counted once\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"new normative T/H identifiers qualified\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"no malformed stable identifiers from qualifier insertion\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"check\": \"no undefined critical pseudo-interface symbols\",\n      \"status\": \"PASS\"\n    }\n  ],\n  \"passed\": 34,\n  \"failed\": 0,\n  \"undefined_type_candidates\": [],\n  \"limits\": \"Mechanical preservation/source-cell checks; semantic source review remains independent. No runtime evidence.\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "check": "citations",
+      "command": [
+        "node",
+        "docs/planning/tools/check-citations.mjs",
+        "docs/design/X1_ontology_convergence.md"
+      ],
+      "recorded_at": "2026-11-02T03:08:00Z",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "check-citations: 0 unique citation(s), 0 failure(s)\n"
+    },
+    {
+      "check": "csv",
+      "command": [
+        "node",
+        "docs/planning/tools/coordinator/csvcheck.mjs",
+        "docs/design/X1_ontology_convergence.md",
+        "X1"
+      ],
+      "recorded_at": "2026-11-02T03:08:00Z",
+      "exit_code": 0,
+      "stdout": "sources.csv: 2 rows; superseding 0 []; new 2\nfindings.csv: 4 rows; superseding 0 []; new 4\nfindings.csv: 341 rows; superseding 341 [FND-A4-001 FND-A3-001 FND-A3-002 FND-P2-007 FND-P2-014 FND-P1-007 FND-P3-007 FND-P4-004 FND-P5-002 FND-P5-007 FND-P4r1-007 FND-P4r1-008 FND-P9-011 FND-R1-006 FND-P10-009 FND-P12-018 FND-E1-004 FND-E1-006 FND-L1-006 FND-L1-015 FND-L1-021 FND-K1-001 FND-K1-006 FND-K1-013 FND-K7-009 FND-K7-013 FND-K7-014 FND-K7-019 FND-K4-005 FND-K4-021 FND-R2-007 FND-R2-013 FND-H1-002 FND-H1-003 FND-H1-005 FND-H1-006 FND-H1-009 FND-H1-015 FND-H1-017 FND-H1-022 FND-H1-024 FND-K3-004 FND-K3-012 FND-K3-024 FND-K2-010 FND-K2-015 FND-K2-016 FND-K2-022 FND-K2-023 FND-S3-001 FND-S3-006 FND-S3-011 FND-S3-013 FND-S3-015 FND-S3-018 FND-S3-021 FND-R3-002 FND-R3-012 FND-R3-014 FND-R3-020 FND-E2-010 FND-E2-013 FND-E2-014 FND-U1-007 FND-U1-010 FND-U1-011 FND-U1-015 FND-T1-002 FND-T1-007 FND-T1-010 FND-T1-013 FND-T1-014 FND-T1-015 FND-T1-017 FND-T1-019 FND-U4-001 FND-U4-002 FND-U4-006 FND-U4-007 FND-U4-008 FND-U4-009 FND-U4-016 FND-S6-004 FND-S6-008 FND-S6-010 FND-S6-012 FND-S6-013 FND-S6-022 FND-S6-023 FND-W1-001 FND-W1-002 FND-W1-003 FND-W1-009 FND-W1-010 FND-W1-011 FND-W1-012 FND-W1-015 FND-W1-017 FND-W1-018 FND-S4-001 FND-S4-002 FND-S4-003 FND-S4-004 FND-S4-006 FND-S4-007 FND-S4-008 FND-S4-009 FND-S4-010 FND-S4-012 FND-S4-014 FND-S4-018 FND-S4-020 FND-S4-022 FND-S4-024 FND-R4-001 FND-R4-002 FND-R4-003 FND-R4-004 FND-R4-005 FND-R4-006 FND-R4-007 FND-R4-008 FND-R4-009 FND-R4-010 FND-R4-011 FND-R4-012 FND-R4-013 FND-R4-014 FND-R4-015 FND-R4-016 FND-R4-017 FND-R4-020 FND-R4-021 FND-R4-022 FND-S2-001 FND-S2-002 FND-S2-003 FND-S2-004 FND-S2-005 FND-S2-006 FND-S2-009 FND-S2-010 FND-S2-012 FND-S2-013 FND-S2-015 FND-S2-016 FND-I1-007 FND-I1-008 FND-I1-009 FND-I1-011 FND-I1-014 FND-I1-015 FND-R6-001 FND-R6-004 FND-R6-005 FND-R6-008 FND-R6-014 FND-R6-017 FND-R6-018 FND-R6-019 FND-E3-001 FND-E3-003 FND-E3-005 FND-E3-006 FND-E3-015 FND-L5-002 FND-L5-004 FND-L5-006 FND-L5-007 FND-L3-001 FND-L3-002 FND-L3-003 FND-L3-004 FND-L3-005 FND-L3-006 FND-L3-007 FND-L3-008 FND-L3-009 FND-L3-010 FND-U2-001 FND-U2-002 FND-U2-003 FND-U2-004 FND-U2-005 FND-U2-006 FND-U2-007 FND-U2-009 FND-U2-010 FND-R5-002 FND-R5-003 FND-R5-004 FND-R5-005 FND-R5-007 FND-W2-001 FND-W2-002 FND-W2-003 FND-W2-005 FND-T2-001 FND-T2-002 FND-T2-003 FND-T2-004 FND-T2-005 FND-T2-006 FND-T2-008 FND-S7-003 FND-S7-004 FND-S7-005 FND-S7-006 FND-S7-007 FND-S7-008 FND-S7-009 FND-S7-010 FND-S7-011 FND-S7-014 FND-L7-001 FND-L7-002 FND-L7-003 FND-L7-004 FND-L7-008 FND-L7-009 FND-H2-001 FND-H2-002 FND-H2-003 FND-H2-006 FND-H2-007 FND-H2-008 FND-H2-010 FND-H2-011 FND-H2-013 FND-T3-001 FND-T3-002 FND-T3-003 FND-T3-004 FND-T3-005 FND-T3-006 FND-T3-007 FND-T3-008 FND-T3-010 FND-L6-001 FND-L6-002 FND-L6-004 FND-L6-005 FND-L6-006 FND-L6-007 FND-L6-010 FND-L6-011 FND-L6-012 FND-L6-014 FND-H3-001 FND-H3-002 FND-H3-003 FND-H3-004 FND-H3-005 FND-H3-006 FND-H3-007 FND-H3-008 FND-H3-009 FND-H3-010 FND-H3-011 FND-U3-001 FND-U3-002 FND-U3-003 FND-U3-005 FND-U3-006 FND-U3-007 FND-U3-008 FND-U3-009 FND-U3-012 FND-U3-013 FND-L4-001 FND-L4-002 FND-L4-005 FND-L4-006 FND-L4-007 FND-L4-010 FND-L4-012 FND-L4-013 FND-U5-001 FND-U5-002 FND-U5-004 FND-U5-006 FND-E5-001 FND-E5-002 FND-E5-003 FND-E5-004 FND-E5-006 FND-E5-010 FND-E5-011 FND-K6-001 FND-K6-002 FND-K6-003 FND-K6-004 FND-K6-008 FND-K6-009 FND-E4-009 FND-E4-010 FND-E4-011 FND-S5r1-001 FND-S5r1-002 FND-S5-001 FND-S5-004 FND-S5-006 FND-S5-007 FND-I2-001 FND-I2-005 FND-I2-007 FND-K5-001 FND-K5-002 FND-K5-004 FND-K5-005 FND-K5-006 FND-K5-008 FND-L2-002 FND-L2-003 FND-L2-004 FND-L2-005 FND-L2-006 FND-L2-007 FND-I3-001 FND-I3-002 FND-I3-003 FND-I3-004 FND-I3-005 FND-W4-001 FND-W4-002 FND-W4-003 FND-W4-004 FND-W4-005 FND-W4-006 FND-W4-007 FND-W4-008 FND-W4-009 FND-W3-001 FND-W3-002 FND-U6r2-001 FND-U6r2-002 FND-U6r1-001 FND-U6r1-002 FND-U6r1-003 FND-U6-001 FND-U6-003]; new 0\nobservation-obligations.csv: 78 rows; superseding 78 [OBS-A3-001 OBS-P4r1-002 OBS-P4r1-003 OBS-P8-002 OBS-P12-004 OBS-L1-001 OBS-L1-002 OBS-K1-007 OBS-K7-002 OBS-K7-004 OBS-K4-001 OBS-K4-002 OBS-K4-005 OBS-K4-006 OBS-K4-007 OBS-H1-001 OBS-H1-002 OBS-H1-003 OBS-H1-004 OBS-H1-005 OBS-K3-003 OBS-K3-004 OBS-S3-001 OBS-S3-003 OBS-U1-001 OBS-T1-001 OBS-T1-002 OBS-T1-003 OBS-U4-001 OBS-U4-002 OBS-S6-001 OBS-S6-002 OBS-W1-001 OBS-W1-002 OBS-S4-001 OBS-S4-002 OBS-S4-004 OBS-R4-002 OBS-S2-001 OBS-S2-002 OBS-S2-003 OBS-S2-004 OBS-R6-002 OBS-E3-002 OBS-L3-001 OBS-L3-002 OBS-L3-003 OBS-L3-004 OBS-U2-001 OBS-U2-002 OBS-U2-003 OBS-U2-004 OBS-R5-001 OBS-R5-002 OBS-R5-003 OBS-W2-001 OBS-T2-001 OBS-T2-002 OBS-T2-003 OBS-S7-002 OBS-S7-003 OBS-S7-004 OBS-H2-001 OBS-H2-002 OBS-H2-003 OBS-T3-001 OBS-T3-002 OBS-L6-001 OBS-L6-002 OBS-H3-002 OBS-L4-001 OBS-U5-001 OBS-U5-002 OBS-U5-003 OBS-W4-001 OBS-W4-003 OBS-W2-002 OBS-E5-002]; new 0\nresource-log.csv: 5 rows; superseding 0 []; new 5\n",
+      "stderr": ""
+    },
+    {
+      "check": "land",
+      "command": [
+        "node",
+        "docs/planning/tools/coordinator/landcheck.mjs",
+        "docs/design/X1_ontology_convergence.md",
+        "X1"
+      ],
+      "recorded_at": "2026-11-02T03:08:00Z",
+      "exit_code": 0,
+      "stdout": "landcheck: 0 row(s) name done units (references in parentheses can be fine; landings that assign work must not)\n",
+      "stderr": ""
+    },
+    {
+      "check": "terms",
+      "command": [
+        "python3",
+        "docs/planning/work/X1/check-owned-terms.py"
+      ],
+      "recorded_at": "2026-11-02T03:08:00Z",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "check": "confidentiality",
+      "command": [
+        "bash",
+        "docs/planning/tools/confidentiality-sweep.sh"
+      ],
+      "recorded_at": "2026-11-02T03:08:00Z",
+      "exit_code": 0,
+      "stdout": "clean (50 terms; contents, paths, commit messages, refs)\n",
+      "stderr": ""
+    },
+    {
+      "check": "secrets",
+      "command": [
+        "node",
+        "--env-file=.env",
+        "docs/planning/tools/secrets-sweep.mjs"
+      ],
+      "recorded_at": "2026-11-02T03:08:00Z",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "secrets-sweep: 794 file(s), 4 env value(s) checked, 0 hit(s)\n"
+    },
+    {
+      "check": "whitespace",
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "--",
+        "docs/design/X1_ontology_convergence.md",
+        "docs/design/X1_artifacts"
+      ],
+      "recorded_at": "2026-11-02T02:56:40Z",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

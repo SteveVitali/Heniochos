@@ -1,0 +1,34 @@
+{
+  "recorded_at": "2026-11-02T02:59:59Z",
+  "scope": "Controlling qualification/failure report identities, all fully read; no rewrite",
+  "files": [
+    {
+      "path": "docs/planning/reviews/2026-10-27_I2_acceptance_qualification.md",
+      "sha256": "a7b040ebc7e939654f643c91a479571cb79074bca2981a2e75ba770393ccbea9"
+    },
+    {
+      "path": "docs/planning/reviews/2026-11-01_W3_acceptance_qualification.md",
+      "sha256": "56c2ce8189285ed171fe37eb21333f7ead614bce778ae5d45ea1613f3a068470"
+    },
+    {
+      "path": "docs/planning/reviews/2026-11-02_U6_acceptance_coverage_failure.md",
+      "sha256": "2a53f1c91cee02f3c1643c655c37319e6030f45355672e537a9e39d9457aa37b"
+    },
+    {
+      "path": "docs/planning/reviews/2026-11-02_U6r1_acceptance_provider_failure.md",
+      "sha256": "b2fa7514a95c235166be2f5e638238ebdfd3d3b9bbd69e69b2ad9c3bc871ebc7"
+    },
+    {
+      "path": "docs/planning/reviews/2026-11-02_U6r2_acceptance_review.md",
+      "sha256": "1609e5fcc2423d84c4685f4493a74fc72efd5dceb8e71bb2d92d0354a1bf54bc"
+    },
+    {
+      "path": "docs/planning/reviews/2026-11-02_U6r1_acceptance_qualification.md",
+      "sha256": "d532b7a316be0fa3e6df43047da54458dcd053d57a6125dd24b97a5013c8d217"
+    },
+    {
+      "path": "docs/planning/reviews/2026-11-02_U6_acceptance_qualification.md",
+      "sha256": "a10e4b8c16276575e5de6bf15439a0a4fd44f7000f06bfdc8c87da3c7d27b2ea"
+    }
+  ]
+}

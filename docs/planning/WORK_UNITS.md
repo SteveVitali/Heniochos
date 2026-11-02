@@ -66,7 +66,7 @@
 | U3 | Local web app and UI protocol | 3 | 9 | design | D | T2, U4, P1 | — | — | done |
 | U4 | Server API and remote control plane | 3 | 6 | design | A | K1, R2, P6, P3 | — | — | done |
 | U5 | Plugin, package and skill distribution | 3 | 8 | design | A | K7, S6, P3 | — | — | done |
-| U6 | Documentation, examples and onboarding | 3 | 7 | design | P | U1, U2 | — | — | in-progress |
+| U6 | Documentation, examples and onboarding | 3 | 7 | design | P | U1, U2 | — | — | done |
 | L1 | TS runtime and toolchain spike | 1 | 1 | research | R | A2 | — | 0 | done |
 | L2 | Python and cross-language interop | 3 | 3 | design | A | E3, L1 | — | — | done |
 | L3 | Dependency, licence and supply-chain policy | 3 | 8 | design | A | A2, R6, S6 | — | — | done |
@@ -74,7 +74,7 @@
 | L5 | Deployment topologies and packaging | 3 | 7 | design | A | L1, R2, S2, U4 | — | — | done |
 | L6 | Identity, tenancy and auth | 3 | 8 | design | A | L5, S4, U4 | — | — | done |
 | L7 | Test strategy and verification infrastructure | 3 | 6 | design | A | K7, R2, E3, L1, K4 | — | — | done |
-| X1 | Ontology and vocabulary convergence | 4 | 10 | convergence | A | 48 units | — | — | open |
+| X1 | Ontology and vocabulary convergence | 4 | 10 | convergence | A | 48 units | — | — | in-progress |
 | X2 | Cross-system scenario walks | 4 | 11 | convergence | A | X1 | — | — | open |
 | X3 | Architecture convergence and gate G2 readout | 4 | 12 | gate | A | X1, X2, P12 | — | — | open |
 | X4 | Tier ladder and live-verified core plan | 4 | 13 | convergence | A | X3, S1r1 | Q-22 | — | open |
@@ -86,8 +86,9 @@
 | O5 | Operator ratification | 5 | 18 | gate | S | O4 | — | — | open |
 | O6 | Decomposition hand-off | 5 | 19 | synthesis | S | O5 | Q-23 | — | open |
 | S5r1 | Repair unfinished finding routing in the injection-defense return | 3 | 8 | review | A | S3, S4, K3 | — | — | done |
-| U6r1 | Repair documentation public-surface coverage and recipe identity | 3 | 7 | review | P | U1, U2, R5, E3 | — | — | in-progress |
-| U6r2 | Complete documentation provider and context-edit coverage | 3 | 9 | review | P | K2, K3, T2, U1 | — | — | open |
+| U6r1 | Repair documentation public-surface coverage and recipe identity | 3 | 7 | review | P | U1, U2, R5, E3 | — | — | done |
+| U6r2 | Complete documentation provider and context-edit coverage | 3 | 9 | review | P | K2, K3, T2, U1 | — | — | done |
+| X1r1 | Repair ontology resolution trace, approval issuance and release contracts | 4 | 10 | review | A | 48 units | — | — | open |
 
 ## A1 — Inventory inputs and atomize obligations
 
@@ -1936,3 +1937,41 @@
 - docs/planning/reviews/2026-11-02_U6r1_acceptance_provider_failure.md
 - docs/design/K2_context_compaction.md
 - docs/design/T2_trace_viewer.md
+
+## X1r1 — Repair ontology resolution trace, approval issuance and release contracts
+
+- **Stream / wave / level / kind / owner:** X / 4 / 10 / review / A
+- **Output:** `docs/design/X1r1_convergence_repair.md` · **REQ family:** `REQ-ARCH-n`
+- **Depends on:** A3, K1, K2, K3, K4, K5, K6, K7, R2, R3, R4, R5, R6, S2, S3, S4, S5, S6, S7, W1, W2, W3, W4, H1, H2, H3, T1, T2, T3, E2, E3, E4, E5, I1, I2, I3, U1, U2, U3, U4, U5, U6, L2, L3, L4, L5, L6, L7
+- **Required decisions:** —
+- **Outline obligations:** OL-004, OL-054
+
+**Questions**
+- Which of the341 inherited finding resolutions,78 obligation mappings and47 question-group dispositions have an actual source-specific canonical contribution, and which require corrected anchors, explicit exclusions or retained downstream ownership?
+- What durable identity, transaction and idempotent continuation join a winning approval answer to bounded authorization issuance, consumption and final refusal or revocation?
+- What exact verification variants, typed floor exceptions and provenance waivers, release actions, tool/authority bindings and event contracts repair the compatibility and publication gaps?
+- Does a source-derived census of all accepted normative events and reserved strings reveal additional omissions or silent migrations, and how does an append-only corrected model preserve every frozen source and unresolved evidence gate?
+
+**Deliverables**
+- Append-only repair note with precise canonical schema/transition overlays; full corrected finding, observation and question-resolution maps with source-specific explanations and original-to-corrected delta; accepted-source event/reserved-value census with include/migrate/exclude dispositions; complete corrected inventories; frozen-parent manifest; read-only preservation checks; coordinator-only post-parent-merge qualification rows
+
+**Acceptance**
+- Frozen parent primary and every artifact remain byte-identical; original4PASS0PARTIAL5FAIL remains historical; no builder rewrites a frozen source
+- Semantically audit every341 inherited finding,78 obligation and47 question group against its exact contract and relevant source body; keyword matching or one generic ruling is not a resolution; use precise one-to-many anchors where needed and correct requirement links
+- Preserve every original claim, identity, rationale/evidence/landing prefix and required observation evidence; append explicit supersession qualifications; only independently supported bounded closures may change status; incomplete work remains actively routed
+- Specify unique winning-answer/issuance identity, atomic transaction or durable idempotent continuation, crash/retry/revocation/expiry/deny outcomes and one-use consumption, current authority and observed-effect limits; unsupported transition profiles fail closed
+- Preserve or explicitly version-map registry-signature, malware-feed, vulnerability-feed and floor-exception; distinguish typed release-age exceptions from provenance-absence waivers with exact subject, authority, scope and expiry bindings
+- Separate release publication and distribution-tag actions, permissions and admitted tool/workflow profile; bind artifacts, manifest and signer/root epochs; specify ambiguous-outcome reconciliation and refusal gates; retain architecture, execution and provider-refresh ownership
+- Include all seven accepted release events with canonical payload and stream ownership or exact sourced migration/exclusion; audit accepted normative event and reserved-string contracts for similar omissions; retain original444-event/193-value identities and explain all changes
+- Preserve all32 parent requirements,314 responsibility crosswalk rows,199 public identities,37 cases,284 mappings, bounded closures and all passing identity/effect/accounting/custody qualifications; no product execution, new package or architecture ratification inferred
+- Fresh independent review validates all five failed groups and checks regressions, full deltas, source hashes and preservation; required closing sections and citation/CSV/landing/hygiene checks pass
+
+**Starting sources**
+- docs/design/X1_ontology_convergence.md
+- docs/design/X1_artifacts/final-manifest.json
+- docs/planning/reviews/2026-11-02_X1_acceptance_convergence_failure.md
+- docs/design/S7_approvals_policy.md
+- docs/design/S3_authority_capabilities.md
+- docs/design/S6_supply_chain_trust.md
+- docs/research/L4_licence_governance_naming.md
+- docs/design/U5_distribution.md

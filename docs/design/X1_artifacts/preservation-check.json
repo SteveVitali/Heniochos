@@ -1,0 +1,145 @@
+{
+  "recorded_at": "2026-11-02T03:07:48Z",
+  "checks": [
+    {
+      "check": "341 finding IDs exactly once",
+      "status": "PASS"
+    },
+    {
+      "check": "all finding incoming rows byte-value preserved",
+      "status": "PASS"
+    },
+    {
+      "check": "finding claim exact and rationale landing evidence prefixes preserved",
+      "status": "PASS"
+    },
+    {
+      "check": "only identifier convention terminal; unfinished co-owners active",
+      "status": "PASS"
+    },
+    {
+      "check": "78 obligation IDs exactly once",
+      "status": "PASS"
+    },
+    {
+      "check": "all incoming obligation histories exact",
+      "status": "PASS"
+    },
+    {
+      "check": "all obligation question readout evidence and blocks exact",
+      "status": "PASS"
+    },
+    {
+      "check": "only actual source crosswalk satisfied;77 observations open",
+      "status": "PASS"
+    },
+    {
+      "check": "all47 original question group bodies preserved",
+      "status": "PASS"
+    },
+    {
+      "check": "47 unique question groups",
+      "status": "PASS"
+    },
+    {
+      "check": "41 unique repeated-name classifications",
+      "status": "PASS"
+    },
+    {
+      "check": "32 concrete paired rulings with individualized rationale",
+      "status": "PASS"
+    },
+    {
+      "check": "294 original plus20 completion source rows",
+      "status": "PASS"
+    },
+    {
+      "check": "original crosswalk source cells exact",
+      "status": "PASS"
+    },
+    {
+      "check": "314 stored table cells match actual source body lines",
+      "status": "PASS"
+    },
+    {
+      "check": "all applicable crosswalk rows map to admitted planes/layers",
+      "status": "PASS"
+    },
+    {
+      "check": "Gemini erroneous n/a preserved historically and superseded",
+      "status": "PASS"
+    },
+    {
+      "check": "public-surface-joins.csv preserves every original field and order",
+      "status": "PASS"
+    },
+    {
+      "check": "public-case-joins.csv preserves every original field and order",
+      "status": "PASS"
+    },
+    {
+      "check": "responsibility-joins.csv preserves every original field and order",
+      "status": "PASS"
+    },
+    {
+      "check": "public-surface-joins.csv count",
+      "status": "PASS"
+    },
+    {
+      "check": "public-case-joins.csv count",
+      "status": "PASS"
+    },
+    {
+      "check": "responsibility-joins.csv count",
+      "status": "PASS"
+    },
+    {
+      "check": "ownership-map.csv count",
+      "status": "PASS"
+    },
+    {
+      "check": "72 frozen accepted source hashes unchanged",
+      "status": "PASS"
+    },
+    {
+      "check": "all machine-readable X1 resolution anchors exist",
+      "status": "PASS"
+    },
+    {
+      "check": "four new finding anchors exist",
+      "status": "PASS"
+    },
+    {
+      "check": "no duplicate or empty headings",
+      "status": "PASS"
+    },
+    {
+      "check": "32 emitted REQs in allocated block",
+      "status": "PASS"
+    },
+    {
+      "check": "required closing headings",
+      "status": "PASS"
+    },
+    {
+      "check": "helper native inference counted once",
+      "status": "PASS"
+    },
+    {
+      "check": "new normative T/H identifiers qualified",
+      "status": "PASS"
+    },
+    {
+      "check": "no malformed stable identifiers from qualifier insertion",
+      "status": "PASS"
+    },
+    {
+      "check": "no undefined critical pseudo-interface symbols",
+      "status": "PASS"
+    }
+  ],
+  "passed": 34,
+  "failed": 0,
+  "undefined_type_candidates": [],
+  "limits": "Mechanical preservation/source-cell checks; semantic source review remains independent. No runtime evidence."
+}

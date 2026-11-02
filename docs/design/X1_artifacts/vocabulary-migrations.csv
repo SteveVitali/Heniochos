@@ -1,0 +1,37 @@
+spelling,classification,canonical_mapping,resolution_anchor
+authority.approval.resolved.decider.session,payload-path,"field path under its registered event, not another event kind",docs/design/X1_ontology_convergence.md#x1-vocabulary
+compose.plan.bound.bindings,payload-path,"field path under its registered event, not another event kind",docs/design/X1_ontology_convergence.md#x1-vocabulary
+effects.effect.compensated,legacy-shorthand,compensation is a new governed effect linked by effects.effect.resolved; not silent rollback,docs/design/X1_ontology_convergence.md#x1-vocabulary
+effects.effect.decided,legacy-shorthand,authority.decision.recorded is sole decision fact; link it from effect,docs/design/X1_ontology_convergence.md#x1-vocabulary
+effects.effect.settled.spill,payload-path,"field path under its registered event, not another event kind",docs/design/X1_ontology_convergence.md#x1-vocabulary
+effects.effect.unknown,legacy-shorthand,effects.effect.settled with unknown outcome; never a second settle,docs/design/X1_ontology_convergence.md#x1-vocabulary
+evals.case.bound,legacy-shorthand,"qualified case revision in trial/subject correlate and evals.environment.bound; retain legacy origin, no new duplicate binding event",docs/design/X1_ontology_convergence.md#x1-vocabulary
+experiments.trial.ended,legacy-shorthand,linked subject/scoring terminals and E2 block settlement; no fabricated scoring completion,docs/design/X1_ontology_convergence.md#x1-vocabulary
+experiments.trial.started,legacy-shorthand,"E2 block dispatch plus linked subject header; trial start is derived, not a second authoritative lifecycle",docs/design/X1_ontology_convergence.md#x1-vocabulary
+improve.standing.issue,principal-action,method/action; event improve.standing.issued,docs/design/X1_ontology_convergence.md#x1-vocabulary
+improve.standing.revoke,principal-action,method/action; event improve.standing.revoked,docs/design/X1_ontology_convergence.md#x1-vocabulary
+kernel.directive.issued,rejected-event,directive rides exactly one executing event; R2 §8.2,docs/design/X1_ontology_convergence.md#x1-vocabulary
+kernel.participant.switched,legacy-alias,kernel.persona.switched only when participant binding is unchanged; otherwise new admitted run,docs/design/X1_ontology_convergence.md#x1-vocabulary
+ledger.artifact.stored,rejected-event,owning event references artifact; R2 §8.1,docs/design/X1_ontology_convergence.md#x1-vocabulary
+ledger.erasure.applied.fanout,payload-path,"field path under its registered event, not another event kind",docs/design/X1_ontology_convergence.md#x1-vocabulary
+ledger.input.received.via,payload-path,"field path under its registered event, not another event kind",docs/design/X1_ontology_convergence.md#x1-vocabulary
+ledger.input.received.via.revision,payload-path,"field path under its registered event, not another event kind",docs/design/X1_ontology_convergence.md#x1-vocabulary
+ledger.position.sealed,rejected-event,CAS allocates committed position; no abandoned sequence slot; R2 §8.1,docs/design/X1_ontology_convergence.md#x1-vocabulary
+ledger.run.created.origin,payload-path,"field path under its registered event, not another event kind",docs/design/X1_ontology_convergence.md#x1-vocabulary
+ledger.run.created.origin.protocol,payload-path,"field path under its registered event, not another event kind",docs/design/X1_ontology_convergence.md#x1-vocabulary
+ledger.run.created.parent,payload-path,"field path under its registered event, not another event kind",docs/design/X1_ontology_convergence.md#x1-vocabulary
+ledger.run.ended,unregistered-display-term,terminal family completed/failed/cancelled/budget_exhausted/refused; not a wire kind,docs/design/X1_ontology_convergence.md#x1-vocabulary
+ledger.run.forked,legacy-shorthand,fork binding belongs on new ledger.run.created; R4 §4.9,docs/design/X1_ontology_convergence.md#x1-vocabulary
+ledger.run.resumed.code.report,payload-path,"field path under its registered event, not another event kind",docs/design/X1_ontology_convergence.md#x1-vocabulary
+model.call.completed.stop,payload-path,"field path under its registered event, not another event kind",docs/design/X1_ontology_convergence.md#x1-vocabulary
+model.call.requested.assembly,payload-path,"field path under its registered event, not another event kind",docs/design/X1_ontology_convergence.md#x1-vocabulary
+model.call.requested.endpoint,payload-path,"field path under its registered event, not another event kind",docs/design/X1_ontology_convergence.md#x1-vocabulary
+model.call.requested.params,payload-path,"field path under its registered event, not another event kind",docs/design/X1_ontology_convergence.md#x1-vocabulary
+model.call.requested.request.digest,payload-path,"field path under its registered event, not another event kind",docs/design/X1_ontology_convergence.md#x1-vocabulary
+server.session.opened.negotiated,payload-path,"field path under its registered event, not another event kind",docs/design/X1_ontology_convergence.md#x1-vocabulary
+subagents.child.bound.limits,payload-path,"field path under its registered event, not another event kind",docs/design/X1_ontology_convergence.md#x1-vocabulary
+subagents.child.bound.placement,payload-path,"field path under its registered event, not another event kind",docs/design/X1_ontology_convergence.md#x1-vocabulary
+trace.export.recorded.by,payload-path,"field path under its registered event, not another event kind",docs/design/X1_ontology_convergence.md#x1-vocabulary
+workflows.inputs.answer,public-method,domain input answer operation; event is workflows.input.answered,docs/design/X1_ontology_convergence.md#x1-vocabulary
+workflows.node.completed,legacy-shorthand,observed versus adopted remain separate; legacy display may project only exact proved stage,docs/design/X1_ontology_convergence.md#x1-vocabulary
+workflows.node.started,legacy-shorthand,workflows.node.planned plus actual effect/child start; do not fabricate start from plan,docs/design/X1_ontology_convergence.md#x1-vocabulary

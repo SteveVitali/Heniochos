@@ -1,0 +1,3 @@
+source_id,url_or_path,title,publisher,retrieved_at,pin_or_version,evidence_class,limitations
+SRC-X1-001,docs/design/X1_artifacts/source-read-log.csv,Bounded accepted-source contract reads and controlling qualifications,Heniochos planning program,2026-11-02T02:52:54Z,frozen-source-manifest.json exact file identities,derivation,Internal accepted-note derivation; no new third-party implementation or protocol claim
+SRC-X1-002,docs/design/X1_artifacts/validation.md,X1 source inventory and preservation checks,Heniochos planning program,2026-11-02T02:52:54Z,final artifact manifest SHA256,local-measurement,Local file counts hashes and preservation only; no product behavior observed

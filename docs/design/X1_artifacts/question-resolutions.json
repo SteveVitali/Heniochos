@@ -1,0 +1,429 @@
+{
+  "recorded_at": "2026-11-02T02:32:00Z",
+  "count": 47,
+  "rows": [
+    {
+      "question_group_id": "QG-01",
+      "source": "docs/design/A3_ontology_seed.md",
+      "original_group": "1. **Plane names.** \"Run\" and \"Compute\" replace the crashed draft's \"Runtime\" and \"Execution\" (\u00a77.3). Resolver: **X1** (no operator ruling needed).",
+      "answer": "Run/Compute canonical; unit/thesis/landscape qualified;314-row actual slice rerun including20 accepted completion overlays retains seven planes.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-32",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-02",
+      "source": "docs/design/K2_context_compaction.md",
+      "original_group": "2. **R2 (accepted; via a coordinator-applied addendum or X1).**\n   - Accept DK2-1 \u2026 DK2-4:\n     - `replay` retention for `context.*`;\n     - `model.call.requested.assembly`;\n     - `HandleBinding` fields on `effects.effect.settled.spill`, the `context.*` kinds and `ledger.input.received`;\n     - `detectedBy` in place of H1's `mediation: 'inferred'` (with H1).\n   - Add a **redaction cascade**: a redaction of any item listed in a compaction's `covered` set also marks that compaction's summary for `context.edit.recorded { op: 'replace', reason: 'redaction' }`, or for re-derivation. Resolvers R2 and L6.\n\n5. **K4 (accepted; coordinator routes to a K4 addendum or U1 and X1).**\n   - Add capability fields `context.nativeCompaction` and `prompt.midConversationSystem`.\n   - Make cache mode and write premiums per-model facts: OpenAI GPT-5.6 and later have explicit breakpoints and a 1.25\u00d7 write charge, against F10's dialect-level reading (F3).\n   - The `model/request` caching component reads `AssemblyRecord.boundaries`.\n   - The `compaction` stop is a continuation under `provider-native` with pause.\n\n6. **K1 (accepted) and T3, via U1 and X1.**\n   - Driver-applied threshold compaction with `implicit: true` directives.\n   - The `Observation.context` field.\n   - `INV-K2-1` in the invariant table.\n   - `errorClass` values `compaction_limit` and `no_compaction` under `failed/context_overflow`.\n   - Compaction calls charged to `model_calls`, tokens and cost but not to `steps`.\n   - The `staticPrefixTokens` admission check.\n   - T3 chooses the trigger estimator (`reported_plus_delta` proposed) and its error bound.\n\n7. **U1 and X1 (K7 is closed).** Add the `context/notice` provider slot and the component kinds `assemble.tiered` and `compact.*`. Add a manifest flag for `research-only` knobs (such as `stateCarrier: 'off'`) that production compositions refuse at compile.",
+      "answer": "Replay retention for context; assembly on model request; lineage handle binding/spill/input; redaction cascade; detectedBy separated; nativeCompaction/mid-system/per-model cache; implicit compaction, context observation, overflow codes, no steps; advisory estimator vs hard bound; notice slot/researchOnly compile refusal.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-16",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-03",
+      "source": "docs/design/K5_instructions_skills_memory.md",
+      "original_group": "1. **X1/X3:** converge instruction revelation/change event vocabulary with frozen artifact identities (F8), including the exact distinction between a pre-bound item becoming relevant and a new item requiring recompilation; preserve immediate narrowing for current revocation.\n\n2. **X1/X3:** choose canonical qualified store/record/snapshot/channel schema IDs, digest domains, visibility transaction boundaries and memory-event/OTel mappings consistent with existing ledger/content/custody parts; a backend unable to meet publication atomicity must refuse.",
+      "answer": "Prebound reveal differs new compiled version; immediate revocation; qualified memory/copy/channel CAS; atomic or unreachable acceptance; OTel remains projection.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-17",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-04",
+      "source": "docs/design/K6_verification_fabric.md",
+      "original_group": "1. **X1/X3:** converge the proposed shared `OutcomeRecord` target/scale union, exact task/binder type ownership, event names, `maxRounds` counting and K1 `verification_unavailable` origin-cause attachment with accepted contracts. \u00a74 specifies behavior so convergence cannot silently weaken required acceptance or statistical missingness.",
+      "answer": "TaskContract owner verify; exact required binder set; OutcomeRecord policy not-scorable; maxRounds includes initial; missing verifier causal refusal.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-18",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-05",
+      "source": "docs/design/K7_composition_definitions.md",
+      "original_group": "8. **U1, then X1 to re-sync `parts.csv`: where the types live.** Do the component manifest and slot types live in `contracts` or in a tiny `compose-types` package (F2; A3 open question 8)? Does U1 accept the `depends_on` correction that removes `compose` from `context`, `tools`, `instructions`, `verify`, `profiles` and `improve`?",
+      "answer": "Types in contracts/compose; no compose-types dependency; six standalone parts drop compose runtime dependency.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-14",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-06",
+      "source": "docs/design/R3_effect_transaction_model.md",
+      "original_group": "7. **X1 (with U1 for the schema): reconcile K3's vocabulary with R3's** (\u00a78.1):\n   - the creation record of a task-backed call (`tools.task.status{working}` \u2192 `effects.effect.accepted`);\n   - precondition digests on the marker rather than the intent;\n   - the `EffectSpec` additions (`probe`; `compensation.from: 'key' | 'snapshot'`; `absenceSafe`);\n   - the two registry rules;\n   - `abandoned` in the outcome union;\n   - the REQ-KRN-439 refinement for keyed `idempotent` calls.",
+      "answer": "Task acceptance effects.effect.accepted; preconditions on dispatch marker; natural/key/precondition idempotency; probe and preimage/result/key/snapshot compensation; absenceSafe only compensator property; never-dispatched abandoned; await-input distinct.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-10",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-07",
+      "source": "docs/design/R4_recovery_fork_replay.md",
+      "original_group": "3. **X1 (types in `contracts`): vocabulary and registry.** Register `ledger.run.parked`, `ledger.run.unparked` and `effects.replay.diverged`; the added fields on `ledger.run.resumed` and `model.call.failed` (`reason: 'driver_stop'`, `providerEffects`); `RunHeader.fork` (`ForkBinding`, \u00a74.9); `heniochos/replay-mode@1` and `heniochos/replay-report@1`; `servedFrom` on served items. Reconcile K3 \u00a74.8 rule 6 (`out:<n>` monotonic per run) with K2 H4 (monotonic per lineage) (FND-R4-015), and K2's `HandleBinding.label` example (`\"shell pnpm test\"`) with R2 REQ-RUN-210 and REQ-RUN-223, which class command lines as captured content (FND-R4-016).\n\n4. **X1 and E4: counterfactual trials in E2's design.** A `counterfactual` factor kind and the prefix identity `{ source, forkOf, sourceHeadHash, changeDigest }` in `CellKeyInputs` (E2 \u00a73.3; CF3), with the estimand label (CF4).",
+      "answer": "Park/unpark/divergence/driver-stop/servedFrom/fork records registered; lineage handle high-water and encrypted labels; counterfactual prefix and conditional estimand.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-10",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-08",
+      "source": "docs/design/R5_scheduling_triggers.md",
+      "original_group": "1. **X1/X3, with T3 for accounting:** Converge `heniochos/trigger@1`, wait/cause/operation identity, conditional control append, control-stream principal partition, goal account reservation/usage cursors, and public wake/resume integration. Existing U4 `runs/start`/`send`/approval operations are used; concurrent U2 resume/unpark/fork additions remain proposals. The scheduler must not obtain a private product hook or hidden mutable queue to evade this convergence.\n\n2. **X3 with X1/S7:** Reconcile K1's live-wait versus suspended turn-wall wording, step/no-progress suspension clocks, absolute run lifetime, crash-time uncertainty and the explicit long-HITL profile. Default short limits remain unchanged; no counter resets or silent wait exemption is authorized.",
+      "answer": "Qualified trigger/wait/cause/operation/control stream and principal partition; conditional append and atomic funding cursors; public resume/input; explicit clock profiles with no reset; X3 selects long-HITL clock policy.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-21",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-09",
+      "source": "docs/research/R6_durable_engine_adapters.md",
+      "original_group": "2. **X1 and X3: vocabulary and ownership.**\n   - Register `engine.binding.bound`, `engine.binding.released`, the `via` field on `ledger.run.resumed` and `heniochos/engine-binding@1` (\u00a75.7).\n   - Place `EngineCapabilities`, `AdvanceResult` and the payload schemas in `contracts/run`.\n   - Settle the `engine-adapters` part owner: U1 lists R3 (accepted) as provisional.\n   - Confirm that T1's spans link to engine spans through the binding.",
+      "answer": "Engine bindings in contracts/run, Run-plane adapter owner; release in surviving stream; span links via exact binding; clean-release progress counter remains explicit X3 decision.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-21",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-10",
+      "source": "docs/design/S2_remote_sandbox_manifest.md",
+      "original_group": "3. **X3 and X1: the single verify path.** Confirm that sandbox and remote children verify `grant-token@1` only through the Spawner membrane (\u00a77.6, FND-S4-024).\n\n4. **X1: vocabulary.** Five additions:\n   - `RunSettingsSpec.sandbox.workspace` becomes `Ref<'workspace-manifest'>`;\n   - a capability kind (or a `net` scope) for port exposure (\u00a74.9 rule 4; no such kind is in `heniochos/capability@2`);\n   - the weaker modes `egress.provider-only`, `custody: 'provider'` and `workspace.include`;\n   - `ExecOptions.fence` and `ExecResult.writeSet`;\n   - the `sandbox.*` event family (\u00a74.8), added under R2's taxonomy as a recorded deviation.",
+      "answer": "Spawner-only grant membrane; workspace-manifest typed ref; candidate net.listen separate outbound grant; provider-only/custody-provider/include weakening named; options fence/writeSet and sandbox events registered.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-10",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-11",
+      "source": "docs/design/S3_authority_capabilities.md",
+      "original_group": "10. **K3 and X1: vocabulary sync.**\n    - `@2` adds `commands` to `shell`'s `exec` requirement, `destination` to `secret.use` and `bindings` to `code.exec`.\n    - `exec.unsandboxed` maps to `exec` plus `sandbox.weaken`.\n    - K3 is frozen, so the coordinator annotates it or X1 syncs the vocabulary across K3, K7 \u00a75.4 and S1 REQ-SEC-112's wording.",
+      "answer": "capability@2 commands/destination/bindings; unsandboxed exec plus sandbox.weaken; existing immutable schemas adapt explicitly.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-07",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-12",
+      "source": "docs/design/S4_credentials_egress.md",
+      "original_group": "1. **X1: vocabulary sync.**\n   - `net.connect` scope gains `mode`, `methods`, `paths` and `query`; `secret.use` gains `exposure` (\u00a74.3).\n   - The `EgressBasis` vocabulary is closed at `@1` (\u00a74.6).\n   - New event families `egress.*`, `secrets.*` and `keystore.*`, plus the extension to R2's `ledger.erasure.applied` (\u00a73.9, \u00a74.7, \u00a75.8), go in R2's deviation record (REQ-RUN-115). S3, K3 and R2 are frozen.",
+      "answer": "Net mode/method/path/query and secret exposure retained; EgressBasis@1 closed; egress/secrets/keystore events and erasure fanout registered; candidate selector exposure cannot inherit header grants.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-11",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-13",
+      "source": "docs/design/S5_injection_ifc.md",
+      "original_group": "1. **X1:** converge label/rule refs, exposure-interval definition, qualified event identity, bounded-number Seq and existing canonical outcome/cause/closure vocabulary; preserve facts-versus-enforcement tiering and the E5/K6 qualifications.",
+      "answer": "Qualified IFC labels/rules/events/exposure intervals; safe Seq and canonical cause; facts versus enforcement and case-level metrics separate; no fresh trusted input clears historical taint dependencies.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-04",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-14",
+      "source": "docs/design/S5r1_routing_repair.md",
+      "original_group": "1. **X3:** which case-aware interval construction is justified for each clustered/adaptive rate estimand, with explicit sampling, dependence and missingness assumptions? Resolve before confirmatory coverage claims; X1 fixes unit vocabulary, X4 uses only the accepted method, and O1 preserves descriptive-only limits until then (FND-S5r1-002).\n\n2. **X1/X3/X4/O1:** retain and consume the repaired outstanding routes during convergence and synthesis; parent closure still requires coordinator post-merge verification after this addendum's independent review (FND-S5r1-001). No operator decision is required by this bounded repair.",
+      "answer": "Original outstanding routes/history retained; case-aware dependent/adaptive-rate method remains X3 bounded statistical choice and X4 proof; descriptive until justified.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-28",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-15",
+      "source": "docs/design/S6_supply_chain_trust.md",
+      "original_group": "1. **X1: vocabulary sync.** (a) Add `trust.admit`, `trust.revoke` and `trust.quarantine` to S3's C1 `heniochos/principal-action@1` (\u00a73.12). (b) Add `admission?: AdmissionId` to K7's `ComponentInstance`, excluded from the plan digest, and `admissions` and `domains` to `compose.plan.bound` (\u00a73.4 rule 3). (c) Replace K3's `trust?: TrustRecords` seam in `mcpToolbox` with `Trust.mcpMapping` (\u00a76.7). (d) Name the terminal outcome and cause for a run ended by a revocation (\u00a73.11; K1 is accepted, so X1 records it).",
+      "answer": "Trust principal actions; admission refs separate behavioral digest; plan admissions/domains; Trust.mcpMapping; revocation maps policy-cause refusal plus observed stop; pure evaluator only.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-08",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-16",
+      "source": "docs/design/S7_approvals_policy.md",
+      "original_group": "1. **X1 with X3:** converge public mediator/answer-handle, preview binding, single-use egress continuation/origin link and atomic consumption, routine-reviewer eligibility, unpark/recovery/diff, input and principal-action schemas. \u00a74/\u00a75 specify desired behavior and typed unavailable fallback; no private API workaround.\n\n2. **X3 with X1:** settle active/suspended/step/no-progress/run clocks and uncertain crash intervals before long-HITL profile release; settle single-use irreversible redispatch and compensation decision/preauthorization reconciliation without reusing authority.\n\n3. **L6 with X1 and X4:** admit a concrete identity/presence verifier for supported platforms and accessible surfaces. Until then human-interactive weakening/provenance exception remains unavailable; session liveness alone is not presence proof.\n\n4. **H2/L6/X1:** accept recipient-specific content.export binding and separately delegated inspection session before advertising content inspection; ordinary run credentials remain refused.\n\n5. **X3/X1:** resolve canary authorization/trigger semantics and distinguish manual principal edits in event vocabulary. **X4** confirms C3 code-promotion tier and calibrates suggested standing/reviewer/pending limits.",
+      "answer": "Privileged answer port/public operations; preview commitment, once egress entitlement, reviewer eligibility and presence; delegated recipient export; current canary decisions; clock/compensation choices bounded at X3.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-06",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-17",
+      "source": "docs/design/W1_subagents.md",
+      "original_group": "1. **X1 (vocabulary convergence).** Register `subagents.child.bound`, `subagents.child.finished`, `subagents.child.cancel_requested`, `budget.child.charged` and `kernel.participant.switched` in R2's registry; extend S3's `spawn` scope with `op: 'create' | 'control'` and `child?: RunId` so the control tools of \u00a74.5 have a requirement (S3 and K3 are accepted); add `parent` and `root` filters to `RunQuery` for R2's reader and U4's `runs/list`; let R2's `createRun` take `causes` for the `ledger.run.created` event (R2's `RunHeader` has no such field, though the envelope does); register `heniochos/child-inheritance@1`; give child-result segments a K2 `bySource` attribution through their `subagents.child.joined` reference.",
+      "answer": "Child events, create/control spawn scope, parent/root filters and created causes; child inheritance and source attribution; persona switch distinct participant replacement; stop evidence and conserved funding.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-20",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-18",
+      "source": "docs/design/W2_workflows_graphs.md",
+      "original_group": "1. **X1/X3: public workflow integration.** Converge the definition/resolver union, workflow driver binding/fold, event/reason schemas, projection/pending provider and public input-control methods in \u00a7\u00a73\u20135; preserve R6's existing identifiers-only union and U2's public method registry. FND-W2-001 records the gap rather than assigning it back to accepted upstream owners.\n\n2. **X1/X3/T3: reservation and closure contract.** Ratify the optional public pre-reservation transfer, declared journal limits and protected closure allowance in \u00a74.2; define the exact compact schemas so worst-case bounds are calculable and AC-W2-B3/B8 can falsify them. No parallel binding may claim this guarantee without the capability. FND-W2-002.\n\n3. **S7 with X1/X3: typed input and authority presentation.** Implement the eligible principal/route and answer-receipt presentation for \u00a75.4, preserving expiry at authoritative acceptance and the input/approval distinction. The existing shared FND-P10-002 remains open; no new operator decision is requested.",
+      "answer": "Workflow definition/driver/input/pending schemas through public ports; frozen frontier and explicit journal bounds; preReservation one transfer; exact serialized closure proof X3/X4 before parallel claim.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-20",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-19",
+      "source": "docs/design/W3_fleets.md",
+      "original_group": "1. **X1:** Converge qualified fleet/control/event identities, activation preparation receipts, window-gate schema, post-terminal reconciliation owner/stream and public CLI/web methods with the accepted R5/T3/L6 contracts. No private SQL or new model-writable control stream is acceptable.",
+      "answer": "Qualified fleet stream/preparation/window/receipt; current mandate; unknown publication and stop hold; local C1 tier; Q35 OSI obligations qualification preserved.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-20",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-20",
+      "source": "docs/design/W4_multi_agent_coordination.md",
+      "original_group": "1. **X1/X3:** Converge the exact coordination action/type/event registry, authority-epoch CAS boundary, receipt/adoption continuation and surviving control-stream identity with existing contracts. Until each capability exists, its mutating feature refuses; FND-W4-002/003/009.\n\n3. **X1/X3/X4:** Register and qualify the separate remote-delegation extension, same-principal federation binding, receipt lookup, stop/accounting proof and exact A2A profile/SDK. Ordinary facade remains separate; FND-W4-001/004 and OBS-W4-003.",
+      "answer": "Coordination CAS/current authorization/receipt/adoption and surviving stream; separate C2 same-principal remote-delegation extension; A2A facade never a child; late token delta remains metadata-only.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-20",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-21",
+      "source": "docs/design/H2_being_hosted.md",
+      "original_group": "1. X1/X3: accept exact public idle creation, turn-only interruption, close ordering, current-state/presentation, recovery/fork and experiment/controller bindings. Until then capabilities and conforming profiles remain absent; notification cancellation never receives an invented response.\n\n2. L6 with X1/X3: settle broker-backed Registry authentication, accessible presence and separately delegated recipient-bound export schemas. X4 executes the actual verifier/OAuth/revocation and disclosure negatives.\n\n5. X1/X3/X5: incorporate F2/F6/F7/F11's qualified corrections during synthesis while preserving the frozen prior audits and original register claims. No new operator \u00a7Q decision is requested by this design.",
+      "answer": "Public idle/turn interrupt/close/current presentation/recovery/experiment ports; exact profile admission before session; broker Registry auth/presence/disclosure remain concrete X4 gates; no no-op auth or private fallback.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-23",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-22",
+      "source": "docs/design/H3_participant_governance.md",
+      "original_group": "1. **X1:** converge three-value mediation with `detectedBy` for both turn boundaries and compaction; register governance/annotation schemas, request mapping, causal outcomes and E2 refusal extensions without closed-enum drift.\n\n4. **X1/X5:** finalize provider attribution/custom OTel values and recheck exact participant/standards profile at release. Unknown provider identity and undocumented trace channels remain explicit omissions.",
+      "answer": "Three evidence origins plus detection; retain per-rule host/participant/observe/none, structured annotations and per-metric missingness; host causal facts win only with actual correlation; provider unknown and X5 refresh preserved.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-04",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-23",
+      "source": "docs/design/T1_otel_mapping.md",
+      "original_group": "10. **X1: two additions to R2's deviation record.** R2 is accepted, so the vocabulary unit takes them: the system-stream kind `trace.export.recorded`, and the `fanout` field on `ledger.erasure.applied` (\u00a73.8).",
+      "answer": "trace.export.recorded on control stream; erasure fanout managed-copy evidence; deterministic OTel projection not canonical identity; late modality differences explicit and X5 audit outstanding.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-27",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-24",
+      "source": "docs/design/T2_trace_viewer.md",
+      "original_group": "1. **X1/X3 with U3:** converge the public `runs.inspect/timeline/compare/lineage/recoveryOptions/verify/counterfactual/editContext` schemas, verify-job control, selected-ref plaintext export and trace-link resolver; reuse existing R4/U2 contracts. The browser remains inspection-only for a missing control, and wire fork remains C2 unless explicitly promoted. No operator decision is needed to keep these safe defaults.\n\n2. **T3 with X1/X3:** supply the accounting projection's basis, original charge/served provenance, purpose, native/hosted source, coverage, reservation and inclusive/exclusive aggregation contract in \u00a73.5. Do not turn unknown usage into zero.\n\n3. **H2/S7/L6 with X1:** settle delegated principal inspection credentials and the recipient-specific content disclosure boundary in \u00a76.3. Metadata-only can be admitted first; content tools are absent until that contract passes.",
+      "answer": "Public inspect/timeline/compare/lineage/recovery/verify/edit/export; M0/M1/M2/M3/M4 distinctions; canonical accounting original charge/basis/coverage; recipient-bound delegated inspection; wire fork remains C2.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-22",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-25",
+      "source": "docs/design/T3_accounting_budgets.md",
+      "original_group": "1. **X1/X3:** Converge the single UsageRecord, budget event registry, public account/cursor transaction, post-terminal accounting stream and schema/version limits. Confirm original K1/W1 claims with the all-in-flight exposure sum and counter/gauge/depth/deadline qualification (\u00a7\u00a73\u20135), preserving original claim history. No amendment requested from closed workers.\n\n2. **X1/X3/X4:** Produce exact compact closure-schema serialization maxima and prove the candidate parent multiplicities against actual store capabilities; calibrate the R2-derived profile before claiming safe default capacity (\u00a75.4; OBS-T3-002).\n\n4. **X4/X5, X1/X3 contracts:** Schedule the still-open observation readouts at their unchanged gates when dependencies and funded plans exist (\u00a711). U3/X4 owns remaining display/surface execution. Earlier accepted landings remain history; no new writing assigned to accepted units.\n\nNo new operator decision or \u00a7Q row proposed. Q-50 already handles later experiment funding; this unit's bounded reserve draw was approved and completed. Review and acceptance remain coordinator-owned.",
+      "answer": "Complete exact UsageRecord/CostRecord; atomic account/cursor/transfer; post-terminal holds; counters/gauges/depth/clocks distinct; all-in-flight sum; exact serialized closure and actual target evidence remain X3/X4.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-13",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-26",
+      "source": "docs/research/E1_eval_primitives.md",
+      "original_group": "2. Confirm *case* as the eval-item term, with Harbor *task* mapped to case at import (A3 open question 10; \u00a76.2). Resolver: **E3** (with X1 for the glossary).",
+      "answer": "Case is eval item; imported benchmark task maps case with exact version; task contracts retain separate namespace.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-18",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-27",
+      "source": "docs/design/E2_experiment_engine.md",
+      "original_group": "2. **X1: the controller-run shape.** Is an experiment's own record a run with the hand-rolled header `[created, started]` and `participantClass: 'native'` (\u00a76.2), or does the ontology need a non-participant run class? Resolver: **X1** (R2 is accepted; U1 carries the `RunHeader` type).",
+      "answer": "Controller run has class controller/kind experiment and no model participant; ordinary subject/scoring runs remain separate.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-05",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-28",
+      "source": "docs/design/E3_benchmark_interop.md",
+      "original_group": "1. **X1: the scoring run and `runClass`.** Accept a run class `scoring` (beside E2's controller run question) whose header `causes` the subject terminal and carries the trial's correlate keys, and refine A3 REQ-ARCH-108 to \"a trial owns exactly one subject run and zero or more scoring runs\". Also record *case* over *task* in the glossary (\u00a79). Resolver: **X1**.\n\n2. **H3: fidelity annotations for benchmark hosting.** Annotate cells whose hosted participant ran with bypassed approvals inside the box (Harbor's default posture), and correct H1 \u00a74.4's `rapid_refill_breaker` row to the subject cause (F17). Resolver: **H3** (with X1 for the vocabulary).",
+      "answer": "Trial one subject plus zero-or-more scoring runs; scoring caused by subject terminal; case terminology; rapid-refill causal mapping only when correlated evidence supports subject failure.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-29",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-29",
+      "source": "docs/design/E4_bundles_integrity.md",
+      "original_group": "1. **X1/X3:** ratify the bundle/event/replication schemas, source versus sealer signatures, canonical prefix CellKey extension and post-terminal finalization seam without a circular root or retroactive append; converge E5/K6 outcome/cause vocabulary including the illustrated `errored/policy` discrepancy.",
+      "answer": "Bundle source cut and sealer signatures separate; no circular digest; post-terminal finalization in control/recovery; prefix CellKey and policy not-scorable.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-29",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-30",
+      "source": "docs/design/E5_production_dataset_loop.md",
+      "original_group": "1. **X1/X3:** converge qualified selection/case/version/work/score identity, scoring-run class, public dataset/curation actions, dataset dependency-group scopes and governed control-stream kind ownership with the accepted ledger/identity/accounting contracts; gate UI capture and C2 cross-scope forks until resolved (\u00a7\u00a73.2/4.3/5.2).",
+      "answer": "Qualified selection/case/version/work/score, dataset split/copy scope and separate scoring run; current selected-copy disclosure; cross-scope C2 gate preserved.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-29",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-31",
+      "source": "docs/design/I1_promotion_pipeline.md",
+      "original_group": "1. **X1: vocabulary.** (a) Add `improve.promote`, `improve.rollback`, `improve.retire`, `improve.standing.issue` and `improve.standing.revoke` to S3's `heniochos/principal-action@1` (S3 is accepted), with `improve.suspend` as a tightening the pipeline may also perform. (b) Add `proposals` to `state.write`'s store values. (c) Accept the `improve.*` event kinds of \u00a73.9 and the controller-run shape for promotion runs (the same question E2 asked for experiments). (d) Let a `superseded` admission stay loadable for resuming runs bound before the supersession and for no new run (S6 REQ-SEC-301 reads `active` only; \u00a76.5). (e) Record `heniochos/channel@1`, `heniochos/change-proposal@1`, `heniochos/failure-hypothesis@1`, `heniochos/decision-rule@1`, `heniochos/standing-decision@1`, `heniochos/promotion@1`, `heniochos/rollback@1` and `heniochos/retirement@1` in the schema registry.",
+      "answer": "Promotion principal action/schema/event registry; controller kind promotion; current initial/every forward and rollback decision; superseded pinned resume only; no security revocation exception.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-25",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-32",
+      "source": "docs/design/I2_optimizers_learning.md",
+      "original_group": "2. **K5/X1/X3:** converge accepting-loader validation, prompt/skill/memory snapshot closure and current revocation at compilation/use without mutable native-store authority. K5 was unaccepted at dispatch; any follow-up after its acceptance belongs to X1/X3.",
+      "answer": "Candidate lane no-exec; admitted fixed implementation separate; instruction/skill/memory immutable accepting loader with current revocation; canary qualification preserved.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-25",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-33",
+      "source": "docs/design/I3_profiles_assumption_debt.md",
+      "original_group": "1. **X1/X3:** finalize canonical profile domain/behavior versus debt audit metadata, lifecycle stream/action schemas, removal target binding, confirmatory-removal discriminator and per-metric margin mapping; preserve K4 status-only digest stability and all normal E2/I1 floors.",
+      "answer": "Exact profile domain/capability behavior included, audit debt excluded; lifecycle/action/control stream; removal targets and per-metric power/margins/case inference gated.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-28",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-34",
+      "source": "docs/design/U1_sdk_packages.md",
+      "original_group": "1. **X1: the part map and vocabulary syncs.** (a) Accept `strategies` (Harness) and `documents` (Foundation) as parts, or record them as packages of `kernel` and `compose` (\u00a73.6). (b) Re-sync `parts.csv`: six parts drop `compose`, and split `depends_on` into seam and implementation dependencies (\u00a73.3 P4). (c) Sync the frozen notes: `capability@2` wording in K3, K7 \u00a75.4 and S1 REQ-SEC-112; the handle grammar (`proc`, `read_handle`) in K2 and K3; rename K3's code-mode `Cell`; rule on `Mediation` (FND-K2-022); the handling rows for `paused` and `compaction` (FND-K4-021, with K2 \u00a78.2's answer); slot keys in K7 and K1 (\u00a75.3).",
+      "answer": "documents Foundation and strategies Harness logical parts; seam vs implementation graph; capability@2 and handles; CodeCell namespace; mediation and common options; whole envelope; contracts slots.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-14",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-35",
+      "source": "docs/design/U2_reference_agent_cli.md",
+      "original_group": "1. **X1/X3:** place a stable public C0 engine factory without pulling C1 server composition into C0; ratify proposed resume/unpark/diff/presentation methods and lineage projections. Missing methods disable the flow, not the public-only rule.\n\n2. **X1/X3:** resolve U4's C0 \u201cno content\u201d export table against the minimal explicit `presentation@1` stream; otherwise C0 headless remains metadata-only. Basic terminal authorized reading is not authority to write logs.\n\n3. **K6 with X1/X3:** ratify one TaskContractRef/stopOn binding and the declared compound A3 overlay; choose precise public strategy/validator signatures.",
+      "answer": "Proposed kernel createEngine C0 composition export without C1 server; public recovery/diff; explicit recipient-authorized C0 presentation with metadata default; one verification binder and unverified compound ablation.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-31",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-36",
+      "source": "docs/design/U3_web_app.md",
+      "original_group": "1. **X1/X3:** converge the finite \u00a73.2 public method/action/projection registry, receipt listing/horizon/definitive-absence fencing, generation metadata, verification jobs and experiment/data/trust wrappers; absent seams keep corresponding controls disabled.\n\n2. **X1/X3/X4:** qualify U4 REQ-DX-263/version table with F2's newer-minor/uninterpretable/major and malformed-known rules; test the whole exact AG-UI pipeline, segment mapping and loss reporting. No accepted-note rewrite by this worker.\n\n6. **E5/X1/X3:** define trace-to-dataset selected-copy/consent/lineage semantics before enabling capture. **X3/X4** confirm the current C2 hypotheses for wire experiment control and fork rather than accidentally promoting them through local web availability.\n\nNo new operator \u00a7Q ruling is required to adopt these safe gated defaults. Paid, install, browser-stress and custody actions remain outside this dispatch; their future plans do not constitute authorization.",
+      "answer": "Expanded finite registry, operation listing/horizon/fenced absence; current generation and wrappers; U3 later AG-UI loss/version semantics; trace-to-dataset copy; C2 wire controls retained.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-22",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-37",
+      "source": "docs/design/U4_server_api.md",
+      "original_group": "3. **L6 and X1 \u2014 principal-action vocabulary.** Extend S3's `heniochos/principal-action@1` with `run.start`, `run.observe`, `run.control`, `definition.read`, `definition.write`, `server.admin` (\u00a76.5).\n\n4. **X1 \u2014 additive fields and new kinds.** `ledger.run.created.origin`, `ledger.input.received.via`, `authority.approval.resolved.decider.session` (schema minors on R2- and S3-owned kinds), and the `server.session.*` and `server.notification.*` kinds (\u00a73.6).\n\n5. **L5 with X1 \u2014 store identity.** A `StoreId` (UUIDv7) minted when a ledger store is created and exposed by `LedgerReader`, so cursors can detect a different store; whether a tier move keeps it (U4 assumes it does not, so cursors from the old store resync with `store_changed`).\n\n13. **X1 \u2014 FND-U4-002.** Annotate P6 F12's WebSocket default (code at the same pin refuses an unauthenticated non-loopback bind, F2).",
+      "answer": "Principal actions and origin/via/session decider fields; server event families; StoreId restore/move rules; historical app-server WebSocket correction retained as source finding, not fresh external audit.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-22",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-38",
+      "source": "docs/design/U5_distribution.md",
+      "original_group": "1. **X1/X3:** converge distribution/trust public Engine operations, scoped local binding, durable receipt listing/fencing/horizon and exact schema placement with the accepted one-evaluator contract; no reference surface may ship a private fallback. Resolve routine supersession versus existing immutable run/resume bindings without allowing revoked code or inventing an S6 rollback exception.",
+      "answer": "Finite distribution/trust methods, local admission binding and receipt horizon; no duplicate evaluator; supersession versus revocation distinct.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-09",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-39",
+      "source": "docs/design/U6_docs_onboarding.md",
+      "original_group": "1. **X1/X3:** resolve the census's package aliases, optional satellite boundaries, public Engine additions and logical-facet placement against one registry/export map; preserve every unsupported/refusal state before a runnable page is generated.",
+      "answer": "Final qualified199/40/37/284 joins; web canonical/alias, optional satellites and independent facets; original128 and190 histories preserved; runtime/public gates open.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-26",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-40",
+      "source": "docs/design/U6r1_coverage_repair.md",
+      "original_group": "1. X1/X3: what exact public schema/export and package placement expose S4's separate Keystore, current operation/reconciliation streams and the other already accepted seams? Unavailable seams must fail affected examples until converged.",
+      "answer": "Separate keystore logical seam/types and surviving operation/control streams; no new package inferred; actual export/adoption remains X3/X4.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-26",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-41",
+      "source": "docs/design/U6r2_public_case_coverage.md",
+      "original_group": "1. X1/X3: what exact current public schema/export binds C0 replace/refresh, C1 edit receipts, browser observe/action mapping and selector-only credential filling while preserving the accepted semantics and current operation reconciliation?",
+      "answer": "Explicit proposed C0 ContextControl subset, C1 rewind/omit and complete receipt; four browser action map; candidate selector-fill schema with unsupported until actual admitted target.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-30",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-42",
+      "source": "docs/design/L2_python_interop.md",
+      "original_group": "1. **X1 with X3:** finalize the public schema for bridge operation/attempt/generation/hop mappings, reported-event projection, data-loss receipts and the post-terminal accounting/recovery stream; select canonical names without duplicating native charges/events (\u00a7\u00a73.3/4.3/6.4).",
+      "answer": "Exact bridge operation/attempt/generation/hop and reported source frames; no charge duplication; corruption/loss and post-terminal holds; environment wrapper delegates trust.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-23",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-43",
+      "source": "docs/design/L3_dependency_policy.md",
+      "original_group": "1. **X1/X3:** Ratify parser satellite placement, direct QuickJS backend, owned Tasks poller, conditional Cedar C1, MCP modern negotiation and the initial OTel 2.x exporter ADRs. Preserve dependency-free core and broker credential ownership.",
+      "answer": "Preserve dependency-free core; parser satellites/direct QuickJS/owned Tasks poller/conditional Cedar/modern MCP/OTel ADR candidates, X3 selects actual closure with X4 gates; no new adoption here.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-08",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-44",
+      "source": "docs/research/L4_licence_governance_naming.md",
+      "original_group": "1. **X1/X3:** converge \u00a74's trust-root/revocation freshness, exact signature bytes and separate waiver identities with S6's pure evaluator/L3 manifest; converge \u00a73 generator dialect/refusal contract. No accepted unit is assigned new work.",
+      "answer": "Two-argument evaluator plus fixed instant wrapper; held operational state; signed exact bytes and roots/revocation freshness/waivers separate; schema generation cannot confer runtime certification.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-08",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-45",
+      "source": "docs/design/L5_deployment_topologies.md",
+      "original_group": "1. **X1/X3:** choose the cross-custody content-identity contract in F6/\u00a74.3 (scope-key transfer with shared erasure domain or authenticated aliases with fresh target keys), and specify verification, erase fan-out and restore semantics; full-content migration remains blocked until it is fixture-verified.\n\n3. **X1/X3:** register StoreDescriptor/StoreId and deployment status facts; settle principal-caused trust stream and authoritative admission representation while preserving \u00a75.2's placement.\n\n5. **X1/L7:** clarify that offline mode permits only explicitly bound inference I/O while forbidding discovery/probe/catalogue traffic; complete the runtime\u00d7dialect live matrix with digests.",
+      "answer": "Candidate authenticated alias fresh-key copy versus same-key same-domain profile; exact origin/head verification; restore new StoreId/recovery hold; public operations/sweep/notifications; offline permits explicit bound inference only, no discovery/probe.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-12",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-46",
+      "source": "docs/design/L6_identity_auth.md",
+      "original_group": "1. **X1/X3:** converge tenant/StoreId-qualified public refs, principal action vocabulary, source/copy generation transactions and durable control/recovery stream schemas without rewriting existing event hashes; keep ordinary run credentials refused for every principal namespace.\n\n5. **X1/X3/X4:** converge frozen-scope live/suspended/parked cancellation, metadata-only closure capacity, idempotent custody receipts and cross-store copy reservation/provenance; do not claim quiescence from timeout.\n\n6. **X1/X3:** choose independently erasable first-write subkeys or an equivalently proved design before promising granular backup-wide erasure; shared-key ciphertext deletion alone supports only the bounded partial-redaction claim.",
+      "answer": "Qualified scope refs without hash rewrite; generation tuple and principal namespaces; freeze/copy reservation/quiescence with metadata closure; granular shared-key redaction explicitly partial; independent subkey choice X3/Q22.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-01",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    },
+    {
+      "question_group_id": "QG-47",
+      "source": "docs/design/L7_test_strategy_ci.md",
+      "original_group": "1. **X1/X3:** converge public schema/binder gates for C0 security slices, current-authority receipts, S7 presence/once/reviewer, W2 preReservation/atomic limits, inspection delegation/recipient export, restore/content identity and engine handoff/stop behavior. Tests refuse unsupported capabilities until these exist; no new operator policy question is required now.",
+      "answer": "All current binder/schema gates and unsupported refusals explicit; layered evidence and independent composition census; X4 retains every required execution observation.",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-ruling-26",
+      "additional_sections": "\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv",
+      "remaining_owner": "X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis"
+    }
+  ]
+}
