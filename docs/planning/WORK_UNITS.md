@@ -89,6 +89,7 @@
 | U6r1 | Repair documentation public-surface coverage and recipe identity | 3 | 7 | review | P | U1, U2, R5, E3 | — | — | done |
 | U6r2 | Complete documentation provider and context-edit coverage | 3 | 9 | review | P | K2, K3, T2, U1 | — | — | done |
 | X1r1 | Repair ontology resolution trace, approval issuance and release contracts | 4 | 10 | review | A | 48 units | — | — | in-progress |
+| X1r2 | Align approval schemas and repair ontology source joins | 4 | 10 | review | A | 48 units | — | — | open |
 
 ## A1 — Inventory inputs and atomize obligations
 
@@ -1975,3 +1976,43 @@
 - docs/design/S6_supply_chain_trust.md
 - docs/research/L4_licence_governance_naming.md
 - docs/design/U5_distribution.md
+
+## X1r2 — Align approval schemas and repair ontology source joins
+
+- **Stream / wave / level / kind / owner:** X / 4 / 10 / review / A
+- **Output:** `docs/design/X1r2_schema_source_consistency.md` · **REQ family:** `REQ-ARCH-n`
+- **Depends on:** A3, K1, K2, K3, K4, K5, K6, K7, R2, R3, R4, R5, R6, S2, S3, S4, S5, S6, S7, W1, W2, W3, W4, H1, H2, H3, T1, T2, T3, E2, E3, E4, E5, I1, I2, I3, U1, U2, U3, U4, U5, U6, L2, L3, L4, L5, L6, L7
+- **Required decisions:** —
+- **Outline obligations:** OL-004, OL-054
+
+**Questions**
+- How do public approval results, answer receipts, issuance, authorization use, dispatch events and authority commit groups express one once/run/standing contract under the selected A/B/C continuation?
+- Which corrected semantic source joins or regression arguments remain unsupported or contradictory, and what exact source-derived overlays repair them without altering frozen history?
+- What explicit schema revision, migration and refusal/loss rules preserve old records without reconstructing missing authority, and how are all accepted contracts and unexecuted evidence gates retained?
+
+**Deliverables**
+- Append-only repair note; complete approval type/event/transaction and migration overlays; source-join audit with exact finding/question corrections; corrected regression arguments and mirrors; full ancestor manifests; coordinator-only latest post-parent qualification rows and explicit ancestor acceptance order; read-only preservation and consistency checks
+
+**Acceptance**
+- Both frozen returns, their artifacts and manifest-covered WIP files stay byte-identical; retain both original 4 PASS / 0 PARTIAL / 5 FAIL verdicts and all earlier failure history
+- Scope-discriminated once issuance/use requires its actual immutable authorization and qualified issuance key without a fabricated persistent grant or carve; run/standing requires atomic grant/except revision, exact scope and current authority
+- Align approval.resolved, issuance.issued, authorization.use_refused, effects.effect.dispatched and related authority.decision.recorded/grant.issued with A/B/C; approval-backed and ordinary dispatch variants remain distinct, with atomic once consumption/marker evidence and immutable issued history
+- Choose an explicit new schema/feature revision; public results, event registry bodies, transitions and MR26 replacement agree; old history remains readable and missing winning-answer/issuance/consumption evidence cannot authorize dispatch or be fabricated by migration
+- Audit actual source support for all 341 finding, 78 observation and 47 question correction entries; repair unsupported joins and missing source-specific clauses, including QG-05 type ownership and FND-K4-021 provider compaction handling; retain every unfinished downstream owner
+- Read and reconcile all 32 regression arguments and their mirrors with exact preserved rulings; XR-30 uses navigate/observe/extract/act, with no implicit click/type aliases or selector credential authority
+- Preserve all immutable claims, parent qualification prefixes, status/required-evidence fields, 32 requirements, 550 event identities, 1554 qualified value records, migration history, 314 responsibility rows, 199 public identities, 37 cases and 284 mappings; any added overlay is separately counted and sourced
+- Keep verification/release, identity, effects, accounting, custody and bounded closures intact; only the two previously supported bounded closures are eligible, no runtime/public/architecture evidence is inferred
+- Fresh independent nine-group review checks all five failed groups and passing-contract regressions; exact manifests, contract/citation/CSV/landing/hygiene checks pass; ordinary proposals contain only repair-owned rows and ancestor corrections are separate coordinator-only artifacts
+
+**Starting sources**
+- docs/design/X1r1_convergence_repair.md
+- docs/design/X1r1_artifacts/final-manifest.json
+- docs/planning/reviews/2026-11-02_X1r1_acceptance_consistency_failure.md
+- docs/design/X1_ontology_convergence.md
+- docs/design/X1_artifacts/final-manifest.json
+- docs/design/S3_authority_capabilities.md
+- docs/design/S7_approvals_policy.md
+- docs/design/R3_effect_transaction_model.md
+- docs/design/U1_sdk_packages.md
+- docs/design/K2_context_compaction.md
+- docs/design/U6r2_public_case_coverage.md

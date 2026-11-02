@@ -1,0 +1,261 @@
+[
+  {
+    "source_identity": "authority.approval.resolved.decider.session",
+    "disposition": "payload-path",
+    "mapping": "field path under its registered event, not another event kind",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "compose.plan.bound.bindings",
+    "disposition": "payload-path",
+    "mapping": "field path under its registered event, not another event kind",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "effects.effect.compensated",
+    "disposition": "legacy-shorthand",
+    "mapping": "compensation is a new governed effect linked by effects.effect.resolved; not silent rollback",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "effects.effect.decided",
+    "disposition": "legacy-shorthand",
+    "mapping": "authority.decision.recorded is sole decision fact; link it from effect",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "effects.effect.settled.spill",
+    "disposition": "payload-path",
+    "mapping": "field path under its registered event, not another event kind",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "effects.effect.unknown",
+    "disposition": "legacy-shorthand",
+    "mapping": "effects.effect.settled with unknown outcome; never a second settle",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "evals.case.bound",
+    "disposition": "legacy-shorthand",
+    "mapping": "qualified case revision in trial/subject correlate and evals.environment.bound; retain legacy origin, no new duplicate binding event",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "experiments.trial.ended",
+    "disposition": "legacy-shorthand",
+    "mapping": "linked subject/scoring terminals and E2 block settlement; no fabricated scoring completion",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "experiments.trial.started",
+    "disposition": "legacy-shorthand",
+    "mapping": "E2 block dispatch plus linked subject header; trial start is derived, not a second authoritative lifecycle",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "improve.standing.issue",
+    "disposition": "principal-action",
+    "mapping": "method/action; event improve.standing.issued",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "improve.standing.revoke",
+    "disposition": "principal-action",
+    "mapping": "method/action; event improve.standing.revoked",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "kernel.directive.issued",
+    "disposition": "rejected-event",
+    "mapping": "directive rides exactly one executing event; R2 §8.2",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "kernel.participant.switched",
+    "disposition": "legacy-alias",
+    "mapping": "kernel.persona.switched only when participant binding is unchanged; otherwise new admitted run",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "ledger.artifact.stored",
+    "disposition": "rejected-event",
+    "mapping": "owning event references artifact; R2 §8.1",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "ledger.erasure.applied.fanout",
+    "disposition": "payload-path",
+    "mapping": "field path under its registered event, not another event kind",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "ledger.input.received.via",
+    "disposition": "payload-path",
+    "mapping": "field path under its registered event, not another event kind",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "ledger.input.received.via.revision",
+    "disposition": "payload-path",
+    "mapping": "field path under its registered event, not another event kind",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "ledger.position.sealed",
+    "disposition": "rejected-event",
+    "mapping": "CAS allocates committed position; no abandoned sequence slot; R2 §8.1",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "ledger.run.created.origin",
+    "disposition": "payload-path",
+    "mapping": "field path under its registered event, not another event kind",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "ledger.run.created.origin.protocol",
+    "disposition": "payload-path",
+    "mapping": "field path under its registered event, not another event kind",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "ledger.run.created.parent",
+    "disposition": "payload-path",
+    "mapping": "field path under its registered event, not another event kind",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "ledger.run.ended",
+    "disposition": "unregistered-display-term",
+    "mapping": "terminal family completed/failed/cancelled/budget_exhausted/refused; not a wire kind",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "ledger.run.forked",
+    "disposition": "legacy-shorthand",
+    "mapping": "fork binding belongs on new ledger.run.created; R4 §4.9",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "ledger.run.resumed.code.report",
+    "disposition": "payload-path",
+    "mapping": "field path under its registered event, not another event kind",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "model.call.completed.stop",
+    "disposition": "payload-path",
+    "mapping": "field path under its registered event, not another event kind",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "model.call.requested.assembly",
+    "disposition": "payload-path",
+    "mapping": "field path under its registered event, not another event kind",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "model.call.requested.endpoint",
+    "disposition": "payload-path",
+    "mapping": "field path under its registered event, not another event kind",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "model.call.requested.params",
+    "disposition": "payload-path",
+    "mapping": "field path under its registered event, not another event kind",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "model.call.requested.request.digest",
+    "disposition": "payload-path",
+    "mapping": "field path under its registered event, not another event kind",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "server.session.opened.negotiated",
+    "disposition": "payload-path",
+    "mapping": "field path under its registered event, not another event kind",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "subagents.child.bound.limits",
+    "disposition": "payload-path",
+    "mapping": "field path under its registered event, not another event kind",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "subagents.child.bound.placement",
+    "disposition": "payload-path",
+    "mapping": "field path under its registered event, not another event kind",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "trace.export.recorded.by",
+    "disposition": "payload-path",
+    "mapping": "field path under its registered event, not another event kind",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "workflows.inputs.answer",
+    "disposition": "public-method",
+    "mapping": "domain input answer operation; event is workflows.input.answered",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "workflows.node.completed",
+    "disposition": "legacy-shorthand",
+    "mapping": "observed versus adopted remain separate; legacy display may project only exact proved stage",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "workflows.node.started",
+    "disposition": "legacy-shorthand",
+    "mapping": "workflows.node.planned plus actual effect/child start; do not fabricate start from plan",
+    "source": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+    "qualification": "Original explicit migration retained; source-qualified declaration and repair migration take precedence only for a named conflict."
+  },
+  {
+    "source_identity": "sandbox.exec.started; sandbox.exec.completed",
+    "disposition": "historical-projection-only",
+    "mapping": "R1:705 proposal is retained as compatibility view over exact R3 dispatch/settle; S2:552 forbids extra native per-exec durable events.",
+    "source": "docs/research/R1_ledger_prior_art.md:705; docs/design/S2_remote_sandbox_manifest.md:538-552",
+    "qualification": "No extra committed sequence, charge or dispatch proof."
+  }
+]

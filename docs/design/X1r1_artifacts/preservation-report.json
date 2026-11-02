@@ -1,0 +1,133 @@
+{
+  "recorded_at": "2026-11-02T05:19:21Z",
+  "scope": "read-only mechanical preservation and consistency; does not establish semantic correctness, implementation, observation or acceptance",
+  "checks": [
+    {
+      "check": "frozen-parent37",
+      "result": "PASS",
+      "detail": {
+        "files": 37,
+        "mismatch": []
+      }
+    },
+    {
+      "check": "original-semantic-inputs",
+      "result": "PASS",
+      "detail": {
+        "findings": 341,
+        "observations": 78,
+        "questions": 47
+      }
+    },
+    {
+      "check": "post-parent345-prefixes-and-invariants",
+      "result": "PASS",
+      "detail": []
+    },
+    {
+      "check": "post-parent78-obligation-invariants",
+      "result": "PASS",
+      "detail": []
+    },
+    {
+      "check": "bounded-closures-only",
+      "result": "PASS",
+      "detail": {
+        "active_findings": 340,
+        "open_observations": 77
+      }
+    },
+    {
+      "check": "466-unique-resolution-anchors",
+      "result": "PASS",
+      "detail": "341+78+47"
+    },
+    {
+      "check": "all-source-live-coowners-retained",
+      "result": "PASS",
+      "detail": []
+    },
+    {
+      "check": "444-original-event-rows-preserved",
+      "result": "PASS",
+      "detail": {
+        "total": 550,
+        "historical": 444,
+        "restored_active": 97,
+        "deferred": 1,
+        "repair": 8
+      }
+    },
+    {
+      "check": "every-event-specific-contract",
+      "result": "PASS",
+      "detail": {
+        "overlays": "explicit source stages; codegen/runtime remains unverified"
+      }
+    },
+    {
+      "check": "193-values36-migrations-preserved",
+      "result": "PASS",
+      "detail": "exact row equality"
+    },
+    {
+      "check": "complete-value-index",
+      "result": "PASS",
+      "detail": {
+        "rows": 1554,
+        "unique": 1554
+      }
+    },
+    {
+      "check": "72-source-census",
+      "result": "PASS",
+      "detail": "source-specific include/migrate/exclude rationale; counts not semantic proof"
+    },
+    {
+      "check": "314-crosswalk-originals",
+      "result": "PASS",
+      "detail": "294 originals+20 overlays; exact source rows retained"
+    },
+    {
+      "check": "32-rulings-and-REQs",
+      "result": "PASS",
+      "detail": "all32 exact original rows and requirement identities"
+    },
+    {
+      "check": "public-coverage",
+      "result": "PASS",
+      "detail": {
+        "public-surface-joins.csv": 199,
+        "public-case-joins.csv": 37,
+        "responsibility-joins.csv": 284
+      }
+    },
+    {
+      "check": "no-new-REQ",
+      "result": "PASS",
+      "detail": "allocation300–399 unused"
+    },
+    {
+      "check": "required-unique-closings",
+      "result": "PASS",
+      "detail": []
+    },
+    {
+      "check": "72-frozen-source-hashes",
+      "result": "PASS",
+      "detail": []
+    },
+    {
+      "check": "register-headers",
+      "result": "PASS",
+      "detail": "exact shared register headers"
+    },
+    {
+      "check": "native-inference-counted-once",
+      "result": "PASS",
+      "detail": "worker+2helpers+preliminary schema reviewer; final reviewer separate"
+    }
+  ],
+  "pass": 20,
+  "fail": 0
+}
