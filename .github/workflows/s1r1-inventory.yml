@@ -1,0 +1,57 @@
+# PHASE 1 PREPARED FOR REVIEW: inventory only. Push/run needs operator approval.
+# Review source commit C and workflow-only commit W separately; checkout binds C.
+name: S1r1 provider inventory only
+on:
+  push:
+    branches: [codex/spike-s1r1-inventory]
+permissions:
+  contents: read
+concurrency:
+  group: s1r1-inventory-once
+  cancel-in-progress: false
+jobs:
+  inventory:
+    if: github.event.created && !github.event.deleted && github.run_attempt == 1 && github.ref == 'refs/heads/codex/spike-s1r1-inventory'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      S1R1_SCOPE: inventory-approved
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: reviewed_source
+        with:
+          ref: be5caae64037bbefdda68ce3fc298c7a1d927502
+          persist-credentials: false
+          fetch-depth: 1
+          fetch-tags: false
+          submodules: false
+          lfs: false
+          set-safe-directory: false
+          show-progress: false
+      - name: Fixed inventory only
+        shell: /bin/bash --noprofile --norc -euo pipefail {0}
+        env:
+          BASH_ENV: /dev/null
+          S1R1_CHECKED_OUT_SHA: ${{ steps.reviewed_source.outputs.commit }}
+        run: |
+          test "$S1R1_SCOPE" = inventory-approved
+          # STOP-PAID is a local coordinator veto checked immediately before push.
+          # A gitignored file is not a remote revocation mechanism.
+          exec /usr/bin/env -i PATH=/usr/bin:/bin LANG=C LC_ALL=C \
+            S1R1_SCOPE=inventory-approved S1R1_BRANCH="$GITHUB_REF" \
+            S1R1_IMAGE_VERSION="$ImageVersion" S1R1_IMAGE_OS="$ImageOS" \
+            S1R1_RUN_ID="$GITHUB_RUN_ID" S1R1_RUN_ATTEMPT="$GITHUB_RUN_ATTEMPT" \
+            S1R1_COMMIT="$GITHUB_SHA" S1R1_SOURCE_COMMIT=be5caae64037bbefdda68ce3fc298c7a1d927502 \
+            S1R1_CHECKED_OUT_SHA="$S1R1_CHECKED_OUT_SHA" \
+            /usr/bin/python3 -I -S -B spikes/S1r1-linux-enforcement/inventory.py
+      - name: Retain inventory only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: s1r1-inventory-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: spikes/S1r1-linux-enforcement/out/inventory*.json
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn
+          overwrite: false
+          include-hidden-files: false
