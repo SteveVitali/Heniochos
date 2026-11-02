@@ -92,6 +92,7 @@
 | X1r2 | Align approval schemas and repair ontology source joins | 4 | 10 | review | A | 48 units | — | — | in-progress |
 | X1r3 | Repair persistent approval bindings and caller decision event variants | 4 | 10 | review | A | 48 units | — | — | in-progress |
 | X1r4 | Repair finite approval witnesses against retained source records | 4 | 10 | review | A | 48 units | — | — | in-progress |
+| X1r5 | Repair source identifier domains in finite approval witnesses | 4 | 10 | review | A | 48 units | — | — | in-progress |
 
 ## A1 — Inventory inputs and atomize obligations
 
@@ -2097,3 +2098,43 @@
 - docs/design/S3_authority_capabilities.md
 - docs/design/S7_approvals_policy.md
 - docs/design/L6_identity_auth.md
+
+## X1r5 — Repair source identifier domains in finite approval witnesses
+
+- **Stream / wave / level / kind / owner:** X / 4 / 10 / review / A
+- **Output:** `docs/design/X1r5_identifier_domain_conformance.md` · **REQ family:** `REQ-ARCH-n`
+- **Depends on:** A3, K1, K2, K3, K4, K5, K6, K7, R2, R3, R4, R5, R6, S2, S3, S4, S5, S6, S7, W1, W2, W3, W4, H1, H2, H3, T1, T2, T3, E2, E3, E4, E5, I1, I2, I3, U1, U2, U3, U4, U5, U6, L2, L3, L4, L5, L6, L7
+- **Required decisions:** —
+- **Outline obligations:** OL-004, OL-054
+
+**Questions**
+- Which concrete scalar domains are inherited through the source types instantiated by the finite witnesses, and how are source RunId UUIDv7 constraints preserved under every qualified reference and source Grant.holder?
+- How does a complete explicit constructor expansion map readable fixture labels to source-valid values while preserving every immutable identity, content/request commitment, positive baseline and negative mutation?
+- How are the passing v4 contract, all frozen predecessors, failed verdicts, qualified histories and downstream evidence gates retained without a gratuitous schema revision or runtime claim?
+
+**Deliverables**
+- Append-only narrow identifier-domain repair note; actual transitive declared-scalar domain inventory and source anchors; source-conforming constructor expansions and derived witnesses/projections/commitments; independently checked positive/negative maps; one fresh read-only domain-conformance peer; all five ancestor manifests and coordinator-only latest437qualification rows with precise changed/unchanged index
+
+**Acceptance**
+- All433frozen ancestor paths including WIP and five manifests remain byte-identical; retain original4/0/5, first4/0/5, second6/0/3, third7/0/2 and fourth7/0/2 initial verdicts; no ancestor proposals merge before qualified acceptance
+- Keep the exact frozen v4 canonical contract and its ten event overlays/two value refinements/MR26r4 controlling; correcting finite illustrative identifiers does not authorize normative redesign or a v5 contract
+- Inventory every concrete scalar domain actually instantiated, following source aliases and retained encodings through effective source ownership. In particular R2:371 RunId is canonical lowercase UUIDv7, S3:601 Grant.holder is RunId, and X1:94 preserves existing runId encoding; labels are permitted only as explicit fixture notation with total source-valid expansion
+- Every positive expanded graph and retained-source projection has source-valid identifier values and exact scope/holder/reference joins. Recompute all affected captured-content and request commitments, immutable repeated bodies, grouping/current snapshot facts and aliases; preserve current-origin separation and the distinct standing receiving holder
+- Every negative derives from an actually valid expanded positive baseline; bind exact complete mutation sets and disclose compound failures. Preserve all47case identities and the original finite coverage limits; no broad new execution claim or needless case expansion. Include a bounded explicit invalid-RunId rejection case if needed to establish the formerly omitted domain check; any additional case is separately counted and does not imply runtime proof.
+- Fresh read-only source-domain peer independently follows actual source aliases/formats and every affected graph, not only a new regex or the worker checker. Preserve ordinary caller/current authority/S7 previsibility/generation/chronology/import bounds and all successful v4 guarantees
+- Provide latest345parent findings,78observations,5first-repair,3second-repair,3third-repair and3fourth-repair findings; all immutable fields/statuses and complete history prefixes remain. Only actual coverage/domain qualifications append; unchanged rows remain exact; ordinary proposals are repair-owned only
+- Preserve original32requirements,550event identities,1556effective qualified value records and all migration/public/responsibility counts, all37unexecuted crash expectations, two previously eligible bounded closure scopes and every unfinished co-owner duty; no new runtime/public/ratification/Linux-workflow authority
+- Final fresh independent nine-group acceptance checks actual failed source-domain claims and bounded passing regressions; exact own/ancestor/source hashes, mirrors, citation/CSV/landing/hygiene pass. Accept final repair before qualified fourth/third/second/first/original history
+
+**Starting sources**
+- docs/design/X1r4_witness_source_conformance.md
+- docs/design/X1r4_artifacts/final-manifest.json
+- docs/planning/reviews/2026-11-02_X1r4_acceptance_identifier_failure.md
+- docs/design/X1r4_artifacts/approval-contract.md
+- docs/design/X1r4_artifacts/source-record-inventory.json
+- docs/design/X1r4_artifacts/fixture-constructor-expansion.json
+- docs/design/X1r4_artifacts/expanded-witnesses.json
+- docs/design/X1r4_artifacts/source-body-projections.json
+- docs/design/R2_ledger_design.md
+- docs/design/S3_authority_capabilities.md
+- docs/design/X1_ontology_convergence.md
