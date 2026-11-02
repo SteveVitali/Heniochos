@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-01T23:09:49Z
+updatedAt:       2026-11-02T00:06:47Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design work continues toward architecture convergence. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -583,3 +583,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-01T23:09:16Z — launched **S1r1** as fresh native sub-agent 01a1995f-b2b1-71e2-b2ab-799273ffcddc; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
 
 - 2026-11-01T23:09:49Z — recorded two earlier fresh read-only preparation helpers under **S1r1** as unmeasured native inference, distinct from zero runner/provider execution. Prior-probe and supply metadata maps remain navigation requiring independent source reads; no workflow push or runner execution is authorized.
+
+- 2026-11-02T00:06:47Z — verified **U6** and **S1r1** continuity after further sparse-activity/wall-clock gaps beginning around23:10Z. The documentation turn was deliberately interrupted and resumed in the same native context after no health response; both workers then confirmed retained source context and no pending tool/process. Latest turn metadata remains gpt-6-astra xhigh, full access, approval never; no duplicate worker or abandoned unit. Cause is undiagnosed and no active duration is inferred from the gaps. Incremental writing continues; STOP-PAID and the specific workflow-push operator gate remain in force.
