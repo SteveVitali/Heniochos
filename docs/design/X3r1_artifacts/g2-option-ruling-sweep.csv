@@ -1,0 +1,727 @@
+item,option,source,option_status,ruling,ruling_lines_read,verdict,reason
+Q22-1,Q22-1A,parent,"offered, conditions written in",Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-1,Q22-1A,parent,"offered, conditions written in",Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1A,parent,"offered, conditions written in",Q-19,DECISIONS:87–89,ok,C0 real local sandbox on macOS (Linux once runner evidence and X4 confirm); Windows refuses at C0 with a typed reason
+Q22-1,Q22-1A,parent,"offered, conditions written in",Q-20,DECISIONS:95–97,ok,"helpers are separate executables behind the sandbox exec boundary, shipped as satellites; the sandbox part stays standalone"
+Q22-1,Q22-1A,parent,"offered, conditions written in",G1-1,"DECISIONS:106, 113",ok,helper-bearing parts keep their own kit and smallest adopter
+Q22-1,Q22-1A,parent,"offered, conditions written in",G1-2,"DECISIONS:107, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1A,parent,"offered, conditions written in",G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1A,parent,"offered, conditions written in",G1-4,"DECISIONS:109, 113",ok,the Windows helper lets C1 participants run sandboxed on Windows
+Q22-1,Q22-1A,parent,"offered, conditions written in",G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1A,parent,"offered, conditions written in",G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1A,parent,"offered, conditions written in",Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1A,parent,"offered, conditions written in",Q-41,DECISIONS:373–375,ok,fail-closed where no helper exists
+Q22-1,Q22-1A,parent,"offered, conditions written in",Q-42,DECISIONS:380–383,ok,provides the native helper that the C1 Windows enforcement deliverable needs
+Q22-1,Q22-1A,parent,"offered, conditions written in",Q-43,DECISIONS:389–391,ok,macOS backend unchanged
+Q22-1,Q22-1A,parent,"offered, conditions written in",Q-44,DECISIONS:397–399,cond,Linux enforcement from Node is unmeasured: recommendation conditional on the runner-only completion and X4; otherwise a Linux helper ADR
+Q22-1,Q22-1A,parent,"offered, conditions written in",Q-46,DECISIONS:412–414,cond,compatible only while no core part loads native code in-process: helpers are reached through node:child_process
+Q22-1,Q22-1A,parent,"offered, conditions written in",Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",cond,"helper crates, toolchains and node-pty enter only under the floor or a reviewed security exception"
+Q22-1,Q22-1A,parent,"offered, conditions written in",Q-48,DECISIONS:428–430,na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1A,parent,"offered, conditions written in",Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1A,parent,"offered, conditions written in",Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1A,parent,"offered, conditions written in",Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1A,parent,"offered, conditions written in",AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1B(parent),parent,withdrawn,Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-1,Q22-1B(parent),parent,withdrawn,Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1B(parent),parent,withdrawn,Q-19,DECISIONS:87–89,na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1B(parent),parent,withdrawn,Q-20,DECISIONS:95–97,na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1B(parent),parent,withdrawn,G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1B(parent),parent,withdrawn,G1-2,"DECISIONS:107, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1B(parent),parent,withdrawn,G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1B(parent),parent,withdrawn,G1-4,"DECISIONS:109, 113",cond,consistent only because refusal is fail-closed; Windows hosting would stay unavailable indefinitely
+Q22-1,Q22-1B(parent),parent,withdrawn,G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1B(parent),parent,withdrawn,G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1B(parent),parent,withdrawn,Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1B(parent),parent,withdrawn,Q-41,DECISIONS:373–375,ok,Windows refusal is fail-closed
+Q22-1,Q22-1B(parent),parent,withdrawn,Q-42,DECISIONS:380–383,X,"with no native helper, REQ-SEC-111 (full Windows enforcement, a C1 deliverable) cannot be delivered; Q-42's question records that Windows enforcement needs a native helper"
+Q22-1,Q22-1B(parent),parent,withdrawn,Q-43,DECISIONS:389–391,ok,macOS backend unchanged
+Q22-1,Q22-1B(parent),parent,withdrawn,Q-44,DECISIONS:397–399,cond,same Linux condition as A
+Q22-1,Q22-1B(parent),parent,withdrawn,Q-46,DECISIONS:412–414,ok,no native code
+Q22-1,Q22-1B(parent),parent,withdrawn,Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1B(parent),parent,withdrawn,Q-48,DECISIONS:428–430,na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1B(parent),parent,withdrawn,Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1B(parent),parent,withdrawn,Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1B(parent),parent,withdrawn,Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1B(parent),parent,withdrawn,AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1C,parent,"offered, conditions written in",Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-1,Q22-1C,parent,"offered, conditions written in",Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1C,parent,"offered, conditions written in",Q-19,DECISIONS:87–89,ok,C0 sandbox through the service
+Q22-1,Q22-1C,parent,"offered, conditions written in",Q-20,DECISIONS:95–97,cond,every standalone sandbox or egress adopter must install and run the native service
+Q22-1,Q22-1C,parent,"offered, conditions written in",G1-1,"DECISIONS:106, 113",cond,the standalone-adoption kit must cover installing the service
+Q22-1,Q22-1C,parent,"offered, conditions written in",G1-2,"DECISIONS:107, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1C,parent,"offered, conditions written in",G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1C,parent,"offered, conditions written in",G1-4,"DECISIONS:109, 113",ok,service hosts Windows enforcement at C1
+Q22-1,Q22-1C,parent,"offered, conditions written in",G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1C,parent,"offered, conditions written in",G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1C,parent,"offered, conditions written in",Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1C,parent,"offered, conditions written in",Q-41,DECISIONS:373–375,cond,"service absent or unhealthy means typed refusal, never an unsandboxed run"
+Q22-1,Q22-1C,parent,"offered, conditions written in",Q-42,DECISIONS:380–383,ok,the service carries the Windows helper role at C1
+Q22-1,Q22-1C,parent,"offered, conditions written in",Q-43,DECISIONS:389–391,cond,the macOS backend inside the service still uses /usr/bin/sandbox-exec at its fixed path
+Q22-1,Q22-1C,parent,"offered, conditions written in",Q-44,DECISIONS:397–399,cond,same Linux condition as A
+Q22-1,Q22-1C,parent,"offered, conditions written in",Q-46,DECISIONS:412–414,cond,the native service is not a core part; core parts stay node:-only and reach it over a versioned protocol (a Rust or Go core stays excluded)
+Q22-1,Q22-1C,parent,"offered, conditions written in",Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",cond,service artifacts and crates under the floor
+Q22-1,Q22-1C,parent,"offered, conditions written in",Q-48,DECISIONS:428–430,na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1C,parent,"offered, conditions written in",Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1C,parent,"offered, conditions written in",Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1C,parent,"offered, conditions written in",Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-1,Q22-1C,parent,"offered, conditions written in",AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2A,parent,offered,Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-2,Q22-2A,parent,offered,Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2A,parent,offered,Q-19,DECISIONS:87–89,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2A,parent,offered,Q-20,DECISIONS:95–97,ok,parts independently adoptable
+Q22-2,Q22-2A,parent,offered,G1-1,"DECISIONS:106, 113",ok,smallest-adopter closures stay small
+Q22-2,Q22-2A,parent,offered,G1-2,"DECISIONS:107, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2A,parent,offered,G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2A,parent,offered,G1-4,"DECISIONS:109, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2A,parent,offered,G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2A,parent,offered,G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2A,parent,offered,Q-35,DECISIONS:319–324,ok,copying obligations unchanged
+Q22-2,Q22-2A,parent,offered,Q-41,DECISIONS:373–375,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2A,parent,offered,Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2A,parent,offered,Q-43,DECISIONS:389–391,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2A,parent,offered,Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2A,parent,offered,Q-46,DECISIONS:412–414,ok,"core packages free of third-party runtime dependencies except contracts' TypeBox (pure ESM, no dependencies; U1:110, U1:405)"
+Q22-2,Q22-2A,parent,offered,Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",ok,the floor applies to every artifact including satellites
+Q22-2,Q22-2A,parent,offered,Q-48,DECISIONS:428–430,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2A,parent,offered,Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2A,parent,offered,Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2A,parent,offered,Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2A,parent,offered,AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2B,parent,"offered, conditions written in",Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-2,Q22-2B,parent,"offered, conditions written in",Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2B,parent,"offered, conditions written in",Q-19,DECISIONS:87–89,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2B,parent,"offered, conditions written in",Q-20,DECISIONS:95–97,ok,standalone holds; adopter closures grow
+Q22-2,Q22-2B,parent,"offered, conditions written in",G1-1,"DECISIONS:106, 113",ok,kits still per part
+Q22-2,Q22-2B,parent,"offered, conditions written in",G1-2,"DECISIONS:107, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2B,parent,"offered, conditions written in",G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2B,parent,"offered, conditions written in",G1-4,"DECISIONS:109, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2B,parent,"offered, conditions written in",G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2B,parent,"offered, conditions written in",G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2B,parent,"offered, conditions written in",Q-35,DECISIONS:319–324,ok,unchanged
+Q22-2,Q22-2B,parent,"offered, conditions written in",Q-41,DECISIONS:373–375,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2B,parent,"offered, conditions written in",Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2B,parent,"offered, conditions written in",Q-43,DECISIONS:389–391,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2B,parent,"offered, conditions written in",Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2B,parent,"offered, conditions written in",Q-46,DECISIONS:412–414,cond,"each added core dependency must itself use only node: APIs and standard globals, with no in-process native addon"
+Q22-2,Q22-2B,parent,"offered, conditions written in",Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",ok,same floor
+Q22-2,Q22-2B,parent,"offered, conditions written in",Q-48,DECISIONS:428–430,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2B,parent,"offered, conditions written in",Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2B,parent,"offered, conditions written in",Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2B,parent,"offered, conditions written in",Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2B,parent,"offered, conditions written in",AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2C,parent,"offered, conditions written in",Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-2,Q22-2C,parent,"offered, conditions written in",Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2C,parent,"offered, conditions written in",Q-19,DECISIONS:87–89,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2C,parent,"offered, conditions written in",Q-20,DECISIONS:95–97,ok,unchanged
+Q22-2,Q22-2C,parent,"offered, conditions written in",G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2C,parent,"offered, conditions written in",G1-2,"DECISIONS:107, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2C,parent,"offered, conditions written in",G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2C,parent,"offered, conditions written in",G1-4,"DECISIONS:109, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2C,parent,"offered, conditions written in",G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2C,parent,"offered, conditions written in",G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2C,parent,"offered, conditions written in",Q-35,DECISIONS:319–324,cond,"vendored OSI code carries its licence's obligations; copyleft code against the Apache-2.0 hypothesis needs review (Q-35 interpretation, :322)"
+Q22-2,Q22-2C,parent,"offered, conditions written in",Q-41,DECISIONS:373–375,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2C,parent,"offered, conditions written in",Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2C,parent,"offered, conditions written in",Q-43,DECISIONS:389–391,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2C,parent,"offered, conditions written in",Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2C,parent,"offered, conditions written in",Q-46,DECISIONS:412–414,cond,vendored code inside a core part is held to node:-only APIs as in B
+Q22-2,Q22-2C,parent,"offered, conditions written in",Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",cond,vendored snapshots must themselves clear the floor or a recorded security review; vendoring may not bypass the floor
+Q22-2,Q22-2C,parent,"offered, conditions written in",Q-48,DECISIONS:428–430,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2C,parent,"offered, conditions written in",Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2C,parent,"offered, conditions written in",Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2C,parent,"offered, conditions written in",Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-2,Q22-2C,parent,"offered, conditions written in",AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3A,parent,"offered, conditions written in",Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-3,Q22-3A,parent,"offered, conditions written in",Q-17,DECISIONS:58–63,ok,BSL/SSPL servers only operator-run; the program opens no account
+Q22-3,Q22-3A,parent,"offered, conditions written in",Q-19,DECISIONS:87–89,ok,durable-engine adapters stay specified at C2/C3 (meta-plan:151)
+Q22-3,Q22-3A,parent,"offered, conditions written in",Q-20,DECISIONS:95–97,ok,ledger and durable effects standalone
+Q22-3,Q22-3A,parent,"offered, conditions written in",G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3A,parent,"offered, conditions written in",G1-2,"DECISIONS:107, 113",ok,the ledger is the one record
+Q22-3,Q22-3A,parent,"offered, conditions written in",G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3A,parent,"offered, conditions written in",G1-4,"DECISIONS:109, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3A,parent,"offered, conditions written in",G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3A,parent,"offered, conditions written in",G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3A,parent,"offered, conditions written in",Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3A,parent,"offered, conditions written in",Q-41,DECISIONS:373–375,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3A,parent,"offered, conditions written in",Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3A,parent,"offered, conditions written in",Q-43,DECISIONS:389–391,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3A,parent,"offered, conditions written in",Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3A,parent,"offered, conditions written in",Q-46,DECISIONS:412–414,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3A,parent,"offered, conditions written in",Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",cond,engine SDKs exact-pinned under the floor
+Q22-3,Q22-3A,parent,"offered, conditions written in",Q-48,DECISIONS:428–430,ok,"engine payloads carry ids, positions, digests and wait descriptors only"
+Q22-3,Q22-3A,parent,"offered, conditions written in",Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3A,parent,"offered, conditions written in",Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3A,parent,"offered, conditions written in",Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3A,parent,"offered, conditions written in",AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3B(parent),parent,withdrawn,Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-3,Q22-3B(parent),parent,withdrawn,Q-17,DECISIONS:58–63,cond,an engine service account would need operator approval
+Q22-3,Q22-3B(parent),parent,withdrawn,Q-19,DECISIONS:87–89,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3B(parent),parent,withdrawn,Q-20,DECISIONS:95–97,cond,"Q-20's standalone means adoptable without the kernel and other parts, not free of a third-party engine; under this option durable effects from C1 would still need the engine (disclosed)"
+Q22-3,Q22-3B(parent),parent,withdrawn,G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3B(parent),parent,withdrawn,G1-2,"DECISIONS:107, 113",X,an engine journal becomes the run record with the ledger as a projection: not one Heniochos record (accepted R6:666 and R2:363 rejected the same shape)
+Q22-3,Q22-3B(parent),parent,withdrawn,G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3B(parent),parent,withdrawn,G1-4,"DECISIONS:109, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3B(parent),parent,withdrawn,G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3B(parent),parent,withdrawn,G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3B(parent),parent,withdrawn,Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3B(parent),parent,withdrawn,Q-41,DECISIONS:373–375,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3B(parent),parent,withdrawn,Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3B(parent),parent,withdrawn,Q-43,DECISIONS:389–391,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3B(parent),parent,withdrawn,Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3B(parent),parent,withdrawn,Q-46,DECISIONS:412–414,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3B(parent),parent,withdrawn,Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",cond,engine SDK under the floor
+Q22-3,Q22-3B(parent),parent,withdrawn,Q-48,DECISIONS:428–430,cond,the engine journal would hold run state; captured content must stay out of it or be encrypted from first write
+Q22-3,Q22-3B(parent),parent,withdrawn,Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3B(parent),parent,withdrawn,Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3B(parent),parent,withdrawn,Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3B(parent),parent,withdrawn,AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3C,parent,"offered, conditions written in",Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-3,Q22-3C,parent,"offered, conditions written in",Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3C,parent,"offered, conditions written in",Q-19,DECISIONS:87–89,cond,"narrows the whole-vision scope: removes catalogue row 36 (durable-engine adapters, C2; meta-plan:151), a target and tier hypothesis (meta-plan:109), and Q-8's working hypothesis 'engine adapters as extensions' (DECISIONS:36); disclosed in the option text"
+Q22-3,Q22-3C,parent,"offered, conditions written in",Q-20,DECISIONS:95–97,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3C,parent,"offered, conditions written in",G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3C,parent,"offered, conditions written in",G1-2,"DECISIONS:107, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3C,parent,"offered, conditions written in",G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3C,parent,"offered, conditions written in",G1-4,"DECISIONS:109, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3C,parent,"offered, conditions written in",G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3C,parent,"offered, conditions written in",G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3C,parent,"offered, conditions written in",Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3C,parent,"offered, conditions written in",Q-41,DECISIONS:373–375,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3C,parent,"offered, conditions written in",Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3C,parent,"offered, conditions written in",Q-43,DECISIONS:389–391,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3C,parent,"offered, conditions written in",Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3C,parent,"offered, conditions written in",Q-46,DECISIONS:412–414,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3C,parent,"offered, conditions written in",Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3C,parent,"offered, conditions written in",Q-48,DECISIONS:428–430,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3C,parent,"offered, conditions written in",Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3C,parent,"offered, conditions written in",Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3C,parent,"offered, conditions written in",Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3C,parent,"offered, conditions written in",AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3D,X3r1,new (X3r1),Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-3,Q22-3D,X3r1,new (X3r1),Q-17,DECISIONS:58–63,cond,the program opens no engine account; servers only operator-run
+Q22-3,Q22-3D,X3r1,new (X3r1),Q-19,DECISIONS:87–89,ok,adapters specified
+Q22-3,Q22-3D,X3r1,new (X3r1),Q-20,DECISIONS:95–97,cond,"ledger, effects and workflows remain usable without an engine; the engine is only the default driver of the workflow composition"
+Q22-3,Q22-3D,X3r1,new (X3r1),G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3D,X3r1,new (X3r1),G1-2,"DECISIONS:107, 113",ok,the ledger stays the sole run record
+Q22-3,Q22-3D,X3r1,new (X3r1),G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3D,X3r1,new (X3r1),G1-4,"DECISIONS:109, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3D,X3r1,new (X3r1),G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3D,X3r1,new (X3r1),G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3D,X3r1,new (X3r1),Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3D,X3r1,new (X3r1),Q-41,DECISIONS:373–375,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3D,X3r1,new (X3r1),Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3D,X3r1,new (X3r1),Q-43,DECISIONS:389–391,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3D,X3r1,new (X3r1),Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3D,X3r1,new (X3r1),Q-46,DECISIONS:412–414,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3D,X3r1,new (X3r1),Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",cond,the engine SDK under the floor and permissively licensed
+Q22-3,Q22-3D,X3r1,new (X3r1),Q-48,DECISIONS:428–430,ok,engine payloads ids/digests only
+Q22-3,Q22-3D,X3r1,new (X3r1),Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3D,X3r1,new (X3r1),Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3D,X3r1,new (X3r1),Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-3,Q22-3D,X3r1,new (X3r1),AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4A,parent,"offered, conditions written in",Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-4,Q22-4A,parent,"offered, conditions written in",Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4A,parent,"offered, conditions written in",Q-19,DECISIONS:87–89,ok,real ledger at C0
+Q22-4,Q22-4A,parent,"offered, conditions written in",Q-20,DECISIONS:95–97,ok,trace and eval parts standalone
+Q22-4,Q22-4A,parent,"offered, conditions written in",G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4A,parent,"offered, conditions written in",G1-2,"DECISIONS:107, 113",ok,projections of the one record
+Q22-4,Q22-4A,parent,"offered, conditions written in",G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4A,parent,"offered, conditions written in",G1-4,"DECISIONS:109, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4A,parent,"offered, conditions written in",G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4A,parent,"offered, conditions written in",G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4A,parent,"offered, conditions written in",Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4A,parent,"offered, conditions written in",Q-41,DECISIONS:373–375,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4A,parent,"offered, conditions written in",Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4A,parent,"offered, conditions written in",Q-43,DECISIONS:389–391,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4A,parent,"offered, conditions written in",Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4A,parent,"offered, conditions written in",Q-46,DECISIONS:412–414,ok,node:sqlite at C0
+Q22-4,Q22-4A,parent,"offered, conditions written in",Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",cond,OTel exporter pinned on a line that clears the floor (ADR-04)
+Q22-4,Q22-4A,parent,"offered, conditions written in",Q-48,DECISIONS:428–430,ok,encrypted blobs; export content off by default; plaintext export explicit
+Q22-4,Q22-4A,parent,"offered, conditions written in",Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4A,parent,"offered, conditions written in",Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4A,parent,"offered, conditions written in",Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4A,parent,"offered, conditions written in",AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4B,parent,offered-reworded,Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-4,Q22-4B,parent,offered-reworded,Q-17,DECISIONS:58–63,cond,a hosted analytical service would need operator approval; a local engine needs none
+Q22-4,Q22-4B,parent,offered-reworded,Q-19,DECISIONS:87–89,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4B,parent,offered-reworded,Q-20,DECISIONS:95–97,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4B,parent,offered-reworded,G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4B,parent,offered-reworded,G1-2,"DECISIONS:107, 113",cond,"'primary trace/eval store' is compatible only as a derived projection of the ledger, never a second record (wording corrected in X3r1 §4)"
+Q22-4,Q22-4B,parent,offered-reworded,G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4B,parent,offered-reworded,G1-4,"DECISIONS:109, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4B,parent,offered-reworded,G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4B,parent,offered-reworded,G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4B,parent,offered-reworded,Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4B,parent,offered-reworded,Q-41,DECISIONS:373–375,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4B,parent,offered-reworded,Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4B,parent,offered-reworded,Q-43,DECISIONS:389–391,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4B,parent,offered-reworded,Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4B,parent,offered-reworded,Q-46,DECISIONS:412–414,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4B,parent,offered-reworded,Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",cond,store artifacts under the floor
+Q22-4,Q22-4B,parent,offered-reworded,Q-48,DECISIONS:428–430,cond,the projection holds encrypted content or references only and receives erasure fan-out
+Q22-4,Q22-4B,parent,offered-reworded,Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4B,parent,offered-reworded,Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4B,parent,offered-reworded,Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4B,parent,offered-reworded,AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4C(parent),parent,withdrawn,Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-4,Q22-4C(parent),parent,withdrawn,Q-17,DECISIONS:58–63,cond,an external platform needs an account and operator approval
+Q22-4,Q22-4C(parent),parent,withdrawn,Q-19,DECISIONS:87–89,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4C(parent),parent,withdrawn,Q-20,DECISIONS:95–97,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4C(parent),parent,withdrawn,G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4C(parent),parent,withdrawn,G1-2,"DECISIONS:107, 113",X,a trace store of record outside Heniochos is a second record (accepted T1:398 rejected traces in an OTel backend as system of record)
+Q22-4,Q22-4C(parent),parent,withdrawn,G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4C(parent),parent,withdrawn,G1-4,"DECISIONS:109, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4C(parent),parent,withdrawn,G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4C(parent),parent,withdrawn,G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4C(parent),parent,withdrawn,Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4C(parent),parent,withdrawn,Q-41,DECISIONS:373–375,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4C(parent),parent,withdrawn,Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4C(parent),parent,withdrawn,Q-43,DECISIONS:389–391,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4C(parent),parent,withdrawn,Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4C(parent),parent,withdrawn,Q-46,DECISIONS:412–414,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4C(parent),parent,withdrawn,Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4C(parent),parent,withdrawn,Q-48,DECISIONS:428–430,cond,"captured content could reach it only as encrypted references, or not at all"
+Q22-4,Q22-4C(parent),parent,withdrawn,Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4C(parent),parent,withdrawn,Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4C(parent),parent,withdrawn,Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4C(parent),parent,withdrawn,AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4D,X3r1,new (X3r1),Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-4,Q22-4D,X3r1,new (X3r1),Q-17,DECISIONS:58–63,cond,destinations are operator-chosen; the program opens no account
+Q22-4,Q22-4D,X3r1,new (X3r1),Q-19,DECISIONS:87–89,cond,"narrows catalogue row 16 (local trace viewer, C1; meta-plan:131), a target and tier hypothesis (meta-plan:109), and Q-9's working hypothesis 'local viewer' (DECISIONS:37); disclosed"
+Q22-4,Q22-4D,X3r1,new (X3r1),Q-20,DECISIONS:95–97,ok,the trace part and its export sink stay standalone
+Q22-4,Q22-4D,X3r1,new (X3r1),G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4D,X3r1,new (X3r1),G1-2,"DECISIONS:107, 113",ok,the ledger stays the sole record; evals read ledger projections
+Q22-4,Q22-4D,X3r1,new (X3r1),G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4D,X3r1,new (X3r1),G1-4,"DECISIONS:109, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4D,X3r1,new (X3r1),G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4D,X3r1,new (X3r1),G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4D,X3r1,new (X3r1),Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4D,X3r1,new (X3r1),Q-41,DECISIONS:373–375,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4D,X3r1,new (X3r1),Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4D,X3r1,new (X3r1),Q-43,DECISIONS:389–391,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4D,X3r1,new (X3r1),Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4D,X3r1,new (X3r1),Q-46,DECISIONS:412–414,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4D,X3r1,new (X3r1),Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",cond,the OTel exporter under the floor
+Q22-4,Q22-4D,X3r1,new (X3r1),Q-48,DECISIONS:428–430,cond,"export metadata and references only, content off by default, per-selection disclosure for inline content, destination erasure residuals recorded"
+Q22-4,Q22-4D,X3r1,new (X3r1),Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4D,X3r1,new (X3r1),Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4D,X3r1,new (X3r1),Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-4,Q22-4D,X3r1,new (X3r1),AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5A,parent,"offered, conditions written in",Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-5,Q22-5A,parent,"offered, conditions written in",Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5A,parent,"offered, conditions written in",Q-19,DECISIONS:87–89,ok,real ledger
+Q22-5,Q22-5A,parent,"offered, conditions written in",Q-20,DECISIONS:95–97,na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5A,parent,"offered, conditions written in",G1-1,"DECISIONS:106, 113",cond,authority is a part adopters take standalone (G1-1 names it); under A its journal lives in the StoreProfile store of its StoreScope (approval-contract:477)
+Q22-5,Q22-5A,parent,"offered, conditions written in",G1-2,"DECISIONS:107, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5A,parent,"offered, conditions written in",G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5A,parent,"offered, conditions written in",G1-4,"DECISIONS:109, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5A,parent,"offered, conditions written in",G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5A,parent,"offered, conditions written in",G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5A,parent,"offered, conditions written in",Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5A,parent,"offered, conditions written in",Q-41,DECISIONS:373–375,na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5A,parent,"offered, conditions written in",Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5A,parent,"offered, conditions written in",Q-43,DECISIONS:389–391,na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5A,parent,"offered, conditions written in",Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5A,parent,"offered, conditions written in",Q-46,DECISIONS:412–414,ok,node:sqlite
+Q22-5,Q22-5A,parent,"offered, conditions written in",Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5A,parent,"offered, conditions written in",Q-48,DECISIONS:428–430,ok,keys stay in the separate keystore (D2)
+Q22-5,Q22-5A,parent,"offered, conditions written in",Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5A,parent,"offered, conditions written in",Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5A,parent,"offered, conditions written in",Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5A,parent,"offered, conditions written in",AC-483,approval-contract.md:483,ok,C0 durable approval in one SQLite transaction
+Q22-5,Q22-5B,parent,"offered, conditions written in",Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-5,Q22-5B,parent,"offered, conditions written in",Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5B,parent,"offered, conditions written in",Q-19,DECISIONS:87–89,ok,real ledger
+Q22-5,Q22-5B,parent,"offered, conditions written in",Q-20,DECISIONS:95–97,na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5B,parent,"offered, conditions written in",G1-1,"DECISIONS:106, 113",ok,authority store independently adoptable
+Q22-5,Q22-5B,parent,"offered, conditions written in",G1-2,"DECISIONS:107, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5B,parent,"offered, conditions written in",G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5B,parent,"offered, conditions written in",G1-4,"DECISIONS:109, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5B,parent,"offered, conditions written in",G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5B,parent,"offered, conditions written in",G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5B,parent,"offered, conditions written in",Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5B,parent,"offered, conditions written in",Q-41,DECISIONS:373–375,na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5B,parent,"offered, conditions written in",Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5B,parent,"offered, conditions written in",Q-43,DECISIONS:389–391,na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5B,parent,"offered, conditions written in",Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5B,parent,"offered, conditions written in",Q-46,DECISIONS:412–414,na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5B,parent,"offered, conditions written in",Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5B,parent,"offered, conditions written in",Q-48,DECISIONS:428–430,ok,keys in D2
+Q22-5,Q22-5B,parent,"offered, conditions written in",Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5B,parent,"offered, conditions written in",Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5B,parent,"offered, conditions written in",Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-5,Q22-5B,parent,"offered, conditions written in",AC-483,approval-contract.md:483,cond,"if chosen for C0, the cross-store serialization primitive must be fixture-verified before C0 round 1 can claim basic durable approval"
+Q22-6,Q22-6A,parent,offered,Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-6,Q22-6A,parent,offered,Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6A,parent,offered,Q-19,DECISIONS:87–89,ok,copy capability specified
+Q22-6,Q22-6A,parent,offered,Q-20,DECISIONS:95–97,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6A,parent,offered,G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6A,parent,offered,G1-2,"DECISIONS:107, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6A,parent,offered,G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6A,parent,offered,G1-4,"DECISIONS:109, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6A,parent,offered,G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6A,parent,offered,G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6A,parent,offered,Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6A,parent,offered,Q-41,DECISIONS:373–375,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6A,parent,offered,Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6A,parent,offered,Q-43,DECISIONS:389–391,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6A,parent,offered,Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6A,parent,offered,Q-46,DECISIONS:412–414,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6A,parent,offered,Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6A,parent,offered,Q-48,DECISIONS:428–430,ok,target content under a fresh target key; erasure must fan out to every registered copy
+Q22-6,Q22-6A,parent,offered,Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6A,parent,offered,Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6A,parent,offered,Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6A,parent,offered,AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6B,parent,offered,Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-6,Q22-6B,parent,offered,Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6B,parent,offered,Q-19,DECISIONS:87–89,ok,copy capability specified
+Q22-6,Q22-6B,parent,offered,Q-20,DECISIONS:95–97,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6B,parent,offered,G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6B,parent,offered,G1-2,"DECISIONS:107, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6B,parent,offered,G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6B,parent,offered,G1-4,"DECISIONS:109, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6B,parent,offered,G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6B,parent,offered,G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6B,parent,offered,Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6B,parent,offered,Q-41,DECISIONS:373–375,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6B,parent,offered,Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6B,parent,offered,Q-43,DECISIONS:389–391,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6B,parent,offered,Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6B,parent,offered,Q-46,DECISIONS:412–414,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6B,parent,offered,Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6B,parent,offered,Q-48,DECISIONS:428–430,ok,no plaintext; one destruction covers all copies only when no alternate wrapper exists (X1:458)
+Q22-6,Q22-6B,parent,offered,Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6B,parent,offered,Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6B,parent,offered,Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6B,parent,offered,AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6C,parent,"offered, conditions written in",Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-6,Q22-6C,parent,"offered, conditions written in",Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6C,parent,"offered, conditions written in",Q-19,DECISIONS:87–89,cond,"narrows content sync and cross-scope forks; offline-then-sync and fork stay specified (metadata-only, typed refusals), so no catalogued target is removed"
+Q22-6,Q22-6C,parent,"offered, conditions written in",Q-20,DECISIONS:95–97,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6C,parent,"offered, conditions written in",G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6C,parent,"offered, conditions written in",G1-2,"DECISIONS:107, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6C,parent,"offered, conditions written in",G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6C,parent,"offered, conditions written in",G1-4,"DECISIONS:109, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6C,parent,"offered, conditions written in",G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6C,parent,"offered, conditions written in",G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6C,parent,"offered, conditions written in",Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6C,parent,"offered, conditions written in",Q-41,DECISIONS:373–375,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6C,parent,"offered, conditions written in",Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6C,parent,"offered, conditions written in",Q-43,DECISIONS:389–391,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6C,parent,"offered, conditions written in",Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6C,parent,"offered, conditions written in",Q-46,DECISIONS:412–414,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6C,parent,"offered, conditions written in",Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6C,parent,"offered, conditions written in",Q-48,DECISIONS:428–430,ok,no content leaves its custody
+Q22-6,Q22-6C,parent,"offered, conditions written in",Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6C,parent,"offered, conditions written in",Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6C,parent,"offered, conditions written in",Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-6,Q22-6C,parent,"offered, conditions written in",AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aA,parent,offered,Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-7,Q22-7aA,parent,offered,Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aA,parent,offered,Q-19,DECISIONS:87–89,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aA,parent,offered,Q-20,DECISIONS:95–97,ok,keystore adoptable without authority policy code
+Q22-7,Q22-7aA,parent,offered,G1-1,"DECISIONS:106, 113",ok,own kit
+Q22-7,Q22-7aA,parent,offered,G1-2,"DECISIONS:107, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aA,parent,offered,G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aA,parent,offered,G1-4,"DECISIONS:109, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aA,parent,offered,G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aA,parent,offered,G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aA,parent,offered,Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aA,parent,offered,Q-41,DECISIONS:373–375,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aA,parent,offered,Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aA,parent,offered,Q-43,DECISIONS:389–391,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aA,parent,offered,Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aA,parent,offered,Q-46,DECISIONS:412–414,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aA,parent,offered,Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aA,parent,offered,Q-48,DECISIONS:428–430,ok,separate keystore
+Q22-7,Q22-7aA,parent,offered,Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aA,parent,offered,Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aA,parent,offered,Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aA,parent,offered,AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aB,parent,"offered, conditions written in",Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-7,Q22-7aB,parent,"offered, conditions written in",Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aB,parent,"offered, conditions written in",Q-19,DECISIONS:87–89,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aB,parent,"offered, conditions written in",Q-20,DECISIONS:95–97,cond,custody adopters install the authority package; X1:477's independent adoption/import test still applies
+Q22-7,Q22-7aB,parent,"offered, conditions written in",G1-1,"DECISIONS:106, 113",cond,the keystore kit must prove adoption through the authority subpath
+Q22-7,Q22-7aB,parent,"offered, conditions written in",G1-2,"DECISIONS:107, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aB,parent,"offered, conditions written in",G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aB,parent,"offered, conditions written in",G1-4,"DECISIONS:109, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aB,parent,"offered, conditions written in",G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aB,parent,"offered, conditions written in",G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aB,parent,"offered, conditions written in",Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aB,parent,"offered, conditions written in",Q-41,DECISIONS:373–375,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aB,parent,"offered, conditions written in",Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aB,parent,"offered, conditions written in",Q-43,DECISIONS:389–391,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aB,parent,"offered, conditions written in",Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aB,parent,"offered, conditions written in",Q-46,DECISIONS:412–414,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aB,parent,"offered, conditions written in",Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aB,parent,"offered, conditions written in",Q-48,DECISIONS:428–430,ok,logical separation unchanged
+Q22-7,Q22-7aB,parent,"offered, conditions written in",Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aB,parent,"offered, conditions written in",Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aB,parent,"offered, conditions written in",Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7aB,parent,"offered, conditions written in",AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bA,parent,offered,Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-7,Q22-7bA,parent,offered,Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bA,parent,offered,Q-19,DECISIONS:87–89,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bA,parent,offered,Q-20,DECISIONS:95–97,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bA,parent,offered,G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bA,parent,offered,G1-2,"DECISIONS:107, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bA,parent,offered,G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bA,parent,offered,G1-4,"DECISIONS:109, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bA,parent,offered,G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bA,parent,offered,G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bA,parent,offered,Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bA,parent,offered,Q-41,DECISIONS:373–375,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bA,parent,offered,Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bA,parent,offered,Q-43,DECISIONS:389–391,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bA,parent,offered,Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bA,parent,offered,Q-46,DECISIONS:412–414,ok,child process through node: APIs
+Q22-7,Q22-7bA,parent,offered,Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bA,parent,offered,Q-48,DECISIONS:428–430,ok,separate keystore; zeroization fixture in D2
+Q22-7,Q22-7bA,parent,offered,Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bA,parent,offered,Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bA,parent,offered,Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bA,parent,offered,AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bB,parent,"offered, conditions written in",Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-7,Q22-7bB,parent,"offered, conditions written in",Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bB,parent,"offered, conditions written in",Q-19,DECISIONS:87–89,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bB,parent,"offered, conditions written in",Q-20,DECISIONS:95–97,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bB,parent,"offered, conditions written in",G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bB,parent,"offered, conditions written in",G1-2,"DECISIONS:107, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bB,parent,"offered, conditions written in",G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bB,parent,"offered, conditions written in",G1-4,"DECISIONS:109, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bB,parent,"offered, conditions written in",G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bB,parent,"offered, conditions written in",G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bB,parent,"offered, conditions written in",Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bB,parent,"offered, conditions written in",Q-41,DECISIONS:373–375,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bB,parent,"offered, conditions written in",Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bB,parent,"offered, conditions written in",Q-43,DECISIONS:389–391,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bB,parent,"offered, conditions written in",Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bB,parent,"offered, conditions written in",Q-46,DECISIONS:412–414,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bB,parent,"offered, conditions written in",Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bB,parent,"offered, conditions written in",Q-48,DECISIONS:428–430,cond,keystore storage stays separate from the stores it protects and the C0 fixture zeroizes there; key copies in the run process fall under the quiesce-before-destroy order (X1:456)
+Q22-7,Q22-7bB,parent,"offered, conditions written in",Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bB,parent,"offered, conditions written in",Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bB,parent,"offered, conditions written in",Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bB,parent,"offered, conditions written in",AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bC,parent,"offered, conditions written in",Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-7,Q22-7bC,parent,"offered, conditions written in",Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bC,parent,"offered, conditions written in",Q-19,DECISIONS:87–89,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bC,parent,"offered, conditions written in",Q-20,DECISIONS:95–97,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bC,parent,"offered, conditions written in",G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bC,parent,"offered, conditions written in",G1-2,"DECISIONS:107, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bC,parent,"offered, conditions written in",G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bC,parent,"offered, conditions written in",G1-4,"DECISIONS:109, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bC,parent,"offered, conditions written in",G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bC,parent,"offered, conditions written in",G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bC,parent,"offered, conditions written in",Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bC,parent,"offered, conditions written in",Q-41,DECISIONS:373–375,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bC,parent,"offered, conditions written in",Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bC,parent,"offered, conditions written in",Q-43,DECISIONS:389–391,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bC,parent,"offered, conditions written in",Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bC,parent,"offered, conditions written in",Q-46,DECISIONS:412–414,cond,platform keystore access needs native code outside the node:-only core (a satellite or a Q22-1 helper)
+Q22-7,Q22-7bC,parent,"offered, conditions written in",Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bC,parent,"offered, conditions written in",Q-48,DECISIONS:428–430,cond,each platform backend must show destroy-and-zeroize for the C0 erasure fixture or refuse content capture
+Q22-7,Q22-7bC,parent,"offered, conditions written in",Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bC,parent,"offered, conditions written in",Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bC,parent,"offered, conditions written in",Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-7,Q22-7bC,parent,"offered, conditions written in",AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-8,Q22-8A,parent,"offered, conditions written in",Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-8,Q22-8A,parent,"offered, conditions written in",Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-8,Q22-8A,parent,"offered, conditions written in",Q-19,DECISIONS:87–89,ok,small live-verified C0
+Q22-8,Q22-8A,parent,"offered, conditions written in",Q-20,DECISIONS:95–97,na,the ruling's selected text does not constrain this option's subject
+Q22-8,Q22-8A,parent,"offered, conditions written in",G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-8,Q22-8A,parent,"offered, conditions written in",G1-2,"DECISIONS:107, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-8,Q22-8A,parent,"offered, conditions written in",G1-3,"DECISIONS:108, 113",cond,C0 still holds about 17 parts; X4 sizes each minimally
+Q22-8,Q22-8A,parent,"offered, conditions written in",G1-4,"DECISIONS:109, 113",ok,hosting C1
+Q22-8,Q22-8A,parent,"offered, conditions written in",G1-5,"DECISIONS:110, 113",ok,"coding C0, research C1"
+Q22-8,Q22-8A,parent,"offered, conditions written in",G1-6,"DECISIONS:111, 113",ok,no builder
+Q22-8,Q22-8A,parent,"offered, conditions written in",Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-8,Q22-8A,parent,"offered, conditions written in",Q-41,DECISIONS:373–375,ok,sandbox on in C0
+Q22-8,Q22-8A,parent,"offered, conditions written in",Q-42,DECISIONS:380–383,cond,the ladder must list REQ-SEC-111 (full Windows enforcement) in C1; parent §2.1 omits it (written into X3r1 §4)
+Q22-8,Q22-8A,parent,"offered, conditions written in",Q-43,DECISIONS:389–391,ok,macOS backend in C0
+Q22-8,Q22-8A,parent,"offered, conditions written in",Q-44,DECISIONS:397–399,cond,the Linux C0 claim waits for runner evidence
+Q22-8,Q22-8A,parent,"offered, conditions written in",Q-46,DECISIONS:412–414,cond,"Bun/Deno conformance in C1, no C0 promise; parent §2.1 omits it (written in)"
+Q22-8,Q22-8A,parent,"offered, conditions written in",Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",na,the ruling's selected text does not constrain this option's subject
+Q22-8,Q22-8A,parent,"offered, conditions written in",Q-48,DECISIONS:428–430,ok,keystore and encrypted capture in C0
+Q22-8,Q22-8A,parent,"offered, conditions written in",Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-8,Q22-8A,parent,"offered, conditions written in",Q-50,DECISIONS:444–446,cond,X4 presents the build-round budget question with its C1 plan
+Q22-8,Q22-8A,parent,"offered, conditions written in",Q-51,DECISIONS:453–455,cond,the C1 remote sandbox is E2B only until X4 re-presents
+Q22-8,Q22-8A,parent,"offered, conditions written in",AC-483,approval-contract.md:483,ok,basic durable approval C0 round 1
+Q22-8,Q22-8B,parent,"offered, conditions written in",Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-8,Q22-8B,parent,"offered, conditions written in",Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-8,Q22-8B,parent,"offered, conditions written in",Q-19,DECISIONS:87–89,ok,C0 unchanged
+Q22-8,Q22-8B,parent,"offered, conditions written in",Q-20,DECISIONS:95–97,na,the ruling's selected text does not constrain this option's subject
+Q22-8,Q22-8B,parent,"offered, conditions written in",G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-8,Q22-8B,parent,"offered, conditions written in",G1-2,"DECISIONS:107, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-8,Q22-8B,parent,"offered, conditions written in",G1-3,"DECISIONS:108, 113",cond,as A
+Q22-8,Q22-8B,parent,"offered, conditions written in",G1-4,"DECISIONS:109, 113",ok,hosting stays C1
+Q22-8,Q22-8B,parent,"offered, conditions written in",G1-5,"DECISIONS:110, 113",cond,X4 checks that the C1 research composition needs none of the moved features; if it does they stay in C1
+Q22-8,Q22-8B,parent,"offered, conditions written in",G1-6,"DECISIONS:111, 113",ok,no builder
+Q22-8,Q22-8B,parent,"offered, conditions written in",Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-8,Q22-8B,parent,"offered, conditions written in",Q-41,DECISIONS:373–375,ok,unchanged
+Q22-8,Q22-8B,parent,"offered, conditions written in",Q-42,DECISIONS:380–383,cond,as A
+Q22-8,Q22-8B,parent,"offered, conditions written in",Q-43,DECISIONS:389–391,ok,unchanged
+Q22-8,Q22-8B,parent,"offered, conditions written in",Q-44,DECISIONS:397–399,cond,as A
+Q22-8,Q22-8B,parent,"offered, conditions written in",Q-46,DECISIONS:412–414,cond,as A
+Q22-8,Q22-8B,parent,"offered, conditions written in",Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",na,the ruling's selected text does not constrain this option's subject
+Q22-8,Q22-8B,parent,"offered, conditions written in",Q-48,DECISIONS:428–430,ok,unchanged
+Q22-8,Q22-8B,parent,"offered, conditions written in",Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-8,Q22-8B,parent,"offered, conditions written in",Q-50,DECISIONS:444–446,cond,as A
+Q22-8,Q22-8B,parent,"offered, conditions written in",Q-51,DECISIONS:453–455,cond,as A
+Q22-8,Q22-8B,parent,"offered, conditions written in",AC-483,approval-contract.md:483,ok,unchanged
+Q22-8,Q22-8C,parent,"offered, conditions written in",Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-8,Q22-8C,parent,"offered, conditions written in",Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-8,Q22-8C,parent,"offered, conditions written in",Q-19,DECISIONS:87–89,cond,enlarges the small live-verified C0 core; X4 must still live-verify it
+Q22-8,Q22-8C,parent,"offered, conditions written in",Q-20,DECISIONS:95–97,na,the ruling's selected text does not constrain this option's subject
+Q22-8,Q22-8C,parent,"offered, conditions written in",G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-8,Q22-8C,parent,"offered, conditions written in",G1-2,"DECISIONS:107, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-8,Q22-8C,parent,"offered, conditions written in",G1-3,"DECISIONS:108, 113",cond,adds export and viewer to a C0 that X4 must size minimally
+Q22-8,Q22-8C,parent,"offered, conditions written in",G1-4,"DECISIONS:109, 113",ok,unchanged
+Q22-8,Q22-8C,parent,"offered, conditions written in",G1-5,"DECISIONS:110, 113",ok,unchanged
+Q22-8,Q22-8C,parent,"offered, conditions written in",G1-6,"DECISIONS:111, 113",ok,no builder
+Q22-8,Q22-8C,parent,"offered, conditions written in",Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-8,Q22-8C,parent,"offered, conditions written in",Q-41,DECISIONS:373–375,ok,unchanged
+Q22-8,Q22-8C,parent,"offered, conditions written in",Q-42,DECISIONS:380–383,cond,as A
+Q22-8,Q22-8C,parent,"offered, conditions written in",Q-43,DECISIONS:389–391,ok,unchanged
+Q22-8,Q22-8C,parent,"offered, conditions written in",Q-44,DECISIONS:397–399,cond,as A
+Q22-8,Q22-8C,parent,"offered, conditions written in",Q-46,DECISIONS:412–414,cond,as A
+Q22-8,Q22-8C,parent,"offered, conditions written in",Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",cond,the OTel exporter must clear the floor for C0
+Q22-8,Q22-8C,parent,"offered, conditions written in",Q-48,DECISIONS:428–430,cond,"C0 export metadata and references only, content off by default, per-selection disclosure for inline content"
+Q22-8,Q22-8C,parent,"offered, conditions written in",Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-8,Q22-8C,parent,"offered, conditions written in",Q-50,DECISIONS:444–446,cond,as A
+Q22-8,Q22-8C,parent,"offered, conditions written in",Q-51,DECISIONS:453–455,cond,as A
+Q22-8,Q22-8C,parent,"offered, conditions written in",AC-483,approval-contract.md:483,ok,unchanged
+Q22-9,Q22-9A,parent,"offered, conditions written in",Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-9,Q22-9A,parent,"offered, conditions written in",Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9A,parent,"offered, conditions written in",Q-19,DECISIONS:87–89,ok,"one eval at C0; catalogue rows 17, 18, 31, 32 and 40 stay specified"
+Q22-9,Q22-9A,parent,"offered, conditions written in",Q-20,DECISIONS:95–97,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9A,parent,"offered, conditions written in",G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9A,parent,"offered, conditions written in",G1-2,"DECISIONS:107, 113",ok,the lab runs on the one record
+Q22-9,Q22-9A,parent,"offered, conditions written in",G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9A,parent,"offered, conditions written in",G1-4,"DECISIONS:109, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9A,parent,"offered, conditions written in",G1-5,"DECISIONS:110, 113",ok,research scorers at C1
+Q22-9,Q22-9A,parent,"offered, conditions written in",G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9A,parent,"offered, conditions written in",Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9A,parent,"offered, conditions written in",Q-41,DECISIONS:373–375,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9A,parent,"offered, conditions written in",Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9A,parent,"offered, conditions written in",Q-43,DECISIONS:389–391,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9A,parent,"offered, conditions written in",Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9A,parent,"offered, conditions written in",Q-46,DECISIONS:412–414,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9A,parent,"offered, conditions written in",Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9A,parent,"offered, conditions written in",Q-48,DECISIONS:428–430,ok,production-derived datasets stay encrypted content
+Q22-9,Q22-9A,parent,"offered, conditions written in",Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9A,parent,"offered, conditions written in",Q-50,DECISIONS:444–446,cond,X4 presents the C1 experiment budget question
+Q22-9,Q22-9A,parent,"offered, conditions written in",Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9A,parent,"offered, conditions written in",AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9B,parent,"offered, conditions written in",Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-9,Q22-9B,parent,"offered, conditions written in",Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9B,parent,"offered, conditions written in",Q-19,DECISIONS:87–89,cond,enlarges the small live-verified C0 core beyond one eval; X4 must still live-verify it
+Q22-9,Q22-9B,parent,"offered, conditions written in",Q-20,DECISIONS:95–97,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9B,parent,"offered, conditions written in",G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9B,parent,"offered, conditions written in",G1-2,"DECISIONS:107, 113",ok,lab on the one record
+Q22-9,Q22-9B,parent,"offered, conditions written in",G1-3,"DECISIONS:108, 113",cond,adds experiments and statistics to a C0 that X4 must size minimally
+Q22-9,Q22-9B,parent,"offered, conditions written in",G1-4,"DECISIONS:109, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9B,parent,"offered, conditions written in",G1-5,"DECISIONS:110, 113",ok,unchanged
+Q22-9,Q22-9B,parent,"offered, conditions written in",G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9B,parent,"offered, conditions written in",Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9B,parent,"offered, conditions written in",Q-41,DECISIONS:373–375,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9B,parent,"offered, conditions written in",Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9B,parent,"offered, conditions written in",Q-43,DECISIONS:389–391,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9B,parent,"offered, conditions written in",Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9B,parent,"offered, conditions written in",Q-46,DECISIONS:412–414,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9B,parent,"offered, conditions written in",Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9B,parent,"offered, conditions written in",Q-48,DECISIONS:428–430,ok,unchanged
+Q22-9,Q22-9B,parent,"offered, conditions written in",Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9B,parent,"offered, conditions written in",Q-50,DECISIONS:444–446,cond,the round-1 live plan would depend on the build-round budget decision that X4 must present first
+Q22-9,Q22-9B,parent,"offered, conditions written in",Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9B,parent,"offered, conditions written in",AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9C,parent,"offered, conditions written in",Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-9,Q22-9C,parent,"offered, conditions written in",Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9C,parent,"offered, conditions written in",Q-19,DECISIONS:87–89,cond,"narrows the whole-vision scope: defers catalogue rows 31-32 (production-to-dataset loop and governed promotion pipeline, C2; meta-plan:146-147), targets and tier hypotheses (meta-plan:109), beyond spec 1; disclosed in the option text"
+Q22-9,Q22-9C,parent,"offered, conditions written in",Q-20,DECISIONS:95–97,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9C,parent,"offered, conditions written in",G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9C,parent,"offered, conditions written in",G1-2,"DECISIONS:107, 113",ok,lab on the one record
+Q22-9,Q22-9C,parent,"offered, conditions written in",G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9C,parent,"offered, conditions written in",G1-4,"DECISIONS:109, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9C,parent,"offered, conditions written in",G1-5,"DECISIONS:110, 113",ok,unchanged
+Q22-9,Q22-9C,parent,"offered, conditions written in",G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9C,parent,"offered, conditions written in",Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9C,parent,"offered, conditions written in",Q-41,DECISIONS:373–375,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9C,parent,"offered, conditions written in",Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9C,parent,"offered, conditions written in",Q-43,DECISIONS:389–391,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9C,parent,"offered, conditions written in",Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9C,parent,"offered, conditions written in",Q-46,DECISIONS:412–414,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9C,parent,"offered, conditions written in",Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9C,parent,"offered, conditions written in",Q-48,DECISIONS:428–430,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9C,parent,"offered, conditions written in",Q-49,DECISIONS:436–438,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9C,parent,"offered, conditions written in",Q-50,DECISIONS:444–446,cond,as A
+Q22-9,Q22-9C,parent,"offered, conditions written in",Q-51,DECISIONS:453–455,na,the ruling's selected text does not constrain this option's subject
+Q22-9,Q22-9C,parent,"offered, conditions written in",AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10A,parent,"offered, conditions written in",Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-10,Q22-10A,parent,"offered, conditions written in",Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10A,parent,"offered, conditions written in",Q-19,DECISIONS:87–89,na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10A,parent,"offered, conditions written in",Q-20,DECISIONS:95–97,ok,owned parts standalone
+Q22-10,Q22-10A,parent,"offered, conditions written in",G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10A,parent,"offered, conditions written in",G1-2,"DECISIONS:107, 113",ok,safety-bearing decisions owned
+Q22-10,Q22-10A,parent,"offered, conditions written in",G1-3,"DECISIONS:108, 113",ok,public APIs
+Q22-10,Q22-10A,parent,"offered, conditions written in",G1-4,"DECISIONS:109, 113",ok,governed hosting owned
+Q22-10,Q22-10A,parent,"offered, conditions written in",G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10A,parent,"offered, conditions written in",G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10A,parent,"offered, conditions written in",Q-35,DECISIONS:319–324,ok,adapted or copied OSI code carries its obligations
+Q22-10,Q22-10A,parent,"offered, conditions written in",Q-41,DECISIONS:373–375,ok,local sandbox policy owned
+Q22-10,Q22-10A,parent,"offered, conditions written in",Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10A,parent,"offered, conditions written in",Q-43,DECISIONS:389–391,ok,adapts /usr/bin/sandbox-exec at its fixed path
+Q22-10,Q22-10A,parent,"offered, conditions written in",Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10A,parent,"offered, conditions written in",Q-46,DECISIONS:412–414,na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10A,parent,"offered, conditions written in",Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",cond,adapted SDKs under the floor
+Q22-10,Q22-10A,parent,"offered, conditions written in",Q-48,DECISIONS:428–430,na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10A,parent,"offered, conditions written in",Q-49,DECISIONS:436–438,ok,Gemini stays outside the first-class set
+Q22-10,Q22-10A,parent,"offered, conditions written in",Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10A,parent,"offered, conditions written in",Q-51,DECISIONS:453–455,cond,adapted remote backends are E2B only until X4 re-presents
+Q22-10,Q22-10A,parent,"offered, conditions written in",AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10B,parent,"offered, conditions written in",Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-10,Q22-10B,parent,"offered, conditions written in",Q-17,DECISIONS:58–63,na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10B,parent,"offered, conditions written in",Q-19,DECISIONS:87–89,na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10B,parent,"offered, conditions written in",Q-20,DECISIONS:95–97,ok,model part standalone
+Q22-10,Q22-10B,parent,"offered, conditions written in",G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10B,parent,"offered, conditions written in",G1-2,"DECISIONS:107, 113",ok,unchanged
+Q22-10,Q22-10B,parent,"offered, conditions written in",G1-3,"DECISIONS:108, 113",ok,unchanged
+Q22-10,Q22-10B,parent,"offered, conditions written in",G1-4,"DECISIONS:109, 113",ok,hosting independent of the AI SDK
+Q22-10,Q22-10B,parent,"offered, conditions written in",G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10B,parent,"offered, conditions written in",G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10B,parent,"offered, conditions written in",Q-35,DECISIONS:319–324,ok,unchanged
+Q22-10,Q22-10B,parent,"offered, conditions written in",Q-41,DECISIONS:373–375,ok,unchanged
+Q22-10,Q22-10B,parent,"offered, conditions written in",Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10B,parent,"offered, conditions written in",Q-43,DECISIONS:389–391,ok,unchanged
+Q22-10,Q22-10B,parent,"offered, conditions written in",Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10B,parent,"offered, conditions written in",Q-46,DECISIONS:412–414,na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10B,parent,"offered, conditions written in",Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",ok,fewer dependencies
+Q22-10,Q22-10B,parent,"offered, conditions written in",Q-48,DECISIONS:428–430,na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10B,parent,"offered, conditions written in",Q-49,DECISIONS:436–438,ok,unchanged
+Q22-10,Q22-10B,parent,"offered, conditions written in",Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10B,parent,"offered, conditions written in",Q-51,DECISIONS:453–455,cond,as A
+Q22-10,Q22-10B,parent,"offered, conditions written in",AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10C,parent,"offered, conditions written in",Q-16,DECISIONS:5; 49–54,ok,recorded as presented; the option text is self-contained
+Q22-10,Q22-10C,parent,"offered, conditions written in",Q-17,DECISIONS:58–63,cond,any further provider account needs operator approval
+Q22-10,Q22-10C,parent,"offered, conditions written in",Q-19,DECISIONS:87–89,na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10C,parent,"offered, conditions written in",Q-20,DECISIONS:95–97,ok,unchanged
+Q22-10,Q22-10C,parent,"offered, conditions written in",G1-1,"DECISIONS:106, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10C,parent,"offered, conditions written in",G1-2,"DECISIONS:107, 113",cond,enforced safety holds only with a declared isolation and egress class per backend and typed refusal of any policy the provider cannot enforce
+Q22-10,Q22-10C,parent,"offered, conditions written in",G1-3,"DECISIONS:108, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10C,parent,"offered, conditions written in",G1-4,"DECISIONS:109, 113",cond,a provider backend counts as a Heniochos sandbox only when admitted with its declared isolation and egress class
+Q22-10,Q22-10C,parent,"offered, conditions written in",G1-5,"DECISIONS:110, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10C,parent,"offered, conditions written in",G1-6,"DECISIONS:111, 113",na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10C,parent,"offered, conditions written in",Q-35,DECISIONS:319–324,na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10C,parent,"offered, conditions written in",Q-41,DECISIONS:373–375,na,C0 local ruling; the separate exclusion of surrendering local sandbox policy stands
+Q22-10,Q22-10C,parent,"offered, conditions written in",Q-42,DECISIONS:380–383,na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10C,parent,"offered, conditions written in",Q-43,DECISIONS:389–391,ok,unchanged
+Q22-10,Q22-10C,parent,"offered, conditions written in",Q-44,DECISIONS:397–399,na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10C,parent,"offered, conditions written in",Q-46,DECISIONS:412–414,na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10C,parent,"offered, conditions written in",Q-47,"DECISIONS:420–422 (Q-6 floor, :34)",ok,unchanged
+Q22-10,Q22-10C,parent,"offered, conditions written in",Q-48,DECISIONS:428–430,na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10C,parent,"offered, conditions written in",Q-49,DECISIONS:436–438,ok,unchanged
+Q22-10,Q22-10C,parent,"offered, conditions written in",Q-50,DECISIONS:444–446,na,the ruling's selected text does not constrain this option's subject
+Q22-10,Q22-10C,parent,"offered, conditions written in",Q-51,DECISIONS:453–455,cond,one remote backend (E2B) until X4 re-presents
+Q22-10,Q22-10C,parent,"offered, conditions written in",AC-483,approval-contract.md:483,na,the ruling's selected text does not constrain this option's subject

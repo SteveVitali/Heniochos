@@ -1,0 +1,354 @@
+{
+ "unit": "X3r1",
+ "generated_at": "2026-11-02T22:05:48Z",
+ "note": "docs/design/X3r1_readout_repair.md",
+ "sources": [
+  {
+   "id": "SRC-X3r1-001",
+   "path": "docs/planning/reviews/2026-11-02_X3_acceptance_readout_failure.md",
+   "sha256": "50359a23c4f261034d9de8fde3fbadcc5c4ec338a39f9c67a636c461318c1058",
+   "window": "2026-11-02T20:46:43Z–2026-11-02T20:46:50Z",
+   "ranges": "1-252 (full)",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-002",
+   "path": "docs/planning/work/X3/peer-report.md",
+   "sha256": "ceae19a2beee555945c808017e62862c6a8d6a89b876e4fcde3836bc284a9589",
+   "window": "2026-11-02T20:46:50Z–2026-11-02T20:47:37Z",
+   "ranges": "1-365 (full)",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-003",
+   "path": "docs/design/X3_architecture_and_g2_readout.md",
+   "sha256": "bf10987d4f1d1b5ef3843bf6cd8c14e3ae3635ad9d0702d797ea9cb6a4091670",
+   "window": "2026-11-02T20:46:50Z–2026-11-02T22:03:08Z",
+   "ranges": "1-25, 26-91 (selected lines incl. 53), 215-236, 306, 311, 379-427, 471-595, 596-617 (599, 601), 627, 629, 641, 686, 1279-1338, 1339-1682; CSV blocks parsed by read-only scripts",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-004",
+   "path": "docs/design/X3_artifacts/final-manifest.json",
+   "sha256": "c05f9e15fe97c5320d0d07d10e7deae25b567459befb3cfe08661e40dd4743a0",
+   "window": "2026-11-02T20:47:37Z",
+   "ranges": "parsed in full; 62 entries re-hashed",
+   "evidence_class": "local-measurement"
+  },
+  {
+   "id": "SRC-X3r1-005",
+   "path": "docs/design/X3_artifacts/findings.csv",
+   "sha256": "1bf6390154b80ce1a7a21514711cdffb8afb1288a4c9e56ae4720c1bec7c7d0f",
+   "window": "2026-11-02T20:48:41Z–2026-11-02T20:55:45Z",
+   "ranges": "11 rows parsed",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-006",
+   "path": "docs/planning/DECISIONS.md",
+   "sha256": "df194848ace0d7271de5628392514004bb5d26c827609738ca172eabbc7cfdb7",
+   "window": "2026-11-02T20:47:37Z–2026-11-02T20:55:45Z",
+   "ranges": "1-124, 313-325, 369-493",
+   "evidence_class": "operator-statement"
+  },
+  {
+   "id": "SRC-X3r1-007",
+   "path": "docs/design/X1r4_artifacts/approval-contract.md",
+   "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+   "window": "2026-11-02T20:48:21Z–2026-11-02T21:58:55Z",
+   "ranges": "80-88, 285-292, 305-354, 460-489; grep for SubmissionRefusal and mismatch wording",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-008",
+   "path": "docs/design/X1_ontology_convergence.md",
+   "sha256": "87ee0313f681b37236d4f780e2362690fce32945889f2d9edb74e68570f32da9",
+   "window": "2026-11-02T20:48:41Z–2026-11-02T21:03:57Z",
+   "ranges": "454, 456, 458, 477, 640, 648-671",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-009",
+   "path": "docs/1_meta_plan.md",
+   "sha256": "c227653629e89715a7f6c7cc15bf0159ccc1b26c5bad301b25789c32de6a0056",
+   "window": "2026-11-02T20:48:21Z–2026-11-02T21:00:42Z",
+   "ranges": "107-161, 257-289",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-010",
+   "path": "docs/brief.md",
+   "sha256": "7d978241e872528348a54bddb4a94b9cf8c8be4efcbe2ee5455f63a014e4cb59",
+   "window": "2026-11-02T20:48:41Z–2026-11-02T20:55:45Z",
+   "ranges": "1-40 (full)",
+   "evidence_class": "operator-statement"
+  },
+  {
+   "id": "SRC-X3r1-011",
+   "path": "docs/research/CONVENTIONS.md",
+   "sha256": "7463afcabde8488842fac611c8062720dd79a30568eacdfd4d397307edb9ee5e",
+   "window": "2026-11-02T20:46:43Z–2026-11-02T20:46:50Z",
+   "ranges": "1-300 (full)",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-012",
+   "path": "docs/planning/reviews/2026-10-27_I2_acceptance_qualification.md",
+   "sha256": "a7b040ebc7e939654f643c91a479571cb79074bca2981a2e75ba770393ccbea9",
+   "window": "2026-11-02T20:55:45Z–2026-11-02T21:00:42Z",
+   "ranges": "1-17 (full)",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-013",
+   "path": "docs/design/S6_supply_chain_trust.md",
+   "sha256": "dd6e36cb107cc787d99183d4a39d08c4288fb071fe469094d5644e8f9ec72eb0",
+   "window": "2026-11-02T20:48:41Z–2026-11-02T20:55:45Z",
+   "ranges": "832-871",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-014",
+   "path": "docs/research/S1r1_linux_enforcement.md",
+   "sha256": "80d8b17eaeb1e3ad2af8b0b77528b4ca4836dcd161c2cd81975cf78b9bd3b7fb",
+   "window": "2026-11-02T21:01:00Z–2026-11-02T21:03:57Z",
+   "ranges": "1-22",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-015",
+   "path": "docs/planning/work/X3/addressed-open-questions.md",
+   "sha256": "fafcebec711e3e7a8684a994d18eda85b7b07bf5a344d2ee531a9edd3330069c",
+   "window": "2026-11-02T20:55:45Z–2026-11-02T21:00:42Z",
+   "ranges": "222-321 plus heading index",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-016",
+   "path": "docs/planning/work/X3/progress.md",
+   "sha256": "68ab592e9690d027b7392df39623df02e35ed0bfdfe5446d7a1c196d8eaad699",
+   "window": "2026-11-02T20:46:50Z–2026-11-02T21:00:42Z",
+   "ranges": "stamp grep; 30-45",
+   "evidence_class": "local-measurement"
+  },
+  {
+   "id": "SRC-X3r1-017",
+   "path": "docs/planning/work/X3/source-read-log.md",
+   "sha256": "fa2a8e6b40d222055bbe0f8fa914af984aef88a29891fb526b04580ccebbf16d",
+   "window": "2026-11-02T20:55:45Z–2026-11-02T21:00:42Z",
+   "ranges": "stamp grep; 39-45",
+   "evidence_class": "local-measurement"
+  },
+  {
+   "id": "SRC-X3r1-018",
+   "path": "docs/planning/work/X3/gen/obs-map.json",
+   "sha256": "5e1255098e7435723672120c4b927e1763c8717a35064fe810d0f33dfa07a627",
+   "window": "2026-11-02T21:00:42Z",
+   "ranges": "parsed by F11's command",
+   "evidence_class": "local-measurement"
+  },
+  {
+   "id": "SRC-X3r1-019",
+   "path": "docs/design/R5_scheduling_triggers.md",
+   "sha256": "f41706ea17b06528dbc4aee9b12cb8c06af46ce0079f164e04a169dfa13be95c",
+   "window": "2026-11-02T20:55:45Z–2026-11-02T21:01:00Z",
+   "ranges": "129-139, 412",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-020",
+   "path": "docs/design/U1_sdk_packages.md",
+   "sha256": "814717aa79bed293c0a161ec2f719afb13bbb599ae28df0be03cfda901da3652",
+   "window": "2026-11-02T20:48:41Z–2026-11-02T21:00:42Z",
+   "ranges": "257-267; grep lines 89, 108, 110 (first 300 characters), 405",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-021",
+   "path": "docs/design/L3_dependency_policy.md",
+   "sha256": "0d5ba83b0409e6e45c246b52f3a4e66c707146e5a6cedca3e0902374e56a2d1b",
+   "window": "2026-11-02T20:48:41Z–2026-11-02T21:00:42Z",
+   "ranges": "174-181; grep line 464",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-022",
+   "path": "docs/design/K4_model_plane.md",
+   "sha256": "e3cb1d76fde79c24c20719d068f0b0dcf1b49c60a0447fc3231cfc268092a5b5",
+   "window": "2026-11-02T20:55:45Z–2026-11-02T21:00:42Z",
+   "ranges": "871-892",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-023",
+   "path": "docs/research/R6_durable_engine_adapters.md",
+   "sha256": "d818d7fe8828c7edf9d27d6651f0b3e46ac43d4a196dd7f7678e876adda1dcbd",
+   "window": "2026-11-02T20:55:45Z–2026-11-02T21:00:42Z",
+   "ranges": "662-675",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-024",
+   "path": "docs/design/R2_ledger_design.md",
+   "sha256": "89c293b1547d9ed85ee735eecc7507bea7bf9552cdfa3c466c853d8cadc2200e",
+   "window": "2026-11-02T20:55:45Z–2026-11-02T21:00:42Z",
+   "ranges": "353-366, 699-709",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-025",
+   "path": "docs/design/S4_credentials_egress.md",
+   "sha256": "f2777f45ae39c44239aaf5ccd071fa6d31897099f4ef2ccb0a5ecb6662b8d486",
+   "window": "2026-11-02T20:55:45Z–2026-11-02T21:00:42Z",
+   "ranges": "317-331, 593-605",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-026",
+   "path": "docs/design/H1_participant_abi.md",
+   "sha256": "7b0800487013d5d1b37025cdf151e4c00d27cc73aa5dead0b6216f3bde8657c6",
+   "window": "2026-11-02T20:55:45Z–2026-11-02T21:00:42Z",
+   "ranges": "342-352",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-027",
+   "path": "docs/design/H3_participant_governance.md",
+   "sha256": "363e6132f264045b431244ea7cabc2973b4a2730534911ffebd3eeacad11a28c",
+   "window": "2026-11-02T20:55:45Z–2026-11-02T21:00:42Z",
+   "ranges": "146-153",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-028",
+   "path": "docs/design/T1_otel_mapping.md",
+   "sha256": "2f1997c97750760ec24474e954ade5cba347003f7bc9f8aa8f7c19da144693e3",
+   "window": "2026-11-02T20:55:45Z–2026-11-02T21:00:42Z",
+   "ranges": "392-405",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-029",
+   "path": "docs/design/S5_injection_ifc.md",
+   "sha256": "9ad12288cac1f114ff41f692baa45ca71f41ffed72db8dd8545f8ce0fbed3c27",
+   "window": "2026-11-02T20:55:45Z–2026-11-02T21:00:42Z",
+   "ranges": "120-144",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-030",
+   "path": "docs/design/E4_bundles_integrity.md",
+   "sha256": "537579e73f37717aae91fa8d335bbe90a1885cc39590876f4710c1f05c44d68b",
+   "window": "2026-11-02T20:55:45Z–2026-11-02T21:00:42Z",
+   "ranges": "102-127",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-031",
+   "path": "docs/design/L2_python_interop.md",
+   "sha256": "b48a5146641f8746b7b008c17b7ea77298f5290765b9b60f6c72268cdbbc4a5e",
+   "window": "2026-11-02T20:55:45Z–2026-11-02T21:00:42Z",
+   "ranges": "102-129",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-032",
+   "path": "docs/design/L6_identity_auth.md",
+   "sha256": "a49352398f9702142af3a5fd9250b873fabd8f7046701a0b3c0131f35b1f58a6",
+   "window": "2026-11-02T20:55:45Z–2026-11-02T21:00:42Z",
+   "ranges": "155-188",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-033",
+   "path": "docs/design/U5_distribution.md",
+   "sha256": "81d58435de6102221c38e8322fe5fec29d285f9d48c2b0bf92b98a60f45d6b18",
+   "window": "2026-11-02T20:55:45Z–2026-11-02T21:00:42Z",
+   "ranges": "119-124",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-034",
+   "path": "docs/design/L7_test_strategy_ci.md",
+   "sha256": "97ab87e388321a324d336659bdb37415615d6be3f42d6035eaf2b10b6c0d572f",
+   "window": "2026-11-02T20:55:45Z–2026-11-02T21:00:42Z",
+   "ranges": "89-116",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-035",
+   "path": "docs/design/I1_promotion_pipeline.md",
+   "sha256": "d367bd0e137dd7ee2f34f637661a2416f8c7860a53341fab41a529634460c1c8",
+   "window": "2026-11-02T20:55:45Z–2026-11-02T21:00:42Z",
+   "ranges": "825-835",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-036",
+   "path": "docs/design/R4_recovery_fork_replay.md",
+   "sha256": "fb69822081a91472323691f8215951614ed59b57eda1d2f9401249ca0bee2e64",
+   "window": "2026-11-02T20:55:45Z–2026-11-02T21:00:42Z",
+   "ranges": "248-260, 479-487",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-037",
+   "path": "docs/design/U4_server_api.md",
+   "sha256": "b49e01dbcfb6701bf412f03ec412d4d1c58eaf9a66499472f223095a4c6b3263",
+   "window": "2026-11-02T20:55:45Z–2026-11-02T21:00:42Z",
+   "ranges": "289-301",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-038",
+   "path": "docs/design/T3_accounting_budgets.md",
+   "sha256": "bbddc23c610639441f145312799a9302636491b68e1fe2d8f1f9085153e13128",
+   "window": "2026-11-02T20:55:45Z–2026-11-02T21:00:42Z",
+   "ranges": "113-118",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-039",
+   "path": "docs/design/E3_benchmark_interop.md",
+   "sha256": "a368250f40d39a98c09d071be21daa883a56bdb99638c6bc61bd2fa769b7fee3",
+   "window": "2026-11-02T20:55:45Z–2026-11-02T21:00:42Z",
+   "ranges": "284-293",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-040",
+   "path": "docs/research/L1_ts_runtime_toolchain.md",
+   "sha256": "dd74f125beba7d84357379a0e014db41880ce08a7a6c30b629ae30c165b8bb68",
+   "window": "2026-11-02T21:58:03Z–2026-11-02T21:58:55Z",
+   "ranges": "349 (full line); grep lines 344, 395, 396, 516",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-041",
+   "path": "docs/planning/work/X3r1/peer-report.md",
+   "sha256": "8e3fc609d950f6c72d38515d9da3e4adca7ab0a8ea58db50dd25437de3cc1b7d",
+   "window": "2026-11-02T21:56:50Z–2026-11-02T21:58:03Z",
+   "ranges": "1-332 (full)",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3r1-042",
+   "path": "docs/planning/tools/coordinator/csv.mjs",
+   "sha256": "a778f5d53a6b339c138bd6858d948d072644e0366f43c94c9800638a50facc13",
+   "window": "2026-11-02T20:48:41Z–2026-11-02T20:55:45Z",
+   "ranges": "1-35 (full)",
+   "evidence_class": "local-measurement"
+  }
+ ],
+ "binding_reads": [
+  "docs/planning/work/X3r1/dispatch-prompt.md 1-130 (full)",
+  "docs/planning/briefs/X3r1.md 1-53 (full)",
+  "AGENTS.md (full, launch context)",
+  "docs/research/CONVENTIONS.md 1-300 (full)"
+ ],
+ "binding_hashes": {
+  "docs/planning/work/X3r1/dispatch-prompt.md": "f19c7cd8f612e287202621ed8526f0e367fadc1790beb62af58c89da347215bc",
+  "docs/planning/briefs/X3r1.md": "a362a27f62b3c51b59332bf41b5179a079fdfe351cece0e56707b4f4712cf989",
+  "AGENTS.md": "23ee53dcc01aca65000025d4c94b4ec64d17c19d43b1aefb4a06da7816dff7b5"
+ }
+}
