@@ -1,0 +1,454 @@
+{
+  "recorded_at": "2026-11-02T07:43:20Z",
+  "evidence": "engineered local finite representation checks only; no generated product schema, backend or target executed",
+  "witness_sha256": "c0aaccc577b1e8d5338e029be57e9338ff07e84a81997d85e43e656ca7a61b6a",
+  "count": 40,
+  "positive": 17,
+  "negative": 23,
+  "results": [
+    {
+      "id": "initial-once",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraints": [],
+      "matches_expectation": true,
+      "graph_sha256": "2c0c40bdf36c2cd6375e4b38d876bd312ef9ee2af1bb1067a3b0ff269ec19980"
+    },
+    {
+      "id": "initial-run",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraints": [],
+      "matches_expectation": true,
+      "graph_sha256": "7a774db2d080bbaac2048a4f289bfa0128c9398a15fa1a363d49da3ce139badc"
+    },
+    {
+      "id": "initial-standing",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraints": [],
+      "matches_expectation": true,
+      "graph_sha256": "6f08f6352617325b0b7e32a59057b22d86aa44c1aab9f6b552d43f597e872f61"
+    },
+    {
+      "id": "ordinary-mediated",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraints": [],
+      "matches_expectation": true,
+      "graph_sha256": "02d4e262a952a89f8a167a3df1464fd57848703f57574c76097c472e9ecc3046"
+    },
+    {
+      "id": "ordinary-caller",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraints": [],
+      "matches_expectation": true,
+      "graph_sha256": "7f33254eb665d430d959138ecc13dc5fc2cc36f9a228268dda6716639f79ef6f"
+    },
+    {
+      "id": "later-persistent-effect",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraints": [],
+      "matches_expectation": true,
+      "graph_sha256": "d02e236bb35e4134ef805aea779be69ad1d9c84f6ca349c78cf6dcc14883c445"
+    },
+    {
+      "id": "c1-persistent-run",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraints": [],
+      "matches_expectation": true,
+      "graph_sha256": "182b9e76d8c5e2363f27be98a7318c45bd047d53c346340939c77a02961d9d02"
+    },
+    {
+      "id": "c1-persistent-standing",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraints": [],
+      "matches_expectation": true,
+      "graph_sha256": "b790f04fad10fae0a3770a41e5d85644ea261941472fb313b957f72ac235f54a"
+    },
+    {
+      "id": "new-once-next-round",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraints": [],
+      "matches_expectation": true,
+      "graph_sha256": "60d2ec541186cfc75cbaf60c288f6d6e7bd8800c456d3eb725cbcc5760e6e665"
+    },
+    {
+      "id": "standing-new-run-old-terminal",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraints": [],
+      "matches_expectation": true,
+      "graph_sha256": "0966a9d43e45f4221b4edfb449cb0dee418b55b8ad4ebd69074ba938845b6bdd"
+    },
+    {
+      "id": "initial-deny",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraints": [],
+      "matches_expectation": true,
+      "graph_sha256": "aa802a100d9d2fea6e3132f799a2c350636fa09b33e84ec4e9ff306faa7fd3f4"
+    },
+    {
+      "id": "system-deny",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraints": [],
+      "matches_expectation": true,
+      "graph_sha256": "ab4ad2dcfaa0541474919b185302509fc4c711c330a2a243f0087974f2893750"
+    },
+    {
+      "id": "stale-submission",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraints": [],
+      "matches_expectation": true,
+      "graph_sha256": "571a0ac5a058ed5e39b4e0184c86e0c16bb71cd0e1863191233e35d9ab4c99da"
+    },
+    {
+      "id": "unknown-marker-once-held",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraints": [],
+      "matches_expectation": true,
+      "graph_sha256": "951c60d5d652245ac7c7dfaa6f2904ccc6338556d0bd32935867a55f786694bb"
+    },
+    {
+      "id": "duplicate-operation-alias",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraints": [],
+      "matches_expectation": true,
+      "graph_sha256": "940cc05f1d3dc2289a8b6ac3171479f067bf9c18768522f6ba241283a9763694"
+    },
+    {
+      "id": "foreign-run",
+      "expected": {
+        "result": "rejected",
+        "constraint": "J4-run"
+      },
+      "actual_constraints": [
+        "J4-run"
+      ],
+      "matches_expectation": true,
+      "graph_sha256": "d803ddaf03627d2dea46aafb293349bddf9c2c15c0fd2399be48a9b1532cdceb"
+    },
+    {
+      "id": "foreign-principal",
+      "expected": {
+        "result": "rejected",
+        "constraint": "J4-principal"
+      },
+      "actual_constraints": [
+        "GUARD-session",
+        "J4-principal"
+      ],
+      "matches_expectation": true,
+      "graph_sha256": "b7631651243160ed23055cf655debf01b77e9745577108de148a9fb93a682e14"
+    },
+    {
+      "id": "foreign-tool",
+      "expected": {
+        "result": "rejected",
+        "constraint": "J4-tool"
+      },
+      "actual_constraints": [
+        "J4-tool"
+      ],
+      "matches_expectation": true,
+      "graph_sha256": "911b7c59f97f1befe65bd26de9104227ca8a6ea84ed7435d8c56e92a8e18d260"
+    },
+    {
+      "id": "changed-args-same-effect",
+      "expected": {
+        "result": "rejected",
+        "constraint": "J2-target"
+      },
+      "actual_constraints": [
+        "J2-target",
+        "J3-once"
+      ],
+      "matches_expectation": true,
+      "graph_sha256": "fa393f8b5d82e160f264a6d2a29e523d891113be46b14100490e306cf7253f10"
+    },
+    {
+      "id": "changed-intent",
+      "expected": {
+        "result": "rejected",
+        "constraint": "J2-target"
+      },
+      "actual_constraints": [
+        "J2-target",
+        "REF-current"
+      ],
+      "matches_expectation": true,
+      "graph_sha256": "a9118b8ff66eec9f8f53ff0deef97b72dc0d79e371c5daea7f7f20e7e2b6e118"
+    },
+    {
+      "id": "changed-request",
+      "expected": {
+        "result": "rejected",
+        "constraint": "OP-commitment"
+      },
+      "actual_constraints": [
+        "OP-commitment",
+        "OP-immutable-receipt"
+      ],
+      "matches_expectation": true,
+      "graph_sha256": "cc7d1db0e24e46eb55658b80f20e2790507e5c0ec254adf1b0a9d92e25c0cbed"
+    },
+    {
+      "id": "reused-consumed-once",
+      "expected": {
+        "result": "rejected",
+        "constraint": "ONCE-no-reuse"
+      },
+      "actual_constraints": [
+        "J3-once",
+        "ONCE-no-reuse"
+      ],
+      "matches_expectation": true,
+      "graph_sha256": "634fa8b0d5afb225ff6637f182902ffe08fcc8c346d2b600e90890470f0bdd6e"
+    },
+    {
+      "id": "revoked-grant",
+      "expected": {
+        "result": "rejected",
+        "constraint": "J4-revocation"
+      },
+      "actual_constraints": [
+        "J4-revocation"
+      ],
+      "matches_expectation": true,
+      "graph_sha256": "31eeaf61b37022df176b12601a5f804730a21b5b186526ae7be915e9300704a8"
+    },
+    {
+      "id": "expired-grant",
+      "expected": {
+        "result": "rejected",
+        "constraint": "J4-expiry"
+      },
+      "actual_constraints": [
+        "J4-expiry"
+      ],
+      "matches_expectation": true,
+      "graph_sha256": "fc58119a39f92541953a9da9febd1fefd3c05b4428e866c3dce98aa2e414ef0b"
+    },
+    {
+      "id": "missing-authority-facts",
+      "expected": {
+        "result": "rejected",
+        "constraint": "ENFORCED-fields"
+      },
+      "actual_constraints": [
+        "ENFORCED-fields"
+      ],
+      "matches_expectation": true,
+      "graph_sha256": "bc9fadb862d08bab37353cbb98e688bec33a7618e6806c13c213e84b2c83084e"
+    },
+    {
+      "id": "old-reader",
+      "expected": {
+        "result": "rejected",
+        "constraint": "REV-negotiation"
+      },
+      "actual_constraints": [
+        "REV-negotiation"
+      ],
+      "matches_expectation": true,
+      "graph_sha256": "4759c18b586e657ce1f14b5ff0d53608da1537301db1dd7f768c1358a0e4fc4e"
+    },
+    {
+      "id": "original-terminal-new-use",
+      "expected": {
+        "result": "rejected",
+        "constraint": "J4-terminal"
+      },
+      "actual_constraints": [
+        "J4-terminal"
+      ],
+      "matches_expectation": true,
+      "graph_sha256": "1e2c65273b040ce7fbf48925f8155f4ce536a611aab52f9965808de2378a27e5"
+    },
+    {
+      "id": "caller-in-mediated-profile",
+      "expected": {
+        "result": "rejected",
+        "constraint": "MODE-fixed"
+      },
+      "actual_constraints": [
+        "MODE-fixed"
+      ],
+      "matches_expectation": true,
+      "graph_sha256": "2a22f0f599bce05de441e376e7a41a4d6397b6ec9c92172b1931eda24564da52"
+    },
+    {
+      "id": "caller-forged-authority-fields",
+      "expected": {
+        "result": "rejected",
+        "constraint": "CALLER-closed"
+      },
+      "actual_constraints": [
+        "CALLER-closed"
+      ],
+      "matches_expectation": true,
+      "graph_sha256": "a362f51ec1baf59f237a18ed79e01e1458f659c66e1ee9ebd463fd4750cb7ac5"
+    },
+    {
+      "id": "caller-as-mediated-reference",
+      "expected": {
+        "result": "rejected",
+        "constraint": "REF-enforced"
+      },
+      "actual_constraints": [
+        "GUARD-mediated-inputs",
+        "J4-current-run-revision",
+        "MODE-fixed",
+        "REF-current",
+        "REF-enforced"
+      ],
+      "matches_expectation": true,
+      "graph_sha256": "00f0b6bf4d181c35c4a38865ccca08df5bb2e047cdc029a976241abac58a87ee"
+    },
+    {
+      "id": "standing-outside-pattern",
+      "expected": {
+        "result": "rejected",
+        "constraint": "J4-pattern"
+      },
+      "actual_constraints": [
+        "J4-pattern"
+      ],
+      "matches_expectation": true,
+      "graph_sha256": "771bb0d049295b96ace3748ca631dcbb65cd7879e4584d34e226409d8ec08b26"
+    },
+    {
+      "id": "origin-rewritten",
+      "expected": {
+        "result": "rejected",
+        "constraint": "J1-origin"
+      },
+      "actual_constraints": [
+        "J1-origin",
+        "J2-target"
+      ],
+      "matches_expectation": true,
+      "graph_sha256": "1de3a6c11a05fef882704cc815ddf73860a1788208057107bf7fc0f2f3401a8a"
+    },
+    {
+      "id": "c1-missing-lineage",
+      "expected": {
+        "result": "rejected",
+        "constraint": "ROUND-lineage"
+      },
+      "actual_constraints": [
+        "J2-target",
+        "REF-current",
+        "ROUND-lineage"
+      ],
+      "matches_expectation": true,
+      "graph_sha256": "8f062037d6169b7d827e7ac483ed277952c802a2f0ccd1bc4da1ee168fb11769"
+    },
+    {
+      "id": "persistent-uses-old-authorization",
+      "expected": {
+        "result": "rejected",
+        "constraint": "REF-current"
+      },
+      "actual_constraints": [
+        "J2-target",
+        "REF-current"
+      ],
+      "matches_expectation": true,
+      "graph_sha256": "15da251155534db42c7d1578fb6c7f2fad7bee48ae852fcbc79e942c6750bc5d"
+    },
+    {
+      "id": "old-v2-answer-receipt",
+      "expected": {
+        "result": "rejected",
+        "constraint": "REV-native"
+      },
+      "actual_constraints": [
+        "REV-native"
+      ],
+      "matches_expectation": true,
+      "graph_sha256": "9f5cca93c3404f6d2729a9f021cd54362e1f75b82a0dbedb426ed3dade99637a"
+    },
+    {
+      "id": "old-v2-issuance",
+      "expected": {
+        "result": "rejected",
+        "constraint": "REV-native"
+      },
+      "actual_constraints": [
+        "REV-native"
+      ],
+      "matches_expectation": true,
+      "graph_sha256": "d8a47eb90a87eb364ac2f20cbd087a4ddd9cbd371a9db9876dc6204895adfffe"
+    },
+    {
+      "id": "caller-missing-provenance",
+      "expected": {
+        "result": "rejected",
+        "constraint": "CALLER-closed"
+      },
+      "actual_constraints": [
+        "CALLER-closed",
+        "CALLER-provenance"
+      ],
+      "matches_expectation": true,
+      "graph_sha256": "66f8203042e3317c36c25deab808dc8c67e6ce2906f43f7a29636f598769d57b"
+    },
+    {
+      "id": "duplicate-marker-alias",
+      "expected": {
+        "result": "rejected",
+        "constraint": "SLOT-unique"
+      },
+      "actual_constraints": [
+        "C-receipt",
+        "SLOT-unique"
+      ],
+      "matches_expectation": true,
+      "graph_sha256": "7c148bea772b6940963392c1540344cea0af0a9219f43a3457a00dc14cb6009f"
+    },
+    {
+      "id": "missing-facts-use-refused",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraints": [],
+      "matches_expectation": true,
+      "graph_sha256": "a13e5b8df8200c21e41f6237a0fe33f02a97a144591fb4b3d4f29381cfa51515"
+    },
+    {
+      "id": "legacy-public-result-refusals",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraints": [],
+      "matches_expectation": true,
+      "graph_sha256": "359f5ea7195b6939a767af74eab06fe5a13a2bc415e6d85960f69c6f6f4c7f72"
+    }
+  ]
+}

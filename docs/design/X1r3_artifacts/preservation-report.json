@@ -1,0 +1,46 @@
+{
+  "recorded_at": "2026-11-02T07:46:06Z",
+  "ancestor_paths": 295,
+  "ancestor_mismatch_count": 0,
+  "coordinator_copies": {
+    "post-parent-findings": {
+      "rows": 345,
+      "changed": 8,
+      "unchanged": 337
+    },
+    "post-parent-observations": {
+      "rows": 78,
+      "changed": 1,
+      "unchanged": 77
+    },
+    "post-first-repair-findings": {
+      "rows": 5,
+      "changed": 3,
+      "unchanged": 2
+    },
+    "post-second-repair-findings": {
+      "rows": 3,
+      "changed": 3,
+      "unchanged": 0
+    }
+  },
+  "recomputed_historical_counts": {
+    "event_identities": 550,
+    "source_qualified_values": 1554,
+    "historical_migration_rows": 65,
+    "responsibility_rows": 314,
+    "public_identities": 199,
+    "public_cases": 37
+  },
+  "preserved_separate_counts": {
+    "MR26r2_overlays": 1,
+    "MR26r3_overlays": 1,
+    "new_event_identities": 0,
+    "v3_body_overlays": 9,
+    "parent_requirements": 32,
+    "public_mappings": 284,
+    "theses": 10
+  },
+  "failures": [],
+  "evidence_boundary": "Read-only hashing/parsing and exact field comparisons; no ancestor checker executed; no broad semantic reaudit or acceptance."
+}
