@@ -290,3 +290,4 @@ X1,elapsed_minutes,,minutes,not-measured,Active effort unmetered; date-u source-
 X1,inference_usd,,USD,not-measured,Fresh native independent reviewer 01a19a3c-f72b-7f72-9160-ccd8a18b9784 billing unavailable; distinct from worker inference and zero paid test spend,2026-11-02T10:36:20Z
 X2,inference_usd,,USD,not-measured,interrupted native unit worker; capacity error; unaccepted draft 01a19bd7-6384-75f1-9d1f-c1cd5741f643; billing unavailable; recovery must not duplicate this context; no paid test execution,2026-11-02T17:10:46Z
 X2,inference_usd,,USD,not-measured,completed read-only source-navigation peer; not acceptance 01a19bd8-6848-7960-9fb5-ff24fe29c5f6; billing unavailable; recovery must not duplicate this context; no paid test execution,2026-11-02T17:10:46Z
+X2,inference_usd,,USD,not-measured,Devin launcher verification probe 12369970 read-only subagent_general claude-opus-5-5-xhigh; trivial reads only; billing unavailable; not zero,2026-11-02T17:34:58Z
