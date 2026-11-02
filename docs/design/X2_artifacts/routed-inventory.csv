@@ -1,0 +1,37 @@
+id,source_unit,severity,prior_disposition_or_status,x2_action,proposed_disposition_or_status,resolution_anchor,remaining_live_owners
+FND-S3-006,S3,major,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f1,"X3 schema and transaction binding; X4 independent crash, answer and accessible-verifier evidence; O1 synthesis"
+FND-S3-015,S3,major,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f5,X3 census integration; X4 enforcement and ledger census execution
+FND-S3-016,S3,major,defer,superseding-proposal,defer,docs/design/X2_scenario_walks.md#f5,X3 path integration; X4 enforcement and residual fixtures
+FND-R3-004,R3,major,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f1,X3 backend binding; X4 conformance kit on the selected backend
+FND-R3-020,R3,major,defer,superseding-proposal,defer,docs/design/X2_scenario_walks.md#f1,X3 transaction and authority binding; X4 independent evidence; O1 synthesis
+FND-E2-006,E2,major,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f11,X3 gate binding; X4 metered-gate execution
+FND-U4-006,U4,major,defer,superseding-proposal,defer,docs/design/X2_scenario_walks.md#f3,X3 public answer schema; X4 surface evidence; O1 synthesis
+FND-U4-016,U4,minor,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f3,X3 integration; X4 evidence; O1 synthesis
+FND-S4-018,S4,major,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f5,X3 binding; X4 secret-path execution
+FND-R4-001,R4,major,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f1,X3 binding; X4 resume-kit execution
+FND-R4-002,R4,major,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f7,X3 binding; X4 replay-checked and re-plan evidence
+FND-I1-001,I1,major,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f11,X4 live promotion evidence; O1 synthesis
+FND-I1-005,I1,major,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f11,X3 gate integration; X4 regression-guard execution
+FND-I1-011,I1,minor,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f11,"X3 method, trigger and no-target state; X4 live evidence"
+FND-R6-017,R6,major,defer,superseding-proposal,defer,docs/design/X2_scenario_walks.md#g-a,X3 adapter compute-fencing rule; X4 ignores-cancel fixture
+FND-E3-001,E3,major,defer,superseding-proposal,defer,docs/design/X2_scenario_walks.md#f12,X3 binding; X4 scoped benchmark execution
+FND-S7-005,S7,major,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f1,X3 dispatch transaction; X4 evidence; O1 synthesis
+FND-S7-014,S7,major,defer,superseding-proposal,defer,docs/design/X2_scenario_walks.md#g-c,X3 transaction and recovery convergence; X4 execution of OBS-S7-004
+FND-E5-005,E5,major,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f11,X3 integration; X4 execution
+FND-E5-011,E5,minor,defer,superseding-proposal,defer,docs/design/X2_scenario_walks.md#f11,X3 exact suite and holdout manifests; X4 exposure and query gate; O1 canonical example
+FND-S5r1-001,S5r1,major,defer,superseding-proposal,defer,docs/design/X2_scenario_walks.md#f5,X3 and X4 consume routed responsibilities; O1 trace
+FND-I2-002,I2,major,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f11,"X3 analysis, accounting and exposure integration; X4 matched campaign evidence; O1 claim limits"
+FND-X1r5-003,X1r5,major,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f14,"X3 architecture binding; X4 original fixture, live and public gates; X5 named refresh; O1 synthesis; O4 normative lint; O5 ratification"
+FND-X1r4-003,X1r4,major,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f14,"X3 architecture binding; X4 original fixture, live and public gates; X5 named refresh; O1 synthesis; O4 normative lint; O5 ratification"
+FND-X1r3-003,X1r3,note,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f14,"X3 architecture binding; X4 original fixture, live and public evidence; X5 named refresh; O1 synthesis; O4 lint; O5 ratification"
+FND-X1r2-001,X1r2,major,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f14,X3 schema and architecture binding; X4 original independent evidence; X5 refresh; O1 synthesis; O5 ratification
+FND-X1r2-002,X1r2,major,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f1,"X3 authority journal and marker integration; X4 crash, concurrency and current-authority evidence; O1 synthesis"
+FND-X1r2-003,X1r2,note,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f14,X3 registry and public bindings; X4 independent evidence; X5 refresh; O1 synthesis; O4 lint; O5 ratification
+FND-X1r1-001,X1r1,major,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f14,X3 schema integration; X4 original independent evidence; O1 synthesis
+FND-X1r1-002,X1r1,major,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f1,"X3 authority journal and serialization binding; X4 crash, concurrency and current-use fixtures; O1 synthesis"
+FND-X1r1-004,X1r1,major,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f7,X3 generated event and value schema binding; X4 unknown and negative variant fixtures; O1 synthesis
+FND-X1-001,X1,major,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f1,"X3 identity, authority and receipt binding; X4 crash, stop and unknown-use evidence; O1 synthesis"
+FND-X1-002,X1,major,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f6,"X3 crypto and transaction alternatives and Q-22 input; X4 balance, stop, copy and restore oracles; O1 synthesis"
+FND-X1-003,X1,major,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f2,X3 registry and public binding; X4 executable and public evidence; X5 profile refresh; O1 synthesis
+FND-X1-004,X1,note,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f14,O1 plane and glossary synthesis; O4 final normative-language lint
+OBS-S7-004,obligation,-,open,superseding-proposal,open,docs/design/X2_scenario_walks.md#f1,X3 atomic construction; X4 full original crash matrix

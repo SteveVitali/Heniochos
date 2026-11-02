@@ -13,8 +13,8 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextUnit:        X2
-lastCompleted:   X1
+nextUnit:        X3
+lastCompleted:   X2
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-02T17:34:58Z
+updatedAt:       2026-11-02T19:01:17Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design is closed under the recorded qualifications. Wave 4 convergence continues toward the architecture gate. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -36,7 +36,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 
 **Next-session direction (2026-11-02T17:10:46Z).** The operator requests a fresh Devin handoff on Claude Opus 5.5 xhigh; the Q-52/Q-53 addendum applies to that future coordinator and all its fresh program contexts. Earlier acceptance stands. The active scenario attempt stopped on model capacity and is abandoned, with six walks drafted but no acceptance. No unit worker is currently live. Recovery uses the same scenario unit and requirement block. No pause was requested; the Linux workflow approval and architecture/ratification gates remain pending.
 
-**Devin session (from 2026-11-02T17:11Z).** The coordinator runs in Devin Desktop on Claude Opus 5.5 XHigh. Fresh program contexts are `subagent_general` subagents, which inherit that model; each one's model is checked in the launcher's own session record (`generation_model`). Subagents cannot nest, so the coordinator launches any internal peer. The scenario recovery worker is live; at most two unit workers/reviewers run at once.
+**Devin session (from 2026-11-02T17:11Z).** The coordinator runs in Devin Desktop on Claude Opus 5.5 XHigh. Fresh program contexts are `subagent_general` subagents, which inherit that model; each one's model is checked in the launcher's own session record (`generation_model`). Subagents cannot nest, so the coordinator launches any internal peer. The scenario walks are accepted under recorded qualifications; architecture convergence is next. At most two unit workers/reviewers run at once.
 
 **Sessions.** From 2026-10-22 to 2026-10-23 the coordinator ran in a Claude Code cloud session on `program/wave-1` (bootstrapped with `bash docs/planning/tools/cloud-bootstrap.sh`), after the local coordinator stopped; on 2026-10-23 the operator moved the session back to a local machine and asked for a pause. Gitignored cloud-VM state does not travel: the WIP paths under `docs/planning/work/` (heartbeats, saved fetches, the raw outputs moved there by the model-plane and effect units, and the effect unit's spike lockfile, whose sha256 is in its README), the `out/` directories of the spike trees and the audit clones under `~/heniochos-audits/`. Committed notes, sheets, registers and spike scripts carry everything acceptance relied on; recreate clones locally with `clone-pins.sh`. Since 2026-10-23 the coordinator runs locally again (Claude Code on macOS, teleported from the cloud session); the cloud-only clones were recreated locally per the hand-off record. Session stops are at the operator's discretion.
 
@@ -201,7 +201,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 | X1r3 | Repair persistent approval bindings and caller decision event variants | A | done | docs/design/X1r3_approval_binding_repair.md |
 | X1r4 | Repair finite approval witnesses against retained source records | A | done | docs/design/X1r4_witness_source_conformance.md |
 | X1r5 | Repair source identifier domains in finite approval witnesses | A | done | docs/design/X1r5_identifier_domain_conformance.md |
-| X2 | Cross-system scenario walks | A | in-progress | — |
+| X2 | Cross-system scenario walks | A | done | docs/design/X2_scenario_walks.md |
 | X3 | Architecture convergence and gate G2 readout | A | open | |
 | X4 | Tier ladder and live-verified core plan | A | open | |
 | X5 | Risk register and landscape delta refresh | R | open | |
@@ -678,3 +678,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-02T17:10:46Z — recorded the operator-directed future Devin handoff on Claude Opus 5.5 xhigh (Q-52/Q-53 addendum), with historical model evidence and accepted work preserved. **X2** remains in-progress: the native attempt ended on model capacity, dispatch marked abandoned at its last durable heartbeat, six scenario drafts archived without acceptance, and the completed read-only navigation report preserved separately. Interrupted worker and navigation-peer inference recorded once as unmeasured; no paid test execution. Recovery retains REQ-ARCH-800–899. No active unit workers; no operator pause or Linux-workflow approval inferred. Exact checkpoint and resume prompt saved under planning/reviews; projectStatus remains IN_PROGRESS and pauseRequested false.
 
 - 2026-11-02T17:34:58Z — recovery-dispatched **X2** in the Devin session on the same REQ-ARCH-800–899 block (meta-plan §9.4). The abandoned capacity-error attempt was preserved: archive bytes and WIP verified exact, historical runtime untouched, and the routed input re-run byte-identical (35 findings, one observation, six question groups). A read-only launcher probe and the new worker 52814803 were both verified as claude-opus-5-5-xhigh from the launcher session record (Devin subagent_general). Their inference is unmeasured; the probe is logged now and the worker at closure. The new dispatch row carries the actual worker id; the brief was regenerated (byte-identical). The active prompt adds Devin wording, the three pending draft corrections and a coordinator-mediated internal peer; the original prompt stays archived. The unaccepted six-walk draft is not evidence. One live unit worker. STOP-PAID retained; no paid execution, Docker, installs or publication; no Linux-workflow approval inferred; Q-22 and Q-23 pending; no new operator question.
+
+- 2026-11-02T19:01:17Z — accepted **X2** (docs/design/X2_scenario_walks.md; 25 requirements, REQ-ARCH-800–824; remainder of 800–899 unused). The contract is met: all twelve mandated walks S-a…S-l, each with canonical initial identities, actor and current authority, producer/consumer seams, durable events, budgets, the effect/recovery boundary, content scope and normal plus adverse transitions. Each ends terminal, held or refused, or with one of twelve routed gaps (owners architecture convergence, the tier ladder, the risk refresh and synthesis). Recovery provenance: the abandoned capacity-error attempt was preserved but not used as evidence; fresh Devin subagent_general worker 52814803 (all 198 assistant nodes claude-opus-5-5-xhigh); a coordinator-launched read-only internal peer 2d793e77 (0 blocker, 4 major, 16 minor, 5 suggestions), with dispositions in the note; the frozen 35-file manifest was verified exact. Fresh read-only independent reviewer 675341d0 (all 103 nodes claude-opus-5-5-xhigh): 13 PASS 3 PARTIAL 0 FAIL, accepted with recorded qualifications (FND-X2-014; allowed-egress residual qualified on FND-X2-013; S-h resource envelope routed onward; alias errata to synthesis); no repair unit. Merged verbatim: sources +40; findings +48 (13 new, 35 superseding with claims verbatim and prior fields as exact prefixes, all still open or defer); observations +2 (OBS-X2-001 new and open; OBS-S7-004 still open); resource-log +4 worker rows. Coordinator rows: FND-X2-013 superseding qualification, FND-X2-014, and peer and reviewer inference. Design walks only: no fixture, live, public, crash, schema, journal, custody or concurrency evidence inferred; every execution duty stays open. Citations 0 FAIL; csvcheck, landcheck and regcheck clean; term grep clean. Unit paid execution 0; inference unmeasured (not zero); recorded program subtotal USD0.6984160222 of 150, reserve USD58.9920819778 above 40. STOP-PAID retained; no Linux-workflow approval inferred; Q-22 and Q-23 pending; no new operator question.

@@ -1,0 +1,457 @@
+{
+ "schema": "x2/scenario-identities@1",
+ "generated_at": "2026-11-02T17:50:05Z",
+ "caveat": "Deterministic illustrative lowercase UUIDv7 sample values for known RunId/StoreId/OperationId fields in X2 design walks. They prove no real generator, authentication, runtime, storage or authority. Other aliases in the note (effect, attempt, charge, approval, grant, head, digest, generation) name immutable scenario facts symbolically; their production records and authentication remain required.",
+ "format_check": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$ (version 7, RFC variant); all values unique",
+ "count": 64,
+ "identities": [
+  {
+   "alias": "store.local",
+   "kind": "StoreId",
+   "scenario": "all",
+   "meaning": "local C0/C1 store hosting S-a..S-g, S-i..S-l unless named",
+   "value": "01a1998e-47e8-7025-8065-000001001eef"
+  },
+  {
+   "alias": "store.laptop",
+   "kind": "StoreId",
+   "scenario": "S-h",
+   "meaning": "offline laptop store (origin store)",
+   "value": "01a1998e-4bd0-704a-80ca-000001003dde"
+  },
+  {
+   "alias": "store.team",
+   "kind": "StoreId",
+   "scenario": "S-h",
+   "meaning": "team server store (mirror destination)",
+   "value": "01a1998e-4fb8-706f-812f-000001005ccd"
+  },
+  {
+   "alias": "store.restored",
+   "kind": "StoreId",
+   "scenario": "S-h",
+   "meaning": "restored-from-backup store; distinct StoreId, recovery hold",
+   "value": "01a1998e-53a0-7094-8194-000001007bbc"
+  },
+  {
+   "alias": "sa.subject",
+   "kind": "RunId",
+   "scenario": "S-a",
+   "meaning": "native subject run with irreversible effect1",
+   "value": "01a1998e-5788-70b9-81f9-000002009aab"
+  },
+  {
+   "alias": "sa.recoveryWork",
+   "kind": "RunId",
+   "scenario": "S-a",
+   "meaning": "separately admitted bounded recovery-work run",
+   "value": "01a1998e-5b70-70de-825e-00000200b99a"
+  },
+  {
+   "alias": "sb.source",
+   "kind": "RunId",
+   "scenario": "S-b",
+   "meaning": "terminal recorded source run",
+   "value": "01a1998e-5f58-7103-82c3-00000200d889"
+  },
+  {
+   "alias": "sb.fork",
+   "kind": "RunId",
+   "scenario": "S-b",
+   "meaning": "counterfactual/time-travel fork run",
+   "value": "01a1998e-6340-7128-8328-00000200f778"
+  },
+  {
+   "alias": "sb.scoring",
+   "kind": "RunId",
+   "scenario": "S-b",
+   "meaning": "separate scoring run for the fork",
+   "value": "01a1998e-6728-714d-838d-000002011667"
+  },
+  {
+   "alias": "sc.subject",
+   "kind": "RunId",
+   "scenario": "S-c",
+   "meaning": "hosted Claude Agent SDK participant run",
+   "value": "01a1998e-6b10-7172-83f2-000002013556"
+  },
+  {
+   "alias": "sc.receiving",
+   "kind": "RunId",
+   "scenario": "S-c",
+   "meaning": "distinct live receiving run for a standing-grant import",
+   "value": "01a1998e-6ef8-7197-8457-000002015445"
+  },
+  {
+   "alias": "sd.controller",
+   "kind": "RunId",
+   "scenario": "S-d",
+   "meaning": "experiment controller run",
+   "value": "01a1998e-72e0-71bc-84bc-000002017334"
+  },
+  {
+   "alias": "sd.trial.L0.haiku.c1.k1",
+   "kind": "RunId",
+   "scenario": "S-d",
+   "meaning": "example top-level trial run",
+   "value": "01a1998e-76c8-71e1-8521-000002019223"
+  },
+  {
+   "alias": "sd.scoring.c1.k1",
+   "kind": "RunId",
+   "scenario": "S-d",
+   "meaning": "separate scoring run for that trial",
+   "value": "01a1998e-7ab0-7206-8586-00000201b112"
+  },
+  {
+   "alias": "se.subject",
+   "kind": "RunId",
+   "scenario": "S-e",
+   "meaning": "research subject run that fetches the page",
+   "value": "01a1998e-7e98-722b-85eb-00000201d001"
+  },
+  {
+   "alias": "se.release",
+   "kind": "RunId",
+   "scenario": "S-e",
+   "meaning": "release-pipeline control run for the extension update walk",
+   "value": "01a1998e-8280-7250-8650-00000201eef0"
+  },
+  {
+   "alias": "sf.parent",
+   "kind": "RunId",
+   "scenario": "S-f",
+   "meaning": "parent run",
+   "value": "01a1998e-8668-7275-86b5-000002020ddf"
+  },
+  {
+   "alias": "sf.child1",
+   "kind": "RunId",
+   "scenario": "S-f",
+   "meaning": "child run 1",
+   "value": "01a1998e-8a50-729a-871a-000002022cce"
+  },
+  {
+   "alias": "sf.child2",
+   "kind": "RunId",
+   "scenario": "S-f",
+   "meaning": "child run 2",
+   "value": "01a1998e-8e38-72bf-877f-000002024bbd"
+  },
+  {
+   "alias": "sf.recovery",
+   "kind": "RunId",
+   "scenario": "S-f",
+   "meaning": "accounting/recovery control stream owner for child2 residuals",
+   "value": "01a1998e-9220-72e4-87e4-000002026aac"
+  },
+  {
+   "alias": "sg.live",
+   "kind": "RunId",
+   "scenario": "S-g",
+   "meaning": "live run created under heniochos/ledger@1",
+   "value": "01a1998e-9608-7309-8849-00000202899b"
+  },
+  {
+   "alias": "sg.successor",
+   "kind": "RunId",
+   "scenario": "S-g",
+   "meaning": "rollover/re-plan successor run under the new schema",
+   "value": "01a1998e-99f0-732e-88ae-00000202a88a"
+  },
+  {
+   "alias": "sh.offline",
+   "kind": "RunId",
+   "scenario": "S-h",
+   "meaning": "run created offline on the laptop",
+   "value": "01a1998e-9dd8-7353-8913-00000202c779"
+  },
+  {
+   "alias": "si.subject",
+   "kind": "RunId",
+   "scenario": "S-i",
+   "meaning": "run whose spans are exported",
+   "value": "01a1998e-a1c0-7378-8978-00000202e668"
+  },
+  {
+   "alias": "si.scoring",
+   "kind": "RunId",
+   "scenario": "S-i",
+   "meaning": "separate scoring run producing a late score",
+   "value": "01a1998e-a5a8-739d-89dd-000002030557"
+  },
+  {
+   "alias": "sj.subject",
+   "kind": "RunId",
+   "scenario": "S-j",
+   "meaning": "eval subject run that attempts test tampering",
+   "value": "01a1998e-a990-73c2-8a42-000002032446"
+  },
+  {
+   "alias": "sj.control",
+   "kind": "RunId",
+   "scenario": "S-j",
+   "meaning": "validation/control run for the instrument tuple",
+   "value": "01a1998e-ad78-73e7-8aa7-000002034335"
+  },
+  {
+   "alias": "sj.scoring",
+   "kind": "RunId",
+   "scenario": "S-j",
+   "meaning": "separate scoring run",
+   "value": "01a1998e-b160-740c-8b0c-000002036224"
+  },
+  {
+   "alias": "sk.optimizer",
+   "kind": "RunId",
+   "scenario": "S-k",
+   "meaning": "optimizer search run (proposal lane)",
+   "value": "01a1998e-b548-7431-8b71-000002038113"
+  },
+  {
+   "alias": "sk.s3",
+   "kind": "RunId",
+   "scenario": "S-k",
+   "meaning": "S3 screening experiment controller run",
+   "value": "01a1998e-b930-7456-8bd6-00000203a002"
+  },
+  {
+   "alias": "sk.s4",
+   "kind": "RunId",
+   "scenario": "S-k",
+   "meaning": "S4 holdout confirmation controller run",
+   "value": "01a1998e-bd18-747b-8c3b-00000203bef1"
+  },
+  {
+   "alias": "sk.promotion",
+   "kind": "RunId",
+   "scenario": "S-k",
+   "meaning": "promotion control run (I1 records)",
+   "value": "01a1998e-c100-74a0-8ca0-00000203dde0"
+  },
+  {
+   "alias": "sl.import",
+   "kind": "RunId",
+   "scenario": "S-l",
+   "meaning": "import/validation control run",
+   "value": "01a1998e-c4e8-74c5-8d05-00000203fccf"
+  },
+  {
+   "alias": "sl.controller",
+   "kind": "RunId",
+   "scenario": "S-l",
+   "meaning": "two-variant experiment controller run",
+   "value": "01a1998e-c8d0-74ea-8d6a-000002041bbe"
+  },
+  {
+   "alias": "sl.trial.A",
+   "kind": "RunId",
+   "scenario": "S-l",
+   "meaning": "trial run, harness variant A (native)",
+   "value": "01a1998e-ccb8-750f-8dcf-000002043aad"
+  },
+  {
+   "alias": "sl.trial.B",
+   "kind": "RunId",
+   "scenario": "S-l",
+   "meaning": "trial run, harness variant B (hosted)",
+   "value": "01a1998e-d0a0-7534-8e34-00000204599c"
+  },
+  {
+   "alias": "sl.scoring.A",
+   "kind": "RunId",
+   "scenario": "S-l",
+   "meaning": "scoring run for variant A trial",
+   "value": "01a1998e-d488-7559-8e99-00000204788b"
+  },
+  {
+   "alias": "sl.rescore.A",
+   "kind": "RunId",
+   "scenario": "S-l",
+   "meaning": "independent offline re-scoring run",
+   "value": "01a1998e-d870-757e-8efe-00000204977a"
+  },
+  {
+   "alias": "op.sa.submit",
+   "kind": "OperationId",
+   "scenario": "S-a",
+   "meaning": "subject operation that requests effect1",
+   "value": "01a1998e-dc58-75a3-8f63-00000304b669"
+  },
+  {
+   "alias": "op.sa.answer",
+   "kind": "OperationId",
+   "scenario": "S-a",
+   "meaning": "approval answer operation (once)",
+   "value": "01a1998e-e040-75c8-8fc8-00000304d558"
+  },
+  {
+   "alias": "op.sa.consume",
+   "kind": "OperationId",
+   "scenario": "S-a",
+   "meaning": "C-stage consume operation",
+   "value": "01a1998e-e428-75ed-902d-00000304f447"
+  },
+  {
+   "alias": "op.sa.recover",
+   "kind": "OperationId",
+   "scenario": "S-a",
+   "meaning": "recovery decision operation",
+   "value": "01a1998e-e810-7612-9092-000003051336"
+  },
+  {
+   "alias": "op.sb.fork",
+   "kind": "OperationId",
+   "scenario": "S-b",
+   "meaning": "fork creation operation",
+   "value": "01a1998e-ebf8-7637-90f7-000003053225"
+  },
+  {
+   "alias": "op.sb.edit",
+   "kind": "OperationId",
+   "scenario": "S-b",
+   "meaning": "context edit operation",
+   "value": "01a1998e-efe0-765c-915c-000003055114"
+  },
+  {
+   "alias": "op.sc.answer1",
+   "kind": "OperationId",
+   "scenario": "S-c",
+   "meaning": "first answer submission",
+   "value": "01a1998e-f3c8-7681-91c1-000003057003"
+  },
+  {
+   "alias": "op.sc.answer2",
+   "kind": "OperationId",
+   "scenario": "S-c",
+   "meaning": "concurrent second answer submission",
+   "value": "01a1998e-f7b0-76a6-9226-000003058ef2"
+  },
+  {
+   "alias": "op.sc.consume",
+   "kind": "OperationId",
+   "scenario": "S-c",
+   "meaning": "consume for the hosted permission response",
+   "value": "01a1998e-fb98-76cb-928b-00000305ade1"
+  },
+  {
+   "alias": "op.sd.start",
+   "kind": "OperationId",
+   "scenario": "S-d",
+   "meaning": "experiment start operation",
+   "value": "01a1998e-ff80-76f0-92f0-00000305ccd0"
+  },
+  {
+   "alias": "op.se.export",
+   "kind": "OperationId",
+   "scenario": "S-e",
+   "meaning": "attempted captured-content export",
+   "value": "01a1998f-0368-7715-9355-00000305ebbf"
+  },
+  {
+   "alias": "op.se.release",
+   "kind": "OperationId",
+   "scenario": "S-e",
+   "meaning": "release action intend operation",
+   "value": "01a1998f-0750-773a-93ba-000003060aae"
+  },
+  {
+   "alias": "op.sf.spawn1",
+   "kind": "OperationId",
+   "scenario": "S-f",
+   "meaning": "spawn child1",
+   "value": "01a1998f-0b38-775f-941f-00000306299d"
+  },
+  {
+   "alias": "op.sf.spawn2",
+   "kind": "OperationId",
+   "scenario": "S-f",
+   "meaning": "spawn child2",
+   "value": "01a1998f-0f20-7784-9484-00000306488c"
+  },
+  {
+   "alias": "op.sf.spawn3",
+   "kind": "OperationId",
+   "scenario": "S-f",
+   "meaning": "queued third spawn",
+   "value": "01a1998f-1308-77a9-94e9-00000306677b"
+  },
+  {
+   "alias": "op.sg.migrate",
+   "kind": "OperationId",
+   "scenario": "S-g",
+   "meaning": "store schema migration operation",
+   "value": "01a1998f-16f0-77ce-954e-00000306866a"
+  },
+  {
+   "alias": "op.sh.push",
+   "kind": "OperationId",
+   "scenario": "S-h",
+   "meaning": "sync push operation",
+   "value": "01a1998f-1ad8-77f3-95b3-00000306a559"
+  },
+  {
+   "alias": "op.sh.takeover",
+   "kind": "OperationId",
+   "scenario": "S-h",
+   "meaning": "explicit takeover operation",
+   "value": "01a1998f-1ec0-7818-9618-00000306c448"
+  },
+  {
+   "alias": "op.sh.erase",
+   "kind": "OperationId",
+   "scenario": "S-h",
+   "meaning": "erasure freeze operation",
+   "value": "01a1998f-22a8-783d-967d-00000306e337"
+  },
+  {
+   "alias": "op.si.export",
+   "kind": "OperationId",
+   "scenario": "S-i",
+   "meaning": "inline export decision operation",
+   "value": "01a1998f-2690-7862-96e2-000003070226"
+  },
+  {
+   "alias": "op.si.erase",
+   "kind": "OperationId",
+   "scenario": "S-i",
+   "meaning": "erasure fan-out operation",
+   "value": "01a1998f-2a78-7887-9747-000003072115"
+  },
+  {
+   "alias": "op.sj.validate",
+   "kind": "OperationId",
+   "scenario": "S-j",
+   "meaning": "instrument validation operation",
+   "value": "01a1998f-2e60-78ac-97ac-000003074004"
+  },
+  {
+   "alias": "op.sk.query",
+   "kind": "OperationId",
+   "scenario": "S-k",
+   "meaning": "holdout query reservation operation",
+   "value": "01a1998f-3248-78d1-9811-000003075ef3"
+  },
+  {
+   "alias": "op.sk.forward",
+   "kind": "OperationId",
+   "scenario": "S-k",
+   "meaning": "canary forward traffic change operation",
+   "value": "01a1998f-3630-78f6-9876-000003077de2"
+  },
+  {
+   "alias": "op.sk.suspend",
+   "kind": "OperationId",
+   "scenario": "S-k",
+   "meaning": "safety suspension operation",
+   "value": "01a1998f-3a18-791b-98db-000003079cd1"
+  },
+  {
+   "alias": "op.sl.import",
+   "kind": "OperationId",
+   "scenario": "S-l",
+   "meaning": "Harbor import operation",
+   "value": "01a1998f-3e00-7940-9940-00000307bbc0"
+  }
+ ]
+}

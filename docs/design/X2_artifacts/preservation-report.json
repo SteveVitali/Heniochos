@@ -1,0 +1,636 @@
+{
+ "generated_at": "2026-11-02T18:40:28Z",
+ "command": "python3 docs/planning/work/X2/recovery-build-proposals.py",
+ "checks": {
+  "findings_input": 35,
+  "observations_input": 1,
+  "superseding_findings": 35,
+  "superseding_observations": 1,
+  "new_findings": 13,
+  "new_observations": 1,
+  "sources": 40,
+  "resources": 4,
+  "all_match_current_registers": true,
+  "all_prefix_and_verbatim": true,
+  "new_landings_unit_tokens": [
+   "O1",
+   "X3",
+   "X4",
+   "X5"
+  ]
+ },
+ "rows": [
+  {
+   "id": "FND-S3-006",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "O1",
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-S3-015",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-S3-016",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "C0",
+    "C2",
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-R3-004",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-R3-020",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "O1",
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-E2-006",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-U4-006",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "O1",
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-U4-016",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "O1",
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-S4-018",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-R4-001",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-R4-002",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-I1-001",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "O1",
+    "X2",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-I1-005",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-I1-011",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-R6-017",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-E3-001",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-S7-005",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "O1",
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-S7-014",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-E5-005",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-E5-011",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "O1",
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-S5r1-001",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "O1",
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-I2-002",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "O1",
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-X1r5-003",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "O1",
+    "O4",
+    "O5",
+    "X2",
+    "X3",
+    "X4",
+    "X5"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-X1r4-003",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "O1",
+    "O4",
+    "O5",
+    "X2",
+    "X3",
+    "X4",
+    "X5"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-X1r3-003",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "O1",
+    "O4",
+    "O5",
+    "X2",
+    "X3",
+    "X4",
+    "X5"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-X1r2-001",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "O1",
+    "O5",
+    "X2",
+    "X3",
+    "X4",
+    "X5"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-X1r2-002",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "O1",
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-X1r2-003",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "O1",
+    "O4",
+    "O5",
+    "X2",
+    "X3",
+    "X4",
+    "X5"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-X1r1-001",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "O1",
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-X1r1-002",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "O1",
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-X1r1-004",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "O1",
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-X1-001",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "O1",
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-X1-002",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "O1",
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-X1-003",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "O1",
+    "X2",
+    "X3",
+    "X4",
+    "X5"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "FND-X1-004",
+   "matches_current_register_last_row": true,
+   "claim_verbatim": true,
+   "disposition_kept": true,
+   "prefix_rationale": true,
+   "prefix_landing": true,
+   "prefix_evidence": true,
+   "appended_unit_tokens": [
+    "O1",
+    "O4",
+    "X2"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  },
+  {
+   "id": "OBS-S7-004",
+   "matches_current_register_last_row": true,
+   "question_verbatim": true,
+   "owner_kept": true,
+   "status_open": true,
+   "prefix_landing": true,
+   "appended_unit_tokens": [
+    "X2",
+    "X3",
+    "X4"
+   ],
+   "appended_tokens_allowed": true,
+   "no_newlines": true
+  }
+ ]
+}
