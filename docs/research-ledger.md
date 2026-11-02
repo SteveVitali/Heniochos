@@ -13,7 +13,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextUnit:        U6r1
+nextUnit:        U6r2
 lastCompleted:   W3
 blockedOn:       (nothing)
 pauseRequested:  false
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-02T01:10:53Z
+updatedAt:       2026-11-02T01:33:28Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design work continues toward architecture convergence. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -173,6 +173,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 | U5 | Plugin, package and skill distribution | A | done | docs/design/U5_distribution.md |
 | U6 | Documentation, examples and onboarding | P | in-progress | — |
 | U6r1 | Repair documentation public-surface coverage and recipe identity | P | in-progress | — |
+| U6r2 | Complete documentation provider and context-edit coverage | P | in-progress | — |
 
 ## L. Platform, language and program
 
@@ -594,3 +595,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-02T00:56:35Z — launched **U6r1** as fresh native sub-agent 01a199c2-00cd-7322-ac29-17d037e7719a; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
 
 - 2026-11-02T01:10:53Z — S1r1 inventory preparation revised after initial3PASS3PARTIAL3FAIL; fresh exact-commit read-only reviewer01a199ca-5b46-70d3-8d28-38e430cd5768 verified Astra/xhigh/full/never returns9PASS0PARTIAL0FAIL. Local source/workflow commits be5caae/eefb7df prepared in isolated throwaway-branch worktree; both unpushed. One inventory-only Ubuntu job proposesUSD0.10, no acquisition, compilation, sandbox probe or automatic measurement phase. Required sweeps and budget preview pass; STOP-PAID retained and operator workflow-push approval still required. Documentation coverage repair continues; no unit accepted or runtime obligation satisfied. Recorded paid spend unchangedUSD0.6984160222, reserveUSD58.9920819778; three completed native preparation contexts logged unmetered.
+
+- 2026-11-02T01:33:05Z — frozen **U6r1** return remains unaccepted after fresh Astra/xhigh/full-access reviewer01a199da-f8bf-7731-9636-0d8c64d47d70 reports8PASS0PARTIAL1FAIL. Broader coverage still lacks concrete web/browser provider and context-edit cases; coordinator independently confirmed both source bodies. Added **U6r2** as the next append-only repair contract; all prior bytes and review histories preserved, no proposal merge or runtime-observation closure. Inventory-only workflow approval remains pending; no push/run or new paid execution.
+
+- 2026-11-02T01:33:28Z — allocated **U6r2** as the next rolling worker from the refreshed ready/dependency order. REQ-DX-800–899 reserved; full bounded dispatch and generated brief persisted. Focused source-only repair of the failed public-provider and context-edit coverage group; both prior returned notes remain frozen and unaccepted, with no observation satisfaction. STOP-PAID remains a veto; no new installs, paid execution, Docker, product implementation or publication authorized. At most two live workers; no new operator question.

@@ -1,0 +1,8 @@
+{
+  "measured_at": "2026-11-02T01:20:31Z",
+  "source_notes": 69,
+  "responsibility_rows": 247,
+  "planned_recipe_directories": 40,
+  "coverage_check_ids": 190,
+  "limits": "Finite accepted-source responsibility audit; counts do not prove semantic completeness; fresh independent review required"
+}

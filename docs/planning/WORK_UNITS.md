@@ -86,7 +86,8 @@
 | O5 | Operator ratification | 5 | 18 | gate | S | O4 | — | — | open |
 | O6 | Decomposition hand-off | 5 | 19 | synthesis | S | O5 | Q-23 | — | open |
 | S5r1 | Repair unfinished finding routing in the injection-defense return | 3 | 8 | review | A | S3, S4, K3 | — | — | done |
-| U6r1 | Repair documentation public-surface coverage and recipe identity | 3 | 7 | review | P | U1, U2, R5, E3 | — | — | open |
+| U6r1 | Repair documentation public-surface coverage and recipe identity | 3 | 7 | review | P | U1, U2, R5, E3 | — | — | in-progress |
+| U6r2 | Complete documentation provider and context-edit coverage | 3 | 9 | review | P | K2, K3, T2, U1 | — | — | open |
 
 ## A1 — Inventory inputs and atomize obligations
 
@@ -1900,3 +1901,38 @@
 - docs/design/R5_scheduling_triggers.md
 - docs/design/E3_benchmark_interop.md
 - https://agentskills.io/specification
+
+## U6r2 — Complete documentation provider and context-edit coverage
+
+- **Stream / wave / level / kind / owner:** U / 3 / 9 / review / P
+- **Output:** `docs/design/U6r2_public_case_coverage.md` · **REQ family:** `REQ-DX-n`
+- **Depends on:** K2, K3, T2, U1
+- **Required decisions:** —
+- **Outline obligations:** OL-004, OL-064, OL-127
+
+**Questions**
+- Which independently adoptable provider families and context-edit cases remain hidden behind generic tool, protocol, handle or recovery examples in the frozen repaired census?
+- What concrete standalone web and browser examples and refusal oracles cover the accepted C1/C2 contracts, with coding-family cases and justified grouping checked against the full source?
+- How can a further append-only census and qualification repair the failed semantic group while preserving both frozen returns, all original identities and all future evidence gates?
+
+**Deliverables**
+- Focused source-derived repair addendum; complete updated census and source-responsibility map with precise delta from the frozen190-row repair; full frozen-ancestor hash manifest; reproducible read-only checks and coordinator-only post-merge qualification instructions
+
+**Acceptance**
+- Both frozen returns and every artifact stay byte-identical and both original review tallies remain historical
+- Separate web fetch/search and browser-provider adoption have concrete positive examples and refusal oracles, exact source anchors, C1/C2 boundaries, current authority/egress/model budget and credential/output rules
+- Read the full accepted public tool-provider contracts and explicitly map every named provider family and relevant public case to concrete coverage or a justified grouping; a generic MCP or coding row is not sufficient for browser/web semantics
+- Concrete context-edit adoption covers replace and refresh_prefix at C0 plus rewind and omit at C1 with safe boundaries, immutable source, new epochs, retained handles, effects-still-applied receipt and current public action binding
+- Retain every prior surface/check identity and route, explain each changed field and added row, preserve exact recipe naming and zero inferred npm packages
+- All requirements and observation gates remain unchanged; zero new product requirements expected; unexecuted fixtures/live/public evidence stays unexecuted
+- Qualify unmerged parent proposals only through coordinator-only append-after-original-merge instructions preserving claims and all prior history
+- Fresh independent review verifies the repaired semantic group, full census/delta and ancestor hashes; all closing sections, citations, CSV, landing and hygiene checks pass
+
+**Starting sources**
+- docs/design/U6r1_coverage_repair.md
+- docs/design/U6r1_artifacts/coverage.csv
+- docs/design/K3_tools_aci.md
+- docs/design/U1_sdk_packages.md
+- docs/planning/reviews/2026-11-02_U6r1_acceptance_provider_failure.md
+- docs/design/K2_context_compaction.md
+- docs/design/T2_trace_viewer.md

@@ -1,0 +1,4 @@
+unit_id,category,amount,currency,measure_kind,source,recorded_at
+U6r1,inference_usd,,USD,not-measured,Worker inference unmetered; helper UUID01a199c2-9ef6-71f2-af2e-81075741d445 measured accounting reserved to coordinator once,2026-11-02T01:19:33Z
+U6r1,paid_model_calls,0,calls,actual,No paid provider or hosted service calls; source reads and local inventory checks only,2026-11-02T01:19:33Z
+U6r1,elapsed_minutes,,minutes,not-measured,Actual read/write stamps in own progress; no measured active-effort total,2026-11-02T01:19:33Z

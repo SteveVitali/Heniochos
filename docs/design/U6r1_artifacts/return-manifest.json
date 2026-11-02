@@ -1,0 +1,82 @@
+{
+  "frozen_at": "2026-11-02T01:23:03Z",
+  "status": "returned-unaccepted-for-fresh-independent-review",
+  "primary": "docs/design/U6r1_coverage_repair.md",
+  "primary_sha256": "82d417d5b4112a54a5459cae2277943496647255b19ad879ebde27e9f34aaa21",
+  "original_parent_primary_sha256": "89f5bce055c13d0cdb16e0975f5bc946e3cb9501a7a12dd0843bb9274d30df02",
+  "files": [
+    {
+      "path": "docs/design/U6r1_coverage_repair.md",
+      "sha256": "82d417d5b4112a54a5459cae2277943496647255b19ad879ebde27e9f34aaa21"
+    },
+    {
+      "path": "docs/design/U6r1_artifacts/census-summary.json",
+      "sha256": "3537f05fccb87663cdef3ad97592515dcb3d52cbc4eb9a65a20d4f43c1db1958"
+    },
+    {
+      "path": "docs/design/U6r1_artifacts/check-repair.py",
+      "sha256": "6b9a754294ccb71da4ebc470178c711d9947ff75a13efec7c61d411e4a35fe3e"
+    },
+    {
+      "path": "docs/design/U6r1_artifacts/coverage-check.json",
+      "sha256": "12259f00277dc15489c247d4ec4f8bd81c8f8f74b81f268c0b1f10b098d2ee80"
+    },
+    {
+      "path": "docs/design/U6r1_artifacts/coverage.csv",
+      "sha256": "f515fe19811e12fd1558b45c61ae97a7446e7a471709737edbc827d0de0ac8da"
+    },
+    {
+      "path": "docs/design/U6r1_artifacts/delta.csv",
+      "sha256": "b27a9c0375d43d8cccfaef735e25ecfc8f41dc09f07fbcbd4c0bc5ec9feccae8"
+    },
+    {
+      "path": "docs/design/U6r1_artifacts/findings.csv",
+      "sha256": "f6b36c2858eb816abd09c8d1923d88dde6c98a91653d6b4383c70eac55c31b4a"
+    },
+    {
+      "path": "docs/design/U6r1_artifacts/frozen-parent-manifest.json",
+      "sha256": "6f46c4ea73d2835d13702195935a72da39c97d8057ddc23b3607a772ac976ccd"
+    },
+    {
+      "path": "docs/design/U6r1_artifacts/inventory-summary.json",
+      "sha256": "0f7390ef0ea003267183145e8429e0d88ca7bfcc9495f1c0355728cf704a332e"
+    },
+    {
+      "path": "docs/design/U6r1_artifacts/observation-obligations.csv",
+      "sha256": "a88b6b6324db743ec221d84a4d8adc0d3d680aac321dcf7332c61ca30369d3ad"
+    },
+    {
+      "path": "docs/design/U6r1_artifacts/preserved-observations.csv",
+      "sha256": "96dde1e786e4cbaf39a3168dcbb4ee7a4e2147c0ce3e1680b71108424b06e55d"
+    },
+    {
+      "path": "docs/design/U6r1_artifacts/recipe-identities.csv",
+      "sha256": "eb8be82bcd49deff71c31ad9cca12933c2af337a9e9d1efe2d3c3e0272396327"
+    },
+    {
+      "path": "docs/design/U6r1_artifacts/resource-log.csv",
+      "sha256": "570d53d7a09ec7e108c4703eb923f8953bffea3efa14136fbef69c37c33ed552"
+    },
+    {
+      "path": "docs/design/U6r1_artifacts/scope-inventory.json",
+      "sha256": "3c3b6dc54ae06b0ea22fce0709f4378701de1d95b44037380f0f0ed5d2c0ada6"
+    },
+    {
+      "path": "docs/design/U6r1_artifacts/source-read-map.csv",
+      "sha256": "539dc8a40edd0a13521aaac855546fa72dc122a9fb3d7f6322b238149820e9d6"
+    },
+    {
+      "path": "docs/design/U6r1_artifacts/source-responsibilities.csv",
+      "sha256": "b8c2e21b7adda108e982c71a2cb7750d606379ed6ddbcdcb32bded78c36a8fdc"
+    },
+    {
+      "path": "docs/design/U6r1_artifacts/sources.csv",
+      "sha256": "aeceb78fd6507d123dd46f53aaa946f4b0dd4710179ce2619ec9ef6a873117a1"
+    },
+    {
+      "path": "docs/design/U6r1_artifacts/validation.md",
+      "sha256": "d0754a2a94c5293dffbf242d1f2d916ca49ad232ad90dbbb420b37ffaab1beeb"
+    }
+  ],
+  "limits": "Manifest excludes itself; frozen parent files independently verified by check-repair.py; no product evidence"
+}

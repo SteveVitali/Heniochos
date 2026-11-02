@@ -1,0 +1,16 @@
+{
+  "measured_at": "2026-11-02T01:22:07Z",
+  "status": "PASS",
+  "original_rows": 128,
+  "corrected_rows": 190,
+  "added": 62,
+  "changed": 9,
+  "unchanged": 119,
+  "logical_parts": 40,
+  "packages_added": 0,
+  "source_notes": 69,
+  "responsibility_rows": 247,
+  "original_files_verified": 13,
+  "product_evidence": "not-run",
+  "limits": "Structural comparison only; semantic completeness requires fresh independent review"
+}

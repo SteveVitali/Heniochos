@@ -1,0 +1,12 @@
+{
+  "measured_at": "2026-11-02T01:20:31Z",
+  "original_rows": 128,
+  "original_parts": 39,
+  "corrected_rows": 190,
+  "corrected_parts": 40,
+  "added": 62,
+  "changed": 9,
+  "unchanged": 119,
+  "packages_added": 0,
+  "limits": "Semantic map and independent review required; all product evidence remains not-run"
+}
