@@ -268,3 +268,10 @@ X1r3,inference_usd,,USD,not-measured,Native worker 01a19b1c-d702-7cc3-b34d-254fe
 X1r3,inference_usd,,USD,not-measured,Native bounded read-only peer 01a19b2d-4acc-7e81-b076-ab235579e83a /root/x1r3_binding_repair/consistency_peer Astra/xhigh; one distinct context including follow-up counted once; billing unavailable; coordinator acceptance reviewer separate,2026-11-02T07:45:45Z
 X1r3,elapsed_minutes,30.03,minutes,actual,Worker elapsed from first-read heartbeat to proposal-generation stamp; overlaps read-only peer,2026-11-02T07:45:45Z
 X1r3,inference_usd,,USD,not-measured,Fresh native independent reviewer 01a19b3d-8cd7-7793-92be-2ccccc36f2b0 billing unavailable; distinct from worker inference and zero paid test spend,2026-11-02T10:29:51Z
+X1r2,paid_model_calls,0,calls,actual,No runtime provider/model calls executed; STOP-PAID retained,2026-11-02T06:42:02Z
+X1r2,paid_experiment_usd,0,USD,actual,Source-only repair; no paid execution installs Docker or publication,2026-11-02T06:42:02Z
+X1r2,inference_usd,,USD,not-measured,Native worker 01a19ac8-1b44-7cd1-980a-996a704aee04 Astra/xhigh; one distinct context counted once; billing unavailable; independent acceptance reviewer separate,2026-11-02T06:42:02Z
+X1r2,inference_usd,,USD,not-measured,Native source audit A helper including observation follow-up 01a19ac8-f6c4-73e1-b291-ded0ba436b1a Astra/xhigh; one distinct context counted once; billing unavailable; independent acceptance reviewer separate,2026-11-02T06:42:02Z
+X1r2,inference_usd,,USD,not-measured,Native source audit B helper 01a19ac9-0cb1-7b80-a165-0a9545d4b758 Astra/xhigh; one distinct context counted once; billing unavailable; independent acceptance reviewer separate,2026-11-02T06:42:02Z
+X1r2,elapsed_minutes,58.92,minutes,actual,Worker wall time from first actual required-read heartbeat through this proposal-generation stamp; overlaps helper time,2026-11-02T06:42:02Z
+X1r2,inference_usd,,USD,not-measured,Fresh native independent reviewer 01a19b03-ce4e-7eb1-b92e-92e672fabf56 billing unavailable; distinct from worker inference and zero paid test spend,2026-11-02T10:32:06Z
