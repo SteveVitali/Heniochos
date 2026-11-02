@@ -1,0 +1,1202 @@
+{
+  "recorded_at": "2026-11-02T09:01:33Z",
+  "status": "source-derived v4 candidate, peer review pending",
+  "source_revision_policy": "Retained source records keep actual owner fields/domains. Ten explicit v4 event-body overlays reference sole complete approval-contract.md. Delta/provenance does not compete. Graph schema labels are locators, not production SchemaRef or full journal envelopes.",
+  "records": [
+    {
+      "name": "effects.effect.intended",
+      "category": "retained-event",
+      "source": "docs/design/R3_effect_transaction_model.md",
+      "sha256": "723fd43d51e41bebd6bf3f69721340b77a23721ecc8a2a2ad93431974cdb432c",
+      "actual_read_ranges": [
+        [
+          391,
+          421
+        ],
+        [
+          482,
+          493
+        ]
+      ],
+      "revision": "retained source declaration at file hash; no new event schema revision invented",
+      "required_fields": [
+        "tool",
+        "argsRef",
+        "argsDigest",
+        "effectClass",
+        "idempotency",
+        "boundary",
+        "key",
+        "recovery",
+        "requiresDigest",
+        "timeoutMs",
+        "stop",
+        "directive"
+      ],
+      "conditional_fields": "tool requires id/version/surfaceName; providerCallId optional. compensation optional {tool,from:preimage|result|key|snapshot,absenceSafe:boolean}; probe optional {tool,by:key|handle|args,consistency:read-your-writes|eventual}; parentEffect/nestedOrdinal/compensates/probes/repeatOf optional. Recovery requires delivery/onDoubt/onUnknown/maxAttempts; fallback optional compensate|surface. DirectiveRef is owner-named, not concretely declared in examined R3/K1/K3/R2 source references; qualified fixture id is explicit.",
+      "closed_variants": "effectClass pure|observe|idempotent|compensable|irreversible; idempotency natural|precondition|key|none; boundary none|workspace|host|external; stop hard|cooperative; delivery recompute|at-least-once|at-most-once; doubt recompute|reexecute|reexecute_keyed|reexecute_precondition|poll|probe|compensate|surface; unknown surface|ask|fail",
+      "identity_equality_group_rules": "One immutable intent per qualified effect; original args and requires bindings; CG-1 with initial decision and request if ask. Positive-round ask uses new continuation group, never reappends intent. tool.surfaceName is presentation, never identity. key retains R3 sha256:string domain; qualified idempotency slot is separate."
+    },
+    {
+      "name": "authority.approval.requested",
+      "category": "retained-event",
+      "source": "docs/design/S3_authority_capabilities.md",
+      "sha256": "ff5526f62581b6038b6cbd545736da2f0ab10b334f17fe2d7915f2b54aa04fb3",
+      "actual_read_ranges": [
+        [
+          675,
+          695
+        ]
+      ],
+      "revision": "retained source declaration at file hash; no new event schema revision invented",
+      "required_fields": [
+        "approvalId",
+        "effect",
+        "approvalClass",
+        "deadline",
+        "previewRef",
+        "requirementDigest",
+        "argsDigest",
+        "offeredScopes"
+      ],
+      "conditional_fields": "No conditional required fields among these eight. S7 complete pending binding/ask envelope is separate linked immutable fixture record; never substitute it for these field identities.",
+      "closed_variants": "approvalClass routine|principal|human-interactive; offeredScopes members once|run|standing; human-interactive only once",
+      "identity_equality_group_rules": "effect is the source run-local ordinal resolved in explicit target run context. approvalId joins initial ask and A. digest/preview/deadline/scopes equal recorded pending source binding. CG-1 initial or v3 positive-round continuation-admission group."
+    },
+    {
+      "name": "effects.effect.input_required",
+      "category": "retained-event",
+      "source": "docs/design/R3_effect_transaction_model.md",
+      "sha256": "723fd43d51e41bebd6bf3f69721340b77a23721ecc8a2a2ad93431974cdb432c",
+      "actual_read_ranges": [
+        [
+          482,
+          493
+        ],
+        [
+          913,
+          919
+        ]
+      ],
+      "revision": "retained source declaration at file hash; no new event schema revision invented",
+      "required_fields": [
+        "attempt",
+        "round",
+        "requestRef"
+      ],
+      "conditional_fields": "Target effect and prior-marker lineage are fixture context, not invented event body fields.",
+      "closed_variants": "positive attempt; nonnegative round; encrypted requestRef",
+      "identity_equality_group_rules": "Own group after same-attempt previous marker and before domain receipt/routing. Next C increments round exactly once, same intent/args, new request/current requirements, original caps."
+    },
+    {
+      "name": "effects.effect.settled",
+      "category": "retained-event",
+      "source": "docs/design/R3_effect_transaction_model.md",
+      "sha256": "723fd43d51e41bebd6bf3f69721340b77a23721ecc8a2a2ad93431974cdb432c",
+      "actual_read_ranges": [
+        [
+          423,
+          431
+        ],
+        [
+          482,
+          493
+        ]
+      ],
+      "revision": "retained source declaration at file hash; no new event schema revision invented",
+      "required_fields": [
+        "attempt",
+        "outcome"
+      ],
+      "conditional_fields": "resultRef/spill/stop/alreadyApplied/via/reason optional; effect ordinal is qualified fixture context. K3 denied requires decision (instantiated). Uninstantiated rejected requires rejection(truncated_arguments|unknown_tool|unparseable|invalid_arguments) and ArgError[]; ok result; tool_error errorClass/message plus optional result, errorClass execution_failed|output_invalid|precondition_failed|provider_unavailable|remote_protocol_error|sandbox_refused|resource_limit|_${string}; timeout stop(hard|cooperative)/acknowledged; cancelled stop; unknown no added fields; abandoned reason.",
+      "closed_variants": "CallOutcome rejected|denied|ok|tool_error|timeout|cancelled|unknown; R3 abandoned reason cancelled|approval_expired|recheck_denied|run_ended. Settled via probe|handle; unknown only under admitted class semantics.",
+      "identity_equality_group_rules": "Denial decision reference resolves actual deny in same A group for these cases; no marker. No source replacement of decision by a reason object. One settle per effect."
+    },
+    {
+      "name": "authority.decision.recorded",
+      "category": "v3-event",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "authorityKind",
+        "phase",
+        "target"
+      ],
+      "conditional_fields": "Enforced: basis/ruleIds/grantSet/monitorVersion/decider/evaluatedAt/generations/grantIds plus branch fields. Caller: enforcedAuthority=false/recordedAt/provenance{kind,by,port,input}/verdict; deny adds reason; all authority fields forbidden. V4 approval-use/permit/standing also requires standingCurrent with originPolicy,heldGrant,serialization. Current held grant-set revision may exceed immutable admission revision.",
+      "closed_variants": "enforced or caller-declared; instantiated enforced initial ask, issuance permit once/run/standing, approval-use permit once/run/standing, ordinary-dispatch permit, resolution-denial deny. DecisionBasis no-requirement|grant|default-ask|default-deny|no-approver|floor|forbid|budget-exhausted|fidelity|approval|deadline|revalidated|revalidation-failed|monitor-fault|unknown-kind. Consumption none|source-grants; source-grants requires nonempty consumed identities.",
+      "identity_equality_group_rules": "Actual producer/owning stream and phase; issuance refs cannot satisfy current C. Current authorization/generation/grant-set equality; caller references only caller permit; host fixes mode.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            286,
+            372
+          ]
+        ]
+      }
+    },
+    {
+      "name": "authority.approval.resolved",
+      "category": "v3-event",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "stage",
+        "resolution"
+      ],
+      "conditional_fields": "approved:receipt,pending; denied:receipt,decision; system-denied:approval,binding,target,decider,decision,denial",
+      "closed_variants": "A approved|denied|system-denied",
+      "identity_equality_group_rules": "A atomic receipt/pending or actual deny; system has no human receipt; full embedded receipt equality.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            58,
+            98
+          ]
+        ]
+      }
+    },
+    {
+      "name": "authority.issuance.pending",
+      "category": "v3-event",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "stage",
+        "key",
+        "winner",
+        "answerReceipt",
+        "selection",
+        "originalDeadline"
+      ],
+      "conditional_fields": "Positive A only; full fixed selection, not just kind.",
+      "closed_variants": "stage A",
+      "identity_equality_group_rules": "J1 exact winner/receipt/key/selection; originalDeadline=winner deadline; same A group.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            58,
+            98
+          ]
+        ]
+      }
+    },
+    {
+      "name": "authority.issuance.issued",
+      "category": "v3-event",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "stage",
+        "result",
+        "key",
+        "winner",
+        "answerReceipt",
+        "resultRef",
+        "issuanceDecision",
+        "originTarget",
+        "originalDeadline",
+        "scopeKind",
+        "selection",
+        "authorization"
+      ],
+      "conditional_fields": "run/standing require grant and carve; once forbids both.",
+      "closed_variants": "stage B result issued; once|run|standing",
+      "identity_equality_group_rules": "J1 origin/winner/selection; same B decision/result; persistent additionally grant-issued/carve/revision; immutable across later C.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            100,
+            164
+          ]
+        ]
+      }
+    },
+    {
+      "name": "authority.grant.issued",
+      "category": "v3-event",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "origin"
+      ],
+      "conditional_fields": "approval:scopeKind,key,winner,answerReceipt,issued,grant,carve. Nonapproval uninstantiated:grant,sourceOrigin,ancestry,version.",
+      "closed_variants": "approval run|standing; nonapproval root|derived",
+      "identity_equality_group_rules": "Full embedded Issued/grant/carve equals B result; same B group, same qualified grant everywhere.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            339,
+            372
+          ]
+        ]
+      }
+    },
+    {
+      "name": "effects.effect.dispatched",
+      "category": "v3-event",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "stage",
+        "target",
+        "attempt",
+        "fence",
+        "idempotencyKey",
+        "deadline",
+        "round",
+        "preparation",
+        "marker",
+        "authority"
+      ],
+      "conditional_fields": "ApprovalUse exact branch; ordinary has no approval identity. Preparation none/precondition/preimage/both.",
+      "closed_variants": "C; approval-once|approval-run|approval-standing|ordinary-mediated|ordinary-caller-declared",
+      "identity_equality_group_rules": "J2 current target joins; J3 exact once consumption; J4 live persistent containment. one slot(effect,attempt,round); original caps; prior C1 lineage. Separate commit where R3 requires.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            166,
+            255
+          ],
+          [
+            259,
+            283
+          ],
+          [
+            358,
+            372
+          ]
+        ]
+      }
+    },
+    {
+      "name": "authority.authorization.use_refused",
+      "category": "v3-event",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "stage"
+      ],
+      "conditional_fields": "pre-use requestedKey/requestedTarget/operation/request/reason/refusal; C receipt only.",
+      "closed_variants": "pre-use or C; pre-use six named reasons at canonical:227\u2013229",
+      "identity_equality_group_rules": "Pre-use contains no discovered Issued/authorization/marker. C receipt exactly matches own support receipt; not-evaluated has no fabricated decision.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            216,
+            255
+          ]
+        ]
+      }
+    },
+    {
+      "name": "support.answer-receipt",
+      "category": "typed-public-record",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "schema",
+        "result"
+      ],
+      "conditional_fields": "approved winner/issuance/initialIssuance; denied approval/answer/operation/request/binding/target/decider/presence/denial/committed.",
+      "closed_variants": "approved|denied",
+      "identity_equality_group_rules": "Source-defined public body; support label is fixture journal indexing, not event identity. Self-ref commits in same A; full copies equal.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            58,
+            98
+          ]
+        ]
+      }
+    },
+    {
+      "name": "support.use-receipt",
+      "category": "typed-public-record",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "command",
+        "result",
+        "use",
+        "target"
+      ],
+      "conditional_fields": "dispatched marker/authority; use-refused issued/reason/decision/refusal.",
+      "closed_variants": "dispatched|use-refused",
+      "identity_equality_group_rules": "Source-defined public body; support label is not event identity. Full command commitment and receipt equality; first receipt never rewritten by alias.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            210,
+            255
+          ]
+        ]
+      }
+    },
+    {
+      "name": "support.domain-input-receipt",
+      "category": "opaque-domain-fixture",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "receipt",
+        "inputRequest",
+        "principal",
+        "request",
+        "inputRef",
+        "recordedAt"
+      ],
+      "conditional_fields": "Canonical names CommittedDomainInputReceipt but does not declare its concrete fields. These fixture fields expose required K3/R3 lineage and authorized input; they are NOT an invented normative schema.",
+      "closed_variants": "Not a new event identity",
+      "identity_equality_group_rules": "Exact embedded receipt equals fixture record; requestRef/inputRequired/priorMarker and same effect/attempt chronology; source K3:1365\u20131373. Authentication is an oracle assumption, not evidence.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            11,
+            23
+          ],
+          [
+            245,
+            255
+          ]
+        ]
+      }
+    },
+    {
+      "name": "support.terminal-state",
+      "category": "synthetic-state-oracle",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "run",
+        "state"
+      ],
+      "conditional_fields": "No source-defined terminal event asserted; fixture oracle names terminal subject state and a position for chronology only.",
+      "closed_variants": "terminal",
+      "identity_equality_group_rules": "Used only to forbid later writes to old subject while independently admitted r2 remains live. Not a real ledger.run terminal record.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            251,
+            270
+          ]
+        ]
+      }
+    },
+    {
+      "name": "EffectBinding",
+      "category": "nested-public-body",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "effect",
+        "intent",
+        "attempt",
+        "args",
+        "requirements",
+        "requirementsRef",
+        "effectClass",
+        "dispatchScope"
+      ],
+      "conditional_fields": "initial:kind/round0; continuation:kind/positive round/previousMarker/inputRequired/inputReceipt/continuationRequest",
+      "closed_variants": "initial|continuation",
+      "identity_equality_group_rules": "Full target equality within each phase; current positive round versus immutable origin differs only by permitted lineage/requirements.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            11,
+            23
+          ],
+          [
+            245,
+            270
+          ]
+        ]
+      }
+    },
+    {
+      "name": "IssuanceKey",
+      "category": "nested-public-body",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "approval",
+        "winningAnswer",
+        "ordinal"
+      ],
+      "conditional_fields": "ordinal=1",
+      "closed_variants": "one fixed key",
+      "identity_equality_group_rules": "Qualified approval/answer scope and J1.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            24,
+            28
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Selection",
+      "category": "nested-public-body",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "kind",
+        "scope"
+      ],
+      "conditional_fields": "once exact; run run/offeredPattern; standing principal/toolIdentity/pattern/offeredPattern",
+      "closed_variants": "once|run|standing",
+      "identity_equality_group_rules": "Entire selection fixed A/B; exact once; bounded current scope persistent.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            29,
+            36
+          ],
+          [
+            156,
+            164
+          ]
+        ]
+      }
+    },
+    {
+      "name": "WinningApproval",
+      "category": "nested-public-body",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "approval",
+        "answer",
+        "operation",
+        "request",
+        "answerReceipt",
+        "binding",
+        "originTarget",
+        "preview",
+        "previewDigest",
+        "askEnvelope",
+        "selection",
+        "principal",
+        "eligibility",
+        "presence",
+        "policy",
+        "fidelity",
+        "generations",
+        "deadline",
+        "wonAt"
+      ],
+      "conditional_fields": "Presence not-required eligibility or consumed verified/consumption/challenge/sessionGeneration/principal/surface. Only not-required instantiated.",
+      "closed_variants": "v3 winner",
+      "identity_equality_group_rules": "Full repeated winner equality; deadline, request, eligibility and source pending binding joins.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            37,
+            56
+          ]
+        ]
+      }
+    },
+    {
+      "name": "OnceAuthorization",
+      "category": "nested-public-body",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "kind",
+        "id",
+        "issuance",
+        "result",
+        "target",
+        "scope",
+        "singleUse",
+        "entitlement",
+        "extensions",
+        "generations",
+        "expiresAt"
+      ],
+      "conditional_fields": "singleUse=true; entitlement effect-dispatch here. egress-retry uninstantiated requires complete EgressRetryBinding.",
+      "closed_variants": "kind once",
+      "identity_equality_group_rules": "J3 and current exact consumption in same C; original generation history not reused as current checks.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            115,
+            125
+          ],
+          [
+            156,
+            164
+          ]
+        ]
+      }
+    },
+    {
+      "name": "GrantAuthorization",
+      "category": "nested-public-body",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "kind",
+        "purpose",
+        "id",
+        "issuance",
+        "result",
+        "grant",
+        "originTarget",
+        "scope",
+        "grantSet",
+        "extensions",
+        "expiresAt"
+      ],
+      "conditional_fields": "purpose issuance-result",
+      "closed_variants": "run|standing",
+      "identity_equality_group_rules": "Immutable B; never accepted as CurrentDispatchAuthorization.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            126,
+            132
+          ]
+        ]
+      }
+    },
+    {
+      "name": "AtomicGrantCarve",
+      "category": "nested-public-body",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "matchedAsk",
+        "matchedAskRevision",
+        "committedExceptRevision",
+        "except",
+        "mintedGrant",
+        "issuanceEvent"
+      ],
+      "conditional_fields": "No optional fake once carve",
+      "closed_variants": "persistent only",
+      "identity_equality_group_rules": "One actual B group and grant identity; fixed selection contained in both original and current ask ceilings.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            133,
+            164
+          ]
+        ]
+      }
+    },
+    {
+      "name": "CurrentDispatchAuthorization",
+      "category": "nested-public-body",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "purpose",
+        "id",
+        "target",
+        "generations",
+        "grantSet",
+        "extensions",
+        "expiresAt"
+      ],
+      "conditional_fields": "purpose dispatch",
+      "closed_variants": "fresh C authority",
+      "identity_equality_group_rules": "J2 target; current generation/grant revision; fresh ID versus B and preceding C.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            171,
+            178
+          ]
+        ]
+      }
+    },
+    {
+      "name": "UseKey",
+      "category": "nested-public-body",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "issuance",
+        "effect",
+        "intent",
+        "attempt",
+        "round"
+      ],
+      "conditional_fields": "canonical slot omits issuance but immutable binding must match",
+      "closed_variants": "positive attempt / nonnegative round",
+      "identity_equality_group_rules": "Equal command/decision/use/receipt/marker fields.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            166,
+            170
+          ],
+          [
+            245,
+            255
+          ]
+        ]
+      }
+    },
+    {
+      "name": "UseCommand",
+      "category": "nested-public-body",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "operation",
+        "request",
+        "key",
+        "use",
+        "target"
+      ],
+      "conditional_fields": "Caller supplies command, never success Issued or authority",
+      "closed_variants": "v3",
+      "identity_equality_group_rules": "Full request scope/method/schema/payload/qualified target commitment; original command in receipt; alias only changes operation.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            210,
+            219
+          ],
+          [
+            245,
+            255
+          ]
+        ]
+      }
+    },
+    {
+      "name": "ApprovalUse",
+      "category": "nested-public-body",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "kind",
+        "use",
+        "issued",
+        "authorization",
+        "currentDecision"
+      ],
+      "conditional_fields": "once consumption{authorization,use,marker}; run grant; standing grant plus closed grantBinding origin-held or receiving-run with exact durable admission and bounded mapping.",
+      "closed_variants": "approval-once|approval-run|approval-standing",
+      "identity_equality_group_rules": "J1\u2013J4 and actual current decision exact branch.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            179,
+            191
+          ]
+        ]
+      }
+    },
+    {
+      "name": "OrdinaryUse",
+      "category": "nested-public-body",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "kind",
+        "decision"
+      ],
+      "conditional_fields": "mediated authorization; caller enforcedAuthority=false",
+      "closed_variants": "ordinary-mediated|ordinary-caller-declared",
+      "identity_equality_group_rules": "Exact permit phase/producer; no fallback or approval fields.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            192,
+            198
+          ],
+          [
+            348,
+            357
+          ]
+        ]
+      }
+    },
+    {
+      "name": "AnswerCallResult",
+      "category": "nested-public-body",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "kind"
+      ],
+      "conditional_fields": "committed receipt; already-resolved resolution; submission-refused operation/reason; unavailable operation/reason",
+      "closed_variants": "committed|already-resolved|submission-refused|unavailable",
+      "identity_equality_group_rules": "Only submission-refused directly instantiated here; approved/denied receipt body exists separately. Legacy v2 cannot be returned as v3.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            79,
+            86
+          ],
+          [
+            272,
+            283
+          ]
+        ]
+      }
+    },
+    {
+      "name": "ConsumeResult",
+      "category": "nested-public-body",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "kind"
+      ],
+      "conditional_fields": "committed receipt; pre-use-refused refusal; unavailable operation/reason",
+      "closed_variants": "committed|pre-use-refused|unavailable",
+      "identity_equality_group_rules": "Exact returned receipt equals persisted full value, including original command on alias.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            231,
+            238
+          ]
+        ]
+      }
+    },
+    {
+      "name": "ScopedLookup",
+      "category": "nested-public-body",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "kind"
+      ],
+      "conditional_fields": "visible value; unsupported-revision required; binding-conflict; not-visible; unavailable reason; absent proof",
+      "closed_variants": "six closed branches",
+      "identity_equality_group_rules": "Only visible use receipt and unsupported-revision instantiated; disclosure always precedes reveal.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            236,
+            243
+          ],
+          [
+            272,
+            283
+          ]
+        ]
+      }
+    },
+    {
+      "name": "ContinueResult",
+      "category": "nested-public-body",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "generated exact inherited type body; provenance checked; new bodies/rules separately read in standing-import-amendment.md",
+      "revision": "heniochos/approval-continuation@4; flattened frozen v3 with exact bounded amendment",
+      "required_fields": [
+        "state"
+      ],
+      "conditional_fields": "pending obligation; issued/refused result; unavailable reason; unsupported-revision required",
+      "closed_variants": "pending|issued|refused|unavailable|unsupported-revision",
+      "identity_equality_group_rules": "Only unsupported-revision instantiated; no prior schema successful typed cast.",
+      "inherited_source": {
+        "path": "docs/design/X1r3_artifacts/approval-contract.md",
+        "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+        "ranges": [
+          [
+            150,
+            155
+          ],
+          [
+            272,
+            283
+          ]
+        ]
+      }
+    },
+    {
+      "name": "RunGrant/StandingGrant",
+      "category": "retained-nested-grant",
+      "source": "docs/design/S3_authority_capabilities.md",
+      "sha256": "ff5526f62581b6038b6cbd545736da2f0ab10b334f17fe2d7915f2b54aa04fb3",
+      "actual_read_ranges": [
+        [
+          590,
+          604
+        ]
+      ],
+      "revision": "retained source declaration at file hash; no new event schema revision invented",
+      "required_fields": [
+        "id",
+        "kind",
+        "scope",
+        "mode",
+        "issuer",
+        "origin",
+        "holder",
+        "provenance"
+      ],
+      "conditional_fields": "Source optional approvalClass,parent,uses,expiresAt; provenance policyDigest/ruleId/approvalId/decision optional. Actual approval grants require approvalId+decision through canonical B; imported user-policy grants carry policyDigest. Canonical RunGrant/StandingGrant additionally require createdAt/expiresAt/revocationDomain/issuance/result/derivation/scopeKind; run adds run; standing adds principal/toolIdentity/pattern/storage. Source holder is actual RunId, never issuer. Native v4 original grant holder remains r1; a distinct imported user-policy grant holds r2 through durable mapping. Finite-use origin imports refuse.",
+      "closed_variants": "mode permit|ask; issuer operator|user|authority; origin operator-policy|user-policy|preset|definition-request|approval|parent|self-narrowing; approvalClass routine|principal|human-interactive; CapabilityKind fs.read|fs.write|exec|sandbox.weaken|net.fetch|net.connect|net.search|browser|mcp.call|model.call|secret.use|principal.ask|spawn|code.exec|state.write|budget.extend|_${string}; unknown extension kind denied unless named exactly. Source scope is structured Scope or captured-content reference for argument-derived event metadata.",
+      "identity_equality_group_rules": "S3 bare GrantId/ApprovalId expand only under explicit immutable StoreScope; canonical qualified refs are not source bare IDs. source-body-projections.json retains this distinction and every required source field. Original B is immutable; receiving-run mapping uses distinct id, current admitted holder and both current revocation/expiry checks."
+    },
+    {
+      "name": "QualifiedSourceGrant",
+      "category": "v4-type",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "exact inserted v4 body and import rules from standing-import-amendment.md; canonical-provenance.json",
+      "revision": "heniochos/approval-continuation@4",
+      "required_fields": [
+        "id",
+        "kind",
+        "scope",
+        "mode",
+        "issuer",
+        "origin",
+        "holder",
+        "provenance"
+      ],
+      "conditional_fields": "Source optional fields retained. id/parent/approvalId qualified; argument Scope captured by ContentRef in event metadata. Source-body projection recovers bare ids under fixed StoreScope.",
+      "closed_variants": "S3 complete issuer/origin/mode/holder/provenance domains unchanged",
+      "identity_equality_group_rules": "Distinct source body and qualified canonical wrapper; no field-name inference, no invented S3 codec.",
+      "source_derivation": "S3:217,594\u2013603,642,680\u2013688,898,1074,1484; S7:350\u2013357; coordinator scope amendment"
+    },
+    {
+      "name": "authority.grants.bound",
+      "category": "v4-event",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "exact inserted v4 body and import rules from standing-import-amendment.md; canonical-provenance.json",
+      "revision": "heniochos/approval-continuation@4",
+      "required_fields": [
+        "grantSetDigest",
+        "version",
+        "vocabularies",
+        "floorDigest",
+        "policyDigests",
+        "presets",
+        "admissionOutcomes",
+        "enforcement",
+        "mode",
+        "standingImports"
+      ],
+      "conditional_fields": "version1; source header obligations retained; import list may be empty.",
+      "closed_variants": "interactive|unattended; source admission outcomes granted-permit|granted-ask|dropped|refused; grant required iff granted-*",
+      "identity_equality_group_rules": "Header before intent/C; exact binding and actual user policy; immutable version1 differs from later current revisions.",
+      "source_derivation": "S3:217,594\u2013603,642,680\u2013688,898,1074,1484; S7:350\u2013357; coordinator scope amendment"
+    },
+    {
+      "name": "StandingGrantBinding",
+      "category": "v4-type",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "exact inserted v4 body and import rules from standing-import-amendment.md; canonical-provenance.json",
+      "revision": "heniochos/approval-continuation@4",
+      "required_fields": [
+        "kind",
+        "grant"
+      ],
+      "conditional_fields": "receiving-run adds originGrant,admission,binding; origin-held forbids those.",
+      "closed_variants": "origin-held|receiving-run",
+      "identity_equality_group_rules": "Origin-held uses original actual holder; receiving-run uses distinct SourceGrant id/holder mapped to immutable original B.",
+      "source_derivation": "S3:217,594\u2013603,642,680\u2013688,898,1074,1484; S7:350\u2013357; coordinator scope amendment"
+    },
+    {
+      "name": "StandingImportBinding",
+      "category": "v4-type",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "exact inserted v4 body and import rules from standing-import-amendment.md; canonical-provenance.json",
+      "revision": "heniochos/approval-continuation@4",
+      "required_fields": [
+        "originKey",
+        "originResult",
+        "originGrant",
+        "receivingRun",
+        "importedGrant",
+        "principal",
+        "toolIdentity",
+        "pattern",
+        "scope",
+        "originalExpiresAt",
+        "admittedAt",
+        "policy",
+        "grantSet"
+      ],
+      "conditional_fields": "importedGrant is complete SourceGrant; source uses absent required in this import profile.",
+      "closed_variants": "source issuer user/origin user-policy/mode permit; finite expiry",
+      "identity_equality_group_rules": "Both identities explicit; exact mapping in durable GrantsBoundBodyV4; no scope/expiry/count widening.",
+      "source_derivation": "S3:217,594\u2013603,642,680\u2013688,898,1074,1484; S7:350\u2013357; coordinator scope amendment"
+    },
+    {
+      "name": "StandingCurrentGuard",
+      "category": "v4-type",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "exact inserted v4 body and import rules from standing-import-amendment.md; canonical-provenance.json",
+      "revision": "heniochos/approval-continuation@4",
+      "required_fields": [
+        "originPolicy",
+        "heldGrant",
+        "serialization"
+      ],
+      "conditional_fields": "originPolicy originGrant/policy/status/expiresAt/revocationGeneration/checkedAt; heldGrant grant/holder/grantSet/status/expiresAt/checkedAt; serialization commitGroup/generations",
+      "closed_variants": "active status only for positive standing permit; failure yields refusal",
+      "identity_equality_group_rules": "Both revocation and expiry predicates serialize with C; current grant-set independently selected, no historical-admission shortcut.",
+      "source_derivation": "S3:217,594\u2013603,642,680\u2013688,898,1074,1484; S7:350\u2013357; coordinator scope amendment"
+    },
+    {
+      "name": "GrantAdmissionOutcome",
+      "category": "v4-type",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "exact inserted v4 body and import rules from standing-import-amendment.md; canonical-provenance.json",
+      "revision": "heniochos/approval-continuation@4",
+      "required_fields": [
+        "request",
+        "outcome"
+      ],
+      "conditional_fields": "request kind/scope/required; weaker optional source WeakerMode. grant required exactly for granted-* outcomes.",
+      "closed_variants": "granted-permit|granted-ask|dropped|refused; weaker none|network-direct|write-outside-roots|unix-socket|nested-weaker",
+      "identity_equality_group_rules": "Actual granted receiving id joins imported source grant and version1 header.",
+      "source_derivation": "S3:217,594\u2013603,642,680\u2013688,898,1074,1484; S7:350\u2013357; coordinator scope amendment"
+    },
+    {
+      "name": "V4UseRefusal",
+      "category": "v4-qualified-values",
+      "source": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "actual_read_ranges": "exact inserted v4 body and import rules from standing-import-amendment.md; canonical-provenance.json",
+      "revision": "heniochos/approval-continuation@4",
+      "required_fields": [],
+      "conditional_fields": "Inherited TypedUseRefusal remains source-owned/opaque; two explicit added reason values only.",
+      "closed_variants": "standing-import-invalid|standing-import-unavailable",
+      "identity_equality_group_rules": "Invalid mapping versus absent/unsupported mapping; two new qualified value overlays, no new event identities.",
+      "source_derivation": "S3:217,594\u2013603,642,680\u2013688,898,1074,1484; S7:350\u2013357; coordinator scope amendment"
+    },
+    {
+      "name": "S7 linked immutable pending fixture",
+      "category": "retained semantic tuple with explicit fixture encoding",
+      "source": "docs/design/S7_approvals_policy.md",
+      "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+      "actual_read_ranges": [
+        [
+          291,
+          317
+        ]
+      ],
+      "revision": "retained S7 previsibility semantic obligations; field arrangement below is a disclosed linked fixture, not an invented normative schema",
+      "required_fields": [
+        "approval",
+        "target",
+        "binding",
+        "askEnvelope",
+        "preview",
+        "previewDigest",
+        "policy",
+        "fidelity",
+        "approvalClass",
+        "principalRoute",
+        "offeredChoices",
+        "offeredScopes",
+        "offeredPatterns",
+        "deadline",
+        "askEnvelopeDigest",
+        "committedBeforeVisibility"
+      ],
+      "conditional_fields": "All requests bind policy/fidelity/class/route/preview and complete offers before visibility. Persistent offers bind id to scope; positive winner and submitted persistent pattern join that original offer. Once submits no offeredPatternId. Default-ask deny/system/stale examples name actual recorded policy/revision without a fabricated source grant.",
+      "closed_variants": "source approvalClass routine|principal|human-interactive; choices deny|approve; scopes once|run|standing; pending state retained until valid answer/system resolution",
+      "identity_equality_group_rules": "Original immutable linked fixture commits with requested/ask before A; winner policy/fidelity/preview/digest/binding/envelope equal that fixture. Expanded ask-envelope commitment and full preview captured bytes independently recomputed. Encoded wrapper fields are not a new event identity."
+    },
+    {
+      "name": "RecordEnvelope \u2014 deliberately not instantiated",
+      "category": "declared envelope boundary",
+      "source": "docs/design/X1_ontology_convergence.md",
+      "sha256": "87ee0313f681b37236d4f780e2362690fce32945889f2d9edb74e68570f32da9",
+      "actual_read_ranges": [
+        [
+          75,
+          94
+        ]
+      ],
+      "revision": "retained proposed X1 source envelope; no full dense journal claim",
+      "required_fields": [
+        "schema",
+        "stream",
+        "seq",
+        "previous",
+        "hash",
+        "commit",
+        "at",
+        "kind",
+        "producer",
+        "causes",
+        "evidence",
+        "payload"
+      ],
+      "conditional_fields": "schema SchemaRef, stream discriminated StreamRef, positive EventSeq, previous/hash Digest, causes RecordRef[], evidence Mediation. Graph ref/schema/group/writer/producer/body metadata is explicitly fixture-only and does not replace this envelope.",
+      "closed_variants": "StreamRef run|control|recovery; Mediation origin mediated|reported|reconstructed; completeness complete|partial|unknown; full source mediation domains remain declared at X1:81\u201394",
+      "identity_equality_group_rules": "Actual density/hash chain/commit authentication is unexecuted. Complete finite body and reference-join claims do not imply a complete source journal envelope."
+    },
+    {
+      "name": "GenerationTuple",
+      "category": "declared source base plus approval-family profile dimension",
+      "source": "docs/design/X1_ontology_convergence.md",
+      "sha256": "87ee0313f681b37236d4f780e2362690fce32945889f2d9edb74e68570f32da9",
+      "actual_read_ranges": [
+        [
+          175,
+          177
+        ],
+        [
+          211,
+          213
+        ]
+      ],
+      "revision": "X1 seven-field base; approval canonical identity section explicitly preserves additional source generation where the profile requires it",
+      "required_fields": [
+        "storeEpoch",
+        "session",
+        "principalPolicy",
+        "grants",
+        "writer",
+        "scopeFreeze",
+        "placement"
+      ],
+      "conditional_fields": "Finite approval fixture profile also includes source. This is the explicit approval-family source-generation refinement, not an undeclared source schema or scalar replacement.",
+      "closed_variants": "Seq fields integers0..9007199254740991; writer Ordinal integer1..9007199254740991; source profile generation uses bounded Seq. Dimensions are independent, never interchangeable.",
+      "identity_equality_group_rules": "Every current C tuple equals its guarded authorization/commit facts; historical B tuple is immutable; later newly issued continuation B cannot roll the same authority/session/grant dimensions backward."
+    }
+  ],
+  "declared_leaf_expansion": {
+    "artifact": "fixture-constructor-expansion.json",
+    "expanded_graphs": "expanded-witnesses.json",
+    "retained_source_projections": "source-body-projections.json",
+    "independent_checks": "expanded-source-check-report.json",
+    "source": "docs/design/X1_ontology_convergence.md:24\u201394,128\u2013149,175\u2013177; S3:514\u2013528,594\u2013603,680\u2013688; R2:369\u2013400",
+    "known_types": [
+      "StoreScope",
+      "RunRef",
+      "ScopedId",
+      "EventRef(run)",
+      "RecordRef(control)",
+      "OperationRef",
+      "Digest",
+      "ContentDigest",
+      "ContentRef",
+      "SchemaRef",
+      "RequestCommitment",
+      "RequestBinding",
+      "GenerationTuple",
+      "captured source Scope"
+    ],
+    "rules": "Known declared leaves expand completely. Qualified canonical references project to source bare ids only with explicit scope context. Request binding target is StreamRef, full body remains committed. Source Grant scope metadata is actual ContentRef with a synthetic structured Scope payload. No fixture encoding is a normative product codec.",
+    "opaque_owner_named_types": "Named but concretely undeclared canonical types such as EligibilityDecision, Policy, Fidelity, NormalizedArgumentPattern, OfferedPattern, AdmittedSurface, AuthenticatedDecider, MonitorVersion, TypedDenial, UnavailableGuard, CommittedDomainInputReceipt, ProfileExtension and EnforcementProbe use disclosed symbolic finite fixtures. These are not claimed compiled schema inhabitants. Source-declared leaves nested within them still expand."
+  },
+  "nonrecord_boundaries": "sourceAtoms/pendingBindings/current/recordContexts/calls are explicit synthetic content, linkage, current-state oracles and public interaction fixtures. support.terminal-state is a state oracle, not an event. Graph ref/schema/group/writer/producer/body wrappers are not a full RecordEnvelope or dense journal. EventRef<T> in approval canonical is the logical qualified record-ref abstraction and may resolve control RecordRef; expanded tags preserve run/control distinction."
+}

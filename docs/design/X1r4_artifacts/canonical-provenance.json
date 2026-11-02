@@ -1,0 +1,25 @@
+{
+  "recorded_at": "2026-11-02T08:43:11Z",
+  "source": "docs/design/X1r3_artifacts/approval-contract.md",
+  "source_sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+  "delta": "docs/design/X1r4_artifacts/standing-import-amendment.md",
+  "delta_sha256": "885e07f1fa8eee588975116f97578d114e3f9446c567d3690f95131f1f415d21",
+  "output": "docs/design/X1r4_artifacts/approval-contract.md",
+  "output_sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+  "operations": [
+    "revision/feature and normative self-reference update to v4",
+    "insert explicit StandingApprovalUse, StandingGrantBinding, StandingImportBinding, StandingCurrentGuard, GrantAdmissionOutcome, GrantsBoundBodyV4, V4UseRefusal",
+    "replace standing ApprovalUse union member",
+    "split current standing decision variant requiring serialized current guards",
+    "replace J4 universal grant-identity equality with explicit origin-held/imported binding",
+    "insert exact source-derived import rules and tenth event table row"
+  ],
+  "checks": {
+    "single_Revision": true,
+    "single_StandingApprovalUse": true,
+    "standing_union_member": true,
+    "no_v3_literals": true,
+    "all_ten_event_rows": true
+  },
+  "limit": "Deterministic inert Markdown flattening with exact replacements. No TypeScript compilation or generated-schema validation."
+}

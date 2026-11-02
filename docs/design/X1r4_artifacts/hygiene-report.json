@@ -1,0 +1,35 @@
+{
+  "recorded_at": "2026-11-02T09:05:32Z",
+  "scope": "Actual pre-freeze own package hygiene; later peer/freeze metadata checked separately before final manifest.",
+  "checks": [
+    {
+      "command": "node docs/planning/tools/check-citations.mjs docs/design/X1r4_witness_source_conformance.md",
+      "exit_code": 0,
+      "output": "check-citations: 0 unique citation(s), 0 failure(s)",
+      "limit": "No external pinned-code citations; local source hashes/paths checked independently in validation-report.json and source semantics by peer."
+    },
+    {
+      "command": "node docs/planning/tools/coordinator/csvcheck.mjs docs/design/X1r4_witness_source_conformance.md X1r4",
+      "exit_code": 0,
+      "output": "sources.csv: 10 rows; superseding 0 []; new 10\nfindings.csv: 3 rows; superseding 0 []; new 3\nobservation-obligations.csv: 0 rows; superseding 0 []; new 0\nresource-log.csv: 5 rows; superseding 0 []; new 5"
+    },
+    {
+      "command": "bash docs/planning/tools/confidentiality-sweep.sh",
+      "exit_code": 0,
+      "output": "clean (50 terms; contents, paths, commit messages, refs)"
+    },
+    {
+      "command": "node docs/planning/tools/secrets-sweep.mjs --names '' docs/design/X1r4_witness_source_conformance.md docs/design/X1r4_artifacts docs/planning/work/X1r4",
+      "exit_code": 0,
+      "output": "secrets-sweep: 72 file(s), 0 env value(s) checked (no --env-file: patterns only), 0 hit(s)",
+      "limit": "Explicit dispatch forbids .env/credential reads. Official tool omits files over5MiB; independent all-size-pattern-sweep.json additionally scanned all75own files/48908516bytes with0hits. Credential-value sweep remains coordinator acceptance."
+    }
+  ],
+  "all_pass": true,
+  "final_metadata_supplement": {
+    "path": "docs/planning/work/X1r4/final-metadata-hygiene.json",
+    "sha256": "3f1be9b707efa2c93843d1e15cb0da723a146bfdc0901713f229e253abfd0748",
+    "result": "PASS",
+    "recorded_at": "2026-11-02T09:11:45Z"
+  }
+}

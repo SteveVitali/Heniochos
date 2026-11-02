@@ -1,0 +1,655 @@
+{
+  "recorded_at": "2026-11-02T08:45:31Z",
+  "finite_cases": [
+    {
+      "id": "initial-once",
+      "classification": "finite-body-and-join",
+      "baseline": "initial-once",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraint_set": [],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "initial-run",
+      "classification": "finite-body-and-join",
+      "baseline": "initial-run",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraint_set": [],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "initial-standing",
+      "classification": "finite-body-and-join",
+      "baseline": "initial-standing",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraint_set": [],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "ordinary-mediated",
+      "classification": "finite-body-and-join",
+      "baseline": "ordinary-mediated",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraint_set": [],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "ordinary-caller",
+      "classification": "finite-body-and-join",
+      "baseline": "ordinary-caller",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraint_set": [],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "later-persistent-effect",
+      "classification": "finite-body-and-join",
+      "baseline": "later-persistent-effect",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraint_set": [],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "c1-persistent-run",
+      "classification": "finite-body-and-join",
+      "baseline": "c1-persistent-run",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraint_set": [],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "c1-persistent-standing",
+      "classification": "finite-body-and-join",
+      "baseline": "c1-persistent-standing",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraint_set": [],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "new-once-next-round",
+      "classification": "finite-body-and-join",
+      "baseline": "new-once-next-round",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraint_set": [],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "standing-new-run-old-terminal",
+      "classification": "finite-body-and-join",
+      "baseline": "standing-new-run-old-terminal",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraint_set": [],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "initial-deny",
+      "classification": "finite-body-and-join",
+      "baseline": "initial-deny",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraint_set": [],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "system-deny",
+      "classification": "finite-body-and-join",
+      "baseline": "system-deny",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraint_set": [],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "stale-submission",
+      "classification": "finite-body-and-join",
+      "baseline": "stale-submission",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraint_set": [],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "unknown-marker-once-held",
+      "classification": "finite-body-and-join",
+      "baseline": "unknown-marker-once-held",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraint_set": [],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "duplicate-operation-alias",
+      "classification": "finite-body-and-join",
+      "baseline": "duplicate-operation-alias",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraint_set": [],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "foreign-run",
+      "classification": "derived-negative",
+      "baseline": "initial-run",
+      "expected": {
+        "result": "rejected",
+        "constraint": "J4-run"
+      },
+      "actual_constraint_set": [
+        "J4-run"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "foreign-principal",
+      "classification": "derived-negative",
+      "baseline": "initial-standing",
+      "expected": {
+        "result": "rejected",
+        "constraint": "J4-principal"
+      },
+      "actual_constraint_set": [
+        "CURRENT-principal",
+        "J4-principal"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "foreign-tool",
+      "classification": "derived-negative",
+      "baseline": "initial-standing",
+      "expected": {
+        "result": "rejected",
+        "constraint": "J4-tool"
+      },
+      "actual_constraint_set": [
+        "J4-tool"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "changed-args-same-effect",
+      "classification": "derived-negative",
+      "baseline": "initial-once",
+      "expected": {
+        "result": "rejected",
+        "constraint": "J2-target"
+      },
+      "actual_constraint_set": [
+        "J2-target",
+        "J3-once"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "changed-intent",
+      "classification": "derived-negative",
+      "baseline": "initial-run",
+      "expected": {
+        "result": "rejected",
+        "constraint": "J2-target"
+      },
+      "actual_constraint_set": [
+        "J2-target",
+        "REF-current",
+        "REF-resolve"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "changed-request",
+      "classification": "derived-negative",
+      "baseline": "initial-run",
+      "expected": {
+        "result": "rejected",
+        "constraint": "OP-commitment"
+      },
+      "actual_constraint_set": [
+        "OP-alias",
+        "OP-commitment"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "reused-consumed-once",
+      "classification": "derived-negative",
+      "baseline": "new-once-next-round",
+      "expected": {
+        "result": "rejected",
+        "constraint": "ONCE-no-reuse"
+      },
+      "actual_constraint_set": [
+        "CHRONOLOGY-current",
+        "J1-origin",
+        "ONCE-no-reuse"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "revoked-grant",
+      "classification": "derived-negative",
+      "baseline": "initial-run",
+      "expected": {
+        "result": "rejected",
+        "constraint": "J4-revocation"
+      },
+      "actual_constraint_set": [
+        "J4-revocation"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "expired-grant",
+      "classification": "derived-negative",
+      "baseline": "initial-standing",
+      "expected": {
+        "result": "rejected",
+        "constraint": "J4-expiry"
+      },
+      "actual_constraint_set": [
+        "CURRENT-expiry",
+        "J4-expiry",
+        "STANDING-current"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "missing-authority-facts",
+      "classification": "derived-negative",
+      "baseline": "ordinary-mediated",
+      "expected": {
+        "result": "rejected",
+        "constraint": "ENFORCED-fields"
+      },
+      "actual_constraint_set": [
+        "ENFORCED-fields"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "old-reader",
+      "classification": "derived-negative",
+      "baseline": "initial-run",
+      "expected": {
+        "result": "rejected",
+        "constraint": "REV-negotiation"
+      },
+      "actual_constraint_set": [
+        "REV-negotiation"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "original-terminal-new-use",
+      "classification": "derived-negative",
+      "baseline": "initial-standing",
+      "expected": {
+        "result": "rejected",
+        "constraint": "J4-terminal"
+      },
+      "actual_constraint_set": [
+        "J4-terminal"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "caller-in-mediated-profile",
+      "classification": "derived-negative",
+      "baseline": "ordinary-caller",
+      "expected": {
+        "result": "rejected",
+        "constraint": "MODE-fixed"
+      },
+      "actual_constraint_set": [
+        "MODE-fixed"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "caller-forged-authority-fields",
+      "classification": "derived-negative",
+      "baseline": "ordinary-caller",
+      "expected": {
+        "result": "rejected",
+        "constraint": "CALLER-closed"
+      },
+      "actual_constraint_set": [
+        "CALLER-closed"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "caller-as-mediated-reference",
+      "classification": "derived-negative",
+      "baseline": "ordinary-caller",
+      "expected": {
+        "result": "rejected",
+        "constraint": "REF-enforced"
+      },
+      "actual_constraint_set": [
+        "GROUP-C",
+        "MODE-fixed",
+        "REF-current",
+        "REF-enforced"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "standing-outside-pattern",
+      "classification": "derived-negative",
+      "baseline": "initial-standing",
+      "expected": {
+        "result": "rejected",
+        "constraint": "J4-pattern"
+      },
+      "actual_constraint_set": [
+        "J4-pattern",
+        "SOURCE-args-requirements"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "origin-rewritten",
+      "classification": "derived-negative",
+      "baseline": "c1-persistent-run",
+      "expected": {
+        "result": "rejected",
+        "constraint": "J1-origin"
+      },
+      "actual_constraint_set": [
+        "CHRONOLOGY-current",
+        "GRANT-joins",
+        "J1-origin",
+        "J2-target"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "c1-missing-lineage",
+      "classification": "derived-negative",
+      "baseline": "c1-persistent-run",
+      "expected": {
+        "result": "rejected",
+        "constraint": "ROUND-lineage"
+      },
+      "actual_constraint_set": [
+        "J2-target",
+        "REF-current",
+        "ROUND-lineage"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "persistent-uses-old-authorization",
+      "classification": "derived-negative",
+      "baseline": "initial-run",
+      "expected": {
+        "result": "rejected",
+        "constraint": "REF-current"
+      },
+      "actual_constraint_set": [
+        "CURRENT-facts",
+        "J2-target",
+        "REF-current"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "old-v2-answer-receipt",
+      "classification": "derived-negative",
+      "baseline": "initial-run",
+      "expected": {
+        "result": "rejected",
+        "constraint": "REV-native"
+      },
+      "actual_constraint_set": [
+        "REV-native"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "old-v2-issuance",
+      "classification": "derived-negative",
+      "baseline": "initial-run",
+      "expected": {
+        "result": "rejected",
+        "constraint": "REV-native"
+      },
+      "actual_constraint_set": [
+        "REV-native"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "caller-missing-provenance",
+      "classification": "derived-negative",
+      "baseline": "ordinary-caller",
+      "expected": {
+        "result": "rejected",
+        "constraint": "CALLER-closed"
+      },
+      "actual_constraint_set": [
+        "CALLER-closed"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "duplicate-marker-alias",
+      "classification": "derived-negative",
+      "baseline": "initial-run",
+      "expected": {
+        "result": "rejected",
+        "constraint": "SLOT-unique"
+      },
+      "actual_constraint_set": [
+        "GROUP-C",
+        "SLOT-unique"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "missing-facts-use-refused",
+      "classification": "finite-body-and-join",
+      "baseline": "missing-facts-use-refused",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraint_set": [],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "legacy-public-result-refusals",
+      "classification": "finite-body-and-join",
+      "baseline": "legacy-public-result-refusals",
+      "expected": {
+        "result": "representable"
+      },
+      "actual_constraint_set": [],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "import-missing-admission",
+      "classification": "derived-negative",
+      "baseline": "standing-new-run-old-terminal",
+      "expected": {
+        "result": "rejected",
+        "constraint": "IMPORT-admission"
+      },
+      "actual_constraint_set": [
+        "IMPORT-admission"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "import-foreign-holder",
+      "classification": "derived-negative",
+      "baseline": "standing-new-run-old-terminal",
+      "expected": {
+        "result": "rejected",
+        "constraint": "IMPORT-holder"
+      },
+      "actual_constraint_set": [
+        "IMPORT-admission",
+        "IMPORT-holder",
+        "J2-target"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "import-expiry-widened",
+      "classification": "derived-negative",
+      "baseline": "standing-new-run-old-terminal",
+      "expected": {
+        "result": "rejected",
+        "constraint": "IMPORT-bounds"
+      },
+      "actual_constraint_set": [
+        "IMPORT-admission",
+        "IMPORT-bounds",
+        "J2-target"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "import-origin-revoked",
+      "classification": "derived-negative",
+      "baseline": "standing-new-run-old-terminal",
+      "expected": {
+        "result": "rejected",
+        "constraint": "IMPORT-origin-current"
+      },
+      "actual_constraint_set": [
+        "IMPORT-origin-current",
+        "STANDING-current"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "import-finite-uses",
+      "classification": "derived-negative",
+      "baseline": "standing-new-run-old-terminal",
+      "expected": {
+        "result": "rejected",
+        "constraint": "IMPORT-finite-uses"
+      },
+      "actual_constraint_set": [
+        "GRANT-joins",
+        "IMPORT-finite-uses",
+        "J1-origin",
+        "J2-target"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "import-receiving-revoked",
+      "classification": "derived-negative",
+      "baseline": "standing-new-run-old-terminal",
+      "expected": {
+        "result": "rejected",
+        "constraint": "J4-revocation"
+      },
+      "actual_constraint_set": [
+        "J4-revocation",
+        "STANDING-current"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    },
+    {
+      "id": "import-origin-expired",
+      "classification": "derived-negative",
+      "baseline": "standing-new-run-old-terminal",
+      "expected": {
+        "result": "rejected",
+        "constraint": "IMPORT-origin-current"
+      },
+      "actual_constraint_set": [
+        "IMPORT-origin-current",
+        "STANDING-current"
+      ],
+      "status": "bounded-local-check-passed",
+      "limits": "Synthetic graph/body/reference representation only, with explicit concrete leaf expansion and source bare-id projections. No full journal/authentication or actual runtime effect."
+    }
+  ],
+  "positive_count": 17,
+  "negative_count": 30,
+  "prose_or_future_only": [
+    "Consumed human-presence and presence verifier/nonce contention: canonical only; no finite consumed-presence graph.",
+    "B issuance refusal and full conflict/revocation/cancel matrix: canonical/prose; no B-refusal finite graph.",
+    "Source-grant finite consumption, caller-deny, once-egress forwarding and actual broker ports: uninstantiated branches.",
+    "Cross-run standing repeated concurrent imports and policy revocation serialization: finite bounds/refusal shapes only; actual atomic storage/current authentication unexecuted.",
+    "All37historical crash expectations remain unexecuted; no restart/torn-write/backend/target/crypto/public-adopter run.",
+    "Native old-v3 record migration and genuine released schemas: specified MR26r4; finite unsupported cases use old-v2 source tags, not actual running old clients."
+  ],
+  "no_runtime_cases_executed": true,
+  "unknown_case": "unknown-marker-once-held is synthetic pre-reconciliation uncertainty and history lookup, never a settled-unknown observe outcome or actual external send."
+}

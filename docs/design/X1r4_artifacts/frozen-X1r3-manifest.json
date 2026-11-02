@@ -1,0 +1,289 @@
+{
+  "schema": "heniochos/x1r3-frozen-return@1",
+  "recorded_at": "2026-11-02T07:49:37Z",
+  "status": "frozen-unaccepted-awaiting-independent-coordinator-review",
+  "primary": {
+    "path": "docs/design/X1r3_approval_binding_repair.md",
+    "bytes": 36136,
+    "sha256": "2808d8d2acf5b4c9ca563686525c2f216b6a86c7d917298dd1536b11fe5fb189"
+  },
+  "scope": "Primary plus every X1r3 artifact and every X1r3 WIP file; manifest self excluded. All295ancestor bytes remain frozen. No worker writes or checkers after publication.",
+  "ancestor_count": 295,
+  "ancestor_manifests": {
+    "X1": "56f9664f6247afcf5096ddf1178b5036c2d9656711d51326fe251b131ce4ebe6",
+    "X1r1": "fd1d35a671f7e5dbe02d8b5a3742b30ce665545b00fdbff31dc21003ff2d36d4",
+    "X1r2": "797d7b029f5a5d54b939623a8c4400167b8cf11d942f5dde626c3fa8487b307e"
+  },
+  "peer_final_target": {
+    "path": "docs/planning/work/X1r3/peer-final-target.json",
+    "sha256": "8b057073b077d4620e4f80ef6ddbfbd0c02c5c2f9d5fd11b3f86b275e3903672",
+    "scope": "Exact contract/event/migration/witness assertions; later primary resource appendix metadata outside semantic review"
+  },
+  "files": [
+    {
+      "path": "docs/design/X1r3_approval_binding_repair.md",
+      "bytes": 36136,
+      "sha256": "2808d8d2acf5b4c9ca563686525c2f216b6a86c7d917298dd1536b11fe5fb189"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/README.md",
+      "bytes": 3727,
+      "sha256": "74d0e877a7a8ec2936cafc4cc1fc4a5ffb3115df1b67d5b2adbafcf2d2d07ad8"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/affected-clauses.json",
+      "bytes": 139911,
+      "sha256": "62bc261def528347b3a80564dacd455b9d735421524b376beaeb1a143cac39a0"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/affected-clauses.md",
+      "bytes": 9155,
+      "sha256": "76a2ad6a1179a0bcd2d968234624aa9b0891e0cce9129e86cd01d3ac25604233"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/ancestor-union.json",
+      "bytes": 53716,
+      "sha256": "8c728d353f35b20dd431920b27abbf2f4003686a7ccf588c3a38508ebc7168a6"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/approval-contract.md",
+      "bytes": 52736,
+      "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/approval-event-overlays.csv",
+      "bytes": 4625,
+      "sha256": "dbf79dbd1c115d8570e438f5e77d0570fb2dc74164be3d6d8df7e4076bce7611"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/approval-event-overlays.json",
+      "bytes": 6171,
+      "sha256": "105792953d1d954072bddcc36affffc908f5edb4b5a9b225e99e6605c33f577a"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/changed-row-index.json",
+      "bytes": 13421,
+      "sha256": "c10766e6347c4f0a57e40b6669e967e0800270de85ba56a8896ea259612db7da"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/findings.csv",
+      "bytes": 1928,
+      "sha256": "cd887326983451f14086b925b0bd35ba68c48aa78aa8738378c3d98edc5d9ad2"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/frozen-X1-manifest.json",
+      "bytes": 7100,
+      "sha256": "56f9664f6247afcf5096ddf1178b5036c2d9656711d51326fe251b131ce4ebe6"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/frozen-X1r1-manifest.json",
+      "bytes": 20602,
+      "sha256": "fd1d35a671f7e5dbe02d8b5a3742b30ce665545b00fdbff31dc21003ff2d36d4"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/frozen-X1r2-manifest.json",
+      "bytes": 27180,
+      "sha256": "797d7b029f5a5d54b939623a8c4400167b8cf11d942f5dde626c3fa8487b307e"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/migration-overlay.md",
+      "bytes": 6944,
+      "sha256": "d63b634edc278edc533fab9744afe26c46f75b462fad646eb9e6ad25a4b0e76d"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/overlay-index.json",
+      "bytes": 1789,
+      "sha256": "cb9399464a9c44ccc4adbadee6424d6177d47e491944e2c7e9cce1e6f6a6452f"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/post-first-repair-findings.csv",
+      "bytes": 14414,
+      "sha256": "fecd4826b0a4a3f0401ba83eed43c41dc4770a9a55da608ece464b461bed3808"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/post-first-repair-findings.json",
+      "bytes": 15175,
+      "sha256": "3d12ea45b19e22cf0ccb210bd6ad849649550d116f585ecf04ecc3e91be3fd2f"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/post-parent-findings.csv",
+      "bytes": 1234972,
+      "sha256": "743685e65a086720d53a2b8e4be3e2d21f5060e212c1aaa2cc70824afd6b682f"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/post-parent-findings.json",
+      "bytes": 1292503,
+      "sha256": "06f4c361e76a2339d93b65cbae42eb82ae1391b6b26aac2c3f9f2ab884b64ca2"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/post-parent-observations.csv",
+      "bytes": 213269,
+      "sha256": "3da3b66d101efabd5470a2c3075212b0cedaba60ffdfb7f716b9e01c2ffaf3a6"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/post-parent-observations.json",
+      "bytes": 226375,
+      "sha256": "b9ebe7823842e53850547682904d976f9d106b7919763e262ac251beccd86806"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/post-second-repair-findings.csv",
+      "bytes": 8387,
+      "sha256": "fb84b8e936174fcc8624476faddb8cc7af86dfec87e7eb4ac80411aa6e8a2ece"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/post-second-repair-findings.json",
+      "bytes": 8812,
+      "sha256": "9321ac981f316e7828d2711d7219237831de74bc50c8066f6f96cadd70b42118"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/preservation-report.json",
+      "bytes": 1157,
+      "sha256": "1ae2a3ee83f6c1df7bf680f7664d3e87ed429d520bee8ad26a67b07c3d5c373c"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/record-witnesses.json",
+      "bytes": 11829289,
+      "sha256": "c0aaccc577b1e8d5338e029be57e9338ff07e84a81997d85e43e656ca7a61b6a"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/resource-log.csv",
+      "bytes": 956,
+      "sha256": "15008704825ff91761ceffa42beb1b45d7d5ef2fba725bdb9a9c6daa523528f1"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/source-read-index.json",
+      "bytes": 18635,
+      "sha256": "83f0174b2cc5136ae9ad447859e0dcfeae351284dcb507ad9df12186debde422"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/sources.csv",
+      "bytes": 11409,
+      "sha256": "aed6fd8e3cad3b08b5bb01e5f5d2ed02a9d5afb83da74c4a8353fcbcf7d53372"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/validation-report.json",
+      "bytes": 4075,
+      "sha256": "d2bb1bed4127ce51db1d8f11d7892ba9e44a7beb8fd5f3320f34f342edaba66a"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/witness-check-report.json",
+      "bytes": 12797,
+      "sha256": "a70e62046f8fb5866119778a0949e8fcc80db27ebef6367aba820f5e13cc0565"
+    },
+    {
+      "path": "docs/planning/work/X1r3/STOP-PAID",
+      "bytes": 54,
+      "sha256": "32911a48001f49238056e7da75459934a2d998ffc8cd7076cd2810e69fec09cd"
+    },
+    {
+      "path": "docs/planning/work/X1r3/apply-peer-revision.py",
+      "bytes": 9025,
+      "sha256": "b7d39fc81d57e8a55ad8402ede9b2e608c356787bdda878e86a560516183c42f"
+    },
+    {
+      "path": "docs/planning/work/X1r3/build-canonical.py",
+      "bytes": 14059,
+      "sha256": "8db909506e9017e108ae89cc325ff88ca3f96a84160d1da2b86240663d43232b"
+    },
+    {
+      "path": "docs/planning/work/X1r3/build-proposals.py",
+      "bytes": 3684,
+      "sha256": "322895640fefb6b3f0b5d398344cb115065b92ad3f27cc9906a49a94208eb202"
+    },
+    {
+      "path": "docs/planning/work/X1r3/build-qualifications.py",
+      "bytes": 7128,
+      "sha256": "07e7b32913463d595f33ffd6a5bb6a4783bcbb9758ff8aff0b0591fe4f8519c5"
+    },
+    {
+      "path": "docs/planning/work/X1r3/build-source-index.py",
+      "bytes": 4635,
+      "sha256": "bd8605013fb4dc21296225b56912154f7910c54b0dd8c7c6a1baaa33c36f93ed"
+    },
+    {
+      "path": "docs/planning/work/X1r3/build-witnesses.py",
+      "bytes": 27425,
+      "sha256": "0bcac6da57ce1117915daa8c4de274d23ca95dbea8039e0095fe0307c0f9384c"
+    },
+    {
+      "path": "docs/planning/work/X1r3/check-preservation.py",
+      "bytes": 5747,
+      "sha256": "9d055500c7e33cb673f38dec0d0bdeb1ec39c98297a5e8c95e9a790904a15162"
+    },
+    {
+      "path": "docs/planning/work/X1r3/check-witnesses.py",
+      "bytes": 15101,
+      "sha256": "f2f58157f8c9ec436fcbafda96be6b1876f46cf3cdd0547d016d73f10d29ee39"
+    },
+    {
+      "path": "docs/planning/work/X1r3/dispatch-prompt.md",
+      "bytes": 19087,
+      "sha256": "fe178958dc243d409c38ffa4e64f413742942c243eba76a5428dcd60b29fc359"
+    },
+    {
+      "path": "docs/planning/work/X1r3/findings-at-dispatch.json",
+      "bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "docs/planning/work/X1r3/native-runtime.json",
+      "bytes": 260,
+      "sha256": "b6bf25597fca0d84ffd4f2cc8ff92ea82eb66b2353c895b4dc350031b9778c31"
+    },
+    {
+      "path": "docs/planning/work/X1r3/observation-obligations-at-dispatch.json",
+      "bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "docs/planning/work/X1r3/peer-final-report.md",
+      "bytes": 3684,
+      "sha256": "2c8545975303e771eb2b6ac8dedaa6d44a8369090bf92dda4ede6ddc54d9d54f"
+    },
+    {
+      "path": "docs/planning/work/X1r3/peer-final-target.json",
+      "bytes": 1658,
+      "sha256": "8b057073b077d4620e4f80ef6ddbfbd0c02c5c2f9d5fd11b3f86b275e3903672"
+    },
+    {
+      "path": "docs/planning/work/X1r3/peer-initial-report.md",
+      "bytes": 8955,
+      "sha256": "b05952e9319248213460018bd265e1da484c1ab7a97ea9e856d11f1c03b92ba5"
+    },
+    {
+      "path": "docs/planning/work/X1r3/peer-prompt.md",
+      "bytes": 4344,
+      "sha256": "1d1d4505ddb0f1b85d562a8061478d1db039eb18943e913a50858982e4673734"
+    },
+    {
+      "path": "docs/planning/work/X1r3/peer-revision-report.md",
+      "bytes": 4080,
+      "sha256": "e187e24d5521646c5663f7c0d8a4d3f02b5d54b97ae8986cca060d43f53266bb"
+    },
+    {
+      "path": "docs/planning/work/X1r3/peer-revision-target.json",
+      "bytes": 1632,
+      "sha256": "f417a71ad4903158021d494672c1c354f32ff5d5143b46211ec395be5edea196"
+    },
+    {
+      "path": "docs/planning/work/X1r3/peer-runtime.json",
+      "bytes": 447,
+      "sha256": "a385657640a6a58da9a3f9ca48e2593798bba1104662c3c98c1390941449402e"
+    },
+    {
+      "path": "docs/planning/work/X1r3/peer-target.json",
+      "bytes": 1609,
+      "sha256": "f351b02234d1986b9509b5eaa52adf5c9ef3e2fb9ac4c3a26d4c641967ed826e"
+    },
+    {
+      "path": "docs/planning/work/X1r3/progress.md",
+      "bytes": 2729,
+      "sha256": "80b1767d3c0f048bad5e63c675cb32afc43054e039f143ad645db135c0a16432"
+    },
+    {
+      "path": "docs/planning/work/X1r3/strengthen-witness-checks.py",
+      "bytes": 4894,
+      "sha256": "fcb4da32eb3d1da56beb557bc5b9e0c199f6216cd09d6464b7a96ec2f27878c5"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "recorded_at": "2026-11-02T09:02:01Z",
+  "counts": {
+    "X1": 37,
+    "X1r1": 110,
+    "X1r2": 148,
+    "X1r3": 54
+  },
+  "total": 349,
+  "all_match": true,
+  "mismatches": [],
+  "method": "Independent byte SHA-256 reads; no ancestor builder/checker run."
+}
