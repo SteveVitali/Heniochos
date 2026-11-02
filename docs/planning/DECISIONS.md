@@ -476,3 +476,12 @@ Pending. Proposed by S2 (`docs/design/S2_remote_sandbox_manifest.md`, Open quest
 ## Scope-exclusion contract
 
 No exclusion is authorized. Mechanics: meta-plan §9.5.
+
+
+## Q-52 / Q-53 — 2026-11-02 Devin handoff addendum
+
+**Operator direction** (received in the current Codex chat before 2026-11-02T17:10:46Z; exact receipt clock was not captured; recorded_at 2026-11-02T17:10:46Z).
+- **Statement, paraphrased under Q-16.** The operator anticipates a token limit and requests an exact resume prompt for a fresh Devin session using Claude Opus 5.5 at xhigh.
+- **Effective boundary.** The next Devin coordinator uses Claude Opus 5.5 xhigh, returning to the Q-38 model/effort. Every fresh worker, spot-checker, reviewer and audit launched from that session uses the same model/effort in a separate fresh context. This supersedes the Astra-only and Codex-native-launcher clauses for that next Devin session; it does not retroactively change historical runtime metadata. Verify the actual Devin launcher and model before dispatch, without a router-selected or lower-tier substitution. Current Codex preparation remains on verified Astra xhigh. Full-access, rules-bound operation and the maximum of two live unit workers/reviewers remain.
+- **Preserved authority.** Previously accepted units are not rerun merely because the model changes. The request does not approve the pending Linux workflow, paid execution, new accounts, publication, main-branch work or implementation. It is not an instruction to pause: projectStatus remains IN_PROGRESS and pauseRequested remains false. The scenario attempt encountered model capacity and is recorded abandoned, with a recoverable unaccepted draft and the same requirement allocation.
+- **Handoff.** Read docs/planning/reviews/2026-11-02_devin_handoff.md and the accompanying exact resume prompt; revalidate live state before recovery.

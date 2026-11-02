@@ -2,6 +2,8 @@
 
 This runbook is for the research, design, synthesis and ratification program in `/Users/stevenvitali/Heniochos`. It does **not** authorize decomposition, implementation, paid spend beyond Q-17, new accounts, publication, or pushing to a remote.
 
+**Next Devin handoff (2026-11-02).** The operator directed Claude Opus 5.5 xhigh for the next fresh Devin session and all its fresh workers/reviewers, per the Q-52/Q-53 addendum. This amends Codex-specific model/launcher wording below at that boundary. Read `reviews/2026-11-02_devin_handoff.md`; earlier accepted work stands.
+
 ## Orient (every session)
 
 1. Read `AGENTS.md`, `docs/1_meta_plan.md`, `docs/research/CONVENTIONS.md`, `docs/research-ledger.md` (CURRENT STATE, §Q, change log) and `docs/planning/DECISIONS.md`. Do not load the whole `units.json` or every note into a worker.
