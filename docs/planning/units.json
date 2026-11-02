@@ -3783,6 +3783,49 @@
     "docs/design/S3_authority_capabilities.md",
     "docs/design/X1_ontology_convergence.md"
    ]
+  },
+  {
+   "stream": "X",
+   "wave": 4,
+   "kind": "review",
+   "owner": "A",
+   "depends_on": [
+    "X1",
+    "X2",
+    "P12"
+   ],
+   "required_decisions": [],
+   "outline_ids": [
+    "OL-003",
+    "OL-077"
+   ],
+   "req_family": "ARCH",
+   "id": "X3r1",
+   "title": "Repair the architecture-gate readout against fixed rulings and complete convergence records",
+   "questions": [
+    "Which options in each Q-22 decision contradict a fixed operator ruling when the ruling is read in full (in particular Q-42's C1 Windows-enforcement deliverable), and what corrected, bounded and mutually meaningful option sets with conditional recommendations replace them without pre-filling any answer?",
+    "Which parent register rows and statements still present a pending Q-22 choice as selected, and which cross-note conflicts surfaced by routed rows (FND-W1-018, FND-S4-024, FND-U4-016, FND-U1-007, FND-U1-015) are missing from the contradiction register or silently narrow an accepted contract?",
+    "What alternatives with sources, evidence class and refresh condition (or an explicit carried pointer to the owning note) does each ADR candidate need, and which half-rulings, label-only observation contributions, question-map compressions, stamps, citations, traces and statuses need precise qualification?"
+   ],
+   "deliverables": [
+    "Append-only repair note with a complete corrected G2 readout that supersedes the parent's section 15 (every option swept against every applicable fixed ruling in a mechanical option-by-ruling table), contradiction-register and ADR-register addenda, an exact precedence map over the frozen parent, coordinator-only append-after-parent-merge qualification rows for every corrected parent row and statement, one coordinator-mediated read-only peer, and a frozen manifest"
+   ],
+   "acceptance": [
+    "All 62 frozen parent paths and the parent manifest remain byte-identical; the parent's initial 5 PASS / 5 PARTIAL / 2 FAIL verdict is retained; no parent proposal merges before qualified acceptance",
+    "No corrected Q-22 option contradicts a fixed ruling read in full (Q-17, Q-19, Q-20, Q-21/G1, Q-35, Q-41 to Q-48, Q-51, the seven-day floor with the Q-47 exception, approval-contract line 483); any such move is labelled as requiring reopening and is not asked; nothing is pre-filled or inferred",
+    "Every corrected parent claim is carried by a qualification row that keeps the claim verbatim and every prior field as an exact prefix, keeps open or defer status, assigns no work to an accepted unit and satisfies no observation",
+    "Every execution, Linux-workflow, paid, Q-22 and Q-23 gate remains open; design synthesis is not presented as executed, fixture, live or public evidence"
+   ],
+   "output": "docs/design/X3r1_readout_repair.md",
+   "sources_hint": [
+    "docs/design/X3_architecture_and_g2_readout.md",
+    "docs/design/X3_artifacts/final-manifest.json",
+    "docs/planning/reviews/2026-11-02_X3_acceptance_readout_failure.md",
+    "docs/planning/DECISIONS.md",
+    "docs/design/X1_ontology_convergence.md",
+    "docs/design/X1r4_artifacts/approval-contract.md",
+    "docs/design/X2_scenario_walks.md"
+   ]
   }
  ]
 }

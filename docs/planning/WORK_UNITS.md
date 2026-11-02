@@ -74,9 +74,9 @@
 | L5 | Deployment topologies and packaging | 3 | 7 | design | A | L1, R2, S2, U4 | — | — | done |
 | L6 | Identity, tenancy and auth | 3 | 8 | design | A | L5, S4, U4 | — | — | done |
 | L7 | Test strategy and verification infrastructure | 3 | 6 | design | A | K7, R2, E3, L1, K4 | — | — | done |
-| X1 | Ontology and vocabulary convergence | 4 | 10 | convergence | A | 48 units | — | — | in-progress |
-| X2 | Cross-system scenario walks | 4 | 11 | convergence | A | X1 | — | — | open |
-| X3 | Architecture convergence and gate G2 readout | 4 | 12 | gate | A | X1, X2, P12 | — | — | open |
+| X1 | Ontology and vocabulary convergence | 4 | 10 | convergence | A | 48 units | — | — | done |
+| X2 | Cross-system scenario walks | 4 | 11 | convergence | A | X1 | — | — | done |
+| X3 | Architecture convergence and gate G2 readout | 4 | 12 | gate | A | X1, X2, P12 | — | — | in-progress |
 | X4 | Tier ladder and live-verified core plan | 4 | 13 | convergence | A | X3, S1r1 | Q-22 | — | open |
 | X5 | Risk register and landscape delta refresh | 4 | 13 | convergence | R | X3 | Q-22 | — | open |
 | O1 | Synthesize the canonical spec draft | 5 | 14 | synthesis | S | 72 units | Q-21, Q-22 | — | open |
@@ -88,11 +88,12 @@
 | S5r1 | Repair unfinished finding routing in the injection-defense return | 3 | 8 | review | A | S3, S4, K3 | — | — | done |
 | U6r1 | Repair documentation public-surface coverage and recipe identity | 3 | 7 | review | P | U1, U2, R5, E3 | — | — | done |
 | U6r2 | Complete documentation provider and context-edit coverage | 3 | 9 | review | P | K2, K3, T2, U1 | — | — | done |
-| X1r1 | Repair ontology resolution trace, approval issuance and release contracts | 4 | 10 | review | A | 48 units | — | — | in-progress |
-| X1r2 | Align approval schemas and repair ontology source joins | 4 | 10 | review | A | 48 units | — | — | in-progress |
-| X1r3 | Repair persistent approval bindings and caller decision event variants | 4 | 10 | review | A | 48 units | — | — | in-progress |
-| X1r4 | Repair finite approval witnesses against retained source records | 4 | 10 | review | A | 48 units | — | — | in-progress |
-| X1r5 | Repair source identifier domains in finite approval witnesses | 4 | 10 | review | A | 48 units | — | — | in-progress |
+| X1r1 | Repair ontology resolution trace, approval issuance and release contracts | 4 | 10 | review | A | 48 units | — | — | done |
+| X1r2 | Align approval schemas and repair ontology source joins | 4 | 10 | review | A | 48 units | — | — | done |
+| X1r3 | Repair persistent approval bindings and caller decision event variants | 4 | 10 | review | A | 48 units | — | — | done |
+| X1r4 | Repair finite approval witnesses against retained source records | 4 | 10 | review | A | 48 units | — | — | done |
+| X1r5 | Repair source identifier domains in finite approval witnesses | 4 | 10 | review | A | 48 units | — | — | done |
+| X3r1 | Repair the architecture-gate readout against fixed rulings and complete convergence records | 4 | 12 | review | A | X1, X2, P12 | — | — | open |
 
 ## A1 — Inventory inputs and atomize obligations
 
@@ -2138,3 +2139,34 @@
 - docs/design/R2_ledger_design.md
 - docs/design/S3_authority_capabilities.md
 - docs/design/X1_ontology_convergence.md
+
+## X3r1 — Repair the architecture-gate readout against fixed rulings and complete convergence records
+
+- **Stream / wave / level / kind / owner:** X / 4 / 12 / review / A
+- **Output:** `docs/design/X3r1_readout_repair.md` · **REQ family:** `REQ-ARCH-n`
+- **Depends on:** X1, X2, P12
+- **Required decisions:** —
+- **Outline obligations:** OL-003, OL-077
+
+**Questions**
+- Which options in each Q-22 decision contradict a fixed operator ruling when the ruling is read in full (in particular Q-42's C1 Windows-enforcement deliverable), and what corrected, bounded and mutually meaningful option sets with conditional recommendations replace them without pre-filling any answer?
+- Which parent register rows and statements still present a pending Q-22 choice as selected, and which cross-note conflicts surfaced by routed rows (FND-W1-018, FND-S4-024, FND-U4-016, FND-U1-007, FND-U1-015) are missing from the contradiction register or silently narrow an accepted contract?
+- What alternatives with sources, evidence class and refresh condition (or an explicit carried pointer to the owning note) does each ADR candidate need, and which half-rulings, label-only observation contributions, question-map compressions, stamps, citations, traces and statuses need precise qualification?
+
+**Deliverables**
+- Append-only repair note with a complete corrected G2 readout that supersedes the parent's section 15 (every option swept against every applicable fixed ruling in a mechanical option-by-ruling table), contradiction-register and ADR-register addenda, an exact precedence map over the frozen parent, coordinator-only append-after-parent-merge qualification rows for every corrected parent row and statement, one coordinator-mediated read-only peer, and a frozen manifest
+
+**Acceptance**
+- All 62 frozen parent paths and the parent manifest remain byte-identical; the parent's initial 5 PASS / 5 PARTIAL / 2 FAIL verdict is retained; no parent proposal merges before qualified acceptance
+- No corrected Q-22 option contradicts a fixed ruling read in full (Q-17, Q-19, Q-20, Q-21/G1, Q-35, Q-41 to Q-48, Q-51, the seven-day floor with the Q-47 exception, approval-contract line 483); any such move is labelled as requiring reopening and is not asked; nothing is pre-filled or inferred
+- Every corrected parent claim is carried by a qualification row that keeps the claim verbatim and every prior field as an exact prefix, keeps open or defer status, assigns no work to an accepted unit and satisfies no observation
+- Every execution, Linux-workflow, paid, Q-22 and Q-23 gate remains open; design synthesis is not presented as executed, fixture, live or public evidence
+
+**Starting sources**
+- docs/design/X3_architecture_and_g2_readout.md
+- docs/design/X3_artifacts/final-manifest.json
+- docs/planning/reviews/2026-11-02_X3_acceptance_readout_failure.md
+- docs/planning/DECISIONS.md
+- docs/design/X1_ontology_convergence.md
+- docs/design/X1r4_artifacts/approval-contract.md
+- docs/design/X2_scenario_walks.md

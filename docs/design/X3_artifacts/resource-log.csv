@@ -1,0 +1,5 @@
+unit_id,category,amount,currency,measure_kind,source,recorded_at
+X3,paid_model_calls,0,calls,actual,No provider or model calls; STOP-PAID retained,2026-11-02T20:20:49Z
+X3,paid_experiment_usd,0,USD,actual,Architecture synthesis only; no paid execution; program reserve subtotal unchanged by X3,2026-11-02T20:20:49Z
+X3,inference_usd,,USD,not-measured,Devin subagent_general X3 worker on Claude Opus 5.5 XHigh; one distinct context counted once; billing unavailable; not zero; coordinator-launched peer accounted separately,2026-11-02T20:20:49Z
+X3,elapsed_minutes,75.03,minutes,actual,Worker first heartbeat 2026-11-02T19:05:47Z to note assembly,2026-11-02T20:20:49Z

@@ -13,7 +13,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextUnit:        X3
+nextUnit:        X3r1
 lastCompleted:   X2
 blockedOn:       (nothing)
 pauseRequested:  false
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-02T19:06:08Z
+updatedAt:       2026-11-02T20:47:12Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design is closed under the recorded qualifications. Wave 4 convergence continues toward the architecture gate. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -36,7 +36,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 
 **Next-session direction (2026-11-02T17:10:46Z).** The operator requests a fresh Devin handoff on Claude Opus 5.5 xhigh; the Q-52/Q-53 addendum applies to that future coordinator and all its fresh program contexts. Earlier acceptance stands. The active scenario attempt stopped on model capacity and is abandoned, with six walks drafted but no acceptance. No unit worker is currently live. Recovery uses the same scenario unit and requirement block. No pause was requested; the Linux workflow approval and architecture/ratification gates remain pending.
 
-**Devin session (from 2026-11-02T17:11Z).** The coordinator runs in Devin Desktop on Claude Opus 5.5 XHigh. Fresh program contexts are `subagent_general` subagents, which inherit that model; each one's model is checked in the launcher's own session record (`generation_model`). Subagents cannot nest, so the coordinator launches any internal peer. The scenario walks are accepted under recorded qualifications; architecture convergence is next. At most two unit workers/reviewers run at once.
+**Devin session (from 2026-11-02T17:11Z).** The coordinator runs in Devin Desktop on Claude Opus 5.5 XHigh. Fresh program contexts are `subagent_general` subagents, which inherit that model; each one's model is checked in the launcher's own session record (`generation_model`). Subagents cannot nest, so the coordinator launches any internal peer. The scenario walks are accepted under recorded qualifications; the architecture-gate return failed independent review and its append-only repair is next. At most two unit workers/reviewers run at once.
 
 **Sessions.** From 2026-10-22 to 2026-10-23 the coordinator ran in a Claude Code cloud session on `program/wave-1` (bootstrapped with `bash docs/planning/tools/cloud-bootstrap.sh`), after the local coordinator stopped; on 2026-10-23 the operator moved the session back to a local machine and asked for a pause. Gitignored cloud-VM state does not travel: the WIP paths under `docs/planning/work/` (heartbeats, saved fetches, the raw outputs moved there by the model-plane and effect units, and the effect unit's spike lockfile, whose sha256 is in its README), the `out/` directories of the spike trees and the audit clones under `~/heniochos-audits/`. Committed notes, sheets, registers and spike scripts carry everything acceptance relied on; recreate clones locally with `clone-pins.sh`. Since 2026-10-23 the coordinator runs locally again (Claude Code on macOS, teleported from the cloud session); the cloud-only clones were recreated locally per the hand-off record. Session stops are at the operator's discretion.
 
@@ -203,6 +203,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 | X1r5 | Repair source identifier domains in finite approval witnesses | A | done | docs/design/X1r5_identifier_domain_conformance.md |
 | X2 | Cross-system scenario walks | A | done | docs/design/X2_scenario_walks.md |
 | X3 | Architecture convergence and gate G2 readout | A | in-progress | — |
+| X3r1 | Repair the architecture-gate readout against fixed rulings and complete convergence records | A | in-progress | — |
 | X4 | Tier ladder and live-verified core plan | A | open | |
 | X5 | Risk register and landscape delta refresh | R | open | |
 
@@ -684,3 +685,9 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-02T19:05:13Z — allocated **X3** as the next rolling worker from the refreshed ready/dependency order. REQ-ARCH-900–999 reserved; full bounded dispatch and generated brief persisted. Consumes the accepted scenario walks under their recorded qualifications and the qualified ontology chain; refreshed input of 484 routed findings, 97 observations and 52 accepted-note question groups. Devin subagent_general launch on Claude Opus 5.5 XHigh with a coordinator-mediated internal peer; the architecture-gate readout is presented to the operator only after independent acceptance. STOP-PAID remains a veto; no new installs, paid execution, Docker, product implementation or publication authorized. At most two live workers; no new operator question.
 
 - 2026-11-02T19:06:08Z — launched **X3** as fresh Devin subagent_general worker d008e559. The launcher session record verifies claude-opus-5-5-xhigh. The full bounded prompt is delivered, with Devin launcher wording, the accepted scenario qualifications, the unanswered Linux workflow status and context discipline for the routed input; the Astra-era draft is preserved. The internal peer is mediated by the coordinator. One live unit worker; no paid execution, installs, Docker or publication authorized.
+
+- 2026-11-02T20:44:41Z — **X3** independent acceptance review returned 5 PASS 5 PARTIAL 2 FAIL from fresh read-only Devin reviewer e6c7d0c1 (all 104 nodes claude-opus-5-5-xhigh). One root cause: a Q-22 option contradicts the fixed Windows ruling read in full, which falsifies the readout claim that options vary only unfixed boundaries; the coordinator independently confirmed this against the frozen text and the decision record. Partial defects in the same scope: pending-clause residuals, contradiction-register completeness, ADR-register depth, half-rulings, the question map and hygiene. The frozen 62-file return, its 33 requirements and the verdict stay historical; no proposed row merged; the parent stays in-progress. The append-only repair **X3r1** was added (units.json and ledger, append-only). Q-22 waits for the accepted repair and the qualified parent. No observation satisfied; execution, Linux-workflow, paid and ratification gates unchanged; reviewer and peer inference to be recorded once at qualified acceptance (unmeasured, not zero).
+
+- 2026-11-02T20:46:20Z — allocated **X3r1** as the next rolling worker from the refreshed ready/dependency order. REQ-ARCH-1000–1099 reserved; full bounded dispatch and generated brief persisted. Narrow append-only repair after the architecture-gate review: corrected bounded readout swept against every fixed ruling read in full, pending-clause residuals, contradiction- and ADR-register completion, half-rulings, the question map and hygiene. The parent is frozen; qualification rows are appended after the parent merges. Devin subagent_general launch on Claude Opus 5.5 XHigh with a coordinator-mediated internal peer; Q-22 waits for the accepted repair. STOP-PAID remains a veto; no new installs, paid execution, Docker, product implementation or publication authorized. At most two live workers; no new operator question.
+
+- 2026-11-02T20:47:12Z — launched **X3r1** as fresh Devin subagent_general worker c965244f; the launcher session record verifies claude-opus-5-5-xhigh. The full bounded repair prompt and the allocated brief were delivered: the frozen parent stays byte-identical, the seven required repairs and optional qualifications are listed, and the internal peer is coordinator-mediated. One live unit worker; no paid execution, installs, Docker or publication authorized.
