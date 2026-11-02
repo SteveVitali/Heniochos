@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-02T01:33:28Z
+updatedAt:       2026-11-02T01:34:31Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design work continues toward architecture convergence. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -599,3 +599,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-02T01:33:05Z — frozen **U6r1** return remains unaccepted after fresh Astra/xhigh/full-access reviewer01a199da-f8bf-7731-9636-0d8c64d47d70 reports8PASS0PARTIAL1FAIL. Broader coverage still lacks concrete web/browser provider and context-edit cases; coordinator independently confirmed both source bodies. Added **U6r2** as the next append-only repair contract; all prior bytes and review histories preserved, no proposal merge or runtime-observation closure. Inventory-only workflow approval remains pending; no push/run or new paid execution.
 
 - 2026-11-02T01:33:28Z — allocated **U6r2** as the next rolling worker from the refreshed ready/dependency order. REQ-DX-800–899 reserved; full bounded dispatch and generated brief persisted. Focused source-only repair of the failed public-provider and context-edit coverage group; both prior returned notes remain frozen and unaccepted, with no observation satisfaction. STOP-PAID remains a veto; no new installs, paid execution, Docker, product implementation or publication authorized. At most two live workers; no new operator question.
+
+- 2026-11-02T01:34:31Z — launched **U6r2** as fresh native sub-agent 01a199e4-aa28-7f02-bd1f-24ccf2d0aec6; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
