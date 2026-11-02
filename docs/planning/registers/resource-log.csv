@@ -240,3 +240,7 @@ U6r2,inference_usd,,USD,not-measured,Worker inference cost not available locally
 U6r2,paid_model_calls,0,calls,actual,No paid provider hosted browser or model calls; source reads and documentation checks only,2026-11-02T01:48:20Z
 U6r2,elapsed_minutes,,minutes,not-measured,Actual date-u stamps in own progress; no measured active-effort total,2026-11-02T01:48:20Z
 U6r2,inference_usd,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from worker inference and zero paid test spend,2026-11-02T01:58:01Z
+U6r1,inference_usd,,USD,not-measured,Worker inference unmetered; helper UUID01a199c2-9ef6-71f2-af2e-81075741d445 measured accounting reserved to coordinator once,2026-11-02T01:19:33Z
+U6r1,paid_model_calls,0,calls,actual,No paid provider or hosted service calls; source reads and local inventory checks only,2026-11-02T01:19:33Z
+U6r1,elapsed_minutes,,minutes,not-measured,Actual read/write stamps in own progress; no measured active-effort total,2026-11-02T01:19:33Z
+U6r1,inference_usd,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from worker inference and zero paid test spend,2026-11-02T01:59:07Z

@@ -14,7 +14,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        S1r1
-lastCompleted:   U6r2
+lastCompleted:   U6r1
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-02T01:58:01Z
+updatedAt:       2026-11-02T01:59:07Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design work continues toward architecture convergence. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -172,7 +172,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 | U4 | Server API and remote control plane | A | done | docs/design/U4_server_api.md |
 | U5 | Plugin, package and skill distribution | A | done | docs/design/U5_distribution.md |
 | U6 | Documentation, examples and onboarding | P | in-progress | — |
-| U6r1 | Repair documentation public-surface coverage and recipe identity | P | in-progress | — |
+| U6r1 | Repair documentation public-surface coverage and recipe identity | P | done | docs/design/U6r1_coverage_repair.md |
 | U6r2 | Complete documentation provider and context-edit coverage | P | done | docs/design/U6r2_public_case_coverage.md |
 
 ## L. Platform, language and program
@@ -605,3 +605,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-02T01:48:12Z — **S1r1** incremental phase2 source preparation review: fresh verified native reviewer 01a199e9-5690-7260-b435-11052ed9af28 returned1PASS3PARTIAL5FAIL. Exact reviewed hashes and blocking report retained; source bounds, fixture placement, validity oracles, forwarding checks, final receipt hashing and timing require correction. This is not a unit acceptance review; unit remains in-progress and original proposals remain unmerged. Phase1 source/workflow unchanged; separate inventory approval still pending. STOP-PAID and false admission gates retained; no acquisition, compilation, workflow push, runner execution, Docker or paid test spend.
 
 - 2026-11-02T01:58:01Z — accepted **U6r2** (docs/design/U6r2_public_case_coverage.md; 0 requirements, REQ-DX-800–899 reserved and unused). Contract met: 199 documentation checks across40logical parts,37explicit provider and context-edit cases,284source responsibility mappings;9additions and7qualified originals retain all190prior identities and32frozen ancestor files. All inherited claims and prior rationale/evidence/landings retained; 0 bounded design-only dispositions independently confirmed. No new or satisfied observation. All8existing and4unmerged original observation records remain open and byte-identical; actual public bindings and executable/live/usability evidence remain gated. Fresh read-only reviewer 01a199f4-952b-73c1-ae15-2d48b8127377 verified gpt-6-astra xhigh full access: 9 PASS 0 PARTIAL 0 FAIL; no further repair unit. C0 edit semantics still need a converged public in-process binding; selector and browser action mappings remain gated. Both original failing review histories are preserved; ancestor proposals remain unmerged until their separately qualified acceptance. No package, product requirement or satisfied observation is added. Frozen primary and 21 artifact hashes preserved. Citations0FAIL; CSV/landing/structure/ranges and accepted-question coverage checked; confidentiality and secret scans clean. No unexecuted runtime, fixture, live or public evidence inferred. Unit paid execution0; recorded program subtotal USD0.6984160222 of150, reserve USD58.9920819778 above40; native inference unmetered. STOP-PAID retained; no new operator question.
+
+- 2026-11-02T01:59:07Z — accepted **U6r1** (docs/design/U6r1_coverage_repair.md; 0 requirements, REQ-DX-700–799 reserved and unused). Contract met: 190 concrete documentation checks across40logical parts,62additions and9expanded or qualified originals,247responsibility mappings over69accepted source notes, exact recipe identity and append-only parent qualification. All inherited claims and prior rationale/evidence/landings retained; 0 bounded design-only dispositions independently confirmed. No observation is newly proposed or satisfied. All runtime, restart-duration, custody, rollout, usability and public-release gates remain open. Original parent review and all13frozen files are retained. Fresh read-only reviewer 01a199da-f8bf-7731-9636-0d8c64d47d70 verified gpt-6-astra xhigh full access: original 8 PASS 0 PARTIAL 1 FAIL; failed provider and context-edit coverage qualified by the accepted documentation repair chain (9 PASS 0 PARTIAL 0 FAIL; fresh reviewer 01a199f4-952b-73c1-ae15-2d48b8127377); no further repair unit. Original failing review history is retained under the accepted documentation repair chain. Final199-row/40-part inventory and37 explicit cases remain design-only; public context/selector/action bindings and every fixture/live/usability gate stay open. No frozen source was edited. Frozen primary and 18 artifact hashes preserved. Citations0FAIL; CSV/landing/structure/ranges and accepted-question coverage checked; confidentiality and secret scans clean. No unexecuted runtime, fixture, live or public evidence inferred. Unit paid execution0; recorded program subtotal USD0.6984160222 of150, reserve USD58.9920819778 above40; native inference unmetered. STOP-PAID retained; no new operator question.
