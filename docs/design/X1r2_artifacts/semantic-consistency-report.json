@@ -1,0 +1,234 @@
+{
+  "recorded_at": "2026-11-02T06:42:02Z",
+  "scope": "Finite data/source-read/history/mirror assertions; semantic judgments remain explicit row-level derivations and independent acceptance is pending. No runtime evidence.",
+  "checks": [
+    {
+      "check": "findings-resolution CSV/JSON",
+      "result": "pass",
+      "detail": {
+        "rows": 341
+      }
+    },
+    {
+      "check": "findings-resolution identities",
+      "result": "pass",
+      "detail": 341
+    },
+    {
+      "check": "findings-resolution exact history/status/read coverage",
+      "result": "pass",
+      "detail": 341
+    },
+    {
+      "check": "observations-resolution CSV/JSON",
+      "result": "pass",
+      "detail": {
+        "rows": 78
+      }
+    },
+    {
+      "check": "observations-resolution identities",
+      "result": "pass",
+      "detail": 78
+    },
+    {
+      "check": "observations-resolution exact history/status/read coverage",
+      "result": "pass",
+      "detail": 78
+    },
+    {
+      "check": "question-resolutions CSV/JSON",
+      "result": "pass",
+      "detail": {
+        "rows": 47
+      }
+    },
+    {
+      "check": "question-resolutions identities",
+      "result": "pass",
+      "detail": 47
+    },
+    {
+      "check": "question-resolutions exact history/status/read coverage",
+      "result": "pass",
+      "detail": 47
+    },
+    {
+      "check": "post-parent-findings CSV/JSON",
+      "result": "pass",
+      "detail": {
+        "rows": 345
+      }
+    },
+    {
+      "check": "post-parent-findings exact count",
+      "result": "pass",
+      "detail": 345
+    },
+    {
+      "check": "post-parent-findings immutable fields and full qualification prefixes",
+      "result": "pass",
+      "detail": 345
+    },
+    {
+      "check": "post-parent-observations CSV/JSON",
+      "result": "pass",
+      "detail": {
+        "rows": 78
+      }
+    },
+    {
+      "check": "post-parent-observations exact count",
+      "result": "pass",
+      "detail": 78
+    },
+    {
+      "check": "post-parent-observations immutable fields and full qualification prefixes",
+      "result": "pass",
+      "detail": 78
+    },
+    {
+      "check": "post-first-repair-findings CSV/JSON",
+      "result": "pass",
+      "detail": {
+        "rows": 5
+      }
+    },
+    {
+      "check": "post-first-repair-findings exact count",
+      "result": "pass",
+      "detail": 5
+    },
+    {
+      "check": "post-first-repair-findings immutable fields and full qualification prefixes",
+      "result": "pass",
+      "detail": 5
+    },
+    {
+      "check": "regression-overlay CSV/JSON",
+      "result": "pass",
+      "detail": {
+        "rows": 32
+      }
+    },
+    {
+      "check": "32 exact regression histories and requirement identities",
+      "result": "pass",
+      "detail": 32
+    },
+    {
+      "check": "QG-05 direct compose source",
+      "result": "pass",
+      "detail": "Exact U1 types/dependency answer"
+    },
+    {
+      "check": "FND-K4-021 full compaction handover",
+      "result": "pass",
+      "detail": "Current contribution, not only historical text"
+    },
+    {
+      "check": "FND-L7-008 corrected pipeline tiers",
+      "result": "pass",
+      "detail": "I1 tier and narrower L7 reconstruction"
+    },
+    {
+      "check": "XR-30 canonical browser actions",
+      "result": "pass",
+      "detail": "Original canonical vocabulary retained"
+    },
+    {
+      "check": "source-audit CSV/JSON",
+      "result": "pass",
+      "detail": {
+        "rows": 466
+      }
+    },
+    {
+      "check": "material-deltas CSV/JSON",
+      "result": "pass",
+      "detail": {
+        "rows": 38
+      }
+    },
+    {
+      "check": "466 indexed source rows",
+      "result": "pass",
+      "detail": 466
+    },
+    {
+      "check": "complete material delta projection",
+      "result": "pass",
+      "detail": 38
+    },
+    {
+      "check": "only bounded A3 closures",
+      "result": "pass",
+      "detail": [
+        "FND-A3-001",
+        "OBS-A3-001"
+      ]
+    },
+    {
+      "check": "no new requirements",
+      "result": "pass",
+      "detail": "ARCH400\u2013499 unused; parent requirements retained"
+    },
+    {
+      "check": "primary headings unique",
+      "result": "pass",
+      "detail": 14
+    }
+  ],
+  "passed": 31,
+  "failed": 0,
+  "semantic_counts": {
+    "recorded_at": "2026-11-02T06:39:07Z",
+    "counts": {
+      "finding": 341,
+      "question": 47,
+      "observation": 78
+    },
+    "dispositions": {
+      "finding": {
+        "supported": 180,
+        "corrected": 119,
+        "out-of-scope": 42
+      },
+      "question": {
+        "supported": 15,
+        "corrected": 32
+      },
+      "observation": {
+        "corrected": 31,
+        "supported": 47
+      }
+    },
+    "change_classes": {
+      "finding": {
+        "unchanged": 210,
+        "contract_or_owner_duty_delta": 15,
+        "source_anchor_or_explication_only": 30,
+        "provenance_or_scope_qualification_only": 27,
+        "source_anchor_argument_or_provenance": 51,
+        "downstream_duty": 6,
+        "contract_clause": 2
+      },
+      "question": {
+        "provenance_or_scope_qualification_only": 8,
+        "contract_or_owner_duty_delta": 4,
+        "source_anchor_or_explication_only": 12,
+        "unchanged": 8,
+        "source_anchor_argument_or_provenance": 12,
+        "contract_clause": 2,
+        "downstream_duty": 1
+      },
+      "observation": {
+        "source_or_provenance": 23,
+        "unchanged": 47,
+        "contract_or_owner_duty_delta": 8
+      }
+    },
+    "material_deltas": 38,
+    "independent_acceptance": "pending coordinator; no verdict here"
+  }
+}

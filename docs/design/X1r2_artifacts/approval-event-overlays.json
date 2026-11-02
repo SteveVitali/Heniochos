@@ -1,0 +1,92 @@
+[
+  {
+    "name": "authority.approval.resolved",
+    "schema": "heniochos/approval-continuation@2",
+    "required_feature": "approvals/continuation@2",
+    "body_type": "ResolutionBody",
+    "canonical_body": "docs/design/X1r2_artifacts/approval-contract.md",
+    "producer_stream": "trusted mediator/authority; authority control journal",
+    "commit_transition": "A: pending to approved+pending issuance, or final denied; no unconditional final dispatch decision",
+    "history": "Retain exact same-name frozen X1r1 registry row; overlay body only; not a new event identity."
+  },
+  {
+    "name": "authority.issuance.pending",
+    "schema": "heniochos/approval-continuation@2",
+    "required_feature": "approvals/continuation@2",
+    "body_type": "PendingIssuance",
+    "canonical_body": "docs/design/X1r2_artifacts/approval-contract.md",
+    "producer_stream": "authority journal",
+    "commit_transition": "A with positive winner/answer receipt/presence consumption; no authorization yet",
+    "history": "Retain exact same-name frozen X1r1 registry row; overlay body only; not a new event identity."
+  },
+  {
+    "name": "authority.issuance.issued",
+    "schema": "heniochos/approval-continuation@2",
+    "required_feature": "approvals/continuation@2",
+    "body_type": "Issued",
+    "canonical_body": "docs/design/X1r2_artifacts/approval-contract.md",
+    "producer_stream": "authority issuer; control journal",
+    "commit_transition": "B: once authorization or run/standing grant+carve+authorization+decision+immutable result",
+    "history": "Retain exact same-name frozen X1r1 registry row; overlay body only; not a new event identity."
+  },
+  {
+    "name": "authority.issuance.refused",
+    "schema": "heniochos/approval-continuation@2",
+    "required_feature": "approvals/continuation@2",
+    "body_type": "IssuanceRefusal",
+    "canonical_body": "docs/design/X1r2_artifacts/approval-contract.md",
+    "producer_stream": "authority issuer/recovery; control journal",
+    "commit_transition": "B: pending to immutable refusal; no grant or use",
+    "history": "Retain exact same-name frozen X1r1 registry row; overlay body only; not a new event identity."
+  },
+  {
+    "name": "authority.authorization.use_refused",
+    "schema": "heniochos/approval-continuation@2",
+    "required_feature": "approvals/continuation@2",
+    "body_type": "UseRefusalBody",
+    "canonical_body": "docs/design/X1r2_artifacts/approval-contract.md",
+    "producer_stream": "authority/effect gate; surviving control journal",
+    "commit_transition": "pre-use bounded failure audit, or C refusal+actual use receipt; no dispatch marker",
+    "history": "Retain exact same-name frozen X1r1 registry row; overlay body only; not a new event identity."
+  },
+  {
+    "name": "authority.decision.recorded",
+    "schema": "heniochos/approval-continuation@2",
+    "required_feature": "approvals/continuation@2",
+    "body_type": "DecisionBody",
+    "canonical_body": "docs/design/X1r2_artifacts/approval-contract.md",
+    "producer_stream": "authority; control journal or atomically bound ordinary run group",
+    "commit_transition": "Initial ask with request/intent; A denial; B issuance; C current use/ordinary dispatch; separately admitted recovery",
+    "history": "Retain exact same-name frozen X1r1 registry row; overlay body only; not a new event identity."
+  },
+  {
+    "name": "authority.grant.issued",
+    "schema": "heniochos/approval-continuation@2",
+    "required_feature": "approvals/continuation@2",
+    "body_type": "GrantIssuedBody",
+    "canonical_body": "docs/design/X1r2_artifacts/approval-contract.md",
+    "producer_stream": "authority; control journal",
+    "commit_transition": "approval run/standing only in B's grant/carve/result group; nonapproval source issuance remains its own source group before use",
+    "history": "Retain exact same-name frozen X1r1 registry row; overlay body only; not a new event identity."
+  },
+  {
+    "name": "effects.effect.dispatched",
+    "schema": "heniochos/approval-continuation@2",
+    "required_feature": "approvals/continuation@2",
+    "body_type": "DispatchBody",
+    "canonical_body": "docs/design/X1r2_artifacts/approval-contract.md",
+    "producer_stream": "effect gate; run or separately admitted recovery stream",
+    "commit_transition": "C/CG-2: actual current decision, exact use receipt and once consumption atomically with marker; ordinary branch has no approval join",
+    "history": "Retain exact same-name frozen X1r1 registry row; overlay body only; not a new event identity."
+  },
+  {
+    "name": "approval.presence.consumed",
+    "schema": "heniochos/approval-continuation@2",
+    "required_feature": "approvals/continuation@2",
+    "body_type": "PresenceConsumedBody",
+    "canonical_body": "docs/design/X1r2_artifacts/approval-contract.md",
+    "producer_stream": "identity presence verifier with authority journal; control",
+    "commit_transition": "A's actual valid submission consumes one nonce, never B/C; unchanged verifier obligation",
+    "history": "Retain exact same-name frozen X1r1 registry row; overlay body only; not a new event identity."
+  }
+]

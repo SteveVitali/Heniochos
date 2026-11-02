@@ -1,0 +1,1882 @@
+{
+  "recorded_at": "2026-11-02T06:42:28Z",
+  "contract_sha256": "83d0610455d15e8e4723ae1b11c1530c4db4d4680f9898f0ba14d1aeb78ff075",
+  "migration_sha256": "99fc4d4546bd286afaca5e9691e0d8de16c6031afcdf663da1ecd9db8f5737e5",
+  "scope": "Finite representation fixtures and token/type/event mirror assertions only. Crash/negative matrix rows are declarative expected outcomes, not executions of a journal or target. No generated runtime schema, concurrency, durability or public conformance proven.",
+  "count": 63,
+  "passed": 63,
+  "cases": [
+    {
+      "id": "B-once",
+      "law": "Exact scope-discriminated B result",
+      "witness": {
+        "scope": "once",
+        "key": "k1",
+        "authorization_key": "k1",
+        "result": "b1",
+        "authorization_result": "b1",
+        "decision": [
+          "issuance",
+          "permit"
+        ],
+        "authorization_kind": "once",
+        "grant": null,
+        "carve": null,
+        "single_use": true
+      },
+      "expected": true,
+      "actual": true,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "B-once-authorization_key",
+      "law": "Reject cross-key/result/phase/scope join",
+      "witness": {
+        "scope": "once",
+        "key": "k1",
+        "authorization_key": "k2",
+        "result": "b1",
+        "authorization_result": "b1",
+        "decision": [
+          "issuance",
+          "permit"
+        ],
+        "authorization_kind": "once",
+        "grant": null,
+        "carve": null,
+        "single_use": true
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "B-once-authorization_result",
+      "law": "Reject cross-key/result/phase/scope join",
+      "witness": {
+        "scope": "once",
+        "key": "k1",
+        "authorization_key": "k1",
+        "result": "b1",
+        "authorization_result": "b2",
+        "decision": [
+          "issuance",
+          "permit"
+        ],
+        "authorization_kind": "once",
+        "grant": null,
+        "carve": null,
+        "single_use": true
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "B-once-decision",
+      "law": "Reject cross-key/result/phase/scope join",
+      "witness": {
+        "scope": "once",
+        "key": "k1",
+        "authorization_key": "k1",
+        "result": "b1",
+        "authorization_result": "b1",
+        "decision": [
+          "issuance",
+          "deny"
+        ],
+        "authorization_kind": "once",
+        "grant": null,
+        "carve": null,
+        "single_use": true
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "B-once-authorization_kind",
+      "law": "Reject cross-key/result/phase/scope join",
+      "witness": {
+        "scope": "once",
+        "key": "k1",
+        "authorization_key": "k1",
+        "result": "b1",
+        "authorization_result": "b1",
+        "decision": [
+          "issuance",
+          "permit"
+        ],
+        "authorization_kind": "invalid",
+        "grant": null,
+        "carve": null,
+        "single_use": true
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "B-once-carve",
+      "law": "Once forbids fabricated grant/carve; persistent scope requires atomic carve",
+      "witness": {
+        "scope": "once",
+        "key": "k1",
+        "authorization_key": "k1",
+        "result": "b1",
+        "authorization_result": "b1",
+        "decision": [
+          "issuance",
+          "permit"
+        ],
+        "authorization_kind": "once",
+        "grant": "invented",
+        "carve": {
+          "matched": "rev1",
+          "committed": "rev2",
+          "grant": "invented"
+        },
+        "single_use": true
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "B-run",
+      "law": "Exact scope-discriminated B result",
+      "witness": {
+        "scope": "run",
+        "key": "k1",
+        "authorization_key": "k1",
+        "result": "b1",
+        "authorization_result": "b1",
+        "decision": [
+          "issuance",
+          "permit"
+        ],
+        "authorization_kind": "run",
+        "grant": "g1",
+        "carve": {
+          "matched": "rev1",
+          "committed": "rev2",
+          "grant": "g1"
+        },
+        "single_use": false
+      },
+      "expected": true,
+      "actual": true,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "B-run-authorization_key",
+      "law": "Reject cross-key/result/phase/scope join",
+      "witness": {
+        "scope": "run",
+        "key": "k1",
+        "authorization_key": "k2",
+        "result": "b1",
+        "authorization_result": "b1",
+        "decision": [
+          "issuance",
+          "permit"
+        ],
+        "authorization_kind": "run",
+        "grant": "g1",
+        "carve": {
+          "matched": "rev1",
+          "committed": "rev2",
+          "grant": "g1"
+        },
+        "single_use": false
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "B-run-authorization_result",
+      "law": "Reject cross-key/result/phase/scope join",
+      "witness": {
+        "scope": "run",
+        "key": "k1",
+        "authorization_key": "k1",
+        "result": "b1",
+        "authorization_result": "b2",
+        "decision": [
+          "issuance",
+          "permit"
+        ],
+        "authorization_kind": "run",
+        "grant": "g1",
+        "carve": {
+          "matched": "rev1",
+          "committed": "rev2",
+          "grant": "g1"
+        },
+        "single_use": false
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "B-run-decision",
+      "law": "Reject cross-key/result/phase/scope join",
+      "witness": {
+        "scope": "run",
+        "key": "k1",
+        "authorization_key": "k1",
+        "result": "b1",
+        "authorization_result": "b1",
+        "decision": [
+          "issuance",
+          "deny"
+        ],
+        "authorization_kind": "run",
+        "grant": "g1",
+        "carve": {
+          "matched": "rev1",
+          "committed": "rev2",
+          "grant": "g1"
+        },
+        "single_use": false
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "B-run-authorization_kind",
+      "law": "Reject cross-key/result/phase/scope join",
+      "witness": {
+        "scope": "run",
+        "key": "k1",
+        "authorization_key": "k1",
+        "result": "b1",
+        "authorization_result": "b1",
+        "decision": [
+          "issuance",
+          "permit"
+        ],
+        "authorization_kind": "invalid",
+        "grant": "g1",
+        "carve": {
+          "matched": "rev1",
+          "committed": "rev2",
+          "grant": "g1"
+        },
+        "single_use": false
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "B-run-carve",
+      "law": "Once forbids fabricated grant/carve; persistent scope requires atomic carve",
+      "witness": {
+        "scope": "run",
+        "key": "k1",
+        "authorization_key": "k1",
+        "result": "b1",
+        "authorization_result": "b1",
+        "decision": [
+          "issuance",
+          "permit"
+        ],
+        "authorization_kind": "run",
+        "grant": "g1",
+        "carve": null,
+        "single_use": false
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "B-standing",
+      "law": "Exact scope-discriminated B result",
+      "witness": {
+        "scope": "standing",
+        "key": "k1",
+        "authorization_key": "k1",
+        "result": "b1",
+        "authorization_result": "b1",
+        "decision": [
+          "issuance",
+          "permit"
+        ],
+        "authorization_kind": "standing",
+        "grant": "g1",
+        "carve": {
+          "matched": "rev1",
+          "committed": "rev2",
+          "grant": "g1"
+        },
+        "single_use": false
+      },
+      "expected": true,
+      "actual": true,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "B-standing-authorization_key",
+      "law": "Reject cross-key/result/phase/scope join",
+      "witness": {
+        "scope": "standing",
+        "key": "k1",
+        "authorization_key": "k2",
+        "result": "b1",
+        "authorization_result": "b1",
+        "decision": [
+          "issuance",
+          "permit"
+        ],
+        "authorization_kind": "standing",
+        "grant": "g1",
+        "carve": {
+          "matched": "rev1",
+          "committed": "rev2",
+          "grant": "g1"
+        },
+        "single_use": false
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "B-standing-authorization_result",
+      "law": "Reject cross-key/result/phase/scope join",
+      "witness": {
+        "scope": "standing",
+        "key": "k1",
+        "authorization_key": "k1",
+        "result": "b1",
+        "authorization_result": "b2",
+        "decision": [
+          "issuance",
+          "permit"
+        ],
+        "authorization_kind": "standing",
+        "grant": "g1",
+        "carve": {
+          "matched": "rev1",
+          "committed": "rev2",
+          "grant": "g1"
+        },
+        "single_use": false
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "B-standing-decision",
+      "law": "Reject cross-key/result/phase/scope join",
+      "witness": {
+        "scope": "standing",
+        "key": "k1",
+        "authorization_key": "k1",
+        "result": "b1",
+        "authorization_result": "b1",
+        "decision": [
+          "issuance",
+          "deny"
+        ],
+        "authorization_kind": "standing",
+        "grant": "g1",
+        "carve": {
+          "matched": "rev1",
+          "committed": "rev2",
+          "grant": "g1"
+        },
+        "single_use": false
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "B-standing-authorization_kind",
+      "law": "Reject cross-key/result/phase/scope join",
+      "witness": {
+        "scope": "standing",
+        "key": "k1",
+        "authorization_key": "k1",
+        "result": "b1",
+        "authorization_result": "b1",
+        "decision": [
+          "issuance",
+          "permit"
+        ],
+        "authorization_kind": "invalid",
+        "grant": "g1",
+        "carve": {
+          "matched": "rev1",
+          "committed": "rev2",
+          "grant": "g1"
+        },
+        "single_use": false
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "B-standing-carve",
+      "law": "Once forbids fabricated grant/carve; persistent scope requires atomic carve",
+      "witness": {
+        "scope": "standing",
+        "key": "k1",
+        "authorization_key": "k1",
+        "result": "b1",
+        "authorization_result": "b1",
+        "decision": [
+          "issuance",
+          "permit"
+        ],
+        "authorization_kind": "standing",
+        "grant": "g1",
+        "carve": null,
+        "single_use": false
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-ordinary-caller-declared",
+      "law": "Dispatch branch has precisely applicable current authority",
+      "witness": {
+        "kind": "ordinary-caller-declared",
+        "approval": null,
+        "enforced": false,
+        "decision": [
+          "ordinary-dispatch",
+          "permit"
+        ],
+        "command_request": "full-request1",
+        "receipt_request": "full-request1",
+        "key": "k1",
+        "issued_key": "k1",
+        "authorization": "current1",
+        "issued_authorization": "issuance1",
+        "grant": "g1",
+        "group": [
+          "decision",
+          "receipt",
+          "marker"
+        ]
+      },
+      "expected": true,
+      "actual": true,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-ordinary-caller-declared-approval",
+      "law": "Ordinary path has no invented approval",
+      "witness": {
+        "kind": "ordinary-caller-declared",
+        "approval": "invented",
+        "enforced": false,
+        "decision": [
+          "ordinary-dispatch",
+          "permit"
+        ],
+        "command_request": "full-request1",
+        "receipt_request": "full-request1",
+        "key": "k1",
+        "issued_key": "k1",
+        "authorization": "current1",
+        "issued_authorization": "issuance1",
+        "grant": "g1",
+        "group": [
+          "decision",
+          "receipt",
+          "marker"
+        ]
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-ordinary-mediated",
+      "law": "Dispatch branch has precisely applicable current authority",
+      "witness": {
+        "kind": "ordinary-mediated",
+        "approval": null,
+        "enforced": true,
+        "decision": [
+          "ordinary-dispatch",
+          "permit"
+        ],
+        "command_request": "full-request1",
+        "receipt_request": "full-request1",
+        "key": "k1",
+        "issued_key": "k1",
+        "authorization": "current1",
+        "issued_authorization": "issuance1",
+        "grant": "g1",
+        "group": [
+          "decision",
+          "receipt",
+          "marker"
+        ]
+      },
+      "expected": true,
+      "actual": true,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-ordinary-mediated-approval",
+      "law": "Ordinary path has no invented approval",
+      "witness": {
+        "kind": "ordinary-mediated",
+        "approval": "invented",
+        "enforced": true,
+        "decision": [
+          "ordinary-dispatch",
+          "permit"
+        ],
+        "command_request": "full-request1",
+        "receipt_request": "full-request1",
+        "key": "k1",
+        "issued_key": "k1",
+        "authorization": "current1",
+        "issued_authorization": "issuance1",
+        "grant": "g1",
+        "group": [
+          "decision",
+          "receipt",
+          "marker"
+        ]
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-approval-once",
+      "law": "Dispatch branch has precisely applicable current authority",
+      "witness": {
+        "kind": "approval-once",
+        "approval": "a1",
+        "enforced": true,
+        "decision": [
+          "approval-use",
+          "permit"
+        ],
+        "command_request": "full-request1",
+        "receipt_request": "full-request1",
+        "key": "k1",
+        "issued_key": "k1",
+        "authorization": "once1",
+        "issued_authorization": "once1",
+        "grant": null,
+        "group": [
+          "decision",
+          "receipt",
+          "consumption",
+          "marker"
+        ]
+      },
+      "expected": true,
+      "actual": true,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-approval-once-decision",
+      "law": "Reject wrong phase/request/issuance or missing atomic marker",
+      "witness": {
+        "kind": "approval-once",
+        "approval": "a1",
+        "enforced": true,
+        "decision": [
+          "issuance",
+          "permit"
+        ],
+        "command_request": "full-request1",
+        "receipt_request": "full-request1",
+        "key": "k1",
+        "issued_key": "k1",
+        "authorization": "once1",
+        "issued_authorization": "once1",
+        "grant": null,
+        "group": [
+          "decision",
+          "receipt",
+          "consumption",
+          "marker"
+        ]
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-approval-once-receipt_request",
+      "law": "Reject wrong phase/request/issuance or missing atomic marker",
+      "witness": {
+        "kind": "approval-once",
+        "approval": "a1",
+        "enforced": true,
+        "decision": [
+          "approval-use",
+          "permit"
+        ],
+        "command_request": "full-request1",
+        "receipt_request": "changed-request",
+        "key": "k1",
+        "issued_key": "k1",
+        "authorization": "once1",
+        "issued_authorization": "once1",
+        "grant": null,
+        "group": [
+          "decision",
+          "receipt",
+          "consumption",
+          "marker"
+        ]
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-approval-once-issued_key",
+      "law": "Reject wrong phase/request/issuance or missing atomic marker",
+      "witness": {
+        "kind": "approval-once",
+        "approval": "a1",
+        "enforced": true,
+        "decision": [
+          "approval-use",
+          "permit"
+        ],
+        "command_request": "full-request1",
+        "receipt_request": "full-request1",
+        "key": "k1",
+        "issued_key": "other-key",
+        "authorization": "once1",
+        "issued_authorization": "once1",
+        "grant": null,
+        "group": [
+          "decision",
+          "receipt",
+          "consumption",
+          "marker"
+        ]
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-approval-once-group",
+      "law": "Reject wrong phase/request/issuance or missing atomic marker",
+      "witness": {
+        "kind": "approval-once",
+        "approval": "a1",
+        "enforced": true,
+        "decision": [
+          "approval-use",
+          "permit"
+        ],
+        "command_request": "full-request1",
+        "receipt_request": "full-request1",
+        "key": "k1",
+        "issued_key": "k1",
+        "authorization": "once1",
+        "issued_authorization": "once1",
+        "grant": null,
+        "group": [
+          "decision",
+          "receipt"
+        ]
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-approval-run",
+      "law": "Dispatch branch has precisely applicable current authority",
+      "witness": {
+        "kind": "approval-run",
+        "approval": "a1",
+        "enforced": true,
+        "decision": [
+          "approval-use",
+          "permit"
+        ],
+        "command_request": "full-request1",
+        "receipt_request": "full-request1",
+        "key": "k1",
+        "issued_key": "k1",
+        "authorization": "current1",
+        "issued_authorization": "issuance1",
+        "grant": "g1",
+        "group": [
+          "decision",
+          "receipt",
+          "marker"
+        ]
+      },
+      "expected": true,
+      "actual": true,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-approval-run-decision",
+      "law": "Reject wrong phase/request/issuance or missing atomic marker",
+      "witness": {
+        "kind": "approval-run",
+        "approval": "a1",
+        "enforced": true,
+        "decision": [
+          "issuance",
+          "permit"
+        ],
+        "command_request": "full-request1",
+        "receipt_request": "full-request1",
+        "key": "k1",
+        "issued_key": "k1",
+        "authorization": "current1",
+        "issued_authorization": "issuance1",
+        "grant": "g1",
+        "group": [
+          "decision",
+          "receipt",
+          "marker"
+        ]
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-approval-run-receipt_request",
+      "law": "Reject wrong phase/request/issuance or missing atomic marker",
+      "witness": {
+        "kind": "approval-run",
+        "approval": "a1",
+        "enforced": true,
+        "decision": [
+          "approval-use",
+          "permit"
+        ],
+        "command_request": "full-request1",
+        "receipt_request": "changed-request",
+        "key": "k1",
+        "issued_key": "k1",
+        "authorization": "current1",
+        "issued_authorization": "issuance1",
+        "grant": "g1",
+        "group": [
+          "decision",
+          "receipt",
+          "marker"
+        ]
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-approval-run-issued_key",
+      "law": "Reject wrong phase/request/issuance or missing atomic marker",
+      "witness": {
+        "kind": "approval-run",
+        "approval": "a1",
+        "enforced": true,
+        "decision": [
+          "approval-use",
+          "permit"
+        ],
+        "command_request": "full-request1",
+        "receipt_request": "full-request1",
+        "key": "k1",
+        "issued_key": "other-key",
+        "authorization": "current1",
+        "issued_authorization": "issuance1",
+        "grant": "g1",
+        "group": [
+          "decision",
+          "receipt",
+          "marker"
+        ]
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-approval-run-group",
+      "law": "Reject wrong phase/request/issuance or missing atomic marker",
+      "witness": {
+        "kind": "approval-run",
+        "approval": "a1",
+        "enforced": true,
+        "decision": [
+          "approval-use",
+          "permit"
+        ],
+        "command_request": "full-request1",
+        "receipt_request": "full-request1",
+        "key": "k1",
+        "issued_key": "k1",
+        "authorization": "current1",
+        "issued_authorization": "issuance1",
+        "grant": "g1",
+        "group": [
+          "decision",
+          "receipt"
+        ]
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-approval-standing",
+      "law": "Dispatch branch has precisely applicable current authority",
+      "witness": {
+        "kind": "approval-standing",
+        "approval": "a1",
+        "enforced": true,
+        "decision": [
+          "approval-use",
+          "permit"
+        ],
+        "command_request": "full-request1",
+        "receipt_request": "full-request1",
+        "key": "k1",
+        "issued_key": "k1",
+        "authorization": "current1",
+        "issued_authorization": "issuance1",
+        "grant": "g1",
+        "group": [
+          "decision",
+          "receipt",
+          "marker"
+        ]
+      },
+      "expected": true,
+      "actual": true,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-approval-standing-decision",
+      "law": "Reject wrong phase/request/issuance or missing atomic marker",
+      "witness": {
+        "kind": "approval-standing",
+        "approval": "a1",
+        "enforced": true,
+        "decision": [
+          "issuance",
+          "permit"
+        ],
+        "command_request": "full-request1",
+        "receipt_request": "full-request1",
+        "key": "k1",
+        "issued_key": "k1",
+        "authorization": "current1",
+        "issued_authorization": "issuance1",
+        "grant": "g1",
+        "group": [
+          "decision",
+          "receipt",
+          "marker"
+        ]
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-approval-standing-receipt_request",
+      "law": "Reject wrong phase/request/issuance or missing atomic marker",
+      "witness": {
+        "kind": "approval-standing",
+        "approval": "a1",
+        "enforced": true,
+        "decision": [
+          "approval-use",
+          "permit"
+        ],
+        "command_request": "full-request1",
+        "receipt_request": "changed-request",
+        "key": "k1",
+        "issued_key": "k1",
+        "authorization": "current1",
+        "issued_authorization": "issuance1",
+        "grant": "g1",
+        "group": [
+          "decision",
+          "receipt",
+          "marker"
+        ]
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-approval-standing-issued_key",
+      "law": "Reject wrong phase/request/issuance or missing atomic marker",
+      "witness": {
+        "kind": "approval-standing",
+        "approval": "a1",
+        "enforced": true,
+        "decision": [
+          "approval-use",
+          "permit"
+        ],
+        "command_request": "full-request1",
+        "receipt_request": "full-request1",
+        "key": "k1",
+        "issued_key": "other-key",
+        "authorization": "current1",
+        "issued_authorization": "issuance1",
+        "grant": "g1",
+        "group": [
+          "decision",
+          "receipt",
+          "marker"
+        ]
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-approval-standing-group",
+      "law": "Reject wrong phase/request/issuance or missing atomic marker",
+      "witness": {
+        "kind": "approval-standing",
+        "approval": "a1",
+        "enforced": true,
+        "decision": [
+          "approval-use",
+          "permit"
+        ],
+        "command_request": "full-request1",
+        "receipt_request": "full-request1",
+        "key": "k1",
+        "issued_key": "k1",
+        "authorization": "current1",
+        "issued_authorization": "issuance1",
+        "grant": "g1",
+        "group": [
+          "decision",
+          "receipt"
+        ]
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-alias-slot",
+      "law": "Distinct operation/issuance cannot allocate duplicate slot",
+      "witness": [
+        {
+          "effect": "tenant/store/run/e1",
+          "attempt": 1,
+          "round": 0,
+          "operation": "op1",
+          "issuance": "k1"
+        },
+        {
+          "effect": "tenant/store/run/e1",
+          "attempt": 1,
+          "round": 0,
+          "operation": "op2",
+          "issuance": "k2"
+        }
+      ],
+      "expected": true,
+      "actual": true,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-next-round-slot",
+      "law": "Admitted continuation has distinct slot in same attempt",
+      "witness": [
+        {
+          "effect": "tenant/store/run/e1",
+          "attempt": 1,
+          "round": 0,
+          "operation": "op1",
+          "issuance": "k1"
+        },
+        {
+          "effect": "tenant/store/run/e1",
+          "attempt": 1,
+          "round": 1,
+          "operation": "op1",
+          "issuance": "k1"
+        }
+      ],
+      "expected": true,
+      "actual": true,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-next-round",
+      "law": "Exact C1 lineage and independent authority",
+      "witness": {
+        "round": 1,
+        "previous_round": 0,
+        "previous_marker": true,
+        "input_required": true,
+        "input_receipt": true,
+        "request_commitment": true,
+        "within_caps": true,
+        "current_authority": true,
+        "reuses_once": false
+      },
+      "expected": true,
+      "actual": true,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-round-input_receipt",
+      "law": "Missing lineage or renewed once cannot advance",
+      "witness": {
+        "round": 1,
+        "previous_round": 0,
+        "previous_marker": true,
+        "input_required": true,
+        "input_receipt": false,
+        "request_commitment": true,
+        "within_caps": true,
+        "current_authority": true,
+        "reuses_once": false
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-round-current_authority",
+      "law": "Missing lineage or renewed once cannot advance",
+      "witness": {
+        "round": 1,
+        "previous_round": 0,
+        "previous_marker": true,
+        "input_required": true,
+        "input_receipt": true,
+        "request_commitment": true,
+        "within_caps": true,
+        "current_authority": false,
+        "reuses_once": false
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-round-reuses_once",
+      "law": "Missing lineage or renewed once cannot advance",
+      "witness": {
+        "round": 1,
+        "previous_round": 0,
+        "previous_marker": true,
+        "input_required": true,
+        "input_receipt": true,
+        "request_commitment": true,
+        "within_caps": true,
+        "current_authority": true,
+        "reuses_once": true
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-round-round",
+      "law": "Missing lineage or renewed once cannot advance",
+      "witness": {
+        "round": 3,
+        "previous_round": 0,
+        "previous_marker": true,
+        "input_required": true,
+        "input_receipt": true,
+        "request_commitment": true,
+        "within_caps": true,
+        "current_authority": true,
+        "reuses_once": false
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "B-scope-contained",
+      "law": "Exact requirement and fixed selection obey original and current ceilings",
+      "witness": {
+        "requirement": [
+          "a"
+        ],
+        "selection": [
+          "a",
+          "b"
+        ],
+        "original_ceiling": [
+          "a",
+          "b"
+        ],
+        "current_ask": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "expected": true,
+      "actual": true,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "B-scope-selection",
+      "law": "Revision conflict cannot broaden original choice or carve outside current ask",
+      "witness": {
+        "requirement": [
+          "a"
+        ],
+        "selection": [
+          "a",
+          "b",
+          "c"
+        ],
+        "original_ceiling": [
+          "a",
+          "b"
+        ],
+        "current_ask": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "B-scope-current_ask",
+      "law": "Revision conflict cannot broaden original choice or carve outside current ask",
+      "witness": {
+        "requirement": [
+          "a"
+        ],
+        "selection": [
+          "a",
+          "b"
+        ],
+        "original_ceiling": [
+          "a",
+          "b"
+        ],
+        "current_ask": [
+          "a"
+        ]
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "B-scope-requirement",
+      "law": "Revision conflict cannot broaden original choice or carve outside current ask",
+      "witness": {
+        "requirement": [
+          "a",
+          "c"
+        ],
+        "selection": [
+          "a",
+          "b"
+        ],
+        "original_ceiling": [
+          "a",
+          "b"
+        ],
+        "current_ask": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-typed-once",
+      "law": "Successful reference matches exact permit scope/attempt/round",
+      "witness": {
+        "scope": "once",
+        "decision_scope": "once",
+        "phase": "approval-use",
+        "verdict": "permit",
+        "attempt": 1,
+        "target_attempt": 1,
+        "round": 0,
+        "target_round": 0
+      },
+      "expected": true,
+      "actual": true,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-typed-once-decision_scope",
+      "law": "Reject mismatched current permit or once target",
+      "witness": {
+        "scope": "once",
+        "decision_scope": "other",
+        "phase": "approval-use",
+        "verdict": "permit",
+        "attempt": 1,
+        "target_attempt": 1,
+        "round": 0,
+        "target_round": 0
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-typed-once-verdict",
+      "law": "Reject mismatched current permit or once target",
+      "witness": {
+        "scope": "once",
+        "decision_scope": "once",
+        "phase": "approval-use",
+        "verdict": "deny",
+        "attempt": 1,
+        "target_attempt": 1,
+        "round": 0,
+        "target_round": 0
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-typed-once-target_attempt",
+      "law": "Reject mismatched current permit or once target",
+      "witness": {
+        "scope": "once",
+        "decision_scope": "once",
+        "phase": "approval-use",
+        "verdict": "permit",
+        "attempt": 1,
+        "target_attempt": 2,
+        "round": 0,
+        "target_round": 0
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-typed-once-target_round",
+      "law": "Reject mismatched current permit or once target",
+      "witness": {
+        "scope": "once",
+        "decision_scope": "once",
+        "phase": "approval-use",
+        "verdict": "permit",
+        "attempt": 1,
+        "target_attempt": 1,
+        "round": 0,
+        "target_round": 1
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-typed-run",
+      "law": "Successful reference matches exact permit scope/attempt/round",
+      "witness": {
+        "scope": "run",
+        "decision_scope": "run",
+        "phase": "approval-use",
+        "verdict": "permit",
+        "attempt": 1,
+        "target_attempt": 1,
+        "round": 0,
+        "target_round": 0
+      },
+      "expected": true,
+      "actual": true,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-typed-run-decision_scope",
+      "law": "Reject mismatched current permit or once target",
+      "witness": {
+        "scope": "run",
+        "decision_scope": "other",
+        "phase": "approval-use",
+        "verdict": "permit",
+        "attempt": 1,
+        "target_attempt": 1,
+        "round": 0,
+        "target_round": 0
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-typed-run-verdict",
+      "law": "Reject mismatched current permit or once target",
+      "witness": {
+        "scope": "run",
+        "decision_scope": "run",
+        "phase": "approval-use",
+        "verdict": "deny",
+        "attempt": 1,
+        "target_attempt": 1,
+        "round": 0,
+        "target_round": 0
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-typed-run-target_attempt",
+      "law": "Reject mismatched current permit or once target",
+      "witness": {
+        "scope": "run",
+        "decision_scope": "run",
+        "phase": "approval-use",
+        "verdict": "permit",
+        "attempt": 1,
+        "target_attempt": 2,
+        "round": 0,
+        "target_round": 0
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-typed-run-target_round",
+      "law": "Reject mismatched current permit or once target",
+      "witness": {
+        "scope": "run",
+        "decision_scope": "run",
+        "phase": "approval-use",
+        "verdict": "permit",
+        "attempt": 1,
+        "target_attempt": 1,
+        "round": 0,
+        "target_round": 1
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-typed-standing",
+      "law": "Successful reference matches exact permit scope/attempt/round",
+      "witness": {
+        "scope": "standing",
+        "decision_scope": "standing",
+        "phase": "approval-use",
+        "verdict": "permit",
+        "attempt": 1,
+        "target_attempt": 1,
+        "round": 0,
+        "target_round": 0
+      },
+      "expected": true,
+      "actual": true,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-typed-standing-decision_scope",
+      "law": "Reject mismatched current permit or once target",
+      "witness": {
+        "scope": "standing",
+        "decision_scope": "other",
+        "phase": "approval-use",
+        "verdict": "permit",
+        "attempt": 1,
+        "target_attempt": 1,
+        "round": 0,
+        "target_round": 0
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-typed-standing-verdict",
+      "law": "Reject mismatched current permit or once target",
+      "witness": {
+        "scope": "standing",
+        "decision_scope": "standing",
+        "phase": "approval-use",
+        "verdict": "deny",
+        "attempt": 1,
+        "target_attempt": 1,
+        "round": 0,
+        "target_round": 0
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-typed-standing-target_attempt",
+      "law": "Reject mismatched current permit or once target",
+      "witness": {
+        "scope": "standing",
+        "decision_scope": "standing",
+        "phase": "approval-use",
+        "verdict": "permit",
+        "attempt": 1,
+        "target_attempt": 2,
+        "round": 0,
+        "target_round": 0
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    },
+    {
+      "id": "C-typed-standing-target_round",
+      "law": "Reject mismatched current permit or once target",
+      "witness": {
+        "scope": "standing",
+        "decision_scope": "standing",
+        "phase": "approval-use",
+        "verdict": "permit",
+        "attempt": 1,
+        "target_attempt": 1,
+        "round": 0,
+        "target_round": 1
+      },
+      "expected": false,
+      "actual": false,
+      "layer": "finite design-representation assertion only"
+    }
+  ],
+  "declarative_case_count": 37,
+  "unexecuted_matrix": [
+    {
+      "id": "A-crash-before",
+      "law": "Atomic group is all-or-none; acknowledgement is not commit",
+      "witness": {
+        "group": [
+          "winner",
+          "answer-receipt",
+          "pending",
+          "presence-if-required"
+        ],
+        "crash": "before"
+      },
+      "expected": "none committed; no send",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "A-crash-after",
+      "law": "Atomic group is all-or-none; acknowledgement is not commit",
+      "witness": {
+        "group": [
+          "winner",
+          "answer-receipt",
+          "pending",
+          "presence-if-required"
+        ],
+        "crash": "after"
+      },
+      "expected": "entire group durable; recover exact receipt; no inferred external success",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "B-once-crash-before",
+      "law": "Atomic group is all-or-none; acknowledgement is not commit",
+      "witness": {
+        "group": [
+          "once-authorization",
+          "decision",
+          "issued-result"
+        ],
+        "crash": "before"
+      },
+      "expected": "none committed; no send",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "B-once-crash-after",
+      "law": "Atomic group is all-or-none; acknowledgement is not commit",
+      "witness": {
+        "group": [
+          "once-authorization",
+          "decision",
+          "issued-result"
+        ],
+        "crash": "after"
+      },
+      "expected": "entire group durable; recover exact receipt; no inferred external success",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "B-persistent-crash-before",
+      "law": "Atomic group is all-or-none; acknowledgement is not commit",
+      "witness": {
+        "group": [
+          "grant",
+          "carve",
+          "grant-event",
+          "decision",
+          "issued-result"
+        ],
+        "crash": "before"
+      },
+      "expected": "none committed; no send",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "B-persistent-crash-after",
+      "law": "Atomic group is all-or-none; acknowledgement is not commit",
+      "witness": {
+        "group": [
+          "grant",
+          "carve",
+          "grant-event",
+          "decision",
+          "issued-result"
+        ],
+        "crash": "after"
+      },
+      "expected": "entire group durable; recover exact receipt; no inferred external success",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "C-once-crash-before",
+      "law": "Atomic group is all-or-none; acknowledgement is not commit",
+      "witness": {
+        "group": [
+          "decision",
+          "use-receipt",
+          "consumption",
+          "marker"
+        ],
+        "crash": "before"
+      },
+      "expected": "none committed; no send",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "C-once-crash-after",
+      "law": "Atomic group is all-or-none; acknowledgement is not commit",
+      "witness": {
+        "group": [
+          "decision",
+          "use-receipt",
+          "consumption",
+          "marker"
+        ],
+        "crash": "after"
+      },
+      "expected": "entire group durable; recover exact receipt; no inferred external success",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "C-persistent-crash-before",
+      "law": "Atomic group is all-or-none; acknowledgement is not commit",
+      "witness": {
+        "group": [
+          "current-authorization",
+          "decision",
+          "use-receipt",
+          "marker"
+        ],
+        "crash": "before"
+      },
+      "expected": "none committed; no send",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "C-persistent-crash-after",
+      "law": "Atomic group is all-or-none; acknowledgement is not commit",
+      "witness": {
+        "group": [
+          "current-authorization",
+          "decision",
+          "use-receipt",
+          "marker"
+        ],
+        "crash": "after"
+      },
+      "expected": "entire group durable; recover exact receipt; no inferred external success",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "expired-before-B",
+      "law": "Historical result immutability versus new current use",
+      "witness": {
+        "condition": "expired",
+        "phase": "before-B"
+      },
+      "expected": "immutable B refusal; positive A history remains",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "expired-before-C",
+      "law": "Historical result immutability versus new current use",
+      "witness": {
+        "condition": "expired",
+        "phase": "before-C"
+      },
+      "expected": "C refusal; issued B history remains; no marker",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "expired-after-C",
+      "law": "Historical result immutability versus new current use",
+      "witness": {
+        "condition": "expired",
+        "phase": "after-C"
+      },
+      "expected": "original marker and spent once retained; no new authority",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "revoked-before-B",
+      "law": "Historical result immutability versus new current use",
+      "witness": {
+        "condition": "revoked",
+        "phase": "before-B"
+      },
+      "expected": "immutable B refusal; positive A history remains",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "revoked-before-C",
+      "law": "Historical result immutability versus new current use",
+      "witness": {
+        "condition": "revoked",
+        "phase": "before-C"
+      },
+      "expected": "C refusal; issued B history remains; no marker",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "revoked-after-C",
+      "law": "Historical result immutability versus new current use",
+      "witness": {
+        "condition": "revoked",
+        "phase": "after-C"
+      },
+      "expected": "original marker and spent once retained; no new authority",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "cancelled-before-B",
+      "law": "Historical result immutability versus new current use",
+      "witness": {
+        "condition": "cancelled",
+        "phase": "before-B"
+      },
+      "expected": "immutable B refusal; positive A history remains",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "cancelled-before-C",
+      "law": "Historical result immutability versus new current use",
+      "witness": {
+        "condition": "cancelled",
+        "phase": "before-C"
+      },
+      "expected": "C refusal; issued B history remains; no marker",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "cancelled-after-C",
+      "law": "Historical result immutability versus new current use",
+      "witness": {
+        "condition": "cancelled",
+        "phase": "after-C"
+      },
+      "expected": "original marker and spent once retained; no new authority",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "terminal-before-B",
+      "law": "Historical result immutability versus new current use",
+      "witness": {
+        "condition": "terminal",
+        "phase": "before-B"
+      },
+      "expected": "immutable B refusal; positive A history remains",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "terminal-before-C",
+      "law": "Historical result immutability versus new current use",
+      "witness": {
+        "condition": "terminal",
+        "phase": "before-C"
+      },
+      "expected": "C refusal; issued B history remains; no marker",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "terminal-after-C",
+      "law": "Historical result immutability versus new current use",
+      "witness": {
+        "condition": "terminal",
+        "phase": "after-C"
+      },
+      "expected": "original marker and spent once retained; no new authority",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "MISSING-winner",
+      "law": "Migration cannot fabricate authority",
+      "witness": {
+        "missing": "winner"
+      },
+      "expected": "legacy-incomplete; no dependent resumed dispatch",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "MISSING-answer-receipt",
+      "law": "Migration cannot fabricate authority",
+      "witness": {
+        "missing": "answer-receipt"
+      },
+      "expected": "legacy-incomplete; no dependent resumed dispatch",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "MISSING-pending-continuation",
+      "law": "Migration cannot fabricate authority",
+      "witness": {
+        "missing": "pending-continuation"
+      },
+      "expected": "legacy-incomplete; no dependent resumed dispatch",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "MISSING-issuance-authorization",
+      "law": "Migration cannot fabricate authority",
+      "witness": {
+        "missing": "issuance-authorization"
+      },
+      "expected": "legacy-incomplete; no dependent resumed dispatch",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "MISSING-atomic-carve",
+      "law": "Migration cannot fabricate authority",
+      "witness": {
+        "missing": "atomic-carve"
+      },
+      "expected": "legacy-incomplete; no dependent resumed dispatch",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "MISSING-once-consumption",
+      "law": "Migration cannot fabricate authority",
+      "witness": {
+        "missing": "once-consumption"
+      },
+      "expected": "legacy-incomplete; no dependent resumed dispatch",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "MISSING-dispatch-marker",
+      "law": "Migration cannot fabricate authority",
+      "witness": {
+        "missing": "dispatch-marker"
+      },
+      "expected": "legacy-incomplete; no dependent resumed dispatch",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "MISSING-continuation-lineage",
+      "law": "Migration cannot fabricate authority",
+      "witness": {
+        "missing": "continuation-lineage"
+      },
+      "expected": "legacy-incomplete; no dependent resumed dispatch",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "DENY",
+      "law": "Valid deny has no B obligation",
+      "witness": {
+        "canonical_contract": true
+      },
+      "expected": "Valid deny has no B obligation",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "STALE",
+      "law": "Malformed/stale submission leaves pending; no consumed presence",
+      "witness": {
+        "canonical_contract": true
+      },
+      "expected": "Malformed/stale submission leaves pending; no consumed presence",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "EARLY",
+      "law": "Pre-use refusal has no fabricated grant/result/use receipt/marker",
+      "witness": {
+        "canonical_contract": true
+      },
+      "expected": "Pre-use refusal has no fabricated grant/result/use receipt/marker",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "CONFLICT",
+      "law": "Revision conflict rechecks fixed scope or commits B refusal",
+      "witness": {
+        "canonical_contract": true
+      },
+      "expected": "Revision conflict rechecks fixed scope or commits B refusal",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "UNSUPPORTED",
+      "law": "Missing atomic primitive disables admission",
+      "witness": {
+        "canonical_contract": true
+      },
+      "expected": "Missing atomic primitive disables admission",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "LOST-ACK",
+      "law": "Authorized exact operation lookup before mutable checks",
+      "witness": {
+        "canonical_contract": true
+      },
+      "expected": "Authorized exact operation lookup before mutable checks",
+      "layer": "engineered expected outcome; not executed"
+    },
+    {
+      "id": "UNKNOWN",
+      "law": "Committed marker remains unknown and once spent until actual reconciliation",
+      "witness": {
+        "canonical_contract": true
+      },
+      "expected": "Committed marker remains unknown and once spent until actual reconciliation",
+      "layer": "engineered expected outcome; not executed"
+    }
+  ]
+}

@@ -1,0 +1,1394 @@
+{
+  "recorded_at": "2026-11-02T06:40:30Z",
+  "scope": "Ancestor bytes, counts and exact history only; no semantic or runtime acceptance inferred",
+  "ancestors": {
+    "X1": 37,
+    "X1r1": 110
+  },
+  "manifest_entries_checked": 147,
+  "distinct_paths": 147,
+  "duplicate_shared_paths": [],
+  "all_bytes_match": true,
+  "counts": {
+    "canonical-event-registry": 550,
+    "canonical-value-inventory": 1554,
+    "canonical-migration-inventory": 65,
+    "findings-resolution": 341,
+    "observations-resolution": 78,
+    "question-resolutions": 47,
+    "preserved-rulings": 32,
+    "p-slice-crosswalk": 314,
+    "cross-note-rulings": 32,
+    "public-surface-joins": 199,
+    "public-case-joins": 37,
+    "responsibility-joins": 284,
+    "restored_governance_release_events": 16,
+    "thesis_labels": 10
+  },
+  "records": [
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_ontology_convergence.md",
+      "bytes": 808891,
+      "sha256": "87ee0313f681b37236d4f780e2362690fce32945889f2d9edb74e68570f32da9",
+      "actual_bytes": 808891,
+      "actual_sha256": "87ee0313f681b37236d4f780e2362690fce32945889f2d9edb74e68570f32da9",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/README.md",
+      "bytes": 2932,
+      "sha256": "4a3de479d48d999402a16dba394efb3c2e428bf5d00e34ac20ce580d489f551d",
+      "actual_bytes": 2932,
+      "actual_sha256": "4a3de479d48d999402a16dba394efb3c2e428bf5d00e34ac20ce580d489f551d",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/checkpoint-history.md",
+      "bytes": 1323,
+      "sha256": "219b41257bf0a56f37cab5a57d912893fefae5adf2022e6ec413700425d766fe",
+      "actual_bytes": 1323,
+      "actual_sha256": "219b41257bf0a56f37cab5a57d912893fefae5adf2022e6ec413700425d766fe",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/cross-note-rulings.csv",
+      "bytes": 42193,
+      "sha256": "7d4f832b3366102bc362f2b7e8b385e60e35b427307bf9b6c0eadb0ac9c85769",
+      "actual_bytes": 42193,
+      "actual_sha256": "7d4f832b3366102bc362f2b7e8b385e60e35b427307bf9b6c0eadb0ac9c85769",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/dispatch-inputs.json",
+      "bytes": 881471,
+      "sha256": "eae6caa9ecd55337cd6448c2a2bcc719506caa28c15f7dbc9b5936b33f1195bc",
+      "actual_bytes": 881471,
+      "actual_sha256": "eae6caa9ecd55337cd6448c2a2bcc719506caa28c15f7dbc9b5936b33f1195bc",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/event-registry.csv",
+      "bytes": 209235,
+      "sha256": "b04fe30d31183e63cec42ff344a4cf4fa05e3663f7f0fb653600f6e721ea61a7",
+      "actual_bytes": 209235,
+      "actual_sha256": "b04fe30d31183e63cec42ff344a4cf4fa05e3663f7f0fb653600f6e721ea61a7",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/findings-resolution.csv",
+      "bytes": 613151,
+      "sha256": "b001e1d7dca4e8f0f123ecc77c225f6b467eaf3cd5614e7bb86da6d9edd7f5a4",
+      "actual_bytes": 613151,
+      "actual_sha256": "b001e1d7dca4e8f0f123ecc77c225f6b467eaf3cd5614e7bb86da6d9edd7f5a4",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/findings-resolution.json",
+      "bytes": 709545,
+      "sha256": "25421d514432628a0c114f98072355a8b3afb597c26ca9c4f6df834ffb42a266",
+      "actual_bytes": 709545,
+      "actual_sha256": "25421d514432628a0c114f98072355a8b3afb597c26ca9c4f6df834ffb42a266",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/findings.csv",
+      "bytes": 1937,
+      "sha256": "89f7dc138669d5ccd93191c775668881ba8e52937a5ade9f2d7429c765f37bab",
+      "actual_bytes": 1937,
+      "actual_sha256": "89f7dc138669d5ccd93191c775668881ba8e52937a5ade9f2d7429c765f37bab",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/frozen-source-manifest.json",
+      "bytes": 19102,
+      "sha256": "3d01e2c71ce268440942cd2464815efaca561888e7a9457e06f3aac6c2ddd0b0",
+      "actual_bytes": 19102,
+      "actual_sha256": "3d01e2c71ce268440942cd2464815efaca561888e7a9457e06f3aac6c2ddd0b0",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/helper-report.md",
+      "bytes": 3746,
+      "sha256": "0e1209d4d17ace93822315136a7f5e23b11c6c10c3ccc73fcfaf2c499069fff2",
+      "actual_bytes": 3746,
+      "actual_sha256": "0e1209d4d17ace93822315136a7f5e23b11c6c10c3ccc73fcfaf2c499069fff2",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/inventory-summary.json",
+      "bytes": 727,
+      "sha256": "624ba66e9d7a63677fa625b6d968f8be2d3f130fecd03445093ace441342c65f",
+      "actual_bytes": 727,
+      "actual_sha256": "624ba66e9d7a63677fa625b6d968f8be2d3f130fecd03445093ace441342c65f",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/observations-resolution.csv",
+      "bytes": 137718,
+      "sha256": "46c2e7b806b3a19f1a25a7cad8e9919168e1b21fbeb0fc1b5ca123b05e574d9f",
+      "actual_bytes": 137718,
+      "actual_sha256": "46c2e7b806b3a19f1a25a7cad8e9919168e1b21fbeb0fc1b5ca123b05e574d9f",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/observations-resolution.json",
+      "bytes": 157024,
+      "sha256": "ea3f88171e30ae550c15b6755249c57305bc07906444f33e04c14df2716bb019",
+      "actual_bytes": 157024,
+      "actual_sha256": "ea3f88171e30ae550c15b6755249c57305bc07906444f33e04c14df2716bb019",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/ownership-map.csv",
+      "bytes": 13367,
+      "sha256": "e8229b956226514333a48d9499c30ee548a980b1e7c3839bb31d02baa490aa69",
+      "actual_bytes": 13367,
+      "actual_sha256": "e8229b956226514333a48d9499c30ee548a980b1e7c3839bb31d02baa490aa69",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/p-slice-crosswalk.csv",
+      "bytes": 227238,
+      "sha256": "a27d3030e21ea8c691dcfd1491ea132cb2b931be7589e8acb1218f523178c84c",
+      "actual_bytes": 227238,
+      "actual_sha256": "a27d3030e21ea8c691dcfd1491ea132cb2b931be7589e8acb1218f523178c84c",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/preservation-check.json",
+      "bytes": 3617,
+      "sha256": "9ccdc8e267fbaa9977a25faa55aa186e8d0fc6bb6bb5621463d3e519d0036bf1",
+      "actual_bytes": 3617,
+      "actual_sha256": "9ccdc8e267fbaa9977a25faa55aa186e8d0fc6bb6bb5621463d3e519d0036bf1",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/preservation-check.py",
+      "bytes": 7614,
+      "sha256": "2f933eaf901aa64febf7a9880bee74473b044ad2e70e1527f851880d3103a4c8",
+      "actual_bytes": 7614,
+      "actual_sha256": "2f933eaf901aa64febf7a9880bee74473b044ad2e70e1527f851880d3103a4c8",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/public-case-joins.csv",
+      "bytes": 24736,
+      "sha256": "535c7dc3e03c661ea9ba16ed6b84c3b49d50990a8cab497ff1a313a65b32d219",
+      "actual_bytes": 24736,
+      "actual_sha256": "535c7dc3e03c661ea9ba16ed6b84c3b49d50990a8cab497ff1a313a65b32d219",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/public-surface-joins.csv",
+      "bytes": 197939,
+      "sha256": "51520cf04babf99dd00487f4daa8d68b4124f9ccd08bf5c5d1933620050cff05",
+      "actual_bytes": 197939,
+      "actual_sha256": "51520cf04babf99dd00487f4daa8d68b4124f9ccd08bf5c5d1933620050cff05",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/qualification-manifest.json",
+      "bytes": 1399,
+      "sha256": "4ce036d3f620aff12be5574a178c1b4c2ce9b0d50f9b7cc971a47aac64a4f301",
+      "actual_bytes": 1399,
+      "actual_sha256": "4ce036d3f620aff12be5574a178c1b4c2ce9b0d50f9b7cc971a47aac64a4f301",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/question-resolutions.csv",
+      "bytes": 48382,
+      "sha256": "94d0a9656ff84c4d1438e9593f53835ae331a4f4b21512b8b76c7bb4c98534df",
+      "actual_bytes": 48382,
+      "actual_sha256": "94d0a9656ff84c4d1438e9593f53835ae331a4f4b21512b8b76c7bb4c98534df",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/question-resolutions.json",
+      "bytes": 58346,
+      "sha256": "a4777c557899019b73da8e5e07c24e68c33a0dcabf55aba30d48b0b23bfffa36",
+      "actual_bytes": 58346,
+      "actual_sha256": "a4777c557899019b73da8e5e07c24e68c33a0dcabf55aba30d48b0b23bfffa36",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/repeated-name-rulings.csv",
+      "bytes": 19014,
+      "sha256": "b683e193b1d59e86597bbf9feaefb04664b58844eedfcc229707cc65ea707dfd",
+      "actual_bytes": 19014,
+      "actual_sha256": "b683e193b1d59e86597bbf9feaefb04664b58844eedfcc229707cc65ea707dfd",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/reserved-values.csv",
+      "bytes": 44972,
+      "sha256": "1f55c26173dbf39d68df0fb451a558647a01754e689aabe2ec769fd34aec39c2",
+      "actual_bytes": 44972,
+      "actual_sha256": "1f55c26173dbf39d68df0fb451a558647a01754e689aabe2ec769fd34aec39c2",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/resource-log.csv",
+      "bytes": 774,
+      "sha256": "219c739b364e7cd413542c5a8d888e847b5d35a9ba5515f2649ce7cf614cbc91",
+      "actual_bytes": 774,
+      "actual_sha256": "219c739b364e7cd413542c5a8d888e847b5d35a9ba5515f2649ce7cf614cbc91",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/responsibility-joins.csv",
+      "bytes": 118185,
+      "sha256": "a4d3148c7c278e3798d66ca5d920bfefbdd29c7212759dc612343bbc6bfd060f",
+      "actual_bytes": 118185,
+      "actual_sha256": "a4d3148c7c278e3798d66ca5d920bfefbdd29c7212759dc612343bbc6bfd060f",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/routing-findings.csv",
+      "bytes": 550270,
+      "sha256": "5a12ef3fc8c21f37ae76cb8c117b89d142975f3ada8dc5f71676530e4afbed86",
+      "actual_bytes": 550270,
+      "actual_sha256": "5a12ef3fc8c21f37ae76cb8c117b89d142975f3ada8dc5f71676530e4afbed86",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/routing-observations.csv",
+      "bytes": 106525,
+      "sha256": "0174f3ecac3ffa41313ff7cb200f1db4047893b63517d2cd75f93e92eebdd38b",
+      "actual_bytes": 106525,
+      "actual_sha256": "0174f3ecac3ffa41313ff7cb200f1db4047893b63517d2cd75f93e92eebdd38b",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/source-read-log.csv",
+      "bytes": 23779,
+      "sha256": "f64fd1512190562562840d84c8804a251b138c357663c8aa51e4a61bf1cec8b1",
+      "actual_bytes": 23779,
+      "actual_sha256": "f64fd1512190562562840d84c8804a251b138c357663c8aa51e4a61bf1cec8b1",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/sources.csv",
+      "bytes": 686,
+      "sha256": "ded1f98a2ab9ae9e5b5e1073e696db5641440a088948dee3c395d57743b291d7",
+      "actual_bytes": 686,
+      "actual_sha256": "ded1f98a2ab9ae9e5b5e1073e696db5641440a088948dee3c395d57743b291d7",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/superseded-manifest-2026-11-02T030403Z.json",
+      "bytes": 6465,
+      "sha256": "51e2988766da9c16f7dd58891a7a146455cc6442be913c13e0fafef2642faa86",
+      "actual_bytes": 6465,
+      "actual_sha256": "51e2988766da9c16f7dd58891a7a146455cc6442be913c13e0fafef2642faa86",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/validation-results.json",
+      "bytes": 11637,
+      "sha256": "cfe91d6798ba51b81dd743aea85e767b59a83a3fa2f44e49bc197adeffee8d79",
+      "actual_bytes": 11637,
+      "actual_sha256": "cfe91d6798ba51b81dd743aea85e767b59a83a3fa2f44e49bc197adeffee8d79",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/validation.md",
+      "bytes": 3937,
+      "sha256": "49b5a958e7256e8712662dbf9c3c44154867326813f697f8756aad2b3d5c73be",
+      "actual_bytes": 3937,
+      "actual_sha256": "49b5a958e7256e8712662dbf9c3c44154867326813f697f8756aad2b3d5c73be",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+      "bytes": 6031,
+      "sha256": "fb09764d856587d675fb4d6dfb10df94c10233a11dc1a82a32aded726f62a227",
+      "actual_bytes": 6031,
+      "actual_sha256": "fb09764d856587d675fb4d6dfb10df94c10233a11dc1a82a32aded726f62a227",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/vocabulary-summary.json",
+      "bytes": 228,
+      "sha256": "3e837fef4c6f717bd0e88dc5c8360b6e5ff241051439fabd890b57872a448b9d",
+      "actual_bytes": 228,
+      "actual_sha256": "3e837fef4c6f717bd0e88dc5c8360b6e5ff241051439fabd890b57872a448b9d",
+      "match": true
+    },
+    {
+      "manifest": "X1",
+      "path": "docs/design/X1_artifacts/final-manifest.json",
+      "bytes": 7100,
+      "sha256": "56f9664f6247afcf5096ddf1178b5036c2d9656711d51326fe251b131ce4ebe6",
+      "actual_bytes": 7100,
+      "actual_sha256": "56f9664f6247afcf5096ddf1178b5036c2d9656711d51326fe251b131ce4ebe6",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_convergence_repair.md",
+      "bytes": 114611,
+      "sha256": "d61727ea01564115c6fcdc54bb24a009634f07f3edf36882be979bffe9f71c88",
+      "actual_bytes": 114611,
+      "actual_sha256": "d61727ea01564115c6fcdc54bb24a009634f07f3edf36882be979bffe9f71c88",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/README.md",
+      "bytes": 3825,
+      "sha256": "3d8ec5b51fe30f554d6e1b5f430632f6770b38dbecb9f3bb7fc47dbd10ef2892",
+      "actual_bytes": 3825,
+      "actual_sha256": "3d8ec5b51fe30f554d6e1b5f430632f6770b38dbecb9f3bb7fc47dbd10ef2892",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/canonical-event-registry.csv",
+      "bytes": 2069281,
+      "sha256": "588c7a16bf1130fdb3626e0fa80ab1ada36335ee712024548952507cb6a162bf",
+      "actual_bytes": 2069281,
+      "actual_sha256": "588c7a16bf1130fdb3626e0fa80ab1ada36335ee712024548952507cb6a162bf",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/canonical-event-registry.json",
+      "bytes": 2307236,
+      "sha256": "6801f48b6abe63daedb620c46fee58cd8e6a128b2bd1f4012206c8a6bb3ba2d8",
+      "actual_bytes": 2307236,
+      "actual_sha256": "6801f48b6abe63daedb620c46fee58cd8e6a128b2bd1f4012206c8a6bb3ba2d8",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/canonical-migration-inventory.csv",
+      "bytes": 33348,
+      "sha256": "73e6f0d32f772a2694ce19559cde9ef36e1820b78bc4848026f8d68b88654f79",
+      "actual_bytes": 33348,
+      "actual_sha256": "73e6f0d32f772a2694ce19559cde9ef36e1820b78bc4848026f8d68b88654f79",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/canonical-migration-inventory.json",
+      "bytes": 39085,
+      "sha256": "bc6a5cb05026786f12a0284ddae2af0442495fb156f5cf50cd5ae5a176c6943f",
+      "actual_bytes": 39085,
+      "actual_sha256": "bc6a5cb05026786f12a0284ddae2af0442495fb156f5cf50cd5ae5a176c6943f",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/canonical-value-inventory.csv",
+      "bytes": 1785065,
+      "sha256": "d233e81d2cc93e6c699a21c482ebf84640f277b273b275cb8377d7dc1e161be1",
+      "actual_bytes": 1785065,
+      "actual_sha256": "d233e81d2cc93e6c699a21c482ebf84640f277b273b275cb8377d7dc1e161be1",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/canonical-value-inventory.json",
+      "bytes": 2017699,
+      "sha256": "264d81fc1f8bcd94024a40dc3cd80269cdb739167735f5c926fce630e69d0b78",
+      "actual_bytes": 2017699,
+      "actual_sha256": "264d81fc1f8bcd94024a40dc3cd80269cdb739167735f5c926fce630e69d0b78",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/contextual-value-domains.csv",
+      "bytes": 20270,
+      "sha256": "f65d1df4c1ff423307e366ccdb32916a8e7aff82266462e3a0a6468616dfa1f3",
+      "actual_bytes": 20270,
+      "actual_sha256": "f65d1df4c1ff423307e366ccdb32916a8e7aff82266462e3a0a6468616dfa1f3",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/contextual-value-domains.json",
+      "bytes": 27729,
+      "sha256": "ae4c9851322392f86c75b322845f65623951b2c4eebb0fcdb9de9bdbce5dcec7",
+      "actual_bytes": 27729,
+      "actual_sha256": "ae4c9851322392f86c75b322845f65623951b2c4eebb0fcdb9de9bdbce5dcec7",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/contextual-value-tables.csv",
+      "bytes": 105690,
+      "sha256": "e880772d9a9898e9998e97bcf2da5c616c179f78b6fc9d15cf5424b6decadd2d",
+      "actual_bytes": 105690,
+      "actual_sha256": "e880772d9a9898e9998e97bcf2da5c616c179f78b6fc9d15cf5424b6decadd2d",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/contextual-value-tables.json",
+      "bytes": 109943,
+      "sha256": "ec386a804faf686cbb1e85323292074bf319ae5b8e968128b75c6d4ddf5ddbee",
+      "actual_bytes": 109943,
+      "actual_sha256": "ec386a804faf686cbb1e85323292074bf319ae5b8e968128b75c6d4ddf5ddbee",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/event-body-contracts.md",
+      "bytes": 1531323,
+      "sha256": "962109a00bbc5bd62b1409d3a8c0be38c58882eef359d003308e03129bb13ec8",
+      "actual_bytes": 1531323,
+      "actual_sha256": "962109a00bbc5bd62b1409d3a8c0be38c58882eef359d003308e03129bb13ec8",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/event-migrations-exclusions.csv",
+      "bytes": 11028,
+      "sha256": "e0727f10b899640c647cf6796151cd7126a66b701b48d77c59518116d32952f9",
+      "actual_bytes": 11028,
+      "actual_sha256": "e0727f10b899640c647cf6796151cd7126a66b701b48d77c59518116d32952f9",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/event-migrations-exclusions.json",
+      "bytes": 15147,
+      "sha256": "ec6dcccb34598faec124473024b3958523a90f1fcdd74ed526679a23a8726997",
+      "actual_bytes": 15147,
+      "actual_sha256": "ec6dcccb34598faec124473024b3958523a90f1fcdd74ed526679a23a8726997",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/explicit-migrations.csv",
+      "bytes": 14210,
+      "sha256": "5381fc61443c78be5b7113499ddb007b25bf925226d6594c5619bb1dd8fb50f8",
+      "actual_bytes": 14210,
+      "actual_sha256": "5381fc61443c78be5b7113499ddb007b25bf925226d6594c5619bb1dd8fb50f8",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/explicit-migrations.json",
+      "bytes": 18757,
+      "sha256": "ed7816266d477eea68a5736edc3ccd93c0260b1fad59d948fb86b7dc66ebf74e",
+      "actual_bytes": 18757,
+      "actual_sha256": "ed7816266d477eea68a5736edc3ccd93c0260b1fad59d948fb86b7dc66ebf74e",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/findings-resolution.csv",
+      "bytes": 1367108,
+      "sha256": "fd3fa779d09c6fa72736dd679bbc740414e15dbb80ab42591c7a430ee310b44e",
+      "actual_bytes": 1367108,
+      "actual_sha256": "fd3fa779d09c6fa72736dd679bbc740414e15dbb80ab42591c7a430ee310b44e",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/findings-resolution.json",
+      "bytes": 1498031,
+      "sha256": "a0b7b29dc2c82d344733af318aa9a802da46893bb9f7209e2d97bb65f36ff6de",
+      "actual_bytes": 1498031,
+      "actual_sha256": "a0b7b29dc2c82d344733af318aa9a802da46893bb9f7209e2d97bb65f36ff6de",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/findings.csv",
+      "bytes": 2391,
+      "sha256": "03638a4c4deb77c3e7b66a06f2e0b64cc799c7f66f85f9e993e87dc12352a658",
+      "actual_bytes": 2391,
+      "actual_sha256": "03638a4c4deb77c3e7b66a06f2e0b64cc799c7f66f85f9e993e87dc12352a658",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/frozen-parent-manifest.json",
+      "bytes": 6882,
+      "sha256": "52fa7a1fccab7b630e0bc9ab18415fb5a0a3d0c3d1f7b5178af0758e3680f672",
+      "actual_bytes": 6882,
+      "actual_sha256": "52fa7a1fccab7b630e0bc9ab18415fb5a0a3d0c3d1f7b5178af0758e3680f672",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/helper-reports.md",
+      "bytes": 2898,
+      "sha256": "36bd8aa65b5158475bd0222c54af4b75fbccb8fa87681a484c3e2097ec677336",
+      "actual_bytes": 2898,
+      "actual_sha256": "36bd8aa65b5158475bd0222c54af4b75fbccb8fa87681a484c3e2097ec677336",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/observations-resolution.csv",
+      "bytes": 414737,
+      "sha256": "4f2775d0d83e29297e230f512e6f175ee46fb9f8d1c3200773cb1358bd718e91",
+      "actual_bytes": 414737,
+      "actual_sha256": "4f2775d0d83e29297e230f512e6f175ee46fb9f8d1c3200773cb1358bd718e91",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/observations-resolution.json",
+      "bytes": 442638,
+      "sha256": "7debddfc5f651445b5ab6e52f0e5a6e118585d6f0222ae202a3ec00550786d77",
+      "actual_bytes": 442638,
+      "actual_sha256": "7debddfc5f651445b5ab6e52f0e5a6e118585d6f0222ae202a3ec00550786d77",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/parent-migration-history.csv",
+      "bytes": 13736,
+      "sha256": "35ea49b9e204c03c29e66467b3085aa5e679ad45e089940bbd195f8a393e0636",
+      "actual_bytes": 13736,
+      "actual_sha256": "35ea49b9e204c03c29e66467b3085aa5e679ad45e089940bbd195f8a393e0636",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/parent-migration-history.json",
+      "bytes": 16758,
+      "sha256": "f16e1b8c8fd5011ff96e56b19bfe9e30182810bee4ffcd311de7b75b01a39208",
+      "actual_bytes": 16758,
+      "actual_sha256": "f16e1b8c8fd5011ff96e56b19bfe9e30182810bee4ffcd311de7b75b01a39208",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/parent-value-history.csv",
+      "bytes": 90518,
+      "sha256": "d6d82bf804014e88bac718e035b3c54867b1095541aaaeedf7e2c4e08e6a4ad6",
+      "actual_bytes": 90518,
+      "actual_sha256": "d6d82bf804014e88bac718e035b3c54867b1095541aaaeedf7e2c4e08e6a4ad6",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/parent-value-history.json",
+      "bytes": 107271,
+      "sha256": "c1faa48c7f32ade10865e826e841bd148937d4807472e10e9fd40a9049073628",
+      "actual_bytes": 107271,
+      "actual_sha256": "c1faa48c7f32ade10865e826e841bd148937d4807472e10e9fd40a9049073628",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/positioning-crosswalk-recheck.csv",
+      "bytes": 731922,
+      "sha256": "94f364f33e1fe69acf53d3a8dfa90ba7a0599a68794106713144437731ef0a12",
+      "actual_bytes": 731922,
+      "actual_sha256": "94f364f33e1fe69acf53d3a8dfa90ba7a0599a68794106713144437731ef0a12",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/positioning-crosswalk-recheck.json",
+      "bytes": 804308,
+      "sha256": "c1bde592bfd7e3c90fd169b8e574761b804281875b36b2d77ebd2f3ac0254acb",
+      "actual_bytes": 804308,
+      "actual_sha256": "c1bde592bfd7e3c90fd169b8e574761b804281875b36b2d77ebd2f3ac0254acb",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/post-parent-findings.csv",
+      "bytes": 858295,
+      "sha256": "1e01281738739623ae75666212dba3e0a4e9ed4424f05caaa1136d0c801f132d",
+      "actual_bytes": 858295,
+      "actual_sha256": "1e01281738739623ae75666212dba3e0a4e9ed4424f05caaa1136d0c801f132d",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/post-parent-findings.json",
+      "bytes": 915950,
+      "sha256": "7f52273ce289cfc2cee530e18e6d5481048e6667f548be6312e2eb8bf23a3974",
+      "actual_bytes": 915950,
+      "actual_sha256": "7f52273ce289cfc2cee530e18e6d5481048e6667f548be6312e2eb8bf23a3974",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/post-parent-observations.csv",
+      "bytes": 142091,
+      "sha256": "0d12f718e4e7b67efb6f07cad9e666cae9d29771774f758ea5b6de28247abac4",
+      "actual_bytes": 142091,
+      "actual_sha256": "0d12f718e4e7b67efb6f07cad9e666cae9d29771774f758ea5b6de28247abac4",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/post-parent-observations.json",
+      "bytes": 155203,
+      "sha256": "50b494094518ac12439f6a88578e533216d90e71ee186164f99bbb154decc69c",
+      "actual_bytes": 155203,
+      "actual_sha256": "50b494094518ac12439f6a88578e533216d90e71ee186164f99bbb154decc69c",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/preservation-report.json",
+      "bytes": 3154,
+      "sha256": "2e7b715cb08e4e57a73b84c853a35fbe7b2aaf09c4e82d6982d82bc69294bf21",
+      "actual_bytes": 3154,
+      "actual_sha256": "2e7b715cb08e4e57a73b84c853a35fbe7b2aaf09c4e82d6982d82bc69294bf21",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/preserved-rulings.csv",
+      "bytes": 66401,
+      "sha256": "c4a41e67893be96033db5f6613cac78052339a88fa658564fd162cd8f11ce9fb",
+      "actual_bytes": 66401,
+      "actual_sha256": "c4a41e67893be96033db5f6613cac78052339a88fa658564fd162cd8f11ce9fb",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/preserved-rulings.json",
+      "bytes": 72787,
+      "sha256": "b891a0450f794cd177c949eb1c57829f92737aaf61917dc863c6bc2fbaba8a9a",
+      "actual_bytes": 72787,
+      "actual_sha256": "b891a0450f794cd177c949eb1c57829f92737aaf61917dc863c6bc2fbaba8a9a",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/question-resolutions.csv",
+      "bytes": 148696,
+      "sha256": "2d6ad312ee6391dc84160f4fde860a87e65e2c8edda9110607c241bbb15d9ac3",
+      "actual_bytes": 148696,
+      "actual_sha256": "2d6ad312ee6391dc84160f4fde860a87e65e2c8edda9110607c241bbb15d9ac3",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/question-resolutions.json",
+      "bytes": 158743,
+      "sha256": "5dc50efb2dc858de4146667e0c4064b9afa0642493e2290030b819037630f82a",
+      "actual_bytes": 158743,
+      "actual_sha256": "5dc50efb2dc858de4146667e0c4064b9afa0642493e2290030b819037630f82a",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/resource-log.csv",
+      "bytes": 1150,
+      "sha256": "d5719c3240181ac89c66068018b47203935cc6817f16dece76386737acadbb76",
+      "actual_bytes": 1150,
+      "actual_sha256": "d5719c3240181ac89c66068018b47203935cc6817f16dece76386737acadbb76",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/semantic-resolutions.md",
+      "bytes": 707592,
+      "sha256": "51759bfdc27abe894196c2ca8a40910b4f5cb0cb1b52d5b351e460d6c39257b6",
+      "actual_bytes": 707592,
+      "actual_sha256": "51759bfdc27abe894196c2ca8a40910b4f5cb0cb1b52d5b351e460d6c39257b6",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/source-census.csv",
+      "bytes": 174394,
+      "sha256": "4a920bfbe714af79642de712d1043ef1d9b841c2565a8a7cec93292463010991",
+      "actual_bytes": 174394,
+      "actual_sha256": "4a920bfbe714af79642de712d1043ef1d9b841c2565a8a7cec93292463010991",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/source-census.json",
+      "bytes": 215931,
+      "sha256": "f19233e7653d168e26e2cbe59b668fb52e8f4d57cdb2a8bc3a6ff2bd500ed875",
+      "actual_bytes": 215931,
+      "actual_sha256": "f19233e7653d168e26e2cbe59b668fb52e8f4d57cdb2a8bc3a6ff2bd500ed875",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/source-read-log.csv",
+      "bytes": 563508,
+      "sha256": "75c15565efa4f8879c51af481b16adf5e8125a80548502a92a0ab26902b7b9e2",
+      "actual_bytes": 563508,
+      "actual_sha256": "75c15565efa4f8879c51af481b16adf5e8125a80548502a92a0ab26902b7b9e2",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/source-state-machines.csv",
+      "bytes": 212321,
+      "sha256": "cf26a7a057bb5f9d079309ea957a8c79a552c995ef918ee7a9b323b164cacbef",
+      "actual_bytes": 212321,
+      "actual_sha256": "cf26a7a057bb5f9d079309ea957a8c79a552c995ef918ee7a9b323b164cacbef",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/source-state-machines.json",
+      "bytes": 241044,
+      "sha256": "1d1e97f1731601cf42afef9950eb79932f5e3bf5d2b0c55beb43cc0d935679bc",
+      "actual_bytes": 241044,
+      "actual_sha256": "1d1e97f1731601cf42afef9950eb79932f5e3bf5d2b0c55beb43cc0d935679bc",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/source-value-declarations.csv",
+      "bytes": 1082606,
+      "sha256": "733ec412854bed89c29cc758cd0f508297b5365cf3534912a0c718a19003cbd7",
+      "actual_bytes": 1082606,
+      "actual_sha256": "733ec412854bed89c29cc758cd0f508297b5365cf3534912a0c718a19003cbd7",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/source-value-declarations.json",
+      "bytes": 1410815,
+      "sha256": "155f740853cd2042126cb5cc6fd345f99e2b463553cde5157b4bef064908e1c8",
+      "actual_bytes": 1410815,
+      "actual_sha256": "155f740853cd2042126cb5cc6fd345f99e2b463553cde5157b4bef064908e1c8",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/sources.csv",
+      "bytes": 30167,
+      "sha256": "02e8e5191da892580b3e2ce183757ec50bed979c5222930ae8a3fec011f70e7d",
+      "actual_bytes": 30167,
+      "actual_sha256": "02e8e5191da892580b3e2ce183757ec50bed979c5222930ae8a3fec011f70e7d",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/validation-results.json",
+      "bytes": 6099,
+      "sha256": "c3dc5bfdc9410a6d2b19c313c6aeb2a6307acdd5cb45df2635bf33a0abe87bcd",
+      "actual_bytes": 6099,
+      "actual_sha256": "c3dc5bfdc9410a6d2b19c313c6aeb2a6307acdd5cb45df2635bf33a0abe87bcd",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/STOP-PAID",
+      "bytes": 54,
+      "sha256": "b0a821410b411c7b251e8152cd8eb88a68be02771eb7cf77a67ef34d22b4d241",
+      "actual_bytes": 54,
+      "actual_sha256": "b0a821410b411c7b251e8152cd8eb88a68be02771eb7cf77a67ef34d22b4d241",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/apply_observation_joins.py",
+      "bytes": 1820,
+      "sha256": "cc8d41ce3d5f2d994a1106834df7fdec80a6f6aff339ac08ffd7821c708ef185",
+      "actual_bytes": 1820,
+      "actual_sha256": "cc8d41ce3d5f2d994a1106834df7fdec80a6f6aff339ac08ffd7821c708ef185",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/build_census_and_regression.py",
+      "bytes": 20445,
+      "sha256": "341510b5fd3b6d9c51b3d5849802846102d7e1336773549a03898b3df0b5f69e",
+      "actual_bytes": 20445,
+      "actual_sha256": "341510b5fd3b6d9c51b3d5849802846102d7e1336773549a03898b3df0b5f69e",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/build_context_values.py",
+      "bytes": 17504,
+      "sha256": "4e8901a1a7bb5fd94b6ef3185bc55fb8133622d22d6fb339f97ba53d217b2b7a",
+      "actual_bytes": 17504,
+      "actual_sha256": "4e8901a1a7bb5fd94b6ef3185bc55fb8133622d22d6fb339f97ba53d217b2b7a",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/build_events.py",
+      "bytes": 16622,
+      "sha256": "9eb1d375a78266c077d355b02b115122b8a86a049e9cf700943c7b5d858c7f7c",
+      "actual_bytes": 16622,
+      "actual_sha256": "9eb1d375a78266c077d355b02b115122b8a86a049e9cf700943c7b5d858c7f7c",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/build_proposals.py",
+      "bytes": 4842,
+      "sha256": "546e4af0c8fb82fae647255753ef215787d076c4c843cd9f6d8eb9af82cafc1b",
+      "actual_bytes": 4842,
+      "actual_sha256": "546e4af0c8fb82fae647255753ef215787d076c4c843cd9f6d8eb9af82cafc1b",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/build_resolution.py",
+      "bytes": 17670,
+      "sha256": "560c4f9df76e8b64f828f87c380f5cb3a81e5cf4254f088f512c777665e00489",
+      "actual_bytes": 17670,
+      "actual_sha256": "560c4f9df76e8b64f828f87c380f5cb3a81e5cf4254f088f512c777665e00489",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/build_values.py",
+      "bytes": 5355,
+      "sha256": "3fbb99dea5415040c6645ee25bfa0d1c662a049d35ce67c326bb203059a54395",
+      "actual_bytes": 5355,
+      "actual_sha256": "3fbb99dea5415040c6645ee25bfa0d1c662a049d35ce67c326bb203059a54395",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/census-queue.json",
+      "bytes": 11045,
+      "sha256": "5b3dcc70161839ba4164f43da2a0366ef4c4b6ad7040f4c75b3b3ce42804c121",
+      "actual_bytes": 11045,
+      "actual_sha256": "5b3dcc70161839ba4164f43da2a0366ef4c4b6ad7040f4c75b3b3ce42804c121",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/census-ranges.json",
+      "bytes": 1755,
+      "sha256": "bae9b14bd40724fc777b7045219a2da4a729ed71410d1605ddbd11bac71d0700",
+      "actual_bytes": 1755,
+      "actual_sha256": "bae9b14bd40724fc777b7045219a2da4a729ed71410d1605ddbd11bac71d0700",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/census_queue.py",
+      "bytes": 836,
+      "sha256": "188c8b144f096c0c5df1accebb07782c4703d51cf928b19ca16ad07f743a72b9",
+      "actual_bytes": 836,
+      "actual_sha256": "188c8b144f096c0c5df1accebb07782c4703d51cf928b19ca16ad07f743a72b9",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/correction-queue.json",
+      "bytes": 2973,
+      "sha256": "8fd37847a5f70415a87ec591955e4fefd59c7ad39743d0cccad2954a9e19f087",
+      "actual_bytes": 2973,
+      "actual_sha256": "8fd37847a5f70415a87ec591955e4fefd59c7ad39743d0cccad2954a9e19f087",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/diagram-candidates.json",
+      "bytes": 146002,
+      "sha256": "c5700f6dcc7792e33906c73b0a852ebb48c2ca7e028d8d09b11846e516dc1df5",
+      "actual_bytes": 146002,
+      "actual_sha256": "c5700f6dcc7792e33906c73b0a852ebb48c2ca7e028d8d09b11846e516dc1df5",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/dispatch-prompt.md",
+      "bytes": 17807,
+      "sha256": "d16ac4f5a712b105be56d48f99f4e6ae3a08c0a7c14726ab950d6e190d5c1109",
+      "actual_bytes": 17807,
+      "actual_sha256": "d16ac4f5a712b105be56d48f99f4e6ae3a08c0a7c14726ab950d6e190d5c1109",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/event-final-read-gaps.json",
+      "bytes": 796,
+      "sha256": "8055d94c0b6f66d2cc4114b89a92fca321ae565b2f324eae072aec31bdc0c26c",
+      "actual_bytes": 796,
+      "actual_sha256": "8055d94c0b6f66d2cc4114b89a92fca321ae565b2f324eae072aec31bdc0c26c",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/event_overrides.py",
+      "bytes": 37532,
+      "sha256": "6492a1c67b3729e39422f3ae15c4cd58eae567595d54362db6149b53bc7d2bee",
+      "actual_bytes": 37532,
+      "actual_sha256": "6492a1c67b3729e39422f3ae15c4cd58eae567595d54362db6149b53bc7d2bee",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/event_schema_bindings.py",
+      "bytes": 11291,
+      "sha256": "a46ddcc7d846ceee79d625b114de45d4ed56342b77e57de3f6479a3e3f061b08",
+      "actual_bytes": 11291,
+      "actual_sha256": "a46ddcc7d846ceee79d625b114de45d4ed56342b77e57de3f6479a3e3f061b08",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/extra-value-candidates.json",
+      "bytes": 174228,
+      "sha256": "54096967a59df77d37f67cde4eabcc852f4436a86e1d7c637f77df6d6d6bfc09",
+      "actual_bytes": 174228,
+      "actual_sha256": "54096967a59df77d37f67cde4eabcc852f4436a86e1d7c637f77df6d6d6bfc09",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/extra_values.py",
+      "bytes": 1572,
+      "sha256": "fd10d02042e765c74b0fc15127b9b99c60921a5ec77a20acb084bed7ab617ace",
+      "actual_bytes": 1572,
+      "actual_sha256": "fd10d02042e765c74b0fc15127b9b99c60921a5ec77a20acb084bed7ab617ace",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/final-citation-read-gaps.json",
+      "bytes": 71,
+      "sha256": "062ec25c32e12405d61849e8087d8e5e1f22ffddb7891fedfd439ee2d42c4459",
+      "actual_bytes": 71,
+      "actual_sha256": "062ec25c32e12405d61849e8087d8e5e1f22ffddb7891fedfd439ee2d42c4459",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/final-read-queue.py",
+      "bytes": 1355,
+      "sha256": "e65a7a3231f76a65a7d345c0d28f0a937a825cb9e25f0e2168e3d622b8e8b02c",
+      "actual_bytes": 1355,
+      "actual_sha256": "e65a7a3231f76a65a7d345c0d28f0a937a825cb9e25f0e2168e3d622b8e8b02c",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/final_mapping.py",
+      "bytes": 1960,
+      "sha256": "96d98083d6fd1d86aaa07e74eee9f92c299e3eab7fddac86bb86d8b57c3063ab",
+      "actual_bytes": 1960,
+      "actual_sha256": "96d98083d6fd1d86aaa07e74eee9f92c299e3eab7fddac86bb86d8b57c3063ab",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/findings-at-dispatch.json",
+      "bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "actual_bytes": 3,
+      "actual_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/findings-audit.tsv",
+      "bytes": 75950,
+      "sha256": "783331f4f564b767442277e5023dcb0bcdef82544684828245426ee3dad1a5b0",
+      "actual_bytes": 75950,
+      "actual_sha256": "783331f4f564b767442277e5023dcb0bcdef82544684828245426ee3dad1a5b0",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/first170-audit.tsv",
+      "bytes": 33056,
+      "sha256": "5f091534a6daf49a4d3f0607d8f09c9515d81ea1062d2a56ae060952e7bae362",
+      "actual_bytes": 33056,
+      "actual_sha256": "5f091534a6daf49a4d3f0607d8f09c9515d81ea1062d2a56ae060952e7bae362",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/native-runtime.json",
+      "bytes": 252,
+      "sha256": "020fd70298a3996ec61c6463fc125620a60ce1fb5d8be77674fbbee0336faa31",
+      "actual_bytes": 252,
+      "actual_sha256": "020fd70298a3996ec61c6463fc125620a60ce1fb5d8be77674fbbee0336faa31",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/new-events.py",
+      "bytes": 23581,
+      "sha256": "5ebd1e28282ce0ed9c3dda2857ccde90d98111e7271526f7328e4e683402a06a",
+      "actual_bytes": 23581,
+      "actual_sha256": "5ebd1e28282ce0ed9c3dda2857ccde90d98111e7271526f7328e4e683402a06a",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/observation-arguments.tsv",
+      "bytes": 18051,
+      "sha256": "104ff14ce24e9d7431d95b46a3869fd9de7609a334c53e803cc1498634e0b905",
+      "actual_bytes": 18051,
+      "actual_sha256": "104ff14ce24e9d7431d95b46a3869fd9de7609a334c53e803cc1498634e0b905",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/observation-obligations-at-dispatch.json",
+      "bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "actual_bytes": 3,
+      "actual_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/observation-read-gaps.json",
+      "bytes": 3291,
+      "sha256": "8a3f7f55095f890a4d72f4276679a13f4ab49224e28a30487cb38fe29799e781",
+      "actual_bytes": 3291,
+      "actual_sha256": "8a3f7f55095f890a4d72f4276679a13f4ab49224e28a30487cb38fe29799e781",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/observation-source-anchors.tsv",
+      "bytes": 2604,
+      "sha256": "fbb7348419e520718f9f9ee21d5be88b4ffc3478f53895045df7f0d1534bd754",
+      "actual_bytes": 2604,
+      "actual_sha256": "fbb7348419e520718f9f9ee21d5be88b4ffc3478f53895045df7f0d1534bd754",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/progress.md",
+      "bytes": 6838,
+      "sha256": "c1425bbdbd233e5584d616476e27d3f28e0b67211c8d38467a03afe04b6aef04",
+      "actual_bytes": 6838,
+      "actual_sha256": "c1425bbdbd233e5584d616476e27d3f28e0b67211c8d38467a03afe04b6aef04",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/prose-candidates.json",
+      "bytes": 40724,
+      "sha256": "115532a2f4b937198cbed52895212ed8e08a54050fe3888457a3865c178e3d66",
+      "actual_bytes": 40724,
+      "actual_sha256": "115532a2f4b937198cbed52895212ed8e08a54050fe3888457a3865c178e3d66",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/prose_scan.py",
+      "bytes": 1081,
+      "sha256": "3dbf9253baba78f0f278e7cb6dc3b7ebae25dc14f79d2dd7b3eeee184ea55749",
+      "actual_bytes": 1081,
+      "actual_sha256": "3dbf9253baba78f0f278e7cb6dc3b7ebae25dc14f79d2dd7b3eeee184ea55749",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/question-residuals.tsv",
+      "bytes": 13192,
+      "sha256": "083757fd7dda5d47b65d330a2b82a1108edb2fddd3917315e15cbbe79b9974e5",
+      "actual_bytes": 13192,
+      "actual_sha256": "083757fd7dda5d47b65d330a2b82a1108edb2fddd3917315e15cbbe79b9974e5",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/read_batch.py",
+      "bytes": 517,
+      "sha256": "f00330b6687bc0520be62b3f22d1fddb5b908b8022d85d2fc1fc4bb561301cf1",
+      "actual_bytes": 517,
+      "actual_sha256": "f00330b6687bc0520be62b3f22d1fddb5b908b8022d85d2fc1fc4bb561301cf1",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/read_census.py",
+      "bytes": 517,
+      "sha256": "4750d70f5e0ca088213c7bfeee876059d151950923183aa4360110d45c2b7468",
+      "actual_bytes": 517,
+      "actual_sha256": "4750d70f5e0ca088213c7bfeee876059d151950923183aa4360110d45c2b7468",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/read_corrections.py",
+      "bytes": 522,
+      "sha256": "20f468c844b03163b16e6cd842a2a9a5aa25515effac9a11864d18f6d23ae831",
+      "actual_bytes": 522,
+      "actual_sha256": "20f468c844b03163b16e6cd842a2a9a5aa25515effac9a11864d18f6d23ae831",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/read_crosswalk.py",
+      "bytes": 705,
+      "sha256": "28ff07cf7857e7e924e485e828acfd87894b05754e844326d56438712ed80c05",
+      "actual_bytes": 705,
+      "actual_sha256": "28ff07cf7857e7e924e485e828acfd87894b05754e844326d56438712ed80c05",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/read_diagrams.py",
+      "bytes": 754,
+      "sha256": "3ae6ec9266d3b13500c59e41696bce13b33d9782f7420f1b90e628d781bc9c4e",
+      "actual_bytes": 754,
+      "actual_sha256": "3ae6ec9266d3b13500c59e41696bce13b33d9782f7420f1b90e628d781bc9c4e",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/read_extra_values.py",
+      "bytes": 879,
+      "sha256": "dd816de338569e01a237de231ae016b925d709a7e18f7f504b6469ca722be9d8",
+      "actual_bytes": 879,
+      "actual_sha256": "dd816de338569e01a237de231ae016b925d709a7e18f7f504b6469ca722be9d8",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/read_prose.py",
+      "bytes": 749,
+      "sha256": "f474f349890c2957fb3f3bf89a362532f346c085357b1f76d803d688d4608cff",
+      "actual_bytes": 749,
+      "actual_sha256": "f474f349890c2957fb3f3bf89a362532f346c085357b1f76d803d688d4608cff",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/read_schema_gaps.py",
+      "bytes": 1264,
+      "sha256": "89a261f8f92430e97a337e4dac0e9c1b65a74d3ddb6291ac7b946695de099cde",
+      "actual_bytes": 1264,
+      "actual_sha256": "89a261f8f92430e97a337e4dac0e9c1b65a74d3ddb6291ac7b946695de099cde",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/read_source.py",
+      "bytes": 762,
+      "sha256": "747483d8ddd3416f5a18e9b3aff9fa815e9854fb9f56c5169aa7365bf4f02518",
+      "actual_bytes": 762,
+      "actual_sha256": "747483d8ddd3416f5a18e9b3aff9fa815e9854fb9f56c5169aa7365bf4f02518",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/read_tables.py",
+      "bytes": 517,
+      "sha256": "1199e18ec697edbd09d3dff53f913f60b31ee6958183642be5af69b9c648cd33",
+      "actual_bytes": 517,
+      "actual_sha256": "1199e18ec697edbd09d3dff53f913f60b31ee6958183642be5af69b9c648cd33",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/read_values.py",
+      "bytes": 873,
+      "sha256": "d2c13f5f5f083295ecc6a8332eba775154e2667667eae884eb03e6e44af7af3e",
+      "actual_bytes": 873,
+      "actual_sha256": "d2c13f5f5f083295ecc6a8332eba775154e2667667eae884eb03e6e44af7af3e",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/refine_audit.py",
+      "bytes": 2752,
+      "sha256": "599b21fd3b745f28b2666d7462c37be5143af7e580c4f585bfcc782b55de4db9",
+      "actual_bytes": 2752,
+      "actual_sha256": "599b21fd3b745f28b2666d7462c37be5143af7e580c4f585bfcc782b55de4db9",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/refine_events.py",
+      "bytes": 5421,
+      "sha256": "8a08c4ae9f8cdd41744404272d3a985f2b353046c3afd002af2c01489696130c",
+      "actual_bytes": 5421,
+      "actual_sha256": "8a08c4ae9f8cdd41744404272d3a985f2b353046c3afd002af2c01489696130c",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/refine_resolution.py",
+      "bytes": 7339,
+      "sha256": "62b2e69156ba5f1d416b87169d411aa596422c31e4e0ecc8f52da372acd4ea64",
+      "actual_bytes": 7339,
+      "actual_sha256": "62b2e69156ba5f1d416b87169d411aa596422c31e4e0ecc8f52da372acd4ea64",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/run_validation.py",
+      "bytes": 1668,
+      "sha256": "2f35c37741ca4714ba39a565fc7c5679509177413c454b2b92e8b57d792b6bae",
+      "actual_bytes": 1668,
+      "actual_sha256": "2f35c37741ca4714ba39a565fc7c5679509177413c454b2b92e8b57d792b6bae",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/schema-body-rereads.json",
+      "bytes": 5699,
+      "sha256": "181298016588559b33d6a90bf494b23b363b11c60d90b1323c4103fba295954c",
+      "actual_bytes": 5699,
+      "actual_sha256": "181298016588559b33d6a90bf494b23b363b11c60d90b1323c4103fba295954c",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/schema-gaps.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "actual_bytes": 3,
+      "actual_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/source-queue.json",
+      "bytes": 14626,
+      "sha256": "774e6e0b381c0d9dcfbc93bc6191ae29253f6d662e6936b800140c2efb7db5df",
+      "actual_bytes": 14626,
+      "actual_sha256": "774e6e0b381c0d9dcfbc93bc6191ae29253f6d662e6936b800140c2efb7db5df",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/strict-joins-helper.tsv",
+      "bytes": 5241,
+      "sha256": "9d850afaab33435e544045e18a59d2b002d9fc76c10636d7381ad6464ecf63fb",
+      "actual_bytes": 5241,
+      "actual_sha256": "9d850afaab33435e544045e18a59d2b002d9fc76c10636d7381ad6464ecf63fb",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/strict-observation-joins-helper.tsv",
+      "bytes": 1195,
+      "sha256": "b7426a60c537b20d06441b02343826ff1fdb5c074b48879b4cabe311fb5b2ee3",
+      "actual_bytes": 1195,
+      "actual_sha256": "b7426a60c537b20d06441b02343826ff1fdb5c074b48879b4cabe311fb5b2ee3",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/table-queue.json",
+      "bytes": 2748,
+      "sha256": "6bf7224c0e78c89ca856310dc5d43f89c38725cd200d0046544223cfbfa22428",
+      "actual_bytes": 2748,
+      "actual_sha256": "6bf7224c0e78c89ca856310dc5d43f89c38725cd200d0046544223cfbfa22428",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/validate_readonly.py",
+      "bytes": 6805,
+      "sha256": "d0db6cb7dbcc93fa0cff470aa9377de4dffe77c5acc738a6b2bf54cf7014391b",
+      "actual_bytes": 6805,
+      "actual_sha256": "d0db6cb7dbcc93fa0cff470aa9377de4dffe77c5acc738a6b2bf54cf7014391b",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/value-candidates.json",
+      "bytes": 348316,
+      "sha256": "fa7404dc4934164b79582831ec2bc631aab9ddc06beb2dcb9bb3c0d80e457fe2",
+      "actual_bytes": 348316,
+      "actual_sha256": "fa7404dc4934164b79582831ec2bc631aab9ddc06beb2dcb9bb3c0d80e457fe2",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/planning/work/X1r1/value_candidates.py",
+      "bytes": 881,
+      "sha256": "b1b50328018d14960e1177f858ef5b68e72b0836c6d165b5b3e41a7ad935621d",
+      "actual_bytes": 881,
+      "actual_sha256": "b1b50328018d14960e1177f858ef5b68e72b0836c6d165b5b3e41a7ad935621d",
+      "match": true
+    },
+    {
+      "manifest": "X1r1",
+      "path": "docs/design/X1r1_artifacts/final-manifest.json",
+      "bytes": 20602,
+      "sha256": "fd1d35a671f7e5dbe02d8b5a3742b30ce665545b00fdbff31dc21003ff2d36d4",
+      "actual_bytes": 20602,
+      "actual_sha256": "fd1d35a671f7e5dbe02d8b5a3742b30ce665545b00fdbff31dc21003ff2d36d4",
+      "match": true
+    }
+  ],
+  "event_categories": {
+    "durable-event": 545,
+    "durability-discriminated": 1,
+    "ephemeral-delta": 2,
+    "historical-projection": 2
+  },
+  "restored_governance_release_events": [
+    "project.proposal_opened",
+    "project.review_recorded",
+    "project.decision_recorded",
+    "project.security_case_updated",
+    "project.authority_revoked",
+    "release.intent_created",
+    "release.compatibility_checked",
+    "release.plan_rejected",
+    "release.plan_approved",
+    "release.evidence_collected",
+    "release.admission_decided",
+    "release.manifest_signed",
+    "release.publication_intended",
+    "release.publication_reconciled",
+    "release.revoked",
+    "release.root_rotated"
+  ],
+  "additional_overlays": {
+    "event_identities": 0,
+    "event_bodies": 9,
+    "migrations": 1
+  },
+  "historical_reviews": {
+    "X1": {
+      "PASS": 4,
+      "PARTIAL": 0,
+      "FAIL": 5
+    },
+    "X1r1": {
+      "PASS": 4,
+      "PARTIAL": 0,
+      "FAIL": 5
+    }
+  }
+}
