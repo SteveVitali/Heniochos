@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """FUTURE RUNNER ONLY: exact private acquisition; no installers or maintainer scripts."""
-import ctypes,datetime,hashlib,importlib.util,json,os,pathlib,resource,subprocess,sys,tarfile,time,urllib.request,urllib.parse
+import ctypes,datetime,hashlib,importlib.util,json,os,pathlib,resource,subprocess,sys,lzma,zlib,time,urllib.request,urllib.parse
 ROOT=pathlib.Path(__file__).resolve().parent
 OUT=ROOT/'out'
 class Refusal(RuntimeError):pass
@@ -9,51 +9,121 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 def save(name,obj):
     data=json.dumps(obj,indent=2)+'\n';target=OUT/name
     used=sum(p.stat().st_size for p in OUT.iterdir() if p.is_file() and p!=target)
-    if used+len(data.encode())>20971520-65536:raise Refusal('acquisition_artifact_bound')
+    if used+len(data.encode())>20971520-4194304:raise Refusal('acquisition_artifact_bound')
     target.write_text(data)
 def load_owner():
     spec=importlib.util.spec_from_file_location('s1r1_owned_supervisor',ROOT/'inputs/supervise.py')
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
     if ctypes.CDLL(None,use_errno=True).prctl(36,1,0,0,0):raise Refusal('acquisition_subreaper_unavailable')
     return module
+class RawTarStream:
+    """Never invoke a high-level tar parser; produce at most the caller's bounded request."""
+    def __init__(self,path,compression,transaction):
+        self.file=open(path,'rb',buffering=0);self.transaction=transaction;self.pending=b'';self.finished=False
+        self.kind=compression
+        if compression=='xz':self.decoder=lzma.LZMADecompressor(format=lzma.FORMAT_XZ,memlimit=67108864)
+        elif compression=='gzip':self.decoder=zlib.decompressobj(wbits=31)
+        elif compression=='raw':self.decoder=None
+        else:raise Refusal('compression_not_reviewed')
+    def close(self):self.file.close()
+    def read(self,size,eof_ok=False):
+        if not 0<size<=65536:raise Refusal('raw_read_request_bound')
+        chunks=[];count=0
+        while count<size and not self.finished:
+            self.transaction.deadline()
+            remaining=self.transaction.supply['maxDecompressedBytes']-self.transaction.decompressed
+            if size-count>remaining:raise Refusal('decompressed_stream_bound')
+            if self.decoder is None:
+                chunk=self.file.read(size-count)
+                if not chunk:self.finished=True
+            else:
+                if self.decoder.eof:
+                    if self.decoder.unused_data or self.file.read(1):raise Refusal('concatenated_or_trailing_compression')
+                    self.finished=True;continue
+                if self.kind=='gzip':
+                    data=self.pending or self.file.read(65536)
+                    if not data:raise Refusal('compressed_stream_truncated')
+                    chunk=self.decoder.decompress(data,size-count);self.pending=self.decoder.unconsumed_tail
+                else:
+                    data=self.file.read(65536) if self.decoder.needs_input else b''
+                    if self.decoder.needs_input and not data:raise Refusal('compressed_stream_truncated')
+                    chunk=self.decoder.decompress(data,max_length=size-count)
+            self.transaction.decompressed+=len(chunk);count+=len(chunk);chunks.append(chunk)
+        data=b''.join(chunks)
+        if len(data)!=size and not (eof_ok and not data):raise Refusal('raw_tar_truncated')
+        return data
+
+def octal(field):
+    value=field.strip(b' \0')
+    if not value or any(c not in b'01234567' for c in value):raise Refusal('tar_number_encoding_not_reviewed')
+    return int(value,8)
+def field_text(field):
+    head,_,tail=field.partition(b'\0')
+    if tail.strip(b'\0'):raise Refusal('tar_text_encoding')
+    return head.decode('utf-8')
+
 class Transaction:
     def __init__(self,supply,vendor):
-        self.supply=supply;self.vendor=vendor;self.expanded=0;self.staged=0;self.members=0;self.started=time.monotonic();self.processes=[]
+        self.supply=supply;self.vendor=vendor;self.expanded=0;self.staged=0;self.members=0;self.decompressed=0;self.declared=0;self.started=time.monotonic();self.processes=[]
     def deadline(self):
         if time.monotonic()-self.started>180:raise Refusal('acquisition_deadline')
-    def unpack(self,archive,dest,prefix='',selected=None):
-        files={};seen=set()
-        for member in archive:
-            self.deadline()
-            if self.members>=self.supply['maxArchiveMembers']:raise Refusal('archive_member_bound')
-            self.members+=1
-            name=member.name
-            if prefix:
-                if name.rstrip('/')==prefix.rstrip('/') and member.isdir():continue
-                if not name.startswith(prefix):raise Refusal('archive_prefix')
-                name=name[len(prefix):]
-            while name.startswith('./'):name=name[2:]
-            if not name or name=='.':continue
-            relative=pathlib.PurePosixPath(name)
-            if len(name.encode())>512 or relative.is_absolute() or '..' in relative.parts:raise Refusal('archive_traversal_or_path_bound')
-            if selected is not None and str(relative) not in selected:continue
-            if member.issym() or member.islnk() or member.sparse or not (member.isfile() or member.isdir()):raise Refusal('archive_link_sparse_or_special_requires_review')
-            path=dest.joinpath(*relative.parts)
-            if self.vendor.resolve() not in path.resolve().parents:raise Refusal('archive_destination')
-            if member.isdir():path.mkdir(parents=True,exist_ok=True);continue
-            if str(relative) in seen or path.exists():raise Refusal('archive_duplicate_file')
-            seen.add(str(relative))
-            # Reserve declared bytes BEFORE opening/writing any member, including .deb control/data.
-            if member.size<0 or member.size>self.supply['maxExtractedBytes']-self.expanded:raise Refusal('extraction_bound')
-            self.expanded+=member.size
-            path.parent.mkdir(parents=True,exist_ok=True);digest=hashlib.sha256();left=member.size
-            with archive.extractfile(member) as source,open(path,'xb') as target:
-                while left:
-                    self.deadline();chunk=source.read(min(65536,left))
-                    if not chunk:raise Refusal('archive_short_member')
-                    target.write(chunk);digest.update(chunk);left-=len(chunk)
-            path.chmod(0o755 if member.mode&0o111 else 0o644)
-            files[str(path.relative_to(self.vendor))]=digest.hexdigest()
+    def unpack(self,archive_path,compression,dest,prefix='',selected=None):
+        files={};seen=set();stream=RawTarStream(archive_path,compression,self)
+        try:
+            while True:
+                # Header is exactly512bytes. Unsupported metadata refuses before payload is read.
+                header=stream.read(512)
+                if header==bytes(512):
+                    if stream.read(512)!=bytes(512):raise Refusal('tar_end_marker')
+                    while True:
+                        tail=stream.read(512,eof_ok=True)
+                        if not tail:break
+                        if tail!=bytes(512):raise Refusal('tar_nonzero_trailing_data')
+                    break
+                if self.members>=self.supply['maxArchiveMembers']:raise Refusal('archive_member_bound')
+                self.members+=1
+                expected=octal(header[148:156])
+                if sum(header[:148])+8*32+sum(header[156:])!=expected:raise Refusal('tar_header_checksum')
+                kind=header[156:157]
+                if kind not in (b'0',b'\0',b'5'):raise Refusal('tar_extended_link_sparse_or_special_not_reviewed')
+                if header[257:263]!=b'ustar\0' or header[263:265]!=b'00':raise Refusal('tar_format_not_reviewed')
+                name=field_text(header[:100]);base=field_text(header[345:500])
+                if base:name=base+'/'+name
+                size=octal(header[124:136]);mode=octal(header[100:108])
+                if kind==b'5' and size:raise Refusal('tar_directory_payload')
+                if size>self.supply['maxDecompressedBytes']-self.declared:raise Refusal('declared_payload_bound')
+                self.declared+=size
+                while name.startswith('./'):name=name[2:]
+                full=pathlib.PurePosixPath(name)
+                if len(name.encode())>512 or full.is_absolute() or '..' in full.parts:raise Refusal('archive_traversal_or_path_bound')
+                if name in seen:raise Refusal('archive_duplicate_member')
+                seen.add(name)
+                relative=name
+                if prefix:
+                    if name.rstrip('/')==prefix.rstrip('/') and kind==b'5':relative=''
+                    elif not name.startswith(prefix):raise Refusal('archive_prefix')
+                    else:relative=name[len(prefix):]
+                chosen=bool(relative and relative!='.' and (selected is None or relative in selected))
+                path=dest.joinpath(*pathlib.PurePosixPath(relative).parts)
+                if chosen and self.vendor.resolve() not in path.resolve().parents:raise Refusal('archive_destination')
+                output=None;digest=hashlib.sha256()
+                if chosen and kind==b'5':path.mkdir(parents=True,exist_ok=True)
+                elif chosen:
+                    if path.exists():raise Refusal('archive_duplicate_file')
+                    if size>self.supply['maxExtractedBytes']-self.expanded:raise Refusal('extraction_bound')
+                    self.expanded+=size;path.parent.mkdir(parents=True,exist_ok=True);output=open(path,'xb')
+                try:
+                    left=size
+                    while left:
+                        chunk=stream.read(min(65536,left));left-=len(chunk)
+                        if output:output.write(chunk);digest.update(chunk)
+                    padding=(-size)%512
+                    if padding and stream.read(padding)!=bytes(padding):raise Refusal('tar_padding_not_zero')
+                finally:
+                    if output:output.close()
+                if chosen and kind!=b'5':
+                    path.chmod(0o755 if mode&0o111 else 0o644);files[str(path.relative_to(self.vendor))]=digest.hexdigest()
+        finally:stream.close()
         if selected and len(files)!=len(selected):raise Refusal('selected_archive_file_missing')
         return files
     def deb_tar(self,dpkg,target,kind,owner):
@@ -107,13 +177,13 @@ def main():
             dest.mkdir(parents=True,exist_ok=True)
             control_files={}
             if item['kind']=='tar':
-                with tarfile.open(target) as archive:files=transaction.unpack(archive,dest,item['prefix'],{'bin/node'} if item['id']=='node' else None)
+                files=transaction.unpack(target,item['compression'],dest,item['prefix'],{'bin/node'} if item['id']=='node' else None)
             elif item['kind']=='deb':
                 control=vendor/('control-'+item['id']);control.mkdir()
                 # dpkg-deb only emits tar streams; it never extracts files or executes control scripts.
                 for kind,directory in [('ctrl',control),('fsys',dest)]:
                     spool=transaction.deb_tar(admission['executables']['dpkgDeb']['path'],target,kind,owner)
-                    with tarfile.open(spool,mode='r:') as archive:extracted=transaction.unpack(archive,directory)
+                    extracted=transaction.unpack(spool,'raw',directory)
                     if kind=='ctrl':control_files=extracted
                     else:files=extracted
                     spool.unlink()
@@ -127,10 +197,10 @@ def main():
             records.append({'id':item['id'],'version':item['version'],'at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'bytes':count,'digest':digest.hexdigest(),'archive':str(target),'files':files,'controlFiles':control_files})
             save('acquisition.json',records)
     finally:
-        save('acquisition-bounds.json',{'downloadBytes':total,'reservedExtractedBytes':transaction.expanded,'cumulativeDebTarBytes':transaction.staged,'archiveMembers':transaction.members,'completeArtifacts':len(records),'plannedArtifacts':len(supply['artifacts']),'noMaintainerScriptsExecuted':True})
+        save('acquisition-bounds.json',{'downloadBytes':total,'reservedExtractedBytes':transaction.expanded,'cumulativeDebTarBytes':transaction.staged,'decompressedBytesIncludingSkippedHeadersAndPadding':transaction.decompressed,'declaredPayloadBytesIncludingSkipped':transaction.declared,'archiveMembers':transaction.members,'completeArtifacts':len(records),'plannedArtifacts':len(supply['artifacts']),'noMaintainerScriptsExecuted':True})
 if __name__=='__main__':
     try:main()
-    except (OSError,ValueError,KeyError,RuntimeError,tarfile.TarError,subprocess.SubprocessError) as error:
+    except (OSError,ValueError,KeyError,RuntimeError,lzma.LZMAError,zlib.error,subprocess.SubprocessError) as error:
         row={'type':'prerequisite_refusal','reason':str(error) if isinstance(error,Refusal) else type(error).__name__}
         if OUT.is_dir():save('acquisition-refusal.json',row)
         print(json.dumps(row));raise SystemExit(97)

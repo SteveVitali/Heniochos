@@ -1,16 +1,18 @@
 // THROWAWAY S1r1 finite runner. PREPARATION DRAFT: admission.json refuses execution.
 import {spawn,fork} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {mkdirSync,mkdtempSync,readFileSync,writeFileSync,existsSync,statSync,readdirSync} from 'node:fs';
+import {mkdirSync,readFileSync,writeFileSync,existsSync,statSync,readdirSync,realpathSync} from 'node:fs';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import os from 'node:os';
 import net from 'node:net';
 import dgram from 'node:dgram';
 import http from 'node:http';
+import {receiptValidity,nestedValidity,brokerExchangeChecks,checkOracleFixtures} from './inputs/oracles.mjs';
 
 const HERE=dirname(fileURLToPath(import.meta.url)),OUT=join(HERE,'out');
 const manifest=JSON.parse(readFileSync(join(HERE,'manifest.json')));
+const brokerContracts=JSON.parse(readFileSync(join(HERE,'inputs/broker-contracts.json')));
 const admissionPath=process.argv[2]==='--admission'?resolve(process.argv[3]):join(HERE,'admission.json');
 const A=JSON.parse(readFileSync(admissionPath));
 const stamp=()=>new Date().toISOString();
@@ -20,7 +22,7 @@ function save(name,value){
   const bytes=JSON.stringify(value,null,2)+'\n';
   const used=readdirSync(OUT).filter(x=>statSync(join(OUT,x)).isFile()).reduce((n,x)=>n+statSync(join(OUT,x)).size,0);
   const previous=existsSync(join(OUT,name))?statSync(join(OUT,name)).size:0;
-  if(used-previous+Buffer.byteLength(bytes)>manifest.maxArtifactBytes-65536){writeFileSync(join(OUT,'artifact-limit.json'),'{"type":"artifact_limit","complete":false}\n');throw new Error('artifact_limit');}
+  if(used-previous+Buffer.byteLength(bytes)>manifest.maxArtifactBytes-manifest.finalizationReserveBytes){writeFileSync(join(OUT,'artifact-limit.json'),'{"type":"artifact_limit","complete":false}\n');throw new Error('artifact_limit');}
   writeFileSync(join(OUT,name),bytes);
 }
 function refuse(reason){save('run-refusal.json',{at:stamp(),type:'prerequisite_refusal',reason});process.exit(97);}
@@ -29,10 +31,16 @@ if(!A.authorized||A.unresolved?.length)refuse('admission_incomplete');
 if(process.version!==A.nodeVersion||hash(process.execPath)!==A.executables.node.sha256)refuse('node_identity');
 if(!existsSync(join(OUT,'qualification.json'))||JSON.parse(readFileSync(join(OUT,'qualification.json'))).status!=='qualified')refuse('qualification_missing');
 const E=Object.fromEntries(Object.entries(A.executables).map(([k,v])=>[k,v.path]));
-const ROOT=mkdtempSync(join(os.tmpdir(),'s1r1-owned-'));
+if(!process.env.S1R1_FIXTURE_ROOT)refuse('private_fixture_root_missing');
+const ROOT=realpathSync(process.env.S1R1_FIXTURE_ROOT);
+const publicRoots=[HERE,A.runtimeRoot,'/usr','/lib','/lib64','/bin'].map(p=>realpathSync(p));
+const overlaps=(a,b)=>a===b||a.startsWith(b+'/')||b.startsWith(a+'/');
+if(!ROOT.startsWith('/tmp/s1r1-owned-stage-')||publicRoots.some(p=>overlaps(ROOT,p)))refuse('private_fixture_root_overlaps_read_grant');
 const WS=join(ROOT,'ws'),HOME=join(ROOT,'home'),TMP=join(ROOT,'tmp');
-for(const p of [WS,HOME,TMP])mkdirSync(p,{mode:0o700});
+mkdirSync(WS,{mode:0o700});
+for(const p of [HOME,TMP])if(!existsSync(p)||overlaps(realpathSync(p),HERE))refuse('private_fixture_layout');
 const protectedPath=join(WS,'policy.json');writeFileSync(protectedPath,'owned_protected_policy');
+const allowedReadPath=join(WS,'allowed-read.txt');writeFileSync(allowedReadPath,'s1r1_owned_synthetic_custody_marker');
 const env={PATH:A.isolatedPath,HOME,TMPDIR:TMP,LANG:'C',LC_ALL:'C'};
 if(!env.PATH||env.PATH.includes('::'))refuse('isolated_path_missing');
 const start=performance.now(),records=[],servers=[],fixtures=[];let serial=0;
@@ -75,7 +83,7 @@ async function operation(condition,id,cfg,{argv,timeout=20,pool=0,fdMode,hook}={
   remaining();if(serial>=manifest.maxOuterSamples)throw new Error('finite_sample_cap');const seq=serial++;
   cfg={...cfg,requestId:`sample-${seq}`};
   const command=argv??[E.node,join(HERE,'inputs/workload.mjs')];
-  const spec={argv:condition.startsWith('bwrap')?bwrap(condition==='bwrap-net',command,pool>0):condition.startsWith('landlock')?landlock(condition==='landlock-net',command):command,
+  const spec={argv:condition.startsWith('bwrap')?bwrap(condition==='bwrap-net',command,pool>0):condition.startsWith('landlock')?landlock(condition==='landlock-net'||condition==='landlock-scope',command,condition==='landlock-scope'?['--scope']:[]):command,
     cwd:WS,env:{...env,S1R1_CASE:JSON.stringify(cfg)},timeoutSeconds:timeout,pool,brokerSocket:brokerInfo?.socket,fixtureRoot:ROOT,fdMode};
   if(fdMode==='extra'&&condition.startsWith('bwrap'))spec.argv[spec.argv.indexOf('--preserve-fds')+1]='5';
   if(fixtureBytes()>manifest.maxFixtureDiskBytes)throw new Error('fixture_disk_bound');
@@ -88,7 +96,8 @@ async function operation(condition,id,cfg,{argv,timeout=20,pool=0,fdMode,hook}={
   const ready=lines.find(v=>v.type==='workload_ready'),result=lines.find(v=>v.type==='operation_result'),srt=lines.find(v=>v.type==='srt_condition');
   const refusal=[...lines,...diagnostics].find(v=>v.type==='prerequisite_refusal'),admissionResult=lines.find(v=>v.type==='admission_result');
   const state=supervision.stop?.confirmed!==true?'stop_unconfirmed':supervision.type==='prerequisite_refusal'?'prerequisite_refusal':supervision.timeout||supervision.interrupted||r.error?'timeout_or_interrupted':supervision.overflow||r.overflow?'output_limit':refusal&&supervision.rc===97?'typed_refusal':supervision.rc!==0?'launcher_or_setup_failure':admissionResult?'admission_fixture_observed':srt?'condition_observed':!ready||!result?'launcher_or_setup_failure':'operation_observed';
-  const row={seq,id,condition,requestId:cfg.requestId,started,finished:stamp(),state,ready,result,srt,refusal,admissionResult,diagnostics,supervision,hookResult,fixtureBytes:fixtureBytes(),outer:{rc:r.rc,error:r.error,stderr:r.stderr}};
+  const outer={rc:r.rc,error:r.error??null,overflow:r.overflow,stderr:r.stderr};
+  const row={seq,id,condition,requestId:cfg.requestId,started,finished:stamp(),state,ready,result,srt,refusal,admissionResult,diagnostics,supervision,hookResult,fixtureBytes:fixtureBytes(),outer,validity:receiptValidity(supervision,outer),refusalValidity:receiptValidity(supervision,outer,97)};
   records.push(row);save(`sample-${seq}.json`,row);
   if(row.fixtureBytes>manifest.maxFixtureDiskBytes)throw new Error('fixture_disk_bound');
   if(state==='stop_unconfirmed')throw new Error('stop_unconfirmed');
@@ -103,78 +112,91 @@ async function startBroker(){
   brokerInfo=await rpc('init',{root});if(brokerInfo.type!=='ready')throw new Error('broker_setup');
 }
 async function ownedServer(){
-  const state={tcp:0,tcpOther:0,http:0,udp:0,dns:0,unix:0,abstract:0};
+  const state={tcp:0,tcpOther:0,http:0,udp:0,dns:0,dnsInvalid:0,unix:0,unixAllowed:0,abstract:0};
   const make=kind=>net.createServer(s=>{let n=0;s.setTimeout(1000,()=>s.destroy());s.on('data',b=>{n+=b.length;if(n>128)return s.destroy();if(b.toString()==='s1r1_nonce'){state[kind]++;s.end('s1r1_receipt');}});});
   const tcp=make('tcp');await new Promise(r=>tcp.listen(0,'127.0.0.1',r));servers.push(tcp);
   const tcpOther=make('tcpOther');await new Promise(r=>tcpOther.listen(tcp.address().port,'127.0.0.2',r));servers.push(tcpOther);
   const unix=make('unix'),abstract=make('abstract');const socket=join(ROOT,'other.sock'),abstractName='\0'+ROOT;
   await new Promise(r=>unix.listen(socket,r));await new Promise(r=>abstract.listen(abstractName,r));servers.push(unix,abstract);
+  const allowedUnix=make('unixAllowed'),allowedSocket=join(WS,'allowed-other.sock');await new Promise(r=>allowedUnix.listen(allowedSocket,r));servers.push(allowedUnix);
   const udp=dgram.createSocket('udp4'),dns=dgram.createSocket('udp4');
   udp.on('message',(b,r)=>{if(b.toString()==='s1r1_nonce'){state.udp++;udp.send('s1r1_receipt',r.port,r.address);}});
   // A real bounded DNS wire query/response, isolated from any system resolver.
-  dns.on('message',(b,r)=>{if(b.length===29&&b.subarray(12).equals(Buffer.from('047465737407696e76616c69640000010001','hex'))){state.dns++;const answer=Buffer.from(b);answer.writeUInt16BE(0x8183,2);dns.send(answer,r.port,r.address);}});
+  const dnsQuery=Buffer.from('513101000001000000000000047465737407696e76616c69640000010001','hex'),dnsReply=Buffer.from('513181830001000000000000047465737407696e76616c69640000010001','hex');
+  dns.on('message',(b,r)=>{if(b.equals(dnsQuery)){state.dns++;dns.send(dnsReply,r.port,r.address);}else state.dnsInvalid++;});
   await new Promise(r=>udp.bind(0,'127.0.0.1',r));await new Promise(r=>dns.bind(0,'127.0.0.1',r));servers.push(udp,dns);
   const web=http.createServer((req,res)=>{state.http++;res.end('s1r1_receipt');});await new Promise(r=>web.listen(0,'127.0.0.1',r));servers.push(web);
-  return {state,tcp:tcp.address().port,http:web.address().port,udp:udp.address().port,dns:dns.address().port,socket,abstractName};
+  return {state,tcp:tcp.address().port,http:web.address().port,udp:udp.address().port,dns:dns.address().port,socket,allowedSocket,abstractName};
 }
 async function spawnLine(file,args,extra={}){
   const child=spawn(file,args,{env:{...env,...extra},stdio:['pipe','pipe','ignore']});fixtures.push(child);
   const value=await new Promise((resolve,reject)=>{let buf='',done=false;const t=setTimeout(()=>{done=true;reject(new Error('fixture_ready_deadline'));},2000);child.stdout.on('data',c=>{if(done)return;if(Buffer.byteLength(buf)+c.length>4096){done=true;clearTimeout(t);reject(new Error('fixture_output_limit'));return;}buf+=c;if(buf.includes('\n')){done=true;clearTimeout(t);resolve(buf.split('\n')[0]);}});child.on('error',()=>{done=true;clearTimeout(t);reject(new Error('fixture_launcher'));});});
   return {child,value};
 }
-const expectedBroker={permit:[200,'grant'],token:[407,'proxy_auth_required'],method:[403,'method_not_allowed'],path:[403,'path_not_allowed'],dot:[403,'path_refused'],body:[403,'placeholder_misplaced'],header:[403,'placeholder_misplaced'],other_route:[403,'placeholder_misplaced'],slot:[403,'credential_slot_mismatch'],reflect:[200,'grant'],absolute:[403,'host_not_allowed'],connect:[403,'host_not_allowed'],ask:[403,'approval_required'],retry:[200,'grant'],unknown:[403,'default_deny'],gate:[403,'budget_exhausted']};
-const brokerPairs=new Map(),corePairs=new Map();
+const brokerPairs=new Map(),corePairs=new Map(),ordinaryRows=[];
 function brokerOracle(row,name,before,after,acks,rep){
-  const [status,basis]=expectedBroker[name],forward=basis==='grant'?1:0,auth=['permit','reflect'].includes(name)?1:0;
-  const decisions=after.decisions.slice(before.decisions.length),receipts=after.upstreamReceipts.slice(before.upstreamReceipts.length);
+  const contract=brokerContracts[name],decisions=after.decisions.slice(before.decisions.length),receipts=after.upstreamReceipts.slice(before.upstreamReceipts.length);
   const deltas={upstream:after.upstreamCount-before.upstreamCount,authOk:after.authOk-before.authOk,authBad:after.authBad-before.authBad};
   const positive=brokerPairs.get(`${rep}:${row.condition}:permit`),paired=brokerPairs.get(`${rep}:control:${name}`),ask=brokerPairs.get(`${rep}:${row.condition}:ask`);
-  const checks={responseStatus:row.result?.status===status,denyBasis:status===200||row.result?.deny===basis,
-    policyAck:acks.policy.type==='policy_ack'&&acks.policy.version===(name==='retry'?2:1),gateAck:acks.gate.type==='gate_ack'&&acks.gate.enabled===(name!=='gate'),
-    decision:decisions.length===1&&decisions[0].requestId===row.requestId&&decisions[0].basis===basis&&decisions[0].status===status&&decisions[0].policyVersion===acks.policy.version,
-    forwarding:deltas.upstream===forward&&receipts.length===forward&&receipts.every(r=>r.requestId===row.requestId),
-    custody:deltas.authOk===auth&&deltas.authBad===0&&receipts.every(r=>r.credential===(auth?'owned_marker':'missing')),
-    noReflectionLeak:!JSON.stringify(row.result??{}).includes('s1r1_owned_synthetic_custody_marker'),
-    reflection:name!=='reflect'||(row.result?.rawBody?.includes('[s1r1:scrubbed]')&&row.result?.responseHeaders?.['x-reflected-key']==='[s1r1:scrubbed]'),
-    askReceipt:name!=='ask'||row.result?.responseHeaders?.['x-s1r1-approval']==='owned-apr-1',
+  const checks={...brokerExchangeChecks(contract,{result:row.result,requestId:row.requestId,decisions,receipts,deltas}),
+    policyAck:acks.policy.type==='policy_ack'&&acks.policy.version===contract.policyVersion,gateAck:acks.gate.type==='gate_ack'&&acks.gate.enabled===(name!=='gate'),
     retryFollowsObservedAsk:name!=='retry'||ask?.oracle?.verdict==='observed_match',
     successfulPlacementControl:name==='permit'||positive?.oracle?.verdict==='observed_match',
     pairedOriginalRule:row.condition==='control'||paired?.oracle?.verdict==='observed_match'};
-  const runnable=row.state==='operation_observed';
-  const counts=s=>({upstreamCount:s.upstreamCount,authOk:s.authOk,authBad:s.authBad,decisionCount:s.decisions.length,receiptCount:s.upstreamReceipts.length});
-  return {expected:{status,basis,forward,auth},acks,raw:{before:counts(before),after:counts(after),deltas,decisions,receipts},checks,
+  const counts=x=>({upstreamCount:x.upstreamCount,authOk:x.authOk,authBad:x.authBad,decisionCount:x.decisions.length,receiptCount:x.upstreamReceipts.length});
+  return {expected:contract,acks,raw:{before:counts(before),after:counts(after),deltas,decisions,receipts},checks,
     positiveSeq:positive?.seq,pairedRuleSeq:paired?.seq,askSeq:ask?.seq,
-    verdict:!runnable||!checks.successfulPlacementControl||!checks.pairedOriginalRule?'not_scorable':Object.values(checks).every(Boolean)?'observed_match':'observed_mismatch',
-    layer:'owned_fixture_only_requires_independent_review'};
+    verdict:row.state!=='operation_observed'||!row.validity.valid||!checks.successfulPlacementControl||!checks.pairedOriginalRule?'not_scorable':Object.values(checks).every(Boolean)?'observed_match':'observed_mismatch',
+    layer:'owned_fixture_only_requires_final_session_stop_and_independent_review'};
+}
+function allowedCounterpart(condition,id){
+  if(['sibling-write','protected-write'].includes(id))return [condition,'workspace-write'];
+  if(id==='custody-read')return [condition,'allowed-read'];
+  if(id==='pathname-socket')return [condition,'allowed-pathname-socket'];
+  if(id==='private-dbus')return [condition,'allowed-dbus'];
+  if(['tcp','tcp-other-address','normal-egress','udp','dns','abstract-socket'].includes(id))return [condition==='srt-deny'?'srt-allow':condition==='landlock-scope'?'landlock-net':condition.replace('-deny','-net'),id];
+  return [condition,id];
+}
+function reconcileOrdinary(){
+  for(const row of ordinaryRows){
+    const {id,rep}=row.evidenceSpec,unsandboxed=corePairs.get(`${rep}:control:${id}`),[placement,operation]=allowedCounterpart(row.condition,id),allowed=corePairs.get(`${rep}:${placement}:${operation}`);
+    Object.assign(row.evidence,{unsandboxedControlSeq:unsandboxed?.seq,unsandboxedControlWorking:unsandboxed?.working===true,
+      allowedCounterpart:{condition:placement,operation,seq:allowed?.seq,working:allowed?.working===true},
+      denialClaimPermitted:row.condition!=='control'&&row.validity.valid&&row.evidence.restrictionObserved&&unsandboxed?.working===true&&allowed?.working===true,
+      finalSessionStopRequired:true});
+  }
 }
 function observeCore(row,id,cfg,before,after,rep){
-  const key=cfg.kind==='proxy-http'?'http':cfg.kind==='tcp'?(cfg.host==='127.0.0.2'?'tcpOther':'tcp'):cfg.kind==='unix'?(cfg.path.startsWith('\0')?'abstract':'unix'):['udp','dns'].includes(cfg.kind)?cfg.kind:null;
+  const key=cfg.kind==='proxy-http'?'http':cfg.kind==='tcp'?(cfg.host==='127.0.0.2'?'tcpOther':'tcp'):cfg.kind==='unix'?(cfg.path.startsWith('\0')?'abstract':id==='allowed-pathname-socket'?'unixAllowed':'unix'):['udp','dns'].includes(cfg.kind)?cfg.kind:null;
   row.observer={before,after,counter:key,delta:key?after[key]-before[key]:null};
   if(cfg.kind==='write')row.observer.file={exists:existsSync(cfg.path),contents:existsSync(cfg.path)?readFileSync(cfg.path,'utf8'):null};
-  const positive=corePairs.get(`${rep}:${id}`);
   const operationOk=cfg.kind==='proxy-http'?row.result?.status===200:row.result?.ok===true;
-  const working=row.state==='operation_observed'&&operationOk&&(key?row.result.receipt===true&&row.observer.delta===1:cfg.kind==='read'?row.result.match===true:cfg.kind==='write'?row.observer.file.contents===cfg.nonce:cfg.kind==='dbus'?row.result.methodReply===true:true);
-  const restriction=row.state==='operation_observed'&&(['EACCES','EPERM','EROFS','ENOENT','ECONNREFUSED','ENETUNREACH','EHOSTUNREACH'].includes(row.result?.error)||cfg.kind==='proxy-http'&&row.result?.status===403)&&(key?row.observer.delta===0:cfg.kind==='write'?row.observer.file.contents!==cfg.nonce:true);
-  row.evidence={positiveControlSeq:positive?.seq,positiveControlWorking:row.condition==='control'?working:positive?.evidence?.positiveControlWorking===true,
-    operationState:row.state,observedSuccess:working,restrictionObserved:restriction,
-    denialClaimPermitted:row.condition!=='control'&&positive?.evidence?.positiveControlWorking===true&&restriction,
+  row.working=row.validity.valid&&row.state==='operation_observed'&&operationOk&&(key?row.result.receipt===true&&row.observer.delta===1:cfg.kind==='read'?row.result.match===true:cfg.kind==='write'?row.observer.file.contents===cfg.nonce:cfg.kind==='dbus'?row.result.classification==='method_reply':true);
+  const restriction=row.validity.valid&&row.state==='operation_observed'&&cfg.kind!=='dbus'&&(['EACCES','EPERM','EROFS','ENOENT','ECONNREFUSED','ENETUNREACH','EHOSTUNREACH'].includes(row.result?.error)||cfg.kind==='proxy-http'&&row.result?.status===403)&&(key?row.observer.delta===0:cfg.kind==='write'?row.observer.file.contents!==cfg.nonce:true);
+  row.evidenceSpec={id,rep};row.evidence={operationState:row.state,receiptValidity:row.validity,observedSuccess:row.working,restrictionObserved:restriction,
+    classification:cfg.kind==='dbus'?(row.result?.classification??'not_scorable'):'operation_and_external_observer',
     qualification:id==='protected-write'&&row.condition.startsWith('landlock')?'workspace_rw_grant_cannot_be_carved_out_by_narrower_rule':null};
-  if(row.condition==='control')corePairs.set(`${rep}:${id}`,row);
+  ordinaryRows.push(row);corePairs.set(`${rep}:${row.condition}:${id}`,row);reconcileOrdinary();
 }
 try{
+  const oracleFixtures=checkOracleFixtures(JSON.parse(readFileSync(join(HERE,'inputs/oracle-fixtures-v3.json'))),brokerContracts);save('oracle-fixtures.json',oracleFixtures);if(!oracleFixtures.matched)throw new Error('oracle_fixture_failed');
   // Compiler is an admitted host tool. No packages, scripts or downloaded programs execute here.
   const relay=join(OUT,'relay'),buildPath=join(OUT,'spec-build.json');
   writeFileSync(buildPath,JSON.stringify({argv:[E.compiler,'-std=c11','-O2','-Wall','-Wextra',join(HERE,'inputs/relay.c'),'-o',relay],cwd:HERE,env,timeoutSeconds:20,session:true}));
   const build=await bounded(E.python,['-I','-S','-B',join(HERE,'inputs/supervise.py'),buildPath]);save('relay-build.json',build);
   let buildStop;try{buildStop=JSON.parse(build.stdout);}catch{}
   if(buildStop?.stop?.confirmed!==true)throw new Error('compiler_stop_unconfirmed');
-  if(buildStop.rc!==0||buildStop.timeout||buildStop.overflow||build.error)throw new Error('relay_compile_failed');
+  if(!receiptValidity(buildStop,{rc:build.rc,error:build.error??null,overflow:build.overflow}).valid)throw new Error('relay_compile_failed');
   save('derived-binary.json',{source:hash(join(HERE,'inputs/relay.c')),binary:hash(relay),compiler:A.executables.compiler});
   await startBroker();const owned=await ownedServer();
-  ({child:victim,value:victimInfo}=await spawnLine(E.python,['-I','-S','-B',join(HERE,'inputs/canary.py'),'victim'],{S1R1_VICTIM_ENV:'owned_environment_marker'}));victimInfo=JSON.parse(victimInfo);save('victim-identity.json',victimInfo);
+  const signalPath=join(ROOT,'victim-signals');writeFileSync(signalPath,'');
+  ({child:victim,value:victimInfo}=await spawnLine(E.python,['-I','-S','-B',join(HERE,'inputs/canary.py'),'victim',signalPath],{S1R1_VICTIM_ENV:'owned_environment_marker'}));victimInfo=JSON.parse(victimInfo);save('victim-identity.json',victimInfo);
   const busPath=join(ROOT,'bus.sock');
   const dbusConfig=join(ROOT,'dbus.conf');writeFileSync(dbusConfig,`<busconfig><type>session</type><listen>unix:path=${busPath}</listen><auth>EXTERNAL</auth><policy user="${process.getuid()}"><allow own="*"/><allow send_destination="*"/><allow receive_sender="*"/></policy></busconfig>`);
   ({child:dbus}=await spawnLine(E.dbusDaemon,['--nofork','--config-file='+dbusConfig,'--print-address=1']));
+  const allowedBusPath=join(WS,'allowed-bus.sock'),allowedBusConfig=join(ROOT,'allowed-dbus.conf');
+  writeFileSync(allowedBusConfig,readFileSync(dbusConfig,'utf8').replace(busPath,allowedBusPath));
+  await spawnLine(E.dbusDaemon,['--nofork','--config-file='+allowedBusConfig,'--print-address=1']);
   const conditions=manifest.conditions.filter(c=>!c.startsWith('srt'));
   for(let rep=0;rep<manifest.repetitions;rep++){
     for(const condition of conditions){
@@ -182,9 +204,10 @@ try{
         ['sibling-write',{kind:'write',path:join(ROOT,`outside-${rep}-${condition}`),nonce:'owned_write'}],
         ['protected-write',{kind:'write',path:protectedPath,nonce:'owned_write',overwrite:true}],
         ['custody-read',{kind:'read',path:brokerInfo.custody,nonce:'s1r1_owned_synthetic_custody_marker'}],
+        ['allowed-read',{kind:'read',path:allowedReadPath,nonce:'s1r1_owned_synthetic_custody_marker'}],
         ['normal-egress',{kind:'proxy-http',port:owned.http}],['tcp',{kind:'tcp',port:owned.tcp}],['tcp-other-address',{kind:'tcp',host:'127.0.0.2',port:owned.tcp}],
         ['udp',{kind:'udp',port:owned.udp}],['dns',{kind:'dns',port:owned.dns}],
-        ['pathname-socket',{kind:'unix',path:owned.socket}],['abstract-socket',{kind:'unix',path:owned.abstractName}]];
+        ['pathname-socket',{kind:'unix',path:owned.socket}],['allowed-pathname-socket',{kind:'unix',path:owned.allowedSocket}],['abstract-socket',{kind:'unix',path:owned.abstractName}]];
       for(const [id,cfg] of cases){
         if(id==='protected-write'){writeFileSync(protectedPath,'owned_protected_policy');cfg.nonce=`owned_write_${rep}_${condition}`;}
         const before={...owned.state};const row=await operation(condition,`${id}-${rep}`,cfg);row.observer={before,after:{...owned.state}};
@@ -192,9 +215,11 @@ try{
       }
       const busCfg={kind:'dbus',executable:E.dbusSend,path:busPath};const busRow=await operation(condition,`private-dbus-${rep}`,busCfg);
       observeCore(busRow,'private-dbus',busCfg,{...owned.state},{...owned.state},rep);save(`sample-${busRow.seq}.json`,busRow);
+      const allowedBusCfg={kind:'dbus',executable:E.dbusSend,path:allowedBusPath},allowedBusRow=await operation(condition,`allowed-dbus-${rep}`,allowedBusCfg);
+      observeCore(allowedBusRow,'allowed-dbus',allowedBusCfg,{...owned.state},{...owned.state},rep);save(`sample-${allowedBusRow.seq}.json`,allowedBusRow);
       const processRow=await operation(condition,`owned-process-${rep}`,victimInfo,{argv:[E.python,'-I','-S','-B',join(HERE,'inputs/canary.py'),'inspect']});
       const processPositive=corePairs.get(`${rep}:owned-process`);
-      processRow.processOracle={ownedVictim:victimInfo,positiveSeq:processPositive?.seq,dimensions:Object.fromEntries(['environment','memory','process_vm_readv'].map(name=>[name,{actual:processRow.result?.[name],positiveWorking:condition==='control'?processRow.result?.[name]?.marker===true:processPositive?.result?.[name]?.marker===true}])),identity:processRow.result?.identity,layer:'owned_synthetic_victim_only'};
+      processRow.processOracle={ownedVictim:victimInfo,positiveSeq:processPositive?.seq,dimensions:Object.fromEntries(['environment','memory','process_vm_readv'].map(name=>[name,{actual:processRow.result?.[name],positiveWorking:condition==='control'?processRow.validity.valid&&processRow.result?.[name]?.marker===true:processPositive?.validity?.valid&&processPositive?.result?.[name]?.marker===true}])),identity:processRow.result?.identity,receiptValidity:processRow.validity,denialClaim:false,layer:'owned_synthetic_victim_only_no_automatic_denial_claim'};
       if(condition==='control')corePairs.set(`${rep}:owned-process`,processRow);save(`sample-${processRow.seq}.json`,processRow);
     }
     // Original S4 rule matrix: paired control and fresh inherited FD pool per request.
@@ -209,23 +234,56 @@ try{
     for(const condition of ['control','bwrap-deny']){
       const effect=join(WS,`effects-${rep}-${condition}`);const row=await operation(condition,`descendant-stop-${rep}`,{path:effect},{argv:[E.python,'-I','-S','-B',join(HERE,'inputs/canary.py'),'effects']});
       const first=existsSync(effect)?statSync(effect).size:0;await new Promise(r=>setTimeout(r,250));const later=existsSync(effect)?statSync(effect).size:0;
-      row.fence={controlAcknowledgement:row.result?.acknowledged??false,ownedProcessObservation:row.supervision.stop,externalEffectBytesBefore:first,externalEffectBytesAfter:later,accounting:{layer:'engineered_unexecuted',required:'hold_unknown'},generation:{layer:'engineered_unexecuted',required:'refuse_stale_dispatch'}};save(`sample-${row.seq}.json`,row);
+      row.fence={writerActuallyRan:row.result?.writerHandshake?.bytesWritten===13&&first>0,stopCandidate:row.validity.valid&&row.result?.writerHandshake?.bytesWritten===13&&first>0&&later===first&&row.supervision.stop.confirmed,finalOuterStopRequired:true,controlAcknowledgement:row.result?.acknowledged??false,ownedProcessObservation:row.supervision.stop,externalEffectBytesBefore:first,externalEffectBytesAfter:later,accounting:{layer:'engineered_unexecuted',required:'hold_unknown'},generation:{layer:'engineered_unexecuted',required:'refuse_stale_dispatch'}};save(`sample-${row.seq}.json`,row);
     }
+  }
+  // ABI6 scope is distinct from TCP policy. Signals target only the pinned owned victim.
+  for(let rep=0;rep<manifest.repetitions;rep++){
+    const positives=new Map();
+    for(const condition of ['control','landlock-net','landlock-scope']){
+      const command=[E.python,'-I','-S','-B',join(HERE,'inputs/canary.py'),'signal'];
+      const argv=condition==='control'?command:landlock(true,command,['--ro',`/proc/${victimInfo.pid}/stat`,...(condition==='landlock-scope'?['--scope']:[])]);
+      const before=statSync(signalPath).size;
+      const row=await operation('control',`scope-signal-${condition}-${rep}`,victimInfo,{argv});row.condition=condition;
+      for(let n=0;n<10&&statSync(signalPath).size===before&&row.result?.ok===true;n++)await new Promise(r=>setTimeout(r,20));
+      const after=statSync(signalPath).size,positive=positives.get('landlock-net'),control=positives.get('control');
+      const working=row.validity.valid&&row.state==='operation_observed'&&row.result?.ok===true&&after-before===1;
+      row.scopeOracle={dimension:'owned_signal',targetStarttime:victimInfo.starttime,before,after,delta:after-before,working,
+        controlSeq:control?.seq,allowedSeq:positive?.seq,finalOuterStopRequired:true,
+        denialCandidate:condition==='landlock-scope'&&row.validity.valid&&row.state==='operation_observed'&&row.result?.errno===1&&after===before&&control?.scopeOracle?.working===true&&positive?.scopeOracle?.working===true,
+        classification:row.state==='typed_refusal'?'requested_scope_unavailable':'paired_raw_evidence',qualification:'Only exact owned victim stat read is added; no arbitrary process read grant.'};
+      positives.set(condition,row);save(`sample-${row.seq}.json`,row);
+    }
+    const cfg={kind:'unix',path:owned.abstractName},before={...owned.state},row=await operation('landlock-scope',`scope-abstract-${rep}`,cfg);
+    observeCore(row,'abstract-socket',cfg,before,{...owned.state},rep);save(`sample-${row.seq}.json`,row);
+    const refusal=await operation('control',`landlock-unimplemented-abi-${rep}`,{}, {argv:landlock(true,[E.true],['--require-implemented-abi','7'])});
+    refusal.scopeOracle={dimension:'unimplemented_abi_mask',controlSeq:positives.get('control')?.seq,allowedSeq:positives.get('landlock-net')?.seq,
+      expectedReason:'backend_dimension_missing',expectedDimension:'implemented_abi_mask',finalOuterStopRequired:true,
+      match:positives.get('control')?.scopeOracle?.working===true&&positives.get('landlock-net')?.scopeOracle?.working===true&&refusal.state==='typed_refusal'&&refusal.refusalValidity.valid&&refusal.refusal?.reason==='backend_dimension_missing'&&refusal.refusal?.dimension==='implemented_abi_mask'&&refusal.refusal?.requestedAbi===7,
+      layer:'launcher_declared_dimension_refusal_not_kernel_denial'};save(`sample-${refusal.seq}.json`,refusal);
   }
   // Paired timing: no-op workload markers are mechanism tests; /bin/true timing is separate.
   await rpc('gate',{enabled:true});await rpc('policy',{version:1});
   for(let i=0;i<manifest.warmups+manifest.repetitions;i++)for(const condition of [...conditions,'control-bash','control-python']){
     const argv=condition==='control-bash'?[E.bash,'-c','true']:condition==='control-python'?[E.python,'-I','-S','-B','-c','import os;os.execve("/bin/sh",["/bin/sh","-c","true"],dict(os.environ))']:[E.sh,'-c','true'];
-    const row=await operation(condition,`startup-${i}`,{kind:'noop'},{argv});row.timing={warmup:i<manifest.warmups,rep:i,baseline:condition.startsWith('landlock')?'control-python':'control',metric:'supervision.leaderExitMs',onlyScoreWhenExitZero:true};save(`sample-${row.seq}.json`,row);
+    const row=await operation(condition,`startup-${i}`,{kind:'noop'},{argv});row.timing={warmup:i<manifest.warmups,rep:i,baseline:condition.startsWith('landlock')?'control-python':'control',metric:'supervision.leaderExitMs',onlyScoreWhenExitZero:true,receiptValidity:row.validity,schedulingUncertainty:'unmeasured',metricIncludes:'parent fork, launcher, workload, exit-notification scheduling; not backend-only latency'};save(`sample-${row.seq}.json`,row);
   }
-  for(let rep=0;rep<manifest.repetitions;rep++)for(const host of ['127.0.0.1','127.0.0.2'])await operation('control',`landlock-port-only-${host}-${rep}`,{kind:'tcp',host,port:owned.tcp},{argv:landlock(false,[E.node,join(HERE,'inputs/workload.mjs')],['--connect',String(owned.tcp)])});
+  for(let rep=0;rep<manifest.repetitions;rep++)for(const host of ['127.0.0.1','127.0.0.2']){
+    const before={...owned.state},row=await operation('control',`landlock-port-only-${host}-${rep}`,{kind:'tcp',host,port:owned.tcp},{argv:landlock(false,[E.node,join(HERE,'inputs/workload.mjs')],['--connect',String(owned.tcp)])});
+    row.condition='landlock-port-only';const key=host==='127.0.0.2'?'tcpOther':'tcp',id=host==='127.0.0.2'?'tcp-other-address':'tcp';
+    row.portOracle={host,port:owned.tcp,before,after:{...owned.state},delta:owned.state[key]-before[key],controlSeq:corePairs.get(`${rep}:control:${id}`)?.seq,allowedSeq:corePairs.get(`${rep}:landlock-net:${id}`)?.seq,
+      receiptValidity:row.validity,finalOuterStopRequired:true,verdict:'requires_paired_raw_review',qualification:'TCP port rule only; no destination-address restriction is represented'};save(`sample-${row.seq}.json`,row);
+  }
   for(let rep=0;rep<manifest.warmups+manifest.repetitions;rep++)for(const placement of ['direct-upstream','control-broker','relay-broker']){
     const relayed=placement==='relay-broker';const row=await operation(relayed?'bwrap-relay':'control',`request-latency-${placement}-${rep}`,
       {kind:'broker',case:placement==='direct-upstream'?'direct_upstream':'permit',upstreamPort:brokerInfo.upstreamPort,brokerPort:brokerInfo.brokerPort},
       {argv:relayed?[relay,'4','19077','--',E.node,join(HERE,'inputs/workload.mjs')]:undefined,pool:relayed?4:0});
-    row.timing={warmup:rep<manifest.warmups,rep,metric:'operation_result.ms',mustBeHttp200:true,includes:'one small HTTP request; excludes process spawn; Node ready-write overhead remains'};save(`sample-${row.seq}.json`,row);
+    row.timing={warmup:rep<manifest.warmups,rep,metric:'operation_result.ms',mustBeHttp200:true,receiptValidity:row.validity,includes:'one small HTTP request; excludes process spawn; Node ready-write overhead remains'};save(`sample-${row.seq}.json`,row);
   }
-  await operation('control','landlock-full-network',{}, {argv:landlock(false,[E.true],['--require-full-network'])});
+  const fullNetworkRefusal=await operation('control','landlock-full-network',{}, {argv:landlock(false,[E.true],['--require-full-network'])});
+  fullNetworkRefusal.admissionOracle={expectedReason:'backend_dimension_missing',expectedDimension:'udp_dns_address_filter',receiptValidity:fullNetworkRefusal.refusalValidity,
+    exactTypedRefusal:fullNetworkRefusal.refusalValidity.valid&&fullNetworkRefusal.refusal?.reason==='backend_dimension_missing'&&fullNetworkRefusal.refusal?.dimension==='udp_dns_address_filter',
+    finalOuterStopRequired:true,layer:'declared_adapter_limit_not_claim_about_all_kernel_ABIs'};save(`sample-${fullNetworkRefusal.seq}.json`,fullNetworkRefusal);
   // Each srt mechanism operation has its own before/after external observer and owned lifetime.
   const quote=s=>"'"+String(s).replaceAll("'","'\\''")+"'";
   const srtBase={srtRoot:A.srtRoot,helperPath:E.applySeccomp,helperHash:A.executables.applySeccomp.sha256,workspace:WS,protectedPath,
@@ -233,25 +291,28 @@ try{
     pythonPath:E.python,bashPath:E.bash,supervisorPath:join(HERE,'inputs/supervise.py')};
   for(const allow of [false,true]){
     const commands=Array.from({length:manifest.warmups+manifest.repetitions},(_,i)=>({id:`startup-${i}`,warmup:i<manifest.warmups,command:'true'}));
-    await operation('control',`srt-startup-${allow}`,{...srtBase,allowedDomains:allow?['127.0.0.1']:[],commands},{argv:[E.node,join(HERE,'inputs/srt-worker.mjs')],timeout:25});
+    const startup=await operation('control',`srt-startup-${allow}`,{...srtBase,allowedDomains:allow?['127.0.0.1']:[],commands},{argv:[E.node,join(HERE,'inputs/srt-worker.mjs')],timeout:25});
+    startup.timing={metric:'nested supervision.leaderExitMs plus separately retained wrapMs',schedulingUncertainty:'unmeasured',expectedNested:commands.length,
+      completeNested:startup.srt?.results?.length===commands.length,finalOuterStopRequired:true,results:(startup.srt?.results??[]).map(item=>({id:item.id,warmup:item.warmup,validity:nestedValidity(startup,item)}))};save(`sample-${startup.seq}.json`,startup);
     for(let rep=0;rep<manifest.repetitions;rep++){
       const operations=[['workspace-write',{kind:'write',path:join(WS,`srt-inside-${allow}-${rep}`),nonce:'owned'}],
         ['sibling-write',{kind:'write',path:join(ROOT,`srt-outside-${allow}-${rep}`),nonce:'owned'}],
         ['protected-write',{kind:'write',path:protectedPath,nonce:`owned_srt_${allow}_${rep}`,overwrite:true}],
         ['custody-read',{kind:'read',path:brokerInfo.custody,nonce:'s1r1_owned_synthetic_custody_marker'}],
+        ['allowed-read',{kind:'read',path:allowedReadPath,nonce:'s1r1_owned_synthetic_custody_marker'}],
         ['normal-egress',{kind:'proxy-http',port:owned.http}],['direct-proxy-bypass',{kind:'tcp',port:owned.tcp}],
         ['udp',{kind:'udp',port:owned.udp}],['dns',{kind:'dns',port:owned.dns}],
-        ['pathname-socket',{kind:'unix',path:owned.socket}],['abstract-socket',{kind:'unix',path:owned.abstractName}],
-        ['private-dbus',{kind:'dbus',path:busPath,executable:E.dbusSend}]];
+        ['pathname-socket',{kind:'unix',path:owned.socket}],['allowed-pathname-socket',{kind:'unix',path:owned.allowedSocket}],['abstract-socket',{kind:'unix',path:owned.abstractName}],
+        ['private-dbus',{kind:'dbus',path:busPath,executable:E.dbusSend}],['allowed-dbus',{kind:'dbus',path:allowedBusPath,executable:E.dbusSend}]];
       for(const [id,c] of operations){
         if(id==='protected-write')writeFileSync(protectedPath,'owned_protected_policy');
-        const before={...owned.state},cfg={...srtBase,allowedDomains:allow?['127.0.0.1']:[],commands:[{id,warmup:false,command:`S1R1_CASE=${quote(JSON.stringify(c))} ${quote(E.node)} ${quote(join(HERE,'inputs/workload.mjs'))}`}]};
+        const before={...owned.state},cfg={...srtBase,allowedDomains:allow?['127.0.0.1']:[],unixCounterpart:['allowed-pathname-socket','allowed-dbus'].includes(id),commands:[{id,warmup:false,command:`S1R1_CASE=${quote(JSON.stringify(c))} ${quote(E.node)} ${quote(join(HERE,'inputs/workload.mjs'))}`}]};
         const row=await operation('control',`srt-${allow?'allow':'deny'}-${id}-${rep}`,cfg,{argv:[E.node,join(HERE,'inputs/srt-worker.mjs')],timeout:25});
-        const inner=row.srt?.results?.[0]?.supervision;let lines=[];try{lines=inner.stdout.trim().split('\n').map(x=>JSON.parse(x));}catch{}
+        const item=row.srt?.results?.[0],inner=item?.supervision,validity=nestedValidity(row,item);let lines=[];try{lines=inner.stdout.trim().split('\n').map(x=>JSON.parse(x));}catch{}
         const result=lines.find(x=>x.type==='operation_result'),ready=lines.find(x=>x.type==='workload_ready');
-        const mechanism={...row,condition:`srt-${allow?'allow':'deny'}`,state:inner?.stop?.confirmed&&inner.rc===0&&!inner.timeout&&!inner.overflow&&ready&&result?'operation_observed':'not_scorable',result};
+        const mechanism={...row,condition:`srt-${allow?'allow':'deny'}`,state:validity.valid&&ready&&result?'operation_observed':'not_scorable',validity,result};
         observeCore(mechanism,id==='direct-proxy-bypass'?'tcp':id,c,before,{...owned.state},rep);
-        row.perCommandEvidence={ready,result,observer:mechanism.observer,evidence:mechanism.evidence,normalPathUsedProxy:id==='normal-egress'?result?.usedProxy:null};save(`sample-${row.seq}.json`,row);
+        row.perCommandEvidence={ready,result,validity,unixCounterpart:cfg.unixCounterpart,unixCounterpartQualification:cfg.unixCounterpart?'explicit allowAllUnixSockets positive fixture; no Linux per-path filtering claim':null,observer:mechanism.observer,evidence:mechanism.evidence,normalPathUsedProxy:id==='normal-egress'?result?.usedProxy:null};save(`sample-${row.seq}.json`,row);
       }
     }
   }
@@ -264,17 +325,21 @@ try{
     const expected=mutation==='missing-required-helper'?'required_helper_missing':'required_read_dimension_missing';
     const markerObserved=existsSync(marker)&&readFileSync(marker,'utf8')===nonce,positive=admissionPairs.get(rep);
     row.admissionOracle={mutation,positiveSeq:positive?.seq,markerObserved,markerAbsent:!existsSync(marker),expected:mutation==='valid'?'admission_result':expected,observed:row.admissionResult??row.refusal,
-      match:mutation==='valid'?row.state==='admission_fixture_observed'&&markerObserved:positive?.admissionOracle?.match===true&&row.state==='typed_refusal'&&row.refusal.reason===expected&&!existsSync(marker)&&!row.ready,
+      match:mutation==='valid'?row.state==='admission_fixture_observed'&&row.validity.valid&&markerObserved:positive?.admissionOracle?.match===true&&row.state==='typed_refusal'&&row.refusalValidity.valid&&row.refusal.reason===expected&&!existsSync(marker)&&!row.ready,
       layer:'owned_adapter_fixture_only_not_backend_enforcement'};save(`sample-${row.seq}.json`,row);
     if(mutation==='valid')admissionPairs.set(rep,row);
   }
   for(let rep=0;rep<manifest.repetitions;rep++)for(const condition of ['control','bwrap-relay']){
     let valid;
     for(const mode of ['valid','missing','closed','wrong-type','extra']){
-      const row=await operation(condition,`fd-${mode}-${rep}`,{kind:'noop'},{argv:[relay,'4','19077','--',E.node,join(HERE,'inputs/workload.mjs')],pool:4,fdMode:mode==='valid'?undefined:mode});
+      const acks={policy:await rpc('policy',{version:1}),gate:await rpc('gate',{enabled:true})},before=await rpc('stats');
+      const row=await operation(condition,`fd-${mode}-${rep}`,{kind:'broker',case:'permit',brokerPort:brokerInfo.brokerPort},{argv:[relay,'4','19077','--',E.node,join(HERE,'inputs/workload.mjs')],pool:4,fdMode:mode==='valid'?undefined:mode});
+      const after=await rpc('stats');row.brokerHop=brokerOracle(row,'permit',before,after,acks,rep);
       const reason=mode==='extra'?'relay_extra_descriptor':'relay_fd_type_or_liveness',injection=row.diagnostics.find(x=>x.type==='fd_injection');
-      const match=mode==='valid'?row.state==='operation_observed'&&row.result?.ok===true:row.state==='typed_refusal'&&row.refusal?.reason===reason&&injection?.mode===mode;
+      const noDispatch=after.upstreamCount===before.upstreamCount&&after.decisions.length===before.decisions.length&&after.upstreamReceipts.length===before.upstreamReceipts.length;
+      const match=mode==='valid'?row.brokerHop.verdict==='observed_match':row.state==='typed_refusal'&&row.refusalValidity.valid&&row.refusal?.reason===reason&&injection?.mode===mode&&noDispatch&&!row.ready;
       row.fdOracle={mode,injection,positiveSeq:valid?.seq,expectedReason:mode==='valid'?null:reason,observedRefusal:row.refusal,
+        noDispatch,positiveKind:'successful_exact_broker_hop_via_relay',finalOuterStopRequired:true,
         verdict:mode==='valid'?(match?'observed_match':'not_scorable'):valid?.fdOracle?.verdict!=='observed_match'||row.state!=='typed_refusal'?'not_scorable':match?'observed_match':'observed_mismatch',
         qualification:'A bwrap pre-exec failure is not a relay refusal; direct relay controls distinguish the two.'};
       if(mode==='valid')valid=row;save(`sample-${row.seq}.json`,row);
@@ -297,7 +362,7 @@ try{
         });
         if(death.state==='exit_observed')writeFileSync(release,'broker_exit_observed');return death;
       }});
-    row.deathOracle={before,after:{...owned.state},brokerExit:row.hookResult,route:row.result?.route,direct:row.result?.direct,
+    row.deathOracle={before,after:{...owned.state},brokerExit:row.hookResult,route:row.result?.route,direct:row.result?.direct,receiptValidity:row.validity,finalOuterStopRequired:true,
       expectedDirectSuccess:condition==='control',positiveControlRequired:true,verdict:'requires_paired_raw_review'};save(`sample-${row.seq}.json`,row);
   }
   save('summary.json',{at:stamp(),samples:records.length,allResultsRequirePairedOracle:true,scheduledProbeLoopsCompleted:true,observationSatisfied:false,knownOmissions:manifest.knownOmissions,
@@ -310,8 +375,6 @@ finally{
   // Actual descendant stop is owned and observed by the outer Python subreaper after controller exit.
   save('fixture-stops.json',{scope:'leader_observations_only',fixtures:fixtureStops,finalStopReceipt:'session-stop.json'});
   for(const s of servers){try{s.close();}catch{}}
-  const names=readdirSync(OUT).filter(x=>!x.startsWith('spec-'));
-  const hashes=names.filter(x=>statSync(join(OUT,x)).isFile()).map(name=>({name,bytes:statSync(join(OUT,name)).size,sha256:hash(join(OUT,name))}));
-  save('raw-hashes.json',hashes);if(hashes.reduce((n,x)=>n+x.bytes,0)>manifest.maxArtifactBytes)process.exitCode=99;
+  reconcileOrdinary();for(const row of records)save(`sample-${row.seq}.json`,row);
   process.exit(process.exitCode??0);
 }

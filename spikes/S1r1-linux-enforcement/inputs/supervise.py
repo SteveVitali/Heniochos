@@ -77,7 +77,7 @@ def main():
         spec=json.loads(data)
     else:spec=json.load(open(sys.argv[1]))
     env=spec['env']
-    allowed={'PATH','HOME','TMPDIR','LANG','LC_ALL','S1R1_CASE','S1R1_RELAY_PORT'}
+    allowed={'PATH','HOME','TMPDIR','LANG','LC_ALL','S1R1_CASE','S1R1_RELAY_PORT','S1R1_FIXTURE_ROOT'}
     if set(env)-allowed:raise RuntimeError('environment_name_not_allowed')
     libc=ctypes.CDLL(None,use_errno=True)
     if libc.prctl(36,1,0,0,0):raise RuntimeError('subreaper_unavailable')
@@ -102,7 +102,8 @@ def main():
         try:
             os.setsid();os.chdir(spec['cwd'])
             resource.setrlimit(resource.RLIMIT_CORE,(0,0))
-            resource.setrlimit(resource.RLIMIT_FSIZE,((20971520,20971520) if session else (4096,4096)))
+            file_limit=300000000 if spec.get('stage')=='acquisition' else 20971520 if session else 4096
+            resource.setrlimit(resource.RLIMIT_FSIZE,(file_limit,file_limit))
             resource.setrlimit(resource.RLIMIT_CPU,((1200,1200) if session else (20,20)))
             resource.setrlimit(resource.RLIMIT_NOFILE,(256,256))
             copies=[fcntl.fcntl(s.fileno(),fcntl.F_DUPFD_CLOEXEC,128) for s in fds]
@@ -124,10 +125,12 @@ def main():
     for s in fds:s.close()
     selector=selectors.DefaultSelector();capture={'stdout':bytearray(),'stderr':bytearray()};overflow=False;timedout=False
     for name,fd in [('stdout',rout),('stderr',rerr)]:os.set_blocking(fd,False);selector.register(fd,selectors.EVENT_READ,name)
+    leader_fd=os.pidfd_open(pid,0);selector.register(leader_fd,selectors.EVENT_READ,'leader_exit')
     rc=None;leaderExited=False
     # Do not wait indefinitely for descendants holding inherited pipes.
     while time.monotonic()-start<timeout and not interrupted[0]:
         for key,_ in selector.select(.05):
+            if key.data=='leader_exit':continue
             chunk=os.read(key.fileobj,4096)
             if not chunk:selector.unregister(key.fileobj);continue
             b=capture[key.data]
@@ -144,6 +147,7 @@ def main():
         ended,status=os.waitpid(pid,os.WNOHANG)
         if ended:leaderExited=True;rc=os.waitstatus_to_exitcode(status)
     leaderExitMs=(time.monotonic()-start)*1000 if leaderExited else None
+    selector.unregister(leader_fd);os.close(leader_fd)
     stop=stop_owned()
     for key in list(selector.get_map().values()):
         try:
@@ -155,7 +159,8 @@ def main():
                 b.extend(chunk[:max(0,CAP-len(b))])
         except BlockingIOError:pass
         selector.unregister(key.fileobj);os.close(key.fileobj)
-    print(json.dumps({"type":"supervision","rc":rc,"leaderExitMs":leaderExitMs,"elapsedMs":(time.monotonic()-start)*1000,
+    print(json.dumps({"type":"supervision","rc":rc,"leaderExited":leaderExited,"leaderExitMs":leaderExitMs,"elapsedMs":(time.monotonic()-start)*1000,
+        'timing':{'metric':'parent_fork_to_pidfd_exit_readiness_observation','exitReadinessMonitoredWithPipes':True,'schedulingUncertainty':'unmeasured','cleanupExcludedFromLeaderExitMs':True},
         "timeout":timedout,"interrupted":interrupted[0],"overflow":overflow,"stop":stop,**{k:v.decode('utf-8','replace') for k,v in capture.items()}}))
     return 0 if stop['confirmed'] else 94
 if __name__=='__main__':

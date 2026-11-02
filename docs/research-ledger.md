@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-02T02:02:40Z
+updatedAt:       2026-11-02T02:39:23Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design is closed under the recorded qualifications. Wave 4 ontology and contract convergence is now in progress. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -613,3 +613,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-02T02:01:38Z — allocated **X1** as the next rolling worker from the refreshed ready/dependency order. REQ-ARCH-200–299 reserved; full bounded dispatch and generated brief persisted. All wave-three design prerequisites are accepted under preserved qualification history. Canonical glossary, entities, ownership, events and reason strings must reconcile the complete refreshed341finding/78obligation input and47accepted-note question groups; the type locator is navigation only. Architecture decisions remain for the later operator gate. STOP-PAID remains a veto; no new installs, paid execution, Docker, product implementation or publication authorized. At most two live workers; no new operator question.
 
 - 2026-11-02T02:02:40Z — launched **X1** as fresh native sub-agent 01a199fe-6e1a-7be2-b8c4-349bdd59f3c4; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
+
+- 2026-11-02T02:39:23Z — **S1r1** phase2 v3 source-preparation review: fresh verified native reviewer 01a19a12-c850-7c10-b8ec-3acf3aeb1eb9 returned5PASS3PARTIAL1FAIL. All27 frozen source hashes and preserved proposal histories matched; exact checkpoint and verdicts retained. The broker oracle ignores an explicitly detected header-leak flag; direct-bypass denial also needs a working admitted-hop positive control. Source-only correction follows; this is not unit acceptance and no repair unit or observation satisfaction is inferred. Original failing review history remains. Frozen phase1 source/workflow unchanged and its specific inventory approval still pending. Both admission gates false; STOP-PAID retained; no acquisition, compilation, workflow push, runner execution, Docker or paid test spend.

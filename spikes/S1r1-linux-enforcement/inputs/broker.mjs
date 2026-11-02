@@ -51,7 +51,7 @@ async function init(root) {
   const handler=async(req,res)=>{
     const finish=(status,basis,data={},headers={})=>{
       if(decisions.length>=2048){send(res,503,{});return;}
-      decisions.push({kind:'egress.request.decided',requestId:req.headers['x-s1r1-case-id']??null,policyVersion,method:req.method,status,basis});
+      decisions.push({kind:'egress.request.decided',requestId:req.headers['x-s1r1-case-id']??null,policyVersion,method:req.method,requestPath:req.url,status,basis});
       send(res,status,data,status===200?headers:{'x-s1r1-deny':basis,...headers});
     };
     if(/^https?:\/\//i.test(req.url)){req.resume();return finish(403,'host_not_allowed');}
@@ -82,7 +82,7 @@ async function init(root) {
     server.on('connection',s=>s.setTimeout(2000,()=>s.destroy()));
     server.on('connect',(req,s)=>{
       if(decisions.length>=2048){s.destroy();return;}
-      decisions.push({kind:'egress.request.decided',requestId:req.headers['x-s1r1-case-id']??null,policyVersion,method:'CONNECT',status:403,basis:'host_not_allowed'});
+      decisions.push({kind:'egress.request.decided',requestId:req.headers['x-s1r1-case-id']??null,policyVersion,method:'CONNECT',requestPath:req.url,status:403,basis:'host_not_allowed'});
       s.end('HTTP/1.1 403 Forbidden\r\nx-s1r1-deny: host_not_allowed\r\ncontent-length: 0\r\nconnection: close\r\n\r\n');
     });
     server.on('clientError',(_,s)=>s.destroy());return server;

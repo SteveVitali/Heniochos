@@ -21,7 +21,8 @@
       "prefix": "node-v24.22.1-linux-x64/",
       "destination": "node",
       "ageSource": "https://nodejs.org/en/blog/release/v24.22.1",
-      "qualification": "candidate-pending-review"
+      "qualification": "candidate-pending-review",
+      "compression": "xz"
     },
     {
       "id": "@anthropic-ai/sandbox-runtime",
@@ -35,7 +36,8 @@
       "prefix": "package/",
       "destination": "node_modules/@anthropic-ai/sandbox-runtime",
       "ageSource": "https://registry.npmjs.org/@anthropic-ai/sandbox-runtime",
-      "qualification": "frozen-S1-closure-runtime-recheck-required"
+      "qualification": "frozen-S1-closure-runtime-recheck-required",
+      "compression": "gzip"
     },
     {
       "id": "@pondwader/socks5-server",
@@ -49,7 +51,8 @@
       "prefix": "package/",
       "destination": "node_modules/@pondwader/socks5-server",
       "ageSource": "https://registry.npmjs.org/@pondwader/socks5-server",
-      "qualification": "frozen-S1-closure-runtime-recheck-required"
+      "qualification": "frozen-S1-closure-runtime-recheck-required",
+      "compression": "gzip"
     },
     {
       "id": "commander",
@@ -63,7 +66,8 @@
       "prefix": "package/",
       "destination": "node_modules/commander",
       "ageSource": "https://registry.npmjs.org/commander",
-      "qualification": "frozen-S1-closure-runtime-recheck-required"
+      "qualification": "frozen-S1-closure-runtime-recheck-required",
+      "compression": "gzip"
     },
     {
       "id": "node-forge",
@@ -77,7 +81,8 @@
       "prefix": "package/",
       "destination": "node_modules/node-forge",
       "ageSource": "https://registry.npmjs.org/node-forge",
-      "qualification": "frozen-S1-closure-runtime-recheck-required"
+      "qualification": "frozen-S1-closure-runtime-recheck-required",
+      "compression": "gzip"
     },
     {
       "id": "zod",
@@ -91,7 +96,8 @@
       "prefix": "package/",
       "destination": "node_modules/zod",
       "ageSource": "https://registry.npmjs.org/zod",
-      "qualification": "frozen-S1-closure-runtime-recheck-required"
+      "qualification": "frozen-S1-closure-runtime-recheck-required",
+      "compression": "gzip"
     },
     {
       "id": "bubblewrap",
@@ -131,7 +137,7 @@
     }
   ],
   "hostPrerequisites": [
-    "Python3.12 with tarfile data filter",
+    "Isolated Python3.12 bootstrap and exact standard-library closure; no high-level tar parser",
     "dpkg-deb",
     "glibc and loader",
     "libcap2",
@@ -142,10 +148,13 @@
     "libpcre2-8-0",
     "compiler linker headers libc development closure",
     "dbus-daemon dbus-send shared libraries",
-    "bash dash true"
+    "bash dash true",
+    "Python zlib/lzma extension modules and linked decoder libraries; exact admitted closure still required"
   ],
   "hostQualification": "Exact versions, paths, hashes, authenticated age/provenance and dynamic library closure must be added before approval. No runtime discovery silently admits a different artifact.",
   "maxDebTarBytes": 64000000,
   "maxArchiveMembers": 20000,
-  "maxControlTextBytes": 1048576
+  "maxControlTextBytes": 1048576,
+  "maxDecompressedBytes": 536870912,
+  "archiveFormat": "strict POSIX ustar; refuse PAX/GNU extended headers, sparse, links, special entries, base256 numbers and concatenated compression before metadata payload interpretation; unread archives are not presumed compatible"
 }

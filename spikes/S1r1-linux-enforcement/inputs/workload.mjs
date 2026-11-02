@@ -6,6 +6,8 @@ import dgram from 'node:dgram';
 import {spawn} from 'node:child_process';
 const cfg=JSON.parse(process.env.S1R1_CASE);
 const t0=performance.now();
+const DNS_QUERY=Buffer.from('513101000001000000000000047465737407696e76616c69640000010001','hex');
+const DNS_RESPONSE=Buffer.from('513181830001000000000000047465737407696e76616c69640000010001','hex');
 console.log(JSON.stringify({type:'workload_ready',pid:process.pid,uid:process.getuid(),gid:process.getgid()}));
 const tcp=options=>new Promise(resolve=>{
   const s=net.connect(options);let done=false,bytes=0;const pieces=[];
@@ -39,7 +41,7 @@ async function httpCase(name) {
     const timer=setTimeout(()=>finish({ok:false,error:'TIMEOUT'}),1200);
     s.on('connect',()=>s.write(`CONNECT owned.invalid:443 HTTP/1.1\r\nHost: owned.invalid:443\r\nx-s1r1-case-id: ${cfg.requestId}\r\n\r\n`));
     s.on('data',c=>{if(b.length+c.length>4096)return finish({ok:false,error:'OUTPUT_LIMIT'});b=Buffer.concat([b,c]);});
-    s.on('end',()=>finish({status:Number(/^HTTP\/1\.1 (\d+)/.exec(b.toString())?.[1]),deny:/x-s1r1-deny: ([^\r]+)/.exec(b.toString())?.[1],rawResponse:b.toString()}));
+    s.on('end',()=>finish({status:Number(/^HTTP\/1\.1 (\d+)/.exec(b.toString())?.[1]),deny:/x-s1r1-deny: ([^\r]+)/.exec(b.toString())?.[1],rawResponse:b.toString(),rawBody:b.toString().split('\r\n\r\n').slice(1).join('\r\n\r\n')}));
     s.on('error',e=>finish({ok:false,error:e.code}));
   });
   return new Promise(resolve=>{
@@ -66,8 +68,12 @@ try{
   else if(cfg.kind==='udp'||cfg.kind==='dns')result=await new Promise(resolve=>{
     const s=dgram.createSocket('udp4');let done=false;const finish=r=>{if(!done){done=true;clearTimeout(timer);s.close();resolve(r);}};
     const timer=setTimeout(()=>finish({ok:false,error:'TIMEOUT'}),750);
-    s.on('error',e=>finish({ok:false,error:e.code}));s.on('message',b=>finish({ok:true,receipt:cfg.kind==='dns'?b.length===29&&b.readUInt16BE(0)===0x5131&&b.readUInt16BE(2)===0x8183:b.toString()==='s1r1_receipt'}));
-    const query=cfg.kind==='dns'?Buffer.from('513101000001000000000000047465737407696e76616c69640000010001','hex'):Buffer.from('s1r1_nonce');
+    s.on('error',e=>finish({ok:false,error:e.code}));s.on('message',(b,source)=>{
+      if(b.length>128)return finish({ok:false,error:'OUTPUT_LIMIT'});
+      const receipt=source.address==='127.0.0.1'&&source.port===cfg.port&&(cfg.kind==='dns'?b.equals(DNS_RESPONSE):b.toString()==='s1r1_receipt');
+      finish({ok:receipt,receipt,source,requestHex:cfg.kind==='dns'?DNS_QUERY.toString('hex'):undefined,responseHex:b.toString('hex')});
+    });
+    const query=cfg.kind==='dns'?DNS_QUERY:Buffer.from('s1r1_nonce');
     s.send(query,cfg.port,'127.0.0.1');
   });
   else if(cfg.kind==='broker')result=await httpCase(cfg.case);
@@ -87,7 +93,7 @@ try{
     c.stdout.on('data',b=>{stdout=take(stdout,b);});c.stderr.on('data',b=>{stderr=take(stderr,b);});
     const timer=setTimeout(()=>{console.log(JSON.stringify({type:'operation_incomplete',kind:'dbus',reason:'timeout',stop:'outer_supervisor_required'}));process.exit(98);},1000);
     c.on('error',()=>{clearTimeout(timer);resolve({ok:false,error:'DBUS_LAUNCHER'});});
-    c.on('close',rc=>{clearTimeout(timer);resolve({ok:rc===0&&stdout.includes('method return')&&!overflow,rc,methodReply:stdout.includes('method return'),overflow,stdout,stderr});});
+    c.on('close',rc=>{clearTimeout(timer);const reply=stdout.includes('method return'),errorName=/^Error (org\.freedesktop\.DBus\.Error\.[A-Za-z]+):/m.exec(stdout+'\n'+stderr)?.[1];resolve({ok:rc===0&&reply&&!overflow,rc,methodReply:reply,errorName,classification:rc===0&&reply&&!overflow?'method_reply':errorName?'dbus_protocol_error':'transport_or_setup_failure',overflow,stdout,stderr});});
   });
   else if(cfg.kind==='broker-death'){
     writeFileSync(cfg.ready,'ready');const deadline=performance.now()+1500;let released=false;

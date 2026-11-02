@@ -22,7 +22,7 @@ def sc(n,*args):
     if result < 0: refusal("landlock_syscall", syscall=n, errno=ctypes.get_errno())
     return result
 abi=sc(444,None,ctypes.c_size_t(0),ctypes.c_uint(1))
-args=sys.argv[1:]; paths=[]; net=False; scope=False; ports=[]; require_full=False
+args=sys.argv[1:]; paths=[]; net=False; scope=False; ports=[]; require_full=False; required_implemented_abi=0
 while args and args[0] != "--":
     key=args.pop(0)
     if key in ("--rw","--ro","--rx"): paths.append((key,args.pop(0)))
@@ -30,11 +30,13 @@ while args and args[0] != "--":
     elif key=="--scope": scope=True
     elif key=="--connect": net=True; ports.append(int(args.pop(0)))
     elif key=="--require-full-network": require_full=True
+    elif key=="--require-implemented-abi": required_implemented_abi=int(args.pop(0))
     elif key=="--report":
         print(json.dumps({"abi":abi,"implementedAbi":6,"fsMask":32767,"netMask":3,"scopeMask":3}))
         raise SystemExit(0)
     else: refusal("invalid_argument")
 if require_full: refusal("backend_dimension_missing", dimension="udp_dns_address_filter", abi=abi)
+if required_implemented_abi>6:refusal('backend_dimension_missing',dimension='implemented_abi_mask',requestedAbi=required_implemented_abi,implementedAbi=6,abi=abi)
 if abi<3: refusal("backend_dimension_missing", dimension="refer_truncate",abi=abi,requiredAbi=3)
 if net and abi<4: refusal("backend_dimension_missing",dimension="tcp",abi=abi,requiredAbi=4)
 if scope and abi<6: refusal("backend_dimension_missing",dimension="abstract_socket_signal",abi=abi,requiredAbi=6)

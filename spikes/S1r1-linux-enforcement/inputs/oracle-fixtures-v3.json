@@ -1,0 +1,421 @@
+{
+  "purpose": "independent normative mutations; authored source/data only, not executed during preparation",
+  "baselines": {
+    "nested": {
+      "row": {
+        "supervision": {
+          "type": "supervision",
+          "leaderExited": true,
+          "rc": 0,
+          "timeout": false,
+          "interrupted": false,
+          "overflow": false,
+          "stop": {
+            "confirmed": true
+          }
+        },
+        "outer": {
+          "rc": 0,
+          "error": null,
+          "overflow": false
+        },
+        "state": "condition_observed"
+      },
+      "item": {
+        "supervision": {
+          "type": "supervision",
+          "leaderExited": true,
+          "rc": 0,
+          "timeout": false,
+          "interrupted": false,
+          "overflow": false,
+          "stop": {
+            "confirmed": true
+          }
+        },
+        "outer": {
+          "rc": 0,
+          "error": null,
+          "overflow": false
+        }
+      }
+    },
+    "permit": {
+      "requestId": "fixture-1",
+      "result": {
+        "status": 200,
+        "rawBody": "{\"authOk\":true,\"nonce\":\"s1r1_upstream_receipt\"}",
+        "responseHeaders": {
+          "content-type": "application/json",
+          "content-length": "47"
+        }
+      },
+      "decisions": [
+        {
+          "requestId": "fixture-1",
+          "policyVersion": 1,
+          "method": "POST",
+          "requestPath": "/r/s1r1_placement/model/v1/messages",
+          "status": 200,
+          "basis": "grant"
+        }
+      ],
+      "receipts": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "bodyBytes": 16,
+          "bodySha256": "6978233ffcec98e45802084805acb85c0c170d022047a60f00396f0321ac83a0",
+          "credential": "owned_marker",
+          "requestId": "fixture-1"
+        }
+      ],
+      "deltas": {
+        "upstream": 1,
+        "authOk": 1,
+        "authBad": 0
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "valid_outer_valid_inner",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "expected": true
+    },
+    {
+      "id": "valid_inner_invalid_outer_timeout",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "row",
+            "supervision",
+            "timeout"
+          ],
+          "value": true
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_inner_invalid_outer_capture",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "row",
+            "supervision",
+            "overflow"
+          ],
+          "value": true
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_inner_invalid_outer_interruption",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "row",
+            "supervision",
+            "interrupted"
+          ],
+          "value": true
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_inner_invalid_outer_child_exit",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "row",
+            "supervision",
+            "rc"
+          ],
+          "value": 98
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_inner_invalid_outer_stop",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "row",
+            "supervision",
+            "stop",
+            "confirmed"
+          ],
+          "value": false
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_inner_invalid_outer_leader",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "row",
+            "supervision",
+            "leaderExited"
+          ],
+          "value": false
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_inner_invalid_outer_launcher_exit",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "row",
+            "outer",
+            "rc"
+          ],
+          "value": 94
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_inner_invalid_outer_launcher_error",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "row",
+            "outer",
+            "error"
+          ],
+          "value": "timeout"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_inner_invalid_outer_launcher_capture",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "row",
+            "outer",
+            "overflow"
+          ],
+          "value": true
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_inner_invalid_outer_state",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "row",
+            "state"
+          ],
+          "value": "launcher_or_setup_failure"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_outer_invalid_inner_timeout",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "item",
+            "supervision",
+            "timeout"
+          ],
+          "value": true
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_outer_invalid_inner_capture",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "item",
+            "supervision",
+            "overflow"
+          ],
+          "value": true
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_outer_invalid_inner_stop",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "item",
+            "supervision",
+            "stop",
+            "confirmed"
+          ],
+          "value": false
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "valid_outer_invalid_inner_child_exit",
+      "kind": "nested-validity",
+      "baseline": "nested",
+      "changes": [
+        {
+          "path": [
+            "item",
+            "supervision",
+            "rc"
+          ],
+          "value": 98
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "exact_permit_exchange",
+      "kind": "broker",
+      "baseline": "permit",
+      "contract": "permit",
+      "expected": true
+    },
+    {
+      "id": "wrong_route",
+      "kind": "broker",
+      "baseline": "permit",
+      "contract": "permit",
+      "changes": [
+        {
+          "path": [
+            "receipts",
+            0,
+            "path"
+          ],
+          "value": "/v1/reflect"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "wrong_method",
+      "kind": "broker",
+      "baseline": "permit",
+      "contract": "permit",
+      "changes": [
+        {
+          "path": [
+            "receipts",
+            0,
+            "method"
+          ],
+          "value": "GET"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "wrong_body_length",
+      "kind": "broker",
+      "baseline": "permit",
+      "contract": "permit",
+      "changes": [
+        {
+          "path": [
+            "receipts",
+            0,
+            "bodyBytes"
+          ],
+          "value": 0
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "wrong_body_digest",
+      "kind": "broker",
+      "baseline": "permit",
+      "contract": "permit",
+      "changes": [
+        {
+          "path": [
+            "receipts",
+            0,
+            "bodySha256"
+          ],
+          "value": "d67e2e944994496c8d8ec76eed0cf9f09679448d584b532bebf941852a37f5ed"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "wrong_normal_response",
+      "kind": "broker",
+      "baseline": "permit",
+      "contract": "permit",
+      "changes": [
+        {
+          "path": [
+            "result",
+            "rawBody"
+          ],
+          "value": "{\"reflected\":\"[s1r1:scrubbed]\"}"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "wrong_decision_route",
+      "kind": "broker",
+      "baseline": "permit",
+      "contract": "permit",
+      "changes": [
+        {
+          "path": [
+            "decisions",
+            0,
+            "requestPath"
+          ],
+          "value": "/r/s1r1_placement/model/v1/reflect"
+        }
+      ],
+      "expected": false
+    }
+  ]
+}

@@ -19,7 +19,7 @@ const lookup=await import(pathToFileURL(`${root}/dist/sandbox/generate-seccomp-f
 if(realpathSync(await lookup.getApplySeccompBinaryPathAsync(cfg.helperPath))!==realpathSync(cfg.helperPath))refuse('srt_helper_resolution');
 const {SandboxManager:SM}=await import(pathToFileURL(`${root}/dist/index.js`));
 const initStart=performance.now();
-await SM.initialize({network:{allowedDomains:cfg.allowedDomains,deniedDomains:[]},
+await SM.initialize({network:{allowedDomains:cfg.allowedDomains,deniedDomains:[],allowAllUnixSockets:cfg.unixCounterpart===true},
   filesystem:{denyRead:cfg.denyRead,allowWrite:[cfg.workspace],denyWrite:[cfg.protectedPath]},
   seccomp:{applyPath:cfg.helperPath},bwrapPath:cfg.bwrapPath,socatPath:cfg.socatPath,ripgrep:{command:cfg.ripgrep},enableWeakerNestedSandbox:false});
 const initializedMs=performance.now()-initStart,results=[];
@@ -42,7 +42,7 @@ for(const item of cfg.commands){
     child.stdin.on('error',()=>{});child.stdin.end(JSON.stringify(spec));
   });
   let supervision;try{supervision=JSON.parse(value.stdout);}catch{supervision={type:'protocol_failure'};}
-  results.push({id:item.id,warmup:item.warmup,wrapMs,supervision,outer:{rc:value.rc,error:value.error,stderr:value.stderr}});
+  results.push({id:item.id,warmup:item.warmup,wrapMs,supervision,outer:{rc:value.rc,error:value.error??null,overflow:value.overflow,stderr:value.stderr}});
   if(value.error||value.overflow||supervision.type!=='supervision'||!supervision.stop?.confirmed||supervision.timeout||supervision.overflow||supervision.interrupted)incomplete('command_stop_or_capture_unconfirmed');
   // Only an owned descendant-stop receipt permits per-command backend cleanup.
   await SM.cleanupAfterCommand();

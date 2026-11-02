@@ -1,13 +1,66 @@
 #!/usr/bin/env python3
-"""Outer ownership boundary: the Node controller and all fixtures are supervised."""
-import json,os,pathlib,sys
-root=pathlib.Path(__file__).resolve().parent
-admission=json.load(open(sys.argv[1]))
-if not admission['authorized'] or admission.get('unresolved'):raise SystemExit(97)
-out=root/'out';out.mkdir(exist_ok=True)
-env={'PATH':admission['isolatedPath'],'HOME':str(out/'session-home'),'TMPDIR':str(out/'session-tmp'),'LANG':'C','LC_ALL':'C'}
-for name in ('HOME','TMPDIR'):pathlib.Path(env[name]).mkdir(exist_ok=True)
-spec={'session':True,'timeoutSeconds':1200,'argv':[admission['executables']['node']['path'],str(root/'run.mjs'),'--admission',str(pathlib.Path(sys.argv[1]).resolve())],'cwd':str(root),'env':env}
-path=out/'session-spec.json';path.write_text(json.dumps(spec))
-fd=os.open(out/'session-stop.json',os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600);os.dup2(fd,1);os.close(fd)
-os.execve(admission['executables']['python']['path'],[admission['executables']['python']['path'],'-I','-S','-B',str(root/'inputs/supervise.py'),str(path)],env)
+"""Owned stage wrapper. Future runner only; independent transaction deadline and final stop."""
+import ctypes,hashlib,importlib.util,json,os,pathlib,selectors,signal,subprocess,sys,tempfile,time
+ROOT=pathlib.Path(__file__).resolve().parent;OUT=ROOT/'out'
+def write(name,data):(OUT/name).write_text(json.dumps(data)+'\n')
+def overlaps(a,b):return a==b or a in b.parents or b in a.parents
+def main():
+    if sys.platform!='linux' or not (sys.flags.isolated and sys.flags.no_site and sys.flags.dont_write_bytecode):raise RuntimeError('runner_startup')
+    admission=json.load(open(sys.argv[1]));mode=sys.argv[2] if len(sys.argv)>2 else 'measurement'
+    if mode not in ('acquisition','measurement') or not admission['authorized'] or admission.get('unresolved'):raise RuntimeError('stage_not_admitted')
+    stage='acquisition' if mode=='acquisition' else 'session';limit=180 if mode=='acquisition' else 1200
+    OUT.mkdir(exist_ok=True)
+    private=pathlib.Path(tempfile.mkdtemp(prefix='s1r1-owned-stage-',dir='/tmp')).resolve()
+    public=[ROOT.resolve(),(ROOT/'vendor/node').resolve(),*[pathlib.Path(p).resolve() for p in ['/usr','/lib','/lib64','/bin']]]
+    if any(overlaps(private,p) for p in public):raise RuntimeError('fixture_public_root_overlap')
+    home=private/'home';tmp=private/'tmp';home.mkdir();tmp.mkdir()
+    env={'PATH':admission.get('isolatedPath') or '/usr/bin:/bin','HOME':str(home),'TMPDIR':str(tmp),'LANG':'C','LC_ALL':'C'}
+    if mode=='measurement':env['S1R1_FIXTURE_ROOT']=str(private)
+    write(stage+'-layout.json',{'privateRoot':str(private),'publicReadRoots':[str(p) for p in public],'overlap':False,'scope':'admission_realpath_check'})
+    executable=admission['executables']['python']['path']
+    argv=[executable,'-I','-S','-B',str(ROOT/'acquire.py'),str(pathlib.Path(sys.argv[1]).resolve())] if mode=='acquisition' else [admission['executables']['node']['path'],str(ROOT/'run.mjs'),'--admission',str(pathlib.Path(sys.argv[1]).resolve())]
+    spec={'session':True,'stage':mode,'timeoutSeconds':limit,'argv':argv,'cwd':str(ROOT),'env':env};path=OUT/(stage+'-spec.json');path.write_text(json.dumps(spec))
+    source=importlib.util.spec_from_file_location('s1r1_owner',ROOT/'inputs/supervise.py');owner=importlib.util.module_from_spec(source);source.loader.exec_module(owner)
+    if ctypes.CDLL(None,use_errno=True).prctl(36,1,0,0,0):raise RuntimeError('wrapper_subreaper')
+    cancelled=[False]
+    for sig in [signal.SIGINT,signal.SIGTERM]:signal.signal(sig,lambda *_:cancelled.__setitem__(0,True))
+    buffers={'stdout':bytearray(),'stderr':bytearray()};caps={'stdout':1048576,'stderr':65536};overflow=False;deadline=False;started=time.monotonic()
+    selector=selectors.DefaultSelector()
+    child=subprocess.Popen([executable,'-I','-S','-B',str(ROOT/'inputs/supervise.py'),str(path)],env=env,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+    capture_error=None
+    try:
+        for name,pipe in [('stdout',child.stdout),('stderr',child.stderr)]:os.set_blocking(pipe.fileno(),False);selector.register(pipe,selectors.EVENT_READ,name)
+        while selector.get_map() or child.poll() is None:
+            if cancelled[0] or time.monotonic()-started>limit+10:deadline=True;break
+            for key,_ in selector.select(.05):
+                chunk=os.read(key.fileobj.fileno(),65536)
+                if not chunk:selector.unregister(key.fileobj);continue
+                name=key.data;available=caps[name]-len(buffers[name])
+                if len(chunk)>available:overflow=True
+                buffers[name].extend(chunk[:available])
+            if overflow:break
+    except (OSError,ValueError,RuntimeError) as e:capture_error=type(e).__name__
+    finally:
+        # Parent owns the entire stage, including orphaned decompressor/helper processes.
+        try:stop=owner.stop_owned()
+        except BaseException:stop={'confirmed':False,'unknown':['wrapper_cleanup_exception']}
+        selector.close()
+        for pipe in [child.stdout,child.stderr]:pipe.close()
+    raw=bytes(buffers['stdout']);receipt=None
+    try:receipt=json.loads(raw)
+    except (ValueError,UnicodeError):pass
+    if receipt is None:
+        (OUT/(stage+'-supervisor-capture.json')).write_bytes(raw)
+        receipt={'type':'supervisor_protocol_failure','rawBytes':len(raw),'rawSha256':hashlib.sha256(raw).hexdigest()}
+        write(stage+'-stop.json',receipt)
+    else:(OUT/(stage+'-stop.json')).write_bytes(raw)
+    write(stage+'-stderr.json',{'stderr':buffers['stderr'].decode('utf-8','replace'),'captureLimitReached':len(buffers['stderr'])==caps['stderr']})
+    wrapper={'stage':stage,'rc':child.returncode,'timeout':deadline,'interrupted':cancelled[0],'overflow':overflow,'captureError':capture_error,'stop':stop,'receiptWrittenAfterSupervisorExit':child.returncode is not None,'elapsedMs':(time.monotonic()-started)*1000}
+    write(stage+'-wrapper.json',wrapper)
+    valid=child.returncode==0 and not deadline and not cancelled[0] and not overflow and not capture_error and stop['confirmed'] and receipt.get('type')=='supervision' and receipt.get('leaderExited') is True and receipt.get('rc')==0 and receipt.get('stop',{}).get('confirmed') and not any(receipt.get(k) for k in ['timeout','interrupted','overflow'])
+    return 0 if valid else 98
+if __name__=='__main__':
+    try:raise SystemExit(main())
+    except (OSError,ValueError,KeyError,RuntimeError) as e:
+        if OUT.is_dir():write('stage-wrapper-refusal.json',{'type':'prerequisite_refusal','reason':type(e).__name__})
+        raise SystemExit(97)
