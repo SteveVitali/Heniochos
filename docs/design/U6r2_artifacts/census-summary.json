@@ -1,0 +1,18 @@
+{
+  "measured_at": "2026-11-02T01:46:03Z",
+  "original_rows": 128,
+  "first_repair_rows": 190,
+  "corrected_rows": 199,
+  "parts": 40,
+  "added": 9,
+  "changed": 7,
+  "unchanged": 183,
+  "packages_added": 0,
+  "source_notes": 69,
+  "sources_reread": 12,
+  "case_rows": 37,
+  "responsibility_rows": 284,
+  "ancestor_files": 32,
+  "product_evidence": "not-run",
+  "limits": "Inventory and case design only; fresh independent semantic review pending"
+}

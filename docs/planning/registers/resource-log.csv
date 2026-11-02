@@ -236,3 +236,7 @@ S1r1,inference_usd,,USD,not-measured,Native initial pre-execution inventory revi
 S1r1,inference_usd,,USD,not-measured,Native revised exact-commit inventory preparation reviewer with9PASS 01a199ca-5b46-70d3-8d28-38e430cd5768; inference billing unavailable; no paid runner execution or artifact acquisition,2026-11-02T01:10:53Z
 U6r1,inference_usd,,USD,not-measured,Completed fresh read-only semantic surface helper 01a199c2-9ef6-71f2-af2e-81075741d445; native inference billing unavailable; distinct from unmerged worker proposal and acceptance reviewer,2026-11-02T01:33:05Z
 S1r1,inference_usd,,USD,not-measured,Fresh read-only incremental phase2 source reviewer 01a199e9-5690-7260-b435-11052ed9af28; 1 PASS 3 PARTIAL 5 FAIL; billing unavailable; no execution or acquisition,2026-11-02T01:48:12Z
+U6r2,inference_usd,,USD,not-measured,Worker inference cost not available locally; coordinator accounts once,2026-11-02T01:48:20Z
+U6r2,paid_model_calls,0,calls,actual,No paid provider hosted browser or model calls; source reads and documentation checks only,2026-11-02T01:48:20Z
+U6r2,elapsed_minutes,,minutes,not-measured,Actual date-u stamps in own progress; no measured active-effort total,2026-11-02T01:48:20Z
+U6r2,inference_usd,,USD,not-measured,Fresh native independent reviewer billing unavailable; distinct from worker inference and zero paid test spend,2026-11-02T01:58:01Z
