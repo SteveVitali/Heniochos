@@ -13,8 +13,8 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextUnit:        X1r5
-lastCompleted:   U6
+nextUnit:        S1r1
+lastCompleted:   X1r5
 blockedOn:       (nothing)
 pauseRequested:  false
 returnPass:      (none)
@@ -23,10 +23,10 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-02T09:35:11Z
+updatedAt:       2026-11-02T10:21:04Z
 ```
 
-Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design is closed under the recorded qualifications. Wave 4 ontology and contract convergence is now in progress. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
+Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design is closed under the recorded qualifications. Wave 4 convergence continues toward the architecture gate. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
 
 Codex resumed with verified full access on 2026-10-26; both interrupted recovery units were accepted. Work continues in rolling pairs with at most two live unit workers/reviewers. The ready/dependency helpers determine dispatch order; nextUnit is the lowest-id ready unit for single-unit drivers. Docker work remains held after the later daemon HTTP500; captured spike cleanup completed before that error. The Linux completion spike is restricted to a GitHub Ubuntu runner, and a workflow push still requires the operator's approval.
 
@@ -196,7 +196,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 | X1r2 | Align approval schemas and repair ontology source joins | A | in-progress | — |
 | X1r3 | Repair persistent approval bindings and caller decision event variants | A | in-progress | — |
 | X1r4 | Repair finite approval witnesses against retained source records | A | in-progress | — |
-| X1r5 | Repair source identifier domains in finite approval witnesses | A | in-progress | — |
+| X1r5 | Repair source identifier domains in finite approval witnesses | A | done | docs/design/X1r5_identifier_domain_conformance.md |
 | X2 | Cross-system scenario walks | A | open | |
 | X3 | Architecture convergence and gate G2 readout | A | open | |
 | X4 | Tier ladder and live-verified core plan | A | open | |
@@ -654,3 +654,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-02T09:34:54Z — allocated **X1r5** as the next rolling worker from the refreshed ready/dependency order. REQ-ARCH-700–799 reserved; full bounded dispatch and generated brief persisted. Narrow retained-source scalar-domain repair after independent 7/0/2; exact v4 contract and all 433 frozen ancestor paths preserved, with a fresh read-only source-domain peer required before freeze. STOP-PAID remains a veto; no new installs, paid execution, Docker, product implementation or publication authorized. At most two live workers; no new operator question.
 
 - 2026-11-02T09:35:11Z — launched **X1r5** as fresh native sub-agent 01a19b9c-c16e-7d92-ac4e-86fd7187eef3; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
+
+- 2026-11-02T10:21:04Z — accepted **X1r5** (docs/design/X1r5_identifier_domain_conformance.md; 0 requirements, REQ-ARCH-700–799 reserved and unused). Contract met: retained RunId StoreId and OperationId domains with consistent finite reference and commitment expansion;47case identities,147constructors,80source projections,304318scalar leaves,226negative mutations and54302predecessor deltas; exact v4 normative precedence and437qualification rows with21append-only changes. All inherited claims and prior rationale/evidence/landings retained; 0 bounded design-only dispositions independently confirmed. No new or satisfied observation. Original runtime, generated-schema, public, architecture and ratification duties remain open; ancestor closure candidates retain only their two distinct historical bounded scopes. Fresh read-only reviewer 01a19bb7-d4ed-77a1-a4ac-3eac409f65e4 verified gpt-6-astra xhigh full access: 9 PASS 0 PARTIAL 0 FAIL; no further repair unit. No new closure, requirement or observation. Source-derived finite examples are accepted only at the engineered/local-measurement layer; all37crash expectations and original generated-schema, authentication, storage, concurrency, target, public and ratification gates remain. Historical superseded mirror discrepancy is not endorsed or rewritten. Frozen primary and 47 artifact hashes preserved. Citations0FAIL; CSV/landing/structure/ranges and accepted-question coverage checked; confidentiality and secret scans clean. No unexecuted runtime, fixture, live or public evidence inferred. Unit paid execution0; recorded program subtotal USD0.6984160222 of150, reserve USD58.9920819778 above40; native inference unmetered. STOP-PAID retained; no new operator question.
