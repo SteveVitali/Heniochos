@@ -13,7 +13,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextUnit:        X1r2
+nextUnit:        X1r3
 lastCompleted:   U6
 blockedOn:       (nothing)
 pauseRequested:  false
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-02T05:42:55Z
+updatedAt:       2026-11-02T07:15:26Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design is closed under the recorded qualifications. Wave 4 ontology and contract convergence is now in progress. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 remains pending after architecture convergence; Q-23 remains pending at ratification.
@@ -194,6 +194,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 | X1 | Ontology and vocabulary convergence | A | in-progress | — |
 | X1r1 | Repair ontology resolution trace, approval issuance and release contracts | A | in-progress | — |
 | X1r2 | Align approval schemas and repair ontology source joins | A | in-progress | — |
+| X1r3 | Repair persistent approval bindings and caller decision event variants | A | in-progress | — |
 | X2 | Cross-system scenario walks | A | open | |
 | X3 | Architecture convergence and gate G2 readout | A | open | |
 | X4 | Tier ladder and live-verified core plan | A | open | |
@@ -631,3 +632,9 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-02T05:41:40Z — allocated **X1r2** as the next rolling worker from the refreshed ready/dependency order. REQ-ARCH-400–499 reserved; full bounded dispatch and generated brief persisted. Both frozen ontology returns and failure reviews are preserved. This repair aligns approval types/events/migrations and audits source joins and regression assertions; no ancestor proposal merge is authorized before independent acceptance. STOP-PAID remains a veto; no new installs, paid execution, Docker, product implementation or publication authorized. At most two live workers; no new operator question.
 
 - 2026-11-02T05:42:55Z — launched **X1r2** as fresh native sub-agent 01a19ac8-1b44-7cd1-980a-996a704aee04; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.
+
+- 2026-11-02T07:14:19Z — **X1r2** independent review returned 6 PASS / 0 PARTIAL / 3 FAIL from fresh verified native reviewer 01a19b03-ce4e-7eb1-b92e-92e672fabf56; 78 parent proposals, all38material deltas,47questions and32regression arguments were checked. Opened append-only **X1r3** for immutable issuance-origin versus current persistent-use binding and the missing caller-declared decision-event variant. Passing source audit and all295frozen ancestor paths remain intact; all three original failed verdicts remain historical and no proposals merged. Runtime/public/ratification gates remain open; separate Linux inventory approval remains pending. No paid execution or workflow push.
+
+- 2026-11-02T07:14:49Z — allocated **X1r3** as the next rolling worker from the refreshed ready/dependency order. REQ-ARCH-500–599 reserved; full bounded dispatch and generated brief persisted. The independent second ontology repair review is preserved as 6 PASS / 0 PARTIAL / 3 FAIL. This narrow source-only repair preserves all passing source audits and frozen history while reconciling persistent-use target bindings and caller-declared decision events. STOP-PAID remains a veto; no new installs, paid execution, Docker, product implementation or publication authorized. At most two live workers; no new operator question.
+
+- 2026-11-02T07:15:26Z — launched **X1r3** as fresh native sub-agent 01a19b1c-d702-7cc3-b34d-254fe763b343; runtime metadata independently verifies gpt-6-astra xhigh, danger-full-access and approval never. Full bounded prompt and allocated brief delivered; only own paths writable under program rules. At most two live unit workers/reviewers; no paid execution, installs, Docker or publication authorized.

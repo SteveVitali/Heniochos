@@ -89,7 +89,8 @@
 | U6r1 | Repair documentation public-surface coverage and recipe identity | 3 | 7 | review | P | U1, U2, R5, E3 | — | — | done |
 | U6r2 | Complete documentation provider and context-edit coverage | 3 | 9 | review | P | K2, K3, T2, U1 | — | — | done |
 | X1r1 | Repair ontology resolution trace, approval issuance and release contracts | 4 | 10 | review | A | 48 units | — | — | in-progress |
-| X1r2 | Align approval schemas and repair ontology source joins | 4 | 10 | review | A | 48 units | — | — | open |
+| X1r2 | Align approval schemas and repair ontology source joins | 4 | 10 | review | A | 48 units | — | — | in-progress |
+| X1r3 | Repair persistent approval bindings and caller decision event variants | 4 | 10 | review | A | 48 units | — | — | open |
 
 ## A1 — Inventory inputs and atomize obligations
 
@@ -2016,3 +2017,42 @@
 - docs/design/U1_sdk_packages.md
 - docs/design/K2_context_compaction.md
 - docs/design/U6r2_public_case_coverage.md
+
+## X1r3 — Repair persistent approval bindings and caller decision event variants
+
+- **Stream / wave / level / kind / owner:** X / 4 / 10 / review / A
+- **Output:** `docs/design/X1r3_approval_binding_repair.md` · **REQ family:** `REQ-ARCH-n`
+- **Depends on:** A3, K1, K2, K3, K4, K5, K6, K7, R2, R3, R4, R5, R6, S2, S3, S4, S5, S6, S7, W1, W2, W3, W4, H1, H2, H3, T1, T2, T3, E2, E3, E4, E5, I1, I2, I3, U1, U2, U3, U4, U5, U6, L2, L3, L4, L5, L6, L7
+- **Required decisions:** —
+- **Outline obligations:** OL-004, OL-054
+
+**Questions**
+- How do immutable approval issuance bindings and current use targets coexist for once, run and standing scope, including later requests and C1 input rounds, without rewriting history or weakening current authority?
+- How does the standalone ledger/effects adopter persist an honest caller-declared decision event without fabricated authority-service facts, and how do mediated consumers exclude that variant?
+- Which exact schema, event, migration and semantic/regression overlays repair the confirmed inconsistency while preserving all passing source audits, historical failures and remaining evidence gates?
+
+**Deliverables**
+- Append-only narrow repair note with one complete effective canonical approval/decision body, exact event and migration overlays, complete positive/negative record witnesses and bounded peer critique; all ancestor manifests; changed-row index and coordinator-only qualified ancestor copies; actual source-read and validation evidence
+
+**Acceptance**
+- All 295 frozen ancestor files including WIP and manifests remain byte-identical; retain original parent and first-repair 4 PASS / 0 PARTIAL / 5 FAIL verdicts and second-repair final independent verdict unchanged
+- Original winner and issuance target remain immutable; the selected current persistent-use contract has consistent type/equality/scope rules for later in-scope requests and C1 rounds; once remains bound to its exact effect, attempt and round and cannot be replenished
+- Run and standing uses retain current grants, current per-use authorization and exact scope/run/principal/tool/expiry constraints, original caps, canonical marker uniqueness, operation commitments and no resurrection of a terminal subject
+- Caller-declared authority.decision.recorded has an explicit complete source-consistent variant and producer/stream with no fabricated monitor, grant set, authority generations or authorization; mediated permit references exclude it and standalone effects preserve their unenforced boundary
+- One new effective schema/feature revision consistently controls public methods/results, decision/dispatch events, transitions and migration; old records preserve original evidence/loss and cannot gain authority through projection or an unsupported reader
+- Complete finite record witnesses exercise both failing triggers and all affected positive/negative branches with actual field/reference/equality constraints; finite representation checks and a read-only peer critique remain distinct from unexecuted product/backend/target evidence
+- Passing 341/78/47 semantic audit, 32 original requirements/rulings, 550 event identities, 1554 qualified values, migration history, 314 responsibility rows and 199/37/284 public coverage remain preserved; only exact affected contributions and arguments receive sourced append-only qualifications
+- Coordinator-only latest 345 parent findings, 78 parent observations, five first-repair and three second-repair findings preserve complete historical prefixes and immutable fields/status, with changed/unchanged IDs explicit; only the distinct identifier-convention and finite-crosswalk closures remain eligible; ordinary proposals are repair-owned
+- Fresh independent nine-group acceptance checks all failed groups and bounded direct-source regressions of passing groups; exact final manifests, mirrors, source/citation/CSV/landing/hygiene checks pass; no runtime, public adoption, Q22/Q23 or Linux workflow approval inferred
+
+**Starting sources**
+- docs/design/X1r2_schema_source_consistency.md
+- docs/design/X1r2_artifacts/final-manifest.json
+- docs/planning/reviews/2026-11-02_X1r2_acceptance_contract_failure.md
+- docs/design/X1r2_artifacts/approval-contract.md
+- docs/design/X1r2_artifacts/migration-overlay.md
+- docs/design/S3_authority_capabilities.md
+- docs/design/S7_approvals_policy.md
+- docs/design/R3_effect_transaction_model.md
+- docs/design/K3_tools_aci.md
+- docs/design/U4_server_api.md
