@@ -275,3 +275,10 @@ X1r2,inference_usd,,USD,not-measured,Native source audit A helper including obse
 X1r2,inference_usd,,USD,not-measured,Native source audit B helper 01a19ac9-0cb1-7b80-a165-0a9545d4b758 Astra/xhigh; one distinct context counted once; billing unavailable; independent acceptance reviewer separate,2026-11-02T06:42:02Z
 X1r2,elapsed_minutes,58.92,minutes,actual,Worker wall time from first actual required-read heartbeat through this proposal-generation stamp; overlaps helper time,2026-11-02T06:42:02Z
 X1r2,inference_usd,,USD,not-measured,Fresh native independent reviewer 01a19b03-ce4e-7eb1-b92e-92e672fabf56 billing unavailable; distinct from worker inference and zero paid test spend,2026-11-02T10:32:06Z
+X1r1,paid_model_calls,0,calls,actual,No runtime provider/model calls executed,2026-11-02T05:15:21Z
+X1r1,paid_experiment_usd,0,USD,actual,Source-derived repair only; no paid execution installs Docker or publication,2026-11-02T05:15:21Z
+X1r1,inference_usd,,USD,not-measured,Native worker 01a19a4f-24f3-7c72-9d7a-2cf0a0120a7e Astra/xhigh; counted once; billing unavailable; final acceptance reviewer is separate,2026-11-02T05:15:21Z
+X1r1,inference_usd,,USD,not-measured,Native read-only mapping helper 01a19a50-063c-7b02-ab83-694ae42b0e91 Astra/xhigh; counted once; billing unavailable; final acceptance reviewer is separate,2026-11-02T05:15:21Z
+X1r1,inference_usd,,USD,not-measured,Native read-only vocabulary helper 01a19a50-27b6-7131-893d-ad5a1a0233cc Astra/xhigh; counted once; billing unavailable; final acceptance reviewer is separate,2026-11-02T05:15:21Z
+X1r1,inference_usd,,USD,not-measured,Native coordinator preliminary schema helper 01a19a63-f50d-7401-98e5-0a749b310c43 Astra/xhigh; counted once; billing unavailable; final acceptance reviewer is separate,2026-11-02T05:15:21Z
+X1r1,inference_usd,,USD,not-measured,Fresh native independent reviewer 01a19ab6-7e02-73d1-b1a0-f588828f07b3 billing unavailable; distinct from worker inference and zero paid test spend,2026-11-02T10:33:48Z
