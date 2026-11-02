@@ -1,0 +1,3762 @@
+[
+  {
+    "id": "foreign-run",
+    "baseline": "initial-run",
+    "baseline_sha256": "66591011071395f320cd48a12b8e6e4e5572db9955e448152c0d914504168496",
+    "negative_sha256": "4f2e7c59e1d5667cae46041aa80dadd663f938d658a006b9ca67b7b9202d381c",
+    "named_constraint": "J4-run",
+    "inherited_actual_constraint_set": [
+      "J4-run"
+    ],
+    "mutations": [
+      {
+        "path": "/current/runAdmission/run/run",
+        "before": "01b8dac5-b400-7000-8000-000000000001",
+        "after": "01b8dac5-b400-7000-8000-000000000003"
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "foreign-principal",
+    "baseline": "initial-standing",
+    "baseline_sha256": "e86c743d7f07e2db08225c7643864e72a0eeed29f22be9c11d79fa5da7d83af1",
+    "negative_sha256": "233f1caa73d7188b318b89b777b77cead94160370ef54a32986e25f2a1359f89",
+    "named_constraint": "J4-principal",
+    "inherited_actual_constraint_set": [
+      "CURRENT-principal",
+      "J4-principal"
+    ],
+    "mutations": [
+      {
+        "path": "/current/runAdmission/principal/principal",
+        "before": "p1",
+        "after": "p2"
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "foreign-tool",
+    "baseline": "initial-standing",
+    "baseline_sha256": "e86c743d7f07e2db08225c7643864e72a0eeed29f22be9c11d79fa5da7d83af1",
+    "negative_sha256": "43ead0d87ef8eb247afebdf43afba206c0aef99d34cd538d084012a7b7400fd5",
+    "named_constraint": "J4-tool",
+    "inherited_actual_constraint_set": [
+      "J4-tool"
+    ],
+    "mutations": [
+      {
+        "path": "/current/runAdmission/tool/version",
+        "before": "1.0.0",
+        "after": "2.0.0"
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "changed-args-same-effect",
+    "baseline": "initial-once",
+    "baseline_sha256": "4061028989a576327f85cb939f6a6a704da8a421b34d4fb73da72eec33721b92",
+    "negative_sha256": "e8a7b1b39bdcd73454902817f909eaed716bd58f02b226ae158336b2aeff84a5",
+    "named_constraint": "J2-target",
+    "inherited_actual_constraint_set": [
+      "J2-target",
+      "J3-once"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r1:20/body/target/args",
+        "before": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+        "after": "hmac-sha256:d67e2e944994496c8d8ec76eed0cf9f09679448d584b532bebf941852a37f5ed"
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "changed-intent",
+    "baseline": "initial-run",
+    "baseline_sha256": "66591011071395f320cd48a12b8e6e4e5572db9955e448152c0d914504168496",
+    "negative_sha256": "9a418df2b99f9daa424209c5c7baa1466ee242395ea38f12376c4d2fdfe91132",
+    "named_constraint": "J2-target",
+    "inherited_actual_constraint_set": [
+      "J2-target",
+      "REF-current",
+      "REF-resolve"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r1:20/body/authority/authorization/target/intent/hash",
+        "before": "sha256:265aeecec2a948c7bdc16d9ee6032a72abfa029ee59abd9b826a6e61ec980832",
+        "after": "sha256:669754412acb43de1ff8b09cd92e959b768878bda7252a1093e0d7bcbf4d8b4b"
+      },
+      {
+        "path": "/records/r1:20/body/authority/authorization/target/intent/seq",
+        "before": 1,
+        "after": 99
+      },
+      {
+        "path": "/records/r1:20/body/target/intent/hash",
+        "before": "sha256:265aeecec2a948c7bdc16d9ee6032a72abfa029ee59abd9b826a6e61ec980832",
+        "after": "sha256:669754412acb43de1ff8b09cd92e959b768878bda7252a1093e0d7bcbf4d8b4b"
+      },
+      {
+        "path": "/records/r1:20/body/target/intent/seq",
+        "before": 1,
+        "after": 99
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "changed-request",
+    "baseline": "initial-run",
+    "baseline_sha256": "66591011071395f320cd48a12b8e6e4e5572db9955e448152c0d914504168496",
+    "negative_sha256": "95f5dbecad1518e34f0d23e2dc9429f4ea67021a82194b54d824cf4929127583",
+    "named_constraint": "OP-commitment",
+    "inherited_actual_constraint_set": [
+      "OP-alias",
+      "OP-commitment"
+    ],
+    "mutations": [
+      {
+        "path": "/calls/0/command/request/binding/requestDigest/digest",
+        "before": "hmac-sha256:44a8098cbe94be215994355d56b598d7a401d948089759fe88302f665da7cf30",
+        "after": "hmac-sha256:d83b073559e8458a39a95ab03f8eac74c786ac9d71833cbab76f8e8b204a8e68"
+      },
+      {
+        "path": "/calls/0/command/request/commitment/digest",
+        "before": "hmac-sha256:44a8098cbe94be215994355d56b598d7a401d948089759fe88302f665da7cf30",
+        "after": "hmac-sha256:d83b073559e8458a39a95ab03f8eac74c786ac9d71833cbab76f8e8b204a8e68"
+      },
+      {
+        "path": "/calls/0/command/request/completeFixtureRequest/body/target/effect/ordinal",
+        "before": 1,
+        "after": 3
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "reused-consumed-once",
+    "baseline": "new-once-next-round",
+    "baseline_sha256": "772fa089d4ed67191be440a8e6c506e706ba4d9fc2d2d45293576ef6ed477d30",
+    "negative_sha256": "f0fce0c4224b8186e01957e81c998421f3e0225a4681c472ae2ab73f307c69a4",
+    "named_constraint": "ONCE-no-reuse",
+    "inherited_actual_constraint_set": [
+      "CHRONOLOGY-current",
+      "J1-origin",
+      "ONCE-no-reuse"
+    ],
+    "mutations": [
+      {
+        "path": "/calls/1/command/key/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/command/key/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/command/request/binding/requestDigest/digest",
+        "before": "hmac-sha256:be04e51d6efb13928997a463ee496bc7de2ec0d974dadaad56e7cc00b3b7dad0",
+        "after": "hmac-sha256:b7c5b27295dfd50e8e4dfb5dcf62f6dcd31c424d65c55bb1cb775ae9eff791ba"
+      },
+      {
+        "path": "/calls/1/command/request/commitment/digest",
+        "before": "hmac-sha256:be04e51d6efb13928997a463ee496bc7de2ec0d974dadaad56e7cc00b3b7dad0",
+        "after": "hmac-sha256:b7c5b27295dfd50e8e4dfb5dcf62f6dcd31c424d65c55bb1cb775ae9eff791ba"
+      },
+      {
+        "path": "/calls/1/command/request/completeFixtureRequest/body/key/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/command/request/completeFixtureRequest/body/key/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/command/request/completeFixtureRequest/body/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/command/request/completeFixtureRequest/body/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/command/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/command/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/authorization/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/authorization/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/authorization/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/authorization/id/id",
+        "before": "issued-b",
+        "after": "issued-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/authorization/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/authorization/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/consumption/authorization/id",
+        "before": "issued-b",
+        "after": "issued-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/consumption/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/consumption/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/authorization/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/authorization/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/authorization/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/authorization/id/id",
+        "before": "issued-b",
+        "after": "issued-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/authorization/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/authorization/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/key/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/key/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/winner/askEnvelope/matchedRevision/digest",
+        "before": "sha256:504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40",
+        "after": "sha256:4cf7402a7140c072ef6d6725fae76381551ea848d5d207e1ec4e11be12450d92"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/winner/askEnvelope/matchedRevision/version",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/winner/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/winner/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/winner/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/winner/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/winner/presence/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/command/key/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/command/key/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/command/request/binding/requestDigest/digest",
+        "before": "hmac-sha256:be04e51d6efb13928997a463ee496bc7de2ec0d974dadaad56e7cc00b3b7dad0",
+        "after": "hmac-sha256:b7c5b27295dfd50e8e4dfb5dcf62f6dcd31c424d65c55bb1cb775ae9eff791ba"
+      },
+      {
+        "path": "/calls/1/result/receipt/command/request/commitment/digest",
+        "before": "hmac-sha256:be04e51d6efb13928997a463ee496bc7de2ec0d974dadaad56e7cc00b3b7dad0",
+        "after": "hmac-sha256:b7c5b27295dfd50e8e4dfb5dcf62f6dcd31c424d65c55bb1cb775ae9eff791ba"
+      },
+      {
+        "path": "/calls/1/result/receipt/command/request/completeFixtureRequest/body/key/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/command/request/completeFixtureRequest/body/key/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/command/request/completeFixtureRequest/body/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/command/request/completeFixtureRequest/body/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/command/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/command/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/pendingBindings/control:31/askEnvelope/matchedRevision/digest",
+        "before": "sha256:504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40",
+        "after": "sha256:4cf7402a7140c072ef6d6725fae76381551ea848d5d207e1ec4e11be12450d92"
+      },
+      {
+        "path": "/pendingBindings/control:31/askEnvelope/matchedRevision/version",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/pendingBindings/control:31/askEnvelopeDigest",
+        "before": "sha256:59a702abe308b751a65e7884cbfe480a7ea67f582e34e994bc40a4e67a61379e",
+        "after": "sha256:a765175a01c36147047861927002e73208f9a7dea5298f3b944bd00ae14625d9"
+      },
+      {
+        "path": "/records/control:40/body/winner/askEnvelope/matchedRevision/digest",
+        "before": "sha256:504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40",
+        "after": "sha256:4cf7402a7140c072ef6d6725fae76381551ea848d5d207e1ec4e11be12450d92"
+      },
+      {
+        "path": "/records/control:40/body/winner/askEnvelope/matchedRevision/version",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:40/body/winner/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:40/body/winner/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:40/body/winner/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:40/body/winner/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:40/body/winner/presence/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:41/body/winner/askEnvelope/matchedRevision/digest",
+        "before": "sha256:504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40",
+        "after": "sha256:4cf7402a7140c072ef6d6725fae76381551ea848d5d207e1ec4e11be12450d92"
+      },
+      {
+        "path": "/records/control:41/body/winner/askEnvelope/matchedRevision/version",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:41/body/winner/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:41/body/winner/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:41/body/winner/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:41/body/winner/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:41/body/winner/presence/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:42/body/receipt/winner/askEnvelope/matchedRevision/digest",
+        "before": "sha256:504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40",
+        "after": "sha256:4cf7402a7140c072ef6d6725fae76381551ea848d5d207e1ec4e11be12450d92"
+      },
+      {
+        "path": "/records/control:42/body/receipt/winner/askEnvelope/matchedRevision/version",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:42/body/receipt/winner/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:42/body/receipt/winner/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:42/body/receipt/winner/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:42/body/receipt/winner/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:42/body/receipt/winner/presence/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:44/body/authorization/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:44/body/authorization/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:44/body/authorization/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:44/body/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:44/body/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:44/body/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:44/body/grantSet/digest",
+        "before": "sha256:504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40",
+        "after": "sha256:4cf7402a7140c072ef6d6725fae76381551ea848d5d207e1ec4e11be12450d92"
+      },
+      {
+        "path": "/records/control:44/body/grantSet/version",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:45/body/authorization/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:45/body/authorization/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:45/body/authorization/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:45/body/winner/askEnvelope/matchedRevision/digest",
+        "before": "sha256:504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40",
+        "after": "sha256:4cf7402a7140c072ef6d6725fae76381551ea848d5d207e1ec4e11be12450d92"
+      },
+      {
+        "path": "/records/control:45/body/winner/askEnvelope/matchedRevision/version",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:45/body/winner/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:45/body/winner/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:45/body/winner/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:45/body/winner/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:45/body/winner/presence/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:24/body/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:24/body/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:24/body/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:24/body/grantSet/digest",
+        "before": "sha256:504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40",
+        "after": "sha256:4cf7402a7140c072ef6d6725fae76381551ea848d5d207e1ec4e11be12450d92"
+      },
+      {
+        "path": "/records/r1:24/body/grantSet/version",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:28/body/authorization/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:28/body/authorization/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:28/body/authorization/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:28/body/authorization/id/id",
+        "before": "issued-b",
+        "after": "issued-a"
+      },
+      {
+        "path": "/records/r1:28/body/authorization/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:28/body/authorization/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:28/body/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:28/body/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/authorization/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:29/body/authority/authorization/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:29/body/authority/authorization/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:29/body/authority/authorization/id/id",
+        "before": "issued-b",
+        "after": "issued-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/authorization/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/authorization/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/consumption/authorization/id",
+        "before": "issued-b",
+        "after": "issued-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/consumption/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/consumption/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/authorization/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/authorization/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/authorization/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/authorization/id/id",
+        "before": "issued-b",
+        "after": "issued-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/authorization/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/authorization/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/key/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/key/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/winner/askEnvelope/matchedRevision/digest",
+        "before": "sha256:504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40",
+        "after": "sha256:4cf7402a7140c072ef6d6725fae76381551ea848d5d207e1ec4e11be12450d92"
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/winner/askEnvelope/matchedRevision/version",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/winner/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/winner/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/winner/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/winner/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/winner/presence/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:29/body/authority/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:29/body/command/key/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:29/body/command/key/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:29/body/command/request/binding/requestDigest/digest",
+        "before": "hmac-sha256:be04e51d6efb13928997a463ee496bc7de2ec0d974dadaad56e7cc00b3b7dad0",
+        "after": "hmac-sha256:b7c5b27295dfd50e8e4dfb5dcf62f6dcd31c424d65c55bb1cb775ae9eff791ba"
+      },
+      {
+        "path": "/records/r1:29/body/command/request/commitment/digest",
+        "before": "hmac-sha256:be04e51d6efb13928997a463ee496bc7de2ec0d974dadaad56e7cc00b3b7dad0",
+        "after": "hmac-sha256:b7c5b27295dfd50e8e4dfb5dcf62f6dcd31c424d65c55bb1cb775ae9eff791ba"
+      },
+      {
+        "path": "/records/r1:29/body/command/request/completeFixtureRequest/body/key/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:29/body/command/request/completeFixtureRequest/body/key/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:29/body/command/request/completeFixtureRequest/body/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:29/body/command/request/completeFixtureRequest/body/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:29/body/command/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:29/body/command/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:29/body/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:29/body/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/authorization/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/authorization/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/authorization/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/authorization/id/id",
+        "before": "issued-b",
+        "after": "issued-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/authorization/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/authorization/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/consumption/authorization/id",
+        "before": "issued-b",
+        "after": "issued-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/consumption/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/consumption/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/authorization/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/authorization/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/authorization/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/authorization/id/id",
+        "before": "issued-b",
+        "after": "issued-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/authorization/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/authorization/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/key/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/key/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/winner/askEnvelope/matchedRevision/digest",
+        "before": "sha256:504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40",
+        "after": "sha256:4cf7402a7140c072ef6d6725fae76381551ea848d5d207e1ec4e11be12450d92"
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/winner/askEnvelope/matchedRevision/version",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/winner/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/winner/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/winner/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/winner/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/winner/presence/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "revoked-grant",
+    "baseline": "initial-run",
+    "baseline_sha256": "66591011071395f320cd48a12b8e6e4e5572db9955e448152c0d914504168496",
+    "negative_sha256": "8ea28338bc80d367bf775f1256906348040d0ffa5704e20d56b2257672b8e5ee",
+    "named_constraint": "J4-revocation",
+    "inherited_actual_constraint_set": [
+      "J4-revocation"
+    ],
+    "mutations": [
+      {
+        "path": "/current/grantState/status",
+        "before": "active",
+        "after": "revoked"
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "expired-grant",
+    "baseline": "initial-standing",
+    "baseline_sha256": "e86c743d7f07e2db08225c7643864e72a0eeed29f22be9c11d79fa5da7d83af1",
+    "negative_sha256": "c6f6ec55c08901a6a96442eff6e7c6687643e4e71138884986ae6b4af42f0b38",
+    "named_constraint": "J4-expiry",
+    "inherited_actual_constraint_set": [
+      "CURRENT-expiry",
+      "J4-expiry",
+      "STANDING-current"
+    ],
+    "mutations": [
+      {
+        "path": "/current/clock",
+        "before": "2030-01-01T00:01:00Z",
+        "after": "2030-01-02T00:00:00Z"
+      },
+      {
+        "path": "/records/r1:18/body/standingCurrent/heldGrant/checkedAt",
+        "before": "2030-01-01T00:01:00Z",
+        "after": "2030-01-02T00:00:00Z"
+      },
+      {
+        "path": "/records/r1:18/body/standingCurrent/originPolicy/checkedAt",
+        "before": "2030-01-01T00:01:00Z",
+        "after": "2030-01-02T00:00:00Z"
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "missing-authority-facts",
+    "baseline": "ordinary-mediated",
+    "baseline_sha256": "5e774c6d93cfc7159cc0083ee1a9c522bb7abe3ef394d56da48be777ca71bbeb",
+    "negative_sha256": "be839aff3ae7e757ea57bf0103ef51ccc12ca0e11ee8756bc1469989072ebb3e",
+    "named_constraint": "ENFORCED-fields",
+    "inherited_actual_constraint_set": [
+      "ENFORCED-fields"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r1:18/body/monitorVersion",
+        "removed": {
+          "id": "fixture-monitor",
+          "version": "1.0.0"
+        }
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "old-reader",
+    "baseline": "initial-run",
+    "baseline_sha256": "66591011071395f320cd48a12b8e6e4e5572db9955e448152c0d914504168496",
+    "negative_sha256": "036483a3cf9ec0bd460b162d02027a8ab59c97a5d87279bfef56e7a48c13ca44",
+    "named_constraint": "REV-negotiation",
+    "inherited_actual_constraint_set": [
+      "REV-negotiation"
+    ],
+    "mutations": [
+      {
+        "path": "/profile",
+        "before": "approvals/continuation@4",
+        "after": "approvals/continuation@2"
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "original-terminal-new-use",
+    "baseline": "initial-standing",
+    "baseline_sha256": "e86c743d7f07e2db08225c7643864e72a0eeed29f22be9c11d79fa5da7d83af1",
+    "negative_sha256": "bc2cb8bad0248d0ffd8f2a03b003abf77a5a01ff452ad6ae6ed7c86b5cd263a4",
+    "named_constraint": "J4-terminal",
+    "inherited_actual_constraint_set": [
+      "J4-terminal"
+    ],
+    "mutations": [
+      {
+        "path": "/current/runAdmission/state",
+        "before": "running",
+        "after": "terminal"
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "caller-in-mediated-profile",
+    "baseline": "ordinary-caller",
+    "baseline_sha256": "822ae2c190d74951ce3e9c66e45a85feace4a6c070ee8b6449d36821558bffda",
+    "negative_sha256": "796feab9096289dbfbc13f7dcc109f0624f0c28b306d64a2201d004db277ca8e",
+    "named_constraint": "MODE-fixed",
+    "inherited_actual_constraint_set": [
+      "MODE-fixed"
+    ],
+    "mutations": [
+      {
+        "path": "/current/gateProfile/mode",
+        "before": "effects-only",
+        "after": "mediated"
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "caller-forged-authority-fields",
+    "baseline": "ordinary-caller",
+    "baseline_sha256": "822ae2c190d74951ce3e9c66e45a85feace4a6c070ee8b6449d36821558bffda",
+    "negative_sha256": "8e9a562420af4be7fcb862bd3845f038a6991f93e512bfd9ac6331e68a88ebad",
+    "named_constraint": "CALLER-closed",
+    "inherited_actual_constraint_set": [
+      "CALLER-closed"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r1:18/body/monitorVersion",
+        "added": {
+          "id": "fake",
+          "version": "0"
+        }
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "caller-as-mediated-reference",
+    "baseline": "ordinary-caller",
+    "baseline_sha256": "822ae2c190d74951ce3e9c66e45a85feace4a6c070ee8b6449d36821558bffda",
+    "negative_sha256": "138d488cdf663c726a100247b248dce786b672bac8a7f456b766383ae65b4e79",
+    "named_constraint": "REF-enforced",
+    "inherited_actual_constraint_set": [
+      "GROUP-C",
+      "MODE-fixed",
+      "REF-current",
+      "REF-enforced"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r1:20/body/authority/authorization",
+        "added": {
+          "purpose": "dispatch",
+          "id": {
+            "scope": {
+              "deployment": "d1",
+              "tenant": "t1",
+              "store": "01b8dac5-b400-7000-8000-000000000004",
+              "storeEpoch": 1
+            },
+            "id": "fake"
+          },
+          "target": {
+            "effect": {
+              "run": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "run": "01b8dac5-b400-7000-8000-000000000001"
+              },
+              "ordinal": 1
+            },
+            "intent": {
+              "run": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "run": "01b8dac5-b400-7000-8000-000000000001"
+              },
+              "seq": 1,
+              "hash": "sha256:265aeecec2a948c7bdc16d9ee6032a72abfa029ee59abd9b826a6e61ec980832"
+            },
+            "attempt": 1,
+            "args": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+            "requirements": "sha256:6e1b7790cddc27f11ec72bd406a343209246f38ad1b87f18d787d8c6d1cfe956",
+            "requirementsRef": {
+              "origin": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "01b8dac5-b400-7000-8000-000000000004",
+                "storeEpoch": 1
+              },
+              "erasureScope": "erasure-r1",
+              "epoch": 1,
+              "digest": "hmac-sha256:ac7c06adcce34cd1f4573ee48df45c263ee1703acfcf096393015042e9d04e01",
+              "digestDomain": "keyed-content@1",
+              "byteLength": 84
+            },
+            "effectClass": "observe",
+            "dispatchScope": {
+              "kind": "initial",
+              "round": 0
+            }
+          },
+          "generations": {
+            "storeEpoch": 1,
+            "session": 2,
+            "principalPolicy": 2,
+            "grants": 2,
+            "writer": 1,
+            "scopeFreeze": 1,
+            "placement": 1,
+            "source": 1
+          },
+          "grantSet": {
+            "run": {
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "01b8dac5-b400-7000-8000-000000000004",
+                "storeEpoch": 1
+              },
+              "run": "01b8dac5-b400-7000-8000-000000000001"
+            },
+            "version": 2,
+            "digest": "sha256:504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40"
+          },
+          "extensions": [],
+          "expiresAt": "2030-01-01T01:00:00Z"
+        }
+      },
+      {
+        "path": "/records/r1:20/body/authority/enforcedAuthority",
+        "removed": false
+      },
+      {
+        "path": "/records/r1:20/body/authority/kind",
+        "before": "ordinary-caller-declared",
+        "after": "ordinary-mediated"
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "standing-outside-pattern",
+    "baseline": "initial-standing",
+    "baseline_sha256": "e86c743d7f07e2db08225c7643864e72a0eeed29f22be9c11d79fa5da7d83af1",
+    "negative_sha256": "4052e5d451f233bd838fe8dc4980bf2a909cf7f79409f5a35685c6564aa539ad",
+    "named_constraint": "J4-pattern",
+    "inherited_actual_constraint_set": [
+      "J4-pattern",
+      "SOURCE-args-requirements"
+    ],
+    "mutations": [
+      {
+        "path": "/sourceAtoms/1/args/path",
+        "before": "/fixture/public/1",
+        "after": "/fixture/private/x"
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "origin-rewritten",
+    "baseline": "c1-persistent-run",
+    "baseline_sha256": "1acb5315de7b36d7c5ac3b4c91b64a5b1603e5e5ec3f3b840043bcc1441cc027",
+    "negative_sha256": "fefc29da578f8a42e5080e9b5d020ce68aeea9336d29281925de221db8e80567",
+    "named_constraint": "J1-origin",
+    "inherited_actual_constraint_set": [
+      "CHRONOLOGY-current",
+      "GRANT-joins",
+      "J1-origin",
+      "J2-target"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r1:30/body/authority/issued/originTarget/dispatchScope/continuationRequest",
+        "added": {
+          "commitment": {
+            "domain": "scoped-request@1",
+            "scope": {
+              "deployment": "d1",
+              "tenant": "t1",
+              "store": "01b8dac5-b400-7000-8000-000000000004",
+              "storeEpoch": 1
+            },
+            "epoch": 1,
+            "digest": "hmac-sha256:e6705d1940a3993448e3f4582ec62a3c26a544dc6333b94f3931f1628472fbb2"
+          },
+          "binding": {
+            "method": "jsonrpc-input",
+            "schema": {
+              "id": "heniochos/approval-continuation@4",
+              "digest": "sha256:bf35cf7cd703ed338f54610092d5777e31c621b31bd92d09e64d7fed6e5d1644"
+            },
+            "target": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "requestDigest": {
+              "domain": "scoped-request@1",
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "01b8dac5-b400-7000-8000-000000000004",
+                "storeEpoch": 1
+              },
+              "epoch": 1,
+              "digest": "hmac-sha256:e6705d1940a3993448e3f4582ec62a3c26a544dc6333b94f3931f1628472fbb2"
+            }
+          },
+          "completeFixtureRequest": {
+            "scope": {
+              "deployment": "d1",
+              "tenant": "t1",
+              "store": "01b8dac5-b400-7000-8000-000000000004",
+              "storeEpoch": 1
+            },
+            "principal": "p1",
+            "method": "jsonrpc-input",
+            "schema": {
+              "id": "heniochos/approval-continuation@4",
+              "digest": "sha256:bf35cf7cd703ed338f54610092d5777e31c621b31bd92d09e64d7fed6e5d1644"
+            },
+            "target": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "body": {
+              "id": "rpc-2",
+              "inputReceipt": {
+                "run": {
+                  "scope": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "store": "01b8dac5-b400-7000-8000-000000000004",
+                    "storeEpoch": 1
+                  },
+                  "run": "01b8dac5-b400-7000-8000-000000000001"
+                },
+                "seq": 22,
+                "hash": "sha256:b22b0eb9c56da13a90ef3fbe540ac2542a5d006e93242d362788d9e69705aeaa"
+              },
+              "requestState": {
+                "origin": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "erasureScope": "erasure-r1",
+                "epoch": 1,
+                "digest": "hmac-sha256:d0dc9c5849b8eae414e3ea056e46132848873ac15f43d973640941822a366df6",
+                "digestDomain": "keyed-content@1",
+                "byteLength": 105
+              }
+            }
+          }
+        }
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/originTarget/dispatchScope/inputReceipt",
+        "added": {
+          "receipt": {
+            "run": {
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "01b8dac5-b400-7000-8000-000000000004",
+                "storeEpoch": 1
+              },
+              "run": "01b8dac5-b400-7000-8000-000000000001"
+            },
+            "seq": 22,
+            "hash": "sha256:b22b0eb9c56da13a90ef3fbe540ac2542a5d006e93242d362788d9e69705aeaa"
+          },
+          "inputRequest": {
+            "run": {
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "01b8dac5-b400-7000-8000-000000000004",
+                "storeEpoch": 1
+              },
+              "run": "01b8dac5-b400-7000-8000-000000000001"
+            },
+            "seq": 21,
+            "hash": "sha256:bfae04cbc7f67258deeafde90865867de5c7c7d0417150e13cc0180073019f50"
+          },
+          "principal": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "principal": "p1"
+          },
+          "request": {
+            "commitment": {
+              "domain": "scoped-request@1",
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "01b8dac5-b400-7000-8000-000000000004",
+                "storeEpoch": 1
+              },
+              "epoch": 1,
+              "digest": "hmac-sha256:a38db6c9566e775f244c3244c35ea9f11982eca4f5e426fd2300f862c8125acb"
+            },
+            "binding": {
+              "method": "domain-input",
+              "schema": {
+                "id": "heniochos/approval-continuation@4",
+                "digest": "sha256:bf35cf7cd703ed338f54610092d5777e31c621b31bd92d09e64d7fed6e5d1644"
+              },
+              "target": {
+                "kind": "control",
+                "ref": {
+                  "scope": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "store": "01b8dac5-b400-7000-8000-000000000004",
+                    "storeEpoch": 1
+                  },
+                  "partition": "p1",
+                  "domain": "authority",
+                  "stream": "control"
+                }
+              },
+              "requestDigest": {
+                "domain": "scoped-request@1",
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "epoch": 1,
+                "digest": "hmac-sha256:a38db6c9566e775f244c3244c35ea9f11982eca4f5e426fd2300f862c8125acb"
+              }
+            },
+            "completeFixtureRequest": {
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "01b8dac5-b400-7000-8000-000000000004",
+                "storeEpoch": 1
+              },
+              "principal": "p1",
+              "method": "domain-input",
+              "schema": {
+                "id": "heniochos/approval-continuation@4",
+                "digest": "sha256:bf35cf7cd703ed338f54610092d5777e31c621b31bd92d09e64d7fed6e5d1644"
+              },
+              "target": {
+                "kind": "control",
+                "ref": {
+                  "scope": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "store": "01b8dac5-b400-7000-8000-000000000004",
+                    "storeEpoch": 1
+                  },
+                  "partition": "p1",
+                  "domain": "authority",
+                  "stream": "control"
+                }
+              },
+              "body": {
+                "input": "public/b"
+              }
+            }
+          },
+          "inputRef": {
+            "origin": {
+              "deployment": "d1",
+              "tenant": "t1",
+              "store": "01b8dac5-b400-7000-8000-000000000004",
+              "storeEpoch": 1
+            },
+            "erasureScope": "erasure-r1",
+            "epoch": 1,
+            "digest": "hmac-sha256:2000b99708cd869254c58daec9fce9ce5eb2cdc33d78cdf8fc3ded53c29a074c",
+            "digestDomain": "keyed-content@1",
+            "byteLength": 20
+          },
+          "recordedAt": "2030-01-01T00:01:00Z"
+        }
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/originTarget/dispatchScope/inputRequired",
+        "added": {
+          "run": {
+            "scope": {
+              "deployment": "d1",
+              "tenant": "t1",
+              "store": "01b8dac5-b400-7000-8000-000000000004",
+              "storeEpoch": 1
+            },
+            "run": "01b8dac5-b400-7000-8000-000000000001"
+          },
+          "seq": 21,
+          "hash": "sha256:bfae04cbc7f67258deeafde90865867de5c7c7d0417150e13cc0180073019f50"
+        }
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/originTarget/dispatchScope/kind",
+        "before": "initial",
+        "after": "continuation"
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/originTarget/dispatchScope/previousMarker",
+        "added": {
+          "run": {
+            "scope": {
+              "deployment": "d1",
+              "tenant": "t1",
+              "store": "01b8dac5-b400-7000-8000-000000000004",
+              "storeEpoch": 1
+            },
+            "run": "01b8dac5-b400-7000-8000-000000000001"
+          },
+          "seq": 20,
+          "hash": "sha256:4f7d3e04e83a8f16a73ca7baef08df29a0b91447b10487021aab53c5a84e6374"
+        }
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/originTarget/dispatchScope/round",
+        "before": 0,
+        "after": 1
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "c1-missing-lineage",
+    "baseline": "c1-persistent-run",
+    "baseline_sha256": "1acb5315de7b36d7c5ac3b4c91b64a5b1603e5e5ec3f3b840043bcc1441cc027",
+    "negative_sha256": "48ca6e401f04661bba889c82071bfa18ba01b373be20f8b34ef01f2eaf4fd1a8",
+    "named_constraint": "ROUND-lineage",
+    "inherited_actual_constraint_set": [
+      "J2-target",
+      "REF-current",
+      "ROUND-lineage"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r1:30/body/authority/authorization/target/dispatchScope/inputReceipt",
+        "removed": {
+          "receipt": {
+            "run": {
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "01b8dac5-b400-7000-8000-000000000004",
+                "storeEpoch": 1
+              },
+              "run": "01b8dac5-b400-7000-8000-000000000001"
+            },
+            "seq": 22,
+            "hash": "sha256:b22b0eb9c56da13a90ef3fbe540ac2542a5d006e93242d362788d9e69705aeaa"
+          },
+          "inputRequest": {
+            "run": {
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "01b8dac5-b400-7000-8000-000000000004",
+                "storeEpoch": 1
+              },
+              "run": "01b8dac5-b400-7000-8000-000000000001"
+            },
+            "seq": 21,
+            "hash": "sha256:bfae04cbc7f67258deeafde90865867de5c7c7d0417150e13cc0180073019f50"
+          },
+          "principal": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "principal": "p1"
+          },
+          "request": {
+            "commitment": {
+              "domain": "scoped-request@1",
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "01b8dac5-b400-7000-8000-000000000004",
+                "storeEpoch": 1
+              },
+              "epoch": 1,
+              "digest": "hmac-sha256:a38db6c9566e775f244c3244c35ea9f11982eca4f5e426fd2300f862c8125acb"
+            },
+            "binding": {
+              "method": "domain-input",
+              "schema": {
+                "id": "heniochos/approval-continuation@4",
+                "digest": "sha256:bf35cf7cd703ed338f54610092d5777e31c621b31bd92d09e64d7fed6e5d1644"
+              },
+              "target": {
+                "kind": "control",
+                "ref": {
+                  "scope": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "store": "01b8dac5-b400-7000-8000-000000000004",
+                    "storeEpoch": 1
+                  },
+                  "partition": "p1",
+                  "domain": "authority",
+                  "stream": "control"
+                }
+              },
+              "requestDigest": {
+                "domain": "scoped-request@1",
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "epoch": 1,
+                "digest": "hmac-sha256:a38db6c9566e775f244c3244c35ea9f11982eca4f5e426fd2300f862c8125acb"
+              }
+            },
+            "completeFixtureRequest": {
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "01b8dac5-b400-7000-8000-000000000004",
+                "storeEpoch": 1
+              },
+              "principal": "p1",
+              "method": "domain-input",
+              "schema": {
+                "id": "heniochos/approval-continuation@4",
+                "digest": "sha256:bf35cf7cd703ed338f54610092d5777e31c621b31bd92d09e64d7fed6e5d1644"
+              },
+              "target": {
+                "kind": "control",
+                "ref": {
+                  "scope": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "store": "01b8dac5-b400-7000-8000-000000000004",
+                    "storeEpoch": 1
+                  },
+                  "partition": "p1",
+                  "domain": "authority",
+                  "stream": "control"
+                }
+              },
+              "body": {
+                "input": "public/b"
+              }
+            }
+          },
+          "inputRef": {
+            "origin": {
+              "deployment": "d1",
+              "tenant": "t1",
+              "store": "01b8dac5-b400-7000-8000-000000000004",
+              "storeEpoch": 1
+            },
+            "erasureScope": "erasure-r1",
+            "epoch": 1,
+            "digest": "hmac-sha256:2000b99708cd869254c58daec9fce9ce5eb2cdc33d78cdf8fc3ded53c29a074c",
+            "digestDomain": "keyed-content@1",
+            "byteLength": 20
+          },
+          "recordedAt": "2030-01-01T00:01:00Z"
+        }
+      },
+      {
+        "path": "/records/r1:30/body/target/dispatchScope/inputReceipt",
+        "removed": {
+          "receipt": {
+            "run": {
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "01b8dac5-b400-7000-8000-000000000004",
+                "storeEpoch": 1
+              },
+              "run": "01b8dac5-b400-7000-8000-000000000001"
+            },
+            "seq": 22,
+            "hash": "sha256:b22b0eb9c56da13a90ef3fbe540ac2542a5d006e93242d362788d9e69705aeaa"
+          },
+          "inputRequest": {
+            "run": {
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "01b8dac5-b400-7000-8000-000000000004",
+                "storeEpoch": 1
+              },
+              "run": "01b8dac5-b400-7000-8000-000000000001"
+            },
+            "seq": 21,
+            "hash": "sha256:bfae04cbc7f67258deeafde90865867de5c7c7d0417150e13cc0180073019f50"
+          },
+          "principal": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "principal": "p1"
+          },
+          "request": {
+            "commitment": {
+              "domain": "scoped-request@1",
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "01b8dac5-b400-7000-8000-000000000004",
+                "storeEpoch": 1
+              },
+              "epoch": 1,
+              "digest": "hmac-sha256:a38db6c9566e775f244c3244c35ea9f11982eca4f5e426fd2300f862c8125acb"
+            },
+            "binding": {
+              "method": "domain-input",
+              "schema": {
+                "id": "heniochos/approval-continuation@4",
+                "digest": "sha256:bf35cf7cd703ed338f54610092d5777e31c621b31bd92d09e64d7fed6e5d1644"
+              },
+              "target": {
+                "kind": "control",
+                "ref": {
+                  "scope": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "store": "01b8dac5-b400-7000-8000-000000000004",
+                    "storeEpoch": 1
+                  },
+                  "partition": "p1",
+                  "domain": "authority",
+                  "stream": "control"
+                }
+              },
+              "requestDigest": {
+                "domain": "scoped-request@1",
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "epoch": 1,
+                "digest": "hmac-sha256:a38db6c9566e775f244c3244c35ea9f11982eca4f5e426fd2300f862c8125acb"
+              }
+            },
+            "completeFixtureRequest": {
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "01b8dac5-b400-7000-8000-000000000004",
+                "storeEpoch": 1
+              },
+              "principal": "p1",
+              "method": "domain-input",
+              "schema": {
+                "id": "heniochos/approval-continuation@4",
+                "digest": "sha256:bf35cf7cd703ed338f54610092d5777e31c621b31bd92d09e64d7fed6e5d1644"
+              },
+              "target": {
+                "kind": "control",
+                "ref": {
+                  "scope": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "store": "01b8dac5-b400-7000-8000-000000000004",
+                    "storeEpoch": 1
+                  },
+                  "partition": "p1",
+                  "domain": "authority",
+                  "stream": "control"
+                }
+              },
+              "body": {
+                "input": "public/b"
+              }
+            }
+          },
+          "inputRef": {
+            "origin": {
+              "deployment": "d1",
+              "tenant": "t1",
+              "store": "01b8dac5-b400-7000-8000-000000000004",
+              "storeEpoch": 1
+            },
+            "erasureScope": "erasure-r1",
+            "epoch": 1,
+            "digest": "hmac-sha256:2000b99708cd869254c58daec9fce9ce5eb2cdc33d78cdf8fc3ded53c29a074c",
+            "digestDomain": "keyed-content@1",
+            "byteLength": 20
+          },
+          "recordedAt": "2030-01-01T00:01:00Z"
+        }
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "persistent-uses-old-authorization",
+    "baseline": "initial-run",
+    "baseline_sha256": "66591011071395f320cd48a12b8e6e4e5572db9955e448152c0d914504168496",
+    "negative_sha256": "5befb1fecffe42b119160aa07566f701735d6fec3c0222ca3de7d76152423277",
+    "named_constraint": "REF-current",
+    "inherited_actual_constraint_set": [
+      "CURRENT-facts",
+      "J2-target",
+      "REF-current"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r1:20/body/authority/authorization/generations",
+        "removed": {
+          "storeEpoch": 1,
+          "session": 2,
+          "principalPolicy": 2,
+          "grants": 2,
+          "writer": 1,
+          "scopeFreeze": 1,
+          "placement": 1,
+          "source": 1
+        }
+      },
+      {
+        "path": "/records/r1:20/body/authority/authorization/grant",
+        "added": {
+          "scope": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "id": "persistent-a"
+        }
+      },
+      {
+        "path": "/records/r1:20/body/authority/authorization/id/id",
+        "before": "current-r1-0",
+        "after": "issued-a"
+      },
+      {
+        "path": "/records/r1:20/body/authority/authorization/issuance",
+        "added": {
+          "approval": {
+            "scope": {
+              "deployment": "d1",
+              "tenant": "t1",
+              "store": "01b8dac5-b400-7000-8000-000000000004",
+              "storeEpoch": 1
+            },
+            "id": "approval-a"
+          },
+          "winningAnswer": {
+            "scope": {
+              "deployment": "d1",
+              "tenant": "t1",
+              "store": "01b8dac5-b400-7000-8000-000000000004",
+              "storeEpoch": 1
+            },
+            "id": "answer-a"
+          },
+          "ordinal": 1
+        }
+      },
+      {
+        "path": "/records/r1:20/body/authority/authorization/kind",
+        "added": "run"
+      },
+      {
+        "path": "/records/r1:20/body/authority/authorization/originTarget",
+        "added": {
+          "effect": {
+            "run": {
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "01b8dac5-b400-7000-8000-000000000004",
+                "storeEpoch": 1
+              },
+              "run": "01b8dac5-b400-7000-8000-000000000001"
+            },
+            "ordinal": 1
+          },
+          "intent": {
+            "run": {
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "01b8dac5-b400-7000-8000-000000000004",
+                "storeEpoch": 1
+              },
+              "run": "01b8dac5-b400-7000-8000-000000000001"
+            },
+            "seq": 1,
+            "hash": "sha256:265aeecec2a948c7bdc16d9ee6032a72abfa029ee59abd9b826a6e61ec980832"
+          },
+          "attempt": 1,
+          "args": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+          "requirements": "sha256:6e1b7790cddc27f11ec72bd406a343209246f38ad1b87f18d787d8c6d1cfe956",
+          "requirementsRef": {
+            "origin": {
+              "deployment": "d1",
+              "tenant": "t1",
+              "store": "01b8dac5-b400-7000-8000-000000000004",
+              "storeEpoch": 1
+            },
+            "erasureScope": "erasure-r1",
+            "epoch": 1,
+            "digest": "hmac-sha256:ac7c06adcce34cd1f4573ee48df45c263ee1703acfcf096393015042e9d04e01",
+            "digestDomain": "keyed-content@1",
+            "byteLength": 84
+          },
+          "effectClass": "observe",
+          "dispatchScope": {
+            "kind": "initial",
+            "round": 0
+          }
+        }
+      },
+      {
+        "path": "/records/r1:20/body/authority/authorization/purpose",
+        "before": "dispatch",
+        "after": "issuance-result"
+      },
+      {
+        "path": "/records/r1:20/body/authority/authorization/result",
+        "added": {
+          "stream": {
+            "kind": "control",
+            "ref": {
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "01b8dac5-b400-7000-8000-000000000004",
+                "storeEpoch": 1
+              },
+              "partition": "p1",
+              "domain": "authority",
+              "stream": "control"
+            }
+          },
+          "seq": 15,
+          "hash": "sha256:53ceedcc347f58f3c075db199a1d3e0424865c15792fd0381981e4ce57f4f086"
+        }
+      },
+      {
+        "path": "/records/r1:20/body/authority/authorization/scope",
+        "added": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        }
+      },
+      {
+        "path": "/records/r1:20/body/authority/authorization/target",
+        "removed": {
+          "effect": {
+            "run": {
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "01b8dac5-b400-7000-8000-000000000004",
+                "storeEpoch": 1
+              },
+              "run": "01b8dac5-b400-7000-8000-000000000001"
+            },
+            "ordinal": 1
+          },
+          "intent": {
+            "run": {
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "01b8dac5-b400-7000-8000-000000000004",
+                "storeEpoch": 1
+              },
+              "run": "01b8dac5-b400-7000-8000-000000000001"
+            },
+            "seq": 1,
+            "hash": "sha256:265aeecec2a948c7bdc16d9ee6032a72abfa029ee59abd9b826a6e61ec980832"
+          },
+          "attempt": 1,
+          "args": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+          "requirements": "sha256:6e1b7790cddc27f11ec72bd406a343209246f38ad1b87f18d787d8c6d1cfe956",
+          "requirementsRef": {
+            "origin": {
+              "deployment": "d1",
+              "tenant": "t1",
+              "store": "01b8dac5-b400-7000-8000-000000000004",
+              "storeEpoch": 1
+            },
+            "erasureScope": "erasure-r1",
+            "epoch": 1,
+            "digest": "hmac-sha256:ac7c06adcce34cd1f4573ee48df45c263ee1703acfcf096393015042e9d04e01",
+            "digestDomain": "keyed-content@1",
+            "byteLength": 84
+          },
+          "effectClass": "observe",
+          "dispatchScope": {
+            "kind": "initial",
+            "round": 0
+          }
+        }
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "old-v2-answer-receipt",
+    "baseline": "initial-run",
+    "baseline_sha256": "66591011071395f320cd48a12b8e6e4e5572db9955e448152c0d914504168496",
+    "negative_sha256": "aa26df856582b6c2717ea9443f02a90f8eaa85d361ac4c618409a237d2193422",
+    "named_constraint": "REV-native",
+    "inherited_actual_constraint_set": [
+      "REV-native"
+    ],
+    "mutations": [
+      {
+        "path": "/records/control:10/schema",
+        "before": "heniochos/approval-continuation@4",
+        "after": "heniochos/approval-continuation@2"
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "old-v2-issuance",
+    "baseline": "initial-run",
+    "baseline_sha256": "66591011071395f320cd48a12b8e6e4e5572db9955e448152c0d914504168496",
+    "negative_sha256": "fd7bbffa31e0b9fc58d4fdb092ea22fe9a848380aeaa048c14e9e6afd48d18d5",
+    "named_constraint": "REV-native",
+    "inherited_actual_constraint_set": [
+      "REV-native"
+    ],
+    "mutations": [
+      {
+        "path": "/records/control:15/schema",
+        "before": "heniochos/approval-continuation@4",
+        "after": "heniochos/approval-continuation@2"
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "caller-missing-provenance",
+    "baseline": "ordinary-caller",
+    "baseline_sha256": "822ae2c190d74951ce3e9c66e45a85feace4a6c070ee8b6449d36821558bffda",
+    "negative_sha256": "724352ed56107a707a46b93ba17c65a1e29d469cefb25b9fc769f6eb8379ee71",
+    "named_constraint": "CALLER-closed",
+    "inherited_actual_constraint_set": [
+      "CALLER-closed"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r1:18/body/provenance/input",
+        "removed": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:02e21bf44611e1eafe4332432ee4c2a51118975c3d446e7636725ab73870b674",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 40
+        }
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "duplicate-marker-alias",
+    "baseline": "initial-run",
+    "baseline_sha256": "66591011071395f320cd48a12b8e6e4e5572db9955e448152c0d914504168496",
+    "negative_sha256": "bd88d48e337e6d7afe28f9e854dbbe7c3d93cdfafad7f78207fbb922e3f595c6",
+    "named_constraint": "SLOT-unique",
+    "inherited_actual_constraint_set": [
+      "GROUP-C",
+      "SLOT-unique"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r1:99",
+        "added": {
+          "ref": {
+            "run": {
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "01b8dac5-b400-7000-8000-000000000004",
+                "storeEpoch": 1
+              },
+              "run": "01b8dac5-b400-7000-8000-000000000001"
+            },
+            "seq": 99,
+            "hash": "sha256:669754412acb43de1ff8b09cd92e959b768878bda7252a1093e0d7bcbf4d8b4b"
+          },
+          "schema": "heniochos/approval-continuation@4",
+          "kind": "effects.effect.dispatched",
+          "group": "C-r1-0",
+          "writer": {
+            "id": "writer-1",
+            "fence": 1
+          },
+          "producer": {
+            "kind": "effects",
+            "gate": {
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "01b8dac5-b400-7000-8000-000000000004",
+                "storeEpoch": 1
+              },
+              "id": "gate-1"
+            }
+          },
+          "body": {
+            "stage": "C",
+            "target": {
+              "effect": {
+                "run": {
+                  "scope": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "store": "01b8dac5-b400-7000-8000-000000000004",
+                    "storeEpoch": 1
+                  },
+                  "run": "01b8dac5-b400-7000-8000-000000000001"
+                },
+                "ordinal": 1
+              },
+              "intent": {
+                "run": {
+                  "scope": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "store": "01b8dac5-b400-7000-8000-000000000004",
+                    "storeEpoch": 1
+                  },
+                  "run": "01b8dac5-b400-7000-8000-000000000001"
+                },
+                "seq": 1,
+                "hash": "sha256:265aeecec2a948c7bdc16d9ee6032a72abfa029ee59abd9b826a6e61ec980832"
+              },
+              "attempt": 1,
+              "args": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+              "requirements": "sha256:6e1b7790cddc27f11ec72bd406a343209246f38ad1b87f18d787d8c6d1cfe956",
+              "requirementsRef": {
+                "origin": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "erasureScope": "erasure-r1",
+                "epoch": 1,
+                "digest": "hmac-sha256:ac7c06adcce34cd1f4573ee48df45c263ee1703acfcf096393015042e9d04e01",
+                "digestDomain": "keyed-content@1",
+                "byteLength": 84
+              },
+              "effectClass": "observe",
+              "dispatchScope": {
+                "kind": "initial",
+                "round": 0
+              }
+            },
+            "attempt": 1,
+            "fence": {
+              "run": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "run": "01b8dac5-b400-7000-8000-000000000001"
+              },
+              "writer": "writer-1",
+              "generation": 1
+            },
+            "idempotencyKey": {
+              "effect": {
+                "run": {
+                  "scope": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "store": "01b8dac5-b400-7000-8000-000000000004",
+                    "storeEpoch": 1
+                  },
+                  "run": "01b8dac5-b400-7000-8000-000000000001"
+                },
+                "ordinal": 1
+              },
+              "attempt": 1,
+              "round": 0
+            },
+            "deadline": "2030-01-01T01:00:00Z",
+            "round": 0,
+            "preparation": {
+              "kind": "none"
+            },
+            "marker": {
+              "run": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "run": "01b8dac5-b400-7000-8000-000000000001"
+              },
+              "seq": 99,
+              "hash": "sha256:669754412acb43de1ff8b09cd92e959b768878bda7252a1093e0d7bcbf4d8b4b"
+            },
+            "authority": {
+              "kind": "approval-run",
+              "use": {
+                "issuance": {
+                  "approval": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "id": "approval-a"
+                  },
+                  "winningAnswer": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "id": "answer-a"
+                  },
+                  "ordinal": 1
+                },
+                "effect": {
+                  "run": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "run": "01b8dac5-b400-7000-8000-000000000001"
+                  },
+                  "ordinal": 1
+                },
+                "intent": {
+                  "run": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "run": "01b8dac5-b400-7000-8000-000000000001"
+                  },
+                  "seq": 1,
+                  "hash": "sha256:265aeecec2a948c7bdc16d9ee6032a72abfa029ee59abd9b826a6e61ec980832"
+                },
+                "attempt": 1,
+                "round": 0
+              },
+              "issued": {
+                "stage": "B",
+                "result": "issued",
+                "key": {
+                  "approval": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "id": "approval-a"
+                  },
+                  "winningAnswer": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "id": "answer-a"
+                  },
+                  "ordinal": 1
+                },
+                "winner": {
+                  "approval": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "id": "approval-a"
+                  },
+                  "answer": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "id": "answer-a"
+                  },
+                  "operation": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "principal": "p1",
+                    "id": "01b8dac5-b400-7000-8000-00000000000b"
+                  },
+                  "request": {
+                    "commitment": {
+                      "domain": "scoped-request@1",
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "epoch": 1,
+                      "digest": "hmac-sha256:a6a57745fbf4ede79828c8bf2f3c8354e9fde0b695e4de3ee157f63349c7d694"
+                    },
+                    "binding": {
+                      "method": "approvals/answer",
+                      "schema": {
+                        "id": "heniochos/approval-continuation@4",
+                        "digest": "sha256:bf35cf7cd703ed338f54610092d5777e31c621b31bd92d09e64d7fed6e5d1644"
+                      },
+                      "target": {
+                        "kind": "control",
+                        "ref": {
+                          "scope": {
+                            "deployment": "d1",
+                            "tenant": "t1",
+                            "store": "01b8dac5-b400-7000-8000-000000000004",
+                            "storeEpoch": 1
+                          },
+                          "partition": "p1",
+                          "domain": "authority",
+                          "stream": "control"
+                        }
+                      },
+                      "requestDigest": {
+                        "domain": "scoped-request@1",
+                        "scope": {
+                          "deployment": "d1",
+                          "tenant": "t1",
+                          "store": "01b8dac5-b400-7000-8000-000000000004",
+                          "storeEpoch": 1
+                        },
+                        "epoch": 1,
+                        "digest": "hmac-sha256:a6a57745fbf4ede79828c8bf2f3c8354e9fde0b695e4de3ee157f63349c7d694"
+                      }
+                    },
+                    "completeFixtureRequest": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "principal": "p1",
+                      "method": "approvals/answer",
+                      "schema": {
+                        "id": "heniochos/approval-continuation@4",
+                        "digest": "sha256:bf35cf7cd703ed338f54610092d5777e31c621b31bd92d09e64d7fed6e5d1644"
+                      },
+                      "target": {
+                        "kind": "control",
+                        "ref": {
+                          "scope": {
+                            "deployment": "d1",
+                            "tenant": "t1",
+                            "store": "01b8dac5-b400-7000-8000-000000000004",
+                            "storeEpoch": 1
+                          },
+                          "partition": "p1",
+                          "domain": "authority",
+                          "stream": "control"
+                        }
+                      },
+                      "body": {
+                        "choice": "approve",
+                        "scope": "run",
+                        "approvalId": {
+                          "scope": {
+                            "deployment": "d1",
+                            "tenant": "t1",
+                            "store": "01b8dac5-b400-7000-8000-000000000004",
+                            "storeEpoch": 1
+                          },
+                          "id": "approval-a"
+                        },
+                        "bindingDigest": "sha256:0e2481df82e67b0bd2dce462cc622675881094045dbb442fd1e16b24c57b6e5f",
+                        "offeredPatternId": "offer-1"
+                      }
+                    }
+                  },
+                  "answerReceipt": {
+                    "stream": {
+                      "kind": "control",
+                      "ref": {
+                        "scope": {
+                          "deployment": "d1",
+                          "tenant": "t1",
+                          "store": "01b8dac5-b400-7000-8000-000000000004",
+                          "storeEpoch": 1
+                        },
+                        "partition": "p1",
+                        "domain": "authority",
+                        "stream": "control"
+                      }
+                    },
+                    "seq": 10,
+                    "hash": "sha256:9dc0fb9a634c82fc0f95e55476011324c1fc37c8aa7ff0ba33bb2dfc849a4817"
+                  },
+                  "binding": "sha256:0e2481df82e67b0bd2dce462cc622675881094045dbb442fd1e16b24c57b6e5f",
+                  "originTarget": {
+                    "effect": {
+                      "run": {
+                        "scope": {
+                          "deployment": "d1",
+                          "tenant": "t1",
+                          "store": "01b8dac5-b400-7000-8000-000000000004",
+                          "storeEpoch": 1
+                        },
+                        "run": "01b8dac5-b400-7000-8000-000000000001"
+                      },
+                      "ordinal": 1
+                    },
+                    "intent": {
+                      "run": {
+                        "scope": {
+                          "deployment": "d1",
+                          "tenant": "t1",
+                          "store": "01b8dac5-b400-7000-8000-000000000004",
+                          "storeEpoch": 1
+                        },
+                        "run": "01b8dac5-b400-7000-8000-000000000001"
+                      },
+                      "seq": 1,
+                      "hash": "sha256:265aeecec2a948c7bdc16d9ee6032a72abfa029ee59abd9b826a6e61ec980832"
+                    },
+                    "attempt": 1,
+                    "args": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+                    "requirements": "sha256:6e1b7790cddc27f11ec72bd406a343209246f38ad1b87f18d787d8c6d1cfe956",
+                    "requirementsRef": {
+                      "origin": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "erasureScope": "erasure-r1",
+                      "epoch": 1,
+                      "digest": "hmac-sha256:ac7c06adcce34cd1f4573ee48df45c263ee1703acfcf096393015042e9d04e01",
+                      "digestDomain": "keyed-content@1",
+                      "byteLength": 84
+                    },
+                    "effectClass": "observe",
+                    "dispatchScope": {
+                      "kind": "initial",
+                      "round": 0
+                    }
+                  },
+                  "preview": {
+                    "origin": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "erasureScope": "erasure-r1",
+                    "epoch": 1,
+                    "digest": "hmac-sha256:f102eb38e23f61e52a87198a509a1b8929736907c937e8480e82108e4aab9103",
+                    "digestDomain": "keyed-content@1",
+                    "byteLength": 217
+                  },
+                  "previewDigest": "hmac-sha256:f102eb38e23f61e52a87198a509a1b8929736907c937e8480e82108e4aab9103",
+                  "askEnvelope": {
+                    "approval": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "id": "approval-a"
+                    },
+                    "offeredChoices": [
+                      "deny",
+                      "approve"
+                    ],
+                    "offeredScopes": [
+                      "once",
+                      "run",
+                      "standing"
+                    ],
+                    "normalizedRequirement": {
+                      "origin": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "erasureScope": "erasure-r1",
+                      "epoch": 1,
+                      "digest": "hmac-sha256:ac7c06adcce34cd1f4573ee48df45c263ee1703acfcf096393015042e9d04e01",
+                      "digestDomain": "keyed-content@1",
+                      "byteLength": 84
+                    },
+                    "matchedAsk": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "id": "ask-1"
+                    },
+                    "matchedRevision": {
+                      "run": {
+                        "scope": {
+                          "deployment": "d1",
+                          "tenant": "t1",
+                          "store": "01b8dac5-b400-7000-8000-000000000004",
+                          "storeEpoch": 1
+                        },
+                        "run": "01b8dac5-b400-7000-8000-000000000001"
+                      },
+                      "version": 1,
+                      "digest": "sha256:4cf7402a7140c072ef6d6725fae76381551ea848d5d207e1ec4e11be12450d92"
+                    },
+                    "ceiling": {
+                      "origin": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "erasureScope": "erasure-r1",
+                      "epoch": 1,
+                      "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+                      "digestDomain": "keyed-content@1",
+                      "byteLength": 32
+                    },
+                    "principalRoute": "route-1",
+                    "approvalClass": "principal",
+                    "target": {
+                      "effect": {
+                        "run": {
+                          "scope": {
+                            "deployment": "d1",
+                            "tenant": "t1",
+                            "store": "01b8dac5-b400-7000-8000-000000000004",
+                            "storeEpoch": 1
+                          },
+                          "run": "01b8dac5-b400-7000-8000-000000000001"
+                        },
+                        "ordinal": 1
+                      },
+                      "intent": {
+                        "run": {
+                          "scope": {
+                            "deployment": "d1",
+                            "tenant": "t1",
+                            "store": "01b8dac5-b400-7000-8000-000000000004",
+                            "storeEpoch": 1
+                          },
+                          "run": "01b8dac5-b400-7000-8000-000000000001"
+                        },
+                        "seq": 1,
+                        "hash": "sha256:265aeecec2a948c7bdc16d9ee6032a72abfa029ee59abd9b826a6e61ec980832"
+                      },
+                      "attempt": 1,
+                      "args": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+                      "requirements": "sha256:6e1b7790cddc27f11ec72bd406a343209246f38ad1b87f18d787d8c6d1cfe956",
+                      "requirementsRef": {
+                        "origin": {
+                          "deployment": "d1",
+                          "tenant": "t1",
+                          "store": "01b8dac5-b400-7000-8000-000000000004",
+                          "storeEpoch": 1
+                        },
+                        "erasureScope": "erasure-r1",
+                        "epoch": 1,
+                        "digest": "hmac-sha256:ac7c06adcce34cd1f4573ee48df45c263ee1703acfcf096393015042e9d04e01",
+                        "digestDomain": "keyed-content@1",
+                        "byteLength": 84
+                      },
+                      "effectClass": "observe",
+                      "dispatchScope": {
+                        "kind": "initial",
+                        "round": 0
+                      }
+                    },
+                    "preview": {
+                      "origin": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "erasureScope": "erasure-r1",
+                      "epoch": 1,
+                      "digest": "hmac-sha256:f102eb38e23f61e52a87198a509a1b8929736907c937e8480e82108e4aab9103",
+                      "digestDomain": "keyed-content@1",
+                      "byteLength": 217
+                    },
+                    "deadline": "2030-01-01T01:00:00Z",
+                    "offeredPatterns": [
+                      {
+                        "id": "offer-1",
+                        "scope": {
+                          "origin": {
+                            "deployment": "d1",
+                            "tenant": "t1",
+                            "store": "01b8dac5-b400-7000-8000-000000000004",
+                            "storeEpoch": 1
+                          },
+                          "erasureScope": "erasure-r1",
+                          "epoch": 1,
+                          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+                          "digestDomain": "keyed-content@1",
+                          "byteLength": 32
+                        }
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "kind": "run",
+                    "run": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "run": "01b8dac5-b400-7000-8000-000000000001"
+                    },
+                    "scope": {
+                      "origin": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "erasureScope": "erasure-r1",
+                      "epoch": 1,
+                      "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+                      "digestDomain": "keyed-content@1",
+                      "byteLength": 32
+                    },
+                    "offeredPattern": {
+                      "id": "offer-1",
+                      "scope": {
+                        "origin": {
+                          "deployment": "d1",
+                          "tenant": "t1",
+                          "store": "01b8dac5-b400-7000-8000-000000000004",
+                          "storeEpoch": 1
+                        },
+                        "erasureScope": "erasure-r1",
+                        "epoch": 1,
+                        "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+                        "digestDomain": "keyed-content@1",
+                        "byteLength": 32
+                      }
+                    }
+                  },
+                  "principal": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "principal": "p1"
+                  },
+                  "eligibility": {
+                    "class": "principal",
+                    "principal": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "principal": "p1"
+                    },
+                    "session": "session-1",
+                    "sessionGeneration": 1,
+                    "surface": "fixture-terminal",
+                    "route": "route-1",
+                    "outcome": "eligible"
+                  },
+                  "presence": {
+                    "kind": "not-required",
+                    "eligibility": {
+                      "class": "principal",
+                      "principal": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "principal": "p1"
+                      },
+                      "session": "session-1",
+                      "sessionGeneration": 1,
+                      "surface": "fixture-terminal",
+                      "route": "route-1",
+                      "outcome": "eligible"
+                    }
+                  },
+                  "policy": {
+                    "digest": "sha256:823412d1eacb67956220e532959f0104603057c88704863ca38e7cd188fda812"
+                  },
+                  "fidelity": {
+                    "digest": "sha256:f611beab46437c769c2c4a665d0ab8fbe29827c1ec42cb173838b66863e0771c",
+                    "enforcement": "mediated"
+                  },
+                  "generations": {
+                    "storeEpoch": 1,
+                    "session": 1,
+                    "principalPolicy": 1,
+                    "grants": 1,
+                    "writer": 1,
+                    "scopeFreeze": 1,
+                    "placement": 1,
+                    "source": 1
+                  },
+                  "deadline": "2030-01-01T01:00:00Z",
+                  "wonAt": "2030-01-01T00:00:00Z"
+                },
+                "answerReceipt": {
+                  "stream": {
+                    "kind": "control",
+                    "ref": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "partition": "p1",
+                      "domain": "authority",
+                      "stream": "control"
+                    }
+                  },
+                  "seq": 10,
+                  "hash": "sha256:9dc0fb9a634c82fc0f95e55476011324c1fc37c8aa7ff0ba33bb2dfc849a4817"
+                },
+                "resultRef": {
+                  "stream": {
+                    "kind": "control",
+                    "ref": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "partition": "p1",
+                      "domain": "authority",
+                      "stream": "control"
+                    }
+                  },
+                  "seq": 15,
+                  "hash": "sha256:53ceedcc347f58f3c075db199a1d3e0424865c15792fd0381981e4ce57f4f086"
+                },
+                "issuanceDecision": {
+                  "stream": {
+                    "kind": "control",
+                    "ref": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "partition": "p1",
+                      "domain": "authority",
+                      "stream": "control"
+                    }
+                  },
+                  "seq": 14,
+                  "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+                },
+                "originTarget": {
+                  "effect": {
+                    "run": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "run": "01b8dac5-b400-7000-8000-000000000001"
+                    },
+                    "ordinal": 1
+                  },
+                  "intent": {
+                    "run": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "run": "01b8dac5-b400-7000-8000-000000000001"
+                    },
+                    "seq": 1,
+                    "hash": "sha256:265aeecec2a948c7bdc16d9ee6032a72abfa029ee59abd9b826a6e61ec980832"
+                  },
+                  "attempt": 1,
+                  "args": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+                  "requirements": "sha256:6e1b7790cddc27f11ec72bd406a343209246f38ad1b87f18d787d8c6d1cfe956",
+                  "requirementsRef": {
+                    "origin": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "erasureScope": "erasure-r1",
+                    "epoch": 1,
+                    "digest": "hmac-sha256:ac7c06adcce34cd1f4573ee48df45c263ee1703acfcf096393015042e9d04e01",
+                    "digestDomain": "keyed-content@1",
+                    "byteLength": 84
+                  },
+                  "effectClass": "observe",
+                  "dispatchScope": {
+                    "kind": "initial",
+                    "round": 0
+                  }
+                },
+                "originalDeadline": "2030-01-01T01:00:00Z",
+                "scopeKind": "run",
+                "selection": {
+                  "kind": "run",
+                  "run": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "run": "01b8dac5-b400-7000-8000-000000000001"
+                  },
+                  "scope": {
+                    "origin": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "erasureScope": "erasure-r1",
+                    "epoch": 1,
+                    "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+                    "digestDomain": "keyed-content@1",
+                    "byteLength": 32
+                  },
+                  "offeredPattern": {
+                    "id": "offer-1",
+                    "scope": {
+                      "origin": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "erasureScope": "erasure-r1",
+                      "epoch": 1,
+                      "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+                      "digestDomain": "keyed-content@1",
+                      "byteLength": 32
+                    }
+                  }
+                },
+                "authorization": {
+                  "kind": "run",
+                  "id": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "id": "issued-a"
+                  },
+                  "issuance": {
+                    "approval": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "id": "approval-a"
+                    },
+                    "winningAnswer": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "id": "answer-a"
+                    },
+                    "ordinal": 1
+                  },
+                  "result": {
+                    "stream": {
+                      "kind": "control",
+                      "ref": {
+                        "scope": {
+                          "deployment": "d1",
+                          "tenant": "t1",
+                          "store": "01b8dac5-b400-7000-8000-000000000004",
+                          "storeEpoch": 1
+                        },
+                        "partition": "p1",
+                        "domain": "authority",
+                        "stream": "control"
+                      }
+                    },
+                    "seq": 15,
+                    "hash": "sha256:53ceedcc347f58f3c075db199a1d3e0424865c15792fd0381981e4ce57f4f086"
+                  },
+                  "scope": {
+                    "origin": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "erasureScope": "erasure-r1",
+                    "epoch": 1,
+                    "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+                    "digestDomain": "keyed-content@1",
+                    "byteLength": 32
+                  },
+                  "extensions": [],
+                  "expiresAt": "2030-01-01T01:00:00Z",
+                  "purpose": "issuance-result",
+                  "grant": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "id": "persistent-a"
+                  },
+                  "originTarget": {
+                    "effect": {
+                      "run": {
+                        "scope": {
+                          "deployment": "d1",
+                          "tenant": "t1",
+                          "store": "01b8dac5-b400-7000-8000-000000000004",
+                          "storeEpoch": 1
+                        },
+                        "run": "01b8dac5-b400-7000-8000-000000000001"
+                      },
+                      "ordinal": 1
+                    },
+                    "intent": {
+                      "run": {
+                        "scope": {
+                          "deployment": "d1",
+                          "tenant": "t1",
+                          "store": "01b8dac5-b400-7000-8000-000000000004",
+                          "storeEpoch": 1
+                        },
+                        "run": "01b8dac5-b400-7000-8000-000000000001"
+                      },
+                      "seq": 1,
+                      "hash": "sha256:265aeecec2a948c7bdc16d9ee6032a72abfa029ee59abd9b826a6e61ec980832"
+                    },
+                    "attempt": 1,
+                    "args": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+                    "requirements": "sha256:6e1b7790cddc27f11ec72bd406a343209246f38ad1b87f18d787d8c6d1cfe956",
+                    "requirementsRef": {
+                      "origin": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "erasureScope": "erasure-r1",
+                      "epoch": 1,
+                      "digest": "hmac-sha256:ac7c06adcce34cd1f4573ee48df45c263ee1703acfcf096393015042e9d04e01",
+                      "digestDomain": "keyed-content@1",
+                      "byteLength": 84
+                    },
+                    "effectClass": "observe",
+                    "dispatchScope": {
+                      "kind": "initial",
+                      "round": 0
+                    }
+                  },
+                  "grantSet": {
+                    "run": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "run": "01b8dac5-b400-7000-8000-000000000001"
+                    },
+                    "version": 2,
+                    "digest": "sha256:504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40"
+                  }
+                },
+                "grant": {
+                  "id": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "id": "persistent-a"
+                  },
+                  "kind": "fs.read",
+                  "scope": {
+                    "origin": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "erasureScope": "erasure-r1",
+                    "epoch": 1,
+                    "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+                    "digestDomain": "keyed-content@1",
+                    "byteLength": 32
+                  },
+                  "mode": "permit",
+                  "issuer": "authority",
+                  "origin": "approval",
+                  "provenance": {
+                    "decision": {
+                      "stream": {
+                        "kind": "control",
+                        "ref": {
+                          "scope": {
+                            "deployment": "d1",
+                            "tenant": "t1",
+                            "store": "01b8dac5-b400-7000-8000-000000000004",
+                            "storeEpoch": 1
+                          },
+                          "partition": "p1",
+                          "domain": "authority",
+                          "stream": "control"
+                        }
+                      },
+                      "seq": 14,
+                      "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+                    },
+                    "approvalId": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "id": "approval-a"
+                    }
+                  },
+                  "createdAt": "2030-01-01T00:00:00Z",
+                  "expiresAt": "2030-01-01T01:00:00Z",
+                  "revocationDomain": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "id": "policy-1"
+                  },
+                  "issuance": {
+                    "approval": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "id": "approval-a"
+                    },
+                    "winningAnswer": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "id": "answer-a"
+                    },
+                    "ordinal": 1
+                  },
+                  "result": {
+                    "stream": {
+                      "kind": "control",
+                      "ref": {
+                        "scope": {
+                          "deployment": "d1",
+                          "tenant": "t1",
+                          "store": "01b8dac5-b400-7000-8000-000000000004",
+                          "storeEpoch": 1
+                        },
+                        "partition": "p1",
+                        "domain": "authority",
+                        "stream": "control"
+                      }
+                    },
+                    "seq": 15,
+                    "hash": "sha256:53ceedcc347f58f3c075db199a1d3e0424865c15792fd0381981e4ce57f4f086"
+                  },
+                  "derivation": {
+                    "kind": "root"
+                  },
+                  "scopeKind": "run",
+                  "run": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "run": "01b8dac5-b400-7000-8000-000000000001"
+                  },
+                  "holder": "01b8dac5-b400-7000-8000-000000000001"
+                },
+                "carve": {
+                  "matchedAsk": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "id": "ask-1"
+                  },
+                  "matchedAskRevision": {
+                    "run": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "run": "01b8dac5-b400-7000-8000-000000000001"
+                    },
+                    "version": 1,
+                    "digest": "sha256:4cf7402a7140c072ef6d6725fae76381551ea848d5d207e1ec4e11be12450d92"
+                  },
+                  "committedExceptRevision": {
+                    "run": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "run": "01b8dac5-b400-7000-8000-000000000001"
+                    },
+                    "version": 2,
+                    "digest": "sha256:504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40"
+                  },
+                  "except": {
+                    "origin": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "erasureScope": "erasure-r1",
+                    "epoch": 1,
+                    "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+                    "digestDomain": "keyed-content@1",
+                    "byteLength": 32
+                  },
+                  "mintedGrant": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "id": "persistent-a"
+                  },
+                  "issuanceEvent": {
+                    "stream": {
+                      "kind": "control",
+                      "ref": {
+                        "scope": {
+                          "deployment": "d1",
+                          "tenant": "t1",
+                          "store": "01b8dac5-b400-7000-8000-000000000004",
+                          "storeEpoch": 1
+                        },
+                        "partition": "p1",
+                        "domain": "authority",
+                        "stream": "control"
+                      }
+                    },
+                    "seq": 13,
+                    "hash": "sha256:c78aa04047406a93d229f03faef2ff6de90fe8c0b2b2eab9b797cccd1b2ab854"
+                  }
+                }
+              },
+              "authorization": {
+                "purpose": "dispatch",
+                "id": {
+                  "scope": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "store": "01b8dac5-b400-7000-8000-000000000004",
+                    "storeEpoch": 1
+                  },
+                  "id": "current-r1-0"
+                },
+                "target": {
+                  "effect": {
+                    "run": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "run": "01b8dac5-b400-7000-8000-000000000001"
+                    },
+                    "ordinal": 1
+                  },
+                  "intent": {
+                    "run": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "run": "01b8dac5-b400-7000-8000-000000000001"
+                    },
+                    "seq": 1,
+                    "hash": "sha256:265aeecec2a948c7bdc16d9ee6032a72abfa029ee59abd9b826a6e61ec980832"
+                  },
+                  "attempt": 1,
+                  "args": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+                  "requirements": "sha256:6e1b7790cddc27f11ec72bd406a343209246f38ad1b87f18d787d8c6d1cfe956",
+                  "requirementsRef": {
+                    "origin": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "erasureScope": "erasure-r1",
+                    "epoch": 1,
+                    "digest": "hmac-sha256:ac7c06adcce34cd1f4573ee48df45c263ee1703acfcf096393015042e9d04e01",
+                    "digestDomain": "keyed-content@1",
+                    "byteLength": 84
+                  },
+                  "effectClass": "observe",
+                  "dispatchScope": {
+                    "kind": "initial",
+                    "round": 0
+                  }
+                },
+                "generations": {
+                  "storeEpoch": 1,
+                  "session": 2,
+                  "principalPolicy": 2,
+                  "grants": 2,
+                  "writer": 1,
+                  "scopeFreeze": 1,
+                  "placement": 1,
+                  "source": 1
+                },
+                "grantSet": {
+                  "run": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "run": "01b8dac5-b400-7000-8000-000000000001"
+                  },
+                  "version": 2,
+                  "digest": "sha256:504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40"
+                },
+                "extensions": [],
+                "expiresAt": "2030-01-01T01:00:00Z"
+              },
+              "currentDecision": {
+                "run": {
+                  "scope": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "store": "01b8dac5-b400-7000-8000-000000000004",
+                    "storeEpoch": 1
+                  },
+                  "run": "01b8dac5-b400-7000-8000-000000000001"
+                },
+                "seq": 18,
+                "hash": "sha256:74344ba7eebb06f1479eb32bb70b5253393d1aa3629c41e55bbd52eb7abaa21f"
+              },
+              "grant": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "id": "persistent-a"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "import-missing-admission",
+    "baseline": "standing-new-run-old-terminal",
+    "baseline_sha256": "cd3b497265495a6cd868780f607fce5b4d71ba2813cf9973621dd191aab4383a",
+    "negative_sha256": "57d22aee2097bcfcba2d34683e80a30ab38b8dd863173f778d45ee1a1e040054",
+    "named_constraint": "IMPORT-admission",
+    "inherited_actual_constraint_set": [
+      "IMPORT-admission"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r2:1",
+        "removed": {
+          "ref": {
+            "run": {
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "01b8dac5-b400-7000-8000-000000000004",
+                "storeEpoch": 1
+              },
+              "run": "01b8dac5-b400-7000-8000-000000000002"
+            },
+            "seq": 1,
+            "hash": "sha256:317945b8f0db9378b89a08ff65494055ba623e9ab146a860c9b0e7e3109eeccb"
+          },
+          "schema": "heniochos/approval-continuation@4",
+          "kind": "authority.grants.bound",
+          "group": "r2-admission",
+          "writer": {
+            "id": "writer-1",
+            "fence": 1
+          },
+          "producer": {
+            "kind": "authority",
+            "service": {
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "01b8dac5-b400-7000-8000-000000000004",
+                "storeEpoch": 1
+              },
+              "id": "monitor-1"
+            }
+          },
+          "body": {
+            "grantSetDigest": "sha256:c0963b48e6ff8fbcbb9bc193d1038e70560bb2471ae981fcb0a77f531fd657b2",
+            "version": 1,
+            "vocabularies": {
+              "capability": "heniochos/capability@2",
+              "policy": "heniochos/policy@1",
+              "floor": "heniochos/floor@1"
+            },
+            "floorDigest": "sha256:a3e1f4935b0919b346c2caf4da18078a1ebaf6451eb7f7b5dc79c11629b6368c",
+            "policyDigests": [
+              "sha256:823412d1eacb67956220e532959f0104603057c88704863ca38e7cd188fda812"
+            ],
+            "presets": [],
+            "admissionOutcomes": [
+              {
+                "request": {
+                  "kind": "fs.read",
+                  "scope": {
+                    "origin": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "erasureScope": "erasure-r1",
+                    "epoch": 1,
+                    "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+                    "digestDomain": "keyed-content@1",
+                    "byteLength": 32
+                  },
+                  "required": true
+                },
+                "outcome": "granted-permit",
+                "grant": {
+                  "scope": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "store": "01b8dac5-b400-7000-8000-000000000004",
+                    "storeEpoch": 1
+                  },
+                  "id": "imported-standing-r2"
+                }
+              }
+            ],
+            "enforcement": {
+              "probe": {
+                "profile": "fixture-probe",
+                "status": "admitted"
+              },
+              "profileDigest": "sha256:1900eab6c028483d7126599ee6f50de0d27907b5c65fa90524580b4b0f9852b0",
+              "egressDigest": "sha256:bbf9e0fd18bed7d2866678053025abf3803e2a7922d3a085680138673e975e19"
+            },
+            "mode": "interactive",
+            "standingImports": [
+              {
+                "originKey": {
+                  "approval": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "id": "approval-a"
+                  },
+                  "winningAnswer": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "id": "answer-a"
+                  },
+                  "ordinal": 1
+                },
+                "originResult": {
+                  "stream": {
+                    "kind": "control",
+                    "ref": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "01b8dac5-b400-7000-8000-000000000004",
+                        "storeEpoch": 1
+                      },
+                      "partition": "p1",
+                      "domain": "authority",
+                      "stream": "control"
+                    }
+                  },
+                  "seq": 15,
+                  "hash": "sha256:53ceedcc347f58f3c075db199a1d3e0424865c15792fd0381981e4ce57f4f086"
+                },
+                "originGrant": {
+                  "scope": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "store": "01b8dac5-b400-7000-8000-000000000004",
+                    "storeEpoch": 1
+                  },
+                  "id": "persistent-a"
+                },
+                "receivingRun": {
+                  "scope": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "store": "01b8dac5-b400-7000-8000-000000000004",
+                    "storeEpoch": 1
+                  },
+                  "run": "01b8dac5-b400-7000-8000-000000000002"
+                },
+                "importedGrant": {
+                  "id": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "id": "imported-standing-r2"
+                  },
+                  "kind": "fs.read",
+                  "scope": {
+                    "origin": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "erasureScope": "erasure-r1",
+                    "epoch": 1,
+                    "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+                    "digestDomain": "keyed-content@1",
+                    "byteLength": 32
+                  },
+                  "mode": "permit",
+                  "expiresAt": "2030-01-01T01:00:00Z",
+                  "issuer": "user",
+                  "origin": "user-policy",
+                  "holder": "01b8dac5-b400-7000-8000-000000000002",
+                  "provenance": {
+                    "policyDigest": "sha256:823412d1eacb67956220e532959f0104603057c88704863ca38e7cd188fda812"
+                  }
+                },
+                "principal": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "principal": "p1"
+                },
+                "toolIdentity": {
+                  "id": "_fixture.catalog",
+                  "version": "1.0.0",
+                  "implementationDigest": "sha256:dc0d766981c85d12f41dec89bf8cddb4a1629265e25265ec02189226b1deebdd"
+                },
+                "pattern": {
+                  "ref": {
+                    "origin": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "erasureScope": "erasure-r1",
+                    "epoch": 1,
+                    "digest": "hmac-sha256:c22508b77f3f8db098f8b2db5895688536a9697658d0656f27e7ccd9904c7ef1",
+                    "digestDomain": "keyed-content@1",
+                    "byteLength": 33
+                  },
+                  "normalization": "fixture-pathset@1"
+                },
+                "scope": {
+                  "origin": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "store": "01b8dac5-b400-7000-8000-000000000004",
+                    "storeEpoch": 1
+                  },
+                  "erasureScope": "erasure-r1",
+                  "epoch": 1,
+                  "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+                  "digestDomain": "keyed-content@1",
+                  "byteLength": 32
+                },
+                "originalExpiresAt": "2030-01-01T01:00:00Z",
+                "admittedAt": "2030-01-01T00:01:00Z",
+                "policy": {
+                  "digest": "sha256:823412d1eacb67956220e532959f0104603057c88704863ca38e7cd188fda812"
+                },
+                "grantSet": {
+                  "run": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "01b8dac5-b400-7000-8000-000000000004",
+                      "storeEpoch": 1
+                    },
+                    "run": "01b8dac5-b400-7000-8000-000000000002"
+                  },
+                  "version": 1,
+                  "digest": "sha256:c0963b48e6ff8fbcbb9bc193d1038e70560bb2471ae981fcb0a77f531fd657b2"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "import-foreign-holder",
+    "baseline": "standing-new-run-old-terminal",
+    "baseline_sha256": "cd3b497265495a6cd868780f607fce5b4d71ba2813cf9973621dd191aab4383a",
+    "negative_sha256": "0d1a7136b62da06dd2cdafebac0cf138100366936dfcf8bd448645ef8adcd41c",
+    "named_constraint": "IMPORT-holder",
+    "inherited_actual_constraint_set": [
+      "IMPORT-admission",
+      "IMPORT-holder",
+      "J2-target"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r2:34/body/authority/grantBinding/binding/importedGrant/holder",
+        "before": "01b8dac5-b400-7000-8000-000000000002",
+        "after": "01b8dac5-b400-7000-8000-000000000003"
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "import-expiry-widened",
+    "baseline": "standing-new-run-old-terminal",
+    "baseline_sha256": "cd3b497265495a6cd868780f607fce5b4d71ba2813cf9973621dd191aab4383a",
+    "negative_sha256": "c9dcc4690e92885b6cc2c382f85c786aadfa241efd5db26b4505a153dce68d44",
+    "named_constraint": "IMPORT-bounds",
+    "inherited_actual_constraint_set": [
+      "IMPORT-admission",
+      "IMPORT-bounds",
+      "J2-target"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r2:34/body/authority/grantBinding/binding/importedGrant/expiresAt",
+        "before": "2030-01-01T01:00:00Z",
+        "after": "2030-01-03T00:00:00Z"
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "import-origin-revoked",
+    "baseline": "standing-new-run-old-terminal",
+    "baseline_sha256": "cd3b497265495a6cd868780f607fce5b4d71ba2813cf9973621dd191aab4383a",
+    "negative_sha256": "0fd17e8bbfb8058615d262da77a0e0907b93c9a3705be96bfd28ed5fd1918cff",
+    "named_constraint": "IMPORT-origin-current",
+    "inherited_actual_constraint_set": [
+      "IMPORT-origin-current",
+      "STANDING-current"
+    ],
+    "mutations": [
+      {
+        "path": "/current/originGrantState/status",
+        "before": "active",
+        "after": "revoked"
+      },
+      {
+        "path": "/records/r1:18/body/standingCurrent/originPolicy/status",
+        "before": "active",
+        "after": "revoked"
+      },
+      {
+        "path": "/records/r2:32/body/standingCurrent/originPolicy/status",
+        "before": "active",
+        "after": "revoked"
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "import-finite-uses",
+    "baseline": "standing-new-run-old-terminal",
+    "baseline_sha256": "cd3b497265495a6cd868780f607fce5b4d71ba2813cf9973621dd191aab4383a",
+    "negative_sha256": "cf890b70298211778f415e1a9b4f8ea33af31cb584311041d307480443157e23",
+    "named_constraint": "IMPORT-finite-uses",
+    "inherited_actual_constraint_set": [
+      "GRANT-joins",
+      "IMPORT-finite-uses",
+      "J1-origin",
+      "J2-target"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r2:34/body/authority/issued/grant/uses",
+        "added": 1
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "import-receiving-revoked",
+    "baseline": "standing-new-run-old-terminal",
+    "baseline_sha256": "cd3b497265495a6cd868780f607fce5b4d71ba2813cf9973621dd191aab4383a",
+    "negative_sha256": "a5a46f569007416784c0353d3c89115ad26e70fafa89d9cc71a3ea99533de71f",
+    "named_constraint": "J4-revocation",
+    "inherited_actual_constraint_set": [
+      "J4-revocation",
+      "STANDING-current"
+    ],
+    "mutations": [
+      {
+        "path": "/current/grantState/status",
+        "before": "active",
+        "after": "revoked"
+      },
+      {
+        "path": "/records/r1:18/body/standingCurrent/heldGrant/status",
+        "before": "active",
+        "after": "revoked"
+      },
+      {
+        "path": "/records/r2:32/body/standingCurrent/heldGrant/status",
+        "before": "active",
+        "after": "revoked"
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  },
+  {
+    "id": "import-origin-expired",
+    "baseline": "standing-new-run-old-terminal",
+    "baseline_sha256": "cd3b497265495a6cd868780f607fce5b4d71ba2813cf9973621dd191aab4383a",
+    "negative_sha256": "dba25559d455867bfc68ab89a186e4d6fbe5106cc40e995a848cd9abd8a038e1",
+    "named_constraint": "IMPORT-origin-current",
+    "inherited_actual_constraint_set": [
+      "IMPORT-origin-current",
+      "STANDING-current"
+    ],
+    "mutations": [
+      {
+        "path": "/current/originGrantState/expiresAt",
+        "before": "2030-01-01T01:00:00Z",
+        "after": "2029-01-01T00:00:00Z"
+      },
+      {
+        "path": "/records/r1:18/body/standingCurrent/originPolicy/expiresAt",
+        "before": "2030-01-01T01:00:00Z",
+        "after": "2029-01-01T00:00:00Z"
+      },
+      {
+        "path": "/records/r2:32/body/standingCurrent/originPolicy/expiresAt",
+        "before": "2030-01-01T01:00:00Z",
+        "after": "2029-01-01T00:00:00Z"
+      }
+    ],
+    "isolation": "Full concrete baseline and complete expanded mutation set, including all consequent changed commitments and repeated bodies. Inherited named violations are preserved; multiple failures remain compound. Baseline scalar and bounded semantic checks reported separately; this is not generated-schema/runtime evidence."
+  }
+]

@@ -1,0 +1,78 @@
+{
+  "recorded_at": "2026-11-02T10:00:13Z",
+  "all_checks_pass": true,
+  "commands": [
+    {
+      "name": "citations",
+      "args": [
+        "node",
+        "docs/planning/tools/check-citations.mjs",
+        "docs/design/X1r5_identifier_domain_conformance.md"
+      ],
+      "chunk_id": "c4c2be",
+      "wall_time_seconds": 0.029472,
+      "exit_code": 0,
+      "original_token_count": 13,
+      "output": "check-citations: 0 unique citation(s), 0 failure(s)\n"
+    },
+    {
+      "name": "csv",
+      "args": [
+        "node",
+        "docs/planning/tools/coordinator/csvcheck.mjs",
+        "docs/design/X1r5_identifier_domain_conformance.md",
+        "X1r5"
+      ],
+      "chunk_id": "ec6eaf",
+      "wall_time_seconds": 0.090681459,
+      "exit_code": 0,
+      "original_token_count": 51,
+      "output": "sources.csv: 10 rows; superseding 0 []; new 10\nfindings.csv: 3 rows; superseding 0 []; new 3\nobservation-obligations.csv: 0 rows; superseding 0 []; new 0\nresource-log.csv: 5 rows; superseding 0 []; new 5\n"
+    },
+    {
+      "name": "landings",
+      "args": [
+        "node",
+        "docs/planning/tools/coordinator/landcheck.mjs",
+        "docs/design/X1r5_identifier_domain_conformance.md",
+        "X1r5"
+      ],
+      "chunk_id": "eabb5a",
+      "wall_time_seconds": 0.022858708,
+      "exit_code": 0,
+      "original_token_count": 28,
+      "output": "landcheck: 0 row(s) name done units (references in parentheses can be fine; landings that assign work must not)\n"
+    },
+    {
+      "name": "patterns_standard",
+      "args": [
+        "node",
+        "docs/planning/tools/secrets-sweep.mjs",
+        "--names",
+        "",
+        "docs/design/X1r5_identifier_domain_conformance.md",
+        "docs/design/X1r5_artifacts",
+        "docs/planning/work/X1r5"
+      ],
+      "chunk_id": "40adfd",
+      "wall_time_seconds": 0.042013958,
+      "exit_code": 0,
+      "original_token_count": 23,
+      "output": "secrets-sweep: 61 file(s), 0 env value(s) checked (no --env-file: patterns only), 0 hit(s)\n"
+    },
+    {
+      "name": "confidentiality",
+      "args": [
+        "bash",
+        "docs/planning/tools/confidentiality-sweep.sh"
+      ],
+      "exit_code": 0,
+      "output": "clean (50 terms; contents, paths, commit messages, refs)\n"
+    }
+  ],
+  "unbounded_own_pattern_report": {
+    "path": "docs/design/X1r5_artifacts/pattern-check-report.json",
+    "sha256": "3e7b4c72854d3f9136542c10b970bec5c61346820d9d105b8b3f722d73fc06c3"
+  },
+  "limits": "Citation checker reports 0 external-style citations; actual local source hashes/ranges independently validated in package check. Standard credential-pattern helper skips files above 5 MiB; independent own full-size scan covers them. No .env or credential-value reads; coordinator credential scan remains separate. Final freeze rechecks later metadata confidentiality/patterns."
+}
