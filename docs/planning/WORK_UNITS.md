@@ -90,7 +90,8 @@
 | U6r2 | Complete documentation provider and context-edit coverage | 3 | 9 | review | P | K2, K3, T2, U1 | — | — | done |
 | X1r1 | Repair ontology resolution trace, approval issuance and release contracts | 4 | 10 | review | A | 48 units | — | — | in-progress |
 | X1r2 | Align approval schemas and repair ontology source joins | 4 | 10 | review | A | 48 units | — | — | in-progress |
-| X1r3 | Repair persistent approval bindings and caller decision event variants | 4 | 10 | review | A | 48 units | — | — | open |
+| X1r3 | Repair persistent approval bindings and caller decision event variants | 4 | 10 | review | A | 48 units | — | — | in-progress |
+| X1r4 | Repair finite approval witnesses against retained source records | 4 | 10 | review | A | 48 units | — | — | open |
 
 ## A1 — Inventory inputs and atomize obligations
 
@@ -2056,3 +2057,42 @@
 - docs/design/R3_effect_transaction_model.md
 - docs/design/K3_tools_aci.md
 - docs/design/U4_server_api.md
+
+## X1r4 — Repair finite approval witnesses against retained source records
+
+- **Stream / wave / level / kind / owner:** X / 4 / 10 / review / A
+- **Output:** `docs/design/X1r4_witness_source_conformance.md` · **REQ family:** `REQ-ARCH-n`
+- **Depends on:** A3, K1, K2, K3, K4, K5, K6, K7, R2, R3, R4, R5, R6, S2, S3, S4, S5, S6, S7, W1, W2, W3, W4, H1, H2, H3, T1, T2, T3, E2, E3, E4, E5, I1, I2, I3, U1, U2, U3, U4, U5, U6, L2, L3, L4, L5, L6, L7
+- **Required decisions:** —
+- **Outline obligations:** OL-004, OL-054
+
+**Questions**
+- Which retained source-owned record bodies are instantiated by the finite approval witnesses, and how do complete field/reference constraints expose and repair the intent and approval-request mismatches?
+- How do complete positive and isolated negative witness records exercise the affected approval branches while preserving the coherent v3 origin/current-target and caller/enforced contracts?
+- How are every frozen predecessor, prior failed verdict, source qualification, finite-evidence limit and downstream gate preserved under the narrow witness correction?
+
+**Deliverables**
+- Append-only narrow repair note; complete retained-source record inventory with actual anchors and required fields; corrected finite positive/negative witness graphs and bounded validation evidence; one fresh read-only source-conformance peer; all ancestor manifests; explicit changed/unchanged index and coordinator-only latest qualification copies including third-repair findings
+
+**Acceptance**
+- All349frozen ancestor paths including WIP and four manifests remain byte-identical; retain original4/0/5, first-repair4/0/5, second-repair6/0/3 and actual final third-repair verdict as history; no predecessor proposals merge before qualified acceptance
+- Preserve the coherent v3 canonical J1–J4, caller/enforced decision variants, typed public legacy refusals, nine event-body overlays and MR26r3; any actual normative change is explicitly sourced/revisioned rather than silently changing retained source bodies
+- Inventory every record kind used in the finite graphs against its complete effective source-owned body and envelope; intent tool.surfaceName and exact source approval-request fields are represented; source-owned fields cannot be renamed, omitted or replaced without an explicit supported overlay
+- Every positive graph satisfies its actual field/reference/phase/group/current-authority constraints; negative graphs derive from valid complete baselines and isolate their named rejection instead of passing a checker that ignores invalid baseline records
+- Enumerate which finite matrix branches have complete witness records versus prose-only or future execution coverage; do not claim absent consumed-presence, B-refusal or crash/conflict cases were executed; retain all37unexecuted historical crash expectations and add cases only where the declared repaired coverage requires them
+- Independently check complete request commitments, receipt lookup, canonical slots, exact once consumption, persistent current use, r2 receiving-run evidence, caller-only adoption, cross-variant refusal, chronology and source record identities; no real schema/backend/target/security proof inferred
+- Keep passing341/78/47source audit,32requirements/rulings,550event identities,1554qualified values,migration/public/responsibility counts and exact unfinished owner duties; only actual new semantic deltas receive bounded sourced qualifications
+- Provide separate latest345parent findings,78observations,5first-repair,3second-repair and3third-repair finding copies with exact historical prefixes/immutable fields/status and explicit changed IDs; no generic new reaudit of unchanged rows and no new closure beyond the two previously eligible bounded candidates; ordinary proposals repair-owned only
+- Fresh independent nine-group acceptance checks the actual failed witness-conformance groups and bounded passing-contract regressions; exact manifests/source hashes/mirrors/citation/CSV/landing/hygiene pass; acceptance order finalrepair then qualifiedthird/second/first/original, with no runtime/public/ratification/Linux workflow authority inferred
+
+**Starting sources**
+- docs/design/X1r3_approval_binding_repair.md
+- docs/design/X1r3_artifacts/final-manifest.json
+- docs/planning/reviews/2026-11-02_X1r3_acceptance_witness_failure.md
+- docs/design/X1r3_artifacts/approval-contract.md
+- docs/design/X1r3_artifacts/record-witnesses.json
+- docs/design/X1r3_artifacts/migration-overlay.md
+- docs/design/R3_effect_transaction_model.md
+- docs/design/S3_authority_capabilities.md
+- docs/design/S7_approvals_policy.md
+- docs/design/L6_identity_auth.md
