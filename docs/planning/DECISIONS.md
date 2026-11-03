@@ -118,6 +118,49 @@ Pending. P12 prepares a readout: verified overlap matrix, own/adapt/integrate re
 
 Pending. X3 prepares a readout covering language/native helpers, durability engine, storage tiers, tier boundaries and evaluation scope.
 
+**G2 ruling** (received in five interactive rounds, with no clock read at receipt; the coordinator clock reads taken immediately after each answered round are 2026-11-02T23:42:38Z, 23:46:20Z, 23:57:50Z and 2026-11-03T00:02:37Z; recorded_at 2026-11-03T00:03:12Z). The source was the accepted X3 readout as corrected by the accepted repair X3r1 §4 (`docs/design/X3r1_readout_repair.md`, which supersedes X3 §15). Each item was presented as a bounded question with its fixed rulings listed and not asked, any condition on unexecuted evidence stated before the question, withdrawn options labelled, a recommendation, and consequences. The coordinator applied the acceptance reviewer's presentation conditions:
+- the full G1-2 text was quoted where an option was withheld on it;
+- the egress-to-C1 move was shown as a not-offered design choice, not a ruling;
+- the scope cost of Q22-4 D was disclosed;
+- Q22-9 C's scope was clarified (the assumption-debt manager is not deferred);
+- cross-item interactions were stated.
+
+For Q22-1, Q22-3, Q22-4, Q22-5, Q22-6, Q22-7a and Q22-7b, the operator first answered with free text asking for the coordinator's recommendation and more information before choosing (paraphrased per Q-16). The coordinator gave a written explanation and recommendation for each, the second time with concrete examples, and re-asked with the options unchanged. Q22-2, Q22-8, Q22-9 and Q22-10 were answered on first presentation (Q22-8 to Q22-10 after a written recommendation). Each answer below is the selected option label and description as presented in the round that was answered, abridged only where long.
+- **Q22-1, language and native helpers (Q-3).** *"A: TS + OS-edge helpers"*: "Recommended (conditional). TypeScript on Node LTS for every part; native code only as small ADR-admitted Rust executables behind the exec boundary where TS cannot enforce (Windows helper at C1; PTY only if node-pty fails review; optional remote relay). Never loaded in-process; non-sandbox adopters install no native code; about +0.8 ms per command." Condition carried: Linux enforcement from Node must be shown by X4's runner evidence, or A adds a Linux helper ADR.
+- **Q22-2, release and dependency stance (Q-6).** *"A: Dependency-free core"*: "Core parts free of third-party runtime deps, except contracts carries TypeBox; curated, exact-pinned satellites under artifact-level policy (provenance or exact absence waiver; licence review incl. extras and native binaries)." The seven-day floor with the Q-47 exception stays fixed.
+- **Q22-3, durable-execution posture (Q-8).** *"A: Own; adapters C2/C3"*: "Own durable semantics on the ledger; engines (Temporal, DBOS, Restate, Inngest...) only as optional driver adapters at C2 (driver mode) and C3 (effects-wave), permissive SDKs only, ledger always the record. C0/C1 carry no engine dependency." Condition carried: OBS-R6-002 must pass for an engine before its adapter ships.
+- **Q22-4, trace and eval storage (Q-9).** *"A: Ledger + local viewer"*: "Own ledger (SQLite C0, Postgres C1); trace/search/eval as derived projections with declared lag and loss; a local viewer (time travel, replay/fork debugging, approvals, recovery controls); OTel GenAI export to external tools with content off by default." Condition carried: scale and macOS/Windows performance claims wait for OBS-R2-001/002.
+- **Q22-5, transaction topology.** *"A: One store per scope"*: "Run, control and recovery records of a scope in one transactional database (SQLite at C0, Postgres at C1): approval use and dispatch commit atomically … heavy concurrency uses Postgres." Condition carried: the combined-transaction crash fixtures (OBS-S7-004) must pass on SQLite and Postgres; if they fail, the affected feature refuses and returns to the operator rather than leaving C0.
+- **Q22-6, cross-custody content copy.** *"A: Fresh key + alias"*: "Each store re-encrypts under its own key with a signed link proving equality; independent security boundaries; deletion propagates to copies, and an offline copy can linger until it reconnects." Condition carried: until X4 selects a concrete construction (recorded by O1) and it passes the race/freeze/restore/alternate-wrap negatives, no content crosses custody (behaves as C).
+- **Q22-7a, keystore package placement.** *"A: Own keystore package"*: "Separate <scope>/keystore package: a ledger-only adopter installs ledger + keystore without the authority policy engine."
+- **Q22-7b, key-holding process.** *"A: Custody child process"*: "A separate small custody process holds secrets, master keys and other projects' keys; the run process holds only its own run's data key …" Condition carried: X4 must observe backup exclusion and zeroization on each supported platform (OBS-S4-004, OBS-L6-002).
+- **Q22-8, tier ladder.** *"A: Converged ladder"*: "The converged ladder with fixed placements explicit: C1 adds REQ-SEC-111 Windows enforcement and Bun/Deno conformance; C1 remote sandbox is E2B only; workflows, local coordination, rewind/omit, trace export, web app and experiments at C1; scheduler, engine adapters, governed promotion and remote parentage at C2." The operator did not ask for the not-offered egress move.
+- **Q22-9, evaluation scope.** *"A: Staged eval ladder"*: "C0: one eval path … C1: matched-budget experiments, holdout gate, case-level methods (descriptive until calibrated), Harbor import with Heniochos-hosted execution, research scorers. C2: production-to-dataset loop, governed document promotion. C3: code/package promotion, optimizers. No statistical reproduction claims in spec 1." Conditions carried: confirmatory statistics wait for OBS-X3-002; statistical canary rollback waits for X4 to admit a harm-monitor method (OBS-I1-002), so canaries halt only until then.
+- **Q22-10, own/adapt/integrate.** *"A: Confirm stance"*: "Own: ledger, effect semantics, authority/keystore, policy, accounting, experiments, governance. Adapt: durable engines (C2, per Q22-3 A), OS sandbox backends (macOS sandbox-exec), E2B as the one remote backend, AI SDK providers. Integrate: OTel destinations, benchmarks, protocol peers, optimizers as proposers."
+
+**Interpretation.** Q-22 is decided. Every item took the recommended option A, and each carries the conditions stated with it. Those conditions are open observations; they are not satisfied by this ruling.
+
+The working hypotheses are confirmed as refined, and remain working hypotheses for final confirmation at O5 (Q-23):
+- Q-3: TypeScript-first, with native code only as ADR-admitted exec-boundary helpers.
+- Q-6: dependency-free core with curated satellites; the floor unchanged.
+- Q-8: own durable semantics on the ledger; engine adapters optional at C2/C3.
+- Q-9: own ledger plus projections, a local viewer, and OTel export as a derived sink.
+
+Later units design to these answers:
+- the single-store-per-scope transaction topology;
+- fresh-key cross-custody copies, gated by an X4-selected construction;
+- a separate `keystore` package with a custody child process;
+- the converged tier ladder;
+- the staged evaluation ladder;
+- the confirmed own/adapt/integrate stance.
+
+The Q-22-dependent rows and statements in X3 and X3r1 that read "recommended (Q22-x option A), pending operator" now resolve to option A, under the interpretation finding FND-X3r1-003. No paid execution, account, install, publication, implementation or Linux-workflow approval follows from this ruling. Q-23 remains pending at O5.
+
+**Consequences.**
+- X5 and the Q-22 leg of X4 and O1 lose their wait. X4 still depends on the runner-only Linux completion, whose inventory workflow remains unapproved.
+- The §Q decision cells of Q-3, Q-6, Q-8, Q-9 and Q-22 are updated.
+- recorded_at 2026-11-03T00:03:12Z.
+
 ## Q-23 — Canonical spec ratification
 
 Pending. O5 presents it after the O4 readiness audit, together with final confirmation of Q-1 to Q-15. Ratification is never inferred from row completion.
