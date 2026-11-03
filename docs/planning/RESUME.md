@@ -2,6 +2,8 @@
 
 This runbook is for the research, design, synthesis and ratification program in `/Users/stevenvitali/Heniochos`. It does **not** authorize decomposition, implementation, paid spend beyond Q-17, new accounts, publication, or pushing to a remote.
 
+**Operator-requested pause (2026-11-03).** Read `reviews/2026-11-03_pause_handoff.md` and use the matching prompt: `reviews/2026-11-03_claude_code_resume_prompt.txt` or `reviews/2026-11-03_codex_resume_prompt.txt`. It amends the model and launcher wording below for that session.
+
 **Next Devin handoff (2026-11-02).** The operator directed Claude Opus 5.5 xhigh for the next fresh Devin session and all its fresh workers/reviewers, per the Q-52/Q-53 addendum. This amends Codex-specific model/launcher wording below at that boundary. Read `reviews/2026-11-02_devin_handoff.md`; earlier accepted work stands.
 
 ## Orient (every session)

@@ -12,18 +12,18 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 ## CURRENT STATE
 
 ```
-projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
+projectStatus:   PAUSED # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        X5
 lastCompleted:   X3
 blockedOn:       (nothing)
-pauseRequested:  false
+pauseRequested:  true
 returnPass:      (none)
 brief:           docs/brief.md
 specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-03T00:07:42Z
+updatedAt:       2026-11-03T00:52:48Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design is closed under the recorded qualifications. Wave 4 convergence continues toward the architecture gate. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 is decided (G2, 2026-11-03); Q-23 remains pending at ratification.
@@ -37,6 +37,8 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 **Next-session direction (2026-11-02T17:10:46Z).** The operator requests a fresh Devin handoff on Claude Opus 5.5 xhigh; the Q-52/Q-53 addendum applies to that future coordinator and all its fresh program contexts. Earlier acceptance stands. The active scenario attempt stopped on model capacity and is abandoned, with six walks drafted but no acceptance. No unit worker is currently live. Recovery uses the same scenario unit and requirement block. No pause was requested; the Linux workflow approval and architecture/ratification gates remain pending.
 
 **Devin session (from 2026-11-02T17:11Z).** The coordinator runs in Devin Desktop on Claude Opus 5.5 XHigh. Fresh program contexts are `subagent_general` subagents, which inherit that model; each one's model is checked in the launcher's own session record (`generation_model`). Subagents cannot nest, so the coordinator launches any internal peer. The scenario walks are accepted under recorded qualifications; architecture convergence is accepted under its accepted readout repair, and G2 (Q-22) is decided. At most two unit workers/reviewers run at once.
+
+**Operator-requested pause (2026-11-03T00:52:48Z).** The operator asked the coordinator to wrap up in-progress work and pause cleanly, and to write separate resume prompts for a fresh Claude Code session and a fresh Codex session. The risk and landscape refresh worker reached its Phase-1 stop: an unfrozen candidate, with no internal peer run. Its exact bytes are archived and the unit stays in progress, to be recovered on the same block. No unit worker or reviewer is live. Read `docs/planning/reviews/2026-11-03_pause_handoff.md` and the matching resume prompt. Starting a fresh session with one of those prompts is the operator's instruction to resume.
 
 **Sessions.** From 2026-10-22 to 2026-10-23 the coordinator ran in a Claude Code cloud session on `program/wave-1` (bootstrapped with `bash docs/planning/tools/cloud-bootstrap.sh`), after the local coordinator stopped; on 2026-10-23 the operator moved the session back to a local machine and asked for a pause. Gitignored cloud-VM state does not travel: the WIP paths under `docs/planning/work/` (heartbeats, saved fetches, the raw outputs moved there by the model-plane and effect units, and the effect unit's spike lockfile, whose sha256 is in its README), the `out/` directories of the spike trees and the audit clones under `~/heniochos-audits/`. Committed notes, sheets, registers and spike scripts carry everything acceptance relied on; recreate clones locally with `clone-pins.sh`. Since 2026-10-23 the coordinator runs locally again (Claude Code on macOS, teleported from the cloud session); the cloud-only clones were recreated locally per the hand-off record. Session stops are at the operator's discretion.
 
@@ -701,3 +703,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-03T00:06:53Z — allocated **X5** as the next rolling worker from the refreshed ready/dependency order. REQ-ARCH-1100–1199 reserved; full bounded dispatch and generated brief persisted. Consumes accepted architecture convergence, its accepted readout repair and the G2 ruling; refreshed input of 415 routed findings, 34 observations and 28 accepted-note question groups. Landscape delta per the standards-pin procedure with read-only public network reads only; risk register; discovered-project and load-bearing-claim registers. Devin subagent_general launch on Claude Opus 5.5 XHigh with a coordinator-mediated internal peer. STOP-PAID remains a veto; no new installs, paid execution, Docker, product implementation or publication authorized. At most two live workers; no new operator question.
 
 - 2026-11-03T00:07:42Z — launched **X5** as fresh Devin subagent_general worker 360b8309; the launcher session record verifies claude-opus-5-5-xhigh. Full bounded prompt and allocated brief delivered, with read-only public network reads only for the landscape delta, context discipline for the routed input, and a coordinator-mediated internal peer. One live unit worker; no paid execution, installs, Docker, accounts or publication authorized.
+
+- 2026-11-03T00:52:48Z — **operator-requested pause**. The risk and landscape refresh unit (**X5**) stays in progress. Its Devin worker 360b8309 (all 166 assistant nodes claude-opus-5-5-xhigh) reached its Phase-1 stop with a complete, unfrozen candidate that passed its own pre-freeze checks; the internal peer was not run. The exact 64 files are archived under the coordinator WIP with a checkpoint manifest. The dispatch row is marked abandoned at its last durable node. Worker inference is recorded once as unmeasured. Recovery uses a fresh context on the same REQ-ARCH-1100–1199 block, must reread every source and must not infer acceptance from the draft. No unit worker or reviewer is live. projectStatus PAUSED, pauseRequested true. The pause handoff and separate Claude Code and Codex resume prompts are saved under planning/reviews. No operator approval inferred: the Linux inventory workflow remains unapproved and Q-23 pending. Recorded paid subtotal USD0.6984160222 of 150, reserve USD58.9920819778 above 40; STOP-PAID retained.

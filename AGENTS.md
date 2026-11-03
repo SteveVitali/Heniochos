@@ -50,6 +50,13 @@ node docs/planning/tools/coordinator/{rows,order,csvcheck,landcheck,merge,regche
   - Launch program contexts as `subagent_general`, which inherits the parent model. `subagent_explore` and custom profiles without a `model:` field are router-selected, so never use them.
   - Verify each context from the launcher's own record. Open `~/.local/share/devin/cli/sessions.db` read-only (`file:…?mode=ro`), take `subagent_heads(session_id, agent_id) → chain_node_id`, and walk `message_nodes.parent_node_id`. Each assistant node's `chat_message.metadata.generation_model` must read `claude-opus-5-5-xhigh`. A subagent's self-report is not evidence: its prompt names no model.
   - Subagents cannot spawn subagents. The coordinator launches any read-only peer a worker requests, then resumes the worker with the peer's exact report.
+- **Operator-requested pause (2026-11-03; Q-52/Q-53 pause addendum).** The program is PAUSED. Resume only from a fresh session started with the matching prompt:
+  - Claude Code: `docs/planning/reviews/2026-11-03_claude_code_resume_prompt.txt`.
+  - Codex: `docs/planning/reviews/2026-11-03_codex_resume_prompt.txt`.
+
+  Read `docs/planning/reviews/2026-11-03_pause_handoff.md` first. Models by tool:
+  - Claude Code: Claude Opus 5.5 xhigh, verified from `~/.claude/projects/-Users-stevenvitali-Heniochos/` transcripts. Each assistant entry's `message.model` and `effort` are recorded there, including subagents under `<session>/subagents/`.
+  - Codex: GPT-6 Astra xhigh under Q-52/Q-53.
 - **Change-log wording.** The `--planning` freshness check (V14) treats the newest change-log line that names done unit ids as a closure. In a dispatch or ruling line, refer to other done units by subject, not by id.
 - **Interrupts.** An operator message sent while the coordinator is blocked waiting on a worker can cancel every live subagent (this happened at 2026-10-21T18:28Z). Recover per meta-plan §9.4.
 - **Commit messages.** macOS ships bash 3.2, which fails on an apostrophe inside `$(cat <<'EOF' … EOF)`. Use repeated `-m` arguments or avoid apostrophes.

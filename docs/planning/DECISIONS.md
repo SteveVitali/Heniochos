@@ -534,3 +534,20 @@ No exclusion is authorized. Mechanics: meta-plan §9.5.
 - **Launcher facts checked** (2026-11-02T17:29Z–17:31:58Z; record `docs/planning/work/_coordinator/X2-devin-launcher-probe.json`, gitignored). Devin's `run_subagent` takes a profile, not a model. `subagent_general` inherits the parent model. `subagent_explore` and custom profiles without a `model:` field use the router-selected default subagent model. A trivial read-only `subagent_general` probe's two assistant messages carry `generation_model: claude-opus-5-5-xhigh` in the launcher's session record, the same as the coordinator. The probe's own prompt names no model and shows a reasoning-effort value of 40, so that self-report is recorded but not relied on. Devin subagents cannot spawn subagents by default.
 - **Interpretation.** Every program context in this session (worker, internal peer, spot-checker, reviewer, audit) is a fresh `subagent_general` context on inherited Claude Opus 5.5 XHigh. The coordinator does not lower effort for any type: the only way would be a custom profile whose `model:` resolves through a family alias or router, and that cannot be verified to stay on Opus 5.5. Workers cannot fan out themselves. The coordinator launches any read-only peer a worker requests as a separate fresh context and resumes the worker with its exact report. Historical Astra runtime metadata is unchanged.
 - **Consequences.** No new approval of any kind: the Linux workflow, paid execution, accounts, publication and the Q-22/Q-23 gates stay as they were. projectStatus remains IN_PROGRESS and pauseRequested remains false.
+
+## Q-52 / Q-53 — 2026-11-03 pause and next-session addendum
+
+**Operator direction** (received in the Devin session just before 2026-11-03T00:52:48Z; exact receipt clock not captured; recorded_at 2026-11-03T00:52:48Z).
+- **Statement, paraphrased under Q-16.** Wrap up whatever is in progress and come to a clean, robust pause. Then write exact resume prompts for a fresh Claude Code session and a fresh Codex session, drafted separately, carefully and rigorously, because the operator is not sure which tool will be used to resume.
+- **Interpretation.** This is an operator-requested pause: projectStatus PAUSED and pauseRequested true.
+  - The live risk-refresh worker could not be cancelled through a tool, so the coordinator let it reach its own Phase-1 stop before pausing. That stop is an unfrozen candidate with no peer run.
+  - The candidate's exact bytes are archived, and the unit stays in progress for recovery on the same block.
+  - No new work was started after the request.
+  - Starting a fresh session with one of the saved prompts is the operator's instruction to resume. That coordinator sets projectStatus IN_PROGRESS and pauseRequested false.
+- **Per-tool model clauses (coordinator-drafted; confirmed by the operator's use of the matching prompt).**
+  - **Claude Code:** Claude Opus 5.5 at xhigh for the coordinator and every fresh worker, peer, spot-checker, reviewer and audit. This continues the Q-38 line and this session's direction. Each context's model and effort are verified from Claude Code's own transcript records.
+  - **Codex:** Codex does not run Claude models, so GPT-6 Astra at xhigh applies under the standing Q-52/Q-53 rulings: native sub-agents, with `codex exec` as the fallback. Model and effort are verified from native runtime metadata.
+  - A different model instruction from the operator at resume supersedes the matching clause, and is recorded as a further addendum before any dispatch.
+  - Previously accepted units are never rerun merely because the model or tool changes.
+- **Preserved authority.** No pending approval is answered by this direction: the Linux inventory workflow, paid execution, accounts, publication, main-branch work, decomposition and implementation all remain unapproved. Q-23 remains pending at O5.
+- **Handoff.** docs/planning/reviews/2026-11-03_pause_handoff.md, with the two prompts 2026-11-03_claude_code_resume_prompt.txt and 2026-11-03_codex_resume_prompt.txt.
