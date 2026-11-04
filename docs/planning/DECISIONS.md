@@ -585,3 +585,16 @@ Pending. Proposed by X5 (Open questions 2, proposed §Q row X5-Q2; T1 OQ9), pres
 - **Selected option.** *"No proposal now (Recommended)"*: "Cost stays in a Heniochos-namespaced attribute in the T1 mapping. O1 adopts upstream names if they land, under the re-pin rule (REQ-ARCH-1101/1102). Nothing is published."
 - **Interpretation.** No upstream issue or proposal is drafted or sent. Cost export stays in a Heniochos namespace; content references use the pinned `gen_ai.*_ref` attributes where defined (REQ-ARCH-1102). O1 re-pins and adopts upstream cost names only if they land, recording the re-pin. T1 OQ9 is answered for spec 1.
 - **Consequences.** No external publication. The accepted T1 export mapping keeps cost.
+
+## Q-52 / Q-53 — 2026-11-04 pause and Codex next-session addendum
+
+**Operator direction** (received in the Claude Code session while the coordinator was preparing the runner-only Linux completion recovery; exact receipt clock not captured; recorded_at 2026-11-04T09:08:05Z).
+- **Statement, paraphrased under Q-16.** Wrap up the work in flight and pause the run safely. The program will resume in a completely fresh Codex agent session on GPT-6 Astra at Extra High effort, in place of Claude Opus 5.5 at xhigh. After pausing, give the exact bootstrap and resume prompt for that fresh Codex session, so that it picks up safely and robustly where this session left off.
+- **Interpretation.** This is an operator-requested pause: projectStatus PAUSED and pauseRequested true.
+  - No context was live when the request arrived, so nothing was cancelled.
+  - The runner-only Linux completion recovery had been prepared but not launched. Its preparation is preserved, and it is dispatched by the next coordinator.
+  - For the next session, the model is GPT-6 Astra at xhigh, under the standing Q-52/Q-53 Codex rulings: native sub-agents with `fork_turns=none`, `codex exec -m gpt-6-astra -c model_reasoning_effort="xhigh"` as the fallback, and each context verified from native runtime metadata. This supersedes the Claude Code clause of the 2026-11-04 resume addendum from the next session onward. Historical runtime metadata is unchanged.
+  - Starting a fresh Codex session with the saved prompt is the operator's instruction to resume. That coordinator sets projectStatus IN_PROGRESS and pauseRequested false.
+  - Previously accepted units are never rerun merely because the model or tool changes.
+- **Preserved authority.** No pending approval is answered by this direction. Phase 2 of the runner-only Linux completion, any rerun, paid execution, accounts, installs, Docker repair or prune, publication, main-branch work, merges, decomposition and implementation all remain unapproved. Q-23 remains pending at O5.
+- **Handoff.** docs/planning/reviews/2026-11-04_pause_handoff.md, with the prompt docs/planning/reviews/2026-11-04_codex_resume_prompt.txt.

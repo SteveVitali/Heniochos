@@ -6,6 +6,8 @@ This runbook is for the research, design, synthesis and ratification program in 
 
 **Pause lifted (2026-11-04).** A fresh Claude Code session resumed the program under the 2026-11-04 Q-52/Q-53 addendum. Its launcher facts are in AGENTS.md (Pause lifted).
 
+**Operator-requested pause (2026-11-04).** Resume in a fresh Codex session on GPT-6 Astra xhigh. Read `reviews/2026-11-04_pause_handoff.md`, then use `reviews/2026-11-04_codex_resume_prompt.txt`. That prompt amends the model and launcher wording above and below for that session.
+
 **Next Devin handoff (2026-11-02).** The operator directed Claude Opus 5.5 xhigh for the next fresh Devin session and all its fresh workers/reviewers, per the Q-52/Q-53 addendum. This amends Codex-specific model/launcher wording below at that boundary. Read `reviews/2026-11-02_devin_handoff.md`; earlier accepted work stands.
 
 ## Orient (every session)
