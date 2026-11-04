@@ -1,0 +1,3215 @@
+{
+ "schema": "heniochos/unit-final-manifest@1",
+ "unit": "X5",
+ "frozen_at": "2026-11-04T08:10:37Z",
+ "note": "Every own file of the X5 recovery except this manifest. Files under docs/planning/work/ are gitignored and never committed; matches_term_list marks gitignored third-party captures whose bytes match the confidentiality term list (no term is named here).",
+ "counts": {
+  "total": 355,
+  "primary": 1,
+  "artifacts": 12,
+  "recovery_wip": 283,
+  "peer_copies": 4,
+  "historical_wip": 54,
+  "binding_prompt": 1,
+  "gitignored": 342,
+  "matches_term_list": 5,
+  "committable_term_matches": 0
+ },
+ "files": [
+  {
+   "path": "docs/planning/work/X5/STOP-PAID",
+   "bytes": 54,
+   "sha256": "7943c02a06393b38b67443d0f146177ad4466430182ed79991a8105ed8240ea3",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/addressed-open-questions.md",
+   "bytes": 10375,
+   "sha256": "4cc7026ec4d42ebf96422762fda712d30df8d879556e73ef1bb58094158639df",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/brief-snapshot.md",
+   "bytes": 3684,
+   "sha256": "e51a2d0da6854f546fe62523ace352ab4e8afab212a28f3fcca01d7b67e0d73f",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/check-citations.err",
+   "bytes": 52,
+   "sha256": "50132cb75e5e0b47de104c02cd7409dd24eddcc814d19006e54183d3c67d690e",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/check-citations.out",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/dispatch-prompt.md",
+   "bytes": 15224,
+   "sha256": "e939d5f0050be8328544b3b9b3922dafbd6fe31576f9d829d90b06169e23d24a",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/duties.json",
+   "bytes": 11080,
+   "sha256": "9bfe03b4b94d5f18b0e4a7a175751382a1eb3730512f88f122c134789b7841b1",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/findings-at-dispatch.json",
+   "bytes": 1804967,
+   "sha256": "df7f65eb3c81b3b5cd08acc2819725d6ea8e67a38cd1a01db818191fb9e91137",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/gen-findings.csv",
+   "bytes": 2066312,
+   "sha256": "5c63c1b477d582e41683952802243f0078b7d089a1a4d6a0928d09bf699966bb",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/gen-obs.csv",
+   "bytes": 47884,
+   "sha256": "9e7c78b64947e8d04fc6603b5e6f54b7df6ee0ef53f9139c1f9d69b9ba25144d",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/note-part1.md",
+   "bytes": 16172,
+   "sha256": "ae4a08306b28f1d0d29f3d27faa599f3a0b33a1ddc37db843baab3d6da0237e7",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/note-part2.md",
+   "bytes": 34818,
+   "sha256": "6a527e80d07f4d1382afebe730d4e19e71222d4694d60a07786ee4b172456f6c",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/note-part3.md",
+   "bytes": 18259,
+   "sha256": "f82eaad4c619832fb577fc4c12e9b663633d2e3a9fd0605677ea32475e792c28",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/note-part4a.md",
+   "bytes": 3056,
+   "sha256": "0806653bc95d8c7fbe6b88b4f94783f38c3a6a4840d8225d39af1a5d0c96bc7a",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/note-part4b.md",
+   "bytes": 7161,
+   "sha256": "942492fd9c049137a2b08b243e4e23509a1f4dc2899e915aaa62b4a52a59bee3",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/note-part5.md",
+   "bytes": 10922,
+   "sha256": "98e2c7840a8fbf286623c0e5b06f9bdae332b3258fd92ed7e3831259718bff5a",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/obs-table.md",
+   "bytes": 10122,
+   "sha256": "41a582def67e4d703686bf0faa94979bd51c7c2ff8b499e1db4aeaf7e02f6982",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/obs.json",
+   "bytes": 12575,
+   "sha256": "5df0d2faa34b19fc7be0164dbe083225189aedc914bf90cca5e08f0aaf423774",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/observation-obligations-at-dispatch.json",
+   "bytes": 47431,
+   "sha256": "df0d68231021978f8572e0d85b8fd29a6dac46f656d5e1af62c3ccde06eec41a",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/peer-request.md",
+   "bytes": 6821,
+   "sha256": "88bb77d76927a03b8bfdd476e05e556e004d353de8589f582a5be87c36c727e6",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/progress.md",
+   "bytes": 14182,
+   "sha256": "ec52232024208aa3f1e89425fb1460c7dbc66054a2491112be07ce784d17a3b4",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/raw/p12-screens.txt",
+   "bytes": 4931,
+   "sha256": "185f4b23cbd3b54f484f8b82a570438636f2a7d349be89cd63a18e9948ebd793",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/raw/rel_QwenLM_qwen-code_v0.26.6.md",
+   "bytes": 13568,
+   "sha256": "914a72c41fac6894d5bde204afb617caf6278428fbb67056461742cc691478fd",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/raw/rel_aaif-goose_goose_v1.56.0.md",
+   "bytes": 4037,
+   "sha256": "3d3d231cc429f7d5d746e4c222118064555fea5821b7c487882c04f6f28cd654",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/raw/rel_aaif-goose_goose_v1.57.0.md",
+   "bytes": 2516,
+   "sha256": "1c3a74c5cc02f93b774fead08b285f7460a0cc080541ba91db250ace3a2c223e",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/raw/rel_agentclientprotocol_agent-client-protocol_schema-v1.29.1.md",
+   "bytes": 161,
+   "sha256": "8c4d9f33254f6b389af53ab626a8738a029062a4a594b42bed2d7a48d4435e0b",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/raw/rel_agentclientprotocol_agent-client-protocol_schema-v2.0.0-alpha.13.md",
+   "bytes": 161,
+   "sha256": "8c4d9f33254f6b389af53ab626a8738a029062a4a594b42bed2d7a48d4435e0b",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/raw/rel_agentclientprotocol_agent-client-protocol_v1.15.1.md",
+   "bytes": 161,
+   "sha256": "8c4d9f33254f6b389af53ab626a8738a029062a4a594b42bed2d7a48d4435e0b",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/raw/rel_cloudflare_agents__cloudflare_think_0.23.0.md",
+   "bytes": 763,
+   "sha256": "d848658a40cb52b465d363a44a7275bb3fdadeee666f645d50e1af7df4225ade",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/raw/rel_harbor-framework_harbor_v0.25.0.md",
+   "bytes": 15359,
+   "sha256": "e6b4f8c52528e089261ec21de9bf5a9148f32e0ce35679dba48a3486aa34b17f",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/raw/rel_langfuse_langfuse_v4.72.0.md",
+   "bytes": 3624,
+   "sha256": "53dd1e731ba06e6da0a16934ee0b742ce640445ccf9037e6def2d3c21ab90174",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/raw/rel_mastra-ai_mastra__mastra_core_1.79.0.md",
+   "bytes": 125041,
+   "sha256": "5c405e53659db34dc28e873737dc75490fe868d1d1f7fa4520ff6e1f00d46c2b",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/raw/rel_mastra-ai_mastra__mastra_core_1.80.0.md",
+   "bytes": 115869,
+   "sha256": "1982d69b38b77751cadf318852fc3a12fb785ba932cf6c51be7d93ea491d5798",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/raw/rel_mastra-ai_mastra__mastra_core_1.81.0.md",
+   "bytes": 103776,
+   "sha256": "391c654bdca861baf499ddaeba9db407bf623f45ba993acb791b61eba384b74d",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/raw/rel_omnigent-ai_omnigent_v0.20.0.md",
+   "bytes": 8128,
+   "sha256": "307d74c9607a845d4f615ded01e7516b638debc6a704b8bc3e8b25ed5a5b0a0e",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/raw/rel_open-telemetry_semantic-conventions_v1.45.0.md",
+   "bytes": 28719,
+   "sha256": "4df46adf16fb0e5d6b0d322277a8f8e290543862bacacc0557ce388c13812bfc",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/raw/rel_openai_codex_rust-v0.166.0.md",
+   "bytes": 22506,
+   "sha256": "bc7c206c8c996c5f8973c0a9a811e6639a3eef0ed5b1bb6d4162971e0b39905b",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/raw/rel_openenv_OpenEnv_v0.11.0.md",
+   "bytes": 6538,
+   "sha256": "1ce291e113fbc6f5649272fe63ad8431b8f31e4eb675bc880a05fe9a6b3cac17",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/raw/rel_oven-sh_bun_bun-v1.4.4.md",
+   "bytes": 2120,
+   "sha256": "6db0ab183c53745d51c40392c2d65ac4ea014724c165374cddfc88349ff59fac",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/raw/rel_vercel_workflow_workflow_5.3.0.md",
+   "bytes": 27780,
+   "sha256": "f6593475965267f66dfcb935f8db65c5e7c191035d3701ad74eb7b5b4aa9f505",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/raw/releases-batch1.txt",
+   "bytes": 3531,
+   "sha256": "6a0c7ed5af064a0510198cc3b7abe18847a9fba662ce5256b38956b82631c0e1",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery-dispatch-prompt.md",
+   "bytes": 26188,
+   "sha256": "fd0d9588edf870f289e89d708e428114db39ee66d92ede85417630304a1d0775",
+   "role": "binding prompt (coordinator-written; not modified)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery-peer-request.md",
+   "bytes": 47205,
+   "sha256": "7aeed03612209e1e9ebe00d25ac18761ed05defa9471a3dd34a1d91847651140",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery-progress.md",
+   "bytes": 11904,
+   "sha256": "37eb74dca752f95bb21db7fa3cbad726abc60eccec364ac65c38696bc57ac92b",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery-source-read-log.jsonl",
+   "bytes": 97092,
+   "sha256": "eef22208c2023a4aae5e21201f4b599b485989efc69e8b0f8c16c593cf03df57",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/check-citations.allow",
+   "bytes": 1338,
+   "sha256": "bca7129c16817ce3114c51968526ee8f0dcc3e259caf59d904016f81f53ac514",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/check-citations.err",
+   "bytes": 52,
+   "sha256": "50132cb75e5e0b47de104c02cd7409dd24eddcc814d19006e54183d3c67d690e",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/check-citations.out",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/checks/prefreeze-1.txt",
+   "bytes": 1282,
+   "sha256": "cec294786bf127dac67e00ce15989bba903646f10fa18ef5c56e64c4e7e22331",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/checks/prefreeze-2.txt",
+   "bytes": 1440,
+   "sha256": "5ab4d9a84c1db24c25b31bf1266a4d34dacf8320df5e884d13a735f884017bb6",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/checks/prefreeze-3.txt",
+   "bytes": 1418,
+   "sha256": "9bb14084054957ef1d47f5924d451ba146773a99bb0e7356f8b9c566693bb872",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/checks/prefreeze-4.txt",
+   "bytes": 1421,
+   "sha256": "6059274513c19a077e27937daecc2b5b7fd5e7298a6c96f7713c0aaaa74af0ce",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/delta-check-manifest.err",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/delta-check-manifest.start",
+   "bytes": 59,
+   "sha256": "5f2fc351338e884ccbce36af18c704654c91ff28854f195568f2661aebf8ae5b",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/delta-check-manifest.tsv",
+   "bytes": 7025,
+   "sha256": "3089b5a2be6579bc8494f694bc5c4257c0893d7c3f2e9e926520bfa0b564cf53",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/delta-check-register-pins.err",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/delta-check-register-pins.start",
+   "bytes": 52,
+   "sha256": "e7987b4e9b4990a00c63113d9353c4b358d508230eb61c8ad2441703fd0135f6",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/delta-check-register-pins.tsv",
+   "bytes": 9145,
+   "sha256": "cce628f3393e5b7416a56f2736725fc25aa45ee7c9d3b0ec87f1da9e6f5ee4be",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/delta-check-standards.err",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/delta-check-standards.start",
+   "bytes": 52,
+   "sha256": "310c874f695843d641f03e166dd3afc97687da7729553451cfbfd258407f735b",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/delta-check-standards.tsv",
+   "bytes": 8074,
+   "sha256": "5e2949b425746dd560d9076df208edcbd20f82ef4be697ffd95215c0004ff460",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/gen-findings.csv",
+   "bytes": 2117113,
+   "sha256": "1ebd5e03464084672a01abc17235131d6ec2f7438f12baa49d993593e8af16b9",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/gen-obs.csv",
+   "bytes": 60195,
+   "sha256": "c484f7a683445cc999e277b7a74b319ff7706fb0c904baece9c22eb35a333cb2",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/goose-cited-paths.txt",
+   "bytes": 1435,
+   "sha256": "24d2ddbfc64c3717bc6e00ab16c218625a6fb3ed265dcb40016916f893dbe927",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/new-findings.csv",
+   "bytes": 10737,
+   "sha256": "fcdc5984b15029ba8817234b1f5dfa4594e663a60137e1a14800ac5f73572f15",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/new-obs.csv",
+   "bytes": 741,
+   "sha256": "f5808d22e2754d94c04910c194ac7ba75a8528d847b9ac58fd8ef36e5328e7e6",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/new-sources.csv",
+   "bytes": 19323,
+   "sha256": "ff549ece6d8115ce892fe8a4a540d89ae602d9dc605ca87aeb4b84ab02c239d0",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/note/a-head.md",
+   "bytes": 8947,
+   "sha256": "30d3c9154dc10e8b85c285c29255b150d6aebed013d9bb7465ff124674645179",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/note/b-delta.md",
+   "bytes": 12266,
+   "sha256": "4bea99a7b755ea91cc0c287cba1e09d80d4e57fbeddbc4075db5031ed94e36c9",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/note/c-findings.md",
+   "bytes": 34638,
+   "sha256": "b613784058cd48b3cb0dc012b37047a77f8f82728037284b58db74b0e7e7fcfe",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/note/d-registers.md",
+   "bytes": 10909,
+   "sha256": "02b28a803e9c65516ba042b16c83e1adb470009865a4e39815ed90c0dd608767",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/note/e-routed.md",
+   "bytes": 19832,
+   "sha256": "e26cfae04b7d2a75efec11addcf067cd926057790ecf5a3d53ccd264b1abd1b7",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/note/e2-peer.md",
+   "bytes": 10573,
+   "sha256": "b9799c3ccd7bb6de6558be732aeb309165a99c208569e43b816315bf9f548adf",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/note/f-closing.md",
+   "bytes": 12370,
+   "sha256": "4ace354638495f31a082365c9dd20cc72315b38910bfcc47e0376a4da86eba46",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/obs.json",
+   "bytes": 20442,
+   "sha256": "bdfb1d9d2f76dc427c12baa9cdc85e0af7b7d08682a25404c58503f31fa13322",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/peer-launch.txt",
+   "bytes": 949,
+   "sha256": "c931356d5e0d1c801586fc6c834f53c44cfbc74ebe8d59e834b67c551c589484",
+   "role": "peer copy (byte-exact from docs/planning/work/_coordinator/)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/peer-prompt.md",
+   "bytes": 49554,
+   "sha256": "405b3f44c6aaf32234ae2b68a402260a12794b46abaeca913e1090d450570dc2",
+   "role": "peer copy (byte-exact from docs/planning/work/_coordinator/)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/peer-report.md",
+   "bytes": 22243,
+   "sha256": "845c93114b5a77685a63d598428629c3c1cd31ce047846741b9d38fbd72d6a14",
+   "role": "peer copy (byte-exact from docs/planning/work/_coordinator/)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/peer-runtime.json",
+   "bytes": 1819,
+   "sha256": "0452a1bb12fd72f3749cf26b462d8866d93fb81696b7f1d8d4de474537bc4a70",
+   "role": "peer copy (byte-exact from docs/planning/work/_coordinator/)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/a2a-releases.json",
+   "bytes": 21563,
+   "sha256": "616673df5be98d539671e0eeeef2a472e74546915dc4c2ec4036b9c4b8ee62cc",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/a3-acp-v2-overview.html",
+   "bytes": 275766,
+   "sha256": "bd5644b3cc221fed9110d855d4724858281cb89502491c3f86f0315b5c937acf",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/a3-cloudflare-harnesses.html",
+   "bytes": 139420,
+   "sha256": "7cba61bf402d6f7bd5f3137b98443af11b4852f573c501c83f2832a6e52d246f",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/a3-codex-app-server.html",
+   "bytes": 1001970,
+   "sha256": "7cf43a2ddee7b94c847f315510e49bb50b744cd0138e48cb97c00108b532267b",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/a3-otel-genai-spans-HEAD.md",
+   "bytes": 54918,
+   "sha256": "91a12cbd7396fbe04d8230507252eb1b6873cfe2cbd803b339596db60bc20ec4",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/a3-otel-genai-spans-commits.json",
+   "bytes": 25554,
+   "sha256": "f0466326eabdfe5908992d54ccbc0506a15c7f5f6faccc6089e816f2378e2dcc",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/aaif-foundation-commits.json",
+   "bytes": 13160,
+   "sha256": "eee30234d8feb2c1ced77e9b74bcaf31d01c6a466ef980d6326c8c5dba479bc0",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/acp-releases.json",
+   "bytes": 85360,
+   "sha256": "2cc30aeba99d0d43ab84503417ac87f060e08c329e6dbb85014c37c4015f3e00",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/acp-v2-migration.html",
+   "bytes": 789252,
+   "sha256": "1bead1767f4bbc317afdcad8e98e121fab3f3a228108ba5f1d970a0b38cf5c3f",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/agentgateway-release-latest.json",
+   "bytes": 85527,
+   "sha256": "03b75ab4f297afd7fb6c1a1009a0eef8bd510d238119d5022f0b04dd01fb92c0",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/agentskills-commits.json",
+   "bytes": 13553,
+   "sha256": "76504a006f629d8d34a7ab431059174ff04d17cf966606db3cde44ab4c2d65be",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/agentskills-repo.json",
+   "bytes": 6621,
+   "sha256": "f40aab4e2c9f38f89197518ec8aa06e944b3d2b306c0cd22fd64b67ec5d46ca3",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/agentsmd-commits.json",
+   "bytes": 13261,
+   "sha256": "fbd8caf48bdc801bcf216199d01f3ba22218f3079b0a377b8c7348d93a86570e",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/agui-commit-a1a30759.json",
+   "bytes": 17608,
+   "sha256": "d501f3d62207a8de6deb8e5169c3361f6017fa5082a2e5bea216e0e8f21906fa",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/agui-releases.json",
+   "bytes": 23147,
+   "sha256": "6dd77c09336df6ff12b53e6d9626b5877bdbbb12fca13a6e695d44010016e31f",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/agui-spec10-commits.json",
+   "bytes": 4784,
+   "sha256": "2abe09daba9aff0a53c75e5895d0b7ddb18693f676aca9e2da8b400ad6d52754",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/anthropic-bun-post.html",
+   "bytes": 140237,
+   "sha256": "5042fca233e16425e81635d341254149e2c1db61344a2e879e6eab48735a0d80",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/apple-app-sandbox.json",
+   "bytes": 27905,
+   "sha256": "f471b5e1b721b0c3036a11da38117b361a7ed2e3e06df833ceaa05829d899d24",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/apple-security-releases.html",
+   "bytes": 324687,
+   "sha256": "57f0b6e42ebe7be255a3092216a0a8f9a1c1dd8c5caf73d78f6ca268fdd52ae5",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/bun-LICENSE-v1.4.3.md",
+   "bytes": 5807,
+   "sha256": "056696884250b0d682365260cf1487a6501b1665a343ec60e23a1e647043c572",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/bun-LICENSE-v1.4.4.md",
+   "bytes": 14778,
+   "sha256": "362fe32c954ec829240bd7429c53d705eef08c6bfa45ffc2d02005f857cba4dd",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/bun-nodejs-compat.html",
+   "bytes": 295850,
+   "sha256": "90ed16bdbefacc2a4fa0c8dbd3f8d023ad5409d15961b98c1ff603eb686cab35",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/bun-releases.json",
+   "bytes": 246080,
+   "sha256": "a816ee3887e0b2687d09c35873cee2e651acfe0fc076520c2e159d880282ab28",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/bun-tag-v1.4.3.json",
+   "bytes": 23050,
+   "sha256": "37fd0f8b88a89f855fbfea6b59d7b17227ee4c383cb84745516df853e6f6e63d",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/bun-tag-v1.4.4.json",
+   "bytes": 87370,
+   "sha256": "4106cf376c2730f2c28e5a072f3fadc26f1478fe7b3fa648fe4e7f60db111850",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/cf-agents-releases.json",
+   "bytes": 65021,
+   "sha256": "b5e7818cd10e4ff22f7adf33fb0571c03d91cac78fba0802a508993ceb18d661",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/claude-agent-sdk-releases.json",
+   "bytes": 16540,
+   "sha256": "173bafe09f9e4f0ebb84a308e26ead54b9395b671f5637ef6d78e2061dcd2682",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/cline-apps_cli_src_main.ts-HEAD",
+   "bytes": 39130,
+   "sha256": "9cdd3954f30cf71a5e8e4c0424172f82a38c9c74d3da813c4f0c87c4455b8a04",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/cline-lsremote.txt",
+   "bytes": 105,
+   "sha256": "41dc32e8569e54cde1ff3f873b20393433c0bddb99336372f1da61f3c8824385",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/cline-sdk_packages_agents_src_agent-runtime.ts-HEAD",
+   "bytes": 95575,
+   "sha256": "6bfbebdc58d1b8fffd6778fad847bf19316e0363b820fadf10aa692a1a1a57a3",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/codex-releases.json",
+   "bytes": 1951298,
+   "sha256": "1e4945be9ba86eb35a7e4a16fff5d6bd570b9dfdfc471d743d3ff4091f6f1a7d",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/deno-release-latest.json",
+   "bytes": 96768,
+   "sha256": "7ad0d253cf8417e9ee6c10c51f36aab535c6c6beb05d1956c4c1a32c0ebe2bd0",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/discovered-meta.tsv",
+   "bytes": 10073,
+   "sha256": "c11ee069fa4b1cde97c0b75d3705564f355b79f8894404c8c50e118c710e1e15",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/gh-heniochos-org.json",
+   "bytes": 143,
+   "sha256": "5755e8b018ac9ef781fa0a19e72fe6074d970157f2a9f3d2d7fa47af699d62d7",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/gh-heniochos-user.json",
+   "bytes": 113,
+   "sha256": "fee36157b760e3e45d5c9d749acad8e8691d15605bf2700aa2df960b71e421fa",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/goose-Cargo.toml-pin",
+   "bytes": 7475,
+   "sha256": "f0f1afa56bc78e64592873101b9986b2151c4ccd616ba0ccb0f373b872438a2a",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/goose-Cargo.toml-v1.56.0",
+   "bytes": 7475,
+   "sha256": "c763358fd5bc581f5a87832482bd9e8ed78fc042ea127b79166de24bec2e916e",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/goose-crates_goose_src_agents_platform_extensions_summon.rs-pin",
+   "bytes": 93800,
+   "sha256": "77c7eabdb1d1b2694dfe08568724d075713f5be2d3936311de72e5db95d762ca",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/goose-crates_goose_src_agents_platform_extensions_summon.rs-v1.56.0",
+   "bytes": 103319,
+   "sha256": "e41d639cce5c7008cf34b996145b50611a6217217611d57fd91a83fcad67d166",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/goose-crates_goose_src_agents_state_machine_mod.rs-pin",
+   "bytes": 2846,
+   "sha256": "f40204074b517ddb33b11fdd4cc1d5faaaaa7f47f697a9c7239476c0c64e8520",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/goose-crates_goose_src_agents_state_machine_mod.rs-v1.56.0",
+   "bytes": 2936,
+   "sha256": "80af45e2d6f910e28156562a528073494d7f2fd91000a31c10576f10a51a43bd",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/goose-crates_goose_src_agents_state_machine_session.rs-pin",
+   "bytes": 15839,
+   "sha256": "6df0d9ed8acdfa29af528670c2352c6195719d331e0a295ecd54ec6d42e20684",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/goose-crates_goose_src_agents_state_machine_session.rs-v1.56.0",
+   "bytes": 16746,
+   "sha256": "66a68896a070e314cb4bcc6822328d93d418088333b6bb14388f5476246dbef6",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/goose-crates_goose_src_agents_subagent_handler.rs-pin",
+   "bytes": 13339,
+   "sha256": "a062d1dedbcb2f5e05ca85c5530be86102948fdf1b0491e47510c7c8ff6c94a4",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/goose-crates_goose_src_agents_subagent_handler.rs-v1.56.0",
+   "bytes": 13339,
+   "sha256": "c55aaf65666cbf6afa8f5a9aeebfa80ebe1b8e4ce231c2806f6b64af880ec6fc",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/goose-lsremote.txt",
+   "bytes": 105,
+   "sha256": "10a6f15d363ba293e650b4ee058ea0b60c0826a9805ff7091f5fc9475470b1d2",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/goose-releases.json",
+   "bytes": 372099,
+   "sha256": "6b29160d7649252ac00c6fc67f8ed33a02cc157277a6a304431ddf7fe747b999",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/goose-tree-pin.json",
+   "bytes": 769678,
+   "sha256": "637d58b226cbf6ae16de0cba761e74dad04c792e54e185158b9ed8b8f956b279",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/goose-tree-v1.56.0.json",
+   "bytes": 770453,
+   "sha256": "3f869f3a5dcf34d4fb3690b4706bd7f61e0dd45797ee3083c2df3343610d7721",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/harbor-releases.json",
+   "bytes": 76783,
+   "sha256": "1ebe6f3da3ad455795c7eec6988df218264e394b04049cf8428f3c4da7e97a4b",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/hh-OPERATIONAL_READINESS.md-HEAD",
+   "bytes": 30450,
+   "sha256": "5cdf5465258844ee7e8c08b4d0fd77cf85e68a6da35982ef454c77604c96163c",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/hh-head.json",
+   "bytes": 253080,
+   "sha256": "2b67c105d24c7ae8e2d3ea3305288cc656ad4cdb9754863bac48c901ebc7be93",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/hh-live-reports-dir.json",
+   "bytes": 91223,
+   "sha256": "1187905a37fd47a3e98412d7fa3c8c3bcca2a606c35a6ed1ee59750f8aae926c",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/hh-repo.json",
+   "bytes": 6475,
+   "sha256": "f0651e35917f29fea33e5edfacc9826984b30b02c9ff5b97400e9deda90fba84",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/ietf-idempotency-key.html",
+   "bytes": 69415,
+   "sha256": "225365b857b0a1c5ecd01607efac1bb26922c9f41f44a39990f8b656f83e000f",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/inngest-js-compare.json",
+   "bytes": 573315,
+   "sha256": "59a48b583737021ccf019b651122148b8f3fbc6b4a1298ef5057a1dfcc3af575",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/inngest-js-head.json",
+   "bytes": 6901,
+   "sha256": "51905f0940e40a3074fc2469bc4600fa0f8fcf8ff6f6828bc20416e375590625",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/inngest-js-lic-commits.json",
+   "bytes": 7851,
+   "sha256": "60557fda6b61d8f6faef9e6ed56724abed04b9a19c4ae24a10bb58f0376def66",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/inngest-js-license.json",
+   "bytes": 164,
+   "sha256": "770c196f2e1b5a3b57f33b7e1412cabd11e010770b95ef2c877c00b1e7896cf9",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/inngest-js-packages-HEAD.json",
+   "bytes": 10423,
+   "sha256": "433243a15738f13211f5d3181f7b394bc21d681950d92c9e0e8de99463d00550",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/inngest-js-pkg-LICENSE-HEAD.md",
+   "bytes": 10757,
+   "sha256": "50c9c17c2354cfa82569923cefddd8909c58f27c1bae7ce48693d6482b5fc2a5",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/inngest-js-repo.json",
+   "bytes": 6563,
+   "sha256": "328b6768d8f03190197136a1d857fc206da5f9f935291c32a795b791d47f73e8",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/inngest-js-root-HEAD.json",
+   "bytes": 18653,
+   "sha256": "804cad33b1d16f189920b181a827b4f3518aa661a1295f869e16e44f7df2caa8",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/inngest-js-root-pin.json",
+   "bytes": 18653,
+   "sha256": "857df96f1eeaf3343a46a767c7cfc727db0d7c26da1fb796efc6bcc8b49bf3dd",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/langfuse-README-HEAD.md",
+   "bytes": 53606,
+   "sha256": "200bb6d71cd372e5ad2aa097bb46098eb918d1b878204520a698f0901b154cd9",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/langfuse-releases.json",
+   "bytes": 65234,
+   "sha256": "143e4a421c0e7cf32aacbf86cf7eb8d841966ff90070f12f0aa004b639d99c09",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/langsmith-javascript-lsremote.txt",
+   "bytes": 46,
+   "sha256": "0b34b9873e7b564b023c5995ddcc4f2e7c0a1dcbf9b048675216f9a3b65a9426",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/langsmith-javascript-repo.json",
+   "bytes": 6979,
+   "sha256": "0454c43d1d58d3c1fa45b7d4db71a576bfe50545a84bd697ff34b40faf3e63ed",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/langsmith-sdk-README.md",
+   "bytes": 3888,
+   "sha256": "1c98be2502b96275b129663d9682f49eaa1741a9fe17371f4b887093e34388de",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/langsmith-sdk-repo.json",
+   "bytes": 6871,
+   "sha256": "b40d51fc6ac02e580f08f17ce6655281d8c93b83d40144855dd5e2860111e206",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/letta-README-HEAD.md",
+   "bytes": 1477,
+   "sha256": "67ec50661bb95db1839101863f08eaaa3cae3f2cc804adb2250a058393e56417",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/letta-code-AGENTS.md-HEAD",
+   "bytes": 48473,
+   "sha256": "119f4980c7fe7b1adffa379e1e009bcb1b25b6957462fe0439753b183fc98788",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/letta-code-lsremote.txt",
+   "bytes": 106,
+   "sha256": "539b16b571fca7ff3fefdb21778cfe9edcddc2ba6d48e6b7208fb7a65d0caafe",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/letta-code-src_agent_subagents_sandbox.ts-HEAD",
+   "bytes": 6611,
+   "sha256": "93da9e61d32e2b68ac3ebf11951e56a5acc84e7d1a096935b4c4cdfc7e35597f",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/letta-code-src_sandbox_availability.ts-HEAD",
+   "bytes": 6267,
+   "sha256": "084dfce37aaa2e724e37df686f795051e76e0a13b4a54cc71ead909d16c28f6f",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/litellm-release-latest.json",
+   "bytes": 127753,
+   "sha256": "02dce570f8453cae63f57b63f330ce116149e782651e8d35fb9d33a65fa39549",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/local-host-macos.txt",
+   "bytes": 592,
+   "sha256": "7cfbda8302bfe355ed15b7f8cc7e363a904cf71652bc01acabf83f9245bed0f7",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/mastra-lsremote.txt",
+   "bytes": 336,
+   "sha256": "fa83b4727198326a8ce10454088350edcde37a71ec7e1b069540b455b8e0d82f",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/mastra-packages_core_src_agent_durable_run-recovery.md-a7dc7842d021.decoded",
+   "bytes": 18014,
+   "sha256": "f57e4a749ed131d4f1ba5d8a8fc991c5546d4322c8099ec7f6c8e040c3295aec",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/mastra-packages_core_src_agent_durable_run-recovery.md-a7dc7842d021.json",
+   "bytes": 25991,
+   "sha256": "c6c185b5b3a6902ab62cfd228146d364dea38bfdd899814dbcccc16551593d68",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/mastra-packages_core_src_agent_durable_run-recovery.md-bb9afad45846.decoded",
+   "bytes": 15902,
+   "sha256": "2282e9a74b73ad455aad22c266e2e0e5112e98eca1ab04aad67a10b5d1921346",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/mastra-packages_core_src_agent_durable_run-recovery.md-bb9afad45846.json",
+   "bytes": 23081,
+   "sha256": "d62f080e1517cea9b1a1f82a8403286df2d592fc41d76200bcba14d4a4cb1cc6",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/mastra-packages_core_src_storage_workflow-snapshot.ts-a7dc7842d021.json",
+   "bytes": 7595,
+   "sha256": "5e4c0d561c1bfca4000a39d326e553f80e3eb4707b79970cf244b9d1892081b2",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/mastra-packages_core_src_storage_workflow-snapshot.ts-bb9afad45846.json",
+   "bytes": 7595,
+   "sha256": "e70134a2d1b33c9b20af9c1ae397f53d68218a72e56854cbd872219824d1257c",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/mastra-packages_core_src_workflows_evented_workflow-event-processor_index.ts-a7dc7842d021.decoded",
+   "bytes": 191448,
+   "sha256": "0704c0a188dcecd8ed8ba6f3012cc78ae426557aa211a8f387fae37daa968c88",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/mastra-packages_core_src_workflows_evented_workflow-event-processor_index.ts-a7dc7842d021.json",
+   "bytes": 265069,
+   "sha256": "c879a936c0d766f7e8ecfe30d14aa45440425ac6179b07cb0f111bce8e5c025c",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": true
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/mastra-packages_core_src_workflows_evented_workflow-event-processor_index.ts-bb9afad45846.decoded",
+   "bytes": 147073,
+   "sha256": "912f5435901b6988bdafd8cef695302af22948314b37ebc199d5834c3b005831",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/mastra-packages_core_src_workflows_evented_workflow-event-processor_index.ts-bb9afad45846.json",
+   "bytes": 203933,
+   "sha256": "1090d4cc215e6a78000c603edc4064d3705caab540e3fa91d87c98bde4567e28",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": true
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/mastra-packages_core_src_workflows_workflow.ts-a7dc7842d021.decoded",
+   "bytes": 228982,
+   "sha256": "5bc3b79412fad7cd233f41f0a6ae42bd36d40d34b98ed5daad71ce9ba2283797",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/mastra-packages_core_src_workflows_workflow.ts-a7dc7842d021.json",
+   "bytes": 316608,
+   "sha256": "bf688e6293ade21854d62883fe32ec8e4701d800cd47e96513fdeae768d78552",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": true
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/mastra-packages_core_src_workflows_workflow.ts-bb9afad45846.decoded",
+   "bytes": 228223,
+   "sha256": "4b178652f9c7c4f1fbb528fffece51a7e9b616b5afbc88bc87f9d409511a5ff8",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/mastra-packages_core_src_workflows_workflow.ts-bb9afad45846.json",
+   "bytes": 315562,
+   "sha256": "e68f576bb4bbe4c647f49be8b09092620e1e7f74e53794c81344f9d3ea23c41a",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": true
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/mastra-releases.json",
+   "bytes": 2552733,
+   "sha256": "02409013eca98b21b6d883c763913b8cce881e595092257b3385644538b5fa7f",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/mcp-releases.json",
+   "bytes": 13986,
+   "sha256": "f2b2fde70bac71bf35e82651aa635d734a3de5066a08afa9716867b71d36a2ae",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/mcp-repo.json",
+   "bytes": 7654,
+   "sha256": "9db546df2ef8a8dd3833b281e5b23d55b6f94f7cff12a97cfacb7a4044510d4c",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/mcp-tssdk-1.32.2-types.ts",
+   "bytes": 90247,
+   "sha256": "5a8ab1689ab69fa975c4dbb2aba7debda409872f1618383bc6a8f984625969aa",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/mcp-tssdk-lsremote.txt",
+   "bytes": 116,
+   "sha256": "2f3ff53a6db13edff49fc8c814cc3ef2a67f1c1a5df79748f90b40e08e68f835",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/mcp-tssdk-releases.json",
+   "bytes": 35585,
+   "sha256": "cf0f7ebe5b643b863b728eb2520fe1d67246f101384ce63f34343e3afa3b0922",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/mcp-tssdk-v2.4.0-constants.ts",
+   "bytes": 4422,
+   "sha256": "d83faedc6430321547fa489d697c9a76153c8148b88ffbe9d4bca5647aafc770",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/node-dist-index.json",
+   "bytes": 336201,
+   "sha256": "6b27fe5766e87929d16ccdde05c516cbdd12200eab62b28d4b2f31d34e21481a",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/node-rel-v24.22.2.json",
+   "bytes": 3014,
+   "sha256": "7e2ac8915c2e7b2d7ec6821671d398bf8170ffa39f2e675539379771587207c0",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/node-rel-v26.13.0.json",
+   "bytes": 2630,
+   "sha256": "c1f88993fd2fbdf16e0d76e04ecf4d7a94d1f7157a80037e010734902cfd274d",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/node-schedule.json",
+   "bytes": 3254,
+   "sha256": "50fe35a4df02398f741fdffbc666aceca323fcdb7f46d05af93145bf610d0049",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/node-v24-sqlite.html",
+   "bytes": 171980,
+   "sha256": "54a0bef3ebe49515c044b2e3fd833215df28b18b2ace9dd45e1b3b84f0686bc3",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/node-v26-sea.html",
+   "bytes": 121891,
+   "sha256": "3e644621c3d24dd3e260e5f6f36f132f7983d421b2b3cc5196e0000350b5ecb8",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/node-v26-sqlite.html",
+   "bytes": 293321,
+   "sha256": "03864f55006021bffc30965876c364a46bfb065834f9f4647c878547c7b4f1ad",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-acp-sdk.json",
+   "bytes": 69,
+   "sha256": "8b67e309ff778a14785bb9ae7087da93bb7bf02eb9cbacf5751d21488c223753",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-ai-sdk-provider.json",
+   "bytes": 305,
+   "sha256": "872cd4eee401517466324aaaa7516bb206640dfff37b6d36c0661b9e390564da",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-ai.json",
+   "bytes": 312,
+   "sha256": "fb9ebb9111f4c37c1d7c93fdabb539d352a93ed0088e85393183295b4074ce35",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-heniochos.json",
+   "bytes": 345,
+   "sha256": "ec39327e21a8533dcccf9aeca7e473f6cfa6aaa53b4a6678911cacbdba737208",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-inngest.json",
+   "bytes": 5579,
+   "sha256": "9738846caa132501755f3ee540f8946087f518543f7cc997953cbc6c49024a5c",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-mcp-core.json",
+   "bytes": 69,
+   "sha256": "8b67e309ff778a14785bb9ae7087da93bb7bf02eb9cbacf5751d21488c223753",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-mcp-sdk.json",
+   "bytes": 71,
+   "sha256": "1e1358184cbc2f96217c0d062f1e950e9669612db906c1d7b2fd1fa185b9f445",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-otel-_opentelemetry_api.json",
+   "bytes": 192,
+   "sha256": "a252308fc818c6b9f8563f73813bf747079f69c77f1fd539d2a605102a59755f",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-otel-_opentelemetry_core.json",
+   "bytes": 165,
+   "sha256": "57296adeb25e5501dc7610cbcb3222096df46e620a5e0579a7b4c1cda711e39f",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-otel-_opentelemetry_sdk-trace-node.json",
+   "bytes": 177,
+   "sha256": "090de4a4d769d44bd1a50d2b6139bda5268a0d806fe08109183786823b2da38f",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-otel-semconv.json",
+   "bytes": 125,
+   "sha256": "02e17a84286c27a8327681217dd49444f5cb3a3e03d8c5b371bb285006417131",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-_agentclientprotocol_sdk.json",
+   "bytes": 2349,
+   "sha256": "27df6b0184db8eccddff6724719a17548246f5319cd61a39db044720b709eacd",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-_ai-sdk_anthropic.json",
+   "bytes": 26441,
+   "sha256": "a195282225906ab72321bce57ea9fec865ec39e43f384d5a48897312041e354b",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-_ai-sdk_openai.json",
+   "bytes": 30533,
+   "sha256": "8412aa59246d74e1d6f4341734b279fd71a3ef94f022ab3f31f3c3e01b4b7961",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-_ai-sdk_provider.json",
+   "bytes": 8225,
+   "sha256": "f2b31a8e9c00a2ad07f50151dae8597157628b02486649b2c19544bf70a5dd02",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-_anthropic-ai_claude-agent-sdk.json",
+   "bytes": 12486,
+   "sha256": "5527f3bba37e1464d58ec7ed06621997cc60eba01e2904952c39d59ee6dbec25",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-_arethetypeswrong_cli.json",
+   "bytes": 2078,
+   "sha256": "ed26951e8fd77097a4a3468f0f9fbfaddf57aa38d97121764d664fa1158a0a87",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-_cedar-policy_cedar-wasm.json",
+   "bytes": 1239,
+   "sha256": "4c29a46867e897e8f30bbea1583bedee37ceb37925303279a09541a90b77af2e",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-_changesets_cli.json",
+   "bytes": 4827,
+   "sha256": "2f2c617f50c91a5c8dd6a7e3d07ae00c0201cc661192cb672ec81ec75cb4a29d",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-_dbos-inc_dbos-sdk.json",
+   "bytes": 32602,
+   "sha256": "a5fb2f19bfc7d20e606ab1d4206b41cc0c723b869f992e38111c97487c614a94",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-_microsoft_api-extractor.json",
+   "bytes": 19992,
+   "sha256": "682df75f194d7d1104fc3665d51d04d1819dda683e422a07078aec93090674d6",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-_modelcontextprotocol_client.json",
+   "bytes": 668,
+   "sha256": "ed6d9660570ffeebf8ad4e6df728979523e649dcff0be36866b100398318e7a5",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-_modelcontextprotocol_ext-tasks.json",
+   "bytes": 146,
+   "sha256": "03dd7e6ab50d06602c26865388e7a3f8471481a54113868636498cac61bec3fc",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-_modelcontextprotocol_sdk.json",
+   "bytes": 3083,
+   "sha256": "3e52fffddd71b9d6390818dcd80a4034b8a18263c693fdce5b7e679ebc601cbb",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-_openai_codex.json",
+   "bytes": 304703,
+   "sha256": "26423fe8130b10eb5fcdbf91d6d9a76b14ae84f51bce89b2d0a3d811655927aa",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-_opentelemetry_exporter-trace-otlp-http.json",
+   "bytes": 3017,
+   "sha256": "5d9e95236f288ccee1229daef6d3dd4557e196b3c15f7b8404da604b652d0505",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-_opentelemetry_sdk-trace-base.json",
+   "bytes": 3169,
+   "sha256": "d07995d76c10bffd9cc15b597dd631eb6a5105334f48ca20bdf59fa78e5b5850",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-_restatedev_restate-sdk.json",
+   "bytes": 35946,
+   "sha256": "f0b004e15cbf5a86894bb96f97f60e1597e6ef7b9b017661bcf99ba0ac286a0e",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-_temporalio_client.json",
+   "bytes": 4595,
+   "sha256": "7f160d13f1433b88365d98ed848310b89bc3b7ff1784bccea9acc23c0f397ae9",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-ai.json",
+   "bytes": 63530,
+   "sha256": "4f08a1c752534d8fc90736e58943abb8ea6bd4faa270082c6ccec97a733c80bb",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-dependency-cruiser.json",
+   "bytes": 22971,
+   "sha256": "d53477d2d371b2f1ba8d7b4f322009e957220d4557bfe486d22b888204c16494",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-e2b.json",
+   "bytes": 13870,
+   "sha256": "57d8154ebe6ca7706294b1fa92f836247ae7ebadc5d10ae92d8715d613a9f3b9",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-inngest.json",
+   "bytes": 59275,
+   "sha256": "bf1ed0a72f05021d3cd6db45e9879244382498168199f275e1824428e0029997",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-node-pty.json",
+   "bytes": 8351,
+   "sha256": "eb3823c5e8fea22edbb6b4e7792d5cab163800b17837868a0a493b5d09770890",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-publint.json",
+   "bytes": 2132,
+   "sha256": "4f287bb649e9e42b7a5493436a3ed3f6317da15abf29c9fa95b9b4c597ec6f25",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-quickjs-emscripten.json",
+   "bytes": 2309,
+   "sha256": "5c884199b9cd68cddf75a2e997ef0cf222fc07add52c7f02611052495e91761f",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-typebox.json",
+   "bytes": 6987,
+   "sha256": "676d6b70f359c9e87dd9788e9070af3c3748b8ad0a54eefd69fb5ca037f60292",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-unbash.json",
+   "bytes": 989,
+   "sha256": "0c94a9e805e6ae67707081a45058465547e8aed3c3bb5e729bbd6c2dee728cf2",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-workflow.json",
+   "bytes": 8107,
+   "sha256": "b386c9bc7ae90104d4e26e47c4e81dbc93725b6ceacbdb428eaf26ce1e1a84de",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/npm-time-yaml.json",
+   "bytes": 3888,
+   "sha256": "b6c6a48afa6e1ea716df67d76d1547215b173cb58e5ec13536ea1aea755673d6",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/omnigent-releases.json",
+   "bytes": 28801,
+   "sha256": "047dd223cd274536e6c50ba7510991aa10e53dadd29e166d0d562089f2882660",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/opencode-lsremote.txt",
+   "bytes": 2621,
+   "sha256": "46205301a5670cc919d269d31099ac2da0c7daab5484342874ee6db776d0c86e",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/opencode-packages_core_src_tool_plugin_edit.ts-v2.2.5",
+   "bytes": 18174,
+   "sha256": "348e9fbcfad6931cbd00a58d0bbb0e64deef55e15452b446d0b62c5696bbc833",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/opencode-packages_core_src_tool_plugin_write.ts-v2.2.5",
+   "bytes": 4437,
+   "sha256": "c554c1863a90a97cc63954f5c45320ab54b4a0db588df22946a361b26b7ff0d9",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/opencode-releases-latest.json",
+   "bytes": 62383,
+   "sha256": "4814b69445d58dbec96391b024cc4006c453853a16302e1757c787d8e2faea99",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/opencode-releases.json",
+   "bytes": 791124,
+   "sha256": "b755ff159f735b9bdce0e471e5c50fbdb31aa26b53cc706273e55d9756d9b372",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/otel-chlog-195.component.md",
+   "bytes": 614,
+   "sha256": "dd95cb2fa0c6d394861e0d3b3df2a820e683a7112613b01b4c223bf92d787fd7",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/otel-chlog-447.enhancement.md",
+   "bytes": 135,
+   "sha256": "72d18d9efc96561a101325889c18ef26fb5b0c6f0ba875c3e5f929a72aa8c60a",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/otel-chlog-490.enhancement.md",
+   "bytes": 187,
+   "sha256": "d2b402aee51d5e9a5ae8db424b34ff6f0a09fdb72f8ae166816504fc21f330e3",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/otel-chlog-524.clarification.md",
+   "bytes": 182,
+   "sha256": "540c8269addae204f7ef21c23e963c40e7de2d86d504e085cb0441fed97f935f",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/otel-chlog-543.enhancement.md",
+   "bytes": 94,
+   "sha256": "6420b15f324c8dbe4511fff6eafa58a3309681b44fe36059b538104297a5dd4b",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/otel-chlog-556.clarification.md",
+   "bytes": 177,
+   "sha256": "14800cb0881e71bee37cad3179d19c3fe288670a9584ef474d95e68577562ac8",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/otel-chlog-560.clarification.md",
+   "bytes": 298,
+   "sha256": "8b28d4cc3fffb82d67745b40f9a20d70f91b58fc7ff60b735ee1f7981b37e2c1",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/otel-chlog-562.clarification.md",
+   "bytes": 243,
+   "sha256": "b04c36ef5b5a6ebfa664691e166c28e2906740e7da10dd0a62b1d34f49d2cb78",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/otel-chlog-584.bugfix.md",
+   "bytes": 560,
+   "sha256": "07f8c3bb673a8e759f82ccbc27a19a1947dbab48bd6e1048f42b07eacdec96c0",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/otel-chlog-608.bugfix.md",
+   "bytes": 486,
+   "sha256": "fe9f8d3566f01b56f00b766e99cacac32786f1ca3ead9413135cc7e29cc0b364",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/otel-chlog-617.clarification.md",
+   "bytes": 160,
+   "sha256": "bf1d8239e1fc18a38a706347466a08eb16005e093fa64071cca80d5f7b4705fb",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/otel-chlog-665.clarification.md",
+   "bytes": 120,
+   "sha256": "8c454c6c284b6447dd946d611f131fec337bc65a192f70f0c1801bbdb0059601",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/otel-chlog-p.bugfix.2.md",
+   "bytes": 218,
+   "sha256": "543aa6d23492668e2d651d8d5e5016fb6ed583427f09a3fbdf6cd9d50c6fdf9d",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/otel-chlog-p.clarification.1.md",
+   "bytes": 142,
+   "sha256": "27be13c47b93b09d542e15bec25ff3ea33a2bdbaea203a5549594bbb0c9bcfb1",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/otel-chlog-p.clarification.2.md",
+   "bytes": 84,
+   "sha256": "7efd13feef6b6fc8ef25238641524ab66e6f183a954499140e54d5de0ad2363e",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/otel-chlog-pembeddings.breaking.md",
+   "bytes": 596,
+   "sha256": "77b9902863ba4870d176de08f863e3f16c94d0f8ab67209df6489f10377135ae",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/otel-chlog-pretrieval-client.deprecation.md",
+   "bytes": 335,
+   "sha256": "e89254864e1cd2761dea915073703187c7ccb8ffec567d5a2d5ef692cd22f36a",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/otel-chlog-pretrieval-duration.breaking.md",
+   "bytes": 165,
+   "sha256": "e6fcf7aa9b6ffa33c220caa28c0cf2bc3901f0f8e60397e345c113e2073d6f79",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/otel-chlog-pretrieval-internal.enhancement.md",
+   "bytes": 224,
+   "sha256": "66bca9b75f9ebe5d9042e8562c7f27f3e72b27f6a021c32855ec50319b14891d",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/otel-genai-compare.json",
+   "bytes": 1417830,
+   "sha256": "f8b34743aa1130544d7de3fc0ac12a1182b0b0f64719c43ddda7bcc141238575",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": true
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/otel-genai-head.json",
+   "bytes": 31497,
+   "sha256": "df4946be341a323ab043af6e481bb6aef04d2fe77600f608fe102a5b9e68fd01",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/otel-genai-manifest-HEAD.yaml",
+   "bytes": 621,
+   "sha256": "b65c6aac79bf39e270e49d9519d9cb4f26ca996520af2564833e5c23e8e2b2f3",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/otel-genai-registry-HEAD.yaml",
+   "bytes": 52895,
+   "sha256": "fd650eb746503682f5e46cb1b18aca14ee4bb7176a4eb1ac8568877ea6eaab09",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/otel-semconv-v1.45.0.json",
+   "bytes": 31108,
+   "sha256": "2e3e338715c797e8da06a96168d012616829b533f41d7a338533ff4191b51a3d",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p10-FlowiseAI_Flowise.json",
+   "bytes": 6459,
+   "sha256": "69634ef22c2df286418d4069d655fb3651ba00d9758533709065967787295750",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p10-botpress_adk.json",
+   "bytes": 5903,
+   "sha256": "c8d81e25c94d4d4974028388abcbc41ca349e06f37dabc769657ad37f9f0e822",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p10-microsoft_autogen.json",
+   "bytes": 6661,
+   "sha256": "7dfd40f738d3fec6aa316b4914cd14ffaa3c9a62cf42d9df097c1ff7814978fe",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p10-run-llama_llama-agents.json",
+   "bytes": 6716,
+   "sha256": "ea189c835388ab96c990e4c753def0bfb532edb6caaa7a02e14be18a44a12e20",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p10-run-llama_workflows-py.json",
+   "bytes": 6716,
+   "sha256": "ea189c835388ab96c990e4c753def0bfb532edb6caaa7a02e14be18a44a12e20",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p2-hh-capstone-run-local.json",
+   "bytes": 2077,
+   "sha256": "e689d0de205d72d8bbaaf77a0feee3434c1034808a7054878476f40d7652d67b",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p2-npm-otel-sdk-trace-base-2.12.0-deprecated.json",
+   "bytes": 39,
+   "sha256": "e4d534d22ee6b650e9d154cb49a99a23d019ab6e9dfa0d03bcafccaa406e0a00",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p2-npm-otel-sdk-trace-node-2.12.0-deprecated.json",
+   "bytes": 39,
+   "sha256": "e4d534d22ee6b650e9d154cb49a99a23d019ab6e9dfa0d03bcafccaa406e0a00",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p2-npm-otel-sdk-trace-time.json",
+   "bytes": 488,
+   "sha256": "c57299effb7ce73674ea3aa790067e16ca3451f1b798b3d03a46b2a4418cb623",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p2-npm-otel-sdk-trace.json",
+   "bytes": 144,
+   "sha256": "e15cbebb6662fcd0bada7431c265b6d83ae01171d48288093ef87a5f64787ad9",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p2-promptfoo-joining-openai.html",
+   "bytes": 28302,
+   "sha256": "3a1ae7b52ae7e797bc9a5914b83c3f339e07b4263822e006a526381f0752fda6",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p2-vercel-ai-lsremote-ai7.txt",
+   "bytes": 28928,
+   "sha256": "9ae649b75489e521bc642c31ca1e7643f12b33cf0ee9bf769c4afcc759957e8c",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p2-vercel-ai-release-ai7.0.146.json",
+   "bytes": 2618,
+   "sha256": "6f7ec38db87599f969e70358302c92bcb2a6e7547078dbdf2c34e88f67f451ca",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p2-vercel-ai-release-ai7.0.147.json",
+   "bytes": 2033,
+   "sha256": "901171bc49bb3ade8d4f6cd1181458688c9267bc4d8f9c4a06787e18852af652",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p2-vercel-ai-release-ai7.0.148.json",
+   "bytes": 3685,
+   "sha256": "baebe64724f1e852b2df74a538c22a5bfb74f9abec8ef567d48a3ebc833050d2",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p2-vercel-ai-release-ai7.0.149.json",
+   "bytes": 5503,
+   "sha256": "f037da8b3be12c9e1c2f3b7f8edd5d853371e3d953dce707b0bbdd6d3e790365",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p2-vercel-ai-release-ai7.0.150.json",
+   "bytes": 4558,
+   "sha256": "a91546cb8c65a3892510bab172d181acb40d107799cf65c29d07f47ca6e95957",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p2-vercel-ai-release-ai7.0.151.json",
+   "bytes": 3582,
+   "sha256": "488693860366ad0fa2f0021f2932dedcd74292cdcf4f9e6045c1d74611e004c2",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p2-vercel-ai-release-ai7.0.152.json",
+   "bytes": 3582,
+   "sha256": "93f07ebe53f77ffe5ace52a5b65977c9d7cdff61b177599db641746b85573519",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p2-vercel-ai-release-ai7.0.153.json",
+   "bytes": 4032,
+   "sha256": "abd622bb81b4feed22c3b91fb7d4063e143e377d36b620d1626e947e68277326",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p2-vercel-ai-release-ai7.0.154.json",
+   "bytes": 4083,
+   "sha256": "d46f9fb62373b709647a11a5cdf08f57e7dbe0155cdee36bf026b316596588a4",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p2-vercel-ai-release-ai7.0.155.json",
+   "bytes": 4445,
+   "sha256": "f58b99000f778b29e518a8fe51061e147de3c9af6b57e4b958c9b6f81cf418bc",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p2-vercel-ai-release-ai7.0.156.json",
+   "bytes": 3582,
+   "sha256": "58b60b29b16c1cf3cee02f926bb4e2d9f3236414c5e01499be3b51757b23a76e",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p2-vercel-ai-release-ai7.0.157.json",
+   "bytes": 4038,
+   "sha256": "8d8db0deebdfe80e08f304978eb5980712743fdc038143d23d9fd1d811b77849",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p2-vercel-ai-release-ai7.0.158.json",
+   "bytes": 4333,
+   "sha256": "d42953cdf7d1c831ce9475b317eb2722f18f8f4cc0feffedfa66d99c139a3eff",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p2-vercel-ai-release-ai7.0.159.json",
+   "bytes": 3582,
+   "sha256": "aadeb6d5e0a7d318358978542b3a384c25abc725c8b2d7deb088b5861847f7c0",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p2-vercel-ai-release-ai7.0.160.json",
+   "bytes": 4101,
+   "sha256": "4a64573dbfbc94dc1a354520e56f78db4c4fdd99fcc23a50ab52cf70785bc955",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p2-vercel-ai-release-ai7.0.161.json",
+   "bytes": 3981,
+   "sha256": "bca8f7f9196259745ea1f23229093d96414a2ed03c313daa30e25395de3a2bdf",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/p2-vercel-ai-release-ai7.0.162.json",
+   "bytes": 4641,
+   "sha256": "3e56e261c31b8b796348414c2abd99c798fcb079a62418d07056f855b27438d4",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/pi-lsremote.txt",
+   "bytes": 58,
+   "sha256": "1a24fdc3bffc6fc8930a7f8d38c034ed2e7970c9c23e1ae52d73bd1d818dc5b6",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/pi-mcp-types-v1.5.0.ts",
+   "bytes": 3329,
+   "sha256": "87de9c4635ac1915abc17c981768e9d2d87a2c95404f3910eb5692a7b9f50f77",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/pnpm-releases.json",
+   "bytes": 258668,
+   "sha256": "3c1d61e55d9f0c3b14ecf99a7b73db06e0458614c97cb16539e9d567876253cc",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/portkey-docs-intro.html",
+   "bytes": 279276,
+   "sha256": "f5b7103f21c98363933765fad0682fd2c059522e827e68d29ccca8e1813808e0",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/portkey-gateway-repo.json",
+   "bytes": 6600,
+   "sha256": "ffec9c4659fd81d9b23239546f246ebb088b1d849e25c5b8649ad1e4ca804993",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/promptfoo-README-HEAD.md",
+   "bytes": 4599,
+   "sha256": "7fd57809624e22da73bf6b6feb027c9e09aec74e0099bdea711fe2e276e87c4a",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/qwen-releases.json",
+   "bytes": 332945,
+   "sha256": "35fbf88c3280280a565b8e6019a4b1b5b3971369ef66f19212edb53ed1573b80",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/release-age-advisories.tsv",
+   "bytes": 6455,
+   "sha256": "9662f090fe80157794c8a45eb8304f42e0eb29f13400f28ac44d43bfd53763ee",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/symphony-SPEC.md-HEAD",
+   "bytes": 92077,
+   "sha256": "c6638056502ecd2e60eb04e1f1a627a4964506fcdf4d39873e78aa5834de85d5",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/symphony-lsremote.txt",
+   "bytes": 46,
+   "sha256": "39daafb0cd573598df1996e40193d87cfe225b363fbe4692efd3e61d71c46aff",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/turbo-releases.json",
+   "bytes": 163387,
+   "sha256": "473b21bc610180c6df0565f27b68ce9b84705c899d553ca63ec5ab3c0fce6d57",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/vercel-ai-provider-lm-dir.json",
+   "bytes": 3767,
+   "sha256": "2eddd79588cb53feeb37a37ff372d9757d2db9bfa15d2c939c4081eb873b02f3",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/vercel-ai-provider-tag.json",
+   "bytes": 379,
+   "sha256": "2073f3386a105f3184ae9d898324d96b636dd3dc4524a306fb48df02131c3887",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/vercel-ai-releases.json",
+   "bytes": 117943,
+   "sha256": "8fb4017cf15fcda53cb5edf5778bdea506517b1e101a3d4c11f8045d729b5bf6",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/workflow-AGENTS.md-HEAD",
+   "bytes": 42736,
+   "sha256": "2cae271beb38d655ea93f5855bee3d74138dc0b5458633c22191a0e436894e4c",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/workflow-interfaces.ts-HEAD",
+   "bytes": 49543,
+   "sha256": "48a35fda57ed70ab7a9d23999f71a411c8989b578ed37f81ca511dad62622a14",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/workflow-lsremote.txt",
+   "bytes": 112,
+   "sha256": "5d7b61d74c4929d3d2b257835b5e60e9e1177d18849b8f43307483c1616da5de",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/workflow-search-events-create.json",
+   "bytes": 138525,
+   "sha256": "425bb343f1a6d1c63c667706710e81ce9a9201de88bcaceb25c20d2e1e4c3b1f",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/zed-crates_agent_servers_src_acp.rs-c4273271092b",
+   "bytes": 47445,
+   "sha256": "455b3e216e70ad588a31bbaaa2eefb9a394e84daa4edad8f7fc9a52e9cd84e00",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/zed-crates_agent_servers_src_acp.rs-dd3437011469",
+   "bytes": 54146,
+   "sha256": "eeffc5b0bb845393183d92cf337f740a8edbefa50cf257b7edb43e056f868610",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/zed-crates_feature_flags_src_flags.rs-c4273271092b",
+   "bytes": 3238,
+   "sha256": "ef5e2a59d2dee9a0abc0a64e7870d1db51b9f0a318b998f605eabc425e82a17c",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/zed-crates_feature_flags_src_flags.rs-dd3437011469",
+   "bytes": 3238,
+   "sha256": "ef5e2a59d2dee9a0abc0a64e7870d1db51b9f0a318b998f605eabc425e82a17c",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/zed-lsremote.txt",
+   "bytes": 105,
+   "sha256": "af8fbb45c8e3a8f67fc2b86565ba9ced6ddbaf010758e5c708228e0b80ffd620",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/zed-release-latest.json",
+   "bytes": 32157,
+   "sha256": "54d0813b44e612e3916db837afbb2844a5ce8228b57745ca4b99a04656f26efb",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/raw/zed-search-AgentSideConnection.json",
+   "bytes": 55,
+   "sha256": "4af480b8ee5b87b369a76c49bd22c9a783908272ebffbe97898f8ab0f0772a5f",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/register-pins-for-delta.csv",
+   "bytes": 9729,
+   "sha256": "e608d80f860538a79d8ba684b67c10ece0edc45f8ca83b22be5078ef7ef5a939",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/register-pins.tsv",
+   "bytes": 18701,
+   "sha256": "16cc021b3c5a496d848aac60e1c4e0221a248832dca9bb5b509cca3dfb765842",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/routed-inventory.csv",
+   "bytes": 97533,
+   "sha256": "9c75c44d6468f133faa170afdec7754f26ae70b5a560a195b99ad914ebcf11dc",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/row-review-external.json",
+   "bytes": 14749,
+   "sha256": "132e251bad31b76f17a3a4faa65b896b98e74cb8b55ddf36b3fc02c620e725b1",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/row-review.csv",
+   "bytes": 103534,
+   "sha256": "fa7fec5698894013575f00db6ffd5569e8b00d2a1675c526738094c881226e60",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/tools/agecheck.mjs",
+   "bytes": 3594,
+   "sha256": "abf65e44df36a91210fb18b21431ed2f06aa8df490b52c8126847bf5bbf940cd",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/tools/assemble.mjs",
+   "bytes": 5019,
+   "sha256": "cbafac056e7ff4aa490a9896482489141f3f4e5036884cc7e262b94895045b09",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/tools/cap.mjs",
+   "bytes": 3498,
+   "sha256": "0e1edb52c709773f636e9e377731e284a3b63c0c362d13ee02fac2b68df9bc4f",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/tools/discmeta.mjs",
+   "bytes": 2079,
+   "sha256": "9383a9ff52bb45ae560b1f721d3d56e3c6bbfc0680e6b492297d756310e3cb63",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/tools/forgeidx.mjs",
+   "bytes": 2948,
+   "sha256": "b1c3b60a00ed8c22658176caa1d849d6d67b1f263ccd12808a65e82e53b4a02f",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/tools/gen.mjs",
+   "bytes": 35644,
+   "sha256": "f157c82d449a379e21253871d1dd3e76cb3f9126ef7ef1d1edd5451752c11ef4",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/tools/inventory.mjs",
+   "bytes": 2140,
+   "sha256": "047d3bf43eafbf52ca9cf8a616bd87420611fcbb68ea1f862735d814cc165c90",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/tools/manifest.mjs",
+   "bytes": 3507,
+   "sha256": "a19b5a63af5d62517e899e9ecae547d68879754e32af88ad3ab20c0a3545b3b8",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/tools/newrows.mjs",
+   "bytes": 28917,
+   "sha256": "1b48295e2a0b321aed2c461b036227716acef97bfdb9e04b6519ad540a829b0c",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/tools/prefixcheck.mjs",
+   "bytes": 2164,
+   "sha256": "0a30037d3887c5deb16facbf6b7763699631777deb18791fdc5983ef8cc9204e",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/tools/q.mjs",
+   "bytes": 381,
+   "sha256": "cdfa5512723d13c48ed95cff6ea7c87ac9db6726604681449ef3c2f9d6e48a3e",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/tools/registers.mjs",
+   "bytes": 14910,
+   "sha256": "aee83a855ad215b760610ed1c5ed4eae30117e06c6b390b7254ca9802bfad776",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/tools/regpins.mjs",
+   "bytes": 2383,
+   "sha256": "62d91638f9fe41935dcad2bb786ace6ec106f0102b948906c8254c094a349d89",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/tools/srcindex.mjs",
+   "bytes": 1506,
+   "sha256": "6d1b699f58c37c1830af18fffee7a446495fdd5e097404c48c97e4373b66b22e",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/recovery/x5-contexts.tsv",
+   "bytes": 306377,
+   "sha256": "3bd7df06edf9e21dbdc432fc4aa4c2c2c1e84c59793f416d23b10040a951e226",
+   "role": "recovery WIP (this context)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/register-pins-for-delta.csv",
+   "bytes": 10101,
+   "sha256": "c9e9aebdc7b80ebb7f94109670f1f111fb01918189491a75026dcf5d16ae756c",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/register-pins.tsv",
+   "bytes": 18701,
+   "sha256": "16cc021b3c5a496d848aac60e1c4e0221a248832dca9bb5b509cca3dfb765842",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/routed-at-dispatch.txt",
+   "bytes": 759055,
+   "sha256": "060d878fa300a2305db6f7f55d0576bfe42d34be503e1b7a8626b2d6e795a59f",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/routed-inventory.csv",
+   "bytes": 127639,
+   "sha256": "ba3c6a0c23f468ed19efa5124347071627917cdcff1920111e6ffbf69f33f765",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/tools/agecheck.mjs",
+   "bytes": 2026,
+   "sha256": "15059faf467b139b85d68d66453c60e6d59181650ad6bc68fbcccedec2dad10e",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/tools/assemble.mjs",
+   "bytes": 26150,
+   "sha256": "8493a86f3eaf0688ae0214af98d621380939cbf846a685ab2393fe69d163bfea",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/tools/deltadisp.mjs",
+   "bytes": 10758,
+   "sha256": "5086651f9668dd9e7850aab7636fa351e2b8e2330e22ceec9b8541756138e5fe",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/tools/gen.mjs",
+   "bytes": 17964,
+   "sha256": "f8f0ceb57dd6bcbbaca0a92611c26cc0a243d97d1463d0cabfd59bc1babf77e9",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/tools/inventory.mjs",
+   "bytes": 3337,
+   "sha256": "0a5a750fc07e33034c707b697cc4eea6214a355253e98a3b744959423e96e298",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/tools/prefixcheck.mjs",
+   "bytes": 1872,
+   "sha256": "3d479ecbf7dc6bd85333f8b75beb0757a7073d124c4773b8d30235f98b4f145e",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/tools/registers.mjs",
+   "bytes": 10633,
+   "sha256": "469a3100709a3f82bf28fd5b80c0017dd19a3f2ff0edd5f5abef47663238d86d",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/tools/regpins.mjs",
+   "bytes": 1916,
+   "sha256": "59d6de6da9f7e15270b7f2731883fc3936efd5805e2df07ebeb9c6a853b44acb",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/planning/work/X5/tools/x5ctx.mjs",
+   "bytes": 1350,
+   "sha256": "bff0a06b834e0987bcb8fdf10b27c4b02a963eb4bacc0a527c35b868f96bf2db",
+   "role": "historical WIP (earlier attempt; unchanged)",
+   "gitignored": true,
+   "committable": false,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/research/X5_artifacts/README.md",
+   "bytes": 3080,
+   "sha256": "1e86b3cb3c27fe60721f8ab6fe0862eb2420b6c2f13e38dc9b28d4b173f42394",
+   "role": "artifact",
+   "gitignored": false,
+   "committable": true,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/research/X5_artifacts/delta-check-manifest.tsv",
+   "bytes": 7025,
+   "sha256": "3089b5a2be6579bc8494f694bc5c4257c0893d7c3f2e9e926520bfa0b564cf53",
+   "role": "artifact",
+   "gitignored": false,
+   "committable": true,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/research/X5_artifacts/delta-check-register-pins.tsv",
+   "bytes": 9145,
+   "sha256": "cce628f3393e5b7416a56f2736725fc25aa45ee7c9d3b0ec87f1da9e6f5ee4be",
+   "role": "artifact",
+   "gitignored": false,
+   "committable": true,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/research/X5_artifacts/delta-check-standards.tsv",
+   "bytes": 8074,
+   "sha256": "5e2949b425746dd560d9076df208edcbd20f82ef4be697ffd95215c0004ff460",
+   "role": "artifact",
+   "gitignored": false,
+   "committable": true,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/research/X5_artifacts/delta-dispositions.csv",
+   "bytes": 59941,
+   "sha256": "92ce0dfe13ba1dd764cee2aa10dbff338f769e34f2b659d0256a1176c1c774e2",
+   "role": "artifact",
+   "gitignored": false,
+   "committable": true,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/research/X5_artifacts/discovered-projects-x5.csv",
+   "bytes": 30940,
+   "sha256": "73076a1c8fb5b644639286362d7a8e693d7371b80c11fb54ca47c9d8282b36b7",
+   "role": "artifact",
+   "gitignored": false,
+   "committable": true,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/research/X5_artifacts/forge-reads.csv",
+   "bytes": 64815,
+   "sha256": "e0cfe6949b613108fb7654b1fa01717c7c356da0d25087dead5c776221214a0f",
+   "role": "artifact",
+   "gitignored": false,
+   "committable": true,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/research/X5_artifacts/load-bearing-claims-x5.csv",
+   "bytes": 16074,
+   "sha256": "8c9bdadaad499620ba6c5fdb61baa9143156d9b9a7b587186492a7ab05492d4b",
+   "role": "artifact",
+   "gitignored": false,
+   "committable": true,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/research/X5_artifacts/release-age-advisories.tsv",
+   "bytes": 6455,
+   "sha256": "9662f090fe80157794c8a45eb8304f42e0eb29f13400f28ac44d43bfd53763ee",
+   "role": "artifact",
+   "gitignored": false,
+   "committable": true,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/research/X5_artifacts/risk-register.csv",
+   "bytes": 9900,
+   "sha256": "63fccc07f8cce9a5c76e75cad7b650889f810c61216c26d9edaf49c648b326d8",
+   "role": "artifact",
+   "gitignored": false,
+   "committable": true,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/research/X5_artifacts/routed-dispositions.csv",
+   "bytes": 94044,
+   "sha256": "890aa6735dc86767a1b7ac4a5a6e8a96da0dcb761c3d1b0b6106a7ab950036df",
+   "role": "artifact",
+   "gitignored": false,
+   "committable": true,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/research/X5_artifacts/source-read-index.csv",
+   "bytes": 107520,
+   "sha256": "dc1914026f802132d67ca608486318cc9908bca9402788e4995e3697f13130a7",
+   "role": "artifact",
+   "gitignored": false,
+   "committable": true,
+   "matches_term_list": false
+  },
+  {
+   "path": "docs/research/X5_risks_landscape_delta.md",
+   "bytes": 2342463,
+   "sha256": "de90aa9149a591954204304a57b04f67752615cdea1742e7575d11d5a37be8a2",
+   "role": "primary",
+   "gitignored": false,
+   "committable": true,
+   "matches_term_list": false
+  }
+ ]
+}

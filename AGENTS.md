@@ -57,6 +57,9 @@ node docs/planning/tools/coordinator/{rows,order,csvcheck,landcheck,merge,regche
   Read `docs/planning/reviews/2026-11-03_pause_handoff.md` first. Models by tool:
   - Claude Code: Claude Opus 5.5 xhigh, verified from `~/.claude/projects/-Users-stevenvitali-Heniochos/` transcripts. Each assistant entry's `message.model` and `effort` are recorded there, including subagents under `<session>/subagents/`.
   - Codex: GPT-6 Astra xhigh under Q-52/Q-53.
+- **Pause lifted (2026-11-04; Q-52/Q-53 Claude Code resume addendum).** The operator resumed in a fresh local Claude Code session; the program is IN_PROGRESS.
+  - Launch program contexts as Claude Code `general-purpose` subagents with explicit model `opus` and effort `xhigh`. Verify each from `~/.claude/projects/-Users-stevenvitali-Heniochos/<session>/subagents/agent-<id>.jsonl` (every assistant entry: `message.model` `claude-opus-5-5`, `effort` `xhigh`) and its `.meta.json` (`pickedEffortModel`).
+  - Workers do not spawn agents or use WebFetch/WebSearch, which route page content through a model. The coordinator launches peers and resumes the worker with `SendMessage`. Save each final report byte-exact from the subagent transcript.
 - **Change-log wording.** The `--planning` freshness check (V14) treats the newest change-log line that names done unit ids as a closure. In a dispatch or ruling line, refer to other done units by subject, not by id.
 - **Interrupts.** An operator message sent while the coordinator is blocked waiting on a worker can cancel every live subagent (this happened at 2026-10-21T18:28Z). Recover per meta-plan §9.4.
 - **Commit messages.** macOS ships bash 3.2, which fails on an apostrophe inside `$(cat <<'EOF' … EOF)`. Use repeated `-m` arguments or avoid apostrophes.
