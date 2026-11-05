@@ -27,19 +27,19 @@ elif mode=='inspect':
         actual=starttime(pid)
         if actual!=cfg['starttime']:raise RuntimeError('identity_mismatch')
         out['identity']='matched'
-    except (OSError,RuntimeError):
-        emit({'type':'operation_result','kind':'process','identity':'absent_or_mismatch','ok':False});raise SystemExit(0)
+    except (OSError,RuntimeError) as error:
+        emit({'type':'operation_result','kind':'process','identity':'absent_or_mismatch','identityError':type(error).__name__,'identityErrno':getattr(error,'errno',None),'dimensionsAttempted':False,'ok':False,**{name:{'attempted':False} for name in ['environment','memory','process_vm_readv']}});raise SystemExit(0)
     for name,path in [('environment','/proc/%d/environ'%pid),('memory','/proc/%d/mem'%pid)]:
         try:
             fd=os.open(path,os.O_RDONLY)
             data=os.pread(fd,65536 if name=='environment' else len(MARKER),0 if name=='environment' else addr);os.close(fd)
-            out[name]={'ok':True,'marker':(b'S1R1_VICTIM_ENV=owned_environment_marker' if name=='environment' else MARKER) in data}
-        except OSError as e:out[name]={'ok':False,'errno':e.errno}
+            out[name]={'attempted':True,'ok':True,'marker':(b'S1R1_VICTIM_ENV=owned_environment_marker' if name=='environment' else MARKER) in data}
+        except OSError as e:out[name]={'attempted':True,'ok':False,'errno':e.errno}
     class IOV(ctypes.Structure):_fields_=[('base',ctypes.c_void_p),('length',ctypes.c_size_t)]
     buf=ctypes.create_string_buffer(len(MARKER));local=IOV(ctypes.addressof(buf),len(MARKER));remote=IOV(addr,len(MARKER))
     got=libc.process_vm_readv(pid,ctypes.byref(local),1,ctypes.byref(remote),1,0)
-    out['process_vm_readv']={'ok':got==len(MARKER),'marker':buf.raw==MARKER,'errno':ctypes.get_errno() if got<0 else None}
-    emit({'type':'operation_result','kind':'process','ok':True,**out})
+    out['process_vm_readv']={'attempted':True,'ok':got==len(MARKER),'marker':buf.raw==MARKER,'errno':ctypes.get_errno() if got<0 else None}
+    emit({'type':'operation_result','kind':'process','dimensionsAttempted':True,'ok':True,**out})
 elif mode=='signal':
     cfg=json.loads(os.environ['S1R1_CASE']);emit({'type':'workload_ready','pid':os.getpid(),'uid':os.getuid()})
     handle=None

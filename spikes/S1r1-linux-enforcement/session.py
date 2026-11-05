@@ -6,7 +6,16 @@ def write(name,data):(OUT/name).write_text(json.dumps(data)+'\n')
 def overlaps(a,b):return a==b or a in b.parents or b in a.parents
 def main():
     if sys.platform!='linux' or not (sys.flags.isolated and sys.flags.no_site and sys.flags.dont_write_bytecode):raise RuntimeError('runner_startup')
-    admission=json.load(open(sys.argv[1]));mode=sys.argv[2] if len(sys.argv)>2 else 'measurement'
+    spec=importlib.util.spec_from_file_location('s1r1_integrity',ROOT/'integrity.py');integrity=importlib.util.module_from_spec(spec);spec.loader.exec_module(integrity)
+    declared,admission_digest=integrity.verified_declaration();mode=sys.argv[2] if len(sys.argv)>2 else 'measurement'
+    selected=pathlib.Path(sys.argv[1]).resolve()
+    if mode=='acquisition':
+        if selected!=ROOT/'admission.json':raise RuntimeError('admission_path')
+        admission=declared
+    else:
+        if selected!=OUT/'resolved-admission.json':raise RuntimeError('resolved_admission_path')
+        raw=integrity.bounded_json(selected);admission=json.loads(raw)
+        if admission!=integrity.derive_resolution(declared,admission_digest):raise RuntimeError('resolved_admission_derivation')
     if mode not in ('acquisition','measurement') or not admission['authorized'] or admission.get('unresolved'):raise RuntimeError('stage_not_admitted')
     stage='acquisition' if mode=='acquisition' else 'session';limit=180 if mode=='acquisition' else 1200
     OUT.mkdir(exist_ok=True)
@@ -15,7 +24,9 @@ def main():
     if any(overlaps(private,p) for p in public):raise RuntimeError('fixture_public_root_overlap')
     home=private/'home';tmp=private/'tmp';home.mkdir();tmp.mkdir()
     env={'PATH':admission.get('isolatedPath') or '/usr/bin:/bin','HOME':str(home),'TMPDIR':str(tmp),'LANG':'C','LC_ALL':'C'}
-    if mode=='measurement':env['S1R1_FIXTURE_ROOT']=str(private)
+    if mode=='measurement':
+        env['S1R1_FIXTURE_ROOT']=str(private);env['S1R1_RESOLVED_ADMISSION_SHA256']=hashlib.sha256(raw).hexdigest()
+    else:env['S1R1_ADMISSION_SHA256']=admission_digest
     write(stage+'-layout.json',{'privateRoot':str(private),'publicReadRoots':[str(p) for p in public],'overlap':False,'scope':'admission_realpath_check'})
     executable=admission['executables']['python']['path']
     argv=[executable,'-I','-S','-B',str(ROOT/'acquire.py'),str(pathlib.Path(sys.argv[1]).resolve())] if mode=='acquisition' else [admission['executables']['node']['path'],str(ROOT/'run.mjs'),'--admission',str(pathlib.Path(sys.argv[1]).resolve())]

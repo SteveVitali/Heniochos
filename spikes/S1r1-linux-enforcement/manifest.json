@@ -1,6 +1,6 @@
 {
-  "schema": "s1r1-finite-matrix-v4",
-  "status": "phase2-v4-source-corrected-unexecuted-unadmitted",
+  "schema": "s1r1-finite-matrix-v6",
+  "status": "phase2-v6-source-preparation-unexecuted-unadmitted",
   "repetitions": 5,
   "warmups": 2,
   "maxSeconds": 1200,
@@ -13,12 +13,8 @@
   "maxRelayConnectionMs": 2000,
   "conditions": [
     "control",
-    "bwrap-deny",
-    "bwrap-net",
     "landlock-deny",
-    "landlock-net",
-    "srt-deny",
-    "srt-allow"
+    "landlock-net"
   ],
   "operations": [
     "workspace-write",
@@ -57,8 +53,7 @@
     "gate"
   ],
   "brokerPlacements": [
-    "control",
-    "bwrap-relay"
+    "control"
   ],
   "brokerFailureCases": [
     "broker-death-route",
@@ -70,18 +65,18 @@
   ],
   "fenceCases": [
     "control-descendants",
-    "bwrap-descendants",
     "stale-generation-refusal",
     "unknown-accounting-hold"
   ],
   "unsupportedCases": [
     "landlock-full-network",
-    "missing-required-helper",
-    "missing-required-read-dimension"
+    "landlock-unimplemented-abi"
   ],
   "optionalL1": false,
   "distributionRestrictionChanges": [],
-  "acquisition": [],
+  "acquisition": [
+    "node24.22.1 candidate only; supply.json transaction, unapproved"
+  ],
   "allowedChildEnvironmentNames": [
     "PATH",
     "HOME",
@@ -97,7 +92,10 @@
     "real model or component/subagent host",
     "TLS/SSE",
     "optional L1 runtime matrix",
-    "srt process environment (/proc/PID/environ), proc-mem (/proc/PID/mem), and process_vm_readv paired cases: omitted in this initial run; no srt denial claim for these dimensions"
+    "srt process environment (/proc/PID/environ), proc-mem (/proc/PID/mem), and process_vm_readv paired cases: omitted in this initial run; no srt denial claim for these dimensions",
+    "All bwrap/srt kernel operations and timing excluded in v5; policy refusals are not measured denials",
+    "Sandboxed broker rule set, sandboxed inherited-FD relay and sandboxed broker-death direct-network denial excluded; OBS-S4-003 remains open",
+    "Sandboxed descendant-stop condition excluded; unsandboxed owner lifecycle control cannot demonstrate compute fencing under a sandbox"
   ],
   "timingBaselines": [
     "control-sh",
@@ -107,45 +105,42 @@
   "requestLatencyConditions": [
     "direct-upstream",
     "control-broker",
-    "relay-broker"
+    "relay-broker (unsandboxed control only)"
   ],
   "landlockPortAddressControls": [
     "127.0.0.1",
     "127.0.0.2"
   ],
-  "maxOuterSamples": 893,
+  "maxOuterSamples": 447,
   "sampleFamilies": {
-    "core": 400,
-    "brokerRules": 160,
-    "descendantStop": 10,
-    "startup": 49,
+    "core": 240,
+    "brokerRulesControlOnly": 80,
+    "descendantStopControlOnly": 5,
+    "startup": 35,
     "landlockFullNetworkRefusal": 1,
-    "srtSingleOperationSessions": 140,
-    "srtStartupSessions": 2,
-    "fdControlsAndMutants": 50,
-    "brokerDeathPaired": 10,
+    "fdControlsAndMutantsUnsandboxed": 25,
+    "brokerDeathUnsandboxed": 5,
     "landlockPortAddress": 10,
-    "requestLatency": 21,
-    "admissionControlsAndMutants": 15,
+    "requestLatencyUnsandboxed": 21,
     "landlockScopeAndDimensionRefusal": 25
   },
   "unexecutedContractFixtures": [
     "stale-generation-refusal",
     "unknown-accounting-hold"
   ],
-  "boundsQualification": "893 is the finite scheduled outer census, not a completion promise within1200seconds; raw partial results remain not-scorable after invalid outer session. Two nested srt startup sessions each contain2warmups/5measurements, distinct from140 single-operation commands.",
+  "boundsQualification": "447 finite outer samples; no nested srt commands; 16 discarded warmups (10 startup and 6 request). Aggregate deadlines exceed1200seconds; incomplete outcomes and no retry remain mandatory.",
   "evidenceSources": {
     "brokerRules": "exact request/decision/upstream/response contracts; explicit leakedSyntheticMarker=false from complete bounded response body/header/trailer inspection; exact bounded CONNECT wire response and false flag; missing flag refuses",
     "core": "workload ready/result plus file content or separately keyed owned server counters and per-repetition positive controls",
     "ownedProcess": "owned victim PID/start identity and per-dimension marker/errno with control sample",
     "privateDbus": "actual bounded dbus-send method response and control sample; no synthetic socket substitute",
     "fd": "distinct launcher injection receipt; actual valid broker hop with exact request/response/counters; negative typed refusal and no decision/upstream dispatch. bwrap pre-exec failure is not relay refusal.",
-    "admission": "same adapter path, valid owned-marker positive control, missing helper/read config typed refusal and independent marker absence",
+    "admission": "V5 excludes srt adapter mutation fixtures; Landlock declared-dimension refusals remain.",
     "lifecycle": "pidfd incarnation-bound exit observations, reaped statuses, repeated empty child censuses; external bounded-effect sizes distinct",
-    "srt": "outer and inner receipt predicates and independent invalid-outer fixtures; final stage validity required; explicit process-dimension omissions",
+    "srt": "INACTIVE HISTORICAL CONTRACT, excluded from v5 runtime dispatch: outer and inner receipt predicates and independent invalid-outer fixtures; final stage validity required; explicit process-dimension omissions",
     "scope": "owned victim PID/start bound pidfd signal plus independently counted S writes; scope abstract socket plus owned counter; paired control/landlock-net and exact declared unimplemented-ABI refusal",
     "timing": "leader pidfd exit readiness monitored with pipes; unmeasured scheduler uncertainty, no backend-only latency inference",
-    "srtDirectBypass": "raw TCP denial with unsandboxed same TCP operation plus separately labelled srt-allow normal-egress HTTP proxy hop; requires usedProxy=true, valid nested receipts, HTTP200/owned receipt and independent HTTP counter. Different operation and endpoint; no equivalence claim."
+    "srtDirectBypass": "INACTIVE HISTORICAL CONTRACT, excluded from v5 runtime dispatch: raw TCP denial with unsandboxed same TCP operation plus separately labelled srt-allow normal-egress HTTP proxy hop; requires usedProxy=true, valid nested receipts, HTTP200/owned receipt and independent HTTP counter. Different operation and endpoint; no equivalence claim."
   },
   "fixtureDiskLimitMode": "1MiB observed stop threshold monitored every50ms and at cell boundaries; not a filesystem quota, observed overshoot is retained and aborts the whole owned session",
   "finalizationReserveBytes": 4194304,
@@ -157,24 +152,20 @@
     "required-unimplemented-abi7-refusal"
   ],
   "nestedCensus": {
-    "srtStartupSessions": 2,
-    "perSessionWarmups": 2,
-    "perSessionMeasurements": 5,
-    "srtStartupCommands": 14,
-    "srtSingleCommands": 140,
-    "totalSrtNestedCommands": 154,
+    "totalSrtNestedCommands": 0,
     "oracleFixtureCases": 36,
-    "oracleFixturesAreOuterSamples": false
+    "oracleFixturesAreOuterSamples": false,
+    "historicalFixturesRetainedUnchanged": true
   },
   "timeoutArithmetic": {
-    "outerDefaultSamples": 751,
+    "outerDefaultSamples": 447,
     "defaultCellSeconds": 20,
-    "srtOuterSamples": 142,
+    "srtOuterSamples": 0,
     "srtOuterSeconds": 25,
-    "sumOuterCellTimeoutSeconds": 18570,
+    "sumOuterCellTimeoutSeconds": 8940,
     "compilerSeconds": 20,
     "perCellSupervisorCleanupSeconds": 2,
-    "countedOuterCleanupSeconds": 1786,
+    "countedOuterCleanupSeconds": 894,
     "innerSrtSeconds": 3,
     "innerSrtCleanupSeconds": 2,
     "nestedTimeoutsInsideOuterNotAdditive": true,
@@ -196,9 +187,6 @@
       "acquisition-processes.json",
       "acquisition-bounds.json",
       "acquisition-refusal.json",
-      "acquisition-control-bubblewrap.json",
-      "acquisition-control-socat.json",
-      "acquisition-control-ripgrep.json",
       "acquisition-layout.json",
       "acquisition-spec.json",
       "acquisition-stop.json",
@@ -222,7 +210,8 @@
       "broker-census.json",
       "summary.json",
       "incomplete.json",
-      "fixture-stops.json"
+      "fixture-stops.json",
+      "backend-refusals.json"
     ],
     "maxFiles": 1024,
     "maxFileBytes": 16777216,
@@ -246,7 +235,8 @@
     "TMPDIR",
     "LANG",
     "LC_ALL",
-    "S1R1_FIXTURE_ROOT"
+    "S1R1_FIXTURE_ROOT",
+    "S1R1_RESOLVED_ADMISSION_SHA256"
   ],
   "allowedVictimAdditionalEnvironmentNames": [
     "S1R1_VICTIM_ENV"
@@ -271,5 +261,28 @@
     "directBypassPairing": 8,
     "total": 36,
     "notExecutedDuringPreparation": true
-  }
+  },
+  "excludedBackends": [
+    {
+      "backend": "bubblewrap",
+      "testedVersion": null,
+      "historicalCandidate": "0.9.0-1ubuntu0.3",
+      "reason": "absent_on_inventory_and_no_system_profile_change_authorized",
+      "outcome": "policy_prerequisite_refusal",
+      "measuredKernelDenial": false
+    },
+    {
+      "backend": "sandbox-runtime",
+      "historicalExecutableVersion": "0.0.79",
+      "auditVersion": "0.0.81",
+      "testedVersion": null,
+      "reason": "Linux_user_namespace_backend_not_admitted_no_silent_version_substitution",
+      "outcome": "policy_prerequisite_refusal",
+      "measuredKernelDenial": false
+    }
+  ],
+  "allowedAcquisitionAdditionalEnvironmentNames": [
+    "S1R1_ADMISSION_SHA256"
+  ],
+  "processIdentityReadGrant": "only /proc/<owned-victim-pid>/stat for both Landlock inspect placements; no broad /proc grant; identity failure has attempted=false per dimension"
 }

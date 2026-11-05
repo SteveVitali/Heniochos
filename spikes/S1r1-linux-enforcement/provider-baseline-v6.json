@@ -1,0 +1,30 @@
+{
+  "schema": "s1r1-provider-component-baseline-v6",
+  "qualified": false,
+  "strategy": "new independently qualified exact component baseline; historical contradiction preserved separately",
+  "expectedFacts": {
+    "kernel": null,
+    "architecture": "x86_64",
+    "uid": 1001,
+    "imageOS": null,
+    "imageVersion": null
+  },
+  "requiredFamilies": [
+    "bootstrap",
+    "pythonStdlib",
+    "pythonExtensions",
+    "compilerInternals",
+    "compilerHeaders",
+    "nativeLibraries",
+    "actionRuntime",
+    "checkoutGit"
+  ],
+  "componentFiles": [],
+  "evidenceReceipts": [],
+  "historicalConflict": {
+    "setup": "20261025.353.1",
+    "environment": "20261026.354.1",
+    "resolved": false
+  },
+  "rule": "All families require authenticated complete member manifests and provenance before qualified=true; future runtime checks exact bytes/facts; no historical string equality requirement"
+}

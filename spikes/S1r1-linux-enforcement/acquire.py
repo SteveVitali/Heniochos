@@ -147,7 +147,10 @@ class Transaction:
         return spool
 
 def main():
-    supply=json.load(open(ROOT/'supply.json'));admission=json.load(open(sys.argv[1]))
+    spec=importlib.util.spec_from_file_location('s1r1_integrity',ROOT/'integrity.py');integrity=importlib.util.module_from_spec(spec);spec.loader.exec_module(integrity)
+    admission,_=integrity.verified_declaration()
+    if pathlib.Path(sys.argv[1]).resolve()!=ROOT/'admission.json':raise Refusal('admission_path')
+    supply=json.load(open(ROOT/'supply.json'))
     if sys.platform!='linux' or not supply['authorized'] or not admission['authorized']:raise Refusal('acquisition_not_authorized')
     if admission.get('unresolved'):raise Refusal('qualification_review_incomplete')
     if not (sys.flags.isolated and sys.flags.no_site and sys.flags.dont_write_bytecode):raise Refusal('python_startup_isolation')

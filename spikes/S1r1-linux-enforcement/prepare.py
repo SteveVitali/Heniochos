@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """THROWAWAY qualification only: never acquires artifacts or mutates host settings."""
-import datetime,hashlib,json,os,pathlib,platform,sys
+import datetime,hashlib,importlib.util,json,os,pathlib,platform,sys
 ROOT=pathlib.Path(__file__).resolve().parent
 OUT=ROOT/'out';OUT.mkdir(exist_ok=True)
 def save(name,data):(OUT/name).write_text(json.dumps(data,indent=2)+'\n')
@@ -13,7 +13,13 @@ def fact(path):
     try:return pathlib.Path(path).read_text()[:4096]
     except OSError as e:return {'unavailable':e.errno}
 def main():
-    a=json.load(open(sys.argv[1]));now=datetime.datetime.now(datetime.timezone.utc)
+    spec=importlib.util.spec_from_file_location('s1r1_integrity',ROOT/'integrity.py');integrity=importlib.util.module_from_spec(spec);spec.loader.exec_module(integrity)
+    try:
+        if pathlib.Path(sys.argv[1]).resolve()!=ROOT/'admission.json':raise ValueError('admission_path')
+        a,admission_digest=integrity.verified_declaration()
+    except (OSError,ValueError,KeyError,TypeError) as error:
+        save('qualification.json',{'status':'refused','failures':['integrity:'+type(error).__name__]});print(json.dumps({'type':'prerequisite_refusal','reason':'admission_integrity'}));return 97
+    now=datetime.datetime.now(datetime.timezone.utc)
     stage=sys.argv[2] if len(sys.argv)>2 else 'bootstrap'
     facts={'at':now.isoformat(),'kernel':platform.release(),'architecture':platform.machine(),'uid':os.getuid(),
       'distro':fact('/etc/os-release'),'selfStatus':{line.split(':')[0]:line.split(':',1)[1].strip() for line in fact('/proc/self/status').splitlines() if line.startswith(('Uid:','Gid:','Cap','NoNewPrivs:','Seccomp:'))} if sys.platform=='linux' else {},
@@ -35,23 +41,37 @@ def main():
     # Workflow commit W checks out an exact earlier source commit C. No source file embeds its own SHA.
     source=os.environ.get('S1R1_SOURCE_COMMIT','')
     if len(source)!=40 or source!=os.environ.get('S1R1_CHECKED_OUT_SHA'):failures.append('reviewed_source_checkout_mismatch')
-    required={'node','python','bwrap','socat','rg','compiler','dbusDaemon','dbusSend','bash','sh','true','applySeccomp','dpkgDeb'}
+    required={'node','python','compiler','dbusDaemon','dbusSend','bash','sh','true'}
+    if a.get('profile')!='landlock-only-v6':failures.append('profile_not_reviewed')
+    baseline=json.loads(integrity.bounded_json(ROOT/'provider-baseline-v6.json'))
+    families={'bootstrap','pythonStdlib','pythonExtensions','compilerInternals','compilerHeaders','nativeLibraries','actionRuntime','checkoutGit'}
+    if a.get('providerBaseline')!={'file':'provider-baseline-v6.json','qualified':True} or baseline.get('qualified') is not True or not baseline.get('evidenceReceipts'):failures.append('provider_baseline_unqualified')
+    if set(baseline.get('requiredFamilies',[]))!=families or {r.get('family') for r in baseline.get('componentFiles',[])}!=families:failures.append('provider_component_families_missing')
+    for key in ['kernel','architecture','uid','imageOS','imageVersion']:
+        if baseline.get('expectedFacts',{}).get(key) is None or baseline['expectedFacts'][key]!=facts.get(key):failures.append('baseline_fact:'+key)
+    for component in baseline.get('componentFiles',[]):
+        try:
+            target=pathlib.Path(component['path'])
+            if not target.is_absolute() or target.resolve()!=pathlib.Path(component['resolvedPath']) or not component['provenanceReviewed'] or not component['evidenceReceipt']:raise ValueError('component_provenance')
+            published=datetime.datetime.fromisoformat(component['publishedAt'].replace('Z','+00:00'))
+            if published.tzinfo is None or (now-published).total_seconds()<7*86400:raise ValueError('component_release_age')
+            if component['evidenceReceipt'] not in {r['id'] for r in baseline['evidenceReceipts']}:raise ValueError('component_receipt_missing')
+            if target.stat().st_size!=component['bytes'] or digest(target)!=component['sha256']:raise ValueError('component_bytes')
+        except (OSError,ValueError,KeyError,TypeError):failures.append('provider_component_unqualified')
+    # A new baseline is independently qualified; historical setup/env strings are never rewritten or forced equal.
+    if set(a.get('executables',{}))!=required:failures.append('executable_set_not_exact')
     if not required.issubset(a.get('executables',{})):failures.append('executable_closure_missing')
+    resolved=None
+    if stage=='full':
+        try:resolved=integrity.derive_resolution(a,admission_digest)
+        except (OSError,ValueError,KeyError,TypeError):failures.append('restricted_resolution_derivation')
     records=[]
     for name,record in list(a.get('executables',{}).items())+[(r['name'],r) for r in a.get('libraries',[])]:
         try:
             if record.get('artifact'):
                 if stage=='bootstrap':continue
-                record['path']=str(ROOT/'vendor'/record['relativePath'])
-                proofs=json.load(open(OUT/'acquisition.json'))
-                proof=next(p for p in proofs if p.get('id')==record['artifact'])
-                supply=json.load(open(ROOT/'supply.json'))
-                expected=next(p for p in supply['artifacts'] if p['id']==record['artifact'])
-                if proof['digest']!=expected['digest'] or hashlib.new(expected['algorithm'],pathlib.Path(proof['archive']).read_bytes()).hexdigest()!=expected['digest']:raise ValueError('archive_proof')
-                actual=digest(record['path'])
-                if actual!=proof['files'][record['relativePath']]:raise ValueError('extracted_content')
-                if record.get('sha256') and actual!=record['sha256']:raise ValueError('selected_binary')
-                record['sha256']=actual;records.append({'name':name,**record});continue
+                if resolved is None:raise ValueError('artifact_unqualified')
+                records.append({'name':name,**resolved['executables'][name]});continue
             if not isinstance(record.get('publishedAt'),str):raise ValueError('publication_unqualified')
             date=datetime.datetime.fromisoformat(record['publishedAt'].replace('Z','+00:00'))
             if (now-date).total_seconds()<7*86400:raise ValueError('release_age')
@@ -67,23 +87,7 @@ def main():
             if ROOT not in p.parents or digest(p)!=expected:raise ValueError()
         except (OSError,ValueError):failures.append('source_digest:'+path)
     if not a.get('packages') or not a.get('libraries'):failures.append('dependency_closure_missing')
-    if stage=='full':
-        try:
-            proofs=json.load(open(OUT/'acquisition.json'));expected=json.load(open(ROOT/'supply.json'))['artifacts']
-            if {p['id'] for p in proofs if 'id' in p}!={p['id'] for p in expected}:raise ValueError('artifact_set')
-            for item in expected:
-                proof=next(p for p in proofs if p.get('id')==item['id'])
-                if proof['version']!=item['version'] or proof['digest']!=item['digest']:raise ValueError('artifact_identity')
-                for rel,value in (proof['files']|proof.get('controlFiles',{})).items():
-                    if digest(ROOT/'vendor'/rel)!=value:raise ValueError('closure_digest')
-            for package in a['packages']:
-                if package['name'].startswith('@') or package['name'] in ('commander','node-forge','zod'):
-                    meta=json.load(open(ROOT/'vendor/node_modules'/package['name']/'package.json'))
-                    if meta['version']!=package['version']:raise ValueError('npm_version')
-        except (OSError,ValueError,KeyError,StopIteration):failures.append('actual_artifact_closure')
-        a['runtimeRoot']=str(ROOT/'vendor/node');a['srtRoot']=str(ROOT/'vendor/node_modules/@anthropic-ai/sandbox-runtime')
-        a['isolatedPath']=':'.join([str(ROOT/'vendor/node/bin'),str(ROOT/'vendor/ubuntu/usr/bin'),'/usr/bin','/bin'])
-        if not failures:save('resolved-admission.json',a)
+    if stage=='full' and not failures and resolved is not None:save('resolved-admission.json',resolved)
     save('qualification.json',{'at':now.isoformat(),'status':'refused' if failures else 'qualified','failures':failures,'records':records})
     print(json.dumps({'type':'prerequisite_refusal' if failures else 'qualified','reasons':failures}))
     return 97 if failures else 0

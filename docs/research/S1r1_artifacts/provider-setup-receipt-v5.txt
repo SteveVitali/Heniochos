@@ -1,0 +1,5 @@
+inventory	Set up job	﻿2026-11-04T08:59:23.6414224Z Current runner version: '2.338.2'
+inventory	Set up job	2026-11-04T08:59:23.6458115Z Image: ubuntu-24.04
+inventory	Set up job	2026-11-04T08:59:23.6458955Z Version: 20261025.353.1
+inventory	Set up job	2026-11-04T08:59:23.6460401Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261025.353/images/ubuntu/Ubuntu2404-Readme.md
+inventory	Set up job	2026-11-04T08:59:23.6462735Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261025.353

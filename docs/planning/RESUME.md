@@ -12,6 +12,8 @@ This runbook is for the research, design, synthesis and ratification program in 
 
 **Current Codex direction (2026-11-05).** The pause is lifted. The operator amended Q-52/Q-53 to explicit GPT-6 Astra **High** for every fresh program context, superseding xhigh wording elsewhere in this runbook and the saved prompt. Verify native runtime metadata; use fresh native sub-agents with `fork_turns=none`. Higher efforts remain unused pending an explicitly settled exception. Recover the runner-only Linux completion as preparation only under the 2026-11-04 checkpoint; phase 2 still needs its own reviewed approval.
 
+**Latest operator-requested pause (2026-11-05; 2026-11-05T17:03:54Z).** The program is PAUSED. The v6 runner-only Linux source candidate is frozen, statically checked and coordinator-hash-verified, but has not received independent v6 review or unit acceptance. Read `reviews/2026-11-05_pause_handoff.md`; the optional current prompt is `reviews/2026-11-05_codex_resume_prompt.txt`. Resume only on explicit operator instruction. Astra High remains current; no new scope or execution is approved.
+
 ## Orient (every session)
 
 1. Read `AGENTS.md`, `docs/1_meta_plan.md`, `docs/research/CONVENTIONS.md`, `docs/research-ledger.md` (CURRENT STATE, §Q, change log) and `docs/planning/DECISIONS.md`. Do not load the whole `units.json` or every note into a worker.

@@ -77,7 +77,7 @@ def main():
         spec=json.loads(data)
     else:spec=json.load(open(sys.argv[1]))
     env=spec['env']
-    allowed={'PATH','HOME','TMPDIR','LANG','LC_ALL','S1R1_CASE','S1R1_RELAY_PORT','S1R1_FIXTURE_ROOT'}
+    allowed={'PATH','HOME','TMPDIR','LANG','LC_ALL','S1R1_CASE','S1R1_RELAY_PORT','S1R1_FIXTURE_ROOT','S1R1_ADMISSION_SHA256','S1R1_RESOLVED_ADMISSION_SHA256'}
     if set(env)-allowed:raise RuntimeError('environment_name_not_allowed')
     libc=ctypes.CDLL(None,use_errno=True)
     if libc.prctl(36,1,0,0,0):raise RuntimeError('subreaper_unavailable')

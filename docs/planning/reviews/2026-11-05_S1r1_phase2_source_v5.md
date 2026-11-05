@@ -168,3 +168,7 @@ Primary-source rereads included the following. These are retrieval receipts, not
 - [PCRE2 successor publication record](https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/252977134), retrieved 15:58:25Z, SHA256 `df6a532b3bc64b0b839890eca1a1df9d9c69400a00f625143b10c2785adb02ad`.
 
 Conduct: strictly read-only. I read governing contracts, the complete current packet, called source helpers/declarations, original sampled evidence, preserved artifacts and primary public source/metadata. I performed in-memory hashes/counts/JSON and Python AST inspection. I did not write files, inspect secrets/private corpus, import or execute the spike/oracles, acquire archives/binaries, install, compile, use Docker, launch agents, mutate Git, create branches, commit, push or run a workflow.
+
+## Coordinator count qualification — 2026-11-05T16:26:03Z
+
+The exact frozen v5 admission.json contains **23** sourceHashes entries, all independently rehashed against the frozen coordinator snapshot and matching. The reviewer’s section 9 count of 24 is an arithmetic/reporting error; the worker’s original 23-file label was correct. This does not alter the 137-file checkpoint, 11 frozen identities, confirmed process-inspect defect or non-admission disposition. The original reviewer response remains byte-exact in docs/planning/work/_coordinator/S1r1-v5-source-review-verbatim.md, SHA256 44771fcbd7523c80e19dc707557b4a366694562961493347d24804fb87f541ec. The new revision must recompute its own source count after changes.

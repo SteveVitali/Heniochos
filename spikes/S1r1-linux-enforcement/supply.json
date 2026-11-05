@@ -1,12 +1,10 @@
 {
-  "schema": "s1r1-supply-v1",
+  "schema": "s1r1-supply-v5",
   "authorized": false,
   "networkHosts": [
-    "nodejs.org",
-    "registry.npmjs.org",
-    "archive.ubuntu.com"
+    "nodejs.org"
   ],
-  "maxDownloadBytes": 140000000,
+  "maxDownloadBytes": 33000000,
   "maxExtractedBytes": 300000000,
   "artifacts": [
     {
@@ -23,138 +21,26 @@
       "ageSource": "https://nodejs.org/en/blog/release/v24.22.1",
       "qualification": "candidate-pending-review",
       "compression": "xz"
-    },
-    {
-      "id": "@anthropic-ai/sandbox-runtime",
-      "kind": "tar",
-      "version": "0.0.79",
-      "url": "https://registry.npmjs.org/@anthropic-ai/sandbox-runtime/-/sandbox-runtime-0.0.79.tgz",
-      "algorithm": "sha512",
-      "digest": "5a30664bd7db4e99d0c1090cf5253e26384cd82717a3d7961042e4b58d75d3444cbd3cbf8cf84fe38c99dcd5e187e187077e743a03db337f85b9b13959546d48",
-      "publishedAt": "2026-10-07T18:08:34.300Z",
-      "maxBytes": 16000000,
-      "prefix": "package/",
-      "destination": "node_modules/@anthropic-ai/sandbox-runtime",
-      "ageSource": "https://registry.npmjs.org/@anthropic-ai/sandbox-runtime",
-      "qualification": "frozen-S1-closure-runtime-recheck-required",
-      "compression": "gzip"
-    },
-    {
-      "id": "@pondwader/socks5-server",
-      "kind": "tar",
-      "version": "1.0.10",
-      "url": "https://registry.npmjs.org/@pondwader/socks5-server/-/socks5-server-1.0.10.tgz",
-      "algorithm": "sha512",
-      "digest": "6d0634eb0cf347c0f6faf54252806caf9412d94e9480f51046612b370b6cb88eaf2dcc912a469f8e4af72b16ed1857fd68104857699cbe5b0a0f551868857eb2",
-      "publishedAt": "2024-06-29T10:33:38.995Z",
-      "maxBytes": 16000000,
-      "prefix": "package/",
-      "destination": "node_modules/@pondwader/socks5-server",
-      "ageSource": "https://registry.npmjs.org/@pondwader/socks5-server",
-      "qualification": "frozen-S1-closure-runtime-recheck-required",
-      "compression": "gzip"
-    },
-    {
-      "id": "commander",
-      "kind": "tar",
-      "version": "12.1.0",
-      "url": "https://registry.npmjs.org/commander/-/commander-12.1.0.tgz",
-      "algorithm": "sha512",
-      "digest": "570f2a1caddb64cf72fcfd74bb75626fca3f0dd92f0363ad3ed66f0fcef540a8f2ef85a3d5648a1482cc3d13d27544b1e5114ad5aae527312d0383e41609dbb8",
-      "publishedAt": "2024-05-18T11:16:54.043Z",
-      "maxBytes": 16000000,
-      "prefix": "package/",
-      "destination": "node_modules/commander",
-      "ageSource": "https://registry.npmjs.org/commander",
-      "qualification": "frozen-S1-closure-runtime-recheck-required",
-      "compression": "gzip"
-    },
-    {
-      "id": "node-forge",
-      "kind": "tar",
-      "version": "1.4.0",
-      "url": "https://registry.npmjs.org/node-forge/-/node-forge-1.4.0.tgz",
-      "algorithm": "sha512",
-      "digest": "2daac51f4fba55fae2121a8c31c2d7d85ed2c125de5b09c400912c626e50296721895615bc9c95f6fed40ef52ffb0e473b6dd9a504d70effc6c5d0dd3323aea1",
-      "publishedAt": "2026-03-24T21:44:34.668Z",
-      "maxBytes": 16000000,
-      "prefix": "package/",
-      "destination": "node_modules/node-forge",
-      "ageSource": "https://registry.npmjs.org/node-forge",
-      "qualification": "frozen-S1-closure-runtime-recheck-required",
-      "compression": "gzip"
-    },
-    {
-      "id": "zod",
-      "kind": "tar",
-      "version": "3.25.76",
-      "url": "https://registry.npmjs.org/zod/-/zod-3.25.76.tgz",
-      "algorithm": "sha512",
-      "digest": "83352dfeab7cd675ec14628815c0b76277c4031e4d92e9c27e70e5bee0524854b4d9b717bb82e679ad001485306cb5b158fc7777da7c4b94286ae8ca70d43171",
-      "publishedAt": "2025-07-08T09:10:18.684Z",
-      "maxBytes": 16000000,
-      "prefix": "package/",
-      "destination": "node_modules/zod",
-      "ageSource": "https://registry.npmjs.org/zod",
-      "qualification": "frozen-S1-closure-runtime-recheck-required",
-      "compression": "gzip"
-    },
-    {
-      "id": "bubblewrap",
-      "kind": "deb",
-      "version": "0.9.0-1ubuntu0.3",
-      "url": "https://archive.ubuntu.com/ubuntu/pool/main/b/bubblewrap/bubblewrap_0.9.0-1ubuntu0.3_amd64.deb",
-      "algorithm": "sha256",
-      "digest": "2461f1beee9cb04c8942739fe1a2b37e7b7c2a3d518f0779dc75f9245baa3094",
-      "publishedAt": "2026-09-18T01:58:46.466699Z",
-      "maxBytes": 4000000,
-      "destination": "ubuntu",
-      "qualification": "candidate-binary-control-and-library-closure-unread"
-    },
-    {
-      "id": "socat",
-      "kind": "deb",
-      "version": "1.8.0.0-4ubuntu0.1",
-      "url": "https://archive.ubuntu.com/ubuntu/pool/main/s/socat/socat_1.8.0.0-4ubuntu0.1_amd64.deb",
-      "algorithm": "sha256",
-      "digest": "46e854289b6b1c97e28be5d9293bea61e8633d00d6a65d9513f019c7232696fe",
-      "publishedAt": "2026-07-06T17:27:14.041901Z",
-      "maxBytes": 4000000,
-      "destination": "ubuntu",
-      "qualification": "candidate-binary-control-and-library-closure-unread"
-    },
-    {
-      "id": "ripgrep",
-      "kind": "deb",
-      "version": "14.1.0-1",
-      "url": "https://archive.ubuntu.com/ubuntu/pool/universe/r/rust-ripgrep/ripgrep_14.1.0-1_amd64.deb",
-      "algorithm": "sha256",
-      "digest": "c5ae63c7bee915b1cfc9f0bd07c55b4ce7f2bcd1133cba4da56719aac26101a4",
-      "publishedAt": "2024-01-12T21:34:24.283752Z",
-      "maxBytes": 4000000,
-      "destination": "ubuntu",
-      "qualification": "candidate-binary-control-and-library-closure-unread"
     }
   ],
   "hostPrerequisites": [
-    "Isolated Python3.12 bootstrap and exact standard-library closure; no high-level tar parser",
-    "dpkg-deb",
-    "glibc and loader",
-    "libcap2",
-    "libselinux1",
-    "libssl3t64",
-    "libwrap0",
-    "libgcc-s1",
-    "libpcre2-8-0",
+    "Python3.12 isolated bootstrap plus exact stdlib and _ssl/_hashlib/_socket/_lzma/zlib/ctypes modules and linked libraries",
     "compiler linker headers libc development closure",
     "dbus-daemon dbus-send shared libraries",
     "bash dash true",
-    "Python zlib/lzma extension modules and linked decoder libraries; exact admitted closure still required"
+    "glibc loader and Node dynamic closure"
   ],
-  "hostQualification": "Exact versions, paths, hashes, authenticated age/provenance and dynamic library closure must be added before approval. No runtime discovery silently admits a different artifact.",
+  "hostQualification": "Observed closure in provider-observed-v5.json is not authenticated installed-byte correspondence. No adoption until every selected provider path, decoder module/library, compiler/header tree and action/runtime closure is qualified.",
   "maxDebTarBytes": 64000000,
   "maxArchiveMembers": 20000,
   "maxControlTextBytes": 1048576,
   "maxDecompressedBytes": 536870912,
-  "archiveFormat": "strict POSIX ustar; refuse PAX/GNU extended headers, sparse, links, special entries, base256 numbers and concatenated compression before metadata payload interpretation; unread archives are not presumed compatible"
+  "archiveFormat": "strict POSIX ustar; refuse PAX/GNU extended headers, sparse, links, special entries, base256 numbers and concatenated compression before metadata payload interpretation; unread archives are not presumed compatible",
+  "excludedAcquisition": [
+    "bubblewrap",
+    "socat",
+    "ripgrep",
+    "@anthropic-ai/sandbox-runtime",
+    "all npm transitive packages"
+  ]
 }
