@@ -10,6 +10,8 @@ This runbook is for the research, design, synthesis and ratification program in 
 
 **Next Devin handoff (2026-11-02).** The operator directed Claude Opus 5.5 xhigh for the next fresh Devin session and all its fresh workers/reviewers, per the Q-52/Q-53 addendum. This amends Codex-specific model/launcher wording below at that boundary. Read `reviews/2026-11-02_devin_handoff.md`; earlier accepted work stands.
 
+**Current Codex direction (2026-11-05).** The pause is lifted. The operator amended Q-52/Q-53 to explicit GPT-6 Astra **High** for every fresh program context, superseding xhigh wording elsewhere in this runbook and the saved prompt. Verify native runtime metadata; use fresh native sub-agents with `fork_turns=none`. Higher efforts remain unused pending an explicitly settled exception. Recover the runner-only Linux completion as preparation only under the 2026-11-04 checkpoint; phase 2 still needs its own reviewed approval.
+
 ## Orient (every session)
 
 1. Read `AGENTS.md`, `docs/1_meta_plan.md`, `docs/research/CONVENTIONS.md`, `docs/research-ledger.md` (CURRENT STATE, §Q, change log) and `docs/planning/DECISIONS.md`. Do not load the whole `units.json` or every note into a worker.
