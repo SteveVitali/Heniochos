@@ -50,3 +50,15 @@ The timing API reports 0 billable ms (included minutes) and a run duration of 19
 ## Not authorized and not done
 
 No rerun or retry, no branch deletion or recreation, no package acquisition, compilation or sandbox probe, and no phase-2 workflow. The throwaway remote branch stays in place and never merges. The raw log and artifact copies are kept in the gitignored S1r1 WIP, and the coordinator run record is `work/_coordinator/S1r1-inventory-run-record.json`.
+
+## Addendum 2026-11-05 — conflicting provider image identities
+
+Recorded: 2026-11-05T15:17:00Z. Source re-reading during the preparation recovery found a discrepancy in the preserved evidence. This qualifies the single image-version statement in Observed provider identity above; original evidence remains unchanged.
+
+- The setup log, `work/S1r1/inventory-run-41803735747/run.log` lines 18–20, reports image version **20261025.353.1** and the runner-images release **ubuntu24/20261025.353**. Log SHA256 remains `056a795ed2aba55146c064b3c4850f6b797091143651df29562de26c57e982e0`.
+- The retained `artifact/inventory.json` reports `identity.S1R1_IMAGE_VERSION` **20261026.354.1**. Its SHA256 remains `3eaac7db82def11f05d6b855fa8394c8ae7b623560b87ed183fa51b93aaf1b03`.
+- Independently reread at exact W `eefb7dfb76ec61c06759ef8f2c7752bf5eb5e9cd`, workflow line 42 passes the runner's `ImageVersion` environment value. At exact C `be5caae64037bbefdda68ce3fc298c7a1d927502`, inventory source line 88 copies that environment value. Neither location hardcodes the captured image version. The two observations therefore conflict; matching the preparation's expected lead does not resolve their provenance.
+
+**Consequence.** Exact provider image identity is unresolved. Preserve both observations, qualify individual component evidence separately, and do not claim either image has been authenticated or admitted. This addendum authorizes no rerun or phase-2 execution and does not satisfy any observation. The worker and its independent read-only supply peer found the conflict; the coordinator independently checked the hashes, exact-commit source and quoted log lines before recording it.
+
+**Compiler coverage qualification** (recorded 2026-11-05T15:22:36Z). A further independent source and artifact read shows that the six package-tree `complete` labels are relative only to the inventory selector. `gcc-13` and `cpp-13` each selected **zero files**. The gcc lookup commands returned `/usr/libexec/gcc/x86_64-linux-gnu/13/cc1` and `collect2`, but inventory.py lines 101–103 excluded `/usr/libexec/`; the package selector at lines 125–127 also excludes that prefix. Those executables and their dynamic-library closure were not hashed. The earlier six-tree statement therefore does not establish complete compiler/header/toolchain provenance. The inventory source remains frozen; no rerun is authorized, and phase-2 preparation retains this missing evidence explicitly.
