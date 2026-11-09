@@ -1,0 +1,117 @@
+# DRAFT ONLY. Not in .github. No push or run is authorized.
+# V9: adds the bounded post-session platform-surface re-verification before finalization.
+# V8 (DECISIONS Q-44 addendum 2026-11-09): Landlock-only scope; provider-preinstalled components are a
+# declared platform surface recorded at run time; only the Node archive is adopted (pinned SHA256, OpenPGP
+# by the image gpgv against the keyring pinned in source C, before extraction). Every result is conditional
+# on the recorded image. The coordinator replaces UNAPPROVED and UNAPPROVED_SOURCE_COMMIT during C/W
+# construction; admission and supply stay unauthorized until the exact-commit review and operator approval.
+name: S1r1 bounded Linux evidence
+on:
+  push:
+    branches: [codex/spike-s1r1-linux]
+permissions:
+  contents: read
+concurrency:
+  group: s1r1-one-approved-run
+  cancel-in-progress: false
+jobs:
+  probe:
+    if: github.event.created && !github.event.deleted && github.run_attempt == 1 && github.ref == 'refs/heads/codex/spike-s1r1-linux'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      S1R1_ADMISSION_SHA256: 15c689bb048e6ac08d3078807f4536265c57fce7e9f6a96ac66788b39796b007
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: reviewed_source
+        with:
+          persist-credentials: false
+          ref: 5ecffe914a0278ead8be07bed40a8f545c7f6962
+          fetch-depth: 1
+          fetch-tags: false
+          submodules: false
+          lfs: false
+          set-safe-directory: false
+          show-progress: false
+      - name: Admission, untouched baseline and platform-surface record (prepare.py bootstrap)
+        shell: /bin/bash --noprofile --norc -euo pipefail {0}
+        env:
+          BASH_ENV: /dev/null
+          S1R1_CHECKED_OUT_SHA: ${{ steps.reviewed_source.outputs.commit }}
+        run: |
+          test "$S1R1_ADMISSION_SHA256" != UNAPPROVED
+          # Coordinator checks local STOP-PAID immediately before any approved push.
+          /usr/bin/env -i PATH=/usr/bin:/bin LANG=C LC_ALL=C \
+            S1R1_ADMISSION_SHA256="$S1R1_ADMISSION_SHA256" \
+            S1R1_IMAGE_VERSION="$ImageVersion" S1R1_IMAGE_OS="$ImageOS" \
+            S1R1_RUN_ID="$GITHUB_RUN_ID" S1R1_RUN_ATTEMPT="$GITHUB_RUN_ATTEMPT" \
+            S1R1_COMMIT="$GITHUB_SHA" S1R1_BRANCH="$GITHUB_REF" \
+            S1R1_SOURCE_COMMIT=5ecffe914a0278ead8be07bed40a8f545c7f6962 S1R1_CHECKED_OUT_SHA="$S1R1_CHECKED_OUT_SHA" \
+            S1R1_RUNNER_WORKSPACE="$RUNNER_WORKSPACE" \
+            /usr/bin/python3 -I -S -B spikes/S1r1-linux-enforcement/prepare.py \
+            spikes/S1r1-linux-enforcement/admission.json bootstrap
+      - name: Owned acquisition - gpgv OpenPGP check, download, digest, bounded extraction, process maps (acquire.py)
+        shell: /bin/bash --noprofile --norc -euo pipefail {0}
+        env:
+          BASH_ENV: /dev/null
+          S1R1_CHECKED_OUT_SHA: ${{ steps.reviewed_source.outputs.commit }}
+        run: |
+          /usr/bin/env -i PATH=/usr/bin:/bin LANG=C LC_ALL=C \
+            S1R1_ADMISSION_SHA256="$S1R1_ADMISSION_SHA256" \
+            /usr/bin/python3 -I -S -B spikes/S1r1-linux-enforcement/session.py \
+            spikes/S1r1-linux-enforcement/admission.json acquisition
+      - name: Platform surface unchanged and resolved admission derived (prepare.py full)
+        shell: /bin/bash --noprofile --norc -euo pipefail {0}
+        env:
+          BASH_ENV: /dev/null
+          S1R1_CHECKED_OUT_SHA: ${{ steps.reviewed_source.outputs.commit }}
+        run: |
+          /usr/bin/env -i PATH=/usr/bin:/bin LANG=C LC_ALL=C \
+            S1R1_ADMISSION_SHA256="$S1R1_ADMISSION_SHA256" \
+            S1R1_IMAGE_VERSION="$ImageVersion" S1R1_IMAGE_OS="$ImageOS" \
+            S1R1_RUN_ID="$GITHUB_RUN_ID" S1R1_RUN_ATTEMPT="$GITHUB_RUN_ATTEMPT" \
+            S1R1_COMMIT="$GITHUB_SHA" S1R1_BRANCH="$GITHUB_REF" \
+            S1R1_SOURCE_COMMIT=5ecffe914a0278ead8be07bed40a8f545c7f6962 S1R1_CHECKED_OUT_SHA="$S1R1_CHECKED_OUT_SHA" \
+            /usr/bin/python3 -I -S -B spikes/S1r1-linux-enforcement/prepare.py \
+            spikes/S1r1-linux-enforcement/admission.json full
+      - name: Single owned finite session, rows carrying the platform-surface digest (run.mjs)
+        shell: /bin/bash --noprofile --norc -euo pipefail {0}
+        env:
+          BASH_ENV: /dev/null
+          S1R1_CHECKED_OUT_SHA: ${{ steps.reviewed_source.outputs.commit }}
+        run: |
+          /usr/bin/env -i PATH=/usr/bin:/bin LANG=C LC_ALL=C \
+            S1R1_ADMISSION_SHA256="$S1R1_ADMISSION_SHA256" \
+            /usr/bin/python3 -I -S -B spikes/S1r1-linux-enforcement/session.py \
+            spikes/S1r1-linux-enforcement/out/resolved-admission.json
+      - name: Post-session platform-surface re-verification (prepare.py post-session)
+        if: always()
+        shell: /bin/bash --noprofile --norc -euo pipefail {0}
+        env:
+          BASH_ENV: /dev/null
+        run: |
+          /usr/bin/env -i PATH=/usr/bin:/bin LANG=C LC_ALL=C \
+            S1R1_ADMISSION_SHA256="$S1R1_ADMISSION_SHA256" \
+            S1R1_IMAGE_VERSION="$ImageVersion" S1R1_IMAGE_OS="$ImageOS" \
+            /usr/bin/python3 -I -S -B spikes/S1r1-linux-enforcement/prepare.py \
+            spikes/S1r1-linux-enforcement/admission.json post-session
+      - name: Finalize exact evidence after authoritative outer stop receipt
+        if: always()
+        shell: /bin/bash --noprofile --norc -euo pipefail {0}
+        env:
+          BASH_ENV: /dev/null
+        run: |
+          /usr/bin/env -i PATH=/usr/bin:/bin LANG=C LC_ALL=C \
+            /usr/bin/python3 -I -S -B spikes/S1r1-linux-enforcement/finalize.py
+      - name: Retain bounded synthetic raw evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: s1r1-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: |
+            spikes/S1r1-linux-enforcement/out/export/*.json
+          if-no-files-found: warn
+          retention-days: 7
+          compression-level: 0
+          overwrite: false
+          include-hidden-files: false
