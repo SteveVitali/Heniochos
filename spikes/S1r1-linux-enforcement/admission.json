@@ -1,6 +1,6 @@
 {
   "schema": "s1r1-admission-v9",
-  "authorized": false,
+  "authorized": true,
   "branch": "refs/heads/codex/spike-s1r1-linux",
   "imageIdentity": "record-at-run-time",
   "expectedArchitecture": "x86_64",
@@ -386,13 +386,10 @@
     "provider-observed-v5.json": "cd75dd27709d9bdb3421893fc5ad24b8e7bd339b7a534534fc86ff682c004208",
     "run.mjs": "b3479b377bdda7d27feb364240fbe18ade3d5101c3f850f9bdf2cd8bee0bbaad",
     "session.py": "22000e145a256326c773798010e87ef1f0880d78345c976b4efc1dfdaca71c35",
-    "supply.json": "4dee32b16d69badfacd228e33da084d4eb91f98ee1edfa6252d75cb3dc1263bf",
+    "supply.json": "f8365f697dbb91773bfea3cf86104334cfba012a229f1caa48fc6b11344d8969",
     "surface.py": "55eb8258383914916deccafa5baaef567cdc9f8b49f07af73101578cdfe828da"
   },
-  "unresolved": [
-    "coordinator independent final source review and operator exact-workflow push approval",
-    "exact source C and workflow W identities pending coordinator commits"
-  ],
+  "unresolved": [],
   "commitBinding": "workflow-only commit W checks out reviewed exact source commit C; both recorded",
   "profile": "landlock-only-v6",
   "providerIdentityResolved": false,
