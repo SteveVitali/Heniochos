@@ -60,6 +60,8 @@ def main():
     raw=bytes(buffers['stdout']);receipt=None
     try:receipt=json.loads(raw)
     except (ValueError,UnicodeError):pass
+    # V7: a parseable but non-object receipt is a supervisor protocol failure (98), not an uncaught AttributeError.
+    if not isinstance(receipt,dict):receipt=None
     if receipt is None:
         (OUT/(stage+'-supervisor-capture.json')).write_bytes(raw)
         receipt={'type':'supervisor_protocol_failure','rawBytes':len(raw),'rawSha256':hashlib.sha256(raw).hexdigest()}
@@ -68,10 +70,12 @@ def main():
     write(stage+'-stderr.json',{'stderr':buffers['stderr'].decode('utf-8','replace'),'captureLimitReached':len(buffers['stderr'])==caps['stderr']})
     wrapper={'stage':stage,'rc':child.returncode,'timeout':deadline,'interrupted':cancelled[0],'overflow':overflow,'captureError':capture_error,'stop':stop,'receiptWrittenAfterSupervisorExit':child.returncode is not None,'elapsedMs':(time.monotonic()-started)*1000}
     write(stage+'-wrapper.json',wrapper)
-    valid=child.returncode==0 and not deadline and not cancelled[0] and not overflow and not capture_error and stop['confirmed'] and receipt.get('type')=='supervision' and receipt.get('leaderExited') is True and receipt.get('rc')==0 and receipt.get('stop',{}).get('confirmed') and not any(receipt.get(k) for k in ['timeout','interrupted','overflow'])
+    inner=receipt.get('stop')
+    valid=child.returncode==0 and not deadline and not cancelled[0] and not overflow and not capture_error and stop.get('confirmed') is True and receipt.get('type')=='supervision' and receipt.get('leaderExited') is True and receipt.get('rc')==0 and isinstance(inner,dict) and inner.get('confirmed') is True and not any(receipt.get(k) for k in ['timeout','interrupted','overflow'])
     return 0 if valid else 98
 if __name__=='__main__':
+    # V7: malformed declarations or resolution inputs (TypeError/AttributeError/IndexError) are typed refusals (97), never exit 1.
     try:raise SystemExit(main())
-    except (OSError,ValueError,KeyError,RuntimeError) as e:
+    except (OSError,ValueError,KeyError,TypeError,AttributeError,IndexError,RuntimeError) as e:
         if OUT.is_dir():write('stage-wrapper-refusal.json',{'type':'prerequisite_refusal','reason':type(e).__name__})
         raise SystemExit(97)

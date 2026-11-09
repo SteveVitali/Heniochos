@@ -1,5 +1,5 @@
 {
-  "schema": "s1r1-supply-v5",
+  "schema": "s1r1-supply-v7",
   "authorized": false,
   "networkHosts": [
     "nodejs.org"
@@ -35,6 +35,11 @@
   "maxArchiveMembers": 20000,
   "maxControlTextBytes": 1048576,
   "maxDecompressedBytes": 536870912,
+  "maxXzDictionaryBytes": 67108864,
+  "xzDecoderMemlimitBytes": 71303168,
+  "maxXzBlocks": 1024,
+  "maxXzIndexBytes": 65536,
+  "xzFormat": "v7: before any decoder exists, read the fixed xz framing (stream header/footer CRC32 and flags, Index CRC32 and records, every Block Header CRC32) and require one single stream whose Blocks each declare exactly one LZMA2 filter with dictionary <= 64 MiB, the -9/-9e preset dictionary; decoder memlimit is that maximum plus a 4 MiB allowance. The real archive's filter flags remain unobserved.",
   "archiveFormat": "strict POSIX ustar; refuse PAX/GNU extended headers, sparse, links, special entries, base256 numbers and concatenated compression before metadata payload interpretation; unread archives are not presumed compatible",
   "excludedAcquisition": [
     "bubblewrap",

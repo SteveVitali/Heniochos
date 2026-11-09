@@ -1,5 +1,5 @@
 {
-  "schema": "s1r1-admission-v6",
+  "schema": "s1r1-admission-v7",
   "authorized": false,
   "branch": "refs/heads/codex/spike-s1r1-linux",
   "expectedImageVersion": null,
@@ -12,7 +12,9 @@
     "node": {
       "artifact": "node",
       "relativePath": "node/bin/node",
-      "version": "24.22.1"
+      "version": "24.22.1",
+      "sha256": null,
+      "sha256Status": "UNBOUND: the bin/node member digest is unread; integrity.derive_resolution refuses (selected_node_digest_unbound) until a reviewed candidate binds it"
     },
     "python": {
       "path": "/usr/bin/python3",
@@ -346,8 +348,8 @@
   ],
   "sourceHashes": {
     ".gitignore": "585bddb71cda4af34d5b3d55d998c75eb4a87df11da89db90f3ba4060e6828a3",
-    "README.md": "56d64884d431460ab08c03a3b69dfd4e4990321dc487cd08f89b3f9843d53186",
-    "acquire.py": "788d71d940b971a93f4e81e8149cff1775acf0e741fc4336b8a0a110700767fb",
+    "README.md": "2a229a8ec54e3976523c6ee815d2e73148d1916d4b5a13a6fdfc1ad4bd2783cd",
+    "acquire.py": "2901c4005c9504d1012c0833d4e9556c0d21f4819edc735a22543bc302213f4d",
     "finalize.py": "40220817bf1a348d4865e2778cbf93908ae4df1ff9468f14dc3786c9a7b805d2",
     "inputs/broker-contracts.json": "06574e9dddd4565f67700c4d1e07e7c1e72a2e63e55818dd993d9260158cd4cb",
     "inputs/broker.mjs": "3808848ade6abc1d8db408be02d0a47641ae32f84ed5be32f592b81267c906c0",
@@ -360,16 +362,16 @@
     "inputs/srt-worker.mjs": "2552605794bf59332cfe4260a241d594267b186f8da0679f87dad99f93e3a996",
     "inputs/supervise.py": "0f5e66fbcda728187e11f82251248072e211e0d4d7a3f5ebdddba73339fa590c",
     "inputs/workload.mjs": "9f7bd3a1b66206e45ca96dc0f8156abb574303bda1530db0e66c19e7933f0402",
-    "integrity.py": "fee694f038902b845747d5d9683a8a777bee2521289f27c8da2a6c5feba308d9",
+    "integrity.py": "3cb8399a1295ed396fcd43f2c6f40cf5aa31744c9750a61a3297c21fac13bd91",
     "inventory.py": "88ddefda30802eb7c6c736d9f6213300be9c011b90dd097ca3bd7cf91f69dae3",
-    "manifest.json": "fbdd9cdd283482d8ec205f714b76dbdccb2b5ee32eb6b58941fded3863b8bc6c",
+    "manifest.json": "55abd02c9cb2ef1b62638a56b3df327fa7cbf60ea433adebe850f82f5708e43a",
     "package.json": "8fc692b382474373f6eb10857f2aa713da69118352b92086b348758fb9367a0d",
-    "prepare.py": "96df6a879105901140a6984a11e424eb5061e4829742b551449bd4f86dbf3503",
+    "prepare.py": "bbd7771c49483cd4961d74d3ab9812ebe75b031f9c5d907ed022ce34bec832db",
     "provider-baseline-v6.json": "2872e76479a28e5c9cd4a507be0ec13eb0b3cd7c8ceb0bae2e1c70c89089a38a",
     "provider-observed-v5.json": "cd75dd27709d9bdb3421893fc5ad24b8e7bd339b7a534534fc86ff682c004208",
     "run.mjs": "310784e14db400620dbc3c4655c159224c4a6246c2e1633f753a42618ee03b62",
-    "session.py": "dc245cb900ee59cdb0846c1f5fd6cd0f6d80a7bc693979482ef3c643c7780157",
-    "supply.json": "b084a8e96c7c5b90db6f06852a23a445eb5357240e8d5df2c3a45c4ebf013e4a"
+    "session.py": "24e3c078a0d7a4f66d3457f6a7637d2373f58e88ab735ee2ee7fcfca2452f87f",
+    "supply.json": "820eab7c06916da8d2b597ac9186b23313fb87b6225841458999b44be5bf0294"
   },
   "unresolved": [
     "coordinator independent final source review and operator exact-workflow push approval",
@@ -380,7 +382,9 @@
     "exact source C and workflow W identities pending coordinator commits",
     "Ubuntu InRelease signature verification and independently authenticated signing-key trust anchor not established",
     "PCRE2 observed 10.42-4ubuntu2.1 security applicability unresolved; security successor 10.42-4ubuntu2.2 below seven-day floor; no exception or upgrade approved",
-    "future baseline exact environment/component evidence and archive/member correspondence remain unqualified; digest mechanism does not waive authority"
+    "future baseline exact environment/component evidence and archive/member correspondence remain unqualified; digest mechanism does not waive authority",
+    "xz stream/block filter flags (dictionary size) of the real Node archive unobserved; v7 acquisition refuses any dictionary above 64 MiB or any filter chain other than one LZMA2 before decoding",
+    "hosted image rotates weekly (ubuntu24/20261101.360 replaced 20261026.354; cached Node 24.22.1 became 24.22.2); no pre-run receipt can describe the image that will run; operator ruling on platform-surface qualification pending"
   ],
   "commitBinding": "workflow-only commit W checks out reviewed exact source commit C; both recorded",
   "profile": "landlock-only-v6",

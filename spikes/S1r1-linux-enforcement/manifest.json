@@ -1,6 +1,6 @@
 {
-  "schema": "s1r1-finite-matrix-v6",
-  "status": "phase2-v6-source-preparation-unexecuted-unadmitted",
+  "schema": "s1r1-finite-matrix-v7",
+  "status": "phase2-v7-source-preparation-unexecuted-unadmitted",
   "repetitions": 5,
   "warmups": 2,
   "maxSeconds": 1200,
@@ -284,5 +284,29 @@
   "allowedAcquisitionAdditionalEnvironmentNames": [
     "S1R1_ADMISSION_SHA256"
   ],
-  "processIdentityReadGrant": "only /proc/<owned-victim-pid>/stat for both Landlock inspect placements; no broad /proc grant; identity failure has attempted=false per dimension"
+  "processIdentityReadGrant": {
+    "grant": "landlock.py --ro /proc/<owned-victim-pid>/stat only; no broad /proc grant, no other PID",
+    "inspectCells": {
+      "placements": [
+        "landlock-deny",
+        "landlock-net"
+      ],
+      "samples": 10,
+      "dimensionAttempts": 30,
+      "source": "run.mjs:221 passes identityReadPath; run.mjs:76 refuses unless the id is owned-process-*, the path is exactly /proc/${victimInfo.pid}/stat and the PID is a positive safe integer; run.mjs:81 appends --ro",
+      "identityFailure": "canary.py records identity error/errno and attempted=false per dimension"
+    },
+    "signalCells": {
+      "placements": [
+        "landlock-net",
+        "landlock-scope"
+      ],
+      "samples": 10,
+      "source": "run.mjs:246 builds the Landlock argv directly with --ro /proc/${victimInfo.pid}/stat (pre-existing before v6; the v5 review cites it at its run.mjs:242); it does not pass through the run.mjs:76 identityReadPath guard; its PID comes from the same owned victimInfo",
+      "unchangedSinceV6": true
+    },
+    "controlCells": "control placements receive no Landlock grant (unsandboxed same-operation positives)",
+    "samplesCarryingGrant": 20,
+    "v7Change": "wording only; no source behaviour change"
+  }
 }

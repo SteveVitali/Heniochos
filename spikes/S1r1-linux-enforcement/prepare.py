@@ -17,7 +17,7 @@ def main():
     try:
         if pathlib.Path(sys.argv[1]).resolve()!=ROOT/'admission.json':raise ValueError('admission_path')
         a,admission_digest=integrity.verified_declaration()
-    except (OSError,ValueError,KeyError,TypeError) as error:
+    except (OSError,ValueError,KeyError,TypeError,AttributeError,IndexError) as error:
         save('qualification.json',{'status':'refused','failures':['integrity:'+type(error).__name__]});print(json.dumps({'type':'prerequisite_refusal','reason':'admission_integrity'}));return 97
     now=datetime.datetime.now(datetime.timezone.utc)
     stage=sys.argv[2] if len(sys.argv)>2 else 'bootstrap'
@@ -57,14 +57,14 @@ def main():
             if published.tzinfo is None or (now-published).total_seconds()<7*86400:raise ValueError('component_release_age')
             if component['evidenceReceipt'] not in {r['id'] for r in baseline['evidenceReceipts']}:raise ValueError('component_receipt_missing')
             if target.stat().st_size!=component['bytes'] or digest(target)!=component['sha256']:raise ValueError('component_bytes')
-        except (OSError,ValueError,KeyError,TypeError):failures.append('provider_component_unqualified')
+        except (OSError,ValueError,KeyError,TypeError,AttributeError,IndexError):failures.append('provider_component_unqualified')
     # A new baseline is independently qualified; historical setup/env strings are never rewritten or forced equal.
     if set(a.get('executables',{}))!=required:failures.append('executable_set_not_exact')
     if not required.issubset(a.get('executables',{})):failures.append('executable_closure_missing')
     resolved=None
     if stage=='full':
         try:resolved=integrity.derive_resolution(a,admission_digest)
-        except (OSError,ValueError,KeyError,TypeError):failures.append('restricted_resolution_derivation')
+        except (OSError,ValueError,KeyError,TypeError,AttributeError,IndexError):failures.append('restricted_resolution_derivation')
     records=[]
     for name,record in list(a.get('executables',{}).items())+[(r['name'],r) for r in a.get('libraries',[])]:
         try:
@@ -79,7 +79,7 @@ def main():
             actual=digest(record['path'])
             if actual!=record['sha256']:raise ValueError('digest')
             records.append({'name':name,'path':record['path'],'sha256':actual,'version':record['version']})
-        except (OSError,KeyError,ValueError):failures.append('unqualified:'+name)
+        except (OSError,KeyError,ValueError,TypeError,AttributeError,IndexError):failures.append('unqualified:'+str(name))
     if not a.get('sourceHashes'):failures.append('source_hashes_missing')
     for path,expected in a.get('sourceHashes',{}).items():
         try:
@@ -91,4 +91,12 @@ def main():
     save('qualification.json',{'at':now.isoformat(),'status':'refused' if failures else 'qualified','failures':failures,'records':records})
     print(json.dumps({'type':'prerequisite_refusal' if failures else 'qualified','reasons':failures}))
     return 97 if failures else 0
-if __name__=='__main__':raise SystemExit(main())
+def refuse_malformed(error):
+    # V7: any remaining malformed-structure path becomes a typed refusal (exit 97) and overwrites any earlier qualification record.
+    try:save('qualification.json',{'status':'refused','failures':['malformed_structure:'+type(error).__name__]})
+    except OSError:pass
+    print(json.dumps({'type':'prerequisite_refusal','reason':'malformed_structure'}));return 97
+if __name__=='__main__':
+    try:code=main()
+    except (OSError,ValueError,KeyError,TypeError,AttributeError,IndexError) as error:code=refuse_malformed(error)
+    raise SystemExit(code)

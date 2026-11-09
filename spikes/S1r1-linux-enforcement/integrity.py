@@ -1,46 +1,66 @@
 """Future-runner integrity only. Matching bytes never supplies external execution authority."""
-import copy,hashlib,json,os,pathlib,re
+import copy,hashlib,json,os,pathlib,re,stat
 ROOT=pathlib.Path(__file__).resolve().parent
 GOVERNING_FILES=('.gitignore', 'README.md', 'acquire.py', 'finalize.py', 'inputs/broker-contracts.json', 'inputs/broker.mjs', 'inputs/canary.py', 'inputs/landlock.py', 'inputs/oracle-fixtures-v3.json', 'inputs/oracle-fixtures-v4.json', 'inputs/oracles.mjs', 'inputs/relay.c', 'inputs/srt-worker.mjs', 'inputs/supervise.py', 'inputs/workload.mjs', 'integrity.py', 'inventory.py', 'manifest.json', 'package.json', 'prepare.py', 'provider-baseline-v6.json', 'provider-observed-v5.json', 'run.mjs', 'session.py', 'supply.json')
+HEX64=re.compile('[0-9a-f]{64}')
+def open_regular(path):
+    # V7: every integrity input is opened without following a final symlink, without blocking on a FIFO, and must be a regular file.
+    fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK|getattr(os,'O_CLOEXEC',0))
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):raise ValueError('integrity_input_not_regular')
+        return os.fdopen(fd,'rb')
+    except BaseException:
+        os.close(fd);raise
+def exact_path(path,reason):
+    # No symlink at the path itself and no symlinked parent: the resolved path must equal the fixed path.
+    if path.is_symlink() or path.resolve()!=path:raise ValueError(reason)
+    return path
 def file_digest(path):
     h=hashlib.sha256()
-    with open(path,'rb') as f:
+    with open_regular(path) as f:
         while chunk:=f.read(1048576):h.update(chunk)
     return h.hexdigest()
 def bounded_json(path,limit=1048576):
-    with open(path,'rb') as f:data=f.read(limit+1)
+    with open_regular(path) as f:data=f.read(limit+1)
     if len(data)>limit:raise ValueError('json_size_bound')
     return data
 def verified_declaration():
     expected=os.environ.get('S1R1_ADMISSION_SHA256','')
-    if not re.fullmatch('[0-9a-f]{64}',expected):raise ValueError('admission_digest_missing')
-    path=ROOT/'admission.json'
-    if path.is_symlink():raise ValueError('admission_symlink')
+    if not HEX64.fullmatch(expected):raise ValueError('admission_digest_missing')
+    path=exact_path(ROOT/'admission.json','admission_symlink')
     raw=bounded_json(path)
     if hashlib.sha256(raw).hexdigest()!=expected:raise ValueError('admission_digest_mismatch')
     declaration=json.loads(raw)
-    hashes=declaration.get('sourceHashes',{})
+    if not isinstance(declaration,dict) or not isinstance(declaration.get('sourceHashes'),dict):raise ValueError('declaration_shape')
+    hashes=declaration['sourceHashes']
     if set(hashes)!=set(GOVERNING_FILES):raise ValueError('governing_source_set')
     for relative in GOVERNING_FILES:
         target=ROOT/relative
-        if target.is_symlink() or target.resolve()!=target or not re.fullmatch('[0-9a-f]{64}',hashes[relative]) or file_digest(target)!=hashes[relative]:raise ValueError('governing_source_digest:'+relative)
+        if target.is_symlink() or target.resolve()!=target or not isinstance(hashes[relative],str) or not HEX64.fullmatch(hashes[relative]) or file_digest(target)!=hashes[relative]:raise ValueError('governing_source_digest:'+relative)
     return declaration,expected
 def derive_resolution(declaration,admission_digest):
     # The selected plan has one Node archive and one extracted regular file. No supplied path is trusted.
-    supply=json.loads(bounded_json(ROOT/'supply.json'))
-    artifacts=supply.get('artifacts',[])
-    if len(artifacts)!=1 or artifacts[0].get('id')!='node':raise ValueError('selected_artifact_set')
-    item=artifacts[0];proofs=json.loads(bounded_json(ROOT/'out/acquisition.json'))
-    if len(proofs)!=1:raise ValueError('acquisition_proof_set')
+    supply=json.loads(bounded_json(exact_path(ROOT/'supply.json','supply_path')))
+    artifacts=supply.get('artifacts') if isinstance(supply,dict) else None
+    if not isinstance(artifacts,list) or len(artifacts)!=1 or not isinstance(artifacts[0],dict) or artifacts[0].get('id')!='node':raise ValueError('selected_artifact_set')
+    # V7: the acquisition receipt gets the same exact-path, no-symlink and regular-file checks as the other inputs.
+    receipt=exact_path(ROOT/'out/acquisition.json','acquisition_receipt_path')
+    item=artifacts[0];proofs=json.loads(bounded_json(receipt))
+    if not isinstance(proofs,list) or len(proofs)!=1 or not isinstance(proofs[0],dict):raise ValueError('acquisition_proof_set')
     proof=proofs[0];archive=ROOT/'vendor/archives/0.tar';node=ROOT/'vendor/node/bin/node'
     if archive.is_symlink() or node.is_symlink() or archive.resolve()!=archive or node.resolve()!=node:raise ValueError('acquisition_path')
-    if proof.get('id')!='node' or proof.get('version')!=item['version'] or proof.get('digest')!=item['digest'] or proof.get('archive')!=str(archive) or proof.get('controlFiles')!={} or set(proof.get('files',{}))!={'node/bin/node'}:raise ValueError('acquisition_receipt_shape')
+    files=proof.get('files')
+    if proof.get('id')!='node' or proof.get('version')!=item['version'] or proof.get('digest')!=item['digest'] or proof.get('archive')!=str(archive) or proof.get('controlFiles')!={} or not isinstance(files,dict) or set(files)!={'node/bin/node'}:raise ValueError('acquisition_receipt_shape')
     if archive.stat().st_size!=proof.get('bytes') or not 0<archive.stat().st_size<=item['maxBytes'] or file_digest(archive)!=item['digest']:raise ValueError('acquisition_archive_digest')
     actual=file_digest(node)
-    if actual!=proof['files']['node/bin/node']:raise ValueError('acquisition_member_digest')
-    selected=declaration['executables']['node']
-    if selected.get('artifact')!='node' or selected.get('relativePath')!='node/bin/node' or selected.get('sha256') not in (None,actual):raise ValueError('selected_node_binding')
+    if actual!=files['node/bin/node']:raise ValueError('acquisition_member_digest')
+    executables=declaration.get('executables')
+    selected=executables.get('node') if isinstance(executables,dict) else None
+    if not isinstance(selected,dict) or selected.get('artifact')!='node' or selected.get('relativePath')!='node/bin/node':raise ValueError('selected_node_binding')
+    # V7: the declared bin/node member digest must be bound explicitly; a missing (None) digest refuses instead of accepting any member.
+    if not isinstance(selected.get('sha256'),str) or not HEX64.fullmatch(selected['sha256']):raise ValueError('selected_node_digest_unbound')
+    if selected['sha256']!=actual:raise ValueError('selected_node_binding')
     resolved=copy.deepcopy(declaration);resolved['executables']['node'].update(path=str(node),sha256=actual)
     resolved['runtimeRoot']=str(ROOT/'vendor/node');resolved['isolatedPath']=':'.join([str(ROOT/'vendor/node/bin'),'/usr/bin','/bin'])
-    resolved['integrity']={'admissionSHA256':admission_digest,'sourceCount':len(GOVERNING_FILES),'acquisitionSHA256':file_digest(ROOT/'out/acquisition.json'),'authority':'external exact C/W approval required; integrity alone grants none'}
+    resolved['integrity']={'admissionSHA256':admission_digest,'sourceCount':len(GOVERNING_FILES),'acquisitionSHA256':file_digest(receipt),'authority':'external exact C/W approval required; integrity alone grants none'}
     return resolved

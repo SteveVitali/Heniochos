@@ -252,3 +252,54 @@ See `S1r1_artifacts/phase2-source-revision-v6-2026-11-05.md` for all nine review
 Cost uses conservative decimalGB: USD0.217384448 model, USD0.25 proposed ceiling, USD0.2560023415 inventory-plus-ceiling. No new charge/reservation or duplicated inference row. Ordinary external C/W approval cannot cure technical content/provenance gaps. Finite residual content scope remains request-only, no paid refusal-only recommendation. The current packet/checkpoint are in `docs/planning/work/S1r1/recovery/v6/`.
 
 For later eligible disposition use ONLY `S1r1_artifacts/current-register-proposals-v6.md`; it preserves every v5 contribution as a prefix and appends this preparation result. The historical note must not be passed wholesale to merge because the helper reads all CSV blocks. Recompare current register rows and preserve concurrent additions; no merge, closure, accepted-owner assignment or REQ follows now.
+
+## 7. Current v7 source-review candidate — 2026-11-09T17:23:57Z
+
+**READY_FOR_PHASE2_SOURCE_REVIEW_V7; NOT EXECUTION READY.** This dated addendum supersedes §6 preparation guidance only. Every preceding word and proposal block is preserved byte-exact.
+
+- It corrects the T4 xz decode limit that the independent v6 review found (6 PASS / 3 PARTIAL / 0 FAIL).
+- It applies the review's minor fail-closed hardening.
+- It states the process-identity grant exactly.
+- It analyses weekly hosted-image rotation, the authentication standard and the T5/T6 basis.
+
+Worker: a fresh Devin `subagent_general` context on Claude Opus 5.5 XHigh, verified by the coordinator from the launcher record under the 2026-11-09 Q-52/Q-53 addendum. Nothing was executed, imported, acquired, installed or compiled. Both gates stay false and STOP-PAID is unchanged. The governing source count stays 25, of which 7 files changed.
+
+### F4 — Weekly hosted-image rotation prevents pre-run qualification of the image that will run
+
+**Claim:** On the GitHub-hosted ubuntu-24.04 runner, the image that a job runs is identified only at run time. A source-bound baseline written before the run, as v6 `prepare.py:46–60` requires, cannot be bound to that image.
+**Status:** VERIFIED for the rotation facts; the consequence is a derivation.
+**Evidence class:** official-docs + derivation
+**Evidence:**
+- `gh api -X GET repos/actions/runner-images/releases?per_page=30` (SHA256 `0146ee841ff7f8afb7e5382f20ce1d488f90ab76930666b462794c8b8137771f`) lists `ubuntu24/20261101.360`, published 2026-11-02T13:32:48Z, after the inventory's `20261026.354.1`. Its notes change cached Node.js 24.22.1 to 24.22.2.
+- `git ls-remote` of the `ubuntu24/*` tags shows about weekly releases since 2026-08-10.
+- The runner-images README at `add4380b0d6685806e9192c33c37359ee0aa4023` states weekly updates (line 113), a pre-release while a deployment is in progress (line 105), and a 2–3-day deployment, with each build's image recorded only in its own set-up log (line 198).
+- The toolset selects the cached Node versions by `24.*` (`toolset-2404.json` lines 28–34).
+**Retrieved:** 2026-11-09T17:09:18Z (releases); 2026-11-09T17:09:47Z (README and toolset)
+**Counter-evidence:** The kernel (`7.0.0-1017-azure`) and most apt packages did not change between `20261026.354.1` and `20261101.360.1`, so successive images can be close. Closeness is not identity, and the cached Node did change.
+**Implication for the spec:** Runner evidence must be explicitly conditional on a run-time-recorded image, or come from a non-rotating host. That choice needs an operator ruling; options are in `S1r1_artifacts/phase2-decision-options-v7.md`.
+**Outline delta:** EXTENDS OL-040/OL-121 — an evidence-venue limitation for the Linux live path, with no change to T2/T9 support.
+
+### F5 — The v6 acquisition could not decode the recipe's default xz preset; v7 bounds decoding by the declared dictionary
+
+**Claim:** A fixed 64 MiB liblzma memlimit cannot decode xz `-9`/`-9e` streams, which the pinned Node recipe defaults to. v7 refuses before decoding unless every Block declares one LZMA2 filter with a dictionary of at most 64 MiB, then decodes with 64 MiB + 4 MiB.
+**Status:** VERIFIED for the recipe, format and limit facts. Whether the real archive is compatible is UNVERIFIED, because its filter flags remain unobserved.
+**Evidence class:** inspected-code + official-docs + local-measurement
+**Evidence:**
+- The Node Makefile at `ce7aaf1cee78b8cf0ce17364260535c418d3ed26` (v6 capture SHA256 `8d90c42e…`) sets `XZ_COMPRESSION ?= 9e` at line 1058 and applies it at line 1344.
+- `tukaani-project/xz@49053c0a649f4c8bd2b8d97ce915f401fbc0f3d9`:
+  - `src/xz/xz.1` lines 761–771 and 842–852 give `-9`/`-9e` DictSize 64 MiB and DecMem 65 MiB;
+  - `doc/xz-file-format.txt` §§2.1, 3.1, 4 and 5.3.1 define the framing;
+  - `src/liblzma/lzma/lzma2_decoder.c` lines 271–310 give the dictionary property and memusage.
+- Local measurement: `derive-xz-v7.py` (standard library, synthetic data, in the v7 WIP) shows presets 9 and 9e fail at 67,108,864 and decode at 71,303,168. On this host the minimum is dictionary + 66,168 bytes.
+**Retrieved:** 2026-11-09T17:10:53Z–17:12:15Z
+**Counter-evidence:** None for the limit. The real archive may have been built with a different xz version or block layout; the pre-scan accepts both single-block and multi-block layouts.
+**Implication for the spec:** Decoder resource bounds for adopted archives must follow the declared stream parameters and refuse above a declared maximum, never use a guess that fits only smaller presets.
+**Outline delta:** EXTENDS OL-040 (supply preparation only).
+
+### What v7 leaves open
+
+T1, T3 and T5 need the rotation ruling, T2 the authentication-standard ruling, T4 the Node-only content inspection (`docs/planning/work/S1r1/recovery/v7/additional-content-scope-v7.json`, unapproved, ≤ 33,000,000 bytes, now including the xz framing) plus a parser review, and T6 a disposition, since it rests on judgment. T6's scoped applicability is in decision options §5: only `dbus-daemon` links PCRE2, behind a disabled SELinux path, and checkout's Git commands pass no grep pattern. That is PARTIALLY VERIFIED and is not a safety claim. Rotation also already invalidates the cached-Node 24.22.1 variant (A2 as named).
+
+**Proposed §Q row (the coordinator decides whether and how to present it; not asked here).** How should provider-preinstalled hosted-runner components be qualified under weekly image rotation? A: record and bind at run time (recommended). A2: A plus the cached Node. B: strict pre-qualification (needs new authority). C: no phase-2 run (the Linux leg moves to X4). It is paired with one authentication standard: S1, S2 or S3 (recommended with A). Resolver: operator. Q22-1's condition remains X4's to satisfy under every option.
+
+The cost envelope is unchanged: USD 0.217384448 modelled, USD 0.25 ceiling and USD 0.9939976585 remaining, with no new charge. The packet and checkpoint are in `docs/planning/work/S1r1/recovery/v7/`. For later eligible disposition, use ONLY `S1r1_artifacts/current-register-proposals-v6.md`; no proposal field changes in v7. All 10 findings and 5 obligations keep their dispositions, statuses and owners. No merge, closure, accepted-owner assignment or REQ follows.

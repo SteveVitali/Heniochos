@@ -16,12 +16,80 @@ def load_owner():
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
     if ctypes.CDLL(None,use_errno=True).prctl(36,1,0,0,0):raise Refusal('acquisition_subreaper_unavailable')
     return module
+XZ_MAGIC=b'\xfd7zXZ\x00';XZ_CHECK_BYTES={0:0,1:4,4:8,10:32}
+def xz_integer(buf,i,end):
+    # xz-file-format 1.2: at most nine bytes, minimal encoding, never past the field end.
+    value=0
+    for k in range(9):
+        if i+k>=end:raise Refusal('xz_integer_truncated')
+        byte=buf[i+k];value|=(byte&0x7F)<<(7*k)
+        if not byte&0x80:
+            if k and not byte:raise Refusal('xz_integer_not_minimal')
+            return value,i+k+1
+    raise Refusal('xz_integer_bound')
+def xz_declared_layout(path,transaction):
+    """V7: read fixed xz framing before any decoder exists. One single-stream file, every Block one LZMA2 filter, declared dictionary <= the supply maximum."""
+    supply=transaction.supply;maximum=supply['maxXzDictionaryBytes'];memlimit=supply['xzDecoderMemlimitBytes']
+    # The decoder needs slightly more than the dictionary (xz(1) DecMem); the allowance stays bounded at 8 MiB.
+    if not 0<maximum<memlimit<=maximum+8388608:raise Refusal('xz_memlimit_declaration')
+    with open(path,'rb',buffering=0) as f:
+        size=os.fstat(f.fileno()).st_size
+        def at(offset,count):
+            f.seek(offset);data=f.read(count)
+            if len(data)!=count:raise Refusal('xz_stream_truncated')
+            return data
+        if size<32:raise Refusal('xz_stream_truncated')
+        header=at(0,12);footer=at(size-12,12);flags=header[6:8]
+        if header[:6]!=XZ_MAGIC or flags[0] or flags[1] not in XZ_CHECK_BYTES or int.from_bytes(header[8:12],'little')!=zlib.crc32(flags):raise Refusal('xz_stream_header_not_reviewed')
+        if footer[10:12]!=b'YZ' or footer[8:10]!=flags or int.from_bytes(footer[:4],'little')!=zlib.crc32(footer[4:10]):raise Refusal('xz_stream_footer_not_reviewed')
+        backward=(int.from_bytes(footer[4:8],'little')+1)*4;index_at=size-12-backward
+        if backward>supply['maxXzIndexBytes'] or index_at<12:raise Refusal('xz_index_bound')
+        index=at(index_at,backward);end=backward-4
+        if index[0] or int.from_bytes(index[end:],'little')!=zlib.crc32(index[:end]):raise Refusal('xz_index_not_reviewed')
+        count,i=xz_integer(index,1,end)
+        if not 0<count<=supply['maxXzBlocks']:raise Refusal('xz_block_count_bound')
+        records=[]
+        for _ in range(count):
+            unpadded,i=xz_integer(index,i,end);uncompressed,i=xz_integer(index,i,end);records.append((unpadded,uncompressed))
+        if end-i>3 or any(index[i:end]):raise Refusal('xz_index_padding')
+        if sum(u for _,u in records)>supply['maxDecompressedBytes']:raise Refusal('xz_declared_uncompressed_bound')
+        offset=12;blocks=[]
+        for unpadded,uncompressed in records:
+            transaction.deadline()
+            if offset>=index_at:raise Refusal('xz_block_bound')
+            length=(at(offset,1)[0]+1)*4
+            if length==4 or offset+length>index_at:raise Refusal('xz_block_header_not_reviewed')
+            block=at(offset,length);end=length-4;bflags=block[1]
+            if int.from_bytes(block[end:],'little')!=zlib.crc32(block[:end]):raise Refusal('xz_block_header_crc')
+            # Reserved bits must be zero and the filter count field must say exactly one filter.
+            if bflags&0x3F:raise Refusal('xz_filter_chain_not_reviewed')
+            data=unpadded-length-XZ_CHECK_BYTES[flags[1]];j=2
+            if data<1:raise Refusal('xz_index_record')
+            if bflags&0x40:
+                declared,j=xz_integer(block,j,end)
+                if declared!=data:raise Refusal('xz_block_size_mismatch')
+            if bflags&0x80:
+                declared,j=xz_integer(block,j,end)
+                if declared!=uncompressed:raise Refusal('xz_block_size_mismatch')
+            filter_id,j=xz_integer(block,j,end);properties,j=xz_integer(block,j,end)
+            if filter_id!=0x21 or properties!=1 or j>=end:raise Refusal('xz_filter_not_lzma2')
+            value=block[j];j+=1
+            if value&0xC0 or value>40:raise Refusal('xz_dictionary_encoding')
+            dictionary=0xFFFFFFFF if value==40 else (2|(value&1))<<(value//2+11)
+            if dictionary>maximum:raise Refusal('xz_dictionary_above_declared_maximum')
+            if any(block[j:end]):raise Refusal('xz_block_header_padding')
+            blocks.append({'offset':offset,'headerBytes':length,'unpaddedBytes':unpadded,'uncompressedBytes':uncompressed,'dictionaryByte':value,'dictionaryBytes':dictionary,'sizeFieldsPresent':bflags>>6})
+            offset+=(unpadded+3)&~3
+        if offset!=index_at:raise Refusal('xz_single_stream_layout')
+    return {'streamBytes':size,'check':flags[1],'indexBytes':backward,'blocks':blocks,'maxDictionaryBytes':maximum,'decoderMemlimitBytes':memlimit}
 class RawTarStream:
     """Never invoke a high-level tar parser; produce at most the caller's bounded request."""
     def __init__(self,path,compression,transaction):
+        if compression=='xz':transaction.xz.append(xz_declared_layout(path,transaction))
         self.file=open(path,'rb',buffering=0);self.transaction=transaction;self.pending=b'';self.finished=False
         self.kind=compression
-        if compression=='xz':self.decoder=lzma.LZMADecompressor(format=lzma.FORMAT_XZ,memlimit=67108864)
+        # V7: the decoder limit is the declared dictionary maximum plus a bounded allowance, never the v6 fixed 64 MiB.
+        if compression=='xz':self.decoder=lzma.LZMADecompressor(format=lzma.FORMAT_XZ,memlimit=transaction.supply['xzDecoderMemlimitBytes'])
         elif compression=='gzip':self.decoder=zlib.decompressobj(wbits=31)
         elif compression=='raw':self.decoder=None
         else:raise Refusal('compression_not_reviewed')
@@ -64,7 +132,7 @@ def field_text(field):
 
 class Transaction:
     def __init__(self,supply,vendor):
-        self.supply=supply;self.vendor=vendor;self.expanded=0;self.staged=0;self.members=0;self.decompressed=0;self.declared=0;self.started=time.monotonic();self.processes=[]
+        self.supply=supply;self.vendor=vendor;self.expanded=0;self.staged=0;self.members=0;self.decompressed=0;self.declared=0;self.started=time.monotonic();self.processes=[];self.xz=[]
     def deadline(self):
         if time.monotonic()-self.started>180:raise Refusal('acquisition_deadline')
     def unpack(self,archive_path,compression,dest,prefix='',selected=None):
@@ -150,7 +218,9 @@ def main():
     spec=importlib.util.spec_from_file_location('s1r1_integrity',ROOT/'integrity.py');integrity=importlib.util.module_from_spec(spec);spec.loader.exec_module(integrity)
     admission,_=integrity.verified_declaration()
     if pathlib.Path(sys.argv[1]).resolve()!=ROOT/'admission.json':raise Refusal('admission_path')
-    supply=json.load(open(ROOT/'supply.json'))
+    # V7: same no-follow regular-file bounded read as every other integrity input.
+    supply=json.loads(integrity.bounded_json(ROOT/'supply.json'))
+    if not isinstance(supply,dict) or not isinstance(admission,dict):raise Refusal('declaration_shape')
     if sys.platform!='linux' or not supply['authorized'] or not admission['authorized']:raise Refusal('acquisition_not_authorized')
     if admission.get('unresolved'):raise Refusal('qualification_review_incomplete')
     if not (sys.flags.isolated and sys.flags.no_site and sys.flags.dont_write_bytecode):raise Refusal('python_startup_isolation')
@@ -200,10 +270,11 @@ def main():
             records.append({'id':item['id'],'version':item['version'],'at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'bytes':count,'digest':digest.hexdigest(),'archive':str(target),'files':files,'controlFiles':control_files})
             save('acquisition.json',records)
     finally:
-        save('acquisition-bounds.json',{'downloadBytes':total,'reservedExtractedBytes':transaction.expanded,'cumulativeDebTarBytes':transaction.staged,'decompressedBytesIncludingSkippedHeadersAndPadding':transaction.decompressed,'declaredPayloadBytesIncludingSkipped':transaction.declared,'archiveMembers':transaction.members,'completeArtifacts':len(records),'plannedArtifacts':len(supply['artifacts']),'noMaintainerScriptsExecuted':True})
+        save('acquisition-bounds.json',{'downloadBytes':total,'reservedExtractedBytes':transaction.expanded,'cumulativeDebTarBytes':transaction.staged,'decompressedBytesIncludingSkippedHeadersAndPadding':transaction.decompressed,'declaredPayloadBytesIncludingSkipped':transaction.declared,'archiveMembers':transaction.members,'completeArtifacts':len(records),'plannedArtifacts':len(supply['artifacts']),'noMaintainerScriptsExecuted':True,'xzDeclaredLayouts':transaction.xz})
 if __name__=='__main__':
+    # V7: malformed declarations or receipts (TypeError/AttributeError/IndexError) are typed refusals, never exit 1.
     try:main()
-    except (OSError,ValueError,KeyError,RuntimeError,lzma.LZMAError,zlib.error,subprocess.SubprocessError) as error:
+    except (OSError,ValueError,KeyError,TypeError,AttributeError,IndexError,RuntimeError,lzma.LZMAError,zlib.error,subprocess.SubprocessError) as error:
         row={'type':'prerequisite_refusal','reason':str(error) if isinstance(error,Refusal) else type(error).__name__}
         if OUT.is_dir():save('acquisition-refusal.json',row)
         print(json.dumps(row));raise SystemExit(97)
