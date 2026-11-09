@@ -74,3 +74,5 @@ node docs/planning/tools/coordinator/{rows,order,csvcheck,landcheck,merge,regche
   - Peers use the coordinator-mediated two-phase protocol: the worker returns PEER-READY, and the coordinator launches the peer and resumes the worker with the saved paths.
   - The S1r1 network rule is met only through shell curl GET, gh api GET, git ls-remote or npm view, never the model-mediated web tools.
   - The earlier Astra/Codex clauses are historical for this session.
+
+- **Operator-requested pause (2026-11-09; recorded 2026-11-09T23:50:29Z).** The program is PAUSED, with S1r1 finalization after its internal peer. Resume only on the operator's instruction. Read `docs/planning/reviews/2026-11-09_pause_handoff.md` first and use `docs/planning/reviews/2026-11-09_resume_prompt.txt` for a fresh Devin or Claude Code session. The model and effort are as the operator states at resume (default Claude Opus 5.5 High), verified from that tool's runtime record. All three remote spike branches are consumed and are never pushed or re-created.

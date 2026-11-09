@@ -1,0 +1,53 @@
+Resume the Heniochos specification program as coordinator in /Users/stevenvitali/Heniochos on program/wave-1 (private PR #1; never push to main and never merge). This message is my explicit instruction to resume, and it lifts the 2026-11-09 pause.
+
+MODEL: use the model and effort I state in this message. If I state none, use Claude Opus 5.5 at High.
+- First verify your own model from your tool's runtime record:
+  - Devin: ~/.local/share/devin/cli/sessions.db opened read-only (mode=ro), generation_model on your assistant nodes;
+  - Claude Code: the transcript under ~/.claude/projects/-Users-stevenvitali-Heniochos/, message.model and effort.
+- If it differs from what I asked for, stop and ask me.
+- Launch program contexts only on that same verified model:
+  - Devin: subagent_general only, verified on every assistant node via subagent_heads → chain_node_id → parent_node_id;
+  - Claude Code: general-purpose subagents with an explicit model and effort, verified from subagents/agent-<id>.jsonl.
+- Record the model in DECISIONS as a dated Q-52/Q-53 resume addendum (paraphrased per Q-16) before any dispatch.
+- Use hold-then-START launches: each context first replies WAITING_FOR_VERIFIED_START, you verify it, then you send START.
+- At most 2 live unit workers or reviewers at once. Read-only contexts get explicit no-write, no-secrets and no-execution instructions.
+- Subagents cannot nest, so use the two-phase peer protocol: the worker returns PEER-READY, you launch the peer, save it byte-exact, and resume the worker, or start a fresh one.
+- Network for S1r1 work goes only through shell curl GET, gh api GET, git ls-remote or npm view, never model-mediated web tools.
+- Do not send me messages while you are blocked on a foreground subagent. An interruption cancels it, and a cancelled Devin subagent cannot be resumed.
+
+READ FIRST, IN FULL:
+1. docs/planning/reviews/2026-11-09_pause_handoff.md. Verify its SHA256 against the value in the pause commit's ledger change-log line.
+2. AGENTS.md, docs/planning/RESUME.md, docs/research/CONVENTIONS.md, and docs/1_meta_plan.md §§5, 7.3, 8 and 9.
+3. docs/research-ledger.md: CURRENT STATE, the unit tables, §Q and every change-log line since 2026-11-09T16:29:54Z.
+4. docs/planning/DECISIONS.md: Q-16–Q-55, all Q-44 addenda and all Q-52/Q-53 addenda.
+5. The S1r1 records:
+   - docs/planning/reviews/2026-11-09_S1r1_phase2_r2_run.md;
+   - the finalization prompt docs/planning/work/_coordinator/S1r1-finalization-prompt-2026-11-09.md;
+   - the peer report docs/planning/work/_coordinator/S1r1-final-peer-verbatim-2026-11-09.md (SHA256 0c445103c9a87a3d5bfbc4eea7eb334d98052465e11a0dc319744b0e167fd2d0).
+
+REVALIDATE BEFORE WRITING. Expected state:
+- HEAD equals live origin/program/wave-1 at the commit named "Pause S1r1 at finalization peer return", with a clean tree.
+- 90 units: 82 done, 7 open (X4 and O1–O6), 1 in progress (S1r1).
+- projectStatus PAUSED, pauseRequested true, lastCompleted X5, nextUnit X4. 55 Q rows; Q-23 pending.
+- Registers: sources 1427, findings 3449, obligations 871, resource-log 346, dispatch 107.
+- STOP-PAID SHA256 bb0adeb670f7de36f03c5bf756d9ebd284e129976082086569e744a1902cc0ce.
+- S1r1 remaining allocation USD 0.9818483196; reserve 58.9921, above the 40 floor.
+- Remote spike branches are all consumed and must never be pushed again: codex/spike-s1r1-inventory at eefb7dfb, codex/spike-s1r1-linux at 7810ef45, codex/spike-s1r1-linux-r2 at 1ace9579.
+- The draft archive docs/planning/work/_coordinator/S1r1-finalization-draft-20261109/ matches its MANIFEST.sha256.
+- The run zips in docs/research/S1r1_artifacts/runs/ hash to 7aa7498e… (run 42695590201) and bc1fb1cb… (run 42716521294).
+
+Run plan.mjs check and ready, the build-memory --planning check (never through a pipe that hides its exit code), regcheck and budget-status. Confirm private term count ≥50 and the four .env key names, by name and count only. Confirm no prior writer is live. Report the differences you find. Then lift the pause in one stamped coordinator write.
+
+THEN, IN ORDER (pause handoff "Remaining work"):
+(1) Dispatch a fresh verified S1r1 finalization worker on the existing REQ-SEC-900–999 block. Bind it to the original finalization prompt plus the peer report, and have it apply every peer correction (items 3, 4, 6, 8.1–8.7, 9 and 10), then freeze. These coordinator decisions are already taken:
+    - accept FND-S1-012 and OBS-S1-001, and the re-routing of OBS-S4-003 and OBS-S1-001 to X4;
+    - the raw run evidence stays committed under docs/research/S1r1_artifacts/runs/.
+(2) A fresh independent acceptance review: at least 3 claims or 20% of findings, raw JSON reread.
+(3) Before closing S1r1, ask me ONE focused question, because the core Landlock filesystem and TCP denial cells were not scorable (Node failed reading /etc/ssl/openssl.cnf):
+    - (a) close S1r1 on the current evidence and hand the gap and the Q22-1 condition to X4; or
+    - (b) authorize preparing a corrected third run on a new branch, through the same review → exact commits → approval path, at about USD 0.22.
+    Give the evidence and your recommendation.
+(4) Merge current-register-proposals-final.md exactly once (csvcheck, landcheck, then merge.mjs --apply), and close S1r1 sequentially, naming other done units by subject. A genuine acceptance FAIL means a repair unit.
+(5) Then X4 (re-present Q-50, and Q-51 if needed; carry the Q-54 macOS duty and the Q22-1 condition), then O1 → O6 (Q-23 at O5). No decomposition or implementation.
+
+STANDING LIMITS: no paid execution, acquisition, installs, accounts, Docker repair or prune, publication, main push or merge, retry, or branch re-creation without my explicit authority. One coordinator writes shared state. Workers write only their own paths and never commit or push. Use actual date -u stamps, and keep accepted history append-only. Write one-line change-log entries with no labels that look like unit ids. Never hand-edit generated files. No proprietary prior-project references. Use repeated -m commit arguments (bash 3.2). Run the staged confidentiality sweep and the secrets sweep before every commit; push only to program/wave-1. Do not stop at a checkpoint once resumed; pause only when I ask or at a real pending gate.

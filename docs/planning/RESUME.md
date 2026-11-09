@@ -16,6 +16,8 @@ This runbook is for the research, design, synthesis and ratification program in 
 
 **Devin resume (2026-11-09; 2026-11-09T16:29:54Z).** The pause is lifted in a fresh Devin session. By explicit operator exception for this session, the coordinator and every fresh context run on Claude Opus 5.5 XHigh, verified node by node in the Devin launcher record (AGENTS.md, Devin launcher). This amends the Astra and Codex launcher wording above and below for this session only. The next step is the independent read-only v6 source review of the Linux completion; phase 2 still needs technical admission, exact-commit review and separate approval.
 
+**Latest operator-requested pause (2026-11-09; 2026-11-09T23:50:29Z).** The program is PAUSED. S1r1's second runner run is valid; its finalization draft has had a peer review (6/4/0) and awaits corrections, freeze, acceptance review and one focused close-or-third-run question. Read `reviews/2026-11-09_pause_handoff.md` and use `reviews/2026-11-09_resume_prompt.txt`.
+
 ## Orient (every session)
 
 1. Read `AGENTS.md`, `docs/1_meta_plan.md`, `docs/research/CONVENTIONS.md`, `docs/research-ledger.md` (CURRENT STATE, §Q, change log) and `docs/planning/DECISIONS.md`. Do not load the whole `units.json` or every note into a worker.

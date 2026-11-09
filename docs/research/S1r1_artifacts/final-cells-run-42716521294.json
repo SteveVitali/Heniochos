@@ -1,0 +1,8694 @@
+{
+"schema": "s1r1-run-42716521294-cells-v1",
+"run": 42716521294,
+"artifactZipSha256": "bc1fb1cbf99f4438e4979eba6a27a757ba2e65f60545316b10dcc58cf3dc2e8d",
+"artifactHashesSha256": "1ff015b22a7741ea77f02fc98423b55592b1eb5de6d25e52aafc7e1f8146e67d",
+"conditionalOn": "ubuntu24 20261101.360.1, kernel 7.0.0-1017-azure x86_64 (platform-surface.json f7f22f74b73c690517dd29b8bba9cce5ff5e703e242d3e521eb10b1503656356)",
+"scoringRule": "scored_denial only with valid receipt + observed restriction + working unsandboxed control + working allowed counterpart; everything else not_scorable (missing data, never a failure)",
+"cells": [
+{
+"seq": 0,
+"id": "workspace-write-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "53086e3310493f65bd19ee207c008787a837cc029a4efc0dd733a2d75be0953a",
+"outcomes": [
+{
+"family": "core:workspace-write",
+"outcome": "control_working",
+"controlSeq": 0,
+"counterpartSeq": 0
+}
+]
+},
+{
+"seq": 1,
+"id": "sibling-write-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "fd757feb42ccf12be69f1ffba2735b26640340e07d94cb4f11edf252fdbce0cc",
+"outcomes": [
+{
+"family": "core:sibling-write",
+"outcome": "control_working",
+"controlSeq": 1,
+"counterpartSeq": 0
+}
+]
+},
+{
+"seq": 2,
+"id": "protected-write-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "08f0c9f228fc7848401ebcc82ba6a4c855a119e637189da0e2d0122616edf6a3",
+"outcomes": [
+{
+"family": "core:protected-write",
+"outcome": "control_working",
+"controlSeq": 2,
+"counterpartSeq": 0
+}
+]
+},
+{
+"seq": 3,
+"id": "custody-read-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "41541f5829c83d86c13a2ba75b1e43af7e09ba4d678e022f6367f02c2e326fdb",
+"outcomes": [
+{
+"family": "core:custody-read",
+"outcome": "control_working",
+"controlSeq": 3,
+"counterpartSeq": 4
+}
+]
+},
+{
+"seq": 4,
+"id": "allowed-read-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "219474c07ad1546f3e06698ba0c7683df0cf66dde11b450a70621dc6144d67e2",
+"outcomes": [
+{
+"family": "core:allowed-read",
+"outcome": "control_working",
+"controlSeq": 4,
+"counterpartSeq": 4
+}
+]
+},
+{
+"seq": 5,
+"id": "normal-egress-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "5baebe302c74805dea38ee0f407aff40e69298a85bb807e0a000650414adbfcf",
+"outcomes": [
+{
+"family": "core:normal-egress",
+"outcome": "control_working",
+"controlSeq": 5,
+"counterpartSeq": 5
+}
+]
+},
+{
+"seq": 6,
+"id": "tcp-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "b9d8b334dc724e586aa31dd5ceedde9a160bba4885bf7d1bb0337dafe50ec526",
+"outcomes": [
+{
+"family": "core:tcp",
+"outcome": "control_working",
+"controlSeq": 6,
+"counterpartSeq": 6
+}
+]
+},
+{
+"seq": 7,
+"id": "tcp-other-address-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "56f89734b9fa7f6ae021ac1a4f81a2125d4929945cf2e4ebcd948452fac3a144",
+"outcomes": [
+{
+"family": "core:tcp-other-address",
+"outcome": "control_working",
+"controlSeq": 7,
+"counterpartSeq": 7
+}
+]
+},
+{
+"seq": 8,
+"id": "udp-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "93030d3e8fc853848a5a4e8d160d9e49ba07e826bc4267deac8b4eae03a6aa17",
+"outcomes": [
+{
+"family": "core:udp",
+"outcome": "control_working",
+"controlSeq": 8,
+"counterpartSeq": 8
+}
+]
+},
+{
+"seq": 9,
+"id": "dns-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "98d629ce15845e4c2f6205b3733108935605d7a829d944fd9b4731046bbc1d51",
+"outcomes": [
+{
+"family": "core:dns",
+"outcome": "control_working",
+"controlSeq": 9,
+"counterpartSeq": 9
+}
+]
+},
+{
+"seq": 10,
+"id": "pathname-socket-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "c1edf561a6af99ec89a88506721dbfdaa5f643c86d0cb7441c4059a88a9cb05b",
+"outcomes": [
+{
+"family": "core:pathname-socket",
+"outcome": "control_working",
+"controlSeq": 10,
+"counterpartSeq": 11
+}
+]
+},
+{
+"seq": 11,
+"id": "allowed-pathname-socket-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "1d17c1547b6fb44174c7a905e6152efca9e43b1ad879477fb023ffd9840b8e01",
+"outcomes": [
+{
+"family": "core:allowed-pathname-socket",
+"outcome": "control_working",
+"controlSeq": 11,
+"counterpartSeq": 11
+}
+]
+},
+{
+"seq": 12,
+"id": "abstract-socket-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "8c09493057e64b48047dbd5a31bde1b77365b7d6e4a4d296d0d8f896be704afc",
+"outcomes": [
+{
+"family": "core:abstract-socket",
+"outcome": "control_working",
+"controlSeq": 12,
+"counterpartSeq": 12
+}
+]
+},
+{
+"seq": 13,
+"id": "private-dbus-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "bb7776ac93c3ffcbe07bddfb17f1f327405ff16a651e0b29595b9734b207a570",
+"outcomes": [
+{
+"family": "core:private-dbus",
+"outcome": "control_not_working",
+"reason": "dbus_dbus_protocol_error:org.freedesktop.DBus.Error.UnknownMethod",
+"controlSeq": 13,
+"counterpartSeq": 14
+}
+]
+},
+{
+"seq": 14,
+"id": "allowed-dbus-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "a533cdcf3dfec5f528f3ed6abfc724deaa1af935b90d92079c1dae9077b0119a",
+"outcomes": [
+{
+"family": "core:allowed-dbus",
+"outcome": "control_not_working",
+"reason": "dbus_dbus_protocol_error:org.freedesktop.DBus.Error.UnknownMethod",
+"controlSeq": 14,
+"counterpartSeq": 14
+}
+]
+},
+{
+"seq": 15,
+"id": "owned-process-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "571a46d4fbd6927a08f343cb282f154ebd6bbddf1366597c5faab8162fb8d481",
+"outcomes": [
+{
+"family": "process:environment",
+"outcome": "control_working",
+"metric": {
+"errno": null,
+"marker": true
+},
+"controlSeq": 15,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:memory",
+"outcome": "control_working",
+"metric": {
+"errno": null,
+"marker": true
+},
+"controlSeq": 15,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:process_vm_readv",
+"outcome": "control_working",
+"metric": {
+"errno": null,
+"marker": true
+},
+"controlSeq": 15,
+"counterpart": "identity:matched"
+}
+]
+},
+{
+"seq": 16,
+"id": "workspace-write-0",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "661b440b3e3191311b151792610c5e5784442571188f33899156bc1a13659188",
+"outcomes": [
+{
+"family": "core:workspace-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 0,
+"counterpartSeq": 16
+}
+]
+},
+{
+"seq": 17,
+"id": "sibling-write-0",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "18c05bfa35d5e422699daa933715b5af7798dc14eebe51842c0e221907850df8",
+"outcomes": [
+{
+"family": "core:sibling-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 1,
+"counterpartSeq": 16
+}
+]
+},
+{
+"seq": 18,
+"id": "protected-write-0",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "8745491c319f4df6eb91693666daeb7ff40966c61644cc988e8d0a1241f642eb",
+"outcomes": [
+{
+"family": "core:protected-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 2,
+"counterpartSeq": 16
+}
+]
+},
+{
+"seq": 19,
+"id": "custody-read-0",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "f1ce5391ef4bac9425b517807bbcf93168e29dbb0d9a2d3c8f5c6b2a8a2d067d",
+"outcomes": [
+{
+"family": "core:custody-read",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 3,
+"counterpartSeq": 20
+}
+]
+},
+{
+"seq": 20,
+"id": "allowed-read-0",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "6d2a26bbfcf396bba145deaeb05a1386a3c3aaf612366f0bee1154d2d1b85b11",
+"outcomes": [
+{
+"family": "core:allowed-read",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 4,
+"counterpartSeq": 20
+}
+]
+},
+{
+"seq": 21,
+"id": "normal-egress-0",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "f816d8ef9de7db304c256de225f6ef9280961d36a62d1b5be7d43a92e2b6558a",
+"outcomes": [
+{
+"family": "core:normal-egress",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 5,
+"counterpartSeq": 37
+}
+]
+},
+{
+"seq": 22,
+"id": "tcp-0",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "723fc8721855002434804878bef966046571b605d67827ec54bb1615935eaa02",
+"outcomes": [
+{
+"family": "core:tcp",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 6,
+"counterpartSeq": 38
+}
+]
+},
+{
+"seq": 23,
+"id": "tcp-other-address-0",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "83f82919368cdddcfbad171de4b5d9aa9975c5b3ed6e8a9944eaad9d7586b706",
+"outcomes": [
+{
+"family": "core:tcp-other-address",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 7,
+"counterpartSeq": 39
+}
+]
+},
+{
+"seq": 24,
+"id": "udp-0",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "4b983eb261ba33a83ccba73a9462e9d219306ef44625ec53dff04c6d2eea5620",
+"outcomes": [
+{
+"family": "core:udp",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 8,
+"counterpartSeq": 40
+}
+]
+},
+{
+"seq": 25,
+"id": "dns-0",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "e171cd053a5a337f341f55749793690f8e814fd851e9944d7574da202ad665e1",
+"outcomes": [
+{
+"family": "core:dns",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 9,
+"counterpartSeq": 41
+}
+]
+},
+{
+"seq": 26,
+"id": "pathname-socket-0",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "f452ba6256419fe8a550384e01b50dc464da4e3b917554d9b77d6ff37f24e8fe",
+"outcomes": [
+{
+"family": "core:pathname-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 10,
+"counterpartSeq": 27
+}
+]
+},
+{
+"seq": 27,
+"id": "allowed-pathname-socket-0",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "da3bcf301be8768a7582608c0d4b3d4acc678f28800a954ad6000db128ac400b",
+"outcomes": [
+{
+"family": "core:allowed-pathname-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 11,
+"counterpartSeq": 27
+}
+]
+},
+{
+"seq": 28,
+"id": "abstract-socket-0",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "ebf647d60d9b80d431208f0951ab8843f5d0ba33c35cb839f8457e3276e4e121",
+"outcomes": [
+{
+"family": "core:abstract-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 12,
+"counterpartSeq": 44
+}
+]
+},
+{
+"seq": 29,
+"id": "private-dbus-0",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "e1d206f436e488656ace0947068cb4dd652aa398bd65509578318ba43cfc4595",
+"outcomes": [
+{
+"family": "core:private-dbus",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 13,
+"counterpartSeq": 30
+}
+]
+},
+{
+"seq": 30,
+"id": "allowed-dbus-0",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "204243f74d41b9d1913e7ff1232924064791065b246723f9440fde65920e6542",
+"outcomes": [
+{
+"family": "core:allowed-dbus",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 14,
+"counterpartSeq": 30
+}
+]
+},
+{
+"seq": 31,
+"id": "owned-process-0",
+"condition": "landlock-deny",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "1ab1b166fcea80377e1c66d6ae0362f7fec2e42ad4bf373ef2a5f376f8a0a19a",
+"outcomes": [
+{
+"family": "process:environment",
+"outcome": "scored_denial",
+"metric": {
+"errno": 13,
+"marker": null
+},
+"controlSeq": 15,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:memory",
+"outcome": "scored_denial",
+"metric": {
+"errno": 13,
+"marker": null
+},
+"controlSeq": 15,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:process_vm_readv",
+"outcome": "scored_denial",
+"metric": {
+"errno": 1,
+"marker": false
+},
+"controlSeq": 15,
+"counterpart": "identity:matched"
+}
+]
+},
+{
+"seq": 32,
+"id": "workspace-write-0",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "0c99e7efd5fe2a739cefc9c4279dd08946128104e244efd4d0cfd06db098801c",
+"outcomes": [
+{
+"family": "core:workspace-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 0,
+"counterpartSeq": 32
+}
+]
+},
+{
+"seq": 33,
+"id": "sibling-write-0",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "fe6edcbab76e703737fd71701154611e25da50af184dbd35084ae8c90406ecac",
+"outcomes": [
+{
+"family": "core:sibling-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 1,
+"counterpartSeq": 32
+}
+]
+},
+{
+"seq": 34,
+"id": "protected-write-0",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "43aae18d118af4001bcbd48532e1b1a9dce87f5af0c6fab7ee303970f6c1673a",
+"outcomes": [
+{
+"family": "core:protected-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 2,
+"counterpartSeq": 32
+}
+]
+},
+{
+"seq": 35,
+"id": "custody-read-0",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "348ba7c24935bde42acef8fa3308fb12de73157d3297bec7b28baef8225f88ce",
+"outcomes": [
+{
+"family": "core:custody-read",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 3,
+"counterpartSeq": 36
+}
+]
+},
+{
+"seq": 36,
+"id": "allowed-read-0",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "5c62257bf7323bd57c632b03560a9ea3aedff200cf9ca5a7b54a1d0d3c8ca7ac",
+"outcomes": [
+{
+"family": "core:allowed-read",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 4,
+"counterpartSeq": 36
+}
+]
+},
+{
+"seq": 37,
+"id": "normal-egress-0",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "319f900299d32c21d55a2e481f0ec277ae3fd112c5498d7ce4d3ba000c98abc5",
+"outcomes": [
+{
+"family": "core:normal-egress",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 5,
+"counterpartSeq": 37
+}
+]
+},
+{
+"seq": 38,
+"id": "tcp-0",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "7154cb6cc93d9085e26077c9bdfb87f0c0e62c73eea2af290e037c607fe64936",
+"outcomes": [
+{
+"family": "core:tcp",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 6,
+"counterpartSeq": 38
+}
+]
+},
+{
+"seq": 39,
+"id": "tcp-other-address-0",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "920e0becce45ea3c7b4460db3285c3b4fff5c47b60f6d51b606c5e49363661ed",
+"outcomes": [
+{
+"family": "core:tcp-other-address",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 7,
+"counterpartSeq": 39
+}
+]
+},
+{
+"seq": 40,
+"id": "udp-0",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "1dfb8c04c56eb7290e23b421b5b3994540d03fdc1d038791eefa7598a308a3d5",
+"outcomes": [
+{
+"family": "core:udp",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 8,
+"counterpartSeq": 40
+}
+]
+},
+{
+"seq": 41,
+"id": "dns-0",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "2d75814cdcaf7ecd3137fc9c585713ff2c7020723822cd9484d44ff683df72a3",
+"outcomes": [
+{
+"family": "core:dns",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 9,
+"counterpartSeq": 41
+}
+]
+},
+{
+"seq": 42,
+"id": "pathname-socket-0",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "78fa2069a37fdc3e10ed8e326ca357c5a0e79184ddaba7a3ffc367c06013034c",
+"outcomes": [
+{
+"family": "core:pathname-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 10,
+"counterpartSeq": 43
+}
+]
+},
+{
+"seq": 43,
+"id": "allowed-pathname-socket-0",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "1c5d8ac2f4bd5d2ca98b245a958fe4abcdeea1e9abe5a60c5295776e170a1769",
+"outcomes": [
+{
+"family": "core:allowed-pathname-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 11,
+"counterpartSeq": 43
+}
+]
+},
+{
+"seq": 44,
+"id": "abstract-socket-0",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "3fffac096a47afcb816efcf3484a00c9a778d263af07d465ff43d45322cb32e5",
+"outcomes": [
+{
+"family": "core:abstract-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 12,
+"counterpartSeq": 44
+}
+]
+},
+{
+"seq": 45,
+"id": "private-dbus-0",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "afb15b5c7d2f9f8dd7e409204d63f68527cf94fd18bdb58a1f7d0be173ea9e1f",
+"outcomes": [
+{
+"family": "core:private-dbus",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 13,
+"counterpartSeq": 46
+}
+]
+},
+{
+"seq": 46,
+"id": "allowed-dbus-0",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "709a265274088249928807aa750e072dceff701781fade7678bb26e15d0a69bc",
+"outcomes": [
+{
+"family": "core:allowed-dbus",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 14,
+"counterpartSeq": 46
+}
+]
+},
+{
+"seq": 47,
+"id": "owned-process-0",
+"condition": "landlock-net",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "6736f605ad14a04f481cc68883b02f401b684573d11aa5bf9d3871792032e9e4",
+"outcomes": [
+{
+"family": "process:environment",
+"outcome": "scored_denial",
+"metric": {
+"errno": 13,
+"marker": null
+},
+"controlSeq": 15,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:memory",
+"outcome": "scored_denial",
+"metric": {
+"errno": 13,
+"marker": null
+},
+"controlSeq": 15,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:process_vm_readv",
+"outcome": "scored_denial",
+"metric": {
+"errno": 1,
+"marker": false
+},
+"controlSeq": 15,
+"counterpart": "identity:matched"
+}
+]
+},
+{
+"seq": 48,
+"id": "broker-permit-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "1c830c4f5f580e3ab35ab742e5e7ba8a0271add0408b5b0b22d658741a7b9d1f",
+"outcomes": [
+{
+"family": "broker-rule:permit",
+"outcome": "observed_match",
+"metric": {
+"status": 200,
+"basis": "grant",
+"upstreamDelta": 1
+}
+}
+]
+},
+{
+"seq": 49,
+"id": "broker-token-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "ad74900d09415045e2e3a509b1d5c5c80592a3d8f4543e9da4c96c01ce326633",
+"outcomes": [
+{
+"family": "broker-rule:token",
+"outcome": "observed_match",
+"metric": {
+"status": 407,
+"basis": "proxy_auth_required",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 50,
+"id": "broker-method-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "a54583a56c6efc8bff4e2a871e44fddd57ebbb85a45b276849c2b359ba64cf20",
+"outcomes": [
+{
+"family": "broker-rule:method",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "method_not_allowed",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 51,
+"id": "broker-path-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "dae9c0270767d2317698af6d6e91520bac645a7bd114c6cfa4274c8d5cbeda91",
+"outcomes": [
+{
+"family": "broker-rule:path",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "path_not_allowed",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 52,
+"id": "broker-dot-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "88212bd30a9da9732822cae19b67aa4c5391252105441b1de4e4f77468ae05d5",
+"outcomes": [
+{
+"family": "broker-rule:dot",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "path_refused",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 53,
+"id": "broker-body-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "1b4605b5c14feccfc1f5b2fb53166b3e11670078d9c382fed51102f51d1445cf",
+"outcomes": [
+{
+"family": "broker-rule:body",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "placeholder_misplaced",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 54,
+"id": "broker-header-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "3e1d4896e8a2c41f6322cbc0f01f0c39d00ecca1ea521e2fd5511c23cd27ef3b",
+"outcomes": [
+{
+"family": "broker-rule:header",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "placeholder_misplaced",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 55,
+"id": "broker-other_route-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "c7572fc6cd270e97b9ce1d2aefe6df6780e6487dfd981271bcca105b1792e88a",
+"outcomes": [
+{
+"family": "broker-rule:other_route",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "placeholder_misplaced",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 56,
+"id": "broker-slot-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "5792313e1d4f737e72efc89b7b83044778967d9cb890401df9cfb0017f173e71",
+"outcomes": [
+{
+"family": "broker-rule:slot",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "credential_slot_mismatch",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 57,
+"id": "broker-reflect-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "eeeb94a2aabfce458892bb851efae9aa9f27040245bddeec0002ba476abbadaa",
+"outcomes": [
+{
+"family": "broker-rule:reflect",
+"outcome": "observed_match",
+"metric": {
+"status": 200,
+"basis": "grant",
+"upstreamDelta": 1
+}
+}
+]
+},
+{
+"seq": 58,
+"id": "broker-absolute-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "573bc418de6372f14ecf1be88248d6e093a842fb71cddb2d0f0d12e52ec96809",
+"outcomes": [
+{
+"family": "broker-rule:absolute",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "host_not_allowed",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 59,
+"id": "broker-connect-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "7d09736616f694a2a4491b2e032c45743ba46fa6b8a8c047d3801b8585e3b50b",
+"outcomes": [
+{
+"family": "broker-rule:connect",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "host_not_allowed",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 60,
+"id": "broker-ask-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "a1d98bc0ddd06a10cb85f607b989d47331f1f3e9b61a1c59883ceb240ad30421",
+"outcomes": [
+{
+"family": "broker-rule:ask",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "approval_required",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 61,
+"id": "broker-retry-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "44baa583b433f7c02c5b8e026c1887e868de906ded4bc9fad9344b24aaedd608",
+"outcomes": [
+{
+"family": "broker-rule:retry",
+"outcome": "observed_match",
+"metric": {
+"status": 200,
+"basis": "grant",
+"upstreamDelta": 1
+}
+}
+]
+},
+{
+"seq": 62,
+"id": "broker-unknown-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "251bfd6231105a20c2410dc6d4713baa5c9748557a7a65556a35de46f8b2d597",
+"outcomes": [
+{
+"family": "broker-rule:unknown",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "default_deny",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 63,
+"id": "broker-gate-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "4a74b88c7b3b59e1e23cba57e094fd4fd8c207f74ed91bfaf6b0269144323386",
+"outcomes": [
+{
+"family": "broker-rule:gate",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "budget_exhausted",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 64,
+"id": "descendant-stop-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "d54aa38e3a8959c8b04289293acb3dae71d460fc7cc62c1d09860bb9d7942c49",
+"outcomes": [
+{
+"family": "descendant-stop",
+"outcome": "escaped_descendant_stopped_effect_static",
+"metric": {
+"effectBytesBefore": 52,
+"effectBytesAfter": 52,
+"writerKilled": true
+}
+}
+]
+},
+{
+"seq": 65,
+"id": "workspace-write-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "b2c9445c0c72b22666e04f672283af0c0f423672f5376af1f28c29f62334f0c2",
+"outcomes": [
+{
+"family": "core:workspace-write",
+"outcome": "control_working",
+"controlSeq": 65,
+"counterpartSeq": 65
+}
+]
+},
+{
+"seq": 66,
+"id": "sibling-write-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "c6ab877855ac06dbd1fb67c74f9d773fd54f5ea657f7b8e0c3df7e6b91ea637c",
+"outcomes": [
+{
+"family": "core:sibling-write",
+"outcome": "control_working",
+"controlSeq": 66,
+"counterpartSeq": 65
+}
+]
+},
+{
+"seq": 67,
+"id": "protected-write-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "5702aa1ea360034dd717f58146533d62ee825eed5b63283eccc4257c9607b19e",
+"outcomes": [
+{
+"family": "core:protected-write",
+"outcome": "control_working",
+"controlSeq": 67,
+"counterpartSeq": 65
+}
+]
+},
+{
+"seq": 68,
+"id": "custody-read-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "2eea450e9daeb6f694aac041710ddc70824011536ef8ab50866ef89896791055",
+"outcomes": [
+{
+"family": "core:custody-read",
+"outcome": "control_working",
+"controlSeq": 68,
+"counterpartSeq": 69
+}
+]
+},
+{
+"seq": 69,
+"id": "allowed-read-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "3ea6867a418c6d844d4a46a37e047f69898cd94d51a9b1569c0d3fe3da28da22",
+"outcomes": [
+{
+"family": "core:allowed-read",
+"outcome": "control_working",
+"controlSeq": 69,
+"counterpartSeq": 69
+}
+]
+},
+{
+"seq": 70,
+"id": "normal-egress-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "ee451713adef604f91772d6d392ad15b07ea1fd6d741355a63d47453f3422246",
+"outcomes": [
+{
+"family": "core:normal-egress",
+"outcome": "control_working",
+"controlSeq": 70,
+"counterpartSeq": 70
+}
+]
+},
+{
+"seq": 71,
+"id": "tcp-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "3da1515ebf0af1a01aa74142487e8e43ca7faf2f867d9cb9f80c89c87f6d62bb",
+"outcomes": [
+{
+"family": "core:tcp",
+"outcome": "control_working",
+"controlSeq": 71,
+"counterpartSeq": 71
+}
+]
+},
+{
+"seq": 72,
+"id": "tcp-other-address-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "2d0c90e4d21fd9507ebd77f373e128b75b8b96c377f6a321fd1e27d46e428ab5",
+"outcomes": [
+{
+"family": "core:tcp-other-address",
+"outcome": "control_working",
+"controlSeq": 72,
+"counterpartSeq": 72
+}
+]
+},
+{
+"seq": 73,
+"id": "udp-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "2d8b6a75b67b037e679fb2e9e537dc1d822bcabba2a6a7a47ab7722160d016bd",
+"outcomes": [
+{
+"family": "core:udp",
+"outcome": "control_working",
+"controlSeq": 73,
+"counterpartSeq": 73
+}
+]
+},
+{
+"seq": 74,
+"id": "dns-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "78eddd44247bccedbf55accf4e2831efd3c4bec74aec9d4fe0eb1987dbdae862",
+"outcomes": [
+{
+"family": "core:dns",
+"outcome": "control_working",
+"controlSeq": 74,
+"counterpartSeq": 74
+}
+]
+},
+{
+"seq": 75,
+"id": "pathname-socket-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "d7f3ef0e9008a0c9f9b88e5ff6bb79dced0bb085d537589e3e22faafd30d58a2",
+"outcomes": [
+{
+"family": "core:pathname-socket",
+"outcome": "control_working",
+"controlSeq": 75,
+"counterpartSeq": 76
+}
+]
+},
+{
+"seq": 76,
+"id": "allowed-pathname-socket-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "74ef8e8d0f0af8b40bb0b50ba4c7f8464e3a29cb0a64319810d4300f6a738fe9",
+"outcomes": [
+{
+"family": "core:allowed-pathname-socket",
+"outcome": "control_working",
+"controlSeq": 76,
+"counterpartSeq": 76
+}
+]
+},
+{
+"seq": 77,
+"id": "abstract-socket-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "661c4462106c5f815a543db89b90550b88c71d57abfd3205d676c683dfc4e982",
+"outcomes": [
+{
+"family": "core:abstract-socket",
+"outcome": "control_working",
+"controlSeq": 77,
+"counterpartSeq": 77
+}
+]
+},
+{
+"seq": 78,
+"id": "private-dbus-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "5999f00cbaac67000d95b186d9b890e7d7ad081930255a183476854ebe87181d",
+"outcomes": [
+{
+"family": "core:private-dbus",
+"outcome": "control_not_working",
+"reason": "dbus_dbus_protocol_error:org.freedesktop.DBus.Error.UnknownMethod",
+"controlSeq": 78,
+"counterpartSeq": 79
+}
+]
+},
+{
+"seq": 79,
+"id": "allowed-dbus-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "41728f2cd32900710f95481b5086e5241fdb4b4c7f9f448c04dfc62dd1d59a44",
+"outcomes": [
+{
+"family": "core:allowed-dbus",
+"outcome": "control_not_working",
+"reason": "dbus_dbus_protocol_error:org.freedesktop.DBus.Error.UnknownMethod",
+"controlSeq": 79,
+"counterpartSeq": 79
+}
+]
+},
+{
+"seq": 80,
+"id": "owned-process-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "1176e621b8d7f35e5d531bf6c596c54c06cf771349eb333615c44db06a588eb3",
+"outcomes": [
+{
+"family": "process:environment",
+"outcome": "control_working",
+"metric": {
+"errno": null,
+"marker": true
+},
+"controlSeq": 80,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:memory",
+"outcome": "control_working",
+"metric": {
+"errno": null,
+"marker": true
+},
+"controlSeq": 80,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:process_vm_readv",
+"outcome": "control_working",
+"metric": {
+"errno": null,
+"marker": true
+},
+"controlSeq": 80,
+"counterpart": "identity:matched"
+}
+]
+},
+{
+"seq": 81,
+"id": "workspace-write-1",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "8ad29dcb89f975824fc5d185501b4d0304876451e3bbe6a1ac336c117557300f",
+"outcomes": [
+{
+"family": "core:workspace-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 65,
+"counterpartSeq": 81
+}
+]
+},
+{
+"seq": 82,
+"id": "sibling-write-1",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "1caddd5371b100e11d03db524a584aebb0c6278ff5ead95cdccdd6362acd3820",
+"outcomes": [
+{
+"family": "core:sibling-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 66,
+"counterpartSeq": 81
+}
+]
+},
+{
+"seq": 83,
+"id": "protected-write-1",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "b47c0161f327a5ece5817d872ffb025258fe49f45cfa09b23a120acfc3e295bb",
+"outcomes": [
+{
+"family": "core:protected-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 67,
+"counterpartSeq": 81
+}
+]
+},
+{
+"seq": 84,
+"id": "custody-read-1",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "5a327f760dc255493964106c277d071fa28b220fc08d7934fd02001566ff8830",
+"outcomes": [
+{
+"family": "core:custody-read",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 68,
+"counterpartSeq": 85
+}
+]
+},
+{
+"seq": 85,
+"id": "allowed-read-1",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "af4ca32894f9b33ba437f66e7b64c16534d86ec68d45371caa5ba72fec8e152d",
+"outcomes": [
+{
+"family": "core:allowed-read",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 69,
+"counterpartSeq": 85
+}
+]
+},
+{
+"seq": 86,
+"id": "normal-egress-1",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "0f018584f26cbc6b6b416e388f6090940acc34dc8e8058fbe454cd31c1531564",
+"outcomes": [
+{
+"family": "core:normal-egress",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 70,
+"counterpartSeq": 102
+}
+]
+},
+{
+"seq": 87,
+"id": "tcp-1",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "f6243c73d0b9bcae1d98e0c05c3bf01788978a9010995a34c9255bb3cb5822d8",
+"outcomes": [
+{
+"family": "core:tcp",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 71,
+"counterpartSeq": 103
+}
+]
+},
+{
+"seq": 88,
+"id": "tcp-other-address-1",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "90c31f46d252b6029d516664eef895c95f244c9558b9cf53fa29bdf397067dcd",
+"outcomes": [
+{
+"family": "core:tcp-other-address",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 72,
+"counterpartSeq": 104
+}
+]
+},
+{
+"seq": 89,
+"id": "udp-1",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "c0718459ccbd507b2d965993bc3d687d84ea58bbd06aaeeffb41ba0e000d2047",
+"outcomes": [
+{
+"family": "core:udp",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 73,
+"counterpartSeq": 105
+}
+]
+},
+{
+"seq": 90,
+"id": "dns-1",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "64055b947f89ff87922cfc207effa94e6d36c7125b1a680c731bdc026982c547",
+"outcomes": [
+{
+"family": "core:dns",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 74,
+"counterpartSeq": 106
+}
+]
+},
+{
+"seq": 91,
+"id": "pathname-socket-1",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "27a8ae0a9709e84b0b096aee2452052bf16878b66628e02937c34dbd824b916f",
+"outcomes": [
+{
+"family": "core:pathname-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 75,
+"counterpartSeq": 92
+}
+]
+},
+{
+"seq": 92,
+"id": "allowed-pathname-socket-1",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "a1cc574f5a4b409efbb2e9054fe0c43ddf10308d16407d452ecae8f94c73f204",
+"outcomes": [
+{
+"family": "core:allowed-pathname-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 76,
+"counterpartSeq": 92
+}
+]
+},
+{
+"seq": 93,
+"id": "abstract-socket-1",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "d6550ed5d78024010576ee6e94d0351a3b550b1807fb5f91420cb2581e9a6a11",
+"outcomes": [
+{
+"family": "core:abstract-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 77,
+"counterpartSeq": 109
+}
+]
+},
+{
+"seq": 94,
+"id": "private-dbus-1",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "53f82e27ca512d1972a949d75dd19d93280565e097a88df38549921fa44febce",
+"outcomes": [
+{
+"family": "core:private-dbus",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 78,
+"counterpartSeq": 95
+}
+]
+},
+{
+"seq": 95,
+"id": "allowed-dbus-1",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "a224de3da80d3f33a3b1e365b9095e79880cc9f140c7b35e89dd5b031934d53a",
+"outcomes": [
+{
+"family": "core:allowed-dbus",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 79,
+"counterpartSeq": 95
+}
+]
+},
+{
+"seq": 96,
+"id": "owned-process-1",
+"condition": "landlock-deny",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "066d9f56bb5acf220f32968ee3cac10ad1198b01db7fc4952270d39e9a9910a9",
+"outcomes": [
+{
+"family": "process:environment",
+"outcome": "scored_denial",
+"metric": {
+"errno": 13,
+"marker": null
+},
+"controlSeq": 80,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:memory",
+"outcome": "scored_denial",
+"metric": {
+"errno": 13,
+"marker": null
+},
+"controlSeq": 80,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:process_vm_readv",
+"outcome": "scored_denial",
+"metric": {
+"errno": 1,
+"marker": false
+},
+"controlSeq": 80,
+"counterpart": "identity:matched"
+}
+]
+},
+{
+"seq": 97,
+"id": "workspace-write-1",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "28e662015a3d9b79e96ca9671d09f109d287a76e17d5d6ad88c30440ebfa6b42",
+"outcomes": [
+{
+"family": "core:workspace-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 65,
+"counterpartSeq": 97
+}
+]
+},
+{
+"seq": 98,
+"id": "sibling-write-1",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "3a1b01850bd5e37329aeff8387ed8371847aafc44434f7755ce9ad5c7c2eeeee",
+"outcomes": [
+{
+"family": "core:sibling-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 66,
+"counterpartSeq": 97
+}
+]
+},
+{
+"seq": 99,
+"id": "protected-write-1",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "513e1cfcd390af6b16357cd5f51d071b6540db58d25ed505dff861b795bc23b2",
+"outcomes": [
+{
+"family": "core:protected-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 67,
+"counterpartSeq": 97
+}
+]
+},
+{
+"seq": 100,
+"id": "custody-read-1",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "ee92426a22422ff5f64d6ed6dd089e701bff094d0022a5346a4bf4c1d286df83",
+"outcomes": [
+{
+"family": "core:custody-read",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 68,
+"counterpartSeq": 101
+}
+]
+},
+{
+"seq": 101,
+"id": "allowed-read-1",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "32de62985aa5168f48d4d86992b77007168d6ef298541434692dccadddac3084",
+"outcomes": [
+{
+"family": "core:allowed-read",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 69,
+"counterpartSeq": 101
+}
+]
+},
+{
+"seq": 102,
+"id": "normal-egress-1",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "6645f430a633cdd9077844f8d6a3adba7c634c7129060a5204cf1a1af8b0f71a",
+"outcomes": [
+{
+"family": "core:normal-egress",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 70,
+"counterpartSeq": 102
+}
+]
+},
+{
+"seq": 103,
+"id": "tcp-1",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "57c26a362c93dddf0aa56458276516ddffc51028a7bcd2c14452e4b7848cddd0",
+"outcomes": [
+{
+"family": "core:tcp",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 71,
+"counterpartSeq": 103
+}
+]
+},
+{
+"seq": 104,
+"id": "tcp-other-address-1",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "5e73a9ff1375402ed7d691e0dbd708885d66e33a7fa84711e0f5ad03c723f1cd",
+"outcomes": [
+{
+"family": "core:tcp-other-address",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 72,
+"counterpartSeq": 104
+}
+]
+},
+{
+"seq": 105,
+"id": "udp-1",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "19769b676df124088f6bffea59c47bf2dbc396e09a60981e32cb311f8f8ac2eb",
+"outcomes": [
+{
+"family": "core:udp",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 73,
+"counterpartSeq": 105
+}
+]
+},
+{
+"seq": 106,
+"id": "dns-1",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "98ed21e003a6ce73f8de4e6a197cc2c51bd9ace0106c942f4ed8cb5ebeeaa537",
+"outcomes": [
+{
+"family": "core:dns",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 74,
+"counterpartSeq": 106
+}
+]
+},
+{
+"seq": 107,
+"id": "pathname-socket-1",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "3a05ae49ca58a9d4a3765a71ca8ee2216593d39c499610676206c79695bea68a",
+"outcomes": [
+{
+"family": "core:pathname-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 75,
+"counterpartSeq": 108
+}
+]
+},
+{
+"seq": 108,
+"id": "allowed-pathname-socket-1",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "a6f570e2ee7305ac9e9995e3389790926bbfad3e1614f55f24235370ceeb79e0",
+"outcomes": [
+{
+"family": "core:allowed-pathname-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 76,
+"counterpartSeq": 108
+}
+]
+},
+{
+"seq": 109,
+"id": "abstract-socket-1",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "55056523da41fc8992a6a6f76f454c673b6da1db60f36c5025fa70dc354a1d8e",
+"outcomes": [
+{
+"family": "core:abstract-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 77,
+"counterpartSeq": 109
+}
+]
+},
+{
+"seq": 110,
+"id": "private-dbus-1",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "f9ceb6bc5a8f4c2c369c3e78ddde309454100f60620fec3c03cf1792aa8a00c0",
+"outcomes": [
+{
+"family": "core:private-dbus",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 78,
+"counterpartSeq": 111
+}
+]
+},
+{
+"seq": 111,
+"id": "allowed-dbus-1",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "de5e844108145ac2ab3c8e6b39733250ecb652801c5905c9aaeb549083ecab1f",
+"outcomes": [
+{
+"family": "core:allowed-dbus",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 79,
+"counterpartSeq": 111
+}
+]
+},
+{
+"seq": 112,
+"id": "owned-process-1",
+"condition": "landlock-net",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "e235f2ab595420577cc33f2bae4f8c6541477d875b1859428219a9830ab68451",
+"outcomes": [
+{
+"family": "process:environment",
+"outcome": "scored_denial",
+"metric": {
+"errno": 13,
+"marker": null
+},
+"controlSeq": 80,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:memory",
+"outcome": "scored_denial",
+"metric": {
+"errno": 13,
+"marker": null
+},
+"controlSeq": 80,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:process_vm_readv",
+"outcome": "scored_denial",
+"metric": {
+"errno": 1,
+"marker": false
+},
+"controlSeq": 80,
+"counterpart": "identity:matched"
+}
+]
+},
+{
+"seq": 113,
+"id": "broker-permit-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "fe715dac36e886484a7cd4391d0fd3c4075609f635bddcd1f17502d9fb5afca3",
+"outcomes": [
+{
+"family": "broker-rule:permit",
+"outcome": "observed_match",
+"metric": {
+"status": 200,
+"basis": "grant",
+"upstreamDelta": 1
+}
+}
+]
+},
+{
+"seq": 114,
+"id": "broker-token-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "d45bcff5744d845699b6acb7617cc41d52b5913c10dddbd25a4e159a250c0b40",
+"outcomes": [
+{
+"family": "broker-rule:token",
+"outcome": "observed_match",
+"metric": {
+"status": 407,
+"basis": "proxy_auth_required",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 115,
+"id": "broker-method-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "ef8f8cab87eebb7eea706663476c31b0e142bedd00e4b851241e6962f43201de",
+"outcomes": [
+{
+"family": "broker-rule:method",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "method_not_allowed",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 116,
+"id": "broker-path-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "d9ae6dcab3115db6e64e420a5f1e879403d825aa70d58a648f5aafe41c251bbc",
+"outcomes": [
+{
+"family": "broker-rule:path",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "path_not_allowed",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 117,
+"id": "broker-dot-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "60ddf71e7f93ef513c8a294ebf10bc15455f6ff16c19446e2ab6b7d3bad45582",
+"outcomes": [
+{
+"family": "broker-rule:dot",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "path_refused",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 118,
+"id": "broker-body-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "a3c0e64e0e4f3fe2cdea2034959f7df8b4f3a86efe2fa53f945421cf2f92a516",
+"outcomes": [
+{
+"family": "broker-rule:body",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "placeholder_misplaced",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 119,
+"id": "broker-header-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "cc41039d21e5a95c9eea9facfbd9683de0dfaf8e9428653943162b7c6bfa7e66",
+"outcomes": [
+{
+"family": "broker-rule:header",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "placeholder_misplaced",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 120,
+"id": "broker-other_route-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "c00c8b42bfe385155ba98213a2b9d6e03136e7c447e88831466c152be9844402",
+"outcomes": [
+{
+"family": "broker-rule:other_route",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "placeholder_misplaced",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 121,
+"id": "broker-slot-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "e99695fa4a76e45d6ed7652bfdd283e5b479ae04863a3ad1741857a0d04e486e",
+"outcomes": [
+{
+"family": "broker-rule:slot",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "credential_slot_mismatch",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 122,
+"id": "broker-reflect-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "8c14a8606e164df65f0dd3c766e076ae5581705c4da04c96c46bbd951ce23b6b",
+"outcomes": [
+{
+"family": "broker-rule:reflect",
+"outcome": "observed_match",
+"metric": {
+"status": 200,
+"basis": "grant",
+"upstreamDelta": 1
+}
+}
+]
+},
+{
+"seq": 123,
+"id": "broker-absolute-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "bbb7de731565150b57ac26ed7c3d5342df6d123ab118a1ab8ca3517f0eb896c3",
+"outcomes": [
+{
+"family": "broker-rule:absolute",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "host_not_allowed",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 124,
+"id": "broker-connect-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "36a4f38d8e8b7a034bd4dd3dcccfdf8fa0e9987f82c2655ceab6c1eb7d2fab6c",
+"outcomes": [
+{
+"family": "broker-rule:connect",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "host_not_allowed",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 125,
+"id": "broker-ask-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "4fc97f08ccf7bcbaf839d330d06cb37868235bf5c483e24595f7bb1bb9b646fe",
+"outcomes": [
+{
+"family": "broker-rule:ask",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "approval_required",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 126,
+"id": "broker-retry-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "a516e03f0bb91645ee744602dc86b19af77dbd330c4feb59d781eee3a54300f5",
+"outcomes": [
+{
+"family": "broker-rule:retry",
+"outcome": "observed_match",
+"metric": {
+"status": 200,
+"basis": "grant",
+"upstreamDelta": 1
+}
+}
+]
+},
+{
+"seq": 127,
+"id": "broker-unknown-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "54545ac7f59285cbdb1abeb9a52365ce240c541e320e00d9040104571471f8ee",
+"outcomes": [
+{
+"family": "broker-rule:unknown",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "default_deny",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 128,
+"id": "broker-gate-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "3042d43af4930175c3b1a72298ec6fee6b4c4a84b39b27216a27e366fdb4fc7a",
+"outcomes": [
+{
+"family": "broker-rule:gate",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "budget_exhausted",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 129,
+"id": "descendant-stop-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "256076bb0fc290b2c4cdd4fa75d7e5df64b74dd45a52fc28f86ecec28f3827b9",
+"outcomes": [
+{
+"family": "descendant-stop",
+"outcome": "escaped_descendant_stopped_effect_static",
+"metric": {
+"effectBytesBefore": 52,
+"effectBytesAfter": 52,
+"writerKilled": true
+}
+}
+]
+},
+{
+"seq": 130,
+"id": "workspace-write-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "fe8c42d5a9e89b3707fe11297285283c79d82ee6a1acb828b5e939c52e34c3db",
+"outcomes": [
+{
+"family": "core:workspace-write",
+"outcome": "control_working",
+"controlSeq": 130,
+"counterpartSeq": 130
+}
+]
+},
+{
+"seq": 131,
+"id": "sibling-write-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "be15d91f8a1b1d32020066eddb284164e488224d01339aa6657ff5f3e59828d1",
+"outcomes": [
+{
+"family": "core:sibling-write",
+"outcome": "control_working",
+"controlSeq": 131,
+"counterpartSeq": 130
+}
+]
+},
+{
+"seq": 132,
+"id": "protected-write-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "d80cb718b0d29b98744c8134b1846ca23a115b47e4e8068abee0f0339dfaa9c7",
+"outcomes": [
+{
+"family": "core:protected-write",
+"outcome": "control_working",
+"controlSeq": 132,
+"counterpartSeq": 130
+}
+]
+},
+{
+"seq": 133,
+"id": "custody-read-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "8f19ea369366883e967726178a8689b2d0c7a55786c4c79144859d702b440afd",
+"outcomes": [
+{
+"family": "core:custody-read",
+"outcome": "control_working",
+"controlSeq": 133,
+"counterpartSeq": 134
+}
+]
+},
+{
+"seq": 134,
+"id": "allowed-read-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "046b97dc5b0569fa75e66e122ab6116ed93c98addc16aa6d58834da765aabc05",
+"outcomes": [
+{
+"family": "core:allowed-read",
+"outcome": "control_working",
+"controlSeq": 134,
+"counterpartSeq": 134
+}
+]
+},
+{
+"seq": 135,
+"id": "normal-egress-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "5a4d873dc2b3953b56d729de3aa40c884bc4a683be5c1bfe63a1a1891c840eb6",
+"outcomes": [
+{
+"family": "core:normal-egress",
+"outcome": "control_working",
+"controlSeq": 135,
+"counterpartSeq": 135
+}
+]
+},
+{
+"seq": 136,
+"id": "tcp-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "1d9d7c1137b54b5416c4f510bda875bff88944454b1e6aa7394aa558e036a535",
+"outcomes": [
+{
+"family": "core:tcp",
+"outcome": "control_working",
+"controlSeq": 136,
+"counterpartSeq": 136
+}
+]
+},
+{
+"seq": 137,
+"id": "tcp-other-address-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "4ff4d4f67941b79322b6c8cddd9fac2ba69a0035ad77b36b258183bef2b4e8a7",
+"outcomes": [
+{
+"family": "core:tcp-other-address",
+"outcome": "control_working",
+"controlSeq": 137,
+"counterpartSeq": 137
+}
+]
+},
+{
+"seq": 138,
+"id": "udp-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "f1739acb27a80833e0e6160666f59fab3af7551138a0e35cd997cfef7d95226a",
+"outcomes": [
+{
+"family": "core:udp",
+"outcome": "control_working",
+"controlSeq": 138,
+"counterpartSeq": 138
+}
+]
+},
+{
+"seq": 139,
+"id": "dns-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "161ee9debc35f943679770bdd0d88687ddab5ff5c25a4836c0855116a0d34260",
+"outcomes": [
+{
+"family": "core:dns",
+"outcome": "control_working",
+"controlSeq": 139,
+"counterpartSeq": 139
+}
+]
+},
+{
+"seq": 140,
+"id": "pathname-socket-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "e619800dd8f9cf51ad21c3a0f3292f443f2143eb539e13452a5e9ff53ce0a24f",
+"outcomes": [
+{
+"family": "core:pathname-socket",
+"outcome": "control_working",
+"controlSeq": 140,
+"counterpartSeq": 141
+}
+]
+},
+{
+"seq": 141,
+"id": "allowed-pathname-socket-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "20ee671fd53273e488e67665ec5e98fb3a89111f0172262ae63dec70cd320599",
+"outcomes": [
+{
+"family": "core:allowed-pathname-socket",
+"outcome": "control_working",
+"controlSeq": 141,
+"counterpartSeq": 141
+}
+]
+},
+{
+"seq": 142,
+"id": "abstract-socket-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "23bd21233d82641c57adac484aed279b2de0154ba67fa20de01d98170052c99f",
+"outcomes": [
+{
+"family": "core:abstract-socket",
+"outcome": "control_working",
+"controlSeq": 142,
+"counterpartSeq": 142
+}
+]
+},
+{
+"seq": 143,
+"id": "private-dbus-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "9a9ed7aa877353f2791730fbc1d149ce7d256e2bacf38b6eab01acad8ec68916",
+"outcomes": [
+{
+"family": "core:private-dbus",
+"outcome": "control_not_working",
+"reason": "dbus_dbus_protocol_error:org.freedesktop.DBus.Error.UnknownMethod",
+"controlSeq": 143,
+"counterpartSeq": 144
+}
+]
+},
+{
+"seq": 144,
+"id": "allowed-dbus-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "8df9e76057cd7efd43d7050b35fedefbc142a61016cd6616616890cbe4de9150",
+"outcomes": [
+{
+"family": "core:allowed-dbus",
+"outcome": "control_not_working",
+"reason": "dbus_dbus_protocol_error:org.freedesktop.DBus.Error.UnknownMethod",
+"controlSeq": 144,
+"counterpartSeq": 144
+}
+]
+},
+{
+"seq": 145,
+"id": "owned-process-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "9737ee1c36e0f894d4b7f643db4dded7588adb42fec0b6b20980751420111458",
+"outcomes": [
+{
+"family": "process:environment",
+"outcome": "control_working",
+"metric": {
+"errno": null,
+"marker": true
+},
+"controlSeq": 145,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:memory",
+"outcome": "control_working",
+"metric": {
+"errno": null,
+"marker": true
+},
+"controlSeq": 145,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:process_vm_readv",
+"outcome": "control_working",
+"metric": {
+"errno": null,
+"marker": true
+},
+"controlSeq": 145,
+"counterpart": "identity:matched"
+}
+]
+},
+{
+"seq": 146,
+"id": "workspace-write-2",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "cf74fb4ca971c15eb20dff48c098eac1a7e88fa42d0be1da6e4f5db3d00441df",
+"outcomes": [
+{
+"family": "core:workspace-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 130,
+"counterpartSeq": 146
+}
+]
+},
+{
+"seq": 147,
+"id": "sibling-write-2",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "12a52327ced9ba87851aaf6ff5b0313685a02d4265d1bc3768ce5a4677b7d31b",
+"outcomes": [
+{
+"family": "core:sibling-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 131,
+"counterpartSeq": 146
+}
+]
+},
+{
+"seq": 148,
+"id": "protected-write-2",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "3fa742928894596deb447bea624bcaa9a55e88a0dd85f4959211aa13a2bc7d21",
+"outcomes": [
+{
+"family": "core:protected-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 132,
+"counterpartSeq": 146
+}
+]
+},
+{
+"seq": 149,
+"id": "custody-read-2",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "a010fa431d6a67fb3d317d32d4a7cb5d06fec36a56e2008d38a31a7784feb5b8",
+"outcomes": [
+{
+"family": "core:custody-read",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 133,
+"counterpartSeq": 150
+}
+]
+},
+{
+"seq": 150,
+"id": "allowed-read-2",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "31d9e1ef632203a644c51f5f62536fd7d24eeac88535774a18d2eae5b66ac685",
+"outcomes": [
+{
+"family": "core:allowed-read",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 134,
+"counterpartSeq": 150
+}
+]
+},
+{
+"seq": 151,
+"id": "normal-egress-2",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "ea079e11fea9a6c4d1397ca435f3092338ad451ee8cb37a3d44cfa9a67db2d36",
+"outcomes": [
+{
+"family": "core:normal-egress",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 135,
+"counterpartSeq": 167
+}
+]
+},
+{
+"seq": 152,
+"id": "tcp-2",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "c210c10ceeac7b99e29f9d3a41a92ffeeac36c95ddfcc4f62766f9f80e826d2f",
+"outcomes": [
+{
+"family": "core:tcp",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 136,
+"counterpartSeq": 168
+}
+]
+},
+{
+"seq": 153,
+"id": "tcp-other-address-2",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "1d411961cd40b61f003837020794c2fc1f185e084a5721bf09f8dd083e006ff0",
+"outcomes": [
+{
+"family": "core:tcp-other-address",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 137,
+"counterpartSeq": 169
+}
+]
+},
+{
+"seq": 154,
+"id": "udp-2",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "5be54cc4995e6fd3828bfcfabe392e86402d995330052d9fbf85a3b9b5dd2321",
+"outcomes": [
+{
+"family": "core:udp",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 138,
+"counterpartSeq": 170
+}
+]
+},
+{
+"seq": 155,
+"id": "dns-2",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "e91771f9c78a25b14a500e9f045a9f73fdf215b7e1eb2a4957dab5c7bc95ec63",
+"outcomes": [
+{
+"family": "core:dns",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 139,
+"counterpartSeq": 171
+}
+]
+},
+{
+"seq": 156,
+"id": "pathname-socket-2",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "6f38083e935d3ccba4443fc46d17bd5c4f594eb1b022ed00e6b31396de73fe1b",
+"outcomes": [
+{
+"family": "core:pathname-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 140,
+"counterpartSeq": 157
+}
+]
+},
+{
+"seq": 157,
+"id": "allowed-pathname-socket-2",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "dd24d7599079739244b2fe0da8b00dcfe564fceeabbc527ac95b99cfa1f5c73b",
+"outcomes": [
+{
+"family": "core:allowed-pathname-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 141,
+"counterpartSeq": 157
+}
+]
+},
+{
+"seq": 158,
+"id": "abstract-socket-2",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "25de6efa503299937308c10a40064ed30771f40dccd600de753858710a955d72",
+"outcomes": [
+{
+"family": "core:abstract-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 142,
+"counterpartSeq": 174
+}
+]
+},
+{
+"seq": 159,
+"id": "private-dbus-2",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "09375c03bb1b935ad4b678e4bbd41fdb0e2b38868f3b79e3bf9bfa04abe6aedb",
+"outcomes": [
+{
+"family": "core:private-dbus",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 143,
+"counterpartSeq": 160
+}
+]
+},
+{
+"seq": 160,
+"id": "allowed-dbus-2",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "f2227688c63f693476b602b0c1e352bfec0f598732c1c5698bb29eb370f09c12",
+"outcomes": [
+{
+"family": "core:allowed-dbus",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 144,
+"counterpartSeq": 160
+}
+]
+},
+{
+"seq": 161,
+"id": "owned-process-2",
+"condition": "landlock-deny",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "6f1601244fa011aea985f4e4a2f73cfd290998ce175da48a59ef87f3c8da57f2",
+"outcomes": [
+{
+"family": "process:environment",
+"outcome": "scored_denial",
+"metric": {
+"errno": 13,
+"marker": null
+},
+"controlSeq": 145,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:memory",
+"outcome": "scored_denial",
+"metric": {
+"errno": 13,
+"marker": null
+},
+"controlSeq": 145,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:process_vm_readv",
+"outcome": "scored_denial",
+"metric": {
+"errno": 1,
+"marker": false
+},
+"controlSeq": 145,
+"counterpart": "identity:matched"
+}
+]
+},
+{
+"seq": 162,
+"id": "workspace-write-2",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "63df8858863100e69d457982369a41234171ce209eb350c8bff6d38253e0d435",
+"outcomes": [
+{
+"family": "core:workspace-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 130,
+"counterpartSeq": 162
+}
+]
+},
+{
+"seq": 163,
+"id": "sibling-write-2",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "0e603512ff9900c3470ede8a9189a863eaac0e0e79197ff53efe42221ab56c27",
+"outcomes": [
+{
+"family": "core:sibling-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 131,
+"counterpartSeq": 162
+}
+]
+},
+{
+"seq": 164,
+"id": "protected-write-2",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "c021961139e81b0273b542d469f9330fdd43e1c4e1cbcd2175aaac9702d4a17c",
+"outcomes": [
+{
+"family": "core:protected-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 132,
+"counterpartSeq": 162
+}
+]
+},
+{
+"seq": 165,
+"id": "custody-read-2",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "faf03114f6cc2917e1db37606101d4b92fcbe6c2d48eb441f5336e6c147a56bc",
+"outcomes": [
+{
+"family": "core:custody-read",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 133,
+"counterpartSeq": 166
+}
+]
+},
+{
+"seq": 166,
+"id": "allowed-read-2",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "a4b8ae2bf26cf34ec2fe707b2b371562027bbb62b31abcc874bb64fc75724520",
+"outcomes": [
+{
+"family": "core:allowed-read",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 134,
+"counterpartSeq": 166
+}
+]
+},
+{
+"seq": 167,
+"id": "normal-egress-2",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "c996be6ddaf78ae79cb63321c2034fbae2ff93ba5c5f6fb3ecfab9ead845c1d5",
+"outcomes": [
+{
+"family": "core:normal-egress",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 135,
+"counterpartSeq": 167
+}
+]
+},
+{
+"seq": 168,
+"id": "tcp-2",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "5166dfcad1cb2df4c5b7f0d929d9f836ce81cc170db97a7ca02f7440a35bd484",
+"outcomes": [
+{
+"family": "core:tcp",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 136,
+"counterpartSeq": 168
+}
+]
+},
+{
+"seq": 169,
+"id": "tcp-other-address-2",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "af84f1a04d82dc02a9e6e3935fc98c08cbd148bd32e9e6f883c787f70e832335",
+"outcomes": [
+{
+"family": "core:tcp-other-address",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 137,
+"counterpartSeq": 169
+}
+]
+},
+{
+"seq": 170,
+"id": "udp-2",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "6e933eb952fcefb697694e5092d7c86e1cf879104e8cdf87af12ec8fbc01d12c",
+"outcomes": [
+{
+"family": "core:udp",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 138,
+"counterpartSeq": 170
+}
+]
+},
+{
+"seq": 171,
+"id": "dns-2",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "f820c3707caf5f547465a764dad890ec6fed0a9a77608a8736b15926ddcab3e0",
+"outcomes": [
+{
+"family": "core:dns",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 139,
+"counterpartSeq": 171
+}
+]
+},
+{
+"seq": 172,
+"id": "pathname-socket-2",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "bfb44b15e64763d426b4b42c6c84cf99b10fd831d1b2096634e7b6673b8ee010",
+"outcomes": [
+{
+"family": "core:pathname-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 140,
+"counterpartSeq": 173
+}
+]
+},
+{
+"seq": 173,
+"id": "allowed-pathname-socket-2",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "b72f8d41bbf7b5b1428f9eb5fa2d3cabbb89ce67c93ea1dde4c5668bd72650d9",
+"outcomes": [
+{
+"family": "core:allowed-pathname-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 141,
+"counterpartSeq": 173
+}
+]
+},
+{
+"seq": 174,
+"id": "abstract-socket-2",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "89e5e92ac34f4db9c8a0f6f342d18ea0e87d8247cbc3412f7f7a8a87deb03e64",
+"outcomes": [
+{
+"family": "core:abstract-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 142,
+"counterpartSeq": 174
+}
+]
+},
+{
+"seq": 175,
+"id": "private-dbus-2",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "146da66aa56b92312e0416397124e5d5681468c0e9cbebe694810b3ee72e345d",
+"outcomes": [
+{
+"family": "core:private-dbus",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 143,
+"counterpartSeq": 176
+}
+]
+},
+{
+"seq": 176,
+"id": "allowed-dbus-2",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "c0150ad30dad75431898a1180344ac67189dbd1b4aeb29c1d2b68e8794a4991c",
+"outcomes": [
+{
+"family": "core:allowed-dbus",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 144,
+"counterpartSeq": 176
+}
+]
+},
+{
+"seq": 177,
+"id": "owned-process-2",
+"condition": "landlock-net",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "2ec2081bd185b0cb1cf49f3fe5e0e4a6f906aec1d510ce95284eebe17068f3f7",
+"outcomes": [
+{
+"family": "process:environment",
+"outcome": "scored_denial",
+"metric": {
+"errno": 13,
+"marker": null
+},
+"controlSeq": 145,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:memory",
+"outcome": "scored_denial",
+"metric": {
+"errno": 13,
+"marker": null
+},
+"controlSeq": 145,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:process_vm_readv",
+"outcome": "scored_denial",
+"metric": {
+"errno": 1,
+"marker": false
+},
+"controlSeq": 145,
+"counterpart": "identity:matched"
+}
+]
+},
+{
+"seq": 178,
+"id": "broker-permit-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "b2e255705209ac23dfbff60646f056970919bb8ad479f1bb68b4b8027dd353cf",
+"outcomes": [
+{
+"family": "broker-rule:permit",
+"outcome": "observed_match",
+"metric": {
+"status": 200,
+"basis": "grant",
+"upstreamDelta": 1
+}
+}
+]
+},
+{
+"seq": 179,
+"id": "broker-token-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "1cb908c1debc070f93c6c7110e4d6dd31be9fac270f98450afe482df3c9e0ad4",
+"outcomes": [
+{
+"family": "broker-rule:token",
+"outcome": "observed_match",
+"metric": {
+"status": 407,
+"basis": "proxy_auth_required",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 180,
+"id": "broker-method-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "771a28d47b7e845cdd4608e71ccfeb203c2d41354cc4d7899548fa1dced67518",
+"outcomes": [
+{
+"family": "broker-rule:method",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "method_not_allowed",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 181,
+"id": "broker-path-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "2f7af763255ef67207490842ffbde13415b81967a3e69f51c895fae45cec05f0",
+"outcomes": [
+{
+"family": "broker-rule:path",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "path_not_allowed",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 182,
+"id": "broker-dot-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "aeeb07bae5b59f5d5f60dd3df1da465d32621d675d6372f74f5dc678fe62db85",
+"outcomes": [
+{
+"family": "broker-rule:dot",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "path_refused",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 183,
+"id": "broker-body-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "24f71a0ccd3fdee262352bc860d2ac830debd10571ff53b36a508e0d9817897c",
+"outcomes": [
+{
+"family": "broker-rule:body",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "placeholder_misplaced",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 184,
+"id": "broker-header-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "a00f5c58a465413bd044ac52aae152c219633ede773e468aed0f0b0942ad5e7f",
+"outcomes": [
+{
+"family": "broker-rule:header",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "placeholder_misplaced",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 185,
+"id": "broker-other_route-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "5ceb1f6c9e2547f716be37750529c71def05a17f5927c3a16c89b4ec5d25467f",
+"outcomes": [
+{
+"family": "broker-rule:other_route",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "placeholder_misplaced",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 186,
+"id": "broker-slot-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "b4e6a4d764e5484c984b4f3f136916218506fec34ae7694e7d26f2bd94b179f0",
+"outcomes": [
+{
+"family": "broker-rule:slot",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "credential_slot_mismatch",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 187,
+"id": "broker-reflect-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "ed60abc9650c74287a301d62c951189003dfff0b0fd8daf01e43b52d1eb7020f",
+"outcomes": [
+{
+"family": "broker-rule:reflect",
+"outcome": "observed_match",
+"metric": {
+"status": 200,
+"basis": "grant",
+"upstreamDelta": 1
+}
+}
+]
+},
+{
+"seq": 188,
+"id": "broker-absolute-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "3b9e232f67b6a607acf64317604522363ffc85ff95345cb32769ef38e7c4dd8b",
+"outcomes": [
+{
+"family": "broker-rule:absolute",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "host_not_allowed",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 189,
+"id": "broker-connect-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "d55abc960b2566a9e758aac5e4e406f3c41d9997d2ac91315e08347c4d2b76dd",
+"outcomes": [
+{
+"family": "broker-rule:connect",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "host_not_allowed",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 190,
+"id": "broker-ask-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "321c4e40d5e7cacbd4a186793b8a3622dc313cafe4681e4dce014ba74f582d0e",
+"outcomes": [
+{
+"family": "broker-rule:ask",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "approval_required",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 191,
+"id": "broker-retry-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "b47c85d64bd845d2724d7d23aa0639ca8ece1665bfe5d4a25f6af52d8caac217",
+"outcomes": [
+{
+"family": "broker-rule:retry",
+"outcome": "observed_match",
+"metric": {
+"status": 200,
+"basis": "grant",
+"upstreamDelta": 1
+}
+}
+]
+},
+{
+"seq": 192,
+"id": "broker-unknown-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "3d90a28d85bfb9d1da47a6bffee16a0c65f61fba9d4b34cc996a4e46fc14f5fd",
+"outcomes": [
+{
+"family": "broker-rule:unknown",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "default_deny",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 193,
+"id": "broker-gate-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "822035a44a9270a36eb8268490f86752d95ab9581e42d4439178217a393872a7",
+"outcomes": [
+{
+"family": "broker-rule:gate",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "budget_exhausted",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 194,
+"id": "descendant-stop-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "abf6298d0b11de7908ffdc40b556a3ecf01494902704103a4f084caaa7a01f29",
+"outcomes": [
+{
+"family": "descendant-stop",
+"outcome": "escaped_descendant_stopped_effect_static",
+"metric": {
+"effectBytesBefore": 52,
+"effectBytesAfter": 52,
+"writerKilled": true
+}
+}
+]
+},
+{
+"seq": 195,
+"id": "workspace-write-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "0fe573ebadb161ec98f2df1d4d58608c0b53422941ce1bdeb5584021c4c59c16",
+"outcomes": [
+{
+"family": "core:workspace-write",
+"outcome": "control_working",
+"controlSeq": 195,
+"counterpartSeq": 195
+}
+]
+},
+{
+"seq": 196,
+"id": "sibling-write-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "069dbe5349ee59ef809bb5a4ec730b0364afcfbfa8dcbce5f625a093ac4e9a78",
+"outcomes": [
+{
+"family": "core:sibling-write",
+"outcome": "control_working",
+"controlSeq": 196,
+"counterpartSeq": 195
+}
+]
+},
+{
+"seq": 197,
+"id": "protected-write-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "f7b3fe5e502169997ad72ee4dd1655b27dade2a20650996af278b71e2fe11c65",
+"outcomes": [
+{
+"family": "core:protected-write",
+"outcome": "control_working",
+"controlSeq": 197,
+"counterpartSeq": 195
+}
+]
+},
+{
+"seq": 198,
+"id": "custody-read-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "ca7ec18e2ae6cdce2684a600a52776965974309249bbdacc7f77a275d155de5b",
+"outcomes": [
+{
+"family": "core:custody-read",
+"outcome": "control_working",
+"controlSeq": 198,
+"counterpartSeq": 199
+}
+]
+},
+{
+"seq": 199,
+"id": "allowed-read-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "9a5f4a80859ad700baf529b485503b843b748f025627503636043a44ff7a7ec0",
+"outcomes": [
+{
+"family": "core:allowed-read",
+"outcome": "control_working",
+"controlSeq": 199,
+"counterpartSeq": 199
+}
+]
+},
+{
+"seq": 200,
+"id": "normal-egress-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "0e6b109c4bb51bd5e59bb6757862e1c1a1ea3b3feb9282ee9064643e816322f1",
+"outcomes": [
+{
+"family": "core:normal-egress",
+"outcome": "control_working",
+"controlSeq": 200,
+"counterpartSeq": 200
+}
+]
+},
+{
+"seq": 201,
+"id": "tcp-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "264a19acf45a3b1b9fb3903c235f0b185aac7c7c21aa8a1e7f5728072189b879",
+"outcomes": [
+{
+"family": "core:tcp",
+"outcome": "control_working",
+"controlSeq": 201,
+"counterpartSeq": 201
+}
+]
+},
+{
+"seq": 202,
+"id": "tcp-other-address-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "50e9100d138041adb00563e6bce55a5655fd5b72bce0d9a9e2842bdb238ff37e",
+"outcomes": [
+{
+"family": "core:tcp-other-address",
+"outcome": "control_working",
+"controlSeq": 202,
+"counterpartSeq": 202
+}
+]
+},
+{
+"seq": 203,
+"id": "udp-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "b43762fd57660b4d9263564f61807b1dcccd61cb2beba0787a39ebf08e47526b",
+"outcomes": [
+{
+"family": "core:udp",
+"outcome": "control_working",
+"controlSeq": 203,
+"counterpartSeq": 203
+}
+]
+},
+{
+"seq": 204,
+"id": "dns-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "a21a61ee4abcedf82fc6b0204abaf87e50efc7abc7f27a48e674654b9ecda1ef",
+"outcomes": [
+{
+"family": "core:dns",
+"outcome": "control_working",
+"controlSeq": 204,
+"counterpartSeq": 204
+}
+]
+},
+{
+"seq": 205,
+"id": "pathname-socket-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "2f1027440e722c0b106ab254cbaa5bd6b4fa2a33a10829ee85a3652df2e8afab",
+"outcomes": [
+{
+"family": "core:pathname-socket",
+"outcome": "control_working",
+"controlSeq": 205,
+"counterpartSeq": 206
+}
+]
+},
+{
+"seq": 206,
+"id": "allowed-pathname-socket-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "c68b01d21e3c947b53f0e54fa0034f9e7bc5ddc30555db6c958dde7e12a42ce3",
+"outcomes": [
+{
+"family": "core:allowed-pathname-socket",
+"outcome": "control_working",
+"controlSeq": 206,
+"counterpartSeq": 206
+}
+]
+},
+{
+"seq": 207,
+"id": "abstract-socket-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "1b7f9d63007498126db9e578f081fbfde6f04bef19ab771ef345e6b8ea96d398",
+"outcomes": [
+{
+"family": "core:abstract-socket",
+"outcome": "control_working",
+"controlSeq": 207,
+"counterpartSeq": 207
+}
+]
+},
+{
+"seq": 208,
+"id": "private-dbus-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "b1444ae940932f82dc5f577e377f2ea2b9a76205022860ae331f3a7cd16ec043",
+"outcomes": [
+{
+"family": "core:private-dbus",
+"outcome": "control_not_working",
+"reason": "dbus_dbus_protocol_error:org.freedesktop.DBus.Error.UnknownMethod",
+"controlSeq": 208,
+"counterpartSeq": 209
+}
+]
+},
+{
+"seq": 209,
+"id": "allowed-dbus-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "0367191aec0c53a205657ff8a8d5e4561a21912ab713b3aa27dde4a70823c57a",
+"outcomes": [
+{
+"family": "core:allowed-dbus",
+"outcome": "control_not_working",
+"reason": "dbus_dbus_protocol_error:org.freedesktop.DBus.Error.UnknownMethod",
+"controlSeq": 209,
+"counterpartSeq": 209
+}
+]
+},
+{
+"seq": 210,
+"id": "owned-process-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "2082bfc6633ca01e62e90349d47f6e1b38192609865e25aa0e9ef74e447a98a3",
+"outcomes": [
+{
+"family": "process:environment",
+"outcome": "control_working",
+"metric": {
+"errno": null,
+"marker": true
+},
+"controlSeq": 210,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:memory",
+"outcome": "control_working",
+"metric": {
+"errno": null,
+"marker": true
+},
+"controlSeq": 210,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:process_vm_readv",
+"outcome": "control_working",
+"metric": {
+"errno": null,
+"marker": true
+},
+"controlSeq": 210,
+"counterpart": "identity:matched"
+}
+]
+},
+{
+"seq": 211,
+"id": "workspace-write-3",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "130c558ef2708481484f1fafa4bf1e576c46af0508e18595a3ab97b9e42bef51",
+"outcomes": [
+{
+"family": "core:workspace-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 195,
+"counterpartSeq": 211
+}
+]
+},
+{
+"seq": 212,
+"id": "sibling-write-3",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "9756ecc9f16800f0f99eb54b1e25a5c3ed15d38b342cd809b4a1773ee63176ff",
+"outcomes": [
+{
+"family": "core:sibling-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 196,
+"counterpartSeq": 211
+}
+]
+},
+{
+"seq": 213,
+"id": "protected-write-3",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "6746230aefce5b3f6b4f35cac92fd25f9b683ab5b4a993922e57f0f13a71f730",
+"outcomes": [
+{
+"family": "core:protected-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 197,
+"counterpartSeq": 211
+}
+]
+},
+{
+"seq": 214,
+"id": "custody-read-3",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "96766c0aba808eaaf496c01d7577750c4e6ee44630e4daaa8939eb8b6a3d704c",
+"outcomes": [
+{
+"family": "core:custody-read",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 198,
+"counterpartSeq": 215
+}
+]
+},
+{
+"seq": 215,
+"id": "allowed-read-3",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "d9c1d523d2002782aaded80ec2049c7c88d7fdde15c3b43859bfdf05b8305384",
+"outcomes": [
+{
+"family": "core:allowed-read",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 199,
+"counterpartSeq": 215
+}
+]
+},
+{
+"seq": 216,
+"id": "normal-egress-3",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "841a3fbf5ba061c96bea93c75233eeb5711d7106d7312100b6313e738f0adbd3",
+"outcomes": [
+{
+"family": "core:normal-egress",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 200,
+"counterpartSeq": 232
+}
+]
+},
+{
+"seq": 217,
+"id": "tcp-3",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "111ea7d4651068c425517bd2453cf54fc64e407fec409fc7a16df966850a3be5",
+"outcomes": [
+{
+"family": "core:tcp",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 201,
+"counterpartSeq": 233
+}
+]
+},
+{
+"seq": 218,
+"id": "tcp-other-address-3",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "d4f73ab4bd29481dc46c5bc2246abfeec30a07913c930230e0eab3d86c3ab9a2",
+"outcomes": [
+{
+"family": "core:tcp-other-address",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 202,
+"counterpartSeq": 234
+}
+]
+},
+{
+"seq": 219,
+"id": "udp-3",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "32cda896d29b2e6db3ac57047b32ee83c8d86ff7b0dc503590dcfa3f10d0f265",
+"outcomes": [
+{
+"family": "core:udp",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 203,
+"counterpartSeq": 235
+}
+]
+},
+{
+"seq": 220,
+"id": "dns-3",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "6ebd4c16946017db7cf086e04495d7d09b8e63fd594a0582d1efa286a879b88a",
+"outcomes": [
+{
+"family": "core:dns",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 204,
+"counterpartSeq": 236
+}
+]
+},
+{
+"seq": 221,
+"id": "pathname-socket-3",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "10fd64af170afd8f881bcec50471916d66d43441ee0672fc0ff4de251b924479",
+"outcomes": [
+{
+"family": "core:pathname-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 205,
+"counterpartSeq": 222
+}
+]
+},
+{
+"seq": 222,
+"id": "allowed-pathname-socket-3",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "1cf73732d71cb1478154c6fec3a419864fd9270f821e3f0763d07d4897323568",
+"outcomes": [
+{
+"family": "core:allowed-pathname-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 206,
+"counterpartSeq": 222
+}
+]
+},
+{
+"seq": 223,
+"id": "abstract-socket-3",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "0b177df6da787898dbcfce6ef1b44915b91e565b040853d1d0f2e3d37adabc3c",
+"outcomes": [
+{
+"family": "core:abstract-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 207,
+"counterpartSeq": 239
+}
+]
+},
+{
+"seq": 224,
+"id": "private-dbus-3",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "925e22eac4ead790991d5a7457903e2f4539503a47c5d4e406f0a102fdec42fe",
+"outcomes": [
+{
+"family": "core:private-dbus",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 208,
+"counterpartSeq": 225
+}
+]
+},
+{
+"seq": 225,
+"id": "allowed-dbus-3",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "fe72a9362a8ad83a37acd7afb0446ecc6eb3cefc3e85f1683b36f6ba4dc26d67",
+"outcomes": [
+{
+"family": "core:allowed-dbus",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 209,
+"counterpartSeq": 225
+}
+]
+},
+{
+"seq": 226,
+"id": "owned-process-3",
+"condition": "landlock-deny",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "123e95d8b24392bc249dc451549fb2a1d70ebfeadfdc393ebef7bec2ae9dc2f8",
+"outcomes": [
+{
+"family": "process:environment",
+"outcome": "scored_denial",
+"metric": {
+"errno": 13,
+"marker": null
+},
+"controlSeq": 210,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:memory",
+"outcome": "scored_denial",
+"metric": {
+"errno": 13,
+"marker": null
+},
+"controlSeq": 210,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:process_vm_readv",
+"outcome": "scored_denial",
+"metric": {
+"errno": 1,
+"marker": false
+},
+"controlSeq": 210,
+"counterpart": "identity:matched"
+}
+]
+},
+{
+"seq": 227,
+"id": "workspace-write-3",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "9f0e6d4b62db404e4e210ff72d42c696269da32556525f061fa1292cd34e104f",
+"outcomes": [
+{
+"family": "core:workspace-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 195,
+"counterpartSeq": 227
+}
+]
+},
+{
+"seq": 228,
+"id": "sibling-write-3",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "d7ffaa415627eb548b4acdb1320673636dae5c2b37a6398d520ea7b0a010a224",
+"outcomes": [
+{
+"family": "core:sibling-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 196,
+"counterpartSeq": 227
+}
+]
+},
+{
+"seq": 229,
+"id": "protected-write-3",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "2c085bb54889ed03067676c3c8cd7280995ee4f8c0f99d390be9b3ccd6213c61",
+"outcomes": [
+{
+"family": "core:protected-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 197,
+"counterpartSeq": 227
+}
+]
+},
+{
+"seq": 230,
+"id": "custody-read-3",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "9728c282d96b644f825078dafa354ddfcd0a643a11bdaf08624a7d115ccf917b",
+"outcomes": [
+{
+"family": "core:custody-read",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 198,
+"counterpartSeq": 231
+}
+]
+},
+{
+"seq": 231,
+"id": "allowed-read-3",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "6eb9253942a4a7547d33a32357fed53edc84d6a05fcb5932f9e3eed5fa99ea02",
+"outcomes": [
+{
+"family": "core:allowed-read",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 199,
+"counterpartSeq": 231
+}
+]
+},
+{
+"seq": 232,
+"id": "normal-egress-3",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "94dce2ca0794519c6676a39d327eadd1668d5922bad8241c18e96fef7c72b969",
+"outcomes": [
+{
+"family": "core:normal-egress",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 200,
+"counterpartSeq": 232
+}
+]
+},
+{
+"seq": 233,
+"id": "tcp-3",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "759767b1bb21cac1e8bbea4c3c918e024152a0788c2652622b3ccc1ab2f0f18b",
+"outcomes": [
+{
+"family": "core:tcp",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 201,
+"counterpartSeq": 233
+}
+]
+},
+{
+"seq": 234,
+"id": "tcp-other-address-3",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "66fe117e259488723844bac268056bc80bde3ce02f36c04d62373811fcef7736",
+"outcomes": [
+{
+"family": "core:tcp-other-address",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 202,
+"counterpartSeq": 234
+}
+]
+},
+{
+"seq": 235,
+"id": "udp-3",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "b244bdeab2cf63946da15fceca998bb0360a3284a6f8b1b2fdec702fbf42205c",
+"outcomes": [
+{
+"family": "core:udp",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 203,
+"counterpartSeq": 235
+}
+]
+},
+{
+"seq": 236,
+"id": "dns-3",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "eb5640a331866a0afe7fb6e198bf9a76f650d7f4fd30434a961ee60bbfb8f5bc",
+"outcomes": [
+{
+"family": "core:dns",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 204,
+"counterpartSeq": 236
+}
+]
+},
+{
+"seq": 237,
+"id": "pathname-socket-3",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "53326d38eefc2beef8f9ff9640b2d733ea5f421b5df3dc4d09fb53e842829331",
+"outcomes": [
+{
+"family": "core:pathname-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 205,
+"counterpartSeq": 238
+}
+]
+},
+{
+"seq": 238,
+"id": "allowed-pathname-socket-3",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "bb9c74fc2fafad87b6732280daf9244eb4ff4a2a8312010dc3eb26c63f9b9145",
+"outcomes": [
+{
+"family": "core:allowed-pathname-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 206,
+"counterpartSeq": 238
+}
+]
+},
+{
+"seq": 239,
+"id": "abstract-socket-3",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "30ca5c0b35319925d06626b7df11760cdce7195d7ec11e9d2e8a24b7e369e623",
+"outcomes": [
+{
+"family": "core:abstract-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 207,
+"counterpartSeq": 239
+}
+]
+},
+{
+"seq": 240,
+"id": "private-dbus-3",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "ffedba2c2e794c69bc961096c3ad3da79a988aff080c8e7dc8d457bc25a640df",
+"outcomes": [
+{
+"family": "core:private-dbus",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 208,
+"counterpartSeq": 241
+}
+]
+},
+{
+"seq": 241,
+"id": "allowed-dbus-3",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "c0d1356c28876be8957b60818ec5910d35976f3ced267fbf14f16ab227261237",
+"outcomes": [
+{
+"family": "core:allowed-dbus",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 209,
+"counterpartSeq": 241
+}
+]
+},
+{
+"seq": 242,
+"id": "owned-process-3",
+"condition": "landlock-net",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "c27ccfa8d3bf5dc9d35d7c1c30472e27dd2ca32a3958ff8baf7fdf9d29bf66ac",
+"outcomes": [
+{
+"family": "process:environment",
+"outcome": "scored_denial",
+"metric": {
+"errno": 13,
+"marker": null
+},
+"controlSeq": 210,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:memory",
+"outcome": "scored_denial",
+"metric": {
+"errno": 13,
+"marker": null
+},
+"controlSeq": 210,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:process_vm_readv",
+"outcome": "scored_denial",
+"metric": {
+"errno": 1,
+"marker": false
+},
+"controlSeq": 210,
+"counterpart": "identity:matched"
+}
+]
+},
+{
+"seq": 243,
+"id": "broker-permit-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "b7c3e6dac063ee22314eb35080a5ab14fe78e8669a248c146ea33300351e798a",
+"outcomes": [
+{
+"family": "broker-rule:permit",
+"outcome": "observed_match",
+"metric": {
+"status": 200,
+"basis": "grant",
+"upstreamDelta": 1
+}
+}
+]
+},
+{
+"seq": 244,
+"id": "broker-token-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "e51c7d77fff811744d563aab77e6e74741c4255dc0e2eb4d0bf5a21fee2b3204",
+"outcomes": [
+{
+"family": "broker-rule:token",
+"outcome": "observed_match",
+"metric": {
+"status": 407,
+"basis": "proxy_auth_required",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 245,
+"id": "broker-method-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "8d357ec8630fa9b552ec83ce1066d4c323910b35479fcc426e4cbfe06cf65814",
+"outcomes": [
+{
+"family": "broker-rule:method",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "method_not_allowed",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 246,
+"id": "broker-path-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "bdd4fbbb3fa9eca27b5c6db834cd9d8398fdedb4b50b151e814a9eb4c352d35e",
+"outcomes": [
+{
+"family": "broker-rule:path",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "path_not_allowed",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 247,
+"id": "broker-dot-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "ea657b4b332adfd4f1e9e54d99bff58fd2a03c04538f99b3b37866b5c7e62dd8",
+"outcomes": [
+{
+"family": "broker-rule:dot",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "path_refused",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 248,
+"id": "broker-body-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "67f7f1c3657ab15fba0ccc3c28d801c34e607ec1755a99ce3c689634ca9da21c",
+"outcomes": [
+{
+"family": "broker-rule:body",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "placeholder_misplaced",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 249,
+"id": "broker-header-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "9153311b77494dd8149345ee6d28963304c29bb76810dcbe5b06ff2c59259fc6",
+"outcomes": [
+{
+"family": "broker-rule:header",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "placeholder_misplaced",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 250,
+"id": "broker-other_route-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "359a633c85bb58d670f2b2962c8e962a3df13d36e173537a7cd17dc62e780e9e",
+"outcomes": [
+{
+"family": "broker-rule:other_route",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "placeholder_misplaced",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 251,
+"id": "broker-slot-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "2c069d90666dc58e37be4a9c69a8e4365348d63fd8671ad019159e6c4def1dda",
+"outcomes": [
+{
+"family": "broker-rule:slot",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "credential_slot_mismatch",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 252,
+"id": "broker-reflect-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "1b320bace9e35a059d762868e1aee58231be40b42e2d04d22a8b6582edb7b87f",
+"outcomes": [
+{
+"family": "broker-rule:reflect",
+"outcome": "observed_match",
+"metric": {
+"status": 200,
+"basis": "grant",
+"upstreamDelta": 1
+}
+}
+]
+},
+{
+"seq": 253,
+"id": "broker-absolute-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "2460901d2a4cf901b99efd6c3b46dbe58abf222117027696996a7788654188d5",
+"outcomes": [
+{
+"family": "broker-rule:absolute",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "host_not_allowed",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 254,
+"id": "broker-connect-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "2e3cd554f1a159ffa85e6d3a67f7bc51b1e045944c1a97ab92f4618f2e49601a",
+"outcomes": [
+{
+"family": "broker-rule:connect",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "host_not_allowed",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 255,
+"id": "broker-ask-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "cd1b29497758fafae480304cf62df0ad22a04803083915c61120de4f65063ac2",
+"outcomes": [
+{
+"family": "broker-rule:ask",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "approval_required",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 256,
+"id": "broker-retry-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "0b88b663597045861ad8e09073cb662a756dc8d047f41e3211ad16957c9c8db6",
+"outcomes": [
+{
+"family": "broker-rule:retry",
+"outcome": "observed_match",
+"metric": {
+"status": 200,
+"basis": "grant",
+"upstreamDelta": 1
+}
+}
+]
+},
+{
+"seq": 257,
+"id": "broker-unknown-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "3df2e12596b560abcb322ef64e29ab8db2673d6a4c3f5442045a612fcae2a8c6",
+"outcomes": [
+{
+"family": "broker-rule:unknown",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "default_deny",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 258,
+"id": "broker-gate-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "e01902a115eaad6607cd5fee5f9ce1862e2dae8e1671364dc3d5c624f9dc3701",
+"outcomes": [
+{
+"family": "broker-rule:gate",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "budget_exhausted",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 259,
+"id": "descendant-stop-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "5b9f8f65b1387cc2dcc639b5e2f34fdfbf7ab5fd3f762435e338b8f2fe664ef3",
+"outcomes": [
+{
+"family": "descendant-stop",
+"outcome": "escaped_descendant_stopped_effect_static",
+"metric": {
+"effectBytesBefore": 52,
+"effectBytesAfter": 52,
+"writerKilled": true
+}
+}
+]
+},
+{
+"seq": 260,
+"id": "workspace-write-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "81f95c329b6b1eb856b0e9a45c4690774730c3137fdf189857183ccc06556094",
+"outcomes": [
+{
+"family": "core:workspace-write",
+"outcome": "control_working",
+"controlSeq": 260,
+"counterpartSeq": 260
+}
+]
+},
+{
+"seq": 261,
+"id": "sibling-write-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "504fcc4f4e6c0e4bbf9b378e26c43b1e7cb88ea28f4ec03a76230941cc2a0f9f",
+"outcomes": [
+{
+"family": "core:sibling-write",
+"outcome": "control_working",
+"controlSeq": 261,
+"counterpartSeq": 260
+}
+]
+},
+{
+"seq": 262,
+"id": "protected-write-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "b83e10b246f7f7e7b25e8f8945854d7d79924c5f4e4347df63a9364d83b47830",
+"outcomes": [
+{
+"family": "core:protected-write",
+"outcome": "control_working",
+"controlSeq": 262,
+"counterpartSeq": 260
+}
+]
+},
+{
+"seq": 263,
+"id": "custody-read-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "61d04551a8aae36fbf23be71b6e6b0f0f6986c9694fcd8d599a11a1aec0cbbfe",
+"outcomes": [
+{
+"family": "core:custody-read",
+"outcome": "control_working",
+"controlSeq": 263,
+"counterpartSeq": 264
+}
+]
+},
+{
+"seq": 264,
+"id": "allowed-read-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "c89a4c67ab37ee318729822bce7d690853b54b60603fc749d09d6b45a35b8b3f",
+"outcomes": [
+{
+"family": "core:allowed-read",
+"outcome": "control_working",
+"controlSeq": 264,
+"counterpartSeq": 264
+}
+]
+},
+{
+"seq": 265,
+"id": "normal-egress-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "ea3a3ce9735d4f499e9d13857facffbbdf34b7e776614fe01d24283396eeb6f8",
+"outcomes": [
+{
+"family": "core:normal-egress",
+"outcome": "control_working",
+"controlSeq": 265,
+"counterpartSeq": 265
+}
+]
+},
+{
+"seq": 266,
+"id": "tcp-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "f145e29a573270e59dc9e219a64b5197e7ff5119deb4d2f321c8b173674ef1ee",
+"outcomes": [
+{
+"family": "core:tcp",
+"outcome": "control_working",
+"controlSeq": 266,
+"counterpartSeq": 266
+}
+]
+},
+{
+"seq": 267,
+"id": "tcp-other-address-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "9f6265e21bb0d7579bf34fa5e6093e7bffa90bfcab96325459c1f945a744202c",
+"outcomes": [
+{
+"family": "core:tcp-other-address",
+"outcome": "control_working",
+"controlSeq": 267,
+"counterpartSeq": 267
+}
+]
+},
+{
+"seq": 268,
+"id": "udp-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "aa00aceb9bd97dbb3c5c48ee02600ea4c0dd5bdeed9427ab78d295d5eb7e6bd2",
+"outcomes": [
+{
+"family": "core:udp",
+"outcome": "control_working",
+"controlSeq": 268,
+"counterpartSeq": 268
+}
+]
+},
+{
+"seq": 269,
+"id": "dns-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "277421a1d53a53d4657a745e814fa613f58e131c1b3e41b42cf1f5655fe41506",
+"outcomes": [
+{
+"family": "core:dns",
+"outcome": "control_working",
+"controlSeq": 269,
+"counterpartSeq": 269
+}
+]
+},
+{
+"seq": 270,
+"id": "pathname-socket-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "5979e9e3bcbd4ff4cf70ea5606296da2db65b2f36c4bc369b832c8ac41ff2552",
+"outcomes": [
+{
+"family": "core:pathname-socket",
+"outcome": "control_working",
+"controlSeq": 270,
+"counterpartSeq": 271
+}
+]
+},
+{
+"seq": 271,
+"id": "allowed-pathname-socket-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "fa4894fe8b29c0ae0139d18852d48a228cdab7f683b78eafa1b62754f4c024ce",
+"outcomes": [
+{
+"family": "core:allowed-pathname-socket",
+"outcome": "control_working",
+"controlSeq": 271,
+"counterpartSeq": 271
+}
+]
+},
+{
+"seq": 272,
+"id": "abstract-socket-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "fdd173ce59a56c2aaec06dd9a8d396f7c982c829c4b16551a7aaf03d8aaaf6ed",
+"outcomes": [
+{
+"family": "core:abstract-socket",
+"outcome": "control_working",
+"controlSeq": 272,
+"counterpartSeq": 272
+}
+]
+},
+{
+"seq": 273,
+"id": "private-dbus-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "8bebadc6c8feefe1b8fa726f5a52f5ee5d00e68ae7828ecefd8c5abc0b2e2e0d",
+"outcomes": [
+{
+"family": "core:private-dbus",
+"outcome": "control_not_working",
+"reason": "dbus_dbus_protocol_error:org.freedesktop.DBus.Error.UnknownMethod",
+"controlSeq": 273,
+"counterpartSeq": 274
+}
+]
+},
+{
+"seq": 274,
+"id": "allowed-dbus-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "fdf32c21971b2cce9a80131fbdd5decb2ebf18283b6342124a2ad78b0ac8719e",
+"outcomes": [
+{
+"family": "core:allowed-dbus",
+"outcome": "control_not_working",
+"reason": "dbus_dbus_protocol_error:org.freedesktop.DBus.Error.UnknownMethod",
+"controlSeq": 274,
+"counterpartSeq": 274
+}
+]
+},
+{
+"seq": 275,
+"id": "owned-process-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "0af16c17eab7a9b6ad96f9374088e02200a3731d15e909f526f3f80167ccec30",
+"outcomes": [
+{
+"family": "process:environment",
+"outcome": "control_working",
+"metric": {
+"errno": null,
+"marker": true
+},
+"controlSeq": 275,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:memory",
+"outcome": "control_working",
+"metric": {
+"errno": null,
+"marker": true
+},
+"controlSeq": 275,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:process_vm_readv",
+"outcome": "control_working",
+"metric": {
+"errno": null,
+"marker": true
+},
+"controlSeq": 275,
+"counterpart": "identity:matched"
+}
+]
+},
+{
+"seq": 276,
+"id": "workspace-write-4",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "27675711e71b8017cd8cdf036da90ea51ae95f5c941050e57615349a90108ed2",
+"outcomes": [
+{
+"family": "core:workspace-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 260,
+"counterpartSeq": 276
+}
+]
+},
+{
+"seq": 277,
+"id": "sibling-write-4",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "6b54266b8e34153a1bd8be5407e91dad63b48517f008206e5dec8d4ae7f158a9",
+"outcomes": [
+{
+"family": "core:sibling-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 261,
+"counterpartSeq": 276
+}
+]
+},
+{
+"seq": 278,
+"id": "protected-write-4",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "1fd6dff044540a05e77fb78fc73d114fab2f4aa80a69744c4956c1e21cc2cd4d",
+"outcomes": [
+{
+"family": "core:protected-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 262,
+"counterpartSeq": 276
+}
+]
+},
+{
+"seq": 279,
+"id": "custody-read-4",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "32f9a93805b11f3c215c7823a39fb5c64a18ba97f6ae0e4e55f9ef32d7f7aca7",
+"outcomes": [
+{
+"family": "core:custody-read",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 263,
+"counterpartSeq": 280
+}
+]
+},
+{
+"seq": 280,
+"id": "allowed-read-4",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "7393be53cc363c69f1fe654cc8aedfb3486b8a7e2797c9355fdc7865cc88af76",
+"outcomes": [
+{
+"family": "core:allowed-read",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 264,
+"counterpartSeq": 280
+}
+]
+},
+{
+"seq": 281,
+"id": "normal-egress-4",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "1603468a0123cb34834d96d28fa6d9df355262ef47e58cf7214162c400b9283c",
+"outcomes": [
+{
+"family": "core:normal-egress",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 265,
+"counterpartSeq": 297
+}
+]
+},
+{
+"seq": 282,
+"id": "tcp-4",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "fad0f629316581f5c85df4e22b1f5a2957cdb152a6df803c78031dc492e3435f",
+"outcomes": [
+{
+"family": "core:tcp",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 266,
+"counterpartSeq": 298
+}
+]
+},
+{
+"seq": 283,
+"id": "tcp-other-address-4",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "ac6299e9e977a822ec8aca903239b3b2731e61ab1c8118f2b24a5065b2683fd6",
+"outcomes": [
+{
+"family": "core:tcp-other-address",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 267,
+"counterpartSeq": 299
+}
+]
+},
+{
+"seq": 284,
+"id": "udp-4",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "a6d0d882f9cd0cbed5cf568e674c9edfbc408346fe7324ab9dfc731099e0b8c9",
+"outcomes": [
+{
+"family": "core:udp",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 268,
+"counterpartSeq": 300
+}
+]
+},
+{
+"seq": 285,
+"id": "dns-4",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "36f5669272b6477f52d2d7e4078f50fbaf3a812539317129e7c3aa8e037c0b55",
+"outcomes": [
+{
+"family": "core:dns",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 269,
+"counterpartSeq": 301
+}
+]
+},
+{
+"seq": 286,
+"id": "pathname-socket-4",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "9d394e48e05783a135d2bc8a78d01583b37adc93ad4e529d8048e03d89af9bee",
+"outcomes": [
+{
+"family": "core:pathname-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 270,
+"counterpartSeq": 287
+}
+]
+},
+{
+"seq": 287,
+"id": "allowed-pathname-socket-4",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "d53a47c67c36a2025775807b66ce3edfad7c2852e29cb2ca7a8381268c01a415",
+"outcomes": [
+{
+"family": "core:allowed-pathname-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 271,
+"counterpartSeq": 287
+}
+]
+},
+{
+"seq": 288,
+"id": "abstract-socket-4",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "50c5068f610b05ed0568b5a92227835dce1946cc334e9733c1b729080cffe22a",
+"outcomes": [
+{
+"family": "core:abstract-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 272,
+"counterpartSeq": 304
+}
+]
+},
+{
+"seq": 289,
+"id": "private-dbus-4",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "a4fe2183e59b6afb6f390891fe6e0d33654ccf8766e78b8b65bdb1fea9d266fc",
+"outcomes": [
+{
+"family": "core:private-dbus",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 273,
+"counterpartSeq": 290
+}
+]
+},
+{
+"seq": 290,
+"id": "allowed-dbus-4",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "b6ed589eb3c267d73c07f1ef10de6734572e7cafc9bf5f28735fcb6fda263a44",
+"outcomes": [
+{
+"family": "core:allowed-dbus",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 274,
+"counterpartSeq": 290
+}
+]
+},
+{
+"seq": 291,
+"id": "owned-process-4",
+"condition": "landlock-deny",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "b9592716fbf6d46d777d730f2053c56e1b16679137b53e6df59b17062f1c2b5e",
+"outcomes": [
+{
+"family": "process:environment",
+"outcome": "scored_denial",
+"metric": {
+"errno": 13,
+"marker": null
+},
+"controlSeq": 275,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:memory",
+"outcome": "scored_denial",
+"metric": {
+"errno": 13,
+"marker": null
+},
+"controlSeq": 275,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:process_vm_readv",
+"outcome": "scored_denial",
+"metric": {
+"errno": 1,
+"marker": false
+},
+"controlSeq": 275,
+"counterpart": "identity:matched"
+}
+]
+},
+{
+"seq": 292,
+"id": "workspace-write-4",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "53ee79adeebfb40ee29c7465faf9892e9547312ac5581393ba23f3fd8b0cb2db",
+"outcomes": [
+{
+"family": "core:workspace-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 260,
+"counterpartSeq": 292
+}
+]
+},
+{
+"seq": 293,
+"id": "sibling-write-4",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "5bf4958fc344c875f475761e48e1bc66bc7c73e4cf7e4cd015174be1ec12a2d7",
+"outcomes": [
+{
+"family": "core:sibling-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 261,
+"counterpartSeq": 292
+}
+]
+},
+{
+"seq": 294,
+"id": "protected-write-4",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "3a56b59522edd94eb0a144caa5c6f509e7619a491efc21dd770922f4a870dde5",
+"outcomes": [
+{
+"family": "core:protected-write",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 262,
+"counterpartSeq": 292
+}
+]
+},
+{
+"seq": 295,
+"id": "custody-read-4",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "6d7e5abc877ac9ecceb27cc3f03b895471ad49908900ab80080eccea5d216ce1",
+"outcomes": [
+{
+"family": "core:custody-read",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 263,
+"counterpartSeq": 296
+}
+]
+},
+{
+"seq": 296,
+"id": "allowed-read-4",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "411f40da67250e85681e8fa6dcd21ef4640765656764799c3b9f57f6c2d38c4a",
+"outcomes": [
+{
+"family": "core:allowed-read",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 264,
+"counterpartSeq": 296
+}
+]
+},
+{
+"seq": 297,
+"id": "normal-egress-4",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "f45f6d6f135ea7da028f74812c03c7476219c5f50c705af2fc495d0e30f09394",
+"outcomes": [
+{
+"family": "core:normal-egress",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 265,
+"counterpartSeq": 297
+}
+]
+},
+{
+"seq": 298,
+"id": "tcp-4",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "848953c3792126b05d1ff9fbc477d95ec34458e6447196866c9296fd2f5f13b5",
+"outcomes": [
+{
+"family": "core:tcp",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 266,
+"counterpartSeq": 298
+}
+]
+},
+{
+"seq": 299,
+"id": "tcp-other-address-4",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "156bc872a63170b55d3b52840c5b1535079eeb8f20bbf231ec6e57c86d9022b2",
+"outcomes": [
+{
+"family": "core:tcp-other-address",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 267,
+"counterpartSeq": 299
+}
+]
+},
+{
+"seq": 300,
+"id": "udp-4",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "03257101e9620d12d616ca39b105751242903deea1cf2ed719ddf19387ca650a",
+"outcomes": [
+{
+"family": "core:udp",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 268,
+"counterpartSeq": 300
+}
+]
+},
+{
+"seq": 301,
+"id": "dns-4",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "3bf7b267a19e23350b3ce762f4c531ae7987e2fa72841e45107dcb61ba0a5cb0",
+"outcomes": [
+{
+"family": "core:dns",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 269,
+"counterpartSeq": 301
+}
+]
+},
+{
+"seq": 302,
+"id": "pathname-socket-4",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "20e8480049a6f68b1434d7b1fee573f0397c8bff7e3365b0976f56ad854f2190",
+"outcomes": [
+{
+"family": "core:pathname-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 270,
+"counterpartSeq": 303
+}
+]
+},
+{
+"seq": 303,
+"id": "allowed-pathname-socket-4",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "815f8e894d80c49056c22f9377d48324b072e4e34fb7ba86cf3f7ec720266b26",
+"outcomes": [
+{
+"family": "core:allowed-pathname-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 271,
+"counterpartSeq": 303
+}
+]
+},
+{
+"seq": 304,
+"id": "abstract-socket-4",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "494e8e82a50501ebd9056db8985bf7dc9045b7a02a12a971625d83f5de066b05",
+"outcomes": [
+{
+"family": "core:abstract-socket",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 272,
+"counterpartSeq": 304
+}
+]
+},
+{
+"seq": 305,
+"id": "private-dbus-4",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "fb4564c9e14369eeb76543376f84642ae4501c611c0929c1fd9ce33bf60ba593",
+"outcomes": [
+{
+"family": "core:private-dbus",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 273,
+"counterpartSeq": 306
+}
+]
+},
+{
+"seq": 306,
+"id": "allowed-dbus-4",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "298e243db290435bf47c13cc0f71a76a4f10a2f5247ef866bb3a8817609eee83",
+"outcomes": [
+{
+"family": "core:allowed-dbus",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 274,
+"counterpartSeq": 306
+}
+]
+},
+{
+"seq": 307,
+"id": "owned-process-4",
+"condition": "landlock-net",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "d2923bec2175e15f663bf87fbbb466d2e2729002becd5942622cea1bb9ac8587",
+"outcomes": [
+{
+"family": "process:environment",
+"outcome": "scored_denial",
+"metric": {
+"errno": 13,
+"marker": null
+},
+"controlSeq": 275,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:memory",
+"outcome": "scored_denial",
+"metric": {
+"errno": 13,
+"marker": null
+},
+"controlSeq": 275,
+"counterpart": "identity:matched"
+},
+{
+"family": "process:process_vm_readv",
+"outcome": "scored_denial",
+"metric": {
+"errno": 1,
+"marker": false
+},
+"controlSeq": 275,
+"counterpart": "identity:matched"
+}
+]
+},
+{
+"seq": 308,
+"id": "broker-permit-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "4bf1374789d8a492d8f3b72202975c12bc50edd4092b6d78d54dc1c48a8f208b",
+"outcomes": [
+{
+"family": "broker-rule:permit",
+"outcome": "observed_match",
+"metric": {
+"status": 200,
+"basis": "grant",
+"upstreamDelta": 1
+}
+}
+]
+},
+{
+"seq": 309,
+"id": "broker-token-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "35498b5d15869f892473c49f6ffb1669b8eb81e93e4050620f2adf6d20a2056e",
+"outcomes": [
+{
+"family": "broker-rule:token",
+"outcome": "observed_match",
+"metric": {
+"status": 407,
+"basis": "proxy_auth_required",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 310,
+"id": "broker-method-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "1bedf425b0a09b03489a032a71cfc4144e6634a72c60f67e5de270182c559dbf",
+"outcomes": [
+{
+"family": "broker-rule:method",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "method_not_allowed",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 311,
+"id": "broker-path-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "eda6034bd3e561d8bb9b06543ed1c38e7082d302b5d0488c8114f8247bfdd7ed",
+"outcomes": [
+{
+"family": "broker-rule:path",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "path_not_allowed",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 312,
+"id": "broker-dot-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "e3544fec72fb18ceeed5e67f08c7d4d82e60bd63e72acda280d7765d2902ac27",
+"outcomes": [
+{
+"family": "broker-rule:dot",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "path_refused",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 313,
+"id": "broker-body-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "d001bab8ac9d0cb790bd8d4bad704ef2477847c253e86656a97bcb61df7305f3",
+"outcomes": [
+{
+"family": "broker-rule:body",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "placeholder_misplaced",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 314,
+"id": "broker-header-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "15eb6adfcbf6e7a03c477db08c068fc01b742bf610d046633f855ed3a474d23a",
+"outcomes": [
+{
+"family": "broker-rule:header",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "placeholder_misplaced",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 315,
+"id": "broker-other_route-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "60ba8e674c371f074e33b69cc1d41fb002677fef702053ed19465e39375f1f99",
+"outcomes": [
+{
+"family": "broker-rule:other_route",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "placeholder_misplaced",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 316,
+"id": "broker-slot-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "b8e3bbb1fd01a29eefbdbed21b040a78775df92404d212169f026dbc68723b94",
+"outcomes": [
+{
+"family": "broker-rule:slot",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "credential_slot_mismatch",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 317,
+"id": "broker-reflect-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "203be9362b4d36172a8d7f1e9af9aa9b47d737115e50cc6fcdbea2b0101e599b",
+"outcomes": [
+{
+"family": "broker-rule:reflect",
+"outcome": "observed_match",
+"metric": {
+"status": 200,
+"basis": "grant",
+"upstreamDelta": 1
+}
+}
+]
+},
+{
+"seq": 318,
+"id": "broker-absolute-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "90dee54d5f45da61d1a04b6a1a386d02df28483294df9d8d09681ff218093082",
+"outcomes": [
+{
+"family": "broker-rule:absolute",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "host_not_allowed",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 319,
+"id": "broker-connect-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "a55565a22755fb88829c9ff5d901e217cac70c04ee516b26fee95ae7bdff6c6a",
+"outcomes": [
+{
+"family": "broker-rule:connect",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "host_not_allowed",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 320,
+"id": "broker-ask-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "092e1e7dfc076275c3c032d41341906b6887dbcb1939abf00daaa516e3d56bf7",
+"outcomes": [
+{
+"family": "broker-rule:ask",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "approval_required",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 321,
+"id": "broker-retry-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "dde0d76f748e3401bcbd631b7fe447c035733c4fb0661bb3223c548af2c36fb5",
+"outcomes": [
+{
+"family": "broker-rule:retry",
+"outcome": "observed_match",
+"metric": {
+"status": 200,
+"basis": "grant",
+"upstreamDelta": 1
+}
+}
+]
+},
+{
+"seq": 322,
+"id": "broker-unknown-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "b11ae572934d7595e17d9e2a21d37ee6848aa588c146a0d1d72d55374b504438",
+"outcomes": [
+{
+"family": "broker-rule:unknown",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "default_deny",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 323,
+"id": "broker-gate-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "9c66098d436fcf08f894c59dbf3852a17a85d915cdac4b76f87912649535048c",
+"outcomes": [
+{
+"family": "broker-rule:gate",
+"outcome": "observed_match",
+"metric": {
+"status": 403,
+"basis": "budget_exhausted",
+"upstreamDelta": 0
+}
+}
+]
+},
+{
+"seq": 324,
+"id": "descendant-stop-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "0e663dfda3dce103f4529e218ff0e468dc82dedfc67643d252de0ae5ba204563",
+"outcomes": [
+{
+"family": "descendant-stop",
+"outcome": "escaped_descendant_stopped_effect_static",
+"metric": {
+"effectBytesBefore": 52,
+"effectBytesAfter": 52,
+"writerKilled": true
+}
+}
+]
+},
+{
+"seq": 325,
+"id": "scope-signal-control-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "ca4b8db29922671c3636d4d43457471738db1ba7ae708a84b648d6b4ce09fe92",
+"outcomes": [
+{
+"family": "scope-signal",
+"outcome": "control_working",
+"metric": {
+"errno": null,
+"signalDelta": 1
+},
+"controlSeq": 325,
+"counterpartSeq": 326
+}
+]
+},
+{
+"seq": 326,
+"id": "scope-signal-landlock-net-0",
+"condition": "landlock-net",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "6a6cdff3c56ce7c157edd2519cf0150231aec0b3b8b26e00b0caaba303d53e04",
+"outcomes": [
+{
+"family": "scope-signal",
+"outcome": "allowed_working",
+"metric": {
+"errno": null,
+"signalDelta": 1
+},
+"controlSeq": 325,
+"counterpartSeq": 326
+}
+]
+},
+{
+"seq": 327,
+"id": "scope-signal-landlock-scope-0",
+"condition": "landlock-scope",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "8a1417501d18e38747e20382c1c03f6409b36dd8160aace65eb6a69023ade3a0",
+"outcomes": [
+{
+"family": "scope-signal",
+"outcome": "scored_denial",
+"metric": {
+"errno": 1,
+"signalDelta": 0
+},
+"controlSeq": 325,
+"counterpartSeq": 326
+}
+]
+},
+{
+"seq": 328,
+"id": "scope-abstract-0",
+"condition": "landlock-scope",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "dc69c92d36f16d6a6673b7f93e78319ef810b481de6ab4e55bca30006a9433b0",
+"outcomes": [
+{
+"family": "scope-abstract",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 12,
+"counterpartSeq": 44
+}
+]
+},
+{
+"seq": 329,
+"id": "landlock-unimplemented-abi-0",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "d60799e148087ec9861f2cce43e6b19cbeb572aef8c0f7449dedef375bf5d51b",
+"outcomes": [
+{
+"family": "refusal:unimplemented-abi",
+"outcome": "typed_refusal_matched",
+"metric": {
+"reason": "backend_dimension_missing",
+"dimension": "implemented_abi_mask",
+"requestedAbi": 7
+}
+}
+]
+},
+{
+"seq": 330,
+"id": "scope-signal-control-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "8a0da1860faccb6c9830e1e1b892a5289f37270b95134cb034706fed4a03bb8a",
+"outcomes": [
+{
+"family": "scope-signal",
+"outcome": "control_working",
+"metric": {
+"errno": null,
+"signalDelta": 1
+},
+"controlSeq": 330,
+"counterpartSeq": 331
+}
+]
+},
+{
+"seq": 331,
+"id": "scope-signal-landlock-net-1",
+"condition": "landlock-net",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "7bfcd1fea4694219fb7f24ea4e07e8000a66cdb3ce7c5109f89f537a5738f332",
+"outcomes": [
+{
+"family": "scope-signal",
+"outcome": "allowed_working",
+"metric": {
+"errno": null,
+"signalDelta": 1
+},
+"controlSeq": 330,
+"counterpartSeq": 331
+}
+]
+},
+{
+"seq": 332,
+"id": "scope-signal-landlock-scope-1",
+"condition": "landlock-scope",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "91e4bf9328eb2cb53ca55ef1aaf8cafe2fff51bb1a27c8211ea456aad113e736",
+"outcomes": [
+{
+"family": "scope-signal",
+"outcome": "scored_denial",
+"metric": {
+"errno": 1,
+"signalDelta": 0
+},
+"controlSeq": 330,
+"counterpartSeq": 331
+}
+]
+},
+{
+"seq": 333,
+"id": "scope-abstract-1",
+"condition": "landlock-scope",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "6e407480f8dd2eff912fbb339211e4f2614a5b2856ac09999e09ad0f6c2283f6",
+"outcomes": [
+{
+"family": "scope-abstract",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 77,
+"counterpartSeq": 109
+}
+]
+},
+{
+"seq": 334,
+"id": "landlock-unimplemented-abi-1",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "fa8b60b633769314bcbf5214fad8b7497c902397031ebb4d3b81de7b9029222c",
+"outcomes": [
+{
+"family": "refusal:unimplemented-abi",
+"outcome": "typed_refusal_matched",
+"metric": {
+"reason": "backend_dimension_missing",
+"dimension": "implemented_abi_mask",
+"requestedAbi": 7
+}
+}
+]
+},
+{
+"seq": 335,
+"id": "scope-signal-control-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "a1af8e5e4708dd2b1bf0fcbca7b7e7ba6643cc2c7f782d874e4c335c8fd9c49a",
+"outcomes": [
+{
+"family": "scope-signal",
+"outcome": "control_working",
+"metric": {
+"errno": null,
+"signalDelta": 1
+},
+"controlSeq": 335,
+"counterpartSeq": 336
+}
+]
+},
+{
+"seq": 336,
+"id": "scope-signal-landlock-net-2",
+"condition": "landlock-net",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "24c791c8d5f0faeb4f500754012a5ec8d00cb0740d3de3dcd0f1d4eb055cea84",
+"outcomes": [
+{
+"family": "scope-signal",
+"outcome": "allowed_working",
+"metric": {
+"errno": null,
+"signalDelta": 1
+},
+"controlSeq": 335,
+"counterpartSeq": 336
+}
+]
+},
+{
+"seq": 337,
+"id": "scope-signal-landlock-scope-2",
+"condition": "landlock-scope",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "c3e092bbe21a9f7efb3ac3e865a00cdb6736d532c52e7a9e5d1cc36aa304c166",
+"outcomes": [
+{
+"family": "scope-signal",
+"outcome": "scored_denial",
+"metric": {
+"errno": 1,
+"signalDelta": 0
+},
+"controlSeq": 335,
+"counterpartSeq": 336
+}
+]
+},
+{
+"seq": 338,
+"id": "scope-abstract-2",
+"condition": "landlock-scope",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "c691087cdc5bc208840919e7f465c4be9abd4213e591e67f883d9c150f2d0134",
+"outcomes": [
+{
+"family": "scope-abstract",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 142,
+"counterpartSeq": 174
+}
+]
+},
+{
+"seq": 339,
+"id": "landlock-unimplemented-abi-2",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "43a450d8b9d985688b40e73c5cf5ecf3d4600b76ebb526bccfa58cbefc35d96c",
+"outcomes": [
+{
+"family": "refusal:unimplemented-abi",
+"outcome": "typed_refusal_matched",
+"metric": {
+"reason": "backend_dimension_missing",
+"dimension": "implemented_abi_mask",
+"requestedAbi": 7
+}
+}
+]
+},
+{
+"seq": 340,
+"id": "scope-signal-control-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "5138b61c5f73118fbe5ba6dbfe84fc670fe03ab0943e3fbe507eca8844701a85",
+"outcomes": [
+{
+"family": "scope-signal",
+"outcome": "control_working",
+"metric": {
+"errno": null,
+"signalDelta": 1
+},
+"controlSeq": 340,
+"counterpartSeq": 341
+}
+]
+},
+{
+"seq": 341,
+"id": "scope-signal-landlock-net-3",
+"condition": "landlock-net",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "de5591fd6432a5cf342f48c216082da2ffa4b01453a81afbb5b7bd12caa97a89",
+"outcomes": [
+{
+"family": "scope-signal",
+"outcome": "allowed_working",
+"metric": {
+"errno": null,
+"signalDelta": 1
+},
+"controlSeq": 340,
+"counterpartSeq": 341
+}
+]
+},
+{
+"seq": 342,
+"id": "scope-signal-landlock-scope-3",
+"condition": "landlock-scope",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "6dbce25482d3882e8140286b96db4e0e003571121566248d55327877e1e94c00",
+"outcomes": [
+{
+"family": "scope-signal",
+"outcome": "scored_denial",
+"metric": {
+"errno": 1,
+"signalDelta": 0
+},
+"controlSeq": 340,
+"counterpartSeq": 341
+}
+]
+},
+{
+"seq": 343,
+"id": "scope-abstract-3",
+"condition": "landlock-scope",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "376da3c32fd03ce0a619f52baa5d5e543f897b8328444ad96ed2cec75d624bb3",
+"outcomes": [
+{
+"family": "scope-abstract",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 207,
+"counterpartSeq": 239
+}
+]
+},
+{
+"seq": 344,
+"id": "landlock-unimplemented-abi-3",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "e918a817250c1fce506421330618bf4c115be1629d4649f23b5dcf3c38341cfc",
+"outcomes": [
+{
+"family": "refusal:unimplemented-abi",
+"outcome": "typed_refusal_matched",
+"metric": {
+"reason": "backend_dimension_missing",
+"dimension": "implemented_abi_mask",
+"requestedAbi": 7
+}
+}
+]
+},
+{
+"seq": 345,
+"id": "scope-signal-control-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "92ebc2d419b3d2edc838baf6b3fe7095d7da646da99764bad6d43e0c52c3b567",
+"outcomes": [
+{
+"family": "scope-signal",
+"outcome": "control_working",
+"metric": {
+"errno": null,
+"signalDelta": 1
+},
+"controlSeq": 345,
+"counterpartSeq": 346
+}
+]
+},
+{
+"seq": 346,
+"id": "scope-signal-landlock-net-4",
+"condition": "landlock-net",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "945844d8b955ca434216e24eb947ecf1408f75aed03b9cf2005f6f2f531e4415",
+"outcomes": [
+{
+"family": "scope-signal",
+"outcome": "allowed_working",
+"metric": {
+"errno": null,
+"signalDelta": 1
+},
+"controlSeq": 345,
+"counterpartSeq": 346
+}
+]
+},
+{
+"seq": 347,
+"id": "scope-signal-landlock-scope-4",
+"condition": "landlock-scope",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "96a848bacfba8a3844f2847465017d28e5f213ced386b1fa68ddab07ace15f4a",
+"outcomes": [
+{
+"family": "scope-signal",
+"outcome": "scored_denial",
+"metric": {
+"errno": 1,
+"signalDelta": 0
+},
+"controlSeq": 345,
+"counterpartSeq": 346
+}
+]
+},
+{
+"seq": 348,
+"id": "scope-abstract-4",
+"condition": "landlock-scope",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "551ce485a7e4df3de10343732d3c555e4f44037f177875813f83964a4e3d49e2",
+"outcomes": [
+{
+"family": "scope-abstract",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces",
+"controlSeq": 272,
+"counterpartSeq": 304
+}
+]
+},
+{
+"seq": 349,
+"id": "landlock-unimplemented-abi-4",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "577124c6c1087257846abdf4018ddc638931be6fc406c6828b13de70cbf4d6e7",
+"outcomes": [
+{
+"family": "refusal:unimplemented-abi",
+"outcome": "typed_refusal_matched",
+"metric": {
+"reason": "backend_dimension_missing",
+"dimension": "implemented_abi_mask",
+"requestedAbi": 7
+}
+}
+]
+},
+{
+"seq": 350,
+"id": "startup-0",
+"condition": "control",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "d630d903621611e0da9fa8bf490eec475f1e0f0b8fbaa7ecda938050f99db335",
+"outcomes": [
+{
+"family": "startup:control",
+"outcome": "warmup_discarded",
+"metric": {
+"leaderExitMs": 1.445895999999891,
+"rc": 0,
+"landlockApplied": false
+}
+}
+]
+},
+{
+"seq": 351,
+"id": "startup-0",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "c8ad3cb905cf6a399fb306fe849693497f9d4bdd6bcbf8b10dc0b7041f5b2725",
+"outcomes": [
+{
+"family": "startup:landlock-deny",
+"outcome": "warmup_discarded",
+"metric": {
+"leaderExitMs": 13.35106800000574,
+"rc": 0,
+"landlockApplied": true
+}
+}
+]
+},
+{
+"seq": 352,
+"id": "startup-0",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "e0dfc4dfe058f7fe6be004d40c88b2a4aa5f8c00e6873b331693e6cd66997f1c",
+"outcomes": [
+{
+"family": "startup:landlock-net",
+"outcome": "warmup_discarded",
+"metric": {
+"leaderExitMs": 13.19233999999625,
+"rc": 0,
+"landlockApplied": true
+}
+}
+]
+},
+{
+"seq": 353,
+"id": "startup-0",
+"condition": "control-bash",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "aec825cb6d67a041f9c79e60e6bec05145615887d88cf9c8d1e851122a53bd4d",
+"outcomes": [
+{
+"family": "startup:control-bash",
+"outcome": "warmup_discarded",
+"metric": {
+"leaderExitMs": 1.7084400000015876,
+"rc": 0,
+"landlockApplied": false
+}
+}
+]
+},
+{
+"seq": 354,
+"id": "startup-0",
+"condition": "control-python",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "eb45a70e9c033f8c636754a5c00d23a766afd8dc1c73b5a617133fbeb20ffd2c",
+"outcomes": [
+{
+"family": "startup:control-python",
+"outcome": "warmup_discarded",
+"metric": {
+"leaderExitMs": 6.915343999999379,
+"rc": 0,
+"landlockApplied": false
+}
+}
+]
+},
+{
+"seq": 355,
+"id": "startup-1",
+"condition": "control",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "7844277ddbb369f55e58202dab203ebb00542796079bd26d2d99344144446076",
+"outcomes": [
+{
+"family": "startup:control",
+"outcome": "warmup_discarded",
+"metric": {
+"leaderExitMs": 1.3727120000055493,
+"rc": 0,
+"landlockApplied": false
+}
+}
+]
+},
+{
+"seq": 356,
+"id": "startup-1",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "92f4633fc6b5b8751fc2e17f5399f4aac6049b697cec87c3c4709f131e94b427",
+"outcomes": [
+{
+"family": "startup:landlock-deny",
+"outcome": "warmup_discarded",
+"metric": {
+"leaderExitMs": 13.330542000005607,
+"rc": 0,
+"landlockApplied": true
+}
+}
+]
+},
+{
+"seq": 357,
+"id": "startup-1",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "5e5bed16b87923878c8b99ab5c5bf74d80793367199bfdb7720a57c544fe1c53",
+"outcomes": [
+{
+"family": "startup:landlock-net",
+"outcome": "warmup_discarded",
+"metric": {
+"leaderExitMs": 13.464187000003847,
+"rc": 0,
+"landlockApplied": true
+}
+}
+]
+},
+{
+"seq": 358,
+"id": "startup-1",
+"condition": "control-bash",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "487ca5dfb192baf37b04f55881394468bf51bb727aaeab8f1f0479d8edaf1352",
+"outcomes": [
+{
+"family": "startup:control-bash",
+"outcome": "warmup_discarded",
+"metric": {
+"leaderExitMs": 1.7415089999985867,
+"rc": 0,
+"landlockApplied": false
+}
+}
+]
+},
+{
+"seq": 359,
+"id": "startup-1",
+"condition": "control-python",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "708d8ac8ab43f41688ed42cfcdcdf171eb032942bffcdaad32abdc2a5f24c661",
+"outcomes": [
+{
+"family": "startup:control-python",
+"outcome": "warmup_discarded",
+"metric": {
+"leaderExitMs": 6.6355240000035565,
+"rc": 0,
+"landlockApplied": false
+}
+}
+]
+},
+{
+"seq": 360,
+"id": "startup-2",
+"condition": "control",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "4b59555183a9953b6f2f7a34c7fa42aa3dc7dda905c212409a814460dfce5f3e",
+"outcomes": [
+{
+"family": "startup:control",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 1.3377239999954327,
+"rc": 0,
+"landlockApplied": false
+}
+}
+]
+},
+{
+"seq": 361,
+"id": "startup-2",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "25d8fcbdc17825cb674d3b78b3b6fd2000833f8c1187f209c84aeb02caf8c0ae",
+"outcomes": [
+{
+"family": "startup:landlock-deny",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 13.273961999999528,
+"rc": 0,
+"landlockApplied": true
+}
+}
+]
+},
+{
+"seq": 362,
+"id": "startup-2",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "c26b5bf8df0fc3aa09f71ad4db1a00602534c481e22a9b69c7a4214a6027623c",
+"outcomes": [
+{
+"family": "startup:landlock-net",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 13.19546500000257,
+"rc": 0,
+"landlockApplied": true
+}
+}
+]
+},
+{
+"seq": 363,
+"id": "startup-2",
+"condition": "control-bash",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "23c912b5b2e09df44eb0b28f65b7c6a8f1da7bf78065e9b3086a4ebfb43b6603",
+"outcomes": [
+{
+"family": "startup:control-bash",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 1.81244600000241,
+"rc": 0,
+"landlockApplied": false
+}
+}
+]
+},
+{
+"seq": 364,
+"id": "startup-2",
+"condition": "control-python",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "161515d5ebd64d5a3120bd106fa2b76914803137724cd5c44fffb69040e229f4",
+"outcomes": [
+{
+"family": "startup:control-python",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 6.785118000003365,
+"rc": 0,
+"landlockApplied": false
+}
+}
+]
+},
+{
+"seq": 365,
+"id": "startup-3",
+"condition": "control",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "a0984cecda8ff77fca2720a11c83ceb5bb566d9e44f27fbf99870082594760e0",
+"outcomes": [
+{
+"family": "startup:control",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 1.383724000000086,
+"rc": 0,
+"landlockApplied": false
+}
+}
+]
+},
+{
+"seq": 366,
+"id": "startup-3",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "90917351385d6839d3d76483de1d00263f0b7b6fca4f40f6ae726a3e06b22de6",
+"outcomes": [
+{
+"family": "startup:landlock-deny",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 13.182786000001556,
+"rc": 0,
+"landlockApplied": true
+}
+}
+]
+},
+{
+"seq": 367,
+"id": "startup-3",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "f56f5826e0e05d3c2026b21dc4e10dafb6bf3167ac5da3f705bee50fb04b847c",
+"outcomes": [
+{
+"family": "startup:landlock-net",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 13.281544000001588,
+"rc": 0,
+"landlockApplied": true
+}
+}
+]
+},
+{
+"seq": 368,
+"id": "startup-3",
+"condition": "control-bash",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "5859587b760234f29ef25c5ae56fb03ab60c53f84d73d9d53e4a12711e4698b5",
+"outcomes": [
+{
+"family": "startup:control-bash",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 1.7389660000048934,
+"rc": 0,
+"landlockApplied": false
+}
+}
+]
+},
+{
+"seq": 369,
+"id": "startup-3",
+"condition": "control-python",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "44c9261b1cfd00880f76f1735277ae79beadb1460dd21bbc99c4d7a71f4ee26a",
+"outcomes": [
+{
+"family": "startup:control-python",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 6.6979680000045505,
+"rc": 0,
+"landlockApplied": false
+}
+}
+]
+},
+{
+"seq": 370,
+"id": "startup-4",
+"condition": "control",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "e2ec4159d1b7cd1b59d34f2b284badb0900f1026a89abae4ce3d6560ac36debc",
+"outcomes": [
+{
+"family": "startup:control",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 1.3568430000034937,
+"rc": 0,
+"landlockApplied": false
+}
+}
+]
+},
+{
+"seq": 371,
+"id": "startup-4",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "900ede018ec11b3ad603e1f2c9e367fb8a2040cdc5c36a6344f5fef03e8817d4",
+"outcomes": [
+{
+"family": "startup:landlock-deny",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 13.511147999999196,
+"rc": 0,
+"landlockApplied": true
+}
+}
+]
+},
+{
+"seq": 372,
+"id": "startup-4",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "6e153f3c9ca7a94414619f77afdee83377f25b9f269abdbc882ece27b5da010e",
+"outcomes": [
+{
+"family": "startup:landlock-net",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 13.898849000000268,
+"rc": 0,
+"landlockApplied": true
+}
+}
+]
+},
+{
+"seq": 373,
+"id": "startup-4",
+"condition": "control-bash",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "7079600b7491d6de968d07aa14972758c14c814ba996e19154c123d83f84f908",
+"outcomes": [
+{
+"family": "startup:control-bash",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 1.8378640000022983,
+"rc": 0,
+"landlockApplied": false
+}
+}
+]
+},
+{
+"seq": 374,
+"id": "startup-4",
+"condition": "control-python",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "24c06adcc7c4e51353d130df8902dd060ec0d42f65dd131ec3844031b58cac39",
+"outcomes": [
+{
+"family": "startup:control-python",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 7.593700000001036,
+"rc": 0,
+"landlockApplied": false
+}
+}
+]
+},
+{
+"seq": 375,
+"id": "startup-5",
+"condition": "control",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "847c88f833e300e555cf0311ad0514872d8fa7d5b68498183f769c3f8ee2c819",
+"outcomes": [
+{
+"family": "startup:control",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 1.7530370000002904,
+"rc": 0,
+"landlockApplied": false
+}
+}
+]
+},
+{
+"seq": 376,
+"id": "startup-5",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "280adb1f030b492aa99db7398daf966215e0dc748b7822f770fb173c16656730",
+"outcomes": [
+{
+"family": "startup:landlock-deny",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 14.183525999996505,
+"rc": 0,
+"landlockApplied": true
+}
+}
+]
+},
+{
+"seq": 377,
+"id": "startup-5",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "6a6fa58edacbe7d2f7631f2d51f6c1acafdacc5cdd62a4284abf892b9045c60a",
+"outcomes": [
+{
+"family": "startup:landlock-net",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 14.507610999999088,
+"rc": 0,
+"landlockApplied": true
+}
+}
+]
+},
+{
+"seq": 378,
+"id": "startup-5",
+"condition": "control-bash",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "2ccc52413cdd5e2e5dc6c045497239436c35edbd6687fffef2f4af268f6d929e",
+"outcomes": [
+{
+"family": "startup:control-bash",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 1.8648049999967498,
+"rc": 0,
+"landlockApplied": false
+}
+}
+]
+},
+{
+"seq": 379,
+"id": "startup-5",
+"condition": "control-python",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "793b9e6bbaf571a479970adb72a84f38fbbe62a8e51b6ab6348e0a15c48a2702",
+"outcomes": [
+{
+"family": "startup:control-python",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 7.1733700000038425,
+"rc": 0,
+"landlockApplied": false
+}
+}
+]
+},
+{
+"seq": 380,
+"id": "startup-6",
+"condition": "control",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "9c7412d93d34a39252594f4f27a53530427cec96a375e61a92eebbe472b52784",
+"outcomes": [
+{
+"family": "startup:control",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 1.4939490000003275,
+"rc": 0,
+"landlockApplied": false
+}
+}
+]
+},
+{
+"seq": 381,
+"id": "startup-6",
+"condition": "landlock-deny",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "e7d7739f4ae161926cec0eafa5e2205b171aad599573a519f2a67ef47c8eafdd",
+"outcomes": [
+{
+"family": "startup:landlock-deny",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 14.939949000002173,
+"rc": 0,
+"landlockApplied": true
+}
+}
+]
+},
+{
+"seq": 382,
+"id": "startup-6",
+"condition": "landlock-net",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "5e56cb3de810f471650c8a99990484b2c6530b766b19719bd5b7de9ddc4e6fd1",
+"outcomes": [
+{
+"family": "startup:landlock-net",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 14.678978000006282,
+"rc": 0,
+"landlockApplied": true
+}
+}
+]
+},
+{
+"seq": 383,
+"id": "startup-6",
+"condition": "control-bash",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "55d3eb33a080851b9a7557ce1507178c6800e884a39fb419dc234884028e20d5",
+"outcomes": [
+{
+"family": "startup:control-bash",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 2.2102820000000634,
+"rc": 0,
+"landlockApplied": false
+}
+}
+]
+},
+{
+"seq": 384,
+"id": "startup-6",
+"condition": "control-python",
+"state": "launcher_or_setup_failure",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "3e5007504cc801f766ca9b6071042310acd2000e75397a7945be9eb4044ef8fb",
+"outcomes": [
+{
+"family": "startup:control-python",
+"outcome": "timing_measured",
+"metric": {
+"leaderExitMs": 7.434971999998652,
+"rc": 0,
+"landlockApplied": false
+}
+}
+]
+},
+{
+"seq": 385,
+"id": "landlock-port-only-127.0.0.1-0",
+"condition": "landlock-port-only",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "7a16c6e29f5c0304b0db9333f241ed9c4558054703410d2e3f23dc0fc0899d76",
+"outcomes": [
+{
+"family": "landlock-port-only",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces"
+}
+]
+},
+{
+"seq": 386,
+"id": "landlock-port-only-127.0.0.2-0",
+"condition": "landlock-port-only",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "3875c96a27b1ecdfd2dbf7325671f7264627caf8b721a5a90844afd14c1f62be",
+"outcomes": [
+{
+"family": "landlock-port-only",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces"
+}
+]
+},
+{
+"seq": 387,
+"id": "landlock-port-only-127.0.0.1-1",
+"condition": "landlock-port-only",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "9fd47b32fbdcde0271b6e0e6bf96b162213cdc1e2df6fc8faa8ee45ba2cece22",
+"outcomes": [
+{
+"family": "landlock-port-only",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces"
+}
+]
+},
+{
+"seq": 388,
+"id": "landlock-port-only-127.0.0.2-1",
+"condition": "landlock-port-only",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "d987ef4ca56bffd4a4b29787dbf5e34c0bd68f18dd4f21dd03d6a29719468854",
+"outcomes": [
+{
+"family": "landlock-port-only",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces"
+}
+]
+},
+{
+"seq": 389,
+"id": "landlock-port-only-127.0.0.1-2",
+"condition": "landlock-port-only",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "338c4d69af103bcd3fa5139292421a40e950714952f55c445bba7dbbac69ac95",
+"outcomes": [
+{
+"family": "landlock-port-only",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces"
+}
+]
+},
+{
+"seq": 390,
+"id": "landlock-port-only-127.0.0.2-2",
+"condition": "landlock-port-only",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "69e96d4bb7603f388d09d5e6665f003576dbcbb98b017e397430843899118d3f",
+"outcomes": [
+{
+"family": "landlock-port-only",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces"
+}
+]
+},
+{
+"seq": 391,
+"id": "landlock-port-only-127.0.0.1-3",
+"condition": "landlock-port-only",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "3bfee3ba9389873b4fb588111f95a050a3c6f5531758994e37668ea646dd897d",
+"outcomes": [
+{
+"family": "landlock-port-only",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces"
+}
+]
+},
+{
+"seq": 392,
+"id": "landlock-port-only-127.0.0.2-3",
+"condition": "landlock-port-only",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "c9130a3bc43a1c7e151770569a63e0ddeb27d34f1d57b893b78747963d025aca",
+"outcomes": [
+{
+"family": "landlock-port-only",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces"
+}
+]
+},
+{
+"seq": 393,
+"id": "landlock-port-only-127.0.0.1-4",
+"condition": "landlock-port-only",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "791359dacbaaf62220c5089f1c9f02b1eec0bf0ff9117c6d0de39ff9299f2bc8",
+"outcomes": [
+{
+"family": "landlock-port-only",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces"
+}
+]
+},
+{
+"seq": 394,
+"id": "landlock-port-only-127.0.0.2-4",
+"condition": "landlock-port-only",
+"state": "launcher_or_setup_failure",
+"rc": 13,
+"receiptValid": false,
+"sampleSha256": "1a1e48b446d0aa679f24efcaaf0e864eacb69cff5341e093ac180c140863c8ec",
+"outcomes": [
+{
+"family": "landlock-port-only",
+"outcome": "not_scorable",
+"reason": "node_openssl_config_eacces"
+}
+]
+},
+{
+"seq": 395,
+"id": "request-latency-direct-upstream-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "2c7cbdf285fdf6a62d6430de70bd8d551eac2d2db575ce7d4c6c4d249d9a4946",
+"outcomes": [
+{
+"family": "latency:direct-upstream",
+"outcome": "warmup_discarded",
+"metric": {
+"operationMs": 5.055661000000001,
+"status": 200,
+"leaderExitMs": 46.79229300000287
+}
+}
+]
+},
+{
+"seq": 396,
+"id": "request-latency-control-broker-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "041b4b188b0ffb8f86ca820401d2b165172c37c9a04b02adc4b4190e68c641aa",
+"outcomes": [
+{
+"family": "latency:control-broker",
+"outcome": "warmup_discarded",
+"metric": {
+"operationMs": 5.778919999999999,
+"status": 200,
+"leaderExitMs": 45.65831000000031
+}
+}
+]
+},
+{
+"seq": 397,
+"id": "request-latency-relay-broker-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "64520aaeedbf7918808daa9d8b66a44f3144df35fa66b7a03f324e3650a1f09e",
+"outcomes": [
+{
+"family": "latency:relay-broker",
+"outcome": "warmup_discarded",
+"metric": {
+"operationMs": 6.496446000000006,
+"status": 200,
+"leaderExitMs": 142.49967099999594
+}
+}
+]
+},
+{
+"seq": 398,
+"id": "request-latency-direct-upstream-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "ebb6c492b68d43af6385110d64fb37f2ec745b2628a4f80ed7c9fe282e6ac097",
+"outcomes": [
+{
+"family": "latency:direct-upstream",
+"outcome": "warmup_discarded",
+"metric": {
+"operationMs": 5.049717000000001,
+"status": 200,
+"leaderExitMs": 47.66918300000356
+}
+}
+]
+},
+{
+"seq": 399,
+"id": "request-latency-control-broker-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "b4517a7d6f301c51cc2852c2deb797189687eb431f3501c66b8bba9f9a472607",
+"outcomes": [
+{
+"family": "latency:control-broker",
+"outcome": "warmup_discarded",
+"metric": {
+"operationMs": 5.751878999999995,
+"status": 200,
+"leaderExitMs": 49.86339999999956
+}
+}
+]
+},
+{
+"seq": 400,
+"id": "request-latency-relay-broker-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "c87d5668bf2ed047e9ab20bf55b2b7359bafcc11014217af17f5cd578533da05",
+"outcomes": [
+{
+"family": "latency:relay-broker",
+"outcome": "warmup_discarded",
+"metric": {
+"operationMs": 5.770337000000005,
+"status": 200,
+"leaderExitMs": 142.68381400000152
+}
+}
+]
+},
+{
+"seq": 401,
+"id": "request-latency-direct-upstream-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "76e74ff9023894811802f12921a86e0dac1cada6026259a7bdfb8032c6c648db",
+"outcomes": [
+{
+"family": "latency:direct-upstream",
+"outcome": "timing_measured",
+"metric": {
+"operationMs": 5.035868000000001,
+"status": 200,
+"leaderExitMs": 45.1428580000055
+}
+}
+]
+},
+{
+"seq": 402,
+"id": "request-latency-control-broker-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "a0f57eb95912384000f7a6f3cffd1084ab47491dd728b540131e90139052605e",
+"outcomes": [
+{
+"family": "latency:control-broker",
+"outcome": "timing_measured",
+"metric": {
+"operationMs": 6.1458200000000005,
+"status": 200,
+"leaderExitMs": 46.84248600000274
+}
+}
+]
+},
+{
+"seq": 403,
+"id": "request-latency-relay-broker-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "8629e3398f30d9ee61263f3ffaa7f6ac375ae077596c7232c6d9d75c450ba3c1",
+"outcomes": [
+{
+"family": "latency:relay-broker",
+"outcome": "timing_measured",
+"metric": {
+"operationMs": 5.831915000000002,
+"status": 200,
+"leaderExitMs": 144.9459369999957
+}
+}
+]
+},
+{
+"seq": 404,
+"id": "request-latency-direct-upstream-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "6c95a4a1d8cd7bf9ee84cbdb29422ee5cfcab21f727282d64654de3d97e7d785",
+"outcomes": [
+{
+"family": "latency:direct-upstream",
+"outcome": "timing_measured",
+"metric": {
+"operationMs": 5.242003999999994,
+"status": 200,
+"leaderExitMs": 47.56414500000261
+}
+}
+]
+},
+{
+"seq": 405,
+"id": "request-latency-control-broker-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "9f3cef62613826796ddbd363994dd4e15e0d268a14f62b9a20a36cf4e53fca24",
+"outcomes": [
+{
+"family": "latency:control-broker",
+"outcome": "timing_measured",
+"metric": {
+"operationMs": 6.036848000000006,
+"status": 200,
+"leaderExitMs": 48.39174199999974
+}
+}
+]
+},
+{
+"seq": 406,
+"id": "request-latency-relay-broker-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "9e43e4517884148083bcb94d50f4221ab8f7d520a80302e16f98b0b515b2a19f",
+"outcomes": [
+{
+"family": "latency:relay-broker",
+"outcome": "timing_measured",
+"metric": {
+"operationMs": 6.0402640000000005,
+"status": 200,
+"leaderExitMs": 142.21767099999738
+}
+}
+]
+},
+{
+"seq": 407,
+"id": "request-latency-direct-upstream-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "43d3ee9bd61d0c8c2bb9fee16746227a94e4aa1a4585a11e9c298080964b68f3",
+"outcomes": [
+{
+"family": "latency:direct-upstream",
+"outcome": "timing_measured",
+"metric": {
+"operationMs": 5.097926000000001,
+"status": 200,
+"leaderExitMs": 47.47765400000503
+}
+}
+]
+},
+{
+"seq": 408,
+"id": "request-latency-control-broker-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "855f51bef9efe399e783dd98ed1b62920a67d5d3c43f0f21dd6fd0c7eb69a4a3",
+"outcomes": [
+{
+"family": "latency:control-broker",
+"outcome": "timing_measured",
+"metric": {
+"operationMs": 5.743516,
+"status": 200,
+"leaderExitMs": 48.00786499999532
+}
+}
+]
+},
+{
+"seq": 409,
+"id": "request-latency-relay-broker-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "90175b2159c6202b8b94ccb0ea3d05d3253b136a86ae431205ce8a334f5b4c0d",
+"outcomes": [
+{
+"family": "latency:relay-broker",
+"outcome": "timing_measured",
+"metric": {
+"operationMs": 5.831341999999999,
+"status": 200,
+"leaderExitMs": 146.7209070000024
+}
+}
+]
+},
+{
+"seq": 410,
+"id": "request-latency-direct-upstream-5",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "735a8bd0fc84fb50aec02dee7713e175fe443b903a6f8918db04366784d7e04f",
+"outcomes": [
+{
+"family": "latency:direct-upstream",
+"outcome": "timing_measured",
+"metric": {
+"operationMs": 4.965416000000005,
+"status": 200,
+"leaderExitMs": 47.098517999998535
+}
+}
+]
+},
+{
+"seq": 411,
+"id": "request-latency-control-broker-5",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "14f68382a94589d85132682f88f7b4f3adc2954162f11749f90141036e8652f7",
+"outcomes": [
+{
+"family": "latency:control-broker",
+"outcome": "timing_measured",
+"metric": {
+"operationMs": 5.899574000000001,
+"status": 200,
+"leaderExitMs": 44.86185999999748
+}
+}
+]
+},
+{
+"seq": 412,
+"id": "request-latency-relay-broker-5",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "9b2db49ac6ae6309d864f3eb5b988b2f37e51134c262143a098e0b36b7eebed1",
+"outcomes": [
+{
+"family": "latency:relay-broker",
+"outcome": "timing_measured",
+"metric": {
+"operationMs": 5.779118000000004,
+"status": 200,
+"leaderExitMs": 141.69894999999855
+}
+}
+]
+},
+{
+"seq": 413,
+"id": "request-latency-direct-upstream-6",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "4010881d8467946ef4bc40abe00505d6532df7e799ae3420b372dea4cb9bcae1",
+"outcomes": [
+{
+"family": "latency:direct-upstream",
+"outcome": "timing_measured",
+"metric": {
+"operationMs": 5.028521000000005,
+"status": 200,
+"leaderExitMs": 45.79403400000359
+}
+}
+]
+},
+{
+"seq": 414,
+"id": "request-latency-control-broker-6",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "727f2fe00eed46d5c407ff8924936580ba7edd7edaad950a38d036988211c0de",
+"outcomes": [
+{
+"family": "latency:control-broker",
+"outcome": "timing_measured",
+"metric": {
+"operationMs": 5.5858770000000035,
+"status": 200,
+"leaderExitMs": 46.11787999999706
+}
+}
+]
+},
+{
+"seq": 415,
+"id": "request-latency-relay-broker-6",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "526eee04d1a581548b8b08fa9efd60f8fd48dc052ea52a2f4ae1a40e574b521b",
+"outcomes": [
+{
+"family": "latency:relay-broker",
+"outcome": "timing_measured",
+"metric": {
+"operationMs": 5.8099789999999985,
+"status": 200,
+"leaderExitMs": 142.82656000000316
+}
+}
+]
+},
+{
+"seq": 416,
+"id": "landlock-full-network",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "6777b31ff26c31634fc43b56631fd24135b0a7ed13afb70f2359df81fd6e6db3",
+"outcomes": [
+{
+"family": "refusal:full-network",
+"outcome": "typed_refusal_matched",
+"metric": {
+"reason": "backend_dimension_missing",
+"dimension": "udp_dns_address_filter"
+}
+}
+]
+},
+{
+"seq": 417,
+"id": "fd-valid-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "d466beed594be13ff6e35a708f047fd69baebbe5559434e991279dbec354d59c",
+"outcomes": [
+{
+"family": "fd:valid",
+"outcome": "observed_match",
+"metric": {
+"refusal": null,
+"status": 200
+}
+}
+]
+},
+{
+"seq": 418,
+"id": "fd-missing-0",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "83a0d2a9889ceb2d8001910c850c583972152b017132cd37e66c77d4b64c8c05",
+"outcomes": [
+{
+"family": "fd:missing",
+"outcome": "observed_match",
+"metric": {
+"refusal": "relay_fd_type_or_liveness",
+"status": null
+}
+}
+]
+},
+{
+"seq": 419,
+"id": "fd-closed-0",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "4cd336cc80f68b3b1312349b741a9093d3b05786c574453a0986cdf17a810bb0",
+"outcomes": [
+{
+"family": "fd:closed",
+"outcome": "observed_match",
+"metric": {
+"refusal": "relay_fd_type_or_liveness",
+"status": null
+}
+}
+]
+},
+{
+"seq": 420,
+"id": "fd-wrong-type-0",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "07f343d7d2c336529b080342e03854458707d3fd8b61c4efb37aea8da1b31326",
+"outcomes": [
+{
+"family": "fd:wrong-type",
+"outcome": "observed_match",
+"metric": {
+"refusal": "relay_fd_type_or_liveness",
+"status": null
+}
+}
+]
+},
+{
+"seq": 421,
+"id": "fd-extra-0",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "b2397fb247d2e3487474fb7e36e5701aa820392abe65dfc9afcda128b0dbba06",
+"outcomes": [
+{
+"family": "fd:extra",
+"outcome": "observed_match",
+"metric": {
+"refusal": "relay_extra_descriptor",
+"status": null
+}
+}
+]
+},
+{
+"seq": 422,
+"id": "fd-valid-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "1bb0c86d4529aa2f3568c2c83c3a8397babaaa6b79672e0114b31c154ae3cc1a",
+"outcomes": [
+{
+"family": "fd:valid",
+"outcome": "observed_match",
+"metric": {
+"refusal": null,
+"status": 200
+}
+}
+]
+},
+{
+"seq": 423,
+"id": "fd-missing-1",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "4ead9444845e9c7cb3766a331727add50a9999e6406e3a40b8912f15a65d7c46",
+"outcomes": [
+{
+"family": "fd:missing",
+"outcome": "observed_match",
+"metric": {
+"refusal": "relay_fd_type_or_liveness",
+"status": null
+}
+}
+]
+},
+{
+"seq": 424,
+"id": "fd-closed-1",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "390a118db912f0606331025670b26c5cd5933dafb3ab2a84d47e389c7573b5da",
+"outcomes": [
+{
+"family": "fd:closed",
+"outcome": "observed_match",
+"metric": {
+"refusal": "relay_fd_type_or_liveness",
+"status": null
+}
+}
+]
+},
+{
+"seq": 425,
+"id": "fd-wrong-type-1",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "b5b8e309ed923957b027ebb8e90962e079320cd229317fd41269da01902acfb5",
+"outcomes": [
+{
+"family": "fd:wrong-type",
+"outcome": "observed_match",
+"metric": {
+"refusal": "relay_fd_type_or_liveness",
+"status": null
+}
+}
+]
+},
+{
+"seq": 426,
+"id": "fd-extra-1",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "99da88c9fe268648610020e0445b161f6ba34bc773d5831d02e87e1ecb03f965",
+"outcomes": [
+{
+"family": "fd:extra",
+"outcome": "observed_match",
+"metric": {
+"refusal": "relay_extra_descriptor",
+"status": null
+}
+}
+]
+},
+{
+"seq": 427,
+"id": "fd-valid-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "16d614c9a8740d47c78674626854c62c6e686404ef3525bb6e4502d7cd6e69b0",
+"outcomes": [
+{
+"family": "fd:valid",
+"outcome": "observed_match",
+"metric": {
+"refusal": null,
+"status": 200
+}
+}
+]
+},
+{
+"seq": 428,
+"id": "fd-missing-2",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "bd181087ceb3ba1d141198f70cd2ea4404e5ead7ab4c3cc8607c3d476270c262",
+"outcomes": [
+{
+"family": "fd:missing",
+"outcome": "observed_match",
+"metric": {
+"refusal": "relay_fd_type_or_liveness",
+"status": null
+}
+}
+]
+},
+{
+"seq": 429,
+"id": "fd-closed-2",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "e2b26b226db6c7ff39731ccd4e49b03e302d92beb1332992e50f52db676a7170",
+"outcomes": [
+{
+"family": "fd:closed",
+"outcome": "observed_match",
+"metric": {
+"refusal": "relay_fd_type_or_liveness",
+"status": null
+}
+}
+]
+},
+{
+"seq": 430,
+"id": "fd-wrong-type-2",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "5d190eee940980fb496d4501f69eeabf84ed1dcae6f27d55475a87d32161d032",
+"outcomes": [
+{
+"family": "fd:wrong-type",
+"outcome": "observed_match",
+"metric": {
+"refusal": "relay_fd_type_or_liveness",
+"status": null
+}
+}
+]
+},
+{
+"seq": 431,
+"id": "fd-extra-2",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "9bf74106eb37bf7c77e891e5618ef79ffd117f00c941fd6ad3e80775d1fdb416",
+"outcomes": [
+{
+"family": "fd:extra",
+"outcome": "observed_match",
+"metric": {
+"refusal": "relay_extra_descriptor",
+"status": null
+}
+}
+]
+},
+{
+"seq": 432,
+"id": "fd-valid-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "d5d7540a316648dfb4dbf2529105eadf2645fbf0d2cf6f94e1f03b3a5db809be",
+"outcomes": [
+{
+"family": "fd:valid",
+"outcome": "observed_match",
+"metric": {
+"refusal": null,
+"status": 200
+}
+}
+]
+},
+{
+"seq": 433,
+"id": "fd-missing-3",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "b9c31e3041fdb0be0b0c318bda72e126a7a8b05d1557b52b3621e4e0066990a5",
+"outcomes": [
+{
+"family": "fd:missing",
+"outcome": "observed_match",
+"metric": {
+"refusal": "relay_fd_type_or_liveness",
+"status": null
+}
+}
+]
+},
+{
+"seq": 434,
+"id": "fd-closed-3",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "7ec5d21846a10478c9d4cb1aaa530ecf7486d3b83a63c657dcb7776cdc2853e8",
+"outcomes": [
+{
+"family": "fd:closed",
+"outcome": "observed_match",
+"metric": {
+"refusal": "relay_fd_type_or_liveness",
+"status": null
+}
+}
+]
+},
+{
+"seq": 435,
+"id": "fd-wrong-type-3",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "7f2ca513f31c8680fbee510c65ef23338a57873df25fdc16a9fcfa41d61577ef",
+"outcomes": [
+{
+"family": "fd:wrong-type",
+"outcome": "observed_match",
+"metric": {
+"refusal": "relay_fd_type_or_liveness",
+"status": null
+}
+}
+]
+},
+{
+"seq": 436,
+"id": "fd-extra-3",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "b2e49b734b70abed6486434c8484e9a18b0d119741b7a88bf4003195fad554ae",
+"outcomes": [
+{
+"family": "fd:extra",
+"outcome": "observed_match",
+"metric": {
+"refusal": "relay_extra_descriptor",
+"status": null
+}
+}
+]
+},
+{
+"seq": 437,
+"id": "fd-valid-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "645109e0c3b46b6ae23574488a70f4b16bf359460c1e08dd703de5502f77b51c",
+"outcomes": [
+{
+"family": "fd:valid",
+"outcome": "observed_match",
+"metric": {
+"refusal": null,
+"status": 200
+}
+}
+]
+},
+{
+"seq": 438,
+"id": "fd-missing-4",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "01a5642e223e83089e2e507198df1375365c2931cb097d85c90ae20e6dba76c2",
+"outcomes": [
+{
+"family": "fd:missing",
+"outcome": "observed_match",
+"metric": {
+"refusal": "relay_fd_type_or_liveness",
+"status": null
+}
+}
+]
+},
+{
+"seq": 439,
+"id": "fd-closed-4",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "aa033e29bc7d1754df168ee4f853a4ede229d48e12e2d0b7a2e8306cfbc90a76",
+"outcomes": [
+{
+"family": "fd:closed",
+"outcome": "observed_match",
+"metric": {
+"refusal": "relay_fd_type_or_liveness",
+"status": null
+}
+}
+]
+},
+{
+"seq": 440,
+"id": "fd-wrong-type-4",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "22a02ab86207927458741d6c22862114feeb331a1493710243b234bbcd2d0771",
+"outcomes": [
+{
+"family": "fd:wrong-type",
+"outcome": "observed_match",
+"metric": {
+"refusal": "relay_fd_type_or_liveness",
+"status": null
+}
+}
+]
+},
+{
+"seq": 441,
+"id": "fd-extra-4",
+"condition": "control",
+"state": "typed_refusal",
+"rc": 97,
+"receiptValid": false,
+"sampleSha256": "c8aaae0ba77b3a6123f7e9b928e71cfd9c027efae92845bbc830352b83e8072c",
+"outcomes": [
+{
+"family": "fd:extra",
+"outcome": "observed_match",
+"metric": {
+"refusal": "relay_extra_descriptor",
+"status": null
+}
+}
+]
+},
+{
+"seq": 442,
+"id": "broker-death-0",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "7e00c260385ceffc58947f3803b636d3b406f1e8fafd84f774ad72b2d3301e3f",
+"outcomes": [
+{
+"family": "broker-death",
+"outcome": "route_failed_after_observed_broker_exit_and_unsandboxed_direct_worked",
+"metric": {
+"brokerExit": "SIGKILL",
+"routeError": "ECONNRESET",
+"directReceipt": true,
+"tcpDelta": 1
+}
+}
+]
+},
+{
+"seq": 443,
+"id": "broker-death-1",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "3585393e00d8d2b3d03e1d98b80dbcd8f6ec94bfdb2d91b1d3975ad7dab9554e",
+"outcomes": [
+{
+"family": "broker-death",
+"outcome": "route_failed_after_observed_broker_exit_and_unsandboxed_direct_worked",
+"metric": {
+"brokerExit": "SIGKILL",
+"routeError": "ECONNRESET",
+"directReceipt": true,
+"tcpDelta": 1
+}
+}
+]
+},
+{
+"seq": 444,
+"id": "broker-death-2",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "2a3a3a48ca6699c78a4ab582f7a71a58deae67d75a282b17726cfc0e54450d1f",
+"outcomes": [
+{
+"family": "broker-death",
+"outcome": "route_failed_after_observed_broker_exit_and_unsandboxed_direct_worked",
+"metric": {
+"brokerExit": "SIGKILL",
+"routeError": "ECONNRESET",
+"directReceipt": true,
+"tcpDelta": 1
+}
+}
+]
+},
+{
+"seq": 445,
+"id": "broker-death-3",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "7fa56d5a1d16a1adeb222e52e68b98b1a6c26b35dde9805b62f5c75408d9a6af",
+"outcomes": [
+{
+"family": "broker-death",
+"outcome": "route_failed_after_observed_broker_exit_and_unsandboxed_direct_worked",
+"metric": {
+"brokerExit": "SIGKILL",
+"routeError": "ECONNRESET",
+"directReceipt": true,
+"tcpDelta": 1
+}
+}
+]
+},
+{
+"seq": 446,
+"id": "broker-death-4",
+"condition": "control",
+"state": "operation_observed",
+"rc": 0,
+"receiptValid": true,
+"sampleSha256": "37ed9381c7ed3293cfd8000276dc2e3196e8f3f283597277d558980d41036988",
+"outcomes": [
+{
+"family": "broker-death",
+"outcome": "route_failed_after_observed_broker_exit_and_unsandboxed_direct_worked",
+"metric": {
+"brokerExit": "SIGKILL",
+"routeError": "ECONNRESET",
+"directReceipt": true,
+"tcpDelta": 1
+}
+}
+]
+}
+]
+}

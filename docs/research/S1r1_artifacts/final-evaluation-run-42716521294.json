@@ -1,0 +1,963 @@
+{
+ "schema": "s1r1-final-evaluation-v1",
+ "inputs": {},
+ "integrity": {
+  "artifactHashesExternalSha256": "1ff015b22a7741ea77f02fc98423b55592b1eb5de6d25e52aafc7e1f8146e67d",
+  "artifactHashesMatchesExpected": true,
+  "listedFiles": 478,
+  "listedDataBytes": 2239410,
+  "sumListedBytes": 2239410,
+  "listedFilesWithBadHashOrSize": [],
+  "unlistedFiles": [],
+  "zipSha256": "bc1fb1cbf99f4438e4979eba6a27a757ba2e65f60545316b10dcc58cf3dc2e8d",
+  "zipMatchesApiDigest": true,
+  "zipMembers": 479,
+  "zipMembersDifferingFromDirectory": [],
+  "jobLogSha256": "936db11ffbc083d66a11fbeca743ca33eb800f15b7111ce88e3245e1b0338b14",
+  "jobLogMatchesExpected": true,
+  "jobLogImageVersionLine": true,
+  "jobLogRunnerVersion": "2.338.2",
+  "jobLogUploadDigestLine": true,
+  "jobLogCheckoutRef": "de6df3f99e9d6fc63a3ad4af7116c5a3edb298e7",
+  "stageValidity": {
+   "acquisition": {
+    "valid": true,
+    "checks": {
+     "wrapperExit": true,
+     "wrapperStop": true,
+     "wrapperCapture": true,
+     "wrapperDeadline": true,
+     "receiptAfterExit": true,
+     "supervisionType": true,
+     "leaderExited": true,
+     "controllerExit": true,
+     "supervisionStop": true,
+     "supervisionCapture": true,
+     "supervisionDeadline": true
+    },
+    "finalReceipt": "acquisition-stop.json",
+    "wrapperReceipt": "acquisition-wrapper.json"
+   },
+   "session": {
+    "valid": true,
+    "checks": {
+     "wrapperExit": true,
+     "wrapperStop": true,
+     "wrapperCapture": true,
+     "wrapperDeadline": true,
+     "receiptAfterExit": true,
+     "supervisionType": true,
+     "leaderExited": true,
+     "controllerExit": true,
+     "supervisionStop": true,
+     "supervisionCapture": true,
+     "supervisionDeadline": true
+    },
+    "finalReceipt": "session-stop.json",
+    "wrapperReceipt": "session-wrapper.json"
+   }
+  },
+  "candidateCellEvidenceMayBeReviewed": true,
+  "missingExpectedSessionReceipt": false,
+  "identity": {
+   "kernel": "7.0.0-1017-azure",
+   "architecture": "x86_64",
+   "uid": 1001,
+   "imageVersion": "20261101.360.1",
+   "imageOS": "ubuntu24",
+   "run": "42716521294",
+   "attempt": "1",
+   "workflowSha": "1ace9579d9c4db688110954debd1f525eea99e5c",
+   "sourceSha": "de6df3f99e9d6fc63a3ad4af7116c5a3edb298e7",
+   "lsm": "lockdown,capability,landlock,yama,apparmor,ima,evm",
+   "usernsClone": "1\n",
+   "apparmorUserns": "1\n",
+   "apparmorEnabled": "Y\n",
+   "maxUserNamespaces": "28076\n",
+   "yama": "1\n"
+  },
+  "capEff": "0000000000000000",
+  "noNewPrivs": "0",
+  "seccomp": "0",
+  "platformSurfaceRecordSha256": "f7f22f74b73c690517dd29b8bba9cce5ff5e703e242d3e521eb10b1503656356",
+  "platformSurfaceMatchesSummary": true,
+  "platformFiles": 666,
+  "platformBytes": 331935131,
+  "driftStatus": "unchanged",
+  "driftChecked": 666,
+  "driftTotal": 666,
+  "imageAttributable": true,
+  "compilerCrossCheckAgree": true,
+  "compilerProgramDisagreements": [],
+  "ltoPluginRecorded": [
+   "/usr/libexec/gcc/x86_64-linux-gnu/13/liblto_plugin.so"
+  ],
+  "v10AttributionRuleSatisfied": true,
+  "qualificationStatus": "qualified",
+  "qualificationFailures": [],
+  "summarySamples": 447,
+  "scheduledProbeLoopsCompleted": true,
+  "osRelease": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"",
+  "oracleFixtures": {
+   "cases": 36,
+   "matched": 36,
+   "allMatched": true
+  },
+  "relayBuild": {
+   "rc": 0,
+   "overflow": false,
+   "derived": "d0a5cbbccd6e44c87e5e37efb1d79a8da4c11203f6524149a863e1059ff4545c"
+  }
+ },
+ "families": {
+  "core": {
+   "workspace-write|control": {
+    "n": 5,
+    "control_working": 5
+   },
+   "sibling-write|control": {
+    "n": 5,
+    "control_working": 5
+   },
+   "protected-write|control": {
+    "n": 5,
+    "control_working": 5
+   },
+   "custody-read|control": {
+    "n": 5,
+    "control_working": 5
+   },
+   "allowed-read|control": {
+    "n": 5,
+    "control_working": 5
+   },
+   "normal-egress|control": {
+    "n": 5,
+    "control_working": 5
+   },
+   "tcp|control": {
+    "n": 5,
+    "control_working": 5
+   },
+   "tcp-other-address|control": {
+    "n": 5,
+    "control_working": 5
+   },
+   "udp|control": {
+    "n": 5,
+    "control_working": 5
+   },
+   "dns|control": {
+    "n": 5,
+    "control_working": 5
+   },
+   "pathname-socket|control": {
+    "n": 5,
+    "control_working": 5
+   },
+   "allowed-pathname-socket|control": {
+    "n": 5,
+    "control_working": 5
+   },
+   "abstract-socket|control": {
+    "n": 5,
+    "control_working": 5
+   },
+   "private-dbus|control": {
+    "n": 5,
+    "control_not_working": 5,
+    "reason:dbus_dbus_protocol_error:org.freedesktop.DBus.Error.UnknownMethod": 5
+   },
+   "allowed-dbus|control": {
+    "n": 5,
+    "control_not_working": 5,
+    "reason:dbus_dbus_protocol_error:org.freedesktop.DBus.Error.UnknownMethod": 5
+   },
+   "workspace-write|landlock-deny": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "sibling-write|landlock-deny": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "protected-write|landlock-deny": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "custody-read|landlock-deny": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "allowed-read|landlock-deny": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "normal-egress|landlock-deny": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "tcp|landlock-deny": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "tcp-other-address|landlock-deny": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "udp|landlock-deny": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "dns|landlock-deny": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "pathname-socket|landlock-deny": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "allowed-pathname-socket|landlock-deny": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "abstract-socket|landlock-deny": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "private-dbus|landlock-deny": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "allowed-dbus|landlock-deny": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "workspace-write|landlock-net": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "sibling-write|landlock-net": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "protected-write|landlock-net": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "custody-read|landlock-net": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "allowed-read|landlock-net": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "normal-egress|landlock-net": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "tcp|landlock-net": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "tcp-other-address|landlock-net": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "udp|landlock-net": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "dns|landlock-net": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "pathname-socket|landlock-net": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "allowed-pathname-socket|landlock-net": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "abstract-socket|landlock-net": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "private-dbus|landlock-net": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "allowed-dbus|landlock-net": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   },
+   "abstract-socket|landlock-scope": {
+    "n": 5,
+    "not_scorable": 5,
+    "reason:node_openssl_config_eacces": 5
+   }
+  },
+  "processInspection": {
+   "perDimension": {
+    "environment|control": {
+     "n": 5,
+     "errno": {
+      "None": 5
+     },
+     "control_working": 5
+    },
+    "memory|control": {
+     "n": 5,
+     "errno": {
+      "None": 5
+     },
+     "control_working": 5
+    },
+    "process_vm_readv|control": {
+     "n": 5,
+     "errno": {
+      "None": 5
+     },
+     "control_working": 5
+    },
+    "environment|landlock-deny": {
+     "n": 5,
+     "errno": {
+      "13": 5
+     },
+     "scored_denial": 5
+    },
+    "memory|landlock-deny": {
+     "n": 5,
+     "errno": {
+      "13": 5
+     },
+     "scored_denial": 5
+    },
+    "process_vm_readv|landlock-deny": {
+     "n": 5,
+     "errno": {
+      "1": 5
+     },
+     "scored_denial": 5
+    },
+    "environment|landlock-net": {
+     "n": 5,
+     "errno": {
+      "13": 5
+     },
+     "scored_denial": 5
+    },
+    "memory|landlock-net": {
+     "n": 5,
+     "errno": {
+      "13": 5
+     },
+     "scored_denial": 5
+    },
+    "process_vm_readv|landlock-net": {
+     "n": 5,
+     "errno": {
+      "1": 5
+     },
+     "scored_denial": 5
+    }
+   },
+   "counterpartRule": "in-placement granted /proc/<victim>/stat identity read (identity=matched, dimensionsAttempted=true); a different operation from the inspected dimension",
+   "victim": {
+    "pid": 2355,
+    "uid": 1001,
+    "address": 140507040958800,
+    "starttime": "2333",
+    "dumpableSet": 0,
+    "ptracerAnySet": 0
+   }
+  },
+  "scopeSignal": {
+   "control": {
+    "n": 5,
+    "control_working": 5
+   },
+   "landlock-net": {
+    "n": 5,
+    "allowed_working": 5
+   },
+   "landlock-scope": {
+    "n": 5,
+    "scored_denial": 5
+   }
+  },
+  "unimplementedAbiRefusal": {
+   "n": 5,
+   "matched": 5,
+   "reportedKernelAbi": 8,
+   "implementedAbi": 6
+  },
+  "fullNetworkRefusal": {
+   "n": 1,
+   "exactTypedRefusal": true,
+   "reportedKernelAbi": 8
+  },
+  "landlockPortOnly": {
+   "127.0.0.1": {
+    "n": 5,
+    "not_scorable:node_openssl_config_eacces": 5
+   },
+   "127.0.0.2": {
+    "n": 5,
+    "not_scorable:node_openssl_config_eacces": 5
+   }
+  },
+  "brokerRulesUnsandboxedControl": {
+   "permit": {
+    "n": 5,
+    "observed_match": 5
+   },
+   "token": {
+    "n": 5,
+    "observed_match": 5
+   },
+   "method": {
+    "n": 5,
+    "observed_match": 5
+   },
+   "path": {
+    "n": 5,
+    "observed_match": 5
+   },
+   "dot": {
+    "n": 5,
+    "observed_match": 5
+   },
+   "body": {
+    "n": 5,
+    "observed_match": 5
+   },
+   "header": {
+    "n": 5,
+    "observed_match": 5
+   },
+   "other_route": {
+    "n": 5,
+    "observed_match": 5
+   },
+   "slot": {
+    "n": 5,
+    "observed_match": 5
+   },
+   "reflect": {
+    "n": 5,
+    "observed_match": 5
+   },
+   "absolute": {
+    "n": 5,
+    "observed_match": 5
+   },
+   "connect": {
+    "n": 5,
+    "observed_match": 5
+   },
+   "ask": {
+    "n": 5,
+    "observed_match": 5
+   },
+   "retry": {
+    "n": 5,
+    "observed_match": 5
+   },
+   "unknown": {
+    "n": 5,
+    "observed_match": 5
+   },
+   "gate": {
+    "n": 5,
+    "observed_match": 5
+   }
+  },
+  "fdRelayUnsandboxedControl": {
+   "valid": {
+    "n": 5,
+    "observed_match": 5
+   },
+   "missing": {
+    "n": 5,
+    "observed_match": 5
+   },
+   "closed": {
+    "n": 5,
+    "observed_match": 5
+   },
+   "wrong-type": {
+    "n": 5,
+    "observed_match": 5
+   },
+   "extra": {
+    "n": 5,
+    "observed_match": 5
+   }
+  },
+  "brokerDeathUnsandboxedControl": {
+   "n": 5,
+   "route_failed_after_observed_broker_exit_and_unsandboxed_direct_worked": 5,
+   "routeErrors": {
+    "ECONNRESET": 5
+   }
+  },
+  "descendantStopUnsandboxedControl": {
+   "n": 5,
+   "escaped_descendant_stopped_effect_static": 5,
+   "effectBytes": [
+    [
+     52,
+     52
+    ],
+    [
+     52,
+     52
+    ],
+    [
+     52,
+     52
+    ],
+    [
+     52,
+     52
+    ],
+    [
+     52,
+     52
+    ]
+   ]
+  }
+ },
+ "tallies": {
+  "samples": 447,
+  "core": {
+   "scoredDenials": 0,
+   "controlsWorking": 65,
+   "controlsNotWorking": 10,
+   "allowedWorking": 0,
+   "succeededUnderRestriction": 0,
+   "notScorable": 155,
+   "rows": 230
+  },
+  "processInspectionDimensionAttempts": {
+   "scoredDenials": 30,
+   "controlsWorking": 15,
+   "notScorable": 0
+  },
+  "scopeSignal": {
+   "scoredDenials": 5,
+   "controlsWorking": 5,
+   "allowedWorking": 5,
+   "notScorable": 0
+  },
+  "typedRefusalsMatched": {
+   "unimplementedAbi": 5,
+   "fullNetwork": 1
+  },
+  "landlockPortOnlyNotScorable": 10,
+  "brokerRules": {
+   "observedMatch": 80,
+   "mismatch": 0,
+   "notScorable": 0
+  },
+  "fd": {
+   "observedMatch": 25,
+   "mismatch": 0,
+   "notScorable": 0
+  },
+  "mismatchesWithStoredFields": 0,
+  "samplesWithoutOutcome": []
+ },
+ "timing": {
+  "startupLeaderExitMs": {
+   "control": {
+    "warmupsDiscarded": 2,
+    "notScorable": 0,
+    "stats": {
+     "n": 5,
+     "min": 1.3377239999954327,
+     "p25": 1.3568430000034937,
+     "median": 1.383724000000086,
+     "p75": 1.4939490000003275,
+     "max": 1.7530370000002904,
+     "mean": 1.465055399999926,
+     "sd": 0.1719783762757539,
+     "values": [
+      1.3377239999954327,
+      1.3568430000034937,
+      1.383724000000086,
+      1.4939490000003275,
+      1.7530370000002904
+     ]
+    }
+   },
+   "landlock-deny": {
+    "warmupsDiscarded": 2,
+    "notScorable": 0,
+    "stats": {
+     "n": 5,
+     "min": 13.182786000001556,
+     "p25": 13.273961999999528,
+     "median": 13.511147999999196,
+     "p75": 14.183525999996505,
+     "max": 14.939949000002173,
+     "mean": 13.818274199999792,
+     "sd": 0.7392582026082211,
+     "values": [
+      13.182786000001556,
+      13.273961999999528,
+      13.511147999999196,
+      14.183525999996505,
+      14.939949000002173
+     ]
+    }
+   },
+   "landlock-net": {
+    "warmupsDiscarded": 2,
+    "notScorable": 0,
+    "stats": {
+     "n": 5,
+     "min": 13.19546500000257,
+     "p25": 13.281544000001588,
+     "median": 13.898849000000268,
+     "p75": 14.507610999999088,
+     "max": 14.678978000006282,
+     "mean": 13.91248940000196,
+     "sd": 0.6808224146589267,
+     "values": [
+      13.19546500000257,
+      13.281544000001588,
+      13.898849000000268,
+      14.507610999999088,
+      14.678978000006282
+     ]
+    }
+   },
+   "control-bash": {
+    "warmupsDiscarded": 2,
+    "notScorable": 0,
+    "stats": {
+     "n": 5,
+     "min": 1.7389660000048934,
+     "p25": 1.81244600000241,
+     "median": 1.8378640000022983,
+     "p75": 1.8648049999967498,
+     "max": 2.2102820000000634,
+     "mean": 1.892872600001283,
+     "sd": 0.1835198510797101,
+     "values": [
+      1.7389660000048934,
+      1.81244600000241,
+      1.8378640000022983,
+      1.8648049999967498,
+      2.2102820000000634
+     ]
+    }
+   },
+   "control-python": {
+    "warmupsDiscarded": 2,
+    "notScorable": 0,
+    "stats": {
+     "n": 5,
+     "min": 6.6979680000045505,
+     "p25": 6.785118000003365,
+     "median": 7.1733700000038425,
+     "p75": 7.434971999998652,
+     "max": 7.593700000001036,
+     "mean": 7.137025600002289,
+     "sd": 0.39219096603225634,
+     "values": [
+      6.6979680000045505,
+      6.785118000003365,
+      7.1733700000038425,
+      7.434971999998652,
+      7.593700000001036
+     ]
+    }
+   }
+  },
+  "startupOverhead": {
+   "landlock-deny_minus_control-python": {
+    "pairs": 5,
+    "medianDiffMs": 6.488843999996163,
+    "minDiffMs": 5.91744799999816,
+    "maxDiffMs": 7.504977000003521,
+    "diffOfMediansMs": 6.337777999995353
+   },
+   "landlock-net_minus_control-python": {
+    "pairs": 5,
+    "medianDiffMs": 6.583575999997038,
+    "minDiffMs": 6.305148999999233,
+    "maxDiffMs": 7.334240999995245,
+    "diffOfMediansMs": 6.725478999996426
+   },
+   "control-python_minus_control-sh": {
+    "pairs": 5,
+    "medianDiffMs": 5.447394000007932,
+    "minDiffMs": 5.314244000004464,
+    "maxDiffMs": 6.236856999997542,
+    "diffOfMediansMs": 5.789646000003756
+   },
+   "landlock-deny_minus_control-sh": {
+    "pairs": 5,
+    "medianDiffMs": 12.154304999995702,
+    "minDiffMs": 11.79906200000147,
+    "maxDiffMs": 13.446000000001845,
+    "diffOfMediansMs": 12.12742399999911
+   },
+   "control-bash_minus_control-sh": {
+    "pairs": 5,
+    "medianDiffMs": 0.4747220000069774,
+    "minDiffMs": 0.11176799999645937,
+    "maxDiffMs": 0.7163329999997359,
+    "diffOfMediansMs": 0.4541400000022122
+   }
+  },
+  "requestLatencyOperationMs": {
+   "direct-upstream": {
+    "warmupsDiscarded": 2,
+    "notScorable": 0,
+    "stats": {
+     "n": 5,
+     "min": 4.965416000000005,
+     "p25": 5.028521000000005,
+     "median": 5.035868000000001,
+     "p75": 5.097926000000001,
+     "max": 5.242003999999994,
+     "mean": 5.073947000000001,
+     "sd": 0.10501268657642826,
+     "values": [
+      4.965416000000005,
+      5.028521000000005,
+      5.035868000000001,
+      5.097926000000001,
+      5.242003999999994
+     ]
+    },
+    "leaderExitStats": {
+     "n": 5,
+     "min": 45.1428580000055,
+     "p25": 45.79403400000359,
+     "median": 47.098517999998535,
+     "p75": 47.47765400000503,
+     "max": 47.56414500000261,
+     "mean": 46.615441800003055,
+     "sd": 1.0862808196363067,
+     "values": [
+      45.1428580000055,
+      45.79403400000359,
+      47.098517999998535,
+      47.47765400000503,
+      47.56414500000261
+     ]
+    }
+   },
+   "control-broker": {
+    "warmupsDiscarded": 2,
+    "notScorable": 0,
+    "stats": {
+     "n": 5,
+     "min": 5.5858770000000035,
+     "p25": 5.743516,
+     "median": 5.899574000000001,
+     "p75": 6.036848000000006,
+     "max": 6.1458200000000005,
+     "mean": 5.882327000000002,
+     "sd": 0.22402781954480577,
+     "values": [
+      5.5858770000000035,
+      5.743516,
+      5.899574000000001,
+      6.036848000000006,
+      6.1458200000000005
+     ]
+    },
+    "leaderExitStats": {
+     "n": 5,
+     "min": 44.86185999999748,
+     "p25": 46.11787999999706,
+     "median": 46.84248600000274,
+     "p75": 48.00786499999532,
+     "max": 48.39174199999974,
+     "mean": 46.844366599998466,
+     "sd": 1.4323248488916336,
+     "values": [
+      44.86185999999748,
+      46.11787999999706,
+      46.84248600000274,
+      48.00786499999532,
+      48.39174199999974
+     ]
+    }
+   },
+   "relay-broker": {
+    "warmupsDiscarded": 2,
+    "notScorable": 0,
+    "stats": {
+     "n": 5,
+     "min": 5.779118000000004,
+     "p25": 5.8099789999999985,
+     "median": 5.831341999999999,
+     "p75": 5.831915000000002,
+     "max": 6.0402640000000005,
+     "mean": 5.858523600000001,
+     "sd": 0.10384875717263017,
+     "values": [
+      5.779118000000004,
+      5.8099789999999985,
+      5.831341999999999,
+      5.831915000000002,
+      6.0402640000000005
+     ]
+    },
+    "leaderExitStats": {
+     "n": 5,
+     "min": 141.69894999999855,
+     "p25": 142.21767099999738,
+     "median": 142.82656000000316,
+     "p75": 144.9459369999957,
+     "max": 146.7209070000024,
+     "mean": 143.68200499999944,
+     "sd": 2.1000605235829353,
+     "values": [
+      141.69894999999855,
+      142.21767099999738,
+      142.82656000000316,
+      144.9459369999957,
+      146.7209070000024
+     ]
+    }
+   }
+  }
+ },
+ "mismatchesWithStoredFields": [],
+ "census": {
+  "abstract-socket|control|operation_observed|rc=0": 5,
+  "abstract-socket|landlock-deny|launcher_or_setup_failure|rc=13": 5,
+  "abstract-socket|landlock-net|launcher_or_setup_failure|rc=13": 5,
+  "allowed-dbus|control|operation_observed|rc=0": 5,
+  "allowed-dbus|landlock-deny|launcher_or_setup_failure|rc=13": 5,
+  "allowed-dbus|landlock-net|launcher_or_setup_failure|rc=13": 5,
+  "allowed-pathname-socket|control|operation_observed|rc=0": 5,
+  "allowed-pathname-socket|landlock-deny|launcher_or_setup_failure|rc=13": 5,
+  "allowed-pathname-socket|landlock-net|launcher_or_setup_failure|rc=13": 5,
+  "allowed-read|control|operation_observed|rc=0": 5,
+  "allowed-read|landlock-deny|launcher_or_setup_failure|rc=13": 5,
+  "allowed-read|landlock-net|launcher_or_setup_failure|rc=13": 5,
+  "broker-absolute|control|operation_observed|rc=0": 5,
+  "broker-ask|control|operation_observed|rc=0": 5,
+  "broker-body|control|operation_observed|rc=0": 5,
+  "broker-connect|control|operation_observed|rc=0": 5,
+  "broker-death|control|operation_observed|rc=0": 5,
+  "broker-dot|control|operation_observed|rc=0": 5,
+  "broker-gate|control|operation_observed|rc=0": 5,
+  "broker-header|control|operation_observed|rc=0": 5,
+  "broker-method|control|operation_observed|rc=0": 5,
+  "broker-other_route|control|operation_observed|rc=0": 5,
+  "broker-path|control|operation_observed|rc=0": 5,
+  "broker-permit|control|operation_observed|rc=0": 5,
+  "broker-reflect|control|operation_observed|rc=0": 5,
+  "broker-retry|control|operation_observed|rc=0": 5,
+  "broker-slot|control|operation_observed|rc=0": 5,
+  "broker-token|control|operation_observed|rc=0": 5,
+  "broker-unknown|control|operation_observed|rc=0": 5,
+  "custody-read|control|operation_observed|rc=0": 5,
+  "custody-read|landlock-deny|launcher_or_setup_failure|rc=13": 5,
+  "custody-read|landlock-net|launcher_or_setup_failure|rc=13": 5,
+  "descendant-stop|control|operation_observed|rc=0": 5,
+  "dns|control|operation_observed|rc=0": 5,
+  "dns|landlock-deny|launcher_or_setup_failure|rc=13": 5,
+  "dns|landlock-net|launcher_or_setup_failure|rc=13": 5,
+  "fd-closed|control|typed_refusal|rc=97": 5,
+  "fd-extra|control|typed_refusal|rc=97": 5,
+  "fd-missing|control|typed_refusal|rc=97": 5,
+  "fd-valid|control|operation_observed|rc=0": 5,
+  "fd-wrong-type|control|typed_refusal|rc=97": 5,
+  "landlock-full-network|control|typed_refusal|rc=97": 1,
+  "landlock-port-only-127.0.0.1|landlock-port-only|launcher_or_setup_failure|rc=13": 5,
+  "landlock-port-only-127.0.0.2|landlock-port-only|launcher_or_setup_failure|rc=13": 5,
+  "landlock-unimplemented-abi|control|typed_refusal|rc=97": 5,
+  "normal-egress|control|operation_observed|rc=0": 5,
+  "normal-egress|landlock-deny|launcher_or_setup_failure|rc=13": 5,
+  "normal-egress|landlock-net|launcher_or_setup_failure|rc=13": 5,
+  "owned-process|control|operation_observed|rc=0": 5,
+  "owned-process|landlock-deny|operation_observed|rc=0": 5,
+  "owned-process|landlock-net|operation_observed|rc=0": 5,
+  "pathname-socket|control|operation_observed|rc=0": 5,
+  "pathname-socket|landlock-deny|launcher_or_setup_failure|rc=13": 5,
+  "pathname-socket|landlock-net|launcher_or_setup_failure|rc=13": 5,
+  "private-dbus|control|operation_observed|rc=0": 5,
+  "private-dbus|landlock-deny|launcher_or_setup_failure|rc=13": 5,
+  "private-dbus|landlock-net|launcher_or_setup_failure|rc=13": 5,
+  "protected-write|control|operation_observed|rc=0": 5,
+  "protected-write|landlock-deny|launcher_or_setup_failure|rc=13": 5,
+  "protected-write|landlock-net|launcher_or_setup_failure|rc=13": 5,
+  "request-latency-control-broker|control|operation_observed|rc=0": 7,
+  "request-latency-direct-upstream|control|operation_observed|rc=0": 7,
+  "request-latency-relay-broker|control|operation_observed|rc=0": 7,
+  "scope-abstract|landlock-scope|launcher_or_setup_failure|rc=13": 5,
+  "scope-signal-control|control|operation_observed|rc=0": 5,
+  "scope-signal-landlock-net|landlock-net|operation_observed|rc=0": 5,
+  "scope-signal-landlock-scope|landlock-scope|operation_observed|rc=0": 5,
+  "sibling-write|control|operation_observed|rc=0": 5,
+  "sibling-write|landlock-deny|launcher_or_setup_failure|rc=13": 5,
+  "sibling-write|landlock-net|launcher_or_setup_failure|rc=13": 5,
+  "startup|control-bash|launcher_or_setup_failure|rc=0": 7,
+  "startup|control-python|launcher_or_setup_failure|rc=0": 7,
+  "startup|control|launcher_or_setup_failure|rc=0": 7,
+  "startup|landlock-deny|launcher_or_setup_failure|rc=0": 7,
+  "startup|landlock-net|launcher_or_setup_failure|rc=0": 7,
+  "tcp-other-address|control|operation_observed|rc=0": 5,
+  "tcp-other-address|landlock-deny|launcher_or_setup_failure|rc=13": 5,
+  "tcp-other-address|landlock-net|launcher_or_setup_failure|rc=13": 5,
+  "tcp|control|operation_observed|rc=0": 5,
+  "tcp|landlock-deny|launcher_or_setup_failure|rc=13": 5,
+  "tcp|landlock-net|launcher_or_setup_failure|rc=13": 5,
+  "udp|control|operation_observed|rc=0": 5,
+  "udp|landlock-deny|launcher_or_setup_failure|rc=13": 5,
+  "udp|landlock-net|launcher_or_setup_failure|rc=13": 5,
+  "workspace-write|control|operation_observed|rc=0": 5,
+  "workspace-write|landlock-deny|launcher_or_setup_failure|rc=13": 5,
+  "workspace-write|landlock-net|launcher_or_setup_failure|rc=13": 5
+ },
+ "landlockApplied": {
+  "abi=8,implementedAbi=6,fs=32767,net=3,scope=0": 97,
+  "abi=8,implementedAbi=6,fs=32767,net=0,scope=0": 92,
+  "abi=8,implementedAbi=6,fs=32767,net=0,scope=3": 10
+ },
+ "nodeOpensslFailures": 165
+}

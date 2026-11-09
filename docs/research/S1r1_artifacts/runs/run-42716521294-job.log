@@ -1,0 +1,277 @@
+﻿2026-11-09T22:58:22.7034571Z Current runner version: '2.338.2'
+2026-11-09T22:58:22.7052432Z ##[group]Runner Image Provisioner
+2026-11-09T22:58:22.7052973Z Hosted Compute Agent
+2026-11-09T22:58:22.7053398Z Version: 20261028.624
+2026-11-09T22:58:22.7053786Z Commit: 54898b74c23fde5556c9b3c3a2290865feef0dfe
+2026-11-09T22:58:22.7054204Z Build Date: 2026-10-28T21:51:42Z
+2026-11-09T22:58:22.7054634Z Worker ID: {df8ff905-da77-463a-8528-565e86c073db}
+2026-11-09T22:58:22.7055067Z Region: westus3
+2026-11-09T22:58:22.7055383Z Cloud: Azure
+2026-11-09T22:58:22.7055750Z ##[endgroup]
+2026-11-09T22:58:22.7056476Z ##[group]Operating System
+2026-11-09T22:58:22.7056859Z Ubuntu
+2026-11-09T22:58:22.7057215Z 24.04.5
+2026-11-09T22:58:22.7057524Z LTS
+2026-11-09T22:58:22.7058143Z ##[endgroup]
+2026-11-09T22:58:22.7058466Z ##[group]Runner Image
+2026-11-09T22:58:22.7058834Z Image: ubuntu-24.04
+2026-11-09T22:58:22.7059211Z Version: 20261101.360.1
+2026-11-09T22:58:22.7059956Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261101.360/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-09T22:58:22.7060820Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261101.360
+2026-11-09T22:58:22.7061521Z ##[endgroup]
+2026-11-09T22:58:22.7062192Z ##[group]GITHUB_TOKEN Permissions
+2026-11-09T22:58:22.7063425Z Contents: read
+2026-11-09T22:58:22.7063776Z Metadata: read
+2026-11-09T22:58:22.7064108Z ##[endgroup]
+2026-11-09T22:58:22.7065385Z Secret source: Actions
+2026-11-09T22:58:22.7065931Z Cache mode: write
+2026-11-09T22:58:22.7066392Z Prepare workflow directory
+2026-11-09T22:58:22.7300171Z Prepare all required actions
+2026-11-09T22:58:22.7330044Z Getting action download info
+2026-11-09T22:58:23.0777409Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-09T22:58:23.1925359Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-11-09T22:58:23.3991346Z Complete job name: probe
+2026-11-09T22:58:23.4536020Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-09T22:58:23.4536916Z with:
+2026-11-09T22:58:23.4537203Z   persist-credentials: false
+2026-11-09T22:58:23.4537555Z   ref: de6df3f99e9d6fc63a3ad4af7116c5a3edb298e7
+2026-11-09T22:58:23.4538046Z   fetch-depth: 1
+2026-11-09T22:58:23.4538354Z   fetch-tags: false
+2026-11-09T22:58:23.4538587Z   submodules: false
+2026-11-09T22:58:23.4538815Z   lfs: false
+2026-11-09T22:58:23.4539071Z   set-safe-directory: false
+2026-11-09T22:58:23.4539380Z   show-progress: false
+2026-11-09T22:58:23.4539636Z   repository: SteveVitali/Heniochos
+2026-11-09T22:58:23.4541967Z   token: ***
+2026-11-09T22:58:23.4542192Z   ssh-strict: true
+2026-11-09T22:58:23.4542425Z   ssh-user: git
+2026-11-09T22:58:23.4542646Z   clean: true
+2026-11-09T22:58:23.4542954Z   sparse-checkout-cone-mode: true
+2026-11-09T22:58:23.4543246Z   allow-unsafe-pr-checkout: false
+2026-11-09T22:58:23.4543682Z env:
+2026-11-09T22:58:23.4544127Z   S1R1_ADMISSION_SHA256: 980fde8dee3cc0ac95b61a172ba83647a39bcbc42835d7db0af812a852b728d2
+2026-11-09T22:58:23.4544598Z ##[endgroup]
+2026-11-09T22:58:23.6478927Z Syncing repository: SteveVitali/Heniochos
+2026-11-09T22:58:23.6480441Z ##[group]Getting Git version info
+2026-11-09T22:58:23.6481001Z Working directory is '/home/runner/work/Heniochos/Heniochos'
+2026-11-09T22:58:23.6484329Z [command]/usr/bin/git version
+2026-11-09T22:58:23.6590244Z git version 2.56.0
+2026-11-09T22:58:23.6593428Z ##[endgroup]
+2026-11-09T22:58:23.6599073Z Deleting the contents of '/home/runner/work/Heniochos/Heniochos'
+2026-11-09T22:58:23.6600076Z ##[group]Determining repository object format
+2026-11-09T22:58:23.6600859Z ##[endgroup]
+2026-11-09T22:58:23.6601551Z ##[group]Initializing the repository
+2026-11-09T22:58:23.6602095Z [command]/usr/bin/git init /home/runner/work/Heniochos/Heniochos
+2026-11-09T22:58:23.6706537Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-09T22:58:23.6710988Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-09T22:58:23.6712590Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-09T22:58:23.6725700Z hint: call:
+2026-11-09T22:58:23.6726285Z hint:
+2026-11-09T22:58:23.6726743Z hint: 	git config --global init.defaultBranch <name>
+2026-11-09T22:58:23.6727389Z hint:
+2026-11-09T22:58:23.6728226Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-09T22:58:23.6729161Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-09T22:58:23.6729817Z hint:
+2026-11-09T22:58:23.6730309Z hint: 	git branch -m <name>
+2026-11-09T22:58:23.6730836Z hint:
+2026-11-09T22:58:23.6731342Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-09T22:58:23.6733001Z Initialized empty Git repository in /home/runner/work/Heniochos/Heniochos/.git/
+2026-11-09T22:58:23.6736450Z [command]/usr/bin/git remote add origin https://github.com/SteveVitali/Heniochos
+2026-11-09T22:58:23.7081152Z ##[endgroup]
+2026-11-09T22:58:23.7082185Z ##[group]Disabling automatic garbage collection
+2026-11-09T22:58:23.7088469Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-09T22:58:23.7179016Z ##[endgroup]
+2026-11-09T22:58:23.7179612Z ##[group]Setting up auth
+2026-11-09T22:58:23.7180122Z Removing SSH command configuration
+2026-11-09T22:58:23.7190327Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-09T22:58:23.7210081Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-09T22:58:23.7420959Z Removing HTTP extra header
+2026-11-09T22:58:23.7428443Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-09T22:58:23.7472224Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-09T22:58:23.8404483Z Removing includeIf entries pointing to credentials config files
+2026-11-09T22:58:23.8405317Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-09T22:58:23.8409559Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-09T22:58:23.8412638Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-4462c822-6543-460e-a4c6-1550d9317f00.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-09T22:58:23.8415638Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Heniochos/Heniochos/.git.path /home/runner/work/_temp/git-credentials-4462c822-6543-460e-a4c6-1550d9317f00.config
+2026-11-09T22:58:23.8418935Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Heniochos/Heniochos/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-4462c822-6543-460e-a4c6-1550d9317f00.config
+2026-11-09T22:58:23.8421863Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-4462c822-6543-460e-a4c6-1550d9317f00.config
+2026-11-09T22:58:23.8424670Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-4462c822-6543-460e-a4c6-1550d9317f00.config
+2026-11-09T22:58:23.8427072Z ##[endgroup]
+2026-11-09T22:58:23.8427984Z ##[group]Fetching the repository
+2026-11-09T22:58:23.8429151Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin de6df3f99e9d6fc63a3ad4af7116c5a3edb298e7
+2026-11-09T22:58:25.4159877Z From https://github.com/SteveVitali/Heniochos
+2026-11-09T22:58:25.4183260Z  * branch            de6df3f99e9d6fc63a3ad4af7116c5a3edb298e7 -> FETCH_HEAD
+2026-11-09T22:58:25.4185707Z [command]/usr/bin/git rev-parse --verify --quiet de6df3f99e9d6fc63a3ad4af7116c5a3edb298e7^{object}
+2026-11-09T22:58:25.4221050Z de6df3f99e9d6fc63a3ad4af7116c5a3edb298e7
+2026-11-09T22:58:25.4238988Z ##[endgroup]
+2026-11-09T22:58:25.4239738Z ##[group]Determining the checkout info
+2026-11-09T22:58:25.4240535Z ##[endgroup]
+2026-11-09T22:58:25.4241061Z [command]/usr/bin/git sparse-checkout disable
+2026-11-09T22:58:25.4303378Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-09T22:58:25.4349805Z ##[group]Checking out the ref
+2026-11-09T22:58:25.4352689Z [command]/usr/bin/git checkout --progress --force de6df3f99e9d6fc63a3ad4af7116c5a3edb298e7
+2026-11-09T22:58:25.7323133Z Note: switching to 'de6df3f99e9d6fc63a3ad4af7116c5a3edb298e7'.
+2026-11-09T22:58:25.7328119Z 
+2026-11-09T22:58:25.7328873Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-09T22:58:25.7330286Z changes and commit them, and you can discard any commits you make in this
+2026-11-09T22:58:25.7331778Z state without impacting any branches by switching back to a branch.
+2026-11-09T22:58:25.7332594Z 
+2026-11-09T22:58:25.7333179Z If you want to create a new branch to retain commits you create, you may
+2026-11-09T22:58:25.7334490Z do so (now or later) by using -c with the switch command. Example:
+2026-11-09T22:58:25.7335279Z 
+2026-11-09T22:58:25.7335723Z   git switch -c <new-branch-name>
+2026-11-09T22:58:25.7336572Z 
+2026-11-09T22:58:25.7337035Z Or undo this operation with:
+2026-11-09T22:58:25.7337579Z 
+2026-11-09T22:58:25.7338088Z   git switch -
+2026-11-09T22:58:25.7338530Z 
+2026-11-09T22:58:25.7339225Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-09T22:58:25.7340127Z 
+2026-11-09T22:58:25.7341012Z HEAD is now at de6df3f Prepare reviewed Linux enforcement measurement source r2 for operator approval
+2026-11-09T22:58:25.7392821Z ##[endgroup]
+2026-11-09T22:58:25.7445048Z [command]/usr/bin/git log -1 --format=%H
+2026-11-09T22:58:25.7479425Z de6df3f99e9d6fc63a3ad4af7116c5a3edb298e7
+2026-11-09T22:58:25.7490052Z ##[group]Removing auth
+2026-11-09T22:58:25.7498001Z Removing SSH command configuration
+2026-11-09T22:58:25.7499217Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-09T22:58:25.7529473Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-09T22:58:25.7818585Z Removing HTTP extra header
+2026-11-09T22:58:25.7828130Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-09T22:58:25.7857175Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-09T22:58:25.8045158Z Removing includeIf entries pointing to credentials config files
+2026-11-09T22:58:25.8047558Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-09T22:58:25.8085109Z includeif.gitdir:/home/runner/work/Heniochos/Heniochos/.git.path
+2026-11-09T22:58:25.8085805Z includeif.gitdir:/home/runner/work/Heniochos/Heniochos/.git/worktrees/*.path
+2026-11-09T22:58:25.8086401Z includeif.gitdir:/github/workspace/.git.path
+2026-11-09T22:58:25.8086865Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-09T22:58:25.8091158Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/Heniochos/Heniochos/.git.path
+2026-11-09T22:58:25.8123149Z /home/runner/work/_temp/git-credentials-4462c822-6543-460e-a4c6-1550d9317f00.config
+2026-11-09T22:58:25.8137302Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/Heniochos/Heniochos/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-4462c822\-6543\-460e\-a4c6\-1550d9317f00\.config
+2026-11-09T22:58:25.8176929Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/Heniochos/Heniochos/.git/worktrees/*.path
+2026-11-09T22:58:25.8208589Z /home/runner/work/_temp/git-credentials-4462c822-6543-460e-a4c6-1550d9317f00.config
+2026-11-09T22:58:25.8214971Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/Heniochos/Heniochos/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-4462c822\-6543\-460e\-a4c6\-1550d9317f00\.config
+2026-11-09T22:58:25.8255545Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-09T22:58:25.8294891Z /github/runner_temp/git-credentials-4462c822-6543-460e-a4c6-1550d9317f00.config
+2026-11-09T22:58:25.8300810Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-4462c822\-6543\-460e\-a4c6\-1550d9317f00\.config
+2026-11-09T22:58:25.8339008Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-09T22:58:25.8372197Z /github/runner_temp/git-credentials-4462c822-6543-460e-a4c6-1550d9317f00.config
+2026-11-09T22:58:25.8377238Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-4462c822\-6543\-460e\-a4c6\-1550d9317f00\.config
+2026-11-09T22:58:25.8414810Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-09T22:58:25.8604372Z Removing credentials config '/home/runner/work/_temp/git-credentials-4462c822-6543-460e-a4c6-1550d9317f00.config'
+2026-11-09T22:58:25.8608826Z ##[endgroup]
+2026-11-09T22:58:25.8768340Z ##[group]Run test "$S1R1_ADMISSION_SHA256" != UNAPPROVED
+2026-11-09T22:58:25.8768655Z [36;1mtest "$S1R1_ADMISSION_SHA256" != UNAPPROVED[0m
+2026-11-09T22:58:25.8768944Z [36;1m# Coordinator checks local STOP-PAID immediately before any approved push.[0m
+2026-11-09T22:58:25.8769245Z [36;1m/usr/bin/env -i PATH=/usr/bin:/bin LANG=C LC_ALL=C \[0m
+2026-11-09T22:58:25.8769496Z [36;1m  S1R1_ADMISSION_SHA256="$S1R1_ADMISSION_SHA256" \[0m
+2026-11-09T22:58:25.8769768Z [36;1m  S1R1_IMAGE_VERSION="$ImageVersion" S1R1_IMAGE_OS="$ImageOS" \[0m
+2026-11-09T22:58:25.8770057Z [36;1m  S1R1_RUN_ID="$GITHUB_RUN_ID" S1R1_RUN_ATTEMPT="$GITHUB_RUN_ATTEMPT" \[0m
+2026-11-09T22:58:25.8770323Z [36;1m  S1R1_COMMIT="$GITHUB_SHA" S1R1_BRANCH="$GITHUB_REF" \[0m
+2026-11-09T22:58:25.8770675Z [36;1m  S1R1_SOURCE_COMMIT=de6df3f99e9d6fc63a3ad4af7116c5a3edb298e7 S1R1_CHECKED_OUT_SHA="$S1R1_CHECKED_OUT_SHA" \[0m
+2026-11-09T22:58:25.8771013Z [36;1m  S1R1_RUNNER_WORKSPACE="$RUNNER_WORKSPACE" \[0m
+2026-11-09T22:58:25.8771301Z [36;1m  /usr/bin/python3 -I -S -B spikes/S1r1-linux-enforcement/prepare.py \[0m
+2026-11-09T22:58:25.8771589Z [36;1m  spikes/S1r1-linux-enforcement/admission.json bootstrap[0m
+2026-11-09T22:58:25.8773634Z shell: /bin/bash --noprofile --norc -euo pipefail {0}
+2026-11-09T22:58:25.8773832Z env:
+2026-11-09T22:58:25.8774060Z   S1R1_ADMISSION_SHA256: 980fde8dee3cc0ac95b61a172ba83647a39bcbc42835d7db0af812a852b728d2
+2026-11-09T22:58:25.8774332Z   BASH_ENV: /dev/null
+2026-11-09T22:58:25.8774524Z   S1R1_CHECKED_OUT_SHA: de6df3f99e9d6fc63a3ad4af7116c5a3edb298e7
+2026-11-09T22:58:25.8774740Z ##[endgroup]
+2026-11-09T22:58:28.2348394Z {"type": "qualified", "reasons": []}
+2026-11-09T22:58:28.2462984Z ##[group]Run /usr/bin/env -i PATH=/usr/bin:/bin LANG=C LC_ALL=C \
+2026-11-09T22:58:28.2463261Z [36;1m/usr/bin/env -i PATH=/usr/bin:/bin LANG=C LC_ALL=C \[0m
+2026-11-09T22:58:28.2463474Z [36;1m  S1R1_ADMISSION_SHA256="$S1R1_ADMISSION_SHA256" \[0m
+2026-11-09T22:58:28.2463715Z [36;1m  /usr/bin/python3 -I -S -B spikes/S1r1-linux-enforcement/session.py \[0m
+2026-11-09T22:58:28.2463970Z [36;1m  spikes/S1r1-linux-enforcement/admission.json acquisition[0m
+2026-11-09T22:58:28.2464492Z shell: /bin/bash --noprofile --norc -euo pipefail {0}
+2026-11-09T22:58:28.2464657Z env:
+2026-11-09T22:58:28.2464858Z   S1R1_ADMISSION_SHA256: 980fde8dee3cc0ac95b61a172ba83647a39bcbc42835d7db0af812a852b728d2
+2026-11-09T22:58:28.2465089Z   BASH_ENV: /dev/null
+2026-11-09T22:58:28.2465418Z   S1R1_CHECKED_OUT_SHA: de6df3f99e9d6fc63a3ad4af7116c5a3edb298e7
+2026-11-09T22:58:28.2465602Z ##[endgroup]
+2026-11-09T22:58:30.4083136Z ##[group]Run /usr/bin/env -i PATH=/usr/bin:/bin LANG=C LC_ALL=C \
+2026-11-09T22:58:30.4083543Z [36;1m/usr/bin/env -i PATH=/usr/bin:/bin LANG=C LC_ALL=C \[0m
+2026-11-09T22:58:30.4083859Z [36;1m  S1R1_ADMISSION_SHA256="$S1R1_ADMISSION_SHA256" \[0m
+2026-11-09T22:58:30.4084206Z [36;1m  S1R1_IMAGE_VERSION="$ImageVersion" S1R1_IMAGE_OS="$ImageOS" \[0m
+2026-11-09T22:58:30.4084594Z [36;1m  S1R1_RUN_ID="$GITHUB_RUN_ID" S1R1_RUN_ATTEMPT="$GITHUB_RUN_ATTEMPT" \[0m
+2026-11-09T22:58:30.4084952Z [36;1m  S1R1_COMMIT="$GITHUB_SHA" S1R1_BRANCH="$GITHUB_REF" \[0m
+2026-11-09T22:58:30.4085435Z [36;1m  S1R1_SOURCE_COMMIT=de6df3f99e9d6fc63a3ad4af7116c5a3edb298e7 S1R1_CHECKED_OUT_SHA="$S1R1_CHECKED_OUT_SHA" \[0m
+2026-11-09T22:58:30.4085974Z [36;1m  /usr/bin/python3 -I -S -B spikes/S1r1-linux-enforcement/prepare.py \[0m
+2026-11-09T22:58:30.4086348Z [36;1m  spikes/S1r1-linux-enforcement/admission.json full[0m
+2026-11-09T22:58:30.4087097Z shell: /bin/bash --noprofile --norc -euo pipefail {0}
+2026-11-09T22:58:30.4087352Z env:
+2026-11-09T22:58:30.4087763Z   S1R1_ADMISSION_SHA256: 980fde8dee3cc0ac95b61a172ba83647a39bcbc42835d7db0af812a852b728d2
+2026-11-09T22:58:30.4088132Z   BASH_ENV: /dev/null
+2026-11-09T22:58:30.4088377Z   S1R1_CHECKED_OUT_SHA: de6df3f99e9d6fc63a3ad4af7116c5a3edb298e7
+2026-11-09T22:58:30.4088660Z ##[endgroup]
+2026-11-09T22:58:30.7693460Z {"type": "qualified", "reasons": []}
+2026-11-09T22:58:30.9888855Z ##[group]Run /usr/bin/env -i PATH=/usr/bin:/bin LANG=C LC_ALL=C \
+2026-11-09T22:58:30.9889154Z [36;1m/usr/bin/env -i PATH=/usr/bin:/bin LANG=C LC_ALL=C \[0m
+2026-11-09T22:58:30.9889397Z [36;1m  S1R1_ADMISSION_SHA256="$S1R1_ADMISSION_SHA256" \[0m
+2026-11-09T22:58:30.9889637Z [36;1m  /usr/bin/python3 -I -S -B spikes/S1r1-linux-enforcement/session.py \[0m
+2026-11-09T22:58:30.9889895Z [36;1m  spikes/S1r1-linux-enforcement/out/resolved-admission.json[0m
+2026-11-09T22:58:30.9890460Z shell: /bin/bash --noprofile --norc -euo pipefail {0}
+2026-11-09T22:58:30.9890625Z env:
+2026-11-09T22:58:30.9890823Z   S1R1_ADMISSION_SHA256: 980fde8dee3cc0ac95b61a172ba83647a39bcbc42835d7db0af812a852b728d2
+2026-11-09T22:58:30.9891053Z   BASH_ENV: /dev/null
+2026-11-09T22:58:30.9891213Z   S1R1_CHECKED_OUT_SHA: de6df3f99e9d6fc63a3ad4af7116c5a3edb298e7
+2026-11-09T22:58:30.9891392Z ##[endgroup]
+2026-11-09T22:59:13.0491729Z ##[group]Run /usr/bin/env -i PATH=/usr/bin:/bin LANG=C LC_ALL=C \
+2026-11-09T22:59:13.0492039Z [36;1m/usr/bin/env -i PATH=/usr/bin:/bin LANG=C LC_ALL=C \[0m
+2026-11-09T22:59:13.0492244Z [36;1m  S1R1_ADMISSION_SHA256="$S1R1_ADMISSION_SHA256" \[0m
+2026-11-09T22:59:13.0492462Z [36;1m  S1R1_IMAGE_VERSION="$ImageVersion" S1R1_IMAGE_OS="$ImageOS" \[0m
+2026-11-09T22:59:13.0492719Z [36;1m  /usr/bin/python3 -I -S -B spikes/S1r1-linux-enforcement/prepare.py \[0m
+2026-11-09T22:59:13.0492973Z [36;1m  spikes/S1r1-linux-enforcement/admission.json post-session[0m
+2026-11-09T22:59:13.0493501Z shell: /bin/bash --noprofile --norc -euo pipefail {0}
+2026-11-09T22:59:13.0493661Z env:
+2026-11-09T22:59:13.0493854Z   S1R1_ADMISSION_SHA256: 980fde8dee3cc0ac95b61a172ba83647a39bcbc42835d7db0af812a852b728d2
+2026-11-09T22:59:13.0494083Z   BASH_ENV: /dev/null
+2026-11-09T22:59:13.0494197Z ##[endgroup]
+2026-11-09T22:59:13.3038404Z {"type": "platform_reverification", "status": "unchanged", "imageAttributable": true, "summaryAnnotated": true}
+2026-11-09T22:59:13.3125076Z ##[group]Run /usr/bin/env -i PATH=/usr/bin:/bin LANG=C LC_ALL=C \
+2026-11-09T22:59:13.3125520Z [36;1m/usr/bin/env -i PATH=/usr/bin:/bin LANG=C LC_ALL=C \[0m
+2026-11-09T22:59:13.3125903Z [36;1m  /usr/bin/python3 -I -S -B spikes/S1r1-linux-enforcement/finalize.py[0m
+2026-11-09T22:59:13.3126684Z shell: /bin/bash --noprofile --norc -euo pipefail {0}
+2026-11-09T22:59:13.3126950Z env:
+2026-11-09T22:59:13.3127262Z   S1R1_ADMISSION_SHA256: 980fde8dee3cc0ac95b61a172ba83647a39bcbc42835d7db0af812a852b728d2
+2026-11-09T22:59:13.3127979Z   BASH_ENV: /dev/null
+2026-11-09T22:59:13.3128164Z ##[endgroup]
+2026-11-09T22:59:13.3829938Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-11-09T22:59:13.3830160Z with:
+2026-11-09T22:59:13.3830275Z   name: s1r1-42716521294-attempt-1
+2026-11-09T22:59:13.3830445Z   path: spikes/S1r1-linux-enforcement/out/export/*.json
+
+2026-11-09T22:59:13.3830622Z   if-no-files-found: warn
+2026-11-09T22:59:13.3830745Z   retention-days: 7
+2026-11-09T22:59:13.3830858Z   compression-level: 0
+2026-11-09T22:59:13.3830975Z   overwrite: false
+2026-11-09T22:59:13.3831090Z   include-hidden-files: false
+2026-11-09T22:59:13.3831217Z   archive: true
+2026-11-09T22:59:13.3831321Z env:
+2026-11-09T22:59:13.3831513Z   S1R1_ADMISSION_SHA256: 980fde8dee3cc0ac95b61a172ba83647a39bcbc42835d7db0af812a852b728d2
+2026-11-09T22:59:13.3831743Z ##[endgroup]
+2026-11-09T22:59:13.5751225Z With the provided path, there will be 479 files uploaded
+2026-11-09T22:59:13.5751672Z Artifact name is valid!
+2026-11-09T22:59:13.5751890Z Root directory input is valid!
+2026-11-09T22:59:13.9026462Z Uploading artifact: s1r1-42716521294-attempt-1.zip
+2026-11-09T22:59:13.9048216Z Beginning upload of artifact content to blob storage
+2026-11-09T22:59:14.7246577Z Uploaded bytes 2371468
+2026-11-09T22:59:14.7897938Z Finished uploading artifact content to blob storage!
+2026-11-09T22:59:14.7899231Z SHA256 digest of uploaded artifact is bc1fb1cbf99f4438e4979eba6a27a757ba2e65f60545316b10dcc58cf3dc2e8d
+2026-11-09T22:59:14.7899841Z Finalizing artifact upload
+2026-11-09T22:59:15.2878181Z Artifact s1r1-42716521294-attempt-1 successfully finalized. Artifact ID 13717579183
+2026-11-09T22:59:15.2879899Z Artifact s1r1-42716521294-attempt-1 has been successfully uploaded! Final size is 2371468 bytes. Artifact ID is 13717579183
+2026-11-09T22:59:15.2882605Z Artifact download URL: https://github.com/SteveVitali/Heniochos/actions/runs/42716521294/artifacts/13717579183
+2026-11-09T22:59:15.3078446Z Post job cleanup.
+2026-11-09T22:59:15.3683250Z [command]/usr/bin/git version
+2026-11-09T22:59:15.3738001Z git version 2.56.0
+2026-11-09T22:59:15.3767474Z Removing SSH command configuration
+2026-11-09T22:59:15.3768119Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-09T22:59:15.3804617Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-09T22:59:15.4109405Z Removing HTTP extra header
+2026-11-09T22:59:15.4110046Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-09T22:59:15.4211875Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-09T22:59:15.4530187Z Removing includeIf entries pointing to credentials config files
+2026-11-09T22:59:15.4530797Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-09T22:59:15.4571726Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-09T22:59:15.4865338Z Cleaning up orphan processes

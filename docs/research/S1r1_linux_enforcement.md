@@ -467,3 +467,233 @@ It applies DECISIONS Q-44 addendum 2026-11-09 "correct and re-ask after the refu
 - The packet and checkpoint are in `docs/planning/work/S1r1/recovery/v10/`.
 - No finding or obligation field changes, and the run result satisfies no observation. For later eligible disposition use ONLY `S1r1_artifacts/current-register-proposals-v6.md`.
 - No merge, closure, accepted-owner assignment or REQ follows.
+
+## 11. Final run evidence and conclusions — 2026-11-09T23:30:27Z
+
+**Status: finalization draft for the internal peer, then freeze and a fresh acceptance review. Not acceptance.** This dated section supersedes the status lines of the header (lines 1–11) and of §§1–10, and the preparation-era closing sections (the first "Question coverage" through "Proposed register entries" blocks above). Those stay byte-exact as history. The closing sections that end this section are the current ones, and the only merge input is `S1r1_artifacts/current-register-proposals-final.md`.
+
+**Worker.** A fresh Devin `subagent_general` context, Claude Opus 5.5 XHigh, whose runtime the coordinator verifies from the launcher record under the 2026-11-09 Q-52/Q-53 addendum. It executed no spike or oracle code, made no network request, installed nothing, and ran only its own standard-library analysis over the retained JSON.
+
+**What ran.** One approved r2 run (DECISIONS Q-44 addendum 2026-11-09, "one second (r2) phase-2 measurement run approved"):
+- GitHub Actions run 42716521294, attempt 1, job 129499381228 (`probe`), 2026-11-09T22:58:21Z–22:59:17Z, every step successful;
+- workflow commit W `1ace9579d9c4db688110954debd1f525eea99e5c` on `codex/spike-s1r1-linux-r2`, checking out source commit C `de6df3f99e9d6fc63a3ad4af7116c5a3edb298e7`;
+- image ubuntu24 `20261101.360.1`, kernel `7.0.0-1017-azure`, x86_64, Ubuntu 24.04.5, runner 2.338.2;
+- artifact 13717579183, zip `bc1fb1cb…2e8d` (2,371,468 B), `artifact-hashes.json` `1ff015b2…e67d`, job log `936db11f…8b14`.
+
+The first approved run, 42695590201, refused at bootstrap and measured nothing (§10, F8).
+
+**Durable companions.**
+- Measurement sheet: [`S1r1_artifacts/spike-linux-enforcement.md`](S1r1_artifacts/spike-linux-enforcement.md).
+- Evaluator: `S1r1_artifacts/final-evaluator-run-42716521294.py` (`9778a6aa…`).
+- Evaluation output: `final-evaluation-run-42716521294.json` (`8b80b5e9…`).
+- Per-sample table with each sample's SHA256: `final-cells-run-42716521294.json` (`d66c3f51…`).
+
+The 479 raw files remain in the gitignored `docs/planning/work/S1r1/phase2-run-42716521294/`. Every result below is conditional on the recorded image and is not generalised.
+
+### F9 — The r2 run is valid and attributable to one recorded image, and an independent recomputation agrees with every stored derived field
+
+**Claim:** All 478 exported files match their hashes, both stage receipts are valid, the 666-file platform surface was unchanged after the session, the compiler family is completely recorded under the v10 attribution rule, and a standard-library re-derivation of every row's state, validity and oracle fields over all 447 samples found 0 disagreements.
+**Status:** VERIFIED
+**Evidence class:** measured-spike + local-measurement
+**Evidence:**
+- *Integrity.* `artifact-hashes.json` lists 478 files and 2,239,410 data bytes. All match, none is unlisted, and every zip member equals its extracted copy; the zip digest equals the API digest and job-log line 260. Stage validity: acquisition and session both `valid`, `candidateCellEvidenceMayBeReviewed` true, `missingExpectedSessionReceipt` false.
+- *Attribution.* `platform-surface.json` (`f7f22f74…`, 666 files) is re-verified 666/666 `unchanged`, with `imageAttributable` true (`platform-drift.json`). The compiler cross-check has `agree` true and records `…/13/liblto_plugin.so`, which satisfies the coordinator's v10 rule, so the relay-dependent cells are attributable. The job log's image line (lines 16–20) equals the exported identity. Oracle fixtures matched 36/36 on the runner (`oracle-fixtures.json`).
+- *Recomputation.* `final-evaluator-run-42716521294.py` transcribes `run.mjs:113–117` (state), `oracles.mjs:2–8` (receipts), `run.mjs:157–206` (core and broker oracles), `:247–250` (process), `:261–265` (stop), `:268–291` and `:310–313` (scope and refusals) and `:314–329` (FD). It reports `mismatchesWithStoredFields: 0` and `samplesWithoutOutcome: []`. Every row carries `platformSurfaceSHA256` `f7f22f74…`, `sessionMapsStartSHA256` `93687209…` and `imageConditional` true.
+- Command and output: sheet §4 and §6.
+**Retrieved:** 2026-11-09T22:59:10Z (run summary stamp; rows span 22:58:32Z–22:59:10Z); evaluated 2026-11-09T23:20:22Z
+**Counter-evidence:** Agreement with stored fields shows only that the run computed its own oracles as written. It does not validate the oracles' design, and it cannot repair a cell that failed before its operation (F11).
+**Implication for the spec:** None beyond the method: Linux runner evidence is usable only as paired raw cells conditional on a run-time-recorded image, never as a green CI status.
+**Outline delta:** EXTENDS OL-040/OL-121 — evidence-venue method only.
+
+### F10 — The kernel exposes Landlock ABI 8; the launcher's requested filesystem, TCP and scope masks were accepted, and UDP and pathname-socket rights do not exist at this ABI
+
+**Claim:** On this image, `landlock_create_ruleset(…VERSION)` returned ABI 8. The launcher created and applied rulesets handling fs mask 32767 (the 15 rights through ABI 3), TCP mask 3 (bind and connect) and scope mask 3 (abstract Unix socket and signal) as requested, and declares itself implemented only through ABI 6.
+**Status:** VERIFIED for the reported ABI and the accepted masks. That the enforced domain equals the accepted handled set is a derivation: the kernel was not asked to echo the domain.
+**Evidence class:** measured-spike + inspected-code + derivation
+**Evidence:**
+- 199 `landlock_applied` receipts, all `abi` 8 and `implementedAbi` 6: 97 with net 3 and scope 0, 92 with net 0 and scope 0, and 10 with net 0 and scope 3 (sheet §6.1). Both refusal rows also report `abi` 8.
+- The launcher (`spikes/S1r1-linux-enforcement/inputs/landlock.py` at C) refuses on any negative syscall return (lines 20–23). It sizes the ruleset attribute by dimension (lines 46–48) and prints the receipt only after `landlock_restrict_self` returns (lines 61–62).
+- The ABI-to-right mapping is S1's (F17: TCP at ABI 4, scope at 6, audit flags at 7, all-thread enforcement at 8, pathname Unix sockets at 9 and UDP at 10). At ABI 8, therefore, neither a UDP rule nor a pathname-socket rule is available.
+**Retrieved:** 2026-11-09T22:59:10Z (run); source read 2026-11-09T23:06:22Z–23:09:12Z
+**Counter-evidence:** The ABI-to-feature mapping rests on S1's kernel-documentation read (F17); this session made no network fetch. ABI 7 and 8 features were not requested, so nothing is claimed about them.
+**Implication for the spec:** Record the kernel ABI and the handled masks per run (REQ-SEC-110). On this kernel generation, a Landlock-only placement cannot express UDP, DNS or pathname-socket policy (REQ-SEC-901).
+**Outline delta:** CORRECTS FND-S1-010's Landlock observation for a real kernel (ENOSYS was Docker Desktop's kernel); EXTENDS OL-040.
+
+### F11 — The Landlock-only filesystem and network denials were not demonstrated: the Node workload could not start under the launcher's read grants
+
+**Claim:** Every Landlock cell that ran the Node workload exited 13 before its operation, with `OpenSSL configuration error … Permission denied … fopen(/etc/ssl/openssl.cnf, rb)`. That covers 150 core rows, the 5 scope-abstract rows and the 10 port-only rows, and includes every allowed counterpart. None of them is scorable, so no filesystem-write, read, TCP, UDP, DNS, Unix-socket or D-Bus denial was observed under Landlock. Under the same grants, `sh`, `bash` and Python workloads started and ran.
+**Status:** VERIFIED for the outcome. The attribution to the missing `/etc` read grant is PARTIALLY VERIFIED: it rests on the error text and the control comparison, not on a run with the grant added.
+**Evidence class:** measured-spike + inspected-code + derivation
+**Evidence:**
+- *Outcome.* Sheet §6.2: core scored denials 0 and not-scorable 155, all with reason `node_openssl_config_eacces`. Port-only 10/10 not-scorable (§6.4). Example `sample-16.json` (`661b440b…`), supervision rc 13, receipt invalid on `childExit`.
+- *Grants.* `run.mjs:93–98` grants read and execute on `/usr`, `/lib`, `/lib64`, `/bin`, the spike tree and the Node runtime root, plus read and write on the workspace and `/dev/null`. `/etc` is not granted. Node is the default workload (`run.mjs:104`).
+- *Controls.* All 65 unsandboxed Node core controls outside D-Bus worked with the same binary, environment and argv (§6.2). Under the same grants, the 14 Landlock start-up rows (`sh -c true`) exited 0, and the 10 Landlock process rows and 10 Landlock signal rows (Python) ran (§6.3, §6.4, §6.7).
+**Retrieved:** 2026-11-09T22:59:10Z (run); evaluated 2026-11-09T23:20:22Z
+**Counter-evidence:**
+- Whether an `/etc/ssl/openssl.cnf` read grant, or a redirected OpenSSL configuration, lets Node start and the cells score is untested.
+- The OpenSSL failure is itself a Landlock read restriction in action, against working controls, but it is incidental: it is not a designed cell.
+- A probe that ran only a shell no-op under this exact policy would have passed (14/14) while every Node command failed.
+**Implication for the spec:**
+- A Landlock filesystem allow-list must cover the confined runtime's start-up reads, or read access must be open, which is the default of the Linux backends S1 audited (S1 §1, item 1).
+- The capability probe of REQ-SEC-110 must exercise the command's actual runtime under the exact policy, not just a shell no-op (REQ-SEC-900).
+- The brief's acceptance item "a denied write outside the workspace and a denied egress … or their failure recorded with the reason" is met only by its failure branch. REQ-SEC-103 and REQ-SEC-113 gain no Linux live evidence.
+**Outline delta:** EXTENDS OL-040 and OL-031 — fail-closed happened here by accident (the command refused to start), which is not a usable default-on path.
+
+### F12 — Under Landlock, same-uid process inspection and an outside signal were denied against working controls
+
+**Claim:** In all 10 Landlock process rows (5 `landlock-deny`, 5 `landlock-net`), the Python inspector was denied:
+- `/proc/<victim>/environ` with EACCES;
+- `/proc/<victim>/mem` with EACCES;
+- `process_vm_readv` with EPERM.
+
+The granted `/proc/<victim>/stat` identity read matched in each row, and all 15 unsandboxed dimension attempts read the victim's markers. Under the ABI-6 scope mask, `pidfd_send_signal` to the outside victim failed with EPERM and delivered nothing (5/5), while the control and the scope-free Landlock placement each delivered the signal (5/5).
+**Status:** VERIFIED for the outcomes (30/30 inspection dimension attempts and 5/5 signal cells scored as denials). PARTIALLY VERIFIED for the mechanism: Landlock's filesystem rules and its cross-domain ptrace restriction are not separated for the inspection dimensions.
+**Evidence class:** measured-spike + inspected-code
+**Evidence:**
+- Sheet §6.3 and §6.4. Examples: `sample-15.json` (control, `571a46d4…`), `sample-31.json` (deny, `1ab1b166…`), `sample-47.json` (net, `6736f605…`) and `sample-327.json` (scope, `8a141750…`).
+- The victim set dumpable and `PR_SET_PTRACER_ANY`, both returning 0 (`victim-identity.json`), and Yama `ptrace_scope` is 1 (`baseline-inventory.json`). The unsandboxed reads therefore succeed by design, and the Landlock domain is the only difference.
+- The grant is exactly `--ro /proc/<pid>/stat` (`run.mjs:101, 106, 272`).
+**Retrieved:** 2026-11-09T22:59:10Z (run); evaluated 2026-11-09T23:20:22Z
+**Counter-evidence:**
+- An owned synthetic victim that opted in to same-user tracing is not every process on the host.
+- The allowed counterpart for the inspection dimensions is a different operation (the granted identity read). `run.mjs:249` makes no automatic denial claim, so the denial is this finalization's paired raw review.
+- The abstract-socket scope cell failed with the Node error (F11), so ABI-6 abstract-socket scoping is unmeasured.
+**Implication for the spec:** A Linux placement can deny same-uid inspection and signals to processes outside it without a PID namespace on this kernel. The acceptance suite should keep these paired probes against an owned victim (REQ-SEC-902).
+**Outline delta:** EXTENDS OL-040 (process dimension of default-on isolation); input to FND-S4-011's process part. The session bus stays unmeasured.
+
+### F13 — Unsupported dimensions are typed refusals; bwrap and srt were refused by policy and not measured; AppArmor's restriction is recorded but not exercised
+
+**Claim:**
+- The launcher refused an implemented-ABI-7 requirement (5/5: `backend_dimension_missing`, `implemented_abi_mask`) and a full-network requirement (1/1: `backend_dimension_missing`, `udp_dns_address_filter`), each with a valid exit-97 receipt.
+- bubblewrap and sandbox-runtime were policy prerequisite refusals before dispatch, with no kernel operation.
+- The image records `unprivileged_userns_clone` 1, `apparmor_restrict_unprivileged_userns` 1, AppArmor enabled, `max_user_namespaces` 28076, and uid 1001 with no capabilities. No user-namespace creation was attempted.
+**Status:** VERIFIED for the refusals and the recorded facts. What the AppArmor restriction requires of bwrap or srt is UNVERIFIED: it was not exercised.
+**Evidence class:** measured-spike + prior-program
+**Evidence:**
+- Sheet §6.4 (`sample-329.json` `d60799e1…`; `sample-416.json` `6777b31f…`) and §6.5 (`backend-refusals.json` `f71d2e49…`: `workloadDispatched` false, `measuredKernelDenial` false).
+- `baseline-inventory.json` (`d803afcb…`); sheet §2.
+- The interpretation that permission depends on an AppArmor profile granting `userns` or on CAP_SYS_ADMIN, so the sysctl alone proves neither denial nor universal inability, is the v5 worker's read of Ubuntu's restricted-userns explanation (`S1r1_artifacts/metadata-peer-dispositions-v5.md` line 12). It was not re-read in this session.
+**Retrieved:** 2026-11-09T22:59:10Z (run); v5 artifact read 2026-11-09T23:16:52Z–23:18:53Z
+**Counter-evidence:** The launcher's refusals are declared adapter limits, not kernel denials. bwrap was absent from the inventoried image, and installing it or an AppArmor profile is a system change that was not authorized, so the brief's bwrap and srt question has no Linux measurement.
+**Implication for the spec:** The Linux backend must refuse, with a typed reason, every dimension it cannot enforce (REQ-SEC-101, REQ-SEC-901). The bwrap path on Ubuntu 24.04 hosts with this sysctl needs a measured named condition before any claim (OBS-S1r1-001).
+**Outline delta:** EXTENDS OL-040; leaves the brief's question 1 partial.
+
+### F14 — The Landlock launcher adds about 6.5 ms over a bare Python exec and about 12 ms over `sh` at start-up (N = 5, provisional)
+
+**Claim:** Median `leaderExitMs` for `-c true`, with 2 warm-ups discarded per condition (10 in total):
+- `sh` 1.38 ms; `bash` 1.84 ms;
+- bare `python3 -I -S -B` that execs `sh`: 7.17 ms;
+- `landlock-deny` 13.51 ms; `landlock-net` 13.90 ms.
+
+The median paired differences are +6.49 ms (`landlock-deny`) and +6.58 ms (`landlock-net`) over bare Python, ranges +5.92 to +7.50 ms, and +12.15 ms (+11.80 to +13.45 ms) for `landlock-deny` over `sh`. 0 rows were not-scorable.
+**Status:** VERIFIED (one run, one image; provisional performance).
+**Evidence class:** measured-spike + local-measurement
+**Evidence:** Sheet §6.7 (per-repetition values) and §7 (mean, median, sd, min, max, IQR and paired differences). The metric is the subreaper's fork-to-exit-readiness time (`inputs/supervise.py:100–149`).
+**Retrieved:** 2026-11-09T22:59:10Z (run); evaluated 2026-11-09T23:20:22Z
+**Counter-evidence:**
+- The launcher is Python with `ctypes`, so its cost mixes interpreter imports and the Landlock syscalls, and says nothing about a Rust helper.
+- S1's macOS reference (+8.7 to +10.4 ms over the shell, F22) used a different host, harness and metric. Rough parity is descriptive only.
+**Implication for the spec:** Sandboxed start-up on Linux is of the same order as on macOS and negligible against model latency. A digest-pinned native launcher should not be slower than this Python launcher; that is a hypothesis for X4 to measure.
+**Outline delta:** EXTENDS OL-031 (UX cost) — the Linux figure is new; REQ-SEC-113's reference comparison stays descriptive.
+
+### F15 — Unsandboxed broker, relay, death and stop controls behave as designed on Linux; they are not the sandboxed OBS-S4-003 evidence
+
+**Claim:** In the unsandboxed control placement:
+- the 16 S4 broker rules matched their exact contracts, 80/80;
+- the inherited-descriptor relay carried the exact broker hop, 5/5;
+- the relay refused missing, closed, wrong-type and extra descriptors with typed reasons and no broker dispatch, 20/20;
+- after an observed broker SIGKILL, the relayed request failed (`ECONNRESET`), while unsandboxed direct TCP still worked, 5/5;
+- the owned subreaper killed an escaped writer and the external effect stayed static, 5/5.
+
+The per-request medians were 5.04 ms direct, 5.90 ms through the TCP broker and 5.83 ms through the relay to the broker's Unix socket (N = 5, 2 warm-ups each). The private-bus control failed: `org.freedesktop.DBus.Error.UnknownMethod`, because the `dbus-send` argv has no `--dest`.
+**Status:** VERIFIED for the control outcomes. The OBS-S4-003 predicates under a sandbox are UNVERIFIED (not run).
+**Evidence class:** measured-spike + inspected-code
+**Evidence:**
+- Sheet §6.6 and §7. `broker-census.json` (`7f64fdef…`); `fixture-stops.json` (`5458c998…`).
+- The D-Bus argv is at `inputs/workload.mjs:90`, and the method-reply requirement at `run.mjs:200`. Example `sample-13.json` (`bb7776ac…`).
+- The relay's 100 ms poll loop (`relay.c:58–67`) explains its longer leader-exit time (median 142.8 ms), which is not per-request cost.
+**Retrieved:** 2026-11-09T22:59:10Z (run); evaluated 2026-11-09T23:20:22Z
+**Counter-evidence:**
+- No broker rule, relay hop, death or stop cell ran under a sandbox (manifest `knownOmissions`). Direct network was therefore never shown to be denied while the relay worked, and the session-bus probe is not scorable.
+- The stale-generation refusal and the unknown-accounting hold remain unexecuted contract fixtures (`summary.json`).
+**Implication for the spec:**
+- The broker hop costs about 0.9 ms per small request over direct, and the descriptor relay adds no measurable increment on this image.
+- The relay's typed descriptor refusals support REQ-SEC-419's contract shape. Its live acceptance on Linux still needs the sandboxed cells.
+**Outline delta:** EXTENDS OL-040 (egress hop cost); no change to S4's contracts.
+
+### F16 — What the evidence does and does not show for the Q22-1 condition and for S1's conclusions
+
+**Claim:**
+- *What it shows.* A Node 24.22.1 controller, through a Python subreaper, spawned an exec-boundary launcher (the image's Python 3.12 calling the Landlock syscalls through `ctypes`). The launcher restricted itself and exec'd the workload. That arrangement enforced the process-inspection and signal dimensions (F12) and typed refusals (F13) on one recorded hosted image.
+- *What it does not show.* It shows no filesystem or network denial for a Node workload (F11), and no bwrap, srt, seccomp or Rust helper. So it does not satisfy Q22-1's condition that "Linux enforcement from Node must be shown by X4's runner evidence, or A adds a Linux helper ADR"; that stays with X4.
+- *S1's verdict.* S1's Linux verdict, that a native or exec-boundary enforcer is required because Node cannot restrict a child itself, is unchanged and consistent with this run.
+- *What changes.* FND-S1-010's Landlock observation is superseded on a real kernel (ABI 8). FND-S1-012's "Landlock not exercised" is partly resolved. REQ-SEC-110 is refined (REQ-SEC-900), REQ-SEC-103's Landlock layer is qualified (REQ-SEC-901), and REQ-SEC-113's Linux leg remains unmet.
+**Status:** VERIFIED as a derivation over F10–F15.
+**Evidence class:** derivation
+**Evidence:**
+- F10–F15.
+- DECISIONS Q-22 (Q22-1, the condition quoted above).
+- S1 F25–F26 and REQ-SEC-103/110/113 (`docs/research/S1_local_sandbox.md`, read as frozen history).
+- The process chain in `session.py:34, 42` (the supervisor runs `vendor/node/bin/node run.mjs`), `run.mjs:110` (each cell under `supervise.py`) and `landlock.py:60–63` (`no_new_privs`, restrict, `execve`).
+**Retrieved:** 2026-11-09T23:06:22Z–23:24:41Z (reads and evaluation window)
+**Counter-evidence:** The Python launcher is platform surface under the 2026-11-09 scope ruling, not a Heniochos-adopted helper, and no product part ran. A reviewer could read F12 as partial evidence for "Linux enforcement from Node"; this note treats it as input to X4, not as satisfaction.
+**Implication for the spec:**
+- Q-3 and T9 stay at S1's marking: TS-first for the control plane, with an exec-boundary enforcer on Linux. T9 remains weakened, not refuted.
+- T2's default-on Linux path still lacks live filesystem and network evidence.
+**Outline delta:** CONFIRMS OL-083 and OL-121 at S1's revision (no new support); EXTENDS OL-040 with the Linux probe and launcher lessons; OL-031 unchanged in direction.
+
+**S1's Linux cells, by reference.** S1's container results (its F23 and sheet §6.2–§6.3) stay as they were: they describe Docker Desktop's kernel, not this one. On a real kernel this section supersedes only S1's Landlock observation (ENOSYS there, ABI 8 here) and its "Linux overhead not measured" gap, for the Landlock launcher only. The bwrap and srt strict-mode cells have no Linux-host replacement.
+
+## Question coverage — final (2026-11-09)
+
+| # | Brief question, deliverable or acceptance item (abridged) | Answered in | Status |
+|---|---|---|---|
+| 1 | bwrap (unprivileged userns) and srt deny an outside write and egress, with allowed counterparts; what do the distribution's userns restrictions (AppArmor) require? | F13; sheet §2, §6.5 | partial: both backends were typed policy refusals, not measured; AppArmor and userns sysctls recorded; requirement unexercised (OBS-S1r1-001, OBS-S1-001) |
+| 2 | Which Landlock ABI, and does a Landlock-only path enforce the same write and network denials? | F10, F11, F12, F13 | partial: ABI 8 answered; inspection and signal denials measured; write and TCP denials not scorable because Node could not start (OBS-S1r1-001) |
+| 3 | Sandboxed start-up overhead, N ≥ 5, warm-ups discarded and counted, against the macOS ~+10 ms | F14; sheet §6.7, §7 | answered (provisional, one run and image): about +6.5 ms over bare Python and +12.2 ms over `sh`; comparison descriptive |
+| 4 | Do S1 findings, the Linux native-helper verdict, or REQ-SEC-103/110/113 change? | F16; proposals | answered: verdict unchanged; FND-S1-010 and FND-S1-012 superseded; REQ-SEC-900 refines 110, REQ-SEC-901 qualifies 103, 113's Linux leg unmet |
+| 5 | L1's Linux legs if they fit | — | not answered: not in the run (`optionalL1` false); OBS-L1-001 stays with X4 |
+| D1 | Measurement sheet (versions, ABI, raw results, repetitions, cost) | sheet | answered |
+| D2 | Completion note superseding S1's Linux cells by reference, with proposed findings | §11; proposals | answered |
+| A1 | Real kernel; kernel, distro, bubblewrap, srt and Landlock ABI versions recorded | F9, F10, F13 | partial: real kernel, distro and ABI recorded; bubblewrap absent (no tested version); srt untested (historical 0.0.79, audit 0.0.81) |
+| A2 | Denied outside write and denied egress demonstrated, or the failure recorded with its reason | F11 | answered through the failure branch: not demonstrated, reason recorded |
+| A3 | Runner minutes at list price within budget; no secrets; throwaway branch only | sheet §9; F9 | answered: three runs USD 0.0181516804 at list price, cash 0; read-only token; consumed throwaway branches |
+| A4 | Changes to S1 conclusions stated as proposed findings | F16; proposals | answered |
+| — | OBS-S4-003 (Linux broker hop, bus, sockets, process reachability) | F12, F15 | partial: process part measured; sandboxed hop, bus and sockets not; stays open with X4 |
+
+## What I did not examine — final (2026-11-09)
+
+- **Landlock filesystem, TCP, UDP, DNS, socket and D-Bus cells for a Node workload with its start-up reads granted.** Disposition: observation obligation OBS-S1r1-001 (proposed, X4).
+- **bwrap and srt on Linux, and the AppArmor user-namespace restriction in action.** Disposition: OBS-S1r1-001 and the superseded OBS-S1-001 (X4).
+- **The sandboxed broker hop, direct-network denial with the relay working, sandboxed broker death, and the session bus.** Disposition: OBS-S4-003 (re-routed to X4, open).
+- **L1's Linux runtime legs.** Disposition: OBS-L1-001 (X4, open).
+- **Component-host and subagent-host timing.** Disposition: OBS-K7-004 and OBS-W1-001 (X4, open).
+- **The tree-digest cost.** Disposition: OBS-S6-002 (X4, open).
+- **The seccomp deny-list (io_uring, AF_VSOCK, namespaces), a direct ptrace probe, and compute generation and accounting fixtures.** These were outside the run (manifest `knownOmissions`). Disposition: deferred to X4 under REQ-SEC-103 and the R3/S2 fencing contracts.
+- **A re-read of Ubuntu's AppArmor documentation, and any network source.** The finalization had no network access by its prompt. Disposition: out of scope; F13 relies on the v5 artifact as `prior-program`.
+- **Provenance of the image's Python, GCC, D-Bus and shells.** Disposition: out of scope by the Q-44 2026-11-09 platform-surface ruling (recorded, not qualified).
+- **Durable tracked retention of the 479 raw files.** Disposition: a coordinator decision (open question 3).
+- **Windows.** Disposition: out of scope; OBS-S1-002 unchanged.
+
+## Open questions — final (2026-11-09)
+
+1. **X4: the Linux live leg.** Run OBS-S1r1-001 and the sandboxed OBS-S4-003 cells on a recorded Linux image, with Node's start-up reads granted and the D-Bus control corrected. Any further runner execution needs its own coordinator scope and operator approval under Q-44.
+2. **O1, then X4: requirement synthesis and the Q22-1 reading.** Synthesize REQ-SEC-900 to REQ-SEC-902 with REQ-SEC-103, REQ-SEC-110 and REQ-SEC-113. Decide, for the Q22-1 condition, whether a launcher that the Node controller spawns counts as "Linux enforcement from Node", or whether a Linux helper ADR is needed.
+3. **Coordinator: raw-evidence retention.** Whether to keep the 2.37 MB raw artifact durably, since GitHub retention ends about 2026-11-16. The tracked per-sample table binds every sample's SHA256.
+
+## Spec requirements emitted — final (2026-11-09)
+
+These are proposed until synthesis dispositions them.
+
+- REQ-SEC-900 — The Linux backend's start-up capability probe runs the command's own interpreter or runtime entry (for example a Node no-op for a Node tool), not only a shell no-op, under the exact policy that will confine the command. A start-up failure under that policy is a typed refusal carrying the probe's exit status and a bounded diagnostic, never an enforcement level of `full` · live-executed · C0 · F11
+- REQ-SEC-901 — A Landlock-only Linux placement declares its network dimension as TCP-port filtering at the recorded ABI, with no UDP rule below ABI 10 and no destination-address or host filtering at any ABI. The backend refuses, with a typed reason, any policy that needs UDP, DNS or address-scoped egress unless a network namespace, or another mechanism with its own recorded probe, is also applied · fixture-verified · C0 · F10, F13
+- REQ-SEC-902 — The Linux backend denies a sandboxed command same-uid inspection of processes outside its sandbox (`/proc/<pid>/environ`, `/proc/<pid>/mem`, `process_vm_readv`) and signals to them. Its acceptance suite pairs each probe with an unsandboxed control and an in-placement allowed read against an owned victim · live-executed · C0 · F12
+
+## Proposed register entries — final (2026-11-09)
+
+The only merge input is [`S1r1_artifacts/current-register-proposals-final.md`](S1r1_artifacts/current-register-proposals-final.md), for one exact-once merge with `node docs/planning/tools/coordinator/merge.mjs`. Never feed this note to merge: it holds historical CSV blocks. The artifact carries:
+- `sources.csv`: 8 new `SRC-S1r1-*` rows;
+- `findings.csv`: the 10 routed findings as superseding rows, plus FND-S1-012, plus 6 new `FND-S1r1-*` rows;
+- `observation-obligations.csv`: the 5 routed obligations as superseding rows, plus OBS-S1-001, plus OBS-S1r1-001.
+
+Every routed row keeps its v6 fields as exact prefixes, and its disposition or status is unchanged. Where the owner was S1r1 or "S1 follow-up", it is re-routed to X4 with the prior owner kept in the landing. No observation is satisfied. No resource-log row is proposed: the three runner rows are already recorded.
