@@ -488,6 +488,24 @@ Pending (proposed by P8, open question 2; added 2026-10-21T15:51:35Z). CONVENTIO
   - **Still not approved.** No phase-2 run, push, paid execution, retry or other acquisition is approved. Phase 2 still needs a v8 source revision, an independent review that supports technical admission, the exact C/W construction in the authorized throwaway worktree, an exact-commit review and a separate focused operator approval.
 - **Consequences.** S1r1 continues on its existing REQ-SEC-900–999 block with a v8 preparation that performs the authorized inspection and revises the source to this ruling. Its independent review follows. The ledger §Q Q-44 cell is updated. X4 keeps its dependency on S1r1. Q-17 spend is unchanged, because public downloads are free.
 
+**Addendum 2026-11-09 — one phase-2 measurement run approved** (one interactive question in the Devin session; launcher-record receipt 2026-11-09T20:39:38Z, node 4841; recorded_at 2026-11-09T20:39:49Z).
+- **Context.** The scope ruling above was followed by these reviews, all fresh, all verified claude-opus-5-5-xhigh, all with no FAIL:
+  - v8 source review (8 PASS / 1 PARTIAL): supports technical admission;
+  - v9 confirmation review (7 PASS / 0 / 0);
+  - exact-commit review of source commit C 5ecffe914a0278ead8be07bed40a8f545c7f6962 and workflow-only commit W 7810ef45aab1b34231d25ac99d7838b58dc8f35d (9 PASS / 0 / 0; docs/planning/reviews/2026-11-09_S1r1_phase2_exact_commit_review.md).
+
+  The packet is docs/planning/work/_coordinator/S1r1-phase2-approval.md, and the manifest is S1r1-phase2-exact-commits.json. The budget preflight with a USD 0.25 plan exits 0.
+- **Question as presented (abridged).** "Approve ONE S1r1 phase-2 workflow run? It pushes private branch codex/spike-s1r1-linux at workflow commit W 7810ef45, which checks out the exact source commit C 5ecffe91 … one ubuntu-24.04 job, attempt 1 only, 30-minute timeout … Artifact: JSON only, at most 20 MiB, kept 7 days. Planning ceiling USD 0.25 (modelled USD 0.217) at list price, within the USD 0.994 remaining S1r1 allocation. This is not a billing cap, and failed or setup minutes still count … Before pushing I recheck the remote, the commits, Actions, prices, the budget and the sweeps, and release STOP-PAID for this run only. Afterwards I verify the artifact, restore STOP-PAID and log the cost. No retry."
+- **Selected option.** *"Approve this one run"*: "Recommended. Authorizes exactly this one push of codex/spike-s1r1-linux at W (checking out C) by the coordinator, plus a STOP-PAID release scoped to this run. If any recheck fails, nothing is pushed and I come back to you. No rerun, retry, branch re-creation or other paid action."
+- **What is authorized.** After every pre-push recheck passes, the coordinator may push exactly `refs/heads/codex/spike-s1r1-linux` at W 7810ef45aab1b34231d25ac99d7838b58dc8f35d, once, from the throwaway worktree, with no force, tags or other refs.
+  - The workflow's own steps are inside the approval: the Node archive GET from nodejs.org, the gpgv verification, the compilation of relay.c with the image's gcc, and the Landlock-only matrix.
+  - STOP-PAID is released for this one run only and restored immediately after the run finishes and its bounded artifact is retrieved.
+- **What is not.** No rerun, retry, re-run of failed jobs, branch deletion or re-creation, second push, or other acquisition or paid action. If any recheck fails, nothing is pushed and the question returns to the operator.
+- **Consequences.**
+  - The actual list-price cost is logged under S1r1.
+  - The coordinator verifies the run (one run, head_sha W, event push, attempt 1), the artifact hashes, the exported workflowSha and sourceSha, and the image line in the set-up log against the recorded identity.
+  - Unit finalization, an internal peer, freeze, a fresh acceptance review and an exact-once register merge then precede closing S1r1. X4 keeps its dependency until then.
+
 ## Q-45 — Positioning corrections to the landscape from P12
 
 **Ruling** (received between 2026-10-21T22:04:22Z and 2026-10-21T22:09:35Z, in two prompts, with no clock read at receipt; recorded_at 2026-10-21T22:09:35Z).
