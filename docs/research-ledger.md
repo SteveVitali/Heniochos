@@ -15,7 +15,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        X4
 lastCompleted:   X5
-blockedOn:       (nothing) — S1r1 second phase-2 run approved (Q-44 addendum 2026-11-09) and being executed once; then finalization, peer, freeze and acceptance review; X4 waits on S1r1
+blockedOn:       (nothing) — S1r1 second phase-2 run completed with all stages valid; next: unit finalization of the raw evidence, peer, freeze and fresh acceptance review; X4 waits on S1r1
 pauseRequested:  false
 returnPass:      (none)
 brief:           docs/brief.md
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-09T22:56:10Z
+updatedAt:       2026-11-09T23:00:49Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design is closed under the recorded qualifications. Wave 4 convergence continues toward the architecture gate. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 is decided (G2, 2026-11-03); Q-23 remains pending at ratification.
@@ -777,3 +777,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-09T22:28:28Z — wording correction, coordinator. The 22:25:14Z line and blockedOn labelled the r2 exact source and workflow commits with short tags that collided with done unit ids, which made the planning freshness check (V14) fail after commit 3fa060a. The tags are replaced by "r2 source/workflow commits" in that line; no fact changed. The planning check now passes. Recorded in AGENTS.md as a change-log wording rule. nextUnit remains X4.
 
 - 2026-11-09T22:56:10Z — recorded the operator's **Q-44 addendum (2026-11-09): one second phase-2 run approved**. The operator selected "Approve this one run" (launcher record 2026-11-09T22:55:28Z). It authorizes exactly one coordinator push of codex/spike-s1r1-linux-r2 at workflow commit 1ace9579d9c4db688110954debd1f525eea99e5c, which checks out source de6df3f99e9d6fc63a3ad4af7116c5a3edb298e7. Same limits as before: one ubuntu-24.04 job, attempt 1, 30 minutes, ≤20 MiB JSON kept 7 days, USD 0.25 planning ceiling, STOP-PAID released for that run only, no retry. Every pre-push recheck passed at 22:55:53Z: the new branch is absent (ls-remote 0, gh api 404) and the consumed branch is unchanged; local ref, parent, trees and the admission/supply/workflow hashes match the manifest; worktree clean; exactly the two unpushed commits; Actions enabled with 0 runs on the new branch; the price page reads USD 0.006/min; budget-status --plan S1r1=0.25 exits 0; 0 confidentiality matches; 0 secrets hits; STOP-PAID exact. Next: scoped STOP-PAID release and the single push.
+
+- 2026-11-09T23:00:49Z — **S1r1** approved second phase-2 run executed once, with **all stages valid**. STOP-PAID was released at 22:58:15Z and restored byte-exact at 23:00:00Z after the artifact was retrieved. One push at 22:58:15Z created codex/spike-s1r1-linux-r2 at workflow commit 1ace9579. Run 42716521294 is the only run on that branch (push event, head_sha 1ace9579, attempt 1). Job 129499381228 succeeded on every step (22:58:21Z–22:59:17Z) on image 20261101.360.1 with runner 2.338.2; the set-up log and the exported identity agree, and the export records workflowSha 1ace9579 and sourceSha de6df3f9. The 2,371,468-byte artifact matches its API digest; all 478 exported files match its hash manifest. Both stages are valid on every wrapper and supervision check; the full stage qualified; post-session drift is unchanged (666/666); results are image-attributable. The compiler cross-check agrees, with the LTO plugin recorded, so the review attribution rule is satisfied. The summary has 447 samples and its verdict, requires independent raw-evidence review, is by design. Cost: list price USD 0.0061490990 (0 billable ms, so cash 0), leaving USD 0.9818483196 of the S1r1 allocation. Run record at docs/planning/reviews/2026-11-09_S1r1_phase2_r2_run.md. No retry, re-run or further push. Next: unit finalization (cell-level evidence review against the paired oracles), internal peer, freeze, fresh acceptance review, exact-once register merge and close. nextUnit remains X4.
