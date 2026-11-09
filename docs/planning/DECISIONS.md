@@ -506,6 +506,17 @@ Pending (proposed by P8, open question 2; added 2026-10-21T15:51:35Z). CONVENTIO
   - The coordinator verifies the run (one run, head_sha W, event push, attempt 1), the artifact hashes, the exported workflowSha and sourceSha, and the image line in the set-up log against the recorded identity.
   - Unit finalization, an internal peer, freeze, a fresh acceptance review and an exact-once register merge then precede closing S1r1. X4 keeps its dependency until then.
 
+**Addendum 2026-11-09 — correct and re-ask after the refused run** (one interactive question in the Devin session; launcher-record receipt 2026-11-09T20:49:13Z, node 4971; recorded_at 2026-11-09T20:49:29Z).
+- **Context.** The approved run, 42695590201 (docs/planning/reviews/2026-11-09_S1r1_phase2_run.md), ended in a typed bootstrap refusal, and nothing was measured. The platform-surface recorder could not find cc1/collect2 in the image gcc's `-###` dry-run output (`surface.py:183`). STOP-PAID was restored, there was no retry, and the list-price cost was USD 0.0060002399 (cash 0).
+- **Selected option.** *"Correct, then re-ask a run"*: "Recommended. A fresh verified worker diagnoses the gcc parse from the retained job log, without executing anything. It fixes the recorder and statically re-checks the other first-run parsers, and an independent review follows. I then build new exact C/W on a NEW branch (codex/spike-s1r1-linux-r2; the first branch is never re-created) and come back with one focused approval question. A second run would again be one job, ≤USD 0.25, no retry."
+- **Interpretation.**
+  - S1r1 continues on its existing block with a preparation-only correction (v10). It is not a repair unit: the unit has not reached final acceptance.
+  - Public GET reads are allowed as before. No acquisition beyond the content already retained, no local spike execution and no install.
+  - The corrected source targets the new branch name `codex/spike-s1r1-linux-r2`. The first branch stays as it is and is never deleted, re-created or pushed again.
+  - After an independent review and a new exact-commit review, the coordinator asks one focused approval question for one second run.
+  - The 2026-11-09 platform-surface/OpenPGP scope ruling continues to govern.
+- **Not approved.** No run, push or paid action is approved by this answer.
+
 ## Q-45 — Positioning corrections to the landscape from P12
 
 **Ruling** (received between 2026-10-21T22:04:22Z and 2026-10-21T22:09:35Z, in two prompts, with no clock read at receipt; recorded_at 2026-10-21T22:09:35Z).
