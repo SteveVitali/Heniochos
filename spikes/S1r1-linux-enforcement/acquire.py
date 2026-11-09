@@ -58,11 +58,15 @@ def openpgp_verify(transaction,admission,supply,owner,integrity):
     # VALIDSIG <fpr> <date> <timestamp> <expire> <version> <reserved> <pubkey-algo> <hash-algo> <class> <primary-key-fpr>
     if row['state']!='leader_exit_observed' or row.get('rc')!=0 or bad or len(valid)!=1 or keywords.count('GOODSIG')!=1 or len(valid[0])<12 or valid[0][11]!=spec['primaryFingerprint']:
         save('acquisition-openpgp.json',{**record,'verified':False});raise Refusal('openpgp_signature_not_valid_for_pinned_primary_key')
+    # V9 hardening: the VALIDSIG signature-creation timestamp (seconds since epoch, or ISO 8601 yyyymmddThhmmss) must also clear the seven-day floor.
+    created=valid[0][4];created=datetime.datetime.strptime(created,'%Y%m%dT%H%M%S').replace(tzinfo=datetime.timezone.utc).timestamp() if 'T' in created else int(created)
+    if time.time()-created<7*86400:
+        save('acquisition-openpgp.json',{**record,'verified':False,'signatureCreated':created});raise Refusal('openpgp_signature_below_release_age_floor')
     text=read_bounded(output,limit).decode('utf-8','strict');name=urllib.parse.urlparse(item['url']).path.rsplit('/',1)[1]
     named=[line.rstrip('\r') for line in text.split('\n') if line.rstrip('\r').endswith('  '+name)]
     if named!=[item['digest']+'  '+name]:
         save('acquisition-openpgp.json',{**record,'verified':False,'namedLines':named});raise Refusal('openpgp_archive_line_mismatch')
-    result={'verified':True,'validsigPrimaryFingerprint':valid[0][11],'validsigSigningFingerprint':valid[0][2],'signatureTimestamp':valid[0][4],'pubkeyAlgorithm':valid[0][8],'hashAlgorithm':valid[0][9],'signatureClass':valid[0][10],
+    result={'verified':True,'validsigPrimaryFingerprint':valid[0][11],'validsigSigningFingerprint':valid[0][2],'signatureTimestamp':valid[0][4],'signatureAgeFloorCleared':True,'pubkeyAlgorithm':valid[0][8],'hashAlgorithm':valid[0][9],'signatureClass':valid[0][10],
       'signedArchiveDigest':item['digest'],'signedFileSha256':spec['signedFileSha256'],'keyringSha256':spec['keyringSha256'],'verifiedOutputSha256':hashlib.sha256(text.encode()).hexdigest(),'verifier':'image gpgv recorded as platform surface (platform-surface.json gpgv family)'}
     save('acquisition-openpgp.json',{**record,**result});return result
 XZ_MAGIC=b'\xfd7zXZ\x00';XZ_CHECK_BYTES={0:0,1:4,4:8,10:32}

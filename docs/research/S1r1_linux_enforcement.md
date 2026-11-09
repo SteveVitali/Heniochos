@@ -380,3 +380,27 @@ The Node README fingerprint anchor is line 781. The direction's 781–782 includ
 - The packet and checkpoint are in `docs/planning/work/S1r1/recovery/v8/`.
 - For later eligible disposition, use ONLY `S1r1_artifacts/current-register-proposals-v6.md`; no proposal field changes in v8.
 - All 10 findings and 5 obligations keep their dispositions, statuses and owners. No merge, closure, accepted-owner assignment or REQ follows.
+
+## 9. Current v9 source-review candidate — 2026-11-09T20:00:38Z
+
+**READY_FOR_PHASE2_SOURCE_REVIEW_V9; NOT EXECUTION READY.** This dated addendum supersedes §8's preparation guidance only. Every preceding word and proposal block is preserved byte-exact.
+
+It closes the three completeness items of the independent v8 review (8 PASS / 1 PARTIAL / 0 FAIL, which supports technical admission). No acquisition or network access took place, nothing was executed, both gates stay false and STOP-PAID is unchanged.
+
+**Executed Python files.**
+- The acquisition HTTPS GET lazily loads `encodings.idna`, `stringprep` and `unicodedata`. These are now declared, so the platform record includes them.
+- A synthetic standard-library test on host Python 3.14 found no other lazy load on the selected paths (`docs/planning/work/S1r1/recovery/v9/lazy-import-test-v9-*.json`). It was not run on the runner's 3.12.
+- The spike's own files are classed as adopted governed source.
+- `Runner.Listener` and an exec-path `git` copy are recorded when present. Otherwise the limit is stated, not refused.
+
+**Drift.** A bounded post-session re-verification runs after the session and before finalization. A changed file marks the summary as not attributable to a single recorded image (incomplete, 98), and rows are never deleted. A deadline overrun is no longer labelled a change.
+
+**Deadlines.** The 60 s surface deadline is hard. The worst case is 1,584 s within the 30-minute job, and the cost is unchanged at USD 0.217384448.
+
+**Signature age.** The VALIDSIG signature-creation time must also clear the seven-day floor.
+
+**Records.**
+- The details are in `S1r1_artifacts/phase2-source-revision-v9-2026-11-09.md`.
+- The packet and checkpoint are in `docs/planning/work/S1r1/recovery/v9/`.
+- No finding or obligation field changes. For later eligible disposition use ONLY `S1r1_artifacts/current-register-proposals-v6.md`.
+- No merge, closure, accepted-owner assignment or REQ follows.

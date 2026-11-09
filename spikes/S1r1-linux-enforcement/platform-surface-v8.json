@@ -5,7 +5,7 @@
   "noPreRunClaim": "platform files carry no pre-run age, provenance or expected-digest claim; nothing here is compared with an expected value",
   "conditional": "every result of this run is conditional on the image identity and platform files recorded in out/platform-surface.json; no claim extends to another image",
   "postRunComparison": "after the run the coordinator compares the run's own Set up job image line with the recorded ImageOS/ImageVersion and preserves any disagreement",
-  "recordedBy": "prepare.py bootstrap stage (surface.record), re-verified unchanged by the prepare.py full stage (surface.verify_unchanged); owned-stage process maps by acquire.py and run.mjs",
+  "recordedBy": "prepare.py bootstrap stage (surface.record); re-verified unchanged by prepare.py full (before the session) and prepare.py post-session (after the session, before finalization); owned-stage process maps by acquire.py and run.mjs",
   "imageIdentity": {
     "environment": [
       "S1R1_IMAGE_OS",
@@ -25,6 +25,7 @@
         "copy",
         "ctypes",
         "datetime",
+        "encodings.idna",
         "fcntl",
         "hashlib",
         "importlib.util",
@@ -41,15 +42,18 @@
         "signal",
         "socket",
         "stat",
+        "stringprep",
         "struct",
         "subprocess",
         "tempfile",
         "time",
+        "unicodedata",
         "urllib.parse",
         "urllib.request",
         "zlib"
       ],
-      "record": "the interpreter, the file and cached bytecode of every loaded module after importing the union of stdlib modules imported by the governed Python files, and every regular file mapped by the recording interpreter (/proc/self/maps); every Python stage and child uses the same /usr/bin/python3 -I -S -B"
+      "record": "the interpreter, the file and cached bytecode of every loaded module after importing the union of stdlib modules imported by the governed Python files, and every regular file mapped by the recording interpreter (/proc/self/maps); every Python stage and child uses the same /usr/bin/python3 -I -S -B",
+      "lazyImportNote": "encodings.idna, stringprep and unicodedata are loaded lazily by the acquisition HTTPS GET (ssl.SSLContext._encode_hostname and socket.getaddrinfo IDNA encoding); they are imported here so the record includes them (v9 synthetic test: no other lazy load on the selected paths)"
     },
     "compiler": {
       "executables": [
@@ -81,7 +85,10 @@
       "execPathPrograms": [
         "git-remote-https"
       ],
-      "record": "the Git that checkout used in its platform phase, plus its HTTPS helper from git --exec-path"
+      "record": "the Git that checkout used in its platform phase, plus its HTTPS helper from git --exec-path; a git copy in the exec-path directory is recorded when present (absence recorded, not refused)",
+      "execPathOptionalPrograms": [
+        "git"
+      ]
     },
     "dbus": {
       "executables": [
@@ -116,7 +123,9 @@
       "rootRelativeFiles": [
         "externals/node24/bin/node"
       ],
-      "record": "the nearest ancestor process whose /proc/<pid>/exe is Runner.Worker, that executable, <root>/externals/node24/bin/node (root = executable's parent's parent; actions/runner v2.338.2 HostContext.cs and NodeScriptActionHandler.cs:129) and every regular file the worker maps"
+      "record": "the nearest ancestor process whose /proc/<pid>/exe is Runner.Worker, that executable, <root>/externals/node24/bin/node (root = executable's parent's parent; actions/runner v2.338.2 HostContext.cs and NodeScriptActionHandler.cs:129) and every regular file the worker maps; Runner.Listener and its mapped files when it is found among the worker's ancestors",
+      "listenerExecutableName": "Runner.Listener",
+      "listenerLimit": "Runner.Listener was not found among the worker's ancestors; its ancestry is not established by observed or inspected evidence, so absence is recorded, not refused"
     },
     "actionRuntime": {
       "workspaceEnvironment": "S1R1_RUNNER_WORKSPACE",
@@ -144,11 +153,14 @@
     "record": "path, resolved path, bytes and SHA256 of every mapped regular file, classified adopted (under vendor/) or platform; /dev, memfd and SysV mappings are listed, not hashed; a deleted regular-file mapping is unrecorded"
   },
   "bounds": {
-    "deadlineSeconds": 90,
+    "deadlineSeconds": 60,
     "maxFiles": 6000,
     "maxFileBytes": 268435456,
     "maxTotalBytes": 1610612736,
     "maxBundleEntries": 4096,
-    "maxRecordBytes": 4194304
-  }
+    "maxRecordBytes": 4194304,
+    "deadlineNote": "hard: every hashing step checks it and every subprocess query gets at most the remaining budget; applies separately to each prepare stage (bootstrap, full, post-session) and to each owned-stage maps snapshot"
+  },
+  "revision": "v9 (file name kept; admission providerBaseline names it)",
+  "postSessionVerification": "prepare.py post-session re-hashes every recorded file within the hard deadline; a changed file is drift evidence (out/platform-drift.json) and summary.json then states the results are not attributable to a single recorded image (incomplete, exit 98); measurement rows are never deleted; a deadline overrun is reported as reverification_incomplete, never as a change"
 }

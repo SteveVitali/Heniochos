@@ -1,6 +1,6 @@
 {
-  "schema": "s1r1-finite-matrix-v8",
-  "status": "phase2-v8-source-preparation-unexecuted-unadmitted",
+  "schema": "s1r1-finite-matrix-v9",
+  "status": "phase2-v9-source-preparation-unexecuted-unadmitted",
   "repetitions": 5,
   "warmups": 2,
   "maxSeconds": 1200,
@@ -176,10 +176,11 @@
     "outerWrapperCleanupSeconds": 2,
     "workflowMinutes": 30,
     "conclusion": "Worst-case aggregate exceeds session cap. Partial census remains missing evidence; no auto retry.",
-    "prepareSurfaceDeadlineSecondsPerStage": 90,
-    "prepareStagesWithSurfaceWork": 2,
+    "prepareSurfaceDeadlineSecondsPerStage": 60,
+    "prepareStagesWithSurfaceWork": 3,
     "ownedAndPrepareWorstCaseSeconds": 1584,
-    "ownedAndPrepareWorstCaseNote": "two 90 s platform-surface stages + 192 s acquisition wrapper + 1212 s session wrapper = 1584 s (26.4 min) inside the 30-minute job; checkout, finalization and upload use the remaining 3.6 min"
+    "ownedAndPrepareWorstCaseNote": "v9: three hard 60 s platform-surface stages (bootstrap, full, post-session) + 192 s acquisition wrapper + 1212 s session wrapper = 1584 s (26.4 min), plus sub-second undeadlined set-up per prepare stage (interpreter start, integrity hashing of the 29 governed files), inside the 30-minute job; checkout, finalization and upload use the remaining 3.6 min",
+    "prepareSurfaceDeadlineHard": true
   },
   "artifacts": {
     "fixedJSON": [
@@ -220,7 +221,8 @@
       "acquisition-openpgp.json",
       "acquisition-maps.json",
       "session-maps-start.json",
-      "session-maps-end.json"
+      "session-maps-end.json",
+      "platform-drift.json"
     ],
     "maxFiles": 1024,
     "maxFileBytes": 16777216,
@@ -323,7 +325,7 @@
     "mode": "record-at-run-time",
     "authority": "DECISIONS Q-44 addendum 2026-11-09",
     "declaration": "platform-surface-v8.json",
-    "record": "out/platform-surface.json (prepare.py bootstrap; re-verified unchanged by prepare.py full)",
+    "record": "out/platform-surface.json (prepare.py bootstrap; re-verified unchanged by prepare.py full before the session and by prepare.py post-session after it)",
     "processMaps": [
       "acquisition-maps.json (acquisition:after-imports, acquisition:after-extraction)",
       "session-maps-start.json",
@@ -333,7 +335,8 @@
     "summaryField": "summary.platformSurface: record digest, ImageOS, ImageVersion, kernel, acquisition-maps digest and both session-maps digests",
     "conditional": "every result is conditional on the recorded image; platform files carry no pre-run age, provenance or expected-digest claim",
     "refusal": "a declared family or file that cannot be recorded is a typed refusal (exit 97)",
-    "postRunComparison": "the coordinator compares the run's own Set up job image line with the recorded ImageOS/ImageVersion and preserves any disagreement"
+    "postRunComparison": "the coordinator compares the run's own Set up job image line with the recorded ImageOS/ImageVersion and preserves any disagreement",
+    "postSession": "prepare.py post-session writes out/platform-drift.json; on drift or incomplete re-verification it annotates summary.json (imageAttributable=false, overallVerdict incomplete_not_attributable_to_a_single_recorded_image, incomplete=true) and exits 98; sample rows are never touched"
   },
   "nodeAuthentication": {
     "standard": "OpenPGP for the one adopted artifact (Q-44 addendum 2026-11-09)",

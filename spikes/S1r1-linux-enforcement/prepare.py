@@ -25,6 +25,7 @@ def main():
         save('qualification.json',{'status':'refused','failures':['integrity:'+type(error).__name__]});print(json.dumps({'type':'prerequisite_refusal','reason':'admission_integrity'}));return 97
     now=datetime.datetime.now(datetime.timezone.utc)
     stage=sys.argv[2] if len(sys.argv)>2 else 'bootstrap'
+    if stage=='post-session':return post_session(integrity,now)
     facts={'at':now.isoformat(),'kernel':platform.release(),'architecture':platform.machine(),'uid':os.getuid(),
       'distro':fact('/etc/os-release'),'selfStatus':{line.split(':')[0]:line.split(':',1)[1].strip() for line in fact('/proc/self/status').splitlines() if line.startswith(('Uid:','Gid:','Cap','NoNewPrivs:','Seccomp:'))} if sys.platform=='linux' else {},
       'usernsClone':fact('/proc/sys/kernel/unprivileged_userns_clone'),
@@ -66,7 +67,10 @@ def main():
             if not isinstance(record,dict) or record.get('status')!='recorded' or record.get('stage')!='bootstrap':raise ValueError('platform_record_shape')
             image=record.get('imageIdentity',{})
             if image.get('S1R1_IMAGE_OS')!=os.environ.get('S1R1_IMAGE_OS') or image.get('S1R1_IMAGE_VERSION')!=os.environ.get('S1R1_IMAGE_VERSION') or image.get('kernelRelease')!=os.uname().release:failures.append('platform_image_changed_between_stages')
-            if surface.verify_unchanged(declaration,record):failures.append('platform_surface_changed_between_stages')
+            drift=surface.verify_unchanged(declaration,record)
+            # V9: a deadline overrun is reported as such, never as a changed file.
+            if drift['deadlineExceeded']:failures.append('platform_reverification_deadline')
+            elif drift['changed']:failures.append('platform_surface_changed_between_stages')
     except MALFORMED as error:
         failures.append('platform_surface_unrecorded:'+(str(error) if type(error).__name__=='Unrecorded' else type(error).__name__));record=None
     if set(a.get('executables',{}))!=required:failures.append('executable_set_not_exact')
@@ -100,6 +104,46 @@ def main():
       'platformSurface':{'record':'out/platform-surface.json','sha256':digest(OUT/'platform-surface.json') if (OUT/'platform-surface.json').is_file() else None,'conditional':'results are conditional on the recorded image'}})
     print(json.dumps({'type':'prerequisite_refusal' if failures else 'qualified','reasons':failures}))
     return 97 if failures else 0
+def post_session(integrity,now):
+    """V9: bounded re-verification of the recorded platform surface after the session and before finalization.
+    A changed file is drift evidence; summary.json then says the results are not attributable to a single recorded image (exit 98).
+    Measurement rows are never touched. A deadline overrun or an unreadable record is reverification_incomplete (98), never a change."""
+    result={'at':now.isoformat(),'stage':'post-session','record':'out/platform-surface.json','changed':[],'changedCount':0,'checked':0,'total':0,'deadlineExceeded':False,'imageChanged':False}
+    try:
+        surface=load('s1r1_surface','surface.py')
+        declaration=json.loads(integrity.bounded_json(integrity.exact_path(ROOT/'platform-surface-v8.json','platform_declaration_path')))
+        record_path=OUT/'platform-surface.json'
+        if not record_path.is_file():
+            result['status']='not_applicable_no_record';save('platform-drift.json',result);print(json.dumps({'type':'prerequisite_refusal','reason':'platform_record_missing'}));return 97
+        record=json.loads(integrity.bounded_json(integrity.exact_path(record_path,'platform_record_path'),declaration['bounds']['maxRecordBytes']))
+        if not isinstance(record,dict) or record.get('status')!='recorded' or record.get('stage')!='bootstrap':raise ValueError('platform_record_shape')
+        result['recordSHA256']=digest(record_path)
+        image=record.get('imageIdentity',{})
+        result['imageChanged']=image.get('S1R1_IMAGE_OS')!=os.environ.get('S1R1_IMAGE_OS') or image.get('S1R1_IMAGE_VERSION')!=os.environ.get('S1R1_IMAGE_VERSION') or image.get('kernelRelease')!=os.uname().release
+        drift=surface.verify_unchanged(declaration,record)
+        result.update(checked=drift['checked'],total=drift['total'],deadlineExceeded=drift['deadlineExceeded'],changedCount=len(drift['changed']),changed=drift['changed'][:256])
+        result['status']='reverification_incomplete' if drift['deadlineExceeded'] else 'drift' if drift['changed'] or result['imageChanged'] else 'unchanged'
+    except MALFORMED as error:
+        result['status']='reverification_incomplete';result['reason']=str(error) if type(error).__name__=='Unrecorded' else type(error).__name__
+    attributable=result['status']=='unchanged'
+    result['imageAttributable']=attributable
+    save('platform-drift.json',result)
+    summary=OUT/'summary.json';result_line={'type':'platform_reverification','status':result['status'],'imageAttributable':attributable}
+    try:
+        if summary.is_file():
+            data=json.loads(integrity.bounded_json(integrity.exact_path(summary,'summary_path'),4194304))
+            data['platformDrift']={'status':result['status'],'changedCount':result['changedCount'],'deadlineExceeded':result['deadlineExceeded'],'imageChanged':result['imageChanged'],'record':'platform-drift.json'}
+            data['imageAttributable']=attributable
+            if not attributable:
+                data['overallVerdictBeforePlatformReverification']=data.get('overallVerdict')
+                data['overallVerdict']='incomplete_not_attributable_to_a_single_recorded_image'
+                data['incomplete']=True
+            save('summary.json',data);result_line['summaryAnnotated']=True
+        else:result_line['summaryAnnotated']=False
+    except MALFORMED as error:
+        result_line['summaryAnnotated']=False;result_line['summaryError']=type(error).__name__;attributable=False
+    print(json.dumps(result_line))
+    return 0 if attributable else 98
 def refuse_malformed(error):
     # V7: any remaining malformed-structure path becomes a typed refusal (exit 97) and overwrites any earlier qualification record.
     try:save('qualification.json',{'status':'refused','failures':['malformed_structure:'+type(error).__name__]})

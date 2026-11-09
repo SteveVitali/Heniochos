@@ -1,5 +1,5 @@
 {
-  "schema": "s1r1-admission-v8",
+  "schema": "s1r1-admission-v9",
   "authorized": false,
   "branch": "refs/heads/codex/spike-s1r1-linux",
   "imageIdentity": "record-at-run-time",
@@ -360,8 +360,8 @@
   ],
   "sourceHashes": {
     ".gitignore": "585bddb71cda4af34d5b3d55d998c75eb4a87df11da89db90f3ba4060e6828a3",
-    "README.md": "16525e276c502ee9a86f54a38f849679d90f8653398deb8dd60d661f726c5c93",
-    "acquire.py": "c1a19eb9a9c233c26b5218943e735590423237347eeb71fe67d760a1f74f7c2a",
+    "README.md": "16dc29d167cd80c207cca1446d6cec899e2403bee80086fabbed308764634554",
+    "acquire.py": "c50668103d9abcfb4a0f37217f1f96b20253b93d1bf9f59c35bd4dfa7c6da82e",
     "finalize.py": "40220817bf1a348d4865e2778cbf93908ae4df1ff9468f14dc3786c9a7b805d2",
     "inputs/broker-contracts.json": "06574e9dddd4565f67700c4d1e07e7c1e72a2e63e55818dd993d9260158cd4cb",
     "inputs/broker.mjs": "3808848ade6abc1d8db408be02d0a47641ae32f84ed5be32f592b81267c906c0",
@@ -378,16 +378,16 @@
     "inputs/workload.mjs": "9f7bd3a1b66206e45ca96dc0f8156abb574303bda1530db0e66c19e7933f0402",
     "integrity.py": "233ba2308d9c4c5a6df656d4489cf279e1a8e219cecd7db5e3564c15d724d1dd",
     "inventory.py": "88ddefda30802eb7c6c736d9f6213300be9c011b90dd097ca3bd7cf91f69dae3",
-    "manifest.json": "5a25140cf40ce08ad7dd57c1e3f98970daaefa00800eb89c0ed9dd5055e0b6ff",
+    "manifest.json": "ef08a121f18a3fabd1538126f2d8f1d2047f426cad73f925ba0963ebcbf0a6fc",
     "package.json": "8fc692b382474373f6eb10857f2aa713da69118352b92086b348758fb9367a0d",
-    "platform-surface-v8.json": "e4220214344e55a536bc804a5427f3f14293b728db379c25733dda2370cb6318",
-    "prepare.py": "57796446f065804f98864bb4a66927771404110493ae6a8d63f4e4203e08487b",
+    "platform-surface-v8.json": "354ea158af54e1f352274d24249069cde241f60986d85ffdd321c04665bc4e52",
+    "prepare.py": "817dd1268fe72afb4d69856301132c8410687876da248bb4e8ef96d2b332fc58",
     "provider-baseline-v6.json": "2872e76479a28e5c9cd4a507be0ec13eb0b3cd7c8ceb0bae2e1c70c89089a38a",
     "provider-observed-v5.json": "cd75dd27709d9bdb3421893fc5ad24b8e7bd339b7a534534fc86ff682c004208",
     "run.mjs": "b3479b377bdda7d27feb364240fbe18ade3d5101c3f850f9bdf2cd8bee0bbaad",
     "session.py": "22000e145a256326c773798010e87ef1f0880d78345c976b4efc1dfdaca71c35",
     "supply.json": "4dee32b16d69badfacd228e33da084d4eb91f98ee1edfa6252d75cb3dc1263bf",
-    "surface.py": "aa7fa47eee1f15040fd16cca766ce37eb56f71963c4c6fad93132717886abf0e"
+    "surface.py": "55eb8258383914916deccafa5baaef567cdc9f8b49f07af73101578cdfe828da"
   },
   "unresolved": [
     "coordinator independent final source review and operator exact-workflow push approval",
