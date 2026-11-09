@@ -327,3 +327,4 @@ S1r1,inference_usd,,USD,not-measured,"Native recovery worker 01a1ac41-8a27-7121-
 S1r1,inference_usd,,USD,not-measured,"Independent native v5 source reviewer 01a1ac54-d99a-7a91-83d3-7f08506b7cbb Astra High; 5 PASS / 3 PARTIAL / 1 FAIL; source preparation only, billing unavailable and never zero",2026-11-05T16:13:23Z
 S1r1,inference_usd,,USD,not-measured,"Native v6 reviewer verification hold only; operator pause before START; no review performed; context 01a1ac7e-cf0d-7fe0-864d-7284e31b13cb; billing unavailable, never zero",2026-11-05T17:03:54Z
 RESERVE,inference_usd,,USD,not-measured,"Native coordinator resume through safe pause; Astra High; context 01a1ac38-8513-75f3-9df8-5e8fd1b5a952; billing unavailable, never zero",2026-11-05T17:03:54Z
+RESERVE,inference_usd,,USD,not-measured,Devin launcher probe bd3a3544 read-only subagent_general claude-opus-5-5-xhigh verified on every assistant node; trivial read only; billing unavailable; not zero,2026-11-09T16:29:54Z
