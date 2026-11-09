@@ -517,6 +517,23 @@ Pending (proposed by P8, open question 2; added 2026-10-21T15:51:35Z). CONVENTIO
   - The 2026-11-09 platform-surface/OpenPGP scope ruling continues to govern.
 - **Not approved.** No run, push or paid action is approved by this answer.
 
+**Addendum 2026-11-09 — one second (r2) phase-2 measurement run approved** (one interactive question in the Devin session; launcher-record receipt 2026-11-09T22:55:28Z, node 6574; recorded_at 2026-11-09T22:55:33Z).
+- **Context.** The v10 correction resolves cc1/collect2 deterministically and exports bounded refusal diagnostics.
+  - The independent v10 review returned 8 PASS / 1 PARTIAL / 0 FAIL and found it ready for new exact commits. Its partial is adopted as a post-run attribution rule.
+  - A fresh r2 exact-commit review of source de6df3f99e9d6fc63a3ad4af7116c5a3edb298e7 and workflow 1ace9579d9c4db688110954debd1f525eea99e5c returned 9 PASS / 0 / 0 (docs/planning/reviews/2026-11-09_S1r1_phase2_r2_exact_commit_review.md).
+  - The packet is docs/planning/work/_coordinator/S1r1-phase2-r2-approval.md.
+- **Question as presented (abridged).** "Approve ONE second S1r1 phase-2 run (r2)? … One push of a NEW private branch, codex/spike-s1r1-linux-r2, at workflow commit 1ace9579. It checks out exact source de6df3f9 … One ubuntu-24.04 job, attempt 1 only, 30-minute timeout … Cost: planning ceiling USD 0.25 (modelled 0.217), from USD 0.988 remaining … Same pre-push rechecks and scoped STOP-PAID release. No retry."
+- **Selected option.** *"Approve this one run"*: "Recommended. Authorizes exactly one coordinator push of codex/spike-s1r1-linux-r2 at 1ace9579 (checking out de6df3f9), plus a STOP-PAID release scoped to that run. If any recheck fails, nothing is pushed. No rerun, retry, branch re-creation or other paid action."
+- **What is authorized.** The coordinator may push exactly `refs/heads/codex/spike-s1r1-linux-r2` at 1ace9579d9c4db688110954debd1f525eea99e5c once, after every pre-push recheck passes. STOP-PAID is released for that run only and is restored right after the run completes and its artifact is retrieved.
+- **What is not.** No rerun or retry, no deleting or re-creating either branch, no further push, and no other paid action. The post-run attribution rule from the v10 review applies.
+- **Consequences.** The coordinator logs the actual list-price cost and verifies:
+  - exactly one run, with head_sha 1ace9579, event push and attempt 1;
+  - the artifact hashes;
+  - the exported workflowSha and sourceSha;
+  - the image line in the set-up log.
+
+  Unit finalization, peer, freeze, a fresh acceptance review and an exact-once register merge then precede closing S1r1.
+
 ## Q-45 — Positioning corrections to the landscape from P12
 
 **Ruling** (received between 2026-10-21T22:04:22Z and 2026-10-21T22:09:35Z, in two prompts, with no clock read at receipt; recorded_at 2026-10-21T22:09:35Z).
