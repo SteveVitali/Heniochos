@@ -448,6 +448,46 @@ Pending (proposed by P8, open question 2; added 2026-10-21T15:51:35Z). CONVENTIO
 - **Interpretation.** The coordinator may push exactly branch `codex/spike-s1r1-inventory` at W `eefb7dfb76ec61c06759ef8f2c7752bf5eb5e9cd` (checking out C `be5caae64037bbefdda68ce3fc298c7a1d927502`) once, after the pre-push rechecks pass. STOP-PAID is released for that inventory run only and restored afterwards. No rerun, retry, branch recreation, package acquisition, compilation, probe, phase-2 workflow or other paid execution is approved. If a recheck fails, nothing is pushed and the question returns to the operator.
 - **Consequences.** The actual list-price cost is logged under S1r1. The artifact is reviewed before any phase-2 proposal. S1r1 stays in progress, and X4 keeps its dependency.
 
+**Addendum 2026-11-09 — hosted-runner platform surface, OpenPGP for adopted Node, Node-only inspection** (two interactive rounds in the Devin session; launcher-record receipt 2026-11-09T18:11:21Z for the first round and 18:12:32Z for the second; recorded_at 2026-11-09T18:12:40Z).
+- **Context.** Two independent read-only source reviews of the runner-only Linux preparation found no FAIL: v6 returned 6 PASS / 3 PARTIAL and v7 returned 5 PASS / 2 PARTIAL (docs/planning/reviews/2026-11-09_S1r1_phase2_source_v6.md and _v7.md). Both confirmed that the hosted ubuntu-24.04 image rotates about weekly; ubuntu24/20261101.360 already replaced the inventoried 20261026.354.1. A pre-run receipt therefore cannot qualify the preinstalled components of the image that will actually run. The binding supply note in the recovery prompt reads: "The weekly hosted-runner image date identifies the environment; do not infer each executed component is younger than the floor from that bundle date alone. Qualify every actually selected runtime/build/dependency artifact by its own authenticated age/hash/provenance, and distinguish an already-installed host from an adopted runtime archive or third-party base." Under it, no currently allowed resolver existed. Preparation had been no-acquisition throughout.
+- **Question as presented (abridged).** "S1r1 (Linux runner leg) can't reach a useful run under current rules. Two independent reviews (6/3/0 and 5/2/0, no FAIL) confirm the GitHub ubuntu-24.04 image rotates weekly … So no receipt taken before a run can pre-qualify the preinstalled Python, compiler, Git, libraries or runner runtime that will actually execute. The binding supply rule asks for per-artifact authenticated age/hash/provenance plus the 7-day floor. Preparation has also been no-acquisition so far: nothing downloaded. Strict pre-qualification (B) has no route without new authority (a non-rotating host, a plan change or a verifier install); choose Other for it. Which scope should the next (v8) preparation use? This is NOT phase-2 run approval, which stays a separate question after review." Four options were offered: A with OpenPGP and the Node inspection; A with TLS and the Node inspection; A2, the runner's cached Node; and C, no Linux run.
+- **First-round answer (free text, paraphrased per Q-16).** The operator was not sure offhand and asked for help understanding the trade-offs and for the coordinator's recommendation.
+- **Explanation given.** The coordinator explained in writing, with concrete examples:
+  - the purpose of the Linux leg (Q-44 and the Q22-1 condition);
+  - the rotation problem;
+  - A, a recorded "rented lab" platform surface with strict rules kept for what Heniochos brings in, and its two authentication variants;
+  - A2's cached-Node rotation risk and its provider build;
+  - C's cost to X4 and to Q-44's purpose;
+  - B's need for new authority.
+
+  It recommended A with OpenPGP and the Node inspection, and named A with TLS as a reasonable second choice. It then re-asked with the options unchanged.
+- **Selected option.** *"A + OpenPGP, inspect Node"*: "Recommended. Preinstalled runner parts become a declared platform surface: the run records the image identity and each selected file's SHA256, and every result is conditional on that image. The floor and authentication apply only to what Heniochos adopts, the Node 24.22.1 archive, which gpgv on the runner verifies against a pinned Node release keyring. Authorizes one read-only download and inspection on this Mac: the Node archive (≤33,000,000 bytes, ≤512 MiB decoded in memory, ≤20,000 entries), plus the 21,011-byte public keyring and the 119-byte signature. No execution, executable extraction or install."
+- **Interpretation.**
+  - **Platform surface.** For S1r1's phase-2 measurement, the provider-preinstalled hosted-runner components form a declared platform surface:
+    - Python with its standard library and modules;
+    - the compiler toolchain and headers;
+    - Git;
+    - the loader and native libraries;
+    - D-Bus and shells;
+    - the checkout and upload action runtime and the runner runtime;
+    - the image's `gpgv`.
+  - **Recording.** The run records the image identity (ImageOS, ImageVersion, kernel, os-release) and the path, resolved path, bytes and SHA256 of each selected platform file at run time. Every result is explicitly conditional on that recorded image. Platform files carry no pre-run age, provenance or expected-digest claim. A family or file that cannot be recorded is a typed refusal. After the run, the coordinator compares the run's own set-up log image line with the recorded identity and preserves any disagreement.
+  - **What the floor applies to.** The recovery prompt's per-artifact authenticated age/hash/provenance requirement and the Q-6 seven-day floor (with its Q-47 exception) apply to artifacts Heniochos adopts. For this run that is only the official Node 24.22.1 linux-x64 archive (SHA256 6c172a9ab6718f7b801fb5a7bd486af2ee5e32758086a04b84fcce2aa77095e6).
+  - **How Node is authenticated.** OpenPGP:
+    - before extraction, the run verifies Node's signed checksum file with the image's `gpgv`, recorded as platform surface;
+    - the keyring is `gpg-only-active-keys/pubring.kbx` from nodejs/release-keys at 481637f813e912c4aa3622d7964ab426c97b8e8d (21,011 bytes, git blob bae91a9ce595d5775a2e2a998af04dee044c865d), pinned in source C;
+    - the run requires a valid signature whose primary-key fingerprint is the pinned releaser key, and matches the archive line in gpgv's verified output.
+  - **Ubuntu.** The Ubuntu-side authentication question is moot, because no Ubuntu package is adopted.
+  - **Scope of the ruling.** It scopes the supply rule for this hosted-runner spike only. It does not change Q-6, Q-47 or Q22-2 for product dependencies. A later hosted-runner measurement (for example X4's) may cite it, but needs its own ruling if it differs.
+  - **Content authorized.** One read-only acquisition on this Mac, by plain GET, into a new isolated S1r1 WIP directory:
+    - the Node archive at https://nodejs.org/dist/v24.22.1/node-v24.22.1-linux-x64.tar.xz, at most 33,000,000 bytes. It must hash to the pinned digest, or work stops and returns to the coordinator. It may be decoded in memory up to 512 MiB and 20,000 entries, to read the xz framing, the tar header manifest, the `bin/node` member digest and the ELF metadata;
+    - the 21,011-byte release keyring at the pinned commit;
+    - the 119-byte https://nodejs.org/dist/v24.22.1/SHASUMS256.txt.sig.
+  - **Limits on that content.** No execution, no extraction into an executable location, no install and no verifier installation. The optional broader Ubuntu and runner-archive content batch is not authorized; it is unneeded under A.
+  - **Coordinator dispositions under this ruling.** T5 (action bundle and runner-runtime correspondence) becomes recorded platform surface. T6 (PCRE2 10.42-4ubuntu2.1 on the image) is a disclosed platform-surface advisory with its scoped applicability recorded (only dbus-daemon links it, behind a disabled SELinux path; checkout passes Git no grep pattern; partially verified). There is no adoption, no upgrade, no Q-47 exception and no safety claim.
+  - **Still not approved.** No phase-2 run, push, paid execution, retry or other acquisition is approved. Phase 2 still needs a v8 source revision, an independent review that supports technical admission, the exact C/W construction in the authorized throwaway worktree, an exact-commit review and a separate focused operator approval.
+- **Consequences.** S1r1 continues on its existing REQ-SEC-900–999 block with a v8 preparation that performs the authorized inspection and revises the source to this ruling. Its independent review follows. The ledger §Q Q-44 cell is updated. X4 keeps its dependency on S1r1. Q-17 spend is unchanged, because public downloads are free.
+
 ## Q-45 — Positioning corrections to the landscape from P12
 
 **Ruling** (received between 2026-10-21T22:04:22Z and 2026-10-21T22:09:35Z, in two prompts, with no clock read at receipt; recorded_at 2026-10-21T22:09:35Z).
