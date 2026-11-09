@@ -28,7 +28,7 @@ function save(name,value){
   if(used-previous+Buffer.byteLength(bytes)>manifest.maxArtifactBytes-manifest.finalizationReserveBytes){writeFileSync(join(OUT,'artifact-limit.json'),'{"type":"artifact_limit","complete":false}\n');throw new Error('artifact_limit');}
   writeFileSync(join(OUT,name),bytes);
 }
-function refuse(reason){save('run-refusal.json',{at:stamp(),type:'prerequisite_refusal',reason});process.exit(97);}
+function refuse(reason,detail){/* V10: optional bounded detail (<=512 chars, never an environment) */save('run-refusal.json',{at:stamp(),type:'prerequisite_refusal',reason,...(detail===undefined?{}:{detail:String(detail).slice(0,512)})});process.exit(97);}
 if(process.platform!=='linux'||process.arch!=='x64')refuse('linux_x64_runner_only');
 if(!A.authorized||A.unresolved?.length)refuse('admission_incomplete');
 if(process.version!==A.nodeVersion||hash(process.execPath)!==A.executables.node.sha256)refuse('node_identity');
@@ -58,7 +58,7 @@ function mapsRecord(point){
   const record={schema:'s1r1-process-maps-v8',stage:'session',point:`session:${point}`,pid:process.pid,at:stamp(),files,nonFileMappings:[...other].sort(),platformSurfaceSHA256:PLATFORM};
   const bytes=JSON.stringify(record,null,2)+'\n';save(`session-maps-${point}.json`,record);return createHash('sha256').update(bytes).digest('hex');
 }
-let MAPS_START;try{MAPS_START=mapsRecord('start');}catch(e){refuse('platform_maps_unrecorded:start');}
+let MAPS_START;try{MAPS_START=mapsRecord('start');}catch(e){refuse('platform_maps_unrecorded:start',e?.message??e);}
 if(!process.env.S1R1_FIXTURE_ROOT)refuse('private_fixture_root_missing');
 const ROOT=realpathSync(process.env.S1R1_FIXTURE_ROOT);
 const publicRoots=[HERE,A.runtimeRoot,'/usr','/lib','/lib64','/bin'].map(p=>realpathSync(p));

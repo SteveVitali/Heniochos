@@ -59,7 +59,12 @@ def openpgp_verify(transaction,admission,supply,owner,integrity):
     if row['state']!='leader_exit_observed' or row.get('rc')!=0 or bad or len(valid)!=1 or keywords.count('GOODSIG')!=1 or len(valid[0])<12 or valid[0][11]!=spec['primaryFingerprint']:
         save('acquisition-openpgp.json',{**record,'verified':False});raise Refusal('openpgp_signature_not_valid_for_pinned_primary_key')
     # V9 hardening: the VALIDSIG signature-creation timestamp (seconds since epoch, or ISO 8601 yyyymmddThhmmss) must also clear the seven-day floor.
-    created=valid[0][4];created=datetime.datetime.strptime(created,'%Y%m%dT%H%M%S').replace(tzinfo=datetime.timezone.utc).timestamp() if 'T' in created else int(created)
+    # GnuPG 2.4.4 doc/DETAILS (VALIDSIG): "*-TIMESTAMP may either be a number of seconds since Epoch or an ISO 8601 string
+    # which can be detected by the presence of the letter 'T'". V10: any other form is the typed refusal below, not a bare ValueError.
+    created=valid[0][4]
+    try:created=datetime.datetime.strptime(created,'%Y%m%dT%H%M%S').replace(tzinfo=datetime.timezone.utc).timestamp() if 'T' in created else int(created)
+    except ValueError as error:
+        save('acquisition-openpgp.json',{**record,'verified':False,'signatureTimestamp':valid[0][4][:64]});raise Refusal('openpgp_signature_timestamp_format') from error
     if time.time()-created<7*86400:
         save('acquisition-openpgp.json',{**record,'verified':False,'signatureCreated':created});raise Refusal('openpgp_signature_below_release_age_floor')
     text=read_bounded(output,limit).decode('utf-8','strict');name=urllib.parse.urlparse(item['url']).path.rsplit('/',1)[1]
@@ -375,5 +380,8 @@ if __name__=='__main__':
     try:main()
     except (OSError,ValueError,KeyError,TypeError,AttributeError,IndexError,RuntimeError,lzma.LZMAError,zlib.error,subprocess.SubprocessError) as error:
         row={'type':'prerequisite_refusal','reason':str(error) if isinstance(error,Refusal) else type(error).__name__}
+        # V10: the immediate cause (for example the maps snapshot's Unrecorded path) is kept, bounded; no environment is captured.
+        cause=error.__cause__
+        if cause is not None:row['cause']={'type':type(cause).__name__,'message':str(cause)[:512]}
         if OUT.is_dir():save('acquisition-refusal.json',row)
         print(json.dumps(row));raise SystemExit(97)

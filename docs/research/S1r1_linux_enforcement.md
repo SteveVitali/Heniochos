@@ -404,3 +404,66 @@ It closes the three completeness items of the independent v8 review (8 PASS / 1 
 - The packet and checkpoint are in `docs/planning/work/S1r1/recovery/v9/`.
 - No finding or obligation field changes. For later eligible disposition use ONLY `S1r1_artifacts/current-register-proposals-v6.md`.
 - No merge, closure, accepted-owner assignment or REQ follows.
+
+## 10. Current v10 source-review candidate — 2026-11-09T21:36:03Z
+
+**READY_FOR_PHASE2_SOURCE_REVIEW_V10; NOT EXECUTION READY.** This dated addendum supersedes §9's preparation guidance only. Every preceding word and proposal block is preserved byte-exact.
+
+It applies DECISIONS Q-44 addendum 2026-11-09 "correct and re-ask after the refused run". The worker is a fresh Devin `subagent_general` context, started after an operator-side interruption cancelled the earlier v10 worker, whose partial WIP it kept and re-verified. Only public GET reads took place, nothing was executed, installed or compiled, both gates stay false and STOP-PAID is unchanged.
+
+### F8 — The first runner execution refused at bootstrap because the v9 recorder assumed GCC quotes every `-###` argument; it does not
+
+**Claim:** Run 42695590201, the harness's first execution (v9 source as exact commit C `5ecffe91`, ubuntu24 20261101.360.1), stopped at bootstrap with the typed refusal `platform_surface_unrecorded:compiler_internals` and measured nothing.
+- The v9 recorder kept only `gcc -###` lines starting with ` "`.
+- GCC 13.3.0 prints an argument unquoted when it contains only alphanumerics and `./-_`.
+- The image's `cc1` and `collect2` paths contain nothing else, so every command line was skipped and no program was parsed.
+
+**Status:** PARTIALLY VERIFIED.
+- The refusal itself is VERIFIED from the run record and the retained job log.
+- The mechanism is VERIFIED from GCC's documentation and source, and a synthetic reproduction confirms it.
+- That the image's stderr had exactly this form is inferred, because the run did not export the dry-run bytes.
+
+**Evidence class:** measured-spike + official-docs + inspected-code + derivation
+**Evidence:**
+- *The run.* `docs/planning/reviews/2026-11-09_S1r1_phase2_run.md`; the retained job log (`3a48f38b…`): refusal at 20:43:05.2049Z, about 130 ms after the bootstrap step started; the exported `qualification.json` (`611adf1c…`).
+- *GCC.* At `releases/gcc-13.3.0` (`b71f1de6…`): `gcc/doc/invoke.texi` lines 2017–2020 ("arguments are quoted unless they contain only alphanumeric characters or `./-_`") and `gcc/gcc.cc` lines 3309–3334.
+- *The paths.* The retained inventory run (`S1r1_artifacts/inventory-run-41803735747-v5.json`, commands 7–10) shows `gcc -print-prog-name` answering `/usr/libexec/gcc/x86_64-linux-gnu/13/cc1`, `…/collect2`, `as` and `ld`.
+- *Reproduction.* `docs/planning/work/S1r1/recovery/v10/parser-format-test-v10.json` (16/16): the verbatim v9 filter yields 0 programs on the documented format and 3 on an all-quoted one.
+- *Eliminated causes.* The exact label rules out query exit or bound, start failure, timeout, decoding, the stream, `SAFE_ENV` and the `-o` directory (revision report §1).
+
+**Retrieved:** 2026-11-09T20:53:57Z–21:23:20Z (GET captures; stamps and SHA256 in `v10/source-read-log-v10.jsonl`)
+**Counter-evidence:** Ubuntu's gcc-13 patch set and the exact Ubuntu revision on the run image were not inspected. The correction below does not depend on them.
+**Implication for the spec:** A recorder on a rotating venue must not depend on one tool's display format.
+- Resolve with the tool's own lookup (here `-print-prog-name` and `-print-file-name`).
+- Use display output only as a recorded cross-check.
+- Make every refusal self-diagnosing, with bounded command, exit status and output, and never an environment.
+
+**Outline delta:** EXTENDS OL-040/OL-121 (evidence-venue method; no thesis support changes)
+
+### What v10 changes
+
+- **Compiler record.**
+  - `cc1` and `collect2` come from `gcc -print-prog-name`; the answer must be absolute, and they are never looked up on `PATH`.
+  - The library files and both the PIE and non-PIE start files come from `-print-file-name`.
+  - The headers come from `-M`, with strict tokens.
+  - The `-###` dry run is a recorded cross-check (`families.compiler.crossCheck`), parsed in both quoting forms. A disagreement is recorded, not hidden, and does not refuse.
+- **Diagnostics.**
+  - A bootstrap refusal exports `diagnostics` in the already exported `qualification.json`: the family, step, argv, exit status, at most 4 KiB of each stream, and the context.
+  - The acquisition and session refusal files gain a bounded cause or detail.
+  - No environment is captured.
+- **Other first-run parsers.**
+  - `git --exec-path` and the gpgv VALIDSIG timestamp are tightened into typed refusals.
+  - `ldd`, `/proc/<pid>/maps`, `/proc/<pid>/stat`, `-print-file-name` and the image identity are justified against public sources and the retained captures.
+- **New branch.** `refs/heads/codex/spike-s1r1-linux-r2`. The first branch is consumed and never re-created.
+
+### What v10 leaves open
+
+**Cost.** The model is unchanged: USD 0.217384448 modelled, against the USD 0.25 ceiling. USD 0.9879974186 remains after the first run's USD 0.0060002399 (USD 0.7379974186 after the reservation).
+
+**Residual risks.** The steps after the compiler parse remain unexercised. Each would end in a typed, now self-diagnosing refusal.
+
+**Records.**
+- The details are in `S1r1_artifacts/phase2-source-revision-v10-2026-11-09.md`.
+- The packet and checkpoint are in `docs/planning/work/S1r1/recovery/v10/`.
+- No finding or obligation field changes, and the run result satisfies no observation. For later eligible disposition use ONLY `S1r1_artifacts/current-register-proposals-v6.md`.
+- No merge, closure, accepted-owner assignment or REQ follows.

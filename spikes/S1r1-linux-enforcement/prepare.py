@@ -51,7 +51,8 @@ def main():
     required={'node','python','compiler','dbusDaemon','dbusSend','bash','sh','true','gpgv'}
     if a.get('profile')!='landlock-only-v6':failures.append('profile_not_reviewed')
     # V8 platform surface (DECISIONS Q-44 addendum 2026-11-09): bootstrap records every declared family; full re-verifies it unchanged.
-    record=None
+    # V10: a refusal here exports bounded diagnostics in qualification.json (surface.Recorder.diagnostic; never an environment dump).
+    record=None;diagnostics={}
     if a.get('providerBaseline')!={'mode':'record-at-run-time','declaration':'platform-surface-v8.json','record':'out/platform-surface.json'}:failures.append('platform_surface_mode_not_reviewed')
     try:
         surface=load('s1r1_surface','surface.py')
@@ -73,6 +74,9 @@ def main():
             elif drift['changed']:failures.append('platform_surface_changed_between_stages')
     except MALFORMED as error:
         failures.append('platform_surface_unrecorded:'+(str(error) if type(error).__name__=='Unrecorded' else type(error).__name__));record=None
+        detail=getattr(error,'diagnostic',None)
+        diagnostics['platformSurface']=detail if isinstance(detail,dict) else {'exceptionType':type(error).__name__,'reason':str(error)[:512] if isinstance(error,ValueError) or type(error).__name__=='Unrecorded' else None,
+          'step':'prepare.py platform section outside surface.record (declaration load, record bound, record read or re-verification)','stage':stage}
     if set(a.get('executables',{}))!=required:failures.append('executable_set_not_exact')
     if not required.issubset(a.get('executables',{})):failures.append('executable_closure_missing')
     resolved=None
@@ -100,8 +104,17 @@ def main():
         except (OSError,ValueError,RuntimeError):failures.append('source_digest:'+path)
     if not a.get('packages') or not (record or {}).get('families',{}).get('loaderAndLibraries',{}).get('closure'):failures.append('dependency_closure_missing')
     if stage=='full' and not failures and resolved is not None:save('resolved-admission.json',resolved)
+    # V10: without a record, every platform executable and the dependency closure fail as a consequence; say so explicitly.
+    if record is None and 'platformSurface' in diagnostics:
+        diagnostics['consequentialFailures']=[f for f in failures if f.startswith('unrecorded:') or f=='dependency_closure_missing']
+    families_record=record.get('families') if isinstance(record,dict) else None
+    compiler_record=families_record.get('compiler') if isinstance(families_record,dict) else None
+    cross=compiler_record.get('crossCheck') if isinstance(compiler_record,dict) else None
+    if isinstance(cross,dict):
+        diagnostics['compilerCrossCheck']={k:cross.get(k) for k in ('agree','commandLines','programDisagreements','unexpectedPrograms','dryRunObjectsOutsideDeterministicSet','unparsedLines')}
     save('qualification.json',{'at':now.isoformat(),'stage':stage,'status':'refused' if failures else 'qualified','failures':failures,'records':records,
-      'platformSurface':{'record':'out/platform-surface.json','sha256':digest(OUT/'platform-surface.json') if (OUT/'platform-surface.json').is_file() else None,'conditional':'results are conditional on the recorded image'}})
+      'platformSurface':{'record':'out/platform-surface.json','sha256':digest(OUT/'platform-surface.json') if (OUT/'platform-surface.json').is_file() else None,'conditional':'results are conditional on the recorded image'},
+      'diagnostics':diagnostics})
     print(json.dumps({'type':'prerequisite_refusal' if failures else 'qualified','reasons':failures}))
     return 97 if failures else 0
 def post_session(integrity,now):

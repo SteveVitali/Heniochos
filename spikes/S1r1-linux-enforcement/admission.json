@@ -1,7 +1,10 @@
 {
-  "schema": "s1r1-admission-v9",
+  "schema": "s1r1-admission-v10",
   "authorized": false,
-  "branch": "refs/heads/codex/spike-s1r1-linux",
+  "branch": "refs/heads/codex/spike-s1r1-linux-r2",
+  "consumedBranches": [
+    "refs/heads/codex/spike-s1r1-linux (run 42695590201, 2026-11-09: typed bootstrap refusal platform_surface_unrecorded:compiler_internals, nothing measured; never re-created or pushed again; DECISIONS Q-44 addendum 2026-11-09 'correct and re-ask')"
+  ],
   "imageIdentity": "record-at-run-time",
   "expectedArchitecture": "x86_64",
   "nodeVersion": "v24.22.1",
@@ -360,8 +363,8 @@
   ],
   "sourceHashes": {
     ".gitignore": "585bddb71cda4af34d5b3d55d998c75eb4a87df11da89db90f3ba4060e6828a3",
-    "README.md": "16dc29d167cd80c207cca1446d6cec899e2403bee80086fabbed308764634554",
-    "acquire.py": "c50668103d9abcfb4a0f37217f1f96b20253b93d1bf9f59c35bd4dfa7c6da82e",
+    "README.md": "84fa8e77fdca694fbc650f18aada91bded88a961668aac938a3a585db384509c",
+    "acquire.py": "6fad9b927ec6a8e7c4ebb092c72604e81a2817976751fe58e4f9deaa7e548fee",
     "finalize.py": "40220817bf1a348d4865e2778cbf93908ae4df1ff9468f14dc3786c9a7b805d2",
     "inputs/broker-contracts.json": "06574e9dddd4565f67700c4d1e07e7c1e72a2e63e55818dd993d9260158cd4cb",
     "inputs/broker.mjs": "3808848ade6abc1d8db408be02d0a47641ae32f84ed5be32f592b81267c906c0",
@@ -378,16 +381,16 @@
     "inputs/workload.mjs": "9f7bd3a1b66206e45ca96dc0f8156abb574303bda1530db0e66c19e7933f0402",
     "integrity.py": "233ba2308d9c4c5a6df656d4489cf279e1a8e219cecd7db5e3564c15d724d1dd",
     "inventory.py": "88ddefda30802eb7c6c736d9f6213300be9c011b90dd097ca3bd7cf91f69dae3",
-    "manifest.json": "ef08a121f18a3fabd1538126f2d8f1d2047f426cad73f925ba0963ebcbf0a6fc",
+    "manifest.json": "63a9139adab688d55b5c28f3597111d63bb40e01112d474e28512326f2bfb0d6",
     "package.json": "8fc692b382474373f6eb10857f2aa713da69118352b92086b348758fb9367a0d",
-    "platform-surface-v8.json": "354ea158af54e1f352274d24249069cde241f60986d85ffdd321c04665bc4e52",
-    "prepare.py": "817dd1268fe72afb4d69856301132c8410687876da248bb4e8ef96d2b332fc58",
+    "platform-surface-v8.json": "b9a5378653fd5d88e702fda5eb4b8b0612960f8c150f6f85072a7f95ed4658a2",
+    "prepare.py": "204321f9d5379ca1af76b2e8261f842937a31f961db0f39c850c4be30c2c13a1",
     "provider-baseline-v6.json": "2872e76479a28e5c9cd4a507be0ec13eb0b3cd7c8ceb0bae2e1c70c89089a38a",
     "provider-observed-v5.json": "cd75dd27709d9bdb3421893fc5ad24b8e7bd339b7a534534fc86ff682c004208",
-    "run.mjs": "b3479b377bdda7d27feb364240fbe18ade3d5101c3f850f9bdf2cd8bee0bbaad",
+    "run.mjs": "bf153daf8f837c26e138921a37dd4707b0d5af4a7db01ce276df75552488fc04",
     "session.py": "22000e145a256326c773798010e87ef1f0880d78345c976b4efc1dfdaca71c35",
     "supply.json": "4dee32b16d69badfacd228e33da084d4eb91f98ee1edfa6252d75cb3dc1263bf",
-    "surface.py": "55eb8258383914916deccafa5baaef567cdc9f8b49f07af73101578cdfe828da"
+    "surface.py": "67c6111b85ad6aaac433512b138a1ffae9d0760a5aff6b9eaf68357a662610f2"
   },
   "unresolved": [
     "coordinator independent final source review and operator exact-workflow push approval",

@@ -1,6 +1,6 @@
 {
-  "schema": "s1r1-finite-matrix-v9",
-  "status": "phase2-v9-source-preparation-unexecuted-unadmitted",
+  "schema": "s1r1-finite-matrix-v10",
+  "status": "phase2-v10-source-correction-unadmitted; the v9 source ran once (run 42695590201) and refused at bootstrap (platform_surface_unrecorded:compiler_internals); nothing was measured",
   "repetitions": 5,
   "warmups": 2,
   "maxSeconds": 1200,
@@ -179,6 +179,7 @@
     "prepareSurfaceDeadlineSecondsPerStage": 60,
     "prepareStagesWithSurfaceWork": 3,
     "ownedAndPrepareWorstCaseSeconds": 1584,
+    "ownedAndPrepareWorstCaseNoteV10": "v10 adds 2 -print-prog-name and 8 -print-file-name queries inside the same hard 60 s bootstrap deadline; the 1584 s worst case is unchanged",
     "ownedAndPrepareWorstCaseNote": "v9: three hard 60 s platform-surface stages (bootstrap, full, post-session) + 192 s acquisition wrapper + 1212 s session wrapper = 1584 s (26.4 min), plus sub-second undeadlined set-up per prepare stage (interpreter start, integrity hashing of the 29 governed files), inside the 30-minute job; checkout, finalization and upload use the remaining 3.6 min",
     "prepareSurfaceDeadlineHard": true
   },
@@ -335,6 +336,8 @@
     "summaryField": "summary.platformSurface: record digest, ImageOS, ImageVersion, kernel, acquisition-maps digest and both session-maps digests",
     "conditional": "every result is conditional on the recorded image; platform files carry no pre-run age, provenance or expected-digest claim",
     "refusal": "a declared family or file that cannot be recorded is a typed refusal (exit 97)",
+    "refusalDiagnostics": "v10: qualification.json (already exported) carries diagnostics.platformSurface on a bootstrap refusal (family, step, last query argv, outcome, exit status, at most 4 KiB of each stream with byte counts and SHA256, step context; no environment; credential-like streams withheld), diagnostics.consequentialFailures, and diagnostics.compilerCrossCheck when a record exists; acquisition-refusal.json adds the bounded immediate cause; run-refusal.json may add a bounded detail; no new exported name",
+    "compilerResolution": "v10: cc1/collect2 by gcc -print-prog-name (absolute answer required), as/ld by -print-prog-name then /usr/bin:/bin, library and both PIE/non-PIE start files by -print-file-name, headers by -M; the -### dry run is a recorded cross-check (families.compiler.crossCheck)",
     "postRunComparison": "the coordinator compares the run's own Set up job image line with the recorded ImageOS/ImageVersion and preserves any disagreement",
     "postSession": "prepare.py post-session writes out/platform-drift.json; on drift or incomplete re-verification it annotates summary.json (imageAttributable=false, overallVerdict incomplete_not_attributable_to_a_single_recorded_image, incomplete=true) and exits 98; sample rows are never touched"
   },

@@ -66,6 +66,10 @@
         "-Wall",
         "-Wextra"
       ],
+      "internalPrograms": [
+        "cc1",
+        "collect2"
+      ],
       "linkerPrograms": [
         "as",
         "ld"
@@ -76,7 +80,23 @@
         "libc.so",
         "libc_nonshared.a"
       ],
-      "record": "gcc <flags> -### (driver commands, start files and -plugin, not run), gcc -print-prog-name for as/ld resolved on /usr/bin:/bin, gcc -print-file-name for the library files, and every header from gcc <flags> -M inputs/relay.c"
+      "startFiles": [
+        "Scrt1.o",
+        "crt1.o",
+        "crti.o",
+        "crtbeginS.o",
+        "crtbegin.o",
+        "crtendS.o",
+        "crtend.o",
+        "crtn.o"
+      ],
+      "dryRunExpectedPrograms": [
+        "cc1",
+        "as",
+        "collect2"
+      ],
+      "record": "v10 primary (format-independent): gcc -print-prog-name for cc1/collect2 (absolute answer required; never looked up on PATH) and for as/ld (bare name resolved on /usr/bin:/bin), gcc -print-file-name for the library files and for both the PIE and non-PIE start files, and every header from gcc <flags> -M inputs/relay.c. Cross-check only: gcc <flags> -### (commands printed, not run) parsed in both documented quoting forms; its programs, start files and -plugin are recorded too, and every disagreement is recorded in families.compiler.crossCheck, never hidden",
+      "v10Evidence": "run 42695590201 refused at compiler_internals because the v9 parser kept only lines starting with ' \"'; GCC 13.3.0 invoke.texi 2017-2020 and gcc.cc 3309-3334 print an argument unquoted when it holds only alphanumerics or ./-_ , as the inventory-observed cc1/collect2 paths do; start-file names from the Ubuntu noble libc6-dev and libgcc-13-dev file lists"
     },
     "git": {
       "executables": [
@@ -161,6 +181,7 @@
     "maxRecordBytes": 4194304,
     "deadlineNote": "hard: every hashing step checks it and every subprocess query gets at most the remaining budget; applies separately to each prepare stage (bootstrap, full, post-session) and to each owned-stage maps snapshot"
   },
-  "revision": "v9 (file name kept; admission providerBaseline names it)",
+  "revision": "v10 (file name kept; admission providerBaseline names it)",
+  "refusalDiagnostics": "v10: an Unrecorded refusal in the bootstrap record exports qualification.json diagnostics.platformSurface: the family and step, the last query's argv, outcome and exit status, at most 4 KiB of each of stdout and stderr (whole, or first 1 KiB and last 3 KiB) with full byte counts and SHA256, and step context (for example the walked ancestry); no environment is captured, and a stream with a credential-like pattern is withheld",
   "postSessionVerification": "prepare.py post-session re-hashes every recorded file within the hard deadline; a changed file is drift evidence (out/platform-drift.json) and summary.json then states the results are not attributable to a single recorded image (incomplete, exit 98); measurement rows are never deleted; a deadline overrun is reported as reverification_incomplete, never as a change"
 }
