@@ -1,6 +1,6 @@
 {
   "schema": "s1r1-admission-v10",
-  "authorized": false,
+  "authorized": true,
   "branch": "refs/heads/codex/spike-s1r1-linux-r2",
   "consumedBranches": [
     "refs/heads/codex/spike-s1r1-linux (run 42695590201, 2026-11-09: typed bootstrap refusal platform_surface_unrecorded:compiler_internals, nothing measured; never re-created or pushed again; DECISIONS Q-44 addendum 2026-11-09 'correct and re-ask')"
@@ -389,13 +389,10 @@
     "provider-observed-v5.json": "cd75dd27709d9bdb3421893fc5ad24b8e7bd339b7a534534fc86ff682c004208",
     "run.mjs": "bf153daf8f837c26e138921a37dd4707b0d5af4a7db01ce276df75552488fc04",
     "session.py": "22000e145a256326c773798010e87ef1f0880d78345c976b4efc1dfdaca71c35",
-    "supply.json": "4dee32b16d69badfacd228e33da084d4eb91f98ee1edfa6252d75cb3dc1263bf",
+    "supply.json": "f8365f697dbb91773bfea3cf86104334cfba012a229f1caa48fc6b11344d8969",
     "surface.py": "67c6111b85ad6aaac433512b138a1ffae9d0760a5aff6b9eaf68357a662610f2"
   },
-  "unresolved": [
-    "coordinator independent final source review and operator exact-workflow push approval",
-    "exact source C and workflow W identities pending coordinator commits"
-  ],
+  "unresolved": [],
   "commitBinding": "workflow-only commit W checks out reviewed exact source commit C; both recorded",
   "profile": "landlock-only-v6",
   "providerIdentityResolved": false,

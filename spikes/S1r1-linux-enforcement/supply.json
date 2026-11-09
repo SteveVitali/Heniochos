@@ -1,6 +1,6 @@
 {
   "schema": "s1r1-supply-v8",
-  "authorized": false,
+  "authorized": true,
   "networkHosts": [
     "nodejs.org"
   ],
