@@ -1,6 +1,6 @@
 {
-  "schema": "s1r1-finite-matrix-v7",
-  "status": "phase2-v7-source-preparation-unexecuted-unadmitted",
+  "schema": "s1r1-finite-matrix-v8",
+  "status": "phase2-v8-source-preparation-unexecuted-unadmitted",
   "repetitions": 5,
   "warmups": 2,
   "maxSeconds": 1200,
@@ -75,7 +75,7 @@
   "optionalL1": false,
   "distributionRestrictionChanges": [],
   "acquisition": [
-    "node24.22.1 candidate only; supply.json transaction, unapproved"
+    "node24.22.1 official linux-x64 archive only (inspected 2026-11-09); OpenPGP by the image gpgv against the keyring pinned in source, before any download or extraction; supply.json transaction, unapproved"
   ],
   "allowedChildEnvironmentNames": [
     "PATH",
@@ -175,7 +175,11 @@
     "outerWrapperGraceSeconds": 10,
     "outerWrapperCleanupSeconds": 2,
     "workflowMinutes": 30,
-    "conclusion": "Worst-case aggregate exceeds session cap. Partial census remains missing evidence; no auto retry."
+    "conclusion": "Worst-case aggregate exceeds session cap. Partial census remains missing evidence; no auto retry.",
+    "prepareSurfaceDeadlineSecondsPerStage": 90,
+    "prepareStagesWithSurfaceWork": 2,
+    "ownedAndPrepareWorstCaseSeconds": 1584,
+    "ownedAndPrepareWorstCaseNote": "two 90 s platform-surface stages + 192 s acquisition wrapper + 1212 s session wrapper = 1584 s (26.4 min) inside the 30-minute job; checkout, finalization and upload use the remaining 3.6 min"
   },
   "artifacts": {
     "fixedJSON": [
@@ -211,7 +215,12 @@
       "summary.json",
       "incomplete.json",
       "fixture-stops.json",
-      "backend-refusals.json"
+      "backend-refusals.json",
+      "platform-surface.json",
+      "acquisition-openpgp.json",
+      "acquisition-maps.json",
+      "session-maps-start.json",
+      "session-maps-end.json"
     ],
     "maxFiles": 1024,
     "maxFileBytes": 16777216,
@@ -225,7 +234,8 @@
       "spec-build.json",
       "compiled relay",
       "vendor archives/extracted tree",
-      "private fixtures"
+      "private fixtures",
+      "gpgv home, raw status file and verified output under vendor/ (their parsed result is exported in acquisition-openpgp.json)"
     ],
     "finalization": "after acquisition/session wrappers finish; no copying while owned stop remains unknown; invalid final stage receipts invalidate all candidate cell oracles"
   },
@@ -308,5 +318,29 @@
     "controlCells": "control placements receive no Landlock grant (unsandboxed same-operation positives)",
     "samplesCarryingGrant": 20,
     "v7Change": "wording only; no source behaviour change"
+  },
+  "platformSurface": {
+    "mode": "record-at-run-time",
+    "authority": "DECISIONS Q-44 addendum 2026-11-09",
+    "declaration": "platform-surface-v8.json",
+    "record": "out/platform-surface.json (prepare.py bootstrap; re-verified unchanged by prepare.py full)",
+    "processMaps": [
+      "acquisition-maps.json (acquisition:after-imports, acquisition:after-extraction)",
+      "session-maps-start.json",
+      "session-maps-end.json"
+    ],
+    "rowFields": "every sample row carries platformSurfaceSHA256, sessionMapsStartSHA256 and imageConditional=true",
+    "summaryField": "summary.platformSurface: record digest, ImageOS, ImageVersion, kernel, acquisition-maps digest and both session-maps digests",
+    "conditional": "every result is conditional on the recorded image; platform files carry no pre-run age, provenance or expected-digest claim",
+    "refusal": "a declared family or file that cannot be recorded is a typed refusal (exit 97)",
+    "postRunComparison": "the coordinator compares the run's own Set up job image line with the recorded ImageOS/ImageVersion and preserves any disagreement"
+  },
+  "nodeAuthentication": {
+    "standard": "OpenPGP for the one adopted artifact (Q-44 addendum 2026-11-09)",
+    "verifier": "/usr/bin/gpgv on the image, recorded as platform surface",
+    "signedObject": "inputs/node-v24.22.1-SHASUMS256.txt.asc (pinned clearsigned checksum file)",
+    "keyring": "inputs/node-release-keys-481637f8.kbx (nodejs/release-keys@481637f813e912c4aa3622d7964ab426c97b8e8d gpg-only-active-keys/pubring.kbx)",
+    "requires": "gpgv rc 0, exactly one GOODSIG and one VALIDSIG whose primary-key fingerprint is 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356, no BADSIG/ERRSIG/EXPSIG/EXPKEYSIG/REVKEYSIG/NO_PUBKEY/NODATA/BADARMOR/FAILURE, and exactly one archive line in gpgv --output equal to the pinned digest",
+    "when": "owned acquisition stage, before any download or extraction"
   }
 }

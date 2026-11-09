@@ -2,6 +2,8 @@
 """Owned stage wrapper. Future runner only; independent transaction deadline and final stop."""
 import ctypes,hashlib,importlib.util,json,os,pathlib,selectors,signal,subprocess,sys,tempfile,time
 ROOT=pathlib.Path(__file__).resolve().parent;OUT=ROOT/'out'
+# V8: set once the supervisor has been started, so a later wrapper failure is never labelled a prerequisite refusal.
+SUPERVISOR_STARTED=[False]
 def write(name,data):(OUT/name).write_text(json.dumps(data)+'\n')
 def overlaps(a,b):return a==b or a in b.parents or b in a.parents
 def main():
@@ -38,6 +40,7 @@ def main():
     buffers={'stdout':bytearray(),'stderr':bytearray()};caps={'stdout':1048576,'stderr':65536};overflow=False;deadline=False;started=time.monotonic()
     selector=selectors.DefaultSelector()
     child=subprocess.Popen([executable,'-I','-S','-B',str(ROOT/'inputs/supervise.py'),str(path)],env=env,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+    SUPERVISOR_STARTED[0]=True
     capture_error=None
     try:
         for name,pipe in [('stdout',child.stdout),('stderr',child.stderr)]:os.set_blocking(pipe.fileno(),False);selector.register(pipe,selectors.EVENT_READ,name)
@@ -75,7 +78,9 @@ def main():
     return 0 if valid else 98
 if __name__=='__main__':
     # V7: malformed declarations or resolution inputs (TypeError/AttributeError/IndexError) are typed refusals (97), never exit 1.
+    # V8: RuntimeError covers RecursionError. After the supervisor has started, a wrapper failure is an invalid stage (98), not a prerequisite refusal.
     try:raise SystemExit(main())
     except (OSError,ValueError,KeyError,TypeError,AttributeError,IndexError,RuntimeError) as e:
-        if OUT.is_dir():write('stage-wrapper-refusal.json',{'type':'prerequisite_refusal','reason':type(e).__name__})
-        raise SystemExit(97)
+        started=SUPERVISOR_STARTED[0]
+        if OUT.is_dir():write('stage-wrapper-refusal.json',{'type':'stage_wrapper_failure' if started else 'prerequisite_refusal','reason':type(e).__name__,'afterSupervisorStart':started})
+        raise SystemExit(98 if started else 97)

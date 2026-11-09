@@ -1,5 +1,5 @@
 {
-  "schema": "s1r1-supply-v7",
+  "schema": "s1r1-supply-v8",
   "authorized": false,
   "networkHosts": [
     "nodejs.org"
@@ -19,18 +19,15 @@
       "prefix": "node-v24.22.1-linux-x64/",
       "destination": "node",
       "ageSource": "https://nodejs.org/en/blog/release/v24.22.1",
-      "qualification": "candidate-pending-review",
-      "compression": "xz"
+      "qualification": "adopted; pinned SHA256 matched the inspected archive on 2026-11-09; OpenPGP verified on the runner before extraction; pending independent review",
+      "compression": "xz",
+      "inspection": "docs/planning/work/S1r1/recovery/content-review-v8/node-inspection-v8.json (WIP, read-only inspection on the Mac)"
     }
   ],
   "hostPrerequisites": [
-    "Python3.12 isolated bootstrap plus exact stdlib and _ssl/_hashlib/_socket/_lzma/zlib/ctypes modules and linked libraries",
-    "compiler linker headers libc development closure",
-    "dbus-daemon dbus-send shared libraries",
-    "bash dash true",
-    "glibc loader and Node dynamic closure"
+    "declared platform surface, recorded at run time: platform-surface-v8.json"
   ],
-  "hostQualification": "Observed closure in provider-observed-v5.json is not authenticated installed-byte correspondence. No adoption until every selected provider path, decoder module/library, compiler/header tree and action/runtime closure is qualified.",
+  "hostQualification": "V8 (DECISIONS Q-44 addendum 2026-11-09): provider-preinstalled components form a declared platform surface recorded at run time (path, resolved path, bytes, SHA256); no pre-run qualification, age or provenance claim. Only the Node archive is adopted and fully qualified.",
   "maxDebTarBytes": 64000000,
   "maxArchiveMembers": 20000,
   "maxControlTextBytes": 1048576,
@@ -39,13 +36,29 @@
   "xzDecoderMemlimitBytes": 71303168,
   "maxXzBlocks": 1024,
   "maxXzIndexBytes": 65536,
-  "xzFormat": "v7: before any decoder exists, read the fixed xz framing (stream header/footer CRC32 and flags, Index CRC32 and records, every Block Header CRC32) and require one single stream whose Blocks each declare exactly one LZMA2 filter with dictionary <= 64 MiB, the -9/-9e preset dictionary; decoder memlimit is that maximum plus a 4 MiB allowance. The real archive's filter flags remain unobserved.",
-  "archiveFormat": "strict POSIX ustar; refuse PAX/GNU extended headers, sparse, links, special entries, base256 numbers and concatenated compression before metadata payload interpretation; unread archives are not presumed compatible",
+  "xzFormat": "v7 framing scan before any decoder exists (stream header/footer CRC32 and flags, Index CRC32 and records, every Block Header CRC32); one single stream whose Blocks each declare exactly one LZMA2 filter with dictionary <= 64 MiB; decoder memlimit 64 MiB + 4 MiB. v8 inspection of the pinned archive: one stream, one Block, CRC64 check, one LZMA2 filter, dictionary byte 28 (64 MiB), no Block size fields, 207,052,800 bytes decoded, equal to the Index.",
+  "archiveFormat": "POSIX ustar or GNU headers (GNU area 345-499 must be zero); bounded NUL-terminated GNU long names (L) for the next entry only; symbolic links (2) are skipped and recorded, never materialised and never selectable; hard links, PAX, GNU long links (K), sparse, special entries, base256 numbers and concatenated compression refuse before payload interpretation; only bin/node is extracted, as a regular file",
   "excludedAcquisition": [
     "bubblewrap",
     "socat",
     "ripgrep",
     "@anthropic-ai/sandbox-runtime",
     "all npm transitive packages"
-  ]
+  ],
+  "maxGnuLongNameBytes": 513,
+  "maxSkippedLinkRecords": 64,
+  "openpgp": {
+    "verifier": "gpgv",
+    "keyring": "inputs/node-release-keys-481637f8.kbx",
+    "keyringBytes": 21011,
+    "keyringSha256": "140f2ad5260fd62773b6243ce8e1d3009645d558f121b8262c55e383dc285932",
+    "keyringSource": "https://raw.githubusercontent.com/nodejs/release-keys/481637f813e912c4aa3622d7964ab426c97b8e8d/gpg-only-active-keys/pubring.kbx (git blob bae91a9ce595d5775a2e2a998af04dee044c865d)",
+    "signedFile": "inputs/node-v24.22.1-SHASUMS256.txt.asc",
+    "signedFileBytes": 3449,
+    "signedFileSha256": "458c81e98060760ddadc152cd6d2a06e1d5b8cc8018863758e9f64fe72abc809",
+    "signedFileSource": "https://nodejs.org/dist/v24.22.1/SHASUMS256.txt.asc",
+    "primaryFingerprint": "5BE8A3F6C8A5C01D106C0AD820B1A390B168D356",
+    "timeoutSeconds": 10,
+    "maxOutputBytes": 65536
+  }
 }

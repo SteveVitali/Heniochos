@@ -1,7 +1,7 @@
 // THROWAWAY S1r1 finite runner. PREPARATION DRAFT: admission.json refuses execution.
 import {spawn,fork} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {mkdirSync,readFileSync,writeFileSync,existsSync,statSync,readdirSync,realpathSync} from 'node:fs';
+import {mkdirSync,readFileSync,writeFileSync,existsSync,statSync,readdirSync,realpathSync,openSync,fstatSync,readSync,closeSync} from 'node:fs';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import os from 'node:os';
@@ -34,6 +34,31 @@ if(!A.authorized||A.unresolved?.length)refuse('admission_incomplete');
 if(process.version!==A.nodeVersion||hash(process.execPath)!==A.executables.node.sha256)refuse('node_identity');
 if(!existsSync(join(OUT,'qualification.json'))||JSON.parse(readFileSync(join(OUT,'qualification.json'))).status!=='qualified')refuse('qualification_missing');
 const E=Object.fromEntries(Object.entries(A.executables).map(([k,v])=>[k,v.path]));
+// V8: every row and the summary carry the run-time platform-surface digest bound in the resolved admission (Q-44 addendum 2026-11-09).
+const PLATFORM=A.platformSurface?.sha256;
+if(!/^[0-9a-f]{64}$/.test(PLATFORM??'')||!/^[0-9a-f]{64}$/.test(A.platformSurface?.acquisitionMapsSHA256??''))refuse('platform_surface_unbound');
+const platformDeclaration=JSON.parse(readFileSync(join(HERE,'platform-surface-v8.json')));
+function fileDigest(path,maxBytes){
+  // Chunked SHA-256 of one regular file; the byte count must equal the size at open.
+  const fd=openSync(path,'r');try{const info=fstatSync(fd);if(!info.isFile()||info.size>maxBytes)throw new Error('platform_file_bound');
+    const h=createHash('sha256'),buf=Buffer.alloc(1048576);let n=0,k;while((k=readSync(fd,buf,0,buf.length,null))>0){h.update(buf.subarray(0,k));n+=k;}
+    if(n!==info.size)throw new Error('platform_file_changed');return {bytes:n,sha256:h.digest('hex'),mode:'0o'+(info.mode&0o7777).toString(8)};}finally{closeSync(fd);}
+}
+function mapsRecord(point){
+  // Fixed-point snapshot of this owned controller's mapped regular files; vendor/node files are adopted, all others platform.
+  const bounds=platformDeclaration.bounds,raw=readFileSync('/proc/self/maps');if(raw.length>4194304)throw new Error('maps_bound');
+  const names=new Set(),other=new Set();
+  for(const line of raw.toString('utf8').split('\n')){const m=/^\S+\s+\S+\s+\S+\s+\S+\s+\d+\s+(\/.*)$/.exec(line);if(!m)continue;const name=m[1];
+    if(['/dev/','/memfd:','/SYSV','/anon_hugepage'].some(p=>name.startsWith(p))){other.add(name);continue;}
+    if(name.endsWith(' (deleted)'))throw new Error('platform_maps_deleted_mapping');names.add(name);}
+  const root=realpathSync(A.runtimeRoot);let total=0;const files=[];
+  for(const name of [...names].sort()){const resolvedPath=realpathSync(name),d=fileDigest(resolvedPath,bounds.maxFileBytes);total+=d.bytes;
+    if(files.length>=bounds.maxFiles||total>bounds.maxTotalBytes)throw new Error('platform_maps_bound');
+    files.push({path:name,resolvedPath,...d,class:resolvedPath.startsWith(root+'/')?'adopted':'platform'});}
+  const record={schema:'s1r1-process-maps-v8',stage:'session',point:`session:${point}`,pid:process.pid,at:stamp(),files,nonFileMappings:[...other].sort(),platformSurfaceSHA256:PLATFORM};
+  const bytes=JSON.stringify(record,null,2)+'\n';save(`session-maps-${point}.json`,record);return createHash('sha256').update(bytes).digest('hex');
+}
+let MAPS_START;try{MAPS_START=mapsRecord('start');}catch(e){refuse('platform_maps_unrecorded:start');}
 if(!process.env.S1R1_FIXTURE_ROOT)refuse('private_fixture_root_missing');
 const ROOT=realpathSync(process.env.S1R1_FIXTURE_ROOT);
 const publicRoots=[HERE,A.runtimeRoot,'/usr','/lib','/lib64','/bin'].map(p=>realpathSync(p));
@@ -91,7 +116,8 @@ async function operation(condition,id,cfg,{argv,timeout=20,pool=0,fdMode,hook,id
   const refusal=[...lines,...diagnostics].find(v=>v.type==='prerequisite_refusal'),admissionResult=lines.find(v=>v.type==='admission_result');
   const state=supervision.stop?.confirmed!==true?'stop_unconfirmed':supervision.type==='prerequisite_refusal'?'prerequisite_refusal':supervision.timeout||supervision.interrupted||r.error?'timeout_or_interrupted':supervision.overflow||r.overflow?'output_limit':refusal&&supervision.rc===97?'typed_refusal':supervision.rc!==0?'launcher_or_setup_failure':admissionResult?'admission_fixture_observed':srt?'condition_observed':!ready||!result?'launcher_or_setup_failure':'operation_observed';
   const outer={rc:r.rc,error:r.error??null,overflow:r.overflow,stderr:r.stderr};
-  const row={seq,id,condition,requestId:cfg.requestId,started,finished:stamp(),state,ready,result,srt,refusal,admissionResult,diagnostics,supervision,hookResult,fixtureBytes:fixtureBytes(),outer,validity:receiptValidity(supervision,outer),refusalValidity:receiptValidity(supervision,outer,97)};
+  const row={seq,id,condition,requestId:cfg.requestId,started,finished:stamp(),state,ready,result,srt,refusal,admissionResult,diagnostics,supervision,hookResult,fixtureBytes:fixtureBytes(),outer,validity:receiptValidity(supervision,outer),refusalValidity:receiptValidity(supervision,outer,97),
+    platformSurfaceSHA256:PLATFORM,sessionMapsStartSHA256:MAPS_START,imageConditional:true};
   records.push(row);save(`sample-${seq}.json`,row);
   if(row.fixtureBytes>manifest.maxFixtureDiskBytes)throw new Error('fixture_disk_bound');
   if(state==='stop_unconfirmed')throw new Error('stop_unconfirmed');
@@ -321,10 +347,12 @@ try{
     row.deathOracle={before,after:{...owned.state},brokerExit:row.hookResult,route:row.result?.route,direct:row.result?.direct,receiptValidity:row.validity,finalOuterStopRequired:true,
       expectedDirectSuccess:condition==='control',positiveControlRequired:true,verdict:'requires_paired_raw_review'};save(`sample-${row.seq}.json`,row);
   }
+  const mapsEnd=mapsRecord('end');
   save('summary.json',{at:stamp(),samples:records.length,allResultsRequirePairedOracle:true,scheduledProbeLoopsCompleted:true,observationSatisfied:false,knownOmissions:manifest.knownOmissions,excludedBackends:manifest.excludedBackends,
     unexecutedContractFixtures:['stale-generation refusal','unknown-accounting hold'],
-    overallVerdict:'requires_independent_raw_evidence_review',cost:'not_measured_until_run_receipt'});
-}catch(e){save('incomplete.json',{at:stamp(),reason:e.message,samples:records.length});process.exitCode=98;}
+    overallVerdict:'requires_independent_raw_evidence_review',cost:'not_measured_until_run_receipt',
+    platformSurface:{...A.platformSurface,sessionMapsStartSHA256:MAPS_START,sessionMapsEndSHA256:mapsEnd},imageConditional:A.platformSurface.conditional});
+}catch(e){save('incomplete.json',{at:stamp(),reason:e.message,samples:records.length,platformSurfaceSHA256:PLATFORM,sessionMapsStartSHA256:MAPS_START});process.exitCode=98;}
 finally{
   clearTimeout(watch);clearInterval(diskWatch);
   const fixtureStops=fixtures.map(child=>({pid:child.pid,state:child.exitCode!==null||child.signalCode!==null?'leader_exit_observed':'outer_session_stop_required',code:child.exitCode,signal:child.signalCode}));

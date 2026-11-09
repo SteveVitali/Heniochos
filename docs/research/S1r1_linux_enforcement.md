@@ -303,3 +303,80 @@ T1, T3 and T5 need the rotation ruling, T2 the authentication-standard ruling, T
 **Proposed §Q row (the coordinator decides whether and how to present it; not asked here).** How should provider-preinstalled hosted-runner components be qualified under weekly image rotation? A: record and bind at run time (recommended). A2: A plus the cached Node. B: strict pre-qualification (needs new authority). C: no phase-2 run (the Linux leg moves to X4). It is paired with one authentication standard: S1, S2 or S3 (recommended with A). Resolver: operator. Q22-1's condition remains X4's to satisfy under every option.
 
 The cost envelope is unchanged: USD 0.217384448 modelled, USD 0.25 ceiling and USD 0.9939976585 remaining, with no new charge. The packet and checkpoint are in `docs/planning/work/S1r1/recovery/v7/`. For later eligible disposition, use ONLY `S1r1_artifacts/current-register-proposals-v6.md`; no proposal field changes in v7. All 10 findings and 5 obligations keep their dispositions, statuses and owners. No merge, closure, accepted-owner assignment or REQ follows.
+
+## 8. Current v8 source-review candidate — 2026-11-09T19:13:17Z
+
+**READY_FOR_PHASE2_SOURCE_REVIEW_V8; NOT EXECUTION READY.** This dated addendum supersedes §7's preparation guidance only. Every preceding word and proposal block is preserved byte-exact.
+
+- It applies DECISIONS Q-44 "Addendum 2026-11-09": a hosted-runner platform surface recorded at run time, OpenPGP for the adopted Node, and the Node-only inspection.
+- It performs the one authorized read-only acquisition and inspection on this Mac.
+- It answers the independent v7 review (5 PASS / 2 PARTIAL / 0 FAIL).
+
+**Worker.** A fresh Devin `subagent_general` context on Claude Opus 5.5 XHigh. It recovered the v8 turn after an operator-side interruption, and the coordinator verified its runtime from the launcher record.
+
+**Not done.** Nothing from the archive was executed or extracted to disk. No spike code ran, and nothing was installed or compiled. Both gates stay false and STOP-PAID is unchanged.
+
+**Governing source count.** 29, up from 25: 8 governed files changed and 4 were added. `admission.json`, which is not governed, also changed.
+
+### F6 — The pinned Node archive is a GNU-format tar that the v7 parser would refuse at its first header; v8 narrows the parser to the observed forms and binds `bin/node`
+
+**Claim:** The pinned archive has the following properties:
+- It is a single xz stream with one Block, a CRC64 check and one LZMA2 filter with a 64 MiB dictionary, which the v7 pre-scan accepts.
+- Its tar layer has 6,866 headers, all with GNU magic, including 978 GNU long-name headers and three symbolic links (`bin/npm`, `bin/npx`, `bin/corepack`).
+- Its `bin/node` member is 126,879,696 bytes with SHA256 `e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb`, an ELF64 x86-64 executable needing `libstdc++.so.6`, `libgcc_s.so.1`, `libdl.so.2`, `libpthread.so.0`, `libm.so.6` and `libc.so.6`, up to GLIBC_2.28.
+
+The v7 parser refuses at header 1, because of the GNU magic at `acquire.py:157`.
+
+**Status:** VERIFIED for the archive facts, by in-memory parse. Whether the v8 parser accepts the archive is UNVERIFIED by execution; it was established by reading the code against the manifest.
+**Evidence class:** local-measurement (hash and in-memory parse of public bytes) + inspected-code
+**Evidence:**
+- The authorized GET at 2026-11-09T18:44:53Z returned 32,026,916 bytes with SHA256 `6c172a9a…95e6`, equal to the pin.
+- `S1r1_artifacts/node-inspection-v8.md` §§3–5, from `content-review-v8/node-inspection-v8.json` (SHA256 `f7efb9cf…`), with the per-header manifest SHA256 `4d0d5886…`.
+**Retrieved:** 2026-11-09T18:44:53Z (bytes); inspected 2026-11-09T18:47:23Z–18:47:25Z
+**Counter-evidence:** None for the facts. The decode used this Mac's liblzma, not the runner's 5.4.5.
+**Implication for the spec:** An adopted archive's container format must be read before a parser is called compatible. A parser should accept exactly the observed metadata forms, within bounds, and never materialise links. Here that means GNU headers with a zero extension area, bounded long names and skipped symbolic links.
+**Outline delta:** EXTENDS OL-040 (supply preparation only).
+
+### F7 — Under the ruling, the run records its platform surface and authenticates only the adopted Node, by OpenPGP before extraction
+
+**Claim:** v8 replaces the pre-run provider baseline with run-time recording:
+- The image identity and every declared family are recorded: Python, the compiler and headers, Git, D-Bus, shells, `gpgv`, the loader with its `ldd` closure, the runner worker with its node24 runtime, and the pinned action bundles.
+- The record is re-verified unchanged before the session.
+- Owned-stage maps are taken at fixed points.
+- The digests are carried on every row and in the summary.
+- An unrecordable family is a typed refusal.
+
+Node is authenticated on the runner. An owned `gpgv` check of the pinned clearsigned checksum file against the pinned release keyring must yield VALIDSIG with primary key `5BE8A3F6C8A5C01D106C0AD820B1A390B168D356`, and the archive line must be found in gpgv's verified output.
+
+**Status:** PARTIALLY VERIFIED. The design and source are inspected-code. The keyring and signature metadata are a local parse: the pinned key is a primary key in the keyring, and the left-16 quick checks match. The signature is not verified on this Mac, and nothing ran on a runner.
+**Evidence class:** inspected-code + local-measurement (metadata parse) + derivation
+**Evidence:**
+- `S1r1_artifacts/phase2-source-revision-v8-2026-11-09.md` §2.
+- `content-review-v8/openpgp-metadata-v8.json`.
+- The runner layout from actions/runner v2.338.2 (`d1eb12d4b115c301201de27d667284e1a80f2ab5`): `src/Runner.Worker/ActionManager.cs` line 1193, `src/Runner.Common/HostContext.cs` lines 377–433 and `src/Runner.Worker/Handlers/NodeScriptActionHandler.cs` line 129 (GET 2026-11-09T18:52:37Z–18:52:57Z; SHA256s in the v8 read log).
+- The Node README at `ce7aaf1c`, line 781 (fingerprint).
+**Retrieved:** 2026-11-09T18:52:29Z–18:52:57Z (runner source); the v7 captures for the README and `keys.list`
+**Counter-evidence:**
+- `gpgv` presence, the worker ancestry and the bundle paths are not observed on the image.
+- The trust anchor is GitHub-served, so it corroborates nodejs.org rather than authenticating it independently.
+**Implication for the spec:** A rotating hosted venue can supply evidence only when it is conditional on a run-time-recorded image. Strict authentication applies to what Heniochos adopts. This is scoped to S1r1 by the ruling; X4 needs its own ruling if it differs.
+**Outline delta:** EXTENDS OL-040/OL-121 (evidence-venue method; no thesis support changes).
+
+### What v8 leaves open
+
+**No technical blocker that source preparation can resolve remains.** The residual first-execution risks below would each end in a typed refusal:
+- `gpgv` presence;
+- the runner layout;
+- the `ldd` and `gcc` queries;
+- glibc and libstdc++ for Node;
+- the never-executed harness.
+
+The release items follow: the coordinator's exact C/W construction, the exact-commit review, fresh pricing, budget and sweeps, and the operator's separate run approval. Two `unresolved` entries remain on purpose, so every stage still refuses.
+
+The Node README fingerprint anchor is line 781. The direction's 781–782 includes the next releaser's line, as revision report §4 explains.
+
+**Cost and records.**
+- The cost envelope is unchanged: USD 0.217384448 modelled, USD 0.25 ceiling and USD 0.9939976585 remaining. The downloads were free.
+- The packet and checkpoint are in `docs/planning/work/S1r1/recovery/v8/`.
+- For later eligible disposition, use ONLY `S1r1_artifacts/current-register-proposals-v6.md`; no proposal field changes in v8.
+- All 10 findings and 5 obligations keep their dispositions, statuses and owners. No merge, closure, accepted-owner assignment or REQ follows.

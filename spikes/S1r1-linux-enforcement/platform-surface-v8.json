@@ -1,0 +1,154 @@
+{
+  "schema": "s1r1-platform-surface-v8",
+  "mode": "record-at-run-time",
+  "authority": "DECISIONS Q-44 addendum 2026-11-09: provider-preinstalled hosted-runner components form a declared platform surface for this spike only; the run records the image identity and each selected platform file at run time",
+  "noPreRunClaim": "platform files carry no pre-run age, provenance or expected-digest claim; nothing here is compared with an expected value",
+  "conditional": "every result of this run is conditional on the image identity and platform files recorded in out/platform-surface.json; no claim extends to another image",
+  "postRunComparison": "after the run the coordinator compares the run's own Set up job image line with the recorded ImageOS/ImageVersion and preserves any disagreement",
+  "recordedBy": "prepare.py bootstrap stage (surface.record), re-verified unchanged by the prepare.py full stage (surface.verify_unchanged); owned-stage process maps by acquire.py and run.mjs",
+  "imageIdentity": {
+    "environment": [
+      "S1R1_IMAGE_OS",
+      "S1R1_IMAGE_VERSION"
+    ],
+    "files": [
+      "/etc/os-release"
+    ],
+    "kernel": "os.uname release, version and machine"
+  },
+  "families": {
+    "python": {
+      "executables": [
+        "/usr/bin/python3"
+      ],
+      "stdlibModules": [
+        "copy",
+        "ctypes",
+        "datetime",
+        "fcntl",
+        "hashlib",
+        "importlib.util",
+        "json",
+        "lzma",
+        "pathlib",
+        "platform",
+        "re",
+        "resource",
+        "select",
+        "selectors",
+        "shlex",
+        "shutil",
+        "signal",
+        "socket",
+        "stat",
+        "struct",
+        "subprocess",
+        "tempfile",
+        "time",
+        "urllib.parse",
+        "urllib.request",
+        "zlib"
+      ],
+      "record": "the interpreter, the file and cached bytecode of every loaded module after importing the union of stdlib modules imported by the governed Python files, and every regular file mapped by the recording interpreter (/proc/self/maps); every Python stage and child uses the same /usr/bin/python3 -I -S -B"
+    },
+    "compiler": {
+      "executables": [
+        "/usr/bin/gcc"
+      ],
+      "source": "inputs/relay.c",
+      "flags": [
+        "-std=c11",
+        "-O2",
+        "-Wall",
+        "-Wextra"
+      ],
+      "linkerPrograms": [
+        "as",
+        "ld"
+      ],
+      "libraryFiles": [
+        "libgcc.a",
+        "libgcc_s.so",
+        "libc.so",
+        "libc_nonshared.a"
+      ],
+      "record": "gcc <flags> -### (driver commands, start files and -plugin, not run), gcc -print-prog-name for as/ld resolved on /usr/bin:/bin, gcc -print-file-name for the library files, and every header from gcc <flags> -M inputs/relay.c"
+    },
+    "git": {
+      "executables": [
+        "/usr/bin/git"
+      ],
+      "execPathPrograms": [
+        "git-remote-https"
+      ],
+      "record": "the Git that checkout used in its platform phase, plus its HTTPS helper from git --exec-path"
+    },
+    "dbus": {
+      "executables": [
+        "/usr/bin/dbus-daemon",
+        "/usr/bin/dbus-send"
+      ]
+    },
+    "shells": {
+      "executables": [
+        "/bin/bash",
+        "/bin/sh",
+        "/bin/true",
+        "/usr/bin/env"
+      ]
+    },
+    "gpgv": {
+      "executables": [
+        "/usr/bin/gpgv"
+      ],
+      "record": "the image's gpgv that verifies the pinned Node signed checksum file before extraction"
+    },
+    "loaderAndLibraries": {
+      "files": [
+        "/lib64/ld-linux-x86-64.so.2",
+        "/usr/bin/ldd"
+      ],
+      "record": "the loader, plus the /usr/bin/ldd closure of every recorded ELF executable or shared object (loader trace; the target is not run); owned-stage process maps add what is actually mapped"
+    },
+    "runnerRuntime": {
+      "workerExecutableName": "Runner.Worker",
+      "maxAncestors": 16,
+      "rootRelativeFiles": [
+        "externals/node24/bin/node"
+      ],
+      "record": "the nearest ancestor process whose /proc/<pid>/exe is Runner.Worker, that executable, <root>/externals/node24/bin/node (root = executable's parent's parent; actions/runner v2.338.2 HostContext.cs and NodeScriptActionHandler.cs:129) and every regular file the worker maps"
+    },
+    "actionRuntime": {
+      "workspaceEnvironment": "S1R1_RUNNER_WORKSPACE",
+      "actionsDirectory": "_actions",
+      "bundles": [
+        {
+          "action": "actions/checkout",
+          "ref": "3d3c42e5aac5ba805825da76410c181273ba90b1"
+        },
+        {
+          "action": "actions/upload-artifact",
+          "ref": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+        }
+      ],
+      "record": "every regular file of each pinned bundle at <work>/_actions/<owner>/<repo>/<ref> (actions/runner v2.338.2 ActionManager.cs:1193), symlinks recorded without following, as observed after checkout"
+    }
+  },
+  "processMaps": {
+    "points": [
+      "acquisition:after-imports",
+      "acquisition:after-extraction",
+      "session:start",
+      "session:end"
+    ],
+    "record": "path, resolved path, bytes and SHA256 of every mapped regular file, classified adopted (under vendor/) or platform; /dev, memfd and SysV mappings are listed, not hashed; a deleted regular-file mapping is unrecorded"
+  },
+  "bounds": {
+    "deadlineSeconds": 90,
+    "maxFiles": 6000,
+    "maxFileBytes": 268435456,
+    "maxTotalBytes": 1610612736,
+    "maxBundleEntries": 4096,
+    "maxRecordBytes": 4194304
+  }
+}

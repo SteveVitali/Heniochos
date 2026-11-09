@@ -1,8 +1,8 @@
 {
-  "schema": "s1r1-admission-v7",
+  "schema": "s1r1-admission-v8",
   "authorized": false,
   "branch": "refs/heads/codex/spike-s1r1-linux",
-  "expectedImageVersion": null,
+  "imageIdentity": "record-at-run-time",
   "expectedArchitecture": "x86_64",
   "nodeVersion": "v24.22.1",
   "maxAttempts": 1,
@@ -13,81 +13,93 @@
       "artifact": "node",
       "relativePath": "node/bin/node",
       "version": "24.22.1",
-      "sha256": null,
-      "sha256Status": "UNBOUND: the bin/node member digest is unread; integrity.derive_resolution refuses (selected_node_digest_unbound) until a reviewed candidate binds it"
+      "sha256": "e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb",
+      "sha256Status": "BOUND: bin/node member of the pinned archive read in memory on 2026-11-09 (content-review-v8/node-inspection-v8.json); 126,879,696 bytes",
+      "memberBytes": 126879696,
+      "elf": {
+        "class": "ELFCLASS64",
+        "machine": "EM_X86_64",
+        "type": "ET_EXEC",
+        "interpreter": "/lib64/ld-linux-x86-64.so.2",
+        "needed": [
+          "libdl.so.2",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libpthread.so.0",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "maxGlibcVersionNeeded": "GLIBC_2.28",
+        "evidence": "metadata only; the needed libraries are platform surface recorded at run time (session maps)"
+      }
     },
     "python": {
       "path": "/usr/bin/python3",
-      "version": "UNQUALIFIED_PROVIDER_HOST",
-      "sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
-      "publishedAt": null,
-      "source": "Inventory observed bytes only; authenticated installed-byte provenance remains unresolved",
-      "provenanceReviewed": false,
-      "observedResolvedPath": "/usr/bin/python3.12",
+      "class": "platform-surface",
+      "record": "run time: out/platform-surface.json; no expected digest, age or provenance claim",
+      "inventoryObservedSha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
+      "inventoryObservedResolvedPath": "/usr/bin/python3.12",
       "observationSource": "provider-observed-v5.json"
     },
     "compiler": {
       "path": "/usr/bin/gcc",
-      "version": "UNQUALIFIED_PROVIDER_HOST",
-      "sha256": "1b99826121ae6682a634e5efe09bd3e3df58ce58e0b28f849114ab5b89139c26",
-      "publishedAt": null,
-      "source": "Inventory observed bytes only; authenticated installed-byte provenance remains unresolved",
-      "provenanceReviewed": false,
-      "observedResolvedPath": "/usr/bin/x86_64-linux-gnu-gcc-13",
+      "class": "platform-surface",
+      "record": "run time: out/platform-surface.json; no expected digest, age or provenance claim",
+      "inventoryObservedSha256": "1b99826121ae6682a634e5efe09bd3e3df58ce58e0b28f849114ab5b89139c26",
+      "inventoryObservedResolvedPath": "/usr/bin/x86_64-linux-gnu-gcc-13",
       "observationSource": "provider-observed-v5.json"
     },
     "dbusDaemon": {
       "path": "/usr/bin/dbus-daemon",
-      "version": "UNQUALIFIED_PROVIDER_HOST",
-      "sha256": "8c479f1fcddfd6693c736ce541da0955f6752834bdeeef4b928e27f5e974c247",
-      "publishedAt": null,
-      "source": "Inventory observed bytes only; authenticated installed-byte provenance remains unresolved",
-      "provenanceReviewed": false,
-      "observedResolvedPath": "/usr/bin/dbus-daemon",
+      "class": "platform-surface",
+      "record": "run time: out/platform-surface.json; no expected digest, age or provenance claim",
+      "inventoryObservedSha256": "8c479f1fcddfd6693c736ce541da0955f6752834bdeeef4b928e27f5e974c247",
+      "inventoryObservedResolvedPath": "/usr/bin/dbus-daemon",
       "observationSource": "provider-observed-v5.json"
     },
     "dbusSend": {
       "path": "/usr/bin/dbus-send",
-      "version": "UNQUALIFIED_PROVIDER_HOST",
-      "sha256": "ae37b272dad147c4f47e55db7595bc2892867fe5f86b11349e9ab6caf71e3ffd",
-      "publishedAt": null,
-      "source": "Inventory observed bytes only; authenticated installed-byte provenance remains unresolved",
-      "provenanceReviewed": false,
-      "observedResolvedPath": "/usr/bin/dbus-send",
+      "class": "platform-surface",
+      "record": "run time: out/platform-surface.json; no expected digest, age or provenance claim",
+      "inventoryObservedSha256": "ae37b272dad147c4f47e55db7595bc2892867fe5f86b11349e9ab6caf71e3ffd",
+      "inventoryObservedResolvedPath": "/usr/bin/dbus-send",
       "observationSource": "provider-observed-v5.json"
     },
     "bash": {
       "path": "/bin/bash",
-      "version": "UNQUALIFIED_PROVIDER_HOST",
-      "sha256": "bc5945feb8bd26203ebfafea5ce1878bb2e32cb8fb50ab7ae395cfb1e1aaaef1",
-      "publishedAt": null,
-      "source": "Inventory observed bytes only; authenticated installed-byte provenance remains unresolved",
-      "provenanceReviewed": false,
-      "observedResolvedPath": "/usr/bin/bash",
+      "class": "platform-surface",
+      "record": "run time: out/platform-surface.json; no expected digest, age or provenance claim",
+      "inventoryObservedSha256": "bc5945feb8bd26203ebfafea5ce1878bb2e32cb8fb50ab7ae395cfb1e1aaaef1",
+      "inventoryObservedResolvedPath": "/usr/bin/bash",
       "observationSource": "provider-observed-v5.json"
     },
     "sh": {
       "path": "/bin/sh",
-      "version": "UNQUALIFIED_PROVIDER_HOST",
-      "sha256": "86d31f6fb799e91fa21bad341484564510ca287703a16e9e46c53338776f4f42",
-      "publishedAt": null,
-      "source": "Inventory observed bytes only; authenticated installed-byte provenance remains unresolved",
-      "provenanceReviewed": false,
-      "observedResolvedPath": "/usr/bin/dash",
+      "class": "platform-surface",
+      "record": "run time: out/platform-surface.json; no expected digest, age or provenance claim",
+      "inventoryObservedSha256": "86d31f6fb799e91fa21bad341484564510ca287703a16e9e46c53338776f4f42",
+      "inventoryObservedResolvedPath": "/usr/bin/dash",
       "observationSource": "provider-observed-v5.json"
     },
     "true": {
       "path": "/bin/true",
-      "version": "UNQUALIFIED_PROVIDER_HOST",
-      "sha256": "8a63c98320173f79e263115e10cefc170155e47d1fd4b5a70e4429d2699cae28",
-      "publishedAt": null,
-      "source": "Inventory observed bytes only; authenticated installed-byte provenance remains unresolved",
-      "provenanceReviewed": false,
-      "observedResolvedPath": "/usr/bin/true",
+      "class": "platform-surface",
+      "record": "run time: out/platform-surface.json; no expected digest, age or provenance claim",
+      "inventoryObservedSha256": "8a63c98320173f79e263115e10cefc170155e47d1fd4b5a70e4429d2699cae28",
+      "inventoryObservedResolvedPath": "/usr/bin/true",
       "observationSource": "provider-observed-v5.json"
+    },
+    "gpgv": {
+      "path": "/usr/bin/gpgv",
+      "class": "platform-surface",
+      "record": "run time: out/platform-surface.json; no expected digest, age or provenance claim",
+      "inventoryObservedSha256": null,
+      "inventoryObservedResolvedPath": null,
+      "observationSource": "not observed by the inventory; noble apt Depends gpgv (official metadata, v6/v7 captures); absence is the typed refusal gpgv_unavailable"
     }
   },
-  "libraries": [
+  "historicalInventoryLibraries": [
     {
       "name": "libapparmor.so.1",
       "path": "/lib/x86_64-linux-gnu/libapparmor.so.1",
@@ -348,13 +360,15 @@
   ],
   "sourceHashes": {
     ".gitignore": "585bddb71cda4af34d5b3d55d998c75eb4a87df11da89db90f3ba4060e6828a3",
-    "README.md": "2a229a8ec54e3976523c6ee815d2e73148d1916d4b5a13a6fdfc1ad4bd2783cd",
-    "acquire.py": "2901c4005c9504d1012c0833d4e9556c0d21f4819edc735a22543bc302213f4d",
+    "README.md": "16525e276c502ee9a86f54a38f849679d90f8653398deb8dd60d661f726c5c93",
+    "acquire.py": "c1a19eb9a9c233c26b5218943e735590423237347eeb71fe67d760a1f74f7c2a",
     "finalize.py": "40220817bf1a348d4865e2778cbf93908ae4df1ff9468f14dc3786c9a7b805d2",
     "inputs/broker-contracts.json": "06574e9dddd4565f67700c4d1e07e7c1e72a2e63e55818dd993d9260158cd4cb",
     "inputs/broker.mjs": "3808848ade6abc1d8db408be02d0a47641ae32f84ed5be32f592b81267c906c0",
     "inputs/canary.py": "5df175c2d2ee9aef8c18759669f0ed47e0eb5651299854a30f03fed5becf07fc",
     "inputs/landlock.py": "46bb0caa8ee03391cb79e980c554d71ddfc4b50d2dbe0866932322443a05931f",
+    "inputs/node-release-keys-481637f8.kbx": "140f2ad5260fd62773b6243ce8e1d3009645d558f121b8262c55e383dc285932",
+    "inputs/node-v24.22.1-SHASUMS256.txt.asc": "458c81e98060760ddadc152cd6d2a06e1d5b8cc8018863758e9f64fe72abc809",
     "inputs/oracle-fixtures-v3.json": "52cb3a7cf5d4a2844ea9d771ad68cadcdd39a213a2e181a7ecf512b9dd453ae2",
     "inputs/oracle-fixtures-v4.json": "18a2fcc192a5cdfcd2a61dde5303cde919c682664c88ce8c278311fbd65264ae",
     "inputs/oracles.mjs": "fe7f1b2eee04238aaaabea52580eb35ca861c80fa3b2bfe7b43cbcb65bc5d9fd",
@@ -362,29 +376,22 @@
     "inputs/srt-worker.mjs": "2552605794bf59332cfe4260a241d594267b186f8da0679f87dad99f93e3a996",
     "inputs/supervise.py": "0f5e66fbcda728187e11f82251248072e211e0d4d7a3f5ebdddba73339fa590c",
     "inputs/workload.mjs": "9f7bd3a1b66206e45ca96dc0f8156abb574303bda1530db0e66c19e7933f0402",
-    "integrity.py": "3cb8399a1295ed396fcd43f2c6f40cf5aa31744c9750a61a3297c21fac13bd91",
+    "integrity.py": "233ba2308d9c4c5a6df656d4489cf279e1a8e219cecd7db5e3564c15d724d1dd",
     "inventory.py": "88ddefda30802eb7c6c736d9f6213300be9c011b90dd097ca3bd7cf91f69dae3",
-    "manifest.json": "55abd02c9cb2ef1b62638a56b3df327fa7cbf60ea433adebe850f82f5708e43a",
+    "manifest.json": "5a25140cf40ce08ad7dd57c1e3f98970daaefa00800eb89c0ed9dd5055e0b6ff",
     "package.json": "8fc692b382474373f6eb10857f2aa713da69118352b92086b348758fb9367a0d",
-    "prepare.py": "bbd7771c49483cd4961d74d3ab9812ebe75b031f9c5d907ed022ce34bec832db",
+    "platform-surface-v8.json": "e4220214344e55a536bc804a5427f3f14293b728db379c25733dda2370cb6318",
+    "prepare.py": "57796446f065804f98864bb4a66927771404110493ae6a8d63f4e4203e08487b",
     "provider-baseline-v6.json": "2872e76479a28e5c9cd4a507be0ec13eb0b3cd7c8ceb0bae2e1c70c89089a38a",
     "provider-observed-v5.json": "cd75dd27709d9bdb3421893fc5ad24b8e7bd339b7a534534fc86ff682c004208",
-    "run.mjs": "310784e14db400620dbc3c4655c159224c4a6246c2e1633f753a42618ee03b62",
-    "session.py": "24e3c078a0d7a4f66d3457f6a7637d2373f58e88ab735ee2ee7fcfca2452f87f",
-    "supply.json": "820eab7c06916da8d2b597ac9186b23313fb87b6225841458999b44be5bf0294"
+    "run.mjs": "b3479b377bdda7d27feb364240fbe18ade3d5101c3f850f9bdf2cd8bee0bbaad",
+    "session.py": "22000e145a256326c773798010e87ef1f0880d78345c976b4efc1dfdaca71c35",
+    "supply.json": "4dee32b16d69badfacd228e33da084d4eb91f98ee1edfa6252d75cb3dc1263bf",
+    "surface.py": "aa7fa47eee1f15040fd16cca766ce37eb56f71963c4c6fad93132717886abf0e"
   },
   "unresolved": [
     "coordinator independent final source review and operator exact-workflow push approval",
-    "provider setup image vs captured ImageVersion conflict unresolved",
-    "authenticated installed-byte correspondence and exact provider path/library/header/stdlib/module closure",
-    "selected Node archive format compatibility and native executable/library correspondence unread; no archive acquisition authorized",
-    "full action bundle and provider Node24 patch/runtime qualification",
-    "exact source C and workflow W identities pending coordinator commits",
-    "Ubuntu InRelease signature verification and independently authenticated signing-key trust anchor not established",
-    "PCRE2 observed 10.42-4ubuntu2.1 security applicability unresolved; security successor 10.42-4ubuntu2.2 below seven-day floor; no exception or upgrade approved",
-    "future baseline exact environment/component evidence and archive/member correspondence remain unqualified; digest mechanism does not waive authority",
-    "xz stream/block filter flags (dictionary size) of the real Node archive unobserved; v7 acquisition refuses any dictionary above 64 MiB or any filter chain other than one LZMA2 before decoding",
-    "hosted image rotates weekly (ubuntu24/20261101.360 replaced 20261026.354; cached Node 24.22.1 became 24.22.2); no pre-run receipt can describe the image that will run; operator ruling on platform-surface qualification pending"
+    "exact source C and workflow W identities pending coordinator commits"
   ],
   "commitBinding": "workflow-only commit W checks out reviewed exact source commit C; both recorded",
   "profile": "landlock-only-v6",
@@ -415,7 +422,62 @@
     }
   ],
   "providerBaseline": {
-    "file": "provider-baseline-v6.json",
-    "qualified": false
+    "mode": "record-at-run-time",
+    "declaration": "platform-surface-v8.json",
+    "record": "out/platform-surface.json"
+  },
+  "historicalInventoryLibrariesNote": "v7 inventory-observed values kept as history only; v8 reads no per-library expectation. Libraries are platform surface recorded at run time (ldd closure and process maps).",
+  "resolvedInV8": [
+    {
+      "entry": "provider setup image vs captured ImageVersion conflict unresolved",
+      "basis": "ruling: image identity recorded at run time; the historical setup/env conflict is preserved in observedImageConflict and compared post-run by the coordinator"
+    },
+    {
+      "entry": "authenticated installed-byte correspondence and exact provider path/library/header/stdlib/module closure",
+      "basis": "ruling: provider-preinstalled closure is a declared platform surface recorded at run time; no installed-byte correspondence is claimed"
+    },
+    {
+      "entry": "selected Node archive format compatibility and native executable/library correspondence unread; no archive acquisition authorized",
+      "basis": "inspection: archive format read (GNU headers, GNU long names, three skipped symlinks), parser narrowed accordingly, bin/node digest bound, ELF metadata recorded"
+    },
+    {
+      "entry": "full action bundle and provider Node24 patch/runtime qualification",
+      "basis": "ruling and coordinator disposition: T5 action bundle and runner runtime become recorded platform surface"
+    },
+    {
+      "entry": "Ubuntu InRelease signature verification and independently authenticated signing-key trust anchor not established",
+      "basis": "ruling: no Ubuntu package is adopted, so Ubuntu authentication is moot; Node is authenticated by OpenPGP at run time (nodeAuthentication)"
+    },
+    {
+      "entry": "PCRE2 observed 10.42-4ubuntu2.1 security applicability unresolved; security successor 10.42-4ubuntu2.2 below seven-day floor; no exception or upgrade approved",
+      "basis": "coordinator disposition: T6 is a disclosed platform-surface advisory with scoped applicability (platformDispositions); no adoption, upgrade, Q-47 exception or safety claim"
+    },
+    {
+      "entry": "future baseline exact environment/component evidence and archive/member correspondence remain unqualified; digest mechanism does not waive authority",
+      "basis": "ruling and inspection: the pre-run baseline is replaced by run-time recording; the bin/node member digest is bound; integrity still grants no authority"
+    },
+    {
+      "entry": "xz stream/block filter flags (dictionary size) of the real Node archive unobserved; v7 acquisition refuses any dictionary above 64 MiB or any filter chain other than one LZMA2 before decoding",
+      "basis": "inspection: one stream, one Block, one LZMA2 filter, 64 MiB dictionary; accepted by the v7 pre-scan"
+    },
+    {
+      "entry": "hosted image rotates weekly (ubuntu24/20261101.360 replaced 20261026.354; cached Node 24.22.1 became 24.22.2); no pre-run receipt can describe the image that will run; operator ruling on platform-surface qualification pending",
+      "basis": "ruling: record and bind at run time; results conditional on the recorded image"
+    }
+  ],
+  "unresolvedNote": "The two remaining entries are release items, not technical blockers; while any entry remains, prepare.py, acquire.py, session.py and run.mjs keep refusing (fail closed).",
+  "nodeAuthentication": {
+    "standard": "OpenPGP (DECISIONS Q-44 addendum 2026-11-09)",
+    "T2": "Node is authenticated by OpenPGP on the runner; the Ubuntu side is moot because no Ubuntu package is adopted",
+    "verifier": "image /usr/bin/gpgv, recorded as platform surface; missing is the typed refusal gpgv_unavailable",
+    "signedFile": "inputs/node-v24.22.1-SHASUMS256.txt.asc",
+    "keyring": "inputs/node-release-keys-481637f8.kbx",
+    "primaryFingerprint": "5BE8A3F6C8A5C01D106C0AD820B1A390B168D356",
+    "when": "owned acquisition stage, before any download or extraction (acquire.openpgp_verify)",
+    "preRunEvidence": "none verified on the Mac (no verifier, none installed); keyring and signature metadata parsed and left-16 quick checks matched (content-review-v8/openpgp-metadata-v8.json)"
+  },
+  "platformDispositions": {
+    "T5": "recorded platform surface: the checkout and upload-artifact bundles at their pinned SHAs and the runner worker with its node24 runtime are recorded at run time (coordinator disposition under the Q-44 addendum 2026-11-09)",
+    "T6": "disclosed platform-surface advisory: PCRE2 10.42-4ubuntu2.1 on the image; scoped applicability recorded (only dbus-daemon links it, behind a disabled SELinux path; checkout passes Git no grep pattern; PARTIALLY VERIFIED); no adoption, no upgrade, no Q-47 exception and no safety claim (coordinator disposition)"
   }
 }

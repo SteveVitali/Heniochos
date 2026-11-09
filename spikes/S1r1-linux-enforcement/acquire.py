@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """FUTURE RUNNER ONLY: exact private acquisition; no installers or maintainer scripts."""
-import ctypes,datetime,hashlib,importlib.util,json,os,pathlib,resource,subprocess,sys,lzma,zlib,time,urllib.request,urllib.parse
+import ctypes,datetime,hashlib,importlib.util,json,os,pathlib,resource,stat,subprocess,sys,lzma,zlib,time,urllib.request,urllib.parse
 ROOT=pathlib.Path(__file__).resolve().parent
 OUT=ROOT/'out'
+GNU_MAGIC=b'ustar  \0'
 class Refusal(RuntimeError):pass
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):raise Refusal('redirect_not_reviewed')
@@ -16,6 +17,54 @@ def load_owner():
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
     if ctypes.CDLL(None,use_errno=True).prctl(36,1,0,0,0):raise Refusal('acquisition_subreaper_unavailable')
     return module
+def load_module(name,file):
+    spec=importlib.util.spec_from_file_location(name,ROOT/file);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
+def read_bounded(path,limit):
+    fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK|os.O_CLOEXEC)
+    with os.fdopen(fd,'rb') as f:
+        if not stat.S_ISREG(os.fstat(f.fileno()).st_mode):raise Refusal('openpgp_output_not_regular')
+        data=f.read(limit+1)
+    if len(data)>limit:raise Refusal('openpgp_output_bound')
+    return data
+def openpgp_verify(transaction,admission,supply,owner,integrity):
+    """V8: owned gpgv check of the pinned clearsigned SHASUMS256.txt.asc against the keyring pinned in source, before any download or extraction.
+    The archive line is matched in gpgv's verified --output, never in the raw signed text. Missing gpgv or any invalid signature refuses."""
+    spec=supply['openpgp'];item=supply['artifacts'][0];vendor=transaction.vendor;limit=spec['maxOutputBytes']
+    keyring=integrity.exact_path(ROOT/spec['keyring'],'openpgp_keyring_path');signed=integrity.exact_path(ROOT/spec['signedFile'],'openpgp_signed_path')
+    if integrity.file_digest(keyring)!=spec['keyringSha256'] or integrity.file_digest(signed)!=spec['signedFileSha256']:raise Refusal('openpgp_input_digest')
+    gpgv=admission['executables']['gpgv']['path']
+    try:info=os.stat(gpgv)
+    except OSError as error:raise Refusal('gpgv_unavailable') from error
+    if not stat.S_ISREG(info.st_mode) or not os.access(gpgv,os.X_OK):raise Refusal('gpgv_unavailable')
+    home=vendor/'gnupg-home';home.mkdir(mode=0o700);output=vendor/'openpgp-verified.txt';status_file=vendor/'gpgv-status.txt';stderr_file=vendor/'gpgv-stderr.txt'
+    # env -i equivalent: only these four variables reach gpgv; every file it writes is bounded by RLIMIT_FSIZE.
+    env={'PATH':'/usr/bin:/bin','HOME':str(home),'LANG':'C','LC_ALL':'C'}
+    def limits():
+        resource.setrlimit(resource.RLIMIT_FSIZE,(limit,limit));resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+    row={'command':'gpgv','state':'started','argv':['gpgv','--homedir','<vendor>/gnupg-home','--status-fd','1','--keyring',spec['keyring'],'--output','<vendor>/openpgp-verified.txt',spec['signedFile']],'maxBytes':limit};transaction.processes.append(row)
+    try:
+        with open(status_file,'xb') as status_out,open(stderr_file,'xb') as stderr_out:
+            child=subprocess.Popen([gpgv,'--homedir',str(home),'--status-fd','1','--keyring',str(keyring),'--output',str(output),str(signed)],env=env,stdin=subprocess.DEVNULL,stdout=status_out,stderr=stderr_out,start_new_session=True,preexec_fn=limits)
+            try:row['rc']=child.wait(timeout=min(spec['timeoutSeconds'],max(.1,180-(time.monotonic()-transaction.started))));row['state']='leader_exit_observed'
+            except subprocess.TimeoutExpired:row['state']='timeout'
+    finally:
+        row['stop']=owner.stop_owned();save('acquisition-processes.json',transaction.processes)
+    if not row['stop']['confirmed']:raise Refusal('acquisition_stop_unconfirmed')
+    status=read_bounded(status_file,limit).decode('utf-8','replace');stderr=read_bounded(stderr_file,limit).decode('utf-8','replace')
+    lines=[line.split() for line in status.splitlines() if line.startswith('[GNUPG:] ')];keywords=[line[1] for line in lines if len(line)>1]
+    valid=[line for line in lines if len(line)>1 and line[1]=='VALIDSIG']
+    record={'status':status,'stderr':stderr[:8192],'rc':row.get('rc'),'state':row['state'],'keywords':keywords}
+    bad={'BADSIG','ERRSIG','EXPSIG','EXPKEYSIG','REVKEYSIG','NO_PUBKEY','NODATA','BADARMOR','FAILURE'}.intersection(keywords)
+    # VALIDSIG <fpr> <date> <timestamp> <expire> <version> <reserved> <pubkey-algo> <hash-algo> <class> <primary-key-fpr>
+    if row['state']!='leader_exit_observed' or row.get('rc')!=0 or bad or len(valid)!=1 or keywords.count('GOODSIG')!=1 or len(valid[0])<12 or valid[0][11]!=spec['primaryFingerprint']:
+        save('acquisition-openpgp.json',{**record,'verified':False});raise Refusal('openpgp_signature_not_valid_for_pinned_primary_key')
+    text=read_bounded(output,limit).decode('utf-8','strict');name=urllib.parse.urlparse(item['url']).path.rsplit('/',1)[1]
+    named=[line.rstrip('\r') for line in text.split('\n') if line.rstrip('\r').endswith('  '+name)]
+    if named!=[item['digest']+'  '+name]:
+        save('acquisition-openpgp.json',{**record,'verified':False,'namedLines':named});raise Refusal('openpgp_archive_line_mismatch')
+    result={'verified':True,'validsigPrimaryFingerprint':valid[0][11],'validsigSigningFingerprint':valid[0][2],'signatureTimestamp':valid[0][4],'pubkeyAlgorithm':valid[0][8],'hashAlgorithm':valid[0][9],'signatureClass':valid[0][10],
+      'signedArchiveDigest':item['digest'],'signedFileSha256':spec['signedFileSha256'],'keyringSha256':spec['keyringSha256'],'verifiedOutputSha256':hashlib.sha256(text.encode()).hexdigest(),'verifier':'image gpgv recorded as platform surface (platform-surface.json gpgv family)'}
+    save('acquisition-openpgp.json',{**record,**result});return result
 XZ_MAGIC=b'\xfd7zXZ\x00';XZ_CHECK_BYTES={0:0,1:4,4:8,10:32}
 def xz_integer(buf,i,end):
     # xz-file-format 1.2: at most nine bytes, minimal encoding, never past the field end.
@@ -133,15 +182,17 @@ def field_text(field):
 class Transaction:
     def __init__(self,supply,vendor):
         self.supply=supply;self.vendor=vendor;self.expanded=0;self.staged=0;self.members=0;self.decompressed=0;self.declared=0;self.started=time.monotonic();self.processes=[];self.xz=[]
+        self.links=[];self.skipped_links=0;self.long_names=0
     def deadline(self):
         if time.monotonic()-self.started>180:raise Refusal('acquisition_deadline')
     def unpack(self,archive_path,compression,dest,prefix='',selected=None):
-        files={};seen=set();stream=RawTarStream(archive_path,compression,self)
+        files={};seen=set();stream=RawTarStream(archive_path,compression,self);long_name=None
         try:
             while True:
                 # Header is exactly512bytes. Unsupported metadata refuses before payload is read.
                 header=stream.read(512)
                 if header==bytes(512):
+                    if long_name is not None:raise Refusal('tar_gnu_longname_dangling')
                     if stream.read(512)!=bytes(512):raise Refusal('tar_end_marker')
                     while True:
                         tail=stream.read(512,eof_ok=True)
@@ -153,12 +204,36 @@ class Transaction:
                 expected=octal(header[148:156])
                 if sum(header[:148])+8*32+sum(header[156:])!=expected:raise Refusal('tar_header_checksum')
                 kind=header[156:157]
-                if kind not in (b'0',b'\0',b'5'):raise Refusal('tar_extended_link_sparse_or_special_not_reviewed')
-                if header[257:263]!=b'ustar\0' or header[263:265]!=b'00':raise Refusal('tar_format_not_reviewed')
-                name=field_text(header[:100]);base=field_text(header[345:500])
-                if base:name=base+'/'+name
+                # V8: the inspected Node archive uses GNU headers, GNU long names ('L') and three symbolic links ('2').
+                # Exactly those are added: hard links, PAX, GNU long links, sparse and special entries still refuse.
+                if kind not in (b'0',b'\0',b'5',b'2',b'L'):raise Refusal('tar_extended_link_sparse_or_special_not_reviewed')
+                gnu=header[257:265]==GNU_MAGIC
+                if not gnu and (header[257:263]!=b'ustar\0' or header[263:265]!=b'00'):raise Refusal('tar_format_not_reviewed')
+                # A GNU header must leave its atime/ctime/offset/longnames/sparse/realsize area (bytes 345-499) all zero.
+                if gnu and any(header[345:500]):raise Refusal('tar_gnu_extension_not_reviewed')
                 size=octal(header[124:136]);mode=octal(header[100:108])
+                if kind==b'L':
+                    # One bounded, NUL-terminated GNU long name applies to the next real entry only; it is never written anywhere.
+                    if not gnu or long_name is not None or header[:100].rstrip(b'\0')!=b'././@LongLink':raise Refusal('tar_gnu_longname_not_reviewed')
+                    if not 1<size<=self.supply['maxGnuLongNameBytes']:raise Refusal('tar_gnu_longname_bound')
+                    if size>self.supply['maxDecompressedBytes']-self.declared:raise Refusal('declared_payload_bound')
+                    self.declared+=size;payload=stream.read(size);padding=(-size)%512
+                    if padding and stream.read(padding)!=bytes(padding):raise Refusal('tar_padding_not_zero')
+                    if not payload.endswith(b'\0'):raise Refusal('tar_gnu_longname_not_terminated')
+                    long_name=field_text(payload);self.long_names+=1
+                    if not long_name:raise Refusal('tar_gnu_longname_empty')
+                    continue
+                name=field_text(header[:100]);base='' if gnu else field_text(header[345:500])
+                if base:name=base+'/'+name
+                if long_name is not None:
+                    # GNU tar stores the first 100 bytes of the long name in the following header's name field.
+                    if long_name.encode()[:100]!=header[:100].rstrip(b'\0'):raise Refusal('tar_gnu_longname_mismatch')
+                    name=long_name;long_name=None
                 if kind==b'5' and size:raise Refusal('tar_directory_payload')
+                target=None
+                if kind==b'2':
+                    target=field_text(header[157:257])
+                    if size or not target:raise Refusal('tar_link_entry_not_reviewed')
                 if size>self.supply['maxDecompressedBytes']-self.declared:raise Refusal('declared_payload_bound')
                 self.declared+=size
                 while name.startswith('./'):name=name[2:]
@@ -172,6 +247,13 @@ class Transaction:
                     elif not name.startswith(prefix):raise Refusal('archive_prefix')
                     else:relative=name[len(prefix):]
                 chosen=bool(relative and relative!='.' and (selected is None or relative in selected))
+                if kind==b'2':
+                    # V8: a link is never materialised and can never be selected; non-selected links are skipped and recorded.
+                    if chosen:raise Refusal('archive_link_not_selectable')
+                    self.skipped_links+=1
+                    if len(self.links)<self.supply['maxSkippedLinkRecords']:self.links.append({'path':name,'target':target})
+                    continue
+                if chosen and selected is not None and kind==b'5':raise Refusal('selected_member_not_regular')
                 path=dest.joinpath(*pathlib.PurePosixPath(relative).parts)
                 if chosen and self.vendor.resolve() not in path.resolve().parents:raise Refusal('archive_destination')
                 output=None;digest=hashlib.sha256()
@@ -227,7 +309,16 @@ def main():
     owner=load_owner();vendor=ROOT/'vendor';vendor.mkdir(mode=0o700,exist_ok=False)
     downloads=vendor/'archives';downloads.mkdir();records=[];total=0;transaction=Transaction(supply,vendor)
     opener=urllib.request.build_opener(NoRedirect())
+    # V8: fixed-point maps of this owned stage process (platform surface, recorded at run time; Q-44 addendum 2026-11-09).
+    surface=load_module('s1r1_surface','surface.py')
+    bounds=json.loads(integrity.bounded_json(integrity.exact_path(ROOT/'platform-surface-v8.json','platform_declaration_path')))['bounds'];points=[]
+    def snapshot(point):
+        try:points.append(surface.maps_record(point,vendor,bounds))
+        except (surface.Unrecorded,OSError,ValueError) as error:raise Refusal('platform_maps_unrecorded:'+point) from error
     try:
+        snapshot('acquisition:after-imports')
+        # V8: OpenPGP verification of the pinned signed checksum file happens before any download or extraction.
+        openpgp=openpgp_verify(transaction,admission,supply,owner,integrity)
         for index,item in enumerate(supply['artifacts']):
             transaction.deadline()
             published=datetime.datetime.fromisoformat(item['publishedAt'].replace('Z','+00:00'))
@@ -267,12 +358,16 @@ def main():
                     control_bytes+=size;control_text.append({'path':relative,'sha256':value,'contents':file.read_text(errors='replace')})
                 save('acquisition-control-'+item['id']+'.json',control_text)
             else:raise Refusal('archive_kind')
-            records.append({'id':item['id'],'version':item['version'],'at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'bytes':count,'digest':digest.hexdigest(),'archive':str(target),'files':files,'controlFiles':control_files})
+            records.append({'id':item['id'],'version':item['version'],'at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'bytes':count,'digest':digest.hexdigest(),'archive':str(target),'files':files,'controlFiles':control_files,'openpgp':openpgp if item['id']=='node' else None})
             save('acquisition.json',records)
+        snapshot('acquisition:after-extraction')
     finally:
-        save('acquisition-bounds.json',{'downloadBytes':total,'reservedExtractedBytes':transaction.expanded,'cumulativeDebTarBytes':transaction.staged,'decompressedBytesIncludingSkippedHeadersAndPadding':transaction.decompressed,'declaredPayloadBytesIncludingSkipped':transaction.declared,'archiveMembers':transaction.members,'completeArtifacts':len(records),'plannedArtifacts':len(supply['artifacts']),'noMaintainerScriptsExecuted':True,'xzDeclaredLayouts':transaction.xz})
+        save('acquisition-maps.json',{'schema':'s1r1-process-maps-v8','stage':'acquisition','points':points,'conditional':'platform files are recorded, not qualified; results are conditional on the recorded image'})
+        save('acquisition-bounds.json',{'downloadBytes':total,'reservedExtractedBytes':transaction.expanded,'cumulativeDebTarBytes':transaction.staged,'decompressedBytesIncludingSkippedHeadersAndPadding':transaction.decompressed,'declaredPayloadBytesIncludingSkipped':transaction.declared,'archiveMembers':transaction.members,'completeArtifacts':len(records),'plannedArtifacts':len(supply['artifacts']),'noMaintainerScriptsExecuted':True,'xzDeclaredLayouts':transaction.xz,
+          'gnuLongNameEntries':transaction.long_names,'skippedLinkCount':transaction.skipped_links,'skippedLinkEntries':transaction.links,'linksMaterialised':0})
 if __name__=='__main__':
     # V7: malformed declarations or receipts (TypeError/AttributeError/IndexError) are typed refusals, never exit 1.
+    # V8: RuntimeError already covers RecursionError, Refusal and an unrecorded platform snapshot.
     try:main()
     except (OSError,ValueError,KeyError,TypeError,AttributeError,IndexError,RuntimeError,lzma.LZMAError,zlib.error,subprocess.SubprocessError) as error:
         row={'type':'prerequisite_refusal','reason':str(error) if isinstance(error,Refusal) else type(error).__name__}
