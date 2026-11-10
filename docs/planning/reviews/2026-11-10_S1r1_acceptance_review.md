@@ -146,3 +146,13 @@ S1r1 is acceptable as research. The unmeasured Landlock filesystem/TCP denials a
 - the image rotates weekly, so any result binds to a new image.
 
 If a third run goes ahead, it should first run a Node no-op under the exact policy, which is REQ-SEC-900's own lesson. Other start-up reads, under `/proc` or `/etc`, could still fail even with the OpenSSL fix.
+
+## Coordinator acceptance (2026-11-10T06:13:39Z)
+
+- **Operator ruling.** The operator selected "Close now, gap to X4" (DECISIONS Q-44, 2026-11-10 addendum; transcript receipt 06:12:20Z). No third run is prepared.
+- **Accepted.** S1r1 is accepted on the reviewed target above, with recorded qualifications and no repair unit. The frozen note is not edited.
+- **Qualifications.** These are recorded as the coordinator finding FND-S1r1-007, which lands on O1 and X4:
+  - errata 1–6 above. The final confidence is high for the outcomes recorded on image ubuntu24 20261101.360.1, and none for Landlock filesystem and TCP denial;
+  - the coordinator's confirmation of the process-inspection reading as worded: 30 restricted under a finalization-defined, different-operation counterpart, and 0 scored on the strict reading. There is no scored-denial claim, and the first evaluator's `scoredDenials` labels are superseded by that wording.
+- **Merge.** Exactly once, with `merge.mjs --apply`, after csvcheck (exit 0) and landcheck (0 rows). It added 9 sources, 17 findings (11 superseding, 6 new) and 7 obligations (6 superseding, 1 new). None is satisfied, and the two re-routed obligations are owned by X4.
+- **Spend and safety.** Three runner rows total USD 0.0181516804 at list price, cash 0. STOP-PAID is exact, and the consumed spike branches are unchanged.

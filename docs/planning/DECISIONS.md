@@ -534,6 +534,22 @@ Pending (proposed by P8, open question 2; added 2026-10-21T15:51:35Z). CONVENTIO
 
   Unit finalization, peer, freeze, a fresh acceptance review and an exact-once register merge then precede closing S1r1.
 
+**Addendum 2026-11-10 — close S1r1 on the current evidence** (one interactive question in the Claude Code session; transcript receipt 2026-11-10T06:12:20Z; recorded_at 2026-11-10T06:13:39Z).
+- **Context.**
+  - The second run (42716521294) is valid. The finalization is frozen (checkpoint a2157fe4…).
+  - A fresh, read-only, verified acceptance review returned 6 PASS / 2 PARTIAL / 0 FAIL, accept YES (docs/planning/reviews/2026-11-10_S1r1_acceptance_review.md).
+  - The core Landlock filesystem and TCP denial cells were not scorable. Every Landlock cell running Node exited before its operation, because Node could not read /etc/ssl/openssl.cnf under the launcher's grants.
+  - The reviewer's view was that a corrected third run would add measured cells but would not change X4's duties.
+- **Question as presented (abridged).** "S1r1 (the Linux runner leg) is frozen, and a fresh acceptance review says accept (6 PASS / 2 PARTIAL / 0 FAIL). But its headline cells went unmeasured … So 0 of 155 filesystem/TCP denial cells could be scored. What it did measure on the recorded image … Close S1r1 now, or prepare a corrected third run first?" The two options were "Close now, gap to X4" (recommended) and "Prepare a corrected third run" on a new branch, through the same review, exact-commit and approval path, with a USD 0.25 ceiling.
+- **Selected option.** *"Close now, gap to X4 (Recommended)"*: "I merge the proposals once and close S1r1. X4 gets the unmeasured Landlock cells (OBS-S1r1-001) and the Q22-1 condition; it must plan a Linux live leg or a Linux helper ADR. Why: the launcher was the image's Python, not a Heniochos helper, and the image rotates weekly. So even a clean third run can't meet Q22-1 or stand as C0 live evidence. The reviewer agrees it wouldn't change X4's duties. X4 starts next."
+- **Interpretation.**
+  - S1r1 closes on the evidence as it stands, after the exact-once register merge. No third run is prepared or approved, no branch is created, and STOP-PAID stays in place. The three consumed spike branches are never pushed or re-created.
+  - X4 owns the unmeasured Landlock filesystem, TCP, socket and D-Bus cells for a Node workload (OBS-S1r1-001). That includes the lessons that a Node runtime's start-up reads must be granted and that the D-Bus control needs a destination.
+  - X4 also owns the Q22-1 condition: "Linux enforcement from Node must be shown by X4's runner evidence, or A adds a Linux helper ADR". X4 either plans a Linux live leg or records a Linux helper ADR. Any runner execution X4 proposes needs its own scope and operator approval under Q-44.
+  - The 2026-11-09 platform-surface ruling stays scoped to S1r1's runs. A later hosted-runner measurement may cite it, but needs its own ruling if it differs.
+  - Windows is unchanged and stays an observation obligation.
+- **Consequences.** The proposals are merged once, and the reviewer's errata are recorded as the coordinator qualification FND-S1r1-007. S1r1 is closed, X4 loses its S1r1 wait, and X4 becomes ready.
+
 ## Q-45 — Positioning corrections to the landscape from P12
 
 **Ruling** (received between 2026-10-21T22:04:22Z and 2026-10-21T22:09:35Z, in two prompts, with no clock read at receipt; recorded_at 2026-10-21T22:09:35Z).
