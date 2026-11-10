@@ -15,7 +15,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        O1
 lastCompleted:   X4
-blockedOn:       (nothing) — the tier-ladder operator questions are decided (Q-56, Q-57, Q-58, Q-50 addendum); O1 is ready for dispatch
+blockedOn:       (nothing) — O1 synthesis dispatched; O2 waits on O1
 pauseRequested:  false
 returnPass:      (none)
 brief:           docs/brief.md
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-10T14:32:46Z
+updatedAt:       2026-11-10T14:40:03Z
 ```
 
 Wave 0 is closed. Wave 1 is closed (the Linux completion unit closed 2026-11-10 on its current evidence). Wave 2 is closed and G1 is decided. Wave 3 design is closed under the recorded qualifications. Wave 4 convergence continues toward the architecture gate. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 is decided (G2, 2026-11-03); Q-23 remains pending at ratification.
@@ -226,7 +226,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 
 | id | item | owner | status | evidence |
 |---|---|---|---|---|
-| O1 | Synthesize the canonical spec draft | S | open | |
+| O1 | Synthesize the canonical spec draft | S | in-progress | |
 | O2 | Independent fresh-context reviews | S | open | |
 | O3 | Revise and disposition every finding | S | open | |
 | O4 | Readiness audit | S | open | |
@@ -823,3 +823,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-10T10:48:35Z — accepted **X4** qualified by the accepted readout repair X4r1 (docs/design/X4_tier_ladder_live_core.md; REQ-ARCH-1200–1212, remainder of 1200–1299 unused). Contract met under qualification: 2,304 proposed requirements placed one tier and round each in an acyclic part DAG; a round-1 definition with 13 live legs and spend at list price outside the research cap; a per-requirement live-path record with both acceptance items honestly partial (round 1 is one decompose-spec round but not small, so T10 is weakened; 650 C0 rows have a composed live path and the rest are not counted as live); the Linux condition met by a helper ADR plus a planned Linux leg; every routed row dispositioned. The initial independent verdict 2 PASS / 5 PARTIAL / 1 FAIL is retained, and the repair review accepted the parent as qualified. Merged first, exactly once after csvcheck 0 and landcheck 0: sources +5, findings +570 (558 superseding with claims verbatim and prior fields as exact prefixes, all open or defer; 12 new), obligations +146 (142 superseding, 4 new, all open, none satisfied), resource-log +4. The parent's worker inference row and the coordinator row for the same context count once (FND-X4r1-006). Registers: sources 1443, findings 4120, obligations 1045, resource-log 362, dispatch 110. Unit paid execution 0; inference unmeasured, not zero; STOP-PAID retained. Every live, runner, paid and build-budget gate stays open. The dispatch row is accepted. lastCompleted X4; nextUnit O1, now ready. The corrected operator questions are presented now under the reviewer conditions.
 
 - 2026-11-10T14:32:46Z — recorded the operator's rulings on the four tier-ladder questions, presented from the accepted corrected readout under the repair reviewer's conditions (transcript receipts 14:29:40Z and, for the budget row re-asked alone after an empty first answer, 14:31:10Z). **Q-56** "One spine-first round": all 920 C0 requirements in one decompose round with a corrected gate statement (118 of 178 spine rows at the first live gate) and the two-round split recorded in advance as the fallback. **Q-57** "Cap USD 162": a build-round-1 live budget at list price outside the research cap, released per gate with manual re-runs, external provider spend limits and a return-to-operator rule. **Q-58** "Linux + Windows check": the scope, caps and supply terms of up to three Linux helper jobs and three Windows refusal jobs (USD 0.69 worst case within Q-57), with every push still asked separately with exact commits. Q-50 addendum "Pilots only at C1": C1 funds pilot runs only, with the amount stated with round 2, and every confirmatory run moves to C2; Q-51 not re-presented. Recorded in DECISIONS and §Q (58 Q rows). Nothing is spent, pushed or run in this program; STOP-PAID stays. nextUnit O1, now ready.
+
+- 2026-11-10T14:40:03Z — **O1** dispatched (synthesis; no REQ allocation, because it dispositions existing ids) to a fresh Claude Code general-purpose worker (afec7cd53e9caaafc, explicit model opus and effort xhigh), whose hold reply was verified from its own transcript (claude-opus-5-5 at xhigh, no tool use; meta record agrees) before START. Binding prompt docs/planning/work/O1/dispatch-prompt.md (SHA256 badd56402890cbef513635728adaa14ab2771fac9338e2c9b7c980fed21fb2e0) with the persisted brief. Inputs copied to WIP: 619 routed findings and 35 obligations with at-dispatch snapshots, 32 addressed open-question items from 28 notes, and a STOP-PAID veto. The worker writes the spec draft and its artifact directory, including proposed requirement-map rows, proposed outline-trace anchors and register proposals; the coordinator applies shared state. It applies the tier-ladder rulings (Q-56, Q-57, Q-58 and the Q-50 pilot-only addendum), runs the pre-drafting standards and landscape delta by shell GET only, works in recorded phases with CONTEXT-LOW recovery expected, and returns PEER-READY for a coordinator-launched peer. No paid calls, runners, installs, accounts, Docker or model-mediated web tools. nextUnit remains O1.
