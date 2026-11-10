@@ -733,3 +733,22 @@ Pending. Proposed by X5 (Open questions 2, proposed §Q row X5-Q2; T1 OQ9), pres
 - **Interpretation.** The 2026-11-09 pause is lifted in the same Devin session (`free-servant`), so the session's recorded XHigh exception still applies: the coordinator and every fresh context run on `claude-opus-5-5-xhigh` and are verified node by node. The fresh-session resume prompt stays available for any later new session. projectStatus is IN_PROGRESS and pauseRequested is false.
 - **Preserved authority.** No further run, branch push or re-creation, acquisition, install, account, publication, main push or merge, decomposition or implementation is approved. The close-or-third-run question for S1r1 is still to be presented. Q-23 remains pending.
 
+## Q-52 / Q-53 — 2026-11-10 Claude Code resume addendum (xhigh)
+
+**Operator direction** (received at the opening of this Claude Code session; transcript entry 2026-11-10T05:36:44Z; recorded_at 2026-11-10T05:42:34Z).
+- **Statement, paraphrased under Q-16.** The operator pasted the saved 2026-11-09 resume prompt unchanged. It says to resume as coordinator on program/wave-1, which lifts the 2026-11-09 pause, and to use the model and effort stated at resume, else Claude Opus 5.5 High. The coordinator verifies its own model from this tool's runtime record and asks on a mismatch, then records the model here before any dispatch. Fresh contexts are hold-then-START general-purpose subagents with an explicit model and effort, at most two live. Peers are coordinator-mediated, and network for S1r1 goes through the shell only. The handoff's remaining work follows.
+- **Verification result and question.** This session's transcript (`26b926d1…`) shows every assistant entry as `claude-opus-5-5` at effort `xhigh`. The operator had set `/effort` to xhigh immediately before the paste. Question as presented (abridged): "Your resume message names no model, so its default is Claude Opus 5.5 at High. But this session's transcript … shows model claude-opus-5-5 at effort xhigh … Which effort should the coordinator and every worker, peer and reviewer use?"
+- **Selected option** (transcript receipt 2026-11-10T05:37:29Z). *"xhigh (Recommended)"*: "Treat your /effort xhigh as the stated choice. I record Opus 5.5 xhigh in the Q-52/Q-53 resume addendum and launch every subagent with model opus, effort xhigh, each verified from its transcript."
+- **Interpretation.**
+  - For this Claude Code session, the coordinator and every fresh worker, internal peer, spot-checker, reviewer and audit run on Claude Opus 5.5 at xhigh. This is the operator's explicit choice, and it supersedes the High default of the 2026-11-09 pause addendum for this session.
+  - Program contexts are Claude Code `general-purpose` subagents launched with explicit model `opus` and effort `xhigh`, held until verified. Every assistant entry in `<session>/subagents/agent-<id>.jsonl` must read `message.model` `claude-opus-5-5` and effort `xhigh`, and its `.meta.json` must agree. A context that fails is not relied on, and the coordinator returns to the operator.
+  - Workers and reviewers do not spawn agents or use WebFetch/WebSearch.
+  - Historical metadata is unchanged, and accepted units are not rerun.
+- **State found at resume.** The saved prompt predates later legitimate progress in the same Devin session (`free-servant`), all of it pushed:
+  - its same-session resume (04:35:25Z);
+  - the finalization continuation dispatch (04:38:31Z);
+  - the freeze (05:01:41Z).
+
+  That session then launched a fresh acceptance reviewer (`ca932d86`, START 05:04:12Z). It stopped at 05:11:18Z, when Devin reported its weekly usage quota exhausted. The reviewer produced no report and wrote nothing, and neither context has run since. This Claude Code session takes over as the one coordinator from the frozen checkpoint. The pause the prompt expected was already lifted, so no pause is lifted here. Under the one-coordinator rule (Q-18), the Devin session must not act as coordinator while this session coordinates.
+- **Preserved authority.** No further run, push to or re-creation of a spike branch, acquisition, install, account, Docker repair or prune, publication, main push or merge, decomposition or implementation is approved. The close-or-third-run question for S1r1 is still to be presented. Q-23 remains pending at O5.
+

@@ -76,3 +76,8 @@ node docs/planning/tools/coordinator/{rows,order,csvcheck,landcheck,merge,regche
   - The earlier Astra/Codex clauses are historical for this session.
 
 - **Operator-requested pause (2026-11-09; recorded 2026-11-09T23:50:29Z).** The program is PAUSED, with S1r1 finalization after its internal peer. Resume only on the operator's instruction. Read `docs/planning/reviews/2026-11-09_pause_handoff.md` first and use `docs/planning/reviews/2026-11-09_resume_prompt.txt` for a fresh Devin or Claude Code session. The model and effort are as the operator states at resume (default Claude Opus 5.5 High), verified from that tool's runtime record. All three remote spike branches are consumed and are never pushed or re-created.
+
+- **Claude Code resume (2026-11-10; recorded 2026-11-10T05:42:34Z).** The operator resumed in a fresh local Claude Code session with the saved 2026-11-09 prompt; the program is IN_PROGRESS. The Devin session that had resumed in place stopped on its usage quota after the S1r1 freeze. It must not act as coordinator while this session does.
+  - The coordinator and every fresh program context run on Claude Opus 5.5 at **xhigh** by the operator's explicit choice (2026-11-10 Q-52/Q-53 Claude Code addendum).
+  - Launch `general-purpose` subagents with explicit model `opus` and effort `xhigh`, hold-then-START. Verify each from `~/.claude/projects/-Users-stevenvitali-Heniochos/<session>/subagents/agent-<id>.jsonl` (every assistant entry `claude-opus-5-5`, `xhigh`) and its `.meta.json`.
+  - Workers and reviewers do not spawn agents or use WebFetch/WebSearch. The coordinator mediates peers with SendMessage and saves each final report byte-exact from the transcript.
