@@ -12,18 +12,18 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 ## CURRENT STATE
 
 ```
-projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
+projectStatus:   PAUSED # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        O4
 lastCompleted:   O3
-blockedOn:       (nothing) — O3 accepted and merged; O4 (readiness audit) is next, after the four recorded text qualifications are settled
-pauseRequested:  false
+blockedOn:       operator-requested pause (2026-11-10) after O3 acceptance; resume with docs/planning/reviews/2026-11-10_resume_prompt.txt; then the O3 qualifications, O4, O5 (Q-23), O6
+pauseRequested:  true
 returnPass:      (none)
 brief:           docs/brief.md
 specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-10T23:24:00Z
+updatedAt:       2026-11-10T23:30:48Z
 ```
 
 Wave 0 is closed. Wave 1 is closed (the Linux completion unit closed 2026-11-10 on its current evidence). Wave 2 is closed and G1 is decided. Wave 3 design is closed under the recorded qualifications. Wave 4 convergence continues toward the architecture gate. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 is decided (G2, 2026-11-03); Q-23 remains pending at ratification.
@@ -868,3 +868,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-10T22:52:01Z — **O3** refrozen after its fold phase. The worker (591 assistant entries in this resume, all claude-opus-5-5 at xhigh; writes only in its own paths) left the spec at SHA256 54b86da338f8d5b50f4f0223585f3508457d93ae3ca536c960599da493c20fcc (673 recorded edits); the manifest lists 79 files and re-verifies. All thirteen positioning corrections are folded; two of them are adapted with recorded reasons. The ten re-routed rows are folded where the accepted reads support them, otherwise deferred to the decomposition hand-off at build round 2's release-fact reads, and the rows not read are labelled so; the two landscape rows go to the coordinator under Q-62. 403 rows: 317 accept, 62 adapt, 5 rebut, 19 defer. The coordinator's in-memory check finds 0 prefix violations over every field of all 403 superseding rows against the current register last rows; csvcheck passes and landcheck finds 0. A fresh read-only acceptance reviewer is launched under hold. nextUnit remains O3.
 
 - 2026-11-10T23:24:00Z — accepted **O3** (docs/2_canonical_spec.md, SHA256 54b86da338f8d5b50f4f0223585f3508457d93ae3ca536c960599da493c20fcc; record docs/planning/reviews/2026-11-10_O3_acceptance.md). The fresh read-only reviewer (a14d664efb1ba12ae, all 298 entries claude-opus-5-5 at xhigh) returned 7 PASS / 3 PARTIAL / 0 FAIL, accept, after replaying all 673 revision entries byte for byte and checking every field of the 403 superseding rows. 403 rows: 316 accept, 62 adapt, 5 rebut, 20 defer; 2,333 ids; C0 953. Merged exactly once after csvcheck 0 and landcheck 0 (findings +392, obligations +11). Applied requirement-map +116 and seven trace re-anchors. Coordinator closure rows with exact prefixes: the SR-10 re-placement of eight eval obligations to a C1 pilot plus C2 confirmatory stage; the Linux half of the registry-preset obligation to round 2; the runtime-currency obligation re-owned to the decomposition hand-off; the glossary vendor-check obligation closed as moot (a new status, documented in the registers README); and the two landscape findings closed as accept under Q-62. Count scripts and the 145 digest-only captures stay uncommitted (reasons in the record). Four qualifications are open for before or at O4: the digest-rule scope against the promoted hash tool, the sizing label (87 with spec-process rows), one broken anchor, and the decision list in B.1 and §0.3. Registers: sources 1495, findings 5929, obligations 1125, resource-log 386, dispatch 114; the dispatch row is accepted. lastCompleted O3; nextUnit O4.
+
+- 2026-11-10T23:30:48Z — **paused at the operator's request**, at a clean point after O3's acceptance. No subagent is live, every proposal is merged exactly once, and no dispatch row is dispatched. projectStatus PAUSED, pauseRequested true. Handoff docs/planning/reviews/2026-11-10_pause_handoff.md (SHA256 eb274fbeebd6904c9d23f74c4f3b3d4eb7eb7f2d379e4678ca2c5d2755891fcd); resume prompt docs/planning/reviews/2026-11-10_resume_prompt.txt (SHA256 d6135a572cdd4128ca66923611f02fc852112ec3c6f29d2f85e8a3b0e4924e65); Q-52/Q-53 2026-11-10 pause addendum in DECISIONS. 92 units: 89 done, 3 open. 62 Q rows, Q-23 pending. Registers: sources 1495, findings 5929, obligations 1125, resource-log 386, dispatch 114. Paid subtotal USD 0.7166, reserve 58.9921 above the 40 floor. Remaining: settle O3's four recorded qualifications (a small correction unit is recommended), then O4, O5 and O6. Decomposition and implementation need separate authorization. lastCompleted O3; nextUnit O4.

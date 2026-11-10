@@ -20,6 +20,8 @@ This runbook is for the research, design, synthesis and ratification program in 
 
 **Claude Code resume (2026-11-10; 2026-11-10T05:42:34Z).** The same Devin session had already lifted that pause and frozen S1r1's finalization, then stopped on its usage quota. A fresh Claude Code session took over as the one coordinator on Claude Opus 5.5 xhigh, the operator's explicit choice, verified from its transcript. Next: S1r1's fresh acceptance review, then the close-or-third-run question. AGENTS.md (Claude Code resume, 2026-11-10) has the launcher facts.
 
+**Latest operator-requested pause (2026-11-10; 2026-11-10T23:30:31Z).** The program is PAUSED after O3's acceptance, before O4. 89 of 92 units are done, and O4, O5 and O6 remain. No subagent is live, and every proposal is merged. Resume only on the operator's instruction with `docs/planning/reviews/2026-11-10_resume_prompt.txt`, after reading `docs/planning/reviews/2026-11-10_pause_handoff.md`. First settle O3's four recorded qualifications, then run O4, O5 (Q-23) and O6.
+
 ## Orient (every session)
 
 1. Read `AGENTS.md`, `docs/1_meta_plan.md`, `docs/research/CONVENTIONS.md`, `docs/research-ledger.md` (CURRENT STATE, §Q, change log) and `docs/planning/DECISIONS.md`. Do not load the whole `units.json` or every note into a worker.

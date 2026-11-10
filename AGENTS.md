@@ -81,3 +81,8 @@ node docs/planning/tools/coordinator/{rows,order,csvcheck,landcheck,merge,regche
   - The coordinator and every fresh program context run on Claude Opus 5.5 at **xhigh** by the operator's explicit choice (2026-11-10 Q-52/Q-53 Claude Code addendum).
   - Launch `general-purpose` subagents with explicit model `opus` and effort `xhigh`, hold-then-START. Verify each from `~/.claude/projects/-Users-stevenvitali-Heniochos/<session>/subagents/agent-<id>.jsonl` (every assistant entry `claude-opus-5-5`, `xhigh`) and its `.meta.json`.
   - Workers and reviewers do not spawn agents or use WebFetch/WebSearch. The coordinator mediates peers with SendMessage and saves each final report byte-exact from the transcript.
+
+- **Operator-requested pause (2026-11-10; recorded 2026-11-10T23:30:31Z).** The program is PAUSED after O3's acceptance, before O4; no subagent is live. This supersedes the Claude Code resume bullet above for the next session.
+  - Resume only on the operator's instruction. First read `docs/planning/reviews/2026-11-10_pause_handoff.md`, and use `docs/planning/reviews/2026-11-10_resume_prompt.txt` for a fresh Claude Code, Devin or Codex session.
+  - The model and effort are as the operator states at resume (default Claude Opus 5.5 High), verified from that tool's runtime record.
+  - Next: settle O3's four qualifications (the handoff recommends a small correction unit), then O4, O5 (Q-23) and O6. Never decompose or implement without separate authorization.

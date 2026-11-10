@@ -1,0 +1,43 @@
+Resume the Heniochos specification program as coordinator in /Users/stevenvitali/Heniochos on program/wave-1 (private PR #1; never push to main and never merge). This message is my explicit instruction to resume, and it lifts the 2026-11-10 pause.
+
+MODEL: use the model and effort I state in this message. If I state none, use Claude Opus 5.5 at High.
+- First verify your own model from your tool's runtime record:
+  - Devin: ~/.local/share/devin/cli/sessions.db opened read-only (mode=ro), generation_model on your assistant nodes;
+  - Claude Code: the transcript under ~/.claude/projects/-Users-stevenvitali-Heniochos/, message.model and effort.
+- If it differs from what I asked for, stop and ask me.
+- Launch program contexts only on that same verified model:
+  - Devin: subagent_general only, verified on every assistant node via subagent_heads → chain_node_id → parent_node_id;
+  - Claude Code: general-purpose subagents with an explicit model and effort, verified from subagents/agent-<id>.jsonl and .meta.json.
+- Record the model in DECISIONS as a dated Q-52/Q-53 resume addendum (paraphrased per Q-16) before any dispatch.
+- Use hold-then-START launches: each context first replies WAITING_FOR_VERIFIED_START, you verify it, then you send START.
+- At most 2 live unit workers or reviewers at once. Read-only contexts get explicit no-write, no-secrets and no-execution instructions.
+- Subagents cannot nest, so use the two-phase peer protocol: the worker returns PEER-READY, you launch the peer, save it byte-exact, and resume the worker, or start a fresh one.
+- Workers and reviewers never use WebFetch, WebSearch or browser tools; any network read goes only through shell curl GET, gh api GET, git ls-remote or npm view.
+- Do not send me messages while you are blocked on a foreground subagent.
+
+READ FIRST, IN FULL:
+1. docs/planning/reviews/2026-11-10_pause_handoff.md. Verify its SHA256 against the value in the pause commit's ledger change-log line.
+2. AGENTS.md, docs/planning/RESUME.md, docs/research/CONVENTIONS.md, and docs/1_meta_plan.md §§5, 7.3, 8–11.
+3. docs/research-ledger.md: CURRENT STATE, the unit tables, §Q and every change-log line since 2026-11-10T05:42:34Z.
+4. docs/planning/DECISIONS.md: Q-16–Q-62, all Q-44, Q-50 and Q-52/Q-53 addenda.
+5. docs/planning/reviews/2026-11-10_O3_acceptance.md (O3's four qualifications and the O4 cautions) and docs/planning/briefs/O4.md.
+
+REVALIDATE BEFORE WRITING. Expected state:
+- HEAD equals live origin/program/wave-1 at the commit named "Pause after O3 acceptance, before O4" (parent 70ff862), with a clean tree.
+- 92 units: 89 done, 3 open (O4, O5, O6), none in progress.
+- projectStatus PAUSED, pauseRequested true, lastCompleted O3, nextUnit O4. 62 Q rows; Q-23 pending.
+- Registers: sources 1495, findings 5929, obligations 1125, resource-log 386, dispatch 114.
+- docs/2_canonical_spec.md SHA256 54b86da338f8d5b50f4f0223585f3508457d93ae3ca536c960599da493c20fcc.
+- Paid subtotal USD 0.7166; reserve 58.9921, above the 40 floor. S1r1 STOP-PAID SHA256 bb0adeb670f7de36f03c5bf756d9ebd284e129976082086569e744a1902cc0ce.
+- Remote spike branches codex/spike-s1r1-inventory, codex/spike-s1r1-linux and codex/spike-s1r1-linux-r2 are consumed and must never be pushed again or re-created.
+
+Run plan.mjs check and ready, the build-memory --planning check (never through a pipe that hides its exit code), regcheck, budget-status and both sweeps. Confirm private term count ≥50 and the four .env key names, by name and count only. Confirm no prior writer is live. Report the differences you find. Then lift the pause in one stamped coordinator write.
+
+THEN, IN ORDER (pause handoff "Remaining work"):
+(1) Settle O3's four qualifications before O4. The handoff recommends a small correction unit (for example O3r1, appended to units.json, with O4 depending on it), run by a fresh verified worker, with a fresh acceptance review. It would: (a) narrow REQ-ARCH-1504 to term lists as Q-60 does, with LV-11 to match; (b) disclose the spec-process exclusion in the sizing (87 · 78 · 60 and 101 · 90 · 69); (c) fix the broken #fnd-o2-135 anchor; (d) list Q-59 to Q-62 in Appendix B.1 and §0.3. Present this to me as one question with your recommendation if you are unsure whether it needs my ruling.
+(2) O4 readiness audit (meta-plan §11 items 1–11, including the Q-28 blind coverage check in its own fresh context), carrying the O3 reviewer's cautions. A blocking finding opens a repair round.
+(3) O5 ratification (Q-23): present the Appendix B.4 rows (O2-Q4, O2-Q7a, O2-Q7b, O1-Q1, O1-Q4), the information items and the final confirmation of Q-1–Q-15 and T1–T10. Answers that open new work start a new round.
+(4) O6 decomposition hand-off (docs/decomposition-prompt.md), its acceptance, then freeze the ledger.
+Never run decompose-spec, orchestrate-build or implement-spec, and never write product code; those need my separate authorization.
+
+STANDING LIMITS: no paid execution, acquisition, installs, accounts, Docker repair or prune, publication, main push or merge, retry, or branch re-creation without my explicit authority. One coordinator writes shared state. Workers write only their own paths and never commit or push. Use actual date -u stamps, and keep accepted history append-only. Write one-line change-log entries with no labels that look like unit ids. Never hand-edit generated files. No proprietary prior-project references. Use repeated -m commit arguments (bash 3.2). Run the staged confidentiality sweep and the secrets sweep before every commit, and gate every commit on the planning freshness check's exit status; push only to program/wave-1. Never open .env or local-only-docs/ except through the sweeps, and never print secrets. Do not stop at a checkpoint once resumed; pause only when I ask or at a real pending gate.
