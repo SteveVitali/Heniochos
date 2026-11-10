@@ -1,0 +1,719 @@
+{
+ "generated_by": "docs/planning/work/X4/gen/dag.mjs",
+ "nodes": [
+  "contracts@C0",
+  "compose@C0",
+  "compose@C1",
+  "documents@C0",
+  "documents@C1",
+  "testkit@C0",
+  "ledger@C0",
+  "ledger@C1",
+  "effects@C0",
+  "effects@C1",
+  "budget@C0",
+  "budget@C1",
+  "budget@C2",
+  "scheduler@C1",
+  "scheduler@C2",
+  "engine-adapters@C2",
+  "engine-adapters@C3",
+  "model@C0",
+  "model@C1",
+  "profiles@C1",
+  "sandbox@C0",
+  "sandbox@C1",
+  "egress@C0",
+  "egress@C1",
+  "authority@C0",
+  "authority@C1",
+  "keystore@C0",
+  "trust@C1",
+  "ifc@C2",
+  "identity@C0",
+  "identity@C1",
+  "context@C0",
+  "context@C1",
+  "tools@C0",
+  "tools@C1",
+  "instructions@C0",
+  "instructions@C1",
+  "verify@C0",
+  "verify@C1",
+  "strategies@C0",
+  "kernel@C0",
+  "hosting@C1",
+  "hosting@C2",
+  "subagents@C1",
+  "subagents@C2",
+  "workflows@C1",
+  "fleet@C1",
+  "fleet@C2",
+  "shared-state@C1",
+  "shared-state@C2",
+  "trace@C1",
+  "evals@C0",
+  "evals@C1",
+  "experiments@C1",
+  "improve@C2",
+  "improve@C3",
+  "interop@C1",
+  "reference-agent@C0",
+  "reference-agent@C1",
+  "server@C1",
+  "web@C1",
+  "web@C2",
+  "expose@C1",
+  "distribution@C2",
+  "sdk@C0"
+ ],
+ "edges": [
+  {
+   "from": "compose@C1",
+   "to": "compose@C0",
+   "kind": "slice"
+  },
+  {
+   "from": "documents@C1",
+   "to": "documents@C0",
+   "kind": "slice"
+  },
+  {
+   "from": "ledger@C1",
+   "to": "ledger@C0",
+   "kind": "slice"
+  },
+  {
+   "from": "effects@C1",
+   "to": "effects@C0",
+   "kind": "slice"
+  },
+  {
+   "from": "budget@C1",
+   "to": "budget@C0",
+   "kind": "slice"
+  },
+  {
+   "from": "budget@C2",
+   "to": "budget@C1",
+   "kind": "slice"
+  },
+  {
+   "from": "scheduler@C2",
+   "to": "scheduler@C1",
+   "kind": "slice"
+  },
+  {
+   "from": "engine-adapters@C3",
+   "to": "engine-adapters@C2",
+   "kind": "slice"
+  },
+  {
+   "from": "model@C1",
+   "to": "model@C0",
+   "kind": "slice"
+  },
+  {
+   "from": "sandbox@C1",
+   "to": "sandbox@C0",
+   "kind": "slice"
+  },
+  {
+   "from": "egress@C1",
+   "to": "egress@C0",
+   "kind": "slice"
+  },
+  {
+   "from": "authority@C1",
+   "to": "authority@C0",
+   "kind": "slice"
+  },
+  {
+   "from": "identity@C1",
+   "to": "identity@C0",
+   "kind": "slice"
+  },
+  {
+   "from": "context@C1",
+   "to": "context@C0",
+   "kind": "slice"
+  },
+  {
+   "from": "tools@C1",
+   "to": "tools@C0",
+   "kind": "slice"
+  },
+  {
+   "from": "instructions@C1",
+   "to": "instructions@C0",
+   "kind": "slice"
+  },
+  {
+   "from": "verify@C1",
+   "to": "verify@C0",
+   "kind": "slice"
+  },
+  {
+   "from": "hosting@C2",
+   "to": "hosting@C1",
+   "kind": "slice"
+  },
+  {
+   "from": "subagents@C2",
+   "to": "subagents@C1",
+   "kind": "slice"
+  },
+  {
+   "from": "fleet@C2",
+   "to": "fleet@C1",
+   "kind": "slice"
+  },
+  {
+   "from": "shared-state@C2",
+   "to": "shared-state@C1",
+   "kind": "slice"
+  },
+  {
+   "from": "evals@C1",
+   "to": "evals@C0",
+   "kind": "slice"
+  },
+  {
+   "from": "improve@C3",
+   "to": "improve@C2",
+   "kind": "slice"
+  },
+  {
+   "from": "reference-agent@C1",
+   "to": "reference-agent@C0",
+   "kind": "slice"
+  },
+  {
+   "from": "web@C2",
+   "to": "web@C1",
+   "kind": "slice"
+  },
+  {
+   "from": "documents@C0",
+   "to": "contracts@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "documents@C1",
+   "to": "contracts@C0",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "compose@C0",
+   "to": "contracts@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "compose@C1",
+   "to": "contracts@C0",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "testkit@C0",
+   "to": "contracts@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "ledger@C0",
+   "to": "contracts@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "ledger@C1",
+   "to": "contracts@C0",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "effects@C0",
+   "to": "contracts@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "effects@C1",
+   "to": "contracts@C0",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "effects@C0",
+   "to": "ledger@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "effects@C1",
+   "to": "ledger@C1",
+   "kind": "same-tier"
+  },
+  {
+   "from": "budget@C0",
+   "to": "contracts@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "budget@C1",
+   "to": "contracts@C0",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "budget@C2",
+   "to": "contracts@C0",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "scheduler@C1",
+   "to": "effects@C1",
+   "kind": "same-tier"
+  },
+  {
+   "from": "scheduler@C2",
+   "to": "effects@C1",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "scheduler@C1",
+   "to": "ledger@C1",
+   "kind": "same-tier"
+  },
+  {
+   "from": "scheduler@C2",
+   "to": "ledger@C1",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "engine-adapters@C2",
+   "to": "effects@C1",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "engine-adapters@C3",
+   "to": "effects@C1",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "model@C0",
+   "to": "contracts@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "model@C1",
+   "to": "contracts@C0",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "profiles@C1",
+   "to": "model@C1",
+   "kind": "same-tier"
+  },
+  {
+   "from": "sandbox@C0",
+   "to": "contracts@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "sandbox@C1",
+   "to": "contracts@C0",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "egress@C0",
+   "to": "contracts@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "egress@C1",
+   "to": "contracts@C0",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "authority@C0",
+   "to": "contracts@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "authority@C1",
+   "to": "contracts@C0",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "keystore@C0",
+   "to": "contracts@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "trust@C1",
+   "to": "authority@C1",
+   "kind": "same-tier"
+  },
+  {
+   "from": "ifc@C2",
+   "to": "authority@C1",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "identity@C0",
+   "to": "contracts@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "identity@C1",
+   "to": "contracts@C0",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "context@C0",
+   "to": "contracts@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "context@C1",
+   "to": "contracts@C0",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "tools@C0",
+   "to": "contracts@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "tools@C1",
+   "to": "contracts@C0",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "instructions@C0",
+   "to": "contracts@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "instructions@C1",
+   "to": "contracts@C0",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "verify@C0",
+   "to": "contracts@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "verify@C1",
+   "to": "contracts@C0",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "strategies@C0",
+   "to": "contracts@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "hosting@C1",
+   "to": "sandbox@C1",
+   "kind": "same-tier"
+  },
+  {
+   "from": "hosting@C2",
+   "to": "sandbox@C1",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "hosting@C1",
+   "to": "authority@C1",
+   "kind": "same-tier"
+  },
+  {
+   "from": "hosting@C2",
+   "to": "authority@C1",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "hosting@C1",
+   "to": "budget@C1",
+   "kind": "same-tier"
+  },
+  {
+   "from": "hosting@C2",
+   "to": "budget@C2",
+   "kind": "same-tier"
+  },
+  {
+   "from": "subagents@C1",
+   "to": "ledger@C1",
+   "kind": "same-tier"
+  },
+  {
+   "from": "subagents@C2",
+   "to": "ledger@C1",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "subagents@C1",
+   "to": "budget@C1",
+   "kind": "same-tier"
+  },
+  {
+   "from": "subagents@C2",
+   "to": "budget@C2",
+   "kind": "same-tier"
+  },
+  {
+   "from": "subagents@C1",
+   "to": "authority@C1",
+   "kind": "same-tier"
+  },
+  {
+   "from": "subagents@C2",
+   "to": "authority@C1",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "workflows@C1",
+   "to": "effects@C1",
+   "kind": "same-tier"
+  },
+  {
+   "from": "shared-state@C1",
+   "to": "ledger@C1",
+   "kind": "same-tier"
+  },
+  {
+   "from": "shared-state@C2",
+   "to": "ledger@C1",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "fleet@C1",
+   "to": "subagents@C1",
+   "kind": "same-tier"
+  },
+  {
+   "from": "fleet@C2",
+   "to": "subagents@C2",
+   "kind": "same-tier"
+  },
+  {
+   "from": "fleet@C1",
+   "to": "scheduler@C1",
+   "kind": "same-tier"
+  },
+  {
+   "from": "fleet@C2",
+   "to": "scheduler@C2",
+   "kind": "same-tier"
+  },
+  {
+   "from": "trace@C1",
+   "to": "ledger@C1",
+   "kind": "same-tier"
+  },
+  {
+   "from": "evals@C0",
+   "to": "ledger@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "evals@C1",
+   "to": "ledger@C1",
+   "kind": "same-tier"
+  },
+  {
+   "from": "experiments@C1",
+   "to": "evals@C1",
+   "kind": "same-tier"
+  },
+  {
+   "from": "experiments@C1",
+   "to": "budget@C1",
+   "kind": "same-tier"
+  },
+  {
+   "from": "improve@C2",
+   "to": "experiments@C1",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "improve@C3",
+   "to": "experiments@C1",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "improve@C2",
+   "to": "profiles@C1",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "improve@C3",
+   "to": "profiles@C1",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "interop@C1",
+   "to": "contracts@C0",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "kernel@C0",
+   "to": "compose@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "kernel@C0",
+   "to": "model@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "kernel@C0",
+   "to": "context@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "kernel@C0",
+   "to": "tools@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "kernel@C0",
+   "to": "instructions@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "kernel@C0",
+   "to": "verify@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "kernel@C0",
+   "to": "strategies@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "kernel@C0",
+   "to": "budget@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "kernel@C0",
+   "to": "effects@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "kernel@C0",
+   "to": "sandbox@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "kernel@C0",
+   "to": "authority@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "sdk@C0",
+   "to": "kernel@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "reference-agent@C0",
+   "to": "sdk@C0",
+   "kind": "same-tier"
+  },
+  {
+   "from": "reference-agent@C1",
+   "to": "sdk@C0",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "server@C1",
+   "to": "kernel@C0",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "web@C1",
+   "to": "server@C1",
+   "kind": "same-tier"
+  },
+  {
+   "from": "web@C2",
+   "to": "server@C1",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "expose@C1",
+   "to": "contracts@C0",
+   "kind": "cross-tier"
+  },
+  {
+   "from": "distribution@C2",
+   "to": "trust@C1",
+   "kind": "cross-tier"
+  }
+ ],
+ "topological_order": [
+  "contracts@C0",
+  "documents@C0",
+  "compose@C0",
+  "testkit@C0",
+  "ledger@C0",
+  "budget@C0",
+  "model@C0",
+  "sandbox@C0",
+  "egress@C0",
+  "authority@C0",
+  "keystore@C0",
+  "identity@C0",
+  "context@C0",
+  "tools@C0",
+  "instructions@C0",
+  "verify@C0",
+  "strategies@C0",
+  "interop@C1",
+  "expose@C1",
+  "documents@C1",
+  "compose@C1",
+  "ledger@C1",
+  "effects@C0",
+  "evals@C0",
+  "budget@C1",
+  "model@C1",
+  "sandbox@C1",
+  "egress@C1",
+  "authority@C1",
+  "identity@C1",
+  "context@C1",
+  "tools@C1",
+  "instructions@C1",
+  "verify@C1",
+  "shared-state@C1",
+  "trace@C1",
+  "effects@C1",
+  "kernel@C0",
+  "evals@C1",
+  "budget@C2",
+  "profiles@C1",
+  "trust@C1",
+  "ifc@C2",
+  "hosting@C1",
+  "subagents@C1",
+  "shared-state@C2",
+  "scheduler@C1",
+  "engine-adapters@C2",
+  "workflows@C1",
+  "sdk@C0",
+  "server@C1",
+  "experiments@C1",
+  "distribution@C2",
+  "hosting@C2",
+  "subagents@C2",
+  "scheduler@C2",
+  "fleet@C1",
+  "engine-adapters@C3",
+  "reference-agent@C0",
+  "web@C1",
+  "improve@C2",
+  "fleet@C2",
+  "reference-agent@C1",
+  "web@C2",
+  "improve@C3"
+ ]
+}

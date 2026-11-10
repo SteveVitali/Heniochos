@@ -1,0 +1,42 @@
+generated 2026-11-10T07:55:02.478Z by docs/planning/work/X4/gen/dag.mjs
+nodes 65; edges 116 (slice 25, cross-tier 35, same-tier 56)
+topological order covers 65/65 nodes => ACYCLIC
+edges pointing to a later tier: 0
+package edges with no admissible dependency slice: 0
+requirements placed below their part's first slice: 0
+cross-tier edges:
+  documents@C1 -> contracts@C0
+  compose@C1 -> contracts@C0
+  ledger@C1 -> contracts@C0
+  effects@C1 -> contracts@C0
+  budget@C1 -> contracts@C0
+  budget@C2 -> contracts@C0
+  scheduler@C2 -> effects@C1
+  scheduler@C2 -> ledger@C1
+  engine-adapters@C2 -> effects@C1
+  engine-adapters@C3 -> effects@C1
+  model@C1 -> contracts@C0
+  sandbox@C1 -> contracts@C0
+  egress@C1 -> contracts@C0
+  authority@C1 -> contracts@C0
+  ifc@C2 -> authority@C1
+  identity@C1 -> contracts@C0
+  context@C1 -> contracts@C0
+  tools@C1 -> contracts@C0
+  instructions@C1 -> contracts@C0
+  verify@C1 -> contracts@C0
+  hosting@C2 -> sandbox@C1
+  hosting@C2 -> authority@C1
+  subagents@C2 -> ledger@C1
+  subagents@C2 -> authority@C1
+  shared-state@C2 -> ledger@C1
+  improve@C2 -> experiments@C1
+  improve@C3 -> experiments@C1
+  improve@C2 -> profiles@C1
+  improve@C3 -> profiles@C1
+  interop@C1 -> contracts@C0
+  reference-agent@C1 -> sdk@C0
+  server@C1 -> kernel@C0
+  web@C2 -> server@C1
+  expose@C1 -> contracts@C0
+  distribution@C2 -> trust@C1

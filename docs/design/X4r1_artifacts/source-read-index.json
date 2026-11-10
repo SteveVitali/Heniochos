@@ -1,0 +1,659 @@
+{
+ "unit": "X4r1",
+ "generated_by": "docs/planning/work/X4r1/gen/finalize.mjs",
+ "generated_at": "2026-11-10T10:19:53Z",
+ "reads": [
+  {
+   "id": "R1",
+   "window": "2026-11-10T08:45:59Z–08:46:20Z",
+   "locator": "docs/planning/work/X4r1/dispatch-prompt.md",
+   "scope": "1–153 (full)",
+   "sha256_at_read": [
+    "d906c2a5abb153779568797ecb8cf463a5d1e92f4321e3b6754b3d69da8c38bd"
+   ],
+   "purpose": "binding dispatch",
+   "local_paths_now": [
+    {
+     "path": "docs/planning/work/X4r1/dispatch-prompt.md",
+     "sha256_now": "d906c2a5abb153779568797ecb8cf463a5d1e92f4321e3b6754b3d69da8c38bd"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R2",
+   "window": "2026-11-10T08:45:59Z–08:46:20Z",
+   "locator": "docs/planning/briefs/X4r1.md (= work/X4r1/brief-snapshot.md, cmp SAME)",
+   "scope": "full (5517 bytes)",
+   "sha256_at_read": [
+    "0e1b632bb7f28c1947550c92c9537678f0faa2fb26121f16fb6b593e559ed96c"
+   ],
+   "purpose": "contract",
+   "local_paths_now": [
+    {
+     "path": "docs/planning/briefs/X4r1.md",
+     "sha256_now": "0e1b632bb7f28c1947550c92c9537678f0faa2fb26121f16fb6b593e559ed96c"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R3",
+   "window": "2026-11-10T08:45:59Z–08:46:20Z",
+   "locator": "AGENTS.md",
+   "scope": "full",
+   "sha256_at_read": [
+    "e1b65e36b0f240b8f581f6b31477331d9d8576baf9e70d141894989fe0294ecc"
+   ],
+   "purpose": "rules",
+   "local_paths_now": [
+    {
+     "path": "AGENTS.md",
+     "sha256_now": "e1b65e36b0f240b8f581f6b31477331d9d8576baf9e70d141894989fe0294ecc"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R4",
+   "window": "2026-11-10T08:45:59Z–08:46:20Z",
+   "locator": "docs/research/CONVENTIONS.md",
+   "scope": "full",
+   "sha256_at_read": [
+    "7463afcabde8488842fac611c8062720dd79a30568eacdfd4d397307edb9ee5e"
+   ],
+   "purpose": "note format, §2 classes, Q-30 windows",
+   "local_paths_now": [
+    {
+     "path": "docs/research/CONVENTIONS.md",
+     "sha256_now": "7463afcabde8488842fac611c8062720dd79a30568eacdfd4d397307edb9ee5e"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R5",
+   "window": "2026-11-10T08:45:59Z–08:46:20Z",
+   "locator": "docs/planning/reviews/2026-11-10_X4_acceptance_readout_failure.md",
+   "scope": "full (16463 bytes)",
+   "sha256_at_read": [
+    "6868c77ee91f07b588a0ae93a9873d29d1abb95c21f3917976afa6ef4881a716"
+   ],
+   "purpose": "failure record and verbatim reviewer report",
+   "local_paths_now": [
+    {
+     "path": "docs/planning/reviews/2026-11-10_X4_acceptance_readout_failure.md",
+     "sha256_now": "6868c77ee91f07b588a0ae93a9873d29d1abb95c21f3917976afa6ef4881a716"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R6",
+   "window": "2026-11-10T08:46:34Z",
+   "locator": "docs/design/X4_artifacts/final-manifest.json (88 entries: 81 files + 7 dispatch inputs)",
+   "scope": "rehash script",
+   "sha256_at_read": [
+    "81c9372cbf3a1202310d6eb4fb7be7dc10ab958c23a602b6f56f9c9b6509ec6d"
+   ],
+   "purpose": "start rehash, 88/88 ok (out/rehash-start.json)",
+   "local_paths_now": [
+    {
+     "path": "docs/design/X4_artifacts/final-manifest.json",
+     "sha256_now": "81c9372cbf3a1202310d6eb4fb7be7dc10ab958c23a602b6f56f9c9b6509ec6d"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R7",
+   "window": "2026-11-10T08:46:40Z–2026-11-10T08:47:25Z",
+   "locator": "docs/design/X4_tier_ladder_live_core.md",
+   "scope": "1–962 (full, in sections: 1–140, 142–244, 244–352, 352–412, 412–540, 540–700, 700–860, 860–962)",
+   "sha256_at_read": [
+    "2644b521677c308a06bf9f16c9658b7387e91dfdf0c428e24c3c23751dd565d5"
+   ],
+   "purpose": "frozen parent",
+   "local_paths_now": [
+    {
+     "path": "docs/design/X4_tier_ladder_live_core.md",
+     "sha256_now": "2644b521677c308a06bf9f16c9658b7387e91dfdf0c428e24c3c23751dd565d5"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R8",
+   "window": "2026-11-10T08:47:25Z–2026-11-10T08:47:50Z",
+   "locator": "docs/planning/work/_coordinator/X4-peer-report-verbatim-2026-11-10.md",
+   "scope": "full",
+   "sha256_at_read": [
+    "1d625bf4c767a8340a5c8f0e92313bbfb6cda7c32ebfffe98b82068d519dd594"
+   ],
+   "purpose": "parent internal peer report (historical)",
+   "local_paths_now": [
+    {
+     "path": "docs/planning/work/_coordinator/X4-peer-report-verbatim-2026-11-10.md",
+     "sha256_now": "1d625bf4c767a8340a5c8f0e92313bbfb6cda7c32ebfffe98b82068d519dd594"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R9",
+   "window": "2026-11-10T08:47:25Z–2026-11-10T08:47:50Z",
+   "locator": "docs/planning/work/X4/peer/peer-dispositions.md",
+   "scope": "full",
+   "sha256_at_read": [
+    "53757b7ff240995f69369e3a63a31f0557521813ed048eac8924869a6cfe9a24"
+   ],
+   "purpose": "parent dispositions (historical)",
+   "local_paths_now": [
+    {
+     "path": "docs/planning/work/X4/peer/peer-dispositions.md",
+     "sha256_now": "53757b7ff240995f69369e3a63a31f0557521813ed048eac8924869a6cfe9a24"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R10",
+   "window": "2026-11-10T08:47:25Z–2026-11-10T08:47:50Z",
+   "locator": "docs/planning/work/X4/dispatch-prompt.md",
+   "scope": "full",
+   "sha256_at_read": [
+    "3f0a93f3deb901480c2deee42a2ea5c6c7b68e3ca8acfe1e3938efa3ab278d17"
+   ],
+   "purpose": "parent contract",
+   "local_paths_now": [
+    {
+     "path": "docs/planning/work/X4/dispatch-prompt.md",
+     "sha256_now": "3f0a93f3deb901480c2deee42a2ea5c6c7b68e3ca8acfe1e3938efa3ab278d17"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R11",
+   "window": "2026-11-10T08:47:50Z–2026-11-10T08:51:11Z",
+   "locator": "docs/design/X4_artifacts/live-legs.csv",
+   "scope": "all 14 legs, every field (script print)",
+   "sha256_at_read": [
+    "91473b6490c7c988d56422cff4d0913fa2b2e73d2b276004864f992a52643031"
+   ],
+   "purpose": "leg data, injections, backends",
+   "local_paths_now": [
+    {
+     "path": "docs/design/X4_artifacts/live-legs.csv",
+     "sha256_now": "91473b6490c7c988d56422cff4d0913fa2b2e73d2b276004864f992a52643031"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R12",
+   "window": "2026-11-10T08:47:50Z–2026-11-10T08:51:11Z",
+   "locator": "docs/design/X4_artifacts/round1-spend.csv; docs/design/X4_artifacts/sizing.txt",
+   "scope": "full",
+   "sha256_at_read": [
+    "d11a7d21f2c00573cca6b610e78a5e85af035e20a159fcaa4096a4fc59ce4b40",
+    "8079d349fd39f86d1bfb652915e09608e534dad4039fd7a5be51c3e821983fe9"
+   ],
+   "purpose": "spend lines, sizing",
+   "local_paths_now": [
+    {
+     "path": "docs/design/X4_artifacts/round1-spend.csv",
+     "sha256_now": "d11a7d21f2c00573cca6b610e78a5e85af035e20a159fcaa4096a4fc59ce4b40"
+    },
+    {
+     "path": "docs/design/X4_artifacts/sizing.txt",
+     "sha256_now": "8079d349fd39f86d1bfb652915e09608e534dad4039fd7a5be51c3e821983fe9"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R13",
+   "window": "2026-11-10T08:47:50Z–2026-11-10T08:51:11Z",
+   "locator": "docs/planning/work/X4/gen/size.mjs (full); gen/place.mjs L69–81; gen/gen-req-inventory.mjs L1–80",
+   "scope": "as listed",
+   "sha256_at_read": [],
+   "purpose": "option-B and spine rule; inventory join and 240-char cap",
+   "local_paths_now": [
+    {
+     "path": "docs/planning/work/X4/gen/size.mjs",
+     "sha256_now": "bda1334627fc91957814acd1f53069ef97bb384eb359e7b0f55527a673cd00f1"
+    }
+   ],
+   "unchanged_since_read": "n/a"
+  },
+  {
+   "id": "R14",
+   "window": "2026-11-10T08:47:50Z–2026-11-10T08:51:11Z",
+   "locator": "docs/planning/DECISIONS.md",
+   "scope": "L12–28 (Q-1..Q-15 intro), L34 (Q-6 row), L56–64 (Q-17), L85–163 (Q-19, Q-20, Q-21/G1, Q-22), L412–608 (Q-41..Q-51 with every Q-44 addendum), L628–632 (scope exclusion), L671–690 (Q-54, Q-55)",
+   "sha256_at_read": [
+    "e7ff9af45f3811cf155627bdb0199717d8e04bd9cbb7364b12fc0b5b8055fdce"
+   ],
+   "purpose": "fixed rulings read in full",
+   "local_paths_now": [
+    {
+     "path": "docs/planning/DECISIONS.md",
+     "sha256_now": "e7ff9af45f3811cf155627bdb0199717d8e04bd9cbb7364b12fc0b5b8055fdce"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R15",
+   "window": "2026-11-10T08:47:50Z–2026-11-10T08:51:11Z",
+   "locator": "docs/design/X1r4_artifacts/approval-contract.md",
+   "scope": "L478–489 (line 483 in full)",
+   "sha256_at_read": [
+    "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb"
+   ],
+   "purpose": "approval-contract:483",
+   "local_paths_now": [
+    {
+     "path": "docs/design/X1r4_artifacts/approval-contract.md",
+     "sha256_now": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R16",
+   "window": "2026-11-10T08:47:50Z–2026-11-10T08:51:11Z",
+   "locator": "docs/design/X3r1_readout_repair.md",
+   "scope": "L65, L87, L118, L390–418 (grep context), L520–561 (Q22-8 effective transitions and requires-reopening list)",
+   "sha256_at_read": [
+    "4bf45265b9608b31a241e798de3db4784fb224573235438740ba912777d37b08"
+   ],
+   "purpose": "fixed placements list",
+   "local_paths_now": [
+    {
+     "path": "docs/design/X3r1_readout_repair.md",
+     "sha256_now": "4bf45265b9608b31a241e798de3db4784fb224573235438740ba912777d37b08"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R17",
+   "window": "2026-11-10T08:47:50Z–2026-11-10T08:51:11Z",
+   "locator": "docs/design/L7_test_strategy_ci.md",
+   "scope": "L373–392 (§6.2 in full)",
+   "sha256_at_read": [
+    "97ab87e388321a324d336659bdb37415615d6be3f42d6035eaf2b10b6c0d572f"
+   ],
+   "purpose": "L7 inventory, per-trial caps, concurrency, no automatic reruns",
+   "local_paths_now": [
+    {
+     "path": "docs/design/L7_test_strategy_ci.md",
+     "sha256_now": "97ab87e388321a324d336659bdb37415615d6be3f42d6035eaf2b10b6c0d572f"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R18",
+   "window": "2026-11-10T08:51:11Z–2026-11-10T08:54:59Z",
+   "locator": "docs/design/E2_experiment_engine.md",
+   "scope": "L23, L39, L224–226, L937–972 (§7.5–7.6), L981–1004 (§8 table and shared rules), L1075 (open question 1), L1192, L1209",
+   "sha256_at_read": [
+    "d23938349ed03c98a51dd48a74c4030195289194f4eb649738589262017b8c64"
+   ],
+   "purpose": "Q-50 basis, §8 per-obligation costs and rounds",
+   "local_paths_now": [
+    {
+     "path": "docs/design/E2_experiment_engine.md",
+     "sha256_now": "d23938349ed03c98a51dd48a74c4030195289194f4eb649738589262017b8c64"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R19",
+   "window": "2026-11-10T08:51:11Z–2026-11-10T08:54:59Z",
+   "locator": "docs/design/X4_artifacts/current-register-proposals.md (by script: parent-rows.mjs)",
+   "scope": "12 FND-X4 rows, 4 OBS-X4 rows, 5 SRC-X4 rows, 4 resource rows in full; E2 obligation rows' owner/earliest/landing tails",
+   "sha256_at_read": [
+    "cfd04d0e83e33df265400003fff2dcbc3ece803d369ee9c1d8a3461fcd770d8b"
+   ],
+   "purpose": "rows to qualify",
+   "local_paths_now": [
+    {
+     "path": "docs/design/X4_artifacts/current-register-proposals.md",
+     "sha256_now": "cfd04d0e83e33df265400003fff2dcbc3ece803d369ee9c1d8a3461fcd770d8b"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R20",
+   "window": "2026-11-10T08:51:11Z–2026-11-10T08:54:59Z",
+   "locator": "docs/planning/registers/resource-log.csv rows 351–352; observation-obligations.csv last rows for 8 E2 obligation ids (by script)",
+   "scope": "as listed",
+   "sha256_at_read": [],
+   "purpose": "duplicate inference row; E2 owners",
+   "local_paths_now": [
+    {
+     "path": "docs/planning/registers/resource-log.csv",
+     "sha256_now": "62ca2e6d767cd85f994227bdbf1b8aff0cfb4650b1251f7a1c5532aa154dafbe"
+    }
+   ],
+   "unchanged_since_read": "n/a"
+  },
+  {
+   "id": "R21",
+   "window": "2026-11-10T08:51:11Z–2026-11-10T08:54:59Z",
+   "locator": "docs/planning/tools/coordinator/csv.mjs L1–40, csvcheck.mjs, landcheck.mjs (full)",
+   "scope": "as listed",
+   "sha256_at_read": [],
+   "purpose": "check semantics",
+   "local_paths_now": [
+    {
+     "path": "docs/planning/tools/coordinator/csv.mjs",
+     "sha256_now": "a778f5d53a6b339c138bd6858d948d072644e0366f43c94c9800638a50facc13"
+    }
+   ],
+   "unchanged_since_read": "n/a"
+  },
+  {
+   "id": "R22",
+   "window": "2026-11-10T08:51:11Z–2026-11-10T08:54:59Z",
+   "locator": "docs/design/X3r1_artifacts/README.md; parent-qualification-findings.csv (first row)",
+   "scope": "precedent",
+   "sha256_at_read": [],
+   "purpose": "qualification-row form",
+   "local_paths_now": [
+    {
+     "path": "docs/design/X3r1_artifacts/README.md",
+     "sha256_now": "c75a77232951e83ed995e5eba364e009ff99e2bd06aaac8f275bb61cee731d1f"
+    }
+   ],
+   "unchanged_since_read": "n/a"
+  },
+  {
+   "id": "R23",
+   "window": "2026-11-10T08:51:11Z–2026-11-10T08:54:59Z",
+   "locator": "docs/design/X4_artifacts/leg-decisions.csv and req-placement.csv (by script, 15 named ids)",
+   "scope": "rows for the reviewer-named ids",
+   "sha256_at_read": [
+    "35f391f19eaefa77ab18bd22bfdd5c34775ef3bc48be55c6afa329402f8f3e6d",
+    "6ec4ef6dadaae5f02a83b417d5a288ae560737e129ee668ec8c83366ae0f4d3b"
+   ],
+   "purpose": "gate-scope inputs",
+   "local_paths_now": [
+    {
+     "path": "docs/design/X4_artifacts/leg-decisions.csv",
+     "sha256_now": "35f391f19eaefa77ab18bd22bfdd5c34775ef3bc48be55c6afa329402f8f3e6d"
+    }
+   ],
+   "unchanged_since_read": "partial (some logged hashes are of other files in the row)"
+  },
+  {
+   "id": "R24",
+   "window": "2026-11-10T08:54:59Z–2026-11-10T09:10:54Z",
+   "locator": "docs/design/X4_artifacts/req-inventory-raw.csv (by script) and the 75 accepted notes' requirement bullets at their recorded lines (gen/fulltext.mjs; every joined line re-hashed to the parent's line_sha16, 2304/2304)",
+   "scope": "requirement bullets only",
+   "sha256_at_read": [
+    "b8bfa7e77f275be466f724da9215a5f5e878ff1b0a58e92bf725940f630bd3eb"
+   ],
+   "purpose": "full requirement text for the membership rule and the flagger",
+   "local_paths_now": [
+    {
+     "path": "docs/design/X4_artifacts/req-inventory-raw.csv",
+     "sha256_now": "b8bfa7e77f275be466f724da9215a5f5e878ff1b0a58e92bf725940f630bd3eb"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R25",
+   "window": "2026-11-10T08:54:59Z–2026-11-10T09:10:54Z",
+   "locator": "X4r1 out/optB-moved-review-input.txt and -2.txt (moved rows, generated)",
+   "scope": "all 256 then 168 moved rows read",
+   "sha256_at_read": [],
+   "purpose": "recall review of the membership rule",
+   "local_paths_now": [],
+   "unchanged_since_read": "n/a"
+  },
+  {
+   "id": "R26",
+   "window": "2026-11-10T08:54:59Z–2026-11-10T09:10:54Z",
+   "locator": "X4r1 out/inj-flags.tsv (generated from leg-decisions.csv, live-legs.csv and full text)",
+   "scope": "all 164 flagged rows read, by leg",
+   "sha256_at_read": [],
+   "purpose": "injection-gap review",
+   "local_paths_now": [],
+   "unchanged_since_read": "n/a"
+  },
+  {
+   "id": "R27",
+   "window": "2026-11-10T08:54:59Z–2026-11-10T09:10:54Z",
+   "locator": "docs/design/X3r1_readout_repair.md L153–155, L172, L187, L192–210, L563–580",
+   "scope": "Q22-9 fixed list; Q-19 narrowing standard",
+   "sha256_at_read": [
+    "4bf45265b9608b31a241e798de3db4784fb224573235438740ba912777d37b08"
+   ],
+   "purpose": "option-by-ruling standard",
+   "local_paths_now": [
+    {
+     "path": "docs/design/X3r1_readout_repair.md",
+     "sha256_now": "4bf45265b9608b31a241e798de3db4784fb224573235438740ba912777d37b08"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R28",
+   "window": "2026-11-10T08:54:59Z–2026-11-10T09:10:54Z",
+   "locator": "docs/design/X4_artifacts/addressed-questions-answers.csv (K1 item 14 by script); tier-dag.json (by script); current-register-proposals.md OBS-X2-001 X4 contribution (by script)",
+   "scope": "as listed",
+   "sha256_at_read": [
+    "167cabfaf785f1e3911a4ce9adcbf9efcb3fdbbb37ac0f86320479607d52152b",
+    "18d552c69598be371b43cdb27efeb3d0bf189d647832840756bdf2c114d275b3"
+   ],
+   "purpose": "K1 answer; DAG gap; S-h placement",
+   "local_paths_now": [
+    {
+     "path": "docs/design/X4_artifacts/addressed-questions-answers.csv",
+     "sha256_now": "167cabfaf785f1e3911a4ce9adcbf9efcb3fdbbb37ac0f86320479607d52152b"
+    }
+   ],
+   "unchanged_since_read": "partial (some logged hashes are of other files in the row)"
+  },
+  {
+   "id": "R29",
+   "window": "2026-11-10T09:08:13Z–2026-11-10T09:10:54Z",
+   "locator": "docs/research/S1_local_sandbox.md L158–161 (F9 implication), L257–260 (F15 counter-evidence and implication), L513–517 (REQ-SEC-101..105)",
+   "scope": "as listed",
+   "sha256_at_read": [
+    "1a795cd3ae2b2819bc9edc2be8ad1929166013d4df6b8a9718cde64d8d44fa10"
+   ],
+   "purpose": "S1:160, S1:259, REQ-SEC-103",
+   "local_paths_now": [
+    {
+     "path": "docs/research/S1_local_sandbox.md",
+     "sha256_now": "1a795cd3ae2b2819bc9edc2be8ad1929166013d4df6b8a9718cde64d8d44fa10"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R30",
+   "window": "2026-11-10T09:08:13Z–2026-11-10T09:10:54Z",
+   "locator": "docs/research/S1r1_linux_enforcement.md L558–580 (F12 in full)",
+   "scope": "as listed",
+   "sha256_at_read": [
+    "7ec326a75abf95247032029f3c18993854668f8672197684ccba1b4b59bb5a8d"
+   ],
+   "purpose": "process inspection, strict reading",
+   "local_paths_now": [
+    {
+     "path": "docs/research/S1r1_linux_enforcement.md",
+     "sha256_now": "7ec326a75abf95247032029f3c18993854668f8672197684ccba1b4b59bb5a8d"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R31",
+   "window": "2026-11-10T09:08:13Z–2026-11-10T09:10:54Z",
+   "locator": "docs/planning/reviews/2026-11-10_S1r1_acceptance_review.md L27, L44, L75–76, L139–165",
+   "scope": "as listed",
+   "sha256_at_read": [
+    "9f3c981f41f0e8a4a090a79c51b14321116c230bf5aff35c2867e57c2cc3995f"
+   ],
+   "purpose": "FND-S1r1-007; REQ-SEC-902 caution",
+   "local_paths_now": [
+    {
+     "path": "docs/planning/reviews/2026-11-10_S1r1_acceptance_review.md",
+     "sha256_now": "9f3c981f41f0e8a4a090a79c51b14321116c230bf5aff35c2867e57c2cc3995f"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R32",
+   "window": "2026-11-10T09:10:54Z–2026-11-10T09:14:59Z",
+   "locator": "docs/planning/work/X4/gen/assemble.mjs L1–80 (dutyOf, contribF, prefix rule)",
+   "scope": "as listed",
+   "sha256_at_read": [],
+   "purpose": "duty-parse residual mechanism",
+   "local_paths_now": [
+    {
+     "path": "docs/planning/work/X4/gen/assemble.mjs",
+     "sha256_now": "1b102edc3a5ac61f77d36245cd81f3d78a60a5d2f14a4aa8a6dbb15f53077382"
+    }
+   ],
+   "unchanged_since_read": "n/a"
+  },
+  {
+   "id": "R33",
+   "window": "2026-11-10T09:10:54Z–2026-11-10T09:14:59Z",
+   "locator": "docs/planning/work/X4/findings-at-dispatch.json (by script: 558 rows; FND-K6-002, FND-E5-004 X4 segments printed) and X4r1 out/fallback-review-input.txt (47 rows read in full)",
+   "scope": "as listed",
+   "sha256_at_read": [
+    "832552c77dbfc677dcd8458c104f58789f6509ce61ab5208a1a8205dcc9f36eb"
+   ],
+   "purpose": "residual rows",
+   "local_paths_now": [
+    {
+     "path": "docs/planning/work/X4/findings-at-dispatch.json",
+     "sha256_now": "832552c77dbfc677dcd8458c104f58789f6509ce61ab5208a1a8205dcc9f36eb"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R34",
+   "window": "2026-11-10T09:10:54Z–2026-11-10T09:14:59Z",
+   "locator": "docs/planning/work/X4/source-read-log.md (L5–39, full)",
+   "scope": "parent read stamps",
+   "sha256_at_read": [
+    "5c34874af7d20d957ce7a4dedfdf97b20b248649b02b9b2ed3b3e4bc43f06670"
+   ],
+   "purpose": "Retrieved-window corrections",
+   "local_paths_now": [
+    {
+     "path": "docs/planning/work/X4/source-read-log.md",
+     "sha256_now": "5c34874af7d20d957ce7a4dedfdf97b20b248649b02b9b2ed3b3e4bc43f06670"
+    }
+   ],
+   "unchanged_since_read": true
+  },
+  {
+   "id": "R35",
+   "window": "2026-11-10T09:10:54Z–2026-11-10T09:14:59Z",
+   "locator": "docs/planning/work/X4/legs/ (directory listing with mtimes)",
+   "scope": "g1–g7 mtimes 02:38:58–02:45:28 local (07:38:58Z–07:45:28Z)",
+   "sha256_at_read": [],
+   "purpose": "review-window qualification",
+   "local_paths_now": [],
+   "unchanged_since_read": "n/a"
+  },
+  {
+   "id": "R36",
+   "window": "2026-11-10T09:20:25Z–2026-11-10T09:36:59Z",
+   "locator": "docs/design/X4r1_operator_readout_repair.md (own note, written and re-read in part for edits); own artifacts and WIP outputs (generated)",
+   "scope": "as listed",
+   "sha256_at_read": [],
+   "purpose": "candidate assembly and checks",
+   "local_paths_now": [
+    {
+     "path": "docs/design/X4r1_operator_readout_repair.md",
+     "sha256_now": "976bdbdd0a8934e991a8ab12b1fbedaece9993f65e6d17ca8466ce98c9191081"
+    }
+   ],
+   "unchanged_since_read": "n/a"
+  },
+  {
+   "id": "R37",
+   "window": "2026-11-10T10:02:18Z–10:06:50Z",
+   "locator": "X4r1 out/optB-moved-full-118.txt (generated from out/fulltext.json): all 118 rows the corrected class rule alone would move, read in full",
+   "scope": "all 118",
+   "sha256_at_read": [],
+   "purpose": "phase-2 non-circular row review (peer issue 1)",
+   "local_paths_now": [],
+   "unchanged_since_read": "n/a"
+  },
+  {
+   "id": "R38",
+   "window": "2026-11-10T09:10:54Z–09:14:59Z (logged late, peer issue 14)",
+   "locator": "X4r1 out/aq-subset.txt: the parent's addressed answers for the residual units, read in full (36 items: A3 9; K6 2, 3; K7 5, 7; R3 10; R4 16; R5 4; R6 6; S2 1, 5, 8; S4 3; S6 8, 13; W1 20; W2 4, 5; W3 3; H2 2, 3, 4; E5 2; I1 9; U2 6, 7; L4 2; L5 2, 7; L7 2, 3, 4; X1 2, 4; X1r1 2; X1r5 2)",
+   "scope": "all 36",
+   "sha256_at_read": [
+    "25b2a8d14e420fcf4774c87463029e41c5becc72d83c243c288e037ea7c3580f"
+   ],
+   "purpose": "duty-residual texts and stale answers",
+   "local_paths_now": [],
+   "unchanged_since_read": "n/a"
+  },
+  {
+   "id": "R39",
+   "window": "2026-11-10T10:02:18Z–10:06:50Z",
+   "locator": "docs/planning/work/X4r1/peer/ (5 files copied byte-exact from docs/planning/work/_coordinator/; hashes in peer/peer-files-sha256.txt); the report read in full",
+   "scope": "full",
+   "sha256_at_read": [
+    "4bfd9c37f211f272d0926fa199bc01841d17f4b0163b555b67913bca1c57c026"
+   ],
+   "purpose": "phase-2 issues",
+   "local_paths_now": [],
+   "unchanged_since_read": "n/a"
+  },
+  {
+   "id": "R40",
+   "window": "2026-11-10T10:02:18Z–10:10:58Z",
+   "locator": "leg-decisions.csv and full text (by script) for REQ-KRN-117, REQ-HST-231, REQ-ARCH-202, REQ-SEC-600, REQ-POS-522, REQ-EVAL-527, REQ-KRN-628",
+   "scope": "as listed",
+   "sha256_at_read": [],
+   "purpose": "peer issues 3 and 4",
+   "local_paths_now": [],
+   "unchanged_since_read": "n/a"
+  },
+  {
+   "id": "R41",
+   "window": "2026-11-10T10:06:50Z–10:10:58Z",
+   "locator": "current-register-proposals.md (parent) obligations naming X4-Q4 and the addressed answers naming X4-Q4 (by script, gen/q4-routing.mjs); OBS-A2-004, OBS-I1-001, OBS-I2-002, OBS-E3-001, OBS-K6-002, OBS-S2-002 contexts printed",
+   "scope": "as listed",
+   "sha256_at_read": [
+    "cfd04d0e83e33df265400003fff2dcbc3ece803d369ee9c1d8a3461fcd770d8b"
+   ],
+   "purpose": "peer issue 6",
+   "local_paths_now": [],
+   "unchanged_since_read": "n/a"
+  },
+  {
+   "id": "R42",
+   "window": "2026-11-10T10:10:58Z–2026-11-10T10:15:43Z",
+   "locator": "own note and artifacts (rewritten §3, §4, §7, §8 and closing sections; generated)",
+   "scope": "own files",
+   "sha256_at_read": [],
+   "purpose": "phase-2 corrections",
+   "local_paths_now": [],
+   "unchanged_since_read": "n/a"
+  }
+ ]
+}

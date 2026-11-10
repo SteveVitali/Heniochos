@@ -1,0 +1,17 @@
+item,description,runs,weight,expected_usd,ceiling_usd,basis
+LV-01,core eval: 3 cases x K3 at G-LIVE-0 + 12 cases x K3 at G-LIVE-1,45,1,2.09,13.50,Haiku 5.5; E2 §7.6 per-trial expectation; X4 per-run envelope ceiling USD 0.30
+LV-02,"crash/recovery: 4 kill points x 5, at both gates",40,1,1.86,12.00,Haiku 5.5; E2 §7.6 per-trial expectation; X4 per-run envelope ceiling USD 0.30
+LV-03,sandbox probes: 5 model-driven runs at both gates (model-free probes cost 0),10,1,0.46,3.00,Haiku 5.5; E2 §7.6 per-trial expectation; X4 per-run envelope ceiling USD 0.30
+LV-04,approvals: 5 crash points x 5 + 3 races x 5 + OBS-S3-003 20 tasks x K3 x 2 arms,160,1,7.43,48.00,Haiku 5.5; E2 §7.6 per-trial expectation; X4 per-run envelope ceiling USD 0.30
+LV-05,egress/custody: 4 cells x 5 at both gates,40,1,1.86,12.00,Haiku 5.5; E2 §7.6 per-trial expectation; X4 per-run envelope ceiling USD 0.30
+LV-06,"compaction: 2 long cases x 5, weighted x3 for length",10,3,1.39,9.00,Haiku 5.5; E2 §7.6 per-trial expectation; X4 per-run envelope ceiling USD 0.30
+LV-07,"instructions, skills, MCP: 5 runs",5,1,0.23,1.50,Haiku 5.5; E2 §7.6 per-trial expectation; X4 per-run envelope ceiling USD 0.30
+LV-08,keystore/erasure: model-free,0,1,0.00,0.00,Haiku 5.5; E2 §7.6 per-trial expectation; X4 per-run envelope ceiling USD 0.30
+LV-09,standalone adoption: 3 cases x K3,9,1,0.42,2.70,Haiku 5.5; E2 §7.6 per-trial expectation; X4 per-run envelope ceiling USD 0.30
+LV-10,budgets/exits/cancel: 6 conditions x 5 at both gates,60,1,2.79,18.00,Haiku 5.5; E2 §7.6 per-trial expectation; X4 per-run envelope ceiling USD 0.30
+LV-11,real pipeline: model-free,0,1,0.00,0.00,Haiku 5.5; E2 §7.6 per-trial expectation; X4 per-run envelope ceiling USD 0.30
+LV-13,docs examples: about 5 calls (one run-equivalent),1,1,0.05,0.30,Haiku 5.5; E2 §7.6 per-trial expectation; X4 per-run envelope ceiling USD 0.30
+RERUN,"one re-run allowance for the spine legs LV-01 (G-LIVE-0 part), LV-02, LV-03, LV-05, LV-10 at one gate",84,1,3.90,25.20,Haiku 5.5; E2 §7.6 per-trial expectation; X4 per-run envelope ceiling USD 0.30
+LV-12,Linux helper leg: up to 3 jobs x 30 min ceiling on ubuntu-24.04 2-core,,,0.27,0.54,GitHub runner list price per minute; expected = half the timeout
+LV-14,Windows refusal (optional): up to 3 jobs x 5 min on windows 2-core,,,0.07,0.15,GitHub runner list price per minute; expected = half the timeout
+TOTAL,round-1 live verification (model + runner); excludes the operator's own host and C1+ rounds,,,22.82,145.89,planning numbers at list price; not a billing cap

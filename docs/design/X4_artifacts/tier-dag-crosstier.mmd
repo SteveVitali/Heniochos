@@ -1,0 +1,134 @@
+graph BT
+  subgraph C0
+    contracts_C0["contracts@C0"]
+    compose_C0["compose@C0"]
+    documents_C0["documents@C0"]
+    testkit_C0["testkit@C0"]
+    ledger_C0["ledger@C0"]
+    effects_C0["effects@C0"]
+    budget_C0["budget@C0"]
+    model_C0["model@C0"]
+    sandbox_C0["sandbox@C0"]
+    egress_C0["egress@C0"]
+    authority_C0["authority@C0"]
+    keystore_C0["keystore@C0"]
+    identity_C0["identity@C0"]
+    context_C0["context@C0"]
+    tools_C0["tools@C0"]
+    instructions_C0["instructions@C0"]
+    verify_C0["verify@C0"]
+    strategies_C0["strategies@C0"]
+    kernel_C0["kernel@C0"]
+    evals_C0["evals@C0"]
+    reference_agent_C0["reference-agent@C0"]
+    sdk_C0["sdk@C0"]
+  end
+  subgraph C1
+    compose_C1["compose@C1"]
+    documents_C1["documents@C1"]
+    ledger_C1["ledger@C1"]
+    effects_C1["effects@C1"]
+    budget_C1["budget@C1"]
+    scheduler_C1["scheduler@C1"]
+    model_C1["model@C1"]
+    profiles_C1["profiles@C1"]
+    sandbox_C1["sandbox@C1"]
+    egress_C1["egress@C1"]
+    authority_C1["authority@C1"]
+    trust_C1["trust@C1"]
+    identity_C1["identity@C1"]
+    context_C1["context@C1"]
+    tools_C1["tools@C1"]
+    instructions_C1["instructions@C1"]
+    verify_C1["verify@C1"]
+    hosting_C1["hosting@C1"]
+    subagents_C1["subagents@C1"]
+    workflows_C1["workflows@C1"]
+    fleet_C1["fleet@C1"]
+    shared_state_C1["shared-state@C1"]
+    trace_C1["trace@C1"]
+    evals_C1["evals@C1"]
+    experiments_C1["experiments@C1"]
+    interop_C1["interop@C1"]
+    reference_agent_C1["reference-agent@C1"]
+    server_C1["server@C1"]
+    web_C1["web@C1"]
+    expose_C1["expose@C1"]
+  end
+  subgraph C2
+    budget_C2["budget@C2"]
+    scheduler_C2["scheduler@C2"]
+    engine_adapters_C2["engine-adapters@C2"]
+    ifc_C2["ifc@C2"]
+    hosting_C2["hosting@C2"]
+    subagents_C2["subagents@C2"]
+    fleet_C2["fleet@C2"]
+    shared_state_C2["shared-state@C2"]
+    improve_C2["improve@C2"]
+    web_C2["web@C2"]
+    distribution_C2["distribution@C2"]
+  end
+  subgraph C3
+    engine_adapters_C3["engine-adapters@C3"]
+    improve_C3["improve@C3"]
+  end
+  compose_C1 -->|slice| compose_C0
+  documents_C1 -->|slice| documents_C0
+  ledger_C1 -->|slice| ledger_C0
+  effects_C1 -->|slice| effects_C0
+  budget_C1 -->|slice| budget_C0
+  budget_C2 -->|slice| budget_C1
+  scheduler_C2 -->|slice| scheduler_C1
+  engine_adapters_C3 -->|slice| engine_adapters_C2
+  model_C1 -->|slice| model_C0
+  sandbox_C1 -->|slice| sandbox_C0
+  egress_C1 -->|slice| egress_C0
+  authority_C1 -->|slice| authority_C0
+  identity_C1 -->|slice| identity_C0
+  context_C1 -->|slice| context_C0
+  tools_C1 -->|slice| tools_C0
+  instructions_C1 -->|slice| instructions_C0
+  verify_C1 -->|slice| verify_C0
+  hosting_C2 -->|slice| hosting_C1
+  subagents_C2 -->|slice| subagents_C1
+  fleet_C2 -->|slice| fleet_C1
+  shared_state_C2 -->|slice| shared_state_C1
+  evals_C1 -->|slice| evals_C0
+  improve_C3 -->|slice| improve_C2
+  reference_agent_C1 -->|slice| reference_agent_C0
+  web_C2 -->|slice| web_C1
+  documents_C1 --> contracts_C0
+  compose_C1 --> contracts_C0
+  ledger_C1 --> contracts_C0
+  effects_C1 --> contracts_C0
+  budget_C1 --> contracts_C0
+  budget_C2 --> contracts_C0
+  scheduler_C2 --> effects_C1
+  scheduler_C2 --> ledger_C1
+  engine_adapters_C2 --> effects_C1
+  engine_adapters_C3 --> effects_C1
+  model_C1 --> contracts_C0
+  sandbox_C1 --> contracts_C0
+  egress_C1 --> contracts_C0
+  authority_C1 --> contracts_C0
+  ifc_C2 --> authority_C1
+  identity_C1 --> contracts_C0
+  context_C1 --> contracts_C0
+  tools_C1 --> contracts_C0
+  instructions_C1 --> contracts_C0
+  verify_C1 --> contracts_C0
+  hosting_C2 --> sandbox_C1
+  hosting_C2 --> authority_C1
+  subagents_C2 --> ledger_C1
+  subagents_C2 --> authority_C1
+  shared_state_C2 --> ledger_C1
+  improve_C2 --> experiments_C1
+  improve_C3 --> experiments_C1
+  improve_C2 --> profiles_C1
+  improve_C3 --> profiles_C1
+  interop_C1 --> contracts_C0
+  reference_agent_C1 --> sdk_C0
+  server_C1 --> kernel_C0
+  web_C2 --> server_C1
+  expose_C1 --> contracts_C0
+  distribution_C2 --> trust_C1

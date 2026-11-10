@@ -1,0 +1,449 @@
+{
+ "unit": "X4",
+ "generated_by": "docs/planning/work/X4/gen/finalize.mjs",
+ "repository_head": "df1a1c8b444cb70e4c5476d32d9f506c0336f5bc",
+ "dispatch_inputs_excluded_unchanged": [
+  {
+   "path": "docs/planning/work/X4/STOP-PAID",
+   "bytes": 54,
+   "sha256": "d35c43cfae8282a3950420f051ff71fe58ddb7c1a3848186c899c6911f34edf2"
+  },
+  {
+   "path": "docs/planning/work/X4/addressed-open-questions.md",
+   "bytes": 29618,
+   "sha256": "b4ba42a555032e2d6d4fc0d132dd5f24ef746eb454399a707ad64af404351e5b"
+  },
+  {
+   "path": "docs/planning/work/X4/brief-snapshot.md",
+   "bytes": 4016,
+   "sha256": "b6defe8f1b8cce0c9470fb6642927f36d015163c9895003817ece71fb1103b3d"
+  },
+  {
+   "path": "docs/planning/work/X4/dispatch-prompt.md",
+   "bytes": 16287,
+   "sha256": "3f0a93f3deb901480c2deee42a2ea5c6c7b68e3ca8acfe1e3938efa3ab278d17"
+  },
+  {
+   "path": "docs/planning/work/X4/findings-at-dispatch.json",
+   "bytes": 2460308,
+   "sha256": "832552c77dbfc677dcd8458c104f58789f6509ce61ab5208a1a8205dcc9f36eb"
+  },
+  {
+   "path": "docs/planning/work/X4/observation-obligations-at-dispatch.json",
+   "bytes": 358806,
+   "sha256": "9fa4068611da934557a7f73a0adc2089be3ebc79e387753c59824288652f5509"
+  },
+  {
+   "path": "docs/planning/work/X4/routed-at-dispatch.txt",
+   "bytes": 1048893,
+   "sha256": "b08aa617600c29ff553c8f8584718ef81a0501b0c4d9a22bc3a34a2af78ccd15"
+  }
+ ],
+ "files": [
+  {
+   "path": "docs/design/X4_artifacts/addressed-questions-answers.csv",
+   "bytes": 39805,
+   "sha256": "167cabfaf785f1e3911a4ce9adcbf9efcb3fdbbb37ac0f86320479607d52152b"
+  },
+  {
+   "path": "docs/design/X4_artifacts/c0-live-paths.csv",
+   "bytes": 939409,
+   "sha256": "385e2bf0f1f09ae6472a142ced9bf1f8096fe2e2a7677a6025e79d73f4132491"
+  },
+  {
+   "path": "docs/design/X4_artifacts/current-register-proposals.md",
+   "bytes": 3156306,
+   "sha256": "cfd04d0e83e33df265400003fff2dcbc3ece803d369ee9c1d8a3461fcd770d8b"
+  },
+  {
+   "path": "docs/design/X4_artifacts/dag-check.txt",
+   "bytes": 1356,
+   "sha256": "77e52f0a2b6498d5a21b8c26da4414775ba6c367637d0ecab39942628a8af3a9"
+  },
+  {
+   "path": "docs/design/X4_artifacts/family-tier-matrix.csv",
+   "bytes": 371,
+   "sha256": "2a4975c4d138230612f520c8a9b54b2eada6260598bb1042d2a9841a9e1fa508"
+  },
+  {
+   "path": "docs/design/X4_artifacts/leg-decisions.csv",
+   "bytes": 126912,
+   "sha256": "35f391f19eaefa77ab18bd22bfdd5c34775ef3bc48be55c6afa329402f8f3e6d"
+  },
+  {
+   "path": "docs/design/X4_artifacts/live-legs.csv",
+   "bytes": 16945,
+   "sha256": "91473b6490c7c988d56422cff4d0913fa2b2e73d2b276004864f992a52643031"
+  },
+  {
+   "path": "docs/design/X4_artifacts/req-inventory-raw.csv",
+   "bytes": 810829,
+   "sha256": "b8bfa7e77f275be466f724da9215a5f5e878ff1b0a58e92bf725940f630bd3eb"
+  },
+  {
+   "path": "docs/design/X4_artifacts/req-placement.csv",
+   "bytes": 992220,
+   "sha256": "6ec4ef6dadaae5f02a83b417d5a288ae560737e129ee668ec8c83366ae0f4d3b"
+  },
+  {
+   "path": "docs/design/X4_artifacts/round1-spend.csv",
+   "bytes": 2543,
+   "sha256": "d11a7d21f2c00573cca6b610e78a5e85af035e20a159fcaa4096a4fc59ce4b40"
+  },
+  {
+   "path": "docs/design/X4_artifacts/routed-dispositions.csv",
+   "bytes": 210728,
+   "sha256": "4c86334538b7e9a7653941dc17cf01327de5f7eaa61a4a58629a582f8082e53d"
+  },
+  {
+   "path": "docs/design/X4_artifacts/sizing.txt",
+   "bytes": 1287,
+   "sha256": "8079d349fd39f86d1bfb652915e09608e534dad4039fd7a5be51c3e821983fe9"
+  },
+  {
+   "path": "docs/design/X4_artifacts/source-read-index.json",
+   "bytes": 13094,
+   "sha256": "ab89f37a80d59b595f2f4d2e9a3ddd08c3e55141946e1bf1dcea62cb08bfaadc"
+  },
+  {
+   "path": "docs/design/X4_artifacts/tier-dag-crosstier.mmd",
+   "bytes": 4017,
+   "sha256": "1dcf1f813da4930bc27e5cca9ef7ba46408e3a011be4ce344b4a3df9e0f85c6f"
+  },
+  {
+   "path": "docs/design/X4_artifacts/tier-dag.json",
+   "bytes": 11633,
+   "sha256": "18d552c69598be371b43cdb27efeb3d0bf189d647832840756bdf2c114d275b3"
+  },
+  {
+   "path": "docs/design/X4_tier_ladder_live_core.md",
+   "bytes": 98456,
+   "sha256": "2644b521677c308a06bf9f16c9658b7387e91dfdf0c428e24c3c23751dd565d5"
+  },
+  {
+   "path": "docs/planning/work/X4/check-citations.out",
+   "bytes": 52,
+   "sha256": "50132cb75e5e0b47de104c02cd7409dd24eddcc814d19006e54183d3c67d690e"
+  },
+  {
+   "path": "docs/planning/work/X4/csvcheck.out",
+   "bytes": 8009,
+   "sha256": "d144f47ebe424ab559cd4a65d334dc6fe3c665bd2c73621c9c54bcbb3f22bd1b"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/assemble.mjs",
+   "bytes": 10349,
+   "sha256": "1b102edc3a5ac61f77d36245cd81f3d78a60a5d2f14a4aa8a6dbb15f53077382"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/c0-paths.mjs",
+   "bytes": 3878,
+   "sha256": "4aa68f8b81785bbc9a580e9ecc4f782d67201f8f6fb20c785871fb476d5488f0"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/compact-G01-run.txt",
+   "bytes": 40132,
+   "sha256": "fbc38befd41b8cdcbbd7184d797e6eb10ef6c2f28f524446a1dba2e2027f1845"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/compact-G02-security.txt",
+   "bytes": 42426,
+   "sha256": "de83b0748ed2d56a0403c864da07c5c0643c9aee13d651eda182be97107c21c7"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/compact-G02a-sandbox.txt",
+   "bytes": 16340,
+   "sha256": "b93aa19867f54d808996c537bc6dbf86282894f017249b59198c6a05a5c7a116"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/compact-G03-kernel.txt",
+   "bytes": 35591,
+   "sha256": "0fae12ab7d38a261d22facf94f5848f28c591ae8ba8c2b5c9c4d73fd7881356e"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/compact-G04-measure.txt",
+   "bytes": 40841,
+   "sha256": "8f633338d8106ec56ab547dac206ffdb6417ccdfb965d42f366cfecfad286efb"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/compact-G05-improve.txt",
+   "bytes": 14382,
+   "sha256": "a9df4979b90486cb4f0ecfc6e17142ccd5ceacd7993545fd36b0ed34261edb43"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/compact-G06-hosting.txt",
+   "bytes": 27130,
+   "sha256": "47be429421981da58b4cf42e7f15a904555356218bfd4b7241c6aa0312e63dc7"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/compact-G07-coord.txt",
+   "bytes": 21254,
+   "sha256": "2a410c1863d7fdfa951b34110e2915199ded329ede443c65aabac8098f1f3f42"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/compact-G08-platform.txt",
+   "bytes": 40622,
+   "sha256": "0b50c6c1fb9ec74ca95da2b61aff493da0edb24d70eb26278eecb9befc9ed23d"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/compact-G09-surfaces.txt",
+   "bytes": 33866,
+   "sha256": "3d43f8374262229f20f3f481537c0a0a2a2b1b7680991e750c65ca9dc3ab41a5"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/compact-G10-process.txt",
+   "bytes": 22020,
+   "sha256": "6929d9003c99ac083224726f138c343f36f6e6d26c074cdf4691d2d361eff972"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/compact-G11-convergence.txt",
+   "bytes": 29848,
+   "sha256": "520ff91320ac474efcfebce354acc83d5cfda03d4a7a927217c9e24d1f0c4192"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/dag.mjs",
+   "bytes": 6490,
+   "sha256": "218fe0622e91732fa5880dc4be9557670bd5d68276531654b9e330b97028462e"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/decisions-g1-kernel-run.json",
+   "bytes": 7765,
+   "sha256": "8177c1ca69ac59f3b0f8c1651de5bb7deed34c64d54010a45b98555a0f89125a"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/decisions-g2-security.json",
+   "bytes": 5441,
+   "sha256": "eaf71ee43ba5437d6540ecafe2ea5b0f6fa1bf1eb9456171ee5788f0346859da"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/decisions-g3-measure-surfaces.json",
+   "bytes": 7157,
+   "sha256": "7899ee0ca48701bade8ab084256f93ecddacdc6c33ecb17ae7775e40de71a4cf"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/decisions-g4-pos-arch.json",
+   "bytes": 6026,
+   "sha256": "3ae197a5663c2d69c2c67e125431606141c7d0e999a2968c6a9f3103a5df0393"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/decisions-g5-fixed-ladder.json",
+   "bytes": 9858,
+   "sha256": "4d6c925fcd06359e69b3ec755a1f40d07370d3ef2f0fb6b16102a6131a2059e2"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/decisions-g6-parsefix.json",
+   "bytes": 1437,
+   "sha256": "71addee78d9655160045958fb5fa4685d6a918cfd909c4c7811bcb3a4b9cbcc8"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/decisions-g7-parts.json",
+   "bytes": 307,
+   "sha256": "ff7bf8985a85ec9ac38be53a219f36428a1db4f50dd8a3f3cb1e91cc574c7341"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/decisions-g8-phase2.json",
+   "bytes": 198,
+   "sha256": "1c5d4593a5f673a5dcc118f4e632ec5551136286f4e415f17c5cdfc8f62af4bb"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/finalize.mjs",
+   "bytes": 2216,
+   "sha256": "98f86ad6550f15ffad67f77ad435e90e9a71dc586f473dea6592ec88bcb3205f"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/findings-nongeneric.txt",
+   "bytes": 66415,
+   "sha256": "51f9c7715eb7790d09f6debd28f67396dd879b25396df4b46a2d9b5552950ea1"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/gen-req-inventory.mjs",
+   "bytes": 3793,
+   "sha256": "2f53e361cd4aa2d2fbbed6182eee1dbacfd4bcfc8f1b87ae904aa3e646ba2370"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/gen-routed-inventory.mjs",
+   "bytes": 3856,
+   "sha256": "64677e90704c280f0121757f2d956007a7d7170737f5ff3a8bca7e26f0c15891"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/new-rows.mjs",
+   "bytes": 15634,
+   "sha256": "0d6742fb131ce536d5f8d8e4443ecb1ecfc74dd1a6b3006d402212b863078bcd"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/obl-compact.txt",
+   "bytes": 41656,
+   "sha256": "612599d5a76c97d9cf0bf4a234afdc2b2e06ff95154a586dd6247e662aa82701"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/peek.mjs",
+   "bytes": 477,
+   "sha256": "2bb555acb0f704d59c5bbec3fa63986bf84af958210cd1fe83c025026df48c6f"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/place.mjs",
+   "bytes": 10646,
+   "sha256": "c01d83b9a955f6d4367de373787b73c938b3859c577cc6a124088f100b563cd0"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/scan-req-sections.mjs",
+   "bytes": 1018,
+   "sha256": "db72f1f37fe1fabf68c22dd09c4f7e123719ed378419d03dadc50eb9aa6d68a4"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/scan2.mjs",
+   "bytes": 561,
+   "sha256": "74d50b2f5a6486dcc7a05f3deddf6b1a518f4996c11e0cad5cc3bd3d90c877b1"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/size.mjs",
+   "bytes": 2873,
+   "sha256": "bda1334627fc91957814acd1f53069ef97bb384eb359e7b0f55527a673cd00f1"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/spend.mjs",
+   "bytes": 3077,
+   "sha256": "d5ec3e75cd8cd28f4dc6333369e3cf717066fc1ab48cc7e49ffb75225b4cf5b0"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/tally.mjs",
+   "bytes": 1386,
+   "sha256": "83b8cd49d19a94e9019ce8dd0288bf50452c0ad3540384ea23e82680dfdfbad3"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/view-c0.mjs",
+   "bytes": 856,
+   "sha256": "959bb2a4228735ddb38bf16bfc05c17e42d3a51d8ef193850858a7534f8513be"
+  },
+  {
+   "path": "docs/planning/work/X4/gen/view-leg.mjs",
+   "bytes": 762,
+   "sha256": "a48f2ff8e941b814fced3a26c2130b5ee1384d0835f71ed7ac5987630d9c5e7c"
+  },
+  {
+   "path": "docs/planning/work/X4/groups/aq-answers.txt",
+   "bytes": 15461,
+   "sha256": "65652ab6f847101ce3e2bb7853070636c2fa2aafe3616e6cfa4233ac0b8c48dc"
+  },
+  {
+   "path": "docs/planning/work/X4/groups/bespoke-findings.json",
+   "bytes": 8735,
+   "sha256": "50a17d1ceaa02f2ef35aeb502c8d9bffcabf5c7ffb151aa66f5d0c57d1ef96b1"
+  },
+  {
+   "path": "docs/planning/work/X4/groups/new-rows.json",
+   "bytes": 17377,
+   "sha256": "2269dfa44d9499c3def8b2eb9eca75a6fe2b2a75209b4f6d315adea81907f2b9"
+  },
+  {
+   "path": "docs/planning/work/X4/groups/obl-plan.txt",
+   "bytes": 22199,
+   "sha256": "a6274b6b957719dede87986ec98ba07a2c7c9fe9263412aeccc5e4141ac3a9c2"
+  },
+  {
+   "path": "docs/planning/work/X4/legs/g1-sandbox-egress-keystore.tsv",
+   "bytes": 11002,
+   "sha256": "971bd29a6fe82345e7ec56cd0758235bff998a4fa09107d53d47244717b59195"
+  },
+  {
+   "path": "docs/planning/work/X4/legs/g2-authority-identity.tsv",
+   "bytes": 12696,
+   "sha256": "1a04f69b4b3dca42bc74b8c54712aa231e1bf6c60d6170bb526ddd2319ac96b0"
+  },
+  {
+   "path": "docs/planning/work/X4/legs/g3-ledger-effects.tsv",
+   "bytes": 15018,
+   "sha256": "e26047e41085eb58b89bd3de0304c201be5bfddc9d89c4e7308d23d1dd1d7ab0"
+  },
+  {
+   "path": "docs/planning/work/X4/legs/g4-kernel.tsv",
+   "bytes": 10789,
+   "sha256": "d627b08eb7a8724d508ffd10e6e66b016a95474664955f7022b4d402eb37618c"
+  },
+  {
+   "path": "docs/planning/work/X4/legs/g5-harness.tsv",
+   "bytes": 22161,
+   "sha256": "3bf6ee206ffd061d8a17f76aced781f592879177dfcc5060451e83e406e1580e"
+  },
+  {
+   "path": "docs/planning/work/X4/legs/g6-contracts-compose-testkit.tsv",
+   "bytes": 13759,
+   "sha256": "f1af8ae925e304959ad6fc39300d24bbeba69b4bc9630afdcb70e9b908f9a383"
+  },
+  {
+   "path": "docs/planning/work/X4/legs/g7-sdk-platform-docs-ra.tsv",
+   "bytes": 16213,
+   "sha256": "bf5c120205618bfa3284a578441dfce094032fb835ba427817c72c2e6d1d2927"
+  },
+  {
+   "path": "docs/planning/work/X4/net/anthropic-pricing.md",
+   "bytes": 55227,
+   "sha256": "4fe2b894c1ec51f87e10428bb630886489c6a668fb674bc607a2c36a6834aabb"
+  },
+  {
+   "path": "docs/planning/work/X4/net/fetch-stamps.tsv",
+   "bytes": 214,
+   "sha256": "858af86dac537fa651d85f7f57d27f9423383d55aae36503fe04a78f6f6e96b1"
+  },
+  {
+   "path": "docs/planning/work/X4/net/gh-runner-pricing.html",
+   "bytes": 170415,
+   "sha256": "f4ee5933f88b4eca8f9248a7172c246f568fad9795fbb9da187e3c9c95073ad6"
+  },
+  {
+   "path": "docs/planning/work/X4/net/rehash.txt",
+   "bytes": 541,
+   "sha256": "c24eb2a810f0706d3a795727ecaf048bb8597aa1a8abb8055ccd80c9cfd6e509"
+  },
+  {
+   "path": "docs/planning/work/X4/peer-request.md",
+   "bytes": 10813,
+   "sha256": "686e74af201434017702fcbb6481cc652f2389719a1e99c9dd440fc3ba5debe9"
+  },
+  {
+   "path": "docs/planning/work/X4/peer/X4-peer-launch-message-2026-11-10.txt",
+   "bytes": 2579,
+   "sha256": "86340e1443484509efadd280fd62448e675e58ff1e15d1456e837f60afcb6926"
+  },
+  {
+   "path": "docs/planning/work/X4/peer/X4-peer-prompt-2026-11-10.md",
+   "bytes": 3127,
+   "sha256": "8f79caa7ade6443bdd830738ae65ad3d9c6578e7797c6354809b2345584d7ebd"
+  },
+  {
+   "path": "docs/planning/work/X4/peer/X4-peer-report-verbatim-2026-11-10.md",
+   "bytes": 18792,
+   "sha256": "1d625bf4c767a8340a5c8f0e92313bbfb6cda7c32ebfffe98b82068d519dd594"
+  },
+  {
+   "path": "docs/planning/work/X4/peer/X4-peer-runtime-2026-11-10.json",
+   "bytes": 792,
+   "sha256": "b3ac8c5afed4a9394140ad2b5ae6bb25b111600dd635797e403725c879ab3acf"
+  },
+  {
+   "path": "docs/planning/work/X4/peer/peer-dispositions.md",
+   "bytes": 5514,
+   "sha256": "53757b7ff240995f69369e3a63a31f0557521813ed048eac8924869a6cfe9a24"
+  },
+  {
+   "path": "docs/planning/work/X4/progress.md",
+   "bytes": 10953,
+   "sha256": "1c10c1080de1c44bfa705bf49de5779bf470850fcdc5297fb476189ff5352b37"
+  },
+  {
+   "path": "docs/planning/work/X4/req-placement-before-phase2.csv",
+   "bytes": 986634,
+   "sha256": "ddb44f133dda6b211c5054a1916367eba96eedabbe25cd6d3323ddc483860604"
+  },
+  {
+   "path": "docs/planning/work/X4/routed-inventory.csv",
+   "bytes": 397182,
+   "sha256": "6d1d54001df4741068345509ed269ca13b5e3d0a373b157db444240a23c16686"
+  },
+  {
+   "path": "docs/planning/work/X4/source-read-log.md",
+   "bytes": 7742,
+   "sha256": "5c34874af7d20d957ce7a4dedfdf97b20b248649b02b9b2ed3b3e4bc43f06670"
+  }
+ ]
+}

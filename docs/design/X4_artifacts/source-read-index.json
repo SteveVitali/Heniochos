@@ -1,0 +1,279 @@
+{
+ "generated_by": "docs/planning/work/X4/gen/finalize.mjs",
+ "entries": [
+  {
+   "read_at": "2026-11-10T06:27:06Z",
+   "source": "docs/planning/work/X4/dispatch-prompt.md",
+   "lines": "1-187 (full)",
+   "sha256_at_read": "3f0a93f3deb901480c2deee42a2ea5c6c7b68e3ca8acfe1e3938efa3ab278d17",
+   "purpose": "binding dispatch",
+   "sha256_now": "3f0a93f3deb901480c2deee42a2ea5c6c7b68e3ca8acfe1e3938efa3ab278d17"
+  },
+  {
+   "read_at": "2026-11-10T06:27:06Z",
+   "source": "docs/planning/briefs/X4.md",
+   "lines": "1-44 (full)",
+   "sha256_at_read": "b6defe8f1b8cce0c9470fb6642927f36d015163c9895003817ece71fb1103b3d",
+   "purpose": "contract",
+   "sha256_now": "b6defe8f1b8cce0c9470fb6642927f36d015163c9895003817ece71fb1103b3d"
+  },
+  {
+   "read_at": "2026-11-10T06:27:06Z",
+   "source": "AGENTS.md",
+   "lines": "1-83 (full)",
+   "sha256_at_read": "e1b65e36b0f240b8f581f6b31477331d9d8576baf9e70d141894989fe0294ecc",
+   "purpose": "rules",
+   "sha256_now": "e1b65e36b0f240b8f581f6b31477331d9d8576baf9e70d141894989fe0294ecc"
+  },
+  {
+   "read_at": "2026-11-10T06:27:06Z",
+   "source": "docs/research/CONVENTIONS.md",
+   "lines": "1-300 (full)",
+   "sha256_at_read": "7463afcabde8488842fac611c8062720dd79a30568eacdfd4d397307edb9ee5e",
+   "purpose": "note format",
+   "sha256_now": "7463afcabde8488842fac611c8062720dd79a30568eacdfd4d397307edb9ee5e"
+  },
+  {
+   "read_at": "2026-11-10T06:27:21Z",
+   "source": "docs/1_meta_plan.md",
+   "lines": "81-162 (§4, §5), 257-423 (§7.3, §8, §9, §10, §11, §12, §13)",
+   "sha256_at_read": "c227653629e89715a7f6c7cc15bf0159ccc1b26c5bad301b25789c32de6a0056",
+   "purpose": "program scope, depth, readiness",
+   "sha256_now": "c227653629e89715a7f6c7cc15bf0159ccc1b26c5bad301b25789c32de6a0056"
+  },
+  {
+   "read_at": "2026-11-10T06:27:43Z",
+   "source": "docs/planning/DECISIONS.md",
+   "lines": "1-211 (Q-1..Q-26), 383-394 (Q-38), 412-553 (Q-41..Q-44 incl. all addenda to 2026-11-10), 560-628 (Q-46..Q-52), 671-691 (Q-54, Q-55), 745-770 (2026-11-10 addenda)",
+   "sha256_at_read": "e7ff9af45f3811cf155627bdb0199717d8e04bd9cbb7364b12fc0b5b8055fdce",
+   "purpose": "standing decisions",
+   "sha256_now": "e7ff9af45f3811cf155627bdb0199717d8e04bd9cbb7364b12fc0b5b8055fdce"
+  },
+  {
+   "read_at": "2026-11-10T06:27:53Z",
+   "source": "docs/design/X3r1_readout_repair.md",
+   "lines": "212-650 (§4 G2 readout, Q22-1..Q22-10)",
+   "sha256_at_read": "4bf45265b9608b31a241e798de3db4784fb224573235438740ba912777d37b08",
+   "purpose": "fixed rulings and conditions",
+   "sha256_now": "4bf45265b9608b31a241e798de3db4784fb224573235438740ba912777d37b08"
+  },
+  {
+   "read_at": "2026-11-10T06:28:08Z",
+   "source": "docs/design/X3_architecture_and_g2_readout.md",
+   "lines": "26-92 (§2 part map, §2.1 ladder), 665-690 (§11 manifest), 1462-1474 (F11)",
+   "sha256_at_read": "bf10987d4f1d1b5ef3843bf6cd8c14e3ae3635ad9d0702d797ea9cb6a4091670",
+   "purpose": "converged ladder and obligation manifest (anchors only)",
+   "sha256_now": "bf10987d4f1d1b5ef3843bf6cd8c14e3ae3635ad9d0702d797ea9cb6a4091670"
+  },
+  {
+   "read_at": "2026-11-10T06:28:23Z",
+   "source": "docs/research/S1r1_linux_enforcement.md",
+   "lines": "471-738 (§11 F9–F16, final closing sections, REQ-SEC-900–902)",
+   "sha256_at_read": "7ec326a75abf95247032029f3c18993854668f8672197684ccba1b4b59bb5a8d",
+   "purpose": "Q22-1 evidence",
+   "sha256_now": "7ec326a75abf95247032029f3c18993854668f8672197684ccba1b4b59bb5a8d"
+  },
+  {
+   "read_at": "2026-11-10T06:28:28Z",
+   "source": "docs/planning/reviews/2026-11-10_S1r1_acceptance_review.md",
+   "lines": "1-158 (full)",
+   "sha256_at_read": "9f3c981f41f0e8a4a090a79c51b14321116c230bf5aff35c2867e57c2cc3995f",
+   "purpose": "S1r1 acceptance, FND-S1r1-007 errata, REQ-SEC-902 caution",
+   "sha256_now": "9f3c981f41f0e8a4a090a79c51b14321116c230bf5aff35c2867e57c2cc3995f"
+  },
+  {
+   "read_at": "2026-11-10T06:33:59Z",
+   "source": "~/agent-skills/skills/decompose-spec/SKILL.md",
+   "lines": "1-84, 140-215",
+   "sha256_at_read": "d934116f8f502230b46b5ded2807433d5398afcfa9e8c88b4753b64ec325a84b",
+   "purpose": "decompose sizing rules (repo e981ec57d487)"
+  },
+  {
+   "read_at": "2026-11-10T06:33:59Z",
+   "source": "docs/research/A4_prior_program_lessons.md",
+   "lines": "89-137, 519-522, 567, 582",
+   "sha256_at_read": "f7f1a2cbcdeba65fa3285e1d84db9175d40a04664a5e517ad9b0ffbe4b56473c",
+   "purpose": "live-first / small-first-round lessons, REQ-SCOPE-300/315",
+   "sha256_now": "f7f1a2cbcdeba65fa3285e1d84db9175d40a04664a5e517ad9b0ffbe4b56473c"
+  },
+  {
+   "read_at": "2026-11-10T06:36:49Z",
+   "source": "docs/design/E2_experiment_engine.md",
+   "lines": "175-182 (F14 prices)",
+   "sha256_at_read": "d23938349ed03c98a51dd48a74c4030195289194f4eb649738589262017b8c64",
+   "purpose": "list prices (Haiku 5.5, gpt-6-luna)",
+   "sha256_now": "d23938349ed03c98a51dd48a74c4030195289194f4eb649738589262017b8c64"
+  },
+  {
+   "read_at": "2026-11-10T06:36:49Z",
+   "source": "docs/research/A2_evidence_audit_spike_protocols.md",
+   "lines": "152-153, 354",
+   "sha256_at_read": "636a7b9e6c7d25bc1e1dca69ebd40a28f5ceac0e3f457a3be8f846a2ba9bbcf5",
+   "purpose": "price basis K4/S2 allocations",
+   "sha256_now": "636a7b9e6c7d25bc1e1dca69ebd40a28f5ceac0e3f457a3be8f846a2ba9bbcf5"
+  },
+  {
+   "read_at": "2026-11-10T06:36:49Z",
+   "source": "docs/design/E3_benchmark_interop.md",
+   "lines": "533, 695",
+   "sha256_at_read": "a368250f40d39a98c09d071be21daa883a56bdb99638c6bc61bd2fa769b7fee3",
+   "purpose": "per-trial cost on Haiku/Sonnet",
+   "sha256_now": "a368250f40d39a98c09d071be21daa883a56bdb99638c6bc61bd2fa769b7fee3"
+  },
+  {
+   "read_at": "2026-11-10T06:45:34Z",
+   "source": "docs/design/E2_experiment_engine.md",
+   "lines": "37-39, 996-1012 (§8 designs, shared rules, new obligations), 1075 (open question 1, Q-50 basis)",
+   "sha256_at_read": "d23938349ed03c98a51dd48a74c4030195289194f4eb649738589262017b8c64",
+   "purpose": "Q-50 cost basis",
+   "sha256_now": "d23938349ed03c98a51dd48a74c4030195289194f4eb649738589262017b8c64"
+  },
+  {
+   "read_at": "2026-11-10T06:45:34Z",
+   "source": "docs/design/X1_ontology_convergence.md",
+   "lines": "761-790 (§15 clusters and thesis table)",
+   "sha256_at_read": "87ee0313f681b37236d4f780e2362690fce32945889f2d9edb74e68570f32da9",
+   "purpose": "tier clusters; T10 'weakens'",
+   "sha256_now": "87ee0313f681b37236d4f780e2362690fce32945889f2d9edb74e68570f32da9"
+  },
+  {
+   "read_at": "2026-11-10T06:45:34Z",
+   "source": "docs/design/K6_verification_fabric.md",
+   "lines": "204, 259, 374, 438, 488, 501, 545, 563-593",
+   "sha256_at_read": "268e3cf49e315805cb638e9411a85555d8f642d98d2187f5d83ef03841a29d60",
+   "purpose": "verify C0 scope; T10 weakens",
+   "sha256_now": "268e3cf49e315805cb638e9411a85555d8f642d98d2187f5d83ef03841a29d60"
+  },
+  {
+   "read_at": "2026-11-10T06:45:34Z",
+   "source": "local host facts (sw_vers, uname -m, node --version, sysctl)",
+   "lines": "n/a",
+   "sha256_at_read": "n/a",
+   "purpose": "macOS 14.4 (23E214), arm64, Apple M3 Pro, 36 GiB, Node v26.13.0"
+  },
+  {
+   "read_at": "2026-11-10T06:46:58Z",
+   "source": "https://docs.github.com/en/billing/reference/actions-runner-pricing (curl GET 2026-11-10T06:45:41Z)",
+   "lines": "capture WIP net/gh-runner-pricing.html 170,415 B",
+   "sha256_at_read": "f4ee5933f88b4eca8f9248a7172c246f568fad9795fbb9da187e3c9c95073ad6",
+   "purpose": "per-minute: Linux 2-core x64 0.006, Windows 2-core x64 0.010, macOS 3/4-core 0.062; whole-minute rounding per job"
+  },
+  {
+   "read_at": "2026-11-10T06:46:58Z",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing.md (curl GET 2026-11-10T06:45:41Z)",
+   "lines": "capture WIP net/anthropic-pricing.md 55,227 B lines 23-42, 151-161",
+   "sha256_at_read": "4fe2b894c1ec51f87e10428bb630886489c6a668fb674bc607a2c36a6834aabb",
+   "purpose": "Haiku 5.5 0.10 in / 0.125 5m write / 0.20 1h write / 0.01 hit / 0.50 out per MTok (<=100k prompt); Sonnet 5.5 2/10"
+  },
+  {
+   "read_at": "2026-11-10T06:46:58Z",
+   "source": "docs/research/S1r1_artifacts/spike-linux-enforcement.md",
+   "lines": "38-39, 266-273",
+   "sha256_at_read": "e1463558e1670654b71f9fee71977b8c364af03d4559bd7df1d47d4d141679e4",
+   "purpose": "runner minute price as applied in S1r1",
+   "sha256_now": "e1463558e1670654b71f9fee71977b8c364af03d4559bd7df1d47d4d141679e4"
+  },
+  {
+   "read_at": "2026-11-10T06:56:43Z",
+   "source": "local measurement: node -e (node:crypto getCiphers/hkdfSync/createHmac/ed25519 sign+verify; node:sqlite) on Node v26.13.0",
+   "lines": "n/a",
+   "sha256_at_read": "n/a",
+   "purpose": "primitives for the Q22-6 construction all present"
+  },
+  {
+   "read_at": "2026-11-10T06:59:25Z",
+   "source": "docs/design/L7_test_strategy_ci.md",
+   "lines": "355-398 (§6.1 JobPlan, §6.2 round-1 C0 live inventory: 27 runs/OS, 54 trials, USD 20 ceiling), 789",
+   "sha256_at_read": "97ab87e388321a324d336659bdb37415615d6be3f42d6035eaf2b10b6c0d572f",
+   "purpose": "reconcile round-1 budget",
+   "sha256_now": "97ab87e388321a324d336659bdb37415615d6be3f42d6035eaf2b10b6c0d572f"
+  },
+  {
+   "read_at": "2026-11-10T06:59:25Z",
+   "source": "docs/planning/work/X4/addressed-open-questions.md",
+   "lines": "1-400 (all 93 items)",
+   "sha256_at_read": "b4ba42a555032e2d6d4fc0d132dd5f24ef746eb454399a707ad64af404351e5b",
+   "purpose": "addressed questions (navigation)",
+   "sha256_now": "b4ba42a555032e2d6d4fc0d132dd5f24ef746eb454399a707ad64af404351e5b"
+  },
+  {
+   "read_at": "2026-11-10T06:59:25Z",
+   "source": "docs/design/X3_architecture_and_g2_readout.md",
+   "lines": "92-204 (§3 package graph and adoption invariants)",
+   "sha256_at_read": "(as above)",
+   "purpose": "DAG edges",
+   "sha256_now": "bf10987d4f1d1b5ef3843bf6cd8c14e3ae3635ad9d0702d797ea9cb6a4091670"
+  },
+  {
+   "read_at": "2026-11-10T07:06:19Z",
+   "source": "line checks: X1:789 (T10 row), K6:501, X3:35-74 (part map), L7:373-388, E2:968",
+   "lines": "(hashes as logged)",
+   "sha256_at_read": "citation line verification",
+   "purpose": ""
+  },
+  {
+   "read_at": "2026-11-10T07:46:17Z",
+   "source": "docs/research/S1_local_sandbox.md",
+   "lines": "160, 259, F9 and F15 headings and claims, 515-525",
+   "sha256_at_read": "1a795cd3ae2b2819bc9edc2be8ad1929166013d4df6b8a9718cde64d8d44fa10",
+   "purpose": "Linux default composition and partial tier (peer issue 4)",
+   "sha256_now": "1a795cd3ae2b2819bc9edc2be8ad1929166013d4df6b8a9718cde64d8d44fa10"
+  },
+  {
+   "read_at": "2026-11-10T07:47:56Z",
+   "source": "docs/design/S2_remote_sandbox_manifest.md",
+   "lines": "1135 (REQ-SEC-530 text)",
+   "sha256_at_read": "eec2cc3b6e055309f4ff25edaf5d6c7ad9b509ae64a6108ad3af7cb298c7c94f",
+   "purpose": "peer issue 12",
+   "sha256_now": "eec2cc3b6e055309f4ff25edaf5d6c7ad9b509ae64a6108ad3af7cb298c7c94f"
+  },
+  {
+   "read_at": "2026-11-10T07:50:24Z",
+   "source": "docs/research/L1_ts_runtime_toolchain.md",
+   "lines": "432-433 (REQ-PLAT-107/108)",
+   "sha256_at_read": "dd74f125beba7d84357379a0e014db41880ce08a7a6c30b629ae30c165b8bb68",
+   "purpose": "first read between 06:45:34Z and 06:56:43Z (stamp not captured at the time; peer issue 16); re-read now",
+   "sha256_now": "dd74f125beba7d84357379a0e014db41880ce08a7a6c30b629ae30c165b8bb68"
+  },
+  {
+   "read_at": "2026-11-10T07:50:24Z",
+   "source": "docs/research/S1_local_sandbox.md",
+   "lines": "515-525 (REQ-SEC-103/109/110/113)",
+   "sha256_at_read": "1a795cd3ae2b2819bc9edc2be8ad1929166013d4df6b8a9718cde64d8d44fa10",
+   "purpose": "first read between 06:45:34Z and 06:56:43Z; re-read now",
+   "sha256_now": "1a795cd3ae2b2819bc9edc2be8ad1929166013d4df6b8a9718cde64d8d44fa10"
+  },
+  {
+   "read_at": "2026-11-10T07:50:24Z",
+   "source": "docs/design/I1_promotion_pipeline.md",
+   "lines": "825-834 (§6.8)",
+   "sha256_at_read": "d367bd0e137dd7ee2f34f637661a2416f8c7860a53341fab41a529634460c1c8",
+   "purpose": "first read between 06:45:34Z and 06:56:43Z; re-read now",
+   "sha256_now": "d367bd0e137dd7ee2f34f637661a2416f8c7860a53341fab41a529634460c1c8"
+  },
+  {
+   "read_at": "2026-11-10T07:50:24Z",
+   "source": "docs/design/X1_ontology_convergence.md",
+   "lines": "452-458 (cross-custody copy)",
+   "sha256_at_read": "87ee0313f681b37236d4f780e2362690fce32945889f2d9edb74e68570f32da9",
+   "purpose": "first read between 06:45:34Z and 06:56:43Z; re-read now",
+   "sha256_now": "87ee0313f681b37236d4f780e2362690fce32945889f2d9edb74e68570f32da9"
+  },
+  {
+   "read_at": "2026-11-10T07:50:24Z",
+   "source": "docs/planning/reviews/2026-10-27_I2_acceptance_qualification.md",
+   "lines": "1-17 (full; item 2 at line 10)",
+   "sha256_at_read": "a7b040ebc7e939654f643c91a479571cb79074bca2981a2e75ba770393ccbea9",
+   "purpose": "first read between 06:45:34Z and 06:56:43Z; re-read now",
+   "sha256_now": "a7b040ebc7e939654f643c91a479571cb79074bca2981a2e75ba770393ccbea9"
+  },
+  {
+   "read_at": "2026-11-10T07:50:24Z",
+   "source": "docs/planning/work/X4/peer/X4-peer-report-verbatim-2026-11-10.md",
+   "lines": "1-186 (full)",
+   "sha256_at_read": "1d625bf4c767a8340a5c8f0e92313bbfb6cda7c32ebfffe98b82068d519dd594",
+   "purpose": "internal peer report (Phase 2)",
+   "sha256_now": "1d625bf4c767a8340a5c8f0e92313bbfb6cda7c32ebfffe98b82068d519dd594"
+  }
+ ]
+}
