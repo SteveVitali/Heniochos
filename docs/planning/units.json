@@ -3051,6 +3051,35 @@
    "req_family": null
   },
   {
+   "stream": "O",
+   "wave": 5,
+   "kind": "synthesis",
+   "owner": "S",
+   "depends_on": [
+    "O3"
+   ],
+   "required_decisions": [
+    "Q-60"
+   ],
+   "outline_ids": [
+    "OL-016"
+   ],
+   "req_family": null,
+   "id": "O3r1",
+   "title": "Correct the four recorded O3 qualifications before the readiness audit",
+   "questions": [
+    "What exact recorded revisions to the canonical spec settle the four qualifications of O3's acceptance (FND-O3-001), without changing anything else? They are: (a) REQ-ARCH-1504's widened local-only clause, narrowed to term lists as Q-60 rules, with its LV-11 check to match; (b) the sizing label, disclosing the spec-process rows that X4's own method counts, with both figure sets where the spec states them; (c) the broken Appendix E anchor to FND-O2-135; and (d) Appendix B.1 and section 0.3 listing Q-59 to Q-62."
+   ],
+   "deliverables": [
+    "The canonical spec revised in place, with an O3r1 note in its Status and Delta; a revision record docs/2_canonical_spec_artifacts/o3r1-revision-record.md (locator, old text, new text, reason); requirement-map proposals for any requirement whose text changed; register proposals superseding FND-O3-001"
+   ],
+   "acceptance": [
+    "Each qualification is fixed at every locator that states it, by a recorded revision; REQ-ARCH-1504 and LV-11 agree with Q-60; every count the spec states still reconciles; no other text changes; citations, csvcheck, landcheck, the term grep and both sweeps pass"
+   ],
+   "output": "docs/2_canonical_spec_artifacts/o3r1-revision-record.md",
+   "sources_hint": []
+  },
+  {
    "id": "O4",
    "title": "Readiness audit",
    "stream": "O",
@@ -3059,7 +3088,8 @@
    "owner": "S",
    "depends_on": [
     "O3",
-    "P12r1"
+    "P12r1",
+    "O3r1"
    ],
    "required_decisions": [],
    "outline_ids": [

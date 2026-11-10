@@ -81,10 +81,11 @@
 | X5 | Risk register and landscape delta refresh | 4 | 13 | convergence | R | X3 | Q-22 | — | done |
 | O1 | Synthesize the canonical spec draft | 5 | 14 | synthesis | S | 72 units | Q-21, Q-22 | — | done |
 | O2 | Independent fresh-context reviews | 5 | 15 | review | S | O1 | — | — | done |
-| O3 | Revise and disposition every finding | 5 | 16 | synthesis | S | O2 | — | — | open |
-| O4 | Readiness audit | 5 | 17 | review | S | O3, P12r1 | — | — | open |
-| O5 | Operator ratification | 5 | 18 | gate | S | O4 | — | — | open |
-| O6 | Decomposition hand-off | 5 | 19 | synthesis | S | O5 | Q-23 | — | open |
+| O3 | Revise and disposition every finding | 5 | 16 | synthesis | S | O2 | — | — | done |
+| O3r1 | Correct the four recorded O3 qualifications before the readiness audit | 5 | 17 | synthesis | S | O3 | Q-60 | — | open |
+| O4 | Readiness audit | 5 | 18 | review | S | O3, P12r1, O3r1 | — | — | open |
+| O5 | Operator ratification | 5 | 19 | gate | S | O4 | — | — | open |
+| O6 | Decomposition hand-off | 5 | 20 | synthesis | S | O5 | Q-23 | — | open |
 | S5r1 | Repair unfinished finding routing in the injection-defense return | 3 | 8 | review | A | S3, S4, K3 | — | — | done |
 | U6r1 | Repair documentation public-surface coverage and recipe identity | 3 | 7 | review | P | U1, U2, R5, E3 | — | — | done |
 | U6r2 | Complete documentation provider and context-edit coverage | 3 | 9 | review | P | K2, K3, T2, U1 | — | — | done |
@@ -95,7 +96,7 @@
 | X1r5 | Repair source identifier domains in finite approval witnesses | 4 | 10 | review | A | 48 units | — | — | done |
 | X3r1 | Repair the architecture-gate readout against fixed rulings and complete convergence records | 4 | 12 | review | A | X1, X2, P12 | — | — | done |
 | X4r1 | Repair the tier-ladder operator readout, round-1 gate scope and stale claims | 4 | 13 | review | A | X3, S1r1 | Q-22 | — | done |
-| P12r1 | Complete the positioning reads at current pins before ratification (Q-59) | 5 | 15 | research | R | P12, O1 | Q-59 | — | open |
+| P12r1 | Complete the positioning reads at current pins before ratification (Q-59) | 5 | 15 | research | R | P12, O1 | Q-59 | — | done |
 
 ## A1 — Inventory inputs and atomize obligations
 
@@ -1796,11 +1797,28 @@
 **Acceptance**
 - No accept/adapt finding remains unfolded
 
+## O3r1 — Correct the four recorded O3 qualifications before the readiness audit
+
+- **Stream / wave / level / kind / owner:** O / 5 / 17 / synthesis / S
+- **Output:** `docs/2_canonical_spec_artifacts/o3r1-revision-record.md`
+- **Depends on:** O3
+- **Required decisions:** Q-60
+- **Outline obligations:** OL-016
+
+**Questions**
+- What exact recorded revisions to the canonical spec settle the four qualifications of O3's acceptance (FND-O3-001), without changing anything else? They are: (a) REQ-ARCH-1504's widened local-only clause, narrowed to term lists as Q-60 rules, with its LV-11 check to match; (b) the sizing label, disclosing the spec-process rows that X4's own method counts, with both figure sets where the spec states them; (c) the broken Appendix E anchor to FND-O2-135; and (d) Appendix B.1 and section 0.3 listing Q-59 to Q-62.
+
+**Deliverables**
+- The canonical spec revised in place, with an O3r1 note in its Status and Delta; a revision record docs/2_canonical_spec_artifacts/o3r1-revision-record.md (locator, old text, new text, reason); requirement-map proposals for any requirement whose text changed; register proposals superseding FND-O3-001
+
+**Acceptance**
+- Each qualification is fixed at every locator that states it, by a recorded revision; REQ-ARCH-1504 and LV-11 agree with Q-60; every count the spec states still reconciles; no other text changes; citations, csvcheck, landcheck, the term grep and both sweeps pass
+
 ## O4 — Readiness audit
 
-- **Stream / wave / level / kind / owner:** O / 5 / 17 / review / S
+- **Stream / wave / level / kind / owner:** O / 5 / 18 / review / S
 - **Output:** `docs/planning/READINESS_REPORT.md`
-- **Depends on:** O3, P12r1
+- **Depends on:** O3, P12r1, O3r1
 - **Required decisions:** —
 - **Outline obligations:** OL-015, OL-016, OL-017, OL-020, OL-021, OL-022, OL-023, OL-072, OL-075, OL-076, OL-078, OL-080
 
@@ -1815,7 +1833,7 @@
 
 ## O5 — Operator ratification
 
-- **Stream / wave / level / kind / owner:** O / 5 / 18 / gate / S
+- **Stream / wave / level / kind / owner:** O / 5 / 19 / gate / S
 - **Output:** `docs/planning/DECISIONS.md`
 - **Depends on:** O4
 - **Required decisions:** —
@@ -1832,7 +1850,7 @@
 
 ## O6 — Decomposition hand-off
 
-- **Stream / wave / level / kind / owner:** O / 5 / 19 / synthesis / S
+- **Stream / wave / level / kind / owner:** O / 5 / 20 / synthesis / S
 - **Output:** `docs/decomposition-prompt.md`
 - **Depends on:** O5
 - **Required decisions:** Q-23

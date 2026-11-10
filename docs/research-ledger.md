@@ -13,9 +13,9 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextUnit:        O4
+nextUnit:        O3r1
 lastCompleted:   O3
-blockedOn:       (nothing) — resumed in-session; settle O3's four recorded qualifications, then O4
+blockedOn:       (nothing) — O3r1 correction unit ready; O4 waits on it
 pauseRequested:  false
 returnPass:      (none)
 brief:           docs/brief.md
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-10T23:38:18Z
+updatedAt:       2026-11-10T23:41:36Z
 ```
 
 Wave 0 is closed. Wave 1 is closed (the Linux completion unit closed 2026-11-10 on its current evidence). Wave 2 is closed and G1 is decided. Wave 3 design is closed under the recorded qualifications. Wave 4 convergence continues toward the architecture gate. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 is decided (G2, 2026-11-03); Q-23 remains pending at ratification.
@@ -230,6 +230,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 | O1 | Synthesize the canonical spec draft | S | done | docs/2_canonical_spec.md |
 | O2 | Independent fresh-context reviews | S | done | docs/planning/reviews/O2_reviews.md |
 | O3 | Revise and disposition every finding | S | done | docs/2_canonical_spec.md |
+| O3r1 | Correct the four recorded O3 qualifications before the readiness audit | S | open | |
 | O4 | Readiness audit | S | open | |
 | O5 | Operator ratification | S | open | |
 | O6 | Decomposition hand-off | S | open | |
@@ -872,3 +873,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-10T23:30:48Z — **paused at the operator's request**, at a clean point after O3's acceptance. No subagent is live, every proposal is merged exactly once, and no dispatch row is dispatched. projectStatus PAUSED, pauseRequested true. Handoff docs/planning/reviews/2026-11-10_pause_handoff.md (SHA256 eb274fbeebd6904c9d23f74c4f3b3d4eb7eb7f2d379e4678ca2c5d2755891fcd); resume prompt docs/planning/reviews/2026-11-10_resume_prompt.txt (SHA256 d6135a572cdd4128ca66923611f02fc852112ec3c6f29d2f85e8a3b0e4924e65); Q-52/Q-53 2026-11-10 pause addendum in DECISIONS. 92 units: 89 done, 3 open. 62 Q rows, Q-23 pending. Registers: sources 1495, findings 5929, obligations 1125, resource-log 386, dispatch 114. Paid subtotal USD 0.7166, reserve 58.9921 above the 40 floor. Remaining: settle O3's four recorded qualifications (a small correction unit is recommended), then O4, O5 and O6. Decomposition and implementation need separate authorization. lastCompleted O3; nextUnit O4.
 
 - 2026-11-10T23:38:18Z — **resumed in this same Claude Code session** at the operator's instruction (Q-52/Q-53 2026-11-10 in-session resume addendum); the coordinator stays on Claude Opus 5.5 at xhigh, verified from this session's transcript. Revalidation found no difference from the pause handoff (HEAD ac391dc equals origin; clean tree; plan check 0 violations; freshness check passes; registers 1495/5929/1125/386/114; paid USD 0.7166, reserve 58.9921; spec hash 54b86da3…). projectStatus IN_PROGRESS, pauseRequested false. nextUnit O4, after the four recorded O3 qualifications.
+
+- 2026-11-10T23:41:36Z — coordinator ruling: correction unit **O3r1** added append-only after O3 (units.json; O4 now also depends on it). It settles the four qualifications recorded at O3's acceptance, each of which would otherwise fail a readiness checklist item: (a) narrow the digest rule's widened local-only clause to term lists as Q-60 rules, with its live check to match; (b) disclose the spec-process rows in the sizing label, with both figure sets; (c) fix the broken anchor; (d) list Q-59 to Q-62 in Appendix B.1 and §0.3. This follows the earlier repair-unit precedent: the accepted output changes only by a recorded unit, and no requirement id is allocated because the unit revises text only. The qualifications are recorded as finding FND-O3-001 (minor, open, landing O3r1). No internal peer is planned for this text-only unit; a fresh acceptance review is required. nextUnit O3r1.
