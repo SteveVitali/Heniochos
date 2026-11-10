@@ -15,7 +15,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        O3
 lastCompleted:   O2
-blockedOn:       (nothing) — O3 and the positioning-reads completion unit are ready; O4 waits on both
+blockedOn:       (nothing) — O3 revision and the positioning-reads unit dispatched; O4 waits on both
 pauseRequested:  false
 returnPass:      (none)
 brief:           docs/brief.md
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-10T20:10:05Z
+updatedAt:       2026-11-10T20:14:08Z
 ```
 
 Wave 0 is closed. Wave 1 is closed (the Linux completion unit closed 2026-11-10 on its current evidence). Wave 2 is closed and G1 is decided. Wave 3 design is closed under the recorded qualifications. Wave 4 convergence continues toward the architecture gate. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 is decided (G2, 2026-11-03); Q-23 remains pending at ratification.
@@ -99,7 +99,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 | P10 | Screen orchestration and app platforms | R | done | docs/research/P10_orchestration_platform_screen.md |
 | P11 | Read the eleven-system source study in full and refresh the 2026-08 study | R | done | docs/research/P11_eleven_system_study.md |
 | P12 | Positioning synthesis, differentiation thesis and gate G1 readout | P | done | docs/research/P12_positioning_and_g1_readout.md |
-| P12r1 | Complete the positioning reads at current pins before ratification (Q-59) | R | open | |
+| P12r1 | Complete the positioning reads at current pins before ratification (Q-59) | R | in-progress | |
 
 ## K. Harness kernel
 
@@ -229,7 +229,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 |---|---|---|---|---|
 | O1 | Synthesize the canonical spec draft | S | done | docs/2_canonical_spec.md |
 | O2 | Independent fresh-context reviews | S | done | docs/planning/reviews/O2_reviews.md |
-| O3 | Revise and disposition every finding | S | open | |
+| O3 | Revise and disposition every finding | S | in-progress | |
 | O4 | Readiness audit | S | open | |
 | O5 | Operator ratification | S | open | |
 | O6 | Decomposition hand-off | S | open | |
@@ -847,3 +847,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-10T19:37:24Z — accepted **O2** (docs/planning/reviews/O2_reviews.md). Contract met: the seven review lenses ran as eight separate fresh read-only contexts with no authoring history, each finding severity-rated, and none of them the author context. The fresh read-only acceptance reviewer (ac2b50db4687789e1, all 142 assistant entries claude-opus-5-5 at xhigh) returned **5 PASS / 1 PARTIAL / 0 FAIL**, accept, with no repair unit; the record is docs/planning/reviews/2026-11-10_O2_acceptance.md. Merged exactly once after a 0-difference freshness check, csvcheck 0 and landcheck 0: sources +8, findings +763 (629 superseding with claims verbatim and prior fields as exact prefixes, statuses unchanged; 134 new review findings: 4 critical, 44 major, 57 minor and 29 note) and obligations +11 (superseding, all open). The registers README now documents critical as a synonym of blocker. Coordinator rows: acceptance qualification FND-O2-135, which covers the unreviewed out-of-lens rows, the merge-disagreement count, a carrier citation, splitting a bundled operator row and implied operator rows; and lens, consolidation and reviewer inference recorded as unmeasured. Seven proposed operator rows will be presented at their timely points. Registers: sources 1465, findings 5519, obligations 1092, resource-log 379, dispatch 112. The dispatch row is accepted. lastCompleted O2; nextUnit O3, now ready.
 
 - 2026-11-10T20:10:05Z — recorded the operator's rulings on three of the review's proposed rows (transcript receipt 20:07:49Z). **Q-59** "Add a reads unit": the completion unit **P12r1** (append-only; units.json, the generated view re-rendered and the ledger) does the eight positioning and composition reads by shell GET only, alongside O3, and O4 now depends on it. **Q-60** "Fix forward now": the coordinator promoted a fixed copy of the local-input hash tool to docs/planning/tools/hash-local-inputs.sh, which reports the term list by presence and term count only. A dated addendum to the inputs note supersedes its line 41. O3 adds the spec rule, and no history rewrite is approved. **Q-61** "Neutral on published": published surfaces use a neutral phrase for the confidentiality invariant, and O3 applies it. The other four proposed rows are handled at their points: the keychain and adapter rows are conditional on O3's check against fixed rulings, and the round-1 trigger and container-backend rows go to ratification. Recorded in DECISIONS and §Q (61 Q rows). nextUnit remains O3.
+
+- 2026-11-10T20:14:08Z — dispatched **O3** (REQ-ARCH-1500–1599) and the positioning-reads completion unit **P12r1** (REQ-POS-1500–1599) as the two live workers. Each is a fresh Claude Code general-purpose context (explicit model opus and effort xhigh) whose hold reply was verified from its own transcript before START: a4377d6f1e0d5c27b and a498705e5ff3a36f9. O3 binding prompt docs/planning/work/O3/dispatch-prompt.md (SHA256 4606027adcab8bc1cdae552c4481607aa29f63345ab0497f3b3846f32076f929): revise the spec in place and disposition all 387 routed rows (376 findings, including the 135 review findings, and 11 obligations) as accept, adapt, rebut or defer in Appendix E, with every accept and adapt folded. It must fold or justify the four criticals, settle the two conditional rows against the fixed rulings, apply the term-list and neutral-wording rulings, draft the ratification rows, record every change with old and new text, and work in recorded phases with recovery expected. P12r1 binding prompt docs/planning/work/P12r1/dispatch-prompt.md (SHA256 84fff13742f70f3fef6d223dea67baddc997bed3bb3b9a276a6d40cd26e61787): the eight positioning and composition reads by shell GET only, with spec corrections proposed and not applied. Both return PEER-READY for a coordinator-launched peer. No paid calls, installs, accounts or model-mediated web tools. nextUnit remains O3.
