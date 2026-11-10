@@ -36,7 +36,7 @@
 | R5 | Scheduling, triggers and long-running agents | 3 | 2 | design | A | R1, P7, P8, P9 | — | — | done |
 | R6 | Durable-engine adapter evaluation | 3 | 7 | research | R | R1, R3, P7 | — | — | done |
 | S1 | Local OS sandbox survey and spike | 1 | 1 | research | R | A2 | — | 0 | done |
-| S1r1 | Complete the S1 spike on a real Linux kernel: enforcement, Landlock and overhead (Q-44) | 1 | 2 | research | R | S1 | Q-44 | 1 | in-progress |
+| S1r1 | Complete the S1 spike on a real Linux kernel: enforcement, Landlock and overhead (Q-44) | 1 | 2 | research | R | S1 | Q-44 | 1 | done |
 | S2 | Remote sandbox backends and the workspace manifest | 3 | 2 | design | A | S1, P6, P8, A2 | — | 15 | done |
 | S3 | Authority model: capabilities and the reference monitor | 3 | 6 | design | A | A3, A4, S1, K3 | — | — | done |
 | S4 | Credential mediation, secrets and egress policy | 3 | 7 | design | A | S1, S3 | — | — | done |
@@ -76,9 +76,9 @@
 | L7 | Test strategy and verification infrastructure | 3 | 6 | design | A | K7, R2, E3, L1, K4 | — | — | done |
 | X1 | Ontology and vocabulary convergence | 4 | 10 | convergence | A | 48 units | — | — | done |
 | X2 | Cross-system scenario walks | 4 | 11 | convergence | A | X1 | — | — | done |
-| X3 | Architecture convergence and gate G2 readout | 4 | 12 | gate | A | X1, X2, P12 | — | — | in-progress |
-| X4 | Tier ladder and live-verified core plan | 4 | 13 | convergence | A | X3, S1r1 | Q-22 | — | open |
-| X5 | Risk register and landscape delta refresh | 4 | 13 | convergence | R | X3 | Q-22 | — | open |
+| X3 | Architecture convergence and gate G2 readout | 4 | 12 | gate | A | X1, X2, P12 | — | — | done |
+| X4 | Tier ladder and live-verified core plan | 4 | 13 | convergence | A | X3, S1r1 | Q-22 | — | in-progress |
+| X5 | Risk register and landscape delta refresh | 4 | 13 | convergence | R | X3 | Q-22 | — | done |
 | O1 | Synthesize the canonical spec draft | 5 | 14 | synthesis | S | 72 units | Q-21, Q-22 | — | open |
 | O2 | Independent fresh-context reviews | 5 | 15 | review | S | O1 | — | — | open |
 | O3 | Revise and disposition every finding | 5 | 16 | synthesis | S | O2 | — | — | open |
@@ -93,7 +93,8 @@
 | X1r3 | Repair persistent approval bindings and caller decision event variants | 4 | 10 | review | A | 48 units | — | — | done |
 | X1r4 | Repair finite approval witnesses against retained source records | 4 | 10 | review | A | 48 units | — | — | done |
 | X1r5 | Repair source identifier domains in finite approval witnesses | 4 | 10 | review | A | 48 units | — | — | done |
-| X3r1 | Repair the architecture-gate readout against fixed rulings and complete convergence records | 4 | 12 | review | A | X1, X2, P12 | — | — | open |
+| X3r1 | Repair the architecture-gate readout against fixed rulings and complete convergence records | 4 | 12 | review | A | X1, X2, P12 | — | — | done |
+| X4r1 | Repair the tier-ladder operator readout, round-1 gate scope and stale claims | 4 | 13 | review | A | X3, S1r1 | Q-22 | — | ? |
 
 ## A1 — Inventory inputs and atomize obligations
 
@@ -2170,3 +2171,25 @@
 - docs/design/X1_ontology_convergence.md
 - docs/design/X1r4_artifacts/approval-contract.md
 - docs/design/X2_scenario_walks.md
+
+## X4r1 — Repair the tier-ladder operator readout, round-1 gate scope and stale claims
+
+- **Stream / wave / level / kind / owner:** X / 4 / 13 / review / A
+- **Output:** `docs/design/X4r1_operator_readout_repair.md` · **REQ family:** `REQ-ARCH-n`
+- **Depends on:** X3, S1r1
+- **Required decisions:** Q-22
+- **Outline obligations:** OL-023, OL-122
+
+**Questions**
+- What corrected, bounded and mutually meaningful option sets, with conditional recommendations, cost bases, consequences, timeliness evidence and blocks, replace the parent's draft operator rows X4-Q1 to X4-Q4 without contradicting a fixed ruling or the parent's own safety rule and without pre-filling any answer? This covers X4-Q1 option B, whose claim that no fail-closed, custody or ceiling row leaves round 1 is false; X4-Q2's coverage, caps and concurrency against L7; and X4-Q3's approval scope, consequences and cost basis under Q-44.
+- Which C0 rows does the parent's GATE-LIVE-0 not close, and what corrected gate scope, leg data or honest reclassification replaces each? These include the spine rows on later legs, rows that need injections their leg never defines, composed rows whose predicate a run cannot observe, and fixture-patched hybrids.
+- Which parent statements, register rows and artifacts carry stale or contradicted claims, and what qualification rows correct them? These include FND-X4-002, -006 and -009; the LV-12 backend; the section 6 L7 claim; the K1 answer; the Linux helper ADR's process_vm_readv counterpart and its missing new-session and die-with-parent rows; the duty-parse residuals and fallback rows; the duplicated inference row; and the Retrieved windows.
+
+**Deliverables**
+- Append-only repair note containing: corrected operator rows X4-Q1 to X4-Q4 that supersede the parent's drafts, each option's membership claims mechanically checked; a corrected round-1 gate scope; an exact precedence map over the frozen parent; coordinator-only qualification rows for every corrected parent row and statement, appended after the parent merges; one coordinator-mediated read-only peer; and a frozen manifest
+
+**Acceptance**
+- All 81 frozen parent paths and the parent manifest remain byte-identical; the parent's 2 PASS / 5 PARTIAL / 1 FAIL acceptance verdict is retained; no parent proposal merges before qualified acceptance
+- No corrected operator option contradicts a fixed ruling read in full or the parent's safety rule, and every membership or coverage claim in an option is mechanically checked; nothing is pre-filled or inferred
+- Every corrected parent claim is carried by a qualification row that keeps the claim verbatim and every prior field as an exact prefix, keeps open or defer status, assigns no work to an accepted unit and satisfies no observation
+- Every execution, Linux runner, paid, build-budget and Q-23 gate remains open; planning is not presented as executed, fixture, live or public evidence
