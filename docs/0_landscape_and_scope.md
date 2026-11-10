@@ -458,3 +458,22 @@ Operator ruling Q-45 (2026-10-21). Source: [P12 note](research/P12_positioning_a
 ## Addendum 2026-10-26 — Bun licence scope
 
 Recorded 2026-10-26T18:53:22Z by the coordinator from accepted prior-program evidence: `docs/research/L1_ts_runtime_toolchain.md` F21 and `docs/design/L3_dependency_policy.md` F8/§3/§5. The §1 finding 6 phrase “Bun stays MIT-licensed” describes Bun’s own code, not the complete distributed runtime. The inspected release also contains separately licensed components, including LGPL JavaScriptCore/WebKit and tinycc; a distributed Bun-compiled artifact needs an exact bundled inventory and a scoped obligations review. The deployment design selects optional Node SEA and declines a Bun-compiled first-party artifact; that decision does not waive third-party runtime notices for Node or settle legal interpretation for any later Bun distribution. L4 retains distribution compliance and L7 retains target inventory verification. This records the landscape correction requested by FND-L1-021 without changing the original survey.
+
+## Addendum 2026-11-10 — OpenCode 2.0 and a §3.3 wording restatement (Q-62)
+
+Operator ruling Q-62 (2026-11-10; recorded 2026-11-10T22:44:56Z). Tracked as FND-A4-002 and FND-A1-010 (with FND-O2-122). The original text above is kept.
+
+- **§2 row opencode (FND-A4-002).** "OpenCode 2.0 has a Workerd SDK" understates the 2.0 change. According to the vendor's 2.0 announcement and release pages, fetched 2026-10-20 ([A4 note](research/A4_prior_program_lessons.md) F9), 2.0:
+  - replaces the server API outright;
+  - breaks 1.0 plugins;
+  - ships the CLI's own code as an embeddable `@opencode/sdk`;
+  - promotes TUI plugins to stable;
+  - opts every MCP server into code mode by default.
+
+  The 1.x line continues separately. This is vendor-page evidence only: the 2.x behaviour has not been re-read in code.
+- **§3.3, three lessons (FND-A1-010, FND-O2-122).** The bounded-loop, delivery and evaluation lessons are restated here in neutral wording, consistent with the spec's REQ-SCOPE-308 and §5.2:
+  - Keep model calls inside the narrowest bounded loop. Scheduling, admission, gating and acceptance stay deterministic code with typed exits.
+  - Long-running agents fail mostly at delivery. Fence leases, heartbeat on a timer, key each effect for idempotency, checkpoint before each side effect, and re-check cancellation at every wave.
+  - Evaluation records "not scorable" as missing data, not as failure. No promotion or rollback rests on a single sample. Use concurrent incumbent and candidate cells on the same items, a declared replicate count, a paired or stratified test, holdout checks, and a verdict set that includes an inconclusive outcome (REQ-EVAL-227).
+
+  The superseded wording remains in this file's text and history. Its lines (172, 176 and 177) join the A1 line-41 item for the publication-time purge decision (Q-60, Q-62).
