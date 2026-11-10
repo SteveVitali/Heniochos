@@ -14,8 +14,8 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        O3
-lastCompleted:   O2
-blockedOn:       (nothing) — O3 and the positioning-reads unit frozen; reads acceptance review, then fold and the revision acceptance review; O4 waits
+lastCompleted:   P12r1
+blockedOn:       (nothing) — positioning reads accepted and merged; O3 fold phase (thirteen corrections and the rebase of eight shared obligations), then O3 acceptance; O4 waits
 pauseRequested:  false
 returnPass:      (none)
 brief:           docs/brief.md
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-10T22:16:06Z
+updatedAt:       2026-11-10T22:30:52Z
 ```
 
 Wave 0 is closed. Wave 1 is closed (the Linux completion unit closed 2026-11-10 on its current evidence). Wave 2 is closed and G1 is decided. Wave 3 design is closed under the recorded qualifications. Wave 4 convergence continues toward the architecture gate. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 is decided (G2, 2026-11-03); Q-23 remains pending at ratification.
@@ -99,7 +99,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 | P10 | Screen orchestration and app platforms | R | done | docs/research/P10_orchestration_platform_screen.md |
 | P11 | Read the eleven-system source study in full and refresh the 2026-08 study | R | done | docs/research/P11_eleven_system_study.md |
 | P12 | Positioning synthesis, differentiation thesis and gate G1 readout | P | done | docs/research/P12_positioning_and_g1_readout.md |
-| P12r1 | Complete the positioning reads at current pins before ratification (Q-59) | R | in-progress | |
+| P12r1 | Complete the positioning reads at current pins before ratification (Q-59) | R | done | docs/research/P12r1_positioning_reads.md |
 
 ## K. Harness kernel
 
@@ -857,3 +857,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-10T22:00:03Z — wording correction, coordinator. The change-log line before this one named a done unit by its id ("the tier ladder's own conservative band" originally used that id), which made the planning freshness check fail after commit b5ea003. Only that phrase is reworded; no fact changed. The commit was made without gating on that check's exit status; commits now gate on it. nextUnit remains O3.
 
 - 2026-11-10T22:16:06Z — **P12r1** fresh read-only acceptance review (a57b278973588aba1, all 195 assistant entries claude-opus-5-5 at xhigh; Bash and Read only; wrote nothing) returned **4 PASS / 2 PARTIAL / 1 FAIL**, "accept NO as frozen", with YES once one mechanical defect is fixed. The report is saved byte-exact (SHA256 a7538de5b6a31497dea53f287f26235309c4fedfbd9d9dd8032983d3caaf9103). All eight satisfied statuses hold against their full required evidence, 15 findings check out at their capture lines, all 14 peer issues are resolved, and integrity holds. The fail: the eight superseding obligation rows replace owner and landing instead of keeping them as exact prefixes. Partials: the overlap-matrix re-check is broader than the eight reads; one undisclosed lazy clone fetch; and spec-correction faithfulness and formatting. Coordinator ruling: the unit is not yet accepted and no research claim is contradicted, so this is corrected before acceptance by the same worker (exact-prefix rows with a kept prefix check over every field, the landings re-routed so none names a done unit, and the correction-text fixes), then confirmed by the same reviewer. It is not routed as a repair unit, unlike the earlier readout failures, which contradicted load-bearing claims. nextUnit remains O3.
+
+- 2026-11-10T22:30:52Z — accepted **P12r1** (docs/research/P12r1_positioning_reads.md; no requirements emitted from REQ-POS-1500–1599). Contract met: the eight positioning and composition obligations were read at current pins by shell GET only (709 captures), and all are satisfied against their full required evidence. No incumbent closes a leg of the conjunction; the overlap thesis stands, and its re-check is executed within the eight reads, without re-deriving the overlap matrix. The fresh read-only reviewer (a57b278973588aba1) first returned 4 PASS / 2 PARTIAL / 1 FAIL on a mechanical register-prefix defect. The same worker corrected it before acceptance, and the same reviewer confirmed **5 PASS / 0 PARTIAL / 0 FAIL**, accept; the record is docs/planning/reviews/2026-11-10_P12r1_acceptance.md. Merged exactly once after csvcheck 0 and landcheck 0, ahead of the revision merge because both supersede the same eight obligations: sources +30, findings +16, obligations +11 (8 superseding to satisfied with exact prefixes, 3 new open under the decomposition hand-off) and resource-log +1. The term-tripping capture is kept in WIP only. Thirteen spec corrections go to O3's fold phase before its acceptance, and O3 rebases its eight overlapping obligation rows on the merged rows. Registers: sources 1495, findings 5535, obligations 1103, resource-log 385, dispatch 114. The dispatch row is accepted. lastCompleted P12r1; nextUnit O3.

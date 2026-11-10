@@ -1,0 +1,29 @@
+# Zed scans over the source tarballs (no extraction; tools/tarscan.py, tarscan_ml.py). Tarballs: v1.27.0 commit c84af5b99cbc sha256 45174a6a5323f34a39b84022bfd3514354686e75ac32814837824570f6fbf437 (25529610 bytes, GET 2026-11-10T20:39:47Z-20:39:50Z); HEAD 3def8bad0b62 sha256 6968e985ca906ef31ac2d90b12fed354b5963c7172ff143b427006688da921cf (25734210 bytes, GET 2026-11-10T20:39:58Z-20:40:01Z)
+# scan 1: regex 'AgentSideConnection' over .rs/.toml/.md/.json: 0 hits at v1.27.0 (3013 files) and at HEAD (3028 files)
+# scan 2: multi-line regex 'Agent\s*\.\s*(builder|v1|v2)\(\)' over .rs (the ACP agent-role constructor in agent-client-protocol 3.6.0 and 5.1.0):
+v1.27.0	crates/agent_servers/src/acp/v1.rs	2118	let agent_future = Agent
+v1.27.0	crates/agent_servers/src/acp/v1.rs	2450	Agent
+v1.27.0	crates/agent_servers/src/acp/v1.rs	2879	Agent
+v1.27.0	crates/agent_servers/src/acp/v1.rs	6146	Agent
+v1.27.0	crates/agent_servers/src/acp/v1.rs	6229	Agent
+v1.27.0	crates/agent_servers/src/acp/v1.rs	6273	Agent
+v1.27.0	crates/agent_servers/src/acp/v1.rs	6971	Agent
+v1.27.0	crates/agent_servers/src/acp/v1.rs	7569	let agent_future = Agent
+v1.27.0	crates/agent_servers/src/acp/v2.rs	2071	Agent
+v1.27.0	crates/agent_servers/src/acp/v2.rs	6693	Agent
+v1.27.0	crates/agent_servers/src/acp/v2.rs	7443	Agent
+v1.27.0	crates/agent_servers/src/acp/v2.rs	7514	Agent
+HEAD-3def8bad0b62	crates/agent_servers/src/acp/v1.rs	2123	let agent_future = Agent
+HEAD-3def8bad0b62	crates/agent_servers/src/acp/v1.rs	2456	Agent
+HEAD-3def8bad0b62	crates/agent_servers/src/acp/v1.rs	2885	Agent
+HEAD-3def8bad0b62	crates/agent_servers/src/acp/v1.rs	6231	Agent
+HEAD-3def8bad0b62	crates/agent_servers/src/acp/v1.rs	6314	Agent
+HEAD-3def8bad0b62	crates/agent_servers/src/acp/v1.rs	6365	Agent
+HEAD-3def8bad0b62	crates/agent_servers/src/acp/v1.rs	7069	Agent
+HEAD-3def8bad0b62	crates/agent_servers/src/acp/v1.rs	7681	let agent_future = Agent
+HEAD-3def8bad0b62	crates/agent_servers/src/acp/v2.rs	2109	Agent
+HEAD-3def8bad0b62	crates/agent_servers/src/acp/v2.rs	7020	Agent
+HEAD-3def8bad0b62	crates/agent_servers/src/acp/v2.rs	7765	Agent
+HEAD-3def8bad0b62	crates/agent_servers/src/acp/v2.rs	7838	Agent
+# test gates in crates/agent_servers/src/acp: v1.27.0 v1.rs L1780-L2406 #[cfg(any(test, feature = "test-support"))] pub mod test_support (closing brace at L2406), v1.rs L2408 #[cfg(test)], v2.rs L1956 #[cfg(test)]; HEAD v1.rs L1785-L2412 test_support, v1.rs L2414, v2.rs L1994
+# scan 3: '(?i)sandbox|seatbelt|bwrap|landlock' under crates/agent_servers and in crates/project/src/agent_server_store.rs: 0 hits at both refs

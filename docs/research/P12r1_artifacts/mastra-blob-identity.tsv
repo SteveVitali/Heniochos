@@ -1,0 +1,24 @@
+# Mastra blob identity: P1r1 pin bb9afad45846 (shared clone, git rev-parse) vs tag @mastra/core@1.82.0 commit 6e8dfcb83fac vs HEAD 4a16d06bb7e4 (contents API .sha; captures MAb-<n>-r1 / -r2 in docs/planning/work/P12r1/net/index.tsv, 2026-11-10T20:22Z)
+path	pin_bb9afad45846	tag_6e8dfcb83fac	head_4a16d06bb7e4
+packages/core/src/agent/durable/run-recovery.md	740358845d15	c7c831e34166	c7c831e34166
+packages/core/src/storage/workflow-snapshot.ts	b9c735d4b37e	b9c735d4b37e	b9c735d4b37e
+packages/core/src/storage/domains/workflows/base.ts	3d46d8d69430	f10c8345b0b3	ad8108d5b2d8
+packages/core/src/storage/domains/workflows/inmemory.ts	4207c2b3b435	5eb227de9679	7d26e1262e36
+packages/core/src/workflows/evented/workflow-event-processor/index.ts	b81597872f9c	7a8ff3823ebc	10086857ba15
+packages/core/src/workflows/evented/workflow.ts	54cad2afa4d7	9012cff1cab9	2525cb5f8b60
+packages/core/src/workflows/workflow.ts	c3b4db48cfb9	840f34648bab	196c1986e36a
+packages/core/src/workflows/evented/execution-engine.ts	7fe729aa394e	53bc06f8bc12	53bc06f8bc12
+packages/core/src/events/pubsub.ts	cff06f43a073	4630b71f5842	c9ffeb5b09f1
+packages/core/src/events/types.ts	a896020c351f	c3130d35a453	db14657d204f
+packages/core/src/events/event-emitter/index.ts	2c748cfecd22	2c748cfecd22	2c748cfecd22
+packages/core/src/events/topics.ts	be24fc193489	77f3500ef05d	77f3500ef05d
+
+# Second table: sandbox and identity files (captures MAc-<n>-r1/-r2 and MAd-<n>-r1/-r2, 2026-11-10T20:30Z)
+packages/core/src/workspace/sandbox/local-sandbox.ts	9e2ec82a753f	9e2ec82a753f	9e2ec82a753f
+packages/core/src/workspace/sandbox/native-sandbox/types.ts	5040c536d24b	5040c536d24b	5040c536d24b
+mastracode/factory/src/sandbox/local-factory-sandbox.ts	8cca801094b6	a8609bdcee9c	a8609bdcee9c
+mastracode/factory/src/factory.ts	5dbfe77d6fa2	2a7ef3f359b1	cf5a00fdcf99
+packages/core/src/storage/constants.ts	0efda35f272a	5ed5a408adf8	34b3657a4e02
+packages/core/src/storage/domains/observability/tracing.ts	f47fbfb52687	af7bc6bc09ac	af7bc6bc09ac
+packages/_internal-core/src/storage/domains/shared.ts	53a0ceb0f128	53a0ceb0f128	53a0ceb0f128
+packages/core/src/datasets/experiment/executor.ts	0955b3febce5	3d594b241e5d	aa329e0b60a1
