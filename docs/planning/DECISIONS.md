@@ -597,6 +597,17 @@ Pending (proposed by P8, open question 2; added 2026-10-21T15:51:35Z). CONVENTIO
 - **Interpretation.** No build-round budget is approved now. The specification records E2's experiment designs and cost estimates; X4, when it plans the live-verified core and the C1 rounds, presents the budget question again with its plan. The Q-17 research cap is unchanged and nothing in this program spends against the estimate.
 - **Consequences.** X4 owns a follow-up budget question; E2's obligation designs stay open under their owners.
 
+**Addendum 2026-11-10 — re-presented by X4: pilots only at C1** (one interactive round in the Claude Code session, together with the three new X4 rows below; transcript receipt 2026-11-10T14:29:40Z; recorded_at 2026-11-10T14:32:24Z).
+- **Context.** The accepted tier ladder (X4) and its accepted readout repair (X4r1, review 5 PASS / 3 PARTIAL / 0 FAIL, docs/planning/reviews/2026-11-10_X4r1_acceptance.md) re-presented Q-50 as X4-Q4. Re-checked against E2, the C1 cost is about USD 947 expected: the S-d pilot (about 39), the S-d confirmatory run (about 394) and E2 §8's C1 obligation designs (about 514). Two §8 rows are not C1 experiments (OBS-S3-003 is round 1, funded by Q-57; OBS-K4-008 is C2).
+- **Question as presented (abridged).** "X4-Q4, Q-50 re-presented: a build-round budget for E2's C1 experiments, outside the Q-17 research cap. It is about USD 947 expected at list prices, mostly cheap tier … Ceilings are higher (the S-d confirmatory run could reach about USD 2,184), so a cap means truncating at the cap. Money is released per experiment after its pilot, and only after round 1 exits. Round 2's other live cells are a separate, later budget question. Fund it?" Options: a cap of about USD 950 (recommended), a cap of about USD 200, pilots only at C1, or decide at round 2. Coordinator presentation conditions from the repair review were applied: expected cost against ceiling, the cap read as truncation, and the statement that it is outside the Q-17 cap.
+- **Selected option.** *"Pilots only at C1"*: "Confirmatory experiments move to C2. T3's value claim stays untested longer."
+- **Interpretation.**
+  - At C1, build-round spend is authorized only for pilot runs of E2's experiments, outside the Q-17 research cap. That means the S-d compaction pilot (about USD 39 expected) and the pilot stages of E2 §8's C1 obligation designs where E2 defines one.
+  - Every confirmatory run, including the S-d confirmatory run (about USD 394), moves to C2. No confirmatory or value claim for T3 is made at C1.
+  - No dollar ceiling was fixed by this answer. O6 states the pilot budget figure from E2's pilot designs in round 2's funded scope, and presents it to the operator with the round-2 budget question. Spending waits for round-1 exit and that figure.
+  - Q22-9 A's staged evaluation ladder is unchanged in kind. Its C1 matched-budget experiments run as pilots, with confirmatory statistics at C2 (OBS-X3-002 and OBS-E2-001/002 stay open).
+- **Consequences.** REQ-EVAL-235, -236, -250 and -252 (the confirmatory parts) and T3's value readout move to C2. O1 and O6 record the pilot-only C1 scope. Q-51 was not re-presented, because E2B remains the only C1 remote backend. Nothing is spent in the specification program.
+
 ## Q-51 — A second remote-sandbox account and a local microVM runtime (from S2)
 
 Pending. Proposed by S2 (`docs/design/S2_remote_sandbox_manifest.md`, Open questions, proposed §Q row), presented at the S2 checkpoint on 2026-10-26. Question: open one more remote-sandbox free-tier account (Modal, Vercel or Daytona) and allow installing a local microVM runtime (microsandbox or Docker `sbx`) on this host for the C1 conformance legs? Options as proposed: (a) no, keep OBS-S2-001 and OBS-S2-004 as obligations until X4 plans the C1 rounds; (b) one account now; (c) an account and the local runtime now. S2 recommends (a): E2B covers the C1 remote path and nothing in the specification blocks on a second backend; the acceptance spot-check confirmed that no C0 requirement needs either. A new account needs operator approval under Q-17. No answer is pre-filled.
@@ -768,3 +779,58 @@ Pending. Proposed by X5 (Open questions 2, proposed §Q row X5-Q2; T1 OQ9), pres
   That session then launched a fresh acceptance reviewer (`ca932d86`, START 05:04:12Z). It stopped at 05:11:18Z, when Devin reported its weekly usage quota exhausted. The reviewer produced no report and wrote nothing, and neither context has run since. This Claude Code session takes over as the one coordinator from the frozen checkpoint. The pause the prompt expected was already lifted, so no pause is lifted here. Under the one-coordinator rule (Q-18), the Devin session must not act as coordinator while this session coordinates.
 - **Preserved authority.** No further run, push to or re-creation of a spike branch, acquisition, install, account, Docker repair or prune, publication, main push or merge, decomposition or implementation is approved. The close-or-third-run question for S1r1 is still to be presented. Q-23 remains pending at O5.
 
+
+## Q-56 — Round-1 size: one spine-first round (from X4)
+
+**Ruling** (one interactive round with Q-57, Q-58 and the Q-50 re-presentation; transcript receipt 2026-11-10T14:29:40Z; recorded_at 2026-11-10T14:32:24Z).
+- **Source.** X4-Q1, as corrected by the accepted readout repair X4r1 §3.2, under the repair reviewer's mandatory conditions:
+  - spine gate counts 118 / 44 / 5 / 11;
+  - the smaller trim withdrawn because its membership is not established;
+  - the parent's option B withdrawn as requiring Q-48 and Q-47 to be reopened.
+- **Question as presented (abridged).** "Round 1 (C0) holds 920 requirements across 21 parts: about 60–85 build tickets (76 central). That is one decompose-spec round, but not small, so thesis T10 is marked weakened. Its first live gate closes 118 of the 178 \"spine\" requirements … How should the decomposition plan round 1?"
+- **Selected option.** *"One spine-first round (Recommended)"*: "All 920 C0 requirements in one decompose round, built spine-first. Gate 0 closes 118 spine rows; the rest close at gate 1, on the Linux leg or not live. One planning pass; the risk is size. If decompose-spec finds overflow or more than about 85 tickets, it falls back to two rounds, a fallback recorded in advance."
+- **Interpretation.**
+  - Build round 1 keeps all 920 C0 requirements as placed by X4 and qualified by X4r1, decomposed in one round and built spine-first.
+  - GATE-LIVE-0 closes 118 of the 178 spine rows. The seeded tamper case must be one of the gate's three cases. The other spine rows close at GATE-LIVE-1 (44), on the Linux leg only (5) or at no live gate (11).
+  - The fallback recorded in advance is the two-round split (1a spine, 1b remainder). It applies if decompose-spec's critique finds overflow or more than about 85 tickets (OBS-X4-002).
+  - T10 stays marked weakened.
+- **Consequences.** O6's decomposition prompt carries the one-round shape, the corrected gate statement and the fallback. Nothing is decomposed or implemented in this program.
+
+## Q-57 — Round-1 live-verification budget (from X4)
+
+**Ruling** (re-asked alone after the first round returned no selection for it; transcript receipt 2026-11-10T14:31:10Z; recorded_at 2026-11-10T14:32:24Z).
+- **Question as presented (abridged).** "Round-1 live budget, outside the Q-17 USD 150 research cap. Round 1's live legs need about 532 Claude Haiku 5.5 runs plus a few runner minutes: about USD 25 expected, and about USD 160.29 at the per-run ceilings with the Linux + Windows runner scope you just chose … Nothing is spent now; every paid job still waits for its own release. Your Linux + Windows choice is funded only under the first option. Fund it?"
+- **Selected option.** *"Cap USD 162 (Recommended)"*: "Covers every composed live cell, including the repair's 12 new cells, and funds the Linux + Windows runner lines (USD 0.69). Headroom over the worst case is small, so any cell beyond the cap comes back to you."
+- **Interpretation.**
+  - **What the budget is.** A build-round-1 budget capped at USD 162 at list price, outside the Q-17 research cap. It covers the round-1 live legs: 532 Haiku 5.5 run-equivalents (about USD 24.71 expected, 159.60 at the ceilings) plus the Q-58 runner lines (USD 0.69 worst case).
+  - **Conditions, written into the option** (X4r1 §3.3):
+    - the money is released per gate, with GATE-LIVE-0's share first;
+    - re-runs are manual, drawn from the allowance, and failed attempts count;
+    - an external provider-side spend limit on the key and per-job runner timeouts are hard bounds, and without them the paid job is blocked;
+    - L7's concurrency limits apply;
+    - USD 0.30 per run is the envelope for full-case runs, replacing L7's per-trial call, token, step and wall-clock caps for those runs only, while L7's caps hold for smoke cells and its resource caps everywhere;
+    - any cell beyond the cap returns to the operator.
+  - **What it does not authorize.** Nothing is spent in the specification program, and no build is authorized. Each paid job still waits on its build-time release, and STOP-PAID stays in this program.
+- **Consequences.** O6 records this as the funded HUMAN budget row for round 1. Round 2's non-experiment live cells are a separate later question (X4 §9; X4r1 §3.5).
+
+## Q-58 — Round-1 Linux runner leg and Windows refusal check (from X4)
+
+**Ruling** (same round as Q-56; transcript receipt 2026-11-10T14:29:40Z; recorded_at 2026-11-10T14:32:24Z).
+- **Question as presented (abridged).** "Linux runner leg for round 1 (under Q-44, any runner leg needs its own scope approval) … up to three GitHub ubuntu-24.04 jobs, at most 30 minutes each (about USD 0.18 each), model-free and with no secrets. Results are conditional on the recorded image. Supply terms: preinstalled runner parts are recorded as platform surface; the Heniochos helper is built from round-1 source and hash-verified; Node comes from the official archive, verified by gpgv; other adopted artifacts meet the seven-day floor. Approval covers scope, caps and supply terms only. Every push is still asked separately, with exact commits, pre-push rechecks, a run-scoped STOP-PAID release and post-run checks, including workflowSha and sourceSha. It is funded only under the USD 162 round-1 budget. Which scope?"
+- **Selected option.** *"Linux + Windows check (Recommended)"*: "Three Linux jobs plus up to three 5-minute Windows typed-refusal checks, USD 0.69 worst case. C0 can claim Linux if LV-12 passes, and the Q-42 Windows lower-tier statement gains refusal evidence."
+- **Interpretation.**
+  - **What is approved, for build round 1.** The scope, caps and supply terms of:
+    - up to three GitHub-hosted ubuntu-24.04 jobs of at most 30 minutes that run the Linux helper matrix (LV-12), model-free and with no secrets;
+    - up to three Windows jobs of at most 5 minutes for the typed-refusal check (LV-14).
+
+    The worst case is USD 0.69 at list price, funded within Q-57.
+  - **Supply terms.** This approval is the 2026-11-09 platform-surface ruling's "own ruling" for X4's leg, on the supply terms above.
+  - **No push is authorized.** Each push is still asked as one focused question with its exact source and workflow commits and an independent exact-commit review. It then goes through the pre-push rechecks and a STOP-PAID release scoped to that one run. Post-run verification covers one run, the head SHA, event push, attempt 1, the artifact hashes, the exported workflowSha and sourceSha, and the set-up log's image line.
+  - **Branches.** Each run uses a new throwaway branch, `codex/x4-lv12-<n>`, never merged, reused or re-created. The three consumed spike branches are never pushed or re-created.
+  - **What it does not authorize.** No live-model Linux cell is approved.
+- **Consequences.**
+  - The Q22-1 condition is met at design level by the Linux helper ADR candidate, and in execution by LV-12 in build round 1.
+  - C0 may claim Linux in the measured mode only if LV-12 passes.
+  - The Q-42 Windows statement gains refusal evidence (OBS-X4-004); there is no Windows enforcement claim.
+  - OBS-S1r1-001, OBS-S4-003, OBS-S1-001 and OBS-X4r1-001 stay open until then.
+  - Nothing runs in this program.
