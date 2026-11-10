@@ -13,9 +13,9 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextUnit:        O2
-lastCompleted:   O1
-blockedOn:       (nothing) — O2 consolidation frozen; fresh acceptance spot-check next; O3 waits on O2
+nextUnit:        O3
+lastCompleted:   O2
+blockedOn:       (nothing) — O2 accepted; O3 revision and disposition is ready
 pauseRequested:  false
 returnPass:      (none)
 brief:           docs/brief.md
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-10T19:20:39Z
+updatedAt:       2026-11-10T19:37:24Z
 ```
 
 Wave 0 is closed. Wave 1 is closed (the Linux completion unit closed 2026-11-10 on its current evidence). Wave 2 is closed and G1 is decided. Wave 3 design is closed under the recorded qualifications. Wave 4 convergence continues toward the architecture gate. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 is decided (G2, 2026-11-03); Q-23 remains pending at ratification.
@@ -227,7 +227,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 | id | item | owner | status | evidence |
 |---|---|---|---|---|
 | O1 | Synthesize the canonical spec draft | S | done | docs/2_canonical_spec.md |
-| O2 | Independent fresh-context reviews | S | in-progress | |
+| O2 | Independent fresh-context reviews | S | done | docs/planning/reviews/O2_reviews.md |
 | O3 | Revise and disposition every finding | S | open | |
 | O4 | Readiness audit | S | open | |
 | O5 | Operator ratification | S | open | |
@@ -839,3 +839,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-10T18:42:20Z — **O2** lens reviews complete. All eight read-only lens contexts returned, each verified on every assistant entry (claude-opus-5-5 at xhigh; Bash and Read only; no writes), with reports saved byte-exact and term-grep clean. Tallies (critical / major / minor / note): security 3/7/9/6; architecture-1 0/4/9/3; architecture-2 0/7/13/4; DX and library 1/8/5/3; evaluation 0/9/8/4; MVP realism 0/8/8/4; positioning 0/3/6/2; confidentiality 0/2/6/4. That is 4 critical and 48 major findings before de-duplication. Cross-lens themes include: restated positioning and scope rows that conflict with design contracts; contradiction-register rulings not applied to requirement texts; misclassified routed resolutions; section references inside verbatim requirement text; per-part standalone-adoption gaps; incomplete propagation of the pilot-only C1 ruling; the round-1 gate and exit rules and the spine as a buildable subset; positioning reads that need fresh network reads before ratification; and a committed term-list digest that permits offline guess confirmation (an operator decision before any publication). Consolidation dispatched to a fresh Claude Code general-purpose worker (a19bced51e21bd4de, explicit model opus and effort xhigh), held and verified before START. Binding prompt docs/planning/work/O2/compile-dispatch-prompt.md (SHA256 ca28994af4fd678a8988a43382040da249572e39b68641da5b00abd26697cf58) and the persisted brief. It writes docs/planning/reviews/O2_reviews.md with every lens report verbatim, de-duplicated O2 findings, and row-specific superseding rows routing all 640 routed rows onward. Lens inference recorded once at acceptance. nextUnit remains O2.
 
 - 2026-11-10T19:20:39Z — **O2** consolidation frozen by the verified worker (a19bced51e21bd4de, all 183 assistant entries claude-opus-5-5 at xhigh; writes only in its own paths; lens reports and dispatch inputs unchanged). The return is saved byte-exact (SHA256 aafe403e09ea5331a5adddb7ddaf9bbec671f79cdd84e53a4f7f9d018a80e13d). Note docs/planning/reviews/O2_reviews.md (SHA256 955f1270361264b3e9689eed3180150032baac83333e514bb00a2275efa3250b), with all eight lens reports reproduced byte-exact; proposals 58ea5141d2fbb384e74fb927f689ccaa1642907691fc8901721aa64a59deba7a; manifest 0609595fd12957a82c3ae6eb290b40a8ac5e58a886f39940e399fb626e6fdb5b (31/31 re-verified). 134 consolidated review findings come from 146 lens findings (4 critical, 44 major, 57 minor, 29 note), with 11 merges of true duplicates and their severity disagreements recorded. All 640 routed rows have one row-specific superseding row (lens verdicts: 481 carried, 91 partly carried, 5 must carry, 40 need not carry, 23 out of lens), with dispositions unchanged, obligations open, and 252 rows routed onward to O3. Seven proposed operator rows: a bounded network-read unit before ratification for the positioning reads; the keychain text of the custody ruling (conditional); hosting adapters beyond the G1 scope (conditional); the round-1 size trigger (the conservative band is 87 against about 85); the committed term-list digest; a neutral phrase for the confidentiality invariant; and the Docker hold against C1 benchmark import and the Linux development loop (conditional). Three coordinator questions are carried too. Lens and consolidation inference recorded once each as unmeasured. Next: a fresh independent acceptance spot-check. nextUnit remains O2.
+
+- 2026-11-10T19:37:24Z — accepted **O2** (docs/planning/reviews/O2_reviews.md). Contract met: the seven review lenses ran as eight separate fresh read-only contexts with no authoring history, each finding severity-rated, and none of them the author context. The fresh read-only acceptance reviewer (ac2b50db4687789e1, all 142 assistant entries claude-opus-5-5 at xhigh) returned **5 PASS / 1 PARTIAL / 0 FAIL**, accept, with no repair unit; the record is docs/planning/reviews/2026-11-10_O2_acceptance.md. Merged exactly once after a 0-difference freshness check, csvcheck 0 and landcheck 0: sources +8, findings +763 (629 superseding with claims verbatim and prior fields as exact prefixes, statuses unchanged; 134 new review findings: 4 critical, 44 major, 57 minor and 29 note) and obligations +11 (superseding, all open). The registers README now documents critical as a synonym of blocker. Coordinator rows: acceptance qualification FND-O2-135, which covers the unreviewed out-of-lens rows, the merge-disagreement count, a carrier citation, splitting a bundled operator row and implied operator rows; and lens, consolidation and reviewer inference recorded as unmeasured. Seven proposed operator rows will be presented at their timely points. Registers: sources 1465, findings 5519, obligations 1092, resource-log 379, dispatch 112. The dispatch row is accepted. lastCompleted O2; nextUnit O3, now ready.

@@ -1,0 +1,249 @@
+{
+ "unit": "O2",
+ "generated_at": "2026-11-10T19:18:56Z",
+ "note": "Own files written by the O2 consolidation worker (the manifest itself excluded). docs/planning/work/ is gitignored; the tracked files are the note and docs/planning/reviews/O2_artifacts/.",
+ "files": [
+  {
+   "path": "docs/planning/reviews/O2_artifacts/current-register-proposals.md",
+   "bytes": 3730697,
+   "sha256": "58ea5141d2fbb384e74fb927f689ccaa1642907691fc8901721aa64a59deba7a"
+  },
+  {
+   "path": "docs/planning/reviews/O2_reviews.md",
+   "bytes": 457913,
+   "sha256": "955f1270361264b3e9689eed3180150032baac83333e514bb00a2275efa3250b"
+  },
+  {
+   "path": "docs/planning/work/O2/gen/assemble.mjs",
+   "bytes": 27823,
+   "sha256": "a6385702d37b3aa2636e74f899d7197a2fe81263435cbbab10109495cfd738f8"
+  },
+  {
+   "path": "docs/planning/work/O2/gen/build.mjs",
+   "bytes": 9046,
+   "sha256": "e57a5703610abe6af4478d3027aa826f0cb3c63e79241824a092b076a7bc03cf"
+  },
+  {
+   "path": "docs/planning/work/O2/gen/checks.mjs",
+   "bytes": 8952,
+   "sha256": "48e57d03ec2160cd2b7e6dee5ff559af03f9aece92f8455c2b4a87148e17004a"
+  },
+  {
+   "path": "docs/planning/work/O2/gen/entries-1.mjs",
+   "bytes": 34523,
+   "sha256": "5e10a43b33c0ef7ab696f7c075b7122864106d0fa84189b6bcdd7d1dc9add57d"
+  },
+  {
+   "path": "docs/planning/work/O2/gen/entries-2.mjs",
+   "bytes": 29635,
+   "sha256": "84c38a20bb4f85aaf6e4488ca0892ece21406ae98657a04ebabcd3afe8ab52c1"
+  },
+  {
+   "path": "docs/planning/work/O2/gen/entries-3.mjs",
+   "bytes": 43535,
+   "sha256": "3ada2e197589b2be60f4c63435b4c282d748b3ba1de2af62e5fa2763a6dca6b9"
+  },
+  {
+   "path": "docs/planning/work/O2/gen/lenses.mjs",
+   "bytes": 1076,
+   "sha256": "43df037fc196c426906e44a285d40162268d5d8b4f2eb5db75d006a4a5e6fe6e"
+  },
+  {
+   "path": "docs/planning/work/O2/gen/manifest.mjs",
+   "bytes": 2106,
+   "sha256": "cded5b673ec207ce67670cc8c178bb88ba3b10862502b66cc08eef8125cef28f"
+  },
+  {
+   "path": "docs/planning/work/O2/gen/parse-lenses.mjs",
+   "bytes": 4859,
+   "sha256": "a54a6735bad477448dc75c770ed861576f742991f566899e8bfcf4476a5aba02"
+  },
+  {
+   "path": "docs/planning/work/O2/gen/questions.mjs",
+   "bytes": 6251,
+   "sha256": "2934fdc25ce1f065c19d837851b5e33d53c255e7cdb6ca60e5c06aba2a715ec2"
+  },
+  {
+   "path": "docs/planning/work/O2/gen/routed.mjs",
+   "bytes": 11025,
+   "sha256": "533177f13cf674d5e371e258d07402cb5112df5c23d04f7ab368f5b917074197"
+  },
+  {
+   "path": "docs/planning/work/O2/progress.md",
+   "bytes": 5477,
+   "sha256": "66e336bcdb964339340055eec0bcf0e26f25d78475fc6349b09ee1e87826076f"
+  },
+  {
+   "path": "docs/planning/work/O2/wip/checks.out",
+   "bytes": 700,
+   "sha256": "47a67cb871397454b6b8eb1238b33938f494f084f3598d0db6b78d5ebbfc9403"
+  },
+  {
+   "path": "docs/planning/work/O2/wip/citations.out",
+   "bytes": 52,
+   "sha256": "50132cb75e5e0b47de104c02cd7409dd24eddcc814d19006e54183d3c67d690e"
+  },
+  {
+   "path": "docs/planning/work/O2/wip/conf-sweep.out",
+   "bytes": 75,
+   "sha256": "c7fe2f52f9dd21c7f2727aab672fa24552d355b55e462f5a61b267ecf05fb5ce"
+  },
+  {
+   "path": "docs/planning/work/O2/wip/csvcheck.out",
+   "bytes": 7312,
+   "sha256": "465e2e4f3f9fa2cc94fb7933178d9ad006d068f54caa5d0cdd117077f5e5cceb"
+  },
+  {
+   "path": "docs/planning/work/O2/wip/entries-resolved.json",
+   "bytes": 52287,
+   "sha256": "305ccb307a5d1b8dd5ce6acb6ac22dce498e5fd6c00c79851487250145191ac9"
+  },
+  {
+   "path": "docs/planning/work/O2/wip/fnd-o2-rows.csv",
+   "bytes": 85140,
+   "sha256": "f4b70db761d40efd51b3f71b02a216d7611917125c3ab87158ae794ea9ef9bf2"
+  },
+  {
+   "path": "docs/planning/work/O2/wip/landcheck.out",
+   "bytes": 337,
+   "sha256": "67e4253fa54053d8a7d3ad8202b66192b89dac2999fe9c2ee5be27eef734b7b4"
+  },
+  {
+   "path": "docs/planning/work/O2/wip/lens-findings.json",
+   "bytes": 35291,
+   "sha256": "e434fba559b1249fa5934b83391d8b5ef3ca0cfa7a9a0f990fb932458941cafd"
+  },
+  {
+   "path": "docs/planning/work/O2/wip/routed-stats.json",
+   "bytes": 268,
+   "sha256": "14b2822952b24bb41da222ab8bbb2e7bbb846a55040857843fbf94602b436555"
+  },
+  {
+   "path": "docs/planning/work/O2/wip/routed-verdicts.json",
+   "bytes": 99288,
+   "sha256": "59e561ed5c6561bf162101a2fdff39aadd3017a4966e2d5aa159c3b97a9265d6"
+  },
+  {
+   "path": "docs/planning/work/O2/wip/s2.md",
+   "bytes": 179778,
+   "sha256": "a405fbe83cf07d65170cc1261ee3635d8bc0009dffc8bd5e430fe36cc5b47177"
+  },
+  {
+   "path": "docs/planning/work/O2/wip/s4.md",
+   "bytes": 106395,
+   "sha256": "8ef539ab1e4372afbcd3317bb83dd6cfc374cec4251d934cf4a33597b96b66ef"
+  },
+  {
+   "path": "docs/planning/work/O2/wip/secrets-sweep.out",
+   "bytes": 77,
+   "sha256": "a6ffb932b6b2661bc9c58968c3d39cd5254af9e4e87f0d4f84e482c2874f1389"
+  },
+  {
+   "path": "docs/planning/work/O2/wip/stamp.txt",
+   "bytes": 21,
+   "sha256": "cacd24b4c8b2ec2064085ab8487684fe07fba78f5dbf5956c9f90941543f6322"
+  },
+  {
+   "path": "docs/planning/work/O2/wip/superseding-findings.csv",
+   "bytes": 3609842,
+   "sha256": "97156522633fe8a7aa9b732cd32765bed07779fd179912b984815e12b86542af"
+  },
+  {
+   "path": "docs/planning/work/O2/wip/superseding-obligations.csv",
+   "bytes": 27249,
+   "sha256": "094cd943729485d60dce912b54926883ea364d73bfa047fc76f19a8ebb0c54dd"
+  },
+  {
+   "path": "docs/planning/work/O2/wip/termgrep.out",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ "verified_inputs_not_own": [
+  {
+   "path": "docs/planning/work/O2/compile-dispatch-prompt.md",
+   "bytes": 8312,
+   "sha256": "ca28994af4fd678a8988a43382040da249572e39b68641da5b00abd26697cf58"
+  },
+  {
+   "path": "docs/planning/work/O2/lens-review-prompt.md",
+   "bytes": 8923,
+   "sha256": "74b926d892dd2faacd62de97c24e0754268b8528bb40611045d6274b040249e5"
+  },
+  {
+   "path": "docs/planning/work/O2/lens-routing.json",
+   "bytes": 10529,
+   "sha256": "2d88310ffaac3b5c8fb0a738169f9fd5655731d63df7cb915463f706be62fc09"
+  },
+  {
+   "path": "docs/planning/work/O2/brief-snapshot.md",
+   "bytes": 2784,
+   "sha256": "de3c28adcfcfa3a515a8bcaca7477a971b6e443aa5a9e1216609f1a700b680ea"
+  },
+  {
+   "path": "docs/planning/work/O2/routed-at-dispatch.txt",
+   "bytes": 1673951,
+   "sha256": "9da235b1376eab05c02df5fbcc074bb94a09cb84fd79deb1a1b81c77aeb3c1d7"
+  },
+  {
+   "path": "docs/planning/work/O2/findings-at-dispatch.json",
+   "bytes": 3403538,
+   "sha256": "19ce7cf1113fc2ab67bf6b73c341c90c9d026f313313786360c7d953dc4b955a"
+  },
+  {
+   "path": "docs/planning/work/O2/observation-obligations-at-dispatch.json",
+   "bytes": 20290,
+   "sha256": "3d237b8971b3b7f1c226e44231b3a352af67c886aedab49c62babf20d3b9177e"
+  },
+  {
+   "path": "docs/planning/work/O2/addressed-open-questions.md",
+   "bytes": 263,
+   "sha256": "ba6c12bc18e856975e45c2950400cc059a5709f0253265a6ec77cb77c195b4ad"
+  },
+  {
+   "path": "docs/planning/work/O2/STOP-PAID",
+   "bytes": 54,
+   "sha256": "5de9b70a74aaf726b253e2d6466fd7d77a202ff6e2293eb08e33c8aa30d1bc04"
+  },
+  {
+   "path": "docs/planning/work/O2/lens-architecture-1-verbatim.md",
+   "bytes": 19367,
+   "sha256": "e3b3a20b79e1d9b7f60d3cc24f59e93059e9e8ee8a7c5341af5a12e3ce1af4c0"
+  },
+  {
+   "path": "docs/planning/work/O2/lens-architecture-2-verbatim.md",
+   "bytes": 23079,
+   "sha256": "c80d507fa18dc822eb71ff24c8efe6861113b3dfd7bede32c9ada32c665f90de"
+  },
+  {
+   "path": "docs/planning/work/O2/lens-security-verbatim.md",
+   "bytes": 18506,
+   "sha256": "f3aeba0608195a2bcaa2e9e49e520b97b2459514376cc247f39ab4bac511b862"
+  },
+  {
+   "path": "docs/planning/work/O2/lens-dx-library-verbatim.md",
+   "bytes": 19190,
+   "sha256": "19dec6e3e6e212f28491dbc6212285c57ea69ace7527339d107eaab436a5e82e"
+  },
+  {
+   "path": "docs/planning/work/O2/lens-evaluation-verbatim.md",
+   "bytes": 18025,
+   "sha256": "3fba1a33d11de0de10a93a98670bbc2d4a2a1c61ce4e03c9e7c73bbbdfe38adb"
+  },
+  {
+   "path": "docs/planning/work/O2/lens-mvp-realism-verbatim.md",
+   "bytes": 17698,
+   "sha256": "995340273b069cb835f58615b1cef59f1d1d2ace1bddad31db1a3a1cc11bb1e6"
+  },
+  {
+   "path": "docs/planning/work/O2/lens-positioning-verbatim.md",
+   "bytes": 12790,
+   "sha256": "00ce89d25bb7b1d991f60d0313137d0701305c748d43928c3857bdcb74104e79"
+  },
+  {
+   "path": "docs/planning/work/O2/lens-confidentiality-verbatim.md",
+   "bytes": 11495,
+   "sha256": "7fa7e2d288208184f2457b0f9ff0e1ea4a6a0a4ec4bd2572845fc578f494a9e1"
+  }
+ ]
+}
