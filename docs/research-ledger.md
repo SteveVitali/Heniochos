@@ -12,18 +12,18 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 ## CURRENT STATE
 
 ```
-projectStatus:   PAUSED # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
+projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        X4
 lastCompleted:   X5
-blockedOn:       operator-requested pause (token budget) — S1r1 finalization draft returned from its internal peer (6/4/0) and awaits corrections, freeze, acceptance review and one focused close-or-third-run question; X4 waits on S1r1
-pauseRequested:  true
+blockedOn:       (nothing) — S1r1 finalization resumes: apply the internal peer corrections, freeze, acceptance review, then one focused close-or-third-run question; X4 waits on S1r1
+pauseRequested:  false
 returnPass:      (none)
 brief:           docs/brief.md
 specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-09T23:50:29Z
+updatedAt:       2026-11-10T04:35:25Z
 ```
 
 Wave 0 is closed. Wave 1 is closed except the Linux completion unit. Wave 2 is closed and G1 is decided. Wave 3 design is closed under the recorded qualifications. Wave 4 convergence continues toward the architecture gate. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 is decided (G2, 2026-11-03); Q-23 remains pending at ratification.
@@ -785,3 +785,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-09T23:04:03Z — **S1r1** finalization dispatched on the existing REQ-SEC-900–999 block to fresh Devin worker 30cbcbb5; its hold was verified on claude-opus-5-5-xhigh before START. The prompt (docs/planning/work/_coordinator/S1r1-finalization-prompt-2026-11-09.md) binds the second run's retained evidence and the executed source. The worker is to: evaluate every cell independently against the written paired-oracle rules, using its own stdlib scripts over the exported JSON and never executing spike code; answer the brief questions with measured-spike evidence conditional on the recorded image; write the measurement sheet; complete the note's closing sections; produce one final current-only register-proposal artifact for an exact-once merge; return for a coordinator-launched internal peer; then freeze. The superseded v10 correction worker (completed) is marked abandoned in dispatch. No acquisition, network or paid action. nextUnit remains X4.
 
 - 2026-11-09T23:50:29Z — **operator-requested pause** because the session token budget ran out. Nothing was in flight. The finalization worker stopped at PEER-READY (30cbcbb5, all 109 nodes verified). The internal peer (53b6f2b4, all 75 nodes claude-opus-5-5-xhigh) returned **6 PASS / 4 PARTIAL / 0 FAIL** and listed specific wording, count and evidence-class corrections; it is saved byte-exact at docs/planning/work/_coordinator/S1r1-final-peer-verbatim-2026-11-09.md. The draft: core Landlock filesystem and TCP denial cells were not scorable (Node could not read /etc/ssl/openssl.cnf under the launcher grants); process-inspection dimensions were restricted 30/30 under a finalization-defined counterpart; signal scope was denied 5/5; typed refusals matched; timing was measured (about +6.5 ms over Python). The unfrozen draft is archived in coordinator WIP. Both runs' zips and job logs are committed under docs/research/S1r1_artifacts/runs/, because the GitHub artifact copies expire. Worker and peer inference recorded once each as unmeasured. No acceptance, merge, requirement adoption or satisfied observation. STOP-PAID exact; no subagent live. Handoff docs/planning/reviews/2026-11-09_pause_handoff.md (SHA256 8c4bb01a1425464d57797a062202ccf5b836563e50ff0ce8d872b4aabc468210) and resume prompt docs/planning/reviews/2026-11-09_resume_prompt.txt (SHA256 4ad8b4da1e1b329371039268d0db744496763ade8c88ed16d2aeb2012d226f57). projectStatus PAUSED, pauseRequested true; nextUnit remains X4.
+
+- 2026-11-10T04:35:25Z — **pause lifted** by the operator in the same Devin session ("resume after interruption"). Revalidated before writing: HEAD fe26f901 equals live origin with a clean tree; the three consumed spike branches are unchanged; STOP-PAID and the handoff SHA256 are exact; the finalization draft archive verifies against its manifest (6/6); registers 1427/3449/871/346/107; plan check, ready (none), planning freshness, regcheck and budget all clean; no other Heniochos writer active since the pause. The model remains claude-opus-5-5-xhigh under this session's recorded exception (DECISIONS Q-52/Q-53 2026-11-10 addendum). Next: **S1r1** finalization continues by resuming its worker with the internal peer report. projectStatus IN_PROGRESS, pauseRequested false; nextUnit remains X4.
