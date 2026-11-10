@@ -77,12 +77,12 @@
 | X1 | Ontology and vocabulary convergence | 4 | 10 | convergence | A | 48 units | — | — | done |
 | X2 | Cross-system scenario walks | 4 | 11 | convergence | A | X1 | — | — | done |
 | X3 | Architecture convergence and gate G2 readout | 4 | 12 | gate | A | X1, X2, P12 | — | — | done |
-| X4 | Tier ladder and live-verified core plan | 4 | 13 | convergence | A | X3, S1r1 | Q-22 | — | in-progress |
+| X4 | Tier ladder and live-verified core plan | 4 | 13 | convergence | A | X3, S1r1 | Q-22 | — | done |
 | X5 | Risk register and landscape delta refresh | 4 | 13 | convergence | R | X3 | Q-22 | — | done |
-| O1 | Synthesize the canonical spec draft | 5 | 14 | synthesis | S | 72 units | Q-21, Q-22 | — | open |
-| O2 | Independent fresh-context reviews | 5 | 15 | review | S | O1 | — | — | open |
+| O1 | Synthesize the canonical spec draft | 5 | 14 | synthesis | S | 72 units | Q-21, Q-22 | — | done |
+| O2 | Independent fresh-context reviews | 5 | 15 | review | S | O1 | — | — | done |
 | O3 | Revise and disposition every finding | 5 | 16 | synthesis | S | O2 | — | — | open |
-| O4 | Readiness audit | 5 | 17 | review | S | O3 | — | — | open |
+| O4 | Readiness audit | 5 | 17 | review | S | O3, P12r1 | — | — | open |
 | O5 | Operator ratification | 5 | 18 | gate | S | O4 | — | — | open |
 | O6 | Decomposition hand-off | 5 | 19 | synthesis | S | O5 | Q-23 | — | open |
 | S5r1 | Repair unfinished finding routing in the injection-defense return | 3 | 8 | review | A | S3, S4, K3 | — | — | done |
@@ -94,7 +94,8 @@
 | X1r4 | Repair finite approval witnesses against retained source records | 4 | 10 | review | A | 48 units | — | — | done |
 | X1r5 | Repair source identifier domains in finite approval witnesses | 4 | 10 | review | A | 48 units | — | — | done |
 | X3r1 | Repair the architecture-gate readout against fixed rulings and complete convergence records | 4 | 12 | review | A | X1, X2, P12 | — | — | done |
-| X4r1 | Repair the tier-ladder operator readout, round-1 gate scope and stale claims | 4 | 13 | review | A | X3, S1r1 | Q-22 | — | ? |
+| X4r1 | Repair the tier-ladder operator readout, round-1 gate scope and stale claims | 4 | 13 | review | A | X3, S1r1 | Q-22 | — | done |
+| P12r1 | Complete the positioning reads at current pins before ratification (Q-59) | 5 | 15 | research | R | P12, O1 | Q-59 | — | open |
 
 ## A1 — Inventory inputs and atomize obligations
 
@@ -1799,7 +1800,7 @@
 
 - **Stream / wave / level / kind / owner:** O / 5 / 17 / review / S
 - **Output:** `docs/planning/READINESS_REPORT.md`
-- **Depends on:** O3
+- **Depends on:** O3, P12r1
 - **Required decisions:** —
 - **Outline obligations:** OL-015, OL-016, OL-017, OL-020, OL-021, OL-022, OL-023, OL-072, OL-075, OL-076, OL-078, OL-080
 
@@ -2193,3 +2194,20 @@
 - No corrected operator option contradicts a fixed ruling read in full or the parent's safety rule, and every membership or coverage claim in an option is mechanically checked; nothing is pre-filled or inferred
 - Every corrected parent claim is carried by a qualification row that keeps the claim verbatim and every prior field as an exact prefix, keeps open or defer status, assigns no work to an accepted unit and satisfies no observation
 - Every execution, Linux runner, paid, build-budget and Q-23 gate remains open; planning is not presented as executed, fixture, live or public evidence
+
+## P12r1 — Complete the positioning reads at current pins before ratification (Q-59)
+
+- **Stream / wave / level / kind / owner:** P / 5 / 15 / research / R
+- **Output:** `docs/research/P12r1_positioning_reads.md` · **REQ family:** `REQ-POS-n`
+- **Depends on:** P12, O1
+- **Required decisions:** Q-59
+- **Outline obligations:** OL-001, OL-002, OL-060, OL-061
+
+**Questions**
+- What do read-only code and screen-depth reads at current pins and releases, by shell GET only, show for the eight open positioning and composition obligations (OBS-P12-002, OBS-P12-003, OBS-P1-002, OBS-P1r1-001, OBS-P5-003, OBS-P8-003, OBS-P10-005, OBS-K7-001), and which spec positioning claims (REQ-POS-117, -120, -900 to -903, -1400, -1402, the P10 section 6 stances and the F48 host verdict) are confirmed, corrected or left unverified?
+
+**Deliverables**
+- Completion note with the reads (pins, captures with SHA256, stamps), per-obligation dispositions, and proposed corrections to the spec's positioning claims for O3 or a dated pre-O4 revision
+
+**Acceptance**
+- Every named obligation is read and dispositioned (satisfied only with its required evidence) or recorded as inaccessible with a reason; every affected spec claim is confirmed, corrected or marked unverified; network only by shell gh api GET, curl GET, git ls-remote or npm view; no paid spend

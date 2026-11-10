@@ -750,3 +750,7 @@ A1,elapsed_minutes,21,minutes,estimate,"A1 worker wall time from first read (19:
 ```
 | Q-25 | Extend the gitignored confidentiality term list with variant spellings and distinctive identifiers (candidate list in A1 WIP)? | pending — options: append reviewed list (recommended) / operator edits / second gitignored list via CONF_TERMS / no change | O4 M5; coordinator acceptance sweeps |
 ```
+
+## Addendum 2026-11-10 — term-list digest superseded (Q-60)
+
+Line 41 of `A1_artifacts/local-input-hashes.txt` records an unkeyed SHA-256 and the byte length of the gitignored confidentiality term list. Under operator ruling Q-60 (2026-11-10), that line is superseded. From now on, local-only term lists are recorded by presence and term count only. Use the promoted tool `docs/planning/tools/hash-local-inputs.sh`, which never prints a digest or byte length for the term list. The frozen artifact and tool stay as history; no history rewrite is approved, and any purge is decided at publication time.

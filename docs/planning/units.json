@@ -3058,7 +3058,8 @@
    "kind": "review",
    "owner": "S",
    "depends_on": [
-    "O3"
+    "O3",
+    "P12r1"
    ],
    "required_decisions": [],
    "outline_ids": [
@@ -3861,6 +3862,39 @@
     "Every execution, Linux runner, paid, build-budget and Q-23 gate remains open; planning is not presented as executed, fixture, live or public evidence"
    ],
    "output": "docs/design/X4r1_operator_readout_repair.md",
+   "sources_hint": []
+  },
+  {
+   "stream": "P",
+   "wave": 5,
+   "kind": "research",
+   "owner": "R",
+   "depends_on": [
+    "P12",
+    "O1"
+   ],
+   "required_decisions": [
+    "Q-59"
+   ],
+   "outline_ids": [
+    "OL-001",
+    "OL-002",
+    "OL-060",
+    "OL-061"
+   ],
+   "req_family": "POS",
+   "id": "P12r1",
+   "title": "Complete the positioning reads at current pins before ratification (Q-59)",
+   "questions": [
+    "What do read-only code and screen-depth reads at current pins and releases, by shell GET only, show for the eight open positioning and composition obligations (OBS-P12-002, OBS-P12-003, OBS-P1-002, OBS-P1r1-001, OBS-P5-003, OBS-P8-003, OBS-P10-005, OBS-K7-001), and which spec positioning claims (REQ-POS-117, -120, -900 to -903, -1400, -1402, the P10 section 6 stances and the F48 host verdict) are confirmed, corrected or left unverified?"
+   ],
+   "deliverables": [
+    "Completion note with the reads (pins, captures with SHA256, stamps), per-obligation dispositions, and proposed corrections to the spec's positioning claims for O3 or a dated pre-O4 revision"
+   ],
+   "acceptance": [
+    "Every named obligation is read and dispositioned (satisfied only with its required evidence) or recorded as inaccessible with a reason; every affected spec claim is confirmed, corrected or marked unverified; network only by shell gh api GET, curl GET, git ls-remote or npm view; no paid spend"
+   ],
+   "output": "docs/research/P12r1_positioning_reads.md",
    "sources_hint": []
   }
  ]

@@ -834,3 +834,36 @@ Pending. Proposed by X5 (Open questions 2, proposed §Q row X5-Q2; T1 OQ9), pres
   - The Q-42 Windows statement gains refusal evidence (OBS-X4-004); there is no Windows enforcement claim.
   - OBS-S1r1-001, OBS-S4-003, OBS-S1-001 and OBS-X4r1-001 stay open until then.
   - Nothing runs in this program.
+
+## Q-59 — Bounded positioning reads before ratification (from O2)
+
+**Ruling** (one interactive round with Q-60 and Q-61; transcript receipt 2026-11-10T20:07:49Z; recorded_at 2026-11-10T20:08:46Z).
+- **Source.** O2-Q1, from the accepted O2 lens reviews (FND-O2-113; positioning lens L1).
+- **Question as presented (abridged).** "Seven positioning obligations, plus one composition obligation, need fresh code reads at newer upstream versions … The review lenses had no network access to do them. Until they're done, the spec's re-check rule (REQ-POS-1402) can't be met … The reads would use shell GET only (gh api, curl, git ls-remote, npm view), with no paid spend. Add a bounded read-only reads unit now, running alongside O3, or skip the reads?"
+- **Selected option.** *"Add a reads unit (Recommended)"*: "Append a small read-only unit, e.g. P12r1, that does the eight reads by shell GET with the usual peer and review. It runs alongside O3, and its results fold into the spec before O4/O5. O4 waits on it. No paid spend."
+- **Interpretation.**
+  - The completion unit **P12r1** is added append-only. It does the positioning and composition reads by shell GET only: OBS-P12-002, -P12-003, -P1-002, -P1r1-001, -P5-003, -P8-003, -P10-005 and OBS-K7-001.
+  - It runs alongside O3, with at most two live workers or reviewers.
+  - Its results are folded into the spec before O4 (by O3 if in time, otherwise as a dated revision before the readiness audit), and O4 depends on it.
+  - No paid spend, account or install, and no model-mediated web tools.
+- **Consequences.** units.json and the ledger gain P12r1, and O4's dependencies gain P12r1. REQ-POS-1402 is re-checked by the reads, not reworded as unmet.
+
+## Q-60 — The committed term-list digest (from O2)
+
+**Ruling** (same round; transcript receipt 2026-11-10T20:07:49Z; recorded_at 2026-11-10T20:08:46Z).
+- **Source.** O2-Q5 (FND-O2-123; confidentiality lens L4).
+- **Question as presented (abridged).** "docs/research/A1_artifacts/local-input-hashes.txt:41, committed in October, holds an unkeyed SHA-256 and byte length of the private confidentiality term list. Anyone holding candidate terms could confirm a guess offline. The repo is private, so nothing is exposed now. How should this be handled?"
+- **Selected option.** *"Fix forward now (Recommended)"*: "O3 adds a spec rule: record only presence and term count for local-only files, never digests. The hash tool is fixed, and the line is superseded by a dated addendum. History is left alone; whether to purge it is decided at publication time."
+- **Interpretation.**
+  - O3 adds the spec rule (REQ-SCOPE-103/104 family): never commit an unkeyed digest or byte length of the term list; record presence and term count only.
+  - The coordinator promotes a fixed copy of the tool to docs/planning/tools/hash-local-inputs.sh. It reports the term list as present with its term count, and the frozen A1 copy stays as history.
+  - A dated addendum to A1 supersedes line 41.
+  - No history rewrite is approved. A purge is a separate decision at publication time.
+
+## Q-61 — Neutral wording of the confidentiality invariant on published surfaces (from O2)
+
+**Ruling** (same round; transcript receipt 2026-11-10T20:07:49Z; recorded_at 2026-11-10T20:08:46Z).
+- **Source.** O2-Q6 (FND-O2-126; confidentiality lens L7).
+- **Question as presented (abridged).** "The spec's confidentiality invariant tells builders and tickets never to reference \"the proprietary prior project\". On published product surfaces (docs, READMEs, release notes), even that generic phrase could signal that one exists. Which wording should published surfaces use?"
+- **Selected option.** *"Neutral on published (Recommended)"*: "Published surfaces use a neutral phrase (e.g. \"contains no third-party proprietary material\"). The generic wording stays only in internal hand-offs and build prompts. O3 applies this in §13.5, REQ-SCOPE-112 and OL-073."
+- **Interpretation.** O3 applies the neutral phrase on every published-surface rule and keeps the generic wording for internal hand-offs and build prompts only. Nothing is published now.
