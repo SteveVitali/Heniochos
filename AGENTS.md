@@ -86,3 +86,5 @@ node docs/planning/tools/coordinator/{rows,order,csvcheck,landcheck,merge,regche
   - Resume only on the operator's instruction. First read `docs/planning/reviews/2026-11-10_pause_handoff.md`, and use `docs/planning/reviews/2026-11-10_resume_prompt.txt` for a fresh Claude Code, Devin or Codex session.
   - The model and effort are as the operator states at resume (default Claude Opus 5.5 High), verified from that tool's runtime record.
   - Next: settle O3's four qualifications (the handoff recommends a small correction unit), then O4, O5 (Q-23) and O6. Never decompose or implement without separate authorization.
+
+- **In-session resume (2026-11-10; recorded 2026-11-10T23:38:18Z).** The operator lifted the 2026-11-10 pause in the same Claude Code session; the program is IN_PROGRESS. The coordinator and every fresh program context stay on Claude Opus 5.5 at xhigh, held and verified as above. The saved resume prompt stays valid only for a later pause.

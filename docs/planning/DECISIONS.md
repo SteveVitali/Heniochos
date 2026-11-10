@@ -884,3 +884,13 @@ Pending. Proposed by X5 (Open questions 2, proposed §Q row X5-Q2; T1 OQ9), pres
   - Resume only on the operator's instruction, from a fresh session started with `docs/planning/reviews/2026-11-10_resume_prompt.txt`, after reading `docs/planning/reviews/2026-11-10_pause_handoff.md`.
   - The next model and effort are as the operator states at resume (default Claude Opus 5.5 High), verified from that tool's runtime record.
   - The program ends at O6's decomposition hand-off. Running decompose-spec, orchestrate-build or implement-spec needs the operator's separate authorization (AGENTS.md rule 6).
+
+## Q-52 / Q-53 — 2026-11-10 in-session resume addendum
+
+**Operator instruction** (transcript receipt 2026-11-10T23:37:40Z; recorded_at 2026-11-10T23:38:18Z).
+- **Instruction (paraphrased per Q-16).** Resume here, in this same Claude Code session, instead of a fresh one.
+- **Interpretation.** The pause recorded in the 2026-11-10 pause addendum is lifted in this session; the saved resume prompt is not needed.
+  - The coordinator stays on Claude Opus 5.5 at xhigh. This session's transcript shows every assistant entry as `claude-opus-5-5` at `xhigh`.
+  - Every fresh program context keeps launching as a Claude Code `general-purpose` subagent with explicit model `opus` and effort `xhigh`, held and verified before START, as in the 2026-11-10 Claude Code addendum.
+  - The revalidation at resume found no difference from the handoff: HEAD equals origin at the pause commit, the tree is clean, plan check reports 0 violations, the freshness check passes, the register counts match, the budget is unchanged and the spec hash matches.
+  - The handoff's remaining work applies unchanged.
