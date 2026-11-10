@@ -1,0 +1,113 @@
+{
+ "repo": "open-telemetry/semantic-conventions-genai",
+ "canonical": "open-telemetry/semantic-conventions-genai",
+ "source": "register pin",
+ "pin": "633cbb060b16b1487ea2dcd23c4307edc1a03f01",
+ "pin_date": "2026-11-04T00:49:31Z",
+ "deltas": "LICENCE ?->Apache-2.0; RELEASE ?->none; AHEAD 20",
+ "fetched_at": "2026-11-10T14:55:00Z",
+ "mode": "compare-commits",
+ "releases": [],
+ "commits": [
+  {
+   "date": "2026-11-04T20:46:05Z",
+   "msg": "Add semantic conventions for realtime GenAI sessions (#394)",
+   "sha": "750e42ccbd80"
+  },
+  {
+   "date": "2026-11-05T02:15:50Z",
+   "msg": "Add client inference exception event (#658)",
+   "sha": "f88e357c2248"
+  },
+  {
+   "date": "2026-11-05T02:15:51Z",
+   "msg": "Add client embeddings exception event (#659)",
+   "sha": "58c793182bb6"
+  },
+  {
+   "date": "2026-11-05T02:15:52Z",
+   "msg": "Add client invoke-agent exception event (#667)",
+   "sha": "c1a83edb1c15"
+  },
+  {
+   "date": "2026-11-05T02:15:53Z",
+   "msg": "Add execute-tool exception event (#668)",
+   "sha": "93c7e60995eb"
+  },
+  {
+   "date": "2026-11-05T02:15:54Z",
+   "msg": "Add client fetch-response exception event (#669)",
+   "sha": "58daeb9da6d2"
+  },
+  {
+   "date": "2026-11-05T02:38:06Z",
+   "msg": "Add internal invoke-agent exception event (#670)",
+   "sha": "4faed36e3d9f"
+  },
+  {
+   "date": "2026-11-05T03:03:31Z",
+   "msg": "Update dependency openai to v3 (#685)",
+   "sha": "7ee94bbe6cde"
+  },
+  {
+   "date": "2026-11-05T04:50:42Z",
+   "msg": "Fold invoke_workflow into gen_ai.invoke_agent.internal and add invoke_{framework_entrypoint} (#571)",
+   "sha": "aa3b7f439424"
+  },
+  {
+   "date": "2026-11-05T16:51:58Z",
+   "msg": "Add ollama to gen_ai.provider.name well-known values (#663)",
+   "sha": "82581aba40ea"
+  },
+  {
+   "date": "2026-11-05T17:29:37Z",
+   "msg": "Move execute tool signals to `execute-tool.md`, rename span type to `gen_ai.execute_tool` (#636)",
+   "sha": "04f89be5e128"
+  },
+  {
+   "date": "2026-11-05T17:31:13Z",
+   "msg": "Remove modality from reasoning token metrics (#679)",
+   "sha": "371eb36a5258"
+  },
+  {
+   "date": "2026-11-05T17:38:24Z",
+   "msg": "Require structured GenAI content attributes (#634)",
+   "sha": "3722a970c543"
+  },
+  {
+   "date": "2026-11-05T17:38:29Z",
+   "msg": "Bump the python-security group across 1 directory with 5 updates (#690)",
+   "sha": "9c394565a545"
+  },
+  {
+   "date": "2026-11-05T18:37:19Z",
+   "msg": "Bump the python-security group across 2 directories with 5 updates (#687)",
+   "sha": "62249be4f293"
+  },
+  {
+   "date": "2026-11-05T19:05:02Z",
+   "msg": "Use `gen_ai.client.invoke_agent.duration` metric for remote agent invocations, move invoke agent client signals to one file (#635)",
+   "sha": "da2b5736d7a3"
+  },
+  {
+   "date": "2026-11-05T19:50:19Z",
+   "msg": "Bump conformance runner to a4321907 (#691)",
+   "sha": "ec5a49075b4d"
+  },
+  {
+   "date": "2026-11-06T00:25:51Z",
+   "msg": "gen-ai: make input/output messages BlobPart content optional (#144)",
+   "sha": "e713f345c1d5"
+  },
+  {
+   "date": "2026-11-06T03:13:24Z",
+   "msg": "Add gen_ai.request.stream to fetch_response and invoke_agent client spans (#513)",
+   "sha": "af28cec3dc07"
+  },
+  {
+   "date": "2026-11-06T03:31:30Z",
+   "msg": "Remove trailing commas from the MCP JSON-RPC examples (#692)",
+   "sha": "e6658f14c9d9"
+  }
+ ]
+}

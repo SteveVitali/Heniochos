@@ -1,0 +1,109 @@
+{
+ "repo": "daytona/clients",
+ "canonical": "daytona/clients",
+ "source": "register pin",
+ "pin": "81c9f87b3233f050250a835b913ce828df9cb049",
+ "pin_date": "2026-10-23T23:15:51Z",
+ "deltas": "LICENCE ?->NOASSERTION; RELEASE ?->v0.231.1; AHEAD 54",
+ "fetched_at": "2026-11-10T14:57:39Z",
+ "mode": "releases",
+ "releases": [
+  {
+   "body": "daytona CLI 2.0.0-alpha.9 — alpha pre-release. Install: `brew install daytonaio/cli/daytona-alpha`, or the installer pinned to this release (`curl -fsSL https://raw.githubusercontent.com/daytona/clients/main/cli/install.sh | sh -s -- --version 2.0.0-alpha.9`; on Windows set `DAYTONA_VERSION=2.0.0-alpha.9` before `irm https://raw.githubusercontent.com/daytona/clients/main/cli/install.ps1 | iex`).",
+   "pre": true,
+   "published": "2026-11-10T11:45:11Z",
+   "tag": "v2.0.0-alpha.9"
+  },
+  {
+   "body": "## 0.231.1 (2026-11-09)\n\n### 🩹 Fixes\n\n- **sdk:** encode 0.x image exec forms as JSON ([#549](https://github.com/daytona/clients/pull/549), [#548](https://github.com/daytona/clients/issues/548))\n\n### Chores\n\n- sync go.sum for v0.231.0 ([#531](https://github.com/daytona/clients/pull/531))\n- **deps:** bump nx to 23.3.1 and typescript to 5.9.3 on release/v0 ([#525](https://github.com/daytona/clients/pull/525))\n- **deps:** batch dependabot updates for release/v0 2026-11-09 ([#553](https://github.com/daytona/clients/pull/553))\n- **sdk-go:** bump to v0.231.1 ([#554](https://github.com/daytona/clients/pull/554))\n\n### ❤️ Thank You\n\n- daytonaBot\n- Mirko Džaja @MDzaja\n- Nikola Radisic",
+   "pre": false,
+   "published": "2026-11-09T15:37:06Z",
+   "tag": "v0.231.1"
+  },
+  {
+   "body": "## 0.231.0 (2026-11-07)\n\n### 🚀 Features\n\n- **api-client:** add NVIDIA L40S GPU type ([#529](https://github.com/daytona/clients/pull/529))\n\n### 🩹 Fixes\n\n- **release:** let 0.x keep the npm latest tag until 2.x is stable ([#507](https://github.com/daytona/clients/pull/507))\n\n### Chores\n\n- sync go.sum for v0.230.0 ([#506](https://github.com/daytona/clients/pull/506))\n- **deps:** bump actions/checkout to v7.0.1 on release/v0 ([#514](https://github.com/daytona/clients/pull/514))\n- **deps:** drop the unused verdaccio dev dependency on release/v0 ([#523](https://github.com/daytona/clients/pull/523))\n- **sdk-go:** bump to v0.231.0 ([#530](https://github.com/daytona/clients/pull/530))\n\n### ❤️ Thank You\n\n- daytonaBot\n- Lovre Pešut @rovle\n- Mirko Džaja @MDzaja",
+   "pre": false,
+   "published": "2026-11-07T09:47:42Z",
+   "tag": "v0.231.0"
+  },
+  {
+   "body": "daytona CLI 2.0.0-alpha.8 — alpha pre-release. Install: `brew install daytonaio/cli/daytona-alpha` or the install.sh / install.ps1 assets (`--version 2.0.0-alpha.8`).",
+   "pre": true,
+   "published": "2026-11-06T13:21:17Z",
+   "tag": "v2.0.0-alpha.8"
+  },
+  {
+   "body": "## 0.230.0 (2026-11-05)\n\n### Chores\n\n- sync go.sum for v0.227.2 ([#445](https://github.com/daytona/clients/pull/445))\n- sync release/v0 with main ([#457](https://github.com/daytona/clients/pull/457))\n- **deps:** batch dependabot updates for release/v0 2026-11-05 ([#497](https://github.com/daytona/clients/pull/497), [#490](https://github.com/daytona/clients/issues/490))\n- **sdk-go:** bump to v0.230.0 ([#505](https://github.com/daytona/clients/pull/505))\n\n### ❤️ Thank You\n\n- daytonaBot\n- Mirko Džaja @MDzaja",
+   "pre": false,
+   "published": "2026-11-05T10:35:02Z",
+   "tag": "v0.230.0"
+  },
+  {
+   "body": "daytona CLI 2.0.0-alpha.7 — alpha pre-release. Install: `brew install daytonaio/cli/daytona-alpha` or the install.sh / install.ps1 assets (`--version 2.0.0-alpha.7`).",
+   "pre": true,
+   "published": "2026-11-04T11:35:57Z",
+   "tag": "v2.0.0-alpha.7"
+  },
+  {
+   "body": "daytona CLI 2.0.0-alpha.6 — alpha prerelease. Install: `brew install daytonaio/cli/daytona-alpha` or the install.sh / install.ps1 assets (`--version 2.0.0-alpha.6`).",
+   "pre": true,
+   "published": "2026-11-03T15:54:33Z",
+   "tag": "v2.0.0-alpha.6"
+  },
+  {
+   "body": "daytona CLI 2.0.0-alpha.5 — alpha prerelease. Install: `brew install daytonaio/cli/daytona-alpha` or the install.sh / install.ps1 assets (`--version 2.0.0-alpha.5`).",
+   "pre": true,
+   "published": "2026-11-02T10:43:15Z",
+   "tag": "v2.0.0-alpha.5"
+  },
+  {
+   "body": "## 0.227.3 (2026-11-02)\n\n### Chores\n\n- **sdk-go:** bump to v0.227.3 ([#447](https://github.com/daytona/clients/pull/447))\n\n### ❤️ Thank You\n\n- daytonaBot",
+   "pre": false,
+   "published": "2026-11-02T16:23:45Z",
+   "tag": "v0.227.3"
+  },
+  {
+   "body": "## 0.227.2 (2026-11-02)\n\n### 🩹 Fixes\n\n- **sdk-ruby:** take a timeout in create() and name the sandbox when it runs out ([#428](https://github.com/daytona/clients/pull/428))\n\n### Chores\n\n- sync go.sum for v0.227.0 ([#429](https://github.com/daytona/clients/pull/429))\n- **ci:** prepare release/v0 to ship the 0.x CLI as daytona-v0 after the 2.x cutover ([#433](https://github.com/daytona/clients/pull/433))\n- **deps:** sync poetry.lock marker order with poetry lock ([#435](https://github.com/daytona/clients/pull/435))\n- **sdk-go:** bump to v0.227.1 ([#443](https://github.com/daytona/clients/pull/443))\n- **sdk-go:** bump to v0.227.2 ([#444](https://github.com/daytona/clients/pull/444))\n\n### ❤️ Thank You\n\n- Aibek Izhanov @izhanov\n- daytonaBot\n- Mirko Džaja @MDzaja",
+   "pre": false,
+   "published": "2026-11-02T15:41:00Z",
+   "tag": "v0.227.2"
+  },
+  {
+   "body": "## 0.227.1 (2026-11-02)\n\n### 🩹 Fixes\n\n- **sdk-ruby:** take a timeout in create() and name the sandbox when it runs out ([#428](https://github.com/daytona/clients/pull/428))\n- **sdk-ruby:** bound the create request by create's timeout ([#437](https://github.com/daytona/clients/pull/437))\n\n### Chores\n\n- sync go.sum for v0.227.0 ([#429](https://github.com/daytona/clients/pull/429))\n- **deps:** sync poetry.lock marker order with poetry lock ([#435](https://github.com/daytona/clients/pull/435))\n\n### ❤️ Thank You\n\n- Aibek Izhanov @izhanov\n- daytonaBot\n- Mirko Džaja @MDzaja",
+   "pre": false,
+   "published": "2026-11-02T14:42:25Z",
+   "tag": "v0.227.1"
+  },
+  {
+   "body": "daytona CLI 2.0.0-alpha.4 — alpha prerelease. Install: `brew install daytonaio/cli/daytona-alpha` or the install.sh / install.ps1 assets (`--version 2.0.0-alpha.4`).",
+   "pre": true,
+   "published": "2026-10-29T15:22:31Z",
+   "tag": "v2.0.0-alpha.4"
+  },
+  {
+   "body": "## 0.227.0 (2026-10-29)\n\n### 🩹 Fixes\n\n- **sdk-python:** honor .dockerignore in build contexts ([#422](https://github.com/daytona/clients/pull/422))\n- **sdk-typescript:** keep unquoted COPY globs in the shell form ([#409](https://github.com/daytona/clients/pull/409), [#391](https://github.com/daytona/clients/issues/391), [#393](https://github.com/daytona/clients/issues/393))\n\n### Chores\n\n- sync go.sum for v0.226.1 ([#416](https://github.com/daytona/clients/pull/416))\n- **deps:** batch dependabot updates 2026-10-29 ([#414](https://github.com/daytona/clients/pull/414))\n- **deps-dev:** bump the pip group across 1 directory with 2 updates ([#425](https://github.com/daytona/clients/pull/425))\n- **sdk-go:** bump to v0.227.0 ([#427](https://github.com/daytona/clients/pull/427))\n\n### ❤️ Thank You\n\n- Daniel Thi Graviet @danielgraviet\n- daytonaBot\n- MDzaja @MDzaja\n- Mirko Džaja @MDzaja\n- Z.Arrillaga @zorionarrillaga",
+   "pre": false,
+   "published": "2026-10-29T15:02:45Z",
+   "tag": "v0.227.0"
+  },
+  {
+   "body": "daytona CLI 2.0.0-alpha.3 — alpha prerelease. Install: `brew install daytonaio/cli/daytona-alpha` or the install.sh / install.ps1 assets (`--version 2.0.0-alpha.3`).",
+   "pre": true,
+   "published": "2026-10-26T17:27:21Z",
+   "tag": "v2.0.0-alpha.3"
+  },
+  {
+   "body": "daytona CLI 2.0.0-alpha.2 — alpha prerelease. Install: `brew install daytonaio/cli/daytona-alpha` or the install.sh / install.ps1 assets (`--version 2.0.0-alpha.2`).",
+   "pre": true,
+   "published": "2026-10-24T02:00:11Z",
+   "tag": "v2.0.0-alpha.2"
+  },
+  {
+   "body": "## 0.226.1 (2026-10-23)\n\n### 🩹 Fixes\n\n- **sdk-python:** wait for the event socket to close in AsyncDaytona.close() ([#406](https://github.com/daytona/clients/pull/406))\n- **sdk-python:** name the sandbox when create() times out after creating it ([#400](https://github.com/daytona/clients/pull/400))\n- **sdk-python:** return from PtyHandle.wait(timeout) on an idle PTY ([#401](https://github.com/daytona/clients/pull/401))\n- **sdk-typescript:** name the sandbox when create() times out after creating it ([#404](https://github.com/daytona/clients/pull/404))\n- **sdk-typescript:** give the same archive paths for every contextDir spelling ([#410](https://github.com/daytona/clients/pull/410))\n\n### 🔥 Performance\n\n- **python-clients:** defer pydantic validator builds in generated API clients ([#405](https://github.com/daytona/clients/pull/405))\n\n### Chores\n\n- sync go.sum for v0.226.0 ([#398](https://github.com/daytona/clients/pull/398))\n- **deps:** batch dependabot updates 2026-10-23 ([#408](https://github.com/daytona/clients/pull/408))\n- **sdk-go:** bump to v0.226.1 ([#415](https://github.com/daytona/clients/pull/415))\n\n### ❤️ Thank You\n\n- Dalin Stone @dalinkstone\n- daytonaBot\n- Mirko Džaja @MDzaja\n- Mislav Ivanda @mislavivanda\n- Nikola Radisic\n- Tanish Gudise @TanishGudise\n- Z.Arrillaga @zorionarrillaga",
+   "pre": false,
+   "published": "2026-10-23T23:17:35Z",
+   "tag": "v0.226.1"
+  }
+ ],
+ "commits": []
+}

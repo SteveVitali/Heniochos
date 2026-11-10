@@ -1,0 +1,278 @@
+{
+ "repo": "open-telemetry/semantic-conventions-genai",
+ "canonical": "open-telemetry/semantic-conventions-genai",
+ "source": "A2 manifest",
+ "pin": "547934afa90a34298441caf80c43b27255c3a292",
+ "pin_date": "2026-10-18T02:49:01Z",
+ "deltas": "AHEAD 53",
+ "fetched_at": "2026-11-10T14:54:37Z",
+ "mode": "compare-commits",
+ "releases": [],
+ "commits": [
+  {
+   "date": "2026-10-21T05:38:04Z",
+   "msg": "Bump the python-security group across 19 directories with 2 updates (#614)",
+   "sha": "8538971bd11d"
+  },
+  {
+   "date": "2026-10-21T19:06:47Z",
+   "msg": "Record only positive inference usage contributions (#602)",
+   "sha": "9ffc7e00c639"
+  },
+  {
+   "date": "2026-10-26T04:55:42Z",
+   "msg": "Use `gen_ai.client.embeddings.duration` and `gen_ai.client.embeddings.operation.input_tokens` metrics for embeddings, move embeddings signals to one file (#578)",
+   "sha": "20259355b963"
+  },
+  {
+   "date": "2026-10-26T18:24:14Z",
+   "msg": "Define and formalize GenAI content capture and upload configuration options (#543)",
+   "sha": "24a1bd1e729a"
+  },
+  {
+   "date": "2026-10-26T18:27:45Z",
+   "msg": "Unified OpenTelemetry model for tracking agent-to-agent interactions (#447)",
+   "sha": "6481373a60d4"
+  },
+  {
+   "date": "2026-10-26T18:34:24Z",
+   "msg": "Lock file maintenance (#605)",
+   "sha": "43c05eac6e2a"
+  },
+  {
+   "date": "2026-10-26T19:11:24Z",
+   "msg": "Clarify client inference span is a logical operation  (#562)",
+   "sha": "760c1da52f3a"
+  },
+  {
+   "date": "2026-10-26T23:43:41Z",
+   "msg": "Reject malformed message parts and give guidance on vendor-specific parts (#584)",
+   "sha": "390a4667ed09"
+  },
+  {
+   "date": "2026-10-27T00:02:02Z",
+   "msg": "Bump filelock (#627)",
+   "sha": "9a9c002ab528"
+  },
+  {
+   "date": "2026-10-27T00:23:09Z",
+   "msg": "Record server.port wherever the LiteLLM scenario records server.address (#628)",
+   "sha": "57f493366e3a"
+  },
+  {
+   "date": "2026-10-27T00:27:18Z",
+   "msg": "Update dependency anthropic to v2 (#621)",
+   "sha": "73aff7b7c120"
+  },
+  {
+   "date": "2026-10-27T01:38:58Z",
+   "msg": "semconv for a2a protocol (#195)",
+   "sha": "e19717d65f89"
+  },
+  {
+   "date": "2026-10-27T15:37:59Z",
+   "msg": "Bump the python-security group across 1 directory with 6 updates (#630)",
+   "sha": "fc13eed7a801"
+  },
+  {
+   "date": "2026-10-27T16:43:29Z",
+   "msg": "Define external references for generative AI inference content (#490)",
+   "sha": "51a0f580f8a6"
+  },
+  {
+   "date": "2026-10-28T18:46:57Z",
+   "msg": "Reject malformed function tools and give guidance on vendor-specific tools (#608)",
+   "sha": "3fe84604a581"
+  },
+  {
+   "date": "2026-10-30T16:56:34Z",
+   "msg": "Omit enum values tables where conventions pin the attribute to one value (#647)",
+   "sha": "72e0d0a097db"
+  },
+  {
+   "date": "2026-10-30T20:59:37Z",
+   "msg": "Bump weaver to v0.28.0 and conformance to d9d377c (#629)",
+   "sha": "41aad2b16ab1"
+  },
+  {
+   "date": "2026-10-30T22:55:17Z",
+   "msg": "Clarify propagation of shared GenAI context attributes (#556)",
+   "sha": "ce949a197884"
+  },
+  {
+   "date": "2026-10-30T22:55:48Z",
+   "msg": "Clarify MCP HTTP error types (#458)",
+   "sha": "6f98aef121ae"
+  },
+  {
+   "date": "2026-10-31T23:42:46Z",
+   "msg": "Clarify GenAI time-to-first-chunk measurement (#617)",
+   "sha": "244465e94b9d"
+  },
+  {
+   "date": "2026-11-01T22:04:52Z",
+   "msg": "Clarify token usage totals and modality breakdown (#560)",
+   "sha": "dc3571562603"
+  },
+  {
+   "date": "2026-11-02T03:42:09Z",
+   "msg": "Lock file maintenance (#671)",
+   "sha": "85e964cad315"
+  },
+  {
+   "date": "2026-11-02T04:25:21Z",
+   "msg": "Bump filelock (#672)",
+   "sha": "16f3130892e2"
+  },
+  {
+   "date": "2026-11-02T19:28:57Z",
+   "msg": "chore: Move inactive members to emeritus (#664)",
+   "sha": "0f73b87ba1a8"
+  },
+  {
+   "date": "2026-11-02T19:46:46Z",
+   "msg": "Update dependency open-telemetry/semantic-conventions to v1.45.0 (#675)",
+   "sha": "f4219d127402"
+  },
+  {
+   "date": "2026-11-02T22:52:44Z",
+   "msg": "Add Dylan Russell as an approver (#673)",
+   "sha": "9d1e748280e6"
+  },
+  {
+   "date": "2026-11-03T04:03:22Z",
+   "msg": "Add chat token histograms to the Azure OpenAI reference scenario (#632)",
+   "sha": "8bd443b271e1"
+  },
+  {
+   "date": "2026-11-03T04:04:20Z",
+   "msg": "Mark tool call, retrieval and memory content attributes as unbounded (#606)",
+   "sha": "5f4c9c842d47"
+  },
+  {
+   "date": "2026-11-03T04:08:00Z",
+   "msg": "Clarify that inference_calls counts logical inference operations (#665)",
+   "sha": "d4013280ee1f"
+  },
+  {
+   "date": "2026-11-03T04:20:14Z",
+   "msg": "docs(gen-ai): clarify remote client vs local internal agent invocations (#493) (#524)",
+   "sha": "95aff9cdf605"
+  },
+  {
+   "date": "2026-11-03T23:48:35Z",
+   "msg": "Exclude retrieval from gen_ai.client.operation.duration (#643)",
+   "sha": "1d4e35ff1032"
+  },
+  {
+   "date": "2026-11-04T00:34:38Z",
+   "msg": "Add internal retrieval span and gen_ai.retrieval.duration metric (#644)",
+   "sha": "74af7a020f6c"
+  },
+  {
+   "date": "2026-11-04T00:49:31Z",
+   "msg": "Deprecate gen_ai.retrieval.client span (#645)",
+   "sha": "633cbb060b16"
+  },
+  {
+   "date": "2026-11-04T20:46:05Z",
+   "msg": "Add semantic conventions for realtime GenAI sessions (#394)",
+   "sha": "750e42ccbd80"
+  },
+  {
+   "date": "2026-11-05T02:15:50Z",
+   "msg": "Add client inference exception event (#658)",
+   "sha": "f88e357c2248"
+  },
+  {
+   "date": "2026-11-05T02:15:51Z",
+   "msg": "Add client embeddings exception event (#659)",
+   "sha": "58c793182bb6"
+  },
+  {
+   "date": "2026-11-05T02:15:52Z",
+   "msg": "Add client invoke-agent exception event (#667)",
+   "sha": "c1a83edb1c15"
+  },
+  {
+   "date": "2026-11-05T02:15:53Z",
+   "msg": "Add execute-tool exception event (#668)",
+   "sha": "93c7e60995eb"
+  },
+  {
+   "date": "2026-11-05T02:15:54Z",
+   "msg": "Add client fetch-response exception event (#669)",
+   "sha": "58daeb9da6d2"
+  },
+  {
+   "date": "2026-11-05T02:38:06Z",
+   "msg": "Add internal invoke-agent exception event (#670)",
+   "sha": "4faed36e3d9f"
+  },
+  {
+   "date": "2026-11-05T03:03:31Z",
+   "msg": "Update dependency openai to v3 (#685)",
+   "sha": "7ee94bbe6cde"
+  },
+  {
+   "date": "2026-11-05T04:50:42Z",
+   "msg": "Fold invoke_workflow into gen_ai.invoke_agent.internal and add invoke_{framework_entrypoint} (#571)",
+   "sha": "aa3b7f439424"
+  },
+  {
+   "date": "2026-11-05T16:51:58Z",
+   "msg": "Add ollama to gen_ai.provider.name well-known values (#663)",
+   "sha": "82581aba40ea"
+  },
+  {
+   "date": "2026-11-05T17:29:37Z",
+   "msg": "Move execute tool signals to `execute-tool.md`, rename span type to `gen_ai.execute_tool` (#636)",
+   "sha": "04f89be5e128"
+  },
+  {
+   "date": "2026-11-05T17:31:13Z",
+   "msg": "Remove modality from reasoning token metrics (#679)",
+   "sha": "371eb36a5258"
+  },
+  {
+   "date": "2026-11-05T17:38:24Z",
+   "msg": "Require structured GenAI content attributes (#634)",
+   "sha": "3722a970c543"
+  },
+  {
+   "date": "2026-11-05T17:38:29Z",
+   "msg": "Bump the python-security group across 1 directory with 5 updates (#690)",
+   "sha": "9c394565a545"
+  },
+  {
+   "date": "2026-11-05T18:37:19Z",
+   "msg": "Bump the python-security group across 2 directories with 5 updates (#687)",
+   "sha": "62249be4f293"
+  },
+  {
+   "date": "2026-11-05T19:05:02Z",
+   "msg": "Use `gen_ai.client.invoke_agent.duration` metric for remote agent invocations, move invoke agent client signals to one file (#635)",
+   "sha": "da2b5736d7a3"
+  },
+  {
+   "date": "2026-11-05T19:50:19Z",
+   "msg": "Bump conformance runner to a4321907 (#691)",
+   "sha": "ec5a49075b4d"
+  },
+  {
+   "date": "2026-11-06T00:25:51Z",
+   "msg": "gen-ai: make input/output messages BlobPart content optional (#144)",
+   "sha": "e713f345c1d5"
+  },
+  {
+   "date": "2026-11-06T03:13:24Z",
+   "msg": "Add gen_ai.request.stream to fetch_response and invoke_agent client spans (#513)",
+   "sha": "af28cec3dc07"
+  },
+  {
+   "date": "2026-11-06T03:31:30Z",
+   "msg": "Remove trailing commas from the MCP JSON-RPC examples (#692)",
+   "sha": "e6658f14c9d9"
+  }
+ ]
+}

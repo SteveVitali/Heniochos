@@ -1,0 +1,509 @@
+{
+ "unit": "O1",
+ "generated_at": "2026-11-10T16:27:18Z",
+ "repository_head": "72ae16c9f3b0fa0091c9bbdba9ca12310b9359f4",
+ "rows": [
+  {
+   "stamp": "2026-11-10T14:45:08Z",
+   "locator": "docs/planning/work/O1/dispatch-prompt.md",
+   "range": "whole",
+   "purpose": "binding dispatch",
+   "files": [
+    {
+     "path": "docs/planning/work/O1/dispatch-prompt.md",
+     "bytes": 14371,
+     "sha256": "badd56402890cbef513635728adaa14ab2771fac9338e2c9b7c980fed21fb2e0"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T14:45:08Z",
+   "locator": "docs/planning/briefs/O1.md",
+   "range": "whole",
+   "purpose": "contract",
+   "files": [
+    {
+     "path": "docs/planning/briefs/O1.md",
+     "bytes": 11451,
+     "sha256": "a1b6ed488179832a5cf01034c98cd61ce9cfc806a30e268e35d6c865610b79cf"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T14:45:08Z",
+   "locator": "AGENTS.md",
+   "range": "whole (session instructions)",
+   "purpose": "rules",
+   "files": []
+  },
+  {
+   "stamp": "2026-11-10T14:45:08Z",
+   "locator": "docs/research/CONVENTIONS.md",
+   "range": "whole",
+   "purpose": "note format",
+   "files": [
+    {
+     "path": "docs/research/CONVENTIONS.md",
+     "bytes": 28071,
+     "sha256": "7463afcabde8488842fac611c8062720dd79a30568eacdfd4d397307edb9ee5e"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T14:45:08Z",
+   "locator": "~/agent-skills/skills/synthesize-spec/SKILL.md, modes/synthesize.md",
+   "range": "whole",
+   "purpose": "mode contract",
+   "files": []
+  },
+  {
+   "stamp": "2026-11-10T14:45:08Z",
+   "locator": "~/agent-skills/skills/build-memory/templates/spec-front-matter.md",
+   "range": "whole",
+   "purpose": "front matter",
+   "files": []
+  },
+  {
+   "stamp": "2026-11-10T14:45:08Z",
+   "locator": "docs/1_meta_plan.md",
+   "range": "whole",
+   "purpose": "readiness checklist",
+   "files": [
+    {
+     "path": "docs/1_meta_plan.md",
+     "bytes": 30588,
+     "sha256": "c227653629e89715a7f6c7cc15bf0159ccc1b26c5bad301b25789c32de6a0056"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T14:45:08Z",
+   "locator": "docs/brief.md",
+   "range": "whole",
+   "purpose": "brief",
+   "files": [
+    {
+     "path": "docs/brief.md",
+     "bytes": 4123,
+     "sha256": "7d978241e872528348a54bddb4a94b9cf8c8be4efcbe2ee5455f63a014e4cb59"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T14:45:08Z",
+   "locator": "docs/OUTLINE_TRACE.md",
+   "range": "whole",
+   "purpose": "OL ids",
+   "files": [
+    {
+     "path": "docs/OUTLINE_TRACE.md",
+     "bytes": 18828,
+     "sha256": "6f47941030771ccca2fa8d384b888a989d9a3274e17ce50d19803d02ebfea072"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T14:45:08Z",
+   "locator": "docs/planning/DECISIONS.md",
+   "range": "L1-836",
+   "purpose": "rulings Q-1..Q-58",
+   "files": [
+    {
+     "path": "docs/planning/DECISIONS.md",
+     "bytes": 133352,
+     "sha256": "05f90d4be2ec24c5f96e31acfcd7b716bd9afb766d2fc0c65638b864fec837d0"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T14:46:30Z",
+   "locator": "docs/design/X4_tier_ladder_live_core.md",
+   "range": "L1-330, 330-630, 805-960",
+   "purpose": "X4 §§1-12, theses, OQ, REQs",
+   "files": [
+    {
+     "path": "docs/design/X4_tier_ladder_live_core.md",
+     "bytes": 98456,
+     "sha256": "2644b521677c308a06bf9f16c9658b7387e91dfdf0c428e24c3c23751dd565d5"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T14:46:30Z",
+   "locator": "docs/design/X4r1_operator_readout_repair.md",
+   "range": "L1-42 (P-map header), 36-67, 71-234, 235-462, 577-700",
+   "purpose": "precedence map, readout, gate scope, ADR, OQ, REQs",
+   "files": [
+    {
+     "path": "docs/design/X4r1_operator_readout_repair.md",
+     "bytes": 82575,
+     "sha256": "976bdbdd0a8934e991a8ab12b1fbedaece9993f65e6d17ca8466ce98c9191081"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T14:46:30Z",
+   "locator": "docs/planning/reviews/2026-11-10_X4r1_acceptance.md",
+   "range": "whole",
+   "purpose": "X4/X4r1 acceptance, FND-X4r1-006",
+   "files": [
+    {
+     "path": "docs/planning/reviews/2026-11-10_X4r1_acceptance.md",
+     "bytes": 23502,
+     "sha256": "a0310d89bf705897d68834ef2bc7618fd79f50966105111c06e5d7e34a26c7b9"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T14:47:43Z",
+   "locator": "docs/design/X3_architecture_and_g2_readout.md",
+   "range": "L1-10, L26-303, L471-595",
+   "purpose": "part map, graph, flows, ADR register, contradiction register",
+   "files": [
+    {
+     "path": "docs/design/X3_architecture_and_g2_readout.md",
+     "bytes": 2397678,
+     "sha256": "bf10987d4f1d1b5ef3843bf6cd8c14e3ae3635ad9d0702d797ea9cb6a4091670"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T14:47:43Z",
+   "locator": "docs/design/X3r1_readout_repair.md",
+   "range": "headings; L704-786; L1198-1232",
+   "purpose": "CR-42..47, ADR addendum, OQs, REQs",
+   "files": [
+    {
+     "path": "docs/design/X3r1_readout_repair.md",
+     "bytes": 170220,
+     "sha256": "4bf45265b9608b31a241e798de3db4784fb224573235438740ba912777d37b08"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T14:47:53Z",
+   "locator": "docs/design/X3_architecture_and_g2_readout.md",
+   "range": "L596-689",
+   "purpose": "walks, NFT, hypotheses, theses, manifest",
+   "files": [
+    {
+     "path": "docs/design/X3_architecture_and_g2_readout.md",
+     "bytes": 2397678,
+     "sha256": "bf10987d4f1d1b5ef3843bf6cd8c14e3ae3635ad9d0702d797ea9cb6a4091670"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T14:45Z–14:50Z",
+   "locator": "docs/research/X5_risks_landscape_delta.md",
+   "range": "L1-35, L63-158 (cut)",
+   "purpose": "scope, method, delta tables",
+   "files": [
+    {
+     "path": "docs/research/X5_risks_landscape_delta.md",
+     "bytes": 2342463,
+     "sha256": "de90aa9149a591954204304a57b04f67752615cdea1742e7575d11d5a37be8a2"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T14:46Z",
+   "locator": "docs/planning/registers/findings.csv, observation-obligations.csv",
+   "range": "parsed by id (FND-X5-018, FND-X4-001/004/009/010/012, X5 ids, OBS-X5-001, OBS-002)",
+   "purpose": "routed duties",
+   "files": [
+    {
+     "path": "docs/planning/registers/findings.csv",
+     "bytes": 10575475,
+     "sha256": "7f7078ca4596e80c00455b77b9696b15d78e5b817409d49eaf3d18edd18c9be9"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T14:47Z",
+   "locator": "docs/planning/tools/{delta-check,check-citations,coordinator/*}.mjs; docs/planning/work/X5/recovery/tools/regpins.mjs; docs/planning/work/X4/gen/{gen-req-inventory,dag}.mjs",
+   "range": "headers / whole (small)",
+   "purpose": "tool behaviour",
+   "files": [
+    {
+     "path": "docs/planning/work/X5/recovery/tools/regpins.mjs",
+     "bytes": 2383,
+     "sha256": "62d91638f9fe41935dcad2bb786ace6ec106f0102b948906c8254c094a349d89"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T14:55Z",
+   "locator": "docs/design/T1_otel_mapping.md",
+   "range": "headings; L483-531",
+   "purpose": "mapping table for OBS-X5-001",
+   "files": [
+    {
+     "path": "docs/design/T1_otel_mapping.md",
+     "bytes": 164520,
+     "sha256": "2f1997c97750760ec24474e954ade5cba347003f7bc9f8aa8f7c19da144693e3"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T14:58Z",
+   "locator": "docs/design/X1r4_artifacts/approval-contract.md",
+   "range": "L76-92, L283-293, L480-490; grep SubmissionRefusal/binding-mismatch",
+   "purpose": "CR-44 check",
+   "files": [
+    {
+     "path": "docs/design/X1r4_artifacts/approval-contract.md",
+     "bytes": 61272,
+     "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T14:58Z",
+   "locator": "docs/design/S7_approvals_policy.md",
+   "range": "L66-82 (F5)",
+   "purpose": "CR-44 check",
+   "files": [
+    {
+     "path": "docs/design/S7_approvals_policy.md",
+     "bytes": 155886,
+     "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T14:59Z",
+   "locator": "docs/design/S2_remote_sandbox_manifest.md",
+   "range": "§8.1 (L885-899)",
+   "purpose": "FND-S2-015",
+   "files": [
+    {
+     "path": "docs/design/S2_remote_sandbox_manifest.md",
+     "bytes": 199000,
+     "sha256": "eec2cc3b6e055309f4ff25edaf5d6c7ad9b509ae64a6108ad3af7cb298c7c94f"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T15:00Z",
+   "locator": "docs/design/X1_ontology_convergence.md",
+   "range": "L744-760 (§14); heading list",
+   "purpose": "reserved vocabulary",
+   "files": [
+    {
+     "path": "docs/design/X1_ontology_convergence.md",
+     "bytes": 808891,
+     "sha256": "87ee0313f681b37236d4f780e2362690fce32945889f2d9edb74e68570f32da9"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T15:02Z",
+   "locator": "docs/research/A2_artifacts/standards-baseline.txt; repo-pins.csv header",
+   "range": "whole / header",
+   "purpose": "delta baseline",
+   "files": [
+    {
+     "path": "docs/research/A2_artifacts/standards-baseline.txt",
+     "bytes": 1733,
+     "sha256": "500949c90fee04b6e125fdee8ddafd2613c6fa50ddbad651ba7eabd4d92960f8"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T15:05Z",
+   "locator": "docs/research/X5_artifacts/delta-dispositions.csv, risk-register.csv, forge-reads.csv",
+   "range": "parsed",
+   "purpose": "X5 comparison, risk table, URLs",
+   "files": [
+    {
+     "path": "docs/research/X5_artifacts/delta-dispositions.csv",
+     "bytes": 59941,
+     "sha256": "92ce0dfe13ba1dd764cee2aa10dbff338f769e34f2b659d0256a1176c1c774e2"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T15:08Z",
+   "locator": "docs/design/X4_artifacts/{req-placement,c0-live-paths,leg-decisions}.csv; X4r1_artifacts/{gate-scope,leg-corrections}.csv",
+   "range": "parsed by script",
+   "purpose": "placements, legs",
+   "files": []
+  },
+  {
+   "stamp": "2026-11-10T15:10Z",
+   "locator": "docs/design/X1_artifacts/ownership-map.csv; repeated-name-rulings.csv; reserved-values.csv; event-registry.csv; vocabulary-migrations.csv; X1r1_artifacts/canonical-event-registry.csv",
+   "range": "parsed by script",
+   "purpose": "parts, glossary, registries",
+   "files": [
+    {
+     "path": "docs/design/X1_artifacts/ownership-map.csv",
+     "bytes": 13367,
+     "sha256": "e8229b956226514333a48d9499c30ee548a980b1e7c3839bb31d02baa490aa69"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T15:12Z",
+   "locator": "docs/research/P12_positioning_and_g1_readout.md",
+   "range": "headings; L131-143, L232-250, L479-489",
+   "purpose": "positioning legs, verdict, non-goals",
+   "files": [
+    {
+     "path": "docs/research/P12_positioning_and_g1_readout.md",
+     "bytes": 147045,
+     "sha256": "a4c7d382bd4cbaa43e1cce66636d2483c2b0f5c9df5c487daf8200307d18e58c"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T15:14Z",
+   "locator": "docs/design/A3_ontology_seed.md",
+   "range": "L543-560 and §7.1 table by script",
+   "purpose": "glossary",
+   "files": [
+    {
+     "path": "docs/design/A3_ontology_seed.md",
+     "bytes": 90110,
+     "sha256": "4877903d6be73e6ee7382708e238341f36d85d41ea5bb70dd06797bf728a9143"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T15:15Z",
+   "locator": "docs/design/X1r4_witness_source_conformance.md",
+   "range": "L1-30",
+   "purpose": "precedence of the approval body",
+   "files": [
+    {
+     "path": "docs/design/X1r4_witness_source_conformance.md",
+     "bytes": 31118,
+     "sha256": "15790bd558fa1a6dde0256bda3967f2cffbf24235c6e566744a4329fd2fcdb3f"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T15:20Z",
+   "locator": "docs/design/R4_recovery_fork_replay.md",
+   "range": "L505-515 (IE1-IE4); grep prefixReuse",
+   "purpose": "CR-05b",
+   "files": [
+    {
+     "path": "docs/design/R4_recovery_fork_replay.md",
+     "bytes": 192340,
+     "sha256": "fb69822081a91472323691f8215951614ed59b57eda1d2f9401249ca0bee2e64"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T15:20Z",
+   "locator": "docs/design/I1_promotion_pipeline.md",
+   "range": "L851 (AC-I1-D3)",
+   "purpose": "CR-41b",
+   "files": [
+    {
+     "path": "docs/design/I1_promotion_pipeline.md",
+     "bytes": 181610,
+     "sha256": "d367bd0e137dd7ee2f34f637661a2416f8c7860a53341fab41a529634460c1c8"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T15:21Z",
+   "locator": "docs/design/X3_architecture_and_g2_readout.md",
+   "range": "L309-378 (§5.1, grep), L342-343",
+   "purpose": "StoreProfile events",
+   "files": [
+    {
+     "path": "docs/design/X3_architecture_and_g2_readout.md",
+     "bytes": 2397678,
+     "sha256": "bf10987d4f1d1b5ef3843bf6cd8c14e3ae3635ad9d0702d797ea9cb6a4091670"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T15:22Z",
+   "locator": "docs/design/H1_participant_abi.md",
+   "range": "grep system prompt (L300, L783)",
+   "purpose": "ACP instruction delivery",
+   "files": [
+    {
+     "path": "docs/design/H1_participant_abi.md",
+     "bytes": 193947,
+     "sha256": "7b0800487013d5d1b37025cdf151e4c00d27cc73aa5dead0b6216f3bde8657c6"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T15:40:37Z",
+   "locator": "all accepted notes",
+   "range": "headings and anchors by script (out/anchors.tsv, out/aspects.json); \"Spec requirements emitted\" sections by script (out/inventory.json)",
+   "purpose": "anchors, inventory",
+   "files": []
+  },
+  {
+   "stamp": "2026-11-10T16:05Z–16:30Z",
+   "locator": "docs/planning/work/O1/peer/O1-peer-report-verbatim-2026-11-10.md",
+   "range": "whole",
+   "purpose": "peer issues",
+   "files": [
+    {
+     "path": "docs/planning/work/O1/peer/O1-peer-report-verbatim-2026-11-10.md",
+     "bytes": 11917,
+     "sha256": "e78225e6d9fee0e2518a4d9e041106e3f0524d9057ac3780b9b09d02476c7829"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T16:08Z",
+   "locator": "docs/research/P12_positioning_and_g1_readout.md",
+   "range": "L364-412",
+   "purpose": "named-project dispositions (Appendix H)",
+   "files": [
+    {
+     "path": "docs/research/P12_positioning_and_g1_readout.md",
+     "bytes": 147045,
+     "sha256": "a4c7d382bd4cbaa43e1cce66636d2483c2b0f5c9df5c487daf8200307d18e58c"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T16:09Z",
+   "locator": "docs/design/W1_subagents.md",
+   "range": "L296-299 (fork row, FK3)",
+   "purpose": "CR-05b wording",
+   "files": [
+    {
+     "path": "docs/design/W1_subagents.md",
+     "bytes": 194014,
+     "sha256": "c90bc4bf73edf717e7301f05616c9496e440ab38e59f7b0a4da81dad63eb76cd"
+    }
+   ]
+  },
+  {
+   "stamp": "2026-11-10T16:10Z–16:17Z",
+   "locator": "net/cl-index-paged.tsv, NR-021..NR-024, net/cl/*__paged.json, *__complete.json",
+   "range": "by script",
+   "purpose": "issue 5 pagination",
+   "files": []
+  },
+  {
+   "stamp": "2026-11-10T16:20Z",
+   "locator": "docs/design/X3_architecture_and_g2_readout.md; docs/design/X3r1_readout_repair.md",
+   "range": "L549-592; L715-720 (by script, FND-to-CR map)",
+   "purpose": "routed rows issue 2",
+   "files": [
+    {
+     "path": "docs/design/X3_architecture_and_g2_readout.md",
+     "bytes": 2397678,
+     "sha256": "bf10987d4f1d1b5ef3843bf6cd8c14e3ae3635ad9d0702d797ea9cb6a4091670"
+    },
+    {
+     "path": "docs/design/X3r1_readout_repair.md",
+     "bytes": 170220,
+     "sha256": "4bf45265b9608b31a241e798de3db4784fb224573235438740ba912777d37b08"
+    }
+   ]
+  }
+ ]
+}

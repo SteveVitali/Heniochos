@@ -1,0 +1,1066 @@
+{
+ "repo": "agentclientprotocol/registry",
+ "source": "register pin",
+ "pin_date": "2026-10-26T19:21:21Z",
+ "mode": "complete",
+ "coverage": "paginated releases (176)",
+ "releases": [
+  {
+   "body": "- Update 6 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-10T09:54:35Z",
+   "tag": "v2026.11.10-efdf647"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.102.1-preview.4",
+   "pre": false,
+   "published": "2026-11-10T07:53:55Z",
+   "tag": "v2026.11.10-da52360"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.103.1-preview.2",
+   "pre": false,
+   "published": "2026-11-10T12:51:12Z",
+   "tag": "v2026.11.10-cae717b"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.104.1-preview.2",
+   "pre": false,
+   "published": "2026-11-10T13:35:14Z",
+   "tag": "v2026.11.10-b780553"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-10T08:55:46Z",
+   "tag": "v2026.11.10-afa8c42"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.104.1-preview.3",
+   "pre": false,
+   "published": "2026-11-10T13:48:51Z",
+   "tag": "v2026.11.10-a92d9c9"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.102.1-preview.2",
+   "pre": false,
+   "published": "2026-11-10T07:44:52Z",
+   "tag": "v2026.11.10-9e0e7ac"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.102.1-preview.5",
+   "pre": false,
+   "published": "2026-11-10T07:57:10Z",
+   "tag": "v2026.11.10-82f4ac1"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.102.1-preview.8",
+   "pre": false,
+   "published": "2026-11-10T08:25:54Z",
+   "tag": "v2026.11.10-7a37979"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.104.1-preview.1",
+   "pre": false,
+   "published": "2026-11-10T13:30:29Z",
+   "tag": "v2026.11.10-62c9162"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-10T12:54:06Z",
+   "tag": "v2026.11.10-5600276"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-10T13:59:44Z",
+   "tag": "v2026.11.10-52bb5b5"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.103.1-preview.1",
+   "pre": false,
+   "published": "2026-11-10T12:09:01Z",
+   "tag": "v2026.11.10-3da6961"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.102.1-preview.3",
+   "pre": false,
+   "published": "2026-11-10T07:48:40Z",
+   "tag": "v2026.11.10-381e349"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.102.1-preview.6",
+   "pre": false,
+   "published": "2026-11-10T08:04:32Z",
+   "tag": "v2026.11.10-228c9a7"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.102.1-preview.9",
+   "pre": false,
+   "published": "2026-11-10T08:38:48Z",
+   "tag": "v2026.11.10-18122bb"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.102.1-preview.7",
+   "pre": false,
+   "published": "2026-11-10T08:14:04Z",
+   "tag": "v2026.11.10-0c6e73a"
+  },
+  {
+   "body": "- Update 7 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-10T01:34:42Z",
+   "tag": "v2026.11.10-0559c96"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.101.2-preview.1",
+   "pre": false,
+   "published": "2026-11-09T15:02:49Z",
+   "tag": "v2026.11.09-ff97a4c"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.6.1-preview.2",
+   "pre": false,
+   "published": "2026-11-09T18:30:19Z",
+   "tag": "v2026.11.09-f341ba6"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.101.1-preview.11",
+   "pre": false,
+   "published": "2026-11-09T13:13:41Z",
+   "tag": "v2026.11.09-effd9be"
+  },
+  {
+   "body": "- chore: Update qoder cli to 1.1.85 and unquarantine (#767)",
+   "pre": false,
+   "published": "2026-11-09T12:35:22Z",
+   "tag": "v2026.11.09-e92d9cf"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-09T14:12:16Z",
+   "tag": "v2026.11.09-de11eb8"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.6.1-preview.1",
+   "pre": false,
+   "published": "2026-11-09T13:43:30Z",
+   "tag": "v2026.11.09-c2ecbac"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.101.2-preview.3",
+   "pre": false,
+   "published": "2026-11-09T19:49:12Z",
+   "tag": "v2026.11.09-bd676a3"
+  },
+  {
+   "body": "",
+   "pre": false,
+   "published": "2026-11-09T12:55:03Z",
+   "tag": "v2026.11.09-b8e194a"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.101.1-preview.9",
+   "pre": false,
+   "published": "2026-11-09T12:52:37Z",
+   "tag": "v2026.11.09-b3dd30a"
+  },
+  {
+   "body": "",
+   "pre": false,
+   "published": "2026-11-09T19:50:32Z",
+   "tag": "v2026.11.09-afb0a7f"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.101.1-preview.12\n- docs: update protocol matrix for 2026-11-09",
+   "pre": false,
+   "published": "2026-11-09T14:08:20Z",
+   "tag": "v2026.11.09-a4d8e85"
+  },
+  {
+   "body": "- Add Claude ACP binary distributions (#759)",
+   "pre": false,
+   "published": "2026-11-09T08:41:09Z",
+   "tag": "v2026.11.09-67d1721"
+  },
+  {
+   "body": "- Update mistral-vibe to 3.1.1 (#770)",
+   "pre": false,
+   "published": "2026-11-09T21:30:41Z",
+   "tag": "v2026.11.09-5f2d676"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.102.1-preview.1",
+   "pre": false,
+   "published": "2026-11-09T22:29:10Z",
+   "tag": "v2026.11.09-551913f"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.101.1-preview.8",
+   "pre": false,
+   "published": "2026-11-09T09:03:47Z",
+   "tag": "v2026.11.09-4e23bad"
+  },
+  {
+   "body": "",
+   "pre": false,
+   "published": "2026-11-09T15:04:38Z",
+   "tag": "v2026.11.09-3d13d1f"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-09T06:34:05Z",
+   "tag": "v2026.11.09-2ef55c2"
+  },
+  {
+   "body": "- Update 9 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-09T17:33:12Z",
+   "tag": "v2026.11.09-2e339a1"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-09T20:00:45Z",
+   "tag": "v2026.11.09-2d9e3f0"
+  },
+  {
+   "body": "- Update harn to 0.10.192\n- docs: update protocol matrix for 2026-11-08\n- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-08T19:44:24Z",
+   "tag": "v2026.11.08-7162c21"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.101.1-preview.7",
+   "pre": false,
+   "published": "2026-11-08T08:03:58Z",
+   "tag": "v2026.11.08-713a3d0"
+  },
+  {
+   "body": "- Update qwen-code to 0.27.0",
+   "pre": false,
+   "published": "2026-11-08T00:38:28Z",
+   "tag": "v2026.11.08-2bafd47"
+  },
+  {
+   "body": "- Update kimchi to 1.30.0",
+   "pre": false,
+   "published": "2026-11-08T23:46:06Z",
+   "tag": "v2026.11.08-29eb6cb"
+  },
+  {
+   "body": "- Update grok-build to 1.0.79",
+   "pre": false,
+   "published": "2026-11-08T07:22:34Z",
+   "tag": "v2026.11.08-1c5ed18"
+  },
+  {
+   "body": "- Update devin to 3000.12.28",
+   "pre": false,
+   "published": "2026-11-07T20:55:52Z",
+   "tag": "v2026.11.07-e912707"
+  },
+  {
+   "body": "- Update 2 agents to latest versions\n- docs: update protocol matrix for 2026-11-07",
+   "pre": false,
+   "published": "2026-11-07T16:29:29Z",
+   "tag": "v2026.11.07-999ed28"
+  },
+  {
+   "body": "- Update 4 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-07T02:51:10Z",
+   "tag": "v2026.11.07-263522e"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-07T10:10:14Z",
+   "tag": "v2026.11.07-04d6ab8"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.101.1-preview.5",
+   "pre": false,
+   "published": "2026-11-06T22:17:58Z",
+   "tag": "v2026.11.06-e5d75fd"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.5.1-preview.23",
+   "pre": false,
+   "published": "2026-11-06T12:59:13Z",
+   "tag": "v2026.11.06-cf0c8ac"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.5.1-preview.24\n- docs: update protocol matrix for 2026-11-06",
+   "pre": false,
+   "published": "2026-11-06T14:31:40Z",
+   "tag": "v2026.11.06-cc8545b"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.101.1-preview.6",
+   "pre": false,
+   "published": "2026-11-06T22:21:48Z",
+   "tag": "v2026.11.06-c7437f3"
+  },
+  {
+   "body": "- Add kimi-code registry entry (#458)",
+   "pre": false,
+   "published": "2026-11-06T17:37:43Z",
+   "tag": "v2026.11.06-9f2837a"
+  },
+  {
+   "body": "- Update 5 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-06T09:27:19Z",
+   "tag": "v2026.11.06-800367c"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.101.1-preview.3",
+   "pre": false,
+   "published": "2026-11-06T22:15:19Z",
+   "tag": "v2026.11.06-7a406e7"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.101.1-preview.1",
+   "pre": false,
+   "published": "2026-11-06T11:18:43Z",
+   "tag": "v2026.11.06-76fbe9c"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-06T23:11:32Z",
+   "tag": "v2026.11.06-7402d12"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.101.1-preview.2",
+   "pre": false,
+   "published": "2026-11-06T18:18:37Z",
+   "tag": "v2026.11.06-4caf332"
+  },
+  {
+   "body": "- Update 4 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-06T17:33:25Z",
+   "tag": "v2026.11.06-49b5b79"
+  },
+  {
+   "body": "- Mark Kimi CLI as legacy and point to Kimi Code (#762)",
+   "pre": false,
+   "published": "2026-11-06T17:46:28Z",
+   "tag": "v2026.11.06-2502974"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.100.1-preview.5",
+   "pre": false,
+   "published": "2026-11-05T12:09:08Z",
+   "tag": "v2026.11.05-eef68e5"
+  },
+  {
+   "body": "- Update 3 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-05T12:28:34Z",
+   "tag": "v2026.11.05-becd075"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-05T21:16:02Z",
+   "tag": "v2026.11.05-a44e8fc"
+  },
+  {
+   "body": "- Update 6 agents to latest versions\n- docs: update protocol matrix for 2026-11-05",
+   "pre": false,
+   "published": "2026-11-05T20:44:26Z",
+   "tag": "v2026.11.05-8e373dd"
+  },
+  {
+   "body": "- Update website URL for GitHub Copilot (#624)",
+   "pre": false,
+   "published": "2026-11-05T21:12:58Z",
+   "tag": "v2026.11.05-8536afa"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-05T03:32:50Z",
+   "tag": "v2026.11.05-5217b1e"
+  },
+  {
+   "body": "- Add Linux musl binary targets (#754)",
+   "pre": false,
+   "published": "2026-11-05T20:57:49Z",
+   "tag": "v2026.11.05-3edede4"
+  },
+  {
+   "body": "- cursor: 2026.10.22 -> 2026.11.05 (#756)",
+   "pre": false,
+   "published": "2026-11-05T21:05:55Z",
+   "tag": "v2026.11.05-098f6aa"
+  },
+  {
+   "body": "- Update 3 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-04T01:24:16Z",
+   "tag": "v2026.11.04-b97981f"
+  },
+  {
+   "body": "- Update 5 agents to latest versions\n- docs: update protocol matrix for 2026-11-04",
+   "pre": false,
+   "published": "2026-11-04T17:18:50Z",
+   "tag": "v2026.11.04-b885047"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.100.1-preview.3",
+   "pre": false,
+   "published": "2026-11-04T12:58:18Z",
+   "tag": "v2026.11.04-96ced14"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.100.1-preview.4",
+   "pre": false,
+   "published": "2026-11-04T19:11:06Z",
+   "tag": "v2026.11.04-63c4ec5"
+  },
+  {
+   "body": "- Update 4 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-04T22:42:48Z",
+   "tag": "v2026.11.04-3cbe750"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-04T09:14:49Z",
+   "tag": "v2026.11.04-09021d0"
+  },
+  {
+   "body": "- Update 3 agents to latest versions\n- docs: update protocol matrix for 2026-11-03",
+   "pre": false,
+   "published": "2026-11-03T15:10:40Z",
+   "tag": "v2026.11.03-f74051a"
+  },
+  {
+   "body": "- Add JetBrains-only environments.node block to the JetBrains registries (#732)",
+   "pre": false,
+   "published": "2026-11-03T09:25:52Z",
+   "tag": "v2026.11.03-b4d5cb4"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-03T06:50:30Z",
+   "tag": "v2026.11.03-9ed7933"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.5.1-preview.18",
+   "pre": false,
+   "published": "2026-11-03T10:07:01Z",
+   "tag": "v2026.11.03-97bddf0"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.5.1-preview.20",
+   "pre": false,
+   "published": "2026-11-03T17:34:55Z",
+   "tag": "v2026.11.03-67e8b3d"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.5.1-preview.19",
+   "pre": false,
+   "published": "2026-11-03T12:08:06Z",
+   "tag": "v2026.11.03-638b5bc"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.5.1-preview.22",
+   "pre": false,
+   "published": "2026-11-03T19:14:09Z",
+   "tag": "v2026.11.03-62c13c5"
+  },
+  {
+   "body": "- Update 3 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-03T21:02:59Z",
+   "tag": "v2026.11.03-4d4aab5"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.5.1-preview.21",
+   "pre": false,
+   "published": "2026-11-03T17:43:16Z",
+   "tag": "v2026.11.03-27902d7"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.100.1-preview.2",
+   "pre": false,
+   "published": "2026-11-03T09:48:27Z",
+   "tag": "v2026.11.03-0a3beb2"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.99.2-preview.9",
+   "pre": false,
+   "published": "2026-11-02T11:27:47Z",
+   "tag": "v2026.11.02-ff3e1c7"
+  },
+  {
+   "body": "- feat: Add Kiro CLI ACP (#33)",
+   "pre": false,
+   "published": "2026-11-02T12:46:14Z",
+   "tag": "v2026.11.02-fac5dbf"
+  },
+  {
+   "body": "- Update 4 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-02T23:33:49Z",
+   "tag": "v2026.11.02-efc2b65"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.100.1-preview.1",
+   "pre": false,
+   "published": "2026-11-02T18:45:56Z",
+   "tag": "v2026.11.02-ed0582d"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-02T14:47:53Z",
+   "tag": "v2026.11.02-dff1380"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.99.2-preview.10",
+   "pre": false,
+   "published": "2026-11-02T11:31:13Z",
+   "tag": "v2026.11.02-df99819"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.5.1-preview.13",
+   "pre": false,
+   "published": "2026-11-02T08:24:46Z",
+   "tag": "v2026.11.02-d104aee"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.5.1-preview.16",
+   "pre": false,
+   "published": "2026-11-02T13:18:19Z",
+   "tag": "v2026.11.02-ca09cd2"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.99.2-preview.12",
+   "pre": false,
+   "published": "2026-11-02T13:23:04Z",
+   "tag": "v2026.11.02-c76fbe1"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.5.1-preview.14",
+   "pre": false,
+   "published": "2026-11-02T08:44:37Z",
+   "tag": "v2026.11.02-a63ac82"
+  },
+  {
+   "body": "",
+   "pre": false,
+   "published": "2026-11-02T08:46:10Z",
+   "tag": "v2026.11.02-992607e"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-02T15:54:33Z",
+   "tag": "v2026.11.02-7351ea0"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-02T06:03:35Z",
+   "tag": "v2026.11.02-732af79"
+  },
+  {
+   "body": "",
+   "pre": false,
+   "published": "2026-11-02T08:49:39Z",
+   "tag": "v2026.11.02-6d274b4"
+  },
+  {
+   "body": "",
+   "pre": false,
+   "published": "2026-11-02T15:56:00Z",
+   "tag": "v2026.11.02-6bca5e4"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.99.2-preview.8",
+   "pre": false,
+   "published": "2026-11-02T10:45:42Z",
+   "tag": "v2026.11.02-62c81a8"
+  },
+  {
+   "body": "",
+   "pre": false,
+   "published": "2026-11-02T13:49:08Z",
+   "tag": "v2026.11.02-61a8c23"
+  },
+  {
+   "body": "",
+   "pre": false,
+   "published": "2026-11-02T08:50:08Z",
+   "tag": "v2026.11.02-5bfaf4a"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.99.2-preview.11",
+   "pre": false,
+   "published": "2026-11-02T11:48:10Z",
+   "tag": "v2026.11.02-4d27286"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.99.2-preview.13\n- docs: update protocol matrix for 2026-11-02",
+   "pre": false,
+   "published": "2026-11-02T13:47:29Z",
+   "tag": "v2026.11.02-297ef5e"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.5.1-preview.12",
+   "pre": false,
+   "published": "2026-11-01T19:48:07Z",
+   "tag": "v2026.11.01-fdb238e"
+  },
+  {
+   "body": "- Update harn to 0.10.185\n- docs: update protocol matrix for 2026-11-01",
+   "pre": false,
+   "published": "2026-11-01T15:10:15Z",
+   "tag": "v2026.11.01-d004fca"
+  },
+  {
+   "body": "- Update qwen-code to 0.26.5",
+   "pre": false,
+   "published": "2026-11-01T07:35:18Z",
+   "tag": "v2026.11.01-800bcfa"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-11-01T19:43:03Z",
+   "tag": "v2026.11.01-655c361"
+  },
+  {
+   "body": "- Update harn to 0.10.184",
+   "pre": false,
+   "published": "2026-11-01T01:12:25Z",
+   "tag": "v2026.11.01-1c35b86"
+  },
+  {
+   "body": "- Update 2 agents to latest versions\n- docs: update protocol matrix for 2026-10-31",
+   "pre": false,
+   "published": "2026-10-31T17:47:34Z",
+   "tag": "v2026.10.31-bee0da3"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-10-31T05:42:54Z",
+   "tag": "v2026.10.31-a72335d"
+  },
+  {
+   "body": "- Update codebuddy-code to 2.179.1",
+   "pre": false,
+   "published": "2026-10-31T21:36:55Z",
+   "tag": "v2026.10.31-33eab7c"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.5.1-preview.9",
+   "pre": false,
+   "published": "2026-10-30T19:12:37Z",
+   "tag": "v2026.10.30-e2c149c"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.5.1-preview.10",
+   "pre": false,
+   "published": "2026-10-30T20:52:56Z",
+   "tag": "v2026.10.30-b6e2555"
+  },
+  {
+   "body": "- Update 4 agents to latest versions",
+   "pre": false,
+   "published": "2026-10-30T23:53:59Z",
+   "tag": "v2026.10.30-b51a879"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-10-30T07:09:14Z",
+   "tag": "v2026.10.30-af322d3"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.5.1-preview.5",
+   "pre": false,
+   "published": "2026-10-30T15:50:13Z",
+   "tag": "v2026.10.30-a2c066a"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.99.2-preview.3",
+   "pre": false,
+   "published": "2026-10-30T14:49:07Z",
+   "tag": "v2026.10.30-97681cf"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.5.1-preview.8",
+   "pre": false,
+   "published": "2026-10-30T18:22:32Z",
+   "tag": "v2026.10.30-8d2e0d3"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.99.2-preview.2\n- docs: update protocol matrix for 2026-10-30",
+   "pre": false,
+   "published": "2026-10-30T13:03:31Z",
+   "tag": "v2026.10.30-890d1e1"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.5.1-preview.11",
+   "pre": false,
+   "published": "2026-10-30T23:01:49Z",
+   "tag": "v2026.10.30-87036c9"
+  },
+  {
+   "body": "",
+   "pre": false,
+   "published": "2026-10-30T15:10:59Z",
+   "tag": "v2026.10.30-7f27a99"
+  },
+  {
+   "body": "- Update 4 agents to latest versions",
+   "pre": false,
+   "published": "2026-10-30T19:25:49Z",
+   "tag": "v2026.10.30-6ada305"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.5.1-preview.4",
+   "pre": false,
+   "published": "2026-10-30T15:23:25Z",
+   "tag": "v2026.10.30-5f5d3d9"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.5.1-preview.3",
+   "pre": false,
+   "published": "2026-10-30T13:06:01Z",
+   "tag": "v2026.10.30-597d473"
+  },
+  {
+   "body": "- Update 5 agents to latest versions",
+   "pre": false,
+   "published": "2026-10-30T14:11:30Z",
+   "tag": "v2026.10.30-53cfea4"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.5.1-preview.6",
+   "pre": false,
+   "published": "2026-10-30T16:48:11Z",
+   "tag": "v2026.10.30-4c1b612"
+  },
+  {
+   "body": "- Update mistral-vibe to 3.0.4 (#733)",
+   "pre": false,
+   "published": "2026-10-30T16:35:54Z",
+   "tag": "v2026.10.30-42adef7"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-10-30T01:02:30Z",
+   "tag": "v2026.10.30-34559b9"
+  },
+  {
+   "body": "",
+   "pre": false,
+   "published": "2026-10-30T15:12:41Z",
+   "tag": "v2026.10.30-23695ed"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.99.2-preview.5",
+   "pre": false,
+   "published": "2026-10-30T15:09:50Z",
+   "tag": "v2026.10.30-1cdbe37"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.5.1-preview.7",
+   "pre": false,
+   "published": "2026-10-30T17:59:52Z",
+   "tag": "v2026.10.30-0977247"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.3.1-preview.12",
+   "pre": false,
+   "published": "2026-10-29T00:23:21Z",
+   "tag": "v2026.10.29-e36d91d"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.5.1-preview.1",
+   "pre": false,
+   "published": "2026-10-29T18:13:49Z",
+   "tag": "v2026.10.29-de18457"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-10-29T15:03:28Z",
+   "tag": "v2026.10.29-97b2e38"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.99.1-preview.5",
+   "pre": false,
+   "published": "2026-10-29T19:28:34Z",
+   "tag": "v2026.10.29-9505aeb"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.99.1-preview.2",
+   "pre": false,
+   "published": "2026-10-29T11:22:03Z",
+   "tag": "v2026.10.29-857f31c"
+  },
+  {
+   "body": "- Update 3 agents to latest versions",
+   "pre": false,
+   "published": "2026-10-29T14:22:41Z",
+   "tag": "v2026.10.29-7642fd1"
+  },
+  {
+   "body": "- Update 4 agents to latest versions",
+   "pre": false,
+   "published": "2026-10-29T07:08:28Z",
+   "tag": "v2026.10.29-70cbfaf"
+  },
+  {
+   "body": "",
+   "pre": false,
+   "published": "2026-10-29T21:16:16Z",
+   "tag": "v2026.10.29-609dded"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.4.1-preview.3",
+   "pre": false,
+   "published": "2026-10-29T14:49:37Z",
+   "tag": "v2026.10.29-5d48b9a"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.99.1-preview.3",
+   "pre": false,
+   "published": "2026-10-29T13:23:29Z",
+   "tag": "v2026.10.29-5b34171"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.5.1-preview.2",
+   "pre": false,
+   "published": "2026-10-29T21:13:37Z",
+   "tag": "v2026.10.29-47f1098"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.4.1-preview.2",
+   "pre": false,
+   "published": "2026-10-29T14:29:43Z",
+   "tag": "v2026.10.29-3ac28c2"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.4.1-preview.1\n- docs: update protocol matrix for 2026-10-29",
+   "pre": false,
+   "published": "2026-10-29T12:25:02Z",
+   "tag": "v2026.10.29-257a0bd"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-10-29T10:55:41Z",
+   "tag": "v2026.10.29-1ba3dc5"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.99.1-preview.4",
+   "pre": false,
+   "published": "2026-10-29T13:48:07Z",
+   "tag": "v2026.10.29-19a0a68"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-10-29T00:59:47Z",
+   "tag": "v2026.10.29-0901f98"
+  },
+  {
+   "body": "- Update 8 agents to latest versions\n- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-10-29T20:22:10Z",
+   "tag": "v2026.10.29-02b4603"
+  },
+  {
+   "body": "- Update 4 agents to latest versions",
+   "pre": false,
+   "published": "2026-10-28T01:25:16Z",
+   "tag": "v2026.10.28-f56830e"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.98.1-preview.2\n- docs: update protocol matrix for 2026-10-28",
+   "pre": false,
+   "published": "2026-10-28T12:35:04Z",
+   "tag": "v2026.10.28-cdb8ce7"
+  },
+  {
+   "body": "",
+   "pre": false,
+   "published": "2026-10-28T12:46:29Z",
+   "tag": "v2026.10.28-c91d408"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-10-28T14:31:00Z",
+   "tag": "v2026.10.28-c7cf39b"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.3.1-preview.9",
+   "pre": false,
+   "published": "2026-10-28T13:00:17Z",
+   "tag": "v2026.10.28-bebf461"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.98.1-preview.3",
+   "pre": false,
+   "published": "2026-10-28T12:43:25Z",
+   "tag": "v2026.10.28-b4a67be"
+  },
+  {
+   "body": "",
+   "pre": false,
+   "published": "2026-10-28T12:49:29Z",
+   "tag": "v2026.10.28-ac9c47f"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.3.1-preview.11",
+   "pre": false,
+   "published": "2026-10-28T21:23:47Z",
+   "tag": "v2026.10.28-98795b4"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.98.1-preview.1",
+   "pre": false,
+   "published": "2026-10-28T07:52:30Z",
+   "tag": "v2026.10.28-8c75170"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.3.1-preview.10",
+   "pre": false,
+   "published": "2026-10-28T15:27:03Z",
+   "tag": "v2026.10.28-3b94ed3"
+  },
+  {
+   "body": "",
+   "pre": false,
+   "published": "2026-10-28T12:51:49Z",
+   "tag": "v2026.10.28-38652f8"
+  },
+  {
+   "body": "- Update 4 agents to latest versions\n- Update claude-acp (preview) to 0.99.1-preview.1",
+   "pre": false,
+   "published": "2026-10-28T16:05:48Z",
+   "tag": "v2026.10.28-35e54e3"
+  },
+  {
+   "body": "- Update 6 agents to latest versions",
+   "pre": false,
+   "published": "2026-10-28T21:08:39Z",
+   "tag": "v2026.10.28-252a929"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.98.1-preview.9",
+   "pre": false,
+   "published": "2026-10-28T14:27:31Z",
+   "tag": "v2026.10.28-140aac9"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.97.1-preview.6",
+   "pre": false,
+   "published": "2026-10-27T15:54:06Z",
+   "tag": "v2026.10.27-ff41a10"
+  },
+  {
+   "body": "- Update 4 agents to latest versions",
+   "pre": false,
+   "published": "2026-10-27T05:07:35Z",
+   "tag": "v2026.10.27-c4a9d4c"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-10-27T18:57:20Z",
+   "tag": "v2026.10.27-bb9d5a6"
+  },
+  {
+   "body": "- Update 5 agents to latest versions",
+   "pre": false,
+   "published": "2026-10-27T21:23:50Z",
+   "tag": "v2026.10.27-a1ed298"
+  },
+  {
+   "body": "- chore(dimcode): update dimcode website (#605)",
+   "pre": false,
+   "published": "2026-10-27T10:21:45Z",
+   "tag": "v2026.10.27-9630b59"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.97.1-preview.7",
+   "pre": false,
+   "published": "2026-10-27T16:15:36Z",
+   "tag": "v2026.10.27-8465850"
+  },
+  {
+   "body": "- Update 5 agents to latest versions",
+   "pre": false,
+   "published": "2026-10-27T10:38:12Z",
+   "tag": "v2026.10.27-7aeec03"
+  },
+  {
+   "body": "- ci: check daily that license_url returns HTTP 200 (#724)",
+   "pre": false,
+   "published": "2026-10-27T14:54:19Z",
+   "tag": "v2026.10.27-79aec1e"
+  },
+  {
+   "body": "- Update 4 agents to latest versions",
+   "pre": false,
+   "published": "2026-10-27T16:43:04Z",
+   "tag": "v2026.10.27-63e5a17"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.97.1-preview.5",
+   "pre": false,
+   "published": "2026-10-27T13:14:09Z",
+   "tag": "v2026.10.27-5489997"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.97.1-preview.4\n- docs: update protocol matrix for 2026-10-27",
+   "pre": false,
+   "published": "2026-10-27T13:02:12Z",
+   "tag": "v2026.10.27-4241f65"
+  },
+  {
+   "body": "- Update codex-acp (preview) to 2.3.1-preview.8",
+   "pre": false,
+   "published": "2026-10-27T03:52:56Z",
+   "tag": "v2026.10.27-05ecd18"
+  },
+  {
+   "body": "- Update claude-acp (preview) to 0.97.1-preview.3",
+   "pre": false,
+   "published": "2026-10-26T23:49:57Z",
+   "tag": "v2026.10.26-a317ade"
+  },
+  {
+   "body": "- Update 2 agents to latest versions",
+   "pre": false,
+   "published": "2026-10-26T23:57:08Z",
+   "tag": "v2026.10.26-49f7686"
+  },
+  {
+   "body": "- Update 6 agents to latest versions",
+   "pre": false,
+   "published": "2026-10-26T19:24:31Z",
+   "tag": "v2026.10.26-1a52bbd"
+  }
+ ],
+ "commits": []
+}

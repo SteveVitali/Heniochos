@@ -1,0 +1,2100 @@
+{
+ "unit": "O1",
+ "frozen_at": "2026-11-10T16:27:18Z",
+ "repository_head": "72ae16c9f3b0fa0091c9bbdba9ca12310b9359f4",
+ "note": "every O1-owned file except this manifest; dispatch inputs listed separately; progress.md by verified prefix",
+ "files": [
+  {
+   "path": "docs/2_canonical_spec.md",
+   "bytes": 1633041,
+   "sha256": "f69c29ee18e1e43d88b07aeeb47736a9d22d63566095dc8a26d5050241dd3e9f"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-001-delta-standards.out",
+   "bytes": 8209,
+   "sha256": "d1391ac786306851e49cd22e4edcc3de6eeab2928d4aa00e7b3fd4780619d0d8"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-002-delta-register-pins.out",
+   "bytes": 9820,
+   "sha256": "87ee1e50b452d0fe7856a44a312132ebe7f28b0b88e080b3376b8b338f3d93b6"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-003-mcp-draft-compare.out",
+   "bytes": 30676,
+   "sha256": "f6cd1875e6c21df3b5d2edaf051631e936d391513a11f9b6c32e3d21adf6dc7d"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-004-mcp-draft-commits.out",
+   "bytes": 3860,
+   "sha256": "9f87cbd31ca282fc3ec7940cae7d41f2c53fad2b8a0479373fc39ad088f85ae6"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-005-mcp-commit-c9b51b3a.out",
+   "bytes": 10609,
+   "sha256": "b0370d18f959e806731a56422d9b24743058e291c459c3455277ee6f3d8e1f27"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-006-mcp-commit-38353251.out",
+   "bytes": 20596,
+   "sha256": "ab912e9fc858f02cc5148bb95831b0d0d2ba9a68fd25de7706f1d22be8569f47"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-010-acp-v2-migration.out",
+   "bytes": 798055,
+   "sha256": "16a3753618499413bcaa6d4fabf3628afa68f2e03a61b2eeb77e03a63e054941"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-011-zed-lsremote.out",
+   "bytes": 105,
+   "sha256": "478b4fb79ee604d7e8d441f3d12a2d2457d1fe62c3678a8248c79e75059b676d"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-012-zed-acp-rs-v1.27.0.out",
+   "bytes": 53184,
+   "sha256": "ef6be6f09e1c3316ac3810fa7eed6a51fbf9a77b71230f56c1f0452de1a6a067"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-013-zed-flags-v1.27.0.out",
+   "bytes": 3238,
+   "sha256": "ef5e2a59d2dee9a0abc0a64e7870d1db51b9f0a318b998f605eabc425e82a17c"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-014-workflow-lsremote.out",
+   "bytes": 112,
+   "sha256": "daf4d0c399fc0da32046fdae63342650454afa83ec784576b8eae72d2e879f8a"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-015-workflow-interfaces.out",
+   "bytes": 49808,
+   "sha256": "3227ace36c06fa2ddb05df4f00b1e105054ee8cb50b16d5776bd87778dbeec97"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-016-workflow-agents-md.out",
+   "bytes": 43608,
+   "sha256": "8c987c56f7ae23252b17f6df6f07177354a307d7907b36e8e619ea57959f85ee"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-017-mastra-tag.out",
+   "bytes": 371,
+   "sha256": "b3f63e142571fdf2b21c33c19caf5ddeec455b768f652d6035cbc4773223aae1"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-018-mastra-run-recovery.out",
+   "bytes": 18014,
+   "sha256": "f57e4a749ed131d4f1ba5d8a8fc991c5546d4322c8099ec7f6c8e040c3295aec"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-019-daytona-repo.out",
+   "bytes": 229,
+   "sha256": "dd130202298977a587e9caad9211628a4083d905ecd00ff140a81d5de1dbf51a"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-020-bun-blog-1.4.4.out",
+   "bytes": 790255,
+   "sha256": "113c351504c7e981fafb586e619e435bc39ee5677e9fbef9d7eda9a4ae3c0d52"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-021-vercel-ai-releases-p1-10.out",
+   "bytes": 388526,
+   "sha256": "7a42415b7a9a9a860068981cc0fe134659d9863e00482d124aadd08915f199b9"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-022-codex-releases.out",
+   "bytes": 156,
+   "sha256": "5d1f4fa2557b016e381aa434b99808abbe5f9c129facffaa5f417eff8a0c16ad"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-023-vercel-ai-releases-p11-30.out",
+   "bytes": 293791,
+   "sha256": "1d47d24b10b3cf2dd88227d6d75106d0b7fe79023d4853d39d2d53fb49cdc3bb"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-024-codex-releases-p20.out",
+   "bytes": 74118,
+   "sha256": "d5fd54995febc99db8f77a19451972fc614d08acc6a0728c6c1f7ae874229c19"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-npm-_ag-ui_core.out",
+   "bytes": 3834,
+   "sha256": "5642a2b102e23abc2be3d73a166b92c038261946e0010f145ca106ea5f9297b2"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-npm-_agentclientprotocol_sdk.out",
+   "bytes": 2654,
+   "sha256": "27ddfa83fbe7af07f5a1ab67a2995c5c2cf3d48e9759b1765e685b724edd8345"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-npm-_modelcontextprotocol_core.out",
+   "bytes": 691,
+   "sha256": "d7ef25d9d3508ab7b1bd132751b78522f88f5511e4712c1809cbb1671094f8be"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-npm-_modelcontextprotocol_sdk.out",
+   "bytes": 3429,
+   "sha256": "b229e2c6055121467aad6aca4bd9315cb1d9710e850dc74c7ffdd1e638f22e8b"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-npm-_opentelemetry_semantic-conventions.out",
+   "bytes": 5563,
+   "sha256": "ec0f96e5e9afedfe57893adbd3397f49a0b2d94636bc53b48b9be2bed968c8c2"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-otel-547934afa90a-model_gen-ai_events.yaml.out",
+   "bytes": 2816,
+   "sha256": "09095a702c18da3c883a5d2f053135c9ea253beac1f73079a253fe36e62f08d2"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-otel-547934afa90a-model_gen-ai_registry.yaml.out",
+   "bytes": 47034,
+   "sha256": "63b40577e4b5805eec0e1a21659e5e4bcad903acc77de55c9f1e5a75488a4937"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-otel-547934afa90a-model_gen-ai_spans.yaml.out",
+   "bytes": 45849,
+   "sha256": "900b1e4a95f8babd2497fd7c1adfdef1d9597401b58a74c76c504007f8a3f882"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-otel-547934afa90a-model_manifest.yaml.out",
+   "bytes": 621,
+   "sha256": "53f3589761cd853c6d234761cd07290ee6bc58b4b9758bc4b7b7039c3343e7b6"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-otel-547934afa90a-model_mcp_spans.yaml.out",
+   "bytes": 6670,
+   "sha256": "0d9c33b286d5780346e8b678202b4cd8de7c0afbb3ac7bb10c9ff637e5aad5da"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-otel-e6658f14c9d9-model_gen-ai_events.yaml.out",
+   "bytes": 11139,
+   "sha256": "e52b9645801a52cfea0a54acc81a49823021053ebaabf4dcbc356c27fd56b0c9"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-otel-e6658f14c9d9-model_gen-ai_registry.yaml.out",
+   "bytes": 54163,
+   "sha256": "cb3cacbfecef6e2ed43e8a8741a3ec16d055151a5974add7438ceb852475e469"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-otel-e6658f14c9d9-model_gen-ai_spans.yaml.out",
+   "bytes": 63249,
+   "sha256": "545a007f192fa9023f40a1f95fd2aeefcef4bf3a13bc7739e682c32373d08215"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-otel-e6658f14c9d9-model_manifest.yaml.out",
+   "bytes": 621,
+   "sha256": "b65c6aac79bf39e270e49d9519d9cb4f26ca996520af2564833e5c23e8e2b2f3"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/NR-otel-e6658f14c9d9-model_mcp_spans.yaml.out",
+   "bytes": 6676,
+   "sha256": "31ba2ce24141314213afe47b12f3247a3e6bf5b72ad7a0276d8a7b67966fddc6"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/SHA256SUMS.txt",
+   "bytes": 8161,
+   "sha256": "ed1c727055668a020525794fec301a7c620a1415a3a2d9a7b280c0ba55f74ab5"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl-index-complete.tsv",
+   "bytes": 1242,
+   "sha256": "c180a3042c0e6eed6099ab2233c25335b355e957709e793043d30759a4b12890"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl-index-paged.tsv",
+   "bytes": 1079,
+   "sha256": "2529b3ad8c86756c9c18909d593f2e1dcfcea228819727f3194742c0753e624f"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl-index.tsv",
+   "bytes": 31136,
+   "sha256": "9a0d6c6f56f5e8244116603f1d5234069975e61f23ddd28f054b47f5ea91fe7a"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/QwenLM__qwen-code.json",
+   "bytes": 925247,
+   "sha256": "57028f8e6fd2a51e7fa27e5211d9b7710d31bb01cf734161f61f5ac1458f08da"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/ag-ui-protocol__ag-ui.json",
+   "bytes": 21878,
+   "sha256": "5f28386b393588c1d2227da058b7e57f28b1c2485aad8d42674f423edbff027e"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/ag-ui-protocol__ag-ui__reg.json",
+   "bytes": 9610,
+   "sha256": "e4b3ebdd7e9febcdce6c7ed6e816e5d8a6c06b7d15221ff1ed681a88e24fced5"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/agentclientprotocol__agent-client-protocol.json",
+   "bytes": 39016,
+   "sha256": "368a4cb1dfc1287a86a06053279ea0349c16b9885e2f67b3f2c996a2379c9075"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/agentclientprotocol__registry__reg__complete.json",
+   "bytes": 27865,
+   "sha256": "c679765d1e5853188f068ec0a7eba19923991af52102835e5819933b70a8a3b4"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/anthropics__claude-agent-sdk-typescript.json",
+   "bytes": 14815,
+   "sha256": "49200c2bbf1e4f55c856e7128e141fc48b276c127c9c74b3e29d54d817f964ed"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/anthropics__claude-code.json",
+   "bytes": 139220,
+   "sha256": "02c4f8600cca6a798e6fb21b7a7c0a6a5bfd07f651867632ab8501a5635461d3"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/anthropics__sandbox-runtime.json",
+   "bytes": 7409,
+   "sha256": "2e772e06de7e0e872137904ba7b51bdca012db227af846ae8646a512d9514cbb"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/cline__cline__complete.json",
+   "bytes": 297498,
+   "sha256": "1850fb39bc258b1ddaa892e2a65399fe74e348470c3ab0a310452202ae9a9f2e"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/cloudflare__agents.json",
+   "bytes": 43817,
+   "sha256": "6fb970172d13c0c57c894dc6b6aad6b5a2e813072812bbc74c009d01a9b1f20d"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/daytona__clients__reg.json",
+   "bytes": 9464,
+   "sha256": "43b6981cc865b4945fd679c938148195826b13bf98743a4971e9f29a41d26459"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/e2b-dev__E2B__reg.json",
+   "bytes": 14921,
+   "sha256": "3188e22b33bad8ad3d6da042000be76d7042126593ed9af42fe07a8e765ded3b"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/huggingface__OpenEnv.json",
+   "bytes": 17315,
+   "sha256": "9234c4fabf9a8657ee113d5b4f12f9d95904369f1f00fa239d7253f1b6f06bba"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/inngest__inngest-js__reg.json",
+   "bytes": 504,
+   "sha256": "f8f29fb6e0978e269158fef64e85b0107fcf1e92f36777aeffdd7176ed05c8a0"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/langfuse__langfuse.json",
+   "bytes": 80739,
+   "sha256": "5ee0f61b97696bcbd6ea89e7e17e21586c134e6868757fffd01c02e439f14c61"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/mastra-ai__mastra.json",
+   "bytes": 457601,
+   "sha256": "2aa7368534b1fade6505fb0296100a81b7f6e3e6db13eab490e5d5bb644f7ea0"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/modelcontextprotocol__modelcontextprotocol.json",
+   "bytes": 832,
+   "sha256": "7724f65ebfbf2c662ee7d468383dac725e88c58588a3fa5b25ae91396153f353"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/modelcontextprotocol__modelcontextprotocol__reg.json",
+   "bytes": 14749,
+   "sha256": "34ff53d94d7c3a1ba78dab3f2fee519d9932959fcea09cb3c4f14613b340f66a"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/modelcontextprotocol__typescript-sdk.json",
+   "bytes": 19921,
+   "sha256": "46cb4538c20adc1fcd2ea26e61fad745fc0d73990b2b3a6cc4da52f8aba8aeb7"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/nodejs__node.json",
+   "bytes": 107222,
+   "sha256": "a190fc882905d2e1888a03c381845d6e1b95ec8289cb5f4fde9d10ea8c692c3c"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/omnigent-ai__omnigent.json",
+   "bytes": 19873,
+   "sha256": "831dfe7054deba27953e95e04220f11ed89e4927b4482a758f05f0ac9374a8b0"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/open-telemetry__semantic-conventions-genai.json",
+   "bytes": 8025,
+   "sha256": "dc7b124dfa896d4ce710d0d4e1adf36a416e5f17bba90dcf3b37f4128be5d11d"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/open-telemetry__semantic-conventions-genai__reg.json",
+   "bytes": 3297,
+   "sha256": "c6eec1c5c82700a3fbfdc720bdaff6ae025e75233c972795fd3e0afeac4cb2c8"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/open-telemetry__semantic-conventions.json",
+   "bytes": 36600,
+   "sha256": "2e5287e16c4e30036369bbb44ebc776c8ade674ce9b3e55b4359c67d0d283f1d"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/openai__codex__complete.json",
+   "bytes": 214294,
+   "sha256": "573f778e011d6624ce67bdd6205bc85439d382d7e7807f1f3898ab83cc91a995"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/oven-sh__bun.json",
+   "bytes": 2605,
+   "sha256": "ee4acaec0f8a48295276cfbd50a233f1df4e0430e126b9552cfc2a00e03921ee"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/restatedev__restate.json",
+   "bytes": 19149,
+   "sha256": "5e433ad6359c5292814335a16cfdda18608b1d44f61ba9c91ba904be8fd48a27"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/temporalio__temporal.json",
+   "bytes": 2814,
+   "sha256": "1f5347bc683414ec244ced5006ace59fc7eb4b692dd8cf9481b7e126176e891e"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/trycua__cua__reg__complete.json",
+   "bytes": 273284,
+   "sha256": "c7d00a1d2416fd0243eb82dcb5156754309772e6915d90b127a2eaa6aa3e39b1"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/vercel__ai__complete.json",
+   "bytes": 722656,
+   "sha256": "afa5a2e0c3d14289d950dd2fd726f067f109f3668d489948ff2f5ebdaec18abe"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/vercel__ai__reg__complete.json",
+   "bytes": 395500,
+   "sha256": "20e976eabc282f071a9a98ad06c7dca6b8f8f6d11446006f06a2cede9963d2e9"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/vercel__workflow.json",
+   "bytes": 55273,
+   "sha256": "f2774a54f8365837523791767460343a7a10e6e38b5a512e24c6c784fe6490e9"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/cl/zed-industries__zed__reg.json",
+   "bytes": 39820,
+   "sha256": "87cdee858bf7cd0742f58967b275e86d45d50ec3834ec73f78cb1b799f9f86e1"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/index.tsv",
+   "bytes": 10117,
+   "sha256": "5a8454ebd641cab62eddaebfa76de6fd6de773821cbee7cffb3fb77e6becb826"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/otel/compare.json",
+   "bytes": 1107568,
+   "sha256": "8f7cbba80e0a0b6ca7b6364aeb460ab602af6d624df26fb4bb27a2b9cd6f8389"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/captures/otel/report.json",
+   "bytes": 87403,
+   "sha256": "53f5c1ead46dc49bc0f25c8b90af1cd46bc36b3f2ac2eacf1967039b53401b6c"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/current-register-proposals.md",
+   "bytes": 3346542,
+   "sha256": "80c84a59eead3fd7227c835510d485ed1c71f3a1c25d985da5893ee68d427038"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/dag-check-o1.txt",
+   "bytes": 730,
+   "sha256": "8e8d5ac0d0a387a41df9ff9f4d352afed4379359a7a3ff3b61b817c85a225eaa"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/otel-mapping-diff.csv",
+   "bytes": 8509,
+   "sha256": "496eeef9aa27f56eaf40d14507bfe719cbae7f600f7fc590b9fa852ff24fd4d9"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/outline-trace-proposals.csv",
+   "bytes": 14362,
+   "sha256": "a9bdadbf0addfa0cae1b40cbd2c74a5058363a63dd3ecff9304f7d57f2352a52"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/requirement-map-proposals.md",
+   "bytes": 370275,
+   "sha256": "1b88c21eb920d0362955ba3cd8d963e09da8d1de02315c773d6b8ffcd52f2207"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/source-read-index.json",
+   "bytes": 14849,
+   "sha256": "e981f4a8491dfd3a58fa2ca0dbdb41503de6d0f3a4ed61645318192b94017c0c"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/standards-delta.csv",
+   "bytes": 113060,
+   "sha256": "e90281462e006392c8723c4d125dfb22816ead3e4de8f1093fcde755e9eeb01f"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/standards-delta.md",
+   "bytes": 10828,
+   "sha256": "d67b42eb154b27c330b309e9d0abc6e2f696aaeb9ee059a3d2280813dd1a87b7"
+  },
+  {
+   "path": "docs/planning/work/O1/facts.md",
+   "bytes": 7546,
+   "sha256": "1582fc7a8f1ffd9a00bbb3eb21aa50bbfbfea40e2cb72a43c7fa801492186c3e"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/anchors.mjs",
+   "bytes": 1143,
+   "sha256": "5f64fce7858b281364bd308ed91d355b7a73d49ad88813b16a9120558afd707e"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/appx-check.mjs",
+   "bytes": 6178,
+   "sha256": "db705246752d4eaa8e186ba921e57a809d4657031f4cf88ff47069c36107427f"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/aq-answers.json",
+   "bytes": 8595,
+   "sha256": "da83d5f2a09a20996b3974a8417acccf2573a2ed927046ffc3a4bada67af180e"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/aspects.mjs",
+   "bytes": 1776,
+   "sha256": "7d0a2aca9c3928fa6e01be724e125bbeae2e402a7bd55d1e7995434072807254"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/assemble.mjs",
+   "bytes": 8685,
+   "sha256": "123f2671b50413f6c62eb018a7761366061949a24e60c14b057343dcb34365ba"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/c0kinds.mjs",
+   "bytes": 2197,
+   "sha256": "204ea987e0e41b332979eb6b3eea115b30ba7e0dca2d9b0b6a7bb16d88366926"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/cap.sh",
+   "bytes": 822,
+   "sha256": "a3d4c37460b8956db1f3bef2edad4eb5b6d818917862ad3dc6a6fd3c0f0117aa"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/captures.mjs",
+   "bytes": 5850,
+   "sha256": "72bfa68ad85ef3c4c3ac5e8b635cf64ad933de5f0cd083b452d8756db7187f0f"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/changelogs-paged.mjs",
+   "bytes": 2508,
+   "sha256": "13f71b2c02b4574e1a800370804fc357f8c5b58c009ffa047ea065fae9f7c614"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/changelogs.mjs",
+   "bytes": 4123,
+   "sha256": "7d94a56ad920cc65f994140c559d2a798e34b8955d541a131b1fe466dc9b0ab4"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/cl-complete.mjs",
+   "bytes": 3007,
+   "sha256": "e38eb3dcda2f53795fbfcc9c16c75a8a210e9e8fb6803cfb4b5d6bef74a25959"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/cl-screen.mjs",
+   "bytes": 3051,
+   "sha256": "cfec7fee8554a351c71ae1dae8627fe8e583cf2a5b8d0f6d7a1c2d37c797fd0d"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/dag.mjs",
+   "bytes": 4917,
+   "sha256": "ef912bb175cb6141c9cb7bafa997d1b378abbe112cc9e4c9286d43a7ab3e4949"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/delta-dispositions.mjs",
+   "bytes": 5580,
+   "sha256": "321adeb302cb0310449f1c687a3cb52f2ad931267ff91818062bf2daf9c1bce9"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/delta-overrides.json",
+   "bytes": 10103,
+   "sha256": "3c2f360f818616374838d1fd2decd0c010281aa2a242ec305687d1bea173a2ca"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/dispositions.mjs",
+   "bytes": 9016,
+   "sha256": "947a055dc1fc03e5550650763b5b5067e33ae04cd4735d7a4120079be6622c3f"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/final.mjs",
+   "bytes": 2793,
+   "sha256": "def9b73e81528478100190488b602f50e005379ebb09b634eef27ae9936a50c9"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/glossary.mjs",
+   "bytes": 4810,
+   "sha256": "ca8b1cd05d93ec16535b4dd891802bc3a293a0fc85542f47dd9033a3fa82acbd"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/inventory.mjs",
+   "bytes": 5531,
+   "sha256": "b22e6b6f85bb2d3054ef1c904c4039147d3b994fb20eb618d292dd6cd1f3e8f2"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/o1-reqs.json",
+   "bytes": 1702,
+   "sha256": "af0e07b982be6df8ba665f7b762a01040729d64d3eb341f5e6ad343fa922c5c4"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/o1clauses.mjs",
+   "bytes": 1371,
+   "sha256": "688e90ea9220805db16df021790a003e11d89fbdcdff3fd2350d16d9433a067d"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/obligations-o1.json",
+   "bytes": 9430,
+   "sha256": "14262750d1621deb0ee174e3427628642490810053a361eecd1ca6b0b630d0b7"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/ol-map.json",
+   "bytes": 14907,
+   "sha256": "54a68c148077057ef687cf95ca14df224c0f178c9ce57022ff5c9d802f74adb3"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/olmap.mjs",
+   "bytes": 2268,
+   "sha256": "9bd598056b11c8c1110cc827576fe9a677137167aed6c6603b93f2dfec0f2540"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/otel-attr-diff.mjs",
+   "bytes": 6959,
+   "sha256": "502ce029f96b8ac702797911cb89590973ed342839264df1a1b0cdf2005bbab9"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/otel-diff.mjs",
+   "bytes": 3806,
+   "sha256": "ec5dccfa1ebd684e1a1cfd739d0dc017e6aba8476711c0a72eae6972f25a639e"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/own-rows.json",
+   "bytes": 15868,
+   "sha256": "51fa0b8a60b36bfb91e14774ab1e18ec4c8ad446dc835cc806d1555775e8c6e8"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/patch-ov1.mjs",
+   "bytes": 1128,
+   "sha256": "84f49c7601765a3ea423f983cbe66e15b18fce91c52beac50e9838315f844463"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/patch-ov2.mjs",
+   "bytes": 5565,
+   "sha256": "b0da9b202ce90eb7b832782548d822c33a21e6554b6b2bbf317a84ad015274c0"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/regpins.mjs",
+   "bytes": 2381,
+   "sha256": "74c2ceedab84533347f74dc9319ce87d92bb6781c3312b5521f27b01f1ab2c4f"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/req-overrides.json",
+   "bytes": 28465,
+   "sha256": "4f905ef3475b89a1b9b97f40d5d879f0d5547eb097621974290e3ed1c25dc646"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/restate-match.mjs",
+   "bytes": 2549,
+   "sha256": "f35d80e62aeace35d6438a653af1af5c728210c2ce6bf92079389fd64cb91ab1"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/risks.mjs",
+   "bytes": 3276,
+   "sha256": "eb73e55a416d167c14ac9e6002b398c61e01787005c1e68da4482079fefef772"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/routed-bespoke.json",
+   "bytes": 8535,
+   "sha256": "99883270ff0e3ffa46b2d52343b421f4604532c8c66f3ea9c84bd44782f82aec"
+  },
+  {
+   "path": "docs/planning/work/O1/gen/routed.mjs",
+   "bytes": 13943,
+   "sha256": "38d7e9d301ebe42281a7dd7a02adcfc726606e3f4a0b80a3c9b6d410b1cc029e"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-001-delta-standards.out",
+   "bytes": 8209,
+   "sha256": "d1391ac786306851e49cd22e4edcc3de6eeab2928d4aa00e7b3fd4780619d0d8"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-002-delta-register-pins.out",
+   "bytes": 9820,
+   "sha256": "87ee1e50b452d0fe7856a44a312132ebe7f28b0b88e080b3376b8b338f3d93b6"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-003-mcp-draft-compare.out",
+   "bytes": 30676,
+   "sha256": "f6cd1875e6c21df3b5d2edaf051631e936d391513a11f9b6c32e3d21adf6dc7d"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-004-mcp-draft-commits.out",
+   "bytes": 3860,
+   "sha256": "9f87cbd31ca282fc3ec7940cae7d41f2c53fad2b8a0479373fc39ad088f85ae6"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-005-mcp-commit-c9b51b3a.out",
+   "bytes": 10609,
+   "sha256": "b0370d18f959e806731a56422d9b24743058e291c459c3455277ee6f3d8e1f27"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-006-mcp-commit-38353251.out",
+   "bytes": 20596,
+   "sha256": "ab912e9fc858f02cc5148bb95831b0d0d2ba9a68fd25de7706f1d22be8569f47"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-010-acp-v2-migration.out",
+   "bytes": 798055,
+   "sha256": "16a3753618499413bcaa6d4fabf3628afa68f2e03a61b2eeb77e03a63e054941"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-011-zed-lsremote.out",
+   "bytes": 105,
+   "sha256": "478b4fb79ee604d7e8d441f3d12a2d2457d1fe62c3678a8248c79e75059b676d"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-012-zed-acp-rs-v1.27.0.out",
+   "bytes": 53184,
+   "sha256": "ef6be6f09e1c3316ac3810fa7eed6a51fbf9a77b71230f56c1f0452de1a6a067"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-013-zed-flags-v1.27.0.out",
+   "bytes": 3238,
+   "sha256": "ef5e2a59d2dee9a0abc0a64e7870d1db51b9f0a318b998f605eabc425e82a17c"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-014-workflow-lsremote.out",
+   "bytes": 112,
+   "sha256": "daf4d0c399fc0da32046fdae63342650454afa83ec784576b8eae72d2e879f8a"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-015-workflow-interfaces.out",
+   "bytes": 49808,
+   "sha256": "3227ace36c06fa2ddb05df4f00b1e105054ee8cb50b16d5776bd87778dbeec97"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-016-workflow-agents-md.out",
+   "bytes": 43608,
+   "sha256": "8c987c56f7ae23252b17f6df6f07177354a307d7907b36e8e619ea57959f85ee"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-017-mastra-tag.out",
+   "bytes": 371,
+   "sha256": "b3f63e142571fdf2b21c33c19caf5ddeec455b768f652d6035cbc4773223aae1"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-018-mastra-run-recovery.out",
+   "bytes": 18014,
+   "sha256": "f57e4a749ed131d4f1ba5d8a8fc991c5546d4322c8099ec7f6c8e040c3295aec"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-019-daytona-repo.out",
+   "bytes": 229,
+   "sha256": "dd130202298977a587e9caad9211628a4083d905ecd00ff140a81d5de1dbf51a"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-020-bun-blog-1.4.4.out",
+   "bytes": 790255,
+   "sha256": "113c351504c7e981fafb586e619e435bc39ee5677e9fbef9d7eda9a4ae3c0d52"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-021-vercel-ai-releases-p1-10.out",
+   "bytes": 388526,
+   "sha256": "7a42415b7a9a9a860068981cc0fe134659d9863e00482d124aadd08915f199b9"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-022-codex-releases.out",
+   "bytes": 156,
+   "sha256": "5d1f4fa2557b016e381aa434b99808abbe5f9c129facffaa5f417eff8a0c16ad"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-023-vercel-ai-releases-p11-30.out",
+   "bytes": 293791,
+   "sha256": "1d47d24b10b3cf2dd88227d6d75106d0b7fe79023d4853d39d2d53fb49cdc3bb"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-024-codex-releases-p20.out",
+   "bytes": 74118,
+   "sha256": "d5fd54995febc99db8f77a19451972fc614d08acc6a0728c6c1f7ae874229c19"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-npm-_ag-ui_core.out",
+   "bytes": 3834,
+   "sha256": "5642a2b102e23abc2be3d73a166b92c038261946e0010f145ca106ea5f9297b2"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-npm-_agentclientprotocol_sdk.out",
+   "bytes": 2654,
+   "sha256": "27ddfa83fbe7af07f5a1ab67a2995c5c2cf3d48e9759b1765e685b724edd8345"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-npm-_modelcontextprotocol_core.out",
+   "bytes": 691,
+   "sha256": "d7ef25d9d3508ab7b1bd132751b78522f88f5511e4712c1809cbb1671094f8be"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-npm-_modelcontextprotocol_sdk.out",
+   "bytes": 3429,
+   "sha256": "b229e2c6055121467aad6aca4bd9315cb1d9710e850dc74c7ffdd1e638f22e8b"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-npm-_opentelemetry_semantic-conventions.out",
+   "bytes": 5563,
+   "sha256": "ec0f96e5e9afedfe57893adbd3397f49a0b2d94636bc53b48b9be2bed968c8c2"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-otel-547934afa90a-model_gen-ai_events.yaml.out",
+   "bytes": 2816,
+   "sha256": "09095a702c18da3c883a5d2f053135c9ea253beac1f73079a253fe36e62f08d2"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-otel-547934afa90a-model_gen-ai_registry.yaml.out",
+   "bytes": 47034,
+   "sha256": "63b40577e4b5805eec0e1a21659e5e4bcad903acc77de55c9f1e5a75488a4937"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-otel-547934afa90a-model_gen-ai_spans.yaml.out",
+   "bytes": 45849,
+   "sha256": "900b1e4a95f8babd2497fd7c1adfdef1d9597401b58a74c76c504007f8a3f882"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-otel-547934afa90a-model_manifest.yaml.out",
+   "bytes": 621,
+   "sha256": "53f3589761cd853c6d234761cd07290ee6bc58b4b9758bc4b7b7039c3343e7b6"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-otel-547934afa90a-model_mcp_spans.yaml.out",
+   "bytes": 6670,
+   "sha256": "0d9c33b286d5780346e8b678202b4cd8de7c0afbb3ac7bb10c9ff637e5aad5da"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-otel-e6658f14c9d9-model_gen-ai_events.yaml.out",
+   "bytes": 11139,
+   "sha256": "e52b9645801a52cfea0a54acc81a49823021053ebaabf4dcbc356c27fd56b0c9"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-otel-e6658f14c9d9-model_gen-ai_registry.yaml.out",
+   "bytes": 54163,
+   "sha256": "cb3cacbfecef6e2ed43e8a8741a3ec16d055151a5974add7438ceb852475e469"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-otel-e6658f14c9d9-model_gen-ai_spans.yaml.out",
+   "bytes": 63249,
+   "sha256": "545a007f192fa9023f40a1f95fd2aeefcef4bf3a13bc7739e682c32373d08215"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-otel-e6658f14c9d9-model_manifest.yaml.out",
+   "bytes": 621,
+   "sha256": "b65c6aac79bf39e270e49d9519d9cb4f26ca996520af2564833e5c23e8e2b2f3"
+  },
+  {
+   "path": "docs/planning/work/O1/net/NR-otel-e6658f14c9d9-model_mcp_spans.yaml.out",
+   "bytes": 6676,
+   "sha256": "31ba2ce24141314213afe47b12f3247a3e6bf5b72ad7a0276d8a7b67966fddc6"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl-index-complete.tsv",
+   "bytes": 1242,
+   "sha256": "c180a3042c0e6eed6099ab2233c25335b355e957709e793043d30759a4b12890"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl-index-paged.tsv",
+   "bytes": 1079,
+   "sha256": "2529b3ad8c86756c9c18909d593f2e1dcfcea228819727f3194742c0753e624f"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl-index.tsv",
+   "bytes": 31136,
+   "sha256": "9a0d6c6f56f5e8244116603f1d5234069975e61f23ddd28f054b47f5ea91fe7a"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/BerriAI__litellm__reg.json",
+   "bytes": 325435,
+   "sha256": "e46dc70d84e6568d683248417a3186efb40805e81d312725bb149830f657ba0c"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/FailproofAI__failproofai.json",
+   "bytes": 19427,
+   "sha256": "753fdded9035bcf3e8f16dbad6f76af9558dfc7a06e632b884765e8d7ed0bf01"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/FlowiseAI__Flowise__reg.json",
+   "bytes": 361,
+   "sha256": "49b56df8d1f6cbc62ac9c8910fe6223c27dcd7e0e90b346883bf3fce58a53aa3"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/HKUDS__OpenHarness__reg.json",
+   "bytes": 331,
+   "sha256": "98a99f274dd0522261e0b97bb0ea511823c524071357026bdc92599edbaec88f"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/Kilo-Org__kilocode.json",
+   "bytes": 33624,
+   "sha256": "efa88d51df35ef08bf81631e2cae2228f051bf719d9c86160bf7b7204ffe0d1d"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/LavaMoat__LavaMoat__reg.json",
+   "bytes": 2915,
+   "sha256": "f710db5237707bbfdf10b97f31b260c2cbbb9b67b5964e818b8ecae015ea24e6"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/MoonshotAI__kimi-cli__reg.json",
+   "bytes": 686,
+   "sha256": "acf6145ffc669f32a206ab1ee22b7490a59768ff9287fad69774afcf0ea6911c"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/NousResearch__hermes-agent.json",
+   "bytes": 96649,
+   "sha256": "bc854cf2592766b72ca29c53818c0cee5eb5621b19ba6a0175792a7427c67aaf"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/OpenHands__OpenHands.json",
+   "bytes": 168851,
+   "sha256": "9c28f524853db1fe649f286512adaa0b5c38574927e27d256c959dffb2c28082"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/OpenHands__automation__reg.json",
+   "bytes": 13504,
+   "sha256": "d343b72b0b105b1cc6429cd016f11be26838d75180195ac51ec5bc7ecf25f2ba"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/OpenHands__extensions__reg.json",
+   "bytes": 10253,
+   "sha256": "48b541e816a0b435367836f34a5f4fd07d9d9dfeb63507ffe5f6848b9ceadbac"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/OpenHands__software-agent-sdk.json",
+   "bytes": 126984,
+   "sha256": "2e41023bfad9cc4941a43f6aac813219c5d553e8f547bd6064a01f9d7a8a400d"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/OpenHands__software-agent-sdk__reg.json",
+   "bytes": 42128,
+   "sha256": "94e9544573f2f8040719afd23ee5088b6514e88da398ed7dd92477ffa50e572c"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/OpenHands__typescript-client__reg.json",
+   "bytes": 368,
+   "sha256": "89ee66ecbd33e2505c9a6507161521e669e4e77fd71a7b8ae486dc109baadf08"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/Portkey-AI__gateway__reg.json",
+   "bytes": 334,
+   "sha256": "d2ac6f56547d7e49dad9908f50f44011e7996c3ab81ea7dca3842e898a920b01"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/PrimeIntellect-ai__prime-agent__reg.json",
+   "bytes": 469,
+   "sha256": "a202c064b9239024af5eb7df2c4ed54cc9f167885c99261bc889e8644fc55f61"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/PrimeIntellect-ai__verifiers.json",
+   "bytes": 22028,
+   "sha256": "105911816b255652aac732a44d28d59afeacd5f728e2f912a6fc45b4ca3e4039"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/QwenLM__qwen-code.json",
+   "bytes": 925247,
+   "sha256": "57028f8e6fd2a51e7fa27e5211d9b7710d31bb01cf734161f61f5ac1458f08da"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/SWE-agent__mini-swe-agent__reg.json",
+   "bytes": 345,
+   "sha256": "57e0fb44f253ce234e92066514f6ba544a8447205eb891e90e5f830e9de2eef1"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/SteveVitali__HarnessHarness__reg.json",
+   "bytes": 36629,
+   "sha256": "ba406de2bd0eaeed210ccaf28115468ecbfe82901c7702574a9ed6a3c1c53bd1"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/UKGovernmentBEIS__inspect_ai.json",
+   "bytes": 40955,
+   "sha256": "cf0feab3daabdbefb5c0fe70258e652e02c106e9685b53c742dc7c8c188aecb3"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/VoltAgent__voltagent.json",
+   "bytes": 2149,
+   "sha256": "d7997425c05ba570dfde84165c92b0f8f034a8b01cebce1695fb6db118266573"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/a2aproject__A2A.json",
+   "bytes": 1105,
+   "sha256": "bb4b01d7fd402250ef34caac19bb252337fe55d2ac8f15b2e4772c441aa3cd07"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/a2aproject__a2a-js__reg.json",
+   "bytes": 1284,
+   "sha256": "53559cff32f0a4d8b9952d094a273676c424cca90334cccff99e0f2cd7a32332"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/a2ui-project__a2ui.json",
+   "bytes": 39327,
+   "sha256": "f4e03a3bae7b0850c94e58ecce1d952e544d5e570a85508dbddfd46c72352f74"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/a2ui-project__a2ui__reg.json",
+   "bytes": 39330,
+   "sha256": "780d8ba414938576301e0a1ef4083fc79911698a1cee4d7417f77cd15cd6b9a6"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/aaif-goose__goose.json",
+   "bytes": 111904,
+   "sha256": "13247ca86c2c17a4eda8a81d7766920314b54e7f8112c7b4240764182265f480"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/aaif-goose__goose__reg.json",
+   "bytes": 11278,
+   "sha256": "c234c598712d9efbc8689352925da98e4250345da44f15a27846ede253c2b16a"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/aaif__foundation__reg.json",
+   "bytes": 326,
+   "sha256": "365cbd5e3460ec204888dee10e2ef98b17a18b19c82ed4cb9951f59e3313069e"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/aaif__technical-committee__reg.json",
+   "bytes": 476,
+   "sha256": "aa0c4a54f00f0de0708869636de73a415ac4a132e160cc769825fd9e5b177156"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/ag-ui-protocol__ag-ui.json",
+   "bytes": 21878,
+   "sha256": "5f28386b393588c1d2227da058b7e57f28b1c2485aad8d42674f423edbff027e"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/ag-ui-protocol__ag-ui__reg.json",
+   "bytes": 9610,
+   "sha256": "e4b3ebdd7e9febcdce6c7ed6e816e5d8a6c06b7d15221ff1ed681a88e24fced5"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/ag2ai__ag2__reg.json",
+   "bytes": 25047,
+   "sha256": "ce2376af000e0d9c50a12b8ee7ed1ff4f8bff2ff50b6fade4411dcf236d6d1f6"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/agentclientprotocol__agent-client-protocol.json",
+   "bytes": 39016,
+   "sha256": "368a4cb1dfc1287a86a06053279ea0349c16b9885e2f67b3f2c996a2379c9075"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/agentclientprotocol__registry__reg.json",
+   "bytes": 16050,
+   "sha256": "e2f5dc43c55b556cb68cd0f2ad4c9ed3a1014880a07e24e28d9f5500794c4ed4"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/agentclientprotocol__registry__reg__complete.json",
+   "bytes": 27865,
+   "sha256": "c679765d1e5853188f068ec0a7eba19923991af52102835e5819933b70a8a3b4"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/agentclientprotocol__registry__reg__paged.json",
+   "bytes": 27886,
+   "sha256": "08c9948929db4e9d5e998d30e7f619591c8fc8ccf0def996c80161931293be6f"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/agentgateway__agentgateway__reg.json",
+   "bytes": 57291,
+   "sha256": "9b1ff02c0f7f72433972876870920b46c4cace05ec6ff413209c00f30f9b0147"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/agentskills__agentskills.json",
+   "bytes": 600,
+   "sha256": "711d82ca727bf15658651cb82c0c90abdcfe0e8d9bc58d5cf6cf8c87b49334ab"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/agiresearch__AIOS__reg.json",
+   "bytes": 337,
+   "sha256": "2f4193ca53ec226adb798c2631bbc052fbf15b8eb18e45db77b200e93b322e0b"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/agno-agi__agno__reg.json",
+   "bytes": 26155,
+   "sha256": "8b5ca7522410a36b5addc7c1cde2f629ae611fca2efcfb22adb7f55593817267"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/anomalyco__opencode.json",
+   "bytes": 117132,
+   "sha256": "116f1edf8f8b920a2ba6585b8a5712b11b5efc67ff8f3884ae44e25d9f718dd5"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/anomalyco__opencode__reg.json",
+   "bytes": 30318,
+   "sha256": "93e8c2b781d011c78a2cb3aa1ee1957ac257df07e768ef7d66fb95010bbd20a0"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/anomalyco__opentui__reg.json",
+   "bytes": 73620,
+   "sha256": "8602cc96010c8efbf134ed1943d7092aaed26a9dcb16b6107204d408bdd2ee93"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/anomalyco__opentunnel__reg.json",
+   "bytes": 1930,
+   "sha256": "4a7994204ced74ce470b14d62c3f632dc913fc3e52adbf11e07cb1c8cf6e7280"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/anthropics__claude-agent-sdk-typescript.json",
+   "bytes": 14815,
+   "sha256": "49200c2bbf1e4f55c856e7128e141fc48b276c127c9c74b3e29d54d817f964ed"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/anthropics__claude-code.json",
+   "bytes": 139220,
+   "sha256": "02c4f8600cca6a798e6fb21b7a7c0a6a5bfd07f651867632ab8501a5635461d3"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/anthropics__sandbox-runtime.json",
+   "bytes": 7409,
+   "sha256": "2e772e06de7e0e872137904ba7b51bdca012db227af846ae8646a512d9514cbb"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/anthropics__sandbox-runtime__reg.json",
+   "bytes": 1539,
+   "sha256": "6d8082f35e61ba08582adb6f4af259578c491be0b47b41779a9ea41f589f0b63"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/botpress__adk.json",
+   "bytes": 37401,
+   "sha256": "6efaba3dcef789cd80eb81954678aed02ae78bc8815badf4d73ac87af22624cc"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/botpress__botpress.json",
+   "bytes": 4013,
+   "sha256": "e2cff59ed23b71e52bd8a4f87f8f32a7b8779b182cede75389a44fd5b3ff429c"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/braintrustdata__autoevals.json",
+   "bytes": 1942,
+   "sha256": "278d390418033425f1c64591cc9bf2ae7783ea11600029ec1a97df997d19cdc9"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/browserbase__stagehand__reg.json",
+   "bytes": 1492,
+   "sha256": "33d10b55baa1e67982307128420b0201a4aa7569a956d4cfebdd4c39ca0b90d0"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/bytedance__trae-agent__reg.json",
+   "bytes": 335,
+   "sha256": "1c817b20b6a6b459881091acf9cf9c81afbcc83723751922e4a62821ab00301d"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/can1357__oh-my-pi.json",
+   "bytes": 468101,
+   "sha256": "18d1c5c905dad3872639b159940637a8534b317f2706a7ffa768356a051684a6"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/cedar-policy__cedar__reg.json",
+   "bytes": 15996,
+   "sha256": "226fbb7e565ac00ed569a921e95c54aa4b51b15ba4225718971092b38e2743f8"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/charmbracelet__crush__reg.json",
+   "bytes": 34096,
+   "sha256": "3b9230ba4120578e8583d9c7a04d6ff868bf62d483d0baa63644cd011c32479d"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/cisco-ai-defense__defenseclaw__reg.json",
+   "bytes": 63798,
+   "sha256": "63601018b666655a072e1371e80c7c5430573112e45bdc1b44e98ad4a5776697"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/cline__cline.json",
+   "bytes": 256393,
+   "sha256": "16a8eee78aa3fd75a49fdb1ad9d90f5acffb247ba09c5917c9cf3eca3edbccd1"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/cline__cline__complete.json",
+   "bytes": 297498,
+   "sha256": "1850fb39bc258b1ddaa892e2a65399fe74e348470c3ab0a310452202ae9a9f2e"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/cline__cline__paged.json",
+   "bytes": 297519,
+   "sha256": "a27a64b4298a89d73032662c91bf825fa4c1d248c513c92d8aabf623b99b7323"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/cline__cline__reg.json",
+   "bytes": 3072,
+   "sha256": "386483bfe3963fb720356a21920119b18205f49dcb67a98c37823a7a681f0bb3"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/cloudflare__agents.json",
+   "bytes": 43817,
+   "sha256": "6fb970172d13c0c57c894dc6b6aad6b5a2e813072812bbc74c009d01a9b1f20d"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/cloudflare__computer__reg.json",
+   "bytes": 10698,
+   "sha256": "3081d7ccf1de6a69c9a31f341e340abbf9aba2879357c5ab911afb696e34ad21"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/cloudflare__sandbox-sdk__reg.json",
+   "bytes": 764,
+   "sha256": "46492473850bf931729d7447e9336e5c6612ebc3d901f5f022476d3b70f30a57"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/cordiverse__cordis.json",
+   "bytes": 5034,
+   "sha256": "fa26b460e5e063669c2ea367133f0460df7dbc574af037bd1a44585e6725b13a"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/cordiverse__cordis__reg.json",
+   "bytes": 5040,
+   "sha256": "8bc2a67d62a06b4ae9b9c6abeede49dd3ba0dd0e22e500c123985d9399938a2d"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/cordiverse__paper__reg.json",
+   "bytes": 328,
+   "sha256": "12e16a6495a0d023f60a91c7e9b17390a0cb1c5a04c96a71217eae3d285db25d"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/crewAIInc__crewAI.json",
+   "bytes": 11544,
+   "sha256": "53b2c5c413ea95103a5a72a06c5784510e6146ca8430dca42c2af1a345983ec0"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/daytona__clients__reg.json",
+   "bytes": 9464,
+   "sha256": "43b6981cc865b4945fd679c938148195826b13bf98743a4971e9f29a41d26459"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/daytonaio__daytona__reg.json",
+   "bytes": 349,
+   "sha256": "01951ef85d22c5201639685a370262c423712e70e5b607b34dab367ddc090bb3"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/dbos-inc__dbos-transact-ts.json",
+   "bytes": 2122,
+   "sha256": "8af5afe4cd4253f4d7c693536747fdac9c19d4e9c4a4bc6dab7f8ccc1880368b"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/deepseek-ai__deepseek-harness.json",
+   "bytes": 84788,
+   "sha256": "344247c90a98cf5c6d779b42af6c2f94c43e22bfa0793cd601ef3bf560e8105d"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/deepset-ai__haystack.json",
+   "bytes": 40959,
+   "sha256": "ed6bf2c04902e11a10e1291ad17b68bd11ef8e7bd8a254fd784497b709d27604"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/denoland__deno.json",
+   "bytes": 1479,
+   "sha256": "e4221fd6f0e55d42b84b859b7f76f93eb5fdcd8c67034306896fc3f2f53f18ee"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/denoland__deno__reg.json",
+   "bytes": 4419,
+   "sha256": "ee2a89e8143cfab24defd41dbe9ed121af47945d778f435aa7d6fcd34e787a80"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/docker__sbx-releases__reg.json",
+   "bytes": 58765,
+   "sha256": "eabe900153a45b7efc97e3bdaec2897f685e6cb05e95f3ad1ddd7fc9f579b9f5"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/e2b-dev__E2B__reg.json",
+   "bytes": 14921,
+   "sha256": "3188e22b33bad8ad3d6da042000be76d7042126593ed9af42fe07a8e765ded3b"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/e2b-dev__runtime__reg.json",
+   "bytes": 33156,
+   "sha256": "efb0a549a79296598a6fdf0203b220563ff34ef0efed7ebc89727214154e06a1"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/earendil-works__gondolin.json",
+   "bytes": 1910,
+   "sha256": "571ee107bcde5ad59ca335c3d80e72f8ac155fb015d4b4e57eaf722e4204f074"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/earendil-works__pi-chat__reg.json",
+   "bytes": 346,
+   "sha256": "5371c5aef81490a856fa44955f1997b82508cc2e9fb0a281b804d643ae1071b9"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/earendil-works__pi.json",
+   "bytes": 235529,
+   "sha256": "a02c74d75d4b99d23d319e4e317adc173d8dd4afa5c5c6ea8bb5aa3f3c4b4b01"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/earendil-works__pi__reg.json",
+   "bytes": 61674,
+   "sha256": "bbd23d23a84f361998730938d53c4e677968a57b65ac36b11d48c6dcfe0e1219"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/endojs__endo__reg.json",
+   "bytes": 513,
+   "sha256": "24dcc7ab4b35ccb64c42e5b6953b2bfe0a95fabe802c89f1f2aab4cd40fae994"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/github__github-mcp-server__reg.json",
+   "bytes": 2351,
+   "sha256": "da0b96f0083c0e148da71c22b6a643f546ee6642d7dd37db54b9d983e52986dc"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/google-antigravity__antigravity-cli__reg.json",
+   "bytes": 43754,
+   "sha256": "bb214bd3b0b80ed75a359449e25f2f0b686284b9d32de6dfa96abeda6bf46b30"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/google-gemini__gemini-cli.json",
+   "bytes": 41181,
+   "sha256": "25ff28952bf8feed2dcfdb354d825a0c0472bc548ff89714ca3c3d67850d2392"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/google-gemini__gemini-cli__reg.json",
+   "bytes": 49675,
+   "sha256": "a231091352bb4e6c93b3868d97be95d9005de24f662d028aef7d8e20da0f7108"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/google-research__camel-prompt-injection__reg.json",
+   "bytes": 506,
+   "sha256": "322e8ed196671461960f28fa6dc8f22873880be2bbdb39224f78091979389fe4"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/google__adk-js.json",
+   "bytes": 24052,
+   "sha256": "3c97b3e16225b9f34eb95419a3c0dd7b620ab19cf3eeab790d53493d7ddf7d07"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/google__adk-python.json",
+   "bytes": 84490,
+   "sha256": "aefd6edc44fa1b357c2fb305f48bb92413d979b65c0af524b868733bbca3c0fb"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/google__adk-recipes__reg.json",
+   "bytes": 5076,
+   "sha256": "3222522abda59748a9634534bd6b98673f5c6ab56fca1a2955930047eebe1bd8"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/harbor-framework__harbor.json",
+   "bytes": 15928,
+   "sha256": "7e821dacd585798ec231b084abda9a9c2c0ef50756c90a7fc8f72e6ac8064b2c"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/harbor-framework__harbor__reg.json",
+   "bytes": 15946,
+   "sha256": "a3ff32c3c027b1b5b088be1a7409ddf273648607655c778b26e43cf5cd4ce5cd"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/harbor-framework__terminal-bench-2__reg.json",
+   "bytes": 1282,
+   "sha256": "a56962a6cf24bd670f5112accdb33bcaf2ec81cc57c97e4a31a96e236fd8915b"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/helixml__helix.json",
+   "bytes": 15219,
+   "sha256": "39116266e29e415a11087f8648500d4c64333dc62f75f0421ff75e3384c42634"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/huggingface__OpenEnv.json",
+   "bytes": 17315,
+   "sha256": "9234c4fabf9a8657ee113d5b4f12f9d95904369f1f00fa239d7253f1b6f06bba"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/huggingface__OpenEnv__reg.json",
+   "bytes": 17336,
+   "sha256": "67b06259654519418b84b9ea94588c2686863614b142ee93549ac5bfd34b20d0"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/huggingface__smolagents__reg.json",
+   "bytes": 349,
+   "sha256": "e44083b95e9b49e1b215e19f301193ecfda095eee9f95f8fb7138e9cc256ae5e"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/inkeep__agents.json",
+   "bytes": 1563,
+   "sha256": "987d29ee89b0e616b152592ef719bcaef11bbdbd82ebf205003a1a8015e0d28a"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/inngest__inngest-js__reg.json",
+   "bytes": 504,
+   "sha256": "f8f29fb6e0978e269158fef64e85b0107fcf1e92f36777aeffdd7176ed05c8a0"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/inngest__inngest__reg.json",
+   "bytes": 17702,
+   "sha256": "7452405a2dbadcdd5dfe3381c7f6895057994a0bc4c9d7395b94100b59377961"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/jennyzzt__dgm__reg.json",
+   "bytes": 326,
+   "sha256": "9d3f9724ffd3caa719793cf6935fbed4e60bf9f79bad2468a72a00c56b6380e4"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/koishijs__koishi__reg.json",
+   "bytes": 328,
+   "sha256": "c98cc7d7ccc080d7793085f0abb9e2cd02ea2eecbce9ff96472c0d96f7d587e5"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/langchain-ai__agent-inbox__reg.json",
+   "bytes": 358,
+   "sha256": "2872c136681cb235b6b46961f35b94c771e22f1dd313084c78c3c1109d858038"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/langchain-ai__deepagents.json",
+   "bytes": 125553,
+   "sha256": "f9292369c01d5fc11be6dc6176d6ded23122fd5b8cc51484f27ae23091a8d8e8"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/langchain-ai__deepagentsjs.json",
+   "bytes": 8360,
+   "sha256": "00dd93cd38e5f7770af31534b8ed97383d963770d11c27a6df06a100c806daf5"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/langchain-ai__langgraph.json",
+   "bytes": 9406,
+   "sha256": "c1a1fe4de00516c9b34118b97324f722b8e8d74611b6254807bb4739ed2918fa"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/langchain-ai__langgraphjs.json",
+   "bytes": 99804,
+   "sha256": "a2acdd54a7e8b9bb9eb53420e8f8b15e7ca968df2bb8586a2e72d1f9b0f66beb"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/langchain-ai__langsmith-javascript__reg.json",
+   "bytes": 5313,
+   "sha256": "ffc3215433346253f7849c29e6584070ccaf99b01db03052a3429fbddcfc0f1f"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/langchain-ai__langsmith-sdk__reg.json",
+   "bytes": 365,
+   "sha256": "f924224b457ab0d1263ef7c5bb614d8e752a65ad0eae3ca52e24c6034c15ff05"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/langflow-ai__langflow__reg.json",
+   "bytes": 46805,
+   "sha256": "4ded81fdf85029083cb8b712abae626f9a21b4c6cf089222390cac8172471ef8"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/langfuse__langfuse.json",
+   "bytes": 80739,
+   "sha256": "5ee0f61b97696bcbd6ea89e7e17e21586c134e6868757fffd01c02e439f14c61"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/langgenius__dify.json",
+   "bytes": 66504,
+   "sha256": "bcdb528a5ca4f0e00c8391372d8dd0dd6f3ae614094fd6ef59e787411fbd3c1c"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/letta-ai__letta-code.json",
+   "bytes": 43721,
+   "sha256": "d4a9d125665330ed0342dbdae69de5f6e2e317a1dc5704afff84914d78038b11"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/letta-ai__letta-code__reg.json",
+   "bytes": 15506,
+   "sha256": "04d8e19124ddf3a6ebad974c10e187395f81e1300dda9c8c9da63f2075211ae1"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/letta-ai__letta__reg.json",
+   "bytes": 332,
+   "sha256": "4353b9137c8efdafa67a746eaaa93d190abf16a9a3b6005e56207e910492eb3a"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/mastra-ai__mastra.json",
+   "bytes": 457601,
+   "sha256": "2aa7368534b1fade6505fb0296100a81b7f6e3e6db13eab490e5d5bb644f7ea0"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/mastra-ai__mastra__reg.json",
+   "bytes": 209321,
+   "sha256": "0c75d3fb0b17c065e6b1fd708916ca64d727f1e97ffe18d8a25f487076b73de7"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/maximhq__bifrost__reg.json",
+   "bytes": 194487,
+   "sha256": "abb798fe96af628b7a1be64affab4513a6d6ab9e9ad2848ea2354979f0a7cedd"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/microsoft__agent-framework.json",
+   "bytes": 74672,
+   "sha256": "acb35753cd0e1a6686a6abac392dcd354cdf32f53243ac02c2d964b2dbd01e9c"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/microsoft__agent-lightning__reg.json",
+   "bytes": 2548,
+   "sha256": "adb772008aaff9d97e813e14f23f3c71fb449c1f0c71978f18cd72368b75638f"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/microsoft__autogen__reg.json",
+   "bytes": 486,
+   "sha256": "562b34234fefc970968af4fa5ba84a8a01eb3405b701c5ffe66990e48ddd550d"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/mistralai__mistral-vibe.json",
+   "bytes": 56890,
+   "sha256": "a6bf9b431efeb1b6f680f1f8f2cd35bd8ddcafa7dbe679e428eb5148f827128b"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/mksglu__context-mode.json",
+   "bytes": 67310,
+   "sha256": "42fd7395978527e7d408e2143f4c6019539b1ccea98ef216635f9db90e866e56"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/modal-labs__modal-client__reg.json",
+   "bytes": 11555,
+   "sha256": "0072e1d655806bdfa48c0a5cb39a892d9b64806b06c3d00bbcf49f80bb279930"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/modelcontextprotocol__ext-tasks__reg.json",
+   "bytes": 1738,
+   "sha256": "de8adf25e636785e6a66372084cdaf7e44dcd4c50fb5e61e87afd89c5dbc25a4"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/modelcontextprotocol__modelcontextprotocol.json",
+   "bytes": 832,
+   "sha256": "7724f65ebfbf2c662ee7d468383dac725e88c58588a3fa5b25ae91396153f353"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/modelcontextprotocol__modelcontextprotocol__reg.json",
+   "bytes": 14749,
+   "sha256": "34ff53d94d7c3a1ba78dab3f2fee519d9932959fcea09cb3c4f14613b340f66a"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/modelcontextprotocol__registry__reg.json",
+   "bytes": 7361,
+   "sha256": "2ec4a304ebc5593cb76607535cfc44f39051084e76c674e991a7c77e7df6f40a"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/modelcontextprotocol__rust-sdk__reg.json",
+   "bytes": 5443,
+   "sha256": "36ddaebab2c9631f33bf52b72a883afbb98489faa73e43c4d784f062d175162a"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/modelcontextprotocol__servers__reg.json",
+   "bytes": 40571,
+   "sha256": "2cfed6abaa211060121bc68afbf2f8fd17568889c656839fa0b94c6b594002b8"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/modelcontextprotocol__typescript-sdk.json",
+   "bytes": 19921,
+   "sha256": "46cb4538c20adc1fcd2ea26e61fad745fc0d73990b2b3a6cc4da52f8aba8aeb7"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/modelcontextprotocol__typescript-sdk__reg.json",
+   "bytes": 19942,
+   "sha256": "74f06b1a224f748cc4fe36678e65d4af25428425e59c3ca0915ef014c88b638f"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/multica-ai__multica__reg.json",
+   "bytes": 57842,
+   "sha256": "4fee8008163bd4a6e9a188f9fbbeae47f1d79cc82faacd7a40ebce47f6faf5e2"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/n8n-io__n8n__reg.json",
+   "bytes": 259044,
+   "sha256": "640da6a23c3745f7007459b094b68d04b150ed9f1a0e04f9e931a14a3c8a6d3f"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/nodejs__node.json",
+   "bytes": 107222,
+   "sha256": "a190fc882905d2e1888a03c381845d6e1b95ec8289cb5f4fde9d10ea8c692c3c"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/nodejs__node__reg.json",
+   "bytes": 199541,
+   "sha256": "6bb0483a5e6ba7dfb82c94b05452c91dd60fa749b667323362a0d4df5ed916c0"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/omnigent-ai__omnigent.json",
+   "bytes": 19873,
+   "sha256": "831dfe7054deba27953e95e04220f11ed89e4927b4482a758f05f0ac9374a8b0"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/omnigent-ai__omnigent__reg.json",
+   "bytes": 19554,
+   "sha256": "b994e578f0287c69a777401e0a4fb8e49fb1b5aeac823acaddec506edd1e0bb9"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/onecli__onecli.json",
+   "bytes": 3436,
+   "sha256": "e91b0d6f50dd2429a7e9a9ea0083bfb208fa2dd2f5ed34b5fe4c1c0ad57a1c44"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/onyx-dot-app__onyx.json",
+   "bytes": 119545,
+   "sha256": "c51ab0658750ac663813cb4816143733af4fe8804e6939f0d76c35fa6b9770a7"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/open-telemetry__semantic-conventions-genai.json",
+   "bytes": 8025,
+   "sha256": "dc7b124dfa896d4ce710d0d4e1adf36a416e5f17bba90dcf3b37f4128be5d11d"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/open-telemetry__semantic-conventions-genai__reg.json",
+   "bytes": 3297,
+   "sha256": "c6eec1c5c82700a3fbfdc720bdaff6ae025e75233c972795fd3e0afeac4cb2c8"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/open-telemetry__semantic-conventions.json",
+   "bytes": 36600,
+   "sha256": "2e5287e16c4e30036369bbb44ebc776c8ade674ce9b3e55b4359c67d0d283f1d"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/openai__codex.json",
+   "bytes": 36860,
+   "sha256": "83270ed17268a10141167ccbbfd1d390de0675d5e918d732ece50bb384c4e239"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/openai__codex__complete.json",
+   "bytes": 214294,
+   "sha256": "573f778e011d6624ce67bdd6205bc85439d382d7e7807f1f3898ab83cc91a995"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/openai__codex__paged.json",
+   "bytes": 139033,
+   "sha256": "2e6c92d0d3debfff275bfbbf7696d496ab994893e352c6d40d0803666b77e5e9"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/openai__openai-agents-js.json",
+   "bytes": 11645,
+   "sha256": "a7a04d9fd5487fac103fb47b5ba32049f8cbbd2683864da95509f30fd156a481"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/openclaw__acpx__reg.json",
+   "bytes": 6950,
+   "sha256": "2f76576d823d0f2bc0fc7d0231043bd878a6aa35875e5ea2f0491a491f788248"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/openclaw__clawhub__reg.json",
+   "bytes": 12597,
+   "sha256": "db50f0134f4a71890e7d6fab931c92967c7a97fb0f07748e88d003bb7de0c45c"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/openclaw__mcporter__reg.json",
+   "bytes": 6693,
+   "sha256": "fd95a2bf34286b9274fe227b7519a482c45625abf094e2b25ab57deaec286b27"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/openclaw__openclaw.json",
+   "bytes": 231928,
+   "sha256": "47bd792c53a73b57f16427b96aab9fe2c4ee966dbdad70369395632f93304be5"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/oracle__agent-spec.json",
+   "bytes": 2998,
+   "sha256": "a9d6ba2f90674ed9886aee773f299161d558797cad99cd5c615399a1f96b8a67"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/oven-sh__bun.json",
+   "bytes": 2605,
+   "sha256": "ee4acaec0f8a48295276cfbd50a233f1df4e0430e126b9552cfc2a00e03921ee"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/oven-sh__bun__reg.json",
+   "bytes": 3485,
+   "sha256": "87712d07f48e7f50e124cc40799d80f399d7b8d6a04429116fcd2395d7c126f1"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/promptfoo__promptfoo.json",
+   "bytes": 24822,
+   "sha256": "e97751fc193b2b37b30895b6a019dccd06ef75ed82b049c17a945b92dcbfe7e7"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/promptfoo__promptfoo__reg.json",
+   "bytes": 758,
+   "sha256": "6ba7cb591c216ef9710ebaa812453d3107b82ac734461cdc1af08c86b9538116"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/pydantic__pydantic-ai.json",
+   "bytes": 101327,
+   "sha256": "ec2a40de4be8068f8e597fa0ebc996d38a57734feac6eac3573119ffde99771c"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/restatedev__restate.json",
+   "bytes": 19149,
+   "sha256": "5e433ad6359c5292814335a16cfdda18608b1d44f61ba9c91ba904be8fd48a27"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/restatedev__sdk-typescript.json",
+   "bytes": 5132,
+   "sha256": "a17f5f4932b3d6fe9bcd9a7b28b95354d5eed6aca1b875a122869bd2cc49e636"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/run-llama__llama_index.json",
+   "bytes": 602,
+   "sha256": "453451538fae8604627b9c6c419ee957f04e976a1023573428833a71691d33f5"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/secure-systems-lab__dsse__reg.json",
+   "bytes": 754,
+   "sha256": "0c43f27363bba9e92169d8fceece64c8527c8672e60e5fa63e4b7be77793ff3b"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/stablyai__orca.json",
+   "bytes": 863233,
+   "sha256": "f9f9ad8b832fb4d225d1004e970dc3338e76b1fe734a191acd32407c6fc90a34"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/stakpak__agent__reg.json",
+   "bytes": 331,
+   "sha256": "a485ea78363272b1464c2fa53a74aeb32b8fd10dc6abf72732ab570caf3abbd2"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/stanfordnlp__dspy__reg.json",
+   "bytes": 11586,
+   "sha256": "d632878a5dda6b4b8780efcf017e0c746ccaa650451b8337c28145975da7fb44"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/strands-agents__harness-sdk.json",
+   "bytes": 121662,
+   "sha256": "e9c89f384abb478a4b6be3cd0f9a80f2ce90e22c7572322ea56da3af96e9cda2"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/superradcompany__microsandbox.json",
+   "bytes": 15829,
+   "sha256": "861835ce28745ba219546416ae41df129b6d66ead9c603f00ef3ae1ca5505c95"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/superradcompany__microsandbox__reg.json",
+   "bytes": 5568,
+   "sha256": "e48fbe16b113c0138ee1fc59f9c683bbd1ba5835005c8588bff406303bb0c28c"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/temporalio__sdk-rust__reg.json",
+   "bytes": 35720,
+   "sha256": "b5d07dd475e860ac4d934b622eb91526f2d354b8904822723cb85691855789da"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/temporalio__sdk-typescript.json",
+   "bytes": 11992,
+   "sha256": "28fdf1bb9efe41f9aa1219ddf039a2a702a40b4834c85c15f584b6227126800b"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/temporalio__sdk-typescript__reg.json",
+   "bytes": 15837,
+   "sha256": "700e92fe5059d77d199d43ac078807a0810129cebe6b24f15296cd880016e258"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/temporalio__temporal.json",
+   "bytes": 2814,
+   "sha256": "1f5347bc683414ec244ced5006ace59fc7eb4b692dd8cf9481b7e126176e891e"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/truefoundry__trueforge.json",
+   "bytes": 129613,
+   "sha256": "39f72eda833f0907046d53da6c9d0ab575f677a3c75fe8cff90c7f069a00663e"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/trycua__cua__reg.json",
+   "bytes": 204097,
+   "sha256": "127c3b3b42d108d548861fe03378a5bffe1d24b70dbff8379568aadea6e8980f"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/trycua__cua__reg__complete.json",
+   "bytes": 273284,
+   "sha256": "c7d00a1d2416fd0243eb82dcb5156754309772e6915d90b127a2eaa6aa3e39b1"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/trycua__cua__reg__paged.json",
+   "bytes": 273305,
+   "sha256": "f1c66aad1b6204423d613f367c06c964bd14b4dbf19a4baf76d66384f231120a"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/typesense__typesense.json",
+   "bytes": 10315,
+   "sha256": "e98c8ee2f5e9f7cddbb2a282c966ed628050301f3897c07dc90a1ffe7b583745"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/vadimdemedes__ink__reg.json",
+   "bytes": 3896,
+   "sha256": "fbdea721c9bc2280ba40a65f714bd72a92788f1ee5d06d67ede8e734903d4286"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/vercel__ai.json",
+   "bytes": 26812,
+   "sha256": "302ba2fe0d62ad9bc21582fb5eb3181171afd89b65e5ad774ecd1585976f4040"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/vercel__ai__complete.json",
+   "bytes": 722656,
+   "sha256": "afa5a2e0c3d14289d950dd2fd726f067f109f3668d489948ff2f5ebdaec18abe"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/vercel__ai__paged.json",
+   "bytes": 208,
+   "sha256": "4afde138bd11dfb997caa3d3a667aeed1f1c89d584be5f2502693bddec65ca8a"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/vercel__ai__reg.json",
+   "bytes": 26815,
+   "sha256": "82ec54b034b8ea44fa11216f05f1880c3f01125428f9ba2993e551989fcedf35"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/vercel__ai__reg__complete.json",
+   "bytes": 395500,
+   "sha256": "20e976eabc282f071a9a98ad06c7dca6b8f8f6d11446006f06a2cede9963d2e9"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/vercel__ai__reg__paged.json",
+   "bytes": 209,
+   "sha256": "8ecbbd1e968c6f5d154b2a452d29711c19384c2bda07503ef6298a62c3be2ed6"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/vercel__sandbox__reg.json",
+   "bytes": 2120,
+   "sha256": "caa033f7da83f5745788d5c4a9b5e909e41256d7e519981171721e0266a199be"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/vercel__workflow.json",
+   "bytes": 55273,
+   "sha256": "f2774a54f8365837523791767460343a7a10e6e38b5a512e24c6c784fe6490e9"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/vercel__workflow__reg.json",
+   "bytes": 11051,
+   "sha256": "1b5b12a459a5aa5fcef5a79e839e3c26280bbaef330c0914f13e5942f86fa821"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/zai-org__ZCode.json",
+   "bytes": 1092,
+   "sha256": "cb17adc970121f774ebc968af87c17b3e4064be15e06dfaea2e984da5ab9dab9"
+  },
+  {
+   "path": "docs/planning/work/O1/net/cl/zed-industries__zed__reg.json",
+   "bytes": 39820,
+   "sha256": "87cdee858bf7cd0742f58967b275e86d45d50ec3834ec73f78cb1b799f9f86e1"
+  },
+  {
+   "path": "docs/planning/work/O1/net/index.tsv",
+   "bytes": 10117,
+   "sha256": "5a8454ebd641cab62eddaebfa76de6fd6de773821cbee7cffb3fb77e6becb826"
+  },
+  {
+   "path": "docs/planning/work/O1/net/otel/compare.json",
+   "bytes": 1107568,
+   "sha256": "8f7cbba80e0a0b6ca7b6364aeb460ab602af6d624df26fb4bb27a2b9cd6f8389"
+  },
+  {
+   "path": "docs/planning/work/O1/net/otel/report.json",
+   "bytes": 87403,
+   "sha256": "53f5c1ead46dc49bc0f25c8b90af1cd46bc36b3f2ac2eacf1967039b53401b6c"
+  },
+  {
+   "path": "docs/planning/work/O1/out/anchors.tsv",
+   "bytes": 502047,
+   "sha256": "7171279625f3c1e88397a9c2420fae70b6425509b9e83f56211dbd79ea1665d7"
+  },
+  {
+   "path": "docs/planning/work/O1/out/aspects.json",
+   "bytes": 132337,
+   "sha256": "73f2ce046fc3b1f2f3e38b465357548bd7f000ef37de50a273345ebc20c977a9"
+  },
+  {
+   "path": "docs/planning/work/O1/out/c0kinds.json",
+   "bytes": 139842,
+   "sha256": "d4cae893c096493261addbe6df17a4738d223279c2b86594bc6fe61766f02c09"
+  },
+  {
+   "path": "docs/planning/work/O1/out/check-citations.txt",
+   "bytes": 52,
+   "sha256": "50132cb75e5e0b47de104c02cd7409dd24eddcc814d19006e54183d3c67d690e"
+  },
+  {
+   "path": "docs/planning/work/O1/out/checks.txt",
+   "bytes": 971,
+   "sha256": "f204d789b936044330d888f13aa7cc7d9895ebb0751535a7c74c46e5cad1aceb"
+  },
+  {
+   "path": "docs/planning/work/O1/out/cl-screen.json",
+   "bytes": 490252,
+   "sha256": "65af0ffdcc5e2b3fc91c72e2b5907f9cd4115d35d4aaa4b3ee38dfc3e6ff4b07"
+  },
+  {
+   "path": "docs/planning/work/O1/out/cl-screen.tsv",
+   "bytes": 17530,
+   "sha256": "00b1fa2e7957fbc6fe37c97d582f20bca4c80ef8f91f9602c934e3eb8176bf4f"
+  },
+  {
+   "path": "docs/planning/work/O1/out/delta-summary.json",
+   "bytes": 696,
+   "sha256": "470ec62e3abc4e79e3bd3c3ec5323a4755527cadadba11ccd5a5d360933caf55"
+  },
+  {
+   "path": "docs/planning/work/O1/out/events-547934afa90a.txt",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "docs/planning/work/O1/out/events-e6658f14c9d9.txt",
+   "bytes": 34,
+   "sha256": "0b19ec94a88b4bd12d1945f50f5be504d446d4d86d580292d045d746b6aba313"
+  },
+  {
+   "path": "docs/planning/work/O1/out/inventory-check.txt",
+   "bytes": 1346,
+   "sha256": "886dfdcba8d520ff30836deed5ddadc2aaee9e4a4d36e123ad8bc7da0e9a243e"
+  },
+  {
+   "path": "docs/planning/work/O1/out/inventory.json",
+   "bytes": 1058955,
+   "sha256": "895c180df174157c2d5791e0dbc2436aa6c07187e0fa95a791a41305e9d727e6"
+  },
+  {
+   "path": "docs/planning/work/O1/out/o1-clauses.json",
+   "bytes": 218907,
+   "sha256": "39916211d8862867d51472a06db84fdba2fba42402700c7823a799153ef9411c"
+  },
+  {
+   "path": "docs/planning/work/O1/out/register-pins-for-delta.csv",
+   "bytes": 10365,
+   "sha256": "5df185ee3006765906c483c58ecec5723e3a43a2c2006fa4a72e64ad3a2cbb71"
+  },
+  {
+   "path": "docs/planning/work/O1/out/register-pins.tsv",
+   "bytes": 18815,
+   "sha256": "8a21bab37591c5695ec7ca758bc259f9fe958755890b0e70e867f1457a7a9210"
+  },
+  {
+   "path": "docs/planning/work/O1/out/reqs.json",
+   "bytes": 2151256,
+   "sha256": "6f7a6ca8f552240a428703837f5315bef8ec361ac7bb8b85d1126cc028fdb523"
+  },
+  {
+   "path": "docs/planning/work/O1/out/restate-candidates.json",
+   "bytes": 45769,
+   "sha256": "30e0bc0a92941883dfbb2498920daa40001d811d3f27a63d39521dbbfc5492df"
+  },
+  {
+   "path": "docs/planning/work/O1/out/spans-547934afa90a.txt",
+   "bytes": 581,
+   "sha256": "a86c6502ecec2db6c82909c101a91461141487eb27fc1aaececac4ae909dc64c"
+  },
+  {
+   "path": "docs/planning/work/O1/out/spans-e6658f14c9d9.txt",
+   "bytes": 618,
+   "sha256": "b4edfde37e60276672d769dec8d2cc4e584c79889919cdbf131890c3614479bf"
+  },
+  {
+   "path": "docs/planning/work/O1/out/sweeps.txt",
+   "bytes": 119,
+   "sha256": "804f08e38cb2af5f504cb66d15ed90e2c056494da213fffa1a5cf4fd157494d5"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/00-front.md",
+   "bytes": 21190,
+   "sha256": "4ae91f7a4c99f1b09200d2e1968c679dc9c29393b47c3ce1f7f3a200c76adcca"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/01-product.md",
+   "bytes": 8376,
+   "sha256": "0df1b87bf966f86fe0a1bd5fc5a4f65a1edde34e002a32db1dd57f1372ffd4f8"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/02-architecture.md",
+   "bytes": 27772,
+   "sha256": "a45c1ef1028120b7b31b6b9439099eb0ba12e14a384995cbe684a0af9fe1cd15"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/03-ladder.md",
+   "bytes": 23806,
+   "sha256": "7ae3806d8c3374a6bac84f0e080b37eab828df314d94c6f10ff3efdcfa6b7b9a"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/04-foundation.md",
+   "bytes": 3620,
+   "sha256": "0f8edb9bd06e10648a3a3e652a4689099f1389c213c8a742d549713e75652ec2"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/05-run.md",
+   "bytes": 7343,
+   "sha256": "2b6fb3a3cc14c22bf09bb9f47bda09b241ac382fdb414def01a36131912707a5"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/06-model.md",
+   "bytes": 2130,
+   "sha256": "f0bbcaf5d9d4338276a99254368da3241268ab5d562ff0d93c578652b32752c9"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/07-compute.md",
+   "bytes": 7730,
+   "sha256": "c738bb5b14eafb5e7e861a116e8c2e4dba0fd98cf085763f9d5540e081d48fbd"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/08-authority.md",
+   "bytes": 9557,
+   "sha256": "13c53fb7231106ebe847e400680cd1039c18c3c3917042f653fcec5f66a26b2f"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/09-harness.md",
+   "bytes": 9209,
+   "sha256": "52b0382faa1012febecfc2e7fd5cb9688a51ddd12808b790474e12ca5819124e"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/10-coordination.md",
+   "bytes": 3073,
+   "sha256": "7f3d2f8bf39f5e64ca135ebf559d31f7c37cc2f421af1cad593ea2e3a92fc2f4"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/11-measurement.md",
+   "bytes": 7882,
+   "sha256": "d7ab8916bd23062a6ba08ee12361188b99198dd05b584ad66c7a41973e89e9c7"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/12-surfaces.md",
+   "bytes": 4824,
+   "sha256": "c3ee5a9d42a5812efb231630decf4832d09f3bb03ed4b106878b9b9252437e0f"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/13-platform.md",
+   "bytes": 6327,
+   "sha256": "b1019695c61e81edecca9ba95ca6d7df2b3fc10993f6c2699f05b37b7040df86"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/14-scenarios.md",
+   "bytes": 5511,
+   "sha256": "e87073449f14fdd4588309a5c91c9ca674e4c6abb20d15e7a12801123a945dde"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/15a-risks.md",
+   "bytes": 1219,
+   "sha256": "ed75cc753f1b098d9aef9cbc7913e99803245d24691e16b7a33033006d8e5f79"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/15b-risk-table.md",
+   "bytes": 5820,
+   "sha256": "5d7045de57ba3f2aa4a97fe14c5e084283f683a803af07f4dd7a8750e773d106"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/16-theses.md",
+   "bytes": 4752,
+   "sha256": "2553709a981dd6a6d18c5ae907a62ceb151e850a3427bcc5cb47c2ee4b97a625"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/90-appx-a.md",
+   "bytes": 1974,
+   "sha256": "1443c1ff179c39360d6a5a7ff3c14be4b46ea01cc5171631eddee52565fa657a"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/91-appx-b.md",
+   "bytes": 23248,
+   "sha256": "2573bfda1fcc9671ac36a59647a4488a421f8be0a0601dda8a89665aed9a977c"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/92-appx-c.md",
+   "bytes": 361,
+   "sha256": "3600491af36f74b85c653d6c9ee83eca3e995f60ca0bcd60606d4673798b7d31"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/93-appx-d.md",
+   "bytes": 12209,
+   "sha256": "08cf607f4079c8e2efb6e2d3c838c05a56351a2e2492ff91a136388419c51068"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/93b-appx-d-store.md",
+   "bytes": 828,
+   "sha256": "12c761f9944c4ff6f10ae83cd37a83549b75cd9d73784c11866f6167295fc92e"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/94-appx-e.md",
+   "bytes": 518,
+   "sha256": "664535456608fb59c6ca9da4aaab0c4998fe88ed4bd5a86a290f1e5375728a9a"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/95-appx-f.md",
+   "bytes": 25228,
+   "sha256": "28d84559cfb34d0b37cbea65d175c58f4fa3dfaf9d3855ba1ecc534ddb1b5391"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/96-appx-g.md",
+   "bytes": 134651,
+   "sha256": "e8355ee369907e81eb01e3593083547e16efc20ef71cce1eb064c1ba3f1e524f"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/97-appx-h.md",
+   "bytes": 5030,
+   "sha256": "767e191d78d0f0cc36979ab6aa04bccb86239dd4f655a60d2f3c715c40c440ce"
+  },
+  {
+   "path": "docs/planning/work/O1/parts/98-appx-i.md",
+   "bytes": 7064,
+   "sha256": "83689d2eac07f2dd51a10ddbf0223c61248fda05cf01c34cc9aa4e2da2e7b91f"
+  },
+  {
+   "path": "docs/planning/work/O1/peer-request.md",
+   "bytes": 16581,
+   "sha256": "ef6822f05624946431d27f2b14edf8a00f5146d1eaec28149f31d8cc3ede5874"
+  },
+  {
+   "path": "docs/planning/work/O1/peer/O1-peer-launch-message-2026-11-10.txt",
+   "bytes": 2599,
+   "sha256": "ffad129dccd9211806bc99212e2ae495e3e30b36746eac0825ccf80981275025"
+  },
+  {
+   "path": "docs/planning/work/O1/peer/O1-peer-prompt-2026-11-10.md",
+   "bytes": 3387,
+   "sha256": "6b9d9cfc31f736caf70cc4d5658b34a9e9b0ac8520b7107fa864acdf67958020"
+  },
+  {
+   "path": "docs/planning/work/O1/peer/O1-peer-report-verbatim-2026-11-10.md",
+   "bytes": 11917,
+   "sha256": "e78225e6d9fee0e2518a4d9e041106e3f0524d9057ac3780b9b09d02476c7829"
+  },
+  {
+   "path": "docs/planning/work/O1/peer/O1-peer-runtime-2026-11-10.json",
+   "bytes": 809,
+   "sha256": "d71ef4dec2caeb3533d6352b6825a8d004dbed3f975f7aa7a329ed4cc592d92c"
+  },
+  {
+   "path": "docs/planning/work/O1/peer/SHA256SUMS.txt",
+   "bytes": 433,
+   "sha256": "cd4b829edd1b856552fda9f741090988f2edf4c87eec630ef4d88214ad5f5269"
+  },
+  {
+   "path": "docs/planning/work/O1/peer/peer-dispositions.md",
+   "bytes": 5213,
+   "sha256": "4cfc85d67c4889be26ee27289934f6a32f46755ebaf818ce5a2a1b0e6a4c56ac"
+  },
+  {
+   "path": "docs/planning/work/O1/rulings-draft.md",
+   "bytes": 5130,
+   "sha256": "598f6438c6be851853c6fb5cd11f8433faba76cbde0dda4828d8588b83411063"
+  },
+  {
+   "path": "docs/planning/work/O1/source-read-log.md",
+   "bytes": 5314,
+   "sha256": "61f1e67ed41af5130c2e1267eb612b8587e4417b8827343570efa9691230ee24"
+  }
+ ],
+ "dispatch_inputs": [
+  {
+   "path": "docs/planning/work/O1/dispatch-prompt.md",
+   "bytes": 14371,
+   "sha256": "badd56402890cbef513635728adaa14ab2771fac9338e2c9b7c980fed21fb2e0"
+  },
+  {
+   "path": "docs/planning/work/O1/brief-snapshot.md",
+   "bytes": 11451,
+   "sha256": "a1b6ed488179832a5cf01034c98cd61ce9cfc806a30e268e35d6c865610b79cf"
+  },
+  {
+   "path": "docs/planning/work/O1/routed-at-dispatch.txt",
+   "bytes": 1343638,
+   "sha256": "3039dde745a1a8053ad5e2d7fa9e91964756404977309f72b680d5eea48fdd69"
+  },
+  {
+   "path": "docs/planning/work/O1/findings-at-dispatch.json",
+   "bytes": 3001502,
+   "sha256": "655b23a25dc48f35eec5d2fa49dc05672c482e9fac7066818d9360ce6b415307"
+  },
+  {
+   "path": "docs/planning/work/O1/observation-obligations-at-dispatch.json",
+   "bytes": 67262,
+   "sha256": "4e493bcfb0b6ea36dee54ca41620589a5df2be17d725335c8400eb7462e92995"
+  },
+  {
+   "path": "docs/planning/work/O1/addressed-open-questions.md",
+   "bytes": 10966,
+   "sha256": "527adf06d984a3dce0d277dc7d130b25a23e6775e4c841b6486dfad9d2d91854"
+  },
+  {
+   "path": "docs/planning/work/O1/STOP-PAID",
+   "bytes": 54,
+   "sha256": "0887b51aefd5e7a48d98f50d635ea8acd7c6793ccb98d0f15f6222763a3d73c4"
+  }
+ ],
+ "progress_prefix": {
+  "path": "docs/planning/work/O1/progress.md",
+  "prefix_bytes": 13978,
+  "sha256_of_prefix": "4e9b11a0cf8e3519baca21495b860c3bb3124c63d626a0be6c4d235316fd7703"
+ }
+}

@@ -13,9 +13,9 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextUnit:        O1
-lastCompleted:   X4
-blockedOn:       (nothing) — O1 frozen; fresh independent acceptance review next; O2 waits on O1
+nextUnit:        O2
+lastCompleted:   O1
+blockedOn:       (nothing) — O1 accepted; O2 independent fresh-context lens reviews are ready
 pauseRequested:  false
 returnPass:      (none)
 brief:           docs/brief.md
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-10T16:28:33Z
+updatedAt:       2026-11-10T16:57:08Z
 ```
 
 Wave 0 is closed. Wave 1 is closed (the Linux completion unit closed 2026-11-10 on its current evidence). Wave 2 is closed and G1 is decided. Wave 3 design is closed under the recorded qualifications. Wave 4 convergence continues toward the architecture gate. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 is decided (G2, 2026-11-03); Q-23 remains pending at ratification.
@@ -226,7 +226,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 
 | id | item | owner | status | evidence |
 |---|---|---|---|---|
-| O1 | Synthesize the canonical spec draft | S | in-progress | |
+| O1 | Synthesize the canonical spec draft | S | done | docs/2_canonical_spec.md |
 | O2 | Independent fresh-context reviews | S | open | |
 | O3 | Revise and disposition every finding | S | open | |
 | O4 | Readiness audit | S | open | |
@@ -829,3 +829,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-10T15:45:03Z — **O1** Phase 1 candidate returned PEER-READY from the verified worker (all 361 assistant entries claude-opus-5-5 at xhigh; Bash, Read and Write; writes only in its own paths; dispatch inputs unchanged). The return is saved byte-exact (SHA256 e3dc72d6cd8edd1ce21a3ca0c5bd662dca45422f544263b80576d7c58e9957f9). Draft docs/2_canonical_spec.md (about 1.48 MB, §0–§16 and Appendices A–G). It covers 2,324 emitted ids, all in Appendix A and the body (2,307 adopted, 16 revised, 1 merged), with tiers C0 925, C1 1,033, C2 271, C3 27 and spec 68. Synthesis rulings SR-01–SR-20, a standards and landscape delta of 205 rows with changelogs captured by shell GET, 115 OL ids with none proposed for de-scope, and every routed row and question dispositioned. A fresh read-only internal peer (af6c4877e2ef6280d) was held, verified and started. Coordinator rulings on the worker's coordinator questions: (1) the four synthesis-introduced requirements receive the next free architecture block, REQ-ARCH-1400–1499, recorded in dispatch; (2) the live-pairing obligation keeps full equality in its fixture pairing, while its live pairing requires equal terminal outcome, budget event structure and accounting structure and compares token usage and model text descriptively, as an appended exact-prefix qualification, because two live calls are not replay-identical. The operator question on the composed-run qualification goes to ratification. nextUnit remains O1.
 
 - 2026-11-10T16:28:33Z — **O1** frozen by the verified worker (all 453 assistant entries claude-opus-5-5 at xhigh; Bash, Read and Write; writes only in its own paths; dispatch inputs unchanged). The return is saved byte-exact (SHA256 22d790e40044a33fa288ff89c7df2a9aa361a97347ed31dbb79d6cb2419f5e1e). Manifest 0c63f7f0c76db5e8d2de83f6dccb06f260a9410a14d3ddbd4dbbc0ea8632ede2, with 410/410 entries re-verified by the coordinator; spec f69c29ee18e1e43d88b07aeeb47736a9d22d63566095dc8a26d5050241dd3e9f; requirement-map proposals 1b88c21eb920d0362955ba3cd8d963e09da8d1de02315c773d6b8ffcd52f2207; register proposals 80c84a59eead3fd7227c835510d485ed1c71f3a1c25d985da5893ee68d427038; outline-trace proposals a9bdadbf0addfa0cae1b40cbd2c74a5058363a63dd3ecff9304f7d57f2352a52. The internal peer (af6c4877e2ef6280d, all 257 assistant entries claude-opus-5-5 at xhigh, read-only) returned 2 PASS / 6 PARTIAL / 0 FAIL with two high issues. Of its 18 issues, 17 are resolved and 1 is routed. Product rows wrongly placed as spec-only are re-placed (29 of 56: 19 to C0, 9 to C1, 1 to C2), and every routed finding now has a row-specific landing, 169 of them explicitly not synthesized and routed onward. Result: 2,328 requirements (2,324 emitted plus REQ-ARCH-1400–1403 on the allocated block), with tiers C0 946, C1 1,044, C2 272, C3 27 and spec 39. The C0 rows split into 651 composed, 74 host, 158 CI and 63 not observable live, and the spine split is unchanged. OL ids: 99 discharged and 16 process. 75 load-bearing public captures are committed under the artifact directory, with named-project and source appendices added. Two operator rows go to ratification: the composed-run qualification, and the 946 C0 count against the round-1 ruling's 920. The live-pairing qualification is to be appended by the coordinator after the merge. Worker and peer inference recorded once each as unmeasured. Next: a fresh independent acceptance review; nothing merged. nextUnit remains O1.
+
+- 2026-11-10T16:57:08Z — accepted **O1** (docs/2_canonical_spec.md; REQ-ARCH-1400–1403 on its allocated block, remainder of 1400–1499 unused). Contract met under qualification: front matter with the standards and landscape delta, §0 and the requirement-id convention, synthesis rulings SR-01–SR-22 and conflict rulings, a body by part, Appendices A–I with every accepted note's 2,324 emitted ids plus the four synthesis ids, and the outline superset appendix. The fresh read-only reviewer (aca30d2a0b4c5929b, all 266 assistant entries claude-opus-5-5 at xhigh) returned **5 PASS / 4 PARTIAL / 0 FAIL**, accept, with no repair unit before the lens reviews; the record is docs/planning/reviews/2026-11-10_O1_acceptance.md. Merged exactly once after csvcheck 0 and landcheck 0: sources +14, findings +630 (619 superseding with claims verbatim and prior fields as exact prefixes, all open or defer; 11 new), obligations +35 (all superseding, all open, none satisfied) and resource-log +4. The requirement map gains 2,328 superseding disposition rows (2,311 adopted, 16 revised, 1 merged; the 24 earlier rows stay as history), and the outline trace has its status and spec anchor filled for all 115 ids (99 discharged, 16 process). Coordinator rows: acceptance qualification FND-O1-012; qualifications correcting the superseded fork-reuse wording, the 63 non-observable count and the round-1 count-option arithmetic (927 and 922); the live-pairing ruling on its obligation; and reviewer inference recorded as unmeasured. Tiers: C0 946, C1 1,044, C2 272, C3 27, spec 39. Two operator rows go to ratification (the composed-run qualification and the 946 C0 count). Every live, runner, paid, budget and ratification gate stays open. Registers: sources 1457, findings 4755, obligations 1081, resource-log 369, dispatch 111. The dispatch row is accepted. lastCompleted O1; nextUnit O2, now ready.

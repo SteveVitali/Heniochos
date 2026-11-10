@@ -1,0 +1,31 @@
+{
+ "repo": "temporalio/temporal",
+ "canonical": "temporalio/temporal",
+ "source": "A2 manifest",
+ "pin": "4fa3ed47e7d021f43bc68c608eb3ec0bf64f48b9",
+ "pin_date": "2026-10-20T16:50:45Z",
+ "deltas": "RELEASE v1.32.1->v1.32.2; AHEAD 148",
+ "fetched_at": "2026-11-10T14:54:14Z",
+ "mode": "releases",
+ "releases": [
+  {
+   "body": "## What's Changed\r\n* Fix security vulnerabilities for 1.32 minor release by @yycptt in https://github.com/temporalio/temporal/pull/12831\r\n* [release/v1.32.x] Bump auto-scaled-workers to v0.2.1-1.32.0.158.0 by @gcristea-temporal in https://github.com/temporalio/temporal/pull/12849\r\n* Fix sticky queue stats zeroed out by @rkannan82 in https://github.com/temporalio/temporal/pull/11527\r\n* Fix a race condition that can leave a poll to not get cancelled during shutdown by @rkannan82 in https://github.com/temporalio/temporal/pull/11841\r\n* Fix priority backlog acknowledgement after expired tasks by @cbsandeep10 in https://github.com/temporalio/temporal/pull/12595\r\n* Small fixes to backlog count tracking in fair backlog manager by @dnr in https://github.com/temporalio/temporal/pull/12566\r\n\r\n### Potential Breaking Change\r\n- `ValidateWorkerDeploymentVersionComputeConfig` now requires Write access to the namespace. The API has persistent side-effects inconsistent with read-only access, so this requirement is aligned with the API bahavior. Please refer to https://github.com/temporalio/temporal/pull/12843 for details.\r\n\r\n\r\n**Full Changelog**: https://github.com/temporalio/temporal/compare/v1.32.1...v1.32.2",
+   "pre": false,
+   "published": "2026-11-02T18:38:48Z",
+   "tag": "v1.32.2"
+  },
+  {
+   "body": "## What's Changed\r\n* Fix security vulnerabilities for 1.31 minor release by @yycptt in https://github.com/temporalio/temporal/pull/12829\r\n* [release/v1.31.x] Bump auto-scaled-workers to v0.0.1-1.31.2 by @gcristea-temporal in https://github.com/temporalio/temporal/pull/12850\r\n\r\n### Potential Breaking Change\r\n- `ValidateWorkerDeploymentVersionComputeConfig` now requires Write access to the namespace. The API has persistent side-effects inconsistent with read-only access, so this requirement is aligned with the API bahavior. Please refer to https://github.com/temporalio/temporal/pull/12843 for details.\r\n\r\n\r\n**Full Changelog**: https://github.com/temporalio/temporal/compare/v1.31.4...v1.31.5",
+   "pre": false,
+   "published": "2026-11-02T18:34:49Z",
+   "tag": "v1.31.5"
+  },
+  {
+   "body": "## What's Changed\r\n* Fix security vulnerabilities for 1.30 minor release by @yycptt in https://github.com/temporalio/temporal/pull/12828\r\n\r\n\r\n**Full Changelog**: https://github.com/temporalio/temporal/compare/v1.30.8...v1.30.9",
+   "pre": false,
+   "published": "2026-11-02T18:28:55Z",
+   "tag": "v1.30.9"
+  }
+ ],
+ "commits": []
+}

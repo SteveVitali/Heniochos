@@ -1,0 +1,101 @@
+# delta-check at 2026-11-10T14:48:47Z against docs/planning/work/O1/out/register-pins-for-delta.csv
+repo	pin	status	deltas
+SteveVitali/HarnessHarness	e99dc1e03162	register-pin	LICENCE ?->NOASSERTION; RELEASE ?->v0.1.0; AHEAD 207
+ag-ui-protocol/ag-ui	a1a30759aeaf	register-pin	LICENCE ?->MIT; RELEASE ?->release/2026-11-09; AHEAD 289
+open-telemetry/semantic-conventions-genai	633cbb060b16	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->none; AHEAD 20
+mastra-ai/mastra	77076a1012e5	register-pin	LICENCE ?->NOASSERTION; RELEASE ?->@mastra/core@1.82.0; AHEAD 486
+cordiverse/cordis	01b396240ce4	register-pin	LICENCE ?->MIT; RELEASE ?->v4.0.0-rc.12; AHEAD 30
+earendil-works/pi	f9a263655681	register-pin	LICENCE ?->MIT; RELEASE ?->v1.5.2; AHEAD 404
+anomalyco/opencode	9bbb8ce18c80	register-pin	LICENCE ?->MIT; RELEASE ?->v1.19.5; AHEAD 714
+google-gemini/gemini-cli	4a0749aceac5	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->v0.67.0; AHEAD 144
+vercel/ai	9b603d36186b	register-pin	LICENCE ?->NOASSERTION; RELEASE ?->@ai-sdk/vue@2.0.287; AHEAD 243
+vercel/workflow	fd42470a837f	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->workflow@5.4.0; AHEAD 51
+omnigent-ai/omnigent	aecabd1f41a9	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->v0.21.0; AHEAD 971
+OpenHands/software-agent-sdk	0996c33916c2	register-pin	LICENCE ?->MIT; RELEASE ?->v1.61.0; AHEAD 285
+letta-ai/letta-code	df234ac178ed	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->v0.34.51; AHEAD 79
+aaif-goose/goose	9949cf926cd4	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->v1.58.1; AHEAD 72
+cline/cline	7a7878cb52fc	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->v4.1.26; AHEAD 18
+SWE-agent/mini-swe-agent	04d809ceab9d	register-pin	LICENCE ?->MIT; RELEASE ?->v2.4.6
+temporalio/sdk-typescript	1fd1c81a0383	register-pin	LICENCE ?->MIT; RELEASE ?->v1.25.0; AHEAD 137
+anthropics/sandbox-runtime	98a4016d2760	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->v0.0.82; AHEAD 5
+promptfoo/promptfoo	8569e72ed6cf	register-pin	LICENCE ?->MIT; RELEASE ?->0.125.1; AHEAD 254
+harbor-framework/harbor	fdba28fc411e	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->v0.25.0; AHEAD 116
+huggingface/OpenEnv	21fbb0ecb2a3	register-pin	RENAMED->openenv/OpenEnv; LICENCE ?->BSD-3-Clause; RELEASE ?->v0.12.0; AHEAD 362
+nodejs/node	26e72d85a611	register-pin	LICENCE ?->NOASSERTION; RELEASE ?->v26.13.0; AHEAD 3055
+oven-sh/bun	c6da4a4d3010	register-pin	LICENCE ?->NOASSERTION; RELEASE ?->bun-v1.4.4; AHEAD 269
+denoland/deno	0c071246a412	register-pin	LICENCE ?->MIT; RELEASE ?->v2.9.8; AHEAD 407
+modelcontextprotocol/typescript-sdk	3b73021a0a22	register-pin	LICENCE ?->NOASSERTION; RELEASE ?->v2.4.0; AHEAD 373
+a2ui-project/a2ui	77c975ac6b53	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->python/a2ui-adk/v0.2.0; AHEAD 260
+superradcompany/microsandbox	d07acf76e723	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->v0.7.14; AHEAD 34
+modelcontextprotocol/modelcontextprotocol	54b91cdb8f21	register-pin	LICENCE ?->NOASSERTION; RELEASE ?->2026-07-28; AHEAD 102
+koishijs/koishi	97d5c395750c	register-pin	LICENCE ?->MIT; RELEASE ?->4.18.11
+trycua/cua	db87d6676d82	register-pin	LICENCE ?->MIT; RELEASE ?->cua-spaces-v0.30.0; AHEAD 988
+browserbase/stagehand	bc45be1ab9bc	register-pin	LICENCE ?->MIT; RELEASE ?->stagehand-server-v3/v3.7.7; AHEAD 55
+cordiverse/paper	0d43a6f18004	register-pin	LICENCE ?->none; RELEASE ?->none
+openclaw/acpx	afc076b50177	register-pin	LICENCE ?->MIT; RELEASE ?->v0.22.0; AHEAD 81
+openclaw/mcporter	ffeb6f0d4a1d	register-pin	LICENCE ?->MIT; RELEASE ?->v0.17.0; AHEAD 23
+openclaw/clawhub	4a4ad1634c9e	register-pin	LICENCE ?->MIT; RELEASE ?->v0.25.1; AHEAD 1544
+earendil-works/pi-chat	9adbd29b40ee	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->none
+google-antigravity/antigravity-cli	fdfd4becaee2	register-pin	LICENCE ?->none; RELEASE ?->1.5.4; AHEAD 15
+anomalyco/opentunnel	4fd40e57091b	register-pin	LICENCE ?->MIT; RELEASE ?->v0.6.2; AHEAD 14
+a2aproject/a2a-js	8f106473cc38	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->v1.3.0; AHEAD 6
+google/adk-recipes	be63596f7eae	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->none; AHEAD 29
+modelcontextprotocol/rust-sdk	c960b4b841dd	register-pin	LICENCE ?->NOASSERTION; RELEASE ?->rmcp-v3.9.0; AHEAD 33
+multica-ai/multica	5b21b63fa89d	register-pin	LICENCE ?->NOASSERTION; RELEASE ?->v0.8.2; AHEAD 475
+zed-industries/zed	c4273271092b	register-pin	LICENCE ?->NOASSERTION; RELEASE ?->v1.27.0; AHEAD 267
+agentclientprotocol/registry	1a52bbd4fc45	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->v2026.11.10-52bb5b5; AHEAD 194
+cisco-ai-defense/defenseclaw	46f444a78a88	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->1.0.8; AHEAD 18
+OpenHands/automation	2521d075e529	register-pin	LICENCE ?->MIT; RELEASE ?->1.31.0; AHEAD 75
+OpenHands/extensions	4180e918b1ca	register-pin	LICENCE ?->MIT; RELEASE ?->v0.41.1; AHEAD 56
+OpenHands/typescript-client	5072d2a916e7	register-pin	ARCHIVED=true; LICENCE ?->none; RELEASE ?->v1.39.0
+stakpak/agent	760cd2b5984d	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->v0.3.88
+stanfordnlp/dspy	661b2f1a2521	register-pin	LICENCE ?->MIT; RELEASE ?->3.4.1; AHEAD 77
+microsoft/autogen	004749e6b710	register-pin	LICENCE ?->CC-BY-4.0; RELEASE ?->python-v0.7.5; AHEAD 1
+ag2ai/ag2	b4c5b53c6817	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->v1.3.0; AHEAD 89
+huggingface/smolagents	96f33faaf028	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->v1.26.0
+agno-agi/agno	7a4febfa9de7	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->v3.1.12; AHEAD 100
+FlowiseAI/Flowise	9291856d1ea4	register-pin	ARCHIVED=true; LICENCE ?->NOASSERTION; RELEASE ?->flowise@3.1.4
+langflow-ai/langflow	3ec974b7ee82	register-pin	LICENCE ?->MIT; RELEASE ?->v1.13.1; AHEAD 128
+n8n-io/n8n	58f11bf0cf5e	register-pin	LICENCE ?->NOASSERTION; RELEASE ?->n8n@2.47.3; AHEAD 971
+langchain-ai/agent-inbox	f1616f3e7998	register-pin	ARCHIVED=true; LICENCE ?->MIT; RELEASE ?->none
+bytedance/trae-agent	e839e559ac61	register-pin	LICENCE ?->MIT; RELEASE ?->none
+charmbracelet/crush	17fccc0c6d42	register-pin	LICENCE ?->NOASSERTION; RELEASE ?->v0.100.0; AHEAD 179
+MoonshotAI/kimi-cli	9ab1286b8fe4	register-pin	ARCHIVED=true; LICENCE ?->Apache-2.0; RELEASE ?->1.52.0
+langchain-ai/langsmith-sdk	290f06a628df	register-pin	ARCHIVED=true; LICENCE ?->MIT; RELEASE ?->v0.14.9
+modelcontextprotocol/ext-tasks	b3d28aceaa6d	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->none; AHEAD 3
+modelcontextprotocol/registry	3ba097b05c41	register-pin	LICENCE ?->NOASSERTION; RELEASE ?->v1.8.9; AHEAD 64
+modelcontextprotocol/servers	ef9808f71090	register-pin	LICENCE ?->NOASSERTION; RELEASE ?->v2.3.0; AHEAD 280
+github/github-mcp-server	f38526264abb	register-pin	LICENCE ?->MIT; RELEASE ?->v2.1.0; AHEAD 12
+endojs/endo	ebc7904d87b1	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->@endo/pass-style@2.0.1; AHEAD 1
+LavaMoat/LavaMoat	8abaa9ba4b44	register-pin	LICENCE ?->MIT; RELEASE ?->webpack-v3.0.1; AHEAD 18
+e2b-dev/E2B	a2b2caea4498	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->@e2b/python-sdk@2.63.0; AHEAD 40
+e2b-dev/runtime	1b46ac89015b	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->2026.30; AHEAD 219
+daytonaio/daytona	ec4c21b2d597	register-pin	ARCHIVED=true; LICENCE ?->none; RELEASE ?->v0.190.0
+daytona/clients	81c9f87b3233	register-pin	LICENCE ?->NOASSERTION; RELEASE ?->v0.231.1; AHEAD 54
+modal-labs/modal-client	4f6365df02a4	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->none; AHEAD 74
+vercel/sandbox	8910e6205b1c	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->sandbox@4.11.1; AHEAD 21
+cloudflare/sandbox-sdk	75d47bad3d7f	register-pin	LICENCE ?->NOASSERTION; RELEASE ?->@cloudflare/sandbox@1.0.3; AHEAD 3
+cloudflare/computer	2b23503eac1f	register-pin	LICENCE ?->MIT; RELEASE ?->@cloudflare/computer@0.10.0; AHEAD 26
+docker/sbx-releases	2329d12106fe	register-pin	LICENCE ?->NOASSERTION; RELEASE ?->v0.51.0
+letta-ai/letta	8816d3a85168	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->0.16.8
+inngest/inngest	3624c37d5285	register-pin	LICENCE ?->NOASSERTION; RELEASE ?->v1.51.0; AHEAD 84
+inngest/inngest-js	5b7f23d695c7	register-pin	LICENCE ?->GPL-3.0; RELEASE ?->@inngest/ci@0.7.1; AHEAD 1
+harbor-framework/terminal-bench-2	69671fbaac6d	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->none; AHEAD 8
+BerriAI/litellm	ccd783d907d8	register-pin	LICENCE ?->NOASSERTION; RELEASE ?->v1.108.4; AHEAD 1002
+Portkey-AI/gateway	669825cbe89e	register-pin	LICENCE ?->MIT; RELEASE ?->v1.15.2
+maximhq/bifrost	b1f966a587a2	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->transports/v2.5.1; AHEAD 611
+temporalio/sdk-rust	db635f0f21b0	register-pin	LICENCE ?->MIT; RELEASE ?->v1.2.0; AHEAD 141
+cedar-policy/cedar	324d3c09fc94	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->cedar-policy-cli-v4.14.1; AHEAD 60
+vadimdemedes/ink	07972ffe31c5	register-pin	LICENCE ?->MIT; RELEASE ?->v8.0.0; AHEAD 24
+anomalyco/opentui	9a52b652ac15	register-pin	LICENCE ?->MIT; RELEASE ?->v0.8.3; AHEAD 170
+agentgateway/agentgateway	a550bd2365b5	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->v1.7.0; AHEAD 119
+aaif/foundation	8df4e5b4087f	register-pin	LICENCE ?->none; RELEASE ?->none
+aaif/technical-committee	684c3d2a07da	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->none; AHEAD 1
+secure-systems-lab/dsse	b531b787bb3e	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->none; AHEAD 3
+google-research/camel-prompt-injection	45b656a0aaf6	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->none; AHEAD 1
+PrimeIntellect-ai/prime-agent	c4c238ca025e	register-pin	LICENCE ?->NOASSERTION; RELEASE ?->v0.10.2; AHEAD 56
+HKUDS/OpenHarness	9b2efd795c6a	register-pin	LICENCE ?->MIT; RELEASE ?->v0.1.9
+jennyzzt/dgm	a565fd2d1dca	register-pin	LICENCE ?->Apache-2.0; RELEASE ?->none
+agiresearch/AIOS	292d98f78c83	register-pin	LICENCE ?->NOASSERTION; RELEASE ?->v0.3.0
+microsoft/agent-lightning	05c7fe133175	register-pin	LICENCE ?->MIT; RELEASE ?->v1.0.3; AHEAD 11
+langchain-ai/langsmith-javascript	e6a5de388fef	register-pin	LICENCE ?->MIT; RELEASE ?->v0.12.0; AHEAD 28

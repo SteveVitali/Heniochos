@@ -1,0 +1,47 @@
+name,kind,t1_rows,at_pin_547934afa90a,at_head_e6658f14c9d9,change,disposition
+gen_ai.operation.name,attribute,"1,2,9,13,16,30",development,development,unchanged (registry block equal in stability/deprecation); block text changed,"adopted at @2; registry text clarified with no rename or deprecation (for example #560 totals across modalities, #663 ollama)"
+gen_ai.conversation.id,attribute,"1,9,16",development,development,unchanged (registry block equal in stability/deprecation); block identical,adopted unchanged at @2
+gen_ai.usage.input_tokens,attribute,"1,9",development,development,unchanged (registry block equal in stability/deprecation); block text changed,"adopted at @2; registry text clarified with no rename or deprecation (for example #560 totals across modalities, #663 ollama)"
+gen_ai.usage.output_tokens,attribute,"1,9",development,development,unchanged (registry block equal in stability/deprecation); block text changed,"adopted at @2; registry text clarified with no rename or deprecation (for example #560 totals across modalities, #663 ollama)"
+gen_ai.usage.cache_read.input_tokens,attribute,9,development,development,unchanged (registry block equal in stability/deprecation); block identical,adopted unchanged at @2
+gen_ai.usage.cache_write.input_tokens,attribute,9,development,development,unchanged (registry block equal in stability/deprecation); block identical,adopted unchanged at @2
+gen_ai.usage.reasoning.output_tokens,attribute,9,development,development,unchanged (registry block equal in stability/deprecation); block identical,adopted unchanged at @2
+gen_ai.response.finish_reasons,attribute,"1,9,10",development,development,unchanged (registry block equal in stability/deprecation); block text changed,"adopted at @2; registry text clarified with no rename or deprecation (for example #560 totals across modalities, #663 ollama)"
+gen_ai.agent.name,attribute,"1,3,13,16",development,development,unchanged (registry block equal in stability/deprecation); block text changed,"adopted at @2; registry text clarified with no rename or deprecation (for example #560 totals across modalities, #663 ollama)"
+gen_ai.agent.id,attribute,2,development,development,unchanged (registry block equal in stability/deprecation); block identical,adopted unchanged at @2
+gen_ai.agent.description,attribute,3,development,development,unchanged (registry block equal in stability/deprecation); block identical,adopted unchanged at @2
+gen_ai.provider.name,attribute,"2,9",development,development,unchanged (registry block equal in stability/deprecation); block text changed,"adopted at @2; registry text clarified with no rename or deprecation (for example #560 totals across modalities, #663 ollama)"
+gen_ai.request.model,attribute,9,development,development,unchanged (registry block equal in stability/deprecation); block identical,adopted unchanged at @2
+gen_ai.response.model,attribute,9,development,development,unchanged (registry block equal in stability/deprecation); block identical,adopted unchanged at @2
+gen_ai.response.id,attribute,9,development,development,unchanged (registry block equal in stability/deprecation); block identical,adopted unchanged at @2
+gen_ai.conversation.compacted,attribute,"9,14",development,development,unchanged (registry block equal in stability/deprecation); block identical,adopted unchanged at @2
+gen_ai.input.messages,attribute,"1,8,30",development,development,unchanged (registry block equal in stability/deprecation); block text changed,adopted at @2; exported as structured values with no JSON-string fallback (#634); size marked unbounded where noted
+gen_ai.output.messages,attribute,"1,30",development,development,unchanged (registry block equal in stability/deprecation); block text changed,adopted at @2; exported as structured values with no JSON-string fallback (#634); size marked unbounded where noted
+gen_ai.system_instructions,attribute,9,development,development,unchanged (registry block equal in stability/deprecation); block text changed,adopted at @2; exported as structured values with no JSON-string fallback (#634); size marked unbounded where noted
+gen_ai.tool.definitions,attribute,3,development,development,unchanged (registry block equal in stability/deprecation); block text changed,adopted at @2; exported as structured values with no JSON-string fallback (#634); size marked unbounded where noted
+gen_ai.tool.name,attribute,16,development,development,unchanged (registry block equal in stability/deprecation); block identical,adopted unchanged at @2
+gen_ai.tool.call.id,attribute,16,development,development,unchanged (registry block equal in stability/deprecation); block identical,adopted unchanged at @2
+gen_ai.tool.type,attribute,16,development,development,unchanged (registry block equal in stability/deprecation); block identical,adopted unchanged at @2
+gen_ai.tool.description,attribute,16,development,development,unchanged (registry block equal in stability/deprecation); block identical,adopted unchanged at @2
+gen_ai.tool.call.arguments,attribute,16,development,development,unchanged (registry block equal in stability/deprecation); block text changed,adopted at @2; exported as structured values with no JSON-string fallback (#634); size marked unbounded where noted
+gen_ai.tool.call.result,attribute,16,development,development,unchanged (registry block equal in stability/deprecation); block text changed,adopted at @2; exported as structured values with no JSON-string fallback (#634); size marked unbounded where noted
+gen_ai.evaluation.name,attribute,28,development,development,unchanged (registry block equal in stability/deprecation); block identical,adopted unchanged at @2
+gen_ai.evaluation.score.value,attribute,28,development,development,unchanged (registry block equal in stability/deprecation); block identical,adopted unchanged at @2
+gen_ai.evaluation.score.label,attribute,28,development,development,unchanged (registry block equal in stability/deprecation); block identical,adopted unchanged at @2
+gen_ai.evaluation.explanation,attribute,28,development,development,unchanged (registry block equal in stability/deprecation); block identical,adopted unchanged at @2
+gen_ai.workflow.name,attribute,30,development,absent,development -> absent; block text changed,removed at HEAD (#571): T1 row 30 (C2) emits gen_ai.agent.name on gen_ai.invoke_agent.internal instead
+gen_ai.input.messages_ref,attribute,(REQ-ARCH-1102),absent,development,absent -> development; block text changed,adopted at @2 for content stored externally (#490; REQ-ARCH-1102)
+gen_ai.output.messages_ref,attribute,(REQ-ARCH-1102),absent,development,absent -> development; block text changed,adopted at @2 for content stored externally (#490; REQ-ARCH-1102)
+gen_ai.system_instructions_ref,attribute,(REQ-ARCH-1102),absent,development,absent -> development; block text changed,adopted at @2 for content stored externally (#490; REQ-ARCH-1102)
+gen_ai.tool.definitions_ref,attribute,(REQ-ARCH-1102),absent,development,absent -> development; block text changed,adopted at @2 for content stored externally (#490; REQ-ARCH-1102)
+gen_ai.request.stream,attribute,(new; not emitted),development,development,unchanged (registry block equal in stability/deprecation); block identical,not emitted (optional attribute; not a T1 mapping name)
+error.type,attribute,"1,11,16,28",absent,absent,unchanged (registry block equal in stability/deprecation); block identical,"core attribute, not in the GenAI registry; unchanged (semantic-conventions 1.45.0)"
+invoke_agent,gen_ai.operation.name value,,member,member,unchanged,adopted unchanged at @2
+chat,gen_ai.operation.name value,,member,member,unchanged,adopted unchanged at @2
+generate_content,gen_ai.operation.name value,,member,member,unchanged,adopted unchanged at @2
+text_completion,gen_ai.operation.name value,,member,member,unchanged,adopted unchanged at @2
+plan,gen_ai.operation.name value,,member,member,unchanged,adopted unchanged at @2
+execute_tool,gen_ai.operation.name value,,member,member,unchanged,adopted unchanged at @2
+invoke_workflow,gen_ai.operation.name value,,member,member,unchanged,"still an operation member at HEAD, but the workflow span folds into gen_ai.invoke_agent.internal (#571); row 30 emits invoke_agent"
+invoke_runner,gen_ai.operation.name value,,absent,member,changed,new member (#571); not emitted
+trace.mcp.common.attributes,mcp span/attr group,19,development,development,changed,group text changed (MCP HTTP-failure clarification); the mcp.* names T1 emits are unchanged

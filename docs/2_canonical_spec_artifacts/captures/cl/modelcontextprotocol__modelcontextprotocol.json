@@ -1,0 +1,19 @@
+{
+ "repo": "modelcontextprotocol/modelcontextprotocol",
+ "canonical": "modelcontextprotocol/modelcontextprotocol",
+ "source": "A2 manifest",
+ "pin": "5f5440bb26a62e2cf3440b92da5a667efa03b267",
+ "pin_date": "2026-07-28T16:44:35Z",
+ "deltas": "AHEAD 463",
+ "fetched_at": "2026-11-10T14:54:51Z",
+ "mode": "releases",
+ "releases": [
+  {
+   "body": "This release marks the **stable release** of the `2026-07-28` revision of the Model Context Protocol.\n\nThe specification is available on the [official Model Context Protocol website](https://modelcontextprotocol.io/specification/2026-07-28).\n\nFor a detailed overview of changes, see [2026-07-28 changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog).\n",
+   "pre": false,
+   "published": "2026-07-28T16:47:49Z",
+   "tag": "2026-07-28"
+  }
+ ],
+ "commits": []
+}

@@ -1,0 +1,7 @@
+generated 2026-11-10T16:22:07.291Z by docs/planning/work/O1/gen/dag.mjs
+X3 §2 slice nodes 65; O1 added 30 populated part-tier nodes: compose@C2 contracts@C1 contracts@C2 docs@C0 docs@C1 effects@C2 evals@C2 experiments@C2 expose@C2 instructions@C2 interop@C2 kernel@C1 kernel@C2 keystore@C1 keystore@C2 ledger@C2 platform@C0 platform@C1 platform@C2 profiles@C2 sandbox@C2 sdk@C1 server@C2 spec-process@C0 spec-process@C1 spec-process@C2 testkit@C1 trust@C2 workflows@C2 workflows@C3
+nodes 95; edges 185 (slice 52, cross-tier 16, same-tier 117)
+topological order covers 95/95 nodes => ACYCLIC
+edges pointing to a later tier: 0
+package edges with no admissible dependency slice: 0
+tiered requirements at a part-tier with no node: 0
