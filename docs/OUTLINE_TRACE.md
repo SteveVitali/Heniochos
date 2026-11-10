@@ -22,7 +22,7 @@ Obligation → work unit → finding → decision → requirement → spec ancho
 | OL-012 | Ideally a single implementation language (TypeScript likely; decided by evidence) | brief §1 | U2, L1, L2, X3 | discharged | docs/2_canonical_spec.md#s13-1 |
 | OL-013 | Discover and add missed related projects, favouring inspectable open-source ones | brief §2.2 | A2, P1, P2, P3, P4, P5, P6, P7, P8, P9, P11 | process | docs/2_canonical_spec.md#s15-1 |
 | OL-014 | Use prior internal research (HarnessHarness, coding-agent-harness study, proprietary prior project docs) for context | brief §2.3 | A4 | process | docs/2_canonical_spec.md#appx-c |
-| OL-015 | Never cite or reference the proprietary prior project in committed documents or code | brief §2.4 | A1, O4 | process | docs/2_canonical_spec.md#s13-5 |
+| OL-015 | Never cite or reference the proprietary prior project in committed documents or code | brief §2.4 | A1, O4 | process | docs/2_canonical_spec.md#req-req-scope-102 |
 | OL-016 | The meta-plan defines the research/synthesis ledger rigorously and systematically | brief §2.6 | A1, O1, O2, O3, O4 | process | docs/2_canonical_spec.md#s0-1 |
 | OL-017 | The canonical spec is shaped for decompose-spec → orchestrate-build → implement-spec | brief §2.6 | X4, O1, O4, O6, L7 | discharged | docs/2_canonical_spec.md#s3 |
 | OL-018 | Learn from prior meta-plan → canonical-spec programs (MetaHarness, Rhēma, Eleutheria, Episteme, Enargeia) | brief §2.7 | A4 | process | docs/2_canonical_spec.md#appx-c |
@@ -65,9 +65,9 @@ Obligation → work unit → finding → decision → requirement → spec ancho
 | OL-068 | Experimentation: factorial experiments, statistics and governed promotion | brief §1 item 3 (child of OL-007) | E2, I1, I2 | discharged | docs/2_canonical_spec.md#s11-3 |
 | OL-069 | Use the HarnessHarness research and documents for context; port concepts only on evidence (Q-7) | brief §2.3 (child of OL-014) | A4 | process | docs/2_canonical_spec.md#appx-c |
 | OL-070 | Use the coding-agent-harness study for context, treat it as stale, and refresh whatever the spec relies on | brief §2.3 (child of OL-014) | A4, P11 | process | docs/2_canonical_spec.md#appx-c |
-| OL-071 | Use the proprietary prior project's platform and harness documents only for architectural context and comparative research, yielding generic unattributed lessons with public or derivation support | brief §2.3–2.4 (child of OL-014, OL-015) | A4 | process | docs/2_canonical_spec.md#s13-5 |
-| OL-072 | Heniochos is entirely separate from the proprietary prior project: no code, data, schema, constant, naming or affiliation carried over | brief §2.4 | A4, O2, O4 | process | docs/2_canonical_spec.md#s13-5 |
-| OL-073 | The confidentiality invariant binds the build: tickets, code, tests, fixtures, commit messages, branch names and PR bodies never reference the proprietary prior project | brief §2.4 (child of OL-015) | L7, O6 | discharged | docs/2_canonical_spec.md#s13-5 |
+| OL-071 | Use the proprietary prior project's platform and harness documents only for architectural context and comparative research, yielding generic unattributed lessons with public or derivation support | brief §2.3–2.4 (child of OL-014, OL-015) | A4 | process | docs/2_canonical_spec.md#req-req-scope-105 |
+| OL-072 | Heniochos is entirely separate from the proprietary prior project: no code, data, schema, constant, naming or affiliation carried over | brief §2.4 | A4, O2, O4 | process | docs/2_canonical_spec.md#req-req-scope-104 |
+| OL-073 | The confidentiality invariant binds the build: tickets, code, tests, fixtures, commit messages, branch names and PR bodies never reference the proprietary prior project | brief §2.4 (child of OL-015) | L7, O6 | discharged | docs/2_canonical_spec.md#req-req-scope-112 |
 | OL-074 | Two-pass pre-planning: a first-pass landscape for operator review, then a second pass that augments it, raises open items interactively and drafts the meta-plan | brief §2.5 | A1 | process | docs/2_canonical_spec.md#appx-c |
 | OL-075 | Every load-bearing landscape claim is re-verified from source by a named unit before it shapes a requirement (register: A1_artifacts/load-bearing-claims.csv) | landscape §0; meta-plan §0 | A1, P12, X5, O4 | discharged | docs/2_canonical_spec.md#s15-1 |
 | OL-076 | The program yields what a fresh implementation agent needs per requirement: what, why, evidence, composition, standalone adoption, tier/round and verification | brief §2.6; meta-plan §1 (child of OL-016) | O1, O4 | discharged | docs/2_canonical_spec.md#s0-1 |
@@ -99,7 +99,7 @@ Obligation → work unit → finding → decision → requirement → spec ancho
 | OL-102 | AGENTS.md and Agent Skills conformance, stated per field | landscape §1 item 7 (child of OL-053) | A2, K5 | discharged | docs/2_canonical_spec.md#s9-2 |
 | OL-103 | OTel GenAI export pinned to a semconv revision | landscape §1 item 7 (child of OL-053) | A2, T1 | discharged | docs/2_canonical_spec.md#s11-1 |
 | OL-104 | Non-goal: model training or fine-tuning | landscape §5.3 (child of OL-050) | E3, P12 | discharged | docs/2_canonical_spec.md#s1-5 |
-| OL-105 | In scope: RL-rollout export in a benchmark-harness-compatible format | landscape §5.3 (child of OL-050) | E3 | discharged | docs/2_canonical_spec.md#s11-5 |
+| OL-105 | In scope: RL-rollout export in a benchmark-harness-compatible format | landscape §5.3 (child of OL-050) | E3 | discharged | docs/2_canonical_spec.md#req-req-eval-318 |
 | OL-106 | Non-goal for spec 1: a low-code visual builder; definitions stay declarative | landscape §5.3; Q-13 (child of OL-050) | P10, K7, P12 | discharged | docs/2_canonical_spec.md#s1-5 |
 | OL-107 | Non-goal: an enterprise search/RAG index; retrieval systems integrate as tools or context | landscape §5.3 (child of OL-050) | P10, K5 | discharged | docs/2_canonical_spec.md#s1-5 |
 | OL-108 | Non-goal for spec 1: hosted SaaS; self-hostable and local-first | landscape §5.3; Q-5 (child of OL-050) | L5, P12 | discharged | docs/2_canonical_spec.md#s1-5 |

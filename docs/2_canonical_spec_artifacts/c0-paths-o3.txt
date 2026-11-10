@@ -1,0 +1,5 @@
+C0 round-1 path kinds recounted from Appendix A by docs/planning/work/O3/gen/edits/99-recount.mjs (2026-11-10T22:48:31.638Z)
+total ids 2333; C0 953; kinds {"NONE":62,"COMPOSED":647,"CI":170,"HOST":74}; LV-12 rows 15; HOST+CI 244
+new ids (O3): REQ-ARCH-1500 C0, REQ-ARCH-1501 C0, REQ-ARCH-1502 spec, REQ-ARCH-1503 C1, REQ-ARCH-1504 C0
+moved into C0 by O3: REQ-DX-204, REQ-SCOPE-205, REQ-SCOPE-206, REQ-SEC-209; moved out of C0: none
+NONE groups: review 13, property 12, later 16, release 21

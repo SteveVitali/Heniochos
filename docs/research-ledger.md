@@ -13,9 +13,9 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextUnit:        O3
-lastCompleted:   P12r1
-blockedOn:       (nothing) — O3 final freeze after the fold phase; fresh O3 acceptance review running; O4 waits
+nextUnit:        O4
+lastCompleted:   O3
+blockedOn:       (nothing) — O3 accepted and merged; O4 (readiness audit) is next, after the four recorded text qualifications are settled
 pauseRequested:  false
 returnPass:      (none)
 brief:           docs/brief.md
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-10T22:52:01Z
+updatedAt:       2026-11-10T23:24:00Z
 ```
 
 Wave 0 is closed. Wave 1 is closed (the Linux completion unit closed 2026-11-10 on its current evidence). Wave 2 is closed and G1 is decided. Wave 3 design is closed under the recorded qualifications. Wave 4 convergence continues toward the architecture gate. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 is decided (G2, 2026-11-03); Q-23 remains pending at ratification.
@@ -229,7 +229,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 |---|---|---|---|---|
 | O1 | Synthesize the canonical spec draft | S | done | docs/2_canonical_spec.md |
 | O2 | Independent fresh-context reviews | S | done | docs/planning/reviews/O2_reviews.md |
-| O3 | Revise and disposition every finding | S | in-progress | |
+| O3 | Revise and disposition every finding | S | done | docs/2_canonical_spec.md |
 | O4 | Readiness audit | S | open | |
 | O5 | Operator ratification | S | open | |
 | O6 | Decomposition hand-off | S | open | |
@@ -866,3 +866,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-10T22:44:56Z — operator ruling **Q-62** recorded: one dated landscape addendum for the OpenCode 2.0 correction (vendor-page evidence, not re-read in code) and a neutral restatement of three §3.3 lessons, without repeating the flagged wording. Those three lines join the publication-time purge decision opened under Q-60. The two landscape findings close as accept by coordinator rows appended after the revision merge, so the prefix chain stays intact. nextUnit remains O3.
 
 - 2026-11-10T22:52:01Z — **O3** refrozen after its fold phase. The worker (591 assistant entries in this resume, all claude-opus-5-5 at xhigh; writes only in its own paths) left the spec at SHA256 54b86da338f8d5b50f4f0223585f3508457d93ae3ca536c960599da493c20fcc (673 recorded edits); the manifest lists 79 files and re-verifies. All thirteen positioning corrections are folded; two of them are adapted with recorded reasons. The ten re-routed rows are folded where the accepted reads support them, otherwise deferred to the decomposition hand-off at build round 2's release-fact reads, and the rows not read are labelled so; the two landscape rows go to the coordinator under Q-62. 403 rows: 317 accept, 62 adapt, 5 rebut, 19 defer. The coordinator's in-memory check finds 0 prefix violations over every field of all 403 superseding rows against the current register last rows; csvcheck passes and landcheck finds 0. A fresh read-only acceptance reviewer is launched under hold. nextUnit remains O3.
+
+- 2026-11-10T23:24:00Z — accepted **O3** (docs/2_canonical_spec.md, SHA256 54b86da338f8d5b50f4f0223585f3508457d93ae3ca536c960599da493c20fcc; record docs/planning/reviews/2026-11-10_O3_acceptance.md). The fresh read-only reviewer (a14d664efb1ba12ae, all 298 entries claude-opus-5-5 at xhigh) returned 7 PASS / 3 PARTIAL / 0 FAIL, accept, after replaying all 673 revision entries byte for byte and checking every field of the 403 superseding rows. 403 rows: 316 accept, 62 adapt, 5 rebut, 20 defer; 2,333 ids; C0 953. Merged exactly once after csvcheck 0 and landcheck 0 (findings +392, obligations +11). Applied requirement-map +116 and seven trace re-anchors. Coordinator closure rows with exact prefixes: the SR-10 re-placement of eight eval obligations to a C1 pilot plus C2 confirmatory stage; the Linux half of the registry-preset obligation to round 2; the runtime-currency obligation re-owned to the decomposition hand-off; the glossary vendor-check obligation closed as moot (a new status, documented in the registers README); and the two landscape findings closed as accept under Q-62. Count scripts and the 145 digest-only captures stay uncommitted (reasons in the record). Four qualifications are open for before or at O4: the digest-rule scope against the promoted hash tool, the sizing label (87 with spec-process rows), one broken anchor, and the decision list in B.1 and §0.3. Registers: sources 1495, findings 5929, obligations 1125, resource-log 386, dispatch 114; the dispatch row is accepted. lastCompleted O3; nextUnit O4.

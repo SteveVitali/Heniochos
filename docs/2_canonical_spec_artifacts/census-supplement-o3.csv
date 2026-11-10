@@ -1,0 +1,8 @@
+surface_id,kind,part,package_or_subpath,tier_round,smallest_public_example,executable_check,o3_reason
+keystore,package,keystore,keystore,C0/round 1,Inject the Keystore port into a ledger for first-write encryption without loading the broker (§2.3),LV-08 destroy-and-zeroize and backup-exclusion cells,missing row; Q22-7a A own package
+engine-adapters,package,engine-adapters,engine-adapters,C2/round 3,"A hand-rolled loop adopts ledger, effects and one engine adapter without the kernel or scheduler (R6:765)",adapter conformance kit (OBS-R6-002 before any adapter ships),missing row; CR-12 shared package
+documents-yaml,package,documents,documents-yaml,C0/round 1,"Parse one Agent Skills frontmatter block and refuse tags, anchors, aliases and duplicate keys",DOC-002 refusals applied through the satellite,new satellite (REQ-DX-106 as revised)
+sandbox-linux,package,sandbox,sandbox-linux,C0/round 1 (Linux claims only after LV-12),Execute harmless argv through the Linux helper after an exact probe,LV-12 helper matrix,missing row; Linux helper satellite (§7.1)
+egress,package,egress,egress,C0/round 1 minimal broker hop; C1/round 2 full,Route a fake model request through an explicit local test endpoint,DOC-018,tier correction (joins row says C1/round 2)
+identity,package,identity,identity,"C1/round 2 package; C0 rows implemented in authority, keystore and ledger (§8.5)",Resolve two synthetic principals with colliding IDs,DOC-023,tier note (joins row says C1/round 2 only)
+distribution,package,distribution,distribution,C2/round 3 (spec §12.5 tiers govern),Resolve one immutable local catalogue entry without installing,DOC-050,tier correction (joins row says C1/round 2 catalogue+installer)
