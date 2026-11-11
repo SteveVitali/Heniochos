@@ -894,3 +894,87 @@ Pending. Proposed by X5 (Open questions 2, proposed §Q row X5-Q2; T1 OQ9), pres
   - Every fresh program context keeps launching as a Claude Code `general-purpose` subagent with explicit model `opus` and effort `xhigh`, held and verified before START, as in the 2026-11-10 Claude Code addendum.
   - The revalidation at resume found no difference from the handoff: HEAD equals origin at the pause commit, the tree is clean, plan check reports 0 violations, the freshness check passes, the register counts match, the budget is unchanged and the spec hash matches.
   - The handoff's remaining work applies unchanged.
+
+## Q-63 — Round-1 live-verified core: the REQ-SCOPE-300 qualification (O1-Q1)
+
+**Ruling** (O5 ratification batch; transcript receipt 2026-11-11T13:06:42Z; recorded_at 2026-11-11T13:11:24Z).
+- **Question as presented (abridged).** "62 of round 1's 953 C0 requirements cannot be observed by any run; 244 more close by host or CI checks. The spec keeps them in C0, closing at their own layer and labelled not live-verified. Confirm this reading of Q-19's live-verified core?"
+- **Selected option.** *"Confirm (Recommended)"*: "Keep the 62 in C0, closing at their own layer and listed as not live-verified. Consistent with Q-19 and Q-56."
+- **Interpretation.** B.4 O1-Q1 option (A). Readiness item 3 stands as passed on this reading.
+
+## Q-64 — Round-1 size against Q-56's 920 (O1-Q4)
+
+**Ruling** (O5 ratification batch; transcript receipt 2026-11-11T13:06:42Z; recorded_at 2026-11-11T13:11:24Z).
+- **Question as presented (abridged).** "Q-56 ruled one spine-first round of the 920 C0 requirements X4 placed; synthesis and revision added 33, so C0 is 953, with the gate split unchanged. Which size should round 1 have?"
+- **Selected option.** *"Confirm 953 (Recommended)"*: "One round, slightly larger; the decomposition prompt states 953."
+- **Interpretation.** B.4 O1-Q4 option (A).
+
+## Q-65 — The round-1 size trigger (O2-Q4)
+
+**Ruling** (O5 ratification batch; transcript receipt 2026-11-11T13:06:42Z; recorded_at 2026-11-11T13:11:24Z).
+- **Question as presented (abridged).** "Q-56's fallback splits round 1 if decompose-spec finds more than about 85 tickets. X4's formula now estimates 87 · 78 · 60 (86 · 77 · 59 excluding three spec-process rows), so the conservative band exceeds 85 and the middle band does not. Should the split happen now?"
+- **Selected option.** *"Keep one round (Recommended)"*: "Coordinator recommendation: Q-56's trigger is defined on decompose-spec's real count, so let that count decide; record that the restated rows co-locate with their twins."
+- **Interpretation.** B.4 O2-Q4 option (B). Q-56's fallback stays armed on decompose-spec's own ticket count; 1a stays defined as the GATE-LIVE-0 closure if it fires.
+
+## Q-66 — A Linux development loop for the helper (O2-Q7b)
+
+**Ruling** (O5 ratification batch; transcript receipt 2026-11-11T13:06:42Z; recorded_at 2026-11-11T13:11:24Z).
+- **Question as presented (abridged).** "Five round-1 spine rows depend on the Linux sandbox helper, testable only in up to three hosted-runner jobs (Q-58) with Docker held; they never block round-1 exit. Add a Linux development environment?"
+- **Selected option.** *"No, keep 3 jobs (Recommended)"*: "If all three jobs fail, Linux stays an unclaimed tier and its rows carry to the next Linux leg."
+- **Interpretation.** B.4 O2-Q7b option (A). Q-58 is unchanged.
+
+## Q-67 — The C1 Harbor execution backend (O2-Q7a)
+
+**Ruling** (O5 ratification batch; transcript receipt 2026-11-11T13:09:31Z; recorded_at 2026-11-11T13:11:24Z).
+- **Question as presented (abridged).** "Harbor import with Heniochos-hosted execution is fixed at C1, but no C1 backend can run imported case images yet (Docker held; amd64-only images on an arm64 host; REQ-EVAL-317 needs a container environment). Which backend should C1 imported cases use?"
+- **Selected option.** *"E2B templates (Recommended)"*: "Build E2B templates from the imported images, inside the one C1 remote backend (Q22-8 A), under the existing account. No Docker repair."
+- **Interpretation.** B.4 O2-Q7a option (A). The Docker hold is unchanged. Each paid E2B leg still needs its own approval under Q-17 and the C1 cap.
+
+## Q-68 — Final confirmation of the working hypotheses Q-1 to Q-15 and the thesis marks T1–T10
+
+**Ruling** (O5 ratification batch; transcript receipt 2026-11-11T13:09:31Z; recorded_at 2026-11-11T13:11:24Z).
+- **Question as presented (abridged).** "Final confirmation of Q-1 to Q-15 as they now stand in spec §16.2, with the T1–T10 marks (T8, T9 and T10 weakened). Confirm?"
+- **Selected option.** *"Confirm all (Recommended)"*: "All fifteen confirmed as stated in §16.2, with the T1–T10 marks as recorded."
+- **Interpretation.** Q-1 to Q-15 are final as stated in §16.2. Q-15 keeps OBS-L4-002 open (Q-74). This is the final-confirmation part of Q-23.
+
+## Q-69 — The §1.5 landscape non-goals (FND-O4-008)
+
+**Ruling** (O5 ratification batch; transcript receipt 2026-11-11T13:09:31Z; recorded_at 2026-11-11T13:11:24Z).
+- **Question as presented (abridged).** "The spec's §1.5 discharges seven landscape non-goals as de-scopes (OL-050, OL-104, OL-106 to OL-110), each with REQ-POS-1403's re-check triggers; only two were ruled before (Q-5, Q-13). Confirm all seven?"
+- **Selected option.** *"Confirm all (Recommended)"*: "All seven stand as non-goals of spec 1, each with its re-check trigger."
+- **Interpretation.** The seven OL rows are de-scoped by operator ruling, as meta-plan §11 item 1 requires.
+
+## Q-70 — Backing of the eight prior-program-derived requirements (OBS-004; FND-O4-011)
+
+**Ruling** (O5 ratification batch; transcript receipt 2026-11-11T13:09:31Z; recorded_at 2026-11-11T13:11:24Z).
+- **Question as presented (abridged).** "Eight requirements derived from the prior-program lessons note (REQ-SCOPE-300, -301, -302, -311, -315, -316, -317, -321) rest on prior-program pins plus an earlier ruling and first-principles arguments. How should their backing stand?"
+- **Selected option.** *"Ruling + first principles (Recommended)"*: "Accept their existing operator-ruling and first-principles backing; no new reads, and the pins are not cited as public evidence."
+- **Interpretation.** OBS-004 is satisfied for these rows by ruling and derivation; no prior-program pin is cited as public evidence.
+
+## Q-71 — OBS-007, local inputs unchanged since the inventory
+
+**Ruling** (O5 ratification batch; transcript receipt 2026-11-11T13:09:54Z; recorded_at 2026-11-11T13:11:24Z).
+- **Question as presented (abridged).** "OBS-007 asks whether the local-only inputs are unchanged since the first inventory unit. The readiness audit verified that no load-bearing claim rests on local-only material. How should OBS-007 close?"
+- **Selected option.** *"Close as moot (Recommended)"*: "Closed with no evidence claimed: no spec claim depends on those inputs. No local-only file is hashed again."
+- **Interpretation.** OBS-007 is closed as moot by this ruling. No superseding register row is written, because the prefix rule would copy a digest prefix of the term list; this record and the ledger carry the closure.
+
+## Q-72 — The dated landscape delta immediately before ratification (REQ-SCOPE-207; FND-O4-012)
+
+**Ruling** (O5 ratification batch; transcript receipt 2026-11-11T13:09:54Z; recorded_at 2026-11-11T13:11:24Z).
+- **Question as presented (abridged).** "REQ-SCOPE-207 asks for a dated landscape delta immediately before ratification; the spec's delta is O1's run of 2026-11-10. Re-run it now, by gh api GET and npm view only, dispositioning only new renames, archivals, licence changes and releases?"
+- **Selected option.** *"Re-run now (Recommended)"*: "Run delta-check.mjs --standards before Q-23, disposition new changes, and record commit-count growth as no impact."
+- **Interpretation.** The coordinator runs the delta before presenting Q-23 and records its stamp and dispositions.
+
+## Q-73 — Landscape source lines for archived repositories and two brief details (FND-A2-002; FND-O4-015)
+
+**Ruling** (O5 ratification batch; transcript receipt 2026-11-11T13:09:54Z; recorded_at 2026-11-11T13:11:24Z).
+- **Question as presented (abridged).** "The frozen landscape's §8 source lines still name the archived pydantic-ai-harness and Strands TS repositories; the brief records two pre-planning details. How should they be handled?"
+- **Selected option.** *"Addendum + historical (Recommended)"*: "One dated landscape addendum noting the new homes, original text kept (as Q-36, Q-37, Q-62); the two brief details are confirmed as historical."
+- **Interpretation.** The coordinator writes the addendum; FND-A2-002 and FND-O4-015 close as accept.
+
+## Q-74 — Carried release-gate obligations and the publication-time purge decision
+
+**Ruling** (O5 ratification batch; transcript receipt 2026-11-11T13:09:54Z; recorded_at 2026-11-11T13:11:24Z).
+- **Question as presented (abridged).** "OBS-L4-002 (trademark and common-law review), OBS-L4-003 (maintainer and security staffing), OBS-L6-003 (deployment legal scope) and the publication-time purge decision cannot be settled by research; the repository is private. How should they stand?"
+- **Selected option.** *"Carry to release gate (Recommended)"*: "All four stay open, blocking only the first public release, not the build; O6 states them as release-gate HUMAN rows."
+- **Interpretation.** Nothing is published. O6 states the four as HUMAN rows at the first public release gate.
