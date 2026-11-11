@@ -477,3 +477,11 @@ Operator ruling Q-62 (2026-11-10; recorded 2026-11-10T22:44:56Z). Tracked as FND
   - Evaluation records "not scorable" as missing data, not as failure. No promotion or rollback rests on a single sample. Use concurrent incumbent and candidate cells on the same items, a declared replicate count, a paired or stratified test, holdout checks, and a verdict set that includes an inconclusive outcome (REQ-EVAL-227).
 
   The superseded wording remains in this file's text and history. Its lines (172, 176 and 177) join the A1 line-41 item for the publication-time purge decision (Q-60, Q-62).
+
+## Addendum 2026-11-11 — new homes of two archived source repositories (Q-73)
+
+Operator ruling Q-73 (2026-11-11; recorded 2026-11-11T13:20:34Z). Tracked as FND-A2-002. The original text above is kept.
+
+- **§8 Sources, "Pydantic AI Harness".** The standalone repository `pydantic/pydantic-ai-harness` is archived (A2 PIN-012, status `moved`). The harness now lives inside `pydantic/pydantic-ai`, as the `pydantic-ai-harness` package in `src/pydantic_ai_harness/`. P5 read it there, at `pydantic/pydantic-ai@1935d2890277` ([P5 note](research/P5_batteries_harness_libraries.md) lines 8 and 31).
+- **AWS Strands TS (§2 row and §8 Sources).** The TypeScript SDK repository `strands-agents/sdk-typescript` is archived (A2 PIN-039). Its code moved to `strands-agents/harness-sdk` (A2 PIN-040), which P10 screened ([P10 note](research/P10_orchestration_platform_screen.md) line 11).
+- **LlamaIndex TS.** Already corrected by the Q-37 addendum: `run-llama/LlamaIndexTS` is archived and deprecated (A2 PIN-035).
