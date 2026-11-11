@@ -753,3 +753,50 @@ None. O6 has no allocated range and emits no requirement.
 ## Proposed register entries
 
 All proposed rows are in [`decomposition-prompt_artifacts/current-register-proposals.md`](decomposition-prompt_artifacts/current-register-proposals.md) (findings and observation obligations, superseding only, plus one resource-log row). Merge once.
+
+---
+
+## Addendum (recorded 2026-11-11T23:33:17Z, coordinator): Amendment 1 and the build's spec identity
+
+This file stays frozen; this addendum is appended, never a rewrite. It is recorded during the round-1 decomposition, which the operator authorized (DECISIONS, the Q-23 build-authorization addendum).
+
+- **The build's spec identity.** For the build, it supersedes the pins in [§1](#invocation) and [§2](#spec-identity).
+  - The spec: `docs/2_canonical_spec.md`, SHA256 `0ed63488945c6c983ba83f90080bf4123497ba0ce2c38000fc2249c0dabbcc98`. This is the §2 spec plus **Amendment 1**: the 100 recorded entries of [`a1-amendment-record.md`](2_canonical_spec_artifacts/a1-amendment-record.md) (SHA256 `7d73455f1d5e0ec7d203b8d28306f93bdbdd1bb08d3d56d5f0d3c3051ec2eb5a`).
+  - The package graph: `package-graph.csv`, SHA256 `2213cb9f56df4170fc2b850e1be52f28f3a3f4dc0c237b4d58801cae62cf474b`.
+  - §1's "check the hash first; on a mismatch, stop" applies to these values.
+- **Approval and review.**
+  - The operator approved every change while the decomposition's open questions were answered. The answers are recorded verbatim in [`a1-operator-answers.md`](2_canonical_spec_artifacts/a1-operator-answers.md) (SHA256 `a5aea415b831779c4fcd7a0d0b1fbf44bbb5c8d681b5d2ec9fff7b6a45f0bf68`).
+  - A fresh read-only review accepted the amendment: 6 PASS / 0 PARTIAL / 0 FAIL, with its qualifications (a) and (e) closed by the record's addendum entries.
+- **What changed.**
+  - **Items A-01 to A-19:**
+    - OQ-07 #2: the not-scorable vocabulary is registered.
+    - OQ-15: three C0 slices are stated.
+    - OQ-17: REQ-PLAT-601 moves to the release group.
+    - OQ-01: GATE-LIVE-0's release grows to 90 runs.
+    - OQ-02: the leg tables are amended.
+    - OQ-03 items 3–5.
+    - OQ-04: a minimal read-only and plan mode, set in REQ-POS-1306 in place.
+    - OQ-05: a new kernel-free `deployment` package.
+    - OQ-08: the C0 trust writer is the instructions loader.
+    - OQ-11: the `readonly-commands@1` preset.
+    - OQ-13: the npm-only registry preset.
+    - OQ-14 and OQ-20: clauses moved to later slices.
+    - OQ-19 #1.
+    - REQ-DX-332's hosted-writes clause moves to a later slice.
+  - **The other answers** (OQ-06, -09, -10, -12, -16, -18, -19 #2–#3, -21, -22) change no spec text. The manifest's `## Decomposition decisions` records them.
+- **Counts in this file that change.**
+  - [§5.3](#gates) and [§5.5](#layers): the C0 path kinds are **631 COMPOSED, 90 HOST, 169 CI and 63 NONE** (were 647 / 74 / 170 / 62).
+    - 16 rows are re-placed to HOST, now observed by a host step.
+    - REQ-PLAT-601 moves to NONE (release). The release group is 22.
+  - [§6](#budget-r1): the GATE-LIVE-0 release is **90 run-equivalents**, about USD 4.18 expected and USD 27.00 at the ceilings.
+    - It is paid from LV-04's freed allowance, which keeps 42 spare.
+    - The round-1 totals are unchanged: 532 run-equivalents and USD 160.29, inside the USD 162 cap.
+  - [§2](#spec-identity) and [§5.2](#round-1): the graph has **58 packages**. The new one is `deployment`: C0, under the `platform` label, standalone, `contracts` only, with `sdk` importing it. Its C0 limits are run and maintenance only.
+  - [§4.8](#reserved-strings): two reserved strings are added.
+    - `outcome.not-scorable-reason@1`, in [`reserved-values-amendment-1.csv`](2_canonical_spec_artifacts/reserved-values-amendment-1.csv), with 18 values from K6 and E3, kept source-qualified.
+    - `heniochos/preset/readonly-commands@1`, as `authority` part data.
+  - [§5.2](#round-1): the recall residual is resolved by spec §3.4.2, which adopts [`leg-amendments-r1.csv`](2_canonical_spec_artifacts/leg-amendments-r1.csv).
+    - 107 conditions add **0 model runs**.
+    - 9 rows are decided at round-1 exit.
+    - GATE-LIVE-0 claims **118** spine rows.
+- **Unchanged:** 2,333 ids; C0 953; the spine split 118 / 44 / 5 / 11; every tier and round. Each clause moved to a later slice stays inside its C0 row.

@@ -1015,3 +1015,19 @@ Pending. Proposed by X5 (Open questions 2, proposed §Q row X5-Q2; T1 OQ9), pres
   - any push other than to `program/wave-1`;
   - merging.
 - **Runtime.** The coordinator and every fresh build context run on Claude Opus 5.5 at xhigh, held and verified as in this session.
+
+## Q-23 — 2026-11-11 Amendment 1 (addendum)
+
+**Recorded** 2026-11-11T23:33:17Z, by the coordinator. During the authorized round-1 decomposition, the operator answered 22 open questions plus 2 follow-up confirmations through Claude Code's AskUserQuestion. The answers are recorded verbatim in `docs/2_canonical_spec_artifacts/a1-operator-answers.md` (SHA256 `a5aea415b831779c4fcd7a0d0b1fbf44bbb5c8d681b5d2ec9fff7b6a45f0bf68`).
+
+- **What the approved answers do.** Those that change the spec are written as **Amendment 1**, in `docs/2_canonical_spec_artifacts/a1-amendment-record.md` (100 entries). The spec is now SHA256 `0ed63488945c6c983ba83f90080bf4123497ba0ce2c38000fc2249c0dabbcc98`.
+- **The review.** A fresh read-only reviewer accepted the amendment (6 PASS / 0 PARTIAL / 0 FAIL). Two clarifications it asked for are recorded in the record's addendum entries.
+- **What is unchanged.** There are still 2,333 ids, C0 is still 953, and the spine split is still 118/44/5/11. No row changes tier.
+- **What changes:**
+  - path kinds 631/90/169/63;
+  - GATE-LIVE-0's release grows to 90 run-equivalents within the unchanged USD 162 budget;
+  - one new C0 package, `deployment`;
+  - two reserved strings;
+  - the leg-table amendment, which adds 0 runs.
+- **Where the rest are recorded.** The answers that change no spec text are recorded in the build manifest's `## Decomposition decisions`.
+- **What this authorizes.** No paid job, push or account. Those still need their own releases, per the Q-23 build-authorization addendum.
