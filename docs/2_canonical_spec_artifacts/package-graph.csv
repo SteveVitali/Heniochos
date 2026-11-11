@@ -1,13 +1,13 @@
 package,part,layer,kind,adoption_class,tier,deps,third_party_runtime,owner,notes,o3_change
 contracts,contracts,Foundation,core,foundation,C0,,typebox,U1,"Types, TypeBox schemas, seam interfaces and pure contract functions (canonicalize, digest, idempotency key, type guards); no I/O; subpaths per plane (§4.2)",
-documents,documents,Foundation,core,foundation,C1,contracts,,U1,"NEW part (proposed to X1): safe document loader shared by compose, authority and profiles (K7 §5.3 parse rules; S3 open question 14)",yaml moved to the satellite documents-yaml (Q22-2 A; REQ-DX-106 as revised; FND-O2-025)
+documents,documents,Foundation,core,standalone-required,C1,contracts,,U1,"NEW part (proposed to X1): safe document loader shared by compose, authority and profiles (K7 §5.3 parse rules; S3 open question 14)",yaml moved to the satellite documents-yaml (Q22-2 A; REQ-DX-106 as revised; FND-O2-025); O4r1: adoption class foundation to standalone-required (§2.3; Part D sweep)
 compose,compose,Foundation,core,foundation-standalone,C0,contracts;documents@C1,,K7,"Composer, compiler, plan digest; loader from C1; component-host protocol server under the compose/host subpath (C1)",
 testkit,testkit,Foundation,core,tooling-standalone,C0,contracts,,L7,"Bare loop, kit runner, in-memory seam fakes; a devDependency of every part",
 ledger,ledger,Run,core,standalone-required,C0,contracts,,R2,"Envelope validation, chain, kind registry, memory store; node:sqlite store behind the ledger/sqlite subpath (builtin only); run lease record (R3 §5.8)",
 ledger-postgres,ledger,Run,satellite,standalone-required,C1,ledger;contracts,pg,R2,Server tier store (R2 §5.2),
 effects,effects,Run,core,standalone-required,C0,contracts,,R3,"EffectGate over injected RunWriter, LedgerReader and RunLease seams",
 budget,budget,Run,core,standalone-required,C0,contracts,,T3,Meter (T3) and ExecutionGuard (K1 semantics),
-scheduler,scheduler,Run,core,standalone,C2,contracts,,R5,,
+scheduler,scheduler,Run,core,standalone,C1,contracts,,R5,,O4r1: tier C2 to C1 (§2.2 C1 deadline waker; §3.9 round 2a; ADR-24; 11 C1 rows; FND-O4-002)
 engine-<name>,engine-adapters,Run,extension,extension,C2,engine-adapters;effects;contracts,engine SDK,R3,"One package per external durable engine (provisional owner R3, R6 evidence)",edge to the shared engine-adapters package (CR-12)
 model,model,Model,core,standalone-required,C0,contracts,,K4,"ModelClient contract code, mapping tables, priceCall; wire backend behind the model/wire subpath (fetch only)",
 model-aisdk,model,Model,satellite,standalone-required,C0,model;contracts,@ai-sdk/anthropic;@ai-sdk/openai;@ai-sdk/openai-compatible;@openrouter/ai-sdk-provider,K4,Default C0 backend (K4 §3.8),
@@ -29,7 +29,7 @@ tools-mcp-serve,tools,Harness,satellite,standalone-next-tier,C1,tools;contracts,
 tools-codemode,tools,Harness,satellite,standalone-next-tier,C1,tools;contracts,QuickJS WebAssembly isolate (L3 decides),K3,Code mode (K3 §8),
 instructions,instructions,Harness,core,standalone-next-tier,C0,contracts,,K5,,
 verify,verify,Harness,core,standalone-next-tier,C0,contracts,,K6,,
-strategies,strategies,Harness,core,standalone-next-tier,C0,contracts,,K1,"NEW part (proposed to X1): pure control strategies (tool-loop, verify-retry at C0); no strategy imports kernel (K1 §4.5)",
+strategies,strategies,Harness,core,standalone-required,C0,contracts,,K1,"NEW part (proposed to X1): pure control strategies (tool-loop, verify-retry at C0); no strategy imports kernel (K1 §4.5)",O4r1: adoption class standalone-next-tier to standalone-required (§2.3; Part D sweep)
 kernel,kernel,Harness,core,composition,C0,contracts;budget;context;tools,,K1,Loop driver; createKernel and createKernelFromAssembly (§5.4),
 hosting,hosting,Harness,core,standalone-required,C1,contracts,,H1,"Adapter SPI, launch envelope, normalisation",
 hosting-claude,hosting,Harness,satellite,standalone-required,C1,hosting;contracts,optional peer @anthropic-ai/claude-agent-sdk (proprietary licence; L3 rules),H1,,
@@ -37,8 +37,8 @@ hosting-codex,hosting,Harness,satellite,standalone-required,C1,hosting;contracts
 hosting-acp,hosting,Harness,satellite,standalone-required,C1,hosting;contracts,@agentclientprotocol/sdk,H1,,
 subagents,subagents,Coordination,core,standalone,C1,contracts,,W1,,
 workflows,workflows,Coordination,core,standalone,C1,contracts,,W2,,
-fleet,fleet,Coordination,core,standalone,C3,contracts,,W3,,
-shared-state,shared-state,Coordination,core,standalone,C3,contracts,,W4,,
+fleet,fleet,Coordination,core,standalone,C1,contracts,,W3,,O4r1: tier C3 to C1 (CR-34 C1 local; REQ-ARCH-219; §2.2; 38 C1 rows; FND-O4-002)
+shared-state,shared-state,Coordination,core,standalone,C1,contracts,,W4,,O4r1: tier C3 to C1 (CR-34 C1 local; REQ-ARCH-219; §2.2; 30 C1 rows; FND-O4-002)
 trace,trace,Measurement,core,standalone-required,C1,contracts,,T1,Ledger-to-OTel projection; any OTel SDK dependency goes to a satellite (T1 decides),
 evals,evals,Measurement,core,standalone-required,C0,contracts,,E3,Provisional owner E3,
 experiments,experiments,Measurement,core,standalone-required,C1,contracts,,E2,"Compiler, participant factory and stores injected as seams",
@@ -54,3 +54,5 @@ documents-yaml,documents,Foundation,satellite,foundation,C0,contracts,"yaml (2.9
 keystore,keystore,Authority,core,standalone-required,C0,contracts,,S4,"Keystore port, custody child process (Q22-7b A), kek-file provider","new row: Q22-7a A own keystore package (FND-O2-028, FND-O2-022)"
 engine-adapters,engine-adapters,Run,core,extension,C2,effects;contracts,,R6,"Shared driver interface, createDurableRuntime and the adapter kit (CR-12; ADR-07; REQ-RUN-501 as revised)","new row: CR-12 shared engine-adapters package (FND-O2-028, FND-R6-019)"
 sandbox-linux,sandbox,Compute,satellite,standalone-required,C0,sandbox;contracts,Heniochos-built Rust exec-boundary launcher binary (never loaded in process),S2,Linux helper (REQ-ARCH-1204; REQ-SEC-103); optional dependency of sandbox-local,new row: Linux helper satellite named in §7.1
+trace-otel,trace,Measurement,satellite,standalone-required,C1,trace;contracts,OpenTelemetry JS SDK (major open under ADR-17),T1,"OTel exporter adapter over the pure trace projection; usable alone with own SpanRecords (T1 §5; X1 public-surface-joins.csv DOC-052)",O4r1: new row: satellite named in §2.4 invariant 4 (FND-O4-003)
+engine-client,server,Surfaces,satellite,composition,C1,contracts,,U4,"Generated public Engine client (method stubs, stream reader, reconnect and operationId handling) with no server implementation import (U4 §7.2; X1 ruling 22 and line 640; public-surface-joins.csv DOC-053)",O4r1: new row: satellite named in §2.4 invariant 4 (FND-O4-003)

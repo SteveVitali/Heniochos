@@ -1,0 +1,55 @@
+# O4r1 graph and tier-DAG check (FND-O4-002, FND-O4-003; O4 acceptance qualification 5)
+# Script: node docs/planning/work/O4r1/gen/graph-check.mjs <package-graph.csv> <spec.md> [label] (repository root).
+# 'floor' is O4's reading (an unqualified edge starts at the dependent package's tier); 'full edge set' carries every slice of the dependent part, @Cn qualifiers honoured.
+
+# O4r1 graph check (revised graph and spec) — 2026-11-11T09:50:44Z — graph docs/2_canonical_spec_artifacts/package-graph.csv; spec docs/2_canonical_spec.md
+packages 57; by tier {"C0":25,"C1":27,"C2":5}; by kind {"core":40,"satellite":16,"extension":1}
+package edges 111; problems 0
+package graph: Kahn order covers 57 of 57 => ACYCLIC
+satellites (16): ledger-postgres, model-aisdk, model-gemini, sandbox-local, sandbox-<backend>, authority-cedar, tools-mcp, tools-mcp-serve, tools-codemode, hosting-claude, hosting-codex, hosting-acp, documents-yaml, sandbox-linux, trace-otel, engine-client
+C0 packages (25): contracts, compose, testkit, ledger, effects, budget, model, model-aisdk, sandbox, sandbox-local, egress, authority, context, tools, tools-mcp, instructions, verify, strategies, kernel, evals, reference-agent, sdk, documents-yaml, keystore, sandbox-linux
+§2.2 parts 40; parts whose first §2.2 slice differs from their first package tier: 1
+  identity: §2.2 first slice C0, first package C1 (declared at §3.2 and §8.5: C0 rows implemented in authority, keystore and ledger)
+parts whose requirements start before their first package tier: 1
+  identity: requirements from C0, first package C1
+  Appendix A rows owned by fleet: {"C1":38,"C2":1}; package tiers fleet@C1
+  Appendix A rows owned by shared-state: {"C1":30,"C2":6}; package tiers shared-state@C1
+  Appendix A rows owned by scheduler: {"C2":17,"C1":11}; package tiers scheduler@C1
+  Appendix A rows owned by trace: {"C1":45}; package tiers trace@C1, trace-otel@C1
+  Appendix A rows owned by server: {"C1":38,"C2":1}; package tiers server@C1, engine-client@C1
+part-level edges: package graph 72; hand-kept seam list 69; in both 39; hand-kept only 30; package-graph only 33
+tier DAG [O3 hand-kept seam edges]: nodes 95, edges 207, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+tier DAG [package-graph edges, package-tier floor (O4's reading)]: nodes 95, edges 195, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+tier DAG [package-graph edges, full edge set (every slice; @Cn qualifiers honoured)]: nodes 95, edges 196, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+tier DAG [union, package-tier floor]: nodes 95, edges 264, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+tier DAG [union, full edge set]: nodes 95, edges 265, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+full minus floor (package-graph edge set): 1 edges, the lower slices the floor drops
+
+# O4r1 graph check (base graph and spec, for comparison) — 2026-11-11T09:50:44Z — graph docs/planning/work/O4r1/base-package-graph.csv; spec docs/planning/work/O4r1/base-spec.md
+packages 55; by tier {"C0":25,"C1":22,"C2":6,"C3":2}; by kind {"core":40,"satellite":14,"extension":1}
+package edges 108; problems 0
+package graph: Kahn order covers 55 of 55 => ACYCLIC
+satellites (14): ledger-postgres, model-aisdk, model-gemini, sandbox-local, sandbox-<backend>, authority-cedar, tools-mcp, tools-mcp-serve, tools-codemode, hosting-claude, hosting-codex, hosting-acp, documents-yaml, sandbox-linux
+C0 packages (25): contracts, compose, testkit, ledger, effects, budget, model, model-aisdk, sandbox, sandbox-local, egress, authority, context, tools, tools-mcp, instructions, verify, strategies, kernel, evals, reference-agent, sdk, documents-yaml, keystore, sandbox-linux
+§2.2 parts 40; parts whose first §2.2 slice differs from their first package tier: 4
+  scheduler: §2.2 first slice C1, first package C2 UNDECLARED
+  identity: §2.2 first slice C0, first package C1 (declared at §3.2 and §8.5: C0 rows implemented in authority, keystore and ledger)
+  fleet: §2.2 first slice C1, first package C3 UNDECLARED
+  shared-state: §2.2 first slice C1, first package C3 UNDECLARED
+parts whose requirements start before their first package tier: 4
+  fleet: requirements from C1, first package C3
+  shared-state: requirements from C1, first package C3
+  identity: requirements from C0, first package C1
+  scheduler: requirements from C1, first package C2
+  Appendix A rows owned by fleet: {"C1":38,"C2":1}; package tiers fleet@C3
+  Appendix A rows owned by shared-state: {"C1":30,"C2":6}; package tiers shared-state@C3
+  Appendix A rows owned by scheduler: {"C2":17,"C1":11}; package tiers scheduler@C2
+  Appendix A rows owned by trace: {"C1":45}; package tiers trace@C1
+  Appendix A rows owned by server: {"C1":38,"C2":1}; package tiers server@C1
+part-level edges: package graph 71; hand-kept seam list 69; in both 39; hand-kept only 30; package-graph only 32
+tier DAG [O3 hand-kept seam edges]: nodes 95, edges 207, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+tier DAG [package-graph edges, package-tier floor (O4's reading)]: nodes 95, edges 188, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+tier DAG [package-graph edges, full edge set (every slice; @Cn qualifiers honoured)]: nodes 95, edges 194, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+tier DAG [union, package-tier floor]: nodes 95, edges 257, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+tier DAG [union, full edge set]: nodes 95, edges 263, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+full minus floor (package-graph edge set): 6 edges, the lower slices the floor drops

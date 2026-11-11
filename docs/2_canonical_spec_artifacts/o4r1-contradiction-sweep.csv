@@ -1,0 +1,86 @@
+ruling,affected,locator,result,note
+CR-01,REQ-KRN-422 (tools handle grammar),docs/2_canonical_spec.md:L2794 (REQ-KRN-422),holds,"text carries the ruled contract; lineage-monotonic handle ordinals, revised by O3 (SR-15 extension)"
+CR-01,REQ-KRN-547 (context handle ordinal),docs/2_canonical_spec.md:L2623 (REQ-KRN-547),holds,"text carries the ruled contract; ordinal over the lineage, never reused"
+CR-01,REQ-SCOPE-305 (restated handle rule),docs/2_canonical_spec.md:L4765 (REQ-SCOPE-305),holds,text carries the ruled contract; A-AC restatement revised to the ruling (SR-11 precedence)
+CR-01,§9.1 context prose and ADR-28 row,"docs/2_canonical_spec.md:L722,L2567,L4465",holds,3 body line(s); no per-run handle ordinal remains (losing side probed: 0 lines)
+CR-02,§9.1 handle labels,docs/2_canonical_spec.md:L2567,holds,1 body line(s); labels are encrypted content refs; no 'label as metadata' text (0 lines)
+CR-03,§9.6 kernel lifecycle,docs/2_canonical_spec.md:L2914,holds,1 body line(s); suspended by default; `refused` only with onRefusal close; no terminal-refused-resume text (0 lines)
+CR-04,§2.6 erase order,docs/2_canonical_spec.md:L610,holds,1 body line(s); freeze then quiesce then destroy; scope_in_use refusal without cancelRuns
+CR-05,§10.1 subagents forks,docs/2_canonical_spec.md:L3271,holds,1 body line(s); typed fork_not_quiescent refusal
+CR-05,"CR-05b re-ruled: §5.2, §9.1, REQ-ORC-111","docs/2_canonical_spec.md:L1638,L2644,L3303",holds,"3 body line(s); spawning step's own model.call.requested, read-only (O3 re-ruling)"
+CR-06,REQ-RUN-461 (revised),docs/2_canonical_spec.md:L1653 (REQ-RUN-461),holds,"text carries the ruled contract; run-scoped ordinals with the (ForkBinding.source, local ordinal) projection"
+CR-07,REQ-DX-241 (revised) and §12.2,docs/2_canonical_spec.md:L4148 (REQ-DX-241),holds,"text carries the ruled contract; keystore master with MAC inside custody; the U4 file secret is gone (the one '0600' hit, REQ-DX-240, is a socket mode)"
+CR-07,§8.2 derived keys,docs/2_canonical_spec.md:L2332,holds,1 body line(s); custody-held masters
+CR-08,§4.2 compose completion gate,docs/2_canonical_spec.md:L1235,holds,1 body line(s); one TaskContractRef binding
+CR-09,§5.2 effects recovery,docs/2_canonical_spec.md:L1518,holds,1 body line(s); ADR-06 recovery rules listed in §5.2
+CR-10,REQ-RUN-508 (revised),docs/2_canonical_spec.md:L1857 (REQ-RUN-508),holds,text carries the ruled contract; cooperative engine cancel never a fence
+CR-10,§5.5 and ADR-08,"docs/2_canonical_spec.md:L701,L1826",holds,2 body line(s); ADR-08 row and §5.5 cancellation
+CR-11,REQ-RUN-521 (revised),docs/2_canonical_spec.md:L1869 (REQ-RUN-521),holds,text carries the ruled contract; separate bounded counter
+CR-12,package-graph.csv engine-adapters row,docs/2_canonical_spec_artifacts/package-graph.csv:55 (engine-adapters),holds,"tier=C2; shared engine-adapters package present (O3 row), engine-<name> depends on it"
+CR-12,package-graph.csv engine-<name> edge,docs/2_canonical_spec_artifacts/package-graph.csv:11 (engine-<name>),holds,deps=engine-adapters;effects;contracts; edge to the shared package (CR-12)
+CR-12,REQ-RUN-501 (revised) and §5.5,docs/2_canonical_spec.md:L1850 (REQ-RUN-501),holds,text carries the ruled contract; extension packages built on the shared package
+CR-13,REQ-SEC-523 and §10.1 placement,docs/2_canonical_spec.md:L2084 (REQ-SEC-523),holds,text carries the ruled contract; driver outside the remote placement (the bare 'control plane' is baselined in o4r1-lint-baseline.csv with this ruling as its reason)
+CR-14,§7.1 remote placement and REQ-SEC-510,docs/2_canonical_spec.md:L2020,holds,1 body line(s); process-env refused remotely; CR-14b moot for spec 1 (Daytona not a spec-1 backend)
+CR-15,§11.1 export decision,docs/2_canonical_spec.md:L3621,holds,1 body line(s); per-selection or bounded expiring decision
+CR-16,"§5.3 budget admission, REQ-ORC-124, REQ-EVAL-214, REQ-POS-618","docs/2_canonical_spec.md:L1680,L1740,L2974,L3768",holds,4 body line(s); all-in-flight exposure; no one-call overshoot text (0 lines)
+CR-17,§11.3 cell identity,docs/2_canonical_spec.md:L3727,holds,1 body line(s); prefix tuple in CellKeyInputs
+CR-18,§13.5 live pairing (coordinator ruling),docs/2_canonical_spec.md:L4684,holds,1 body line(s); fixture equality kept; live pairing structural
+CR-19,REQ-PLAT-328 (revised) and REQ-ARCH-928,docs/2_canonical_spec.md:L4666 (REQ-PLAT-328),holds,text carries the ruled contract; hold at C0 through REQ-ARCH-928 (C0) and §13.4's release rule
+CR-19,REQ-ARCH-928 tier,docs/2_canonical_spec.md:L5072 (REQ-ARCH-928),holds,Appendix A tier C0 (1); the C0 slice of the hold
+CR-20,§12.1 C0 export,docs/2_canonical_spec.md:L4041,holds,"1 body line(s); metadata default, explicit recorded presentation"
+CR-21,§11.4 canary forward moves,docs/2_canonical_spec.md:L3845,holds,1 body line(s); a current principal or standing decision per forward move (ADR-22)
+CR-22,REQ-SEC-301 (revised),docs/2_canonical_spec.md:L1298 (REQ-SEC-301),holds,text carries the ruled contract; active admission at resolve for every placement
+CR-23,§8.3 trust and §12.5 actors,docs/2_canonical_spec.md:L2490,holds,1 body line(s); distinct actors
+CR-24,"REQ-HST-142, REQ-HST-161, REQ-POS-1008",docs/2_canonical_spec.md:L3168 (REQ-HST-142); docs/2_canonical_spec.md:L3173 (REQ-HST-161); docs/2_canonical_spec.md:L3245 (REQ-POS-1008),holds,reconstructed + detectedBy heuristic; three mediation values only; no 'inferred' mediation value (the 13 'inferred' lines are other senses)
+CR-25,"REQ-POS-1008, REQ-ORC-138 and §9.6",docs/2_canonical_spec.md:L3245 (REQ-POS-1008),holds,text carries the ruled contract; persona switch under unchanged identity; a binding change is a new run
+CR-26,§13.2 copying rule,docs/2_canonical_spec.md:L4533,holds,"1 body line(s); OSI is enough, obligations apply; no blanket no-copy text (0 lines)"
+CR-27,§2.2 improve tiers and Appendix A improve rows,docs/2_canonical_spec.md Appendix A (part improve),holds,"{""C2"":74,""C3"":25}; C2 governed documents, C3 code/package; no C1 improve row (C1 fixtures live in testkit and experiments)"
+CR-28,observation census (historical),docs/2_canonical_spec.md B.3 row 28,holds,historical exception; no spec contract restates 294 or 314; 314 = 294 + 20 retained as history only
+CR-29,§5.2 markers,docs/2_canonical_spec.md:L1516,holds,1 body line(s); canonical slot
+CR-30,ADR-08 and §2.5,docs/2_canonical_spec.md:L701,holds,1 body line(s); observed evidence only; no kill-as-acknowledgement text
+CR-31,§2.5 receipts,docs/2_canonical_spec.md §0–§16,holds,losing side absent; accepted stays accepted; no late unknown → refused(run_ended)
+CR-32,§8.3 trust evaluator,docs/2_canonical_spec.md:L2395,holds,1 body line(s); no fixedNow third argument (0 lines)
+CR-33,§9.4 verify outcomes and REQ-ARCH-222,docs/2_canonical_spec.md:L2830,holds,1 body line(s); the one 'errored/policy' line (X1:891 row) states 'not errored/policy'
+CR-34,package-graph.csv fleet and shared-state rows,docs/2_canonical_spec_artifacts/package-graph.csv:40 (fleet); docs/2_canonical_spec_artifacts/package-graph.csv:41 (shared-state),residue,base: tier=C3; fixed under Part A by PG-fleet and PG-shared-state (FND-O4-002): both cells C3 to C1; re-check after the repair: tier=C1; tier=C1; base had C3 (FND-O4-002); O4r1 corrects both cells to C1
+CR-34,Appendix A fleet and shared-state rows,docs/2_canonical_spec.md Appendix A (part fleet); docs/2_canonical_spec.md Appendix A (part shared-state),holds,"fleet {""C1"":38,""C2"":1}; shared-state {""C1"":30,""C2"":6}; C1 local, C2 remote; no C3 row"
+CR-34,"REQ-ARCH-219, §2.2 and §10",docs/2_canonical_spec.md:L3291 (REQ-ARCH-219),holds,text carries the ruled contract; §2.2 rows read 'C1 local · 2; C2 remote · 3'; §10.3/§10.4 Tiers 'Local C1 · 2; remote C2 · 3'
+CR-34,"X4 req-placement.csv (fleet, shared-state)",docs/design/X4_artifacts/req-placement.csv (x4_part fleet); docs/design/X4_artifacts/req-placement.csv (x4_part shared-state),holds,"fleet {""C1"":38,""C2"":1}; shared-state {""C1"":30,""C2"":6}; X4's placement agrees with the ruling"
+CR-35,§5.4 clocks and §8.1 approval UX,"docs/2_canonical_spec.md:L1774,L2190",holds,2 body line(s); clock profile contract (ADR-24)
+CR-36,§5.3 brokered calls,docs/2_canonical_spec.md:L1682,holds,1 body line(s); no 10 % lease text (the one '10 %' line is REQ-EVAL-236's pilot size)
+CR-37,§8.3 trust and §11.4 improve domains,"docs/2_canonical_spec.md:L2394,L3844",holds,2 body line(s); authority and distribution domains; union unchanged
+CR-38,§12.2 server namespace,docs/2_canonical_spec.md:L4109,holds,1 body line(s); within the existing namespace
+CR-39,§2.5 invariant 3 residual,docs/2_canonical_spec.md:L588,holds,1 body line(s); egress residual stated beside invariant 3 (B.3 row 39 points at §2.5)
+CR-40,SR-12 restores and scoring aliases,docs/2_canonical_spec.md §0–§16,holds,losing side absent; distinct restore names; only the SR-12 summary quotes the errata
+CR-41,§11.4 trigger (e) and AC-I1-D3 (CR-41b),docs/2_canonical_spec.md:L3846,holds,1 body line(s); suspends at once; never rollback evidence; AC-I1-D3 stands
+CR-42,REQ-ARCH-1006 and §8.3,docs/2_canonical_spec.md:L1219 (REQ-ARCH-1006),holds,text carries the ruled contract; optional C2+ hardened mode a plan flag
+CR-43,"§8.2, §10.1 single verify path","docs/2_canonical_spec.md:L2084,L2332,L3272",holds,3 body line(s); single verify path; REQ-SEC-523 agrees
+CR-44,§8.1 SR-08 answer-stage refusal,docs/2_canonical_spec.md:L2186,holds,1 body line(s); submission-refused for that submission only; the remaining 'denied' lines describe the superseded edge
+CR-45,type-name pointers (XR-19 for Cell),docs/2_canonical_spec.md §0–§16,holds,losing side absent; pointer correction carried; no XR-18 Cell pointer
+CR-46,"§2.2 40-part map, REQ-KRN-225",docs/2_canonical_spec.md:L1280 (REQ-KRN-225),holds,text carries the ruled contract; 40-part X1 map governs part identity
+CR-46,package-graph.csv part column against §2.2,docs/2_canonical_spec_artifacts/package-graph.csv (part column),holds,§2.2 parts 40; graph parts 40; missing 0; extra 0; every package belongs to one of the 40 parts
+CR-46,package-graph.csv adoption_class against §2.3 (ADR-01; G1-1),package-graph.csv (13 core rows),residue,"base: not standalone-required: documents=foundation, strategies=standalone-next-tier; fixed under Part A by D-PG-documents and D-PG-strategies: both cells to standalone-required; re-check after the repair: 13 standalone-required core rows agree with §2.3; §2.3 is the one statement of the standalone-required set (RV-02; G1-1)"
+CR-47,§12.2 listeners and ADR-31,"docs/2_canonical_spec.md:L725,L4107",holds,2 body line(s); code reading governs; no docs-reading text
+CR-48,"REQ-EVAL-224 and REQ-ARCH-912 (revised), REQ-IMP-310, §11.3",docs/2_canonical_spec.md:L3778 (REQ-EVAL-224); docs/2_canonical_spec.md:L1207 (REQ-ARCH-912); docs/2_canonical_spec.md:L1970 (REQ-IMP-310),holds,text carries the ruled contract; text carries the ruled contract; text carries the ruled contract; verdicts from case-level tests; Wilson only on declared Bernoulli units; the third Wilson line (REQ-IMP-310's neighbour I3:424) agrees
+CR-48,"REQ-ARCH-1000's enumeration, §0.3 and the B.3 heading",docs/2_canonical_spec.md:L1224 (REQ-ARCH-1000); docs/2_canonical_spec.md:L7430 (B.3 heading); docs/2_canonical_spec.md:L247 (§0.3),residue,"base: REQ-ARCH-1000 names CR-48: false; fixed under Part A by D-CR48-1000, D-CR48-1000-A, D-CR48-s03, D-CR48-B3-head and D-CR48-B3-intro (REQ-ARCH-1000 revised); re-check after the repair: REQ-ARCH-1000 names CR-48: true; heading: true; §0.3: true; base enumerated CR-01…CR-47 only, omitting O3's CR-48; text-only fix"
+SR-01,REQ-ARCH-1003 and every Q-22 binding,docs/2_canonical_spec.md:L5080 (REQ-ARCH-1003); docs/2_canonical_spec.md §0–§16,holds,Appendix A disposition revised (1); losing side absent; no 'pending operator' binding outside the SR-01 summary
+SR-02,"REQ-ARCH-1201, REQ-ARCH-1300 and §3.3","docs/2_canonical_spec.md:L5099 (REQ-ARCH-1201); docs/2_canonical_spec.md:L5111 (REQ-ARCH-1300); docs/2_canonical_spec.md:L252,L349,L369,L386,L591,L879,…",holds,Appendix A disposition revised (2); 22 body line(s); losing side absent; 118/44/5/11; X4r1's 119/43 only quoted in the SR-02 summary
+SR-03,"REQ-SCOPE-300 (revised), §3.5 and §3.6","docs/2_canonical_spec.md:L7008 (REQ-SCOPE-300); docs/2_canonical_spec.md:L253,L940",holds,"Appendix A disposition revised (1); 2 body line(s); 74 host, 170 pipeline, 62 NONE; operator confirmation O1-Q1 at O5"
+SR-04,REQ-SEC-103 (revised) and §7.1,docs/2_canonical_spec.md:L2047 (REQ-SEC-103),holds,text carries the ruled contract; helper modes full and partial; bwrap only as a separately probed named condition
+SR-05,"ADR-02, REQ-ARCH-1204/-1205/-1302/-1303, LV-12","docs/2_canonical_spec.md:L255,L4913; docs/design/X4_artifacts/live-legs.csv:13",holds,2 body line(s); 1 leg row(s); design level by the ADR; execution by LV-12 (Q-58)
+SR-06,"ADR-10, REQ-ARCH-1206 and §8.2 XC-1",docs/2_canonical_spec.md:L2389 (REQ-ARCH-1206),holds,text carries the ruled contract; content refused until the negatives pass (C2 · 3)
+SR-07,tier DAG nodes,docs/2_canonical_spec_artifacts/o4r1-graph-check.txt,holds,"95 nodes; every check acyclic, 0 upward edges (O4r1 re-run); every populated part-tier pair is a node"
+SR-08,§8.1 and REQ-ARCH-1403,"docs/2_canonical_spec.md:L258,L2184; docs/2_canonical_spec.md:L5121 (REQ-ARCH-1403)",holds,2 body line(s); Appendix A disposition adopted|revised (1); answer-stage SubmissionRefusal value
+SR-09,§7.1 remote fence and ADR-08,docs/2_canonical_spec.md:L259,holds,"1 body line(s); kill plus restore into a new sandbox id, or declared access rotation"
+SR-10,"REQ-EVAL-235, -236, -250 (C1 pilot) and REQ-EVAL-252 (C2)",docs/2_canonical_spec.md:L5435 (REQ-EVAL-235); docs/2_canonical_spec.md:L5436 (REQ-EVAL-236); docs/2_canonical_spec.md:L5446 (REQ-EVAL-250); docs/2_canonical_spec.md:L5448 (REQ-EVAL-252),holds,Appendix A tier C1 (3); Appendix A tier C2 (1); Appendix A disposition revised (4); confirmatory parts C2; T3 value readout C2
+SR-11,§2.11 precedence rule and B.2,docs/2_canonical_spec.md:L261,holds,1 body line(s); A-AC rows bind where they agree; safety carve-out
+SR-12,X2 aliases,docs/2_canonical_spec.md §0–§16,holds,losing side absent; distinct names in the spec
+SR-13,"CR-05b, CR-14b, CR-18, CR-41b","docs/2_canonical_spec.md:L7499,L7504,L7508,L7512",holds,4 of 4 sub-rulings recorded in B.3; each ruled in B.3
+SR-14,REQ-ARCH-907,docs/2_canonical_spec.md:L5051 (REQ-ARCH-907),holds,Appendix A disposition ^merged:REQ-ARCH-1000$ (1); alias kept
+SR-15,"REQ-RUN-461, REQ-DX-241, REQ-RUN-508, REQ-RUN-521, REQ-PLAT-328, REQ-SEC-301 and O3's extension rows",docs/2_canonical_spec.md:L6906 (REQ-RUN-461); docs/2_canonical_spec.md:L5218 (REQ-DX-241); docs/2_canonical_spec.md:L6931 (REQ-RUN-508); docs/2_canonical_spec.md:L6944 (REQ-RUN-521); …,holds,Appendix A disposition revised (24); every listed row revised to the ruled contract
+SR-16,REQ-ARCH-1103 and REQ-ARCH-1400,docs/2_canonical_spec.md:L2769 (REQ-ARCH-1103); docs/2_canonical_spec.md:L2770 (REQ-ARCH-1400),holds,text carries the ruled contract; text carries the ruled contract; negotiated revision unchanged; oneOf lint
+SR-17,§11.1 re-pin and REQ-ARCH-1402,"docs/2_canonical_spec.md:L267,L3553,L3592; docs/2_canonical_spec.md:L3592 (REQ-ARCH-1402)",holds,3 body line(s); text carries the ruled contract; heniochos/otel-genai@2; cost namespaced (Q-55)
+SR-18,"REQ-ARCH-1401, §9.7 and §12.4",docs/2_canonical_spec.md:L3137 (REQ-ARCH-1401),holds,text carries the ruled contract; client system prompt at schema ≥ 1.30.0; untrusted in the agent role
+SR-19,round-1 size statements,"docs/2_canonical_spec.md §0.2, §3.1, §15.2 R-01, B.4 O1-Q4",residue,"base: Appendix A C0 953; fixed under Part A by C-R01 (FND-O4-004): R-01 read 946; re-check after the repair: Appendix A C0 953; unqualified 946 statements 0; 953 after O3; base R-01 said 946 (FND-O4-004, fixed); SR-19's own summary and B.2 carry 'after O3, 953'"
+SR-20,Appendix G.1 fallback-tier rows,"docs/2_canonical_spec.md:L270,L7414,L8394,…",holds,3 'not confirmed' lines; per-row tier reads assigned to O6
+SR-21,the 29 re-placed rows' tiers in Appendix A,docs/2_canonical_spec.md Appendix A (29 rows),holds,"Appendix A tier C0 (19); Appendix A tier C1 (9); Appendix A tier C2 (1); 19 at C0, 9 at C1, 1 at C2; Appendix A governs over X4's SPEC placement (§0.1 precedence)"
+SR-22,Appendix A acceptance-layer column,docs/2_canonical_spec.md Appendix A (C0 and spec rows),residue,base: 1: REQ-DX-204 fixture-verified vs live-executed; fixed under Part A by D-SR22-dx204 and D-SR22-dx204-A: REQ-DX-204's layer to live-executed; re-check after the repair: every C0 layer matches its path kind; no C0 or spec row public; spec rows engineered; highest layer the row's own round-1 path reaches

@@ -13,9 +13,9 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextUnit:        O4r1
-lastCompleted:   O4
-blockedOn:       (nothing) — O4r1 correction before acceptance (one defective lint edit), then the same reviewer confirms; O5 waits
+nextUnit:        O5
+lastCompleted:   O4r1
+blockedOn:       readiness READY; O5 ratification is a pending operator gate (Q-23 and the B.4 rows)
 pauseRequested:  false
 returnPass:      (none)
 brief:           docs/brief.md
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-11T09:44:54Z
+updatedAt:       2026-11-11T09:59:21Z
 ```
 
 Wave 0 is closed. Wave 1 is closed (the Linux completion unit closed 2026-11-10 on its current evidence). Wave 2 is closed and G1 is decided. Wave 3 design is closed under the recorded qualifications. Wave 4 convergence continues toward the architecture gate. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 is decided (G2, 2026-11-03); Q-23 remains pending at ratification.
@@ -232,7 +232,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 | O3 | Revise and disposition every finding | S | done | docs/2_canonical_spec.md |
 | O3r1 | Correct the four recorded O3 qualifications before the readiness audit | S | done | docs/2_canonical_spec_artifacts/o3r1-revision-record.md |
 | O4 | Readiness audit | S | done | docs/planning/READINESS_REPORT.md |
-| O4r1 | Repair the readiness blockers before ratification | S | in-progress | |
+| O4r1 | Repair the readiness blockers before ratification | S | done | docs/2_canonical_spec_artifacts/o4r1-revision-record.md |
 | O5 | Operator ratification | S | open | |
 | O6 | Decomposition hand-off | S | open | |
 
@@ -902,3 +902,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-11T09:25:24Z — **O4r1** frozen. The worker (344 model entries, all claude-opus-5-5 at xhigh; one harness-inserted usage-limit error entry, not a model turn; writes only in its own paths) left the spec at SHA256 9da7682de39bd2319bd35b451fcc6462842256ebef08af1ca2e356c7006cac71 and the package graph at 3af339234c371a57baf2c8fed6082bbaaccfa72234240f58355317864383fdab, after 89 recorded revisions. The manifest lists 78 files and re-verifies. Both blockers are repaired: three package-graph tiers to C1 and two satellites added, and the register-closure proposals cover all 188 stale rows plus the 10 routed rows. The simulated merge leaves 1 row: the recorded digest-prefix exception, routed to ratification. The contradiction sweep covers all 70 rulings: 80 checks hold and 5 residues are fixed as text. Ids stay at 2,333 and C0 at 953. The coordinator's term grep over the spec and artifacts is clean. A fresh read-only acceptance reviewer (a57430f11c31a06a1) is launched under hold; it re-runs checklist items 4, 5, 8 and 9. nextUnit O4r1.
 
 - 2026-11-11T09:44:54Z — **O4r1** fresh read-only acceptance review (a57430f11c31a06a1, all 200 assistant entries claude-opus-5-5 at xhigh; Bash and Read only; wrote nothing) returned **3 PASS / 0 PARTIAL / 3 FAIL**: accept NO, READY NO. The report is saved byte-exact (SHA256 7cc8b8978e8360fbf21119588a1b75e4f473fd225d2e7b7f1a37e6291840c8af). All three fails come from one defective glossary-lint edit. A negative snippet offset made its replacement empty, which deleted a normative live-leg override item in §3.4.1 and garbled the sentence before it. The record's own replay could not catch this. Everything else passed on independent re-derivation. The simulated merge leaves only the recorded digest-prefix exception. 42 sampled closures hold at their anchors. Graph and DAG are acyclic over every edge set. The ruling sweep's residue fixes hold, and the digest-prefix check finds 0 hits. Coordinator ruling: the unit is not yet accepted and no research claim is contradicted, so this follows the earlier pre-acceptance correction precedent. The same worker fixes the edit, adds a per-entry scope diff that is independent of the record's replay, corrects the dependent statements and refreezes; the same reviewer then confirms. nextUnit O4r1.
+
+- 2026-11-11T09:59:21Z — accepted **O4r1** (docs/2_canonical_spec_artifacts/o4r1-revision-record.md; spec SHA256 0bc8bee0e99b66b96c7e74c163a41f8ec77222a7cb03102b2239118aed071f7b; record docs/planning/reviews/2026-11-11_O4r1_acceptance.md). The first review (3/0/3) failed on one lint edit that had deleted a live-leg item; the same worker corrected it before acceptance. The same reviewer then confirmed **5 PASS / 0 PARTIAL / 0 FAIL, accept YES, READY YES**: checklist items 4, 5, 8 and 9 pass on re-run. With the audit's other seven items passing, **the readiness verdict is READY**. Merged exactly once after csvcheck 0 and landcheck 0: findings +188, obligations +10, resource-log +1. Requirement-map +25 (4 identical rows skipped); trace units column refreshed for 15 obligations, adding units only. Only the recorded digest-prefix exception stays without a real later owner, and it is routed to ratification. Registers: sources 1495, findings 6548, obligations 1142, resource-log 395, dispatch 117; the dispatch row is accepted. lastCompleted O4r1; nextUnit O5, a pending operator gate.
