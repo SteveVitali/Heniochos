@@ -15,7 +15,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        O5
 lastCompleted:   O4r1
-blockedOn:       readiness READY; O5 ratification is a pending operator gate (Q-23 and the B.4 rows)
+blockedOn:       (nothing) — Q-23 ratified; O5 ratification-record worker next, then its review, then O6
 pauseRequested:  false
 returnPass:      (none)
 brief:           docs/brief.md
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-11T13:20:34Z
+updatedAt:       2026-11-11T14:21:28Z
 ```
 
 Wave 0 is closed. Wave 1 is closed (the Linux completion unit closed 2026-11-10 on its current evidence). Wave 2 is closed and G1 is decided. Wave 3 design is closed under the recorded qualifications. Wave 4 convergence continues toward the architecture gate. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 is decided (G2, 2026-11-03); Q-23 remains pending at ratification.
@@ -262,7 +262,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 | Q-20 | SDK shape | ⚑ Library of parts (2026-10-20) | K7, U1, X3 |
 | Q-21 | G1: confirm or revise positioning (persona, framing, product/library, hosting priority, domain breadth, visual builder) | Decided at G1 2026-10-21: all six recommended options selected (persona: parts adopters; framing: the conjunction; product built only on public APIs; two adapters plus a generic ACP client at C1; coding C0 and research C1; no builder, document as source of truth); see DECISIONS | K1, K7, H1, U1, U2, O1 |
 | Q-22 | G2: architecture and evaluation-scope judgments (language/helpers, durability engine, storage, tier ladder) | Decided at G2 2026-11-03T00:03:12Z from the corrected readout: option A on all eleven items (native helpers at OS edges; dependency-free core; own durable semantics with C2/C3 adapters; ledger plus local viewer and OTel export; one transactional store per scope; fresh-key cross-custody copy gated on an X4 construction; own keystore package; custody child process; converged tier ladder; staged eval ladder; confirmed own/adapt/integrate stance), each with its stated conditions; see DECISIONS | X4, X5, O1 |
-| Q-23 | Canonical spec ratification (incl. final confirmation of Q-1–Q-15) | pending — presented at O5 | O6 |
+| Q-23 | Canonical spec ratification (incl. final confirmation of Q-1–Q-15) | Operator 2026-11-11 (Q-23 addendum): "Ratify": the spec at 0bc8bee0… is ratified with Q-63–Q-74; the ratification record is applied and verified, then O6; see DECISIONS | O5 (ratification record); O6 |
 | Q-24 | Spike credentials (Anthropic, OpenAI, one sandbox vendor; router optional) | provided: yes. All verified live 2026-10-20: Anthropic ✓, OpenAI ✓ (funded; see addendum), OpenRouter ✓ (paid, $25 credits), E2B ✓ (CLI login; sandbox round-trip) | paid legs of K4, S2, H1, E3 (within the Q-17 cap) |
 | Q-25 | Extend the gitignored confidentiality term list with variant spellings and distinctive identifiers (candidate list in A1 WIP)? | Operator 2026-10-20: "Append A1's list" (applied; 50 patterns; OBS-006 satisfied) | O4 M5; all sweeps |
 | Q-26 | Does consumption of free or prepaid provider credit (e.g. E2B Hobby's one-time $100) count toward the Q-17 cap? | Operator 2026-10-20: "Count at list price" (CONVENTIONS §9.4 as written) | resource-log accounting; paid legs of S2, E3 |
@@ -920,3 +920,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-11T13:11:24Z — **O5** ratification, first three batches answered (transcript receipts 13:06:42Z, 13:09:31Z, 13:09:54Z). Twelve operator rulings, Q-63 to Q-74, are recorded in DECISIONS. Each is the recommended option: confirm the live-core reading; round 1 at 953; one spine-first round, with decompose-spec's own count deciding the trigger; no Linux development environment; E2B templates for C1 imported cases; Q-1 to Q-15 final with the thesis marks as recorded; the seven non-goals de-scoped; ruling-plus-first-principles backing for the eight prior-program rows; the local-input obligation closed as moot by ruling (no register row, to avoid copying a digest prefix); re-run the dated delta before Q-23; a landscape addendum for archived source repositories; and four release-gate obligations carried. None opens new work. Next: the delta re-run and the addendum, then Q-23. nextUnit O5.
 
 - 2026-11-11T13:20:34Z — O5 pre-ratification actions done. (1) Per Q-72, the dated landscape delta was re-run (13:14:44Z–13:18:08Z, gh api GET and npm view only; record docs/planning/reviews/2026-11-11_O5_landscape_delta.md). There are no new renames, archivals or licence changes. Twenty release moves and two standards probes moved, among them an ACP v1 minor schema bump with v2 still pre-release. All are no impact on ratification and recorded for the decomposition hand-off's event-driven re-checks. (2) Per Q-73, one dated landscape addendum records the new homes of the two archived source repositories, with the original text kept. Q-23 is presented next. nextUnit O5.
+
+- 2026-11-11T14:21:28Z — operator ruling **Q-23: ratified** (transcript receipt 14:20:08Z; DECISIONS Q-23 2026-11-11 addendum). The spec content at SHA256 0bc8bee0e99b66b96c7e74c163a41f8ec77222a7cb03102b2239118aed071f7b is ratified with Q-63 to Q-74. Remaining O5 work: a fresh worker applies the ratification record (Status flip, one precedence rulings table, ruled marks on the B.4 rows, de-scoped non-goal trace statuses) and dispositions the register rows routed to O5; a fresh reviewer then verifies nothing else changed. Decomposition still needs separate authorization. nextUnit O5.

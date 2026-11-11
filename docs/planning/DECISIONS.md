@@ -978,3 +978,19 @@ Pending. Proposed by X5 (Open questions 2, proposed §Q row X5-Q2; T1 OQ9), pres
 - **Question as presented (abridged).** "OBS-L4-002 (trademark and common-law review), OBS-L4-003 (maintainer and security staffing), OBS-L6-003 (deployment legal scope) and the publication-time purge decision cannot be settled by research; the repository is private. How should they stand?"
 - **Selected option.** *"Carry to release gate (Recommended)"*: "All four stay open, blocking only the first public release, not the build; O6 states them as release-gate HUMAN rows."
 - **Interpretation.** Nothing is published. O6 states the four as HUMAN rows at the first public release gate.
+
+## Q-23 — 2026-11-11 ratification ruling (addendum)
+
+**Ruling** (O5 batch 4; transcript receipt 2026-11-11T14:20:08Z; recorded_at 2026-11-11T14:21:28Z). The original Q-23 entry above ("Pending…") is kept, per append-only history.
+- **Question as presented (abridged).** "Ratify the canonical spec (docs/2_canonical_spec.md, SHA256 0bc8bee0…: 2,333 requirements, 953 in round 1's live core, readiness READY, delta re-run clean) with rulings Q-63–Q-74 as recorded? If ratified, the only further spec change is a ratification record: Status → canonical with the date and resolved Q ids; one rulings table that takes precedence over any 'pending operator' wording; and the B.4 rows marked as ruled. A fresh worker also closes or moves on the 217 register rows routed to O5, and a fresh reviewer checks that nothing beyond that record changed. Then O6 writes the decomposition hand-off. Running decompose-spec itself still needs your separate go-ahead."
+- **Selected option.** *"Ratify (Recommended)"*: "The spec becomes canonical once the ratification record is applied and verified; the program proceeds to O6, the decomposition hand-off."
+- **Interpretation.**
+  - The ratified content is the spec at SHA256 `0bc8bee0e99b66b96c7e74c163a41f8ec77222a7cb03102b2239118aed071f7b`, together with rulings Q-63 to Q-74.
+  - The coordinator has a fresh O5 worker apply only the ratification record:
+    - the Status flip to canonical, with the date and the resolved Q ids;
+    - one rulings table that takes precedence over any wording that calls these rows open or pending;
+    - "ruled" marks on the Appendix B.4 rows;
+    - the trace status of the seven non-goals de-scoped under Q-69.
+  - The same worker dispositions the register rows routed to O5 against these rulings, or moves them on to O6, a build round or the release gate.
+  - A fresh reviewer verifies that nothing else changed. The canonical spec identity is the post-record hash, which O6 pins.
+  - Running decompose-spec, orchestrate-build or implement-spec still needs the operator's separate authorization (AGENTS.md rule 6).
