@@ -2467,3 +2467,4 @@ REQ-SEC-511,S2,OL-008;OL-031;OL-110,,docs/design/S2_remote_sandbox_manifest.md#L
 REQ-SEC-526,S2,OL-008;OL-031;OL-110,,docs/design/S2_remote_sandbox_manifest.md#L1131,docs/2_canonical_spec.md#req-req-sec-526,C1,fixture-verified,revised
 REQ-SEC-608,S7,OL-008;OL-031,Q-56,docs/design/S7_approvals_policy.md#L666,docs/2_canonical_spec.md#req-req-sec-608,C0,fixture-verified,revised
 REQ-SEC-709,S5,OL-031;OL-042,Q-56,docs/design/S5_injection_ifc.md#L458,docs/2_canonical_spec.md#req-req-sec-709,C0,fixture-verified,revised
+REQ-ARCH-1504,O3,OL-011;OL-015;OL-016;OL-019;OL-020;OL-074;OL-075,Q-60,docs/2_canonical_spec.md#appx-e,docs/2_canonical_spec.md#req-req-arch-1504,C0,fixture-verified,revised

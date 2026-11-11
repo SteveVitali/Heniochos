@@ -13,9 +13,9 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextUnit:        O3r1
-lastCompleted:   O3
-blockedOn:       (nothing) — O3r1 worker running; O4 blind coverage leg running in parallel; the O4 auditor waits on the correction unit
+nextUnit:        O4
+lastCompleted:   O3r1
+blockedOn:       (nothing) — O3r1 accepted and merged; O4 readiness audit next (blind coverage leg already returned)
 pauseRequested:  false
 returnPass:      (none)
 brief:           docs/brief.md
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-11T00:14:31Z
+updatedAt:       2026-11-11T00:25:40Z
 ```
 
 Wave 0 is closed. Wave 1 is closed (the Linux completion unit closed 2026-11-10 on its current evidence). Wave 2 is closed and G1 is decided. Wave 3 design is closed under the recorded qualifications. Wave 4 convergence continues toward the architecture gate. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 is decided (G2, 2026-11-03); Q-23 remains pending at ratification.
@@ -230,7 +230,7 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 | O1 | Synthesize the canonical spec draft | S | done | docs/2_canonical_spec.md |
 | O2 | Independent fresh-context reviews | S | done | docs/planning/reviews/O2_reviews.md |
 | O3 | Revise and disposition every finding | S | done | docs/2_canonical_spec.md |
-| O3r1 | Correct the four recorded O3 qualifications before the readiness audit | S | in-progress | |
+| O3r1 | Correct the four recorded O3 qualifications before the readiness audit | S | done | docs/2_canonical_spec_artifacts/o3r1-revision-record.md |
 | O4 | Readiness audit | S | open | |
 | O5 | Operator ratification | S | open | |
 | O6 | Decomposition hand-off | S | open | |
@@ -881,3 +881,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-11T00:04:03Z — readiness audit blind coverage leg returned (af9fb70180f7789c4; all 64 entries claude-opus-5-5 at xhigh). Its transcript confirms it read only the brief, OUTLINE_TRACE and units.json, and wrote only its own blind/ outputs; it disclosed one paths-only status check. The report is saved byte-exact (SHA256 6ad53e2db87785a41c1f8ff8fa0d1be7522be99ee6728abd521338292d9a0ba2). Brief: 36 asks; 32 full, 3 partial, 1 none (the clarify-before-planning ordering). Outline layer: 115 obligations; 107 covered, 8 covered-weak, 0 uncovered. Ten anomaly and gap items go to the auditor for reconciliation against the notes. nextUnit O3r1.
 
 - 2026-11-11T00:14:31Z — **O3r1** frozen. The worker (ae90332e05835af87, 222 assistant entries, all claude-opus-5-5 at xhigh; writes only in its own paths) left the spec at SHA256 f289b9c31fc9cb9dd6e16a65ddfc1e5a74a52b40286ee94b8ea74881e6b3e9b1 after 27 recorded edits (+28/−23 lines); the manifest lists 16 files and re-verifies. All four qualifications are fixed. The digest rule is narrowed to term lists, with one information item. The sizing is labelled by method: 87 · 78 · 60 with the spec-process rows, 86 · 77 · 59 without, exceeding about 85 either way. Every relative link resolves. Q-59 to Q-62 are listed. Ids stay at 2,333 and C0 at 953. A fresh read-only acceptance reviewer (a7a55bee9e89a2a42) is launched under hold. The stale C0 count in the risk register is carried to the readiness audit. nextUnit O3r1.
+
+- 2026-11-11T00:25:40Z — accepted **O3r1** (docs/2_canonical_spec_artifacts/o3r1-revision-record.md; spec SHA256 f289b9c31fc9cb9dd6e16a65ddfc1e5a74a52b40286ee94b8ea74881e6b3e9b1; record docs/planning/reviews/2026-11-10_O3r1_acceptance.md). The fresh read-only reviewer (a7a55bee9e89a2a42, all 117 entries claude-opus-5-5 at xhigh) returned 6 PASS / 0 PARTIAL / 0 FAIL, accept, after a byte-exact replay of the 27 edits and an in-memory sizing re-derivation. All four recorded qualifications are fixed. Merged exactly once after csvcheck 0 and landcheck 0: findings +1 (the qualification finding becomes accept) and requirement-map +1 (the digest rule revised; one identical row skipped). Four non-blocking observations go to the readiness audit. Registers: sources 1495, findings 5931, obligations 1125, resource-log 389, dispatch 115; the dispatch row is accepted. lastCompleted O3r1; nextUnit O4.

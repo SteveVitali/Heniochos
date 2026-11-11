@@ -1,0 +1,196 @@
+{
+  "unit": "O3r1",
+  "generated_at": "2026-11-11T00:10:27Z",
+  "generator": "O3R1_STAMP=2026-11-11T00:10:27Z node docs/planning/work/O3r1/manifest.mjs",
+  "head_at_dispatch": "6745f84",
+  "head_at_freeze": "e3de80c (later coordinator commits d1dec8a and e3de80c touch only the ledger, dispatch.csv and resource-log.csv; findings.csv, requirement-map.csv and the spec are unchanged by them)",
+  "base_spec_sha256": "54b86da338f8d5b50f4f0223585f3508457d93ae3ca536c960599da493c20fcc",
+  "files": [
+    {
+      "path": "docs/2_canonical_spec.md",
+      "role": "the canonical spec, revised in place by O3r1",
+      "bytes": 1902610,
+      "sha256": "f289b9c31fc9cb9dd6e16a65ddfc1e5a74a52b40286ee94b8ea74881e6b3e9b1"
+    },
+    {
+      "path": "docs/2_canonical_spec_artifacts/o3r1-revision-record.md",
+      "role": "primary note: the revision record (27 entries)",
+      "bytes": 39377,
+      "sha256": "0da71abe9e0cd88b971c8282c1c0acd2c420ce8c4bef041c8dc641f0d6600aa4"
+    },
+    {
+      "path": "docs/2_canonical_spec_artifacts/o3r1-sizing.txt",
+      "role": "sizing re-derivation, both figure sets",
+      "bytes": 3679,
+      "sha256": "a1edd5dd2f8e4b265978662fd8178affd97501300e4bc391659d80d28eff6651"
+    },
+    {
+      "path": "docs/2_canonical_spec_artifacts/o3r1-register-proposals.md",
+      "role": "register proposals: one superseding FND-O3-001 row",
+      "bytes": 4074,
+      "sha256": "52ff6262690c41656ec2de0e19212b0aac77633115b7d259ae7c09418ee6b589"
+    },
+    {
+      "path": "docs/2_canonical_spec_artifacts/o3r1-requirement-map-proposals.md",
+      "role": "requirement-map proposals: REQ-ARCH-1201, REQ-ARCH-1504",
+      "bytes": 1406,
+      "sha256": "08741ff91b0eafb8bc7c27fe07f218a0bc70f50c49f59ff5e94cecd97c4c3822"
+    },
+    {
+      "path": "docs/planning/work/O3r1/base-spec.md",
+      "role": "WIP copy of the O3 base (54b86da3…)",
+      "bytes": 1897032,
+      "sha256": "54b86da338f8d5b50f4f0223585f3508457d93ae3ca536c960599da493c20fcc"
+    },
+    {
+      "path": "docs/planning/work/O3r1/edits.mjs",
+      "role": "WIP edit list",
+      "bytes": 18588,
+      "sha256": "3e4f577120e9e85e019a031d961c88db93012a6dfdb3ff1ffd0f92e636ee1f45"
+    },
+    {
+      "path": "docs/planning/work/O3r1/apply.mjs",
+      "role": "WIP: applies the edits, writes the spec and the record",
+      "bytes": 5189,
+      "sha256": "d1782835d754726032c22fdc96456b874a13b438ddfbfe98ca6a53cbb89a5ebd"
+    },
+    {
+      "path": "docs/planning/work/O3r1/check.mjs",
+      "role": "WIP revision check (replay, qualifications, links, Q range, counts)",
+      "bytes": 12966,
+      "sha256": "d3c6f679963811ed1b7bf24175179705d4f73676d5013cf818add9b6ff76208d"
+    },
+    {
+      "path": "docs/planning/work/O3r1/links.mjs",
+      "role": "WIP relative-link checker",
+      "bytes": 3147,
+      "sha256": "9cf860805d42c6341cca42f001d084ecfb5ab8525da443a474bc16f910dcf223"
+    },
+    {
+      "path": "docs/planning/work/O3r1/size-o3r1.mjs",
+      "role": "WIP sizing re-derivation script",
+      "bytes": 7842,
+      "sha256": "9845ed5365db8b3d6e2ee8fd3f26c805dff9db1f3d8aa1d02e07397c3e8a026e"
+    },
+    {
+      "path": "docs/planning/work/O3r1/registers.mjs",
+      "role": "WIP: builds the two proposals files with the prefix check",
+      "bytes": 6862,
+      "sha256": "27a7764e859bf6ec9443391c2491c8d1e6d478d414326195231857ed8eddead4"
+    },
+    {
+      "path": "docs/planning/work/O3r1/manifest.mjs",
+      "role": "WIP: writes this manifest",
+      "bytes": 4385,
+      "sha256": "15d447a02d8e17517405735f48e58ca7352c0b7f2783c5c8dafc7d9ef9ce27f0"
+    },
+    {
+      "path": "docs/planning/work/O3r1/record-closing.md",
+      "role": "WIP: closing sections appended to the record",
+      "bytes": 7541,
+      "sha256": "4d7328352f5376848b57b2a323c9395b61b1310e85fc56beed3ecffd07648c90"
+    },
+    {
+      "path": "docs/planning/work/O3r1/citations.tsv",
+      "role": "WIP: check-citations stdout (empty: 0 citations)",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/planning/work/O3r1/citations.err",
+      "role": "WIP: check-citations stderr summary",
+      "bytes": 52,
+      "sha256": "50132cb75e5e0b47de104c02cd7409dd24eddcc814d19006e54183d3c67d690e"
+    }
+  ],
+  "progress": {
+    "path": "docs/planning/work/O3r1/progress.md",
+    "role": "WIP heartbeats; listed by verified prefix (later appends keep it)",
+    "prefix_bytes": 3962,
+    "prefix_sha256": "66e2ae042495c69197a6d1c0fe287cb3e7e2e57b8c901dfaddc2ae82661e105b"
+  },
+  "inputs_verified": [
+    {
+      "path": "docs/planning/work/O3r1/dispatch-prompt.md",
+      "role": "binding prompt (coordinator-written)",
+      "bytes": 7830,
+      "sha256": "7cd96b103012602196cae58d4b3febdfa7ebd788af921e6e7f30e29a8c481ed2"
+    },
+    {
+      "path": "docs/planning/briefs/O3r1.md",
+      "role": "unit brief",
+      "bytes": 3547,
+      "sha256": "8e08ee7272552f2c7d5794c2d6f223666fd0f5ff5c95b6038bbb88b1b9c7841e"
+    },
+    {
+      "path": "docs/planning/reviews/2026-11-10_O3_acceptance.md",
+      "role": "O3 acceptance record (qualifications)",
+      "bytes": 19375,
+      "sha256": "310cd10399e9b75f1162cf80ac05bbe4f5dc352dc0239a43dfc66e30670a262e"
+    },
+    {
+      "path": "docs/planning/reviews/2026-11-10_O2_acceptance.md",
+      "role": "new FND-O2-135 link target",
+      "bytes": 9976,
+      "sha256": "305a4d40a7b56175de6645b82b0d8f94b31edb0d994bf9774097d4fde7be537e"
+    },
+    {
+      "path": "docs/planning/work/X4/gen/size.mjs",
+      "role": "X4 sizing script (read, never run or edited)",
+      "bytes": 2873,
+      "sha256": "bda1334627fc91957814acd1f53069ef97bb384eb359e7b0f55527a673cd00f1"
+    },
+    {
+      "path": "docs/planning/work/O3/gen/size-o3.mjs",
+      "role": "O3 sizing script (read and imported for its sizing() export, never run as main or edited)",
+      "bytes": 4511,
+      "sha256": "74cf696328196fdec74a818c161c0162f9e8c92f83221abe7cf8418c276339ce"
+    },
+    {
+      "path": "docs/design/X4_artifacts/req-placement.csv",
+      "role": "X4 placement (engineered/behavioural classification)",
+      "bytes": 992220,
+      "sha256": "6ec4ef6dadaae5f02a83b417d5a288ae560737e129ee668ec8c83366ae0f4d3b"
+    },
+    {
+      "path": "docs/design/X4_artifacts/sizing.txt",
+      "role": "X4 sizing output",
+      "bytes": 1287,
+      "sha256": "8079d349fd39f86d1bfb652915e09608e534dad4039fd7a5be51c3e821983fe9"
+    },
+    {
+      "path": "docs/2_canonical_spec_artifacts/sizing-o3.txt",
+      "role": "O3 sizing output (unchanged)",
+      "bytes": 2178,
+      "sha256": "034eb87ba36be96685b2587a5cc5330f3ab519ef76e765307f58aadc84f39a1a"
+    },
+    {
+      "path": "docs/planning/work/O3/base/2_canonical_spec.O1.md",
+      "role": "O1 base (for the O1 figures)",
+      "bytes": 1633041,
+      "sha256": "f69c29ee18e1e43d88b07aeeb47736a9d22d63566095dc8a26d5050241dd3e9f"
+    },
+    {
+      "path": "docs/planning/registers/findings.csv",
+      "role": "register (FND-O3-001 last row)",
+      "bytes": 19267816,
+      "sha256": "994b27dadd9620ed91d8c5cf2cfde2d93dc60114562ce04345728e902691a682"
+    },
+    {
+      "path": "docs/planning/registers/requirement-map.csv",
+      "role": "register (REQ-ARCH-1201, -1504 last rows)",
+      "bytes": 390931,
+      "sha256": "dc0df61631292e261aa347e0516fdc6bc9745882e04255fb680ccae52678d150"
+    },
+    {
+      "path": "docs/planning/tools/hash-local-inputs.sh",
+      "role": "promoted tool (read only, never run)",
+      "bytes": 4584,
+      "sha256": "c5aeb9671c1579b1574742d3e7a63c253b21d28df16ad948e67b2034f139ac26"
+    }
+  ],
+  "excluded": [
+    "docs/2_canonical_spec_artifacts/o3r1-final-manifest.json (this file)",
+    "docs/planning/work/O3r1/STOP-PAID (coordinator)"
+  ]
+}
