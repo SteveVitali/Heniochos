@@ -994,3 +994,24 @@ Pending. Proposed by X5 (Open questions 2, proposed §Q row X5-Q2; T1 OQ9), pres
   - The same worker dispositions the register rows routed to O5 against these rulings, or moves them on to O6, a build round or the release gate.
   - A fresh reviewer verifies that nothing else changed. The canonical spec identity is the post-record hash, which O6 pins.
   - Running decompose-spec, orchestrate-build or implement-spec still needs the operator's separate authorization (AGENTS.md rule 6).
+
+## Q-23 — 2026-11-11 build authorization (addendum)
+
+**Ruling** (transcript receipt 2026-11-11T19:01:26Z, the first stamp taken after the message arrived; recorded_at 2026-11-11T19:02:22Z). The program's last report gave the decompose-spec run line and said that running decompose-spec, orchestrate-build, implement-spec and build-memory init each needs the operator's separate authorization. The operator replied verbatim: "Ok, I authohrize all of this in advance. Proceed. At the end we should update the founding PR for the code repo and I'll review before we merge".
+
+**Interpretation.**
+- **What is authorized, in advance:**
+  - running `decompose-spec` on the ratified spec (SHA256 `778aeb29d5bc3da29f19dc82ef2b729029a5a2edb463cf0d8b2b2490062ee972`) with the run line in `docs/decomposition-prompt.md` §1, including its `build-memory init`;
+  - running `orchestrate-build` over the resulting tickets;
+  - running `implement-spec` for each ticket in a fresh context.
+
+  Building code needs the project's own dependency installs inside the build worktree, and those are part of this authorization.
+- **The end of the build.** The build's results go to the founding PR (PR #1, `program/wave-1` against `main`), and its description is updated for the operator's review. Nothing is merged without the operator.
+- **What still needs its own release** (the rulings set these conditions, and this message does not remove them):
+  - each paid job's release under Q-57's USD 162 round-1 budget, per gate, with GATE-LIVE-0's share first, an external provider-side spend limit on the key and per-job timeouts;
+  - each runner push under Q-58;
+  - any account, purchase or publication;
+  - Docker repair or prune;
+  - any push other than to `program/wave-1`;
+  - merging.
+- **Runtime.** The coordinator and every fresh build context run on Claude Opus 5.5 at xhigh, held and verified as in this session.

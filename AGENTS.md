@@ -97,3 +97,7 @@ node docs/planning/tools/coordinator/{rows,order,csvcheck,landcheck,merge,regche
 - **Program complete (2026-11-11; recorded 2026-11-11T18:26:39Z).** O6 is accepted and the research ledger is frozen at ratification, round 1 (`projectStatus: DONE`). Nothing in the specification program remains to resume.
   - The next step is to run `decompose-spec` from `docs/decomposition-prompt.md` (its run line is in §1). It runs only on the operator's separate authorization, in its own session, with the model and effort the operator names.
   - The standing limits still apply: no paid execution, accounts, publication, Docker repair, or push outside `program/wave-1`, without the operator's authority.
+
+- **Build authorized (2026-11-11; recorded 2026-11-11T19:02:22Z).** The operator authorized decompose-spec, build-memory init, orchestrate-build and implement-spec in advance (Q-23 build-authorization addendum). The build runs from `docs/decomposition-prompt.md`, and its results go to the founding PR (#1) for the operator's review before any merge.
+  - Paid jobs (Q-57, per gate, with a provider-side spend limit), runner pushes (Q-58), accounts, publication, Docker repair, merges and pushes other than to `program/wave-1` still each need their own release.
+  - The specification program's ledger stays frozen; build state lives in the committed build memory.
