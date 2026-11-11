@@ -15,7 +15,7 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextUnit:        O4
 lastCompleted:   O3r1
-blockedOn:       (nothing) — O4 readiness auditor running (two-phase peer); O5 waits
+blockedOn:       (nothing) — O4 frozen (NOT READY on two blockers); fresh O4 acceptance review running; repair unit O4r1 follows
 pauseRequested:  false
 returnPass:      (none)
 brief:           docs/brief.md
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-11T01:35:52Z
+updatedAt:       2026-11-11T01:45:54Z
 ```
 
 Wave 0 is closed. Wave 1 is closed (the Linux completion unit closed 2026-11-10 on its current evidence). Wave 2 is closed and G1 is decided. Wave 3 design is closed under the recorded qualifications. Wave 4 convergence continues toward the architecture gate. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 is decided (G2, 2026-11-03); Q-23 remains pending at ratification.
@@ -889,3 +889,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-11T01:11:58Z — **O4** candidate returned PEER-READY (a4683e0963399ad79; 396 assistant entries, all claude-opus-5-5 at xhigh; writes only in its own paths; the local hash tool was never run). The return is saved byte-exact; the peer request hash is c517303fd6818d03f6440aace48af70080be9d2c7111f4368fc48bab0380ed51. Candidate verdict NOT READY. Ten checklist items pass. Item 8 fails on two blockers: 185 open or deferred register rows name no real later owner and time, and three tier cells in the normative package graph contradict an accepted conflict ruling and the spec's C1 rows. Thirteen findings are proposed. Its read-only internal peer is launched under hold (a13aa58cb741e9cbc). The coordinator also asked the peer to check the two proposed obligation satisfactions, the prefixes of the 416 superseding rows, and the sizing of both blockers. nextUnit O4.
 
 - 2026-11-11T01:35:52Z — **O4** internal peer (a13aa58cb741e9cbc; 226 entries, all claude-opus-5-5 at xhigh; read-only) returned 4 PASS / 2 PARTIAL / 0 FAIL. It re-ran five mechanical checks independently and confirmed both blockers as real, blocking and correctly sized. It raised ten minor or note issues. The report is saved byte-exact (SHA256 ac3fa82506557235fc5444fde84b0d6b615c278c235bb57abb6e9bdff3dbeea5). Coordinator finding during Phase 2 prep (location-only check, nothing printed): one existing obligation row carries a 16-hex prefix of the local-only term list's digest, and so do two other records committed on 2026-10-20 (a DECISIONS entry and a line in the inputs-inventory note). The auditor's proposals would have copied that prefix into a new post-Q-60 row. The auditor is directed to drop that superseding row, scrub its outputs, and record a new confidentiality finding listing the three pre-Q-60 locations for the publication-time purge decision, with LV-11 extended to digest prefixes by the repair unit. The coordinator names that repair unit O4r1 (added after acceptance). It owns both blockers, and its acceptance review re-runs checklist items 4, 5, 8 and 9. The worker was resumed for Phase 2. nextUnit O4.
+
+- 2026-11-11T01:45:54Z — **O4** frozen after peer resolution. The auditor (462 entries in this context, all claude-opus-5-5 at xhigh; writes only in its own paths) produced docs/planning/READINESS_REPORT.md (SHA256 3af76971c710efd871fe7295f2769a8d26136dfb9676a6da33e298059ea6c395); the manifest lists 104 files and re-verifies. Verdict NOT READY. Ten items pass; item 8 fails on two blockers, now owned by the repair unit O4r1. The first blocker: 188 open or deferred register rows with no real later owner and time (strict reading), most of which close mechanically at existing requirement anchors. The second: three tier cells in the normative package graph. Fifteen findings. All ten peer issues are resolved. The digest-prefix copy is out of the proposals; the location-only scan of all outputs is clean (its one match is a tracked input's hash). A fresh read-only acceptance reviewer (a7fddf549dce05a3f) is launched under hold. nextUnit O4.
