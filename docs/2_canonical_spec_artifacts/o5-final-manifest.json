@@ -1,0 +1,292 @@
+{
+ "unit": "O5",
+ "generated_at": "2026-11-11T15:53:20Z",
+ "note": "SHA256 and byte size of every O5 output, every O5 WIP file (the coordinator's dispatch prompt is listed under inputs) and the tracked inputs read. The manifest itself is excluded. packet-draft.md (coordinator-owned, not opened by this worker) and STOP-PAID are not listed. No local-only file is listed.",
+ "base_spec_sha256": "0bc8bee0e99b66b96c7e74c163a41f8ec77222a7cb03102b2239118aed071f7b",
+ "outputs": [
+  {
+   "path": "docs/2_canonical_spec.md",
+   "sha256": "778aeb29d5bc3da29f19dc82ef2b729029a5a2edb463cf0d8b2b2490062ee972",
+   "bytes": 1919457
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/o5-checks.txt",
+   "sha256": "26cd7b0926f4fd80dc3f7b272b1664d54fc404764cebcdfe279236c8dd053021",
+   "bytes": 14568
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/o5-outline-trace-proposals.csv",
+   "sha256": "d6fae8b35a848c25b7d8dfbd2a19be8090362f33a043e33145869b84d978bef5",
+   "bytes": 1666
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/o5-ratification-record.md",
+   "sha256": "332e74b7b7e59a1ea39349de739adfc771074c37aecb12d0b00dc1929374b439",
+   "bytes": 18548
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/o5-register-proposals.md",
+   "sha256": "423727face191d44620742689cc98b1692ee4647d89c56d4424be8c99fa05fc5",
+   "bytes": 1348649
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/o5-scope.txt",
+   "sha256": "2575235bf8df18b86d85e4f342f7c8a0d505bd80c7b0a69ccf852d87d6e91af6",
+   "bytes": 2623
+  }
+ ],
+ "wip": [
+  {
+   "path": "docs/planning/work/O5/apply-stamp.txt",
+   "sha256": "0fc849a2afac81c61f100e6cf21a47f5040e7fbbd592f45b9c06411661495178",
+   "bytes": 21
+  },
+  {
+   "path": "docs/planning/work/O5/base-spec.md",
+   "sha256": "0bc8bee0e99b66b96c7e74c163a41f8ec77222a7cb03102b2239118aed071f7b",
+   "bytes": 1912581
+  },
+  {
+   "path": "docs/planning/work/O5/freeze-stamp.txt",
+   "sha256": "bd60559e76ffb16115a5ceca53c65a444c97aa2080b8ffb32e73037b63e376fc",
+   "bytes": 21
+  },
+  {
+   "path": "docs/planning/work/O5/gen/B/g1.json",
+   "sha256": "7a87510ca3dec3ebc16e7cfef95dfbfb2cd4574945bd737ad72fb292b0de529e",
+   "bytes": 18712
+  },
+  {
+   "path": "docs/planning/work/O5/gen/B/g2.json",
+   "sha256": "7e52d3a11daf1562abb9105e1a4b2cba9c676ef621b0c33887393b3d96538280",
+   "bytes": 18249
+  },
+  {
+   "path": "docs/planning/work/O5/gen/B/g3.json",
+   "sha256": "97820dffce335c4781857b3d67eb60fde63aca590fad5935a43771d236a6c8f9",
+   "bytes": 18519
+  },
+  {
+   "path": "docs/planning/work/O5/gen/B/g4.json",
+   "sha256": "b18ccf9a5affec2b6944a31b5e5c9cd388f74b65e50d575dd67745c6ea9d4ed8",
+   "bytes": 24874
+  },
+  {
+   "path": "docs/planning/work/O5/gen/B/g5.json",
+   "sha256": "4f9bf1b06dda32c9f0ec0f3f2408af583ab6b38100d9bd0d6802085ca6d48ffb",
+   "bytes": 4124
+  },
+  {
+   "path": "docs/planning/work/O5/gen/B/group.mjs",
+   "sha256": "306d4842b1a9ebbaadc20a28fa4f9c8833510b15ed22c1d960eb55647ac41a53",
+   "bytes": 3357
+  },
+  {
+   "path": "docs/planning/work/O5/gen/B/special.mjs",
+   "sha256": "418732ebddfe8695dbbaf70a8316dfb7f9d7c74b308ce0543cfeea2d42c57c5b",
+   "bytes": 10512
+  },
+  {
+   "path": "docs/planning/work/O5/gen/apply.mjs",
+   "sha256": "aba39813a76b3f921f2428167df8c656be0942221fd5b50ec84f23b0c55e162a",
+   "bytes": 7058
+  },
+  {
+   "path": "docs/planning/work/O5/gen/check-replay.mjs",
+   "sha256": "8c84710e3aea0879dbe4e4de8d7fb5326d7d1b8cd475075d3775142c8de4e003",
+   "bytes": 1741
+  },
+  {
+   "path": "docs/planning/work/O5/gen/checks.sh",
+   "sha256": "4f563bed45015aaa889e08e049b4605c0802dbc4361073b99cc278ed42cff601",
+   "bytes": 4712
+  },
+  {
+   "path": "docs/planning/work/O5/gen/counts.mjs",
+   "sha256": "55cc26f63300d8707ead759246bb9c0850ade638f3ab3b1599b5aa3488c6a3b5",
+   "bytes": 4408
+  },
+  {
+   "path": "docs/planning/work/O5/gen/digest-loc.mjs",
+   "sha256": "ce80b3ab15f340be459a78d25975f192936a900713111c3e7c70e14db892d621",
+   "bytes": 1919
+  },
+  {
+   "path": "docs/planning/work/O5/gen/edits.mjs",
+   "sha256": "cb650b6100c3851c70e53ef03a9e496612a6cbd219bbdf37efc09235ed9afa53",
+   "bytes": 11867
+  },
+  {
+   "path": "docs/planning/work/O5/gen/lib.mjs",
+   "sha256": "72c2e051db6644b6eaf83629f2311d90d5148d54e4b5c6e1baf01f568534627b",
+   "bytes": 2503
+  },
+  {
+   "path": "docs/planning/work/O5/gen/manifest.mjs",
+   "sha256": "3136c6ce515f90c3ac7dba665ba317c155ef91422d1750e73a18eb647f40da87",
+   "bytes": 3009
+  },
+  {
+   "path": "docs/planning/work/O5/gen/prefix.mjs",
+   "sha256": "b7a026955246cddbda24f1b2938e7f3fa651739c5095c5df744ee3bb8e028a4e",
+   "bytes": 3958
+  },
+  {
+   "path": "docs/planning/work/O5/gen/regB.mjs",
+   "sha256": "d78d5126178b61c20ac955a9ccd6304d4d886ea36428af1ecb8a1fd2d1fa236a",
+   "bytes": 6230
+  },
+  {
+   "path": "docs/planning/work/O5/gen/regsim.mjs",
+   "sha256": "306e4f4bee28cbdd2992cecf255ce7c6ba3f9427bc6a16b9d98cc9988c757e64",
+   "bytes": 4924
+  },
+  {
+   "path": "docs/planning/work/O5/gen/rows.mjs",
+   "sha256": "211830ad5673669a1af0005640fb216da462c22d29ee3a00ca3540658039ddbf",
+   "bytes": 2106
+  },
+  {
+   "path": "docs/planning/work/O5/gen/scope.mjs",
+   "sha256": "5f604f5ba737025a748e095592a7304e54ecb091fcf5f44c9a444760f8c7af15",
+   "bytes": 7107
+  },
+  {
+   "path": "docs/planning/work/O5/progress.md",
+   "sha256": "18b839e932c617185e1fb9d1450da999282ece3f684a964127dbd3f648fae54b",
+   "bytes": 8147
+  },
+  {
+   "path": "docs/planning/work/O5/regB-stamp.txt",
+   "sha256": "ab8d99dfed9f038def91817481f03b260f22784204deb728b5c1477b8280124f",
+   "bytes": 21
+  },
+  {
+   "path": "docs/planning/work/O5/tmp/citations.err",
+   "sha256": "50132cb75e5e0b47de104c02cd7409dd24eddcc814d19006e54183d3c67d690e",
+   "bytes": 52
+  },
+  {
+   "path": "docs/planning/work/O5/tmp/citations.tsv",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0
+  },
+  {
+   "path": "docs/planning/work/O5/tmp/dry-spec.md",
+   "sha256": "164fc3d7af6161c42414db7bcb675dbe37964d8a9911db40a7e70f1f258aa865",
+   "bytes": 1919457
+  },
+  {
+   "path": "docs/planning/work/O5/tmp/myers-test.mjs",
+   "sha256": "d781e5b4771fbca7a13a107eedb4421a53a61f00427ba0cccf7402e20df59ddc",
+   "bytes": 1978
+  },
+  {
+   "path": "docs/planning/work/O5/tmp/o5-files.txt",
+   "sha256": "c70927d49667266102169dde7bc4081c537593fe89222b7307f761973230760e",
+   "bytes": 1596
+  },
+  {
+   "path": "docs/planning/work/O5/tmp/routed.tsv",
+   "sha256": "dac226b2f0e2773c7187b64c625e8ac99a8f9c21a0d5918311bcfcf02ef0708d",
+   "bytes": 83613
+  },
+  {
+   "path": "docs/planning/work/O5/tmp/stale-before.tsv",
+   "sha256": "38d695008d651bb9f59c1f8f8e5d38f81938b0e23dae77f513d8803183bc4a9d",
+   "bytes": 2713
+  },
+  {
+   "path": "docs/planning/work/O5/tmp/sweep-conf.out",
+   "sha256": "2ef6d8431a00209468781e932eec81e999d10af15e8626f118a2f7cd50e7d6f5",
+   "bytes": 156
+  },
+  {
+   "path": "docs/planning/work/O5/tmp/sweep-secrets.out",
+   "sha256": "46090f4e43993218e265ae178b39e47e90e55e8a3abe60c5f22a077429f595be",
+   "bytes": 62
+  }
+ ],
+ "inputs": [
+  {
+   "path": "docs/planning/work/O5/dispatch-prompt.md",
+   "sha256": "3b74323cf0909af80c3a75fe8823cf3a34a23c9aac72d9b7b3c45cae936f7530",
+   "bytes": 7282
+  },
+  {
+   "path": "docs/planning/work/_coordinator/O5-routed-2026-11-11.txt",
+   "sha256": "733ee11671ee1f60fbb6b91dab1f1b2ff6e5d5c9d81ac88c9be493f6d99ba0b0",
+   "bytes": 696973
+  },
+  {
+   "path": "docs/planning/DECISIONS.md",
+   "sha256": "2375489e7e434e87a92d1151afa524343beed8b73b2e45c11b540374e7d21b64",
+   "bytes": 152699
+  },
+  {
+   "path": "docs/planning/reviews/2026-11-11_O5_ratification_packet.md",
+   "sha256": "b299826afd7570e38f86020aec916981343ca55abd0f6802aa5ac652112c9170",
+   "bytes": 6962
+  },
+  {
+   "path": "docs/planning/reviews/2026-11-11_O5_landscape_delta.md",
+   "sha256": "82459c3380f3d52f6c2e84dc22f0204a4ec6fe29d01c509b04fc3382446348fd",
+   "bytes": 12050
+  },
+  {
+   "path": "docs/planning/reviews/2026-11-11_O4_acceptance.md",
+   "sha256": "d2b57a3dec53093fcbda275902e36114300c634154c6e383341ad7d54ae103ab",
+   "bytes": 12855
+  },
+  {
+   "path": "docs/planning/reviews/2026-11-11_O4r1_acceptance.md",
+   "sha256": "ebe63d449e18ec5e8ddf549fa7b1c7bc6b6246777c1c7f2be55f302510fed0ca",
+   "bytes": 18776
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT.md",
+   "sha256": "3af76971c710efd871fe7295f2769a8d26136dfb9676a6da33e298059ea6c395",
+   "bytes": 37801
+  },
+  {
+   "path": "docs/research/CONVENTIONS.md",
+   "sha256": "7463afcabde8488842fac611c8062720dd79a30568eacdfd4d397307edb9ee5e",
+   "bytes": 28071
+  },
+  {
+   "path": "AGENTS.md",
+   "sha256": "0ed7163cdaa43664edf82bdc8b4bfb3d4670d26637c5952e45a9b3bc6e367060",
+   "bytes": 14328
+  },
+  {
+   "path": "docs/OUTLINE_TRACE.md",
+   "sha256": "bb069f4ef3a7db622963733f8058ec02298ce1a2e5b3c38256e0216fb5729d0c",
+   "bytes": 23157
+  },
+  {
+   "path": "docs/0_landscape_and_scope.md",
+   "sha256": "cea8d1e7b9c0538df6f7afc80512420f9fbfd59c22cbb2b3248ff2d14a6800d7",
+   "bytes": 66859
+  },
+  {
+   "path": "docs/research-ledger.md",
+   "sha256": "16ba948abbe3e8eef435209d2cdd3148530bec075f862a55b54234f0e6134866",
+   "bytes": 488077
+  },
+  {
+   "path": "docs/planning/registers/findings.csv",
+   "sha256": "17a533c4f91b7a269805cfe7b54bf1b53a031975d4cf65deecb2ba898be1e6b6",
+   "bytes": 21796608
+  },
+  {
+   "path": "docs/planning/registers/observation-obligations.csv",
+   "sha256": "a06e50951233e784cf73edf74e47588630c9d41c17a66d94deb0a5eebcd9ccf2",
+   "bytes": 1759664
+  },
+  {
+   "path": "docs/research/A1_artifacts/local-input-hashes.txt",
+   "sha256": "fc9c6f2c5fdcf4a502c77675789932dff8378653f60152548185c444160bf06e",
+   "bytes": 12689
+  }
+ ]
+}

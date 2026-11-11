@@ -48,7 +48,7 @@ Obligation → work unit → finding → decision → requirement → spec ancho
 | OL-044 | Gap 5: cross-harness comparability | landscape §3.2 | H1, H3, E2, E3 | discharged | docs/2_canonical_spec.md#s9-7 |
 | OL-045 | Gap 6: statistically sound, governed self-improvement | landscape §3.2 | P9, E2, I1, I2 | discharged | docs/2_canonical_spec.md#s11-4 |
 | OL-046 | Gap 7: one record of a run across durability, trace, eval and experiment | landscape §3.2 | R1, R2, X2, X3 | discharged | docs/2_canonical_spec.md#s2-7 |
-| OL-050 | Non-goals confirmed or revised (training, low-code builder, RAG index, SaaS, editor, reimplementing engines) | landscape §5.3 | P10, P12, X4 | discharged | docs/2_canonical_spec.md#s1-5 |
+| OL-050 | Non-goals confirmed or revised (training, low-code builder, RAG index, SaaS, editor, reimplementing engines) | landscape §5.3 | P10, P12, X4 | de-scoped (Q-69) | docs/2_canonical_spec.md#s1-5 |
 | OL-051 | Own / adapt / integrate stance per layer tested and refreshed | landscape §5.4 | P12, X3 | discharged | docs/2_canonical_spec.md#s1-4 |
 | OL-052 | Principal risks addressed with mitigations (scope, incumbent velocity, LCD trap, standards churn, TS systems work, bandwidth, framework aversion) | landscape §5.6 | X5 | discharged | docs/2_canonical_spec.md#s15 |
 | OL-053 | Protocol support with version negotiation (MCP 2026-07-28, ACP v2, A2A, AG-UI 1.0, AGENTS.md, Agent Skills, OTel GenAI) | landscape §1 item 7, §2 | A2, K3, K5, H2, T1, U3, U4, X5 | discharged | docs/2_canonical_spec.md#s15-1 |
@@ -98,13 +98,13 @@ Obligation → work unit → finding → decision → requirement → spec ancho
 | OL-101 | AG-UI 1.0 (with A2UI) as the agent–UI wire | landscape §1 item 7 (child of OL-053) | A2, U3 | discharged | docs/2_canonical_spec.md#s12-3 |
 | OL-102 | AGENTS.md and Agent Skills conformance, stated per field | landscape §1 item 7 (child of OL-053) | A2, K5 | discharged | docs/2_canonical_spec.md#s9-2 |
 | OL-103 | OTel GenAI export pinned to a semconv revision | landscape §1 item 7 (child of OL-053) | A2, T1 | discharged | docs/2_canonical_spec.md#s11-1 |
-| OL-104 | Non-goal: model training or fine-tuning | landscape §5.3 (child of OL-050) | E3, P12 | discharged | docs/2_canonical_spec.md#s1-5 |
+| OL-104 | Non-goal: model training or fine-tuning | landscape §5.3 (child of OL-050) | E3, P12 | de-scoped (Q-69) | docs/2_canonical_spec.md#s1-5 |
 | OL-105 | In scope: RL-rollout export in a benchmark-harness-compatible format | landscape §5.3 (child of OL-050) | E3 | discharged | docs/2_canonical_spec.md#req-req-eval-318 |
-| OL-106 | Non-goal for spec 1: a low-code visual builder; definitions stay declarative | landscape §5.3; Q-13 (child of OL-050) | P10, K7, P12 | discharged | docs/2_canonical_spec.md#s1-5 |
-| OL-107 | Non-goal: an enterprise search/RAG index; retrieval systems integrate as tools or context | landscape §5.3 (child of OL-050) | P10, K5 | discharged | docs/2_canonical_spec.md#s1-5 |
-| OL-108 | Non-goal for spec 1: hosted SaaS; self-hostable and local-first | landscape §5.3; Q-5 (child of OL-050) | L5, P12 | discharged | docs/2_canonical_spec.md#s1-5 |
-| OL-109 | Non-goal: a new editor; editors are reached through ACP | landscape §5.3 (child of OL-050) | H2 | discharged | docs/2_canonical_spec.md#s1-5 |
-| OL-110 | Non-goal: reimplementing durable engines, analytical stores or microVMs; own the contracts and the ledger, adapt engines | landscape §5.3 (child of OL-050) | R6, R2, S2, X3 | discharged | docs/2_canonical_spec.md#s1-5 |
+| OL-106 | Non-goal for spec 1: a low-code visual builder; definitions stay declarative | landscape §5.3; Q-13 (child of OL-050) | P10, K7, P12 | de-scoped (Q-69) | docs/2_canonical_spec.md#s1-5 |
+| OL-107 | Non-goal: an enterprise search/RAG index; retrieval systems integrate as tools or context | landscape §5.3 (child of OL-050) | P10, K5 | de-scoped (Q-69) | docs/2_canonical_spec.md#s1-5 |
+| OL-108 | Non-goal for spec 1: hosted SaaS; self-hostable and local-first | landscape §5.3; Q-5 (child of OL-050) | L5, P12 | de-scoped (Q-69) | docs/2_canonical_spec.md#s1-5 |
+| OL-109 | Non-goal: a new editor; editors are reached through ACP | landscape §5.3 (child of OL-050) | H2 | de-scoped (Q-69) | docs/2_canonical_spec.md#s1-5 |
+| OL-110 | Non-goal: reimplementing durable engines, analytical stores or microVMs; own the contracts and the ledger, adapt engines | landscape §5.3 (child of OL-050) | R6, R2, S2, X3 | de-scoped (Q-69) | docs/2_canonical_spec.md#s1-5 |
 | OL-111 | Deterministic outer loops: the stochastic step is innermost and bounded; scheduling, admission, gating and acceptance are deterministic with typed exits (public or derivation support required) | landscape §3.3 (child of OL-055) | K1, W2, W3 | discharged | docs/2_canonical_spec.md#s9 |
 | OL-112 | Delivery semantics: lease fencing, heartbeats, idempotency keys, checkpoint before side effect, cancellation re-checked at each wave (public or derivation support required) | landscape §3.3 (child of OL-055) | R3, R4 | discharged | docs/2_canonical_spec.md#s5-2 |
 | OL-113 | Evaluation correctness: unscorable is missing data; no single-sample promotion or rollback; concurrent incumbent arms, replicates, stratified permutation tests, holdouts and a four-outcome verdict (public or derivation support required) | landscape §3.3 (child of OL-055) | E2, I1 | discharged | docs/2_canonical_spec.md#s11-3 |
