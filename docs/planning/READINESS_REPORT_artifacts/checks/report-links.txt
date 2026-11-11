@@ -1,0 +1,2 @@
+# m8-links — 2026-11-11T01:41:49Z
+files: docs/planning/READINESS_REPORT.md; relative links 20; external links skipped 0; broken 0

@@ -82,10 +82,11 @@
 | O1 | Synthesize the canonical spec draft | 5 | 14 | synthesis | S | 72 units | Q-21, Q-22 | — | done |
 | O2 | Independent fresh-context reviews | 5 | 15 | review | S | O1 | — | — | done |
 | O3 | Revise and disposition every finding | 5 | 16 | synthesis | S | O2 | — | — | done |
-| O3r1 | Correct the four recorded O3 qualifications before the readiness audit | 5 | 17 | synthesis | S | O3 | Q-60 | — | open |
-| O4 | Readiness audit | 5 | 18 | review | S | O3, P12r1, O3r1 | — | — | open |
-| O5 | Operator ratification | 5 | 19 | gate | S | O4 | — | — | open |
-| O6 | Decomposition hand-off | 5 | 20 | synthesis | S | O5 | Q-23 | — | open |
+| O3r1 | Correct the four recorded O3 qualifications before the readiness audit | 5 | 17 | synthesis | S | O3 | Q-60 | — | done |
+| O4 | Readiness audit | 5 | 18 | review | S | O3, P12r1, O3r1 | — | — | done |
+| O4r1 | Repair the readiness blockers before ratification | 5 | 19 | synthesis | S | O4 | Q-60 | — | open |
+| O5 | Operator ratification | 5 | 20 | gate | S | O4, O4r1 | — | — | open |
+| O6 | Decomposition hand-off | 5 | 21 | synthesis | S | O5 | Q-23 | — | open |
 | S5r1 | Repair unfinished finding routing in the injection-defense return | 3 | 8 | review | A | S3, S4, K3 | — | — | done |
 | U6r1 | Repair documentation public-surface coverage and recipe identity | 3 | 7 | review | P | U1, U2, R5, E3 | — | — | done |
 | U6r2 | Complete documentation provider and context-edit coverage | 3 | 9 | review | P | K2, K3, T2, U1 | — | — | done |
@@ -1831,11 +1832,28 @@
 **Acceptance**
 - Every checklist item passes, or names a blocking finding
 
+## O4r1 — Repair the readiness blockers before ratification
+
+- **Stream / wave / level / kind / owner:** O / 5 / 19 / synthesis / S
+- **Output:** `docs/2_canonical_spec_artifacts/o4r1-revision-record.md`
+- **Depends on:** O4
+- **Required decisions:** Q-60
+- **Outline obligations:** OL-016
+
+**Questions**
+- What recorded spec corrections and register superseding rows clear O4's two blockers and the findings routed to the repair unit, so that checklist items 4, 5, 8 and 9 pass on re-run? These are: FND-O4-001, the register-closure sweep of the 188 stale rows; FND-O4-002, the three package-graph tier cells; FND-O4-003, -004, -005, -007, -009, -010 and -014; and a recorded full sweep of the contradiction rulings CR-01 to CR-48 and SR-01 to SR-22 across their affected contracts.
+
+**Deliverables**
+- The canonical spec and package-graph.csv revised in place by recorded revisions (o4r1-revision-record.md); o4r1-register-proposals.md superseding every stale row; o4r1-requirement-map-proposals.md; o4r1-outline-trace-proposals.csv (units column); a recorded contradiction-ruling sweep; graph and DAG check outputs
+
+**Acceptance**
+- A simulated merge leaves 0 open or deferred rows without a real later owner and time under O4's strict rule; package-graph tiers agree with CR-34, section 2.2 and section 3.9, and the graph and tier DAG are acyclic over all edge sets; every routed finding is fixed or honestly routed; the term grep, the location-only digest-prefix check and both sweeps are clean; a fresh acceptance review re-runs checklist items 4, 5, 8 and 9
+
 ## O5 — Operator ratification
 
-- **Stream / wave / level / kind / owner:** O / 5 / 19 / gate / S
+- **Stream / wave / level / kind / owner:** O / 5 / 20 / gate / S
 - **Output:** `docs/planning/DECISIONS.md`
-- **Depends on:** O4
+- **Depends on:** O4, O4r1
 - **Required decisions:** —
 - **Outline obligations:** OL-019, OL-025, OL-077, OL-078, OL-081, OL-082, OL-083, OL-084, OL-085, OL-086, OL-087, OL-088, OL-089, OL-090, OL-091, OL-092, OL-093, OL-094, OL-095
 
@@ -1850,7 +1868,7 @@
 
 ## O6 — Decomposition hand-off
 
-- **Stream / wave / level / kind / owner:** O / 5 / 20 / synthesis / S
+- **Stream / wave / level / kind / owner:** O / 5 / 21 / synthesis / S
 - **Output:** `docs/decomposition-prompt.md`
 - **Depends on:** O5
 - **Required decisions:** Q-23

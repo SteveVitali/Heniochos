@@ -1,0 +1,129 @@
+REQ-ARCH-1401	revised	-1	
+REQ-ARCH-1504	revised	-1	
+REQ-POS-305	revised	0.48	replay policy never safe checkpointed reruns both stored current typed interrupted abandoned started
+REQ-HST-219	revised	0.5	atomic idempotent covering consumption marker recovery
+REQ-ARCH-1003	revised	0.61	until answers reads recommended q22 pending after answer options
+REQ-KRN-226	revised	0.62	ledger effects model sandbox trace evals experiments budget authority hosting
+REQ-SEC-108	revised	0.65	masked session sentinels egress proxy named hosts
+REQ-KRN-113	revised	0.67	reserving pre estimate error plus children spend until they stop
+REQ-POS-328	revised	0.67	hosting part provides participant adapters child lift route
+REQ-RUN-508	revised	0.68	stops where capability record declares path waits deadlines markers
+REQ-DX-241	revised	0.7	secret random bits mode 0600 hmac rotation
+REQ-POS-405	revised	0.7	fails after configurable maximum documented least once key acceptance fixture verified
+REQ-ARCH-111	revised	0.73	designed pending confirmation
+REQ-ORC-124	revised	0.75	call estimate error
+REQ-POS-403	revised	0.76	typed aborted result carrying
+REQ-POS-520	revised	0.78	requests become explicit rejections
+REQ-POS-618	revised	0.78	evaluated model guarded estimate
+REQ-POS-706	revised	0.8	replayable moves declared
+REQ-POS-613	revised	0.81	bubblewrap seccomp including metadata under writable roots
+REQ-POS-1305	revised	0.81	budget authority sandbox hosting
+REQ-ARCH-1201	revised	0.82	they mid before remaining
+REQ-RUN-112	revised	0.82	within use parentid
+REQ-RUN-333	revised	0.82	effects wait recorded marker probe dispatch
+REQ-SEC-106	revised	0.82	event loop worker
+REQ-DX-157	revised	0.83	until rules otherwise
+REQ-ARCH-900	revised	0.84	recommended option pending operator
+REQ-POS-508	revised	0.84	human behalf execute
+REQ-SEC-437	revised	0.84	keychain writes security
+REQ-EVAL-519	revised	0.85	require plus rather
+REQ-POS-605	revised	0.85	host explicit ledger
+REQ-RUN-521	revised	0.86	pending ruling open question
+REQ-ARCH-1205	revised	0.87	open read same operation domain
+REQ-POS-107	revised	0.87	replayedfrom replayfromstep lineage
+REQ-RUN-425	revised	0.87	source equals
+REQ-EVAL-317	revised	0.88	hosts docker network kept
+REQ-ORC-106	revised	0.88	has request whose
+REQ-SCOPE-308	revised	0.89	arms keep revert prohibited
+REQ-EVAL-252	revised	0.9	yield across
+REQ-PLAT-722	revised	0.9	until pass
+REQ-OBS-129	revised	0.91	profile recorded
+REQ-POS-507	revised	0.91	runs rejection
+REQ-POS-522	revised	0.91	disabling requires
+REQ-POS-714	revised	0.91	acceptance live executed f20
+REQ-POS-406	revised	0.92	apply same
+REQ-SEC-412	revised	0.92	except through output
+REQ-SEC-433	revised	0.92	fixed path
+REQ-ARCH-930	revised	0.93	subject
+REQ-EVAL-250	revised	0.93	followed
+REQ-HST-142	revised	0.93	inferred
+REQ-DX-180	revised	0.94	eval rows
+REQ-EVAL-243	revised	0.94	checked statistically
+REQ-KRN-225	revised	0.94	artifacts
+REQ-PLAT-517	revised	0.94	disclosure
+REQ-POS-1008	revised	0.94	inferred
+REQ-ARCH-913	revised	0.95	subject
+REQ-EVAL-305	revised	0.95	sits
+REQ-HST-161	revised	0.95	inferred
+REQ-KRN-422	revised	0.95	local
+REQ-RUN-461	revised	0.95	continues
+REQ-SCOPE-300	revised	0.95	least
+REQ-SEC-103	revised	0.95	present additional
+REQ-KRN-551	revised	0.96	equals
+REQ-ARCH-912	revised	0.97	recommended
+REQ-EVAL-214	revised	0.97	overshoot
+REQ-IMP-115	revised	0.97	arm
+REQ-POS-611	revised	0.97	supports
+REQ-SEC-301	revised	0.97	carries
+REQ-SEC-432	revised	0.97	keychain
+REQ-SEC-511	revised	0.97	waits
+REQ-KRN-221	revised	0.98	standalone
+REQ-ARCH-108	revised	1	
+REQ-ARCH-121	revised	1	
+REQ-ARCH-907	merged:REQ-ARCH-1000	1	
+REQ-ARCH-1300	revised	1	
+REQ-DX-106	revised	1	
+REQ-DX-150	revised	1	
+REQ-DX-204	revised	1	
+REQ-DX-534	revised	1	
+REQ-EVAL-108	revised	1	
+REQ-EVAL-224	revised	1	
+REQ-EVAL-235	revised	1	
+REQ-EVAL-236	revised	1	
+REQ-EVAL-310	revised	1	
+REQ-EVAL-324	revised	1	
+REQ-HST-328	revised	1	
+REQ-HST-333	revised	1	
+REQ-IMP-117	revised	1	
+REQ-KRN-130	revised	1	
+REQ-KRN-405	revised	1	
+REQ-KRN-700	revised	1	
+REQ-OBS-120	revised	1	
+REQ-OBS-140	revised	1	
+REQ-ORC-111	revised	1	
+REQ-ORC-120	revised	1	
+REQ-ORC-132	revised	1	
+REQ-ORC-138	revised	1	
+REQ-ORC-304	revised	1	
+REQ-PLAT-325	revised	1	
+REQ-PLAT-328	revised	1	
+REQ-PLAT-401	revised	1	
+REQ-PLAT-721	revised	1	
+REQ-POS-110	revised	1	
+REQ-POS-424	revised	1	
+REQ-POS-612	revised	1	
+REQ-POS-803	revised	1	
+REQ-RUN-306	revised	1	
+REQ-RUN-356	revised	1	
+REQ-RUN-501	revised	1	
+REQ-RUN-633	revised	1	
+REQ-SCOPE-103	revised	1	
+REQ-SCOPE-104	revised	1	
+REQ-SCOPE-112	revised	1	
+REQ-SCOPE-203	revised	1	
+REQ-SCOPE-205	revised	1	
+REQ-SCOPE-206	revised	1	
+REQ-SCOPE-302	revised	1	
+REQ-SCOPE-305	revised	1	
+REQ-SCOPE-313	revised	1	
+REQ-SEC-100	revised	1	
+REQ-SEC-205	revised	1	
+REQ-SEC-209	revised	1	
+REQ-SEC-238	revised	1	
+REQ-SEC-425	revised	1	
+REQ-SEC-428	revised	1	
+REQ-SEC-429	revised	1	
+REQ-SEC-435	revised	1	
+REQ-SEC-526	revised	1	
+REQ-SEC-608	revised	1	
+REQ-SEC-709	revised	1	

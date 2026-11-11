@@ -1,0 +1,32 @@
+# m2-reqs — 2026-11-11T00:35:38Z
+Appendix A rows: 2333 (lines 4925-7285)
+Body requirement rows: 2333
+dup ids: appendix 0 [], body 0 []
+ids in A not body: 0 []; in body not A: 0 []
+ids failing req_id_pattern: 0
+distinct ids starting any table row in spec: 2333
+parts in §2.2: 40
+tier counts (Appendix A): {"C0":953,"C1":1043,"C2":270,"spec":40,"C3":27}
+family x tier: ARCH 88/38/12/0/25; DX 117/89/42/0/0; EVAL 14/113/41/0/0; HST 4/104/23/0/1; IMP 0/11/48/25/0; KRN 194/82/2/0/0; OBS 25/75/0/0/0; ORC 0/146/8/0/0; PLAT 116/72/9/0/0; POS 111/132/25/1/4; RUN 106/73/43/1/0; SCOPE 29/7/2/0/10; SEC 149/101/15/0/0
+dispositions: {"adopted":2204,"revised":128,"merged:*":1}
+layers: {"engineered":177,"live-executed":888,"fixture-verified":1223,"public":45}
+parts used: 43; parts with no requirement: none
+C0 path kinds: {"NONE":62,"COMPOSED":647,"CI":170,"HOST":74}
+C0 NONE groups: {"review":13,"property":12,"later":16,"release":21}
+C0 by leg: {"none":50,"LV-02":97,"LV-03":43,"LV-01":221,"LV-11":161,"LV-09":30,"LV-04":83,"LV-10":59,"LV-08":30,"LV-06":39,"LV-07":53,"LV-05":44,"LV-12":15,"LV-13":28}
+DEFECT A-C0-hook-no-path: 1 — REQ-ARCH-1203(LV-12 (with LV-03 for macOS and LV-14 for the Wind)
+DEFECT A-part-unknown: 208 — REQ-ARCH-231(spec-process), REQ-ARCH-915(spec-process), REQ-ARCH-1001(spec-process), REQ-ARCH-1002(spec-process), REQ-ARCH-1100(spec-process), REQ-ARCH-1105(platform), REQ-ARCH-1107(spec-process), REQ-ARCH-1109(spec-process), REQ-ARCH-1110(platform), REQ-ARCH-1200(spec-process), REQ-ARCH-1201(spec-process), REQ-ARCH-1202(spec-process), REQ-ARCH-1208(spec-process), REQ-ARCH-1209(spec-process), REQ-ARCH-1210(spec-process)
+DEFECT AB-disp-diff: 4 — REQ-ARCH-1500(adopted vs **new** (O3; FND-O2-076, FND-O2-072, FND-O2-073)), REQ-ARCH-1501(adopted vs **new** (O3; FND-O2-040)), REQ-ARCH-1502(adopted vs **new** (O3; FND-O2-055, FND-O2-057, FND-O2-058, FND-O2-060, FND-O2-056, FND-X4-012)), REQ-ARCH-1503(adopted vs **new** (O3; FND-O2-095, FND-H2-002))
+DEFECT AB-tier-diff: 8 — REQ-DX-204(C0/1 vs C0 · 1 (in-process operationId and replay); C1 · 2 (the wire client)), REQ-HST-328(C1/2 vs C1 · 2 (admission, mapping, supervision); C2 · 3 (comparability and outcome)), REQ-POS-110(C0/1 vs C0 · 1 (offline scores, not-scorable); C2 · 3 (live sampling)), REQ-POS-522(C0/1 vs C0 · 1 (the refusal); C1 · 2 (the container-backend defaults)), REQ-POS-612(C0/1 vs C0 · 1 (the three axes); C1 · 2 (the hosting mapping)), REQ-SCOPE-313(C0/1 vs C0 · 1 (in-process binding); C1 · 2 (wire binding)), REQ-SEC-209(C0/1 vs C0 · 1 (the invariant and its fixture); C1 · 2 (the vocabulary)), REQ-SEC-412(C0/1 vs C0 · 1 (no export; refusal); C1 · 2 (the `process-env` weaker mode and its disclosure))
+DEFECT B-adopted-no-citation: 7 — REQ-ARCH-1400, REQ-ARCH-1402, REQ-ARCH-1403, REQ-ARCH-1500, REQ-ARCH-1501, REQ-ARCH-1502, REQ-ARCH-1503
+requirement-map: 2469 rows, 2333 distinct ids; ids in A not in map: 0; ids in map not in A: 0 []
+MAP-DIFF: none
+NOTE-MULTI-SECTION S1r1 159,714
+independent inventory: 2324 emitted ids from 86 non-O notes
+ids mentioned in emitted sections but not emitted as bullets: 41 [K2:REQ-KRN-599, K2:REQ-KRN-559, K2:REQ-HST-142, K3:REQ-KRN-499, K3:REQ-KRN-447, K4:REQ-KRN-399, K4:REQ-KRN-334, K7:REQ-KRN-299, K7:REQ-KRN-234, R2:REQ-RUN-299, R2:REQ-PLAT-102, R3:REQ-RUN-399, R4:REQ-RUN-499, R6:REQ-RUN-599, S3:REQ-SEC-299, S3:REQ-SEC-242, S4:REQ-SEC-499, S4:REQ-SEC-448, S4:REQ-PLAT-108, S6:REQ-SEC-399]
+emitted not in Appendix A: 0 []; Appendix A not emitted by a note: 9 [REQ-ARCH-1400,REQ-ARCH-1401,REQ-ARCH-1402,REQ-ARCH-1403,REQ-ARCH-1500,REQ-ARCH-1501,REQ-ARCH-1502,REQ-ARCH-1503,REQ-ARCH-1504]
+adopted rows verbatim-equal to the note's emitted text: 2179; equal as word sequences after joining the note's continuation lines (sub-bullet legs): 18 [REQ-OBS-106, REQ-OBS-113, REQ-OBS-118, REQ-OBS-123, REQ-OBS-126, REQ-POS-217, REQ-POS-410, REQ-POS-421, REQ-POS-701, REQ-POS-703, REQ-POS-710, REQ-POS-716, REQ-POS-718, REQ-POS-719, REQ-SEC-204, REQ-SEC-410, REQ-SEC-413, REQ-SEC-417]; not equal: 0 []
+body citations whose cited note line does not carry the id: 0 []
+revised rows: 128
+non-adopted rows: 129; no note text (O1/O3-originated): REQ-ARCH-1401,REQ-ARCH-1504; word coverage <0.70: 8 [REQ-POS-305:0.48, REQ-HST-219:0.5, REQ-ARCH-1003:0.61, REQ-KRN-226:0.62, REQ-SEC-108:0.65, REQ-KRN-113:0.67, REQ-POS-328:0.67, REQ-RUN-508:0.68]
+coverage quartiles: min 0.48, median 0.97

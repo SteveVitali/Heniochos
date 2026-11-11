@@ -1,0 +1,189 @@
+kind,id,unit,severity,status,class,done_units_named,active_clause
+finding,FND-A1-007,A1,minor,open,no-owner,,Superseding sources rows above
+finding,FND-A1-011,A1,note,open,done-unit-only,A4,meta-plan §13 at next edit; A4 cites HEADs
+finding,FND-A4-003,A4,minor,open,coordinator-only,P11,P11 brief (coordinator)
+finding,FND-A4-004,A4,minor,open,coordinator-only,,Meta-plan §11 item 3 amendment (coordinator) or REQ-SCOPE-316
+finding,FND-A2-002,A2,minor,open,coordinator-only,P5 P10,"P5, P10 notes; landscape §8 Sources and §2.1 (addendum, coordinator)"
+finding,FND-P2-001,P2,major,open,done-unit-only,K1,K1 (REQ-POS-200)
+finding,FND-P2-002,P2,major,open,done-unit-only,R3 K7,R3; K7 (REQ-POS-208)
+finding,FND-P2-005,P2,minor,open,done-unit-only,K7,K7 (REQ-POS-214)
+finding,FND-P2-006,P2,major,open,done-unit-only,H1,H1 (REQ-POS-217)
+finding,FND-P2-009,P2,minor,open,done-unit-only,K7 R3,K7; R3 (REQ-POS-219)
+finding,FND-P2-011,P2,minor,open,done-unit-only,S3,S3 (REQ-POS-221)
+finding,FND-P2-012,P2,info,open,done-unit-only,A1 P12 H1,A1 named-project-coverage; P12; H1
+finding,FND-P1-001,P1,major,open,done-unit-only,R1 R2,R1/R2 envelope design; REQ-POS-109
+finding,FND-P1-003,P1,major,open,done-unit-only,E2,"E2 design; REQ-POS-111, REQ-POS-112"
+finding,FND-P1-004,P1,major,open,done-unit-only,S1,S1 design; REQ-POS-106
+finding,FND-P1-005,P1,minor,open,done-unit-only,R3,"R3 design; REQ-POS-107, REQ-POS-108"
+finding,FND-P3-005,P3,major,open,done-unit-only,K1,K1 (REQ-POS-303)
+finding,FND-P3-009,P3,minor,open,done-unit-only,T1,T1 (informational)
+finding,FND-P3-012,P3,info,open,done-unit-only,A1 P12 H1,A1 named-project-coverage; P12; H1
+finding,FND-P3-013,P3,minor,open,done-unit-only,R3,R3; server (REQ-POS-316)
+finding,FND-P4-001,P4,major,open,done-unit-only,H1 A1,H1; A1 named-project-coverage (REQ-POS-400)
+finding,FND-P4-008,P4,minor,open,done-unit-only,A1 P12 H1 P4r1,A1 named-project-coverage; P12; H1 (OBS-P4r1-001)
+finding,FND-P4-011,P4,info,open,done-unit-only,A1 P12 H1,A1 named-project-coverage; P12; H1
+finding,FND-P5-001,P5,major,open,done-unit-only,K7,"K7 compose design; REQ-POS-500, REQ-POS-512"
+finding,FND-P5-004,P5,major,open,done-unit-only,R3,R3 design; REQ-POS-505
+finding,FND-P5-005,P5,minor,open,done-unit-only,R1 P12,R1 projections; P12 coverage; REQ-POS-517
+finding,FND-P5-009,P5,minor,open,done-unit-only,K2,K2 design; REQ-POS-506
+finding,FND-P6-001,P6,major,open,done-unit-only,S1,S1 (REQ-POS-605)
+finding,FND-P6-002,P6,major,open,done-unit-only,H1 A2,"H1 (REQ-POS-609 to REQ-POS-611, REQ-POS-617); A2 standards row Codex app-server"
+finding,FND-P6-003,P6,major,open,done-unit-only,K1,"K1 (REQ-POS-618, REQ-POS-608)"
+finding,FND-P6-006,P6,minor,open,done-unit-only,H1,H1 (REQ-POS-611)
+finding,FND-P6-008,P6,major,open,done-unit-only,K1,"K1 (REQ-POS-600, REQ-POS-615)"
+finding,FND-P6-009,P6,minor,open,done-unit-only,T1 H1,"T1; H1 (REQ-POS-607, REQ-POS-626)"
+finding,FND-P6-010,P6,info,open,done-unit-only,A1 P12 H1,A1 named-project-coverage; P12; H1
+finding,FND-P6-011,P6,minor,open,done-unit-only,P12 H1,P12 catalogue; H1
+finding,FND-P6-012,P6,minor,open,done-unit-only,H1 S1,H1; S1 (REQ-POS-620)
+finding,FND-P6-013,P6,minor,open,done-unit-only,H1,H1 participant contract (REQ-POS-621)
+finding,FND-P4r1-001,P4r1,major,open,done-unit-only,R1 R3,R1; R3 (REQ-POS-706; REQ-POS-707; REQ-POS-708)
+finding,FND-P4r1-002,P4r1,major,open,done-unit-only,K1,K1 (REQ-POS-700; REQ-POS-701)
+finding,FND-P4r1-003,P4r1,major,open,done-unit-only,H1 K1 K3 R1,H1; K1; K3; R1 (REQ-POS-702; REQ-POS-703; REQ-POS-722)
+finding,FND-P4r1-005,P4r1,minor,open,done-unit-only,H1 P12 A1,H1; P12; A1 named-project-coverage (REQ-POS-715)
+finding,FND-P4r1-006,P4r1,major,open,done-unit-only,P12 H1 A1,P12; H1; A1 named-project-coverage (REQ-POS-714; REQ-POS-720)
+finding,FND-P4r1-010,P4r1,info,open,done-unit-only,K3 R1,K3; R1 (docs-vs-code conformance tests)
+finding,FND-P7-001,P7,major,open,done-unit-only,R2 R3,"R2, R3 (REQ-POS-800 to REQ-POS-803)"
+finding,FND-P7-002,P7,major,open,done-unit-only,S3 R3,"S3, R3 (REQ-POS-805, REQ-POS-806)"
+finding,FND-P7-003,P7,major,open,done-unit-only,R3 H1,R3 (REQ-POS-808); H1
+finding,FND-P7-004,P7,major,open,done-unit-only,R1 R3,"R1, R3 (REQ-POS-801, REQ-POS-821)"
+finding,FND-P7-005,P7,major,open,done-unit-only,H1,H1 (REQ-POS-813 to REQ-POS-816)
+finding,FND-P7-007,P7,minor,open,done-unit-only,P7 K4,P7 scope note; K4
+finding,FND-P7-011,P7,minor,open,done-unit-only,P12,P12 catalogue
+finding,FND-P7-012,P7,minor,open,done-unit-only,R3,R3
+finding,FND-P1r1-001,P1r1,major,open,done-unit-only,R1,R1 ledger; REQ-POS-900
+finding,FND-P1r1-002,P1r1,major,open,done-unit-only,R3,"R3 effects; REQ-POS-901, REQ-POS-108"
+finding,FND-P1r1-005,P1r1,major,open,done-unit-only,R1 R2,R1/R2 envelope; REQ-POS-109
+finding,FND-P1r1-006,P1r1,minor,open,done-unit-only,P1 P1r1 R1,P1 read with P1r1 by reference; R1
+finding,FND-P9-012,P9,info,open,coordinator-only,A1 H1,A1 named-project-coverage (coordinator); H1
+finding,FND-P8-001,P8,major,open,done-unit-only,H1 S3,"H1, S3 authority (REQ-POS-1001)"
+finding,FND-P8-002,P8,major,open,no-owner,,"budget, egress, hosting (REQ-POS-1003, REQ-POS-1004, REQ-POS-1005)"
+finding,FND-P8-003,P8,major,open,done-unit-only,H1,"contracts, hosting, testkit, H1 (REQ-POS-1000)"
+finding,FND-P8-004,P8,major,open,no-owner,,"ledger, web (REQ-POS-1007)"
+finding,FND-P8-005,P8,major,open,no-owner,,"subagents, budget (REQ-POS-1009)"
+finding,FND-P8-008,P8,minor,open,no-owner,,trace (REQ-POS-1006)
+finding,FND-P8-009,P8,minor,open,no-owner,,"hosting, interop (REQ-POS-1008)"
+finding,FND-P8-010,P8,major,open,no-owner,,"sandbox, egress (REQ-POS-1010)"
+finding,FND-P8-011,P8,minor,open,no-owner,,"workflows, scheduler, effects (REQ-POS-1011)"
+finding,FND-P8-012,P8,minor,open,no-owner,,"web, trust (REQ-POS-1012)"
+finding,FND-P8-013,P8,major,open,no-owner,,"OL-060, expose (REQ-POS-1013)"
+finding,FND-P8-014,P8,minor,open,no-owner,,"testkit, budget (REQ-POS-1014)"
+finding,FND-P8-016,P8,minor,open,done-unit-only,P11,P11 refresh input
+finding,FND-P8-017,P8,minor,open,no-owner,,"identity, tools, effects (REQ-POS-1004)"
+finding,FND-R1-007,R1,minor,open,coordinator-only,P5,coordinator (FND-P5-005 annotation)
+finding,FND-P10-003,P10,major,open,done-unit-only,R1 S3,R1/S3 design; REQ-POS-1204
+finding,FND-P10-004,P10,major,open,done-unit-only,K7 P12,"K7 compose; P12 Q-13 readout; REQ-POS-1206, REQ-POS-1214"
+finding,FND-P10-005,P10,major,open,done-unit-only,H1 P12,H1 design; P12 overlap matrix; REQ-POS-1210
+finding,FND-P11-001,P11,info,open,done-unit-only,P11,P11 (record)
+finding,FND-P11-004,P11,info,open,no-owner,,"REQ-POS-1308, OL-050"
+finding,FND-P11-008,P11,info,open,done-unit-only,H1,"H1, K-series"
+finding,FND-P11-009,P11,minor,open,done-unit-only,K1,"K1, reference-agent (REQ-POS-1300, REQ-POS-1301)"
+finding,FND-P11-011,P11,major,open,done-unit-only,S3,S3/K-series authority (REQ-POS-1303)
+finding,FND-P11-012,P11,minor,open,no-owner,,REQ-POS-1306
+finding,FND-P11-013,P11,minor,open,done-unit-only,K3,K3 (OL-053)
+finding,FND-P11-017,P11,major,open,done-unit-only,H1 P8,H1 hosting (REQ-POS-1304; P8 REQ-POS-1001)
+finding,FND-P11-018,P11,minor,open,done-unit-only,H1 K3,"H1, K3"
+finding,FND-P11-019,P11,info,open,done-unit-only,H1,H1 (REQ-POS-1307)
+finding,FND-S1-003,S1,minor,open,done-unit-only,H1 S1,H1; S1 Windows tier (REQ-SEC-111)
+finding,FND-S1-005,S1,minor,open,done-unit-only,P4,observation-obligations OBS-P4-004 (close)
+finding,FND-S1-009,S1,minor,open,done-unit-only,S1,S1 acceptance; REQ-SEC-113
+finding,FND-P12-004,P12,major,open,done-unit-only,H1,Q-21 (G1-4); H1
+finding,FND-P12-006,P12,minor,open,done-unit-only,K7,Q-21 (G1-6); K7
+finding,FND-L1-003,L1,major,open,done-unit-only,R2 L1,R2 (REQ-PLAT-102); OBS-L1-003
+finding,FND-L1-004,L1,major,open,done-unit-only,K3 S3,K3; S3 (REQ-PLAT-110)
+finding,FND-L1-008,L1,major,open,done-unit-only,R2 L1,R2 (REQ-PLAT-102); OBS-L1-001
+finding,FND-L1-009,L1,minor,open,done-unit-only,K3,K3 (REQ-PLAT-110)
+finding,FND-L1-014,L1,info,open,done-unit-only,K1,budget; K1
+finding,FND-K1-003,K1,major,open,done-unit-only,K1 K7,"K1; K7 (REQ-KRN-123, REQ-KRN-117)"
+finding,FND-K1-004,K1,major,open,done-unit-only,K1 K7 E2,"K1; K7; E2 (REQ-KRN-106, REQ-KRN-110)"
+finding,FND-K1-005,K1,minor,open,done-unit-only,K7 E2,"K7; E2 (REQ-KRN-107, REQ-KRN-108)"
+finding,FND-K1-007,K1,minor,open,done-unit-only,K1 K4 R3,"K1; K4; R3 (REQ-KRN-117, REQ-KRN-118)"
+finding,FND-K1-008,K1,minor,open,done-unit-only,K1 K3 S1,K1; K3; S1 (REQ-KRN-119)
+finding,FND-K1-010,K1,minor,open,done-unit-only,K1 K3,"K1; K3 (REQ-KRN-116, REQ-KRN-120)"
+finding,FND-K1-011,K1,major,open,done-unit-only,K1 R2 E1 E2 H1,"K1; R2; E1; E2; H1 (REQ-KRN-103 to REQ-KRN-105, REQ-KRN-131, REQ-KRN-132)"
+finding,FND-K1-012,K1,minor,open,done-unit-only,R2 K1,R2 (REQ-RUN-115 deviation record); K1 (REQ-KRN-130); OBS-K1-003
+finding,FND-K1-015,K1,minor,open,done-unit-only,H1 K1,H1 (REQ-KRN-125; OBS-K1-006)
+finding,FND-K1-016,K1,minor,open,done-unit-only,K3 E2 K1,"K3; E2 (REQ-KRN-115, REQ-KRN-127; OBS-K1-005)"
+finding,FND-K7-004,K7,major,open,done-unit-only,K7,K7 §5.4; REQ-KRN-208 to REQ-KRN-212; REQ-KRN-233
+finding,FND-K7-005,K7,major,open,done-unit-only,K7 K1,K7 §3.4; K1 (open question 2); REQ-KRN-220
+finding,FND-K7-006,K7,minor,open,done-unit-only,K7 E2,K7 §3.6; E2; REQ-KRN-218
+finding,FND-K7-007,K7,major,open,done-unit-only,K7 R2 E2,K7 §4.3; R2 (open question 10); E2 (open question 12); REQ-KRN-205 to REQ-KRN-207; REQ-KRN-229
+finding,FND-K7-012,K7,minor,open,no-owner,,OL-093 (confirmed); OL-106 stands; REQ-KRN-228; REQ-KRN-231
+finding,FND-K4-001,K4,major,open,done-unit-only,K4,"K4 contract; REQ-KRN-300, REQ-KRN-313"
+finding,FND-K4-002,K4,info,open,done-unit-only,K4,K4 ADR §7; REQ-KRN-333
+finding,FND-K4-003,K4,major,open,done-unit-only,K4 K1,K4 §3.4; REQ-KRN-301; K1 open question 5
+finding,FND-K4-007,K4,major,open,done-unit-only,K4 K1,K4 §3.4; REQ-KRN-303; K1 REQ-KRN-117
+finding,FND-K4-008,K4,minor,open,done-unit-only,K4,K4 §3.4; REQ-KRN-302
+finding,FND-K4-009,K4,major,open,done-unit-only,K4 E2,"K4 §3.3-3.4; REQ-KRN-312; E2; OL-114, OL-117"
+finding,FND-K4-010,K4,minor,open,done-unit-only,K4 K2,K4 §3.9; REQ-KRN-320; K2
+finding,FND-K4-011,K4,major,open,done-unit-only,K4 R2,"K4 §3.4; REQ-KRN-310, REQ-KRN-328; R2; OBS-K4-002"
+finding,FND-K4-013,K4,minor,open,done-unit-only,K4,"K4 §3.8; REQ-KRN-314, REQ-KRN-321, REQ-KRN-323"
+finding,FND-K4-015,K4,minor,open,done-unit-only,K4 L5,K4 §6; REQ-KRN-323; L5; OBS-K4-001
+finding,FND-K4-017,K4,minor,open,done-unit-only,R2,R2 (taxonomy); REQ-KRN-319
+finding,FND-H1-007,H1,minor,open,done-unit-only,K1 S3,"K1; S3 (REQ-HST-104, REQ-HST-135)"
+finding,FND-H1-008,H1,minor,open,done-unit-only,E1 E2,"E1; E2 (REQ-HST-140, REQ-HST-141)"
+finding,FND-H1-010,H1,minor,open,done-unit-only,R2,R2 (REQ-HST-150 to REQ-HST-152)
+finding,FND-H1-011,H1,minor,open,done-unit-only,H1,H1 (REQ-HST-123)
+finding,FND-H1-014,H1,minor,open,done-unit-only,H1,H1 (REQ-HST-164)
+finding,FND-H1-018,H1,minor,open,done-unit-only,H1,H1 (REQ-HST-171)
+finding,FND-K3-001,K3,major,open,done-unit-only,K3 R3 S3,K3; R3; S3 (REQ-KRN-400 to REQ-KRN-404)
+finding,FND-K3-002,K3,major,open,done-unit-only,R3 K3,"R3 (decides semantics); K3 (REQ-KRN-401, REQ-KRN-402)"
+finding,FND-K3-003,K3,major,open,done-unit-only,S3 K3,"S3 (adopts or restructures); K3 (REQ-KRN-403, REQ-KRN-404)"
+finding,FND-K3-005,K3,minor,open,done-unit-only,K3 K1,"K3; K1 guard mapping (REQ-KRN-414, REQ-KRN-415)"
+finding,FND-K3-006,K3,minor,open,done-unit-only,K3 K1,K3; K1 (REQ-KRN-418)
+finding,FND-K3-007,K3,minor,open,done-unit-only,K3 R3 K1,"K3; R3; K1 (REQ-KRN-419, REQ-KRN-420)"
+finding,FND-K3-008,K3,minor,open,done-unit-only,K3 K2 R2,"K3; K2 (handles across compaction); R2 (REQ-KRN-421, REQ-KRN-422)"
+finding,FND-K3-009,K3,minor,open,done-unit-only,K3 E2,"K3; E2 (OBS-K3-002) (REQ-KRN-428, REQ-KRN-429)"
+finding,FND-K3-010,K3,major,open,done-unit-only,K3 K4,"K3; K4 (strict echo field) (REQ-KRN-413, REQ-KRN-417, REQ-KRN-423 to REQ-KRN-425)"
+finding,FND-K3-011,K3,minor,open,done-unit-only,K3 K4 E2,K3; K4; E2 (OBS-K3-001) (REQ-KRN-426)
+finding,FND-K3-014,K3,minor,open,done-unit-only,K3 R3,"K3; R3 (effect sub-state) (REQ-KRN-438, REQ-KRN-439)"
+finding,FND-K3-016,K3,major,open,done-unit-only,K3 K1 E2,"K3; K1; E2 (OBS-K3-003, OBS-K1-005) (REQ-KRN-442 to REQ-KRN-444)"
+finding,FND-K3-017,K3,minor,open,done-unit-only,K3 K4 K1,K3; K4/K1 (tool usage purpose) (REQ-KRN-431)
+finding,FND-K3-019,K3,minor,open,done-unit-only,R2 K3,R2 (accepts or folds); K3 (REQ-KRN-406)
+finding,FND-K2-001,K2,minor,open,done-unit-only,K2,"K2 §3.3; REQ-KRN-500, REQ-KRN-501, REQ-KRN-502, REQ-KRN-503"
+finding,FND-K2-003,K2,major,open,done-unit-only,K2 K4,"K2 §3.3; REQ-KRN-505, REQ-KRN-506; K4 delta in FND-K2-018"
+finding,FND-K2-004,K2,major,open,done-unit-only,K2,"K2 §4.3-§4.6; REQ-KRN-516, REQ-KRN-518, REQ-KRN-519, REQ-KRN-522"
+finding,FND-K2-005,K2,major,open,done-unit-only,K2,"K2 §5.2-§5.3; REQ-KRN-523, REQ-KRN-535, REQ-KRN-536"
+finding,FND-K2-006,K2,minor,open,done-unit-only,K2,"K2 §4.3; REQ-KRN-523, REQ-KRN-524; OBS-K2-003"
+finding,FND-K2-007,K2,major,open,done-unit-only,K2,K2 §5; OL-043; REQ-KRN-535 ... REQ-KRN-543
+finding,FND-K2-008,K2,minor,open,done-unit-only,K2,"K2 §5.4, §6.5; REQ-KRN-539"
+finding,FND-K2-011,K2,minor,open,done-unit-only,K2 K4,"K2 §4.6-§4.7; REQ-KRN-526, REQ-KRN-529; FND-K4-021"
+finding,FND-K2-012,K2,minor,open,done-unit-only,K2,K2 §4.4; REQ-KRN-525
+finding,FND-K2-013,K2,minor,defer,done-unit-only,R2 H1 K2,R2 (DK2-4) and H1 (REQ-HST-142 wording); K2 REQ-KRN-527
+finding,FND-K2-014,K2,minor,open,done-unit-only,K2 K4,K2 §4.5; REQ-KRN-518; K4 (FND-K2-018)
+finding,FND-S3-002,S3,minor,defer,done-unit-only,S3 K7 W1 H1,"S3; K7 (seam injection); W1, H1 (membranes) (REQ-SEC-205, REQ-SEC-226); W1 part landed at W1 §5.3 item 8 (REQ-ORC-117)"
+finding,FND-S3-003,S3,major,open,done-unit-only,S3,S3 (REQ-SEC-210 to REQ-SEC-212)
+finding,FND-S3-014,S3,major,open,done-unit-only,R3 S3,"R3 (confirms classes, open question 1); S3 (REQ-SEC-204)"
+finding,FND-E2-001,E2,major,open,done-unit-only,E2,E2 §3-§6; REQ-EVAL-200 to REQ-EVAL-245
+finding,FND-E2-002,E2,major,open,done-unit-only,E2,"E2 §5.1-§5.4; REQ-EVAL-220, REQ-EVAL-222, REQ-EVAL-235"
+finding,FND-E2-005,E2,major,open,done-unit-only,E2,E2 §5.6; REQ-EVAL-229
+finding,FND-E2-007,E2,minor,open,done-unit-only,E2,E2 §5.7 rule 6; REQ-EVAL-230
+finding,FND-E2-008,E2,major,open,done-unit-only,E2,"E2 §5.8; REQ-EVAL-232, REQ-EVAL-237"
+finding,FND-E2-015,E2,minor,open,done-unit-only,E2,E2 §5.5; REQ-EVAL-224
+finding,FND-U1-001,U1,major,open,done-unit-only,U1,U1 §4.3; REQ-DX-128 to REQ-DX-130
+finding,FND-U1-002,U1,major,open,done-unit-only,U1,U1 §4.3 C3; REQ-DX-124
+finding,FND-U1-004,U1,minor,open,done-unit-only,U1 P2 P6,U1 §3.3 P2 and P6; REQ-DX-101; REQ-DX-106
+finding,FND-U1-005,U1,minor,open,done-unit-only,U1,U1 §4.3 C4; REQ-DX-126; REQ-DX-127
+finding,FND-U1-008,U1,minor,open,done-unit-only,U1,U1 §4.3 C1; REQ-DX-120
+finding,FND-U1-009,U1,minor,open,done-unit-only,U1,U1 §4.2; REQ-DX-129
+finding,FND-T1-003,T1,major,open,no-owner,,"REQ-OBS-120, REQ-OBS-123, REQ-OBS-124"
+finding,FND-T1-004,T1,minor,open,no-owner,,REQ-OBS-102
+finding,FND-T1-005,T1,minor,open,done-unit-only,E1,REQ-OBS-114; E1 REQ-EVAL-107 adopted at the pin
+finding,FND-T1-006,T1,major,open,no-owner,,"REQ-OBS-104, REQ-OBS-105, REQ-OBS-127"
+finding,FND-T1-008,T1,minor,open,no-owner,,"REQ-OBS-127 (Phoenix destination record), REQ-OBS-141 (compat alias)"
+finding,FND-T1-011,T1,minor,open,no-owner,,"REQ-OBS-107, REQ-OBS-131"
+finding,FND-T1-016,T1,major,open,done-unit-only,K3 K4 U1,"REQ-OBS-101, REQ-OBS-132; K3 and K4 adapters via U1"
+finding,FND-S6-002,S6,major,open,done-unit-only,S6,"S6 (REQ-SEC-302, REQ-SEC-303, REQ-SEC-311)"
+finding,FND-S6-014,S6,minor,open,done-unit-only,S6 K7,S6 (REQ-SEC-316); K7 host protocol consumers
+finding,FND-S6-015,S6,minor,open,done-unit-only,S6 K3,S6 (REQ-SEC-330 to REQ-SEC-332); K3 consumers via mcpToolbox
+finding,FND-W1-005,W1,minor,open,done-unit-only,W1 E2,W1 §5.1 FK6-FK7; E2 (OBS-W1-003)
+finding,FND-W1-006,W1,major,open,done-unit-only,W1 E2,"W1 §11 (REQ-ORC-111, REQ-ORC-112); E2 (OBS-W1-003)"
+obligation,OBS-A2-005,,,carried,done-unit-only,X5 O1,X5 then O1 ; docs/research/X5 note; spec front matter
+obligation,OBS-P2-001,,,carried,done-unit-only,X5 K7 P2,"X5 (delta) ; docs/design/K7_composition_definitions.md#F10 (superseding row at K7 acceptance, 2026-10-22: read out at compare depth only. Cordis is at v4.0.0-rc"
+obligation,OBS-P2-002,,,open,done-unit-only,S1,S1 (local spike; $0) ; S1 note
+obligation,OBS-P4-001,,,open,done-unit-only,S1,S1 (local spike; $0) ; S1 note
+obligation,OBS-P6-003,,,open,done-unit-only,S1,S1 ; S1
+obligation,OBS-P10-001,,,open,done-unit-only,R1,R1 ; docs/research/R1_*.md
+obligation,OBS-P10-004,,,carried,done-unit-only,X5 K7,"X5 ; docs/design/K7_composition_definitions.md#F11 (superseding row at K7 acceptance, 2026-10-22: read out at search depth only; none confirmed from the Langflo"
+obligation,OBS-S1-002,,,open,done-unit-only,S1,S1 follow-up (Windows tier) ; S1 addendum or Windows-tier unit
+obligation,OBS-K1-005,,,open,done-unit-only,E2 K3,"E2 with K3 (C1, after the isolate) ; Superseding row at E2 (2026-10-23): design in docs/design/E2_experiment_engine.md §8 (code-mode vs tool-loop; 30 long-conte"
+obligation,OBS-K2-006,,,open,done-unit-only,E2,E2 (after the S-d experiment) ; Superseding row at E2 (2026-10-23): design in docs/design/E2_experiment_engine.md §8 (no new trials; pre-registered sensor score

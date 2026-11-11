@@ -1,0 +1,639 @@
+{
+ "unit": "O4",
+ "generated_at": "2026-11-11T01:44:31Z",
+ "head": "b41c1358c1f4222df1687b1479c783a5a6d205ae",
+ "note": "Excludes this manifest. progress.md is listed by a verified prefix because it may grow after the freeze. Inputs are listed at their digests at freeze; registers move when the coordinator merges.",
+ "outputs": [
+  {
+   "path": "docs/planning/READINESS_REPORT.md",
+   "role": "output",
+   "bytes": 37801,
+   "sha256": "3af76971c710efd871fe7295f2769a8d26136dfb9676a6da33e298059ea6c395"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/budget-status.txt",
+   "role": "output",
+   "bytes": 304,
+   "sha256": "8a933b648ae77fc28988c1faee99accd1ca97e82c5755f1123172076f79be9f3"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/build-memory-planning.txt",
+   "role": "output",
+   "bytes": 162,
+   "sha256": "55a155904d62540eed047aa3f0c8cbb191da8af7642dc8ecf17e502895d1b8df"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/csvcheck.txt",
+   "role": "output",
+   "bytes": 4775,
+   "sha256": "0dfa6e76e1de65101d42342d0af42f764d0582ca1c985cdd462a78c0c6190b8f"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/digest-prefix-check.txt",
+   "role": "output",
+   "bytes": 358,
+   "sha256": "c4a9b2590d07fa868e22d318c43f1b4f83e90dd2a4a3e5f9f371dbf9f348ef4e"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/landcheck.txt",
+   "role": "output",
+   "bytes": 312,
+   "sha256": "3fe8b82836aa8d35c15e57a54c97aa7f6ca5fc99c700a356e9fed344fc068065"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/lint-b4.txt",
+   "role": "output",
+   "bytes": 851,
+   "sha256": "ee336a69ee04ee8676631be61fc3bb2c12014d368261d20e99a208bb9bf387ff"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/lint-glossary.txt",
+   "role": "output",
+   "bytes": 2919,
+   "sha256": "537b0d4509c1a9f9aed6ea14cc3306fea4d19faa6e77bf200c4296d54873bd41"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/m1-ol-units.txt",
+   "role": "output",
+   "bytes": 491,
+   "sha256": "b9acdefd0523080afeff17a24122c18f1c0a074de52d5bf5f6284f7800f50a54"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/m11-blind.txt",
+   "role": "output",
+   "bytes": 6502,
+   "sha256": "f2ddd16fdb18029d28a6a0fc630ea3009a2384dd7852c2fd1f6156b8f268f552"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/m2-reqs.txt",
+   "role": "output",
+   "bytes": 4438,
+   "sha256": "dbfadf16fa30a957bb123d9963e0f7efc8f3e2a29514634a765e93266f9035de"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/m2-revised-coverage.tsv",
+   "role": "output",
+   "bytes": 4918,
+   "sha256": "0c7c7caaf024282dae3c562acd9572a24a159cb871716f23acd5f3a28e0bf57b"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/m4-parts.txt",
+   "role": "output",
+   "bytes": 6205,
+   "sha256": "d90979df36880668002a34d1878d292b1592d9709ab66477abcc9082252c4388"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/m5-dag.txt",
+   "role": "output",
+   "bytes": 2546,
+   "sha256": "36845b6aaa04651ffa46d0f9cb1fd816c991168c5bee4f9bb4816918bc050d93"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/m8-check-citations.txt",
+   "role": "output",
+   "bytes": 52,
+   "sha256": "50132cb75e5e0b47de104c02cd7409dd24eddcc814d19006e54183d3c67d690e"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/m8-counts.txt",
+   "role": "output",
+   "bytes": 496,
+   "sha256": "d3c8fdb9ea2e90033d9d543872138bae812a46a4ec287aafebf9f7e67561ee7b"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/m8-links.txt",
+   "role": "output",
+   "bytes": 125,
+   "sha256": "e6829dd297b25cd0c678af134fb596a242849ed1cbf5f5a6f5fec490e52cf23a"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/m8-prose-ids.txt",
+   "role": "output",
+   "bytes": 1335,
+   "sha256": "1494604ecd2d60c38c9f6523565ae5a24deafc11e1751af39d85b1ff34dc0608"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/m8-register-rows.tsv",
+   "role": "output",
+   "bytes": 159302,
+   "sha256": "b383902e136ce2debcad00e7b8e7ea4c9af012b90b3830d8391a59e89174f610"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/m8-registers.txt",
+   "role": "output",
+   "bytes": 2713,
+   "sha256": "5b7859867057f37be9ff7663313866f46a8fa7e0aea05dee1896c733525218ec"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/m9-confidentiality.txt",
+   "role": "output",
+   "bytes": 324,
+   "sha256": "4b944a5d5938cab5d4d9f836b44996e81228f3f5b2e0ae725686db3a825a4350"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/m9-localonly.txt",
+   "role": "output",
+   "bytes": 1559,
+   "sha256": "faaf49f03ec08113cba6d60e04316d6b94c51d8d68038f6edf98ac1820c23dd5"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/plan-check.txt",
+   "role": "output",
+   "bytes": 118,
+   "sha256": "72e63bf16640023f373f64e661fcceb8acc89e2cd04718c4c07e0ae9e29d01b8"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/prefix-check.txt",
+   "role": "output",
+   "bytes": 52,
+   "sha256": "7372237ebceef452b72a05d618a4cfc74181f6183995f69260d99713b6e67002"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/report-check-citations.txt",
+   "role": "output",
+   "bytes": 52,
+   "sha256": "50132cb75e5e0b47de104c02cd7409dd24eddcc814d19006e54183d3c67d690e"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/report-links.txt",
+   "role": "output",
+   "bytes": 132,
+   "sha256": "12cce1b3386788ea378e6b6b07ad1e864aeb7f56512f93862aa94d6de7e9513d"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/sweeps-final.txt",
+   "role": "output",
+   "bytes": 235,
+   "sha256": "2555f7cc1ae2ff6235b35e8453fd8a233f3a4c1d1b8cb2df01f6e309d4562770"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/checks/termgrep-outputs.txt",
+   "role": "output",
+   "bytes": 108,
+   "sha256": "b616b665aff3e59a377bd22c431d7f40ecee637978452b3deb3d2d8f85cc2520"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/coverage-reconciled.csv",
+   "role": "output",
+   "bytes": 59169,
+   "sha256": "b9cb4967c656b54ff5199a6b203d1bc635d8bdbf3c7d25a2de0ddfd830af229c"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/current-register-proposals.md",
+   "role": "output",
+   "bytes": 2412978,
+   "sha256": "1e2aeedb98985e64f0c2a0937c8ed5f3b06da07dec53972d99f090b8c0e1fc14"
+  },
+  {
+   "path": "docs/planning/READINESS_REPORT_artifacts/stale-register-rows.csv",
+   "role": "output",
+   "bytes": 17448,
+   "sha256": "c23afb26267b9454592f041bf04dd1e757aa9292204fbb6cafcc1b0058a38ba9"
+  },
+  {
+   "path": "docs/planning/work/O4/STOP-PAID",
+   "role": "output",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "docs/planning/work/O4/blind-coverage-prompt.md",
+   "role": "output",
+   "bytes": 3875,
+   "sha256": "f8041b3027d34555e42c07a2548d8c0d1c9583b97a706793c4cf760151f0a619"
+  },
+  {
+   "path": "docs/planning/work/O4/dispatch-prompt.md",
+   "role": "output",
+   "bytes": 9258,
+   "sha256": "cbf79b370d63e5d239788744507bca7f4d1ad580f5fb179d1fc173cf55469c39"
+  },
+  {
+   "path": "docs/planning/work/O4/gen/digest-prefix-check.mjs",
+   "role": "output",
+   "bytes": 3055,
+   "sha256": "7592d5933166ce4b320b9bfb33265a23a4fc43ec0ca5297323c19da61abcb383"
+  },
+  {
+   "path": "docs/planning/work/O4/gen/fill-peer.mjs",
+   "role": "output",
+   "bytes": 1853,
+   "sha256": "998e880c827d932e15e6fb9043b6775d513f8becbd8d1dacc8651eb3ac973bb9"
+  },
+  {
+   "path": "docs/planning/work/O4/gen/lib.mjs",
+   "role": "output",
+   "bytes": 4579,
+   "sha256": "52a911c8f18b35824b900bf2d1d7de437e3a13d2233b2ed837733ce929f15135"
+  },
+  {
+   "path": "docs/planning/work/O4/gen/lint-b4.mjs",
+   "role": "output",
+   "bytes": 932,
+   "sha256": "2992eb67f404d442702f80b1ef25add14ede7c8eaf7858496dc8b27126f1c0fd"
+  },
+  {
+   "path": "docs/planning/work/O4/gen/lint-glossary.mjs",
+   "role": "output",
+   "bytes": 3962,
+   "sha256": "0bf19faabbcb34d75d0fb3574474a318b30dec407fb57a6f266da7da2b3dfc14"
+  },
+  {
+   "path": "docs/planning/work/O4/gen/m1-ol-units.mjs",
+   "role": "output",
+   "bytes": 4615,
+   "sha256": "82e0002ff8195496205fb88694e6a0de15279fa2f40ea4044a3c3b9d0d0b836e"
+  },
+  {
+   "path": "docs/planning/work/O4/gen/m11-blind.mjs",
+   "role": "output",
+   "bytes": 5096,
+   "sha256": "c69c0dc006001ead2dba7ce7074106e21574c864ad794743ada9272a7364adca"
+  },
+  {
+   "path": "docs/planning/work/O4/gen/m11-reconcile.mjs",
+   "role": "output",
+   "bytes": 13867,
+   "sha256": "f384230b2803bab60ddfc352058166721adc9d82cb60f7b8afae14fe06a39705"
+  },
+  {
+   "path": "docs/planning/work/O4/gen/m2-reqs.mjs",
+   "role": "output",
+   "bytes": 13872,
+   "sha256": "ee0cd7704b61887a187bf0b08b3984734baffeac765695d93047a8733c3da6b2"
+  },
+  {
+   "path": "docs/planning/work/O4/gen/m4-parts.mjs",
+   "role": "output",
+   "bytes": 1947,
+   "sha256": "a24d19188a9afab56ff7f204ec10071fd77ecb15f23a7ecda360b8825a7ee79b"
+  },
+  {
+   "path": "docs/planning/work/O4/gen/m5-dag.mjs",
+   "role": "output",
+   "bytes": 6868,
+   "sha256": "3613fbc00f8a096945df639980177e80769f71342f2630a0b823305075525ce8"
+  },
+  {
+   "path": "docs/planning/work/O4/gen/m8-counts.mjs",
+   "role": "output",
+   "bytes": 4076,
+   "sha256": "cb881ef46a157c03d3f6b480ecbaffd4919232a9bca8338b3880a1811fb0b768"
+  },
+  {
+   "path": "docs/planning/work/O4/gen/m8-links.mjs",
+   "role": "output",
+   "bytes": 2497,
+   "sha256": "67f010ad2f62449bc2716932b0b5c9776cdc50c6d683e4ba88b6e959954475a0"
+  },
+  {
+   "path": "docs/planning/work/O4/gen/m8-prose-ids.mjs",
+   "role": "output",
+   "bytes": 3429,
+   "sha256": "2e739d57ade1514f159105d5828160e627bd623469337a6ae2af6263e90b050f"
+  },
+  {
+   "path": "docs/planning/work/O4/gen/m8-registers.mjs",
+   "role": "output",
+   "bytes": 5277,
+   "sha256": "81b3ae96e6b168d04e27014e580d6a529307fc34aefd29e6d31428232cd1c01f"
+  },
+  {
+   "path": "docs/planning/work/O4/gen/m9-localonly.mjs",
+   "role": "output",
+   "bytes": 1176,
+   "sha256": "511987a527ead957aaffa3a2500de0477bc073423d88287b88884bf23057a61e"
+  },
+  {
+   "path": "docs/planning/work/O4/gen/manifest.mjs",
+   "role": "output",
+   "bytes": 2566,
+   "sha256": "e3d19ccff9e9c4c66440809439f1d5617e0c739a329c50feb8ac8148ae16f74a"
+  },
+  {
+   "path": "docs/planning/work/O4/gen/olwalk.mjs",
+   "role": "output",
+   "bytes": 693,
+   "sha256": "e3b67f7628a09658ce6ba986d416e44b2add764cfc8cc4d8783ffa93eff84e69"
+  },
+  {
+   "path": "docs/planning/work/O4/gen/prefix-check.mjs",
+   "role": "output",
+   "bytes": 1440,
+   "sha256": "963740e838a09d34f79a17a925e0474b93c321caf9716ec5b74f3addf5e2a0cf"
+  },
+  {
+   "path": "docs/planning/work/O4/gen/proposals.mjs",
+   "role": "output",
+   "bytes": 9738,
+   "sha256": "1411f5b1a7f67ce58fdb79431fe171dd2356812a68d2b6cefd9ea05fecbfe317"
+  },
+  {
+   "path": "docs/planning/work/O4/gen/show.mjs",
+   "role": "output",
+   "bytes": 1061,
+   "sha256": "d77fcdace2f9ac7e7a747eda6f3ee491ef2ad2561f1333c44958c00c4d8c2972"
+  },
+  {
+   "path": "docs/planning/work/O4/new-findings.json",
+   "role": "output",
+   "bytes": 14512,
+   "sha256": "5f1923236be71d8400f0074d05d7fbe1338ab70afb985c233b57853890eb134b"
+  },
+  {
+   "path": "docs/planning/work/O4/peer/O4-peer-launch-message-2026-11-11.txt",
+   "role": "output",
+   "bytes": 1110,
+   "sha256": "d95a809516c89cd28e0bbabe290df2aefeecd48b847b59ccd519e0ff7af2cc29"
+  },
+  {
+   "path": "docs/planning/work/O4/peer/O4-peer-prompt-2026-11-11.md",
+   "role": "output",
+   "bytes": 4139,
+   "sha256": "ddf1b3f43baf14c9c035a0c97dfe2ce8cc6e858f5396c82c03017db354749e41"
+  },
+  {
+   "path": "docs/planning/work/O4/peer/O4-peer-report-verbatim-2026-11-11.md",
+   "role": "output",
+   "bytes": 9943,
+   "sha256": "ac3fa82506557235fc5444fde84b0d6b615c278c235bb57abb6e9bdff3dbeea5"
+  },
+  {
+   "path": "docs/planning/work/O4/peer/O4-peer-runtime-2026-11-11.json",
+   "role": "output",
+   "bytes": 363,
+   "sha256": "e2630d16475c1c96985bc865616d93c2bc86d8afc5370d7aeb33b43b30cebea4"
+  },
+  {
+   "path": "docs/planning/work/O4/peer-request.md",
+   "role": "output",
+   "bytes": 12359,
+   "sha256": "c517303fd6818d03f6440aace48af70080be9d2c7111f4368fc48bab0380ed51"
+  },
+  {
+   "path": "docs/planning/work/O4/phase1.md",
+   "role": "output",
+   "bytes": 2164,
+   "sha256": "8ada5ddfbb4e575844fbf481cac515ac466dc84bb95120104ac61756005feac6"
+  },
+  {
+   "path": "docs/planning/work/O4/phase2.md",
+   "role": "output",
+   "bytes": 5300,
+   "sha256": "f7d9bd457863998f76030707b0b3937c6955cd92dcb7e552508f59a56aac7dd1"
+  },
+  {
+   "path": "docs/planning/work/O4/phase3.md",
+   "role": "output",
+   "bytes": 2781,
+   "sha256": "17b37a7cfbdb13f9dae5f53f4dc6268994aaaf1c36f2b5660f3e702e52db0d42"
+  },
+  {
+   "path": "docs/planning/work/O4/tmp/bm.json",
+   "role": "output",
+   "bytes": 472,
+   "sha256": "122e68e659c28567487a5817f096ec903b5b0c597a250f69720a9eaa529984ec"
+  },
+  {
+   "path": "docs/planning/work/O4/tmp/bm.txt",
+   "role": "output",
+   "bytes": 162,
+   "sha256": "55a155904d62540eed047aa3f0c8cbb191da8af7642dc8ecf17e502895d1b8df"
+  },
+  {
+   "path": "docs/planning/work/O4/tmp/budget.txt",
+   "role": "output",
+   "bytes": 304,
+   "sha256": "8a933b648ae77fc28988c1faee99accd1ca97e82c5755f1123172076f79be9f3"
+  },
+  {
+   "path": "docs/planning/work/O4/tmp/cites.txt",
+   "role": "output",
+   "bytes": 52,
+   "sha256": "50132cb75e5e0b47de104c02cd7409dd24eddcc814d19006e54183d3c67d690e"
+  },
+  {
+   "path": "docs/planning/work/O4/tmp/confsweep3.txt",
+   "role": "output",
+   "bytes": 69,
+   "sha256": "da08d821265c0ba0a4c8cd9f974fd5bd1788dc8073fdb77ffd3bee3762ff1df6"
+  },
+  {
+   "path": "docs/planning/work/O4/tmp/csvcheck.txt",
+   "role": "output",
+   "bytes": 4783,
+   "sha256": "2807ead2a95cfa25233ff6ed4914f1a1539f81a96d303636a4eb4afc5a0db563"
+  },
+  {
+   "path": "docs/planning/work/O4/tmp/doneonly.txt",
+   "role": "output",
+   "bytes": 1635,
+   "sha256": "8b0556009b03f78f086bd68c3df3e6b6307b9876084840cba8d4412ea19ad4c2"
+  },
+  {
+   "path": "docs/planning/work/O4/tmp/ids.tsv",
+   "role": "output",
+   "bytes": 304150,
+   "sha256": "34a3b9c4e588331f2333a39ea9997c7a6f9902012550d50206e16607f219fdd8"
+  },
+  {
+   "path": "docs/planning/work/O4/tmp/landcheck.txt",
+   "role": "output",
+   "bytes": 312,
+   "sha256": "3fe8b82836aa8d35c15e57a54c97aa7f6ca5fc99c700a356e9fed344fc068065"
+  },
+  {
+   "path": "docs/planning/work/O4/tmp/links.txt",
+   "role": "output",
+   "bytes": 125,
+   "sha256": "e6829dd297b25cd0c678af134fb596a242849ed1cbf5f5a6f5fec490e52cf23a"
+  },
+  {
+   "path": "docs/planning/work/O4/tmp/m1.txt",
+   "role": "output",
+   "bytes": 491,
+   "sha256": "aac2d7731c183cb89e6de89e997c09c381af5ccffa39f5e885f17a6ea0aa9376"
+  },
+  {
+   "path": "docs/planning/work/O4/tmp/m2.txt",
+   "role": "output",
+   "bytes": 4438,
+   "sha256": "dbfadf16fa30a957bb123d9963e0f7efc8f3e2a29514634a765e93266f9035de"
+  },
+  {
+   "path": "docs/planning/work/O4/tmp/olres.json",
+   "role": "output",
+   "bytes": 10900,
+   "sha256": "cee0b039d4ccd41adf03214162410a346281231a5ca55f1f747568d8c670e598"
+  },
+  {
+   "path": "docs/planning/work/O4/tmp/olwalk.txt",
+   "role": "output",
+   "bytes": 16881,
+   "sha256": "8e61f4e3aa486f0cd9aff1df0fd148810ed42c315afab3ce7b5d86c25d7941a6"
+  },
+  {
+   "path": "docs/planning/work/O4/tmp/partials.tsv",
+   "role": "output",
+   "bytes": 6032,
+   "sha256": "84d00af323a17b2dbe18227d6c0968a005bc3172232cfb14a1da48cc124d2b65"
+  },
+  {
+   "path": "docs/planning/work/O4/tmp/plancheck.txt",
+   "role": "output",
+   "bytes": 118,
+   "sha256": "72e63bf16640023f373f64e661fcceb8acc89e2cd04718c4c07e0ae9e29d01b8"
+  },
+  {
+   "path": "docs/planning/work/O4/tmp/qcov.tsv",
+   "role": "output",
+   "bytes": 60493,
+   "sha256": "a974869956cb35c994795cd2f8704a100cebe9cab726179053d5c68defdb7b36"
+  },
+  {
+   "path": "docs/planning/work/O4/tmp/revcov.tsv",
+   "role": "output",
+   "bytes": 4918,
+   "sha256": "0c7c7caaf024282dae3c562acd9572a24a159cb871716f23acd5f3a28e0bf57b"
+  },
+  {
+   "path": "docs/planning/work/O4/tmp/sample2.txt",
+   "role": "output",
+   "bytes": 402,
+   "sha256": "f47d71c7f484a3c1345ae31515ff72e7d6f0c39540a9aeb0ebb40eba70468b72"
+  },
+  {
+   "path": "docs/planning/work/O4/tmp/secrets3.txt",
+   "role": "output",
+   "bytes": 77,
+   "sha256": "8b2f1b4e44348f04017a9fd4fea730d3138852602c27c1f4a462a6004b32a386"
+  },
+  {
+   "path": "docs/planning/work/O4/tmp/spec-ids.txt",
+   "role": "output",
+   "bytes": 549,
+   "sha256": "d0faa0e1cd9c0882697c4e7439f902fdb83f00e0e3e3fdc7a5590ebd5dd1050e"
+  },
+  {
+   "path": "docs/planning/work/O4/tmp/termgrep-outputs.txt",
+   "role": "output",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "docs/planning/work/O4/tmp/termgrep.txt",
+   "role": "output",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "docs/planning/work/O4/tmp/verbfail.txt",
+   "role": "output",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ "inputs": [
+  {
+   "path": "docs/2_canonical_spec.md",
+   "role": "input",
+   "bytes": 1902610,
+   "sha256": "f289b9c31fc9cb9dd6e16a65ddfc1e5a74a52b40286ee94b8ea74881e6b3e9b1"
+  },
+  {
+   "path": "docs/OUTLINE_TRACE.md",
+   "role": "input",
+   "bytes": 22985,
+   "sha256": "384cd23d68f639acd250a3dac67205703421b760c5a70741209173fecd17eddb"
+  },
+  {
+   "path": "docs/planning/units.json",
+   "role": "input",
+   "bytes": 147799,
+   "sha256": "0db806c0e39347c0e2f412cb792ea3acadbf7961c39b7ab658e3a0ba0fb8adac"
+  },
+  {
+   "path": "docs/planning/DECISIONS.md",
+   "role": "input",
+   "bytes": 141747,
+   "sha256": "e43b573b3832652fe7a21a16b67a3084ba90d657fc6cd3f3ca8bb0c832fa7bd1"
+  },
+  {
+   "path": "docs/research-ledger.md",
+   "role": "input",
+   "bytes": 475302,
+   "sha256": "e4fbe6a30c4f4349af46ba49abed43e98ddd83ada13089c3711fe4b9301024ea"
+  },
+  {
+   "path": "docs/brief.md",
+   "role": "input",
+   "bytes": 4123,
+   "sha256": "7d978241e872528348a54bddb4a94b9cf8c8be4efcbe2ee5455f63a014e4cb59"
+  },
+  {
+   "path": "docs/planning/registers/findings.csv",
+   "role": "input",
+   "bytes": 19270576,
+   "sha256": "a70f79dcb1aa354b6b54233ac94accf9a68c42106fc25bc492e70a1d3a8f3508"
+  },
+  {
+   "path": "docs/planning/registers/observation-obligations.csv",
+   "role": "input",
+   "bytes": 1732886,
+   "sha256": "578c04def909e9640f16248180f92bd4ff83b0bfb37403056d0711c9d2b67198"
+  },
+  {
+   "path": "docs/planning/registers/requirement-map.csv",
+   "role": "input",
+   "bytes": 391105,
+   "sha256": "c9a0ed252713f26a91e3853a081d6d9ae284addca913cd56e89d14ed4af06186"
+  },
+  {
+   "path": "docs/planning/registers/dispatch.csv",
+   "role": "input",
+   "bytes": 12821,
+   "sha256": "46a592bd44ca028d34a124789db823e2446a9242ae2cdb9dc5e03a2811c53248"
+  },
+  {
+   "path": "docs/2_canonical_spec_artifacts/package-graph.csv",
+   "role": "input",
+   "bytes": 8157,
+   "sha256": "2364b0270cf9d8a16dc5e0dfeb6c11b4f9f8ad872c116a1792e126ee82f6a183"
+  },
+  {
+   "path": "docs/planning/work/O4/blind/coverage-brief.csv",
+   "role": "input",
+   "bytes": 9490,
+   "sha256": "7e608509a1602867769a5bdbd18f1dc3c4de38158d167fab024efc2df9db6631"
+  },
+  {
+   "path": "docs/planning/work/O4/blind/coverage-ol.csv",
+   "role": "input",
+   "bytes": 17920,
+   "sha256": "32ea16a49110ebfafab44b44e6d3481b7166c421bdfdf1f3ad898e5ec10a026a"
+  },
+  {
+   "path": "docs/planning/work/O4/blind/coverage-report.md",
+   "role": "input",
+   "bytes": 15753,
+   "sha256": "ce089345541e703a350ebc902e3db7300c55951857b53b8fd5b79591110311e1"
+  },
+  {
+   "path": "docs/planning/work/_coordinator/O4-blind-report-verbatim-2026-11-10.md",
+   "role": "input",
+   "bytes": 2995,
+   "sha256": "6ad53e2db87785a41c1f8ff8fa0d1be7522be99ee6728abd521338292d9a0ba2"
+  },
+  {
+   "path": "docs/planning/work/_coordinator/O4-peer-report-verbatim-2026-11-11.md",
+   "role": "input",
+   "bytes": 9943,
+   "sha256": "ac3fa82506557235fc5444fde84b0d6b615c278c235bb57abb6e9bdff3dbeea5"
+  }
+ ],
+ "progress_prefix": {
+  "path": "docs/planning/work/O4/progress.md",
+  "lines": 80,
+  "sha256_of_first_lines": "4033b7246cab899ad431dcfc956bcaccb3f7d28132ffa95a925c4d7bf465926f"
+ }
+}

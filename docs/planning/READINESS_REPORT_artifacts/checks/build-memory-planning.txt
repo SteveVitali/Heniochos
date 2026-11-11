@@ -1,0 +1,3 @@
+check-build-memory --planning: /Users/stevenvitali/Heniochos/docs/research-ledger.md
+  ✓ no violations (0 warning(s))
+  JSON: docs/planning/work/O4/tmp/bm.json

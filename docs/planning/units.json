@@ -3120,6 +3120,35 @@
    "req_family": null
   },
   {
+   "stream": "O",
+   "wave": 5,
+   "kind": "synthesis",
+   "owner": "S",
+   "depends_on": [
+    "O4"
+   ],
+   "required_decisions": [
+    "Q-60"
+   ],
+   "outline_ids": [
+    "OL-016"
+   ],
+   "req_family": null,
+   "id": "O4r1",
+   "title": "Repair the readiness blockers before ratification",
+   "questions": [
+    "What recorded spec corrections and register superseding rows clear O4's two blockers and the findings routed to the repair unit, so that checklist items 4, 5, 8 and 9 pass on re-run? These are: FND-O4-001, the register-closure sweep of the 188 stale rows; FND-O4-002, the three package-graph tier cells; FND-O4-003, -004, -005, -007, -009, -010 and -014; and a recorded full sweep of the contradiction rulings CR-01 to CR-48 and SR-01 to SR-22 across their affected contracts."
+   ],
+   "deliverables": [
+    "The canonical spec and package-graph.csv revised in place by recorded revisions (o4r1-revision-record.md); o4r1-register-proposals.md superseding every stale row; o4r1-requirement-map-proposals.md; o4r1-outline-trace-proposals.csv (units column); a recorded contradiction-ruling sweep; graph and DAG check outputs"
+   ],
+   "acceptance": [
+    "A simulated merge leaves 0 open or deferred rows without a real later owner and time under O4's strict rule; package-graph tiers agree with CR-34, section 2.2 and section 3.9, and the graph and tier DAG are acyclic over all edge sets; every routed finding is fixed or honestly routed; the term grep, the location-only digest-prefix check and both sweeps are clean; a fresh acceptance review re-runs checklist items 4, 5, 8 and 9"
+   ],
+   "output": "docs/2_canonical_spec_artifacts/o4r1-revision-record.md",
+   "sources_hint": []
+  },
+  {
    "id": "O5",
    "title": "Operator ratification",
    "stream": "O",
@@ -3127,7 +3156,8 @@
    "kind": "gate",
    "owner": "S",
    "depends_on": [
-    "O4"
+    "O4",
+    "O4r1"
    ],
    "required_decisions": [],
    "outline_ids": [

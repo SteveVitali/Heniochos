@@ -1,0 +1,12 @@
+O1-Q1             L7505 options:yes recommendation:yes rulings-swept:NO
+O1-Q4             L7514 options:yes recommendation:yes rulings-swept:yes
+O2-Q4             L7524 options:yes recommendation:yes rulings-swept:NO
+O2-Q7a            L7531 options:yes recommendation:yes rulings-swept:NO
+O2-Q7b            L7539 options:yes recommendation:yes rulings-swept:NO
+Information item  L7546 options:no recommendation:no rulings-swept:NO
+Information item  L7547 options:no recommendation:no rulings-swept:NO
+Information item  L7548 options:no recommendation:no rulings-swept:NO
+Q-23              L7549 options:no recommendation:no rulings-swept:NO
+O1-Q2             L7550 options:no recommendation:no rulings-swept:NO
+O1-Q3             L7551 options:no recommendation:no rulings-swept:NO
+Operator rows     L7552 options:no recommendation:no rulings-swept:NO

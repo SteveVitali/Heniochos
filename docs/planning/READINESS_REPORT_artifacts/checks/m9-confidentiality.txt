@@ -1,0 +1,4 @@
+# m9-confidentiality — 2026-11-11T00:43:29Z (term grep at 2026-11-11T00:41:07Z)
+term grep over git ls-files (2023 tracked files), locations only: 0 hit lines
+confidentiality-sweep.sh: clean (50 terms; contents, paths, commit messages, refs)
+secrets-sweep.mjs: secrets-sweep: 2023 file(s), 4 env value(s) checked, 0 hit(s)

@@ -13,9 +13,9 @@ Execution state for the [meta-plan](1_meta_plan.md). Work contracts, dependencie
 
 ```
 projectStatus:   IN_PROGRESS # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextUnit:        O4
-lastCompleted:   O3r1
-blockedOn:       (nothing) — O4 frozen (NOT READY on two blockers); fresh O4 acceptance review running; repair unit O4r1 follows
+nextUnit:        O4r1
+lastCompleted:   O4
+blockedOn:       (nothing) — O4 accepted (NOT READY on two blockers); repair unit O4r1 next; O5 waits on it
 pauseRequested:  false
 returnPass:      (none)
 brief:           docs/brief.md
@@ -23,7 +23,7 @@ specOut:         docs/2_canonical_spec.md
 memoryRoot:      docs
 autonomy:        checkpoint
 round:           1
-updatedAt:       2026-11-11T01:45:54Z
+updatedAt:       2026-11-11T02:12:23Z
 ```
 
 Wave 0 is closed. Wave 1 is closed (the Linux completion unit closed 2026-11-10 on its current evidence). Wave 2 is closed and G1 is decided. Wave 3 design is closed under the recorded qualifications. Wave 4 convergence continues toward the architecture gate. The unit tables and dispatch register below carry the current accepted and active set. Unit acceptance confirms the stated research/design contract, not implementation or runtime evidence. Q-22 is decided (G2, 2026-11-03); Q-23 remains pending at ratification.
@@ -231,7 +231,8 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 | O2 | Independent fresh-context reviews | S | done | docs/planning/reviews/O2_reviews.md |
 | O3 | Revise and disposition every finding | S | done | docs/2_canonical_spec.md |
 | O3r1 | Correct the four recorded O3 qualifications before the readiness audit | S | done | docs/2_canonical_spec_artifacts/o3r1-revision-record.md |
-| O4 | Readiness audit | S | in-progress | |
+| O4 | Readiness audit | S | done | docs/planning/READINESS_REPORT.md |
+| O4r1 | Repair the readiness blockers before ratification | S | open | |
 | O5 | Operator ratification | S | open | |
 | O6 | Decomposition hand-off | S | open | |
 
@@ -891,3 +892,5 @@ Codex resumed with verified full access on 2026-10-26; both interrupted recovery
 - 2026-11-11T01:35:52Z — **O4** internal peer (a13aa58cb741e9cbc; 226 entries, all claude-opus-5-5 at xhigh; read-only) returned 4 PASS / 2 PARTIAL / 0 FAIL. It re-ran five mechanical checks independently and confirmed both blockers as real, blocking and correctly sized. It raised ten minor or note issues. The report is saved byte-exact (SHA256 ac3fa82506557235fc5444fde84b0d6b615c278c235bb57abb6e9bdff3dbeea5). Coordinator finding during Phase 2 prep (location-only check, nothing printed): one existing obligation row carries a 16-hex prefix of the local-only term list's digest, and so do two other records committed on 2026-10-20 (a DECISIONS entry and a line in the inputs-inventory note). The auditor's proposals would have copied that prefix into a new post-Q-60 row. The auditor is directed to drop that superseding row, scrub its outputs, and record a new confidentiality finding listing the three pre-Q-60 locations for the publication-time purge decision, with LV-11 extended to digest prefixes by the repair unit. The coordinator names that repair unit O4r1 (added after acceptance). It owns both blockers, and its acceptance review re-runs checklist items 4, 5, 8 and 9. The worker was resumed for Phase 2. nextUnit O4.
 
 - 2026-11-11T01:45:54Z — **O4** frozen after peer resolution. The auditor (462 entries in this context, all claude-opus-5-5 at xhigh; writes only in its own paths) produced docs/planning/READINESS_REPORT.md (SHA256 3af76971c710efd871fe7295f2769a8d26136dfb9676a6da33e298059ea6c395); the manifest lists 104 files and re-verifies. Verdict NOT READY. Ten items pass; item 8 fails on two blockers, now owned by the repair unit O4r1. The first blocker: 188 open or deferred register rows with no real later owner and time (strict reading), most of which close mechanically at existing requirement anchors. The second: three tier cells in the normative package graph. Fifteen findings. All ten peer issues are resolved. The digest-prefix copy is out of the proposals; the location-only scan of all outputs is clean (its one match is a tracked input's hash). A fresh read-only acceptance reviewer (a7fddf549dce05a3f) is launched under hold. nextUnit O4.
+
+- 2026-11-11T02:12:23Z — accepted **O4** as a correct and complete audit (docs/planning/READINESS_REPORT.md; record docs/planning/reviews/2026-11-11_O4_acceptance.md). The fresh read-only reviewer (a7fddf549dce05a3f, all 238 entries claude-opus-5-5 at xhigh) returned 6 PASS / 1 PARTIAL / 0 FAIL, accept, after recounting both blockers with its own classifier. Verdict NOT READY: item 8 fails on 188 stale register rows and three package-graph tier cells. Merged exactly once after csvcheck 0 (landcheck's one hit is the known operator-row label false positive): findings +423, obligations +7 (two satisfied with their evidence), resource-log +1. Coordinator rows assign the six findings left to an unnamed repair unit to O4r1. Coordinator ruling: the repair unit **O4r1** is added append-only after O4 (O5 now also depends on it). It owns both blockers, those six findings and the digest-prefix finding, plus the reviewer's qualification of a recorded full sweep of the contradiction rulings. Its acceptance review re-runs checklist items 4, 5, 8 and 9. Registers: sources 1495, findings 6360, obligations 1132, resource-log 393, dispatch 116; the dispatch row is accepted. lastCompleted O4; nextUnit O4r1.

@@ -1,0 +1,1 @@
+plan check: 93 units, 93 ledger rows, 62 Q rows, 115 OL ids, spike allocation 91 USD — 0 violation(s), 0 warning(s)
