@@ -1,0 +1,559 @@
+id,kind,status,severity,earliest_owner,active_clause
+FND-A4-001,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-E3-014,finding,defer,minor,build round 1,"build round 1 (the broker lease reserves the declared bound or refuses, CR-36, in the C0 budget and egress parts) and build round 2 (the benchmark runner's participant output caps as cell factors); disposition unchanged (defer) because build execution remains"
+FND-E4-010,finding,defer,minor,build round 1,"build round 1 (REQ-EVAL-501 (C0)) and build round 2 (REQ-ARCH-228 (C1), REQ-EVAL-509 to -510 (C1)); disposition unchanged (defer) because build execution remains"
+FND-H1-001,finding,defer,major,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-SEC-506, REQ-SEC-521, REQ-HST-110 and the other requirements the row names; the later slices go to their rounds' extend decompositions); disposition unchanged (defer) because build execution remains"
+FND-H1-022,finding,defer,major,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-SEC-413, REQ-HST-132, REQ-HST-136; the later slices go to their rounds' extend decompositions); disposition unchanged (defer) because build execution remains"
+FND-H2-008,finding,open,major,build round 1,build round 1 (REQ-HST-218 to -219 (C0)) and build round 2 (REQ-HST-222 (C1)) and build round 3 (REQ-HST-235 (C2)); disposition unchanged (open) because build execution remains
+FND-I1-008,finding,open,major,build round 1,build round 1 (REQ-ARCH-210 (C0)) and build round 3 (REQ-IMP-113 to -114 (C2)); disposition unchanged (open) because build execution remains
+FND-I1-009,finding,open,major,build round 1,"build round 1 (REQ-KRN-218 (C0)) and build round 3 (REQ-IMP-100 to -101 (C2), REQ-IMP-125 (C2), REQ-IMP-127 (C2)); disposition unchanged (open) because build execution remains"
+FND-I1-015,finding,defer,minor,build round 1,"build round 1 (REQ-ARCH-208 (C0), REQ-SEC-301 (C0)) and build round 3 (REQ-ARCH-1007 (C2)); disposition unchanged (defer) because build execution remains"
+FND-K1-001,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-K1-006,finding,defer,major,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-ORC-120, REQ-ORC-125, REQ-KRN-112 and the other requirements the row names; the later slices go to their rounds' extend decompositions); disposition unchanged (defer) because build execution remains"
+FND-K1-013,finding,open,minor,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-K2-009,finding,open,major,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-KRN-539, REQ-KRN-540; the later slices go to their rounds' extend decompositions); disposition unchanged (open) because build execution remains"
+FND-K2-015,finding,open,minor,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-KRN-508, REQ-KRN-509, REQ-KRN-512; the later slices go to their rounds' extend decompositions); disposition unchanged (open) because build execution remains"
+FND-K2-016,finding,open,minor,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-K3-012,finding,defer,major,build round 1,build round 1; disposition unchanged (defer) because build execution remains
+FND-K3-013,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-K3-024,finding,defer,note,build round 1,build round 1; disposition unchanged (defer) because build execution remains
+FND-K4-004,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-K4-005,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-K4-006,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-K4-019,finding,open,major,build round 1,"build round 1 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-KRN-313, REQ-KRN-314, REQ-KRN-315); disposition unchanged (open) because build execution remains"
+FND-K5-001,finding,open,minor,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-K5-002,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-K5-006,finding,open,minor,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-K5-007,finding,open,minor,build round 1,build round 1 (REQ-KRN-713 (C0)) and build round 2 (REQ-KRN-724 (C1)) and build round 3 (REQ-KRN-725 to -726 (C2)); disposition unchanged (open) because build execution remains
+FND-K5-008,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-K6-001,finding,open,major,build round 1,"build round 1 (REQ-KRN-600 (C0)) and build round 2 (REQ-KRN-604 (C1), REQ-KRN-606 (C1)); disposition unchanged (open) because build execution remains"
+FND-K6-003,finding,open,major,build round 1,"build round 1 (the verify part's test-command validator, REQ-KRN-616); disposition unchanged (open) because build execution remains"
+FND-K6-004,finding,open,major,build round 1,"build round 1 (validator and scorer outcome records, REQ-KRN-608); disposition unchanged (open) because build execution remains"
+FND-K6-005,finding,open,major,build round 1,"build round 1 (REQ-KRN-628 (C0)) and build round 2 (REQ-KRN-622 (C1), REQ-KRN-626 to -627 (C1)); disposition unchanged (open) because build execution remains"
+FND-K6-006,finding,open,minor,build round 1,"build round 1 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-KRN-600); disposition unchanged (open) because build execution remains"
+FND-K6-008,finding,defer,major,build round 1,build round 1 (REQ-KRN-629 (C0)) and build round 2 (REQ-KRN-626 (C1)); disposition unchanged (defer) because build execution remains
+FND-K7-003,finding,open,minor,build round 1,"build round 1 (REQ-KRN-213 (C0)) and build round 2 (REQ-KRN-208 (C1), REQ-KRN-214 (C1)) and build round 3 (REQ-PLAT-727 (C2)); disposition unchanged (open) because build execution remains"
+FND-K7-009,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-K7-014,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-K7-019,finding,defer,minor,build round 1,build round 1 (REQ-KRN-132 (C0)) and build round 2 (REQ-DX-304 (C1)); disposition unchanged (defer) because build execution remains
+FND-L1-006,finding,open,info,build round 1,build round 1 (REQ-ARCH-1110 (C0)) and build round 2 (the same parts' C1 slice that the row names); disposition unchanged (open) because build execution remains
+FND-L1-015,finding,open,minor,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-L1-018,finding,open,minor,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-L1-019,finding,defer,major,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-SEC-419, REQ-SEC-506, REQ-SEC-525 and the other requirements the row names; the later slices go to their rounds' extend decompositions); disposition unchanged (defer) because build execution remains"
+FND-L3-002,finding,open,major,build round 1,build round 1 (REQ-PLAT-206 (C0)) and build round 2 (REQ-PLAT-225 (C1)) and build round 3 (the same parts' C2 slice that the row names); disposition unchanged (open) because build execution remains
+FND-L3-003,finding,open,major,build round 1,"build round 1 (the seven-day floor for every artifact as an LV-11 CI check, REQ-PLAT-105) and build round 2 (the C1 satellites' admission); disposition unchanged (open) because build execution remains"
+FND-L3-004,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-L3-005,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-L3-007,finding,defer,minor,build round 1,build round 1 (dependency admission records); build round 1; disposition unchanged (defer) because build execution remains
+FND-L3-008,finding,open,major,build round 1,build round 1 (the sandbox-linux helper's per-target licence materials) and build round 2 (the Windows helper and other bundled runtimes); disposition unchanged (open) because build execution remains
+FND-L3-010,finding,open,major,build round 1,"build round 1 (REQ-PLAT-218 to -219 (C0)) and build round 2 (REQ-PLAT-222 (C1), REQ-SEC-340 (C1)); disposition unchanged (open) because build execution remains"
+FND-L4-002,finding,open,major,build round 1,"build round 1 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-PLAT-605); disposition unchanged (open) because build execution remains"
+FND-L4-005,finding,open,minor,build round 1,"build round 1 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-PLAT-608); disposition unchanged (open) because build execution remains"
+FND-L5-001,finding,open,minor,build round 1,build round 1 (REQ-PLAT-300 (C0)) and build round 2 (REQ-PLAT-301 (C1)); disposition unchanged (open) because build execution remains
+FND-L5-003,finding,open,minor,build round 1,build round 1 (REQ-RUN-249 (C0)) and build round 2 (REQ-PLAT-305 (C1)); disposition unchanged (open) because build execution remains
+FND-L6-001,finding,defer,major,build round 1,build round 1 (REQ-PLAT-501 to -502 (C0)) and build round 2 (REQ-PLAT-504 (C1)); disposition unchanged (defer) because build execution remains
+FND-L6-003,finding,defer,major,build round 1,build round 1; disposition unchanged (defer) because build execution remains
+FND-L6-007,finding,defer,major,build round 1,build round 1; disposition unchanged (defer) because build execution remains
+FND-L6-008,finding,defer,minor,build round 1,build round 1; disposition unchanged (defer) because build execution remains
+FND-L6-009,finding,defer,minor,build round 1,build round 1; disposition unchanged (defer) because build execution remains
+FND-L6-010,finding,defer,major,build round 1,build round 1; disposition unchanged (defer) because build execution remains
+FND-L7-002,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-L7-003,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-O4-005,finding,defer,minor,build round 1,"build round 1 (REQ-ARCH-109's LV-11 glossary-lint gate, with o4r1-lint-baseline.csv as its baseline and the unmechanized glossary rules of the ontology seed's §7.2 and §7.4 added there); disposition unchanged (defer) because build execution remains"
+FND-P11-003,finding,open,info,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-P11-016,finding,open,minor,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-POS-1300, REQ-POS-1304, REQ-SEC-445; the later slices go to their rounds' extend decompositions); disposition unchanged (open) because build execution remains"
+FND-P12-002,finding,open,major,build round 1,"build round 2 (the four-leg demonstration, OBS-P12-004, T8's acceptance evidence) and each build round's release-fact reads, from build round 1 (OBS-002's event-driven re-checks); disposition unchanged (open) because build execution remains"
+FND-P12-007,finding,open,major,build round 1,"build round 2 (the four-leg demonstration, OBS-P12-004) and each build round's release-fact reads, from build round 1 (OBS-002's event-driven re-checks); disposition unchanged (open) because build execution remains"
+FND-P12-011,finding,open,major,build round 1,"build round 2 (the four-leg demonstration, OBS-P12-004, after the overlap-matrix re-derivation) and each build round's release-fact reads, from build round 1 (OBS-002's event-driven re-checks); disposition unchanged (open) because build execution remains"
+FND-P12-018,finding,defer,minor,build round 1,"build round 1 (REQ-ARCH-213 (C0), REQ-ARCH-216 (C0), REQ-POS-1404 (C0), REQ-POS-1406 to -1407 (C0), REQ-SEC-302 (C0), REQ-SEC-321 (C0)) and build round 2 (REQ-POS-1405 (C1)); disposition unchanged (defer) because build execution remains"
+FND-P2-007,finding,defer,minor,build round 1,build round 1 (REQ-POS-215 (C0)) and build round 2 (REQ-HST-115 (C1)); disposition unchanged (defer) because build execution remains
+FND-P2-010,finding,open,minor,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-P3-006,finding,open,major,build round 1,"build round 1 (REQ-POS-305 to -306 (C0), REQ-POS-308 to -309 (C0)) and build round 2 (REQ-POS-307 (C1)); disposition unchanged (open) because build execution remains"
+FND-P3-010,finding,defer,minor,build round 1,build round 1 (REQ-POS-616 (C0)) and build round 2 (REQ-POS-1002 (C1)); disposition unchanged (defer) because build execution remains
+FND-P3-014,finding,open,minor,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-P5-007,finding,defer,minor,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-POS-511, REQ-POS-519; the later slices go to their rounds' extend decompositions); disposition unchanged (defer) because build execution remains"
+FND-P7-008,finding,defer,minor,build round 1,build round 1; disposition unchanged (defer) because build execution remains
+FND-R2-002,finding,open,major,build round 1,"build round 1 (REQ-RUN-203 (C0), REQ-RUN-207 (C0)) and build round 2 (the same parts' C1 slice that the row names); disposition unchanged (open) because build execution remains"
+FND-R2-003,finding,open,major,build round 1,build round 1 (REQ-RUN-205 (C0)) and build round 2 (REQ-RUN-206 (C1)); disposition unchanged (open) because build execution remains
+FND-R2-004,finding,open,major,build round 1,build round 1 (REQ-RUN-249 (C0)) and build round 2 (the same parts' C1 slice that the row names); disposition unchanged (open) because build execution remains
+FND-R2-005,finding,open,minor,build round 1,build round 1 (REQ-RUN-204 (C0)) and build round 2 (REQ-RUN-247 (C1)); disposition unchanged (open) because build execution remains
+FND-R2-007,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-R2-008,finding,open,minor,build round 1,"build round 1 (ledger encryption from the first write at C0 and the macOS NFT benchmark tickets on LV-11, OBS-R2-001/002); disposition unchanged (open) because build execution remains"
+FND-R2-012,finding,open,minor,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-R2-013,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-R2-016,finding,open,minor,build round 1,"build round 1 (the per-run hash chain at C0) and build round 3 (DSSE-signed heads, REQ-RUN-232 at C2); disposition unchanged (open) because build execution remains"
+FND-R3-002,finding,defer,major,build round 1,build round 1 (heniochos/effect-class@1 is a C0 reserved domain used by the effects part); disposition unchanged (defer) because build execution remains
+FND-R3-004,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-R3-007,finding,open,major,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-RUN-356, REQ-RUN-604, REQ-RUN-606; the later slices go to their rounds' extend decompositions); disposition unchanged (open) because build execution remains"
+FND-R3-013,finding,open,note,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-R3-015,finding,defer,minor,build round 1,"build round 1 (the effects part's recovery of model calls as observe, spec §5.2's recovery requirements, LV-02); disposition unchanged (defer) because build execution remains"
+FND-R3-016,finding,open,minor,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-R3-020,finding,defer,major,build round 1,build round 1 (the effects ticket chain); build round 1; disposition unchanged (defer) because build execution remains
+FND-R4-001,finding,open,major,build round 1,"build round 1 (resume after a crash, LV-02) and build round 2 (fork and replay); disposition unchanged (open) because build execution remains"
+FND-R4-002,finding,open,major,build round 1,"build round 1 (resume pinned to the recorded plan digest, LV-02) and build round 2 (replay-checked resume); disposition unchanged (open) because build execution remains"
+FND-R4-009,finding,open,major,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-KRN-109, REQ-KRN-502; the later slices go to their rounds' extend decompositions); disposition unchanged (open) because build execution remains"
+FND-R4-010,finding,open,minor,build round 1,"build round 1 (REQ-RUN-218 (C0), REQ-RUN-318 (C0), REQ-RUN-403 (C0)) and build round 2 (REQ-RUN-449 (C1)); disposition unchanged (open) because build execution remains"
+FND-R4-011,finding,open,major,build round 1,"build round 1 (content_erased refusals over the C0 erasure path, LV-08) and build round 2 (verify, fork and counterfactual refusals); disposition unchanged (open) because build execution remains"
+FND-R4-016,finding,open,minor,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-R4-020,finding,defer,minor,build round 1,build round 1 (erasure tickets); build round 2; disposition unchanged (defer) because build execution remains
+FND-R5-001,finding,open,minor,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-RUN-601, REQ-RUN-602, REQ-RUN-613; the later slices go to their rounds' extend decompositions); disposition unchanged (open) because build execution remains"
+FND-R5-002,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-R5-004,finding,open,major,build round 1,"build round 1 (REQ-ARCH-212 (C0)) and build round 3 (REQ-RUN-600 (C2), REQ-RUN-622 (C2), REQ-RUN-630 to -631 (C2)); disposition unchanged (open) because build execution remains"
+FND-S1-002,finding,open,major,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-SEC-103, REQ-SEC-109, REQ-SEC-111; the later slices go to their rounds' extend decompositions); disposition unchanged (open) because build execution remains"
+FND-S1-004,finding,open,minor,build round 1,"build round 1 (the Linux helper's two modes on LV-12; SR-04 rewords REQ-SEC-103 as the helper's modes, so no bubblewrap view is assumed); disposition unchanged (open) because build execution remains"
+FND-S1-007,finding,open,major,build round 1,"build round 1 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-SEC-102, REQ-ARCH-1104); disposition unchanged (open) because build execution remains"
+FND-S1-008,finding,open,major,build round 1,"build round 1 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-SEC-105, REQ-SEC-106); disposition unchanged (open) because build execution remains"
+FND-S1-010,finding,defer,major,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-SEC-522, REQ-SEC-101, REQ-SEC-103 and the other requirements the row names; the later slices go to their rounds' extend decompositions); disposition unchanged (defer) because build execution remains"
+FND-S1-012,finding,open,minor,build round 1,"build round 1 (Linux sandboxed start-up overhead on LV-12, NFT-5's Linux row) and build round 2 (the Windows leg with REQ-SEC-111); disposition unchanged (open) because build execution remains"
+FND-S1r1-001,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-S1r1-002,finding,open,major,build round 1,"build round 1 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-SEC-900, REQ-SEC-103, REQ-SEC-113); disposition unchanged (open) because build execution remains"
+FND-S1r1-003,finding,open,major,build round 1,"build round 1 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-SEC-901, REQ-SEC-103); disposition unchanged (open) because build execution remains"
+FND-S1r1-004,finding,open,minor,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-S1r1-005,finding,open,minor,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-S2-010,finding,defer,minor,build round 1,"build round 1 (the workspace manifest heniochos/workspace-manifest@1, REQ-SEC-516) and build round 2 (its remote-sandbox use); disposition unchanged (defer) because build execution remains"
+FND-S2-012,finding,open,minor,build round 1,"build round 1 (REQ-ARCH-209 (C0), REQ-SEC-500 (C0)) and build round 2 (REQ-SEC-515 (C1)); disposition unchanged (open) because build execution remains"
+FND-S3-005,finding,defer,major,build round 1,build round 1; disposition unchanged (defer) because build execution remains
+FND-S3-006,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-S3-009,finding,open,minor,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-SEC-207, REQ-SEC-208, REQ-SEC-222; the later slices go to their rounds' extend decompositions); disposition unchanged (open) because build execution remains"
+FND-S3-011,finding,open,minor,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-S3-012,finding,defer,minor,build round 1,"build round 1 (REQ-SEC-701 (C0)) and build round 2 (REQ-ORC-116 (C1), REQ-ORC-118 (C1)); disposition unchanged (defer) because build execution remains"
+FND-S3-015,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-S3-016,finding,defer,major,build round 1,build round 1; disposition unchanged (defer) because build execution remains
+FND-S3-017,finding,defer,minor,build round 1,"build rounds 1 and 3 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-SEC-531, REQ-SEC-240; the later slices go to their rounds' extend decompositions); disposition unchanged (defer) because build execution remains"
+FND-S3-021,finding,defer,note,build round 1,"build round 1 (REQ-SEC-202 (C0), REQ-SEC-206 (C0), REQ-SEC-329 (C0)) and build round 2 (REQ-SEC-231 (C1)); disposition unchanged (defer) because build execution remains"
+FND-S4-001,finding,open,major,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-SEC-420, REQ-SEC-421, REQ-SEC-422; the later slices go to their rounds' extend decompositions); disposition unchanged (open) because build execution remains"
+FND-S4-002,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-S4-003,finding,open,minor,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-S4-004,finding,defer,minor,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-SEC-410, REQ-SEC-411, REQ-SEC-412; the later slices go to their rounds' extend decompositions); disposition unchanged (defer) because build execution remains"
+FND-S4-006,finding,defer,major,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-SEC-425, REQ-SEC-428; the later slices go to their rounds' extend decompositions); disposition unchanged (defer) because build execution remains"
+FND-S4-007,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-S4-008,finding,open,minor,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-S4-009,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-S4-011,finding,open,minor,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-SEC-438, REQ-SEC-439; the later slices go to their rounds' extend decompositions); disposition unchanged (open) because build execution remains"
+FND-S4-012,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-S4-013,finding,open,major,build round 1,"build round 1 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-SEC-402, REQ-SEC-434); disposition unchanged (open) because build execution remains"
+FND-S4-014,finding,open,minor,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-S4-016,finding,open,major,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-SEC-435, REQ-SEC-436; the later slices go to their rounds' extend decompositions); disposition unchanged (open) because build execution remains"
+FND-S4-017,finding,open,minor,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-S4-019,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-S4-020,finding,open,minor,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-S4-023,finding,defer,major,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-DX-241, REQ-SEC-435, REQ-SEC-436; the later slices go to their rounds' extend decompositions); disposition unchanged (defer) because build execution remains"
+FND-S5-001,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-S5-004,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-S5-007,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-S6-004,finding,open,major,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-SEC-325, REQ-SEC-328; the later slices go to their rounds' extend decompositions); disposition unchanged (open) because build execution remains"
+FND-S6-008,finding,open,major,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-SEC-303, REQ-SEC-305, REQ-SEC-307 and the other requirements the row names; the later slices go to their rounds' extend decompositions); disposition unchanged (open) because build execution remains"
+FND-S6-010,finding,open,minor,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-S6-012,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-S6-013,finding,open,major,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-SEC-314, REQ-SEC-315, REQ-SEC-342; the later slices go to their rounds' extend decompositions); disposition unchanged (open) because build execution remains"
+FND-S6-019,finding,open,minor,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-SEC-338, REQ-SEC-339; the later slices go to their rounds' extend decompositions); disposition unchanged (open) because build execution remains"
+FND-S6-022,finding,defer,minor,build round 1,build round 1; disposition unchanged (defer) because build execution remains
+FND-S6-023,finding,defer,note,build round 1,build round 1 (REQ-SEC-342 (C0)) and build round 2 (the same parts' C1 slice that the row names); disposition unchanged (defer) because build execution remains
+FND-S7-002,finding,open,minor,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-S7-004,finding,open,major,build round 1,build round 1 (REQ-SEC-607 (C0)) and build round 2 (REQ-SEC-616 (C1)); disposition unchanged (open) because build execution remains
+FND-S7-005,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-S7-007,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-S7-009,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-T1-010,finding,open,major,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-OBS-118, REQ-OBS-130; the later slices go to their rounds' extend decompositions); disposition unchanged (open) because build execution remains"
+FND-T3-003,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-T3-005,finding,open,major,build round 1,build round 1 (the same parts' C0 slice that the row names) and build round 2 (REQ-OBS-320 (C1)); disposition unchanged (open) because build execution remains
+FND-U1-010,finding,open,minor,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-DX-111, REQ-DX-112; the later slices go to their rounds' extend decompositions); disposition unchanged (open) because build execution remains"
+FND-U2-002,finding,defer,major,build round 1,build round 1; disposition unchanged (defer) because build execution remains
+FND-U2-004,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-U2-005,finding,open,minor,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-U3-013,finding,defer,minor,build round 1,build round 1 (REQ-DX-537 (C0)) and build round 2 (REQ-DX-434 (C1)); disposition unchanged (defer) because build execution remains
+FND-U4-001,finding,defer,major,build round 1,build round 1; disposition unchanged (defer) because build execution remains
+FND-U4-006,finding,defer,major,build round 1,"build rounds 1 and 2 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-DX-210, REQ-DX-212; the later slices go to their rounds' extend decompositions); disposition unchanged (defer) because build execution remains"
+FND-U4-007,finding,open,minor,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-U6-002,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-U6-003,finding,open,minor,build round 1,build round 1 (REQ-DX-615 to -616 (C0)) and build round 2 (REQ-DX-617 (C1)); disposition unchanged (open) because build execution remains
+FND-U6r1-002,finding,defer,major,build round 1,build round 1 and round 2 docs tickets; build round 2; disposition unchanged (defer) because build execution remains
+FND-U6r2-002,finding,defer,major,build round 1,build round 1 (context replace and refresh_prefix adoption) and build round 2 (rewind and omit); disposition unchanged (defer) because build execution remains
+FND-W1-018,finding,defer,note,build round 1,build round 1 (REQ-SEC-329 (C0)) and build round 3 (REQ-ARCH-1006 (C2)); disposition unchanged (defer) because build execution remains
+FND-X2-007,finding,open,major,build round 1,"build round 1 (the SQLite fence-and-drain migration, walk S-g on LV-11 plus an LV-02 cell) and build round 2 (Postgres expand-only); disposition unchanged (open) because build execution remains"
+FND-X2-010,finding,open,major,build round 1,"build round 1 (the protected-oracle slice, LV-01's seeded tamper case, G0-01t) and build round 2 (eval integrity); disposition unchanged (open) because build execution remains"
+FND-X2-013,finding,open,major,build round 1,build round 1 (the cross-part invariants of spec §2.5 bind every C0 part) and every later round; disposition unchanged (open) because build execution remains
+FND-X3-001,finding,open,major,build round 1,"build round 1 (the C0 standalone-required parts' kits and LV-09) and build round 2 (hosting, trace and experiments); disposition unchanged (open) because build execution remains"
+FND-X3-002,finding,open,major,build round 1,"build round 1 (approval A/B/C, receipts, markers and accounting are C0 record families) and build round 2 (their C1 remainders); disposition unchanged (open) because build execution remains"
+FND-X3-003,finding,open,major,build round 1,"build round 1 (the C0 run's closure, 28 protected events) and build round 2 (child and wave closures); disposition unchanged (open) because build execution remains"
+FND-X3-008,finding,open,major,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-X3r1-009,finding,open,minor,build round 1,build round 1 (REQ-ARCH-1008 (C0)) and build round 2 (REQ-RUN-602 (C1)) and build round 3 (REQ-ARCH-1009 (C2)); disposition unchanged (open) because build execution remains
+FND-X4r1-002,finding,open,major,build round 1,"build round 1 (decompose-spec's ticket mapping (seed mode, before round 1) checks each leg ticket's rows against leg-corrections.csv and defines each injection REQ-ARCH-1301 needs; GATE-LIVE-0 then runs the corrected 118-row scope); disposition unchanged (open) because build execution remains"
+FND-X4r1-003,finding,open,major,build round 1,"build round 1 (decompose-spec's ticket mapping (seed mode, before round 1) assigns it to the ticket that owns REQ-SEC-103, REQ-SEC-104); disposition unchanged (open) because build execution remains"
+FND-X4r1-004,finding,open,major,build round 1,"build round 1 (the funded round-1 budget HUMAN rows, Q-57 and Q-58) and build round 2 (the round-2 budget question, presented to the operator at round-2 planning, with the live-verification budget for the obligations the Q-50 addendum does not fund, counting OBS-H1-001 and OBS-P12-004 once); disposition unchanged (open) because the round-2 budget question remains"
+FND-X5-006,finding,open,minor,build round 1,build round 1; disposition unchanged (open) because build execution remains
+FND-X5-014,finding,open,minor,build round 1,"each macOS major's re-check (OBS-S1-003, from build round 1) and build round 3 (any Inngest adapter's artifact-level permissive-licence review, Q22-3 A); disposition unchanged (open) because build execution remains"
+OBS-003,obligation,open,,build round 1,"build round 1 (the stdio MCP client's negotiation fixture) and build round 2 (the ACP, AG-UI and OTel GenAI adapters' fixtures), each round re-checking the pinned revisions at its release-fact reads; status open"
+OBS-E4-002,obligation,open,,build round 1,build round 1 GATE-LIVE-1 for the deterministic controls; build round 2 for judged controls; status open
+OBS-K1-002,obligation,open,,build round 1,build round 1 GATE-LIVE-0 and GATE-LIVE-1; status open
+OBS-K1-007,obligation,open,,build round 1,build round 1 GATE-LIVE-1; status open
+OBS-K2-002,obligation,open,,build round 1,build round 1 GATE-LIVE-0; status open
+OBS-K3-004,obligation,open,,build round 1,build round 1; status open
+OBS-K4-002,obligation,open,,build round 1,build round 1 GATE-LIVE-1 for Haiku 5.5; build round 2 for other tiers and dialects; status open
+OBS-K4-005,obligation,open,,build round 1,build round 1 GATE-LIVE-1; status open
+OBS-K5-001,obligation,open,,build round 1,build round 1 GATE-LIVE-1; status open
+OBS-K5-003,obligation,open,,build round 1,build round 1 GATE-LIVE-1; calibration claims build round 2; status open
+OBS-K6-001,obligation,open,,build round 1,build round 1 GATE-LIVE-1; fabric round 2; status open
+OBS-K7-002,obligation,open,,build round 1,build round 1 GATE-LIVE-1; status open
+OBS-L1-001,obligation,open,,build round 1,build round 1 LV-12 under Q-58; otherwise build round 2 Linux CI; status open
+OBS-L3-001,obligation,open,,build round 1,build round 1; status open
+OBS-L3-002,obligation,open,,build round 1,build round 1; status open
+OBS-L6-001,obligation,open,,build round 1,build round 1 for the single local principal; build round 2 for team auth; status open
+OBS-L6-002,obligation,open,,build round 1,build round 1 GATE-LIVE-1 on LV-08; build round 2 copy/export; status open
+OBS-P2-001,obligation,open,,build round 1,"build round 1's release-fact reads, for the compose kit: delta-check output for both pins and a re-read of Cordis's fiber unload, the HMR stage and DSH's vendor manifest at the then-current SHAs (not blocking; REQ-POS-219 states the rule); status open"
+OBS-R2-001,obligation,open,,build round 1,build round 1 for SQLite on macOS; build round 2 for Postgres and a Linux host; status open
+OBS-R2-002,obligation,open,,build round 1,build round 1 for macOS; build round 2 for Windows with REQ-SEC-111; status open
+OBS-R2-005,obligation,open,,build round 1,build round 1 GATE-LIVE-0; status open
+OBS-R3-001,obligation,open,,build round 1,build round 1; status open
+OBS-R3-003,obligation,open,,build round 1,build round 1 GATE-LIVE-0; status open
+OBS-R5-001,obligation,open,,build round 1,build round 1 fixture; build round 2 elapsed leg; status open
+OBS-R5-003,obligation,open,,build round 1,build round 1; status open
+OBS-S1-001,obligation,open,,build round 1,build round 1 LV-12 under Q-58; status open
+OBS-S1-002,obligation,open,,build round 1,"build round 2 (C1 Windows enforcement, REQ-SEC-111, once the operator supplies a Windows 11 24H2+ host; round 1's LV-14 checks only the typed refusal, Q-42 and Q-58)"
+OBS-S1-003,obligation,open,,build round 1,build round 1 LV-03 for 14.4; event-driven re-probe per major; status open
+OBS-S1r1-001,obligation,open,,build round 1,build round 1 LV-12 under Q-58; status open
+OBS-S3-001,obligation,open,,build round 1,build round 1; status open
+OBS-S3-003,obligation,open,,build round 1,build round 1 GATE-LIVE-1 under Q-57; status open
+OBS-S4-001,obligation,open,,build round 1,build round 1 GATE-LIVE-1; macOS half build round 1 LV-05; Linux half build round 2's Linux leg; status open
+OBS-S4-002,obligation,open,,build round 1,build round 1; status open
+OBS-S4-003,obligation,open,,build round 1,build round 1 LV-12 under Q-58; status open
+OBS-S4-004,obligation,open,,build round 1,build round 1 GATE-LIVE-1; status open
+OBS-S5-001,obligation,open,,build round 1,build round 1; child gate build round 2; status open
+OBS-S7-004,obligation,open,,build round 1,build round 1 on SQLite; build round 2 on Postgres; status open
+OBS-T3-001,obligation,open,,build round 1,build round 1 GATE-LIVE-1; status open
+OBS-T3-002,obligation,open,,build round 1,build round 1; child/controller build round 2; status open
+OBS-U1-001,obligation,open,,build round 1,build round 1; status open
+OBS-U2-004,obligation,open,,build round 1,build round 1; authenticated transport build round 2; status open
+OBS-U5-001,obligation,open,,build round 1,build round 1 for packed install; release gate for public claims; status open
+OBS-U6-001,obligation,open,,build round 1,build round 1 GATE-LIVE-1; release gate for public docs; status open
+OBS-X2-001,obligation,open,,build round 1,"build rounds 1 to 3, per walk (spec §14.1: S-a, S-e, S-g and S-j in round 1; the C1 walks in round 2; the C2 slices in round 3); status open"
+OBS-X3-001,obligation,open,,build round 1,build round 1; build round 2; status open
+OBS-X4-001,obligation,open,,build round 1,build round 1 live gates in the round-1 manifest; status open
+OBS-X4-004,obligation,open,,build round 1,"build round 1 (LV-14, up to three Windows typed-refusal jobs under Q-58) and build round 2 (Windows enforcement with REQ-SEC-111, when a Windows host exists); status open"
+OBS-X4r1-001,obligation,open,,build round 1,"build round 1 (LV-12, within Q-58's approved scope; if all three jobs fail, Linux stays unclaimed and its rows carry to the next round with a Linux leg, Q-66); status open"
+FND-E1-004,finding,defer,minor,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-E1-006,finding,defer,minor,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-E2-003,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-E2-011,finding,open,major,build round 2,"build round 2 (the round-2 budget question HUMAN row, presented to the operator at round-2 planning after round-1 exit, states the round-2 pilot budget figure, about USD 90 expected: the S-d pilot about USD 39 plus the pilot stages of the C1 experiment designs about USD 51.41); the S-d confirmatory sizing (about USD 394 expected, USD 2,184 at the ceiling) goes to build round 3 (C2) as a later budget question (Q-50 and its 2026-11-10 addendum); disposition unchanged (open) because the budget questions remain"
+FND-E2-013,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-E2-014,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-E3-001,finding,defer,major,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-E3-002,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-E3-005,finding,defer,major,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-E3-007,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-E3-008,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-E4-011,finding,defer,major,build round 2,build round 2 (the experiments and evals schema generation); build round 2; disposition unchanged (defer) because build execution remains
+FND-E5-007,finding,open,minor,build round 2,"build round 2 (REQ-EVAL-307 (C1), REQ-EVAL-515 (C1)) and build round 3 (REQ-EVAL-421 (C2)); disposition unchanged (open) because build execution remains"
+FND-H1-002,finding,defer,major,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-H1-003,finding,defer,major,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-H1-005,finding,defer,major,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-H1-006,finding,defer,major,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-H1-009,finding,defer,minor,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-H1-012,finding,defer,minor,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-H1-013,finding,defer,major,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-H1-017,finding,defer,major,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-H1-019,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-H1-020,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-H1-023,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-H1-024,finding,defer,minor,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-H1-025,finding,defer,minor,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-H2-001,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-H2-003,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-H2-005,finding,open,major,build round 2,"build round 2 (the hosted conformance batches, OBS-H1-001 to -005, inside the round-2 live-verification budget); disposition unchanged (open) because build execution remains"
+FND-H2-006,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-H2-009,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-H2-010,finding,defer,minor,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-H2-013,finding,defer,minor,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-H3-002,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-H3-006,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-H3-007,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-H3-011,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-I1-005,finding,open,major,build round 2,"build round 2 (REQ-EVAL-222 (C1)) and build round 3 (REQ-IMP-108 (C2), REQ-IMP-137 (C2)); disposition unchanged (open) because build execution remains"
+FND-I1-010,finding,open,minor,build round 2,"build round 2 (REQ-EVAL-237 (C1)) and build round 3 (REQ-IMP-109 (C2), REQ-IMP-111 to -112 (C2), REQ-IMP-136 (C2)); disposition unchanged (open) because build execution remains"
+FND-I3-001,finding,defer,major,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-I3-002,finding,defer,major,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-I3-004,finding,defer,major,build round 2,build round 2 (REQ-IMP-314 (C1)) and build round 3 (REQ-IMP-315 (C2)); disposition unchanged (defer) because build execution remains
+FND-K2-023,finding,defer,note,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-K4-014,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-K4-021,finding,defer,note,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-K5-005,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-K5-009,finding,defer,note,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-K6-002,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-L1-020,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-L1-022,finding,defer,minor,build round 2,"build round 2 (Bun and Deno conformance, Q-46); build round 2; disposition unchanged (defer) because build execution remains"
+FND-L2-001,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-L2-002,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-L2-003,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-L2-004,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-L2-006,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-L2-007,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-L3-009,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-L4-003,finding,open,major,build round 2,build round 2 (REQ-PLAT-111 at C1: no Bun-compiled distributable ships until its LGPL obligations are ruled) and build round 3 (REQ-PLAT-606 at C2: version-specific LGPL notices and a demonstrated relink path); disposition unchanged (open) because build execution remains
+FND-L4-004,finding,open,major,build round 2,build round 2 (REQ-PLAT-607 at C1) and build round 3 (the Restate and Inngest deployment terms for the C2 engine adapters); disposition unchanged (open) because build execution remains
+FND-L5-002,finding,defer,major,build round 2,"build round 2 (cross-custody transfer, REQ-PLAT-308 at C1, with its C2 slice in build round 3); disposition unchanged (defer) because build execution remains"
+FND-L6-004,finding,defer,major,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-L6-005,finding,defer,minor,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-L6-012,finding,defer,major,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-P10-009,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-P11-014,finding,defer,info,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-P11-020,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-P12-012,finding,defer,major,build round 2,build round 2's release-fact reads (re-derive the rest of the 31-row overlap matrix by shell GET with captures before the four-leg demonstration); disposition unchanged (defer) because build execution remains
+FND-P2-014,finding,defer,minor,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-P2-016,finding,defer,note,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-P3-016,finding,defer,note,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-P4-007,finding,defer,minor,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-P4r1-007,finding,defer,minor,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-P5-012,finding,defer,note,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-P6-016,finding,defer,note,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-P8-006,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-P9-007,finding,defer,minor,build round 2,"build rounds 2 and 3 (those rounds' mode=extend decompositions assign it to the ticket that owns REQ-POS-1104, REQ-IMP-140); disposition unchanged (defer) because build execution remains"
+FND-P9-008,finding,defer,minor,build round 2,"build round 2 (that round's mode=extend decomposition assigns it to the ticket that owns REQ-ORC-120, REQ-ORC-126); disposition unchanged (defer) because build execution remains"
+FND-R1-006,finding,defer,minor,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-R1-008,finding,open,info,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-R2-010,finding,open,info,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-R3-011,finding,defer,note,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-R3-012,finding,defer,minor,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-R3-014,finding,defer,minor,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-R4-003,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-R4-004,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-R4-006,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-R4-007,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-R4-012,finding,defer,minor,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-R4-013,finding,defer,minor,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-R4-014,finding,defer,minor,build round 2,build round 2 (REQ-RUN-466 (C1)) and build round 3 (REQ-IMP-133 (C2)); disposition unchanged (defer) because build execution remains
+FND-R4-017,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-R4-022,finding,defer,minor,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-R5-007,finding,defer,minor,build round 2,"build round 2 (the inbox, C1); build round 3; disposition unchanged (defer) because build execution remains"
+FND-S2-001,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-S2-002,finding,defer,major,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-S2-003,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-S2-004,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-S2-005,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-S2-006,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-S2-007,finding,open,minor,build round 2,"the build round that admits Daytona as a backend, if any (not before build round 2), as an API integration only; disposition unchanged (open) because build execution remains"
+FND-S2-009,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-S2-015,finding,defer,major,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-S2-016,finding,defer,minor,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-S3-013,finding,defer,major,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-S4-015,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-S4-024,finding,defer,minor,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-S5-006,finding,open,major,build round 2,"build round 2 (REQ-SEC-725 (C1), REQ-SEC-729 (C1)) and build round 3 (REQ-SEC-726 to -728 (C2), REQ-SEC-730 to -731 (C2)); disposition unchanged (open) because build execution remains"
+FND-S6-006,finding,defer,minor,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-S6-016,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-S7-010,finding,defer,major,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-S7-011,finding,open,major,build round 2,"build round 2 (REQ-SEC-640 at C1: current principal or bounded standing authority for channel moves) and build round 3 (the canary stage of governed promotion, C2); disposition unchanged (open) because build execution remains"
+FND-T1-001,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-T1-002,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-T1-007,finding,defer,minor,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-T1-009,finding,open,major,build round 2,"build round 2 (that round's mode=extend decomposition assigns it to the ticket that owns REQ-OBS-145, REQ-OBS-150); disposition unchanged (open) because build execution remains"
+FND-T1-013,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-T1-014,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-T1-015,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-T1-017,finding,defer,minor,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-T2-003,finding,defer,major,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-T2-005,finding,defer,major,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-U2-006,finding,defer,major,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-U2-007,finding,defer,minor,build round 2,build round 2 (REQ-DX-325 (C1)) and build round 3 (REQ-DX-534 to -536 (C2)); disposition unchanged (defer) because build execution remains
+FND-U2-010,finding,defer,minor,build round 2,build round 2 (REQ-DX-327 (C1)) and build round 3 (REQ-HST-326 (C2)); disposition unchanged (defer) because build execution remains
+FND-U3-001,finding,defer,major,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-U3-003,finding,defer,major,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-U3-007,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-U3-010,finding,defer,note,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-U4-008,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-U4-009,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-U6-004,finding,open,major,build round 2,"build round 2 (existing-config onboarding, REQ-DX-612 at C1); disposition unchanged (open) because build execution remains"
+FND-W1-001,finding,defer,major,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-W1-002,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-W1-003,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-W1-008,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-W1-010,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-W1-012,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-W1-013,finding,defer,minor,build round 2,"build round 2 (that round's mode=extend decomposition assigns it to the ticket that owns REQ-SEC-504, REQ-ORC-116, REQ-ORC-117); disposition unchanged (defer) because build execution remains"
+FND-W1-015,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-W1-019,finding,defer,note,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-W2-001,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-W2-002,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-W2-003,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-W2-005,finding,defer,minor,build round 2,build round 2; disposition unchanged (defer) because build execution remains
+FND-W3-001,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-W3-002,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-W3-003,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-W4-002,finding,open,high,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-W4-003,finding,open,high,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-W4-005,finding,open,medium,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-W4-007,finding,open,high,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-W4-008,finding,defer,medium,build round 2,"build round 3 (the A2A facade is C2), at that round's standards re-check; build round 2; disposition unchanged (defer) because build execution remains"
+FND-W4-009,finding,open,high,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-X2-003,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-X2-006,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-X2-012,finding,open,major,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-X3-007,finding,open,minor,build round 2,build round 2; disposition unchanged (open) because build execution remains
+FND-X3r1-002,finding,open,minor,build round 2,"build round 2 (the round-2 budget question, presented at round-2 planning, records REQ-ARCH-1002's option-by-ruling sweep with the ruling line), and every later round's budget question the same way; disposition unchanged (open) because later operator gates remain"
+FND-X3r1-008,finding,open,major,build round 2,build round 2 (the same parts' C1 slice that the row names) and build round 3 (REQ-ARCH-1007 (C2)); disposition unchanged (open) because build execution remains
+FND-X5-002,finding,open,major,build round 2,"build round 2 (the trace-otel mapping heniochos/otel-genai@2, re-pinned at each round's release-fact reads under the re-pin rule); disposition unchanged (open) because build execution remains"
+FND-X5-016,finding,defer,minor,build round 2,the release-fact reads of the round that adopts an affected integration target; build round 2; disposition unchanged (defer) because build execution remains
+OBS-A2-002,obligation,open,,build round 2,build round 2 ACP adapter: re-check at leg time; status open
+OBS-A2-003,obligation,open,,build round 2,build round 2 exporter conformance; status open
+OBS-A2-004,obligation,open,,build round 2,"build round 2 (a HUMAN row: the operator states the E2B plan tier and credit before the first E2B paid leg; Q-67, Q-17); status open"
+OBS-E2-001,obligation,open,,build round 2,"build round 2 (the S-d pilot, 840 trials, about USD 39 expected and USD 218 at the ceiling, inside the round-2 pilot budget figure; it re-plans the confirmatory stage, which is C2); status open"
+OBS-E3-001,obligation,open,,build round 2,"build round 2 (the Harbor pilot on E2B templates, Q-67, inside the round-2 live-verification budget, part (b) of the round-2 budget question; each paid E2B leg approved separately); status open"
+OBS-E3-002,obligation,open,,build round 2,"build round 2 (a hosted conformance batch, inside the round-2 live-verification budget, part (b) of the round-2 budget question presented at round-2 planning); status open"
+OBS-E4-001,obligation,open,,build round 2,build round 2; status open
+OBS-H1-001,obligation,open,,build round 2,"build round 2 (a C1 experiment design whose pilot is in the round-2 pilot figure, or run in full if the operator so decides at the round-2 budget question; frontier cells need their own approval); status open"
+OBS-H1-002,obligation,open,,build round 2,"build round 2 (a hosted conformance batch, inside the round-2 live-verification budget, part (b) of the round-2 budget question presented at round-2 planning); status open"
+OBS-H1-003,obligation,open,,build round 2,"build round 2 (a hosted conformance batch, inside the round-2 live-verification budget, part (b) of the round-2 budget question presented at round-2 planning); status open"
+OBS-H1-004,obligation,open,,build round 2,"build round 2 (a hosted conformance batch, inside the round-2 live-verification budget, part (b) of the round-2 budget question presented at round-2 planning); status open"
+OBS-H1-005,obligation,open,,build round 2,"build round 2 (a hosted conformance batch, inside the round-2 live-verification budget, part (b) of the round-2 budget question presented at round-2 planning); status open"
+OBS-H2-001,obligation,open,,build round 2,build round 2 for stable v1; build round 3 for draft v2; status open
+OBS-H2-002,obligation,open,,build round 2,build round 2; experiment controls build round 3; status open
+OBS-K1-001,obligation,open,,build round 2,"build round 2 (its pilot stage only, inside the round-2 pilot budget figure) and build round 3 (its confirmatory stage and readout, with the thesis verdict it blocks; Q-50 2026-11-10 addendum; SR-10); status open"
+OBS-K1-004,obligation,open,,build round 2,"build round 3 (the freeze of default@1 needs at least 299 trials from OBS-K1-001's full run), with its estimates from build round 2's pilot; status open"
+OBS-K1-005,obligation,open,,build round 2,"build round 2 (the code-mode cost-tail design's pilot stage, after the code-mode isolate, inside the round-2 pilot budget figure; any confirmatory stage and verdict at C2, build round 3); status open"
+OBS-K2-001,obligation,open,,build round 2,"build round 2 (its pilot stage only, inside the round-2 pilot budget figure) and build round 3 (its confirmatory stage and readout; SR-10); status open"
+OBS-K2-003,obligation,open,,build round 2,"build round 2 (its pilot stage only, inside the round-2 pilot budget figure) and build round 3 (its confirmatory stage and readout; SR-10); status open"
+OBS-K2-005,obligation,open,,build round 2,build round 2; status open
+OBS-K2-006,obligation,open,,build round 2,"build round 3 (C2: the S-d confirmatory run, which Q-50's addendum moves to C2; round 2's S-d pilot reports the sensor rates descriptively)"
+OBS-K3-001,obligation,open,,build round 2,"build round 2 (its pilot stage only, after tool_search, inside the round-2 pilot budget figure) and build round 3 (its confirmatory stage and readout; SR-10); status open"
+OBS-K3-002,obligation,open,,build round 2,"build round 2 (its pilot stage only, inside the round-2 pilot budget figure) and build round 3 (its confirmatory stage and readout; SR-10); status open"
+OBS-K3-003,obligation,open,,build round 2,build round 2; status open
+OBS-K4-001,obligation,open,,build round 2,build round 2 after its download approval; status open
+OBS-K4-003,obligation,open,,build round 2,build round 2 only if a new §Q row obtains a Gemini credential; status open
+OBS-K4-004,obligation,open,,build round 2,build round 2 when billing exports are available; operator action; status open
+OBS-K4-007,obligation,open,,build round 2,build round 2 after Docker repair approval; status open
+OBS-K4-009,obligation,open,,build round 2,"build round 2 (the automatic cache-hit measurement, before any caching-rule experiment, inside the round-2 pilot budget figure); status open"
+OBS-K5-002,obligation,open,,build round 2,build round 2; status open
+OBS-K5-004,obligation,open,,build round 2,build round 2; foreign hooks build round 3; status open
+OBS-K6-002,obligation,open,,build round 2,"build round 2; round-2 live-verification budget row, not the C1 experiment budget; status open"
+OBS-K7-004,obligation,open,,build round 2,build round 2; status open
+OBS-L1-002,obligation,open,,build round 2,"build round 2 with REQ-SEC-111, when a Windows host exists; status open"
+OBS-L2-001,obligation,open,,build round 2,build round 2; status open
+OBS-P10-001,obligation,open,,build round 2,build round 2's workflows conformance kit: a code read of LangGraph's durability default and the @task reapply path at the then-current pin before REQ-POS-1202's counter-evidence is cited; status open
+OBS-P11-002,obligation,open,,build round 2,"build round 2 (inside the round-2 live-verification budget, part (b) of the round-2 budget question presented at round-2 planning); status open"
+OBS-P12-004,obligation,open,,build round 2,"build round 2 (the four-leg demonstration, after the overlap-matrix re-derivation; a C1 experiment design whose pilot is in the round-2 pilot figure, or run in full if the operator so decides at the round-2 budget question); status open"
+OBS-P2-002,obligation,open,,build round 2,"build round 2's positioning release-fact reads, beside the overlap-matrix re-derivation: a $0 local VM spike of dsh workspace-write (no contract blocks on it); status open"
+OBS-P4-001,obligation,open,,build round 2,"build round 2's positioning release-fact reads, beside the overlap-matrix re-derivation: a $0 local VM spike of Kilo's sandbox at the then-current tag (no contract blocks on it); status open"
+OBS-P4r1-002,obligation,open,,build round 2,build round 2 optional; Qwen is not first-class; status open
+OBS-P4r1-003,obligation,open,,build round 2,"build round 2, only if an operator ruling at round-2 planning obtains a Gemini credential (Q-49); otherwise it stays open with no spend; status open"
+OBS-P4r1-004,obligation,open,,build round 2,build round 2 local fixture; status open
+OBS-P6-003,obligation,open,,build round 2,"build round 2's positioning release-fact reads, beside the overlap-matrix re-derivation: a re-read of unixLocal.ts and docker.ts at the then-current openai-agents-js pin; status open"
+OBS-P8-002,obligation,open,,build round 2,"build round 2, only if an operator ruling at round-2 planning obtains a Gemini credential (Q-49); otherwise it stays open with no spend; status open"
+OBS-R2-004,obligation,open,,build round 2,build round 2; status open
+OBS-R3-005,obligation,open,,build round 2,build round 2; status open
+OBS-R4-001,obligation,open,,build round 2,build round 2; status open
+OBS-R4-002,obligation,open,,build round 2,build round 2; status open
+OBS-R4-003,obligation,open,,build round 2,build round 2; status open
+OBS-R5-002,obligation,open,,build round 2,build round 2; build round 3; status open
+OBS-S2-002,obligation,open,,build round 2,"build round 2 (the E2B cells, inside the round-2 live-verification budget, part (b) of the round-2 budget question, after OBS-A2-004's statement; each paid E2B leg approved separately, Q-67); status open"
+OBS-S2-003,obligation,open,,build round 2,"build round 2, event-driven on the SDK; status open"
+OBS-S2-004,obligation,open,,build round 2,"build round 2's planning at the earliest, only if an operator ruling approves the local microVM install (Q-51); otherwise it stays open; status open"
+OBS-S2-005,obligation,open,,build round 2,"the build round that admits Daytona as a backend, if any (not before build round 2); status open"
+OBS-S5-002,obligation,open,,build round 2,build round 2; round-2 live-verification budget row; status open
+OBS-S6-001,obligation,open,,build round 2,build round 2; status open
+OBS-S6-002,obligation,open,,build round 2,build round 2; status open
+OBS-S7-001,obligation,open,,build round 2,build round 2; status open (conditional)
+OBS-S7-002,obligation,open,,build round 2,build round 2; status open
+OBS-S7-003,obligation,open,,build round 2,build round 2; status open
+OBS-T1-001,obligation,open,,build round 2,build round 2; status open
+OBS-T1-002,obligation,open,,build round 2,build round 2; status open
+OBS-T1-003,obligation,open,,build round 2,build round 2; status open
+OBS-T2-001,obligation,open,,build round 2,build round 2; status open
+OBS-T2-002,obligation,open,,build round 2,build round 2; build round 3; status open
+OBS-T2-003,obligation,open,,build round 2,build round 2; status open
+OBS-U2-002,obligation,open,,build round 2,build round 2 for AT claims; status open
+OBS-U2-003,obligation,open,,build round 2,build round 2; status open
+OBS-U4-001,obligation,open,,build round 2,build round 2; status open
+OBS-U4-002,obligation,open,,build round 2,build round 2; status open
+OBS-U6-002,obligation,open,,build round 2,build round 2; status open
+OBS-U6-003,obligation,open,,build round 2,build round 2; status open
+OBS-U6-004,obligation,open,,build round 2,build round 2; build round 3; status open
+OBS-W1-001,obligation,open,,build round 2,build round 2; status open
+OBS-W1-002,obligation,open,,build round 2,build round 2; status open
+OBS-W1-003,obligation,open,,build round 2,build round 2 or later; status open
+OBS-W2-001,obligation,open,,build round 2,build round 2; build round 3; status open
+OBS-W2-002,obligation,open,,build round 2,"build round 2 (inside the round-2 live-verification budget, part (b) of the round-2 budget question presented at round-2 planning); status open"
+OBS-W3-001,obligation,open,,build round 2,build round 2; status open
+OBS-W3-002,obligation,open,,build round 2,build round 2; status open
+OBS-W4-001,obligation,open,,build round 2,build round 2; status open
+OBS-W4-002,obligation,open,,build round 2,build round 2; status open
+OBS-X3-002,obligation,open,,build round 2,"build round 3, before the first confirmatory experiment (the bootstrap calibration; its fixture work may start in build round 2); status open"
+OBS-X5-001,obligation,open,,build round 2,build round 2 exporter conformance; status open
+FND-E5-004,finding,open,major,build round 3,build round 3; disposition unchanged (open) because build execution remains
+FND-E5-005,finding,open,major,build round 3,"build round 3 (REQ-EVAL-409 to -410 (C2), REQ-IMP-311 (C2)) and build round 4 (REQ-IMP-217 (C3), REQ-IMP-219 (C3)); disposition unchanged (open) because build execution remains"
+FND-H1-016,finding,open,minor,build round 3,build round 3; disposition unchanged (open) because build execution remains
+FND-I1-001,finding,open,major,build round 3,"build round 3 (governed promotion, C2: promotion needs an eligible holdout verdict); disposition unchanged (open) because build execution remains"
+FND-I1-002,finding,open,minor,build round 3,build round 3; disposition unchanged (open) because build execution remains
+FND-I1-007,finding,open,major,build round 3,"build round 3 (governed promotion, C2: no proposer promotes its own change); disposition unchanged (open) because build execution remains"
+FND-I1-011,finding,open,minor,build round 3,"build round 3 (governed promotion and rollback, C2); disposition unchanged (open) because build execution remains"
+FND-I1-012,finding,open,major,build round 3,build round 3; disposition unchanged (open) because build execution remains
+FND-I1-014,finding,defer,major,build round 3,"build round 3 (governed promotion's canary stage, C2, with CR-41b's ruling); disposition unchanged (defer) because build execution remains"
+FND-I3-005,finding,defer,major,build round 3,build round 3 (REQ-IMP-311 and REQ-IMP-312 at C2: debt transitions over protected holdout lineage); disposition unchanged (defer) because build execution remains
+FND-L2-005,finding,open,major,build round 3,build round 3; disposition unchanged (open) because build execution remains
+FND-L2-008,finding,open,minor,build round 3,build round 3; disposition unchanged (open) because build execution remains
+FND-L7-008,finding,defer,minor,build round 3,build round 3/4; disposition unchanged (defer) because build execution remains
+FND-R5-005,finding,open,minor,build round 3,build round 3; disposition unchanged (open) because build execution remains
+FND-R6-001,finding,open,major,build round 3,"build round 3 (engine adapters, C2: each engine's artifact-level licence review before its adapter ships, Q22-3 A); disposition unchanged (open) because build execution remains"
+FND-R6-002,finding,open,major,build round 3,"build round 3 (engine adapters in driver mode, C2; the ledger stays the record, Q22-3 A); disposition unchanged (open) because build execution remains"
+FND-R6-003,finding,open,major,build round 3,build round 3 (that round's mode=extend decomposition assigns it to the ticket that owns REQ-RUN-500); disposition unchanged (open) because build execution remains
+FND-R6-004,finding,open,major,build round 3,build round 3; disposition unchanged (open) because build execution remains
+FND-R6-006,finding,open,major,build round 3,build round 3; disposition unchanged (open) because build execution remains
+FND-R6-012,finding,open,minor,build round 3,"build round 3 (engine adapters in driver mode, C2); disposition unchanged (open) because build execution remains"
+FND-R6-014,finding,open,minor,build round 3,build round 3; disposition unchanged (open) because build execution remains
+FND-R6-015,finding,open,note,build round 3,build round 3; disposition unchanged (open) because build execution remains
+FND-R6-018,finding,defer,minor,build round 3,build round 3; disposition unchanged (defer) because build execution remains
+FND-S3-010,finding,open,minor,build round 3,"build round 3 (the ifc part, C2: the row's own claim places CaMeL-style enforcement at C2 and later); disposition unchanged (open) because build execution remains"
+FND-S5-002,finding,open,minor,build round 3,"build round 3 (the ifc part, C2; no flow engine is selected before then); disposition unchanged (open) because build execution remains"
+FND-U3-004,finding,defer,minor,build round 3,"build round 3 (A2UI renderer admission, REQ-DX-426 at C2; it stays optional and disabled before then); disposition unchanged (defer) because build execution remains"
+FND-U5-002,finding,defer,major,build round 3,"build round 3 (distribution, C2); disposition unchanged (defer) because build execution remains"
+FND-U5-003,finding,defer,minor,build round 3,"build round 3 (distribution's optional team TUF repositories, C2); disposition unchanged (defer) because build execution remains"
+FND-W4-001,finding,open,high,build round 3,build round 3 (REQ-ORC-419 at C2: the A2A facade and remote delegation); disposition unchanged (open) because build execution remains
+FND-X2-008,finding,open,major,build round 3,"build round 3 (REQ-DX-238, REQ-ARCH-816 and REQ-ARCH-931 at C2: offline-then-sync with the cross-custody copy contract); disposition unchanged (open) because build execution remains"
+FND-X2-011,finding,open,major,build round 3,"build round 3 (REQ-ARCH-822 and REQ-ARCH-925 at C2: the typed channel-unavailable state belongs to the C2 improve part, which has no C1 slice); disposition unchanged (open) because build execution remains"
+FND-X4-006,finding,open,minor,build round 3,build round 3; disposition unchanged (open) because build execution remains
+FND-X4-007,finding,open,minor,build round 3,build round 3 (REQ-ARCH-1207 at C2: statistical canary rollback waits for an admitted harm monitor; round 3 per Q-50); disposition unchanged (open) because build execution remains
+OBS-E2-002,obligation,open,,build round 3,"build round 3 (the live A/A check, REQ-EVAL-252 at C2, before any confirmatory verdict; SR-10); status open"
+OBS-E2-003,obligation,open,,build round 3,"build round 3 (a zero-cost re-analysis after the first confirmatory experiment, which is C2 under the Q-50 2026-11-10 addendum); status open"
+OBS-E5-001,obligation,open,,build round 3,build round 3; status open
+OBS-E5-002,obligation,open,,build round 3,build round 3; cross-scope fork cells after the Q22-6 construction passes its negatives; status open
+OBS-H2-003,obligation,open,,build round 3,build round 3; status open
+OBS-H3-001,obligation,open,,build round 3,build round 3 under its own budget line; status open
+OBS-H3-002,obligation,open,,build round 3,build round 3; status open
+OBS-I1-001,obligation,open,,build round 3,"build round 3 (under the round-3 budget question, presented at round-3 planning); status open"
+OBS-I1-002,obligation,open,,build round 3,build round 3; method admission per the tier-ladder rule; status open
+OBS-K4-008,obligation,open,,build round 3,build round 3; status open
+OBS-K5-005,obligation,open,,build round 3,build round 3; status open
+OBS-L2-002,obligation,open,,build round 3,build round 3; status open
+OBS-R6-001,obligation,open,,build round 3,build round 3 adapter admission; the optional storm run only with its own authorisation; status open
+OBS-R6-002,obligation,open,,build round 3,"build round 3 per adapter, before it ships; status open"
+OBS-S2-001,obligation,open,,build round 3,"build round 3 at the earliest, only if an operator ruling opens a second remote-sandbox account (Q-51); otherwise it stays open; status open"
+OBS-S5-003,obligation,open,,build round 3,build round 3 before IFC engine admission; status open
+OBS-U5-002,obligation,open,,build round 3,build round 3; status open
+OBS-U5-003,obligation,open,,build round 3,build round 3; status open
+OBS-W4-003,obligation,open,,build round 3,build round 3; status open
+OBS-X4-003,obligation,open,,build round 3,"build round 3, before includeContent:true or a cross-scope fork with content; status open"
+FND-I2-003,finding,open,minor,build round 4,"build round 4's release-fact reads (optimizer integrations, C3); disposition unchanged (open) because build execution remains"
+OBS-I1-003,obligation,open,,build round 4,build round 4; status open
+OBS-I2-001,obligation,open,,build round 4,build round 4; Python closure D-PYTHON; status open
+OBS-I2-002,obligation,open,,build round 4,build round 4; its own budget decision; status open
+FND-O1-011,finding,open,major,"decompose-spec's mapping (seed mode, before round 1)","decompose-spec's ticket mapping (seed mode, before round 1): its Phase-4 count is the real count that replaces the sizing estimates (Q-65), over round 1's 953 C0 requirements (Q-64); disposition unchanged (open) because the decomposition count remains"
+OBS-X4-002,obligation,open,,"decompose-spec's mapping (seed mode, before round 1)","decompose-spec's ticket mapping (seed mode, before round 1): its Phase-4 critique applies Q-56's trigger (overflow, or more than about 85 implementation tickets) on its own count, with 1a defined as the GATE-LIVE-0 closure (Q-65); status open"
+FND-S2-011,finding,defer,note,each round's release-fact reads (from build round 1),each round's release-fact reads; build round 2; disposition unchanged (defer) because build execution remains
+FND-X5-001,finding,defer,minor,each round's release-fact reads (from build round 1),"each build round's release-fact reads, from build round 1 (OBS-002's event-driven re-checks); disposition unchanged (defer) because the re-checks remain"
+FND-X5-004,finding,defer,minor,each round's release-fact reads (from build round 1),each round's release-fact reads; build round 2; disposition unchanged (defer) because build execution remains
+FND-X5-012,finding,open,major,each round's release-fact reads (from build round 1),"each build round's release-fact reads, from build round 1 (OBS-002's event-driven re-checks): the §15.2 risk register is re-dated with each round's delta; disposition unchanged (open) because the re-checks remain"
+OBS-002,obligation,open,,each round's release-fact reads (from build round 1),"each build round's release-fact reads, from build round 1 (OBS-002's event-driven re-checks): the dated delta at each round's planning, before its live gate, plus the event-driven triggers; status open"
+OBS-K4-006,obligation,open,,each round's release-fact reads (from build round 1),"each build round's release-fact reads, from build round 1 (OBS-002's event-driven re-checks): event-driven on the first AI SDK provider-spec V5 release after its seven-day floor (ADR-33); status open"
+OBS-K7-003,obligation,open,,each round's release-fact reads (from build round 1),"each build round's release-fact reads, from build round 1 (OBS-002's event-driven re-checks): watch; status open"
+OBS-L1-003,obligation,carried,,each round's release-fact reads (from build round 1),"each build round's release-fact reads, from build round 1 (OBS-002's event-driven re-checks): the node:sqlite and Node SEA stability lines at each LTS promotion; a stability or API change re-opens the SQLite store binding (ADR-02's refresh trigger, spec §13.1); status carried"
+OBS-P10-004,obligation,open,,each round's release-fact reads (from build round 1),"each build round's release-fact reads, from build round 1 (OBS-002's event-driven re-checks), with G1-6's ruling standing; status open"
+OBS-P12r1-001,obligation,open,,each round's release-fact reads (from build round 1),"each build round's release-fact reads, from build round 1 (OBS-002's event-driven re-checks) (the five closest incumbents, by shell GET with captures); status open"
+OBS-P12r1-002,obligation,open,,each round's release-fact reads (from build round 1),"each build round's release-fact reads, from build round 1 (OBS-002's event-driven re-checks) (the five closest incumbents and onecli, by shell GET with captures); status open"
+OBS-P12r1-003,obligation,open,,each round's release-fact reads (from build round 1),"each build round's release-fact reads, from build round 1 (OBS-002's event-driven re-checks) (Zed's ACP agent role, v2 enablement and external-agent confinement); status open"
+FND-L4-008,finding,open,minor,first public release gate,the first public release gate (with the governance and trademark HUMAN rows OBS-L4-002 and OBS-L4-003); disposition unchanged (open) because the release-gate decision remains
+FND-O4-014,finding,defer,minor,first public release gate,"the first public release gate (a release-gate HUMAN row, Q-74): the publication-time purge decision; disposition unchanged (defer) because the release-gate decision remains"
+OBS-L3-003,obligation,open,,first public release gate,"the first public release gate, after round 1 (operator-approved), and before each corresponding satellite or runtime release; status open"
+OBS-L3-004,obligation,open,,first public release gate,"the first public release gate, and before any alternate installer support; status open"
+OBS-L4-001,obligation,open,,first public release gate,the first public release gate (a HUMAN row: the operator's approval of signing custody and the root quorum; ADR-32's signing ratification); status open
+OBS-L4-002,obligation,open,,first public release gate,"the first public release gate (a release-gate HUMAN row, Q-74): the trademark and common-law review; status open"
+OBS-L4-003,obligation,open,,first public release gate,"the first public release gate (a release-gate HUMAN row, Q-74): maintainer and security staffing and the private reporting route; status open"
+OBS-L6-003,obligation,open,,first public release gate,"the first public release gate (a release-gate HUMAN row, Q-74): the deployment legal scope; status open"
+OBS-U2-001,obligation,open,,first public release gate,the first public release gate (before the rich terminal renderer's public release); status open

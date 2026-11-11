@@ -1,0 +1,297 @@
+{
+  "unit": "O6",
+  "frozen_at": "2026-11-11T18:19:37Z",
+  "head": "d820b0bef24ac01c17f9a62a7ad0f80d228af27d",
+  "note": "No local-only file and no skill file is listed; the skills' identity is relative to the A1 record (gen/skill-identity.mjs).",
+  "outputs": [
+    {
+      "path": "docs/decomposition-prompt.md",
+      "sha256": "db38df90528cbdd4ebd883914dc874d025de9d27b192930da52ebce1afc63c41",
+      "bytes": 77391
+    },
+    {
+      "path": "docs/decomposition-prompt_artifacts/build-owned-rows.csv",
+      "sha256": "40e04b16be44126a728a9cf6aecb5e6d802f05b0a258ddbf05df3cdecdd6231f",
+      "bytes": 88289
+    },
+    {
+      "path": "docs/decomposition-prompt_artifacts/current-register-proposals.md",
+      "sha256": "44ff526285347ceef617068935fc051ffd5b6c2d8447f5fd9303a7368f5d8f54",
+      "bytes": 3137769
+    },
+    {
+      "path": "docs/decomposition-prompt_artifacts/o6-checks.txt",
+      "sha256": "1d60dd53e8468fbf150d29c387618b3bf6c12377fe5f2986bad9721204e20437",
+      "bytes": 12846
+    }
+  ],
+  "wip": [
+    {
+      "path": "docs/planning/work/O6/STOP-PAID",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/planning/work/O6/dispatch-prompt.md",
+      "sha256": "f2c524e2eeb383f8ffe92aecb988d581164978631bfae50e670762d583eb827f",
+      "bytes": 10665
+    },
+    {
+      "path": "docs/planning/work/O6/freeze-stamp.txt",
+      "sha256": "b55a028bca5d376c47db964f98812da81f07c8ccf9e21b73668f802098377c4f",
+      "bytes": 21
+    },
+    {
+      "path": "docs/planning/work/O6/gen/B/decide.mjs",
+      "sha256": "1cd37c4e79f0d75c4baac57a27fbbc6efd3c5739b1e9d5b49e5e4464cda33d72",
+      "bytes": 44593
+    },
+    {
+      "path": "docs/planning/work/O6/gen/appx-stats.mjs",
+      "sha256": "497105cd53db65ef596809aec4d57aaa328725490e87d6ee5e8ce66bf1cd94fd",
+      "bytes": 2164
+    },
+    {
+      "path": "docs/planning/work/O6/gen/checks.sh",
+      "sha256": "85aab4d51c4846a6d254526a56ad7f21f6b7ece51a27da8f9e919c380f2cd50f",
+      "bytes": 2510
+    },
+    {
+      "path": "docs/planning/work/O6/gen/clauses.mjs",
+      "sha256": "128d4f917012750c8891df3350abafad66a7d629c51ad2cf879acfed08397708",
+      "bytes": 1178
+    },
+    {
+      "path": "docs/planning/work/O6/gen/digest-loc.mjs",
+      "sha256": "9c5d6213403584d9b9346386dd22b68ed029d87bbbc28c1c338bfca3408436dc",
+      "bytes": 1882
+    },
+    {
+      "path": "docs/planning/work/O6/gen/lib.mjs",
+      "sha256": "0de6afd2110f13ce1c90ad7f145e3bd23e558907fcb53e5d666b8570464ecc66",
+      "bytes": 6047
+    },
+    {
+      "path": "docs/planning/work/O6/gen/manifest.mjs",
+      "sha256": "dcd7cc3550021f375a1d39266e03258d71be5935186f04edbebcd488a4248fb3",
+      "bytes": 2945
+    },
+    {
+      "path": "docs/planning/work/O6/gen/meta.mjs",
+      "sha256": "211373a46d9e6e79f479716701f4a01c95b2f980bae0f3b3edfef91f52cb03c2",
+      "bytes": 2604
+    },
+    {
+      "path": "docs/planning/work/O6/gen/prefix.mjs",
+      "sha256": "987508416f4a6b2e5e33938b3606f4d1aa8c4e679bc5029fffa288bf003122e1",
+      "bytes": 4398
+    },
+    {
+      "path": "docs/planning/work/O6/gen/prompt-check.mjs",
+      "sha256": "dd8347012178ae81eaacc048203f567f84422c935580c62d2d7738721dcf8a96",
+      "bytes": 5827
+    },
+    {
+      "path": "docs/planning/work/O6/gen/regB.mjs",
+      "sha256": "1d4e1a565655303f2f8403589353a64528b6df785aa48aec0f12685076f9b770",
+      "bytes": 11087
+    },
+    {
+      "path": "docs/planning/work/O6/gen/req-pattern-check.mjs",
+      "sha256": "cadddd87f99084717d0859b1929d110a9e0bff1ba41da6fb75291a635f4b7d8d",
+      "bytes": 4080
+    },
+    {
+      "path": "docs/planning/work/O6/gen/reviewed.mjs",
+      "sha256": "cb48b2e3190f12b02a1f36b1e0569711cebd27e56030652aedcffa58cfccce63",
+      "bytes": 4686
+    },
+    {
+      "path": "docs/planning/work/O6/gen/simulate-merge.mjs",
+      "sha256": "750ee073cc82f4063e785c480f134b3fdc69bbb54670e0410e7e8ba680c91256",
+      "bytes": 6544
+    },
+    {
+      "path": "docs/planning/work/O6/gen/skill-identity.mjs",
+      "sha256": "4924c1e359a1961359e452c25de70b181ac35cc7102b556ded917caa5504a124",
+      "bytes": 1981
+    },
+    {
+      "path": "docs/planning/work/O6/gen/subject.mjs",
+      "sha256": "557800718ebcae4ceed6df0ce0612977311652b9116dc212f863363fc819b255",
+      "bytes": 3192
+    },
+    {
+      "path": "docs/planning/work/O6/gen/survey.mjs",
+      "sha256": "91a9480aa756ace739985b4e3f0a1b985247d6738cf81a89e4179d4514782705",
+      "bytes": 1563
+    },
+    {
+      "path": "docs/planning/work/O6/gen/validator-ids.sh",
+      "sha256": "3165b3bc79cd9efb79443ee74cf2e27ab71035a7eb8b3ad240f46cf0c81f87b0",
+      "bytes": 592
+    },
+    {
+      "path": "docs/planning/work/O6/progress.md",
+      "sha256": "2e96842efa9ed0d68a51b76276e2758a44d06794e4315a28c8529c092ac6e515",
+      "bytes": 6128
+    },
+    {
+      "path": "docs/planning/work/O6/tmp-clauses.tsv",
+      "sha256": "585e603595568bc5c97fffa7d8c4e0d1e8f6233f191bafb7e277ce09fa6c93b2",
+      "bytes": 360294
+    },
+    {
+      "path": "docs/planning/work/O6/tmp-meta.tsv",
+      "sha256": "843bac438e4412551fe0d8b3a49945e76a100acabfd4dd6d9696f03ef362cf4a",
+      "bytes": 146031
+    }
+  ],
+  "inputs": [
+    {
+      "path": "docs/2_canonical_spec.md",
+      "sha256": "778aeb29d5bc3da29f19dc82ef2b729029a5a2edb463cf0d8b2b2490062ee972",
+      "bytes": 1919457
+    },
+    {
+      "path": "docs/2_canonical_spec_artifacts/o5-ratification-record.md",
+      "sha256": "332e74b7b7e59a1ea39349de739adfc771074c37aecb12d0b00dc1929374b439",
+      "bytes": 18548
+    },
+    {
+      "path": "docs/2_canonical_spec_artifacts/package-graph.csv",
+      "sha256": "3af339234c371a57baf2c8fed6082bbaaccfa72234240f58355317864383fdab",
+      "bytes": 9255
+    },
+    {
+      "path": "docs/2_canonical_spec_artifacts/sizing-o3.txt",
+      "sha256": "034eb87ba36be96685b2587a5cc5330f3ab519ef76e765307f58aadc84f39a1a",
+      "bytes": 2178
+    },
+    {
+      "path": "docs/2_canonical_spec_artifacts/o3r1-sizing.txt",
+      "sha256": "a1edd5dd2f8e4b265978662fd8178affd97501300e4bc391659d80d28eff6651",
+      "bytes": 3679
+    },
+    {
+      "path": "docs/planning/briefs/O6.md",
+      "sha256": "dcf9f939941699cd8507a09f85c7b4315be31dec93915bf2d5752967aa3ba0d4",
+      "bytes": 2961
+    },
+    {
+      "path": "docs/planning/work/_coordinator/O6-routed-2026-11-11.txt",
+      "sha256": "1e865d543f710808cd86d79b2e9a6e28e7b52f8b7ccc9087ab0db96706ab15c1",
+      "bytes": 1434353
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "0ed7163cdaa43664edf82bdc8b4bfb3d4670d26637c5952e45a9b3bc6e367060",
+      "bytes": 14328
+    },
+    {
+      "path": "docs/research/CONVENTIONS.md",
+      "sha256": "7463afcabde8488842fac611c8062720dd79a30568eacdfd4d397307edb9ee5e",
+      "bytes": 28071
+    },
+    {
+      "path": "docs/1_meta_plan.md",
+      "sha256": "c227653629e89715a7f6c7cc15bf0159ccc1b26c5bad301b25789c32de6a0056",
+      "bytes": 30588
+    },
+    {
+      "path": "docs/planning/DECISIONS.md",
+      "sha256": "2375489e7e434e87a92d1151afa524343beed8b73b2e45c11b540374e7d21b64",
+      "bytes": 152699
+    },
+    {
+      "path": "docs/planning/READINESS_REPORT.md",
+      "sha256": "3af76971c710efd871fe7295f2769a8d26136dfb9676a6da33e298059ea6c395",
+      "bytes": 37801
+    },
+    {
+      "path": "docs/planning/reviews/2026-11-11_O4_acceptance.md",
+      "sha256": "d2b57a3dec53093fcbda275902e36114300c634154c6e383341ad7d54ae103ab",
+      "bytes": 12855
+    },
+    {
+      "path": "docs/planning/reviews/2026-11-11_O4r1_acceptance.md",
+      "sha256": "ebe63d449e18ec5e8ddf549fa7b1c7bc6b6246777c1c7f2be55f302510fed0ca",
+      "bytes": 18776
+    },
+    {
+      "path": "docs/planning/reviews/2026-11-11_O5_acceptance.md",
+      "sha256": "3efe9d5e1e736430a3a472f6fd219aa2ee892c78227eb077b69e8ce6463efec9",
+      "bytes": 19491
+    },
+    {
+      "path": "docs/planning/reviews/2026-11-11_O5_landscape_delta.md",
+      "sha256": "82459c3380f3d52f6c2e84dc22f0204a4ec6fe29d01c509b04fc3382446348fd",
+      "bytes": 12050
+    },
+    {
+      "path": "docs/design/E2_experiment_engine.md",
+      "sha256": "d23938349ed03c98a51dd48a74c4030195289194f4eb649738589262017b8c64",
+      "bytes": 196272
+    },
+    {
+      "path": "docs/design/X4r1_operator_readout_repair.md",
+      "sha256": "976bdbdd0a8934e991a8ab12b1fbedaece9993f65e6d17ca8466ce98c9191081",
+      "bytes": 82575
+    },
+    {
+      "path": "docs/planning/registers/findings.csv",
+      "sha256": "271b6c78b75b6c7e88212eb80fe2e29c2372339c0450d7cb61b5281a51f282a2",
+      "bytes": 23116019
+    },
+    {
+      "path": "docs/planning/registers/observation-obligations.csv",
+      "sha256": "6cd2eb96e5956198e922c4fe97320bbc532074c8a13e6055b7c3cea25ed8d251",
+      "bytes": 1784742
+    },
+    {
+      "path": "docs/planning/registers/resource-log.csv",
+      "sha256": "2ae51e3839d564a7b031973adc416fd277f87013a9aaaa12905c66681443e65f",
+      "bytes": 84465
+    },
+    {
+      "path": "docs/planning/registers/README.md",
+      "sha256": "2f77e4c546e11325070d88081a65fe08f16565e8c9b5abd21b4efbdf5b849ff7",
+      "bytes": 2605
+    },
+    {
+      "path": "docs/OUTLINE_TRACE.md",
+      "sha256": "8b4d34c4d60d9ffbb62e046bb70c72818c41f60a86febeae54c5193dc7ebc0dc",
+      "bytes": 23199
+    },
+    {
+      "path": "docs/research-ledger.md",
+      "sha256": "4ff200526fda43bb3c47ca80bb107e01b2e763082f54cf178a6b5333008e54fb",
+      "bytes": 493211
+    },
+    {
+      "path": "docs/planning/tools/coordinator/csvcheck.mjs",
+      "sha256": "4beec3fc4c8e755054bee9e11e95cacf932f84aa1eb0f749f90695e702dc56bd",
+      "bytes": 1442
+    },
+    {
+      "path": "docs/planning/tools/coordinator/landcheck.mjs",
+      "sha256": "d47ff7e1fd2e360ced0153c0e9944955ff9af95a2dfdb92c95c00a4eadcb92ce",
+      "bytes": 1033
+    },
+    {
+      "path": "docs/planning/tools/coordinator/csv.mjs",
+      "sha256": "a778f5d53a6b339c138bd6858d948d072644e0366f43c94c9800638a50facc13",
+      "bytes": 2047
+    },
+    {
+      "path": "docs/planning/work/O4/gen/m8-registers.mjs",
+      "sha256": "81b3ae96e6b168d04e27014e580d6a529307fc34aefd29e6d31428232cd1c01f",
+      "bytes": 5277
+    },
+    {
+      "path": "docs/planning/work/O5/gen/regsim.mjs",
+      "sha256": "306e4f4bee28cbdd2992cecf255ce7c6ba3f9427bc6a16b9d98cc9988c757e64",
+      "bytes": 4924
+    }
+  ]
+}

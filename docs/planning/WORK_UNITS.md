@@ -86,7 +86,7 @@
 | O4 | Readiness audit | 5 | 18 | review | S | O3, P12r1, O3r1 | — | — | done |
 | O4r1 | Repair the readiness blockers before ratification | 5 | 19 | synthesis | S | O4 | Q-60 | — | done |
 | O5 | Operator ratification | 5 | 20 | gate | S | O4, O4r1 | — | — | done |
-| O6 | Decomposition hand-off | 5 | 21 | synthesis | S | O5 | Q-23 | — | in-progress |
+| O6 | Decomposition hand-off | 5 | 21 | synthesis | S | O5 | Q-23 | — | done |
 | S5r1 | Repair unfinished finding routing in the injection-defense return | 3 | 8 | review | A | S3, S4, K3 | — | — | done |
 | U6r1 | Repair documentation public-surface coverage and recipe identity | 3 | 7 | review | P | U1, U2, R5, E3 | — | — | done |
 | U6r2 | Complete documentation provider and context-edit coverage | 3 | 9 | review | P | K2, K3, T2, U1 | — | — | done |

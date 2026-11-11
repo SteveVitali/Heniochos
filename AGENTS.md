@@ -2,7 +2,12 @@
 
 ## Status
 
-Pre-spec. The repository holds the planning packet for a research and design program whose output is the canonical spec for **Heniochos**: an open-source, TypeScript-first agent platform built as a library of parts (harness, durable execution, sandboxing, one run ledger feeding tracing, evals and experiments, multi-agent orchestration, and hosting of third-party harnesses). There is no product code yet. Do not write any until a ratified spec has been decomposed in a separately authorized session.
+Spec ratified; the specification program is complete and its ledger is frozen (2026-11-11). The repository holds the research and design record and the canonical spec for **Heniochos**: an open-source, TypeScript-first agent platform built as a library of parts (harness, durable execution, sandboxing, one run ledger feeding tracing, evals and experiments, multi-agent orchestration, and hosting of third-party harnesses).
+
+- **The spec:** `docs/2_canonical_spec.md`, ratified by the operator on 2026-11-11 (Q-23, with Q-63 to Q-74), SHA256 `778aeb29d5bc3da29f19dc82ef2b729029a5a2edb463cf0d8b2b2490062ee972`.
+- **The hand-off:** `docs/decomposition-prompt.md`, which gives the exact `decompose-spec` run line and every constraint the decomposition must carry.
+
+There is no product code yet. Do not write any, and do not run `decompose-spec`, `orchestrate-build`, `implement-spec` or `build-memory init`, until the operator authorizes the decomposition in a separate session.
 
 ## Start here
 
@@ -88,3 +93,7 @@ node docs/planning/tools/coordinator/{rows,order,csvcheck,landcheck,merge,regche
   - Next: settle O3's four qualifications (the handoff recommends a small correction unit), then O4, O5 (Q-23) and O6. Never decompose or implement without separate authorization.
 
 - **In-session resume (2026-11-10; recorded 2026-11-10T23:38:18Z).** The operator lifted the 2026-11-10 pause in the same Claude Code session; the program is IN_PROGRESS. The coordinator and every fresh program context stay on Claude Opus 5.5 at xhigh, held and verified as above. The saved resume prompt stays valid only for a later pause.
+
+- **Program complete (2026-11-11; recorded 2026-11-11T18:26:39Z).** O6 is accepted and the research ledger is frozen at ratification, round 1 (`projectStatus: DONE`). Nothing in the specification program remains to resume.
+  - The next step is to run `decompose-spec` from `docs/decomposition-prompt.md` (its run line is in §1). It runs only on the operator's separate authorization, in its own session, with the model and effort the operator names.
+  - The standing limits still apply: no paid execution, accounts, publication, Docker repair, or push outside `program/wave-1`, without the operator's authority.

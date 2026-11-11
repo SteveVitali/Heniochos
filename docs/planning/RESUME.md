@@ -24,6 +24,8 @@ This runbook is for the research, design, synthesis and ratification program in 
 
 **In-session resume (2026-11-10; 2026-11-10T23:38:18Z).** The operator lifted that pause in the same Claude Code session, which continues on Claude Opus 5.5 xhigh. The handoff's remaining work applies.
 
+**Program complete (2026-11-11; 2026-11-11T18:26:39Z).** O4, O4r1, O5 (Q-23, ratified) and O6 are accepted, and the ledger is frozen (`projectStatus: DONE`). There is nothing left to resume in this program. The next step, `decompose-spec` from `docs/decomposition-prompt.md`, needs the operator's separate authorization and runs in its own session.
+
 ## Orient (every session)
 
 1. Read `AGENTS.md`, `docs/1_meta_plan.md`, `docs/research/CONVENTIONS.md`, `docs/research-ledger.md` (CURRENT STATE, §Q, change log) and `docs/planning/DECISIONS.md`. Do not load the whole `units.json` or every note into a worker.
