@@ -24,6 +24,31 @@ export function isInside(dir, path) {
 /** A finding is a rule, a stable code and a location. It never carries matched text (SD-173). */
 export const finding = (rule, code, path, line = null, column = null) => ({ rule, code, path, line, column });
 
+/** An error by type and throw site only: its message may quote what a check read (SD-173). */
+export const errorSite = (e) => `${e?.name ?? "Error"} at ${e?.stack?.split("\n").find((l) => l.includes("file://"))?.trim().replace(/^at /, "") ?? "an unknown location"}`;
+
+/** Runs a sweep command-line `main`, exiting with its code; a throw exits 2 (an error is never a pass) and prints only its site. */
+export async function runCli(main) {
+  try { process.exitCode = await main(); } catch (e) { console.error(`error: ${errorSite(e)}`); process.exitCode = 2; }
+}
+
+/** `s` as a regular-expression source that matches it literally. */
+export const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** A finding as one line of text: rule, code and location. */
+export const formatFinding = (f) => `${f.rule} ${f.code} ${f.path ?? "-"}${f.line ? `:${f.line}` : ""}${f.column ? `:${f.column}` : ""}`;
+
+/** A function from a UTF-16 index of `text` to its 1-based { line, column }. */
+export function positionOf(text) {
+  const starts = [0];
+  for (let i = text.indexOf("\n"); i >= 0; i = text.indexOf("\n", i + 1)) starts.push(i + 1);
+  return (index) => {
+    let lo = 0, hi = starts.length - 1;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (starts[mid] <= index) lo = mid; else hi = mid - 1; }
+    return { line: lo + 1, column: index - starts[lo] + 1 };
+  };
+}
+
 /** 1-based line of the first occurrence of `needle`, or null. */
 export function lineOf(text, needle) {
   const i = text.indexOf(needle);
