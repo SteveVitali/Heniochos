@@ -1071,3 +1071,17 @@ Pending. Proposed by X5 (Open questions 2, proposed §Q row X5-Q2; T1 OQ9), pres
 
 - **Operator's answer:** "Yes, install both (Recommended)" — option text: "Add the official Node v26.13.0 archive (checksum-verified, past the release-age floor) and a pinned pnpm (from the npm registry under the floor) to T1's toolchain manifest, inside the worktree. Closes T1's REQ-PLAT-112 gap now instead of deferring it."
 - **What changed.** T1's verified installer also installs the official Node v26.13.0 archive and a pinned pnpm, inside the build worktree. Each is checksum-verified and past the release-age floor; pnpm is verified against its registry-published integrity.
+
+## Q-23 — 2026-11-12 the switch to the build's own confidentiality and secret checks (addendum)
+
+**Recorded** 2026-11-12T14:26:40Z, by the coordinator. The operator answered via Claude Code AskUserQuestion.
+
+- **The floor.** "50, the current count (Recommended)" — option text: "Adding terms is always fine; any loss below 50 makes every sweep fail closed until you raise or lower the floor." The build's confidentiality sweep (T4, ADR-029) now enforces a floor of 50: it fails closed if the term list loads fewer than 50 terms.
+- **The switch-over.** "Shadow, then switch (Recommended)" — option text: "At the next boundary I run the new term sweep and the new secret scan for real (location-only output). If they agree with the interim sweeps, they become the binding pre-commit and pre-push checks, and I keep the interim sweeps as a second check before every push. The overlap scan against the corpus stays where ADR-032 puts it: on your local runner at GATE-LIVE-1."
+- **The shadow run** was made at the T4 boundary, from the build worktree, with output filtered to locations and counts.
+  - `tooling/sweeps/confidentiality.mjs` (floor 50) and `tooling/sweeps/secrets.mjs` both exited 0 against the real term list and `.env`, as the interim sweeps did.
+  - A floor of 51 failed closed (setup error, exit 2).
+- **What changed.** Manifest operating rule 1 already provides for this replacement, so the manifest is unchanged.
+  - From T5 on, the binding checks before a commit and before a push are the ADR-032 commands.
+  - The interim `docs/planning/tools/` sweeps remain a second check before every push.
+  - Deferral D-T4-3 is closed at the first later-dated boundary.
