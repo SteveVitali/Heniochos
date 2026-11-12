@@ -16,8 +16,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextTicket:      T1
-lastCompleted:   (none)
+nextTicket:      T2
+lastCompleted:   T1
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
 pauseRequested:  false
 returnPass:      HUMAN-H1             # comma-separated ticket ids only
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/Heniochos-heniochos-spec1
 buildBranchBase: stevenvitali/heniochos-spec1
 pinnedBaseSha:   1ee692c49ccce03f8f766096aee49ff2664f5f79
-chainTip:        stevenvitali/heniochos-spec1
+chainTip:        stevenvitali/heniochos-spec1-t1
 benchmarkSet:    NONE (no ticket carries a repeat-scored metric)
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/xhigh
-updatedAt:       2026-11-12T04:55:49Z
+updatedAt:       2026-11-12T05:13:00Z
 ```
 
 ## OPEN FINDINGS
@@ -72,3 +72,4 @@ updatedAt:       2026-11-12T04:55:49Z
 
 - 2026-11-12 — ROUND1 round — Ledger created by decompose-spec from `docs/2_canonical_spec.md` (SHA256 134431b262833d70ee108ea6a8931792b4c15e53ccd96f0d32c1a9aab8228bfa, Amendment 1 with its erratum); 148 chain rows: 121 implementation tickets (107 in 1a through GATE-G1, 14 skeletons in 1b), 16 HUMAN, 2 GATE, 9 tail; tail=full; plan revisable at run time.
 - 2026-11-12 — SETUP done — branch stevenvitali/heniochos-spec1 · PR none (local chain; rolls into #1) · base 1ee692c · worktree /Users/stevenvitali/Heniochos-heniochos-spec1 from the seed commit; autonomy=auto; dispatch subagent (Claude Code general-purpose, opus/xhigh, held and verified); docs-only baseline green; no benchmark set (no repeat-scored metric); HUMAN-H1 to RETURN PASS (blocks nothing) · **Verify:** check-build-memory exit 0 (plain and --planning); plan check 0 violations · **Deferrals:** none · **Deviations:** no per-ticket push or PR (operator: the founding PR #1 is reviewed at the end; program/wave-1 is fast-forwarded at ticket boundaries) · chainTip → stevenvitali/heniochos-spec1 · next → T1 · ci: none-declared (locally-green) · harness: claude-code/claude-opus-5-5/xhigh
+- 2026-11-12 — T1 done — branch stevenvitali/heniochos-spec1-t1 · PR local (rolls into #1) · base 7a3dd1b · pnpm workspace with Turborepo and Vitest; the committed release-age floor and lifecycle scripts off; the package template (compiled JS plus .d.ts); the Node v24/v26 matrix; the verified installer for Node v24, Node v26, pnpm and Rust inside the worktree (OQ-16 A as extended by the 2026-11-12T04:54:39Z ruling); the import and API scanner over package-graph.csv; the pack-all and empty-cache install harness; the LV-11 entry point, registry and location-only check-result record; ADR-001 to ADR-011 · **Verify:** tooling 49/49 and template 2/2 on v24.22.2 and v26.13.0; pnpm lv11 6/6; harness 4/4 cells; build and typecheck green; 28 of 29 targeted mutants killed, the survivor covered; both sweeps clean · **Deferrals:** opened D-T1-1, D-T1-2, D-T1-3; closed none · **Deviations:** size about 1,140 code and config lines plus about 570 test lines against 1,050 (no split, the coordinator's direction); TypeScript 6.0.3 over 7.0.2 (ADR-001) · chainTip → stevenvitali/heniochos-spec1-t1 · next → T2 · ci: none-declared (locally-green) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/xhigh
