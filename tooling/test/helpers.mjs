@@ -28,3 +28,9 @@ export function copyFromRepo(root, ...paths) {
   for (const p of paths) cpSync(join(REPO_ROOT, p), join(root, p), { recursive: true });
   return root;
 }
+
+/** A fixture workspace over `packages/*` with the real package graph, plus `files`. */
+export function fixtureWorkspace(files) {
+  const root = copyFromRepo(tempDir(), "docs/2_canonical_spec_artifacts/package-graph.csv");
+  return writeTree(root, { "pnpm-workspace.yaml": "packages:\n  - packages/*\n", ...files });
+}

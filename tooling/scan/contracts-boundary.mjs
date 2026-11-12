@@ -18,7 +18,7 @@ const CONTRACTS = `${SCOPE}/contracts`;
 const ALLOWED = /^(typebox(\/[a-z]+)?|node:crypto)$/;
 const TEST_FILE = /(\.(test|spec)\.[cm]?[jt]sx?$)|(^|\/)__tests__\//;
 
-/** Top-level declarations (interface, type, class, enum, function, variable) of one file: [{ name, line, column }]. */
+/** Top-level declarations (interface, type, class, enum, function, variable, namespace) of one file: [{ name, line, column }]. */
 export function declarations(text, file) {
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const out = [];
@@ -28,8 +28,9 @@ export function declarations(text, file) {
   };
   for (const st of sf.statements) {
     if ((ts.isInterfaceDeclaration(st) || ts.isTypeAliasDeclaration(st) || ts.isClassDeclaration(st) || ts.isEnumDeclaration(st) || ts.isFunctionDeclaration(st)) && st.name) add(st.name);
-    else if (ts.isVariableStatement(st)) for (const d of st.declarationList.declarations) if (ts.isIdentifier(d.name)) add(d.name);
-    else if (ts.isModuleDeclaration(st) && ts.isIdentifier(st.name)) add(st.name);
+    else if (ts.isVariableStatement(st)) {
+      for (const d of st.declarationList.declarations) if (ts.isIdentifier(d.name)) add(d.name);
+    } else if (ts.isModuleDeclaration(st) && ts.isIdentifier(st.name)) add(st.name);
   }
   return out;
 }

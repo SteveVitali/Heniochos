@@ -1,7 +1,8 @@
 // The LV-11 check registry (SD-002). Later tickets append entries; the entry point runs them all,
 // in this order. `module` resolves against this file; `export` names the check object (default
-// `check`), whose run(ctx) returns { findings, details? } and receives
-// { root, now, artifacts, storeIds } (ctx.artifacts are the composed build's packed tarballs).
+// `check`), whose run(ctx) returns { findings, details? }, or { notRun: <reason code>, details? }
+// when nothing it covers has landed, and receives { root, now, artifacts, storeIds, apiBase }
+// (ctx.artifacts are the composed build's packed tarballs; apiBase the semver gate's git ref).
 export default [
   { id: "plat-105.pm-config", requirements: ["REQ-PLAT-105"], decisions: ["SD-174"], module: "../release-age/floor.mjs" },
   { id: "plat-100.node-lines", requirements: ["REQ-PLAT-100"], module: "../matrix/node-lines.mjs" },
@@ -27,4 +28,18 @@ export default [
   // T5: the registry drift gate (REQ-ARCH-121's own leg is LV-01) and the glossary lint.
   { id: "arch-121.registry-drift", requirements: [], decisions: ["SD-029", "SD-030", "SD-177"], module: "../registry/generate.mjs", export: "registryDriftCheck" },
   { id: "arch-109.glossary-lint", requirements: ["REQ-ARCH-109", "REQ-POS-521"], decisions: ["SD-030"], module: "../glossary/lint.mjs", export: "glossaryLintCheck" },
+  // T6: the API reports, the semver gate, the census and entry rule, schema versions and
+  // deprecations, and the five REQ-PLAT-411 release gates (a gate with nothing landed is not-run).
+  { id: "dx-167.api-reports", requirements: ["REQ-DX-167", "REQ-DX-113", "REQ-POS-325"], decisions: ["SD-155"], module: "../api/report.mjs", export: "apiReportsCheck" },
+  { id: "dx-129.public-signatures", requirements: ["REQ-DX-129"], decisions: ["SD-155"], module: "../api/report.mjs", export: "publicSignaturesCheck" },
+  { id: "dx-160.semver-gate", requirements: ["REQ-DX-160", "REQ-DX-161", "REQ-DX-167", "REQ-DX-168", "REQ-POS-325"], decisions: ["SD-155"], module: "../api/semver.mjs", export: "semverGateCheck" },
+  { id: "dx-123.declaration-census", requirements: ["REQ-DX-123"], decisions: ["SD-158"], module: "../api/census.mjs", export: "declarationCensusCheck" },
+  { id: "dx-113.contracts-entry", requirements: ["REQ-DX-113"], decisions: ["SD-158"], module: "../api/census.mjs", export: "contractsEntryCheck" },
+  { id: "dx-164.schema-versions", requirements: ["REQ-DX-164"], decisions: ["SD-157"], module: "../api/semver.mjs", export: "schemaVersionsCheck" },
+  { id: "dx-163.deprecations", requirements: ["REQ-DX-163"], decisions: ["SD-156"], module: "../api/semver.mjs", export: "deprecationsCheck" },
+  { id: "plat-411.generated-drift", requirements: ["REQ-PLAT-411"], module: "../release-gates/gates.mjs", export: "generatedDriftGate" },
+  { id: "plat-411.public-only-examples", requirements: ["REQ-PLAT-411"], module: "../release-gates/gates.mjs", export: "publicExamplesGate" },
+  { id: "plat-411.error-brands", requirements: ["REQ-PLAT-411"], module: "../release-gates/gates.mjs", export: "errorBrandsGate" },
+  { id: "plat-411.abort-cleanup", requirements: ["REQ-PLAT-411"], module: "../release-gates/gates.mjs", export: "abortCleanupGate" },
+  { id: "plat-411.untrusted-schema", requirements: ["REQ-PLAT-411"], module: "../release-gates/gates.mjs", export: "untrustedSchemaGate" },
 ];

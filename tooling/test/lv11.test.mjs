@@ -15,6 +15,8 @@ function synthetic(checks) {
     "pass.mjs": "export const check = { run: () => ({ findings: [], details: { seen: 1 } }) };\n",
     "fail.mjs": 'export const check = { run: () => ({ findings: [{ rule: "SD-002", code: "synthetic-failure", path: "a/b.ts", line: 3, column: 7, match: "MATCHED-TEXT", excerpt: "MATCHED-TEXT" }] }) };\n',
     "throws.mjs": 'export const check = { run: () => { throw new Error("MATCHED-TEXT"); } };\n',
+    "notrun.mjs": 'export const check = { run: () => ({ notRun: "nothing-landed", details: { covered: 0 } }) };\n',
+    "badnotrun.mjs": 'export const check = { run: () => ({ notRun: "Free Text", findings: [] }) };\n',
     "registry.mjs": `export default ${JSON.stringify(checks.map((id) => ({ id: `synthetic.${id}`, requirements: [], module: `./${id}.mjs` })))};\n`,
     "build/package/package.json": { name: "@heniochos/x", version: "0.0.0" },
   });
@@ -44,10 +46,21 @@ describe("LV-11 entry point", () => {
     });
     expect(record.checks.map((c) => [c.id, c.status])).toEqual([["synthetic.pass", "pass"], ["synthetic.fail", "fail"], ["synthetic.throws", "error"]]);
     expect(record.checks[1].findings).toEqual([{ rule: "SD-002", code: "synthetic-failure", path: "a/b.ts", line: 3, column: 7 }]);
-    expect(record.summary).toEqual({ total: 3, pass: 1, fail: 1, error: 1 });
+    expect(record.summary).toEqual({ total: 3, pass: 1, fail: 1, error: 1, notRun: 0 });
     expect(text).not.toContain("MATCHED-TEXT");
     expect(output).toContain("synthetic.throws: Error at");
     expect(output).not.toContain("MATCHED-TEXT");
+  });
+
+  it("records a check with nothing landed as not-run with its reason, never as a pass (REQ-PLAT-411)", () => {
+    const { status, text, output } = synthetic(["pass", "notrun"]);
+    expect(status).toBe(0);
+    const record = JSON.parse(text);
+    expect(record.checks[1]).toEqual({ id: "synthetic.notrun", requirements: [], status: "not-run", reason: "nothing-landed", findings: [], details: { covered: 0 } });
+    expect(record.summary).toEqual({ total: 2, pass: 1, fail: 0, error: 0, notRun: 1 });
+    expect(output).toContain("NOT-RUN synthetic.notrun (nothing-landed)");
+    expect(output).toContain("lv11: 1/2 pass, 1 not-run");
+    expect(JSON.parse(synthetic(["badnotrun"]).text).checks[0].status).toBe("error");
   });
 
   it("reduces any finding to its location fields", () => {
@@ -58,7 +71,7 @@ describe("LV-11 entry point", () => {
 
   it("registers a check for each LV-11 row of the platform workspace, with unique ids that load", async () => {
     expect(new Set(registry.map((e) => e.id)).size).toBe(registry.length);
-    expect(registry.flatMap((e) => e.requirements)).toEqual(expect.arrayContaining(["REQ-PLAT-100", "REQ-PLAT-101", "REQ-PLAT-105", "REQ-PLAT-112", "REQ-PLAT-232", "REQ-SCOPE-106", "REQ-DX-108", "REQ-DX-132", "REQ-ARCH-113", "REQ-ARCH-218", "REQ-DX-122", "REQ-DX-158", "REQ-PLAT-226", "REQ-SCOPE-312", "REQ-SCOPE-102", "REQ-SCOPE-103", "REQ-SCOPE-104", "REQ-SCOPE-107", "REQ-ARCH-1504", "REQ-ARCH-109", "REQ-POS-521"]));
+    expect(registry.flatMap((e) => e.requirements)).toEqual(expect.arrayContaining(["REQ-PLAT-100", "REQ-PLAT-101", "REQ-PLAT-105", "REQ-PLAT-112", "REQ-PLAT-232", "REQ-SCOPE-106", "REQ-DX-108", "REQ-DX-132", "REQ-ARCH-113", "REQ-ARCH-218", "REQ-DX-122", "REQ-DX-158", "REQ-PLAT-226", "REQ-SCOPE-312", "REQ-SCOPE-102", "REQ-SCOPE-103", "REQ-SCOPE-104", "REQ-SCOPE-107", "REQ-ARCH-1504", "REQ-ARCH-109", "REQ-POS-521", "REQ-DX-113", "REQ-DX-123", "REQ-DX-129", "REQ-DX-160", "REQ-DX-161", "REQ-DX-163", "REQ-DX-164", "REQ-DX-167", "REQ-DX-168", "REQ-PLAT-411", "REQ-POS-325"]));
     for (const e of registry) {
       const mod = await import(new URL(e.module, new URL("../lv11/registry.mjs", import.meta.url)).href);
       expect(typeof mod[e.export ?? "check"]?.run).toBe("function");

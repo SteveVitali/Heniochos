@@ -3,7 +3,10 @@
 // artifacts with --artifacts), runs every registered check, and writes one check-result record
 // bound to that build: its artifact digests and the store ids of the composed run (--store-id).
 // `sourceSha` is reserved for LV-12 and stays null here. Findings are location-only (SD-173).
-// Exit 0 only when every check passes.
+// A check whose subject has not landed returns `{ notRun: <reason code> }` and is recorded
+// `not-run` with that reason: never a pass, and counted apart (REQ-PLAT-411; ADR-044). `--api-base`
+// names the git ref the semver gate compares against (default HEAD). Exit 0 only when no check
+// fails or errors; every not-run check is listed with its reason.
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -31,7 +34,7 @@ function compose(root) {
   return packAll(root, dir);
 }
 
-export async function runLv11({ root = REPO_ROOT, registry, artifactsDir, storeIds = [], now = new Date() } = {}) {
+export async function runLv11({ root = REPO_ROOT, registry, artifactsDir, storeIds = [], now = new Date(), apiBase = "HEAD" } = {}) {
   const startedAt = new Date().toISOString();
   const registryUrl = pathToFileURL(resolve(registry ?? join(root, "tooling", "lv11", "registry.mjs")));
   const checks = [];
@@ -46,8 +49,10 @@ export async function runLv11({ root = REPO_ROOT, registry, artifactsDir, storeI
     const result = { id: entry.id, requirements: entry.requirements ?? [] };
     try {
       const mod = await import(new URL(entry.module, registryUrl).href);
-      const { findings = [], details } = await mod[entry.export ?? "check"].run({ root, now, artifacts, storeIds });
-      Object.assign(result, { status: findings.length ? "fail" : "pass", findings: findings.map(locationOnly) }, details ? { details } : {});
+      const { findings = [], details, notRun } = await mod[entry.export ?? "check"].run({ root, now, artifacts, storeIds, apiBase });
+      if (notRun !== undefined && (!CODE.test(notRun) || findings.length)) throw new Error("a not-run result needs a reason code and no findings");
+      if (notRun !== undefined) Object.assign(result, { status: "not-run", reason: notRun, findings: [] }, details ? { details } : {});
+      else Object.assign(result, { status: findings.length ? "fail" : "pass", findings: findings.map(locationOnly) }, details ? { details } : {});
     } catch (e) {
       console.error(`${entry.id}: ${where(e)}`);
       Object.assign(result, { status: "error", findings: [empty("SD-002", "check-error")] });
@@ -68,18 +73,18 @@ export async function runLv11({ root = REPO_ROOT, registry, artifactsDir, storeI
       sourceSha: null,
     },
     checks,
-    summary: { total: checks.length, pass: count("pass"), fail: count("fail"), error: count("error") },
+    summary: { total: checks.length, pass: count("pass"), fail: count("fail"), error: count("error"), notRun: count("not-run") },
   };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { values } = parseArgs({ options: { registry: { type: "string" }, out: { type: "string" }, artifacts: { type: "string" }, root: { type: "string" }, "store-id": { type: "string", multiple: true } } });
-  const record = await runLv11({ root: values.root ? resolve(values.root) : REPO_ROOT, registry: values.registry, artifactsDir: values.artifacts, storeIds: values["store-id"] ?? [] });
+  const { values } = parseArgs({ options: { registry: { type: "string" }, out: { type: "string" }, artifacts: { type: "string" }, root: { type: "string" }, "store-id": { type: "string", multiple: true }, "api-base": { type: "string" } } });
+  const record = await runLv11({ root: values.root ? resolve(values.root) : REPO_ROOT, registry: values.registry, artifactsDir: values.artifacts, storeIds: values["store-id"] ?? [], apiBase: values["api-base"] ?? "HEAD" });
   const out = resolve(values.out ?? join(REPO_ROOT, "out", "lv11", "check-result.json"));
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, `${JSON.stringify(record, null, 2)}\n`);
-  for (const c of record.checks) console.log(`${c.status.toUpperCase().padEnd(5)} ${c.id}${c.findings.length ? ` (${c.findings.length} finding(s))` : ""}`);
+  for (const c of record.checks) console.log(`${c.status.toUpperCase().padEnd(5)} ${c.id}${c.findings.length ? ` (${c.findings.length} finding(s))` : ""}${c.reason ? ` (${c.reason})` : ""}`);
   for (const f of record.checks.flatMap((c) => c.findings)) console.log(`  ${f.rule} ${f.code} ${f.path ?? "-"}${f.line ? `:${f.line}` : ""}${f.column ? `:${f.column}` : ""}`);
-  console.log(`lv11: ${record.summary.pass}/${record.summary.total} pass; record ${out}`);
-  process.exit(record.summary.pass === record.summary.total ? 0 : 1);
+  console.log(`lv11: ${record.summary.pass}/${record.summary.total} pass${record.summary.notRun ? `, ${record.summary.notRun} not-run` : ""}; record ${out}`);
+  process.exit(record.summary.fail + record.summary.error === 0 ? 0 : 1);
 }

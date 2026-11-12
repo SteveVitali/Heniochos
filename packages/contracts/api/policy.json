@@ -1,0 +1,4 @@
+{
+  "asyncExports": ["abortable", "settleOnAbort"],
+  "runtimes": ["node"]
+}

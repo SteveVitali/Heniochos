@@ -22,7 +22,10 @@
     "schemas:check": "node tooling/schema/pipeline.mjs",
     "registry": "node tooling/registry/generate.mjs --write",
     "registry:check": "node tooling/registry/generate.mjs",
-    "lint:glossary": "node tooling/glossary/lint.mjs"
+    "lint:glossary": "node tooling/glossary/lint.mjs",
+    "api": "node tooling/bin/turbo.mjs run build && node tooling/api/report.mjs --write",
+    "api:check": "node tooling/api/report.mjs",
+    "semver": "node tooling/api/semver.mjs"
   },
   "devDependencies": {
     "@types/node": "24.19.2",
