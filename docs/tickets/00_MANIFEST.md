@@ -75,6 +75,7 @@ HUMAN-H8 to -H16 block the first public release only, never the build. Their tri
 | 9 | `009_T8__package-graph-and-package-rule-gate.md` | 1a · foundation | ticket | Package-graph and package-rule gate | — |
 | 10 | `010_T9__contracts-run-seams-and-effect-lifecycle.md` | 1a · foundation | ticket | contracts/run seams and effect lifecycle | — |
 | 11 | `011_T10__contracts-accounting-pricing-and-compute-types.md` | 1a · foundation | ticket | contracts accounting, pricing and compute types | — |
+| 11a | `011a_T10a__generated-types-name-registered-sources.md` | 1a · foundation | ticket | generated types name the registered sources they contain | — |
 | 12 | `012_T11__contracts-authority-seams.md` | 1a · foundation | ticket | contracts/authority seams | — |
 | 13 | `013_T12__model-component-and-measurement-seams-contracts.md` | 1a · foundation | ticket | Model, component and measurement seams; contracts docs | — |
 | 14 | `014_T13__contracts-harness-control-and-flow-types.md` | 1a · foundation | ticket | contracts harness-control and flow types | — |
@@ -3105,3 +3106,4 @@ Three fresh read-only contract reviews read the round-1 contracts and this manif
 
 ## Plan extensions
 (none yet — append-only: inserts, splits and rounds, each dated from the clock)
+- 2026-11-12T21:24:12Z — inserted T10a (`011a_T10a__generated-types-name-registered-sources.md`) after T10 and before T11. The schema pipeline printed every generated type fully expanded, so T10 left `UsageRecord` at 9,622 lines (about 84 inlined copies of `RecordRef`) and `api/model.api.json` at 1.1 MB, and every later type that embeds one would multiply that. T10a names the registered sources a generated type contains, keeps every type identical and bumps `contracts` to 0.2.0. Its contract came from a scoped decompose-spec mode=extend, and a fresh-context review (Claude Opus 5.5 xhigh, verified) passed it clean on the third round; the reviews are in `docs/planning/reviews/2026-11-12_insert-T10a/`.
