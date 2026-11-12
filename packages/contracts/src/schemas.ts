@@ -13,6 +13,7 @@ import { identitySources, object } from "./sources/identity.js";
 import { outcomeSources } from "./sources/outcomes.js";
 import { JsonValueSchema, pairSources } from "./sources/pairs.js";
 import { registrySources } from "./sources/registry.js";
+import { runSources } from "./sources/run.js";
 
 const Path = Type.Array(Type.Union([Type.String(), Type.Integer({ minimum: 0 })]));
 const ErrorCode = Type.Unsafe<`${string}/${string}`>(Type.String({ pattern: identifierPatterns.errorCode }));
@@ -66,6 +67,7 @@ export const schemaSources = {
   ...envelopeSources,
   ...outcomeSources,
   ...registrySources,
+  ...runSources,
 } as const;
 
 /** Sources whose public type stays declared by hand because it is recursive (`JsonValue`, in json.ts), bound by a type test. */

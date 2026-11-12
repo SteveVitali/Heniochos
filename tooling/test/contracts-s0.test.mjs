@@ -1,10 +1,11 @@
 // T7 AC2 (REQ-ARCH-913; spec §2.4 invariants 1 and 5; ADR-045): contracts S0, run from the CI side,
 // passes on the tree and fails on each injected fixture: an I/O import, a second runtime dependency,
 // and a module with an import side effect, found in source or by the import probe.
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { REPO_ROOT } from "../lib/common.mjs";
-import { contractsS0Check, probeImports, runContractsS0 } from "../kits/contracts-s0.mjs";
+import { builtModules, contractsS0Check, probeImports, runContractsS0 } from "../kits/contracts-s0.mjs";
 import { tempDir, writeTree } from "./helpers.mjs";
 
 const P = "packages/contracts";
@@ -36,6 +37,15 @@ describe("contracts S0 (REQ-ARCH-913)", () => {
     expect(findings).toEqual([]);
     expect(details).toMatchObject({ stage: "S0", part: "contracts" });
     expect(details.modules).toBeGreaterThan(0);
+  });
+
+  it("probes every export-map entry's built module, so each subpath's types join the stage (T9's run and compute among them)", () => {
+    const dir = join(REPO_ROOT, "packages", "contracts");
+    const { exports } = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+    const probed = new Set(builtModules(dir).order);
+    const entries = Object.values(exports).flatMap((v) => (typeof v === "object" ? [resolve(dir, v.default)] : []));
+    expect(entries.length).toBeGreaterThan(1);
+    for (const e of entries) expect(probed.has(e), e).toBe(true);
   });
 
   it("passes a clean fixture: TypeBox, node:crypto, pure initializers, a class configuring itself, deferred bodies and test files", () => {

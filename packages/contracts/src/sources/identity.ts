@@ -62,7 +62,7 @@ export const StreamRefSchema = streamRef("heniochos/stream-ref@1");
 export const recordRef = ($id?: string) => object({ stream: streamRef(), seq: eventSeq(), hash: digest() }, $id);
 export const RecordRefSchema = recordRef("heniochos/record-ref@1");
 /** An empty head alone uses position 0; a committed head names a real event position from 1. */
-const head = ($id?: string) =>
+export const head = ($id?: string) =>
   Type.Union([object({ kind: Type.Literal("empty"), seq: Type.Literal(0), hash: digest() }), object({ kind: Type.Literal("committed"), seq: eventSeq(), hash: digest() })], $id ? { $id } : {});
 export const HeadSchema = head("heniochos/head@1");
 
@@ -77,7 +77,8 @@ export const contentRef = ($id?: string) =>
   object({ origin: scope(), erasureScope: id("erasure-scope"), epoch: safeUInt(), digest: contentDigest(), digestDomain: Type.Literal("keyed-content@1"), byteLength: safeUInt() }, $id);
 export const ContentRefSchema = contentRef("heniochos/content-ref@1");
 /** A request commitment, scoped to a store and keyed by that store's custody epoch. */
-export const RequestCommitmentSchema = object({ domain: Type.Literal("scoped-request@1"), scope: scope(), epoch: safeUInt(), digest: contentDigest() }, "heniochos/request-commitment@1");
+export const requestCommitment = ($id?: string) => object({ domain: Type.Literal("scoped-request@1"), scope: scope(), epoch: safeUInt(), digest: contentDigest() }, $id);
+export const RequestCommitmentSchema = requestCommitment("heniochos/request-commitment@1");
 
 /** A subject run stream that can still take facts, and one frozen at its terminal event. */
 export const OpenSubjectSchema = object({ run: runRef(), head: head() }, "heniochos/open-subject@1");

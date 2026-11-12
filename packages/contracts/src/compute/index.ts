@@ -1,0 +1,19 @@
+/**
+ * `@heniochos/contracts/compute`, C0 slice so far: the `ComputeFence` seam (SD-032; ADR-051; U1
+ * §3.5 and §5.9; X1 §5). `sandbox` and `hosting` implement it; recovery calls it before acting on
+ * an in-doubt effect after a takeover.
+ */
+import type { CallOptions } from "../cancellation.js";
+import type { FenceTarget, HolderGeneration, StopResult } from "../generated/types.js";
+
+export type { FenceTarget, HolderGeneration } from "../generated/types.js";
+
+/**
+ * Stops a previous holder generation's executions on the target's placements. A kill request or
+ * its acknowledgement is not a stop: the result is `confirmed` only with observed `StopEvidence`,
+ * `held` when a descendant or key holder is unaccounted for, and `unsupported` otherwise. Reaching
+ * `target.deadline` ends the attempt; it never confirms a stop.
+ */
+export interface ComputeFence {
+  stop(previous: HolderGeneration, target: FenceTarget, options?: CallOptions): Promise<StopResult>;
+}

@@ -1,0 +1,257 @@
+/**
+ * The Run-plane seam shapes and the effect lifecycle (SD-031, SD-032; ADR-050, ADR-051), C0 slice:
+ * the one TypeBox source of every record the seams carry. Request acceptance (`OperationReceipt`),
+ * effect performance (`EffectSettlement`) and observed stop (`StopEvidence`) are three records, and
+ * none has a member that states another (spec §2.5 invariant 1; REQ-ARCH-800). Off the export map:
+ * the public types are derived by the schema pipeline (ADR-023).
+ */
+import { type TSchema, Type } from "typebox";
+import { identifierPatterns } from "../identifiers.js";
+import { RUN_OUTCOMES } from "../outcomes.js";
+import { CLOSURE_REFUSAL_CODES, EFFECT_CLASSES, EFFECT_STATES, IDEMPOTENCY_MODES, STOP_MECHANISMS, STORE_CAPABILITY_NAMES } from "../run/vocabulary.js";
+import { ReservedAttributesSchema } from "./envelope.js";
+import { digest, eventSeq, head, id, immutableRef, instant, literals, object, ordinal, recordRef, requestCommitment, runRef, safeUInt, schemaRef, scope, streamRef } from "./identity.js";
+import { reason } from "./outcomes.js";
+
+const text = () => Type.String({ minLength: 1, maxLength: 256 });
+const union = <const T extends TSchema[]>(members: [...T], $id: string) => Type.Union(members, { $id });
+
+// ---- The effect lifecycle (SD-032; X1 §5, R3 §4, K3 §3.4) ----
+
+export const EffectClassSchema = union(literals(EFFECT_CLASSES).anyOf, "heniochos/effect-class@1");
+export const IdempotencyModeSchema = union(literals(IDEMPOTENCY_MODES).anyOf, "heniochos/idempotency-mode@1");
+export const EffectStateSchema = union(literals(EFFECT_STATES).anyOf, "heniochos/effect-state@1");
+
+/**
+ * K3's `EffectSpec` with R3's additions: a probe, compensation from a pre-image, the result, the key
+ * or a snapshot, and `absenceSafe` (compensating a never-applied effect is a no-op; never an absence
+ * proof). The per-call classifier is a function on the tool definition, not a recorded shape.
+ */
+export const EffectSpecSchema = object(
+  {
+    class: literals(EFFECT_CLASSES),
+    idempotency: literals(IDEMPOTENCY_MODES),
+    boundary: literals(["none", "workspace", "host", "external"] as const),
+    compensation: Type.Optional(object({ tool: id("tool"), from: literals(["preimage", "result", "key", "snapshot"] as const), absenceSafe: Type.Boolean() })),
+    probe: Type.Optional(object({ tool: id("tool"), by: literals(["key", "handle", "args"] as const), consistency: literals(["read-your-writes", "eventual"] as const) })),
+  },
+  "heniochos/effect-spec@1",
+);
+
+const effectRef = ($id?: string) => object({ run: runRef(), ordinal: ordinal() }, $id);
+export const EffectRefSchema = effectRef("heniochos/effect-ref@1");
+const attemptRef = ($id?: string) => object({ effect: effectRef(), attempt: ordinal() }, $id);
+export const AttemptRefSchema = attemptRef("heniochos/attempt-ref@1");
+
+/**
+ * Observed stop of one holder generation. Proof is required; key holders whose keys were released
+ * need their release proof; a confirmed stop leaves no residual holder (missing descendants or key
+ * holders make it held), and may coexist with external effects that stay unknown.
+ */
+const stopEvidence = (o: { $id?: string; confirmed?: boolean } = {}) =>
+  Type.Object(
+    {
+      subject: object({ placement: id("placement"), holder: id("holder"), generation: safeUInt() }),
+      mechanism: literals(STOP_MECHANISMS),
+      observedAt: instant(),
+      proof: Type.Array(recordRef(), { minItems: 1 }),
+      coveredDescendants: Type.Array(id("holder")),
+      keyHolders: Type.Array(id("key-holder")),
+      keyReleaseProof: Type.Array(recordRef()),
+      residual: Type.Array(object({ holder: id("holder"), reason: reason() }), o.confirmed ? { maxItems: 0 } : {}),
+      // An already-dispatched effect stays unknown unless its own settle record proves it settled.
+      externalEffects: Type.Array(
+        Type.Union([object({ effect: effectRef(), state: Type.Literal("settled"), proof: Type.Array(recordRef(), { minItems: 1 }) }), object({ effect: effectRef(), state: Type.Literal("unknown"), proof: Type.Array(recordRef()) })]),
+      ),
+    },
+    {
+      additionalProperties: false,
+      // No key holder was released, or the release has its proof: a failure names `keyReleaseProof`.
+      anyOf: [{ properties: { keyHolders: { maxItems: 0 } } }, { properties: { keyReleaseProof: { minItems: 1 } } }],
+      ...(o.$id ? { $id: o.$id } : {}),
+    },
+  );
+export const StopEvidenceSchema = stopEvidence({ $id: "heniochos/stop-evidence@1" });
+export const StopResultSchema = union(
+  [
+    object({ kind: Type.Literal("confirmed"), evidence: stopEvidence({ confirmed: true }) }),
+    object({ kind: Type.Literal("held"), evidence: stopEvidence(), reasons: Type.Array(reason(), { minItems: 1 }) }),
+    object({ kind: Type.Literal("unsupported"), reason: reason() }),
+  ],
+  "heniochos/stop-result@1",
+);
+
+/** Effect performance: the settle record of a dispatched attempt, or of an effect never dispatched (no attempt). */
+export const EffectSettlementSchema = union(
+  [
+    object({ effect: effectRef(), attempt: attemptRef(), state: literals(["settled", "settled_unknown"] as const), settled: recordRef() }),
+    object({ effect: effectRef(), state: literals(["settled_denied", "abandoned"] as const), settled: recordRef() }),
+  ],
+  "heniochos/effect-settlement@1",
+);
+
+/** The holder generation a compute fence stops, and what it stops it on, before an attempt deadline. */
+export const HolderGenerationSchema = object({ holder: id("holder"), generation: safeUInt() }, "heniochos/holder-generation@1");
+export const FenceTargetSchema = object({ run: runRef(), placements: Type.Array(id("placement"), { minItems: 1 }), deadline: instant() }, "heniochos/fence-target@1");
+
+// ---- Operations and receipts (X1 §3; REQ-ARCH-202) ----
+
+const operationRef = ($id?: string) => object({ scope: scope(), principal: id("principal"), id: id("operation") }, $id);
+export const OperationRefSchema = operationRef("heniochos/operation-ref@1");
+const requestBinding = ($id?: string) =>
+  object({ method: text(), schema: schemaRef(), target: streamRef(), requestDigest: requestCommitment(), previewDigest: Type.Optional(digest()), expectedHead: Type.Optional(head()) }, $id);
+export const RequestBindingSchema = requestBinding("heniochos/request-binding@1");
+/** Request acceptance (X1's `AcceptedReceipt`): durable before acknowledgement; says nothing of performance or stop. */
+const operationReceipt = ($id?: string) =>
+  object({ operation: operationRef(), binding: requestBinding(), accepted: recordRef(), targets: Type.Array(recordRef()), result: Type.Unknown(), replayed: Type.Boolean() }, $id);
+export const OperationReceiptSchema = operationReceipt("heniochos/operation-receipt@1");
+
+const accepted = () => object({ kind: Type.Literal("accepted"), receipt: operationReceipt() });
+const refused = () => object({ kind: Type.Literal("refused"), operation: operationRef(), requestDigest: requestCommitment(), reason: reason(), definitive: Type.Literal(true), fence: recordRef() });
+const uncertain = () => object({ kind: Type.Literal("unknown"), operation: operationRef(), requestDigest: requestCommitment(), reason: reason() });
+export const ControlOutcomeSchema = union([accepted(), refused(), uncertain()], "heniochos/control-outcome@1");
+/** A lookup: the recorded outcome, or hidden by current authorization, or absent (never definitive), or past its receipt horizon. */
+export const OperationLookupSchema = union(
+  [
+    accepted(),
+    refused(),
+    uncertain(),
+    object({ kind: Type.Literal("not-visible") }),
+    object({ kind: Type.Literal("not-found"), definitive: Type.Literal(false) }),
+    object({ kind: Type.Literal("receipt-expired"), operation: operationRef(), tombstone: recordRef(), mayHaveExecuted: Type.Literal(true) }),
+  ],
+  "heniochos/operation-lookup@1",
+);
+
+// ---- Stores and append (SD-031; X1 §13.1, X3 §5.1, R2 §3.3, R3 §5.8) ----
+
+const journalLimits = ($id?: string) => object({ maxEventsPerGroup: safeUInt(), maxMetadataBytesPerGroup: safeUInt(), maxEncryptedContentBytesPerGroup: safeUInt(), maxRecordBytes: safeUInt() }, $id);
+export const JournalLimitsSchema = journalLimits("heniochos/journal-limits@1");
+const capabilities = ($id?: string) =>
+  object(
+    {
+      atomicFencedAppend: Type.Literal(true),
+      multiStreamAtomicCommit: Type.Boolean(),
+      conditionalControlAppend: Type.Boolean(),
+      durableOperationDedupe: Type.Boolean(),
+      uniqueEffectSlot: Type.Boolean(),
+      atomicCursorPosting: Type.Boolean(),
+      durability: object({ mode: literals(["sqlite-wal-full", "sqlite-wal-full-fullfsync", "pg-synchronous-commit"] as const), evidence: immutableRef() }),
+      limits: journalLimits(),
+      migration: object({ mode: literals(["maintenance-fence-drain", "expand-only"] as const), minWriter: schemaRef(), minReader: schemaRef() }),
+      content: Type.Union([object({ inline: Type.Literal(true) }), object({ inline: Type.Literal(false), objectThresholdBytes: safeUInt(), uploadBeforeCommit: Type.Literal(true) })]),
+    },
+    $id,
+  );
+export const StoreCapabilitiesSchema = capabilities("heniochos/store-capabilities@1");
+export const StoreDescriptorSchema = object(
+  {
+    store: id("store"),
+    epoch: safeUInt(),
+    createdAt: instant(),
+    restoredFrom: Type.Optional(object({ store: id("store"), epoch: safeUInt(), head: head() })),
+    recoveryHold: Type.Boolean(),
+    profile: immutableRef(),
+    capabilities: capabilities(),
+  },
+  "heniochos/store-descriptor@1",
+);
+const capabilityNames = () => Type.Array(literals(STORE_CAPABILITY_NAMES), { minItems: 1, uniqueItems: true });
+export const FeatureRequirementSchema = object({ feature: text(), needs: capabilityNames(), closure: Type.Optional(immutableRef()) }, "heniochos/feature-requirement@1");
+/** A store lacking a required capability refuses the feature, naming what is missing, never weakening it. */
+export const StoreAdmissionSchema = union(
+  [object({ kind: Type.Literal("admitted"), profile: immutableRef() }), object({ kind: Type.Literal("refused"), code: Type.Literal("store_capability_missing"), reason: Type.String(), missing: capabilityNames() })],
+  "heniochos/store-admission@1",
+);
+
+/** A producer's draft: the store assigns stream, position, chain, commit and time at append; an omitted attribute is stored as `unknown`. */
+const attrs = ReservedAttributesSchema.properties;
+export const EventDraftSchema = object(
+  {
+    schema: schemaRef(),
+    kind: Type.String({ pattern: identifierPatterns.eventKind }),
+    causes: Type.Optional(Type.Array(recordRef())),
+    attrs: Type.Optional(object({ resource: Type.Optional(attrs.resource), provenance: Type.Optional(attrs.provenance), profile: Type.Optional(attrs.profile) })),
+    payload: Type.Unknown(),
+  },
+  "heniochos/event-draft@1",
+);
+/** One commit group's positions and the committed head after it (R2 §3.3). */
+export const AppendReceiptSchema = object(
+  { commit: id("commit"), first: eventSeq(), last: eventSeq(), head: object({ kind: Type.Literal("committed"), seq: eventSeq(), hash: digest() }) },
+  "heniochos/append-receipt@1",
+);
+/** A run lease's standing: held, held but expiring within the asked margin, or lost (R3 §5.4, §5.8). */
+export const LeaseStatusSchema = union(
+  [
+    object({ kind: Type.Literal("held"), expiresAt: instant() }),
+    object({ kind: Type.Literal("expiring"), expiresAt: instant() }),
+    object({ kind: Type.Literal("lost"), why: literals(["superseded", "unavailable"] as const) }),
+  ],
+  "heniochos/lease-status@1",
+);
+
+// ---- Finite closure (SD-031; X1 §13.1, X3 §5.2; REQ-ARCH-905) ----
+
+const counts = <const K extends readonly string[]>(keys: K) => Object.fromEntries(keys.map((k) => [k, safeUInt()])) as { [P in K[number]]: ReturnType<typeof safeUInt> };
+/**
+ * A closure profile, computed for one serializer and store. A transition's serialized maximum is
+ * `unknown` until a generated schema states it (OBS-T3-002); it is never filled in by hand.
+ */
+export const ClosureProfileSchema = object(
+  {
+    identity: immutableRef(),
+    serializer: immutableRef(),
+    limits: journalLimits(),
+    ...counts(["maxAttempts", "maxFrontierSlots", "maxOpenEffects", "maxOpenChildren", "maxPendingApprovals", "maxPendingInputs", "maxResidualEntriesPerPage", "maxResidualPages"] as const),
+    terminalClasses: Type.Array(literals(RUN_OUTCOMES), { minItems: 1, uniqueItems: true }),
+    transitions: Type.Array(object({ schema: schemaRef(), multiplicity: safeUInt(), maxEncodedBytes: Type.Union([safeUInt(), Type.Literal("unknown")]) })),
+    protected: object(counts(["events", "metadataBytes", "contentBytes"] as const)),
+  },
+  "heniochos/closure-profile@1",
+);
+export const ClosureDemandSchema = object(
+  {
+    feature: text(),
+    frontier: object(counts(["openEffects", "openChildren", "pendingApprovals", "pendingInputs", "frontierSlots"] as const)),
+    transitions: Type.Array(object({ schema: schemaRef(), multiplicity: safeUInt() })),
+  },
+  "heniochos/closure-demand@1",
+);
+export const ClosureAdmissionSchema = union(
+  [
+    object({ kind: Type.Literal("fits"), protectedEvents: safeUInt(), protectedBytes: safeUInt() }),
+    object({ kind: Type.Literal("refused"), code: literals(CLOSURE_REFUSAL_CODES), reason: Type.String(), path: Type.Optional(Type.Array(Type.Union([Type.String(), Type.Integer({ minimum: 0 })]))) }),
+  ],
+  "heniochos/closure-admission@1",
+);
+
+export const runSources = {
+  EffectClass: EffectClassSchema,
+  IdempotencyMode: IdempotencyModeSchema,
+  EffectState: EffectStateSchema,
+  EffectSpec: EffectSpecSchema,
+  EffectRef: EffectRefSchema,
+  AttemptRef: AttemptRefSchema,
+  StopEvidence: StopEvidenceSchema,
+  StopResult: StopResultSchema,
+  EffectSettlement: EffectSettlementSchema,
+  HolderGeneration: HolderGenerationSchema,
+  FenceTarget: FenceTargetSchema,
+  OperationRef: OperationRefSchema,
+  RequestBinding: RequestBindingSchema,
+  OperationReceipt: OperationReceiptSchema,
+  ControlOutcome: ControlOutcomeSchema,
+  OperationLookup: OperationLookupSchema,
+  JournalLimits: JournalLimitsSchema,
+  StoreCapabilities: StoreCapabilitiesSchema,
+  StoreDescriptor: StoreDescriptorSchema,
+  FeatureRequirement: FeatureRequirementSchema,
+  StoreAdmission: StoreAdmissionSchema,
+  EventDraft: EventDraftSchema,
+  AppendReceipt: AppendReceiptSchema,
+  LeaseStatus: LeaseStatusSchema,
+  ClosureProfile: ClosureProfileSchema,
+  ClosureDemand: ClosureDemandSchema,
+  ClosureAdmission: ClosureAdmissionSchema,
+} as const;

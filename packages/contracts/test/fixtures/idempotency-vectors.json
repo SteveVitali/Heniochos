@@ -1,0 +1,10 @@
+{
+  "$comment": "Golden vectors of idempotencyKey(runId, effect) = sha256(JCS({ runId, effect })) (R3 §4.4; REQ-DX-153). Each canonical text was written by hand and hashed outside Node: printf '%s' '<canonical>' | shasum -a 256.",
+  "vectors": [
+    { "runId": "0190f5a2-7c3e-7d4a-9b1e-2f3a4b5c6d7e", "effect": 1, "canonical": "{\"effect\":1,\"runId\":\"0190f5a2-7c3e-7d4a-9b1e-2f3a4b5c6d7e\"}", "key": "sha256:f8d9740b38cd3a5ff6ee30afdb77067c29621687a119c786c26bd9152b21acdf" },
+    { "runId": "0190f5a2-7c3e-7d4a-9b1e-2f3a4b5c6d7e", "effect": 2, "canonical": "{\"effect\":2,\"runId\":\"0190f5a2-7c3e-7d4a-9b1e-2f3a4b5c6d7e\"}", "key": "sha256:f82612d14a40f40a03f24d4a1c1a83336ede38a7473977bc1e5f1c1136432df7" },
+    { "runId": "0190f5a2-7c3e-7d4a-9b1e-2f3a4b5c6d7f", "effect": 1, "canonical": "{\"effect\":1,\"runId\":\"0190f5a2-7c3e-7d4a-9b1e-2f3a4b5c6d7f\"}", "key": "sha256:7c7317987d9dc823e5a74cb200a14b5994ebf6e2339aa8c94abefe8cbcc44fa5" },
+    { "runId": "run-1", "effect": 9007199254740991, "canonical": "{\"effect\":9007199254740991,\"runId\":\"run-1\"}", "key": "sha256:199f4f619f72f930e0753a21c8efd60d2b078e1d6082bba8dca51cf816340bfe" },
+    { "runId": "r", "effect": 42, "canonical": "{\"effect\":42,\"runId\":\"r\"}", "key": "sha256:80ba64418666fd42df0250cdeccc60af262c03990e05894762048a40731773bd" }
+  ]
+}

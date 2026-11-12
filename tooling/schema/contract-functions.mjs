@@ -4,7 +4,9 @@
 //   is trapped, `check` validates a crafted untrusted schema without reaching one, refuses an input
 //   over its bounds and an executable extension, and never calls a registered format callback;
 // - `dx-158.canonical-vectors` (REQ-DX-158): `canonicalize`, `digest` and `keyedDigest` reproduce
-//   the committed golden vectors, and refuse integers past 2^53 − 1 and non-finite numbers.
+//   the committed golden vectors, and refuse integers past 2^53 − 1 and non-finite numbers;
+// - `dx-153.idempotency-vectors` (REQ-DX-153): the `run` subpath's `idempotencyKey` reproduces its
+//   committed golden vectors (computed outside Node) and refuses an effect ordinal below 1.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -12,6 +14,7 @@ import { finding, rel, run } from "../lib/common.mjs";
 
 const CONTRACTS = (root) => join(root, "packages", "contracts");
 const VECTORS = "packages/contracts/test/fixtures/canonical-vectors.json";
+const KEY_VECTORS = "packages/contracts/test/fixtures/idempotency-vectors.json";
 const TRAP = "packages/contracts/test/fixtures/deny-codegen.mjs";
 
 const PROBE = `
@@ -60,6 +63,19 @@ export const canonicalVectorsCheck = {
       const results = [C.canonicalize({ a: [bad] }), C.digest({ a: [bad] }), C.keyedDigest(key, { a: [bad] })];
       if (results.some((x) => x.ok || x.error.code !== code)) out.push(finding("REQ-DX-158", "canonical-refusal-missing", rel(root, join(CONTRACTS(root), "src", "canonical.ts"))));
     }
+    return { findings: out };
+  },
+};
+
+export const idempotencyVectorsCheck = {
+  async run({ root }) {
+    const entry = join(CONTRACTS(root), "dist", "run", "index.js");
+    if (!existsSync(entry)) throw new Error("contracts is not built");
+    const { idempotencyKey } = await import(pathToFileURL(entry).href);
+    const { vectors } = JSON.parse(readFileSync(join(root, KEY_VECTORS), "utf8"));
+    const out = [];
+    if (!vectors.length || vectors.some((v) => JSON.stringify(idempotencyKey(v.runId, v.effect)) !== JSON.stringify({ ok: true, value: v.key }))) out.push(finding("REQ-DX-153", "idempotency-vector-mismatch", KEY_VECTORS));
+    if (idempotencyKey("run-1", 0).ok) out.push(finding("REQ-DX-153", "idempotency-refusal-missing", rel(root, join(CONTRACTS(root), "src", "run", "rules.ts"))));
     return { findings: out };
   },
 };

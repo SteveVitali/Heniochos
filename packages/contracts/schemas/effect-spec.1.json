@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/effect-spec@1",
+  "type": "object",
+  "required": [
+    "class",
+    "idempotency",
+    "boundary"
+  ],
+  "properties": {
+    "class": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "pure"
+        },
+        {
+          "type": "string",
+          "const": "observe"
+        },
+        {
+          "type": "string",
+          "const": "idempotent"
+        },
+        {
+          "type": "string",
+          "const": "compensable"
+        },
+        {
+          "type": "string",
+          "const": "irreversible"
+        }
+      ]
+    },
+    "idempotency": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "natural"
+        },
+        {
+          "type": "string",
+          "const": "key"
+        },
+        {
+          "type": "string",
+          "const": "precondition"
+        },
+        {
+          "type": "string",
+          "const": "none"
+        }
+      ]
+    },
+    "boundary": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "type": "string",
+          "const": "workspace"
+        },
+        {
+          "type": "string",
+          "const": "host"
+        },
+        {
+          "type": "string",
+          "const": "external"
+        }
+      ]
+    },
+    "compensation": {
+      "type": "object",
+      "required": [
+        "tool",
+        "from",
+        "absenceSafe"
+      ],
+      "properties": {
+        "tool": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "from": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "preimage"
+            },
+            {
+              "type": "string",
+              "const": "result"
+            },
+            {
+              "type": "string",
+              "const": "key"
+            },
+            {
+              "type": "string",
+              "const": "snapshot"
+            }
+          ]
+        },
+        "absenceSafe": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "probe": {
+      "type": "object",
+      "required": [
+        "tool",
+        "by",
+        "consistency"
+      ],
+      "properties": {
+        "tool": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "by": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "key"
+            },
+            {
+              "type": "string",
+              "const": "handle"
+            },
+            {
+              "type": "string",
+              "const": "args"
+            }
+          ]
+        },
+        "consistency": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "read-your-writes"
+            },
+            {
+              "type": "string",
+              "const": "eventual"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

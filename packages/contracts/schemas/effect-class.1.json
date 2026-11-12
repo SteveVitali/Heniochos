@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/effect-class@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "pure"
+    },
+    {
+      "type": "string",
+      "const": "observe"
+    },
+    {
+      "type": "string",
+      "const": "idempotent"
+    },
+    {
+      "type": "string",
+      "const": "compensable"
+    },
+    {
+      "type": "string",
+      "const": "irreversible"
+    }
+  ]
+}
