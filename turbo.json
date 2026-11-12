@@ -32,6 +32,7 @@
         "packages/*/api/**",
         "packages/*/test/fixtures/**",
         "packages/*/test/release-gates/**",
+        "examples/**",
         "docs/2_canonical_spec_artifacts/package-graph.csv",
         "docs/2_canonical_spec_artifacts/reserved-values-amendment-1.csv",
         "docs/2_canonical_spec_artifacts/o4r1-lint-baseline.csv",

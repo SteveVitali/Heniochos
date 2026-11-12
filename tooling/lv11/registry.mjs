@@ -47,4 +47,8 @@ export default [
   { id: "arch-913.contracts-s0", requirements: ["REQ-ARCH-913"], module: "../kits/contracts-s0.mjs", export: "contractsS0Check" },
   { id: "arch-913.testkit-direction", requirements: ["REQ-ARCH-913"], module: "../kits/contracts-s0.mjs", export: "testkitDirectionCheck" },
   { id: "arch-913.language-admission", requirements: ["REQ-ARCH-913"], module: "../language/admission.mjs", export: "languageAdmissionCheck" },
+  // T8: the AdoptionGraph gate, U1's R0–R8 and the package, module and install rules against
+  // package-graph.csv (ADR-047, ADR-048), and rule R9 over the example index (ADR-049).
+  { id: "plat-410.adoption-graph", requirements: ["REQ-PLAT-410", "REQ-ARCH-112", "REQ-ARCH-916", "REQ-DX-100", "REQ-DX-101", "REQ-DX-102", "REQ-DX-103", "REQ-DX-104", "REQ-DX-105", "REQ-DX-106", "REQ-DX-109", "REQ-DX-120", "REQ-DX-121", "REQ-DX-162", "REQ-SCOPE-302"], decisions: ["SD-045", "SD-080"], module: "../graph/gate.mjs", export: "adoptionGraphCheck" },
+  { id: "dx-150.example-index", requirements: ["REQ-DX-150"], decisions: ["SD-045"], module: "../graph/examples.mjs", export: "exampleIndexCheck" },
 ];

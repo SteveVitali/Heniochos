@@ -5,9 +5,12 @@ import { pathToFileURL } from "node:url";
 import { REPO_ROOT, finding, lineOf, run } from "../lib/common.mjs";
 
 export const MATRIX_FILE = "tooling/matrix/node-lines.json";
-/** REQ-PLAT-100: the LTS lines that are not end-of-life; v26 is the reference from 2026-10-28, v24 the floor until 2028-04-30. */
+/**
+ * REQ-PLAT-100: the LTS lines that are not end-of-life; v26 is the reference from 2026-10-28, v24 the floor until 2028-04-30.
+ * `minimum` is the floor's oldest supported release, which every package's `engines.node` names (REQ-DX-120: `>=24.15.0`).
+ */
 export const POLICY = [
-  { major: 24, role: "floor", until: "2028-04-30T23:59:59Z" },
+  { major: 24, role: "floor", until: "2028-04-30T23:59:59Z", minimum: "24.15.0" },
   { major: 26, role: "reference", until: null },
 ];
 
