@@ -1,0 +1,7 @@
+{
+  "$comment": "The Node-line test matrix (REQ-PLAT-100; SD-004, ADR-004). Every part's tests run on each line, each on its verified toolchain archive (tooling/toolchain/manifest.json).",
+  "lines": [
+    { "major": 24, "role": "floor", "binary": { "toolchain": "node-v24" } },
+    { "major": 26, "role": "reference", "binary": { "toolchain": "node-v26" } }
+  ]
+}

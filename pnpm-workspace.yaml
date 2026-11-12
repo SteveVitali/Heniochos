@@ -1,0 +1,22 @@
+# Workspace package-manager configuration (T1; ADR-001, ADR-010, ADR-011).
+# Product parts live at packages/<part>; the part template is a tooling member.
+# spikes/ is never a member (REQ-SCOPE-106, REQ-PLAT-232).
+packages:
+  - packages/*
+  - tooling/package-template
+
+# Release-age floor, 7 days, for the whole tree (REQ-PLAT-105). The exclude list is the
+# only exception route: exact name@version entries with a review record in
+# tooling/release-age/exceptions.json (Q-47). The LV-11 floor check fails if either is weakened.
+minimumReleaseAge: 10080
+minimumReleaseAgeExclude: []
+
+# Lifecycle scripts are disabled for every package, the workspace's own included (SD-174).
+ignoreScripts: true
+
+# Stores and caches stay inside the checkout.
+storeDir: .pnpm-store
+cacheDir: .pnpm-cache
+stateDir: .pnpm-state
+savePrefix: ''
+updateNotifier: false

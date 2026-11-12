@@ -13,3 +13,15 @@ spikes/**/node_modules/
 spikes/**/.venv/
 spikes/**/out/
 .DS_Store
+
+# build workspace outputs, stores and caches (T1; all stay inside the checkout)
+node_modules/
+dist/
+/out/
+*.tsbuildinfo
+.turbo/
+.toolchain/
+.pnpm-store/
+.pnpm-cache/
+.pnpm-state/
+.npm-cache/
