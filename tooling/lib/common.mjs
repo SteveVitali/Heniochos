@@ -73,22 +73,26 @@ export function walk(dir, skip = new Set(["node_modules", "dist", ".git", ".turb
   return out;
 }
 
-/** RFC 4180 CSV to an array of row objects keyed by the header. */
-export function parseCsv(text) {
-  const rows = [[]];
-  let field = "", quoted = false;
+/** RFC 4180 CSV to [{ line, row }]: each record keyed by the header, with the 1-based line it starts on. */
+export function parseCsvRecords(text) {
+  const rows = [{ line: 1, fields: [] }];
+  let field = "", quoted = false, line = 1;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
+    if (c === "\n") line++;
     if (quoted) {
       if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
       else if (c === '"') quoted = false;
       else field += c;
     } else if (c === '"') quoted = true;
-    else if (c === ",") { rows.at(-1).push(field); field = ""; }
-    else if (c === "\n") { rows.at(-1).push(field.replace(/\r$/, "")); field = ""; rows.push([]); }
+    else if (c === ",") { rows.at(-1).fields.push(field); field = ""; }
+    else if (c === "\n") { rows.at(-1).fields.push(field.replace(/\r$/, "")); field = ""; rows.push({ line, fields: [] }); }
     else field += c;
   }
-  if (field !== "" || rows.at(-1).length) rows.at(-1).push(field);
-  const [header, ...body] = rows.filter((r) => r.length > 1 || r[0]);
-  return body.map((r) => Object.fromEntries(header.map((h, i) => [h, r[i] ?? ""])));
+  if (field !== "" || rows.at(-1).fields.length) rows.at(-1).fields.push(field);
+  const [header, ...body] = rows.filter((r) => r.fields.length > 1 || r.fields[0]);
+  return body.map((r) => ({ line: r.line, row: Object.fromEntries(header.fields.map((h, i) => [h, r.fields[i] ?? ""])) }));
 }
+
+/** RFC 4180 CSV to an array of row objects keyed by the header. */
+export const parseCsv = (text) => parseCsvRecords(text).map((r) => r.row);

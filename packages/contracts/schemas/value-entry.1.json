@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/value-entry@1",
+  "type": "object",
+  "required": [
+    "domain",
+    "value",
+    "role",
+    "qualifier",
+    "source",
+    "sources"
+  ],
+  "properties": {
+    "domain": {
+      "type": "string",
+      "minLength": 1
+    },
+    "value": {
+      "type": "string",
+      "minLength": 1
+    },
+    "role": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "reason"
+        },
+        {
+          "type": "string",
+          "const": "action"
+        },
+        {
+          "type": "string",
+          "const": "value"
+        }
+      ]
+    },
+    "qualifier": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[^\\s:]+:[1-9][0-9]*$"
+      },
+      "minItems": 1
+    }
+  },
+  "additionalProperties": false
+}

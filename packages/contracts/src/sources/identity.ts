@@ -16,9 +16,9 @@ export const ID_PATTERN = "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$";
 export const object = <P extends Record<string, TSchema>>(properties: P, $id?: string) => Type.Object(properties, { additionalProperties: false, ...($id ? { $id } : {}) });
 export const id = <K extends string>(_kind: K) => Type.Unsafe<string & { readonly identityKind: K }>(Type.String({ pattern: ID_PATTERN }));
 export const safeUInt = () => Type.Integer({ minimum: 0, maximum: MAX });
-const eventSeq = (o: { $id?: string } = {}) => Type.Unsafe<number & { readonly positiveEventSeq: true }>(Type.Integer({ minimum: 1, maximum: MAX, ...o }));
+export const eventSeq = (o: { $id?: string } = {}) => Type.Unsafe<number & { readonly positiveEventSeq: true }>(Type.Integer({ minimum: 1, maximum: MAX, ...o }));
 export const ordinal = (o: { $id?: string } = {}) => Type.Unsafe<number & { readonly positiveRunOrdinal: true }>(Type.Integer({ minimum: 1, maximum: MAX, ...o }));
-const digest = (o: { $id?: string } = {}) => Type.Unsafe<`sha256:${string}`>(Type.String({ pattern: "^sha256:[0-9a-f]{64}$", ...o }));
+export const digest = (o: { $id?: string } = {}) => Type.Unsafe<`sha256:${string}`>(Type.String({ pattern: "^sha256:[0-9a-f]{64}$", ...o }));
 export const contentDigest = (o: { $id?: string } = {}) => Type.Unsafe<`hmac-sha256:${string}`>(Type.String({ pattern: "^hmac-sha256:[0-9a-f]{64}$", ...o }));
 /** A closed sum of string members, spelled once each. */
 export const literals = <const T extends readonly string[]>(values: T) => Type.Union(values.map((v) => Type.Literal(v))) as unknown as TUnion<{ -readonly [K in keyof T]: TLiteral<T[K]> }>;
@@ -28,7 +28,9 @@ export const ContentDigestSchema = contentDigest({ $id: "heniochos/content-diges
 export const EventSeqSchema = eventSeq({ $id: "heniochos/event-seq@1" });
 export const OrdinalSchema = ordinal({ $id: "heniochos/ordinal@1" });
 /** Canonical UTC RFC 3339, with up to nanosecond precision. */
-export const InstantSchema = Type.String({ $id: "heniochos/instant@1", pattern: "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$" });
+const INSTANT_PATTERN = "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$";
+export const instant = (o: { $id?: string } = {}) => Type.String({ ...o, pattern: INSTANT_PATTERN });
+export const InstantSchema = instant({ $id: "heniochos/instant@1" });
 
 /** The public binding of one logical store (`identity.StoreScope`; formerly part of `StoreBinding`). */
 const storeScopeFields = { deployment: id("deployment"), tenant: id("tenant"), store: id("store"), storeEpoch: safeUInt() };
@@ -37,10 +39,10 @@ export const scope = () => object(storeScopeFields);
 
 export const runRef = ($id?: string) => object({ scope: scope(), run: id("run") }, $id);
 export const RunRefSchema = runRef("heniochos/run-ref@1");
-const schemaRef = ($id?: string) => object({ id: Type.String({ pattern: identifierPatterns.schemaId }), digest: digest() }, $id);
+export const schemaRef = ($id?: string) => object({ id: Type.String({ pattern: identifierPatterns.schemaId }), digest: digest() }, $id);
 export const SchemaRefSchema = schemaRef("heniochos/schema-ref@1");
 /** A structural or configuration artifact, by its registered schema and digest. */
-const immutableRef = ($id?: string) => object({ schema: schemaRef(), digest: digest() }, $id);
+export const immutableRef = ($id?: string) => object({ schema: schemaRef(), digest: digest() }, $id);
 export const ImmutableRefSchema = immutableRef("heniochos/immutable-ref@1");
 
 const CONTROL_DOMAINS = ["operations", "authority", "custody", "accounting", "scheduler", "coordination", "fleet", "distribution", "identity", "trace"] as const;
@@ -54,7 +56,7 @@ const recoveryRef = ($id?: string) => object({ scope: scope(), subject: runRef()
 export const RecoveryRefSchema = recoveryRef("heniochos/recovery-ref@1");
 
 /** Run, control and recovery streams are separate discriminants; correlation alone grants nothing. */
-const streamRef = ($id?: string) =>
+export const streamRef = ($id?: string) =>
   Type.Union([object({ kind: Type.Literal("run"), ref: runRef() }), object({ kind: Type.Literal("control"), ref: controlRef() }), object({ kind: Type.Literal("recovery"), ref: recoveryRef() })], $id ? { $id } : {});
 export const StreamRefSchema = streamRef("heniochos/stream-ref@1");
 export const recordRef = ($id?: string) => object({ stream: streamRef(), seq: eventSeq(), hash: digest() }, $id);
@@ -71,10 +73,9 @@ export const OriginEventSchema = originEvent("heniochos/origin-event@1");
 export const OriginBytesSchema = object({ origin: originEvent(), canonical: Type.String(), destination: scope() }, "heniochos/origin-bytes@1");
 
 /** A keyed, scoped content commitment: the erasure scope and epoch name the MAC key. */
-export const ContentRefSchema = object(
-  { origin: scope(), erasureScope: id("erasure-scope"), epoch: safeUInt(), digest: contentDigest(), digestDomain: Type.Literal("keyed-content@1"), byteLength: safeUInt() },
-  "heniochos/content-ref@1",
-);
+export const contentRef = ($id?: string) =>
+  object({ origin: scope(), erasureScope: id("erasure-scope"), epoch: safeUInt(), digest: contentDigest(), digestDomain: Type.Literal("keyed-content@1"), byteLength: safeUInt() }, $id);
+export const ContentRefSchema = contentRef("heniochos/content-ref@1");
 /** A request commitment, scoped to a store and keyed by that store's custody epoch. */
 export const RequestCommitmentSchema = object({ domain: Type.Literal("scoped-request@1"), scope: scope(), epoch: safeUInt(), digest: contentDigest() }, "heniochos/request-commitment@1");
 

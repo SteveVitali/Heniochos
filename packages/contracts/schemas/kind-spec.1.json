@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/kind-spec@1",
+  "type": "object",
+  "required": [
+    "kind",
+    "prefix",
+    "owner",
+    "category",
+    "durability",
+    "streams",
+    "status",
+    "versions",
+    "retention",
+    "contentSlots",
+    "maxBodyBytes",
+    "tier",
+    "intent",
+    "sources"
+  ],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "pattern": "^_?[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:_[a-z0-9]+)*)+$"
+    },
+    "prefix": {
+      "type": "string",
+      "minLength": 1
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "durable-event"
+        },
+        {
+          "type": "string",
+          "const": "ephemeral-delta"
+        },
+        {
+          "type": "string",
+          "const": "durability-discriminated"
+        },
+        {
+          "type": "string",
+          "const": "historical-projection"
+        }
+      ]
+    },
+    "durability": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "durable"
+        },
+        {
+          "type": "string",
+          "const": "ephemeral"
+        },
+        {
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "streams": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "run"
+              },
+              {
+                "type": "string",
+                "const": "control"
+              },
+              {
+                "type": "string",
+                "const": "recovery"
+              }
+            ]
+          }
+        },
+        {
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "status": {
+      "type": "string",
+      "minLength": 1
+    },
+    "versions": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "minItems": 1
+        },
+        {
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "retention": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "replay"
+        },
+        {
+          "type": "string",
+          "const": "audit"
+        },
+        {
+          "type": "string",
+          "const": "eval"
+        },
+        {
+          "type": "string",
+          "const": "debug"
+        },
+        {
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "contentSlots": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "maxBodyBytes": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "tier": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "C0"
+        },
+        {
+          "type": "string",
+          "const": "C1"
+        },
+        {
+          "type": "string",
+          "const": "C2"
+        },
+        {
+          "type": "string",
+          "const": "C3"
+        },
+        {
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "intent": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[^\\s:]+:[1-9][0-9]*$"
+      },
+      "minItems": 1
+    }
+  },
+  "additionalProperties": false
+}

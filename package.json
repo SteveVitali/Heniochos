@@ -19,7 +19,10 @@
     "sweep:secrets": "node tooling/sweeps/secrets.mjs",
     "sweep:overlap": "node tooling/sweeps/overlap.mjs",
     "schemas": "node tooling/bin/turbo.mjs run build && node tooling/schema/pipeline.mjs --write && node tooling/bin/turbo.mjs run build",
-    "schemas:check": "node tooling/schema/pipeline.mjs"
+    "schemas:check": "node tooling/schema/pipeline.mjs",
+    "registry": "node tooling/registry/generate.mjs --write",
+    "registry:check": "node tooling/registry/generate.mjs",
+    "lint:glossary": "node tooling/glossary/lint.mjs"
   },
   "devDependencies": {
     "@types/node": "24.19.2",
