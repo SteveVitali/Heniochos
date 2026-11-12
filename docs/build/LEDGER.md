@@ -16,8 +16,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextTicket:      T5
-lastCompleted:   T4
+nextTicket:      T6
+lastCompleted:   T5
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
 pauseRequested:  false
 returnPass:      HUMAN-H1             # comma-separated ticket ids only
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/Heniochos-heniochos-spec1
 buildBranchBase: stevenvitali/heniochos-spec1
 pinnedBaseSha:   1ee692c49ccce03f8f766096aee49ff2664f5f79
-chainTip:        stevenvitali/heniochos-spec1-t4
+chainTip:        stevenvitali/heniochos-spec1-t5
 benchmarkSet:    NONE (no ticket carries a repeat-scored metric)
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/xhigh
-updatedAt:       2026-11-12T14:26:40Z
+updatedAt:       2026-11-12T15:21:02Z
 ```
 
 ## OPEN FINDINGS
@@ -79,3 +79,4 @@ updatedAt:       2026-11-12T14:26:40Z
 - 2026-11-12 — T3 done — branch stevenvitali/heniochos-spec1-t3 · PR local (rolls into #1) · base bfe9fe2 · contracts schema pipeline (one TypeBox source per shape, committed 2020-12 files and compiler-derived public types, T2's four included; drift gate; closed-sum spelling lint), the bounded non-generating check over the one engine, canonicalize/digest/keyedDigest (RFC 8785 over I-JSON, unsafe integers and non-finite numbers refused), the X1 identity, ref and entity types at C0 with run class and the REQ-ARCH-218 namespaced pairs, the credential-pattern set with keyed-fingerprint matching and the fake-credential convention, the contracts subpath list and boundary check; six LV-11 checks; ADR-022 to ADR-028 · **Verify:** contracts 191/191, tooling 101/101 and template 2/2 on v24.22.2 and v26.13.0; pnpm lv11 14/14; pack harness --online 4/4; golden vectors computed outside Node reproduced; 13/13 targeted mutants killed; both sweeps clean · **Deferrals:** opened D-T3-1, D-T3-2, D-T3-3; closed none · **Deviations:** none from the contract (RFC 8785's 1E30 sample member dropped as REQ-DX-158 refuses it, ADR-025; format is an annotation in check, ADR-024) · chainTip → stevenvitali/heniochos-spec1-t3 · next → T4 · ci: none-declared (locally-green) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/xhigh
 - 2026-11-12 — T4 done — branch stevenvitali/heniochos-spec1-t4 · PR local (rolls into #1) · base c3f112f · the build's own confidentiality and secrets checks: the SD-007 term-list loading contract (CONF_TERMS, a required CONF_TERMS_FLOOR, in memory only, failing closed); one REQ-SCOPE-103 sweep (pre-commit and pre-push; contents, paths, tracked archive members, commit messages, merge commits incl. host-written, refs, tag messages, staged diff, stdin, npm pack output; locations only; the lockfile hash rule carried forward); the REQ-ARCH-1504 digest check with the SD-008 exemptions; the REQ-SCOPE-104 overlap scan (in-memory index, no network); the never-hosted check; the REQ-SCOPE-107 secret scan on T3's pattern set with the provided yes/no rule (SD-009); five LV-11 checks; ADR-029 to ADR-033 · **Verify:** tooling 148/148, contracts 191/191, template 2/2 on v24.22.2 and v26.13.0; pnpm lv11 19/19 with dummy inputs (16/19 without, the three input-reading checks failing closed by design); 28/28 targeted mutants killed; the new sweep as the sweep process on the primary checkout's list clean (50 terms), agreeing with the interim sweep; both interim sweeps clean · **Deferrals:** opened D-T4-1, D-T4-2, D-T4-3; closed none · **Deviations:** none from the contract (no hold status in the LV-11 record: missing operator inputs are coded setup findings, ADR-032) · chainTip → stevenvitali/heniochos-spec1-t4 · next → T5 · ci: none-declared (locally-green) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/xhigh
 - 2026-11-12 — T4 correction — branch stevenvitali/heniochos-spec1-t4 · PR local (rolls into #1) · base 0a23b6f · the coordinator pushed a263b63 with the build's own checks run from the main checkout, where they cannot run (relative term path; contracts not built), and the push chain lost their exit status; the interim sweeps were clean · **Verify:** the build's own checks re-run in full mode on a263b63 from the build worktree: both exit 0 · **Deferrals:** none · **Deviations:** the boundary push now goes through one coordinator script that runs the checks in the worktree and stops on any non-zero exit · chainTip → stevenvitali/heniochos-spec1-t4 · next → T5 · harness: claude-code/claude-opus-5-5/xhigh
+- 2026-11-12 — T5 done — branch stevenvitali/heniochos-spec1-t5 · PR local (rolls into #1) · base fdddfa7 · contracts declares the ledger-event envelope (`heniochos/event-envelope@1`: resource, provenance and profile always present, absent recorded as unknown, never zero), `heniochos/outcome@1` (`OutcomeRecord`: scored, not-scorable, errored; `tallyOutcomes` counts not-scorable apart) and `heniochos/run-outcome@1` (REQ-ARCH-122's five, for T13's `run.terminal@1`); the generated registry and kind table (555 kinds incl. D.3's five, 36 refused spellings, 211 values incl. Amendment 1's 18 source-qualified, actions, methods, the D.2 feature; `KindSpec` with `unknown` for unstated fields) with exact-entry admission and typed refusals; the glossary as data with the model-facing mode vs authority profile distinction; the glossary lint over product docs and public identifiers against `o4r1-lint-baseline.csv`; LV-11 `arch-121.registry-drift` and `arch-109.glossary-lint`; ADR-034 to ADR-039 · **Verify:** contracts 209/209, tooling 159/159, template 2/2 on v24.22.2 and v26.13.0; pnpm lv11 20/21 with CONF_TERMS and floor 50 (the one red the expected scope-104 corpus-not-supplied); pack harness --online 4/4; 27/27 targeted mutants killed; both build sweeps clean before each commit · **Deferrals:** opened D-T5-1 to D-T5-5; closed none · **Deviations:** none from the contract (the D.2 feature and D.3 spellings trace to the spec's lines; the glossary data sits in contracts; the envelope's evidence member waits for T10/T11) · chainTip → stevenvitali/heniochos-spec1-t5 · next → T6 · ci: none-declared (locally-green) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/xhigh
