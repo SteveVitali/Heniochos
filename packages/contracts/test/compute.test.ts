@@ -71,7 +71,8 @@ describe("the compute records and seams (AC5)", () => {
   it("no compute module imports an implementation: only records, T2's conventions and T3's id brand", () => {
     for (const file of ["src/compute/index.ts", "src/compute/seams.ts", "src/sources/compute.ts"]) {
       const specifiers = [...readFileSync(`${PACKAGE_DIR}${file}`, "utf8").matchAll(/from "([^"]+)"/g)].map((m) => m[1] as string);
-      for (const s of specifiers) expect(["typebox", "./identity.js", "../generated/types.js", "../cancellation.js", "../streams.js", "../identity.js", "./seams.js"], `${file} ${s}`).toContain(s);
+      // T11's `./authority.js` is the record source of `ExecRequest.authorization` (D-T10-4): records, not an implementation.
+      for (const s of specifiers) expect(["typebox", "./identity.js", "./authority.js", "../generated/types.js", "../cancellation.js", "../streams.js", "../identity.js", "./seams.js"], `${file} ${s}`).toContain(s);
     }
   });
 

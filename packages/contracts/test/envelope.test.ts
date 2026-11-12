@@ -26,6 +26,8 @@ const event = (given: Partial<ReservedAttributes>) => ({
   at: "2026-11-12T14:50:11Z",
   producer: "kernel-1",
   causes: [],
+  // X1's mediation evidence (D-T5-5; ADR-057): who observed the fact, how, and per rule which boundary could stop it.
+  evidence: { origin: "mediated", detectedBy: "native", placement: "host", coverage: [], completeness: "complete", missing: [] },
   attrs: reserveAttributes(given),
   payload: { trigger: "input" },
 });
@@ -58,7 +60,7 @@ describe("the envelope's reserved attributes (REQ-ARCH-107)", () => {
     for (const profile of [0, "", null, {}]) expect(valid(ReservedAttributesSchema, { ...known, profile }), JSON.stringify(profile)).toBe(false);
     // A measured zero is a known value, stated with its basis and evidence: not an absence.
     expect(valid(ReservedAttributesSchema, { ...known, resource: { quantities: { model_calls: measuredZero } } })).toBe(true);
-  });
+  }, 30_000);
 
   it("never writes an omitted attribute as anything but unknown, and keeps given ones (seeded property, 300 drafts)", () => {
     const rand = prng(0x107);

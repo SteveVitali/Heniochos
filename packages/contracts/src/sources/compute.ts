@@ -7,6 +7,7 @@
  * Off the export map (ADR-023).
  */
 import { Type } from "typebox";
+import { authorization } from "./authority.js";
 import { digest, id, instant, literals, object, ordinal, runRef, safeUInt } from "./identity.js";
 
 const MAX = Number.MAX_SAFE_INTEGER;
@@ -72,7 +73,12 @@ export const SpawnGuardVerdictSchema = Type.Union(
   { $id: "heniochos/spawn-guard-verdict@1" },
 );
 
-/** One command's request data: its spawn environment, working directory, bounds and the holder generation it runs under. */
+/**
+ * One command's request data: its spawn environment, working directory, bounds, the holder generation
+ * it runs under, and the decision point's `Authorization` for it (U1 §5.7; D-T10-4; ADR-057). A handle
+ * built with a decision point refuses `unauthorized` when it is absent, unverified, used or bound to
+ * other arguments.
+ */
 export const ExecRequestSchema = object(
   {
     environment: spawnEnvironment(),
@@ -81,6 +87,7 @@ export const ExecRequestSchema = object(
     stop: literals(["hard", "cooperative"] as const),
     fence: object({ holder: id("holder"), generation: safeUInt() }),
     writeSet: literals(["watch", "diff", "none"] as const),
+    authorization: Type.Optional(authorization()),
   },
   "heniochos/exec-request@1",
 );

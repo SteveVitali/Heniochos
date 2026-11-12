@@ -1,0 +1,5083 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/approval-continuation/enforced-decision-body@1",
+  "$defs": {
+    "EffectRef": {
+      "type": "object",
+      "required": [
+        "run",
+        "ordinal"
+      ],
+      "properties": {
+        "run": {
+          "type": "object",
+          "required": [
+            "scope",
+            "run"
+          ],
+          "properties": {
+            "scope": {
+              "type": "object",
+              "required": [
+                "deployment",
+                "tenant",
+                "store",
+                "storeEpoch"
+              ],
+              "properties": {
+                "deployment": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "tenant": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "store": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "storeEpoch": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "additionalProperties": false
+            },
+            "run": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false,
+      "$id": "EffectRef"
+    },
+    "RecordRef": {
+      "type": "object",
+      "required": [
+        "stream",
+        "seq",
+        "hash"
+      ],
+      "properties": {
+        "stream": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "ref"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "run"
+                },
+                "ref": {
+                  "type": "object",
+                  "required": [
+                    "scope",
+                    "run"
+                  ],
+                  "properties": {
+                    "scope": {
+                      "type": "object",
+                      "required": [
+                        "deployment",
+                        "tenant",
+                        "store",
+                        "storeEpoch"
+                      ],
+                      "properties": {
+                        "deployment": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                        },
+                        "tenant": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                        },
+                        "store": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                        },
+                        "storeEpoch": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "run": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "ref"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "control"
+                },
+                "ref": {
+                  "type": "object",
+                  "required": [
+                    "scope",
+                    "partition",
+                    "domain",
+                    "stream"
+                  ],
+                  "properties": {
+                    "scope": {
+                      "type": "object",
+                      "required": [
+                        "deployment",
+                        "tenant",
+                        "store",
+                        "storeEpoch"
+                      ],
+                      "properties": {
+                        "deployment": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                        },
+                        "tenant": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                        },
+                        "store": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                        },
+                        "storeEpoch": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "partition": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                    },
+                    "domain": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "operations"
+                        },
+                        {
+                          "type": "string",
+                          "const": "authority"
+                        },
+                        {
+                          "type": "string",
+                          "const": "custody"
+                        },
+                        {
+                          "type": "string",
+                          "const": "accounting"
+                        },
+                        {
+                          "type": "string",
+                          "const": "scheduler"
+                        },
+                        {
+                          "type": "string",
+                          "const": "coordination"
+                        },
+                        {
+                          "type": "string",
+                          "const": "fleet"
+                        },
+                        {
+                          "type": "string",
+                          "const": "distribution"
+                        },
+                        {
+                          "type": "string",
+                          "const": "identity"
+                        },
+                        {
+                          "type": "string",
+                          "const": "trace"
+                        }
+                      ]
+                    },
+                    "stream": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "ref"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "recovery"
+                },
+                "ref": {
+                  "type": "object",
+                  "required": [
+                    "scope",
+                    "subject",
+                    "terminal",
+                    "stream"
+                  ],
+                  "properties": {
+                    "scope": {
+                      "type": "object",
+                      "required": [
+                        "deployment",
+                        "tenant",
+                        "store",
+                        "storeEpoch"
+                      ],
+                      "properties": {
+                        "deployment": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                        },
+                        "tenant": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                        },
+                        "store": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                        },
+                        "storeEpoch": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "subject": {
+                      "type": "object",
+                      "required": [
+                        "scope",
+                        "run"
+                      ],
+                      "properties": {
+                        "scope": {
+                          "type": "object",
+                          "required": [
+                            "deployment",
+                            "tenant",
+                            "store",
+                            "storeEpoch"
+                          ],
+                          "properties": {
+                            "deployment": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                            },
+                            "tenant": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                            },
+                            "store": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                            },
+                            "storeEpoch": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "run": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "terminal": {
+                      "type": "object",
+                      "required": [
+                        "run",
+                        "seq",
+                        "hash"
+                      ],
+                      "properties": {
+                        "run": {
+                          "type": "object",
+                          "required": [
+                            "scope",
+                            "run"
+                          ],
+                          "properties": {
+                            "scope": {
+                              "type": "object",
+                              "required": [
+                                "deployment",
+                                "tenant",
+                                "store",
+                                "storeEpoch"
+                              ],
+                              "properties": {
+                                "deployment": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                },
+                                "tenant": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                },
+                                "store": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                },
+                                "storeEpoch": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "run": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "seq": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "hash": {
+                          "type": "string",
+                          "pattern": "^sha256:[0-9a-f]{64}$"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "stream": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "RecordRef"
+    },
+    "ContentRef": {
+      "type": "object",
+      "required": [
+        "origin",
+        "erasureScope",
+        "epoch",
+        "digest",
+        "digestDomain",
+        "byteLength"
+      ],
+      "properties": {
+        "origin": {
+          "type": "object",
+          "required": [
+            "deployment",
+            "tenant",
+            "store",
+            "storeEpoch"
+          ],
+          "properties": {
+            "deployment": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "tenant": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "store": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "storeEpoch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false
+        },
+        "erasureScope": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+        },
+        "digestDomain": {
+          "type": "string",
+          "const": "keyed-content@1"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false,
+      "$id": "ContentRef"
+    },
+    "ImmutableRef": {
+      "type": "object",
+      "required": [
+        "schema",
+        "digest"
+      ],
+      "properties": {
+        "schema": {
+          "type": "object",
+          "required": [
+            "id",
+            "digest"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "ImmutableRef"
+    },
+    "RequestCommitment": {
+      "type": "object",
+      "required": [
+        "domain",
+        "scope",
+        "epoch",
+        "digest"
+      ],
+      "properties": {
+        "domain": {
+          "type": "string",
+          "const": "scoped-request@1"
+        },
+        "scope": {
+          "type": "object",
+          "required": [
+            "deployment",
+            "tenant",
+            "store",
+            "storeEpoch"
+          ],
+          "properties": {
+            "deployment": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "tenant": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "store": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "storeEpoch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "RequestCommitment"
+    },
+    "EffectBinding": {
+      "type": "object",
+      "required": [
+        "effect",
+        "intent",
+        "attempt",
+        "args",
+        "requirements",
+        "requirementsRef",
+        "effectClass",
+        "dispatchScope"
+      ],
+      "properties": {
+        "effect": {
+          "$ref": "EffectRef"
+        },
+        "intent": {
+          "type": "object",
+          "required": [
+            "kind",
+            "record"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "effects.effect.intended"
+            },
+            "record": {
+              "$ref": "RecordRef"
+            }
+          },
+          "additionalProperties": false
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "args": {
+          "type": "string",
+          "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+        },
+        "requirements": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "requirementsRef": {
+          "$ref": "ContentRef"
+        },
+        "effectClass": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "pure"
+            },
+            {
+              "type": "string",
+              "const": "observe"
+            },
+            {
+              "type": "string",
+              "const": "idempotent"
+            },
+            {
+              "type": "string",
+              "const": "compensable"
+            },
+            {
+              "type": "string",
+              "const": "irreversible"
+            }
+          ]
+        },
+        "dispatchScope": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "round"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "initial"
+                },
+                "round": {
+                  "type": "number",
+                  "const": 0
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "round",
+                "previousMarker",
+                "inputRequired",
+                "inputReceipt",
+                "continuationRequest"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "continuation"
+                },
+                "round": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "previousMarker": {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "record"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "effects.effect.dispatched"
+                    },
+                    "record": {
+                      "$ref": "RecordRef"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "inputRequired": {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "record"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "effects.effect.input_required"
+                    },
+                    "record": {
+                      "$ref": "RecordRef"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "inputReceipt": {
+                  "$ref": "ImmutableRef"
+                },
+                "continuationRequest": {
+                  "$ref": "RequestCommitment"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "$id": "EffectBinding"
+    },
+    "StoreScope": {
+      "type": "object",
+      "required": [
+        "deployment",
+        "tenant",
+        "store",
+        "storeEpoch"
+      ],
+      "properties": {
+        "deployment": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "tenant": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "store": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "storeEpoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false,
+      "$id": "StoreScope"
+    },
+    "GenerationTuple": {
+      "type": "object",
+      "required": [
+        "storeEpoch",
+        "session",
+        "principalPolicy",
+        "grants",
+        "writer",
+        "scopeFreeze",
+        "placement"
+      ],
+      "properties": {
+        "storeEpoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "session": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "principalPolicy": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "grants": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "writer": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "scopeFreeze": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "placement": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false,
+      "$id": "GenerationTuple"
+    },
+    "Reason": {
+      "type": "object",
+      "required": [
+        "code",
+        "schema"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "schema": {
+          "type": "object",
+          "required": [
+            "id",
+            "digest"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "detailsRef": {
+          "type": "object",
+          "required": [
+            "origin",
+            "erasureScope",
+            "epoch",
+            "digest",
+            "digestDomain",
+            "byteLength"
+          ],
+          "properties": {
+            "origin": {
+              "type": "object",
+              "required": [
+                "deployment",
+                "tenant",
+                "store",
+                "storeEpoch"
+              ],
+              "properties": {
+                "deployment": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "tenant": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "store": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "storeEpoch": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "additionalProperties": false
+            },
+            "erasureScope": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "epoch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+            },
+            "digestDomain": {
+              "type": "string",
+              "const": "keyed-content@1"
+            },
+            "byteLength": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "$id": "Reason"
+    },
+    "CurrentDispatchAuthorization": {
+      "type": "object",
+      "required": [
+        "purpose",
+        "id",
+        "target",
+        "generations",
+        "grantSet",
+        "extensions",
+        "expiresAt"
+      ],
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "const": "dispatch"
+        },
+        "id": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "target": {
+          "$ref": "EffectBinding"
+        },
+        "generations": {
+          "$ref": "GenerationTuple"
+        },
+        "grantSet": {
+          "$ref": "ImmutableRef"
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "$ref": "ImmutableRef"
+          }
+        },
+        "expiresAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "CurrentDispatchAuthorization"
+    },
+    "IssuanceKey": {
+      "type": "object",
+      "required": [
+        "approval",
+        "winningAnswer",
+        "ordinal"
+      ],
+      "properties": {
+        "approval": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "winningAnswer": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "ordinal": {
+          "type": "number",
+          "const": 1
+        }
+      },
+      "additionalProperties": false,
+      "$id": "IssuanceKey"
+    },
+    "EventRef": {
+      "type": "object",
+      "required": [
+        "kind",
+        "record"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "pattern": "^_?[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:_[a-z0-9]+)*)+$"
+        },
+        "record": {
+          "$ref": "RecordRef"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "EventRef"
+    },
+    "EgressRetryBinding": {
+      "type": "object",
+      "required": [
+        "refusedConnection",
+        "refusal",
+        "originEffect",
+        "retryIdentity",
+        "target",
+        "destination",
+        "request",
+        "originalDeadline"
+      ],
+      "properties": {
+        "refusedConnection": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "refusal": {
+          "$ref": "EventRef"
+        },
+        "originEffect": {
+          "$ref": "EffectRef"
+        },
+        "retryIdentity": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "target": {
+          "$ref": "EffectBinding"
+        },
+        "destination": {
+          "$ref": "ContentRef"
+        },
+        "request": {
+          "$ref": "RequestCommitment"
+        },
+        "originalDeadline": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "EgressRetryBinding"
+    },
+    "OnceAuthorization": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id",
+        "issuance",
+        "result",
+        "target",
+        "scope",
+        "singleUse",
+        "entitlement",
+        "extensions",
+        "generations",
+        "expiresAt"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "once"
+        },
+        "id": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "issuance": {
+          "$ref": "IssuanceKey"
+        },
+        "result": {
+          "type": "object",
+          "required": [
+            "kind",
+            "record"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "authority.issuance.issued"
+            },
+            "record": {
+              "$ref": "RecordRef"
+            }
+          },
+          "additionalProperties": false
+        },
+        "target": {
+          "$ref": "EffectBinding"
+        },
+        "scope": {
+          "$ref": "ContentRef"
+        },
+        "singleUse": {
+          "type": "boolean",
+          "const": true
+        },
+        "entitlement": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "effect-dispatch"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "binding"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "egress-retry"
+                },
+                "binding": {
+                  "$ref": "EgressRetryBinding"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "$ref": "ImmutableRef"
+          }
+        },
+        "generations": {
+          "$ref": "GenerationTuple"
+        },
+        "expiresAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "OnceAuthorization"
+    },
+    "GrantAuthorizationRun": {
+      "type": "object",
+      "required": [
+        "kind",
+        "purpose",
+        "id",
+        "issuance",
+        "result",
+        "grant",
+        "originTarget",
+        "scope",
+        "grantSet",
+        "extensions",
+        "expiresAt"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "run"
+        },
+        "purpose": {
+          "type": "string",
+          "const": "issuance-result"
+        },
+        "id": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "issuance": {
+          "$ref": "IssuanceKey"
+        },
+        "result": {
+          "type": "object",
+          "required": [
+            "kind",
+            "record"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "authority.issuance.issued"
+            },
+            "record": {
+              "$ref": "RecordRef"
+            }
+          },
+          "additionalProperties": false
+        },
+        "grant": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "originTarget": {
+          "$ref": "EffectBinding"
+        },
+        "scope": {
+          "$ref": "ContentRef"
+        },
+        "grantSet": {
+          "$ref": "ImmutableRef"
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "$ref": "ImmutableRef"
+          }
+        },
+        "expiresAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "GrantAuthorizationRun"
+    },
+    "GrantAuthorizationStanding": {
+      "type": "object",
+      "required": [
+        "kind",
+        "purpose",
+        "id",
+        "issuance",
+        "result",
+        "grant",
+        "originTarget",
+        "scope",
+        "grantSet",
+        "extensions",
+        "expiresAt"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "standing"
+        },
+        "purpose": {
+          "type": "string",
+          "const": "issuance-result"
+        },
+        "id": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "issuance": {
+          "$ref": "IssuanceKey"
+        },
+        "result": {
+          "type": "object",
+          "required": [
+            "kind",
+            "record"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "authority.issuance.issued"
+            },
+            "record": {
+              "$ref": "RecordRef"
+            }
+          },
+          "additionalProperties": false
+        },
+        "grant": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "originTarget": {
+          "$ref": "EffectBinding"
+        },
+        "scope": {
+          "$ref": "ContentRef"
+        },
+        "grantSet": {
+          "$ref": "ImmutableRef"
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "$ref": "ImmutableRef"
+          }
+        },
+        "expiresAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "GrantAuthorizationStanding"
+    },
+    "UseKey": {
+      "type": "object",
+      "required": [
+        "issuance",
+        "effect",
+        "intent",
+        "attempt",
+        "round"
+      ],
+      "properties": {
+        "issuance": {
+          "$ref": "IssuanceKey"
+        },
+        "effect": {
+          "$ref": "EffectRef"
+        },
+        "intent": {
+          "$ref": "EventRef"
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "round": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false,
+      "$id": "UseKey"
+    },
+    "V4UseRefusal": {
+      "anyOf": [
+        {
+          "$ref": "Reason"
+        },
+        {
+          "type": "string",
+          "const": "standing-import-invalid"
+        },
+        {
+          "type": "string",
+          "const": "standing-import-unavailable"
+        }
+      ],
+      "$id": "V4UseRefusal"
+    },
+    "RunRef": {
+      "type": "object",
+      "required": [
+        "scope",
+        "run"
+      ],
+      "properties": {
+        "scope": {
+          "type": "object",
+          "required": [
+            "deployment",
+            "tenant",
+            "store",
+            "storeEpoch"
+          ],
+          "properties": {
+            "deployment": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "tenant": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "store": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "storeEpoch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false
+        },
+        "run": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "RunRef"
+    },
+    "StandingCurrentGuard": {
+      "type": "object",
+      "required": [
+        "originPolicy",
+        "heldGrant",
+        "serialization"
+      ],
+      "properties": {
+        "originPolicy": {
+          "type": "object",
+          "required": [
+            "originGrant",
+            "policy",
+            "status",
+            "expiresAt",
+            "revocationGeneration",
+            "checkedAt"
+          ],
+          "properties": {
+            "originGrant": {
+              "type": "object",
+              "required": [
+                "scope",
+                "id"
+              ],
+              "properties": {
+                "scope": {
+                  "$ref": "StoreScope"
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "policy": {
+              "$ref": "ImmutableRef"
+            },
+            "status": {
+              "type": "string",
+              "const": "active"
+            },
+            "expiresAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            },
+            "revocationGeneration": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "checkedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "heldGrant": {
+          "type": "object",
+          "required": [
+            "grant",
+            "holder",
+            "grantSet",
+            "status",
+            "expiresAt",
+            "checkedAt"
+          ],
+          "properties": {
+            "grant": {
+              "type": "object",
+              "required": [
+                "scope",
+                "id"
+              ],
+              "properties": {
+                "scope": {
+                  "$ref": "StoreScope"
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "holder": {
+              "$ref": "RunRef"
+            },
+            "grantSet": {
+              "$ref": "ImmutableRef"
+            },
+            "status": {
+              "type": "string",
+              "const": "active"
+            },
+            "expiresAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            },
+            "checkedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "serialization": {
+          "type": "object",
+          "required": [
+            "commitGroup",
+            "generations"
+          ],
+          "properties": {
+            "commitGroup": {
+              "type": "object",
+              "required": [
+                "stage",
+                "scope",
+                "commit"
+              ],
+              "properties": {
+                "stage": {
+                  "type": "string",
+                  "const": "C"
+                },
+                "scope": {
+                  "$ref": "StoreScope"
+                },
+                "commit": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "generations": {
+              "$ref": "GenerationTuple"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "$id": "StandingCurrentGuard"
+    },
+    "EnforcedDecisionBody": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "target",
+            "basis",
+            "ruleIds",
+            "grantSet",
+            "monitorVersion",
+            "decider",
+            "evaluatedAt",
+            "generations",
+            "grantIds",
+            "authorityKind",
+            "consumptionKind",
+            "phase",
+            "verdict",
+            "approval"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "EffectBinding"
+            },
+            "basis": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "no-requirement"
+                },
+                {
+                  "type": "string",
+                  "const": "grant"
+                },
+                {
+                  "type": "string",
+                  "const": "default-ask"
+                },
+                {
+                  "type": "string",
+                  "const": "default-deny"
+                },
+                {
+                  "type": "string",
+                  "const": "no-approver"
+                },
+                {
+                  "type": "string",
+                  "const": "floor"
+                },
+                {
+                  "type": "string",
+                  "const": "forbid"
+                },
+                {
+                  "type": "string",
+                  "const": "budget-exhausted"
+                },
+                {
+                  "type": "string",
+                  "const": "fidelity"
+                },
+                {
+                  "type": "string",
+                  "const": "approval"
+                },
+                {
+                  "type": "string",
+                  "const": "deadline"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidated"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidation-failed"
+                },
+                {
+                  "type": "string",
+                  "const": "monitor-fault"
+                },
+                {
+                  "type": "string",
+                  "const": "unknown-kind"
+                }
+              ]
+            },
+            "ruleIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "grantSet": {
+              "$ref": "ImmutableRef"
+            },
+            "monitorVersion": {
+              "$ref": "ImmutableRef"
+            },
+            "decider": {
+              "$ref": "ImmutableRef"
+            },
+            "evaluatedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            },
+            "generations": {
+              "$ref": "GenerationTuple"
+            },
+            "grantIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "authorityKind": {
+              "type": "string",
+              "const": "enforced"
+            },
+            "consumptionKind": {
+              "type": "string",
+              "const": "none"
+            },
+            "phase": {
+              "type": "string",
+              "const": "initial"
+            },
+            "verdict": {
+              "type": "string",
+              "const": "ask"
+            },
+            "approval": {
+              "type": "object",
+              "required": [
+                "scope",
+                "id"
+              ],
+              "properties": {
+                "scope": {
+                  "$ref": "StoreScope"
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "target",
+            "basis",
+            "ruleIds",
+            "grantSet",
+            "monitorVersion",
+            "decider",
+            "evaluatedAt",
+            "generations",
+            "grantIds",
+            "authorityKind",
+            "consumptionKind",
+            "phase",
+            "verdict",
+            "reason"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "EffectBinding"
+            },
+            "basis": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "no-requirement"
+                },
+                {
+                  "type": "string",
+                  "const": "grant"
+                },
+                {
+                  "type": "string",
+                  "const": "default-ask"
+                },
+                {
+                  "type": "string",
+                  "const": "default-deny"
+                },
+                {
+                  "type": "string",
+                  "const": "no-approver"
+                },
+                {
+                  "type": "string",
+                  "const": "floor"
+                },
+                {
+                  "type": "string",
+                  "const": "forbid"
+                },
+                {
+                  "type": "string",
+                  "const": "budget-exhausted"
+                },
+                {
+                  "type": "string",
+                  "const": "fidelity"
+                },
+                {
+                  "type": "string",
+                  "const": "approval"
+                },
+                {
+                  "type": "string",
+                  "const": "deadline"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidated"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidation-failed"
+                },
+                {
+                  "type": "string",
+                  "const": "monitor-fault"
+                },
+                {
+                  "type": "string",
+                  "const": "unknown-kind"
+                }
+              ]
+            },
+            "ruleIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "grantSet": {
+              "$ref": "ImmutableRef"
+            },
+            "monitorVersion": {
+              "$ref": "ImmutableRef"
+            },
+            "decider": {
+              "$ref": "ImmutableRef"
+            },
+            "evaluatedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            },
+            "generations": {
+              "$ref": "GenerationTuple"
+            },
+            "grantIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "authorityKind": {
+              "type": "string",
+              "const": "enforced"
+            },
+            "consumptionKind": {
+              "type": "string",
+              "const": "none"
+            },
+            "phase": {
+              "type": "string",
+              "const": "initial"
+            },
+            "verdict": {
+              "type": "string",
+              "const": "deny"
+            },
+            "reason": {
+              "$ref": "Reason"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "target",
+            "basis",
+            "ruleIds",
+            "grantSet",
+            "monitorVersion",
+            "decider",
+            "evaluatedAt",
+            "generations",
+            "grantIds",
+            "authorityKind",
+            "consumptionKind",
+            "phase",
+            "verdict",
+            "authorization"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "EffectBinding"
+            },
+            "basis": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "no-requirement"
+                },
+                {
+                  "type": "string",
+                  "const": "grant"
+                },
+                {
+                  "type": "string",
+                  "const": "default-ask"
+                },
+                {
+                  "type": "string",
+                  "const": "default-deny"
+                },
+                {
+                  "type": "string",
+                  "const": "no-approver"
+                },
+                {
+                  "type": "string",
+                  "const": "floor"
+                },
+                {
+                  "type": "string",
+                  "const": "forbid"
+                },
+                {
+                  "type": "string",
+                  "const": "budget-exhausted"
+                },
+                {
+                  "type": "string",
+                  "const": "fidelity"
+                },
+                {
+                  "type": "string",
+                  "const": "approval"
+                },
+                {
+                  "type": "string",
+                  "const": "deadline"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidated"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidation-failed"
+                },
+                {
+                  "type": "string",
+                  "const": "monitor-fault"
+                },
+                {
+                  "type": "string",
+                  "const": "unknown-kind"
+                }
+              ]
+            },
+            "ruleIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "grantSet": {
+              "$ref": "ImmutableRef"
+            },
+            "monitorVersion": {
+              "$ref": "ImmutableRef"
+            },
+            "decider": {
+              "$ref": "ImmutableRef"
+            },
+            "evaluatedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            },
+            "generations": {
+              "$ref": "GenerationTuple"
+            },
+            "grantIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "authorityKind": {
+              "type": "string",
+              "const": "enforced"
+            },
+            "consumptionKind": {
+              "type": "string",
+              "const": "none"
+            },
+            "phase": {
+              "type": "string",
+              "const": "ordinary-admission"
+            },
+            "verdict": {
+              "type": "string",
+              "const": "permit"
+            },
+            "authorization": {
+              "$ref": "CurrentDispatchAuthorization"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "target",
+            "basis",
+            "ruleIds",
+            "grantSet",
+            "monitorVersion",
+            "decider",
+            "evaluatedAt",
+            "generations",
+            "grantIds",
+            "authorityKind",
+            "consumptionKind",
+            "phase",
+            "verdict",
+            "approval",
+            "reason"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "EffectBinding"
+            },
+            "basis": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "no-requirement"
+                },
+                {
+                  "type": "string",
+                  "const": "grant"
+                },
+                {
+                  "type": "string",
+                  "const": "default-ask"
+                },
+                {
+                  "type": "string",
+                  "const": "default-deny"
+                },
+                {
+                  "type": "string",
+                  "const": "no-approver"
+                },
+                {
+                  "type": "string",
+                  "const": "floor"
+                },
+                {
+                  "type": "string",
+                  "const": "forbid"
+                },
+                {
+                  "type": "string",
+                  "const": "budget-exhausted"
+                },
+                {
+                  "type": "string",
+                  "const": "fidelity"
+                },
+                {
+                  "type": "string",
+                  "const": "approval"
+                },
+                {
+                  "type": "string",
+                  "const": "deadline"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidated"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidation-failed"
+                },
+                {
+                  "type": "string",
+                  "const": "monitor-fault"
+                },
+                {
+                  "type": "string",
+                  "const": "unknown-kind"
+                }
+              ]
+            },
+            "ruleIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "grantSet": {
+              "$ref": "ImmutableRef"
+            },
+            "monitorVersion": {
+              "$ref": "ImmutableRef"
+            },
+            "decider": {
+              "$ref": "ImmutableRef"
+            },
+            "evaluatedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            },
+            "generations": {
+              "$ref": "GenerationTuple"
+            },
+            "grantIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "authorityKind": {
+              "type": "string",
+              "const": "enforced"
+            },
+            "consumptionKind": {
+              "type": "string",
+              "const": "none"
+            },
+            "phase": {
+              "type": "string",
+              "const": "resolution-denial"
+            },
+            "verdict": {
+              "type": "string",
+              "const": "deny"
+            },
+            "approval": {
+              "type": "object",
+              "required": [
+                "scope",
+                "id"
+              ],
+              "properties": {
+                "scope": {
+                  "$ref": "StoreScope"
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "reason": {
+              "$ref": "Reason"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "target",
+            "basis",
+            "ruleIds",
+            "grantSet",
+            "monitorVersion",
+            "decider",
+            "evaluatedAt",
+            "generations",
+            "grantIds",
+            "authorityKind",
+            "consumptionKind",
+            "phase",
+            "verdict",
+            "scopeKind",
+            "key",
+            "result",
+            "authorization"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "EffectBinding"
+            },
+            "basis": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "no-requirement"
+                },
+                {
+                  "type": "string",
+                  "const": "grant"
+                },
+                {
+                  "type": "string",
+                  "const": "default-ask"
+                },
+                {
+                  "type": "string",
+                  "const": "default-deny"
+                },
+                {
+                  "type": "string",
+                  "const": "no-approver"
+                },
+                {
+                  "type": "string",
+                  "const": "floor"
+                },
+                {
+                  "type": "string",
+                  "const": "forbid"
+                },
+                {
+                  "type": "string",
+                  "const": "budget-exhausted"
+                },
+                {
+                  "type": "string",
+                  "const": "fidelity"
+                },
+                {
+                  "type": "string",
+                  "const": "approval"
+                },
+                {
+                  "type": "string",
+                  "const": "deadline"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidated"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidation-failed"
+                },
+                {
+                  "type": "string",
+                  "const": "monitor-fault"
+                },
+                {
+                  "type": "string",
+                  "const": "unknown-kind"
+                }
+              ]
+            },
+            "ruleIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "grantSet": {
+              "$ref": "ImmutableRef"
+            },
+            "monitorVersion": {
+              "$ref": "ImmutableRef"
+            },
+            "decider": {
+              "$ref": "ImmutableRef"
+            },
+            "evaluatedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            },
+            "generations": {
+              "$ref": "GenerationTuple"
+            },
+            "grantIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "authorityKind": {
+              "type": "string",
+              "const": "enforced"
+            },
+            "consumptionKind": {
+              "type": "string",
+              "const": "none"
+            },
+            "phase": {
+              "type": "string",
+              "const": "issuance"
+            },
+            "verdict": {
+              "type": "string",
+              "const": "permit"
+            },
+            "scopeKind": {
+              "type": "string",
+              "const": "once"
+            },
+            "key": {
+              "$ref": "IssuanceKey"
+            },
+            "result": {
+              "type": "object",
+              "required": [
+                "kind",
+                "record"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "authority.issuance.issued"
+                },
+                "record": {
+                  "$ref": "RecordRef"
+                }
+              },
+              "additionalProperties": false
+            },
+            "authorization": {
+              "$ref": "OnceAuthorization"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "target",
+            "basis",
+            "ruleIds",
+            "grantSet",
+            "monitorVersion",
+            "decider",
+            "evaluatedAt",
+            "generations",
+            "grantIds",
+            "authorityKind",
+            "consumptionKind",
+            "phase",
+            "verdict",
+            "scopeKind",
+            "key",
+            "result",
+            "authorization"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "EffectBinding"
+            },
+            "basis": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "no-requirement"
+                },
+                {
+                  "type": "string",
+                  "const": "grant"
+                },
+                {
+                  "type": "string",
+                  "const": "default-ask"
+                },
+                {
+                  "type": "string",
+                  "const": "default-deny"
+                },
+                {
+                  "type": "string",
+                  "const": "no-approver"
+                },
+                {
+                  "type": "string",
+                  "const": "floor"
+                },
+                {
+                  "type": "string",
+                  "const": "forbid"
+                },
+                {
+                  "type": "string",
+                  "const": "budget-exhausted"
+                },
+                {
+                  "type": "string",
+                  "const": "fidelity"
+                },
+                {
+                  "type": "string",
+                  "const": "approval"
+                },
+                {
+                  "type": "string",
+                  "const": "deadline"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidated"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidation-failed"
+                },
+                {
+                  "type": "string",
+                  "const": "monitor-fault"
+                },
+                {
+                  "type": "string",
+                  "const": "unknown-kind"
+                }
+              ]
+            },
+            "ruleIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "grantSet": {
+              "$ref": "ImmutableRef"
+            },
+            "monitorVersion": {
+              "$ref": "ImmutableRef"
+            },
+            "decider": {
+              "$ref": "ImmutableRef"
+            },
+            "evaluatedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            },
+            "generations": {
+              "$ref": "GenerationTuple"
+            },
+            "grantIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "authorityKind": {
+              "type": "string",
+              "const": "enforced"
+            },
+            "consumptionKind": {
+              "type": "string",
+              "const": "none"
+            },
+            "phase": {
+              "type": "string",
+              "const": "issuance"
+            },
+            "verdict": {
+              "type": "string",
+              "const": "permit"
+            },
+            "scopeKind": {
+              "type": "string",
+              "const": "run"
+            },
+            "key": {
+              "$ref": "IssuanceKey"
+            },
+            "result": {
+              "type": "object",
+              "required": [
+                "kind",
+                "record"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "authority.issuance.issued"
+                },
+                "record": {
+                  "$ref": "RecordRef"
+                }
+              },
+              "additionalProperties": false
+            },
+            "authorization": {
+              "$ref": "GrantAuthorizationRun"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "target",
+            "basis",
+            "ruleIds",
+            "grantSet",
+            "monitorVersion",
+            "decider",
+            "evaluatedAt",
+            "generations",
+            "grantIds",
+            "authorityKind",
+            "consumptionKind",
+            "phase",
+            "verdict",
+            "scopeKind",
+            "key",
+            "result",
+            "authorization"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "EffectBinding"
+            },
+            "basis": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "no-requirement"
+                },
+                {
+                  "type": "string",
+                  "const": "grant"
+                },
+                {
+                  "type": "string",
+                  "const": "default-ask"
+                },
+                {
+                  "type": "string",
+                  "const": "default-deny"
+                },
+                {
+                  "type": "string",
+                  "const": "no-approver"
+                },
+                {
+                  "type": "string",
+                  "const": "floor"
+                },
+                {
+                  "type": "string",
+                  "const": "forbid"
+                },
+                {
+                  "type": "string",
+                  "const": "budget-exhausted"
+                },
+                {
+                  "type": "string",
+                  "const": "fidelity"
+                },
+                {
+                  "type": "string",
+                  "const": "approval"
+                },
+                {
+                  "type": "string",
+                  "const": "deadline"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidated"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidation-failed"
+                },
+                {
+                  "type": "string",
+                  "const": "monitor-fault"
+                },
+                {
+                  "type": "string",
+                  "const": "unknown-kind"
+                }
+              ]
+            },
+            "ruleIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "grantSet": {
+              "$ref": "ImmutableRef"
+            },
+            "monitorVersion": {
+              "$ref": "ImmutableRef"
+            },
+            "decider": {
+              "$ref": "ImmutableRef"
+            },
+            "evaluatedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            },
+            "generations": {
+              "$ref": "GenerationTuple"
+            },
+            "grantIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "authorityKind": {
+              "type": "string",
+              "const": "enforced"
+            },
+            "consumptionKind": {
+              "type": "string",
+              "const": "none"
+            },
+            "phase": {
+              "type": "string",
+              "const": "issuance"
+            },
+            "verdict": {
+              "type": "string",
+              "const": "permit"
+            },
+            "scopeKind": {
+              "type": "string",
+              "const": "standing"
+            },
+            "key": {
+              "$ref": "IssuanceKey"
+            },
+            "result": {
+              "type": "object",
+              "required": [
+                "kind",
+                "record"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "authority.issuance.issued"
+                },
+                "record": {
+                  "$ref": "RecordRef"
+                }
+              },
+              "additionalProperties": false
+            },
+            "authorization": {
+              "$ref": "GrantAuthorizationStanding"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "target",
+            "basis",
+            "ruleIds",
+            "grantSet",
+            "monitorVersion",
+            "decider",
+            "evaluatedAt",
+            "generations",
+            "grantIds",
+            "authorityKind",
+            "consumptionKind",
+            "phase",
+            "verdict",
+            "key",
+            "reason"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "EffectBinding"
+            },
+            "basis": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "no-requirement"
+                },
+                {
+                  "type": "string",
+                  "const": "grant"
+                },
+                {
+                  "type": "string",
+                  "const": "default-ask"
+                },
+                {
+                  "type": "string",
+                  "const": "default-deny"
+                },
+                {
+                  "type": "string",
+                  "const": "no-approver"
+                },
+                {
+                  "type": "string",
+                  "const": "floor"
+                },
+                {
+                  "type": "string",
+                  "const": "forbid"
+                },
+                {
+                  "type": "string",
+                  "const": "budget-exhausted"
+                },
+                {
+                  "type": "string",
+                  "const": "fidelity"
+                },
+                {
+                  "type": "string",
+                  "const": "approval"
+                },
+                {
+                  "type": "string",
+                  "const": "deadline"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidated"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidation-failed"
+                },
+                {
+                  "type": "string",
+                  "const": "monitor-fault"
+                },
+                {
+                  "type": "string",
+                  "const": "unknown-kind"
+                }
+              ]
+            },
+            "ruleIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "grantSet": {
+              "$ref": "ImmutableRef"
+            },
+            "monitorVersion": {
+              "$ref": "ImmutableRef"
+            },
+            "decider": {
+              "$ref": "ImmutableRef"
+            },
+            "evaluatedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            },
+            "generations": {
+              "$ref": "GenerationTuple"
+            },
+            "grantIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "authorityKind": {
+              "type": "string",
+              "const": "enforced"
+            },
+            "consumptionKind": {
+              "type": "string",
+              "const": "none"
+            },
+            "phase": {
+              "type": "string",
+              "const": "issuance"
+            },
+            "verdict": {
+              "type": "string",
+              "const": "deny"
+            },
+            "key": {
+              "$ref": "IssuanceKey"
+            },
+            "reason": {
+              "$ref": "Reason"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "target",
+            "basis",
+            "ruleIds",
+            "grantSet",
+            "monitorVersion",
+            "decider",
+            "evaluatedAt",
+            "generations",
+            "grantIds",
+            "authorityKind",
+            "consumptionKind",
+            "phase",
+            "verdict",
+            "scopeKind",
+            "use",
+            "authorization",
+            "marker"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "EffectBinding"
+            },
+            "basis": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "no-requirement"
+                },
+                {
+                  "type": "string",
+                  "const": "grant"
+                },
+                {
+                  "type": "string",
+                  "const": "default-ask"
+                },
+                {
+                  "type": "string",
+                  "const": "default-deny"
+                },
+                {
+                  "type": "string",
+                  "const": "no-approver"
+                },
+                {
+                  "type": "string",
+                  "const": "floor"
+                },
+                {
+                  "type": "string",
+                  "const": "forbid"
+                },
+                {
+                  "type": "string",
+                  "const": "budget-exhausted"
+                },
+                {
+                  "type": "string",
+                  "const": "fidelity"
+                },
+                {
+                  "type": "string",
+                  "const": "approval"
+                },
+                {
+                  "type": "string",
+                  "const": "deadline"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidated"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidation-failed"
+                },
+                {
+                  "type": "string",
+                  "const": "monitor-fault"
+                },
+                {
+                  "type": "string",
+                  "const": "unknown-kind"
+                }
+              ]
+            },
+            "ruleIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "grantSet": {
+              "$ref": "ImmutableRef"
+            },
+            "monitorVersion": {
+              "$ref": "ImmutableRef"
+            },
+            "decider": {
+              "$ref": "ImmutableRef"
+            },
+            "evaluatedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            },
+            "generations": {
+              "$ref": "GenerationTuple"
+            },
+            "grantIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "authorityKind": {
+              "type": "string",
+              "const": "enforced"
+            },
+            "consumptionKind": {
+              "type": "string",
+              "const": "none"
+            },
+            "phase": {
+              "type": "string",
+              "const": "approval-use"
+            },
+            "verdict": {
+              "type": "string",
+              "const": "permit"
+            },
+            "scopeKind": {
+              "type": "string",
+              "const": "once"
+            },
+            "use": {
+              "$ref": "UseKey"
+            },
+            "authorization": {
+              "$ref": "OnceAuthorization"
+            },
+            "marker": {
+              "type": "object",
+              "required": [
+                "kind",
+                "record"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "effects.effect.dispatched"
+                },
+                "record": {
+                  "$ref": "RecordRef"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "target",
+            "basis",
+            "ruleIds",
+            "grantSet",
+            "monitorVersion",
+            "decider",
+            "evaluatedAt",
+            "generations",
+            "grantIds",
+            "authorityKind",
+            "consumptionKind",
+            "phase",
+            "verdict",
+            "use",
+            "reason"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "EffectBinding"
+            },
+            "basis": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "no-requirement"
+                },
+                {
+                  "type": "string",
+                  "const": "grant"
+                },
+                {
+                  "type": "string",
+                  "const": "default-ask"
+                },
+                {
+                  "type": "string",
+                  "const": "default-deny"
+                },
+                {
+                  "type": "string",
+                  "const": "no-approver"
+                },
+                {
+                  "type": "string",
+                  "const": "floor"
+                },
+                {
+                  "type": "string",
+                  "const": "forbid"
+                },
+                {
+                  "type": "string",
+                  "const": "budget-exhausted"
+                },
+                {
+                  "type": "string",
+                  "const": "fidelity"
+                },
+                {
+                  "type": "string",
+                  "const": "approval"
+                },
+                {
+                  "type": "string",
+                  "const": "deadline"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidated"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidation-failed"
+                },
+                {
+                  "type": "string",
+                  "const": "monitor-fault"
+                },
+                {
+                  "type": "string",
+                  "const": "unknown-kind"
+                }
+              ]
+            },
+            "ruleIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "grantSet": {
+              "$ref": "ImmutableRef"
+            },
+            "monitorVersion": {
+              "$ref": "ImmutableRef"
+            },
+            "decider": {
+              "$ref": "ImmutableRef"
+            },
+            "evaluatedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            },
+            "generations": {
+              "$ref": "GenerationTuple"
+            },
+            "grantIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "authorityKind": {
+              "type": "string",
+              "const": "enforced"
+            },
+            "consumptionKind": {
+              "type": "string",
+              "const": "none"
+            },
+            "phase": {
+              "type": "string",
+              "const": "approval-use"
+            },
+            "verdict": {
+              "type": "string",
+              "const": "deny"
+            },
+            "use": {
+              "$ref": "UseKey"
+            },
+            "reason": {
+              "$ref": "V4UseRefusal"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "target",
+            "basis",
+            "ruleIds",
+            "grantSet",
+            "monitorVersion",
+            "decider",
+            "evaluatedAt",
+            "generations",
+            "grantIds",
+            "authorityKind",
+            "consumptionKind",
+            "phase",
+            "verdict",
+            "authorization",
+            "grants",
+            "marker"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "EffectBinding"
+            },
+            "basis": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "no-requirement"
+                },
+                {
+                  "type": "string",
+                  "const": "grant"
+                },
+                {
+                  "type": "string",
+                  "const": "default-ask"
+                },
+                {
+                  "type": "string",
+                  "const": "default-deny"
+                },
+                {
+                  "type": "string",
+                  "const": "no-approver"
+                },
+                {
+                  "type": "string",
+                  "const": "floor"
+                },
+                {
+                  "type": "string",
+                  "const": "forbid"
+                },
+                {
+                  "type": "string",
+                  "const": "budget-exhausted"
+                },
+                {
+                  "type": "string",
+                  "const": "fidelity"
+                },
+                {
+                  "type": "string",
+                  "const": "approval"
+                },
+                {
+                  "type": "string",
+                  "const": "deadline"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidated"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidation-failed"
+                },
+                {
+                  "type": "string",
+                  "const": "monitor-fault"
+                },
+                {
+                  "type": "string",
+                  "const": "unknown-kind"
+                }
+              ]
+            },
+            "ruleIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "grantSet": {
+              "$ref": "ImmutableRef"
+            },
+            "monitorVersion": {
+              "$ref": "ImmutableRef"
+            },
+            "decider": {
+              "$ref": "ImmutableRef"
+            },
+            "evaluatedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            },
+            "generations": {
+              "$ref": "GenerationTuple"
+            },
+            "grantIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "authorityKind": {
+              "type": "string",
+              "const": "enforced"
+            },
+            "consumptionKind": {
+              "type": "string",
+              "const": "none"
+            },
+            "phase": {
+              "type": "string",
+              "const": "ordinary-dispatch"
+            },
+            "verdict": {
+              "type": "string",
+              "const": "permit"
+            },
+            "authorization": {
+              "$ref": "CurrentDispatchAuthorization"
+            },
+            "grants": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "marker": {
+              "type": "object",
+              "required": [
+                "kind",
+                "record"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "effects.effect.dispatched"
+                },
+                "record": {
+                  "$ref": "RecordRef"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "target",
+            "basis",
+            "ruleIds",
+            "grantSet",
+            "monitorVersion",
+            "decider",
+            "evaluatedAt",
+            "generations",
+            "grantIds",
+            "authorityKind",
+            "consumptionKind",
+            "consumed",
+            "phase",
+            "verdict",
+            "authorization",
+            "grants",
+            "marker"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "EffectBinding"
+            },
+            "basis": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "no-requirement"
+                },
+                {
+                  "type": "string",
+                  "const": "grant"
+                },
+                {
+                  "type": "string",
+                  "const": "default-ask"
+                },
+                {
+                  "type": "string",
+                  "const": "default-deny"
+                },
+                {
+                  "type": "string",
+                  "const": "no-approver"
+                },
+                {
+                  "type": "string",
+                  "const": "floor"
+                },
+                {
+                  "type": "string",
+                  "const": "forbid"
+                },
+                {
+                  "type": "string",
+                  "const": "budget-exhausted"
+                },
+                {
+                  "type": "string",
+                  "const": "fidelity"
+                },
+                {
+                  "type": "string",
+                  "const": "approval"
+                },
+                {
+                  "type": "string",
+                  "const": "deadline"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidated"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidation-failed"
+                },
+                {
+                  "type": "string",
+                  "const": "monitor-fault"
+                },
+                {
+                  "type": "string",
+                  "const": "unknown-kind"
+                }
+              ]
+            },
+            "ruleIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "grantSet": {
+              "$ref": "ImmutableRef"
+            },
+            "monitorVersion": {
+              "$ref": "ImmutableRef"
+            },
+            "decider": {
+              "$ref": "ImmutableRef"
+            },
+            "evaluatedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            },
+            "generations": {
+              "$ref": "GenerationTuple"
+            },
+            "grantIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "authorityKind": {
+              "type": "string",
+              "const": "enforced"
+            },
+            "consumptionKind": {
+              "type": "string",
+              "const": "source-grants"
+            },
+            "consumed": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "minItems": 1
+            },
+            "phase": {
+              "type": "string",
+              "const": "ordinary-dispatch"
+            },
+            "verdict": {
+              "type": "string",
+              "const": "permit"
+            },
+            "authorization": {
+              "$ref": "CurrentDispatchAuthorization"
+            },
+            "grants": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "marker": {
+              "type": "object",
+              "required": [
+                "kind",
+                "record"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "effects.effect.dispatched"
+                },
+                "record": {
+                  "$ref": "RecordRef"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "target",
+            "basis",
+            "ruleIds",
+            "grantSet",
+            "monitorVersion",
+            "decider",
+            "evaluatedAt",
+            "generations",
+            "grantIds",
+            "authorityKind",
+            "consumptionKind",
+            "phase",
+            "verdict",
+            "scopeKind",
+            "use",
+            "authorization",
+            "marker"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "EffectBinding"
+            },
+            "basis": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "no-requirement"
+                },
+                {
+                  "type": "string",
+                  "const": "grant"
+                },
+                {
+                  "type": "string",
+                  "const": "default-ask"
+                },
+                {
+                  "type": "string",
+                  "const": "default-deny"
+                },
+                {
+                  "type": "string",
+                  "const": "no-approver"
+                },
+                {
+                  "type": "string",
+                  "const": "floor"
+                },
+                {
+                  "type": "string",
+                  "const": "forbid"
+                },
+                {
+                  "type": "string",
+                  "const": "budget-exhausted"
+                },
+                {
+                  "type": "string",
+                  "const": "fidelity"
+                },
+                {
+                  "type": "string",
+                  "const": "approval"
+                },
+                {
+                  "type": "string",
+                  "const": "deadline"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidated"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidation-failed"
+                },
+                {
+                  "type": "string",
+                  "const": "monitor-fault"
+                },
+                {
+                  "type": "string",
+                  "const": "unknown-kind"
+                }
+              ]
+            },
+            "ruleIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "grantSet": {
+              "$ref": "ImmutableRef"
+            },
+            "monitorVersion": {
+              "$ref": "ImmutableRef"
+            },
+            "decider": {
+              "$ref": "ImmutableRef"
+            },
+            "evaluatedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            },
+            "generations": {
+              "$ref": "GenerationTuple"
+            },
+            "grantIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "authorityKind": {
+              "type": "string",
+              "const": "enforced"
+            },
+            "consumptionKind": {
+              "type": "string",
+              "const": "none"
+            },
+            "phase": {
+              "type": "string",
+              "const": "approval-use"
+            },
+            "verdict": {
+              "type": "string",
+              "const": "permit"
+            },
+            "scopeKind": {
+              "type": "string",
+              "const": "run"
+            },
+            "use": {
+              "$ref": "UseKey"
+            },
+            "authorization": {
+              "$ref": "CurrentDispatchAuthorization"
+            },
+            "marker": {
+              "type": "object",
+              "required": [
+                "kind",
+                "record"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "effects.effect.dispatched"
+                },
+                "record": {
+                  "$ref": "RecordRef"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "target",
+            "basis",
+            "ruleIds",
+            "grantSet",
+            "monitorVersion",
+            "decider",
+            "evaluatedAt",
+            "generations",
+            "grantIds",
+            "authorityKind",
+            "consumptionKind",
+            "consumed",
+            "phase",
+            "verdict",
+            "scopeKind",
+            "use",
+            "authorization",
+            "marker"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "EffectBinding"
+            },
+            "basis": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "no-requirement"
+                },
+                {
+                  "type": "string",
+                  "const": "grant"
+                },
+                {
+                  "type": "string",
+                  "const": "default-ask"
+                },
+                {
+                  "type": "string",
+                  "const": "default-deny"
+                },
+                {
+                  "type": "string",
+                  "const": "no-approver"
+                },
+                {
+                  "type": "string",
+                  "const": "floor"
+                },
+                {
+                  "type": "string",
+                  "const": "forbid"
+                },
+                {
+                  "type": "string",
+                  "const": "budget-exhausted"
+                },
+                {
+                  "type": "string",
+                  "const": "fidelity"
+                },
+                {
+                  "type": "string",
+                  "const": "approval"
+                },
+                {
+                  "type": "string",
+                  "const": "deadline"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidated"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidation-failed"
+                },
+                {
+                  "type": "string",
+                  "const": "monitor-fault"
+                },
+                {
+                  "type": "string",
+                  "const": "unknown-kind"
+                }
+              ]
+            },
+            "ruleIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "grantSet": {
+              "$ref": "ImmutableRef"
+            },
+            "monitorVersion": {
+              "$ref": "ImmutableRef"
+            },
+            "decider": {
+              "$ref": "ImmutableRef"
+            },
+            "evaluatedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            },
+            "generations": {
+              "$ref": "GenerationTuple"
+            },
+            "grantIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "authorityKind": {
+              "type": "string",
+              "const": "enforced"
+            },
+            "consumptionKind": {
+              "type": "string",
+              "const": "source-grants"
+            },
+            "consumed": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "minItems": 1
+            },
+            "phase": {
+              "type": "string",
+              "const": "approval-use"
+            },
+            "verdict": {
+              "type": "string",
+              "const": "permit"
+            },
+            "scopeKind": {
+              "type": "string",
+              "const": "run"
+            },
+            "use": {
+              "$ref": "UseKey"
+            },
+            "authorization": {
+              "$ref": "CurrentDispatchAuthorization"
+            },
+            "marker": {
+              "type": "object",
+              "required": [
+                "kind",
+                "record"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "effects.effect.dispatched"
+                },
+                "record": {
+                  "$ref": "RecordRef"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "target",
+            "basis",
+            "ruleIds",
+            "grantSet",
+            "monitorVersion",
+            "decider",
+            "evaluatedAt",
+            "generations",
+            "grantIds",
+            "authorityKind",
+            "consumptionKind",
+            "phase",
+            "verdict",
+            "scopeKind",
+            "use",
+            "authorization",
+            "marker",
+            "standingCurrent"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "EffectBinding"
+            },
+            "basis": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "no-requirement"
+                },
+                {
+                  "type": "string",
+                  "const": "grant"
+                },
+                {
+                  "type": "string",
+                  "const": "default-ask"
+                },
+                {
+                  "type": "string",
+                  "const": "default-deny"
+                },
+                {
+                  "type": "string",
+                  "const": "no-approver"
+                },
+                {
+                  "type": "string",
+                  "const": "floor"
+                },
+                {
+                  "type": "string",
+                  "const": "forbid"
+                },
+                {
+                  "type": "string",
+                  "const": "budget-exhausted"
+                },
+                {
+                  "type": "string",
+                  "const": "fidelity"
+                },
+                {
+                  "type": "string",
+                  "const": "approval"
+                },
+                {
+                  "type": "string",
+                  "const": "deadline"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidated"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidation-failed"
+                },
+                {
+                  "type": "string",
+                  "const": "monitor-fault"
+                },
+                {
+                  "type": "string",
+                  "const": "unknown-kind"
+                }
+              ]
+            },
+            "ruleIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "grantSet": {
+              "$ref": "ImmutableRef"
+            },
+            "monitorVersion": {
+              "$ref": "ImmutableRef"
+            },
+            "decider": {
+              "$ref": "ImmutableRef"
+            },
+            "evaluatedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            },
+            "generations": {
+              "$ref": "GenerationTuple"
+            },
+            "grantIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "authorityKind": {
+              "type": "string",
+              "const": "enforced"
+            },
+            "consumptionKind": {
+              "type": "string",
+              "const": "none"
+            },
+            "phase": {
+              "type": "string",
+              "const": "approval-use"
+            },
+            "verdict": {
+              "type": "string",
+              "const": "permit"
+            },
+            "scopeKind": {
+              "type": "string",
+              "const": "standing"
+            },
+            "use": {
+              "$ref": "UseKey"
+            },
+            "authorization": {
+              "$ref": "CurrentDispatchAuthorization"
+            },
+            "marker": {
+              "type": "object",
+              "required": [
+                "kind",
+                "record"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "effects.effect.dispatched"
+                },
+                "record": {
+                  "$ref": "RecordRef"
+                }
+              },
+              "additionalProperties": false
+            },
+            "standingCurrent": {
+              "$ref": "StandingCurrentGuard"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "target",
+            "basis",
+            "ruleIds",
+            "grantSet",
+            "monitorVersion",
+            "decider",
+            "evaluatedAt",
+            "generations",
+            "grantIds",
+            "authorityKind",
+            "consumptionKind",
+            "consumed",
+            "phase",
+            "verdict",
+            "scopeKind",
+            "use",
+            "authorization",
+            "marker",
+            "standingCurrent"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "EffectBinding"
+            },
+            "basis": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "no-requirement"
+                },
+                {
+                  "type": "string",
+                  "const": "grant"
+                },
+                {
+                  "type": "string",
+                  "const": "default-ask"
+                },
+                {
+                  "type": "string",
+                  "const": "default-deny"
+                },
+                {
+                  "type": "string",
+                  "const": "no-approver"
+                },
+                {
+                  "type": "string",
+                  "const": "floor"
+                },
+                {
+                  "type": "string",
+                  "const": "forbid"
+                },
+                {
+                  "type": "string",
+                  "const": "budget-exhausted"
+                },
+                {
+                  "type": "string",
+                  "const": "fidelity"
+                },
+                {
+                  "type": "string",
+                  "const": "approval"
+                },
+                {
+                  "type": "string",
+                  "const": "deadline"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidated"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidation-failed"
+                },
+                {
+                  "type": "string",
+                  "const": "monitor-fault"
+                },
+                {
+                  "type": "string",
+                  "const": "unknown-kind"
+                }
+              ]
+            },
+            "ruleIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "grantSet": {
+              "$ref": "ImmutableRef"
+            },
+            "monitorVersion": {
+              "$ref": "ImmutableRef"
+            },
+            "decider": {
+              "$ref": "ImmutableRef"
+            },
+            "evaluatedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            },
+            "generations": {
+              "$ref": "GenerationTuple"
+            },
+            "grantIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "authorityKind": {
+              "type": "string",
+              "const": "enforced"
+            },
+            "consumptionKind": {
+              "type": "string",
+              "const": "source-grants"
+            },
+            "consumed": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "minItems": 1
+            },
+            "phase": {
+              "type": "string",
+              "const": "approval-use"
+            },
+            "verdict": {
+              "type": "string",
+              "const": "permit"
+            },
+            "scopeKind": {
+              "type": "string",
+              "const": "standing"
+            },
+            "use": {
+              "$ref": "UseKey"
+            },
+            "authorization": {
+              "$ref": "CurrentDispatchAuthorization"
+            },
+            "marker": {
+              "type": "object",
+              "required": [
+                "kind",
+                "record"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "effects.effect.dispatched"
+                },
+                "record": {
+                  "$ref": "RecordRef"
+                }
+              },
+              "additionalProperties": false
+            },
+            "standingCurrent": {
+              "$ref": "StandingCurrentGuard"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "target",
+            "basis",
+            "ruleIds",
+            "grantSet",
+            "monitorVersion",
+            "decider",
+            "evaluatedAt",
+            "generations",
+            "grantIds",
+            "authorityKind",
+            "phase",
+            "verdict",
+            "consumption",
+            "recovery"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "EffectBinding"
+            },
+            "basis": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "no-requirement"
+                },
+                {
+                  "type": "string",
+                  "const": "grant"
+                },
+                {
+                  "type": "string",
+                  "const": "default-ask"
+                },
+                {
+                  "type": "string",
+                  "const": "default-deny"
+                },
+                {
+                  "type": "string",
+                  "const": "no-approver"
+                },
+                {
+                  "type": "string",
+                  "const": "floor"
+                },
+                {
+                  "type": "string",
+                  "const": "forbid"
+                },
+                {
+                  "type": "string",
+                  "const": "budget-exhausted"
+                },
+                {
+                  "type": "string",
+                  "const": "fidelity"
+                },
+                {
+                  "type": "string",
+                  "const": "approval"
+                },
+                {
+                  "type": "string",
+                  "const": "deadline"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidated"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidation-failed"
+                },
+                {
+                  "type": "string",
+                  "const": "monitor-fault"
+                },
+                {
+                  "type": "string",
+                  "const": "unknown-kind"
+                }
+              ]
+            },
+            "ruleIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "grantSet": {
+              "$ref": "ImmutableRef"
+            },
+            "monitorVersion": {
+              "$ref": "ImmutableRef"
+            },
+            "decider": {
+              "$ref": "ImmutableRef"
+            },
+            "evaluatedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            },
+            "generations": {
+              "$ref": "GenerationTuple"
+            },
+            "grantIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "authorityKind": {
+              "type": "string",
+              "const": "enforced"
+            },
+            "phase": {
+              "type": "string",
+              "const": "recovery"
+            },
+            "verdict": {
+              "type": "string",
+              "const": "permit"
+            },
+            "consumption": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "consumptionKind"
+                  ],
+                  "properties": {
+                    "consumptionKind": {
+                      "type": "string",
+                      "const": "none"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "consumptionKind",
+                    "consumed"
+                  ],
+                  "properties": {
+                    "consumptionKind": {
+                      "type": "string",
+                      "const": "source-grants"
+                    },
+                    "consumed": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "scope",
+                          "id"
+                        ],
+                        "properties": {
+                          "scope": {
+                            "$ref": "StoreScope"
+                          },
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "minItems": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "recovery": {
+              "$ref": "ImmutableRef"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "target",
+            "basis",
+            "ruleIds",
+            "grantSet",
+            "monitorVersion",
+            "decider",
+            "evaluatedAt",
+            "generations",
+            "grantIds",
+            "authorityKind",
+            "consumptionKind",
+            "phase",
+            "verdict",
+            "recovery"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "EffectBinding"
+            },
+            "basis": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "no-requirement"
+                },
+                {
+                  "type": "string",
+                  "const": "grant"
+                },
+                {
+                  "type": "string",
+                  "const": "default-ask"
+                },
+                {
+                  "type": "string",
+                  "const": "default-deny"
+                },
+                {
+                  "type": "string",
+                  "const": "no-approver"
+                },
+                {
+                  "type": "string",
+                  "const": "floor"
+                },
+                {
+                  "type": "string",
+                  "const": "forbid"
+                },
+                {
+                  "type": "string",
+                  "const": "budget-exhausted"
+                },
+                {
+                  "type": "string",
+                  "const": "fidelity"
+                },
+                {
+                  "type": "string",
+                  "const": "approval"
+                },
+                {
+                  "type": "string",
+                  "const": "deadline"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidated"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidation-failed"
+                },
+                {
+                  "type": "string",
+                  "const": "monitor-fault"
+                },
+                {
+                  "type": "string",
+                  "const": "unknown-kind"
+                }
+              ]
+            },
+            "ruleIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "grantSet": {
+              "$ref": "ImmutableRef"
+            },
+            "monitorVersion": {
+              "$ref": "ImmutableRef"
+            },
+            "decider": {
+              "$ref": "ImmutableRef"
+            },
+            "evaluatedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            },
+            "generations": {
+              "$ref": "GenerationTuple"
+            },
+            "grantIds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "id"
+                ],
+                "properties": {
+                  "scope": {
+                    "$ref": "StoreScope"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "authorityKind": {
+              "type": "string",
+              "const": "enforced"
+            },
+            "consumptionKind": {
+              "type": "string",
+              "const": "none"
+            },
+            "phase": {
+              "type": "string",
+              "const": "recovery"
+            },
+            "verdict": {
+              "type": "string",
+              "const": "deny"
+            },
+            "recovery": {
+              "$ref": "ImmutableRef"
+            }
+          },
+          "additionalProperties": false
+        }
+      ],
+      "$id": "EnforcedDecisionBody"
+    }
+  },
+  "$ref": "EnforcedDecisionBody"
+}

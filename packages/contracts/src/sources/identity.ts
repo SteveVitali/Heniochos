@@ -67,7 +67,7 @@ export const head = ($id?: string) =>
 export const HeadSchema = head("heniochos/head@1");
 
 /** Logical origin survives copying; local storage and authority binding do not. */
-const originEvent = ($id?: string) => object({ originStore: id("store"), run: id("run"), seq: eventSeq(), hash: digest() }, $id);
+export const originEvent = ($id?: string) => object({ originStore: id("store"), run: id("run"), seq: eventSeq(), hash: digest() }, $id);
 export const OriginEventSchema = originEvent("heniochos/origin-event@1");
 /** Imported bytes: the origin record's canonical text, kept as captured, plus the destination binding it gains. */
 export const OriginBytesSchema = object({ origin: originEvent(), canonical: Type.String(), destination: scope() }, "heniochos/origin-bytes@1");

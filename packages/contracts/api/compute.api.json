@@ -35,11 +35,11 @@
         "        readonly kind: \"code\";",
         "        readonly code: number;",
         "    } | {",
-        "        readonly kind: \"signal\";",
-        "        readonly signal: string;",
-        "    } | {",
         "        readonly kind: \"killed\";",
         "        readonly by: \"fence\" | \"stop\" | \"timeout\";",
+        "    } | {",
+        "        readonly kind: \"signal\";",
+        "        readonly signal: string;",
         "    };",
         "    readonly ms: number;",
         "};"
@@ -74,11 +74,12 @@
       "signature": [
         "type ExecRequest = {",
         "    readonly cwd?: string;",
+        "    readonly authorization?: Authorization;",
         "    readonly fence: HolderGeneration;",
         "    readonly environment: SpawnEnvironment;",
         "    readonly timeoutMs: number;",
-        "    readonly stop: \"hard\" | \"cooperative\";",
-        "    readonly writeSet: \"none\" | \"watch\" | \"diff\";",
+        "    readonly stop: \"cooperative\" | \"hard\";",
+        "    readonly writeSet: \"diff\" | \"none\" | \"watch\";",
         "};"
       ],
       "doc": "18f35c9b2ecbb239"
@@ -115,7 +116,7 @@
         "    readonly digest?: `sha256:${string}`;",
         "    readonly mode?: number;",
         "    readonly size?: number;",
-        "    readonly kind: \"other\" | \"file\" | \"directory\" | \"symlink\";",
+        "    readonly kind: \"directory\" | \"file\" | \"other\" | \"symlink\";",
         "    readonly path: string;",
         "};"
       ],
@@ -185,7 +186,7 @@
         "        };",
         "        readonly location: \"local\" | \"remote\";",
         "    };",
-        "    readonly isolation: \"none\" | \"microvm\" | \"gvisor\" | \"container\" | \"os-sandbox\" | \"isolate\" | \"emulated\";",
+        "    readonly isolation: \"container\" | \"emulated\" | \"gvisor\" | \"isolate\" | \"microvm\" | \"none\" | \"os-sandbox\";",
         "    readonly enforcement: {",
         "        readonly env: {",
         "            readonly allowlistOnly: boolean;",
@@ -200,17 +201,17 @@
         "        };",
         "        readonly net: {",
         "            readonly denyAll: boolean;",
-        "            readonly brokerHop: \"none\" | \"loopback\" | \"unix\" | \"relay\" | \"provider-tunnel\";",
+        "            readonly brokerHop: \"loopback\" | \"none\" | \"provider-tunnel\" | \"relay\" | \"unix\";",
         "        };",
         "        readonly proc: {",
         "            readonly killTree: boolean;",
-        "            readonly noNewPrivs: boolean | \"n/a-vm\";",
+        "            readonly noNewPrivs: \"n/a-vm\" | boolean;",
         "        };",
         "    };",
         "    readonly features: {",
-        "        readonly fence: \"stop\" | \"kill-sandbox\" | \"filesystem-pause\" | \"destroy\" | \"process-group\";",
-        "        readonly snapshot: readonly (\"full\" | \"fs\" | \"dir\" | \"archive\")[];",
-        "        readonly writeSet: \"live-watch\" | \"digest-diff\";",
+        "        readonly fence: \"destroy\" | \"filesystem-pause\" | \"kill-sandbox\" | \"process-group\" | \"stop\";",
+        "        readonly snapshot: readonly (\"archive\" | \"dir\" | \"fs\" | \"full\")[];",
+        "        readonly writeSet: \"digest-diff\" | \"live-watch\";",
         "        readonly pty: boolean;",
         "    };",
         "};"
@@ -280,7 +281,7 @@
         "    readonly record: SpawnEnvironmentRecord;",
         "} | {",
         "    readonly kind: \"refused\";",
-        "    readonly code: \"secret_in_environment\" | \"credential_pattern_in_environment\" | \"env_name_conflict\";",
+        "    readonly code: \"credential_pattern_in_environment\" | \"env_name_conflict\" | \"secret_in_environment\";",
         "    readonly reason: string;",
         "    readonly names: readonly string[];",
         "};"
@@ -308,7 +309,7 @@
       "kind": "type",
       "signature": [
         "type WriteSet = {",
-        "    readonly method: \"live-watch\" | \"digest-diff\" | \"typed\";",
+        "    readonly method: \"digest-diff\" | \"live-watch\" | \"typed\";",
         "    readonly created: readonly string[];",
         "    readonly modified: readonly string[];",
         "    readonly deleted: readonly string[];",
@@ -319,6 +320,18 @@
     }
   },
   "internal": {
+    "Authorization": [
+      "type Authorization = {",
+      "    readonly scope: StoreScope;",
+      "    readonly generation: GenerationTuple;",
+      "    readonly effect: EffectRef;",
+      "    readonly args: `hmac-sha256:${string}`;",
+      "    readonly expiresAt: string;",
+      "    readonly decision: RecordRef;",
+      "    readonly requirements: `sha256:${string}`;",
+      "    readonly singleUse: boolean;",
+      "};"
+    ],
     "ByteStream": [
       "type ByteStream = ReadableStream<Uint8Array>;"
     ],
@@ -346,7 +359,7 @@
       "    readonly partition: string & {",
       "        readonly identityKind: \"principal\";",
       "    };",
-      "    readonly domain: \"operations\" | \"authority\" | \"custody\" | \"accounting\" | \"scheduler\" | \"coordination\" | \"fleet\" | \"distribution\" | \"identity\" | \"trace\";",
+      "    readonly domain: \"accounting\" | \"authority\" | \"coordination\" | \"custody\" | \"distribution\" | \"fleet\" | \"identity\" | \"operations\" | \"scheduler\" | \"trace\";",
       "    readonly stream: string & {",
       "        readonly identityKind: \"control\";",
       "    };",
@@ -375,6 +388,17 @@
     ],
     "EventStream": [
       "type EventStream<E> = AsyncIterable<E>;"
+    ],
+    "GenerationTuple": [
+      "type GenerationTuple = {",
+      "    readonly storeEpoch: number;",
+      "    readonly session: number;",
+      "    readonly placement: number;",
+      "    readonly principalPolicy: number;",
+      "    readonly grants: number;",
+      "    readonly writer: Ordinal;",
+      "    readonly scopeFreeze: number;",
+      "};"
     ],
     "Id": [
       "type Id<K extends string> = string & {",
@@ -412,7 +436,7 @@
     ],
     "Refusal": [
       "type Refusal = {",
-      "    readonly path?: readonly (string | number)[];",
+      "    readonly path?: readonly (number | string)[];",
       "    readonly kind: \"refused\";",
       "    readonly code: string;",
       "    readonly reason: string;",
@@ -499,14 +523,14 @@
     ],
     "StreamRef": [
       "type StreamRef = {",
-      "    readonly kind: \"run\";",
-      "    readonly ref: RunRef;",
-      "} | {",
       "    readonly kind: \"control\";",
       "    readonly ref: ControlRef;",
       "} | {",
       "    readonly kind: \"recovery\";",
       "    readonly ref: RecoveryRef;",
+      "} | {",
+      "    readonly kind: \"run\";",
+      "    readonly ref: RunRef;",
       "};"
     ]
   }

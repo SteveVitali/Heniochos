@@ -1,0 +1,720 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/sandbox-profile@1",
+  "type": "object",
+  "required": [
+    "placement",
+    "grantSet"
+  ],
+  "properties": {
+    "placement": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+    },
+    "grantSet": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "fs": {
+      "type": "object",
+      "required": [
+        "forbid"
+      ],
+      "properties": {
+        "read": {
+          "type": "object",
+          "required": [
+            "allow",
+            "deny",
+            "unmatched"
+          ],
+          "properties": {
+            "allow": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "path",
+                  "match"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "pattern": "^/[^\\u0000]*$"
+                  },
+                  "match": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "exact"
+                      },
+                      {
+                        "type": "string",
+                        "const": "subtree"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "deny": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "path",
+                  "match"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "pattern": "^/[^\\u0000]*$"
+                  },
+                  "match": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "exact"
+                      },
+                      {
+                        "type": "string",
+                        "const": "subtree"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "unmatched": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "deny"
+                },
+                {
+                  "type": "string",
+                  "const": "ask"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "write": {
+          "type": "object",
+          "required": [
+            "allow",
+            "deny"
+          ],
+          "properties": {
+            "allow": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "path",
+                  "match"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "pattern": "^/[^\\u0000]*$"
+                  },
+                  "match": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "exact"
+                      },
+                      {
+                        "type": "string",
+                        "const": "subtree"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "deny": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "path",
+                  "match"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "pattern": "^/[^\\u0000]*$"
+                  },
+                  "match": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "exact"
+                      },
+                      {
+                        "type": "string",
+                        "const": "subtree"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "forbid": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "heniochos/credential-stores@1"
+              },
+              {
+                "type": "string",
+                "const": "heniochos/credential-files@1"
+              }
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "net": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "none"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "mode",
+            "endpoints"
+          ],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "broker"
+            },
+            "endpoints": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "kind",
+                      "host",
+                      "port"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "loopback"
+                      },
+                      "host": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "127.0.0.1"
+                          },
+                          {
+                            "type": "string",
+                            "const": "::1"
+                          }
+                        ]
+                      },
+                      "port": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 65535
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "kind",
+                      "path"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "unix"
+                      },
+                      "path": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "pattern": "^/[^\\u0000]*$"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "minItems": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "extensions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "authorization",
+          "mode"
+        ],
+        "properties": {
+          "authorization": {
+            "type": "object",
+            "required": [
+              "stream",
+              "seq",
+              "hash"
+            ],
+            "properties": {
+              "stream": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "kind",
+                      "ref"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "run"
+                      },
+                      "ref": {
+                        "type": "object",
+                        "required": [
+                          "scope",
+                          "run"
+                        ],
+                        "properties": {
+                          "scope": {
+                            "type": "object",
+                            "required": [
+                              "deployment",
+                              "tenant",
+                              "store",
+                              "storeEpoch"
+                            ],
+                            "properties": {
+                              "deployment": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                              },
+                              "tenant": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                              },
+                              "store": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                              },
+                              "storeEpoch": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "run": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "kind",
+                      "ref"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "control"
+                      },
+                      "ref": {
+                        "type": "object",
+                        "required": [
+                          "scope",
+                          "partition",
+                          "domain",
+                          "stream"
+                        ],
+                        "properties": {
+                          "scope": {
+                            "type": "object",
+                            "required": [
+                              "deployment",
+                              "tenant",
+                              "store",
+                              "storeEpoch"
+                            ],
+                            "properties": {
+                              "deployment": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                              },
+                              "tenant": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                              },
+                              "store": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                              },
+                              "storeEpoch": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "partition": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                          },
+                          "domain": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "const": "operations"
+                              },
+                              {
+                                "type": "string",
+                                "const": "authority"
+                              },
+                              {
+                                "type": "string",
+                                "const": "custody"
+                              },
+                              {
+                                "type": "string",
+                                "const": "accounting"
+                              },
+                              {
+                                "type": "string",
+                                "const": "scheduler"
+                              },
+                              {
+                                "type": "string",
+                                "const": "coordination"
+                              },
+                              {
+                                "type": "string",
+                                "const": "fleet"
+                              },
+                              {
+                                "type": "string",
+                                "const": "distribution"
+                              },
+                              {
+                                "type": "string",
+                                "const": "identity"
+                              },
+                              {
+                                "type": "string",
+                                "const": "trace"
+                              }
+                            ]
+                          },
+                          "stream": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "kind",
+                      "ref"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "recovery"
+                      },
+                      "ref": {
+                        "type": "object",
+                        "required": [
+                          "scope",
+                          "subject",
+                          "terminal",
+                          "stream"
+                        ],
+                        "properties": {
+                          "scope": {
+                            "type": "object",
+                            "required": [
+                              "deployment",
+                              "tenant",
+                              "store",
+                              "storeEpoch"
+                            ],
+                            "properties": {
+                              "deployment": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                              },
+                              "tenant": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                              },
+                              "store": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                              },
+                              "storeEpoch": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "subject": {
+                            "type": "object",
+                            "required": [
+                              "scope",
+                              "run"
+                            ],
+                            "properties": {
+                              "scope": {
+                                "type": "object",
+                                "required": [
+                                  "deployment",
+                                  "tenant",
+                                  "store",
+                                  "storeEpoch"
+                                ],
+                                "properties": {
+                                  "deployment": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                  },
+                                  "tenant": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                  },
+                                  "store": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                  },
+                                  "storeEpoch": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "additionalProperties": false
+                              },
+                              "run": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "terminal": {
+                            "type": "object",
+                            "required": [
+                              "run",
+                              "seq",
+                              "hash"
+                            ],
+                            "properties": {
+                              "run": {
+                                "type": "object",
+                                "required": [
+                                  "scope",
+                                  "run"
+                                ],
+                                "properties": {
+                                  "scope": {
+                                    "type": "object",
+                                    "required": [
+                                      "deployment",
+                                      "tenant",
+                                      "store",
+                                      "storeEpoch"
+                                    ],
+                                    "properties": {
+                                      "deployment": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                      },
+                                      "tenant": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                      },
+                                      "store": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                      },
+                                      "storeEpoch": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "additionalProperties": false
+                                  },
+                                  "run": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                  }
+                                },
+                                "additionalProperties": false
+                              },
+                              "seq": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9007199254740991
+                              },
+                              "hash": {
+                                "type": "string",
+                                "pattern": "^sha256:[0-9a-f]{64}$"
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "stream": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "seq": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "hash": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "none"
+              },
+              {
+                "type": "string",
+                "const": "network-direct"
+              },
+              {
+                "type": "string",
+                "const": "write-outside-roots"
+              },
+              {
+                "type": "string",
+                "const": "unix-socket"
+              },
+              {
+                "type": "string",
+                "const": "nested-weaker"
+              }
+            ]
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "match"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "pattern": "^/[^\\u0000]*$"
+                },
+                "match": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "exact"
+                    },
+                    {
+                      "type": "string",
+                      "const": "subtree"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "socket": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "^/[^\\u0000]*$"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
