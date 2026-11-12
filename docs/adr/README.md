@@ -61,3 +61,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-053](ADR-053-accounting-and-pricing-types.md) | The accounting and pricing types, declared in `contracts`: Value, Quantity, Money, the funding records, BudgetMeter, UsageRecord and the price records | T10 | Accepted |
 | [ADR-054](ADR-054-exechandle-and-its-capability-record.md) | The `ExecHandle` seam and its capability record, C0 slice | T10 | Accepted |
 | [ADR-055](ADR-055-spawn-environment-contract-and-placement-credentials.md) | The spawn-environment contract's type part and `PlacementCredentials` | T10 | Accepted |
+| [ADR-056](ADR-056-generated-types-name-registered-sources.md) | Generated types name the registered sources they contain | T10a | Accepted |
