@@ -50,3 +50,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-042](ADR-042-deprecation-record-registry-and-lint.md) | The deprecation record, its generated registry and its lint | T6 | Accepted |
 | [ADR-043](ADR-043-schema-id-versioning-and-apiversion-retirement.md) | Schema-id versioning and the apiVersion retirement cycle | T6 | Accepted |
 | [ADR-044](ADR-044-release-gate-framework-and-gate-arming.md) | The release-gate framework and how each gate arms | T6 | Accepted |
+| [ADR-045](ADR-045-contracts-s0-from-the-testkit-and-ci-side.md) | `contracts` S0 runs from the testkit and CI side, with no devDependency cycle | T7 | Accepted |
+| [ADR-046](ADR-046-language-and-native-code-admission-check.md) | The language and native-code admission check and its admission record | T7 | Accepted |

@@ -1,0 +1,5 @@
+{
+  "$comment": "Native-code and Python admissions (REQ-ARCH-913, Q22-1 A; ADR-046). nativeHelpers: { package, adr, paths } admits an exec-boundary helper's native artifacts at those package-relative globs (package.json for its manifest entries) in a satellite row, by an Accepted ADR that names the package; a .node addon is never admissible. interopEdges: { package, adr } admits Python in a non-C0 package by an Accepted ADR that names it. Round 1 adds the Linux helper with its ADR (T108); none is admitted at C0.",
+  "nativeHelpers": [],
+  "interopEdges": []
+}

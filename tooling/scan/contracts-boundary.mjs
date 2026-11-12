@@ -15,7 +15,8 @@ import { CODE_FILE, scanSource } from "./imports.mjs";
 
 const R = "REQ-ARCH-113";
 const CONTRACTS = `${SCOPE}/contracts`;
-const ALLOWED = /^(typebox(\/[a-z]+)?|node:crypto)$/;
+/** The non-relative imports `contracts` product source may make: TypeBox and the pure built-in `node:crypto` (also read by its S0 stage). */
+export const ALLOWED = /^(typebox(\/[a-z]+)?|node:crypto)$/;
 const TEST_FILE = /(\.(test|spec)\.[cm]?[jt]sx?$)|(^|\/)__tests__\//;
 
 /** Top-level declarations (interface, type, class, enum, function, variable, namespace) of one file: [{ name, line, column }]. */
