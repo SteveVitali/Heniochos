@@ -1031,3 +1031,13 @@ Pending. Proposed by X5 (Open questions 2, proposed §Q row X5-Q2; T1 OQ9), pres
   - the leg-table amendment, which adds 0 runs.
 - **Where the rest are recorded.** The answers that change no spec text are recorded in the build manifest's `## Decomposition decisions`.
 - **What this authorizes.** No paid job, push or account. Those still need their own releases, per the Q-23 build-authorization addendum.
+
+## Q-23 — 2026-11-12 Amendment 1 erratum (addendum)
+
+**Recorded** 2026-11-12T01:56:46Z, by the coordinator.
+
+- **Why.** Fresh contract reviews traced several defects to Amendment 1's leg table.
+- **What changes.** An erratum applies the record entries X01–X11 in `a1-amendment-record.md`, which now has 114 entries. The spec is now SHA256 `134431b262833d70ee108ea6a8931792b4c15e53ccd96f0d32c1a9aab8228bfa`.
+- **Operator approvals.** It includes two operator-approved items, A-20 and A-21, recorded verbatim in `a1-operator-answers.md` (SHA256 `0ef7cec2a0067623fbabea1e30bc4a8022823fac1ae227ee789c47bc66e2c6a0`).
+- **Review.** A fresh reviewer accepted it (7 PASS / 0 PARTIAL / 0 FAIL).
+- **What is unchanged.** Ids, C0, the spine split and the GATE-LIVE-0 claim are unchanged.

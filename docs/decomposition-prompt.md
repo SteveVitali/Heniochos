@@ -800,3 +800,21 @@ This file stays frozen; this addendum is appended, never a rewrite. It is record
     - 9 rows are decided at round-1 exit.
     - GATE-LIVE-0 claims **118** spine rows.
 - **Unchanged:** 2,333 ids; C0 953; the spine split 118 / 44 / 5 / 11; every tier and round. Each clause moved to a later slice stays inside its C0 row.
+
+## Addendum (recorded 2026-11-12T01:56:46Z, coordinator): Amendment 1 erratum
+
+This addendum supersedes the spec pin of the previous addendum, for the build.
+
+- **The build's spec identity.** `docs/2_canonical_spec.md` at SHA256 `134431b262833d70ee108ea6a8931792b4c15e53ccd96f0d32c1a9aab8228bfa`. It is the previous addendum's spec plus the erratum entries X01–X11 of [`a1-amendment-record.md`](2_canonical_spec_artifacts/a1-amendment-record.md), which now holds 114 entries (SHA256 `fb7e767145b58bd316b1e928eb19fa2e58fc4b9495e14545e7a77c2a055cce5c`).
+- **The leg table.** [`leg-amendments-r1.csv`](2_canonical_spec_artifacts/leg-amendments-r1.csv) is at SHA256 `ea53258f062e17046c25e2322b9809c5c0a8cbc070ee27fa66acc22048e7fe15`. The package graph is unchanged.
+- **Why.** Three fresh contract reviews traced defects to the leg table. The erratum makes these changes:
+  - INJ-01l and HOST-05f move to the C0 plan path, because C0 has no definition-document loader (§4.3).
+  - INJ-05e is withdrawn, and REQ-KRN-213 is decided at round-1 exit.
+  - HOST-01v and HOST-09f now observe the design rows' outcomes (SR-11).
+  - REQ-SEC-435's OQ-10 cell is added to the exit list, which now reads "ten rows plus the OQ-10 cell".
+  - Appendix A's pointer to its machine-readable copy is corrected.
+- **Operator answers.** The operator approved two more changes, recorded verbatim in [`a1-operator-answers.md`](2_canonical_spec_artifacts/a1-operator-answers.md) (SHA256 `0ef7cec2a0067623fbabea1e30bc4a8022823fac1ae227ee789c47bc66e2c6a0`):
+  - **A-20.** The at-each-spawn clauses of REQ-KRN-112 and REQ-POS-1115 move to later slices.
+  - **A-21.** REQ-KRN-228 states the REQ-SEC-401 exception.
+- **Review.** A fresh read-only reviewer accepted the erratum: 7 PASS / 0 PARTIAL / 0 FAIL.
+- **Unchanged.** There are still 2,333 ids, C0 is still 953, the spine split is still 118 / 44 / 5 / 11, and GATE-LIVE-0 still claims 118 rows.

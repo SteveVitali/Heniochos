@@ -1,4 +1,4 @@
-# Amendment 1 graph and tier-DAG check (2026-11-11T23:31:21Z)
+# Amendment 1 graph and tier-DAG check (2026-11-12T01:45:20Z)
 # Script: python3 -I -B docs/planning/work/DECOMP/amend-spec/graph_check.py (repository root); O4r1's rules, re-implemented.
 
 ## base (before Amendment 1): graph docs/planning/work/DECOMP/amend-spec/base-package-graph.csv (3af339234c371a57baf2c8fed6082bbaaccfa72234240f58355317864383fdab); spec docs/planning/work/DECOMP/amend-spec/base-spec.md
@@ -29,7 +29,7 @@ graph-check: PASS; failures 0
 
 ## Corroboration: O4r1's kept script on the amended graph and spec
 # $ node docs/planning/work/O4r1/gen/graph-check.mjs docs/2_canonical_spec_artifacts/package-graph.csv docs/2_canonical_spec.md
-# O4r1 graph check (O4r1's script on the amended graph, corroboration) — 2026-11-11T23:31:24Z — graph docs/2_canonical_spec_artifacts/package-graph.csv; spec docs/2_canonical_spec.md
+# O4r1 graph check (O4r1's script on the amended graph, corroboration) — 2026-11-12T01:45:21Z — graph docs/2_canonical_spec_artifacts/package-graph.csv; spec docs/2_canonical_spec.md
 packages 58; by tier {"C0":26,"C1":27,"C2":5}; by kind {"core":41,"satellite":16,"extension":1}
 package edges 113; problems 0
 package graph: Kahn order covers 58 of 58 => ACYCLIC

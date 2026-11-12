@@ -45,3 +45,12 @@ Ticket-id note: the first-batch texts used the first plan's ids. OQ-16's "when T
 | Names chosen by the amendment worker | "Confirm both (Recommended)" — option text: "Record `deployment` (platform part, standalone, contracts-only) and `outcome.not-scorable-reason@1` as approved; the owning tickets' ADRs record them." |
 
 Recorded at 2026-11-11T23:09:54Z.
+
+## Amendment 1 erratum: operator answers (received after the contract reviews)
+
+| item | answer (verbatim) |
+|---|---|
+| At-each-spawn clauses of REQ-KRN-112 and REQ-POS-1115 | "Move to round 2 (Recommended)" — option text: "Amend both rows so their at-each-spawn clauses are 'later' slices arriving with children (REQ-KRN-115, round 2); the rows stay in round 1 and close on their other clauses. Same pattern you approved for the reasoning and HTTP clauses." |
+| REQ-KRN-228 `toPlan()` "always succeeds" vs REQ-SEC-401 | "Amend to state it (Recommended)" — option text: "Add a short clause to REQ-KRN-228: it always succeeds for any expressible plan, except that a credential-pattern value is refused under REQ-SEC-401. Removes the contradiction for implementers." |
+
+Recorded at 2026-11-12T01:42:38Z.

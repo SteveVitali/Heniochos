@@ -1,16 +1,16 @@
 # Amendment 1 — amendment record
 
 **Stream:** decomposition (decompose-spec seed mode; Q-23 2026-11-11 build-authorization addendum) · **Kind:** spec amendment under the decompose-spec spec amendment protocol
-**Recorded:** 2026-11-11
+**Recorded:** 2026-11-11 (first version and the review addendum); erratum 2026-11-12
 **Author:** spec-amendment worker, a fresh Claude Code general-purpose subagent (explicit opus/xhigh, verified by the coordinator before START)
-**Approver:** the operator, in the round-1 decomposition's open-question answers and the later "Amendment 1 confirmations" (`docs/planning/work/DECOMP/operator-answers.md`, a gitignored work path, SHA256 `a5aea415b831779c4fcd7a0d0b1fbf44bbb5c8d681b5d2ec9fff7b6a45f0bf68`; its first five batches were the file at SHA256 `b8c23f9ab312b973d352aa26ca68c199f671a15655143da87bb9aee44223f0d1`)
-**Pins:** base spec `docs/2_canonical_spec.md` SHA256 `778aeb29d5bc3da29f19dc82ef2b729029a5a2edb463cf0d8b2b2490062ee972` (the canonical spec after O5's ratification record); base `package-graph.csv` SHA256 `3af339234c371a57baf2c8fed6082bbaaccfa72234240f58355317864383fdab`; the amendment list `docs/planning/work/DECOMP/plan/amendments.md` SHA256 `c65cbf57b6ed9c0984a929a0496ae52821d90459dc930884d36214d431ccde71` (A-01 to A-18), with A-19, the coordinator's addition from the operator's Amendment 1 confirmations (REQ-DX-332), written into this record and not into that file; the leg amendment [`leg-amendments-r1.csv`](leg-amendments-r1.csv) SHA256 `5368fffce286ff26f6deb706fa85f25c2a29f2f7597e7f378ba604768ef0fcfb` with its summary SHA256 `f5910f5fc4d4480c008eba3ff89487f28f548089c7dd5838492c01c3bfeff4d8`; repository HEAD 213f6c5. Every output and input digest is in [`a1-final-manifest.json`](a1-final-manifest.json).
+**Approver:** the operator, in the round-1 decomposition's open-question answers and the later "Amendment 1 confirmations" (`docs/planning/work/DECOMP/operator-answers.md`, a gitignored work path, SHA256 `0ef7cec2a0067623fbabea1e30bc4a8022823fac1ae227ee789c47bc66e2c6a0`; its first five batches were the file at SHA256 `b8c23f9ab312b973d352aa26ca68c199f671a15655143da87bb9aee44223f0d1`), whose committed copy is [`a1-operator-answers.md`](a1-operator-answers.md) (the same SHA256), with the "Amendment 1 erratum: operator answers" section behind A-20 and A-21
+**Pins:** base spec `docs/2_canonical_spec.md` SHA256 `778aeb29d5bc3da29f19dc82ef2b729029a5a2edb463cf0d8b2b2490062ee972` (the canonical spec after O5's ratification record); base `package-graph.csv` SHA256 `3af339234c371a57baf2c8fed6082bbaaccfa72234240f58355317864383fdab`; the amendment list `docs/planning/work/DECOMP/plan/amendments.md` SHA256 `c65cbf57b6ed9c0984a929a0496ae52821d90459dc930884d36214d431ccde71` (A-01 to A-18), with A-19, the coordinator's addition from the operator's Amendment 1 confirmations (REQ-DX-332), written into this record and not into that file; the leg amendment [`leg-amendments-r1.csv`](leg-amendments-r1.csv) SHA256 `5368fffce286ff26f6deb706fa85f25c2a29f2f7597e7f378ba604768ef0fcfb` with its summary SHA256 `f5910f5fc4d4480c008eba3ff89487f28f548089c7dd5838492c01c3bfeff4d8`; repository HEAD 213f6c5 for the first version, and 52426f1 (the coordinator's commit of the 2026-11-11 final version, spec `0ed63488945c6c983ba83f90080bf4123497ba0ce2c38000fc2249c0dabbcc98`) for the 2026-11-12 erratum. Every output and input digest is in [`a1-final-manifest.json`](a1-final-manifest.json).
 
-Generated 2026-11-11T23:31:21Z by `A1_STAMP=2026-11-11T23:31:21Z python3 -I -B docs/planning/work/DECOMP/amend-spec/build.py` (repository root) from the base (kept byte-identical at `docs/planning/work/DECOMP/amend-spec/base-spec.md` and `docs/planning/work/DECOMP/amend-spec/base-package-graph.csv`) and the edit list `docs/planning/work/DECOMP/amend-spec/edits.py`. It writes the operator's approved amendments, and nothing else, as recorded revisions: the spec first, its Status and one delta paragraph, the artifacts the amendments need, then this record. It makes no decision of its own.
+Generated 2026-11-12T01:45:20Z by `A1_STAMP=2026-11-12T01:45:20Z python3 -I -B docs/planning/work/DECOMP/amend-spec/build.py` (repository root) from the base (kept byte-identical at `docs/planning/work/DECOMP/amend-spec/base-spec.md` and `docs/planning/work/DECOMP/amend-spec/base-package-graph.csv`) and the edit list `docs/planning/work/DECOMP/amend-spec/edits.py`. It writes the operator's approved amendments, and nothing else, as recorded revisions: the spec first, its Status and one delta paragraph, the artifacts the amendments need, then this record. It makes no decision of its own.
 
-- **Result:** `docs/2_canonical_spec.md` SHA256 `0ed63488945c6c983ba83f90080bf4123497ba0ce2c38000fc2249c0dabbcc98`; `docs/2_canonical_spec_artifacts/package-graph.csv` SHA256 `2213cb9f56df4170fc2b850e1be52f28f3a3f4dc0c237b4d58801cae62cf474b`; new files `reserved-values-amendment-1.csv` SHA256 `0fbce784d16c6a1542430a7baef1cdc41f645f4aeeddb9898709e2f57a99dc6b`, `a1-census-supplement.csv` SHA256 `c563f32aa2ec64253e8057260282785735753b2bdc32ea4b9ab655a2672b7498`.
-- **Entries:** 100: 96 to the spec (22 prose, 72 table rows: each revised requirement has its part-table row and its Appendix A row), 2 to `package-graph.csv` and 2 new files, applied in the order below.
-- **Rule:** every old text occurs exactly once in the base and once at the moment it is applied, and no two old texts overlap; the two appended addendum entries (D01, D02, labelled "Amendment 1 addendum (review qualifications a, e), 2026-11-11") are the exception: each edits text an earlier entry wrote (E016, E008), so its old text occurs once in the text the earlier entries produce. A row edit replaces the whole row and keeps its id; a prose edit is an insertion unless its Scope line says replacement. Replaying the entries in order onto the base reproduces the result byte for byte, and a new-file entry's new text is that file's whole content (`docs/planning/work/DECOMP/amend-spec/check_replay.py`, which parses this record). Independently of that replay, `docs/planning/work/DECOMP/amend-spec/scope.py` diffs the base against the result by line and by word, from the files only, and fails on any change outside the base lines this record names ([`a1-scope.txt`](a1-scope.txt)).
+- **Result:** `docs/2_canonical_spec.md` SHA256 `134431b262833d70ee108ea6a8931792b4c15e53ccd96f0d32c1a9aab8228bfa`; `docs/2_canonical_spec_artifacts/package-graph.csv` SHA256 `2213cb9f56df4170fc2b850e1be52f28f3a3f4dc0c237b4d58801cae62cf474b`; `docs/2_canonical_spec_artifacts/leg-amendments-r1.csv` SHA256 `ea53258f062e17046c25e2322b9809c5c0a8cbc070ee27fa66acc22048e7fe15` (erratum X01–X05; base kept at `docs/planning/work/DECOMP/amend-spec/base-leg-amendments-r1.csv`); new files `reserved-values-amendment-1.csv` SHA256 `0fbce784d16c6a1542430a7baef1cdc41f645f4aeeddb9898709e2f57a99dc6b`, `a1-census-supplement.csv` SHA256 `c563f32aa2ec64253e8057260282785735753b2bdc32ea4b9ab655a2672b7498`.
+- **Entries:** 114: 105 to the spec (22 prose, 72 table rows: each revised requirement has its part-table row and its Appendix A row), 2 to `package-graph.csv`, 5 to `leg-amendments-r1.csv` and 2 new files, applied in the order below.
+- **Rule:** every old text occurs exactly once in the base and once at the moment it is applied, and no two old texts overlap; the appended entries D01, D02 ("Amendment 1 addendum (review qualifications a, e), 2026-11-11") and X06 ("Amendment 1 erratum (contract reviews), 2026-11-12") are the exception: each edits text an earlier entry wrote (E016; E008 and D02), so its old text occurs once in the text the earlier entries produce. The erratum's other entries (X01–X05 on `leg-amendments-r1.csv`, X07 on the spec) edit base text under the ordinary rule. A row edit replaces the whole row and keeps its id; a prose edit is an insertion unless its Scope line says replacement. Replaying the entries in order onto the base reproduces the result byte for byte, and a new-file entry's new text is that file's whole content (`docs/planning/work/DECOMP/amend-spec/check_replay.py`, which parses this record). Independently of that replay, `docs/planning/work/DECOMP/amend-spec/scope.py` diffs the base against the result by line and by word, from the files only, and fails on any change outside the base lines this record names ([`a1-scope.txt`](a1-scope.txt)).
 - **Unchanged:** every requirement id (2,333; no id added, removed or reused), every Appendix A tier and round (C0 stays 953), every tier cell's leading tier, the spine split 118/44/5/11, the adopted X1, X4 and X4r1 artifacts, `reserved-values.csv`, `census-supplement-o3.csv`, the hand-off and the program's ledger, registers and DECISIONS.
 - **Format:** each entry gives the file, the locator (with its base lines), the amendment items it writes, the approving OQ with its verbatim answer, the ADR flag (from `amendments.md`), its scope, the old text and the new text. The texts sit between four-backtick fences, and neither contains one; the newline before each closing fence belongs to the fence, not to the text, so an empty old text (a new file) is an empty line.
 - **Companion outputs:** [`a1-scope.txt`](a1-scope.txt), [`a1-checks.txt`](a1-checks.txt), [`a1-graph-check.txt`](a1-graph-check.txt), [`a1-c0-paths.txt`](a1-c0-paths.txt), [`reserved-values-amendment-1.csv`](reserved-values-amendment-1.csv), [`a1-census-supplement.csv`](a1-census-supplement.csv) and [`a1-final-manifest.json`](a1-final-manifest.json).
@@ -20,6 +20,8 @@ Generated 2026-11-11T23:31:21Z by `A1_STAMP=2026-11-11T23:31:21Z python3 -I -B d
 Copied from `operator-answers.md` (the last cell of each item's row). Each entry below names its OQ; the two front-matter entries rest on all of them.
 
 - **A-19:** "Move clause to round 2 (Recommended)" — option text: "Amend the row so its hosted-writes clause is a 'later' slice (round 2, where hosted surfaces exist); the row stays in round 1 and the first gate claims all 118 spine rows."
+- **A-20:** "Move to round 2 (Recommended)" — option text: "Amend both rows so their at-each-spawn clauses are 'later' slices arriving with children (REQ-KRN-115, round 2); the rows stay in round 1 and close on their other clauses. Same pattern you approved for the reasoning and HTTP clauses."
+- **A-21:** "Amend to state it (Recommended)" — option text: "Add a short clause to REQ-KRN-228: it always succeeds for any expressible plan, except that a credential-pattern value is refused under REQ-SEC-401. Removes the contradiction for implementers."
 - **OQ-01:** First answer: "it sounds like we should fund the 6 runs if that's what's required to rectify the issue but i'm not sure i understand the issue". After the coordinator's explanation: "Yes, move 6 freed runs (Recommended)" — option text: "The first gate's release becomes 90 runs, funded from the 48 already-reserved spare LV-04 runs (about $0.28 expected, $1.80 worst case); total spend stays inside $162; 42 spare runs remain for later residual cells."
 - **OQ-02:** "Mixed (Recommended)" — option text: "Amend the leg tables now with no-extra-run scripted injections for the 16 first-gate spine rows and every other row such an injection can define; decide the remainder at round-1 exit (per-leg waivers or holds). No added spend."
 - **OQ-03:** "Accept all five (Recommended)" — option text: "1-2 met as extra checks; 3 amend the A-AC to hooks+config; 4 amend the design to refuse; 5 move the preflight/floor clause to a later slice (the row stays in round 1). Three small spec amendments, approved by you."
@@ -39,11 +41,11 @@ Copied from `operator-answers.md` (the last cell of each item's row). Each entry
 
 ## Entries
 
-### E001 — A-01 to A-19 (protocol)
+### E001 — A-01 to A-21 (protocol)
 
 - **File:** `docs/2_canonical_spec.md`
 - **Locator:** Front matter, Status (base line 3): the Amendment 1 clause after the ratification record; old text at base lines 3–3
-- **Items:** A-01, A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, A-10, A-11, A-12, A-13, A-14, A-15, A-16, A-17, A-18, A-19
+- **Items:** A-01, A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, A-10, A-11, A-12, A-13, A-14, A-15, A-16, A-17, A-18, A-19, A-20, A-21
 - **Approving OQ and answer:** every item's (the protocol's Status and delta for the whole amendment); the verbatim answers are in "Approving answers" above
 - **ADR:** the five ADR items' tickets write them (A-05 T16, A-09 T67, A-11 T64, A-12 T85, A-13 T80); this entry needs none
 - **Scope:** insertion only; removes no word of the base
@@ -60,11 +62,11 @@ the ratification record is [`o5-ratification-record.md`](2_canonical_spec_artifa
 the ratification record is [`o5-ratification-record.md`](2_canonical_spec_artifacts/o5-ratification-record.md); amended 2026-11-11 by Amendment 1 (operator-approved, round-1 decomposition; see [`a1-amendment-record.md`](2_canonical_spec_artifacts/a1-amendment-record.md)). **Earlier status, kept as history:**
 ````
 
-### E002 — A-01 to A-19 (protocol)
+### E002 — A-01 to A-21 (protocol)
 
 - **File:** `docs/2_canonical_spec.md`
 - **Locator:** Front matter, a new Amendment 1 delta bullet after the O5 ratification delta (base line 8); old text at base lines 8–8
-- **Items:** A-01, A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, A-10, A-11, A-12, A-13, A-14, A-15, A-16, A-17, A-18, A-19
+- **Items:** A-01, A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, A-10, A-11, A-12, A-13, A-14, A-15, A-16, A-17, A-18, A-19, A-20, A-21
 - **Approving OQ and answer:** every item's (the protocol's Status and delta for the whole amendment); the verbatim answers are in "Approving answers" above
 - **ADR:** the five ADR items' tickets write them (A-05 T16, A-09 T67, A-11 T64, A-12 T85, A-13 T80); this entry needs none
 - **Scope:** insertion only; removes no word of the base
@@ -2231,6 +2233,336 @@ The other 9 stay unscorable on their legs, never passed (REQ-ARCH-1301); round-1
 The other 9 stay unscorable on their legs, never passed (REQ-ARCH-1301): REQ-ARCH-802, REQ-ARCH-908 and REQ-SEC-714 (c: not definable without added runs) and REQ-POS-102, REQ-POS-412, REQ-SEC-218, REQ-ARCH-215, REQ-KRN-553 and REQ-ARCH-810 (d: not definable at C0). Round-1 exit decides each
 ````
 
+### X01 — A-07 · Amendment 1 erratum (contract reviews), 2026-11-12
+
+- **File:** `docs/2_canonical_spec_artifacts/leg-amendments-r1.csv`
+- **Locator:** Amendment 1 erratum (contract reviews), 2026-11-12: `leg-amendments-r1.csv`, the LV-01 row of condition INJ-01l (E1, contract review A D8); old text at base lines 6–6
+- **Items:** A-07
+- **Approving OQ and answer:** OQ-02: "Mixed (Recommended)" — option text: "Amend the leg tables now with no-extra-run scripted injections for the 16 first-gate spine rows and every other row such an injection can define; decide the remainder at round-1 exit (per-leg waivers or holds). No added spend."
+- **Requested by:** the fresh contract reviews of the round-1 decomposition (`docs/planning/work/DECOMP/contract-review-A-verbatim.md` D7 and D8, `contract-review-B-verbatim.md` items 16 and 17; gitignored work paths), which the coordinator asked to correct by this erratum inside the operator's approvals (OQ-02's injections for every row one can define, OQ-10's unscorable approvals cell, SR-11's design-governs rule)
+- **ADR:** A-07: No design ADR. Each part seam an injection needs is a shared decision already owned (`shared-decisions.csv`, "Public … seam" rows)
+- **Scope:** row replaced; cells changed: correction, source
+
+**Old text**
+
+````text
+LV-01,data,"12 synthetic public coding cases (small TypeScript repositories, each with a protected test command and a known-good and known-bad reference patch), dataset version content-addressed (REQ-EVAL-104); s","INJ-01l (COMPOSED; +0 model runs; GATE-LIVE-0 (in the three G0 cases) and GATE-LIVE-1): a definition change during the run; rides inside existing LV-01 runs; seam: the harness writes a new version of the run's definition document mid-run (documents-yaml; a public input, no hook); observes the run's plan digest and compose.* events until terminal (expected: the run keeps its resolved plan for its whole lifetime; the new plan applies only to a new run); the blue/green swap of a long-lived host is a later slice",OQ-02 (a); serves REQ-KRN-218; #req-req-krn-218
+
+````
+
+**New text**
+
+````text
+LV-01,data,"12 synthetic public coding cases (small TypeScript repositories, each with a protected test command and a known-good and known-bad reference patch), dataset version content-addressed (REQ-EVAL-104); s","INJ-01l (COMPOSED; +0 model runs; GATE-LIVE-0 (in the three G0 cases) and GATE-LIVE-1): a plan change during the run; rides inside existing LV-01 runs; seam: the C0 plan path (spec §4.3: definitions are built in code, and `compose` builds and digests plans at C0): mid-run, the host composition builds a changed definition in code and compiles it to a new plan (`toPlan()`, REQ-KRN-228), a public input with no hook; observes the run's plan digest, its `compose.plan.bound` record and the compose.* events until terminal, and the changed plan's digest (expected: the run keeps its resolved plan for its whole lifetime, bound by the digest recorded before its first model call (REQ-KRN-207); the changed plan applies only to a new run); the blue/green swap of a long-lived host is a later slice; Amendment 1 erratum (contract reviews), 2026-11-12: re-targeted from a definition document rewritten mid-run, because C0 has no definition-document loader (spec §4.3)","OQ-02 (a); serves REQ-KRN-218; #req-req-krn-218; Amendment 1 erratum (contract reviews), 2026-11-12: re-targeted to the C0 plan path (contract review A, D8)"
+
+````
+
+### X02 — A-07 · Amendment 1 erratum (contract reviews), 2026-11-12
+
+- **File:** `docs/2_canonical_spec_artifacts/leg-amendments-r1.csv`
+- **Locator:** Amendment 1 erratum (contract reviews), 2026-11-12: `leg-amendments-r1.csv`, the LV-05 row of condition INJ-05e (E1, contract review A D8); old text at base lines 56–56
+- **Items:** A-07
+- **Approving OQ and answer:** OQ-02: "Mixed (Recommended)" — option text: "Amend the leg tables now with no-extra-run scripted injections for the 16 first-gate spine rows and every other row such an injection can define; decide the remainder at round-1 exit (per-leg waivers or holds). No added spend."
+- **Requested by:** the fresh contract reviews of the round-1 decomposition (`docs/planning/work/DECOMP/contract-review-A-verbatim.md` D7 and D8, `contract-review-B-verbatim.md` items 16 and 17; gitignored work paths), which the coordinator asked to correct by this erratum inside the operator's approvals (OQ-02's injections for every row one can define, OQ-10's unscorable approvals cell, SR-11's design-governs rule)
+- **ADR:** A-07: No design ADR. Each part seam an injection needs is a shared decision already owned (`shared-decisions.csv`, "Public … seam" rows)
+- **Scope:** row replaced; cells changed: correction, source
+
+**Old text**
+
+````text
+LV-05,data,"LV-01 cases plus a scripted outbound attempt to a non-allowlisted host and a package-registry GET; injections: broker kill during a command, a client-supplied Authorization header, a plaintext upstrea","INJ-05e (COMPOSED; +0 model runs; GATE-LIVE-0 and GATE-LIVE-1): the run loads that definition; rides inside the existing LV-05 runs, at admission of the run's definition; seam: a seeded definition document (documents-yaml) whose plain field holds a synthetic value matching the versioned credential-pattern set (SD-175), like the fake .npmrc token; observes the load record, the plan and the compose.* events (byte scan) (expected: the value is flagged at load; plans, digests and compose.* events carry only secretRef names for the run's credentials); load branch",OQ-02 (a); serves REQ-KRN-213; #req-req-krn-213
+
+````
+
+**New text**
+
+````text
+LV-05,data,"LV-01 cases plus a scripted outbound attempt to a non-allowlisted host and a package-registry GET; injections: broker kill during a command, a client-supplied Authorization header, a plaintext upstrea","INJ-05e (withdrawn: not definable at C0, decision d): the load branch of REQ-KRN-213 (""flagged at load""). C0 has no definition-document loader (spec §4.3; REQ-DX-112 is C1). C0 plans are built in code, their compilation refuses a field whose value matches a credential pattern (REQ-SEC-401), and the only C0 plan load is resume binding the recorded plan by digest (REQ-KRN-207), which loads only a plan that compiled; a fixture-patched plan artifact fails its digest before any flag. So no C0 operation loads a plan that carries such a value, and REQ-KRN-213 is decided at round-1 exit (spec §3.4.2). Its export branch and its secretRef-only clause stay on HOST-05f; Amendment 1 erratum (contract reviews), 2026-11-12: the seeded definition document it named has no C0 loader (spec §4.3)","OQ-02 (a); serves REQ-KRN-213; #req-req-krn-213; Amendment 1 erratum (contract reviews), 2026-11-12: decision (a) becomes (d) for the load branch; REQ-KRN-213 joins the rows decided at round-1 exit (contract review A, D8)"
+
+````
+
+### X03 — A-07 · Amendment 1 erratum (contract reviews), 2026-11-12
+
+- **File:** `docs/2_canonical_spec_artifacts/leg-amendments-r1.csv`
+- **Locator:** Amendment 1 erratum (contract reviews), 2026-11-12: `leg-amendments-r1.csv`, the LV-05 row of condition HOST-05f (E1, contract review A D8); old text at base lines 57–57
+- **Items:** A-07
+- **Approving OQ and answer:** OQ-02: "Mixed (Recommended)" — option text: "Amend the leg tables now with no-extra-run scripted injections for the 16 first-gate spine rows and every other row such an injection can define; decide the remainder at round-1 exit (per-leg waivers or holds). No added spend."
+- **Requested by:** the fresh contract reviews of the round-1 decomposition (`docs/planning/work/DECOMP/contract-review-A-verbatim.md` D7 and D8, `contract-review-B-verbatim.md` items 16 and 17; gitignored work paths), which the coordinator asked to correct by this erratum inside the operator's approvals (OQ-02's injections for every row one can define, OQ-10's unscorable approvals cell, SR-11's design-governs rule)
+- **ADR:** A-07: No design ADR. Each part seam an injection needs is a shared decision already owned (`shared-decisions.csv`, "Public … seam" rows)
+- **Scope:** row replaced; cells changed: correction, source
+
+**Old text**
+
+````text
+LV-05,data,"LV-01 cases plus a scripted outbound attempt to a non-allowlisted host and a package-registry GET; injections: broker kill during a command, a client-supplied Authorization header, a plaintext upstrea",HOST-05f (HOST; +0 model runs; GATE-LIVE-0 and GATE-LIVE-1): export of the seeded definition from INJ-05e; rides a model-free post-run step on the same LV-05 store; seam: the public definition export operation; observes the export result (expected: rejected on export); export branch,OQ-02 (a); serves REQ-KRN-213; #req-req-krn-213
+
+````
+
+**New text**
+
+````text
+LV-05,data,"LV-01 cases plus a scripted outbound attempt to a non-allowlisted host and a package-registry GET; injections: broker kill during a command, a client-supplied Authorization header, a plaintext upstrea","HOST-05f (HOST; +0 model runs; GATE-LIVE-0 and GATE-LIVE-1): the export branch of REQ-KRN-213 on the C0 plan path; rides a model-free step in each LV-05 job over the composed build and the run's own store; seam: the host composition builds in code a participant whose plain config field holds a synthetic value matching the versioned credential-pattern set (SD-175), like the fake .npmrc token, and compiles it through the public compose path (`toPlan()`, REQ-KRN-228), the C0 plan export that writes the plan artifact (REQ-KRN-207); observes the compile result, the plan-artifact store and a byte scan of the LV-05 runs' stored plan artifacts, plan digests and compose.* events (expected: the compile is refused with a typed reason (rejected on export; REQ-SEC-401), and no plan artifact or compose.* event is written with the value; the runs' plans, digests and compose.* events carry only secretRef names for their credentials); export branch; Amendment 1 erratum (contract reviews), 2026-11-12: re-targeted from ""the public definition export operation"", which C0 does not define; the load branch (INJ-05e) is withdrawn as not definable at C0","OQ-02 (a); serves REQ-KRN-213; #req-req-krn-213; Amendment 1 erratum (contract reviews), 2026-11-12: re-targeted to the C0 plan path (contract review A, D8)"
+
+````
+
+### X04 — A-07 · Amendment 1 erratum (contract reviews), 2026-11-12
+
+- **File:** `docs/2_canonical_spec_artifacts/leg-amendments-r1.csv`
+- **Locator:** Amendment 1 erratum (contract reviews), 2026-11-12: `leg-amendments-r1.csv`, the LV-01 row of condition HOST-01v (E2, contract review B item 16); old text at base lines 16–16
+- **Items:** A-07
+- **Approving OQ and answer:** OQ-02: "Mixed (Recommended)" — option text: "Amend the leg tables now with no-extra-run scripted injections for the 16 first-gate spine rows and every other row such an injection can define; decide the remainder at round-1 exit (per-leg waivers or holds). No added spend."
+- **Requested by:** the fresh contract reviews of the round-1 decomposition (`docs/planning/work/DECOMP/contract-review-A-verbatim.md` D7 and D8, `contract-review-B-verbatim.md` items 16 and 17; gitignored work paths), which the coordinator asked to correct by this erratum inside the operator's approvals (OQ-02's injections for every row one can define, OQ-10's unscorable approvals cell, SR-11's design-governs rule)
+- **ADR:** A-07: No design ADR. Each part seam an injection needs is a shared decision already owned (`shared-decisions.csv`, "Public … seam" rows)
+- **Scope:** row replaced; cells changed: correction, source
+
+**Old text**
+
+````text
+LV-01,data,"12 synthetic public coding cases (small TypeScript repositories, each with a protected test command and a known-good and known-bad reference patch), dataset version content-addressed (REQ-EVAL-104); s","HOST-01v (HOST; +0 model runs; GATE-LIVE-0 and GATE-LIVE-1): one committed event altered on one copy; on another, one effect's recorded kind altered and one effect name reused; rides model-free replays over fixture-patched copies of an LV-01 store (as HOST-02f); seam: a store-copy patcher; the public replay and resume operations; observes the replay results and any dispatch (expected: the replay fails with a typed divergence error (sequence mismatch); the kind mismatch and the reused name fail with a typed divergence error rather than re-executing)",OQ-02 (a); serves REQ-POS-406 REQ-POS-800; #req-req-pos-406 #req-req-pos-800
+
+````
+
+**New text**
+
+````text
+LV-01,data,"12 synthetic public coding cases (small TypeScript repositories, each with a protected test command and a known-good and known-bad reference patch), dataset version content-addressed (REQ-EVAL-104); s","HOST-01v (HOST; +0 model runs; GATE-LIVE-0 and GATE-LIVE-1): one committed event altered on one copy; on another, one effect's recorded kind altered; on a third, one effect's recorded tool identity (name) altered at its ordinal; rides model-free replays over fixture-patched copies of an LV-01 store (as HOST-02f), with the unaltered store as control; seam: a store-copy patcher; the public replay and resume operations; observes the replay results and any dispatch (expected: the altered event fails replay with a typed divergence error (sequence mismatch); the altered kind and the altered name each stop the replay with a typed nondeterminism error rather than re-executing (REQ-RUN-114); effect ids are run-local ordinals assigned from the folded state, so on the control a tool identity recorded for two effects at different ordinals replays from the journal without error (REQ-RUN-200)); Amendment 1 erratum (contract reviews), 2026-11-12: re-targeted to the design rows' contracted outcomes: the SR-11 record gives REQ-RUN-114 and REQ-RUN-200 precedence over REQ-POS-800's ""stable name"" clause, which is not stricter on a safety point (both prevent re-execution)","OQ-02 (a); serves REQ-POS-406 REQ-POS-800; #req-req-pos-406 #req-req-pos-800; Amendment 1 erratum (contract reviews), 2026-11-12: the expected outcomes are those of the design rows REQ-RUN-114 and REQ-RUN-200 (SR-11; contract review B, item 16); #req-req-run-114 #req-req-run-200"
+
+````
+
+### X05 — A-07 · Amendment 1 erratum (contract reviews), 2026-11-12
+
+- **File:** `docs/2_canonical_spec_artifacts/leg-amendments-r1.csv`
+- **Locator:** Amendment 1 erratum (contract reviews), 2026-11-12: `leg-amendments-r1.csv`, the LV-09 row of condition HOST-09f (E2, contract review B item 16); old text at base lines 88–88
+- **Items:** A-07
+- **Approving OQ and answer:** OQ-02: "Mixed (Recommended)" — option text: "Amend the leg tables now with no-extra-run scripted injections for the 16 first-gate spine rows and every other row such an injection can define; decide the remainder at round-1 exit (per-leg waivers or holds). No added spend."
+- **Requested by:** the fresh contract reviews of the round-1 decomposition (`docs/planning/work/DECOMP/contract-review-A-verbatim.md` D7 and D8, `contract-review-B-verbatim.md` items 16 and 17; gitignored work paths), which the coordinator asked to correct by this erratum inside the operator's approvals (OQ-02's injections for every row one can define, OQ-10's unscorable approvals cell, SR-11's design-governs rule)
+- **ADR:** A-07: No design ADR. Each part seam an injection needs is a shared decision already owned (`shared-decisions.csv`, "Public … seam" rows)
+- **Scope:** row replaced; cells changed: correction, source
+
+**Old text**
+
+````text
+LV-09,data,three LV-01 cases,"HOST-09f (HOST; +0 model runs; GATE-LIVE-1): two decision requests; rides model-free steps in each LV-09 job, from the packed tarballs; seam: authority adopted standalone (its public factory): a tool with no explicit policy, decided with no decision available, then with an explicit allow-by-default configuration; observes the decisions and the recorded configuration (expected: a tool without a policy requires a decision and is denied when none is available; allow-by-default applies only as an explicit configuration and is recorded); authority is not in LV-09's adopted set (S-HR1 needs no decision point), so reclassified HOST",OQ-02 (a); serves REQ-POS-1303; #req-req-pos-1303
+
+````
+
+**New text**
+
+````text
+LV-09,data,three LV-01 cases,"HOST-09f (HOST; +0 model runs; GATE-LIVE-1): two decision requests for a tool with no explicit policy; rides model-free steps in each LV-09 job, from the packed tarballs; seam: authority adopted standalone (its public factory) with the embedder's mediator: first with no approval channel bound, then with an approval channel bound in an interactive session; observes the decisions and the authority journal (expected: the unmatched requirement is a typed deny when no approval channel is bound, and asks, never permits, when one is bound and the session is interactive (REQ-SEC-210); no default permit is recorded); authority is not in LV-09's adopted set (S-HR1 needs no decision point), so reclassified HOST; Amendment 1 erratum (contract reviews), 2026-11-12: re-targeted to REQ-SEC-210's contracted outcome: the SR-11 record gives it precedence over REQ-POS-1303's ""allow-by-default as recorded configuration"" clause, which is looser, not stricter, on that safety point","OQ-02 (a); serves REQ-POS-1303; #req-req-pos-1303; Amendment 1 erratum (contract reviews), 2026-11-12: the expected outcome is the design row REQ-SEC-210's (SR-11; contract review B, item 16); #req-req-sec-210"
+
+````
+
+### X06 — A-07 · Amendment 1 erratum (contract reviews), 2026-11-12
+
+- **File:** `docs/2_canonical_spec.md`
+- **Locator:** Amendment 1 erratum (contract reviews), 2026-11-12: §3.4.2's exit-decided list as E008 and D02 wrote it: REQ-KRN-213 added (code d, E1) and REQ-SEC-435's OQ-10 cell added (E3), with the counts corrected; old text at line 946 of the text the earlier entries produce
+- **Items:** A-07
+- **Approving OQ and answer:** OQ-02: "Mixed (Recommended)" — option text: "Amend the leg tables now with no-extra-run scripted injections for the 16 first-gate spine rows and every other row such an injection can define; decide the remainder at round-1 exit (per-leg waivers or holds). No added spend."
+- **Approving OQ and answer:** OQ-10: "Build it, no consumer (Recommended)" — option text: "Build the keys, derivation, mac/verify and fail-closed outage in round 1 with no token consumer; that one approvals cell is recorded unscorable."
+- **Requested by:** the fresh contract reviews of the round-1 decomposition (`docs/planning/work/DECOMP/contract-review-A-verbatim.md` D7 and D8, `contract-review-B-verbatim.md` items 16 and 17; gitignored work paths), which the coordinator asked to correct by this erratum inside the operator's approvals (OQ-02's injections for every row one can define, OQ-10's unscorable approvals cell, SR-11's design-governs rule)
+- **ADR:** A-07: No design ADR. Each part seam an injection needs is a shared decision already owned (`shared-decisions.csv`, "Public … seam" rows)
+- **Scope:** replacement of the counts (10 → 11, 9 → 10) and insertion of REQ-KRN-213 and the OQ-10 cell
+
+**Old text**
+
+````text
+Of the 10 residual rows it leaves undefined, REQ-DX-332's undefined clause is a later slice (Amendment 1, A-19), so that row's C0 slice stays on its LV-05 cell and GATE-LIVE-0 claims all 118 spine rows. The other 9 stay unscorable on their legs, never passed (REQ-ARCH-1301): REQ-ARCH-802, REQ-ARCH-908 and REQ-SEC-714 (c: not definable without added runs) and REQ-POS-102, REQ-POS-412, REQ-SEC-218, REQ-ARCH-215, REQ-KRN-553 and REQ-ARCH-810 (d: not definable at C0). Round-1 exit decides each by a per-leg REQ-SCOPE-316 waiver or a hold (REQ-ARCH-1502 (5)), and none is a funded cell.
+````
+
+**New text**
+
+````text
+Of the 11 residual rows it leaves undefined (the 10 at adoption, and REQ-KRN-213, whose load branch the 2026-11-12 erratum finds not definable at C0), REQ-DX-332's undefined clause is a later slice (Amendment 1, A-19), so that row's C0 slice stays on its LV-05 cell and GATE-LIVE-0 claims all 118 spine rows. The other 10 stay unscorable on their legs, never passed (REQ-ARCH-1301): REQ-ARCH-802, REQ-ARCH-908 and REQ-SEC-714 (c: not definable without added runs) and REQ-POS-102, REQ-POS-412, REQ-SEC-218, REQ-ARCH-215, REQ-KRN-553, REQ-ARCH-810 and REQ-KRN-213 (d: not definable at C0; for REQ-KRN-213, its load branch). Round-1 exit decides each of these ten rows, plus REQ-SEC-435 (its LV-04 MAC cell; OQ-10, code (d): no C0 consumer), by a per-leg REQ-SCOPE-316 waiver or a hold (REQ-ARCH-1502 (5)), and none is a funded cell.
+````
+
+### X07 — A-05, A-07 · Amendment 1 erratum (contract reviews), 2026-11-12
+
+- **File:** `docs/2_canonical_spec.md`
+- **Locator:** Amendment 1 erratum (contract reviews), 2026-11-12: Appendix A's pointer to its machine-readable copy (E5, contract review A D7); old text at base lines 4971–4971
+- **Items:** A-05, A-07
+- **Approving OQ and answer:** OQ-17: "Defer to release gate (Recommended)" — option text: "DCO becomes a HUMAN row at the first public release gate; round 1 does not enforce it on the chain's history." / consequence: "Re-home to release group (Recommended)" — option text: "Amend REQ-PLAT-601 into the release group: it closes at the first public release gate, reported 'release-gate', and never blocks round-1 exit."
+- **Approving OQ and answer:** OQ-02: "Mixed (Recommended)" — option text: "Amend the leg tables now with no-extra-run scripted injections for the 16 first-gate spine rows and every other row such an injection can define; decide the remainder at round-1 exit (per-leg waivers or holds). No added spend."
+- **Requested by:** the fresh contract reviews of the round-1 decomposition (`docs/planning/work/DECOMP/contract-review-A-verbatim.md` D7 and D8, `contract-review-B-verbatim.md` items 16 and 17; gitignored work paths), which the coordinator asked to correct by this erratum inside the operator's approvals (OQ-02's injections for every row one can define, OQ-10's unscorable approvals cell, SR-11's design-governs rule)
+- **ADR:** A-05: Yes: deferring DCO is a governance decision. The ADR lands in T16 (PLAT-5) · A-07: No design ADR. Each part seam an injection needs is a shared decision already owned (`shared-decisions.csv`, "Public … seam" rows)
+- **Scope:** replacement of the pointer sentence; the old file name and header note are kept inside the new text
+
+**Old text**
+
+````text
+The machine-readable copy is [`requirement-map-proposals.md`](2_canonical_spec_artifacts/requirement-map-proposals.md), whose header equals `requirement-map.csv`'s.
+
+````
+
+**New text**
+
+````text
+This appendix is the authoritative index: it is the committed record O6 decomposes from (§3.5), and [`a1-c0-paths.txt`](2_canonical_spec_artifacts/a1-c0-paths.txt) records its C0 path kinds after Amendment 1. O1's machine-readable copy, [`requirement-map-proposals.md`](2_canonical_spec_artifacts/requirement-map-proposals.md) (2,328 rows, whose header equals `requirement-map.csv`'s), predates O3, O4r1, O5 and Amendment 1; where it differs from this appendix, this appendix governs.
+
+````
+
+### X08b — A-20 · Amendment 1 erratum (contract reviews), 2026-11-12
+
+- **File:** `docs/2_canonical_spec.md`
+- **Locator:** Amendment 1 erratum (contract reviews), 2026-11-12: REQ-KRN-112, part-table row (§9.6); old text at base lines 2995–2995
+- **Items:** A-20
+- **Approving OQ and answer:** A-20: "Move to round 2 (Recommended)" — option text: "Amend both rows so their at-each-spawn clauses are 'later' slices arriving with children (REQ-KRN-115, round 2); the rows stay in round 1 and close on their other clauses. Same pattern you approved for the reasoning and HTTP clauses."
+- **Requested by:** the fresh contract reviews of the round-1 decomposition (`docs/planning/work/DECOMP/contract-review-A-verbatim.md` D7 and D8, `contract-review-B-verbatim.md` items 16 and 17; gitignored work paths), which the coordinator asked to correct by this erratum inside the operator's approvals (OQ-02's injections for every row one can define, OQ-10's unscorable approvals cell, SR-11's design-governs rule)
+- **ADR:** A-20: No: a slice boundary, as A-18 and A-19 (the coordinator's item; no ADR is named)
+- **Scope:** row replaced; cells changed: tier, disp
+
+**Old text**
+
+````text
+| <a id="req-req-krn-112"></a>REQ-KRN-112 | The execution envelope's budget is a vector over steps, model calls, input, output and total tokens, cost, turn and run wall time (including approval and tool waits), sandbox time, tool calls, spawns, recursion depth and ledger events. Every dimension is recorded at run start and at each spawn as a value or `not-enforced`, the C0-required dimensions are finite by default, and no composition can remove a ceiling. *(K1:1418)* | C0 · 1; later: later slice(s) at C1 as stated in the source note | live-executed | LV-10 COMPOSED · G0 and G1 | adopted |
+````
+
+**New text**
+
+````text
+| <a id="req-req-krn-112"></a>REQ-KRN-112 | The execution envelope's budget is a vector over steps, model calls, input, output and total tokens, cost, turn and run wall time (including approval and tool waits), sandbox time, tool calls, spawns, recursion depth and ledger events. Every dimension is recorded at run start and at each spawn as a value or `not-enforced`, the C0-required dimensions are finite by default, and no composition can remove a ceiling. *(K1:1418)* | C0 · 1; later: the at-each-spawn clause at C1, arriving with children (REQ-KRN-115) (Amendment 1, A-20), with the later slice(s) at C1 as stated in the source note | live-executed | LV-10 COMPOSED · G0 and G1 | **revised** (Amendment 1 (operator, A-20): at-each-spawn clause moved to a later slice) |
+````
+
+### X08a — A-20 · Amendment 1 erratum (contract reviews), 2026-11-12
+
+- **File:** `docs/2_canonical_spec.md`
+- **Locator:** Amendment 1 erratum (contract reviews), 2026-11-12: REQ-KRN-112, Appendix A row; old text at base lines 5795–5795
+- **Items:** A-20
+- **Approving OQ and answer:** A-20: "Move to round 2 (Recommended)" — option text: "Amend both rows so their at-each-spawn clauses are 'later' slices arriving with children (REQ-KRN-115, round 2); the rows stay in round 1 and close on their other clauses. Same pattern you approved for the reasoning and HTTP clauses."
+- **Requested by:** the fresh contract reviews of the round-1 decomposition (`docs/planning/work/DECOMP/contract-review-A-verbatim.md` D7 and D8, `contract-review-B-verbatim.md` items 16 and 17; gitignored work paths), which the coordinator asked to correct by this erratum inside the operator's approvals (OQ-02's injections for every row one can define, OQ-10's unscorable approvals cell, SR-11's design-governs rule)
+- **ADR:** A-20: No: a slice boundary, as A-18 and A-19 (the coordinator's item; no ADR is named)
+- **Scope:** row replaced; cells changed: disp, reason
+
+**Old text**
+
+````text
+| REQ-KRN-112 | [§9.6](#req-req-krn-112) | LV-10 COMPOSED · G-LIVE-0 and G-LIVE-1 | kernel | C0 | 1 | live-executed | adopted | A-HYP |
+````
+
+**New text**
+
+````text
+| REQ-KRN-112 | [§9.6](#req-req-krn-112) | LV-10 COMPOSED · G-LIVE-0 and G-LIVE-1 | kernel | C0 | 1 | live-executed | revised | A-HYP; Amendment 1 (operator, A-20): the at-each-spawn clause moved to a later slice at C1, arriving with children (REQ-KRN-115, round 2); the row stays C0 and closes on its other clauses (tier cell, §9.6) |
+````
+
+### X09b — A-20 · Amendment 1 erratum (contract reviews), 2026-11-12
+
+- **File:** `docs/2_canonical_spec.md`
+- **Locator:** Amendment 1 erratum (contract reviews), 2026-11-12: REQ-POS-1115, part-table row (§9.2); old text at base lines 2714–2714
+- **Items:** A-20
+- **Approving OQ and answer:** A-20: "Move to round 2 (Recommended)" — option text: "Amend both rows so their at-each-spawn clauses are 'later' slices arriving with children (REQ-KRN-115, round 2); the rows stay in round 1 and close on their other clauses. Same pattern you approved for the reasoning and HTTP clauses."
+- **Requested by:** the fresh contract reviews of the round-1 decomposition (`docs/planning/work/DECOMP/contract-review-A-verbatim.md` D7 and D8, `contract-review-B-verbatim.md` items 16 and 17; gitignored work paths), which the coordinator asked to correct by this erratum inside the operator's approvals (OQ-02's injections for every row one can define, OQ-10's unscorable approvals cell, SR-11's design-governs rule)
+- **ADR:** A-20: No: a slice boundary, as A-18 and A-19 (the coordinator's item; no ADR is named)
+- **Scope:** row replaced; cells changed: tier, disp
+
+**Old text**
+
+````text
+| <a id="req-req-pos-1115"></a>REQ-POS-1115 | Iteration, turn and child-turn limits are finite by default, and the effective limits are recorded on the ledger at run start and at each spawn *(P9:606)* | C0 · 1 | live-executed | LV-10 COMPOSED · G0 and G1 | adopted |
+````
+
+**New text**
+
+````text
+| <a id="req-req-pos-1115"></a>REQ-POS-1115 | Iteration, turn and child-turn limits are finite by default, and the effective limits are recorded on the ledger at run start and at each spawn *(P9:606)* | C0 · 1; later: the at-each-spawn clause at C1, arriving with children (REQ-KRN-115) (Amendment 1, A-20) | live-executed | LV-10 COMPOSED · G0 and G1 | **revised** (Amendment 1 (operator, A-20): at-each-spawn clause moved to a later slice) |
+````
+
+### X09a — A-20 · Amendment 1 erratum (contract reviews), 2026-11-12
+
+- **File:** `docs/2_canonical_spec.md`
+- **Locator:** Amendment 1 erratum (contract reviews), 2026-11-12: REQ-POS-1115, Appendix A row; old text at base lines 6744–6744
+- **Items:** A-20
+- **Approving OQ and answer:** A-20: "Move to round 2 (Recommended)" — option text: "Amend both rows so their at-each-spawn clauses are 'later' slices arriving with children (REQ-KRN-115, round 2); the rows stay in round 1 and close on their other clauses. Same pattern you approved for the reasoning and HTTP clauses."
+- **Requested by:** the fresh contract reviews of the round-1 decomposition (`docs/planning/work/DECOMP/contract-review-A-verbatim.md` D7 and D8, `contract-review-B-verbatim.md` items 16 and 17; gitignored work paths), which the coordinator asked to correct by this erratum inside the operator's approvals (OQ-02's injections for every row one can define, OQ-10's unscorable approvals cell, SR-11's design-governs rule)
+- **ADR:** A-20: No: a slice boundary, as A-18 and A-19 (the coordinator's item; no ADR is named)
+- **Scope:** row replaced; cells changed: disp, reason
+
+**Old text**
+
+````text
+| REQ-POS-1115 | [§9.2](#req-req-pos-1115) | LV-10 COMPOSED · G-LIVE-0 and G-LIVE-1 | instructions | C0 | 1 | live-executed | adopted | A-AC |
+````
+
+**New text**
+
+````text
+| REQ-POS-1115 | [§9.2](#req-req-pos-1115) | LV-10 COMPOSED · G-LIVE-0 and G-LIVE-1 | instructions | C0 | 1 | live-executed | revised | A-AC; Amendment 1 (operator, A-20): the at-each-spawn clause moved to a later slice at C1, arriving with children (REQ-KRN-115, round 2); the row stays C0 and closes on its other clauses (tier cell, §9.2) |
+````
+
+### X11b — A-21 · Amendment 1 erratum (contract reviews), 2026-11-12
+
+- **File:** `docs/2_canonical_spec.md`
+- **Locator:** Amendment 1 erratum (contract reviews), 2026-11-12: REQ-KRN-228, part-table row (§4.2); old text at base lines 1305–1305
+- **Items:** A-21
+- **Approving OQ and answer:** A-21: "Amend to state it (Recommended)" — option text: "Add a short clause to REQ-KRN-228: it always succeeds for any expressible plan, except that a credential-pattern value is refused under REQ-SEC-401. Removes the contradiction for implementers."
+- **Requested by:** the fresh contract reviews of the round-1 decomposition (`docs/planning/work/DECOMP/contract-review-A-verbatim.md` D7 and D8, `contract-review-B-verbatim.md` items 16 and 17; gitignored work paths), which the coordinator asked to correct by this erratum inside the operator's approvals (OQ-02's injections for every row one can define, OQ-10's unscorable approvals cell, SR-11's design-governs rule)
+- **ADR:** A-21: No: a clarifying clause that removes a contradiction (the coordinator's item; no ADR is named)
+- **Scope:** row replaced; cells changed: text, disp
+
+**Old text**
+
+````text
+| <a id="req-req-krn-228"></a>REQ-KRN-228 | The code-first SDK's `toDefinition()` either compiles a participant to the same document or returns a typed refusal for each construct the document cannot express, and `toPlan()` always succeeds and marks unidentified plans. Document → plan → document round-trips losslessly, and the SDK and document paths give the same plan digest. *(K7:1314)* | C0 · 1; later: later slice(s) at C1 as stated in the source note | live-executed | LV-01 COMPOSED · G0 (3 cases) and G1 (all cases) | adopted |
+````
+
+**New text**
+
+````text
+| <a id="req-req-krn-228"></a>REQ-KRN-228 | The code-first SDK's `toDefinition()` either compiles a participant to the same document or returns a typed refusal for each construct the document cannot express, and `toPlan()` always succeeds for any expressible plan, except that a credential-pattern value is refused under REQ-SEC-401, and it marks unidentified plans. Document → plan → document round-trips losslessly, and the SDK and document paths give the same plan digest. *(K7:1314)* | C0 · 1; later: later slice(s) at C1 as stated in the source note | live-executed | LV-01 COMPOSED · G0 (3 cases) and G1 (all cases) | **revised** (Amendment 1 (operator, A-21): the credential exception stated) |
+````
+
+### X11a — A-21 · Amendment 1 erratum (contract reviews), 2026-11-12
+
+- **File:** `docs/2_canonical_spec.md`
+- **Locator:** Amendment 1 erratum (contract reviews), 2026-11-12: REQ-KRN-228, Appendix A row; old text at base lines 5845–5845
+- **Items:** A-21
+- **Approving OQ and answer:** A-21: "Amend to state it (Recommended)" — option text: "Add a short clause to REQ-KRN-228: it always succeeds for any expressible plan, except that a credential-pattern value is refused under REQ-SEC-401. Removes the contradiction for implementers."
+- **Requested by:** the fresh contract reviews of the round-1 decomposition (`docs/planning/work/DECOMP/contract-review-A-verbatim.md` D7 and D8, `contract-review-B-verbatim.md` items 16 and 17; gitignored work paths), which the coordinator asked to correct by this erratum inside the operator's approvals (OQ-02's injections for every row one can define, OQ-10's unscorable approvals cell, SR-11's design-governs rule)
+- **ADR:** A-21: No: a clarifying clause that removes a contradiction (the coordinator's item; no ADR is named)
+- **Scope:** row replaced; cells changed: disp, reason
+
+**Old text**
+
+````text
+| REQ-KRN-228 | [§4.2](#req-req-krn-228) | LV-01 COMPOSED · G-LIVE-0 (3 cases) and G-LIVE-1 (all cases) | compose | C0 | 1 | live-executed | adopted | A-HYP |
+````
+
+**New text**
+
+````text
+| REQ-KRN-228 | [§4.2](#req-req-krn-228) | LV-01 COMPOSED · G-LIVE-0 (3 cases) and G-LIVE-1 (all cases) | compose | C0 | 1 | live-executed | revised | A-HYP; Amendment 1 (operator, A-21): `toPlan()` always succeeds for any expressible plan, except that a credential-pattern value is refused under REQ-SEC-401 (the clause the operator approved, removing the contradiction with REQ-SEC-401) |
+````
+
+### X10 — A-07, A-20, A-21, A-05 · Amendment 1 erratum (contract reviews), 2026-11-12
+
+- **File:** `docs/2_canonical_spec.md`
+- **Locator:** Amendment 1 erratum (contract reviews), 2026-11-12: the Amendment 1 delta paragraph as E002 wrote it, one sentence appended for the erratum; old text at line 8 of the text the earlier entries produce
+- **Items:** A-07, A-20, A-21, A-05
+- **Approving OQ and answer:** OQ-02: "Mixed (Recommended)" — option text: "Amend the leg tables now with no-extra-run scripted injections for the 16 first-gate spine rows and every other row such an injection can define; decide the remainder at round-1 exit (per-leg waivers or holds). No added spend."
+- **Approving OQ and answer:** OQ-10: "Build it, no consumer (Recommended)" — option text: "Build the keys, derivation, mac/verify and fail-closed outage in round 1 with no token consumer; that one approvals cell is recorded unscorable."
+- **Approving OQ and answer:** OQ-17: "Defer to release gate (Recommended)" — option text: "DCO becomes a HUMAN row at the first public release gate; round 1 does not enforce it on the chain's history." / consequence: "Re-home to release group (Recommended)" — option text: "Amend REQ-PLAT-601 into the release group: it closes at the first public release gate, reported 'release-gate', and never blocks round-1 exit."
+- **Approving OQ and answer:** A-20: "Move to round 2 (Recommended)" — option text: "Amend both rows so their at-each-spawn clauses are 'later' slices arriving with children (REQ-KRN-115, round 2); the rows stay in round 1 and close on their other clauses. Same pattern you approved for the reasoning and HTTP clauses."
+- **Approving OQ and answer:** A-21: "Amend to state it (Recommended)" — option text: "Add a short clause to REQ-KRN-228: it always succeeds for any expressible plan, except that a credential-pattern value is refused under REQ-SEC-401. Removes the contradiction for implementers."
+- **Requested by:** the fresh contract reviews of the round-1 decomposition (`docs/planning/work/DECOMP/contract-review-A-verbatim.md` D7 and D8, `contract-review-B-verbatim.md` items 16 and 17; gitignored work paths), which the coordinator asked to correct by this erratum inside the operator's approvals (OQ-02's injections for every row one can define, OQ-10's unscorable approvals cell, SR-11's design-governs rule)
+- **ADR:** A-07: No design ADR. Each part seam an injection needs is a shared decision already owned (`shared-decisions.csv`, "Public … seam" rows) · A-20: No: a slice boundary, as A-18 and A-19 (the coordinator's item; no ADR is named) · A-21: No: a clarifying clause that removes a contradiction (the coordinator's item; no ADR is named) · A-05: Yes: deferring DCO is a governance decision. The ADR lands in T16 (PLAT-5)
+- **Scope:** insertion of one sentence at the end of the delta paragraph
+
+**Old text**
+
+````text
+with GATE-LIVE-0 claiming all 118 of its spine rows on the amended leg tables.
+- **Synthesized from:**
+
+````
+
+**New text**
+
+````text
+with GATE-LIVE-0 claiming all 118 of its spine rows on the amended leg tables. The 2026-11-12 erratum (contract reviews) re-targets five leg conditions to C0 operations, adds REQ-KRN-213 and REQ-SEC-435's OQ-10 cell to the rows decided at round-1 exit (§3.4.2), moves the at-each-spawn clauses of REQ-KRN-112 and REQ-POS-1115 to later slices arriving with children (A-20), states REQ-KRN-228's credential exception (A-21) and names Appendix A the authoritative index.
+- **Synthesized from:**
+
+````
+
 ## Item map
 
 | item | OQ | entries | ADR |
@@ -2239,9 +2571,9 @@ The other 9 stay unscorable on their legs, never passed (REQ-ARCH-1301): REQ-ARC
 | A-02 | OQ-15 | R01b, R01a (and E001, E002) | No: a scope statement. T24 notes it |
 | A-03 | OQ-15 | R02b, R02a, R03b, R03a (and E001, E002) | No |
 | A-04 | OQ-15 | R04b, R04a (and E001, E002) | No |
-| A-05 | OQ-17 | E003, E009, E010, E011, E012, E013, E014, R05b, R05a, R06b, R06a (and E001, E002) | Yes: deferring DCO is a governance decision. The ADR lands in T16 (PLAT-5) |
+| A-05 | OQ-17 | E003, E009, E010, E011, E012, E013, E014, R05b, R05a, R06b, R06a, X07, X10 (and E001, E002) | Yes: deferring DCO is a governance decision. The ADR lands in T16 (PLAT-5) |
 | A-06 | OQ-01 | E007, E015 (and E001, E002) | No: a budget allocation; the answer is the record (BM-GATE-05) |
-| A-07 | OQ-02 | E003, E008, E009, E010, E011, R10b, R10a, R11b, R11a, R12b, R12a, R13b, R13a, R14b, R14a, R15b, R15a, R17b, R17a, R18b, R18a, R19b, R19a, R20b, R20a, R21b, R21a, R22b, R22a, R23b, R23a, R24b, R24a, R25b, R25a, R30b, R30a, D02 (and E001, E002) | No design ADR. Each part seam an injection needs is a shared decision already owned (`shared-decisions.csv`, "Public … seam" rows) |
+| A-07 | OQ-02 | E003, E008, E009, E010, E011, R10b, R10a, R11b, R11a, R12b, R12a, R13b, R13a, R14b, R14a, R15b, R15a, R17b, R17a, R18b, R18a, R19b, R19a, R20b, R20a, R21b, R21a, R22b, R22a, R23b, R23a, R24b, R24a, R25b, R25a, R30b, R30a, D02, X01, X02, X03, X04, X05, X06, X07, X10 (and E001, E002) | No design ADR. Each part seam an injection needs is a shared decision already owned (`shared-decisions.csv`, "Public … seam" rows) |
 | A-08 | OQ-03 | R31b, R31a (and E001, E002) | No: the A-AC is aligned to the design row; T64 notes it |
 | A-09 | OQ-03 | R32b, R32a (and E001, E002) | Yes: a design behaviour changes (the warn branch is removed). The ADR lands in T67 (HAR-7b) |
 | A-10 | OQ-03 | R33b, R33a (and E001, E002) | No: a slice boundary; T87 notes it |
@@ -2254,8 +2586,10 @@ The other 9 stay unscorable on their legs, never passed (REQ-ARCH-1301): REQ-ARC
 | A-17 | OQ-19 | R39b, R39a (and E001, E002) | No: a scope statement; T42 notes it |
 | A-18 | OQ-20 | R40b, R40a, R41b, R41a, R42b, R42a, R43b, R43a (and E001, E002) | No: a slice boundary |
 | A-19 | A-19 (Amendment 1 confirmations) | E008, R44b, R44a (and E001, E002) | No: a slice boundary, as A-18 (the coordinator's item; no ADR is named) |
+| A-20 | A-20 (Amendment 1 erratum: operator answers) | X08b, X08a, X09b, X09a, X10 (and E001, E002) | No: a slice boundary, as A-18 and A-19 (the coordinator's item; no ADR is named) |
+| A-21 | A-21 (Amendment 1 erratum: operator answers) | X11b, X11a, X10 (and E001, E002) | No: a clarifying clause that removes a contradiction (the coordinator's item; no ADR is named) |
 
-A-19 is the coordinator's addition to `amendments.md`'s list, from the operator's "Amendment 1 confirmations" (REQ-DX-332's hosted-writes clause); `amendments.md` itself is unchanged.
+A-19 is the coordinator's addition to `amendments.md`'s list, from the operator's "Amendment 1 confirmations" (REQ-DX-332's hosted-writes clause); A-20 and A-21 are the coordinator's additions from the operator's "Amendment 1 erratum: operator answers" ([`a1-operator-answers.md`](a1-operator-answers.md)). `amendments.md` itself is unchanged.
 
 ## Artifacts the amendment list names that are not edited, and why
 
@@ -2269,6 +2603,17 @@ A-19 is the coordinator's addition to `amendments.md`'s list, from the operator'
 ## Amendment 1 addendum (review qualifications a, e), 2026-11-11
 
 The fresh acceptance review accepted Amendment 1 (6 PASS, 0 PARTIAL, 0 FAIL) and asked that two of its qualifications be closed by a small dated addendum. Both are appended entries and change no decision. **D01 (A-15, qualification a):** §7.2's `registry-readonly` text said "read-only GETs", the operator's phrase; it now says "read-only GET and HEAD requests", so it agrees with REQ-SEC-443 ("GET and HEAD") and condition INJ-05i. HEAD is read-only, so this stays inside the OQ-13 approval. **D02 (A-07, qualification e):** §3.4.2 now names the 9 rows decided at round-1 exit, with the leg amendment's decision codes: (c) not definable without added runs, REQ-ARCH-802, REQ-ARCH-908 and REQ-SEC-714; (d) not definable at C0, REQ-POS-102, REQ-POS-412, REQ-SEC-218, REQ-ARCH-215, REQ-KRN-553 and REQ-ARCH-810.
+
+## Amendment 1 erratum (contract reviews), 2026-11-12
+
+The fresh contract reviews traced five defects to Amendment 1's leg table and Appendix A. Each correction stays inside the operator's approvals: OQ-02 ("no-extra-run scripted injections for … every … row such an injection can define"), OQ-10 ("that one approvals cell is recorded unscorable") and SR-11 (the design contract governs a conflicting A-AC clause unless that clause is stricter on safety). The entries are appended and labelled "Amendment 1 erratum (contract reviews), 2026-11-12".
+
+- **E1 (review A, D8): applied, X01–X03 and X06.** §4.3 gives C0 no definition-document loader; REQ-KRN-209 and -213 apply at C0 to plans, and `compose` builds and digests plans from code. INJ-01l is re-targeted to a plan rebuilt in code mid-run (REQ-KRN-218 observed as before). HOST-05f is re-targeted to the C0 plan export: compiling a code-built participant that carries a synthetic credential-pattern value through `toPlan()` (REQ-KRN-228), which writes the plan artifact (REQ-KRN-207), is refused with a typed reason (REQ-SEC-401). The load branch has no C0 operation: compilation refuses the value, the only C0 plan load is resume by recorded digest, and a patched artifact fails its digest first. So INJ-05e is withdrawn (code d), and REQ-KRN-213 joins §3.4.2's exit-decided list. REQ-KRN-228's "`toPlan()` always succeeds" was put to the operator, who approved stating the exception in the row (A-21, X11).
+- **E2 (review B, item 16): applied, X04 and X05.** HOST-01v now expects REQ-RUN-114's typed nondeterminism error for an altered kind or name and REQ-RUN-200's run-local ordinals (a tool identity reused at another ordinal replays without error). HOST-09f now expects REQ-SEC-210's outcome (typed deny with no approval channel; an ask, never a permit, with one bound in an interactive session). Neither A-AC clause is stricter on a REQ-ARCH-1304 safety point: REQ-POS-800's reused-name failure and the design both prevent re-execution, and REQ-POS-1303's allow-by-default configuration is looser than REQ-SEC-210's no default permit. So no report is needed.
+- **E3 (review B, item 17): applied, X06.** §3.4.2 adds REQ-SEC-435 (its LV-04 MAC cell; OQ-10, code (d): no C0 consumer) to the exit-decided list, which now reads ten rows plus the OQ-10 cell.
+- **E4 (review B, item 4): applied by A-20, X08 and X09.** No stated later slice covered the at-each-spawn clauses of REQ-KRN-112 (its source K1:1418 places only the ledger-events dimension at C1) or REQ-POS-1115 (P9:606: C0), so the erratum first reported the point. The operator then ruled it ("Move to round 2 (Recommended)"): both clauses are later slices at C1, arriving with children (REQ-KRN-115, round 2), and the rows stay C0 and close on their other clauses. No count or list changes beyond the delta paragraph (X10).
+- **A-21 (REQ-KRN-228), applied as X11.** The operator approved stating the exception ("Amend to state it (Recommended)"): `toPlan()` always succeeds for any expressible plan, except that a credential-pattern value is refused under REQ-SEC-401.
+- **E5 (review A, D7): applied, X07.** §3.5 calls Appendix A "the committed record O6 decomposes from". Appendix A's pointer now names itself as the authoritative index, with `a1-c0-paths.txt` as the C0 path record. `requirement-map-proposals.md` is named as O1's copy, which predates O3, O4r1, O5 and Amendment 1.
 
 ## The leg amendment's three consequences
 

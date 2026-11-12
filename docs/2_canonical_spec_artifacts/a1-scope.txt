@@ -1,16 +1,16 @@
-# Amendment 1 scope diff (2026-11-11T23:31:21Z): docs/planning/work/DECOMP/amend-spec/base-spec.md -> docs/2_canonical_spec.md; docs/planning/work/DECOMP/amend-spec/base-package-graph.csv -> docs/2_canonical_spec_artifacts/package-graph.csv
-# base spec 778aeb29d5bc3da29f19dc82ef2b729029a5a2edb463cf0d8b2b2490062ee972; amended spec 0ed63488945c6c983ba83f90080bf4123497ba0ce2c38000fc2249c0dabbcc98; base graph 3af339234c371a57baf2c8fed6082bbaaccfa72234240f58355317864383fdab; amended graph 2213cb9f56df4170fc2b850e1be52f28f3a3f4dc0c237b4d58801cae62cf474b
+# Amendment 1 scope diff (2026-11-12T01:45:20Z): docs/planning/work/DECOMP/amend-spec/base-spec.md -> docs/2_canonical_spec.md; docs/planning/work/DECOMP/amend-spec/base-package-graph.csv -> docs/2_canonical_spec_artifacts/package-graph.csv; docs/planning/work/DECOMP/amend-spec/base-leg-amendments-r1.csv -> docs/2_canonical_spec_artifacts/leg-amendments-r1.csv
+# base spec 778aeb29d5bc3da29f19dc82ef2b729029a5a2edb463cf0d8b2b2490062ee972; amended spec 134431b262833d70ee108ea6a8931792b4c15e53ccd96f0d32c1a9aab8228bfa; base graph 3af339234c371a57baf2c8fed6082bbaaccfa72234240f58355317864383fdab; amended graph 2213cb9f56df4170fc2b850e1be52f28f3a3f4dc0c237b4d58801cae62cf474b
 # Derived from the files only; the record is read for its locator line spans, never replayed.
 
-## docs/2_canonical_spec.md: 92 changed hunks; base lines 9402, amended lines 9412
+## docs/2_canonical_spec.md: 97 changed hunks; base lines 9402, amended lines 9412
 - replace base 3-3 -> amended 3-3; entries E001; words inserted 11, deleted 1: [`o5-ratification-record.md`](2_canonical_spec_artifacts/o5-ratification-record.md).
-- insert base 8-7 -> amended 8-8; entries E002; words inserted 262, deleted 0
+- insert base 8-7 -> amended 8-8; entries E002; words inserted 315, deleted 0
 - replace base 254-254 -> amended 255-255; entries E003; words inserted 15, deleted 1: FND-O2-057)
 - replace base 514-514 -> amended 515-515; entries E004; words inserted 67, deleted 0
 - replace base 538-538 -> amended 539-539; entries E005; words inserted 71, deleted 0
 - replace base 852-852 -> amended 853-853; entries E006; words inserted 14, deleted 0
 - replace base 935-935 -> amended 936-936; entries E007; words inserted 30, deleted 0
-- insert base 942-941 -> amended 943-947; entries E008; words inserted 230, deleted 0
+- insert base 942-941 -> amended 943-947; entries E008; words inserted 269, deleted 0
 - replace base 945-945 -> amended 951-951; entries E009; words inserted 24, deleted 1: [`c0-paths-o3.txt`](2_canonical_spec_artifacts/c0-paths-o3.txt)):
 - replace base 949-952 -> amended 955-958; entries E009; words inserted 4, deleted 4: 647 74 170 62
 - replace base 956-958 -> amended 962-964; entries E010,E011,E012; words inserted 19, deleted 3: cannot. 229 62
@@ -21,6 +21,7 @@
 - replace base 1191-1191 -> amended 1197-1197; entries R17b; words inserted 14, deleted 3: live-executed COMPOSED adopted
 - replace base 1289-1289 -> amended 1295-1295; entries R13b; words inserted 14, deleted 7: live-executed COMPOSED (3 cases) (all cases) adopted
 - replace base 1296-1296 -> amended 1302-1302; entries R23b; words inserted 14, deleted 3: live-executed COMPOSED adopted
+- replace base 1305-1305 -> amended 1311-1311; entries X11b; words inserted 23, deleted 1: adopted
 - replace base 1460-1460 -> amended 1466-1466; entries R39b; words inserted 32, deleted 2: 1; adopted
 - replace base 1489-1489 -> amended 1495-1495; entries R43b; words inserted 35, deleted 2: 1 adopted
 - replace base 1733-1733 -> amended 1739-1739; entries R40b; words inserted 30, deleted 2: 1 adopted
@@ -34,13 +35,14 @@
 - replace base 2543-2543 -> amended 2550-2550; entries R18b; words inserted 14, deleted 3: live-executed COMPOSED adopted
 - replace base 2560-2560 -> amended 2567-2567; entries R20b; words inserted 14, deleted 3: live-executed COMPOSED adopted
 - replace base 2619-2619 -> amended 2626-2626; entries R32b; words inserted 12, deleted 4: or warns T3). adopted
-- replace base 2715-2715 -> amended 2722-2722; entries R38b; words inserted 35, deleted 3: 1; integrity adopted
+- replace base 2714-2715 -> amended 2721-2722; entries R38b,X09b; words inserted 61, deleted 5: 1 adopted 1; integrity adopted
 - replace base 2777-2777 -> amended 2784-2784; entries E019; words inserted 37, deleted 0
 - replace base 2803-2803 -> amended 2810-2810; entries R37b; words inserted 31, deleted 1: adopted
 - replace base 2821-2821 -> amended 2828-2828; entries R35b; words inserted 31, deleted 1: adopted
 - replace base 2827-2827 -> amended 2834-2834; entries R36b; words inserted 31, deleted 1: adopted
 - replace base 2926-2926 -> amended 2933-2933; entries R11b; words inserted 13, deleted 7: live-executed COMPOSED (3 cases) (all cases) adopted
 - replace base 2928-2928 -> amended 2935-2935; entries R12b; words inserted 13, deleted 7: live-executed COMPOSED (3 cases) (all cases) adopted
+- replace base 2995-2995 -> amended 3002-3002; entries X08b; words inserted 26, deleted 1: adopted
 - replace base 3005-3005 -> amended 3012-3012; entries R21b; words inserted 14, deleted 3: live-executed COMPOSED adopted
 - replace base 3039-3039 -> amended 3046-3046; entries R22b; words inserted 14, deleted 3: live-executed COMPOSED adopted
 - replace base 3060-3060 -> amended 3067-3067; entries R31b; words inserted 20, deleted 2: `.git`, adopted
@@ -58,6 +60,7 @@
 - replace base 4720-4720 -> amended 4729-4729; entries E021; words inserted 24, deleted 0
 - replace base 4742-4742 -> amended 4751-4751; entries R04b; words inserted 33, deleted 1: adopted
 - replace base 4793-4793 -> amended 4802-4802; entries R33b; words inserted 35, deleted 2: 1 adopted
+- replace base 4971-4971 -> amended 4980-4980; entries X07; words inserted 47, deleted 5: The copy is [`requirement-map-proposals.md`](2_canonical_spec_artifacts/requirement-map-proposals.md), `requirement-map.csv`'s.
 - replace base 5031-5031 -> amended 5040-5040; entries R39a; words inserted 30, deleted 2: adopted X4-SLICE
 - replace base 5058-5058 -> amended 5067-5067; entries R17a; words inserted 37, deleted 5: COMPOSED G-LIVE-1 live-executed adopted A-HYP
 - replace base 5148-5148 -> amended 5157-5157; entries R06a; words inserted 17, deleted 2: adopted L4)
@@ -68,10 +71,11 @@
 - replace base 5343-5343 -> amended 5352-5352; entries R02a; words inserted 27, deleted 2: adopted X4-KEEP
 - replace base 5383-5383 -> amended 5392-5392; entries R04a; words inserted 24, deleted 2: adopted A-HYP
 - replace base 5791-5791 -> amended 5800-5800; entries R11a; words inserted 37, deleted 10: COMPOSED G-LIVE-0 (3 cases) G-LIVE-1 (all cases) live-executed adopted A-HYP
-- replace base 5794-5794 -> amended 5803-5803; entries R12a; words inserted 37, deleted 10: COMPOSED G-LIVE-0 (3 cases) G-LIVE-1 (all cases) live-executed adopted A-HYP
+- replace base 5794-5795 -> amended 5803-5804; entries R12a,X08a; words inserted 72, deleted 12: COMPOSED G-LIVE-0 (3 cases) G-LIVE-1 (all cases) live-executed adopted A-HYP adopted A-HYP
 - replace base 5806-5806 -> amended 5815-5815; entries R21a; words inserted 37, deleted 5: COMPOSED G-LIVE-1 live-executed adopted A-HYP
 - replace base 5823-5823 -> amended 5832-5832; entries R13a; words inserted 39, deleted 10: COMPOSED G-LIVE-0 (3 cases) G-LIVE-1 (all cases) live-executed adopted A-HYP
 - replace base 5836-5836 -> amended 5845-5845; entries R23a; words inserted 37, deleted 5: COMPOSED G-LIVE-1 live-executed adopted A-HYP
+- replace base 5845-5845 -> amended 5854-5854; entries X11a; words inserted 32, deleted 2: adopted A-HYP
 - replace base 5856-5856 -> amended 5865-5865; entries R42a; words inserted 28, deleted 2: adopted A-HYP
 - replace base 5884-5884 -> amended 5893-5893; entries R41a; words inserted 28, deleted 2: adopted A-HYP
 - replace base 5918-5918 -> amended 5927-5927; entries R35a; words inserted 30, deleted 2: adopted A-HYP
@@ -86,6 +90,7 @@
 - replace base 6557-6557 -> amended 6566-6566; entries R22a; words inserted 37, deleted 5: COMPOSED G-LIVE-1 live-executed adopted A-AC
 - replace base 6595-6595 -> amended 6604-6604; entries R31a; words inserted 34, deleted 2: adopted A-AC
 - replace base 6652-6652 -> amended 6661-6661; entries R37a; words inserted 30, deleted 2: adopted unchanged
+- replace base 6744-6744 -> amended 6753-6753; entries X09a; words inserted 35, deleted 2: adopted A-AC
 - replace base 6768-6768 -> amended 6777-6777; entries R24a; words inserted 37, deleted 5: COMPOSED G-LIVE-1 live-executed adopted A-AC
 - replace base 6771-6771 -> amended 6780-6780; entries R30a; words inserted 70, deleted 6: COMPOSED G-LIVE-0 G-LIVE-1 live-executed adopted A-AC
 - replace base 6811-6811 -> amended 6820-6820; entries R43a; words inserted 28, deleted 2: adopted A-HYP
@@ -95,15 +100,22 @@
 - replace base 7261-7261 -> amended 7270-7270; entries R19a; words inserted 37, deleted 5: COMPOSED G-LIVE-1 live-executed adopted A-HYP
 - replace base 7299-7299 -> amended 7308-7308; entries R25a; words inserted 37, deleted 5: COMPOSED G-LIVE-1 live-executed adopted X4-KEEP
 - insert base 7782-7781 -> amended 7791-7791; entries E022; words inserted 36, deleted 0
-summary docs/2_canonical_spec.md: words inserted 3339, deleted 308; recorded spans 94, all covered by a hunk: True
+summary docs/2_canonical_spec.md: words inserted 3655, deleted 323; recorded spans 101, all covered by a hunk: True
 
 ## docs/2_canonical_spec_artifacts/package-graph.csv: 2 changed hunks; base lines 59, amended lines 60
 - replace base 52-52 -> amended 52-52; entries P01; words inserted 9, deleted 2: sdk,sdk,Surfaces,core,composition,C0,contracts;compose;ledger;effects;budget;model;model-aisdk;sandbox;sandbox-local;authority;context;tools;tools-mcp;instructions;verify;strategies;kernel;evals;keystore;egress;documents-yaml;documents@C1;profiles@C1;hosting@C1;hosting-claude@C1;hosting-codex@C1;hosting-acp@C1;trace@C1;experiments@C1;subagents@C1;workflows@C1;trust@C1,,U1,Re-exports documents-yaml"
 - insert base 59-58 -> amended 59-59; entries P02; words inserted 50, deleted 0
 summary docs/2_canonical_spec_artifacts/package-graph.csv: words inserted 59, deleted 2; recorded spans 2, all covered by a hunk: True
 
+## docs/2_canonical_spec_artifacts/leg-amendments-r1.csv: 4 changed hunks; base lines 125, amended lines 125
+- replace base 6-6 -> amended 6-6; entries X01; words inserted 102, deleted 19: definition harness writes version of the run's definition document mid-run (documents-yaml; input, hook); digest terminal lifetime; new slice",OQ-02 #req-req-krn-218
+- replace base 16-16 -> amended 16-16; entries X04; words inserted 127, deleted 13: and one effect name reused; HOST-02f); fails mismatch reused fail divergence re-executing)",OQ-02 #req-req-pos-800
+- replace base 56-57 -> amended 56-57; entries X02,X03; words inserted 314, deleted 95: (COMPOSED; +0 model runs; GATE-LIVE-0 GATE-LIVE-1): run definition; rides inside existing LV-05 runs, at admission of the run's definition; seam: a (documents-yaml) whose plain field holds a synthetic value matching the versioned credential-pattern set (SD-175), like the fake .npmrc token; observes the load record, the plan and the compose.* events (byte scan) (expected: the value is flagged at load; plans, digests and compose.* events carry only secretRef names for the run's credentials); load branch",OQ-02 #req-req-krn-213 upstrea",HOST-05f seeded definition from INJ-05e; post-run on same LV
+- replace base 88-88 -> amended 88-88; entries X05; words inserted 108, deleted 37: requests; factory): a tool explicit policy, decided with no decision available, explicit allow-by-default configuration; recorded configuration tool without a policy requires a decision denied when none available; allow-by-default applies only as an explicit configuration and HOST",OQ-02 #req-req-pos-1303
+summary docs/2_canonical_spec_artifacts/leg-amendments-r1.csv: words inserted 651, deleted 164; recorded spans 5, all covered by a hunk: True
+
 ## Requirement rows
 ids: base 2333, amended 2333 (part tables 2333), same set: True; Appendix A tier or round changed: 0; part-table leading tier changed: 0
-part-table tier cells changed (leading tier kept; C0 slice or later-slice clause added): 16: REQ-ARCH-220, REQ-DX-332, REQ-DX-513, REQ-DX-610, REQ-KRN-305, REQ-KRN-333, REQ-KRN-433, REQ-KRN-441, REQ-OBS-302, REQ-PLAT-302, REQ-PLAT-323, REQ-POS-616, REQ-RUN-210, REQ-SCOPE-311, REQ-SEC-302, REQ-SEC-308
+part-table tier cells changed (leading tier kept; C0 slice or later-slice clause added): 18: REQ-ARCH-220, REQ-DX-332, REQ-DX-513, REQ-DX-610, REQ-KRN-112, REQ-KRN-305, REQ-KRN-333, REQ-KRN-433, REQ-KRN-441, REQ-OBS-302, REQ-PLAT-302, REQ-PLAT-323, REQ-POS-1115, REQ-POS-616, REQ-RUN-210, REQ-SCOPE-311, REQ-SEC-302, REQ-SEC-308
 
 scope: PASS; failures 0

@@ -1,15 +1,15 @@
 {
-  "unit": "Amendment 1: the operator-approved spec amendments of the round-1 decomposition (A-01 to A-18, plus the coordinator's A-19 from the operator's Amendment 1 confirmations), written into the canonical spec",
-  "stamp": "2026-11-11T23:31:21Z",
-  "repository_head": "213f6c5",
+  "unit": "Amendment 1: the operator-approved spec amendments of the round-1 decomposition (A-01 to A-18, plus the coordinator's A-19 from the operator's Amendment 1 confirmations), written into the canonical spec, with the 2026-11-11 addendum (review qualifications a, e) and the 2026-11-12 erratum (contract reviews)",
+  "stamp": "2026-11-12T01:45:20Z",
+  "repository_head": "52426f1 (the erratum's base; the first version was built at 213f6c5)",
   "base": {
     "spec_sha256": "778aeb29d5bc3da29f19dc82ef2b729029a5a2edb463cf0d8b2b2490062ee972",
     "package_graph_sha256": "3af339234c371a57baf2c8fed6082bbaaccfa72234240f58355317864383fdab"
   },
   "result": {
-    "spec_sha256": "0ed63488945c6c983ba83f90080bf4123497ba0ce2c38000fc2249c0dabbcc98",
+    "spec_sha256": "134431b262833d70ee108ea6a8931792b4c15e53ccd96f0d32c1a9aab8228bfa",
     "package_graph_sha256": "2213cb9f56df4170fc2b850e1be52f28f3a3f4dc0c237b4d58801cae62cf474b",
-    "record_sha256": "7d73455f1d5e0ec7d203b8d28306f93bdbdd1bb08d3d56d5f0d3c3051ec2eb5a"
+    "record_sha256": "fb7e767145b58bd316b1e928eb19fa2e58fc4b9495e14545e7a77c2a055cce5c"
   },
   "counts": {
     "ids": 2333,
@@ -20,11 +20,11 @@
       "CI": 169,
       "NONE": 63
     },
-    "record_entries": 100,
+    "record_entries": 114,
     "spine_split": "118/44/5/11",
     "packages": 58
   },
-  "checks": "**Result:** 16 of 16 checks pass.",
+  "checks": "**Result:** 17 of 17 checks pass.",
   "inputs": [
     {
       "path": "docs/planning/work/DECOMP/amend-spec-prompt.md",
@@ -38,13 +38,53 @@
     },
     {
       "path": "docs/planning/work/DECOMP/operator-answers.md",
-      "sha256": "a5aea415b831779c4fcd7a0d0b1fbf44bbb5c8d681b5d2ec9fff7b6a45f0bf68",
-      "bytes": 8835
+      "sha256": "0ef7cec2a0067623fbabea1e30bc4a8022823fac1ae227ee789c47bc66e2c6a0",
+      "bytes": 9643
     },
     {
-      "path": "docs/2_canonical_spec_artifacts/leg-amendments-r1.csv",
+      "path": "docs/planning/work/DECOMP/amend-spec/base-leg-amendments-r1.csv",
       "sha256": "5368fffce286ff26f6deb706fa85f25c2a29f2f7597e7f378ba604768ef0fcfb",
       "bytes": 100676
+    },
+    {
+      "path": "docs/planning/work/DECOMP/amend-review-verbatim.md",
+      "sha256": "2754fcf3ac2b236ee11a4e5d338c72419f4d7aca9ffe95122f1f2ab98295d960",
+      "bytes": 9598
+    },
+    {
+      "path": "docs/planning/work/DECOMP/contract-review-A-verbatim.md",
+      "sha256": "0ac47d1854283bd16eb098336fc569e0da13ebf0f25b8d7018f8530c2113952e",
+      "bytes": 9585
+    },
+    {
+      "path": "docs/planning/work/DECOMP/contract-review-B-verbatim.md",
+      "sha256": "4cb8c6c20241278db82ddf7694150fd0820e6818b1642edf3ffe597bc9e49fc8",
+      "bytes": 13985
+    },
+    {
+      "path": "docs/planning/work/DECOMP/contract-review-C-verbatim.md",
+      "sha256": "5b0596ddfdc8e1d1c3f9ca629f2ff2c45abc5347250241de0dbc2831ae2486ae",
+      "bytes": 9415
+    },
+    {
+      "path": "docs/design/K7_composition_definitions.md",
+      "sha256": "9775e277371fc917a263708840be53ab2aa0ede14e04199b363a96476d814b13",
+      "bytes": 174725
+    },
+    {
+      "path": "docs/design/K1_loop_control_envelope.md",
+      "sha256": "5a15e6f2f49e5efcf753740a848ec3590b8544e2ae99b6af7f319d6696330029",
+      "bytes": 168791
+    },
+    {
+      "path": "docs/2_canonical_spec_artifacts/a1-operator-answers.md",
+      "sha256": "0ef7cec2a0067623fbabea1e30bc4a8022823fac1ae227ee789c47bc66e2c6a0",
+      "bytes": 9643
+    },
+    {
+      "path": "docs/research/P9_learning_loop_harnesses.md",
+      "sha256": "99d3489d1054b478c01ab7bab37b564fca81246f1a99b559b3a3c99215f51fd2",
+      "bytes": 141053
     },
     {
       "path": "docs/planning/work/DECOMP/amend-legs/summary.md",
@@ -155,13 +195,18 @@
   "outputs": [
     {
       "path": "docs/2_canonical_spec.md",
-      "sha256": "0ed63488945c6c983ba83f90080bf4123497ba0ce2c38000fc2249c0dabbcc98",
-      "bytes": 1941640
+      "sha256": "134431b262833d70ee108ea6a8931792b4c15e53ccd96f0d32c1a9aab8228bfa",
+      "bytes": 1943752
     },
     {
       "path": "docs/2_canonical_spec_artifacts/package-graph.csv",
       "sha256": "2213cb9f56df4170fc2b850e1be52f28f3a3f4dc0c237b4d58801cae62cf474b",
       "bytes": 9807
+    },
+    {
+      "path": "docs/2_canonical_spec_artifacts/leg-amendments-r1.csv",
+      "sha256": "ea53258f062e17046c25e2322b9809c5c0a8cbc070ee27fa66acc22048e7fe15",
+      "bytes": 103945
     },
     {
       "path": "docs/2_canonical_spec_artifacts/reserved-values-amendment-1.csv",
@@ -175,55 +220,55 @@
     },
     {
       "path": "docs/2_canonical_spec_artifacts/a1-amendment-record.md",
-      "sha256": "7d73455f1d5e0ec7d203b8d28306f93bdbdd1bb08d3d56d5f0d3c3051ec2eb5a",
-      "bytes": 173613
+      "sha256": "fb7e767145b58bd316b1e928eb19fa2e58fc4b9495e14545e7a77c2a055cce5c",
+      "bytes": 217768
     },
     {
       "path": "docs/2_canonical_spec_artifacts/a1-scope.txt",
-      "sha256": "0da14d7473a6a48bd78a30caafe4a64ce4b8d19633e0e726f0851af73015a03f",
-      "bytes": 12980
+      "sha256": "0dfe4b26929ca9cb7b35e05f002174ea90448c443e3dc2573f5af80a192ff3d7",
+      "bytes": 15566
     },
     {
       "path": "docs/2_canonical_spec_artifacts/a1-checks.txt",
-      "sha256": "ee105cccbb8b53360277f3fc8f86e33f8fe1c4690b44784390b776aa34372de5",
-      "bytes": 5931
+      "sha256": "54f875471f979771d397fd982faecd5a3dfce0b2b3d1641b8f31b9aea4197f94",
+      "bytes": 6475
     },
     {
       "path": "docs/2_canonical_spec_artifacts/a1-graph-check.txt",
-      "sha256": "dfb5272c2bb3822f671b5f5968054545f8a712616c7a764a83e59c6d65c729f1",
+      "sha256": "6786b91984d5003c77f3ca28cae8067a1fef5698387061086311b98f6191d5d2",
       "bytes": 6076
     },
     {
       "path": "docs/2_canonical_spec_artifacts/a1-c0-paths.txt",
-      "sha256": "d055bcac79202824b5b71441ca937e5559c54728e8692e7d073e43aa103a138e",
+      "sha256": "037f4d6e28d10736f084cc4dc8938a5bd8eb953cda7aa9a1570d75ab960ff4be",
       "bytes": 581
     }
   ],
   "scripts": [
     {
       "path": "docs/planning/work/DECOMP/amend-spec/lib.py",
-      "sha256": "8ce79586b8bfd6235d3ef0d16c5e19d2c412568a2364386630795084fe1d8c24",
-      "bytes": 3705
+      "sha256": "62a4c858e3c7cc0969c0b119d4f1522916f4b43570159f91864d13012e0d9f48",
+      "bytes": 3871
     },
     {
       "path": "docs/planning/work/DECOMP/amend-spec/edits.py",
-      "sha256": "f3ca280aa1f9aed82cddad4d9e515b29cc6483f36bdf72b0f47a95bf08a940ce",
-      "bytes": 44150
+      "sha256": "0c274c73c590b8cd16a13c93d942bdeca78f46528425e054e0a1bac458b8dde8",
+      "bytes": 58077
     },
     {
       "path": "docs/planning/work/DECOMP/amend-spec/build.py",
-      "sha256": "ec844947ce1d3b2b50e0337cb248a405898bf63ecb0099ce06598022d28ddece",
-      "bytes": 16709
+      "sha256": "08ff687dd52fd92e530b4a1e14cf825fd9994d5c300613e7a905743f7a08147c",
+      "bytes": 22239
     },
     {
       "path": "docs/planning/work/DECOMP/amend-spec/check_replay.py",
-      "sha256": "78e53acd6cb48250501d1bc7793582be969ddda96d94c520b4612eb98013b830",
-      "bytes": 2422
+      "sha256": "d09d888855e57c3f90cf5a2f57f0ebde3024b7e77a688eb98133022459d8f0e5",
+      "bytes": 2558
     },
     {
       "path": "docs/planning/work/DECOMP/amend-spec/scope.py",
-      "sha256": "529601fe8dd5de536b83264df77365b60284c6c542bce983f4fd42be96188207",
-      "bytes": 5080
+      "sha256": "302909dc208d73e66ffb22b90b9b360047a5decee5aa21f1b1e95a828359455d",
+      "bytes": 5186
     },
     {
       "path": "docs/planning/work/DECOMP/amend-spec/graph_check.py",
@@ -232,13 +277,13 @@
     },
     {
       "path": "docs/planning/work/DECOMP/amend-spec/checks.py",
-      "sha256": "0e283e96d6c7aad01d244633c7ed9eddfb17647f057075b574e5f1f65526f275",
-      "bytes": 17038
+      "sha256": "006b77022cd5fa7d35ad42e71567cc9f0927665094670a6c3bce1facd856eefb",
+      "bytes": 19133
     },
     {
       "path": "docs/planning/work/DECOMP/amend-spec/manifest.py",
-      "sha256": "8c4d0911bc2063d560ee48e6781c86c1a6fb17313c616e520e770ae67c8ab243",
-      "bytes": 4691
+      "sha256": "1bd8808c350b6ffe44bfc1dea3842960045252e123b52c70d7737ed74350a36f",
+      "bytes": 5284
     }
   ],
   "excluded": [
