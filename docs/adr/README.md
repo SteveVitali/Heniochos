@@ -17,3 +17,13 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-009](ADR-009-import-and-api-scanner.md) | The static import and API scanner over package-graph.csv | T1 | Accepted |
 | [ADR-010](ADR-010-lifecycle-scripts-disabled.md) | Lifecycle scripts are disabled in the workspace configuration | T1 | Accepted |
 | [ADR-011](ADR-011-release-age-floor-check-and-lock-times.md) | The release-age floor check and the recorded lock times | T1 | Accepted |
+| [ADR-012](ADR-012-contracts-package-scaffold.md) | The contracts package scaffold, its export map and its schema sources | T2 | Accepted |
+| [ADR-013](ADR-013-heniochos-error.md) | HeniochosError, its code, brand and content-free forms | T2 | Accepted |
+| [ADR-014](ADR-014-refused-error-and-outcome-values.md) | RefusedError, the Refusal value, and expected failures as values | T2 | Accepted |
+| [ADR-015](ADR-015-factory-convention.md) | The factory convention: createX and openX with config and deps | T2 | Accepted |
+| [ADR-016](ADR-016-contracts-major-check.md) | The contracts major: caret-major peers and the version-mismatch refusal | T2 | Accepted |
+| [ADR-017](ADR-017-cancellation-signal.md) | Cancellation through a trailing signal, and the cancelled-variant rule | T2 | Accepted |
+| [ADR-018](ADR-018-streams-and-handles.md) | Streams, asynchrony and handles | T2 | Accepted |
+| [ADR-019](ADR-019-diagnostics-and-deprecations.md) | The diagnostics callback and the warn-once deprecation emitter | T2 | Accepted |
+| [ADR-020](ADR-020-identifier-grammars.md) | Identifier grammars and validators | T2 | Accepted |
+| [ADR-021](ADR-021-adopter-schemas-and-the-one-validator-engine.md) | Adopter-schema normalisation and the one code-free validator engine | T2 | Accepted |
