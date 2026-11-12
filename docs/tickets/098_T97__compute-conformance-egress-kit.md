@@ -1,0 +1,77 @@
+# T97 — Compute conformance; egress kit
+
+- **Sequence:** 98 of 148 · **Phase:** 1a · model+compute · **Kind:** ticket
+- **base_branch:** current checkout
+- **Depends on:** T20, T94
+- **Run:** `implement-spec spec=docs/tickets/098_T97__compute-conformance-egress-kit.md`
+- **Gate status:** none
+- **Live stage:** offline-only
+- **Production mutations:** none
+- **Size budget:** 950 changed lines excl. generated/fixtures
+
+## Goal
+
+Run the compute conformance probes over the composed build: the S1 five-probe sandbox suite with per-spawn start-up overhead against the S1 macOS reference, the broker probe set with per-request overhead, and the secret-path census tooling that scans every sink for secret values (SD-103). Assemble the `egress` kit (S0–S4), the standalone `startEgressBroker` example and the `egress` docs page. The two probe sets ship together because they were measured together.
+
+## Load (read these — do not re-read others)
+
+- **Spec rows** (`docs/2_canonical_spec.md` at SHA256 `134431b2…8bfa`): each id's body row and its section's part table (tier, layer, path and status columns), plus its Appendix A index row for the hook:
+  - [§7.1](../2_canonical_spec.md#s7-1): [REQ-SEC-113](../2_canonical_spec.md#req-req-sec-113)
+  - [§7.2](../2_canonical_spec.md#s7-2): [REQ-SEC-445](../2_canonical_spec.md#req-req-sec-445), [REQ-SEC-446](../2_canonical_spec.md#req-req-sec-446)
+- **Spec sections:** [§7.1](../2_canonical_spec.md#s7-1) and [§7.2](../2_canonical_spec.md#s7-2) section text above their tables (the `sandbox` and `egress` parts, their kits and C0 slices).
+- **Design-note anchors the rows cite** (re-confirm at build time; no product code exists yet):
+  - S1:525 (`docs/research/S1_local_sandbox.md`)
+  - S4:1437, :1438 (`docs/design/S4_credentials_egress.md`)
+  - S4 §6, the secret path inventory: S4:1068–1117 (`docs/design/S4_credentials_egress.md`)
+- **Manifest:** `00_MANIFEST.md § Cross-cutting invariants` and `§ Operating rules`.
+- **Earlier tickets:** T3 (SD-175: the credential-pattern set, keyed-fingerprint matching and the fake-credential fixture convention); T19 (SD-048: `StandaloneKit`); T20 (SD-049: the timing sample record); T46 (SD-090: `ExecHandle`, sandbox refusals and probe-report shapes); T59 (SD-100: the broker protocol and `EgressDecider` adapter); T60 (SD-101, SD-102: fingerprint keys, the reflection scrub and the secret types); T61 (SD-096: the macOS SBPL generator); T94 (SD-164, SD-182: the `sdk` composition and the custody and broker sidecar entry point).
+
+## In scope — deliverables
+
+1. **The S1 probe suite.** The local backend's five S1 probes run through the composed build on each C0-supported OS, with per-spawn start-up overhead measured N ≥ 20 on T20's timing record and reported against the S1 macOS reference; the measurement handed to T99 as NFT-5 (gap MAP-F R-5). (REQ-SEC-113)
+2. **The broker probe set.** The broker's conformance probes REQ-SEC-446 lists, each with its expected typed outcome, and per-request overhead measured N ≥ 5 against S4's macOS reference. (REQ-SEC-446)
+3. **The secret-path census (SD-103).** A fixture run with every secret class bound and every C0 path of S4 §6 exercised, then a keyed-fingerprint scan (T3's matching, T60's keys) over context, tool results, events, captured content, exports and logs finding no secret value, each residual path recorded as residual; the C0 path subset fixed by each path's tier (gap MAP-MC G8). (REQ-SEC-445)
+4. **The `egress` kit, example and docs page.** S0–S4 on T19's runner; a standalone `startEgressBroker` example with no kernel import; the part's docs page. (REQ-SEC-445, REQ-SEC-446)
+
+## Out of scope
+
+- The sandbox core, the macOS backend and the egress policy and broker themselves: T46, T61, T47, T59. The secret broker: T60. The `sandbox` kit skeleton and docs: T46.
+- NFT aggregation: T99. The LV-03 and LV-05 legs: T102, T104.
+- Linux probes: the LV-12 helper and matrix (T108, T109, T120; 1b). Windows refuses at C0.
+- Later slices: remote-sandbox probes and C1 egress paths (hand-off §5.1).
+- The live closures: LV-03 (T102 at GATE-LIVE-0; T121 at GATE-LIVE-1) and LV-05 (T104; T121).
+
+## Acceptance criteria
+
+- [ ] AC1 — Each of the five probes passes with its working control and allowed counterpart against the composed build on the named Mac; the start-up overhead record has N ≥ 20 with warm-ups apart and states the median against the S1 macOS reference; the record is exported for T99. (REQ-SEC-113) *(deterministic · layer: fixture-verified)*
+- [ ] AC2 — Every probe REQ-SEC-446 lists runs and yields its expected allow, deny or typed refusal, including `ask` then retry, a gate refusal and broker death; per-request overhead is recorded N ≥ 5 against S4's macOS reference. (REQ-SEC-446) *(deterministic · layer: fixture-verified)*
+- [ ] AC3 — With fake credentials of every class bound (T3's convention) and every C0 path exercised, the census scan finds no secret value in any sink and lists each residual path; a seeded leak into each sink kind is found; the ADR records the C0 path subset by tier. (REQ-SEC-445) *(deterministic · layer: fixture-verified)*
+- [ ] AC4 — The `egress` kit passes S0–S4 with no kernel import; the `startEgressBroker` example runs in CI; the docs page's snippets run against the kit's fixtures. (REQ-SEC-445, REQ-SEC-446) *(deterministic · layer: fixture-verified)*
+- [ ] AC5 — Leg closures, a record of the owed legs (closed only by the leg tickets' evidence): REQ-SEC-113 on LV-03 (T102 at GATE-LIVE-0; T121 at GATE-LIVE-1); REQ-SEC-445 on LV-05 (T104; T121); the HOST row REQ-SEC-446 on LV-05's HOST-05c (T104; T121), bound to the composed run's build and stores (SR-03). The PR and the `BUILD_INDEX.md` row record each row's closing leg and leg ticket, and, where the leg runs later (every leg named here does), a `DEFERRALS.md` row is opened at close. *(agentic · layer: engineered)*
+- [ ] AC6 — ADR: SD-103, recording the C0 path subset (gap MAP-MC G8). *(agentic · layer: engineered)*
+- [ ] verification green; every new behaviour has a test that fails if it is removed; requirement ids stamped in the PR; anything not automatically verifiable is a `DEFERRALS.md` row with its compensating control; ADRs written for every deviation and owned decision; `BUILD_INDEX.md` row and `LEDGER.md` advanced; operating clauses met — dates from the clock, PR checks read and recorded, AC layers stated, no living-record pins, protected records only appended, gate words verbatim, harness in the run-ledger header. *(agentic — the universal phase-gate AC)*
+
+## Requirement IDs to satisfy and stamp in the PR
+
+REQ-SEC-113
+REQ-SEC-445
+REQ-SEC-446
+
+## Cross-cutting invariants
+
+From `docs/tickets/00_MANIFEST.md § Cross-cutting invariants`, by name: **library of parts** (the kit rule; a standalone broker example), **enforced safety by default** (deny-by-default egress; Windows refuses; Linux claimed only on LV-12), **secrets** (no value in any record; the census reports locations only), **live-first acceptance**, **reserved strings**, **precedence and the settled-wording table**; and the **public-API conventions** (T2) and **graph rules** (T8).
+
+## Operating clauses
+
+- Cited from `docs/tickets/00_MANIFEST.md § Operating rules`; the gap table has one row per clause.
+
+## Notes
+
+- **Shared decisions owned** (each recorded in an ADR): SD-103 Secret-path census tooling.
+- **Shared decisions consumed:** SD-001, SD-004 (T1); SD-146, SD-147, SD-148 (T2); SD-024, SD-026, SD-175 (T3); SD-015 (T16); SD-048 (T19); SD-049 (T20); SD-090 (T46); SD-100 (T59); SD-101, SD-102 (T60); SD-096 (T61); SD-164, SD-182 (T94).
+- **Anchors to re-confirm at build time:** S1:525; S4:1437, :1438 (the row anchors); S4:1068–1117.
+- **Kit:** the `egress` kit (S0–S4), its example and docs page are this ticket's, with the S1 sandbox probe suite.
+- **Open questions and gaps:**
+  - Gap MAP-MC G8 (class 2): this ticket fixes the C0 census path subset by each path's tier; ADR (AC3, AC6).
+  - Gap MAP-F R-5 (class 2): T99 takes NFT-5 from this ticket's start-up measurement (AC1).
+  - No Amendment 1 condition serves these rows, and no open question withholds an AC.

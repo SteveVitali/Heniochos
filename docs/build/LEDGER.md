@@ -1,0 +1,70 @@
+# Build ledger — the machine-state file
+<!-- archive pointer slot (fill only when head text is archived): Archived <what> → docs/build/reports/ledger-archive/<file>, sha256 <64 hex> -->
+
+> **OPERATING MODE.** Fresh session: read this ledger, then `docs/tickets/00_MANIFEST.md`,
+> then `docs/tickets/DEFERRALS.md`. Run the row named by `nextTicket` via `implement-spec`;
+> a gate is a pause, not a block. Resume line:
+> `implement-spec spec=docs/tickets/<nextTicket file> worktree=<buildWorktree> base_branch=<chainTip>`
+> - **Orient (BM-ORIENT-01):** read `sed -n '1,/^## OPEN FINDINGS/p'` of this file, the RETURN PASS table, its last three PHASE LOG entries, and the next row's manifest line + contract header — never this file, DEFERRALS or BUILD_INDEX whole.
+> - **Clock (BM-CLOCK-01):** every date you write is `date -u` at that moment.
+> - **CI (BM-CI-01):** read the PR checks at every ticket boundary (`ci-boundary.sh --ledger <this file> --ticket <lastCompleted> --stack`); red, pending or unreadable → `blockedOn`; never stack on red.
+> - **Records (BM-HIST-01):** protected regions only gain lines, at their ends; run `check-build-memory.sh . --staged` before every closeout commit.
+> - **Harness (BM-HARNESS-01):** record `<harness>/<model-id>/<tier>` in `harness:` and every run-ledger header; a different harness or model is a switch — only at a boundary, on the operator's words.
+> - **Digest (BM-DIGEST-01):** `digest.sh --write` at every pause, session end and usage-limit event (+ the project's cadence); stop and ask on red CI, a date not from the clock, tentative words, an unlisted production change, a second human deferral, a harness change or a usage limit — silence is never consent.
+
+## CURRENT STATE
+
+```
+projectStatus:   NOT_STARTED        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
+nextTicket:      SETUP
+lastCompleted:   (none)
+blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
+pauseRequested:  false
+returnPass:      (none)             # comma-separated ticket ids only
+manifest:        docs/tickets/00_MANIFEST.md
+canonicalSpec:   docs/2_canonical_spec.md
+memoryRoot:      docs/build
+dispatchTarget:  subagent
+buildWorktree:   (set at SETUP)
+buildBranchBase: (set at SETUP)
+pinnedBaseSha:   (set at SETUP)
+chainTip:        (set at SETUP; advances per completed chained ticket)
+benchmarkSet:    PENDING_CREATE
+autonomy:        (set by orchestrate-build)
+mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
+round:           1
+harness:         claude-code/claude-opus-5-5/xhigh
+updatedAt:       2026-11-12T03:50:36Z
+```
+
+## OPEN FINDINGS
+
+(none — carry cross-ticket findings here; not per-ticket blocks)
+
+## GATE DECISIONS
+
+<!-- Append rows at the END, newest last. date = `date -u +%FT%TZ` at receipt; answer = the operator's
+     exact words in quotes + channel; consequence = the recorder's labelled reading; kind ∈ decision |
+     pre-authorization | confirmation | waiver | correction. A decomposition never writes a decision row. -->
+| date | ticket | gate | item | answer (verbatim) | consequence | kind |
+|---|---|---|---|---|---|---|
+| 2026-11-11T19:01:26Z | SETUP | build authorization (DECISIONS, Q-23 build-authorization addendum) | items: decompose-spec (seed, the hand-off run line); build-memory init; orchestrate-build over this chain; implement-spec for every implementation ticket of Round 1; at the end, update the founding PR #1 for the operator's review | "Ok, I authohrize all of this in advance. Proceed. At the end we should update the founding PR for the code repo and I'll review before we merge" (Claude Code session) | recorder's reading: covers running the named skills over this chain, including the build's own dependency installs inside the build worktree; it does NOT cover any gate disposition (GATE-G1, GATE-G2, GATE-ACCEPT stay the operator's), any paid job's release (Q-57, per gate, with a provider-side spend limit), any runner push (Q-58), any account, publication, Docker repair, merge, or push other than a fast-forward of program/wave-1; expires: GATE-ACCEPT; voided-by: the operator's revocation, or any spec change other than Amendment 1 (a1-amendment-record.md) | pre-authorization |
+| 2026-11-11T21:41:28Z | T108 | OQ-18 (the 1b planning run) | item: decompose-spec mode=extend for Round 1b (the 14 skeletons T108–T121), run after the operator dispositions GATE-G1 | "Yes, covered (Recommended)" — option text: "Record a pre-authorization for the round-1b extend run; it runs after you disposition the first gate's readout. (The gate itself still pauses for your decision.)" (Claude Code session, AskUserQuestion) | recorder's reading: the extend run itself is pre-authorized; GATE-G1's disposition is not; expires: GATE-G2; voided-by: GATE-G1 dispositioned other than PASSED, the operator's revocation, or any spec change other than Amendment 1 | pre-authorization |
+| 2026-11-12T03:10:59Z | SETUP | build authorization; OQ-18 (the 1b planning run) | items: the two pre-authorization rows above (2026-11-11T19:01:26Z and 2026-11-11T21:41:28Z) across the Amendment 1 erratum (dac1548; spec SHA256 134431b2…8bfa) | "Yes, both stay (Recommended)" — option text: "Record your words as a confirmation row in the build ledger: the erratum does not void either pre-authorization; any further spec change still does. The build proceeds." (Claude Code AskUserQuestion, 2026-11-12T03:10:59Z) | recorder's reading: both rows stay in force across the erratum (the corrections from the contract reviews, A-20 and A-21); their own voided-by wording is unchanged, and any further spec change still voids them | confirmation |
+
+## RETURN PASS
+
+| ticket | gates | what the operator must do | re-run line |
+|---|---|---|---|
+
+## PHASE LOG — Round 1
+
+<!-- The LAST region and the only append target: new entries go at EOF; a new round opens
+     `## PHASE LOG — Round <n>`. One entry per event, <= 2 KiB, no markup before the kind:
+     `<date -u +%F> — <ID> <kind> — branch · PR · base · summary · **Verify:** … · **Deferrals:** … · **Deviations:** … · chainTip → … · next → …`
+     with optional `· ci: … · layer: … · harness: …`. kind ∈ done | blocked | inserted | split | gate |
+     pause | round | correction | restored | repair | harness-switch | retroactive. A repair names its gap:
+     `repair — close: <what> (<worker>, why)` / `repair — ci: #<n> read pass`; a second close repair in a
+     round sets blockedOn. -->
+
+- 2026-11-12 — ROUND1 round — Ledger created by decompose-spec from `docs/2_canonical_spec.md` (SHA256 134431b262833d70ee108ea6a8931792b4c15e53ccd96f0d32c1a9aab8228bfa, Amendment 1 with its erratum); 148 chain rows: 121 implementation tickets (107 in 1a through GATE-G1, 14 skeletons in 1b), 16 HUMAN, 2 GATE, 9 tail; tail=full; plan revisable at run time.

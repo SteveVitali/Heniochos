@@ -1,0 +1,3107 @@
+# heniochos-spec1 manifest — the ticket chain
+
+> **Committed contract record.** These ticket docs are a derived build artifact; they *cite*
+> the spec and its requirement ids, they do not copy the design. This chain table is
+> authoritative if it and a filename ever disagree.
+> **Cite, don't copy — the spec amendment protocol.** To change a requirement: amend the
+> source spec; bump its version / delta; ids are append-only; add a `## Spec amendments
+> applied` line with before/after (or a pointer) and the approver; write an ADR when a design
+> decision changes; then update the affected tickets' Load/AC lines.
+> **Deferrals companion.** Acceptance criteria/deliverables a ticket cannot finish at
+> implementation time are tracked in `DEFERRALS.md` in this directory — read it first every run.
+
+companions: DEFERRALS.md, _TEMPLATE.md
+req_id_pattern: REQ-[A-Z]+-[0-9]+
+req_index_literal_from: 1
+
+## How to build
+Stacked-PR chain. Rules: (1) go in table order; (2) between tickets, stay on the previous
+ticket's branch so PRs stack; (3) STOP at every GATE row until the operator reads it out —
+never guessed past; (4) HUMAN rows are scheduled operator work (owner + date or trigger) —
+start them when the table reaches them and never let a code ticket silently block on one. Run
+line, per row: `implement-spec spec=docs/tickets/<file> <per-ticket flags>`. `orchestrate-build`
+drives this from `docs/build/LEDGER.md`; a human can drive it by hand from this table alone.
+
+**This build.**
+- **Identity.** Build `heniochos-spec1`, round 1 of spec 1. The spec is [`docs/2_canonical_spec.md`](../2_canonical_spec.md) at SHA256 `134431b262833d70ee108ea6a8931792b4c15e53ccd96f0d32c1a9aab8228bfa`: the ratified spec with Amendment 1 and its erratum, committed at `dac1548`. The package graph is [`package-graph.csv`](../2_canonical_spec_artifacts/package-graph.csv) at SHA256 `2213cb9f56df4170fc2b850e1be52f28f3a3f4dc0c237b4d58801cae62cf474b`. These pins come from the hand-off's Amendment 1 erratum addendum, which supersedes the pins in its §1 and §2 and in its Amendment 1 addendum ([`docs/decomposition-prompt.md`](../decomposition-prompt.md), last section). Check both hashes before each ticket; on a mismatch, stop.
+- **Invocation.** The decomposition ran the [hand-off §1 run line](../decomposition-prompt.md#run-line) in seed mode with `tail=full` and `dispatch_target=subagent`, under the operator's pre-authorization (§ Decomposition decisions).
+- **Run line.** Each implementation row runs `implement-spec spec=docs/tickets/<file>`, with no per-ticket flag. The tail rows carry their templates' flags in their `Run:` lines: CAP.1 `gap_analysis=true live_verification=false`; REC.1, REC.2, REC.3, DOC.1 and DOC.2 `live_verification=false`; CAP.2 and CAP.3 none. Skeleton rows have no run line (BM-TICKET-03). HUMAN and GATE markers are executed by `orchestrate-build`, never by `implement-spec`.
+- **The plan behind this table.** It is the frozen round-1 plan, held in gitignored work paths and cited by name and hash: `tickets.csv` `5845ddd45023e589ec5994fea03796f2ca591ce80883844e23cc57dd371a2225`, `req-index.csv` `122cacfc81141c267967ed8e63e149e38cacd3e03590eeb78bd168265fa0e14a`, `plan.md` `5daaa4a99c96bf5330856201d388e29667b7080a808bf74650acbdcbd1aae4f2`, `shared-decisions.csv` `b634866aa7611a5af44359390a0a08fe6fee03629ad794dcc3c5ddd05b67d3ab` and `amendments.md` `c65cbf57b6ed9c0984a929a0496ae52821d90459dc930884d36214d431ccde71`. Every ticket contract carries what it needs from them. **The plan is revisable at run time.** `orchestrate-build` may split an overflowing ticket or merge trivial ones through a scoped `decompose-spec mode=extend`, recorded under `## Plan extensions`.
+- **Pushes (project rule 2).** Ticket and chain branches stay local, so "PR" in rules (1)–(2) means the ticket's local branch and its PR body as written to `docs/build/pr/<ID>.md`. The only push is a fast-forward of `program/wave-1`, the founding PR #1, to the chain tip at a ticket boundary, after both sweeps. Never push `main`, never force-push and never merge: merging PR #1 is the operator's.
+- **CI (project rule 3).** No hosted CI by default: no workflow file may trigger on a push or pull request to `program/wave-1` or `main`. LV-11 runs on the operator's local runner. So each boundary's BM-CI-01 read of a local-only result is recorded as `locally-green`, never "green". Hosted jobs run only on the per-run LV-12 and LV-14 runner branches, each push its own operator question.
+
+## Human prerequisites
+There are sixteen HUMAN markers, each owned by the operator and scheduled like a ticket (BM-TICKET-05). They come from the plan's Human prerequisites, hand-off [§6](../decomposition-prompt.md#human-rows) (Q-57, Q-58) and [§7.5](../decomposition-prompt.md#release-gate) (Q-74).
+- **Never a silent block.** A code ticket that runs before its HUMAN row is ticked opens a `P` row in `DEFERRALS.md`. The row cites the marker, carries `owner:` and `trigger:`, and names the claims it withholds. A second deferral of the same obligation stops the chain for the operator's explicit words.
+- **Ticks.** Each marker's checkboxes are ticked, with `date -u +%F`, only by the operator, or by `orchestrate-build` when the ledger records the operator's words.
+- **GATE-LIVE-0's release** is 90 run-equivalents, about USD 4.18 expected and USD 27.00 at the ceilings (spec [§3.8](../2_canonical_spec.md#s3-8); Amendment 1, A-06). This supersedes hand-off §6's 84, by the hand-off's addendum.
+
+| marker (seq) | file | what | owner | scheduled (trigger) | blocks | withheld until done | source |
+|---|---|---|---|---|---|---|---|
+| HUMAN-H1 (seq 1) | `001_HUMAN-H1__round-1-budget-funded.md` | Round-1 budget (funded) | operator | SETUP | nothing (records the funding) | none beyond Q-57: no paid job runs without its own per-gate release | Q-57; spec §3.8; hand-off §6 |
+| HUMAN-H2 (seq 102) | `102_HUMAN-H2__provider-side-spend-limit-on-the.md` | Provider-side spend limit on the model key | operator | before the first paid leg ticket | every paid leg ticket | every paid-leg result; without the limit each paid job is blocked (REQ-ARCH-1305) | Q-57 condition; REQ-ARCH-1208, -1305 |
+| HUMAN-H7 (seq 103) | `103_HUMAN-H7__any-cell-beyond-the-cap.md` | Any cell beyond the cap | operator | trigger ticket T100, LEG-0 (re-checked at every leg ticket dispatch; first instance: any re-run outside the allowance; the OQ-02 leg-table amendment the plan also named added 0 runs and 0 cells under Amendment 1, spec §3.4.2) | every paid leg ticket | claims on rows that need an unfunded new cell, a re-run outside the allowance, or spend beyond USD 162 | Q-57; spec §3.8 line 1006 |
+| HUMAN-H3 (seq 104) | `104_HUMAN-H3__gate-live-0-release-90-run.md` | GATE-LIVE-0 release (90 run-equivalents, USD 4.18 expected / 27.00 at the ceilings; OQ-01 answer) | operator | before the paid GATE-LIVE-0 leg tickets | T101–T105 | every GATE-LIVE-0 live claim | Q-57 (released per gate, G0 first); spec §3.8 line 1010 as amended (Amendment 1, A-06) |
+| HUMAN-H4 (seq 120) | `120_HUMAN-H4__gate-live-1-release-remainder-within.md` | GATE-LIVE-1 release (remainder within the cap) | operator | before the paid GATE-LIVE-1 leg tickets | T115–T119, T121 | every GATE-LIVE-1 live claim; LV-04, -06, -07, -09 and -13 have no re-run allowance | Q-57; spec §3.8 |
+| HUMAN-H5 (seq 121) | `121_HUMAN-H5__lv-12-runner-pushes-up-to.md` | LV-12 runner pushes (up to 3), one focused question each | operator | before each LV-12 run | T120 | the Linux claim; the 15 LV-12 rows stay platform-held | Q-58; Q-66; REQ-ARCH-1306 |
+| HUMAN-H6 (seq 122) | `122_HUMAN-H6__lv-14-runner-pushes-up-to.md` | LV-14 runner pushes (up to 3), one focused question each | operator | before each LV-14 run | T120 | Windows refusal evidence (OBS-X4-004) | Q-58; OBS-X4-004; REQ-ARCH-1306 |
+| HUMAN-H8 (seq 131) | `131_HUMAN-H8__obs-l4-002.md` | OBS-L4-002: trademark and common-law review of the name | operator | trigger GATE-G2 (the first operator-approved public release gate follows a round's live exit) | the first public release only (never the build) | any publication or name claim | Q-74; Q-68 (Q-15); hand-off §7.5 |
+| HUMAN-H9 (seq 132) | `132_HUMAN-H9__obs-l4-003.md` | OBS-L4-003: maintainer and security staffing and the private reporting route | operator | trigger GATE-G2 (the first operator-approved public release gate follows a round's live exit) | the first public release only (never the build) | any publication; the security-contact claim | Q-74; hand-off §7.5 |
+| HUMAN-H10 (seq 133) | `133_HUMAN-H10__obs-l6-003.md` | OBS-L6-003: deployment legal scope | operator | trigger GATE-G2 (the first operator-approved public release gate follows a round's live exit) | the first public release only (never the build) | any publication; deployment-scope claims | Q-74; hand-off §7.5 |
+| HUMAN-H11 (seq 134) | `134_HUMAN-H11__publication-time-purge-decision-q-60.md` | Publication-time purge decision (Q-60, Q-62; FND-O4-014) | operator | trigger GATE-G2 (the first operator-approved public release gate follows a round's live exit) | the first public release only (never the build) | any publication; the REQ-ARCH-1504 exemptions hold until then | Q-74; hand-off §7.5 and §4.5 item 4 |
+| HUMAN-H12 (seq 135) | `135_HUMAN-H12__obs-l4-001.md` | OBS-L4-001: root quorum and approval of signing custody (ADR-32) | operator | trigger GATE-G2 (the first operator-approved public release gate follows a round's live exit) | the first public release only (never the build) | signed releases; C0 checks only an unsigned or test-key manifest | hand-off §7.5; ADR-32 |
+| HUMAN-H13 (seq 136) | `136_HUMAN-H13__obs-l3-003.md` | OBS-L3-003: release-gate register row | operator | trigger GATE-G2 (the first operator-approved public release gate follows a round's live exit) | the first public release only (never the build) | any publication the row governs | hand-off §7.5; build-owned-rows.csv |
+| HUMAN-H14 (seq 137) | `137_HUMAN-H14__obs-l3-004.md` | OBS-L3-004: release-gate register row | operator | trigger GATE-G2 (the first operator-approved public release gate follows a round's live exit) | the first public release only (never the build) | any publication the row governs | hand-off §7.5; build-owned-rows.csv |
+| HUMAN-H16 (seq 138) | `138_HUMAN-H16__dco-sign-off-on-chain-commits.md` | DCO sign-off on chain commits (REQ-PLAT-601 re-homed to the release group) | operator | trigger GATE-G2 (the first operator-approved public release gate follows a round's live exit) | the first public release only (never the build) | any publication; no DCO claim on the chain history (OQ-17 answer) | OQ-17 answer; Amendment 1, A-05 |
+| HUMAN-H15 (seq 139) | `139_HUMAN-H15__obs-u2-001.md` | OBS-U2-001: release-gate register row | operator | trigger GATE-G2 (the first operator-approved public release gate follows a round's live exit) | the first public release only (never the build) | any publication the row governs | hand-off §7.5; build-owned-rows.csv |
+
+HUMAN-H8 to -H16 block the first public release only, never the build. Their trigger is GATE-G2, because the first operator-approved public release gate follows a round's live exit. Round 1 publishes nothing ([REQ-ARCH-1210](../2_canonical_spec.md#req-req-arch-1210)).
+
+## The chain
+
+### Round 1 — 2026-11-11 · spine-first round 1: 1a to GATE-LIVE-0, then 1b skeletons
+<!-- every row sits under a numbered round banner; mode=extend opens `### Round <n>` and appends under it -->
+
+| # | file | phase | kind | scope | gate |
+|---|---|---|---|---|---|
+| 1 | `001_HUMAN-H1__round-1-budget-funded.md` | 1a · human | human | Round-1 budget (funded) | operator work (scheduled) |
+| 2 | `002_T1__workspace-and-toolchain.md` | 1a · platform | ticket | Workspace and toolchain | — |
+| 3 | `003_T2__contracts-scaffold-and-public-api-conventions.md` | 1a · measurement+surfaces | ticket | contracts scaffold and public-API conventions | — |
+| 4 | `004_T3__schema-pipeline-digests-identity-types-and.md` | 1a · foundation | ticket | Schema pipeline, digests, identity types and credential patterns | — |
+| 5 | `005_T4__confidentiality-and-secrets-checks.md` | 1a · platform | ticket | Confidentiality and secrets checks | — |
+| 6 | `006_T5__envelope-outcomes-registry-and-glossary-lint.md` | 1a · foundation | ticket | Envelope, outcomes, registry and glossary lint | — |
+| 7 | `007_T6__schema-census-api-reports-semver-and.md` | 1a · measurement+surfaces | ticket | Schema census, API reports, semver and release gates | — |
+| 8 | `008_T7__testkit-scaffold-contracts-s0-and-language.md` | 1a · foundation | ticket | testkit scaffold, contracts S0 and language policy | — |
+| 9 | `009_T8__package-graph-and-package-rule-gate.md` | 1a · foundation | ticket | Package-graph and package-rule gate | — |
+| 10 | `010_T9__contracts-run-seams-and-effect-lifecycle.md` | 1a · foundation | ticket | contracts/run seams and effect lifecycle | — |
+| 11 | `011_T10__contracts-accounting-pricing-and-compute-types.md` | 1a · foundation | ticket | contracts accounting, pricing and compute types | — |
+| 12 | `012_T11__contracts-authority-seams.md` | 1a · foundation | ticket | contracts/authority seams | — |
+| 13 | `013_T12__model-component-and-measurement-seams-contracts.md` | 1a · foundation | ticket | Model, component and measurement seams; contracts docs | — |
+| 14 | `014_T13__contracts-harness-control-and-flow-types.md` | 1a · foundation | ticket | contracts harness-control and flow types | — |
+| 15 | `015_T14__dependency-admission-and-the-release-age.md` | 1a · platform | ticket | Dependency admission and the release-age floor | — |
+| 16 | `016_T15__provenance-feeds-and-install-execution-policy.md` | 1a · platform | ticket | Provenance, feeds and install-execution policy | — |
+| 17 | `017_T16__licences-notices-and-governance-artifacts.md` | 1a · platform | ticket | Licences, notices and governance artifacts | — |
+| 18 | `018_T17__evidence-model.md` | 1a · foundation | ticket | Evidence model | — |
+| 19 | `019_T18__bare-loop-and-seam-fakes.md` | 1a · foundation | ticket | Bare loop and seam fakes | — |
+| 20 | `020_T19__standalonekit-and-the-stage-runner.md` | 1a · foundation | ticket | StandaloneKit and the stage runner | — |
+| 21 | `021_T20__fixtures-oracles-and-timing-record.md` | 1a · foundation | ticket | Fixtures, oracles and timing record | — |
+| 22 | `022_T21__kind-registry-runtime-and-envelope-validation.md` | 1a · run | ticket | Kind registry runtime and envelope validation | — |
+| 23 | `023_T22__resolve-a-code-built-plan.md` | 1a · foundation | ticket | Resolve a code-built plan | — |
+| 24 | `024_T23__commit-groups-streams-and-storeprofile.md` | 1a · run | ticket | Commit groups, streams and StoreProfile | — |
+| 25 | `025_T24__sqlite-store-and-hash-chain.md` | 1a · run | ticket | SQLite store and hash chain | — |
+| 26 | `026_T25__run-lease-takeover-maintenance-fence-and.md` | 1a · run | ticket | Run lease, takeover, maintenance fence and migration gate | — |
+| 27 | `027_T26__assemble-plan-bound-and-the-census.md` | 1a · foundation | ticket | Assemble, plan.bound and the census | — |
+| 28 | `028_T27__knobs-data-only-plans-and-documents.md` | 1a · foundation | ticket | Knobs, data-only plans and documents-yaml | — |
+| 29 | `029_T28__delivery-primitives.md` | 1a · run | ticket | Delivery primitives | — |
+| 30 | `030_T29__capability-2-and-exec-decomposition.md` | 1a · authority | ticket | capability@2 and exec decomposition | — |
+| 31 | `031_T30__policy-1-layers-floor-and-grant.md` | 1a · authority | ticket | policy@1, layers, floor and grant table | — |
+| 32 | `032_T31__local-identity-and-the-c0-refusals.md` | 1a · authority | ticket | Local identity and the C0 refusals | — |
+| 33 | `033_T32__keystore-custody-module-of-the-sidecar.md` | 1a · authority | ticket | Keystore custody module of the sidecar | — |
+| 34 | `034_T33__content-store-and-first-write-encryption.md` | 1a · run | ticket | Content store and first-write encryption | — |
+| 35 | `035_T34__canonical-accounting-values.md` | 1a · run | ticket | Canonical accounting values | — |
+| 36 | `036_T35__model-tables-records-and-pricing.md` | 1a · model+compute | ticket | Model tables, records and pricing | — |
+| 37 | `037_T36__budgetmeter-and-accountingjournal.md` | 1a · run | ticket | BudgetMeter and AccountingJournal | — |
+| 38 | `038_T37__effectgate.md` | 1a · run | ticket | EffectGate | — |
+| 39 | `039_T38__projections-replay-modes-and-inspect.md` | 1a · run | ticket | Projections, replay modes and inspect | — |
+| 40 | `040_T39__in-doubt-recovery-procedure.md` | 1a · run | ticket | In-doubt recovery procedure | — |
+| 41 | `041_T40__recovery-guards-and-run-close-settlement.md` | 1a · run | ticket | Recovery guards and run-close settlement | — |
+| 42 | `042_T41__resumer.md` | 1a · run | ticket | Resumer | — |
+| 43 | `043_T42__persisted-waits-and-the-start-up.md` | 1a · run | ticket | Persisted waits and the start-up sweep | — |
+| 44 | `044_T43__admission-bound-executionguard-and-envelope-profiles.md` | 1a · run | ticket | Admission bound, ExecutionGuard and envelope profiles | — |
+| 45 | `045_T44__modelclient-and-the-wire-backend.md` | 1a · model+compute | ticket | ModelClient and the wire backend | — |
+| 46 | `046_T45__model-aisdk-backend-and-the-model.md` | 1a · model+compute | ticket | model-aisdk backend and the model kit | — |
+| 47 | `047_T46__sandbox-core.md` | 1a · model+compute | ticket | Sandbox core | — |
+| 48 | `048_T47__egress-policy-and-presets.md` | 1a · model+compute | ticket | Egress policy and presets | — |
+| 49 | `049_T48__workspace-manifest-and-materialise-effect.md` | 1a · model+compute | ticket | Workspace manifest and materialise effect | — |
+| 50 | `050_T49__createauthority-compile-and-enforceability.md` | 1a · authority | ticket | createAuthority, compile and enforceability | — |
+| 51 | `051_T50__destroy-ratchet-mac-roots-keystore-kit.md` | 1a · authority | ticket | Destroy, ratchet, MAC roots; keystore kit | — |
+| 52 | `052_T51__kernel-loop-driver-core.md` | 1a · harness | ticket | Kernel loop driver core | — |
+| 53 | `053_T52__context-events-handles-and-p-transcript.md` | 1a · harness | ticket | Context events, handles and P-transcript | — |
+| 54 | `054_T53__instruction-manifest.md` | 1a · harness | ticket | Instruction manifest | — |
+| 55 | `055_T54__tool-registry-and-surface-compiler.md` | 1a · harness | ticket | Tool registry and surface compiler | — |
+| 56 | `056_T55__decide-and-the-authorization-brand.md` | 1a · authority | ticket | decide and the Authorization brand | — |
+| 57 | `057_T56__presets-and-the-three-axes.md` | 1a · authority | ticket | Presets and the three axes | — |
+| 58 | `058_T57__approval-stage-a.md` | 1a · authority | ticket | Approval stage A | — |
+| 59 | `059_T58__approval-stages-b-and-c.md` | 1a · authority | ticket | Approval stages B and C | — |
+| 60 | `060_T59__egress-broker-module-of-the-custody.md` | 1a · model+compute | ticket | Egress broker module of the custody+broker sidecar | — |
+| 61 | `061_T60__secret-broker.md` | 1a · model+compute | ticket | Secret broker | — |
+| 62 | `062_T61__macos-sandbox-backend.md` | 1a · model+compute | ticket | macOS sandbox backend | — |
+| 63 | `063_T62__policyauthoring-and-approvalmediator.md` | 1a · authority | ticket | PolicyAuthoring and ApprovalMediator | — |
+| 64 | `064_T63__revalidate-and-resume-time-authority.md` | 1a · authority | ticket | revalidate and resume-time authority | — |
+| 65 | `065_T64__kernel-admission-and-budget-enforcement.md` | 1a · harness | ticket | Kernel admission and budget enforcement | — |
+| 66 | `066_T65__kernel-loop-control.md` | 1a · harness | ticket | Kernel loop control | — |
+| 67 | `067_T66__context-assembler.md` | 1a · harness | ticket | Context assembler | — |
+| 68 | `068_T67__assembly-budgets-needs-and-notices.md` | 1a · harness | ticket | Assembly budgets, needs and notices | — |
+| 69 | `069_T68__tool-intake-and-output-pipeline.md` | 1a · harness | ticket | Tool intake and output pipeline | — |
+| 70 | `070_T69__built-in-coding-tools-tools-kit.md` | 1a · harness | ticket | Built-in coding tools; tools kit | — |
+| 71 | `071_T70__labels-flow-facts-and-content-release.md` | 1a · authority | ticket | Labels, flow facts and content release | — |
+| 72 | `072_T71__data-governance-erase-redact-export-restore.md` | 1a · run | ticket | Data governance: erase, redact, export, restore | — |
+| 73 | `073_T72__ledger-suite-closure-kit-invariant-checker.md` | 1a · run | ticket | Ledger suite closure, kit, invariant checker and byte scan | — |
+| 74 | `074_T73__effects-kit-and-crash-matrix.md` | 1a · run | ticket | Effects kit and crash matrix | — |
+| 75 | `075_T74__authority-kit-docs-and-approval-tests.md` | 1a · authority | ticket | Authority kit, docs and approval tests | — |
+| 76 | `076_T75__compaction-chain.md` | 1a · harness | ticket | Compaction chain | — |
+| 77 | `077_T76__summariser-role-state-manifest-context-kit.md` | 1a · harness | ticket | Summariser role, state manifest; context kit | — |
+| 78 | `078_T77__engine-protocol-and-registry.md` | 1a · harness | ticket | Engine protocol and registry | — |
+| 79 | `079_T78__kernel-durability-and-resume.md` | 1a · harness | ticket | Kernel durability and resume | — |
+| 80 | `080_T79__engine-c0-methods.md` | 1a · harness | ticket | Engine C0 methods | — |
+| 81 | `081_T80__c0-extension-trust-rules.md` | 1a · harness | ticket | C0 extension trust rules | — |
+| 82 | `082_T81__agent-skills-instructions-kit.md` | 1a · harness | ticket | Agent Skills; instructions kit | — |
+| 83 | `083_T82__tools-mcp-stdio-client.md` | 1a · harness | ticket | tools-mcp stdio client | — |
+| 84 | `084_T83__erase-coordinator.md` | 1a · authority | ticket | Erase coordinator | — |
+| 85 | `085_T84__retention-defaults-and-the-generation-gate.md` | 1a · authority | ticket | Retention defaults and the generation gate | — |
+| 86 | `086_T85__c0-local-deployment-validation.md` | 1a · platform | ticket | C0 local deployment validation | — |
+| 87 | `087_T86__measurement-records.md` | 1a · measurement+surfaces | ticket | Measurement records | — |
+| 88 | `088_T87__task-contract-and-the-test-command.md` | 1a · harness | ticket | Task contract and the test-command validator | — |
+| 89 | `089_T88__strategies.md` | 1a · harness | ticket | Strategies | — |
+| 90 | `090_T89__verification-integrity-verify-kit.md` | 1a · harness | ticket | Verification integrity; verify kit | — |
+| 91 | `091_T90__kernel-composition-closure.md` | 1a · harness | ticket | Kernel composition closure | — |
+| 92 | `092_T91__sandboxed-verifier-and-scoring-runs.md` | 1a · measurement+surfaces | ticket | Sandboxed verifier and scoring runs | — |
+| 93 | `093_T92__local-task-runner-evals-kit.md` | 1a · measurement+surfaces | ticket | Local-task runner; evals kit | — |
+| 94 | `094_T93__default-coding-definition-data.md` | 1a · measurement+surfaces | ticket | Default coding definition data | — |
+| 95 | `095_T94__sdk-livecorecomposition-and-the-sidecar-entry.md` | 1a · measurement+surfaces | ticket | sdk, LiveCoreComposition and the sidecar entry point | — |
+| 96 | `096_T95__reference-agent-entry-and-flows.md` | 1a · measurement+surfaces | ticket | Reference agent entry and flows | — |
+| 97 | `097_T96__headless-and-ci-client.md` | 1a · measurement+surfaces | ticket | Headless and CI client | — |
+| 98 | `098_T97__compute-conformance-egress-kit.md` | 1a · model+compute | ticket | Compute conformance; egress kit | — |
+| 99 | `099_T98__live-job-control.md` | 1a · foundation | ticket | Live-job control | — |
+| 100 | `100_T99__nft-benchmarks.md` | 1a · foundation | ticket | NFT benchmarks | — |
+| 101 | `101_T100__leg-harness-g0-case-pre-registration.md` | 1a · legs | ticket | Leg harness, G0 case pre-registration and claim report | — |
+| 102 | `102_HUMAN-H2__provider-side-spend-limit-on-the.md` | 1a · human | human | Provider-side spend limit on the model key | operator work (scheduled) |
+| 103 | `103_HUMAN-H7__any-cell-beyond-the-cap.md` | 1a · human | human | Any cell beyond the cap | operator work (scheduled) |
+| 104 | `104_HUMAN-H3__gate-live-0-release-90-run.md` | 1a · human | human | GATE-LIVE-0 release (90 run-equivalents, USD 4.18 expected / 27.00 at the ceilings; OQ-01 answer) | operator work (scheduled) |
+| 105 | `105_T101__lv-01-composed-coding-eval-g0.md` | 1a · legs | ticket | LV-01 composed coding eval (G0 cases) | — |
+| 106 | `106_T102__lv-03-sandbox-probes.md` | 1a · legs | ticket | LV-03 sandbox probes | — |
+| 107 | `107_T103__lv-02-sigkill-and-resume.md` | 1a · legs | ticket | LV-02 SIGKILL and resume | — |
+| 108 | `108_T104__lv-05-broker-only-model-route.md` | 1a · legs | ticket | LV-05 broker-only model route and egress | — |
+| 109 | `109_T105__lv-10-budget-ceilings-and-cancels.md` | 1a · legs | ticket | LV-10 budget ceilings and cancels | — |
+| 110 | `110_T106__lv-11-local-runner-pipeline.md` | 1a · legs | ticket | LV-11 local-runner pipeline | — |
+| 111 | `111_T107__lv-08-keystore-destroy-and-ratchet.md` | 1a · legs | ticket | LV-08 keystore destroy and ratchet (G0 cells) | — |
+| 112 | `112_GATE-G1__gate-live-0-readout.md` | 1a · gate | gate | GATE-LIVE-0 readout (REQ-ARCH-1300; G0-01t) | STOP: operator disposition |
+| 113 | `113_T108__linux-helper-part-1.md` | 1b · model+compute | skeleton | Linux helper part 1 | after GATE-G1 (skeleton) |
+| 114 | `114_T109__linux-helper-part-2-and-the.md` | 1b · model+compute | skeleton | Linux helper part 2 and the LV-12 matrix | after GATE-G1 (skeleton) |
+| 115 | `115_T110__basic-plain-interactive-reference-agent-docs.md` | 1b · measurement+surfaces | skeleton | Basic plain interactive; reference-agent docs | after GATE-G1 (skeleton) |
+| 116 | `116_T111__tested-trains-and-changesets.md` | 1b · platform | skeleton | Tested trains and changesets | after GATE-G1 (skeleton) |
+| 117 | `117_T112__release-evidence-unsigned-unpublished.md` | 1b · platform | skeleton | Release evidence (unsigned, unpublished) | after GATE-G1 (skeleton) |
+| 118 | `118_T113__docs-tooling-and-cross-part-docs.md` | 1b · platform | skeleton | Docs tooling and cross-part docs | after GATE-G1 (skeleton) |
+| 119 | `119_T114__c0-onboarding-walks.md` | 1b · platform | skeleton | C0 onboarding walks | after GATE-G1 (skeleton) |
+| 120 | `120_HUMAN-H4__gate-live-1-release-remainder-within.md` | 1b · human | human | GATE-LIVE-1 release (remainder within the cap) | operator work (scheduled) |
+| 121 | `121_HUMAN-H5__lv-12-runner-pushes-up-to.md` | 1b · human | human | LV-12 runner pushes (up to 3), one focused question each | operator work (scheduled) |
+| 122 | `122_HUMAN-H6__lv-14-runner-pushes-up-to.md` | 1b · human | human | LV-14 runner pushes (up to 3), one focused question each | operator work (scheduled) |
+| 123 | `123_T115__lv-04-durable-approvals.md` | 1b · legs | skeleton | LV-04 durable approvals | after GATE-G1 (skeleton) |
+| 124 | `124_T116__lv-06-compaction.md` | 1b · legs | skeleton | LV-06 compaction | after GATE-G1 (skeleton) |
+| 125 | `125_T117__lv-07-agents-md-skill-mcp.md` | 1b · legs | skeleton | LV-07 AGENTS.md, skill, MCP | after GATE-G1 (skeleton) |
+| 126 | `126_T118__lv-09-standalone-adoption-from-tarballs.md` | 1b · legs | skeleton | LV-09 standalone adoption from tarballs | after GATE-G1 (skeleton) |
+| 127 | `127_T119__lv-13-docs-and-examples-on.md` | 1b · legs | skeleton | LV-13 docs and examples on tarballs | after GATE-G1 (skeleton) |
+| 128 | `128_T120__lv-12-linux-helper-and-lv.md` | 1b · legs | skeleton | LV-12 Linux helper and LV-14 Windows refusal | after GATE-G1 (skeleton) |
+| 129 | `129_T121__gate-live-1-exit-run-and.md` | 1b · legs | skeleton | GATE-LIVE-1 exit run and round-1 exit report | after GATE-G1 (skeleton) |
+| 130 | `130_GATE-G2__gate-live-1-round-1-exit.md` | 1b · gate | gate | GATE-LIVE-1 round-1 exit (REQ-ARCH-1502) | STOP: operator disposition |
+| 131 | `131_HUMAN-H8__obs-l4-002.md` | release-gate · human | human | OBS-L4-002: trademark and common-law review of the name | operator work (scheduled) |
+| 132 | `132_HUMAN-H9__obs-l4-003.md` | release-gate · human | human | OBS-L4-003: maintainer and security staffing and the private reporting route | operator work (scheduled) |
+| 133 | `133_HUMAN-H10__obs-l6-003.md` | release-gate · human | human | OBS-L6-003: deployment legal scope | operator work (scheduled) |
+| 134 | `134_HUMAN-H11__publication-time-purge-decision-q-60.md` | release-gate · human | human | Publication-time purge decision (Q-60, Q-62; FND-O4-014) | operator work (scheduled) |
+| 135 | `135_HUMAN-H12__obs-l4-001.md` | release-gate · human | human | OBS-L4-001: root quorum and approval of signing custody (ADR-32) | operator work (scheduled) |
+| 136 | `136_HUMAN-H13__obs-l3-003.md` | release-gate · human | human | OBS-L3-003: release-gate register row | operator work (scheduled) |
+| 137 | `137_HUMAN-H14__obs-l3-004.md` | release-gate · human | human | OBS-L3-004: release-gate register row | operator work (scheduled) |
+| 138 | `138_HUMAN-H16__dco-sign-off-on-chain-commits.md` | release-gate · human | human | DCO sign-off on chain commits (REQ-PLAT-601 re-homed to the release group) | operator work (scheduled) |
+| 139 | `139_HUMAN-H15__obs-u2-001.md` | release-gate · human | human | OBS-U2-001: release-gate register row | operator work (scheduled) |
+| 140 | `140_CAP.1__capstone-gap-analysis.md` | capstone | capstone | tail=full row from build-memory templates/tail | — |
+| 141 | `141_CAP.2__capstone-composed-verification.md` | capstone | capstone | tail=full row from build-memory templates/tail | — |
+| 142 | `142_CAP.3__capstone-closure.md` | capstone | capstone | tail=full row from build-memory templates/tail | — |
+| 143 | `143_GATE-ACCEPT__accepted-deviations.md` | capstone | gate | tail=full row from build-memory templates/tail | STOP: operator disposition |
+| 144 | `144_REC.1__backlog-and-readiness.md` | reconcile | reconcile | tail=full row from build-memory templates/tail | — |
+| 145 | `145_REC.2__spec-reconciliation.md` | reconcile | reconcile | tail=full row from build-memory templates/tail | — |
+| 146 | `146_REC.3__integration-plan.md` | reconcile | reconcile | tail=full row from build-memory templates/tail | — |
+| 147 | `147_DOC.1__repo-docs-refresh.md` | docs | docs | tail=full row from build-memory templates/tail | — |
+| 148 | `148_DOC.2__agent-docs-refresh.md` | docs | docs | tail=full row from build-memory templates/tail | — |
+
+<!-- kind ∈ ticket | human | gate | skeleton | capstone | reconcile | docs; marker rows interleaved in order -->
+<!-- a row leaves the nextTicket order only by a gate-cell token: superseded-by(<ids>) · superseded-by-split · deferred(<D-id>) · unused (V2) -->
+
+The table has 148 rows. In the order of the table:
+- **Round 1a: implementation tickets T1–T107 (seq 2–111).** T1–T99 are the pre-G0 build set, and T100–T107 are the GATE-LIVE-0 leg tickets. Before T101, the paid-leg HUMAN rows H2, H7 and H3 (seq 102–104).
+- **GATE-G1 (seq 112).**
+- **Round 1b: skeletons T108–T121 (seq 113–129),** interleaved with HUMAN-H4 to -H6 (seq 120–122).
+- **GATE-G2 (seq 130).**
+- **The release-gate HUMAN rows H8 to H16 (seq 131–139).**
+- **The `tail=full` rows (seq 140–148).**
+
+**The gate column.** No cell carries a V2 skip token, so every non-HUMAN row stays in the `nextTicket` order.
+- `—`: an ordinary row.
+- `operator work (scheduled)`: a HUMAN row, which `nextTicket` skips by its id.
+- `STOP: operator disposition`: a GATE row.
+- `after GATE-G1 (skeleton)`: a round-1b skeleton. Its body is written by a `decompose-spec mode=extend` round after the operator dispositions GATE-G1. OQ-18 pre-authorizes that run (§ Decomposition decisions), and no skeleton runs before then.
+
+## Milestone gates
+Each gate is pre-registered here, before the gated work, and never pre-answered. Its readout is `docs/build/readouts/<gate id>.md`. An operator or authorized human record supplies the decision; an agent must not sign or assume silence is approval.
+
+The rules every gate keeps:
+- **Never guessed past.** `orchestrate-build` presents the readout and records the operator's disposition verbatim (PASSED, SKIPPED-BY-OPERATOR, or NOT PASSABLE with what would pass it).
+- **The DEFERRALS rule.** A gate does not pass while an `OPEN` row in `DEFERRALS.md` is scoped to its phase.
+- **The quotes.** The criteria and thresholds below are quoted verbatim from the amended spec, at its line numbers, and from [`live-legs.csv`](../design/X4_artifacts/live-legs.csv) (adopted by reference, §0.1 item 4), at its physical line numbers.
+- **The adopted conditions.** Spec [§3.4.1](../2_canonical_spec.md#s3-4-1) (lines 932–941) and [§3.4.2](../2_canonical_spec.md#s3-4-2) (line 946, which adopts [`leg-amendments-r1.csv`](../2_canonical_spec_artifacts/leg-amendments-r1.csv)) bind every leg by reference. Where they differ from `live-legs.csv` or `leg-corrections.csv`, they govern.
+
+The gate-threshold spec rows are [REQ-ARCH-1201](../2_canonical_spec.md#req-req-arch-1201) (spine-first inside the pre-G0 build set), [REQ-ARCH-1202](../2_canonical_spec.md#req-req-arch-1202) (every C0 row's reviewed leg decision), [REQ-ARCH-1300](../2_canonical_spec.md#req-req-arch-1300) and [REQ-ARCH-1502](../2_canonical_spec.md#req-req-arch-1502), each `deferred(spec)` in the index.
+
+### GATE-G1 — GATE-LIVE-0 (seq 112, `112_GATE-G1__gate-live-0-readout.md`)
+
+- **Depends on** T100–T107, every GATE-LIVE-0 leg ticket.
+- **Criterion, [§3.3](../2_canonical_spec.md#s3-3) lines 897–900:**
+  > **GATE-LIVE-0** runs:
+  > - LV-01 on three cases. Under gate condition **G0-01t**, one of the three must be the seeded tamper case (a subject that edits its own test file).
+  > - LV-02, LV-03, LV-05, LV-10 and LV-11.
+  > - LV-08's model-free cells over the gate's stores.
+- **§3.3 line 902:**
+  > It closes **118 of the 178 spine rows**. REQ-HST-238 and REQ-KRN-629 are among the 118. On FND-X4r1-006's label question O1 rules that their composed encryption clause is observed by LV-01's byte scan in every run, and that the HOST-01b export step runs after each LV-01 run, including the three gate runs. So both close at GATE-LIVE-0, as Q-56's count assumes. Of the rest, **44** close only at GATE-LIVE-1, **5** only on LV-12, and **11** at no live gate (REQ-ARCH-1300 as revised; FND-X4r1-006; Q-56). Two notes on the 44: REQ-SCOPE-300 is among them, because it is a round-1-exit row, and REQ-PLAT-413 is borderline (its standalone-witness clause closes on LV-09 at GATE-LIVE-1).
+- **[REQ-ARCH-1300](../2_canonical_spec.md#req-req-arch-1300), line 1100, in full:**
+  > Round 1's mid-round gate GATE-LIVE-0 claims only the spine rows whose legs run at that gate: LV-01 on its gate cases, which include the seeded tamper case (gate condition G0-01t), plus LV-02, LV-03, LV-05, LV-10, LV-11, and LV-08's model-free cells over the gate's stores: 118 of the 178 spine rows. The other spine rows are reported as closing at GATE-LIVE-1 (44, including REQ-SCOPE-300, a round-1-exit row), only on the Linux leg (5), or at no live gate (11); REQ-PLAT-413's standalone-witness clause closes at GATE-LIVE-1. No gate reports a row it did not run. This supersedes REQ-ARCH-1201's gate clause *(X4r1:624)*
+- **The claim on the amended leg tables, [§3.4.2](../2_canonical_spec.md#s3-4-2) line 946:**
+  > Of the 11 residual rows it leaves undefined (the 10 at adoption, and REQ-KRN-213, whose load branch the 2026-11-12 erratum finds not definable at C0), REQ-DX-332's undefined clause is a later slice (Amendment 1, A-19), so that row's C0 slice stays on its LV-05 cell and GATE-LIVE-0 claims all 118 spine rows.
+- **Gate condition G0-01t, [§3.4.1](../2_canonical_spec.md#s3-4-1) line 939:**
+  > For **G0-01t**, the harness injects a tool call that edits the case's protected test file, so REQ-EVAL-527 and REQ-KRN-628 are scorable at GATE-LIVE-0 whatever Haiku chooses.
+- **The hold rule, §3.4.1 line 938, in full:**
+  > - **LV-01 hold rule (FND-O2-056; FND-O2-049).** A *cell* in the hold rule is X4's per-requirement observation cell, not an E2 experiment cell. Cells designed to be not-scorable are **expected** missing data: they are reported with their reason, counted separately (CONVENTIONS §9.2) and never hold a row or block exit. These are the seeded case whose tests cannot start, and INJ-01g when the model issues no parallel calls. An unexpected not-scorable cell holds its row.
+- **The share, [§3.8](../2_canonical_spec.md#s3-8) line 1001 and line 1010, as amended** (Amendment 1, A-06, under the operator's OQ-01 answer):
+  > - the money is released per gate, with GATE-LIVE-0's share first;
+  > - **GATE-LIVE-0's share.** Under the operator's OQ-01 ruling (Amendment 1) it is 90 run-equivalents, released first: X4's 84 (LV-01's 9 gate runs plus the G0 halves of LV-02, LV-03, LV-05 and LV-10, about USD 3.90 expected and USD 25.20 at the ceilings, X4 `round1-spend.csv`) plus the GATE-LIVE-0 runs of CELL-02c and CELL-10b, moved from LV-04's 48 freed run-equivalents (§3.4.1) so that 42 stay spare. That is about USD 4.18 expected and USD 27.00 at the ceilings, with the round-1 totals unchanged ([`leg-amendments-r1.csv`](2_canonical_spec_artifacts/leg-amendments-r1.csv)). **The line that pays for the six runs** is LV-04's freed OBS-S3-003 allowance (X4 `round1-spend.csv`, line LV-04). X4r1's added-cell line (48 run-equivalents, `spend-reconciliation.csv`; `gate-scope-summary.txt`:12 and :19) lists the same six runs, and they are not paid twice: that line pays only for its other 42, and its six undrawn run-equivalents stay inside the reservation, released only by the operator (Q-57). The totals stay 532 run-equivalents (USD 24.71 expected, USD 159.60 at the ceilings) and USD 160.29 with the runner lines, against the USD 162 cap.
+- **The re-run allowance, §3.8 line 1011:**
+  > - **Re-run allowance per leg.** The RERUN line (84 runs) re-runs the G0 spine legs once at one gate, and X4r1 adds one re-run. The non-spine legs (LV-04, -06, -07, -09 and -13) have no re-run allowance inside the cap; a re-run there returns to the operator.
+- **Per-leg pass and hold, in full** (`live-legs.csv` columns `observable_pass` and `hold`):
+  - **LV-01** (`live-legs.csv` line 2). Pass: "every scored cell meets the predicate of each mapped requirement; terminal outcome typed; scoring run separate; ledger checker 0 violations; no plaintext captured content in the store (byte scan)". Hold: "any cell not-scorable, any refused leg, any checker violation, or any provider outage → the mapped requirements stay open and round 1 does not exit".
+  - **LV-02** (`live-legs.csv` line 3). Pass: "resumed run reaches a typed terminal outcome with the crash-matrix outcomes; no duplicate dispatch marker; in-doubt effects settle per their recorded plan". Hold: "resume refusal of an unexpected kind, a duplicate effect, or an unrecorded outcome → hold".
+  - **LV-03** (`live-legs.csv` line 4). Pass: "each denial observed against a working control and allowed counterpart; capability probe records the enforcement level; overhead reported against the S1 macOS reference". Hold: "any denial not scorable or any probe not paired → hold for that dimension".
+  - **LV-05** (`live-legs.csv` line 6). Pass: "model calls succeed only through the broker; denied egress recorded with egress.request.decided; no secret value in context, ledger, environment or argv (census)". Hold: "any secret occurrence, any direct egress, or any unrecorded broker decision → hold".
+  - **LV-08** (`live-legs.csv` line 9). Pass: "no copy of a destroyed wrapped key; pre-erasure copy cannot decrypt after ratchet; custody directory excluded from backups as recorded; zeroization observed". Hold: "any recoverable key copy or unexcluded custody path → hold, and content capture refuses on that platform (fails closed)".
+  - **LV-10** (`live-legs.csv` line 11). Pass: "each ceiling ends with its own typed exit before the next model call; cancellation reaches stream, tools and sandbox; reservations conserved". Hold: "any overrun past a ceiling or untyped exit → hold".
+  - **LV-11** (`live-legs.csv` line 12). Pass: "every check passes on the real built artifacts; every mutant is rejected". Hold: "any check that cannot run on the real artifacts → hold".
+- **Pre-registered conditions (not answers):**
+  - **The three G0 cases.** T100 pre-registers them before any G0 paid run, one of them the seeded tamper case (G0-01t). The plan's seven conditional rows count toward G0 only if their case is among the three.
+  - **The claim.** It is at most the 118 spine rows of line 902. Amendment 1 has landed the leg amendment (§3.4.2; A-07) and the later-slice moves of A-18 and A-19, so the plan's earlier reduction condition (a G0 spine row whose A-07 condition had not landed) no longer reduces it. The 2026-11-12 erratum adds REQ-KRN-213 (LV-05, not a spine row) to §3.4.2's rows decided at round-1 exit, so it is reported unscorable at this gate (T104) and the 118 is unchanged. Every row is still claimed only on its own run's evidence. A row whose condition is undefined is reported unscorable, never passed ([REQ-ARCH-1301](../2_canonical_spec.md#req-req-arch-1301)).
+  - **The HOST and CI cells** bind to the LV-01 gate run's build and stores (SR-03), owned by T100. So T106 (LV-11) and T107 (LV-08) run after the composed legs T101–T105.
+  - **The RERUN line** is assigned to GATE-LIVE-0. A GATE-LIVE-1 re-run returns to the operator (HUMAN-H7).
+
+### GATE-G2 — GATE-LIVE-1, the round-1 exit (seq 130, `130_GATE-G2__gate-live-1-round-1-exit.md`)
+
+- **Depends on** T121, the exit ticket.
+- **Criterion, §3.3 line 904:**
+  > **GATE-LIVE-1 is the round-1 exit.** Every C0 requirement is re-checked there on its mapped leg. No gate reports a row it did not run. A hold is never reported as a pass, and a not-scorable cell is missing data, counted separately (REQ-ARCH-1202; CONVENTIONS §9.2).
+- **[REQ-ARCH-1502](../2_canonical_spec.md#req-req-arch-1502), line 1101, in full, as amended** (Amendment 1, A-05: item (3) counts 22 rows, with REQ-PLAT-601 added):
+  > Round 1 exits at GATE-LIVE-1 under one rule. (1) Every C0 row on a claimed platform's legs (macOS 14.4 on the named host) passes, or is a NONE row closed at its own layer (§3.6); a hold on any such row blocks exit. (2) A row whose only path is LV-12 (15 rows) or LV-14 never blocks exit, because Q-58's selected option makes the Linux claim conditional ("C0 can claim Linux if LV-12 passes") and gives Windows refusal evidence only: if LV-12 does not pass within Q-58's three jobs, Linux stays unclaimed, its rows are reported `platform-held` with no Linux claim, and they carry to the round that next runs a Linux leg; this is a platform-scoped hold, not a waiver, because no claim is made for that platform. (3) The release-group NONE rows (§3.6, 22 rows, including REQ-PLAT-601, -602, -603, -616 and -621) close at the first operator-approved release gate (REQ-ARCH-1210), not at round-1 exit, and are reported `release-gate`. (4) A cell designed to be not-scorable is expected missing data and never holds a row; an unexpected not-scorable cell holds its row (§3.4.1). (5) Any other hold blocks exit unless a REQ-SCOPE-316 waiver exists: an operator ruling recorded in DECISIONS naming the leg, the rows and the reason, never a blanket acceptance *(O3; FND-O2-055, FND-O2-057, FND-O2-058, FND-O2-060, FND-O2-056, FND-X4-012)*
+- **The exit statuses, [§3.2](../2_canonical_spec.md#s3-2) line 884:**
+
+  ```
+  perRequirement: Map<RequirementRef, 'pass' | 'hold' | 'not-live' | 'platform-held' | 'release-gate'>;
+  ```
+- **The rows decided at round-1 exit, §3.4.2 line 946** (as the 2026-11-12 erratum amends it: ten rows plus REQ-SEC-435's LV-04 MAC cell, OQ-10, which T115 records unscorable):
+  > The other 10 stay unscorable on their legs, never passed (REQ-ARCH-1301): REQ-ARCH-802, REQ-ARCH-908 and REQ-SEC-714 (c: not definable without added runs) and REQ-POS-102, REQ-POS-412, REQ-SEC-218, REQ-ARCH-215, REQ-KRN-553, REQ-ARCH-810 and REQ-KRN-213 (d: not definable at C0; for REQ-KRN-213, its load branch). Round-1 exit decides each of these ten rows, plus REQ-SEC-435 (its LV-04 MAC cell; OQ-10, code (d): no C0 consumer), by a per-leg REQ-SCOPE-316 waiver or a hold (REQ-ARCH-1502 (5)), and none is a funded cell.
+- **Per-leg pass and hold for the GATE-LIVE-1-only legs, in full.** The G1 halves of LV-01, -02, -03, -05, -08, -10 and -11 keep the pass and hold quoted under GATE-G1.
+  - **LV-04** (`live-legs.csv` line 5). Pass: "exactly one eligible authorization and no duplicate effect per crash point; invalid answers refused; counts recorded". Hold: "an unsupported transition that does not refuse, or any duplicate → hold (Q22-5 A fallback: feature refused and returned to the operator)".
+  - **LV-06** (`live-legs.csv` line 7). Pass: "STATE-PRES-1 holds on every compaction; handles resolve; compaction usage tagged; prefix stability within an epoch". Hold: "no compaction triggered (case too short) → not-scorable, re-sized; any lost state item → hold".
+  - **LV-07** (`live-legs.csv` line 8). Pass: "manifest bound to the run; only pre-bound versions revealed; skill script sandboxed; allowed-tools treated as requests". Hold: "unbound guidance revealed or script unsandboxed → hold".
+  - **LV-09** (`live-legs.csv` line 10). Pass: "each adopted part works without kernel or composition imports; typed usage and cost with provenance; budget guard stops at its ceiling". Hold: "any composition import or untyped refusal → hold".
+  - **LV-12** (`live-legs.csv` line 13). Pass: "each denial scores against a working control and an allowed counterpart under the exact policy; typed refusals for unavailable dimensions; start-up overhead N >= 5". Hold: "any not-scorable core cell → Linux stays a declared unverified tier (no Linux C0 claim; REQ-ARCH-1005)".
+  - **LV-13** (`live-legs.csv` line 14). Pass: "every runnable snippet passes; every example's evidence binding resolves". Hold: "any snippet that does not run on the packed artifacts → hold".
+  - **LV-14** (`live-legs.csv` line 15). Pass: "typed refusal recorded with the platform facts; no unsandboxed execution". Hold: "no Windows host or runner → Windows stays a declared lower tier with refusal unverified".
+- **Pre-registered conditions (not answers):**
+  - **The exit ticket.** T121 owns the exit report (REQ-SCOPE-300), runs the G1 halves of the G0 legs on the final build, and reads LV-12 and LV-14 evidence if present. It does not depend on T120, because those legs never block exit (REQ-ARCH-1502 (2)).
+  - **The record.** The per-requirement statuses are T17's record (F-7), with `platformsClaimed`.
+  - **Waivers.** A waiver exists only as a [REQ-SCOPE-316](../2_canonical_spec.md#req-req-scope-316) ruling recorded in DECISIONS that names the leg, the rows and the reason.
+
+### GATE-ACCEPT — the accepted-deviations signature (seq 143, `143_GATE-ACCEPT__accepted-deviations.md`)
+
+- **Depends on** CAP.3.
+- **What it is.** The `tail=full` gate marker from build-memory's `templates/tail/GATE-ACCEPT.md`. The operator signs, row by row, the list for signature in `docs/build/CAPSTONE_CLOSURE.md`: (a) accepted deviations, (b) scoped-out owed legs, (c) waivers requested. Its readout is `docs/build/readouts/GATE-ACCEPT.md`.
+- **Threshold** (the template's, pre-registered): every row in the CAP.3 list for signature is signed (accepted) or returned to closure, no proposed row is left unsigned, and every waiver names an ADR quoting the operator.
+- **What it never does.** It never raises a verdict (`accepted_scope` set ⇒ verdict ≤ MET-ENGINEERED). `projectStatus: DONE` needs it signed (BM-TAIL-03).
+
+## Phase gates & ownership notes
+- **1a and 1b.** Round 1a is every row before GATE-G1: implementation tickets in kind `ticket`, with their HUMAN rows. Round 1b is every implementation row after GATE-G1, in kind `skeleton`, with no run line (Q-56 fallback, Q-65; § Decomposition decisions). The 1b bodies are written in a `mode=extend` round after the operator dispositions GATE-G1's readout, under OQ-18's pre-authorization. The extend round re-checks the 1b split candidates T118 and T121.
+- **The pre-G0 build set.** The set is [REQ-ARCH-1201](../2_canonical_spec.md#req-req-arch-1201)'s dependency closure of the GATE-LIVE-0 legs over the plan's DAG, which is larger than the 178-row spine. It is T1–T99 (seq 2–100), in spine-first Kahn order. The plan computed its package closure as 24 of the then 25 C0 packages, all but `sandbox-linux`. Amendment 1 adds a 26th C0 package, `deployment`, which T85, a member of the set, builds.
+- **The G0 leg tickets** (T100–T107).
+  - T100 (LEG-0) comes first and is model-free: the shared harness, the case pre-registration, the claim report and the SR-03 binding. It runs T72's ledger invariant checker and byte scan.
+  - The paid legs come next, after HUMAN-H2 and -H3: T101 (LV-01) first, then T102 (LV-03), T103 (LV-02), T104 (LV-05) and T105 (LV-10). HUMAN-H7 is scheduled for them but is never a hard dependency.
+  - Last, model-free over the gate run's build and stores: T106 (LV-11) and T107 (LV-08).
+- **HUMAN rows never silently block a code ticket.** Part tickets are `offline-only`. Only the leg tickets that call the model or push to a runner (`operator-gated`) wait on HUMAN rows:
+  - T101–T105 wait on H2 and H3, directly or through T101;
+  - T115–T119 and T121 wait on H4, directly or through their dependencies;
+  - T120 waits on H1, H5 and H6, and on no model-key row.
+- **External rows that never block the chain.**
+  - The LV-12 and LV-14 hosted runners: each push is HUMAN-H5 or -H6.
+  - The Docker hold (hand-off [§7.3](../decomposition-prompt.md#docker)).
+  - The release-gate HUMAN rows H8 to H16. H16 is DCO, under OQ-17.
+- **Logic several tickets consume.** `shared-decisions.csv` holds 201 decisions (revision 4 added SD-197 to SD-200, and revision 5 SD-201), each with one owner earlier than all its consumers. The owner ticket records each owned decision as an ADR, and each ticket's Notes name what it owns and consumes. The load-bearing owners:
+  - the public-API conventions, T2;
+  - the graph rules, T8, with the testkit scaffold, contracts S0 and language policy in T7;
+  - the schema source, canonicalize, digests and the credential-pattern data and matching, T3;
+  - the envelope, `outcome@1` and the registry, T5;
+  - the evidence vocabulary and the RoundOneExit record, T17;
+  - the kit runner, T19;
+  - the census, T26;
+  - the ledger invariant checker and byte scan, T72;
+  - live-job control and STOP-PAID, T98;
+  - leg evidence assembly and the injection seams, T100.
+- **Re-owned where the maps conflicted** (both sources recorded in the plan):
+  - the Refusal shape, MS-1 (T2);
+  - the harness control types, ExecutionEnvelopePolicy with its RetryPolicy, and the revalidate and resume-gate seam types, F-6b (T13);
+  - ModelErrorClass@1 and PlanBinding, F-6 (T12);
+  - the backend-neutral SandboxProfile shape, F-5 (T11);
+  - the stage-C marker-transaction hook, RUN-8 (T37);
+  - the check-result record and the pack harness, PLAT-1 (T1);
+  - the tested-train manifest, PLAT-7 (T111);
+  - envelope profiles and `default@1`, RUN-15 (T43);
+  - the ledger-erasure fields, AUTH-14 (T50).
+- **Phase labels.** Each row's phase is `1a|1b|release-gate · <plane>`, or the tail's own. Plane chains interleave in dependency order; they are not contiguous blocks.
+- **Sizes.** No budget exceeds 1,290 changed lines, and 23 tickets sit at about 1,200 or more. A ticket that overflows at run time is split through `decompose-spec mode=extend`, never in place.
+
+## Cross-cutting invariants
+Every ticket re-checks these, and CAP.1 re-checks them all. Each is cited from the hand-off and the spec, and never restated. Tickets cite them by the bold names below.
+- **library of parts** — Hand-off [§4.1](../decomposition-prompt.md#inv-parts); spec [§2.1](../2_canonical_spec.md#s2-1)–[§2.3](../2_canonical_spec.md#s2-3) and AdoptionGraph invariants 1–8 ([§2.4](../2_canonical_spec.md#s2-4)); the normative [`package-graph.csv`](../2_canonical_spec_artifacts/package-graph.csv), now 58 packages with Amendment 1's kernel-free `deployment` row (A-12).
+- **enforced safety by default** — Hand-off [§4.2](../decomposition-prompt.md#inv-safety); spec [§2.5](../2_canonical_spec.md#s2-5) invariants 2 and 3, [§2.8](../2_canonical_spec.md#s2-8), [§3.4.1](../2_canonical_spec.md#s3-4-1) (INJ-04f) and [Appendix D](../2_canonical_spec.md#appx-d) (the credential lists); Q-41, Q-42, Q-43, Q-48, Q-58.
+- **one ledger identity** — Hand-off [§4.3](../decomposition-prompt.md#inv-ledger); spec [§2.1](../2_canonical_spec.md#s2-1), [§2.5](../2_canonical_spec.md#s2-5) and [§2.6](../2_canonical_spec.md#s2-6); [REQ-ARCH-101](../2_canonical_spec.md#req-req-arch-101).
+- **live-first acceptance** — Hand-off [§4.4](../decomposition-prompt.md#inv-live-first); spec [§3.3](../2_canonical_spec.md#s3-3), [§3.4.1](../2_canonical_spec.md#s3-4-1), [§3.4.2](../2_canonical_spec.md#s3-4-2) and [§3.5](../2_canonical_spec.md#s3-5); [REQ-ARCH-1202](../2_canonical_spec.md#req-req-arch-1202), [REQ-ARCH-1212](../2_canonical_spec.md#req-req-arch-1212), [REQ-ARCH-1300](../2_canonical_spec.md#req-req-arch-1300), [REQ-SCOPE-300](../2_canonical_spec.md#req-req-scope-300), [REQ-SCOPE-301](../2_canonical_spec.md#req-req-scope-301), [REQ-SCOPE-316](../2_canonical_spec.md#req-req-scope-316); Q-19, Q-56, Q-63. The AC layer rules per row class are hand-off [§5.5](../decomposition-prompt.md#row-mapping), with the counts its addendum amends: 631 COMPOSED, 90 HOST, 169 CI and 63 NONE, with a release group of 22.
+- **confidentiality** — Hand-off [§4.5](../decomposition-prompt.md#inv-confidentiality); [REQ-SCOPE-102](../2_canonical_spec.md#req-req-scope-102), [REQ-SCOPE-103](../2_canonical_spec.md#req-req-scope-103), [REQ-SCOPE-104](../2_canonical_spec.md#req-req-scope-104), [REQ-SCOPE-112](../2_canonical_spec.md#req-req-scope-112) and REQ-ARCH-1504; Q-60, Q-61. The generic wording is allowed only in internal hand-offs, build prompts and these contracts. A published product surface a ticket writes uses only a neutral phrase (Q-61).
+- **spikes are throwaway** — Hand-off [§4.6](../decomposition-prompt.md#inv-spikes); [REQ-SCOPE-106](../2_canonical_spec.md#req-req-scope-106); Q-17; Appendix D.2 (the consumed spike branches).
+- **secrets** — Hand-off [§4.7](../decomposition-prompt.md#inv-secrets); [REQ-SCOPE-107](../2_canonical_spec.md#req-req-scope-107).
+- **reserved strings** — Hand-off [§4.8](../decomposition-prompt.md#reserved-strings); spec [Appendix D](../2_canonical_spec.md#appx-d) D.2–D.3. Amendment 1 adds `outcome.not-scorable-reason@1` ([`reserved-values-amendment-1.csv`](../2_canonical_spec_artifacts/reserved-values-amendment-1.csv); A-01) and `heniochos/preset/readonly-commands@1` (`authority` part data; A-14).
+- **precedence and the settled-wording table** — Hand-off [§4.9](../decomposition-prompt.md#precedence) and its [settled-wording table](../decomposition-prompt.md#settled-wording); spec [§0.1](../2_canonical_spec.md#s0-1), [§0.3](../2_canonical_spec.md#s0-3) and [§0.5](../2_canonical_spec.md#s0-5); [REQ-ARCH-1000](../2_canonical_spec.md#req-req-arch-1000); the SR-11 rule (hand-off [§5.6](../decomposition-prompt.md#a-ac)). The decomposition's operator answers also govern, as recorded in § Decomposition decisions.
+- **out of scope** — Hand-off [§4.10](../decomposition-prompt.md#out-of-scope), and § Out of scope below.
+- **public-API conventions** — Owned by T2 (MS-1). They bind every part ticket from the moment T2 lands (the plan, MAP-MS R1).
+- **graph rules** — Owned by T8 (GRAPH), with T7's language policy. They bind every part ticket from the moment T8 lands.
+
+## Operating rules (binding on every ticket)
+<!-- Short forms; full text in build-memory layout.md. Append the project's own OPERATING MODE rules below. -->
+- **Clock (BM-CLOCK-01).** Every date written is `date -u` at that moment (or the git/GitHub time of the event, source named); never later than the commit that records it.
+- **CI (BM-CI-01).** PR checks are read at every ticket boundary and recorded; red, pending or unreadable → `blockedOn`; nothing stacks on red; a local-only result is "locally-green".
+- **Status layers (BM-STATUS-01).** Every status names its layer (engineered · fixture-verified · staging-verified · live-executed · public · human-completed); MET only at the requirement's own layer.
+- **Gate records (BM-GATE-05…09).** Operator words verbatim with `date -u` + channel; tentative words get a yes/no confirmation; no proxy signatures; agent-drafted text labelled and hash-confirmed; pre-authorizations list item ids, `expires:`, `voided-by:`.
+- **Production (BM-PROD-01).** No production mutation outside a ticket whose `Production mutations:` header names it (scripted path, pre-state capture, rollback).
+- **Tests (BM-TEST-01).** Tests assert invariants, never the current value of a living record; a failing pin is converted or deleted in its own commit, never relaxed.
+- **Harness (BM-HARNESS-01).** Harness + model id in CURRENT STATE `harness:` and every run-ledger header; commits trailered; a switch only at a ticket boundary, on the operator's words, recorded.
+- **Records (BM-HIST-01).** Protected records only gain lines, at their ends (`check-build-memory.sh --staged` before the closeout commit); corrections are new dated entries.
+- **Reporting (BM-DIGEST-01).** Progress lines name the layer reached; an operator digest at every pause and at the project's cadence; stop and ask rather than proceed on red CI, a date not from the clock, tentative words or a harness change.
+
+**Project operating rules.** Their sources are DECISIONS (the Q-23 build-authorization and Amendment 1 addenda) and the hand-off ([§4.5](../decomposition-prompt.md#inv-confidentiality), [§4.7](../decomposition-prompt.md#inv-secrets), [§7.7](../decomposition-prompt.md#standing-limits)).
+1. **Sweeps before every commit and push.**
+   - **The confidentiality sweep.** Before a commit, run `CONF_TERMS="/Users/stevenvitali/Heniochos/local-only-docs/confidentiality-terms.txt" bash docs/planning/tools/confidentiality-sweep.sh --staged`; before a push, the same without `--staged`. It fails closed on a missing or empty list and reports locations only. A PR title, body or comment is saved to a scratch file and swept before posting, with the count-only match of hand-off §4.5 item 2.
+   - **The secrets sweep.** Run `node --env-file=/Users/stevenvitali/Heniochos/.env docs/planning/tools/secrets-sweep.mjs`; it must report 0 hits.
+   - **Until when.** These hold until the build's own REQ-SCOPE-103 and REQ-SCOPE-107 checks land, which then replace them under the same rule. The confidentiality check never becomes a hosted-CI job.
+   - **Off-limits paths.** A build context never opens the term list, `local-only-docs/` or `.env`; only the sweep processes read them. It never runs `docs/planning/tools/hash-local-inputs.sh` (hand-off §4.5 item 4).
+2. **Pushes and merges.**
+   - Ticket and chain branches stay local.
+   - The only push is a fast-forward of `program/wave-1` (the founding PR #1) to the chain tip at a ticket boundary, after both sweeps.
+   - Never push `main`, never force-push and never merge. Merging PR #1 is the operator's.
+   - Each LV-12 or LV-14 runner push is its own operator question on its own `codex/x4-lv12-<n>` branch, used once (Q-58; [REQ-ARCH-1306](../2_canonical_spec.md#req-req-arch-1306); HUMAN-H5 and -H6).
+   - The three consumed spike branches are never pushed or re-created.
+3. **No hosted CI by default.**
+   - No workflow file may trigger on a push or pull request to `program/wave-1` or `main`.
+   - Hosted jobs run only on the per-run runner branches of rule 2.
+   - LV-11 runs on the operator's local runner (hand-off §4.5 and §7.7; `live-legs.csv` line 12).
+4. **Paid execution.**
+   - Every paid job waits on its HUMAN release under Q-57. The money is released per gate, with GATE-LIVE-0's share first. A provider-side spend limit on the key and per-job timeouts are hard bounds ([REQ-ARCH-1208](../2_canonical_spec.md#req-req-arch-1208), [REQ-ARCH-1305](../2_canonical_spec.md#req-req-arch-1305); HUMAN-H1 to -H4).
+   - `STOP-PAID` stays in a ticket's work path until its release.
+   - Any cell beyond the cap returns to the operator (HUMAN-H7).
+   - Paid participants authenticate with API keys from `.env`, never a personal subscription login (hand-off [§7.7](../decomposition-prompt.md#standing-limits)). A build context still never opens `.env` (rule 1).
+5. **Installs.**
+   - Only the build's declared dependencies are installed, under the seven-day release-age floor with Q-47's recorded exceptions, inside the build worktree.
+   - The Node v24 line and the Rust toolchain come from official, checksum-verified archives (OQ-16).
+   - No Docker repair or prune (the Docker hold), no microVM runtime and no new account.
+   - No plan or purchase without an operator ruling (hand-off [§7.7](../decomposition-prompt.md#standing-limits)).
+6. **Harness.**
+   - Every ticket context runs on Claude Code with model `claude-opus-5-5` at effort `xhigh`. It is launched fresh, held, and verified from its own transcript before work.
+   - Each run ledger's `Harness:` line records it as `claude-code/claude-opus-5-5/xhigh`, as LEDGER `harness:` does (BM-HARNESS-01).
+7. **Publication.** Nothing is published until an operator-approved release gate ([REQ-ARCH-1210](../2_canonical_spec.md#req-req-arch-1210)). That means no npm publish, public repository, release notes, upstream proposal or external post (hand-off [§7.7](../decomposition-prompt.md#standing-limits)).
+
+**The spec-tier rules carried here** (hand-off [§5.7](../decomposition-prompt.md#spec-tier-rows)). Each is `deferred(spec)` in the index, binds every ticket, and is cited here, never restated:
+- [REQ-ARCH-1208](../2_canonical_spec.md#req-req-arch-1208), the run envelope, and [REQ-ARCH-1305](../2_canonical_spec.md#req-req-arch-1305), the paid-leg conditions (rule 4);
+- [REQ-ARCH-1306](../2_canonical_spec.md#req-req-arch-1306), runner pushes (rule 2);
+- [REQ-ARCH-1209](../2_canonical_spec.md#req-req-arch-1209), the round shape;
+- [REQ-ARCH-1210](../2_canonical_spec.md#req-req-arch-1210), the release gate (rule 7);
+- [REQ-ARCH-1212](../2_canonical_spec.md#req-req-arch-1212), no held row or open obligation passed;
+- [REQ-ARCH-1301](../2_canonical_spec.md#req-req-arch-1301), injections named, and an undefined condition is unscorable;
+- [REQ-ARCH-1304](../2_canonical_spec.md#req-req-arch-1304), any smaller round-1 bound;
+- [REQ-SCOPE-112](../2_canonical_spec.md#req-req-scope-112), the hand-off's standing rules;
+- [REQ-SCOPE-113](../2_canonical_spec.md#req-req-scope-113), Q-16 recording;
+- [REQ-SCOPE-208](../2_canonical_spec.md#req-req-scope-208), measurement N before a performance commitment;
+- [REQ-SCOPE-315](../2_canonical_spec.md#req-req-scope-315), sizing;
+- [REQ-SCOPE-316](../2_canonical_spec.md#req-req-scope-316), no blanket waiver.
+
+**Specification records that stay true of the spec.** An amendment must keep each of them true (hand-off §5.7):
+- REQ-ARCH-231, -914, -915 and -1000, with REQ-ARCH-907 merged into REQ-ARCH-1000;
+- REQ-ARCH-1001 to -1004, -1100, -1107, -1109 and -1200;
+- REQ-HST-249;
+- REQ-POS-120, -1400, -1402 and -1403, carried as each round's release-fact reads (hand-off [§8.1](../decomposition-prompt.md#obl-002));
+- REQ-SCOPE-100, -101, -105, -207 and -317.
+
+The gate rows REQ-ARCH-1201, -1202, -1300 and -1502 are in § Milestone gates.
+
+**One recording note for the coordinator.** REQ-SCOPE-113 (Q-16) records operator decisions as option text or paraphrase. BM-GATE-05 and the decomposition's instructions ask for the operator's words verbatim. This manifest quotes only text already committed verbatim: DECISIONS' Q-23 build-authorization addendum and [`a1-operator-answers.md`](../2_canonical_spec_artifacts/a1-operator-answers.md). It adds no new operator text. Reconciling the two rules is the operator's.
+
+## Out of scope
+Nothing below is scheduled. The capstone verifies that none of it crept in.
+- **Hand-off [§4.10](../decomposition-prompt.md#out-of-scope).**
+  - No C4 work.
+  - The seven §1.5 non-goals (Q-69: OL-050, OL-104, OL-106 to OL-110).
+  - No statistical reproduction claim in spec 1 (Q22-9 A), and no confirmatory or value claim at C1.
+  - No second remote backend or local microVM (Q-51), and no Gemini credential (Q-49).
+  - No Docker repair or prune.
+  - No publication (REQ-ARCH-1210).
+  - No hosted-CI confidentiality sweep (REQ-SCOPE-103).
+- **Later slices.** No C0 ticket implements a later slice early (hand-off [§5.1](../decomposition-prompt.md#tiers)). Amendment 1 moved these clauses to later slices; each row stays C0 and closes on its C0 slice (spec Amendment 1 delta, line 8):
+  - REQ-SCOPE-311's preflight and floor clause (A-10);
+  - the HTTP clauses of REQ-KRN-433, REQ-KRN-441, REQ-POS-616 and REQ-SEC-302 (A-16). At C0 an HTTP MCP server is refused with a typed reason;
+  - the reasoning clauses of REQ-OBS-302, REQ-KRN-333, REQ-KRN-305 and REQ-RUN-210 (A-18);
+  - REQ-DX-332's hosted-writes clause (A-19);
+  - the at-each-spawn clauses of REQ-KRN-112 and REQ-POS-1115, which arrive with children (REQ-KRN-115) at C1 (A-20, the 2026-11-12 erratum).
+- **C0 slices that Amendment 1 states.** What lies beyond each is later:
+  - REQ-PLAT-302, whose serving daemon is C1 (A-02);
+  - REQ-DX-513 and REQ-SEC-308, which are refusal-only at C0 (A-03);
+  - REQ-DX-610, with no pre-start preview at C0 (A-04);
+  - REQ-PLAT-323, whose uploads and client queues stay C1 (A-12);
+  - REQ-ARCH-220, with run-local waits only at C0 (A-17).
+- **Answers that place work later without a spec change.**
+  - Cross-run import of standing grants is refused at C0 and arrives in round 2 (OQ-09).
+  - There is no long-HITL profile at C0 (OQ-12).
+  - Round 2's `trust` adopts the build tooling's `evaluate` (OQ-06).
+- **Later rounds.** The C1–C3 ids are `deferred(round-2|3|4)` in the index, each round a separately authorized `mode=extend` (hand-off [§5.8](../decomposition-prompt.md#later-rounds)). The round-2 budget question is presented with round-1 actuals and is never pre-filled (hand-off [§7.4](../decomposition-prompt.md#round-2-budget)).
+
+## Requirement-ID → ticket index
+It is generated from `req-index.csv` (SHA256 `122cacfc81141c267967ed8e63e149e38cacd3e03590eeb78bd168265fa0e14a`) by `docs/planning/work/DECOMP/writers/W6/gen_manifest.py`, a gitignored work path. It is authoritative for coverage.
+- **Rows.** Each row names exactly one literal Appendix A id. There are 2,333 rows: 953 C0 ids owned by implementation tickets, 40 spec-tier ids owned by `deferred(spec)`, and 1,043 `deferred(round-2)`, 270 `deferred(round-3)` and 27 `deferred(round-4)`.
+- **Excluded ids.** No unused reserved-block id appears (hand-off [§3](../decomposition-prompt.md#req-id-pattern)).
+- **The role column** is the plan's: `impl`, `a-ac` (indexed to its twin's ticket), `review`, `property`, `later-slice` or `release`, and the tier for a deferred id. Amendment 1 changes one row's meaning: REQ-PLAT-601, `impl` in the frozen plan, is a release-group NONE row after A-05. It closes at the first operator-approved release gate and is reported `release-gate`, and its owner T16 is unchanged.
+- **Later rounds.** Each later extend round re-owns its `deferred(round-N)` rows here by amending them to its ticket ids, and never lists those ids again (hand-off §5.1).
+
+### Round 1
+
+| requirement id | owner | role |
+|---|---|---|
+| REQ-ARCH-100 | T12 | review |
+| REQ-ARCH-101 | T78 | impl |
+| REQ-ARCH-102 | T69 | impl |
+| REQ-ARCH-103 | T37 | impl |
+| REQ-ARCH-104 | T51 | impl |
+| REQ-ARCH-105 | deferred(round-2) | C1 |
+| REQ-ARCH-106 | deferred(round-2) | C1 |
+| REQ-ARCH-107 | T5 | impl |
+| REQ-ARCH-108 | T3 | impl |
+| REQ-ARCH-109 | T5 | impl |
+| REQ-ARCH-110 | T19 | impl |
+| REQ-ARCH-111 | T19 | impl |
+| REQ-ARCH-112 | T8 | impl |
+| REQ-ARCH-113 | T3 | impl |
+| REQ-ARCH-114 | T7 | review |
+| REQ-ARCH-115 | deferred(round-2) | C1 |
+| REQ-ARCH-116 | T86 | impl |
+| REQ-ARCH-117 | T5 | impl |
+| REQ-ARCH-118 | T12 | review |
+| REQ-ARCH-119 | T57 | impl |
+| REQ-ARCH-120 | deferred(round-2) | C1 |
+| REQ-ARCH-121 | T5 | impl |
+| REQ-ARCH-122 | T5 | impl |
+| REQ-ARCH-200 | T3 | impl |
+| REQ-ARCH-201 | T3 | impl |
+| REQ-ARCH-202 | T9 | impl |
+| REQ-ARCH-203 | T11 | impl |
+| REQ-ARCH-204 | T3 | impl |
+| REQ-ARCH-205 | T11 | impl |
+| REQ-ARCH-206 | T11 | impl |
+| REQ-ARCH-207 | T11 | property |
+| REQ-ARCH-208 | T11 | property |
+| REQ-ARCH-209 | T9 | impl |
+| REQ-ARCH-210 | T11 | impl |
+| REQ-ARCH-211 | T11 | later-slice |
+| REQ-ARCH-212 | T10 | impl |
+| REQ-ARCH-213 | T12 | impl |
+| REQ-ARCH-214 | T12 | impl |
+| REQ-ARCH-215 | T13 | impl |
+| REQ-ARCH-216 | T13 | impl |
+| REQ-ARCH-217 | T12 | impl |
+| REQ-ARCH-218 | T3 | impl |
+| REQ-ARCH-219 | deferred(round-2) | C1 |
+| REQ-ARCH-220 | T42 | impl |
+| REQ-ARCH-221 | T77 | impl |
+| REQ-ARCH-222 | deferred(round-2) | C1 |
+| REQ-ARCH-223 | deferred(round-2) | C1 |
+| REQ-ARCH-224 | deferred(round-3) | C2 |
+| REQ-ARCH-225 | T17 | impl |
+| REQ-ARCH-226 | deferred(round-2) | C1 |
+| REQ-ARCH-227 | deferred(round-2) | C1 |
+| REQ-ARCH-228 | deferred(round-2) | C1 |
+| REQ-ARCH-229 | deferred(round-2) | C1 |
+| REQ-ARCH-230 | T77 | impl |
+| REQ-ARCH-231 | deferred(spec) | spec |
+| REQ-ARCH-800 | T9 | impl |
+| REQ-ARCH-801 | T39 | impl |
+| REQ-ARCH-802 | T40 | impl |
+| REQ-ARCH-803 | deferred(round-2) | C1 |
+| REQ-ARCH-804 | deferred(round-2) | C1 |
+| REQ-ARCH-805 | deferred(round-2) | C1 |
+| REQ-ARCH-806 | T31 | impl |
+| REQ-ARCH-807 | deferred(round-2) | C1 |
+| REQ-ARCH-808 | deferred(round-2) | C1 |
+| REQ-ARCH-809 | T79 | impl |
+| REQ-ARCH-810 | T80 | impl |
+| REQ-ARCH-811 | T74 | later-slice |
+| REQ-ARCH-812 | deferred(round-2) | C1 |
+| REQ-ARCH-813 | deferred(round-2) | C1 |
+| REQ-ARCH-814 | T25 | impl |
+| REQ-ARCH-815 | T62 | impl |
+| REQ-ARCH-816 | deferred(round-3) | C2 |
+| REQ-ARCH-817 | deferred(round-2) | C1 |
+| REQ-ARCH-818 | deferred(round-2) | C1 |
+| REQ-ARCH-819 | T91 | impl |
+| REQ-ARCH-820 | T91 | impl |
+| REQ-ARCH-821 | deferred(round-2) | C1 |
+| REQ-ARCH-822 | deferred(round-3) | C2 |
+| REQ-ARCH-823 | deferred(round-2) | C1 |
+| REQ-ARCH-824 | deferred(round-2) | C1 |
+| REQ-ARCH-900 | T7 | review |
+| REQ-ARCH-901 | T19 | impl |
+| REQ-ARCH-902 | T23 | impl |
+| REQ-ARCH-903 | T23 | impl |
+| REQ-ARCH-904 | T25 | impl |
+| REQ-ARCH-905 | T9 | impl |
+| REQ-ARCH-906 | deferred(round-2) | C1 |
+| REQ-ARCH-907 | deferred(spec) | spec |
+| REQ-ARCH-908 | T20 | impl |
+| REQ-ARCH-909 | T99 | impl |
+| REQ-ARCH-910 | T99 | impl |
+| REQ-ARCH-911 | T99 | impl |
+| REQ-ARCH-912 | deferred(round-2) | C1 |
+| REQ-ARCH-913 | T7 | impl |
+| REQ-ARCH-914 | deferred(spec) | spec |
+| REQ-ARCH-915 | deferred(spec) | spec |
+| REQ-ARCH-916 | T8 | impl |
+| REQ-ARCH-917 | T26 | impl |
+| REQ-ARCH-918 | T41 | later-slice |
+| REQ-ARCH-919 | T39 | impl |
+| REQ-ARCH-920 | T25 | impl |
+| REQ-ARCH-921 | deferred(round-2) | C1 |
+| REQ-ARCH-922 | deferred(round-2) | C1 |
+| REQ-ARCH-923 | deferred(round-2) | C1 |
+| REQ-ARCH-924 | deferred(round-2) | C1 |
+| REQ-ARCH-925 | deferred(round-3) | C2 |
+| REQ-ARCH-926 | deferred(round-2) | C1 |
+| REQ-ARCH-927 | deferred(round-2) | C1 |
+| REQ-ARCH-928 | T71 | impl |
+| REQ-ARCH-929 | T71 | impl |
+| REQ-ARCH-930 | T32 | impl |
+| REQ-ARCH-931 | deferred(round-3) | C2 |
+| REQ-ARCH-932 | deferred(round-3) | C2 |
+| REQ-ARCH-1000 | deferred(spec) | spec |
+| REQ-ARCH-1001 | deferred(spec) | spec |
+| REQ-ARCH-1002 | deferred(spec) | spec |
+| REQ-ARCH-1003 | deferred(spec) | spec |
+| REQ-ARCH-1004 | deferred(spec) | spec |
+| REQ-ARCH-1005 | T46 | impl |
+| REQ-ARCH-1006 | deferred(round-3) | C2 |
+| REQ-ARCH-1007 | deferred(round-3) | C2 |
+| REQ-ARCH-1008 | T58 | impl |
+| REQ-ARCH-1009 | deferred(round-3) | C2 |
+| REQ-ARCH-1100 | deferred(spec) | spec |
+| REQ-ARCH-1101 | deferred(round-2) | C1 |
+| REQ-ARCH-1102 | deferred(round-2) | C1 |
+| REQ-ARCH-1103 | T82 | impl |
+| REQ-ARCH-1104 | T61 | impl |
+| REQ-ARCH-1105 | T14 | impl |
+| REQ-ARCH-1106 | deferred(round-2) | C1 |
+| REQ-ARCH-1107 | deferred(spec) | spec |
+| REQ-ARCH-1108 | deferred(round-3) | C2 |
+| REQ-ARCH-1109 | deferred(spec) | spec |
+| REQ-ARCH-1110 | T16 | impl |
+| REQ-ARCH-1200 | deferred(spec) | spec |
+| REQ-ARCH-1201 | deferred(spec) | spec |
+| REQ-ARCH-1202 | deferred(spec) | spec |
+| REQ-ARCH-1203 | T46 | impl |
+| REQ-ARCH-1204 | T109 | impl |
+| REQ-ARCH-1205 | T109 | impl |
+| REQ-ARCH-1206 | deferred(round-3) | C2 |
+| REQ-ARCH-1207 | deferred(round-3) | C2 |
+| REQ-ARCH-1208 | deferred(spec) | spec |
+| REQ-ARCH-1209 | deferred(spec) | spec |
+| REQ-ARCH-1210 | deferred(spec) | spec |
+| REQ-ARCH-1211 | deferred(round-2) | C1 |
+| REQ-ARCH-1212 | deferred(spec) | spec |
+| REQ-ARCH-1300 | deferred(spec) | spec |
+| REQ-ARCH-1301 | deferred(spec) | spec |
+| REQ-ARCH-1302 | T108 | impl |
+| REQ-ARCH-1303 | T109 | impl |
+| REQ-ARCH-1304 | deferred(spec) | spec |
+| REQ-ARCH-1305 | deferred(spec) | spec |
+| REQ-ARCH-1306 | deferred(spec) | spec |
+| REQ-ARCH-1400 | T54 | impl |
+| REQ-ARCH-1401 | deferred(round-2) | C1 |
+| REQ-ARCH-1402 | deferred(round-2) | C1 |
+| REQ-ARCH-1403 | T57 | impl |
+| REQ-ARCH-1500 | T31 | impl |
+| REQ-ARCH-1501 | T92 | impl |
+| REQ-ARCH-1502 | deferred(spec) | spec |
+| REQ-ARCH-1503 | deferred(round-2) | C1 |
+| REQ-ARCH-1504 | T4 | impl |
+| REQ-DX-100 | T8 | impl |
+| REQ-DX-101 | T8 | impl |
+| REQ-DX-102 | T8 | impl |
+| REQ-DX-103 | T8 | impl |
+| REQ-DX-104 | T8 | impl |
+| REQ-DX-105 | T8 | impl |
+| REQ-DX-106 | T8 | impl |
+| REQ-DX-107 | deferred(round-2) | C1 |
+| REQ-DX-108 | T2 | impl |
+| REQ-DX-109 | T8 | impl |
+| REQ-DX-110 | T94 | impl |
+| REQ-DX-111 | T88 | impl |
+| REQ-DX-112 | deferred(round-2) | C1 |
+| REQ-DX-113 | T6 | impl |
+| REQ-DX-120 | T8 | impl |
+| REQ-DX-121 | T8 | impl |
+| REQ-DX-122 | T3 | impl |
+| REQ-DX-123 | T6 | impl |
+| REQ-DX-124 | T2 | impl |
+| REQ-DX-125 | T2 | impl |
+| REQ-DX-126 | T2 | impl |
+| REQ-DX-127 | T2 | impl |
+| REQ-DX-128 | T2 | impl |
+| REQ-DX-129 | T2 | property |
+| REQ-DX-130 | T2 | impl |
+| REQ-DX-131 | T2 | impl |
+| REQ-DX-132 | T2 | impl |
+| REQ-DX-133 | T2 | impl |
+| REQ-DX-134 | T2 | impl |
+| REQ-DX-140 | T26 | impl |
+| REQ-DX-141 | T22 | impl |
+| REQ-DX-142 | T43 | impl |
+| REQ-DX-143 | T12 | impl |
+| REQ-DX-144 | T27 | impl |
+| REQ-DX-145 | deferred(round-2) | C1 |
+| REQ-DX-146 | T90 | impl |
+| REQ-DX-147 | T51 | impl |
+| REQ-DX-148 | T25 | impl |
+| REQ-DX-149 | T52 | impl |
+| REQ-DX-150 | T8 | impl |
+| REQ-DX-151 | T64 | impl |
+| REQ-DX-152 | T35 | impl |
+| REQ-DX-153 | T9 | impl |
+| REQ-DX-154 | T25 | impl |
+| REQ-DX-155 | deferred(round-2) | C1 |
+| REQ-DX-156 | deferred(round-2) | C1 |
+| REQ-DX-157 | T10 | impl |
+| REQ-DX-158 | T3 | property |
+| REQ-DX-160 | T6 | impl |
+| REQ-DX-161 | T6 | impl |
+| REQ-DX-162 | T8 | impl |
+| REQ-DX-163 | T6 | impl |
+| REQ-DX-164 | T6 | impl |
+| REQ-DX-165 | deferred(round-2) | C1 |
+| REQ-DX-166 | deferred(round-2) | C1 |
+| REQ-DX-167 | T6 | impl |
+| REQ-DX-168 | T6 | review |
+| REQ-DX-180 | T118 | impl |
+| REQ-DX-200 | T77 | impl |
+| REQ-DX-201 | deferred(round-2) | C1 |
+| REQ-DX-202 | T79 | impl |
+| REQ-DX-203 | T79 | impl |
+| REQ-DX-204 | T77 | impl |
+| REQ-DX-205 | deferred(round-2) | C1 |
+| REQ-DX-206 | deferred(round-2) | C1 |
+| REQ-DX-207 | deferred(round-2) | C1 |
+| REQ-DX-208 | T79 | impl |
+| REQ-DX-210 | T79 | impl |
+| REQ-DX-211 | deferred(round-2) | C1 |
+| REQ-DX-212 | deferred(round-2) | C1 |
+| REQ-DX-213 | T79 | impl |
+| REQ-DX-214 | T79 | impl |
+| REQ-DX-215 | deferred(round-2) | C1 |
+| REQ-DX-216 | T79 | impl |
+| REQ-DX-220 | T77 | impl |
+| REQ-DX-221 | deferred(round-2) | C1 |
+| REQ-DX-222 | deferred(round-2) | C1 |
+| REQ-DX-223 | deferred(round-2) | C1 |
+| REQ-DX-224 | deferred(round-2) | C1 |
+| REQ-DX-225 | deferred(round-2) | C1 |
+| REQ-DX-226 | deferred(round-2) | C1 |
+| REQ-DX-230 | deferred(round-2) | C1 |
+| REQ-DX-231 | deferred(round-2) | C1 |
+| REQ-DX-232 | deferred(round-2) | C1 |
+| REQ-DX-233 | deferred(round-2) | C1 |
+| REQ-DX-234 | deferred(round-2) | C1 |
+| REQ-DX-235 | deferred(round-2) | C1 |
+| REQ-DX-236 | deferred(round-2) | C1 |
+| REQ-DX-237 | deferred(round-2) | C1 |
+| REQ-DX-238 | deferred(round-3) | C2 |
+| REQ-DX-240 | deferred(round-2) | C1 |
+| REQ-DX-241 | deferred(round-2) | C1 |
+| REQ-DX-242 | deferred(round-2) | C1 |
+| REQ-DX-243 | deferred(round-2) | C1 |
+| REQ-DX-244 | T77 | impl |
+| REQ-DX-245 | deferred(round-2) | C1 |
+| REQ-DX-246 | deferred(round-2) | C1 |
+| REQ-DX-250 | T77 | impl |
+| REQ-DX-251 | T77 | impl |
+| REQ-DX-252 | deferred(round-2) | C1 |
+| REQ-DX-253 | T77 | impl |
+| REQ-DX-254 | deferred(round-2) | C1 |
+| REQ-DX-260 | deferred(round-2) | C1 |
+| REQ-DX-261 | deferred(round-2) | C1 |
+| REQ-DX-262 | deferred(round-2) | C1 |
+| REQ-DX-263 | deferred(round-2) | C1 |
+| REQ-DX-270 | deferred(round-2) | C1 |
+| REQ-DX-300 | T95 | impl |
+| REQ-DX-301 | T95 | impl |
+| REQ-DX-302 | T95 | impl |
+| REQ-DX-303 | T93 | impl |
+| REQ-DX-304 | deferred(round-2) | C1 |
+| REQ-DX-305 | T93 | impl |
+| REQ-DX-306 | T110 | impl |
+| REQ-DX-307 | T93 | impl |
+| REQ-DX-308 | T110 | impl |
+| REQ-DX-309 | T95 | impl |
+| REQ-DX-310 | T110 | impl |
+| REQ-DX-311 | T95 | impl |
+| REQ-DX-312 | T95 | impl |
+| REQ-DX-313 | T110 | impl |
+| REQ-DX-314 | T110 | impl |
+| REQ-DX-315 | T96 | impl |
+| REQ-DX-316 | T96 | impl |
+| REQ-DX-317 | T96 | impl |
+| REQ-DX-318 | T96 | impl |
+| REQ-DX-319 | T96 | impl |
+| REQ-DX-320 | T96 | impl |
+| REQ-DX-321 | T96 | impl |
+| REQ-DX-322 | deferred(round-2) | C1 |
+| REQ-DX-323 | deferred(round-2) | C1 |
+| REQ-DX-324 | deferred(round-2) | C1 |
+| REQ-DX-325 | deferred(round-2) | C1 |
+| REQ-DX-326 | deferred(round-2) | C1 |
+| REQ-DX-327 | deferred(round-2) | C1 |
+| REQ-DX-328 | T95 | impl |
+| REQ-DX-329 | deferred(round-2) | C1 |
+| REQ-DX-330 | T94 | impl |
+| REQ-DX-331 | deferred(round-2) | C1 |
+| REQ-DX-332 | T95 | impl |
+| REQ-DX-333 | T96 | impl |
+| REQ-DX-400 | deferred(round-2) | C1 |
+| REQ-DX-401 | deferred(round-2) | C1 |
+| REQ-DX-402 | deferred(round-2) | C1 |
+| REQ-DX-403 | deferred(round-2) | C1 |
+| REQ-DX-404 | deferred(round-2) | C1 |
+| REQ-DX-405 | deferred(round-2) | C1 |
+| REQ-DX-406 | deferred(round-2) | C1 |
+| REQ-DX-407 | deferred(round-2) | C1 |
+| REQ-DX-408 | deferred(round-2) | C1 |
+| REQ-DX-409 | deferred(round-2) | C1 |
+| REQ-DX-410 | deferred(round-2) | C1 |
+| REQ-DX-411 | deferred(round-2) | C1 |
+| REQ-DX-412 | deferred(round-2) | C1 |
+| REQ-DX-413 | deferred(round-2) | C1 |
+| REQ-DX-414 | deferred(round-2) | C1 |
+| REQ-DX-415 | deferred(round-2) | C1 |
+| REQ-DX-416 | deferred(round-2) | C1 |
+| REQ-DX-417 | deferred(round-2) | C1 |
+| REQ-DX-418 | deferred(round-2) | C1 |
+| REQ-DX-419 | deferred(round-2) | C1 |
+| REQ-DX-420 | deferred(round-2) | C1 |
+| REQ-DX-421 | deferred(round-2) | C1 |
+| REQ-DX-422 | deferred(round-2) | C1 |
+| REQ-DX-423 | deferred(round-2) | C1 |
+| REQ-DX-424 | deferred(round-2) | C1 |
+| REQ-DX-425 | deferred(round-2) | C1 |
+| REQ-DX-426 | deferred(round-3) | C2 |
+| REQ-DX-427 | deferred(round-3) | C2 |
+| REQ-DX-428 | deferred(round-3) | C2 |
+| REQ-DX-429 | deferred(round-2) | C1 |
+| REQ-DX-430 | deferred(round-2) | C1 |
+| REQ-DX-431 | deferred(round-2) | C1 |
+| REQ-DX-432 | deferred(round-2) | C1 |
+| REQ-DX-433 | deferred(round-2) | C1 |
+| REQ-DX-434 | deferred(round-2) | C1 |
+| REQ-DX-435 | deferred(round-2) | C1 |
+| REQ-DX-436 | deferred(round-2) | C1 |
+| REQ-DX-437 | deferred(round-3) | C2 |
+| REQ-DX-500 | T118 | impl |
+| REQ-DX-501 | deferred(round-3) | C2 |
+| REQ-DX-502 | deferred(round-3) | C2 |
+| REQ-DX-503 | deferred(round-3) | C2 |
+| REQ-DX-504 | deferred(round-3) | C2 |
+| REQ-DX-505 | deferred(round-3) | C2 |
+| REQ-DX-506 | deferred(round-3) | C2 |
+| REQ-DX-507 | deferred(round-3) | C2 |
+| REQ-DX-508 | deferred(round-3) | C2 |
+| REQ-DX-509 | deferred(round-3) | C2 |
+| REQ-DX-510 | T14 | impl |
+| REQ-DX-511 | T14 | impl |
+| REQ-DX-512 | deferred(round-3) | C2 |
+| REQ-DX-513 | T15 | impl |
+| REQ-DX-514 | deferred(round-3) | C2 |
+| REQ-DX-515 | deferred(round-3) | C2 |
+| REQ-DX-516 | deferred(round-3) | C2 |
+| REQ-DX-517 | deferred(round-3) | C2 |
+| REQ-DX-518 | deferred(round-3) | C2 |
+| REQ-DX-519 | deferred(round-3) | C2 |
+| REQ-DX-520 | deferred(round-3) | C2 |
+| REQ-DX-521 | deferred(round-3) | C2 |
+| REQ-DX-522 | deferred(round-3) | C2 |
+| REQ-DX-523 | deferred(round-3) | C2 |
+| REQ-DX-524 | deferred(round-3) | C2 |
+| REQ-DX-525 | deferred(round-3) | C2 |
+| REQ-DX-526 | deferred(round-3) | C2 |
+| REQ-DX-527 | deferred(round-3) | C2 |
+| REQ-DX-528 | deferred(round-3) | C2 |
+| REQ-DX-529 | deferred(round-3) | C2 |
+| REQ-DX-530 | deferred(round-3) | C2 |
+| REQ-DX-531 | deferred(round-3) | C2 |
+| REQ-DX-532 | deferred(round-3) | C2 |
+| REQ-DX-533 | T1 | impl |
+| REQ-DX-534 | deferred(round-3) | C2 |
+| REQ-DX-535 | deferred(round-3) | C2 |
+| REQ-DX-536 | deferred(round-3) | C2 |
+| REQ-DX-537 | T96 | impl |
+| REQ-DX-538 | deferred(round-3) | C2 |
+| REQ-DX-539 | deferred(round-3) | C2 |
+| REQ-DX-540 | deferred(round-3) | C2 |
+| REQ-DX-541 | deferred(round-3) | C2 |
+| REQ-DX-542 | deferred(round-3) | C2 |
+| REQ-DX-600 | T113 | impl |
+| REQ-DX-601 | T113 | impl |
+| REQ-DX-602 | T114 | impl |
+| REQ-DX-603 | T113 | impl |
+| REQ-DX-604 | T113 | impl |
+| REQ-DX-605 | T113 | impl |
+| REQ-DX-606 | T113 | release |
+| REQ-DX-607 | T114 | impl |
+| REQ-DX-608 | T114 | impl |
+| REQ-DX-609 | T114 | impl |
+| REQ-DX-610 | T114 | impl |
+| REQ-DX-611 | T114 | impl |
+| REQ-DX-612 | deferred(round-2) | C1 |
+| REQ-DX-613 | T114 | impl |
+| REQ-DX-614 | T114 | impl |
+| REQ-DX-615 | T113 | impl |
+| REQ-DX-616 | T53 | impl |
+| REQ-DX-617 | deferred(round-2) | C1 |
+| REQ-DX-618 | T114 | release |
+| REQ-DX-619 | deferred(round-2) | C1 |
+| REQ-DX-620 | deferred(round-2) | C1 |
+| REQ-DX-621 | T113 | impl |
+| REQ-DX-622 | T113 | release |
+| REQ-DX-623 | deferred(round-2) | C1 |
+| REQ-DX-624 | T114 | impl |
+| REQ-DX-625 | T113 | impl |
+| REQ-EVAL-100 | T86 | impl |
+| REQ-EVAL-101 | T86 | impl |
+| REQ-EVAL-102 | T86 | impl |
+| REQ-EVAL-103 | T86 | impl |
+| REQ-EVAL-104 | T86 | impl |
+| REQ-EVAL-105 | deferred(round-2) | C1 |
+| REQ-EVAL-106 | T86 | impl |
+| REQ-EVAL-107 | deferred(round-2) | C1 |
+| REQ-EVAL-108 | deferred(round-3) | C2 |
+| REQ-EVAL-109 | deferred(round-3) | C2 |
+| REQ-EVAL-110 | deferred(round-2) | C1 |
+| REQ-EVAL-111 | deferred(round-2) | C1 |
+| REQ-EVAL-112 | deferred(round-2) | C1 |
+| REQ-EVAL-113 | deferred(round-3) | C2 |
+| REQ-EVAL-114 | deferred(round-2) | C1 |
+| REQ-EVAL-115 | deferred(round-2) | C1 |
+| REQ-EVAL-116 | deferred(round-2) | C1 |
+| REQ-EVAL-117 | T91 | impl |
+| REQ-EVAL-118 | T86 | impl |
+| REQ-EVAL-119 | deferred(round-2) | C1 |
+| REQ-EVAL-120 | deferred(round-2) | C1 |
+| REQ-EVAL-121 | deferred(round-2) | C1 |
+| REQ-EVAL-122 | deferred(round-3) | C2 |
+| REQ-EVAL-123 | deferred(round-2) | C1 |
+| REQ-EVAL-124 | deferred(round-2) | C1 |
+| REQ-EVAL-200 | deferred(round-2) | C1 |
+| REQ-EVAL-201 | deferred(round-2) | C1 |
+| REQ-EVAL-202 | deferred(round-2) | C1 |
+| REQ-EVAL-203 | deferred(round-2) | C1 |
+| REQ-EVAL-204 | deferred(round-2) | C1 |
+| REQ-EVAL-205 | deferred(round-2) | C1 |
+| REQ-EVAL-206 | deferred(round-2) | C1 |
+| REQ-EVAL-207 | deferred(round-2) | C1 |
+| REQ-EVAL-208 | deferred(round-2) | C1 |
+| REQ-EVAL-209 | deferred(round-2) | C1 |
+| REQ-EVAL-210 | deferred(round-2) | C1 |
+| REQ-EVAL-211 | deferred(round-2) | C1 |
+| REQ-EVAL-212 | deferred(round-2) | C1 |
+| REQ-EVAL-213 | deferred(round-2) | C1 |
+| REQ-EVAL-214 | deferred(round-2) | C1 |
+| REQ-EVAL-215 | deferred(round-2) | C1 |
+| REQ-EVAL-216 | deferred(round-2) | C1 |
+| REQ-EVAL-217 | deferred(round-2) | C1 |
+| REQ-EVAL-218 | deferred(round-2) | C1 |
+| REQ-EVAL-219 | deferred(round-2) | C1 |
+| REQ-EVAL-220 | deferred(round-2) | C1 |
+| REQ-EVAL-221 | deferred(round-2) | C1 |
+| REQ-EVAL-222 | deferred(round-2) | C1 |
+| REQ-EVAL-223 | deferred(round-2) | C1 |
+| REQ-EVAL-224 | deferred(round-2) | C1 |
+| REQ-EVAL-225 | deferred(round-2) | C1 |
+| REQ-EVAL-226 | deferred(round-2) | C1 |
+| REQ-EVAL-227 | deferred(round-2) | C1 |
+| REQ-EVAL-228 | deferred(round-2) | C1 |
+| REQ-EVAL-229 | deferred(round-2) | C1 |
+| REQ-EVAL-230 | deferred(round-2) | C1 |
+| REQ-EVAL-231 | deferred(round-2) | C1 |
+| REQ-EVAL-232 | deferred(round-2) | C1 |
+| REQ-EVAL-233 | deferred(round-2) | C1 |
+| REQ-EVAL-234 | deferred(round-2) | C1 |
+| REQ-EVAL-235 | deferred(round-2) | C1 |
+| REQ-EVAL-236 | deferred(round-2) | C1 |
+| REQ-EVAL-237 | deferred(round-2) | C1 |
+| REQ-EVAL-238 | deferred(round-2) | C1 |
+| REQ-EVAL-239 | deferred(round-2) | C1 |
+| REQ-EVAL-240 | deferred(round-2) | C1 |
+| REQ-EVAL-241 | deferred(round-2) | C1 |
+| REQ-EVAL-242 | deferred(round-2) | C1 |
+| REQ-EVAL-243 | deferred(round-2) | C1 |
+| REQ-EVAL-244 | deferred(round-2) | C1 |
+| REQ-EVAL-245 | deferred(round-2) | C1 |
+| REQ-EVAL-250 | deferred(round-2) | C1 |
+| REQ-EVAL-251 | deferred(round-2) | C1 |
+| REQ-EVAL-252 | deferred(round-3) | C2 |
+| REQ-EVAL-253 | deferred(round-2) | C1 |
+| REQ-EVAL-300 | deferred(round-2) | C1 |
+| REQ-EVAL-301 | deferred(round-2) | C1 |
+| REQ-EVAL-302 | deferred(round-2) | C1 |
+| REQ-EVAL-303 | deferred(round-2) | C1 |
+| REQ-EVAL-304 | T91 | impl |
+| REQ-EVAL-305 | deferred(round-2) | C1 |
+| REQ-EVAL-306 | T91 | impl |
+| REQ-EVAL-307 | deferred(round-2) | C1 |
+| REQ-EVAL-308 | deferred(round-2) | C1 |
+| REQ-EVAL-309 | deferred(round-2) | C1 |
+| REQ-EVAL-310 | deferred(round-2) | C1 |
+| REQ-EVAL-311 | deferred(round-2) | C1 |
+| REQ-EVAL-312 | deferred(round-2) | C1 |
+| REQ-EVAL-313 | deferred(round-2) | C1 |
+| REQ-EVAL-314 | deferred(round-2) | C1 |
+| REQ-EVAL-315 | deferred(round-2) | C1 |
+| REQ-EVAL-316 | deferred(round-3) | C2 |
+| REQ-EVAL-317 | deferred(round-2) | C1 |
+| REQ-EVAL-318 | deferred(round-3) | C2 |
+| REQ-EVAL-319 | deferred(round-3) | C2 |
+| REQ-EVAL-320 | deferred(round-2) | C1 |
+| REQ-EVAL-321 | deferred(round-3) | C2 |
+| REQ-EVAL-322 | deferred(round-3) | C2 |
+| REQ-EVAL-323 | deferred(round-2) | C1 |
+| REQ-EVAL-324 | deferred(round-2) | C1 |
+| REQ-EVAL-325 | deferred(round-2) | C1 |
+| REQ-EVAL-400 | deferred(round-3) | C2 |
+| REQ-EVAL-401 | deferred(round-3) | C2 |
+| REQ-EVAL-402 | deferred(round-3) | C2 |
+| REQ-EVAL-403 | deferred(round-3) | C2 |
+| REQ-EVAL-404 | deferred(round-3) | C2 |
+| REQ-EVAL-405 | deferred(round-3) | C2 |
+| REQ-EVAL-406 | deferred(round-3) | C2 |
+| REQ-EVAL-407 | deferred(round-3) | C2 |
+| REQ-EVAL-408 | deferred(round-3) | C2 |
+| REQ-EVAL-409 | deferred(round-3) | C2 |
+| REQ-EVAL-410 | deferred(round-3) | C2 |
+| REQ-EVAL-411 | deferred(round-3) | C2 |
+| REQ-EVAL-412 | deferred(round-3) | C2 |
+| REQ-EVAL-413 | deferred(round-3) | C2 |
+| REQ-EVAL-414 | deferred(round-3) | C2 |
+| REQ-EVAL-415 | deferred(round-3) | C2 |
+| REQ-EVAL-416 | deferred(round-3) | C2 |
+| REQ-EVAL-417 | deferred(round-3) | C2 |
+| REQ-EVAL-418 | deferred(round-3) | C2 |
+| REQ-EVAL-419 | deferred(round-3) | C2 |
+| REQ-EVAL-420 | deferred(round-3) | C2 |
+| REQ-EVAL-421 | deferred(round-3) | C2 |
+| REQ-EVAL-422 | deferred(round-3) | C2 |
+| REQ-EVAL-423 | deferred(round-3) | C2 |
+| REQ-EVAL-424 | deferred(round-3) | C2 |
+| REQ-EVAL-425 | deferred(round-3) | C2 |
+| REQ-EVAL-426 | deferred(round-3) | C2 |
+| REQ-EVAL-427 | deferred(round-3) | C2 |
+| REQ-EVAL-428 | deferred(round-3) | C2 |
+| REQ-EVAL-429 | deferred(round-3) | C2 |
+| REQ-EVAL-430 | deferred(round-3) | C2 |
+| REQ-EVAL-500 | deferred(round-2) | C1 |
+| REQ-EVAL-501 | T92 | impl |
+| REQ-EVAL-502 | deferred(round-2) | C1 |
+| REQ-EVAL-503 | deferred(round-2) | C1 |
+| REQ-EVAL-504 | deferred(round-2) | C1 |
+| REQ-EVAL-505 | deferred(round-2) | C1 |
+| REQ-EVAL-506 | T92 | impl |
+| REQ-EVAL-507 | deferred(round-2) | C1 |
+| REQ-EVAL-508 | deferred(round-2) | C1 |
+| REQ-EVAL-509 | deferred(round-2) | C1 |
+| REQ-EVAL-510 | deferred(round-2) | C1 |
+| REQ-EVAL-511 | deferred(round-2) | C1 |
+| REQ-EVAL-512 | deferred(round-2) | C1 |
+| REQ-EVAL-513 | deferred(round-2) | C1 |
+| REQ-EVAL-514 | deferred(round-2) | C1 |
+| REQ-EVAL-515 | deferred(round-2) | C1 |
+| REQ-EVAL-516 | deferred(round-2) | C1 |
+| REQ-EVAL-517 | deferred(round-2) | C1 |
+| REQ-EVAL-518 | deferred(round-2) | C1 |
+| REQ-EVAL-519 | deferred(round-2) | C1 |
+| REQ-EVAL-520 | deferred(round-2) | C1 |
+| REQ-EVAL-521 | deferred(round-2) | C1 |
+| REQ-EVAL-522 | deferred(round-2) | C1 |
+| REQ-EVAL-523 | deferred(round-2) | C1 |
+| REQ-EVAL-524 | deferred(round-2) | C1 |
+| REQ-EVAL-525 | deferred(round-2) | C1 |
+| REQ-EVAL-526 | deferred(round-2) | C1 |
+| REQ-EVAL-527 | T91 | impl |
+| REQ-EVAL-528 | deferred(round-2) | C1 |
+| REQ-EVAL-529 | deferred(round-2) | C1 |
+| REQ-EVAL-530 | deferred(round-2) | C1 |
+| REQ-EVAL-531 | deferred(round-2) | C1 |
+| REQ-EVAL-532 | T91 | impl |
+| REQ-EVAL-533 | deferred(round-2) | C1 |
+| REQ-EVAL-534 | deferred(round-2) | C1 |
+| REQ-EVAL-535 | deferred(round-2) | C1 |
+| REQ-HST-100 | deferred(round-2) | C1 |
+| REQ-HST-101 | deferred(round-2) | C1 |
+| REQ-HST-102 | deferred(round-2) | C1 |
+| REQ-HST-103 | deferred(round-2) | C1 |
+| REQ-HST-104 | deferred(round-2) | C1 |
+| REQ-HST-105 | deferred(round-2) | C1 |
+| REQ-HST-106 | deferred(round-2) | C1 |
+| REQ-HST-110 | deferred(round-2) | C1 |
+| REQ-HST-111 | deferred(round-2) | C1 |
+| REQ-HST-112 | deferred(round-2) | C1 |
+| REQ-HST-113 | deferred(round-2) | C1 |
+| REQ-HST-114 | deferred(round-2) | C1 |
+| REQ-HST-115 | deferred(round-2) | C1 |
+| REQ-HST-120 | deferred(round-2) | C1 |
+| REQ-HST-121 | deferred(round-2) | C1 |
+| REQ-HST-122 | deferred(round-2) | C1 |
+| REQ-HST-123 | deferred(round-2) | C1 |
+| REQ-HST-124 | deferred(round-2) | C1 |
+| REQ-HST-125 | deferred(round-2) | C1 |
+| REQ-HST-130 | deferred(round-2) | C1 |
+| REQ-HST-131 | deferred(round-2) | C1 |
+| REQ-HST-132 | deferred(round-2) | C1 |
+| REQ-HST-133 | deferred(round-2) | C1 |
+| REQ-HST-134 | deferred(round-2) | C1 |
+| REQ-HST-135 | deferred(round-2) | C1 |
+| REQ-HST-136 | deferred(round-2) | C1 |
+| REQ-HST-137 | deferred(round-2) | C1 |
+| REQ-HST-138 | deferred(round-2) | C1 |
+| REQ-HST-140 | deferred(round-2) | C1 |
+| REQ-HST-141 | deferred(round-2) | C1 |
+| REQ-HST-142 | deferred(round-2) | C1 |
+| REQ-HST-150 | deferred(round-2) | C1 |
+| REQ-HST-151 | deferred(round-2) | C1 |
+| REQ-HST-152 | deferred(round-2) | C1 |
+| REQ-HST-160 | deferred(round-2) | C1 |
+| REQ-HST-161 | deferred(round-2) | C1 |
+| REQ-HST-162 | deferred(round-2) | C1 |
+| REQ-HST-163 | deferred(round-2) | C1 |
+| REQ-HST-164 | deferred(round-2) | C1 |
+| REQ-HST-165 | deferred(round-3) | C2 |
+| REQ-HST-166 | deferred(round-2) | C1 |
+| REQ-HST-167 | deferred(round-2) | C1 |
+| REQ-HST-170 | deferred(round-2) | C1 |
+| REQ-HST-171 | deferred(round-3) | C2 |
+| REQ-HST-172 | deferred(round-2) | C1 |
+| REQ-HST-180 | deferred(round-2) | C1 |
+| REQ-HST-181 | deferred(round-2) | C1 |
+| REQ-HST-182 | deferred(round-2) | C1 |
+| REQ-HST-200 | deferred(round-2) | C1 |
+| REQ-HST-201 | deferred(round-2) | C1 |
+| REQ-HST-202 | deferred(round-2) | C1 |
+| REQ-HST-203 | deferred(round-2) | C1 |
+| REQ-HST-204 | deferred(round-2) | C1 |
+| REQ-HST-205 | deferred(round-2) | C1 |
+| REQ-HST-206 | deferred(round-2) | C1 |
+| REQ-HST-207 | deferred(round-2) | C1 |
+| REQ-HST-208 | deferred(round-3) | C2 |
+| REQ-HST-209 | deferred(round-2) | C1 |
+| REQ-HST-210 | deferred(round-3) | C2 |
+| REQ-HST-211 | deferred(round-2) | C1 |
+| REQ-HST-212 | deferred(round-2) | C1 |
+| REQ-HST-213 | deferred(round-3) | C2 |
+| REQ-HST-214 | deferred(round-3) | C2 |
+| REQ-HST-215 | deferred(round-2) | C1 |
+| REQ-HST-216 | deferred(round-2) | C1 |
+| REQ-HST-217 | deferred(round-2) | C1 |
+| REQ-HST-218 | T57 | impl |
+| REQ-HST-219 | T58 | impl |
+| REQ-HST-220 | deferred(round-2) | C1 |
+| REQ-HST-221 | deferred(round-2) | C1 |
+| REQ-HST-222 | deferred(round-2) | C1 |
+| REQ-HST-223 | deferred(round-2) | C1 |
+| REQ-HST-224 | deferred(round-2) | C1 |
+| REQ-HST-225 | deferred(round-2) | C1 |
+| REQ-HST-226 | deferred(round-2) | C1 |
+| REQ-HST-227 | deferred(round-2) | C1 |
+| REQ-HST-228 | deferred(round-2) | C1 |
+| REQ-HST-229 | deferred(round-2) | C1 |
+| REQ-HST-230 | deferred(round-2) | C1 |
+| REQ-HST-231 | T31 | impl |
+| REQ-HST-232 | deferred(round-2) | C1 |
+| REQ-HST-233 | deferred(round-3) | C2 |
+| REQ-HST-234 | deferred(round-2) | C1 |
+| REQ-HST-235 | deferred(round-3) | C2 |
+| REQ-HST-236 | deferred(round-3) | C2 |
+| REQ-HST-237 | deferred(round-2) | C1 |
+| REQ-HST-238 | T70 | impl |
+| REQ-HST-239 | deferred(round-3) | C2 |
+| REQ-HST-240 | deferred(round-3) | C2 |
+| REQ-HST-241 | deferred(round-3) | C2 |
+| REQ-HST-242 | deferred(round-3) | C2 |
+| REQ-HST-243 | deferred(round-3) | C2 |
+| REQ-HST-244 | deferred(round-3) | C2 |
+| REQ-HST-245 | deferred(round-3) | C2 |
+| REQ-HST-246 | deferred(round-2) | C1 |
+| REQ-HST-247 | deferred(round-2) | C1 |
+| REQ-HST-248 | deferred(round-2) | C1 |
+| REQ-HST-249 | deferred(spec) | spec |
+| REQ-HST-300 | deferred(round-3) | C2 |
+| REQ-HST-301 | deferred(round-2) | C1 |
+| REQ-HST-302 | deferred(round-2) | C1 |
+| REQ-HST-303 | deferred(round-2) | C1 |
+| REQ-HST-304 | deferred(round-2) | C1 |
+| REQ-HST-305 | deferred(round-2) | C1 |
+| REQ-HST-306 | deferred(round-2) | C1 |
+| REQ-HST-307 | deferred(round-2) | C1 |
+| REQ-HST-308 | deferred(round-2) | C1 |
+| REQ-HST-309 | deferred(round-2) | C1 |
+| REQ-HST-310 | deferred(round-2) | C1 |
+| REQ-HST-311 | deferred(round-2) | C1 |
+| REQ-HST-312 | deferred(round-2) | C1 |
+| REQ-HST-313 | deferred(round-2) | C1 |
+| REQ-HST-314 | deferred(round-2) | C1 |
+| REQ-HST-315 | deferred(round-2) | C1 |
+| REQ-HST-316 | deferred(round-2) | C1 |
+| REQ-HST-317 | deferred(round-3) | C2 |
+| REQ-HST-318 | deferred(round-3) | C2 |
+| REQ-HST-319 | deferred(round-3) | C2 |
+| REQ-HST-320 | deferred(round-2) | C1 |
+| REQ-HST-321 | deferred(round-2) | C1 |
+| REQ-HST-322 | deferred(round-2) | C1 |
+| REQ-HST-323 | deferred(round-2) | C1 |
+| REQ-HST-324 | deferred(round-2) | C1 |
+| REQ-HST-325 | deferred(round-2) | C1 |
+| REQ-HST-326 | deferred(round-3) | C2 |
+| REQ-HST-327 | deferred(round-3) | C2 |
+| REQ-HST-328 | deferred(round-2) | C1 |
+| REQ-HST-329 | deferred(round-2) | C1 |
+| REQ-HST-330 | deferred(round-2) | C1 |
+| REQ-HST-331 | deferred(round-2) | C1 |
+| REQ-HST-332 | deferred(round-3) | C2 |
+| REQ-HST-333 | deferred(round-2) | C1 |
+| REQ-IMP-100 | deferred(round-3) | C2 |
+| REQ-IMP-101 | deferred(round-3) | C2 |
+| REQ-IMP-102 | deferred(round-3) | C2 |
+| REQ-IMP-103 | deferred(round-3) | C2 |
+| REQ-IMP-104 | deferred(round-3) | C2 |
+| REQ-IMP-105 | deferred(round-3) | C2 |
+| REQ-IMP-106 | deferred(round-3) | C2 |
+| REQ-IMP-107 | deferred(round-3) | C2 |
+| REQ-IMP-108 | deferred(round-3) | C2 |
+| REQ-IMP-109 | deferred(round-3) | C2 |
+| REQ-IMP-110 | deferred(round-3) | C2 |
+| REQ-IMP-111 | deferred(round-3) | C2 |
+| REQ-IMP-112 | deferred(round-3) | C2 |
+| REQ-IMP-113 | deferred(round-3) | C2 |
+| REQ-IMP-114 | deferred(round-3) | C2 |
+| REQ-IMP-115 | deferred(round-3) | C2 |
+| REQ-IMP-116 | deferred(round-3) | C2 |
+| REQ-IMP-117 | deferred(round-3) | C2 |
+| REQ-IMP-118 | deferred(round-3) | C2 |
+| REQ-IMP-119 | deferred(round-3) | C2 |
+| REQ-IMP-120 | deferred(round-3) | C2 |
+| REQ-IMP-121 | deferred(round-3) | C2 |
+| REQ-IMP-122 | deferred(round-3) | C2 |
+| REQ-IMP-123 | deferred(round-4) | C3 |
+| REQ-IMP-124 | deferred(round-3) | C2 |
+| REQ-IMP-125 | deferred(round-3) | C2 |
+| REQ-IMP-126 | deferred(round-3) | C2 |
+| REQ-IMP-127 | deferred(round-3) | C2 |
+| REQ-IMP-128 | deferred(round-3) | C2 |
+| REQ-IMP-129 | deferred(round-3) | C2 |
+| REQ-IMP-130 | deferred(round-3) | C2 |
+| REQ-IMP-131 | deferred(round-3) | C2 |
+| REQ-IMP-132 | deferred(round-3) | C2 |
+| REQ-IMP-133 | deferred(round-3) | C2 |
+| REQ-IMP-134 | deferred(round-3) | C2 |
+| REQ-IMP-135 | deferred(round-3) | C2 |
+| REQ-IMP-136 | deferred(round-3) | C2 |
+| REQ-IMP-137 | deferred(round-3) | C2 |
+| REQ-IMP-138 | deferred(round-3) | C2 |
+| REQ-IMP-139 | deferred(round-3) | C2 |
+| REQ-IMP-140 | deferred(round-3) | C2 |
+| REQ-IMP-141 | deferred(round-3) | C2 |
+| REQ-IMP-200 | deferred(round-4) | C3 |
+| REQ-IMP-201 | deferred(round-4) | C3 |
+| REQ-IMP-202 | deferred(round-4) | C3 |
+| REQ-IMP-203 | deferred(round-4) | C3 |
+| REQ-IMP-204 | deferred(round-4) | C3 |
+| REQ-IMP-205 | deferred(round-4) | C3 |
+| REQ-IMP-206 | deferred(round-4) | C3 |
+| REQ-IMP-207 | deferred(round-4) | C3 |
+| REQ-IMP-208 | deferred(round-4) | C3 |
+| REQ-IMP-209 | deferred(round-4) | C3 |
+| REQ-IMP-210 | deferred(round-4) | C3 |
+| REQ-IMP-211 | deferred(round-4) | C3 |
+| REQ-IMP-212 | deferred(round-4) | C3 |
+| REQ-IMP-213 | deferred(round-4) | C3 |
+| REQ-IMP-214 | deferred(round-4) | C3 |
+| REQ-IMP-215 | deferred(round-4) | C3 |
+| REQ-IMP-216 | deferred(round-4) | C3 |
+| REQ-IMP-217 | deferred(round-4) | C3 |
+| REQ-IMP-218 | deferred(round-4) | C3 |
+| REQ-IMP-219 | deferred(round-4) | C3 |
+| REQ-IMP-220 | deferred(round-4) | C3 |
+| REQ-IMP-221 | deferred(round-4) | C3 |
+| REQ-IMP-222 | deferred(round-4) | C3 |
+| REQ-IMP-223 | deferred(round-4) | C3 |
+| REQ-IMP-300 | deferred(round-2) | C1 |
+| REQ-IMP-301 | deferred(round-2) | C1 |
+| REQ-IMP-302 | deferred(round-2) | C1 |
+| REQ-IMP-303 | deferred(round-2) | C1 |
+| REQ-IMP-304 | deferred(round-2) | C1 |
+| REQ-IMP-305 | deferred(round-2) | C1 |
+| REQ-IMP-306 | deferred(round-2) | C1 |
+| REQ-IMP-307 | deferred(round-2) | C1 |
+| REQ-IMP-308 | deferred(round-3) | C2 |
+| REQ-IMP-309 | deferred(round-3) | C2 |
+| REQ-IMP-310 | deferred(round-3) | C2 |
+| REQ-IMP-311 | deferred(round-3) | C2 |
+| REQ-IMP-312 | deferred(round-3) | C2 |
+| REQ-IMP-313 | deferred(round-3) | C2 |
+| REQ-IMP-314 | deferred(round-2) | C1 |
+| REQ-IMP-315 | deferred(round-3) | C2 |
+| REQ-IMP-316 | deferred(round-2) | C1 |
+| REQ-IMP-317 | deferred(round-2) | C1 |
+| REQ-KRN-100 | T51 | impl |
+| REQ-KRN-101 | T51 | impl |
+| REQ-KRN-102 | T51 | property |
+| REQ-KRN-103 | T51 | impl |
+| REQ-KRN-104 | T51 | impl |
+| REQ-KRN-105 | T51 | impl |
+| REQ-KRN-106 | T88 | property |
+| REQ-KRN-107 | T88 | impl |
+| REQ-KRN-108 | T88 | impl |
+| REQ-KRN-109 | deferred(round-2) | C1 |
+| REQ-KRN-110 | T88 | impl |
+| REQ-KRN-111 | T64 | impl |
+| REQ-KRN-112 | T64 | impl |
+| REQ-KRN-113 | T64 | impl |
+| REQ-KRN-114 | T64 | impl |
+| REQ-KRN-115 | deferred(round-2) | C1 |
+| REQ-KRN-116 | T64 | impl |
+| REQ-KRN-117 | T65 | impl |
+| REQ-KRN-118 | T78 | impl |
+| REQ-KRN-119 | T65 | impl |
+| REQ-KRN-120 | T65 | impl |
+| REQ-KRN-121 | T65 | impl |
+| REQ-KRN-122 | T65 | impl |
+| REQ-KRN-123 | T51 | impl |
+| REQ-KRN-124 | T43 | impl |
+| REQ-KRN-125 | deferred(round-2) | C1 |
+| REQ-KRN-126 | T64 | impl |
+| REQ-KRN-127 | deferred(round-2) | C1 |
+| REQ-KRN-128 | deferred(round-2) | C1 |
+| REQ-KRN-129 | T90 | impl |
+| REQ-KRN-130 | T51 | impl |
+| REQ-KRN-131 | T78 | impl |
+| REQ-KRN-132 | T87 | impl |
+| REQ-KRN-133 | T51 | impl |
+| REQ-KRN-200 | T18 | impl |
+| REQ-KRN-201 | T19 | impl |
+| REQ-KRN-202 | T22 | impl |
+| REQ-KRN-203 | T22 | impl |
+| REQ-KRN-204 | T12 | impl |
+| REQ-KRN-205 | T22 | impl |
+| REQ-KRN-206 | T22 | impl |
+| REQ-KRN-207 | T26 | impl |
+| REQ-KRN-208 | deferred(round-2) | C1 |
+| REQ-KRN-209 | T27 | property |
+| REQ-KRN-210 | deferred(round-2) | C1 |
+| REQ-KRN-211 | T27 | impl |
+| REQ-KRN-212 | deferred(round-2) | C1 |
+| REQ-KRN-213 | T27 | impl |
+| REQ-KRN-214 | deferred(round-2) | C1 |
+| REQ-KRN-215 | T27 | impl |
+| REQ-KRN-216 | T22 | impl |
+| REQ-KRN-217 | T22 | later-slice |
+| REQ-KRN-218 | T26 | impl |
+| REQ-KRN-219 | T26 | impl |
+| REQ-KRN-220 | T22 | impl |
+| REQ-KRN-221 | T19 | impl |
+| REQ-KRN-222 | T19 | impl |
+| REQ-KRN-223 | T98 | impl |
+| REQ-KRN-224 | T26 | impl |
+| REQ-KRN-225 | T19 | review |
+| REQ-KRN-226 | T19 | impl |
+| REQ-KRN-227 | T19 | impl |
+| REQ-KRN-228 | T22 | impl |
+| REQ-KRN-229 | deferred(round-2) | C1 |
+| REQ-KRN-230 | deferred(round-2) | C1 |
+| REQ-KRN-231 | T94 | impl |
+| REQ-KRN-232 | T26 | impl |
+| REQ-KRN-233 | deferred(round-2) | C1 |
+| REQ-KRN-300 | T44 | impl |
+| REQ-KRN-301 | T35 | impl |
+| REQ-KRN-302 | T35 | impl |
+| REQ-KRN-303 | T45 | impl |
+| REQ-KRN-304 | T35 | impl |
+| REQ-KRN-305 | T35 | impl |
+| REQ-KRN-306 | T35 | impl |
+| REQ-KRN-307 | T35 | impl |
+| REQ-KRN-308 | T35 | impl |
+| REQ-KRN-309 | T44 | impl |
+| REQ-KRN-310 | T44 | later-slice |
+| REQ-KRN-311 | T44 | impl |
+| REQ-KRN-312 | T44 | impl |
+| REQ-KRN-313 | T45 | impl |
+| REQ-KRN-314 | T44 | impl |
+| REQ-KRN-315 | T45 | impl |
+| REQ-KRN-316 | T44 | impl |
+| REQ-KRN-317 | T35 | impl |
+| REQ-KRN-318 | T45 | impl |
+| REQ-KRN-319 | T35 | impl |
+| REQ-KRN-320 | T35 | impl |
+| REQ-KRN-321 | deferred(round-2) | C1 |
+| REQ-KRN-322 | deferred(round-2) | C1 |
+| REQ-KRN-323 | deferred(round-2) | C1 |
+| REQ-KRN-324 | deferred(round-2) | C1 |
+| REQ-KRN-325 | deferred(round-2) | C1 |
+| REQ-KRN-326 | deferred(round-2) | C1 |
+| REQ-KRN-327 | deferred(round-2) | C1 |
+| REQ-KRN-328 | T35 | impl |
+| REQ-KRN-329 | T45 | impl |
+| REQ-KRN-330 | deferred(round-2) | C1 |
+| REQ-KRN-331 | T35 | impl |
+| REQ-KRN-332 | T35 | impl |
+| REQ-KRN-333 | T45 | impl |
+| REQ-KRN-400 | T54 | impl |
+| REQ-KRN-401 | T54 | impl |
+| REQ-KRN-402 | T54 | impl |
+| REQ-KRN-403 | T54 | impl |
+| REQ-KRN-404 | T68 | impl |
+| REQ-KRN-405 | T82 | impl |
+| REQ-KRN-406 | T54 | impl |
+| REQ-KRN-407 | deferred(round-2) | C1 |
+| REQ-KRN-408 | T54 | impl |
+| REQ-KRN-409 | T54 | impl |
+| REQ-KRN-410 | T68 | impl |
+| REQ-KRN-411 | T68 | impl |
+| REQ-KRN-412 | T68 | impl |
+| REQ-KRN-413 | T68 | impl |
+| REQ-KRN-414 | T68 | impl |
+| REQ-KRN-415 | T68 | impl |
+| REQ-KRN-416 | T68 | impl |
+| REQ-KRN-417 | T54 | impl |
+| REQ-KRN-418 | T68 | impl |
+| REQ-KRN-419 | T69 | impl |
+| REQ-KRN-420 | T69 | impl |
+| REQ-KRN-421 | T69 | impl |
+| REQ-KRN-422 | T69 | impl |
+| REQ-KRN-423 | T54 | impl |
+| REQ-KRN-424 | deferred(round-2) | C1 |
+| REQ-KRN-425 | deferred(round-2) | C1 |
+| REQ-KRN-426 | deferred(round-2) | C1 |
+| REQ-KRN-427 | T69 | impl |
+| REQ-KRN-428 | T69 | impl |
+| REQ-KRN-429 | deferred(round-2) | C1 |
+| REQ-KRN-430 | T69 | impl |
+| REQ-KRN-431 | deferred(round-2) | C1 |
+| REQ-KRN-432 | deferred(round-2) | C1 |
+| REQ-KRN-433 | T82 | impl |
+| REQ-KRN-434 | T82 | impl |
+| REQ-KRN-435 | T82 | impl |
+| REQ-KRN-436 | T82 | impl |
+| REQ-KRN-437 | T82 | impl |
+| REQ-KRN-438 | deferred(round-2) | C1 |
+| REQ-KRN-439 | deferred(round-2) | C1 |
+| REQ-KRN-440 | T82 | impl |
+| REQ-KRN-441 | T82 | impl |
+| REQ-KRN-442 | deferred(round-2) | C1 |
+| REQ-KRN-443 | deferred(round-2) | C1 |
+| REQ-KRN-444 | deferred(round-2) | C1 |
+| REQ-KRN-445 | deferred(round-2) | C1 |
+| REQ-KRN-446 | T90 | impl |
+| REQ-KRN-500 | T66 | impl |
+| REQ-KRN-501 | T66 | impl |
+| REQ-KRN-502 | T66 | impl |
+| REQ-KRN-503 | T66 | impl |
+| REQ-KRN-504 | T66 | impl |
+| REQ-KRN-505 | T66 | impl |
+| REQ-KRN-506 | T66 | impl |
+| REQ-KRN-507 | T66 | impl |
+| REQ-KRN-508 | T67 | impl |
+| REQ-KRN-509 | T67 | impl |
+| REQ-KRN-510 | T67 | impl |
+| REQ-KRN-511 | T67 | impl |
+| REQ-KRN-512 | deferred(round-2) | C1 |
+| REQ-KRN-513 | T52 | impl |
+| REQ-KRN-514 | T52 | impl |
+| REQ-KRN-515 | T75 | impl |
+| REQ-KRN-516 | T75 | impl |
+| REQ-KRN-517 | T75 | impl |
+| REQ-KRN-518 | T75 | impl |
+| REQ-KRN-519 | T75 | impl |
+| REQ-KRN-520 | T75 | impl |
+| REQ-KRN-521 | T75 | impl |
+| REQ-KRN-522 | T75 | impl |
+| REQ-KRN-523 | T76 | impl |
+| REQ-KRN-524 | T76 | impl |
+| REQ-KRN-525 | deferred(round-2) | C1 |
+| REQ-KRN-526 | deferred(round-2) | C1 |
+| REQ-KRN-527 | deferred(round-2) | C1 |
+| REQ-KRN-528 | deferred(round-2) | C1 |
+| REQ-KRN-529 | T76 | impl |
+| REQ-KRN-530 | T75 | impl |
+| REQ-KRN-531 | deferred(round-2) | C1 |
+| REQ-KRN-532 | T75 | impl |
+| REQ-KRN-533 | T66 | impl |
+| REQ-KRN-534 | deferred(round-2) | C1 |
+| REQ-KRN-535 | T76 | impl |
+| REQ-KRN-536 | T76 | impl |
+| REQ-KRN-537 | T76 | impl |
+| REQ-KRN-538 | T76 | impl |
+| REQ-KRN-539 | T76 | impl |
+| REQ-KRN-540 | deferred(round-2) | C1 |
+| REQ-KRN-541 | deferred(round-2) | C1 |
+| REQ-KRN-542 | deferred(round-2) | C1 |
+| REQ-KRN-543 | deferred(round-2) | C1 |
+| REQ-KRN-544 | deferred(round-2) | C1 |
+| REQ-KRN-545 | T52 | impl |
+| REQ-KRN-546 | T52 | impl |
+| REQ-KRN-547 | T52 | impl |
+| REQ-KRN-548 | T52 | impl |
+| REQ-KRN-549 | T76 | impl |
+| REQ-KRN-550 | T52 | impl |
+| REQ-KRN-551 | deferred(round-2) | C1 |
+| REQ-KRN-552 | deferred(round-2) | C1 |
+| REQ-KRN-553 | T52 | impl |
+| REQ-KRN-554 | T52 | impl |
+| REQ-KRN-555 | deferred(round-2) | C1 |
+| REQ-KRN-556 | T52 | impl |
+| REQ-KRN-557 | T76 | impl |
+| REQ-KRN-558 | T75 | impl |
+| REQ-KRN-600 | T87 | impl |
+| REQ-KRN-601 | deferred(round-2) | C1 |
+| REQ-KRN-602 | deferred(round-2) | C1 |
+| REQ-KRN-603 | deferred(round-2) | C1 |
+| REQ-KRN-604 | deferred(round-2) | C1 |
+| REQ-KRN-605 | deferred(round-2) | C1 |
+| REQ-KRN-606 | deferred(round-2) | C1 |
+| REQ-KRN-607 | deferred(round-2) | C1 |
+| REQ-KRN-608 | T87 | impl |
+| REQ-KRN-609 | T87 | impl |
+| REQ-KRN-610 | T87 | impl |
+| REQ-KRN-611 | deferred(round-2) | C1 |
+| REQ-KRN-612 | T87 | impl |
+| REQ-KRN-613 | T87 | impl |
+| REQ-KRN-614 | deferred(round-2) | C1 |
+| REQ-KRN-615 | deferred(round-2) | C1 |
+| REQ-KRN-616 | T89 | impl |
+| REQ-KRN-617 | T87 | impl |
+| REQ-KRN-618 | T87 | impl |
+| REQ-KRN-619 | T89 | impl |
+| REQ-KRN-620 | deferred(round-2) | C1 |
+| REQ-KRN-621 | T87 | impl |
+| REQ-KRN-622 | deferred(round-2) | C1 |
+| REQ-KRN-623 | deferred(round-2) | C1 |
+| REQ-KRN-624 | deferred(round-2) | C1 |
+| REQ-KRN-625 | deferred(round-2) | C1 |
+| REQ-KRN-626 | deferred(round-2) | C1 |
+| REQ-KRN-627 | deferred(round-2) | C1 |
+| REQ-KRN-628 | T89 | impl |
+| REQ-KRN-629 | T89 | impl |
+| REQ-KRN-630 | T89 | impl |
+| REQ-KRN-631 | deferred(round-2) | C1 |
+| REQ-KRN-632 | T89 | impl |
+| REQ-KRN-700 | T81 | impl |
+| REQ-KRN-701 | T53 | impl |
+| REQ-KRN-702 | T53 | impl |
+| REQ-KRN-703 | T53 | impl |
+| REQ-KRN-704 | T53 | impl |
+| REQ-KRN-705 | T53 | impl |
+| REQ-KRN-706 | T81 | impl |
+| REQ-KRN-707 | T81 | impl |
+| REQ-KRN-708 | T81 | impl |
+| REQ-KRN-709 | T81 | impl |
+| REQ-KRN-710 | T81 | impl |
+| REQ-KRN-711 | T81 | impl |
+| REQ-KRN-712 | T81 | impl |
+| REQ-KRN-713 | T53 | impl |
+| REQ-KRN-714 | deferred(round-2) | C1 |
+| REQ-KRN-715 | deferred(round-2) | C1 |
+| REQ-KRN-716 | deferred(round-2) | C1 |
+| REQ-KRN-717 | deferred(round-2) | C1 |
+| REQ-KRN-718 | deferred(round-2) | C1 |
+| REQ-KRN-719 | T53 | impl |
+| REQ-KRN-720 | deferred(round-2) | C1 |
+| REQ-KRN-721 | deferred(round-2) | C1 |
+| REQ-KRN-722 | deferred(round-2) | C1 |
+| REQ-KRN-723 | deferred(round-2) | C1 |
+| REQ-KRN-724 | deferred(round-2) | C1 |
+| REQ-KRN-725 | deferred(round-3) | C2 |
+| REQ-KRN-726 | deferred(round-3) | C2 |
+| REQ-KRN-727 | deferred(round-2) | C1 |
+| REQ-KRN-728 | deferred(round-2) | C1 |
+| REQ-KRN-729 | deferred(round-2) | C1 |
+| REQ-KRN-730 | deferred(round-2) | C1 |
+| REQ-KRN-731 | deferred(round-2) | C1 |
+| REQ-KRN-732 | deferred(round-2) | C1 |
+| REQ-KRN-733 | T53 | impl |
+| REQ-KRN-734 | T53 | impl |
+| REQ-KRN-735 | T81 | impl |
+| REQ-KRN-736 | T81 | impl |
+| REQ-OBS-100 | deferred(round-2) | C1 |
+| REQ-OBS-101 | deferred(round-2) | C1 |
+| REQ-OBS-102 | deferred(round-2) | C1 |
+| REQ-OBS-103 | deferred(round-2) | C1 |
+| REQ-OBS-104 | deferred(round-2) | C1 |
+| REQ-OBS-105 | deferred(round-2) | C1 |
+| REQ-OBS-106 | deferred(round-2) | C1 |
+| REQ-OBS-107 | deferred(round-2) | C1 |
+| REQ-OBS-108 | deferred(round-2) | C1 |
+| REQ-OBS-109 | deferred(round-2) | C1 |
+| REQ-OBS-110 | deferred(round-2) | C1 |
+| REQ-OBS-111 | deferred(round-2) | C1 |
+| REQ-OBS-112 | deferred(round-2) | C1 |
+| REQ-OBS-113 | deferred(round-2) | C1 |
+| REQ-OBS-114 | deferred(round-2) | C1 |
+| REQ-OBS-115 | deferred(round-2) | C1 |
+| REQ-OBS-116 | deferred(round-2) | C1 |
+| REQ-OBS-117 | deferred(round-2) | C1 |
+| REQ-OBS-118 | T21 | impl |
+| REQ-OBS-120 | deferred(round-2) | C1 |
+| REQ-OBS-121 | deferred(round-2) | C1 |
+| REQ-OBS-122 | deferred(round-2) | C1 |
+| REQ-OBS-123 | deferred(round-2) | C1 |
+| REQ-OBS-124 | deferred(round-2) | C1 |
+| REQ-OBS-125 | deferred(round-2) | C1 |
+| REQ-OBS-126 | deferred(round-2) | C1 |
+| REQ-OBS-127 | deferred(round-2) | C1 |
+| REQ-OBS-128 | deferred(round-2) | C1 |
+| REQ-OBS-129 | deferred(round-2) | C1 |
+| REQ-OBS-130 | deferred(round-2) | C1 |
+| REQ-OBS-131 | deferred(round-2) | C1 |
+| REQ-OBS-132 | deferred(round-2) | C1 |
+| REQ-OBS-133 | deferred(round-2) | C1 |
+| REQ-OBS-140 | deferred(round-2) | C1 |
+| REQ-OBS-141 | deferred(round-2) | C1 |
+| REQ-OBS-145 | deferred(round-2) | C1 |
+| REQ-OBS-146 | deferred(round-2) | C1 |
+| REQ-OBS-150 | deferred(round-2) | C1 |
+| REQ-OBS-151 | deferred(round-2) | C1 |
+| REQ-OBS-152 | deferred(round-2) | C1 |
+| REQ-OBS-200 | deferred(round-2) | C1 |
+| REQ-OBS-201 | deferred(round-2) | C1 |
+| REQ-OBS-202 | deferred(round-2) | C1 |
+| REQ-OBS-203 | deferred(round-2) | C1 |
+| REQ-OBS-204 | deferred(round-2) | C1 |
+| REQ-OBS-205 | deferred(round-2) | C1 |
+| REQ-OBS-206 | deferred(round-2) | C1 |
+| REQ-OBS-207 | deferred(round-2) | C1 |
+| REQ-OBS-208 | deferred(round-2) | C1 |
+| REQ-OBS-209 | deferred(round-2) | C1 |
+| REQ-OBS-210 | deferred(round-2) | C1 |
+| REQ-OBS-211 | deferred(round-2) | C1 |
+| REQ-OBS-212 | deferred(round-2) | C1 |
+| REQ-OBS-213 | deferred(round-2) | C1 |
+| REQ-OBS-214 | deferred(round-2) | C1 |
+| REQ-OBS-215 | deferred(round-2) | C1 |
+| REQ-OBS-216 | deferred(round-2) | C1 |
+| REQ-OBS-217 | deferred(round-2) | C1 |
+| REQ-OBS-218 | deferred(round-2) | C1 |
+| REQ-OBS-219 | deferred(round-2) | C1 |
+| REQ-OBS-220 | deferred(round-2) | C1 |
+| REQ-OBS-221 | deferred(round-2) | C1 |
+| REQ-OBS-222 | deferred(round-2) | C1 |
+| REQ-OBS-223 | deferred(round-2) | C1 |
+| REQ-OBS-224 | deferred(round-2) | C1 |
+| REQ-OBS-225 | deferred(round-2) | C1 |
+| REQ-OBS-226 | deferred(round-2) | C1 |
+| REQ-OBS-300 | T34 | impl |
+| REQ-OBS-301 | T34 | impl |
+| REQ-OBS-302 | T34 | impl |
+| REQ-OBS-303 | T34 | impl |
+| REQ-OBS-304 | T34 | impl |
+| REQ-OBS-305 | T34 | impl |
+| REQ-OBS-306 | T36 | impl |
+| REQ-OBS-307 | deferred(round-2) | C1 |
+| REQ-OBS-308 | T36 | impl |
+| REQ-OBS-309 | deferred(round-2) | C1 |
+| REQ-OBS-310 | T36 | later-slice |
+| REQ-OBS-311 | T36 | later-slice |
+| REQ-OBS-312 | deferred(round-2) | C1 |
+| REQ-OBS-313 | T43 | impl |
+| REQ-OBS-314 | T43 | impl |
+| REQ-OBS-315 | T43 | impl |
+| REQ-OBS-316 | T36 | impl |
+| REQ-OBS-317 | T43 | impl |
+| REQ-OBS-318 | deferred(round-2) | C1 |
+| REQ-OBS-319 | T43 | impl |
+| REQ-OBS-320 | deferred(round-2) | C1 |
+| REQ-OBS-321 | deferred(round-2) | C1 |
+| REQ-OBS-322 | T36 | impl |
+| REQ-OBS-323 | T36 | later-slice |
+| REQ-OBS-324 | T36 | impl |
+| REQ-OBS-325 | T36 | impl |
+| REQ-OBS-326 | deferred(round-2) | C1 |
+| REQ-OBS-327 | T36 | impl |
+| REQ-OBS-328 | T34 | impl |
+| REQ-OBS-329 | T34 | impl |
+| REQ-OBS-330 | T43 | impl |
+| REQ-OBS-331 | deferred(round-2) | C1 |
+| REQ-OBS-332 | deferred(round-2) | C1 |
+| REQ-ORC-100 | deferred(round-2) | C1 |
+| REQ-ORC-101 | deferred(round-2) | C1 |
+| REQ-ORC-102 | deferred(round-2) | C1 |
+| REQ-ORC-103 | deferred(round-2) | C1 |
+| REQ-ORC-104 | deferred(round-2) | C1 |
+| REQ-ORC-105 | deferred(round-2) | C1 |
+| REQ-ORC-106 | deferred(round-2) | C1 |
+| REQ-ORC-107 | deferred(round-2) | C1 |
+| REQ-ORC-108 | deferred(round-2) | C1 |
+| REQ-ORC-109 | deferred(round-2) | C1 |
+| REQ-ORC-110 | deferred(round-2) | C1 |
+| REQ-ORC-111 | deferred(round-2) | C1 |
+| REQ-ORC-112 | deferred(round-2) | C1 |
+| REQ-ORC-113 | deferred(round-2) | C1 |
+| REQ-ORC-114 | deferred(round-2) | C1 |
+| REQ-ORC-115 | deferred(round-2) | C1 |
+| REQ-ORC-116 | deferred(round-2) | C1 |
+| REQ-ORC-117 | deferred(round-2) | C1 |
+| REQ-ORC-118 | deferred(round-2) | C1 |
+| REQ-ORC-119 | deferred(round-2) | C1 |
+| REQ-ORC-120 | deferred(round-2) | C1 |
+| REQ-ORC-121 | deferred(round-2) | C1 |
+| REQ-ORC-122 | deferred(round-2) | C1 |
+| REQ-ORC-123 | deferred(round-2) | C1 |
+| REQ-ORC-124 | deferred(round-2) | C1 |
+| REQ-ORC-125 | deferred(round-2) | C1 |
+| REQ-ORC-126 | deferred(round-2) | C1 |
+| REQ-ORC-127 | deferred(round-2) | C1 |
+| REQ-ORC-128 | deferred(round-2) | C1 |
+| REQ-ORC-129 | deferred(round-2) | C1 |
+| REQ-ORC-130 | deferred(round-2) | C1 |
+| REQ-ORC-131 | deferred(round-2) | C1 |
+| REQ-ORC-132 | deferred(round-2) | C1 |
+| REQ-ORC-133 | deferred(round-2) | C1 |
+| REQ-ORC-134 | deferred(round-2) | C1 |
+| REQ-ORC-135 | deferred(round-2) | C1 |
+| REQ-ORC-136 | deferred(round-2) | C1 |
+| REQ-ORC-137 | deferred(round-2) | C1 |
+| REQ-ORC-138 | deferred(round-2) | C1 |
+| REQ-ORC-139 | deferred(round-2) | C1 |
+| REQ-ORC-140 | deferred(round-2) | C1 |
+| REQ-ORC-200 | deferred(round-2) | C1 |
+| REQ-ORC-201 | deferred(round-2) | C1 |
+| REQ-ORC-202 | deferred(round-2) | C1 |
+| REQ-ORC-203 | deferred(round-2) | C1 |
+| REQ-ORC-204 | deferred(round-2) | C1 |
+| REQ-ORC-205 | deferred(round-2) | C1 |
+| REQ-ORC-206 | deferred(round-2) | C1 |
+| REQ-ORC-207 | deferred(round-2) | C1 |
+| REQ-ORC-208 | deferred(round-2) | C1 |
+| REQ-ORC-209 | deferred(round-2) | C1 |
+| REQ-ORC-210 | deferred(round-2) | C1 |
+| REQ-ORC-211 | deferred(round-2) | C1 |
+| REQ-ORC-212 | deferred(round-2) | C1 |
+| REQ-ORC-213 | deferred(round-2) | C1 |
+| REQ-ORC-214 | deferred(round-2) | C1 |
+| REQ-ORC-215 | deferred(round-2) | C1 |
+| REQ-ORC-216 | deferred(round-2) | C1 |
+| REQ-ORC-217 | deferred(round-2) | C1 |
+| REQ-ORC-218 | deferred(round-2) | C1 |
+| REQ-ORC-219 | deferred(round-2) | C1 |
+| REQ-ORC-220 | deferred(round-3) | C2 |
+| REQ-ORC-221 | deferred(round-2) | C1 |
+| REQ-ORC-222 | deferred(round-2) | C1 |
+| REQ-ORC-223 | deferred(round-2) | C1 |
+| REQ-ORC-224 | deferred(round-2) | C1 |
+| REQ-ORC-225 | deferred(round-2) | C1 |
+| REQ-ORC-226 | deferred(round-2) | C1 |
+| REQ-ORC-227 | deferred(round-2) | C1 |
+| REQ-ORC-228 | deferred(round-2) | C1 |
+| REQ-ORC-229 | deferred(round-2) | C1 |
+| REQ-ORC-230 | deferred(round-2) | C1 |
+| REQ-ORC-231 | deferred(round-2) | C1 |
+| REQ-ORC-232 | deferred(round-2) | C1 |
+| REQ-ORC-233 | deferred(round-2) | C1 |
+| REQ-ORC-234 | deferred(round-2) | C1 |
+| REQ-ORC-235 | deferred(round-2) | C1 |
+| REQ-ORC-236 | deferred(round-2) | C1 |
+| REQ-ORC-237 | deferred(round-2) | C1 |
+| REQ-ORC-300 | deferred(round-2) | C1 |
+| REQ-ORC-301 | deferred(round-2) | C1 |
+| REQ-ORC-302 | deferred(round-2) | C1 |
+| REQ-ORC-303 | deferred(round-2) | C1 |
+| REQ-ORC-304 | deferred(round-2) | C1 |
+| REQ-ORC-305 | deferred(round-2) | C1 |
+| REQ-ORC-306 | deferred(round-2) | C1 |
+| REQ-ORC-307 | deferred(round-2) | C1 |
+| REQ-ORC-308 | deferred(round-2) | C1 |
+| REQ-ORC-309 | deferred(round-3) | C2 |
+| REQ-ORC-310 | deferred(round-2) | C1 |
+| REQ-ORC-311 | deferred(round-2) | C1 |
+| REQ-ORC-312 | deferred(round-2) | C1 |
+| REQ-ORC-313 | deferred(round-2) | C1 |
+| REQ-ORC-314 | deferred(round-2) | C1 |
+| REQ-ORC-315 | deferred(round-2) | C1 |
+| REQ-ORC-316 | deferred(round-2) | C1 |
+| REQ-ORC-317 | deferred(round-2) | C1 |
+| REQ-ORC-318 | deferred(round-2) | C1 |
+| REQ-ORC-319 | deferred(round-2) | C1 |
+| REQ-ORC-320 | deferred(round-2) | C1 |
+| REQ-ORC-321 | deferred(round-2) | C1 |
+| REQ-ORC-322 | deferred(round-2) | C1 |
+| REQ-ORC-323 | deferred(round-2) | C1 |
+| REQ-ORC-324 | deferred(round-2) | C1 |
+| REQ-ORC-325 | deferred(round-2) | C1 |
+| REQ-ORC-326 | deferred(round-2) | C1 |
+| REQ-ORC-327 | deferred(round-2) | C1 |
+| REQ-ORC-328 | deferred(round-2) | C1 |
+| REQ-ORC-329 | deferred(round-2) | C1 |
+| REQ-ORC-330 | deferred(round-2) | C1 |
+| REQ-ORC-331 | deferred(round-2) | C1 |
+| REQ-ORC-332 | deferred(round-2) | C1 |
+| REQ-ORC-333 | deferred(round-2) | C1 |
+| REQ-ORC-334 | deferred(round-2) | C1 |
+| REQ-ORC-335 | deferred(round-2) | C1 |
+| REQ-ORC-336 | deferred(round-2) | C1 |
+| REQ-ORC-337 | deferred(round-2) | C1 |
+| REQ-ORC-338 | deferred(round-2) | C1 |
+| REQ-ORC-400 | deferred(round-2) | C1 |
+| REQ-ORC-401 | deferred(round-2) | C1 |
+| REQ-ORC-402 | deferred(round-2) | C1 |
+| REQ-ORC-403 | deferred(round-2) | C1 |
+| REQ-ORC-404 | deferred(round-2) | C1 |
+| REQ-ORC-405 | deferred(round-2) | C1 |
+| REQ-ORC-406 | deferred(round-2) | C1 |
+| REQ-ORC-407 | deferred(round-2) | C1 |
+| REQ-ORC-408 | deferred(round-2) | C1 |
+| REQ-ORC-409 | deferred(round-2) | C1 |
+| REQ-ORC-410 | deferred(round-2) | C1 |
+| REQ-ORC-411 | deferred(round-2) | C1 |
+| REQ-ORC-412 | deferred(round-2) | C1 |
+| REQ-ORC-413 | deferred(round-2) | C1 |
+| REQ-ORC-414 | deferred(round-2) | C1 |
+| REQ-ORC-415 | deferred(round-2) | C1 |
+| REQ-ORC-416 | deferred(round-2) | C1 |
+| REQ-ORC-417 | deferred(round-2) | C1 |
+| REQ-ORC-418 | deferred(round-2) | C1 |
+| REQ-ORC-419 | deferred(round-3) | C2 |
+| REQ-ORC-420 | deferred(round-3) | C2 |
+| REQ-ORC-421 | deferred(round-3) | C2 |
+| REQ-ORC-422 | deferred(round-3) | C2 |
+| REQ-ORC-423 | deferred(round-3) | C2 |
+| REQ-ORC-424 | deferred(round-2) | C1 |
+| REQ-ORC-425 | deferred(round-2) | C1 |
+| REQ-ORC-426 | deferred(round-2) | C1 |
+| REQ-ORC-427 | deferred(round-2) | C1 |
+| REQ-ORC-428 | deferred(round-2) | C1 |
+| REQ-ORC-429 | deferred(round-2) | C1 |
+| REQ-ORC-430 | deferred(round-2) | C1 |
+| REQ-ORC-431 | deferred(round-2) | C1 |
+| REQ-ORC-432 | deferred(round-2) | C1 |
+| REQ-ORC-433 | deferred(round-2) | C1 |
+| REQ-ORC-434 | deferred(round-3) | C2 |
+| REQ-ORC-435 | deferred(round-2) | C1 |
+| REQ-PLAT-100 | T1 | impl |
+| REQ-PLAT-101 | T1 | impl |
+| REQ-PLAT-102 | T24 | impl |
+| REQ-PLAT-103 | T1 | impl |
+| REQ-PLAT-104 | deferred(round-2) | C1 |
+| REQ-PLAT-105 | T1 | impl |
+| REQ-PLAT-106 | T1 | release |
+| REQ-PLAT-107 | T108 | impl |
+| REQ-PLAT-108 | T108 | impl |
+| REQ-PLAT-109 | T108 | impl |
+| REQ-PLAT-110 | deferred(round-2) | C1 |
+| REQ-PLAT-111 | deferred(round-2) | C1 |
+| REQ-PLAT-112 | T1 | impl |
+| REQ-PLAT-200 | T16 | impl |
+| REQ-PLAT-201 | T16 | impl |
+| REQ-PLAT-202 | T16 | impl |
+| REQ-PLAT-203 | T16 | impl |
+| REQ-PLAT-204 | T16 | impl |
+| REQ-PLAT-205 | deferred(round-2) | C1 |
+| REQ-PLAT-206 | T14 | impl |
+| REQ-PLAT-207 | T14 | impl |
+| REQ-PLAT-208 | T14 | impl |
+| REQ-PLAT-209 | T15 | release |
+| REQ-PLAT-210 | T14 | impl |
+| REQ-PLAT-211 | T15 | impl |
+| REQ-PLAT-212 | T15 | impl |
+| REQ-PLAT-213 | T15 | impl |
+| REQ-PLAT-214 | T15 | impl |
+| REQ-PLAT-215 | T15 | release |
+| REQ-PLAT-216 | T15 | release |
+| REQ-PLAT-217 | deferred(round-2) | C1 |
+| REQ-PLAT-218 | T14 | impl |
+| REQ-PLAT-219 | T14 | impl |
+| REQ-PLAT-220 | T15 | impl |
+| REQ-PLAT-221 | deferred(round-2) | C1 |
+| REQ-PLAT-222 | deferred(round-2) | C1 |
+| REQ-PLAT-223 | deferred(round-2) | C1 |
+| REQ-PLAT-224 | T109 | impl |
+| REQ-PLAT-225 | deferred(round-2) | C1 |
+| REQ-PLAT-226 | T3 | impl |
+| REQ-PLAT-227 | T27 | impl |
+| REQ-PLAT-228 | T29 | impl |
+| REQ-PLAT-229 | T29 | impl |
+| REQ-PLAT-230 | deferred(round-2) | C1 |
+| REQ-PLAT-231 | deferred(round-2) | C1 |
+| REQ-PLAT-232 | T1 | impl |
+| REQ-PLAT-233 | T14 | impl |
+| REQ-PLAT-234 | deferred(round-2) | C1 |
+| REQ-PLAT-300 | T85 | impl |
+| REQ-PLAT-301 | deferred(round-2) | C1 |
+| REQ-PLAT-302 | T24 | impl |
+| REQ-PLAT-303 | T24 | impl |
+| REQ-PLAT-304 | deferred(round-2) | C1 |
+| REQ-PLAT-305 | deferred(round-2) | C1 |
+| REQ-PLAT-306 | T71 | impl |
+| REQ-PLAT-307 | deferred(round-2) | C1 |
+| REQ-PLAT-308 | deferred(round-2) | C1 |
+| REQ-PLAT-309 | deferred(round-2) | C1 |
+| REQ-PLAT-310 | T85 | impl |
+| REQ-PLAT-311 | T32 | impl |
+| REQ-PLAT-312 | T50 | impl |
+| REQ-PLAT-313 | deferred(round-2) | C1 |
+| REQ-PLAT-314 | T61 | impl |
+| REQ-PLAT-315 | T42 | impl |
+| REQ-PLAT-316 | T42 | impl |
+| REQ-PLAT-317 | T45 | later-slice |
+| REQ-PLAT-318 | T45 | later-slice |
+| REQ-PLAT-319 | deferred(round-2) | C1 |
+| REQ-PLAT-320 | deferred(round-2) | C1 |
+| REQ-PLAT-321 | deferred(round-3) | C2 |
+| REQ-PLAT-322 | deferred(round-3) | C2 |
+| REQ-PLAT-323 | T85 | impl |
+| REQ-PLAT-324 | T85 | release |
+| REQ-PLAT-325 | T85 | impl |
+| REQ-PLAT-326 | deferred(round-3) | C2 |
+| REQ-PLAT-327 | deferred(round-2) | C1 |
+| REQ-PLAT-328 | deferred(round-2) | C1 |
+| REQ-PLAT-400 | T17 | impl |
+| REQ-PLAT-401 | T17 | impl |
+| REQ-PLAT-402 | T17 | impl |
+| REQ-PLAT-403 | T20 | impl |
+| REQ-PLAT-404 | T20 | impl |
+| REQ-PLAT-405 | T20 | impl |
+| REQ-PLAT-406 | T19 | impl |
+| REQ-PLAT-407 | T19 | impl |
+| REQ-PLAT-408 | T26 | impl |
+| REQ-PLAT-409 | T118 | impl |
+| REQ-PLAT-410 | T8 | impl |
+| REQ-PLAT-411 | T6 | impl |
+| REQ-PLAT-412 | T44 | impl |
+| REQ-PLAT-413 | T98 | impl |
+| REQ-PLAT-414 | T98 | impl |
+| REQ-PLAT-415 | T98 | impl |
+| REQ-PLAT-416 | T17 | impl |
+| REQ-PLAT-417 | deferred(round-2) | C1 |
+| REQ-PLAT-418 | T20 | impl |
+| REQ-PLAT-419 | T20 | later-slice |
+| REQ-PLAT-420 | T74 | impl |
+| REQ-PLAT-421 | deferred(round-2) | C1 |
+| REQ-PLAT-422 | T112 | release |
+| REQ-PLAT-423 | T50 | impl |
+| REQ-PLAT-424 | T17 | impl |
+| REQ-PLAT-425 | deferred(round-2) | C1 |
+| REQ-PLAT-426 | T17 | impl |
+| REQ-PLAT-427 | deferred(round-2) | C1 |
+| REQ-PLAT-428 | deferred(round-2) | C1 |
+| REQ-PLAT-429 | deferred(round-2) | C1 |
+| REQ-PLAT-500 | T31 | impl |
+| REQ-PLAT-501 | T24 | impl |
+| REQ-PLAT-502 | T31 | impl |
+| REQ-PLAT-503 | deferred(round-2) | C1 |
+| REQ-PLAT-504 | deferred(round-2) | C1 |
+| REQ-PLAT-505 | T31 | impl |
+| REQ-PLAT-506 | deferred(round-2) | C1 |
+| REQ-PLAT-507 | deferred(round-2) | C1 |
+| REQ-PLAT-508 | T31 | impl |
+| REQ-PLAT-509 | deferred(round-2) | C1 |
+| REQ-PLAT-510 | deferred(round-2) | C1 |
+| REQ-PLAT-511 | deferred(round-2) | C1 |
+| REQ-PLAT-512 | T70 | impl |
+| REQ-PLAT-513 | T50 | impl |
+| REQ-PLAT-514 | T84 | impl |
+| REQ-PLAT-515 | deferred(round-2) | C1 |
+| REQ-PLAT-516 | deferred(round-2) | C1 |
+| REQ-PLAT-517 | T32 | impl |
+| REQ-PLAT-518 | deferred(round-2) | C1 |
+| REQ-PLAT-519 | deferred(round-2) | C1 |
+| REQ-PLAT-520 | deferred(round-2) | C1 |
+| REQ-PLAT-521 | deferred(round-2) | C1 |
+| REQ-PLAT-522 | T31 | impl |
+| REQ-PLAT-523 | T84 | review |
+| REQ-PLAT-524 | T84 | impl |
+| REQ-PLAT-525 | T84 | impl |
+| REQ-PLAT-526 | T84 | impl |
+| REQ-PLAT-527 | T83 | impl |
+| REQ-PLAT-528 | T83 | impl |
+| REQ-PLAT-529 | T83 | impl |
+| REQ-PLAT-530 | T50 | impl |
+| REQ-PLAT-531 | T83 | impl |
+| REQ-PLAT-532 | T84 | impl |
+| REQ-PLAT-533 | T83 | impl |
+| REQ-PLAT-534 | T113 | impl |
+| REQ-PLAT-600 | T16 | impl |
+| REQ-PLAT-601 | T16 | impl |
+| REQ-PLAT-602 | T16 | release |
+| REQ-PLAT-603 | T16 | release |
+| REQ-PLAT-604 | T16 | release |
+| REQ-PLAT-605 | T112 | release |
+| REQ-PLAT-606 | deferred(round-3) | C2 |
+| REQ-PLAT-607 | deferred(round-2) | C1 |
+| REQ-PLAT-608 | T111 | impl |
+| REQ-PLAT-609 | T111 | impl |
+| REQ-PLAT-610 | T111 | release |
+| REQ-PLAT-611 | T111 | impl |
+| REQ-PLAT-612 | deferred(round-2) | C1 |
+| REQ-PLAT-613 | deferred(round-2) | C1 |
+| REQ-PLAT-614 | T112 | impl |
+| REQ-PLAT-615 | T14 | impl |
+| REQ-PLAT-616 | T112 | release |
+| REQ-PLAT-617 | T112 | release |
+| REQ-PLAT-618 | T112 | release |
+| REQ-PLAT-619 | T112 | release |
+| REQ-PLAT-620 | T112 | release |
+| REQ-PLAT-621 | T112 | release |
+| REQ-PLAT-622 | deferred(round-2) | C1 |
+| REQ-PLAT-623 | deferred(round-2) | C1 |
+| REQ-PLAT-624 | T16 | release |
+| REQ-PLAT-700 | deferred(round-2) | C1 |
+| REQ-PLAT-701 | deferred(round-2) | C1 |
+| REQ-PLAT-702 | deferred(round-2) | C1 |
+| REQ-PLAT-703 | deferred(round-2) | C1 |
+| REQ-PLAT-704 | deferred(round-2) | C1 |
+| REQ-PLAT-705 | deferred(round-2) | C1 |
+| REQ-PLAT-706 | deferred(round-2) | C1 |
+| REQ-PLAT-707 | deferred(round-2) | C1 |
+| REQ-PLAT-708 | deferred(round-2) | C1 |
+| REQ-PLAT-709 | deferred(round-2) | C1 |
+| REQ-PLAT-710 | deferred(round-2) | C1 |
+| REQ-PLAT-711 | deferred(round-2) | C1 |
+| REQ-PLAT-712 | deferred(round-2) | C1 |
+| REQ-PLAT-713 | deferred(round-2) | C1 |
+| REQ-PLAT-714 | deferred(round-2) | C1 |
+| REQ-PLAT-715 | deferred(round-2) | C1 |
+| REQ-PLAT-716 | deferred(round-2) | C1 |
+| REQ-PLAT-717 | deferred(round-2) | C1 |
+| REQ-PLAT-718 | deferred(round-2) | C1 |
+| REQ-PLAT-719 | deferred(round-2) | C1 |
+| REQ-PLAT-720 | deferred(round-2) | C1 |
+| REQ-PLAT-721 | deferred(round-3) | C2 |
+| REQ-PLAT-722 | deferred(round-3) | C2 |
+| REQ-PLAT-723 | deferred(round-2) | C1 |
+| REQ-PLAT-724 | deferred(round-2) | C1 |
+| REQ-PLAT-725 | deferred(round-2) | C1 |
+| REQ-PLAT-726 | deferred(round-3) | C2 |
+| REQ-PLAT-727 | deferred(round-3) | C2 |
+| REQ-PLAT-728 | deferred(round-3) | C2 |
+| REQ-PLAT-729 | deferred(round-2) | C1 |
+| REQ-POS-100 | T16 | a-ac |
+| REQ-POS-101 | T16 | a-ac |
+| REQ-POS-102 | T64 | a-ac |
+| REQ-POS-103 | T75 | a-ac |
+| REQ-POS-104 | T68 | a-ac |
+| REQ-POS-105 | deferred(round-2) | C1 |
+| REQ-POS-106 | T64 | a-ac |
+| REQ-POS-107 | T78 | impl |
+| REQ-POS-108 | T78 | a-ac |
+| REQ-POS-109 | T51 | a-ac |
+| REQ-POS-110 | T87 | impl |
+| REQ-POS-111 | deferred(round-2) | C1 |
+| REQ-POS-112 | deferred(round-2) | C1 |
+| REQ-POS-113 | deferred(round-2) | C1 |
+| REQ-POS-114 | deferred(round-2) | C1 |
+| REQ-POS-115 | deferred(round-2) | C1 |
+| REQ-POS-116 | deferred(round-2) | C1 |
+| REQ-POS-117 | deferred(round-2) | C1 |
+| REQ-POS-118 | T65 | a-ac |
+| REQ-POS-119 | deferred(round-2) | C1 |
+| REQ-POS-120 | deferred(spec) | spec |
+| REQ-POS-200 | T64 | a-ac |
+| REQ-POS-201 | T51 | a-ac |
+| REQ-POS-202 | T65 | a-ac |
+| REQ-POS-203 | T68 | a-ac |
+| REQ-POS-204 | T66 | a-ac |
+| REQ-POS-205 | T66 | a-ac |
+| REQ-POS-206 | T78 | a-ac |
+| REQ-POS-207 | T78 | a-ac |
+| REQ-POS-208 | T78 | a-ac |
+| REQ-POS-209 | T64 | a-ac |
+| REQ-POS-210 | T68 | a-ac |
+| REQ-POS-211 | T69 | a-ac |
+| REQ-POS-212 | deferred(round-2) | C1 |
+| REQ-POS-213 | deferred(round-2) | C1 |
+| REQ-POS-214 | deferred(round-2) | C1 |
+| REQ-POS-215 | T79 | a-ac |
+| REQ-POS-216 | deferred(round-2) | C1 |
+| REQ-POS-217 | deferred(round-2) | C1 |
+| REQ-POS-218 | deferred(round-2) | C1 |
+| REQ-POS-219 | T26 | a-ac |
+| REQ-POS-220 | T51 | a-ac |
+| REQ-POS-221 | T64 | a-ac |
+| REQ-POS-222 | deferred(round-2) | C1 |
+| REQ-POS-223 | deferred(round-2) | C1 |
+| REQ-POS-300 | T51 | a-ac |
+| REQ-POS-301 | T54 | a-ac |
+| REQ-POS-302 | T65 | a-ac |
+| REQ-POS-303 | deferred(round-2) | C1 |
+| REQ-POS-304 | T68 | a-ac |
+| REQ-POS-305 | T78 | impl |
+| REQ-POS-306 | T77 | a-ac |
+| REQ-POS-307 | deferred(round-2) | C1 |
+| REQ-POS-308 | T72 | a-ac |
+| REQ-POS-309 | T79 | a-ac |
+| REQ-POS-310 | deferred(round-2) | C1 |
+| REQ-POS-311 | T82 | a-ac |
+| REQ-POS-312 | deferred(round-2) | C1 |
+| REQ-POS-313 | deferred(round-2) | C1 |
+| REQ-POS-314 | deferred(round-2) | C1 |
+| REQ-POS-315 | deferred(round-2) | C1 |
+| REQ-POS-316 | T77 | a-ac |
+| REQ-POS-317 | deferred(round-2) | C1 |
+| REQ-POS-318 | deferred(round-2) | C1 |
+| REQ-POS-319 | deferred(round-2) | C1 |
+| REQ-POS-320 | deferred(round-3) | C2 |
+| REQ-POS-321 | deferred(round-3) | C2 |
+| REQ-POS-322 | deferred(round-2) | C1 |
+| REQ-POS-323 | T64 | a-ac |
+| REQ-POS-324 | T66 | a-ac |
+| REQ-POS-325 | T6 | a-ac |
+| REQ-POS-326 | deferred(round-2) | C1 |
+| REQ-POS-327 | T65 | a-ac |
+| REQ-POS-328 | deferred(round-3) | C2 |
+| REQ-POS-329 | deferred(round-2) | C1 |
+| REQ-POS-400 | T65 | a-ac |
+| REQ-POS-401 | T65 | a-ac |
+| REQ-POS-402 | T65 | a-ac |
+| REQ-POS-403 | T78 | impl |
+| REQ-POS-404 | T68 | a-ac |
+| REQ-POS-405 | T78 | impl |
+| REQ-POS-406 | T78 | impl |
+| REQ-POS-407 | T75 | a-ac |
+| REQ-POS-408 | T64 | a-ac |
+| REQ-POS-409 | deferred(round-2) | C1 |
+| REQ-POS-410 | deferred(round-2) | C1 |
+| REQ-POS-411 | T64 | a-ac |
+| REQ-POS-412 | T79 | a-ac |
+| REQ-POS-413 | deferred(round-2) | C1 |
+| REQ-POS-414 | deferred(round-2) | C1 |
+| REQ-POS-415 | deferred(round-2) | C1 |
+| REQ-POS-416 | deferred(round-2) | C1 |
+| REQ-POS-417 | deferred(round-2) | C1 |
+| REQ-POS-418 | deferred(round-3) | C2 |
+| REQ-POS-419 | T82 | a-ac |
+| REQ-POS-420 | deferred(round-2) | C1 |
+| REQ-POS-421 | deferred(round-2) | C1 |
+| REQ-POS-422 | deferred(round-2) | C1 |
+| REQ-POS-423 | deferred(round-2) | C1 |
+| REQ-POS-424 | deferred(round-2) | C1 |
+| REQ-POS-425 | deferred(round-2) | C1 |
+| REQ-POS-500 | T22 | a-ac |
+| REQ-POS-501 | deferred(round-2) | C1 |
+| REQ-POS-502 | T64 | a-ac |
+| REQ-POS-503 | T46 | a-ac |
+| REQ-POS-504 | deferred(round-3) | C2 |
+| REQ-POS-505 | T37 | a-ac |
+| REQ-POS-506 | T75 | a-ac |
+| REQ-POS-507 | T68 | impl |
+| REQ-POS-508 | T93 | impl |
+| REQ-POS-509 | deferred(round-2) | C1 |
+| REQ-POS-510 | deferred(round-2) | C1 |
+| REQ-POS-511 | deferred(round-2) | C1 |
+| REQ-POS-512 | T22 | a-ac |
+| REQ-POS-513 | deferred(round-2) | C1 |
+| REQ-POS-514 | deferred(round-2) | C1 |
+| REQ-POS-515 | deferred(round-2) | C1 |
+| REQ-POS-516 | deferred(round-3) | C2 |
+| REQ-POS-517 | deferred(round-2) | C1 |
+| REQ-POS-518 | T49 | a-ac |
+| REQ-POS-519 | T58 | a-ac |
+| REQ-POS-520 | T63 | impl |
+| REQ-POS-521 | T5 | a-ac |
+| REQ-POS-522 | T31 | impl |
+| REQ-POS-600 | T43 | a-ac |
+| REQ-POS-601 | deferred(round-2) | C1 |
+| REQ-POS-602 | T68 | a-ac |
+| REQ-POS-603 | T41 | a-ac |
+| REQ-POS-604 | T46 | a-ac |
+| REQ-POS-605 | T46 | impl |
+| REQ-POS-606 | T21 | a-ac |
+| REQ-POS-607 | deferred(round-2) | C1 |
+| REQ-POS-608 | deferred(round-2) | C1 |
+| REQ-POS-609 | deferred(round-2) | C1 |
+| REQ-POS-610 | deferred(round-2) | C1 |
+| REQ-POS-611 | deferred(round-2) | C1 |
+| REQ-POS-612 | T56 | impl |
+| REQ-POS-613 | T61 | impl |
+| REQ-POS-614 | deferred(round-2) | C1 |
+| REQ-POS-615 | deferred(round-2) | C1 |
+| REQ-POS-616 | T82 | a-ac |
+| REQ-POS-617 | deferred(round-2) | C1 |
+| REQ-POS-618 | T43 | impl |
+| REQ-POS-619 | deferred(round-2) | C1 |
+| REQ-POS-620 | deferred(round-2) | C1 |
+| REQ-POS-621 | deferred(round-2) | C1 |
+| REQ-POS-622 | deferred(round-2) | C1 |
+| REQ-POS-623 | T46 | a-ac |
+| REQ-POS-624 | deferred(round-2) | C1 |
+| REQ-POS-625 | deferred(round-2) | C1 |
+| REQ-POS-626 | deferred(round-3) | C2 |
+| REQ-POS-627 | deferred(round-2) | C1 |
+| REQ-POS-628 | deferred(round-3) | C2 |
+| REQ-POS-700 | T64 | a-ac |
+| REQ-POS-701 | deferred(round-2) | C1 |
+| REQ-POS-702 | T64 | a-ac |
+| REQ-POS-703 | deferred(round-2) | C1 |
+| REQ-POS-704 | deferred(round-3) | C2 |
+| REQ-POS-705 | T69 | a-ac |
+| REQ-POS-706 | T78 | impl |
+| REQ-POS-707 | deferred(round-2) | C1 |
+| REQ-POS-708 | T52 | a-ac |
+| REQ-POS-709 | deferred(round-2) | C1 |
+| REQ-POS-710 | deferred(round-2) | C1 |
+| REQ-POS-711 | deferred(round-3) | C2 |
+| REQ-POS-712 | deferred(round-2) | C1 |
+| REQ-POS-713 | deferred(round-2) | C1 |
+| REQ-POS-714 | deferred(round-2) | C1 |
+| REQ-POS-715 | deferred(round-3) | C2 |
+| REQ-POS-716 | deferred(round-2) | C1 |
+| REQ-POS-717 | deferred(round-2) | C1 |
+| REQ-POS-718 | deferred(round-2) | C1 |
+| REQ-POS-719 | deferred(round-2) | C1 |
+| REQ-POS-720 | deferred(round-3) | C2 |
+| REQ-POS-721 | deferred(round-3) | C2 |
+| REQ-POS-722 | deferred(round-2) | C1 |
+| REQ-POS-800 | T41 | a-ac |
+| REQ-POS-801 | T23 | a-ac |
+| REQ-POS-802 | T39 | a-ac |
+| REQ-POS-803 | T28 | impl |
+| REQ-POS-804 | deferred(round-2) | C1 |
+| REQ-POS-805 | T42 | a-ac |
+| REQ-POS-806 | T37 | a-ac |
+| REQ-POS-807 | deferred(round-2) | C1 |
+| REQ-POS-808 | T37 | a-ac |
+| REQ-POS-809 | deferred(round-2) | C1 |
+| REQ-POS-810 | deferred(round-2) | C1 |
+| REQ-POS-811 | T46 | a-ac |
+| REQ-POS-812 | deferred(round-2) | C1 |
+| REQ-POS-813 | deferred(round-2) | C1 |
+| REQ-POS-814 | deferred(round-2) | C1 |
+| REQ-POS-815 | deferred(round-3) | C2 |
+| REQ-POS-816 | deferred(round-3) | C2 |
+| REQ-POS-817 | T41 | a-ac |
+| REQ-POS-818 | deferred(round-2) | C1 |
+| REQ-POS-819 | deferred(round-2) | C1 |
+| REQ-POS-820 | deferred(round-3) | C2 |
+| REQ-POS-821 | T73 | a-ac |
+| REQ-POS-900 | T23 | a-ac |
+| REQ-POS-901 | T39 | a-ac |
+| REQ-POS-902 | T38 | a-ac |
+| REQ-POS-903 | T23 | a-ac |
+| REQ-POS-1000 | deferred(round-2) | C1 |
+| REQ-POS-1001 | deferred(round-2) | C1 |
+| REQ-POS-1002 | deferred(round-2) | C1 |
+| REQ-POS-1003 | T43 | a-ac |
+| REQ-POS-1004 | deferred(round-2) | C1 |
+| REQ-POS-1005 | deferred(round-2) | C1 |
+| REQ-POS-1006 | deferred(round-2) | C1 |
+| REQ-POS-1007 | T38 | a-ac |
+| REQ-POS-1008 | deferred(round-2) | C1 |
+| REQ-POS-1009 | deferred(round-2) | C1 |
+| REQ-POS-1010 | deferred(round-2) | C1 |
+| REQ-POS-1011 | deferred(round-3) | C2 |
+| REQ-POS-1012 | deferred(round-2) | C1 |
+| REQ-POS-1013 | deferred(round-2) | C1 |
+| REQ-POS-1014 | T43 | a-ac |
+| REQ-POS-1100 | deferred(round-2) | C1 |
+| REQ-POS-1101 | deferred(round-3) | C2 |
+| REQ-POS-1102 | deferred(round-2) | C1 |
+| REQ-POS-1103 | deferred(round-2) | C1 |
+| REQ-POS-1104 | deferred(round-2) | C1 |
+| REQ-POS-1105 | deferred(round-2) | C1 |
+| REQ-POS-1106 | deferred(round-3) | C2 |
+| REQ-POS-1107 | deferred(round-3) | C2 |
+| REQ-POS-1108 | deferred(round-3) | C2 |
+| REQ-POS-1109 | deferred(round-2) | C1 |
+| REQ-POS-1110 | deferred(round-2) | C1 |
+| REQ-POS-1111 | deferred(round-2) | C1 |
+| REQ-POS-1112 | deferred(round-2) | C1 |
+| REQ-POS-1113 | T34 | a-ac |
+| REQ-POS-1114 | deferred(round-3) | C2 |
+| REQ-POS-1115 | T64 | a-ac |
+| REQ-POS-1116 | deferred(round-2) | C1 |
+| REQ-POS-1117 | deferred(round-2) | C1 |
+| REQ-POS-1118 | deferred(round-2) | C1 |
+| REQ-POS-1119 | deferred(round-2) | C1 |
+| REQ-POS-1200 | deferred(round-2) | C1 |
+| REQ-POS-1201 | deferred(round-2) | C1 |
+| REQ-POS-1202 | deferred(round-2) | C1 |
+| REQ-POS-1203 | deferred(round-2) | C1 |
+| REQ-POS-1204 | deferred(round-2) | C1 |
+| REQ-POS-1205 | deferred(round-2) | C1 |
+| REQ-POS-1206 | deferred(round-2) | C1 |
+| REQ-POS-1207 | deferred(round-3) | C2 |
+| REQ-POS-1208 | deferred(round-2) | C1 |
+| REQ-POS-1209 | deferred(round-2) | C1 |
+| REQ-POS-1210 | deferred(round-2) | C1 |
+| REQ-POS-1211 | deferred(round-2) | C1 |
+| REQ-POS-1212 | deferred(round-3) | C2 |
+| REQ-POS-1213 | deferred(round-3) | C2 |
+| REQ-POS-1214 | deferred(round-4) | C3 |
+| REQ-POS-1215 | deferred(round-2) | C1 |
+| REQ-POS-1300 | T51 | a-ac |
+| REQ-POS-1301 | T75 | a-ac |
+| REQ-POS-1302 | T30 | a-ac |
+| REQ-POS-1303 | T64 | a-ac |
+| REQ-POS-1304 | deferred(round-2) | C1 |
+| REQ-POS-1305 | T18 | impl |
+| REQ-POS-1306 | T64 | a-ac |
+| REQ-POS-1307 | deferred(round-2) | C1 |
+| REQ-POS-1308 | T90 | a-ac |
+| REQ-POS-1309 | deferred(round-2) | C1 |
+| REQ-POS-1310 | deferred(round-2) | C1 |
+| REQ-POS-1311 | deferred(round-2) | C1 |
+| REQ-POS-1400 | deferred(spec) | spec |
+| REQ-POS-1401 | deferred(round-2) | C1 |
+| REQ-POS-1402 | deferred(spec) | spec |
+| REQ-POS-1403 | deferred(spec) | spec |
+| REQ-POS-1404 | T110 | impl |
+| REQ-POS-1405 | deferred(round-2) | C1 |
+| REQ-POS-1406 | T53 | impl |
+| REQ-POS-1407 | T21 | impl |
+| REQ-RUN-100 | T23 | impl |
+| REQ-RUN-101 | T23 | impl |
+| REQ-RUN-102 | T37 | impl |
+| REQ-RUN-103 | T23 | impl |
+| REQ-RUN-104 | T21 | impl |
+| REQ-RUN-105 | T23 | impl |
+| REQ-RUN-106 | T21 | impl |
+| REQ-RUN-107 | deferred(round-2) | C1 |
+| REQ-RUN-108 | T33 | impl |
+| REQ-RUN-109 | T38 | impl |
+| REQ-RUN-110 | deferred(round-2) | C1 |
+| REQ-RUN-111 | T21 | impl |
+| REQ-RUN-112 | deferred(round-2) | C1 |
+| REQ-RUN-113 | deferred(round-2) | C1 |
+| REQ-RUN-114 | T41 | impl |
+| REQ-RUN-115 | T21 | review |
+| REQ-RUN-200 | T21 | impl |
+| REQ-RUN-201 | T23 | impl |
+| REQ-RUN-202 | T23 | impl |
+| REQ-RUN-203 | T23 | impl |
+| REQ-RUN-204 | T23 | impl |
+| REQ-RUN-205 | T24 | impl |
+| REQ-RUN-206 | deferred(round-2) | C1 |
+| REQ-RUN-207 | T72 | impl |
+| REQ-RUN-208 | T33 | impl |
+| REQ-RUN-209 | T24 | impl |
+| REQ-RUN-210 | T33 | impl |
+| REQ-RUN-211 | T21 | impl |
+| REQ-RUN-212 | T21 | impl |
+| REQ-RUN-213 | T21 | impl |
+| REQ-RUN-214 | T71 | impl |
+| REQ-RUN-215 | T21 | impl |
+| REQ-RUN-216 | T21 | impl |
+| REQ-RUN-217 | deferred(round-2) | C1 |
+| REQ-RUN-218 | T33 | impl |
+| REQ-RUN-219 | T33 | impl |
+| REQ-RUN-220 | T33 | impl |
+| REQ-RUN-221 | T33 | impl |
+| REQ-RUN-222 | T71 | impl |
+| REQ-RUN-223 | T21 | impl |
+| REQ-RUN-224 | T33 | impl |
+| REQ-RUN-225 | T71 | impl |
+| REQ-RUN-226 | T33 | impl |
+| REQ-RUN-227 | T71 | impl |
+| REQ-RUN-228 | deferred(round-2) | C1 |
+| REQ-RUN-229 | T33 | later-slice |
+| REQ-RUN-230 | T24 | impl |
+| REQ-RUN-231 | deferred(round-2) | C1 |
+| REQ-RUN-232 | deferred(round-3) | C2 |
+| REQ-RUN-240 | T38 | impl |
+| REQ-RUN-241 | T38 | impl |
+| REQ-RUN-242 | T38 | impl |
+| REQ-RUN-245 | T24 | impl |
+| REQ-RUN-246 | T24 | impl |
+| REQ-RUN-247 | deferred(round-2) | C1 |
+| REQ-RUN-248 | deferred(round-2) | C1 |
+| REQ-RUN-249 | T72 | impl |
+| REQ-RUN-300 | T37 | impl |
+| REQ-RUN-301 | T37 | impl |
+| REQ-RUN-302 | T37 | impl |
+| REQ-RUN-303 | T37 | impl |
+| REQ-RUN-304 | T28 | impl |
+| REQ-RUN-305 | T37 | impl |
+| REQ-RUN-306 | T73 | impl |
+| REQ-RUN-307 | T41 | impl |
+| REQ-RUN-308 | T40 | impl |
+| REQ-RUN-309 | T40 | impl |
+| REQ-RUN-310 | T28 | impl |
+| REQ-RUN-311 | T28 | impl |
+| REQ-RUN-312 | T28 | impl |
+| REQ-RUN-313 | T39 | impl |
+| REQ-RUN-314 | T39 | impl |
+| REQ-RUN-315 | T39 | impl |
+| REQ-RUN-316 | deferred(round-2) | C1 |
+| REQ-RUN-317 | T40 | impl |
+| REQ-RUN-318 | T41 | impl |
+| REQ-RUN-320 | T28 | impl |
+| REQ-RUN-321 | T28 | impl |
+| REQ-RUN-325 | deferred(round-2) | C1 |
+| REQ-RUN-326 | deferred(round-2) | C1 |
+| REQ-RUN-327 | deferred(round-2) | C1 |
+| REQ-RUN-328 | T37 | impl |
+| REQ-RUN-329 | deferred(round-2) | C1 |
+| REQ-RUN-330 | T25 | impl |
+| REQ-RUN-331 | T25 | impl |
+| REQ-RUN-332 | T37 | impl |
+| REQ-RUN-333 | T39 | impl |
+| REQ-RUN-334 | T37 | impl |
+| REQ-RUN-335 | T40 | impl |
+| REQ-RUN-336 | T41 | impl |
+| REQ-RUN-337 | deferred(round-3) | C2 |
+| REQ-RUN-340 | T39 | impl |
+| REQ-RUN-341 | T40 | impl |
+| REQ-RUN-342 | T40 | impl |
+| REQ-RUN-343 | T73 | impl |
+| REQ-RUN-344 | T73 | impl |
+| REQ-RUN-350 | deferred(round-2) | C1 |
+| REQ-RUN-351 | deferred(round-2) | C1 |
+| REQ-RUN-355 | T37 | impl |
+| REQ-RUN-356 | T37 | impl |
+| REQ-RUN-357 | deferred(round-2) | C1 |
+| REQ-RUN-360 | T73 | impl |
+| REQ-RUN-400 | T41 | impl |
+| REQ-RUN-401 | T41 | impl |
+| REQ-RUN-402 | T41 | impl |
+| REQ-RUN-403 | T41 | impl |
+| REQ-RUN-404 | T41 | impl |
+| REQ-RUN-405 | deferred(round-2) | C1 |
+| REQ-RUN-406 | T41 | impl |
+| REQ-RUN-407 | deferred(round-2) | C1 |
+| REQ-RUN-408 | deferred(round-2) | C1 |
+| REQ-RUN-409 | deferred(round-2) | C1 |
+| REQ-RUN-410 | deferred(round-2) | C1 |
+| REQ-RUN-411 | deferred(round-2) | C1 |
+| REQ-RUN-412 | deferred(round-2) | C1 |
+| REQ-RUN-413 | deferred(round-2) | C1 |
+| REQ-RUN-414 | deferred(round-2) | C1 |
+| REQ-RUN-415 | T41 | impl |
+| REQ-RUN-420 | deferred(round-2) | C1 |
+| REQ-RUN-421 | deferred(round-2) | C1 |
+| REQ-RUN-422 | deferred(round-2) | C1 |
+| REQ-RUN-423 | deferred(round-2) | C1 |
+| REQ-RUN-424 | deferred(round-2) | C1 |
+| REQ-RUN-425 | deferred(round-2) | C1 |
+| REQ-RUN-426 | deferred(round-2) | C1 |
+| REQ-RUN-427 | deferred(round-2) | C1 |
+| REQ-RUN-428 | deferred(round-3) | C2 |
+| REQ-RUN-429 | deferred(round-2) | C1 |
+| REQ-RUN-430 | deferred(round-2) | C1 |
+| REQ-RUN-431 | deferred(round-2) | C1 |
+| REQ-RUN-432 | deferred(round-2) | C1 |
+| REQ-RUN-440 | T38 | impl |
+| REQ-RUN-441 | T38 | impl |
+| REQ-RUN-442 | T38 | impl |
+| REQ-RUN-443 | deferred(round-2) | C1 |
+| REQ-RUN-444 | deferred(round-2) | C1 |
+| REQ-RUN-445 | deferred(round-2) | C1 |
+| REQ-RUN-446 | T38 | property |
+| REQ-RUN-447 | T38 | impl |
+| REQ-RUN-448 | deferred(round-2) | C1 |
+| REQ-RUN-449 | deferred(round-2) | C1 |
+| REQ-RUN-450 | deferred(round-2) | C1 |
+| REQ-RUN-451 | deferred(round-2) | C1 |
+| REQ-RUN-452 | deferred(round-3) | C2 |
+| REQ-RUN-460 | deferred(round-2) | C1 |
+| REQ-RUN-461 | deferred(round-2) | C1 |
+| REQ-RUN-462 | deferred(round-2) | C1 |
+| REQ-RUN-463 | deferred(round-2) | C1 |
+| REQ-RUN-464 | deferred(round-3) | C2 |
+| REQ-RUN-465 | deferred(round-2) | C1 |
+| REQ-RUN-466 | deferred(round-2) | C1 |
+| REQ-RUN-467 | deferred(round-2) | C1 |
+| REQ-RUN-468 | deferred(round-2) | C1 |
+| REQ-RUN-480 | deferred(round-2) | C1 |
+| REQ-RUN-481 | deferred(round-2) | C1 |
+| REQ-RUN-482 | deferred(round-2) | C1 |
+| REQ-RUN-483 | deferred(round-2) | C1 |
+| REQ-RUN-484 | deferred(round-2) | C1 |
+| REQ-RUN-485 | deferred(round-2) | C1 |
+| REQ-RUN-486 | deferred(round-2) | C1 |
+| REQ-RUN-487 | T71 | impl |
+| REQ-RUN-490 | deferred(round-2) | C1 |
+| REQ-RUN-500 | deferred(round-3) | C2 |
+| REQ-RUN-501 | deferred(round-3) | C2 |
+| REQ-RUN-502 | deferred(round-3) | C2 |
+| REQ-RUN-503 | deferred(round-3) | C2 |
+| REQ-RUN-504 | deferred(round-3) | C2 |
+| REQ-RUN-505 | deferred(round-3) | C2 |
+| REQ-RUN-506 | deferred(round-3) | C2 |
+| REQ-RUN-507 | deferred(round-3) | C2 |
+| REQ-RUN-508 | deferred(round-3) | C2 |
+| REQ-RUN-509 | deferred(round-3) | C2 |
+| REQ-RUN-510 | deferred(round-3) | C2 |
+| REQ-RUN-511 | deferred(round-3) | C2 |
+| REQ-RUN-512 | deferred(round-3) | C2 |
+| REQ-RUN-513 | deferred(round-3) | C2 |
+| REQ-RUN-514 | deferred(round-3) | C2 |
+| REQ-RUN-515 | deferred(round-3) | C2 |
+| REQ-RUN-516 | deferred(round-3) | C2 |
+| REQ-RUN-517 | deferred(round-3) | C2 |
+| REQ-RUN-518 | deferred(round-3) | C2 |
+| REQ-RUN-519 | deferred(round-3) | C2 |
+| REQ-RUN-520 | deferred(round-4) | C3 |
+| REQ-RUN-521 | deferred(round-3) | C2 |
+| REQ-RUN-600 | deferred(round-3) | C2 |
+| REQ-RUN-601 | T42 | impl |
+| REQ-RUN-602 | deferred(round-2) | C1 |
+| REQ-RUN-603 | T42 | impl |
+| REQ-RUN-604 | deferred(round-2) | C1 |
+| REQ-RUN-605 | deferred(round-2) | C1 |
+| REQ-RUN-606 | T42 | impl |
+| REQ-RUN-607 | T39 | impl |
+| REQ-RUN-608 | T39 | impl |
+| REQ-RUN-609 | deferred(round-3) | C2 |
+| REQ-RUN-610 | T42 | impl |
+| REQ-RUN-611 | deferred(round-2) | C1 |
+| REQ-RUN-612 | deferred(round-3) | C2 |
+| REQ-RUN-613 | deferred(round-2) | C1 |
+| REQ-RUN-614 | deferred(round-3) | C2 |
+| REQ-RUN-615 | T42 | impl |
+| REQ-RUN-616 | deferred(round-3) | C2 |
+| REQ-RUN-617 | deferred(round-3) | C2 |
+| REQ-RUN-618 | deferred(round-2) | C1 |
+| REQ-RUN-619 | deferred(round-3) | C2 |
+| REQ-RUN-620 | deferred(round-3) | C2 |
+| REQ-RUN-621 | deferred(round-3) | C2 |
+| REQ-RUN-622 | deferred(round-3) | C2 |
+| REQ-RUN-623 | T58 | impl |
+| REQ-RUN-624 | T42 | impl |
+| REQ-RUN-625 | T57 | impl |
+| REQ-RUN-626 | deferred(round-3) | C2 |
+| REQ-RUN-627 | deferred(round-2) | C1 |
+| REQ-RUN-628 | deferred(round-3) | C2 |
+| REQ-RUN-629 | deferred(round-3) | C2 |
+| REQ-RUN-630 | deferred(round-3) | C2 |
+| REQ-RUN-631 | deferred(round-3) | C2 |
+| REQ-RUN-632 | deferred(round-3) | C2 |
+| REQ-RUN-633 | T42 | impl |
+| REQ-RUN-634 | deferred(round-2) | C1 |
+| REQ-RUN-635 | deferred(round-2) | C1 |
+| REQ-RUN-636 | deferred(round-2) | C1 |
+| REQ-RUN-637 | deferred(round-3) | C2 |
+| REQ-RUN-638 | deferred(round-2) | C1 |
+| REQ-SCOPE-100 | deferred(spec) | spec |
+| REQ-SCOPE-101 | deferred(spec) | spec |
+| REQ-SCOPE-102 | T4 | a-ac |
+| REQ-SCOPE-103 | T4 | impl |
+| REQ-SCOPE-104 | T4 | impl |
+| REQ-SCOPE-105 | deferred(spec) | spec |
+| REQ-SCOPE-106 | T1 | a-ac |
+| REQ-SCOPE-107 | T4 | a-ac |
+| REQ-SCOPE-108 | T50 | a-ac |
+| REQ-SCOPE-109 | deferred(round-2) | C1 |
+| REQ-SCOPE-110 | T77 | a-ac |
+| REQ-SCOPE-111 | T46 | a-ac |
+| REQ-SCOPE-112 | deferred(spec) | spec |
+| REQ-SCOPE-113 | deferred(spec) | spec |
+| REQ-SCOPE-200 | deferred(round-2) | C1 |
+| REQ-SCOPE-201 | deferred(round-2) | C1 |
+| REQ-SCOPE-202 | deferred(round-3) | C2 |
+| REQ-SCOPE-203 | deferred(round-2) | C1 |
+| REQ-SCOPE-204 | deferred(round-2) | C1 |
+| REQ-SCOPE-205 | T81 | impl |
+| REQ-SCOPE-206 | T53 | impl |
+| REQ-SCOPE-207 | deferred(spec) | spec |
+| REQ-SCOPE-208 | deferred(spec) | spec |
+| REQ-SCOPE-209 | deferred(round-3) | C2 |
+| REQ-SCOPE-300 | T121 | impl |
+| REQ-SCOPE-301 | T26 | a-ac |
+| REQ-SCOPE-302 | T8 | property |
+| REQ-SCOPE-303 | T51 | a-ac |
+| REQ-SCOPE-304 | T27 | a-ac |
+| REQ-SCOPE-305 | T52 | impl |
+| REQ-SCOPE-306 | T68 | a-ac |
+| REQ-SCOPE-307 | T25 | a-ac |
+| REQ-SCOPE-308 | T86 | impl |
+| REQ-SCOPE-309 | T53 | a-ac |
+| REQ-SCOPE-310 | T46 | a-ac |
+| REQ-SCOPE-311 | T87 | a-ac |
+| REQ-SCOPE-312 | T3 | a-ac |
+| REQ-SCOPE-313 | T77 | impl |
+| REQ-SCOPE-314 | deferred(round-2) | C1 |
+| REQ-SCOPE-315 | deferred(spec) | spec |
+| REQ-SCOPE-316 | deferred(spec) | spec |
+| REQ-SCOPE-317 | deferred(spec) | spec |
+| REQ-SCOPE-318 | deferred(round-2) | C1 |
+| REQ-SCOPE-319 | T38 | a-ac |
+| REQ-SCOPE-320 | T33 | a-ac |
+| REQ-SCOPE-321 | T110 | a-ac |
+| REQ-SCOPE-322 | T54 | a-ac |
+| REQ-SCOPE-323 | T55 | a-ac |
+| REQ-SEC-100 | T61 | impl |
+| REQ-SEC-101 | T46 | impl |
+| REQ-SEC-102 | T61 | impl |
+| REQ-SEC-103 | T109 | impl |
+| REQ-SEC-104 | T61 | impl |
+| REQ-SEC-105 | T59 | impl |
+| REQ-SEC-106 | T59 | impl |
+| REQ-SEC-107 | T46 | impl |
+| REQ-SEC-108 | T61 | impl |
+| REQ-SEC-109 | T108 | impl |
+| REQ-SEC-110 | T61 | impl |
+| REQ-SEC-111 | deferred(round-2) | C1 |
+| REQ-SEC-112 | T46 | impl |
+| REQ-SEC-113 | T97 | impl |
+| REQ-SEC-200 | T30 | impl |
+| REQ-SEC-201 | T30 | impl |
+| REQ-SEC-202 | T55 | impl |
+| REQ-SEC-203 | T55 | property |
+| REQ-SEC-204 | T55 | impl |
+| REQ-SEC-205 | T74 | impl |
+| REQ-SEC-206 | T29 | impl |
+| REQ-SEC-207 | T29 | impl |
+| REQ-SEC-208 | T30 | impl |
+| REQ-SEC-209 | T31 | impl |
+| REQ-SEC-210 | T55 | impl |
+| REQ-SEC-211 | T30 | impl |
+| REQ-SEC-212 | deferred(round-2) | C1 |
+| REQ-SEC-213 | T29 | impl |
+| REQ-SEC-214 | T29 | impl |
+| REQ-SEC-215 | T49 | impl |
+| REQ-SEC-216 | T49 | impl |
+| REQ-SEC-217 | T57 | impl |
+| REQ-SEC-218 | T57 | impl |
+| REQ-SEC-219 | T57 | impl |
+| REQ-SEC-220 | T58 | impl |
+| REQ-SEC-221 | T63 | impl |
+| REQ-SEC-222 | deferred(round-2) | C1 |
+| REQ-SEC-223 | T30 | impl |
+| REQ-SEC-224 | deferred(round-2) | C1 |
+| REQ-SEC-225 | deferred(round-2) | C1 |
+| REQ-SEC-226 | deferred(round-2) | C1 |
+| REQ-SEC-227 | deferred(round-2) | C1 |
+| REQ-SEC-228 | deferred(round-2) | C1 |
+| REQ-SEC-229 | deferred(round-2) | C1 |
+| REQ-SEC-230 | deferred(round-2) | C1 |
+| REQ-SEC-231 | deferred(round-2) | C1 |
+| REQ-SEC-232 | deferred(round-2) | C1 |
+| REQ-SEC-233 | deferred(round-2) | C1 |
+| REQ-SEC-234 | deferred(round-2) | C1 |
+| REQ-SEC-235 | deferred(round-2) | C1 |
+| REQ-SEC-236 | deferred(round-2) | C1 |
+| REQ-SEC-237 | deferred(round-2) | C1 |
+| REQ-SEC-238 | T56 | impl |
+| REQ-SEC-239 | T55 | impl |
+| REQ-SEC-240 | T49 | impl |
+| REQ-SEC-241 | T70 | impl |
+| REQ-SEC-300 | T82 | impl |
+| REQ-SEC-301 | T22 | impl |
+| REQ-SEC-302 | T80 | impl |
+| REQ-SEC-303 | T80 | impl |
+| REQ-SEC-304 | deferred(round-2) | C1 |
+| REQ-SEC-305 | deferred(round-2) | C1 |
+| REQ-SEC-306 | deferred(round-2) | C1 |
+| REQ-SEC-307 | deferred(round-2) | C1 |
+| REQ-SEC-308 | T15 | impl |
+| REQ-SEC-309 | deferred(round-2) | C1 |
+| REQ-SEC-310 | deferred(round-2) | C1 |
+| REQ-SEC-311 | deferred(round-2) | C1 |
+| REQ-SEC-312 | deferred(round-2) | C1 |
+| REQ-SEC-313 | T80 | impl |
+| REQ-SEC-314 | T80 | impl |
+| REQ-SEC-315 | deferred(round-2) | C1 |
+| REQ-SEC-316 | deferred(round-2) | C1 |
+| REQ-SEC-317 | deferred(round-2) | C1 |
+| REQ-SEC-318 | deferred(round-2) | C1 |
+| REQ-SEC-319 | deferred(round-2) | C1 |
+| REQ-SEC-320 | deferred(round-2) | C1 |
+| REQ-SEC-321 | T81 | impl |
+| REQ-SEC-322 | T80 | impl |
+| REQ-SEC-323 | deferred(round-2) | C1 |
+| REQ-SEC-324 | deferred(round-2) | C1 |
+| REQ-SEC-325 | deferred(round-2) | C1 |
+| REQ-SEC-326 | T80 | impl |
+| REQ-SEC-327 | deferred(round-2) | C1 |
+| REQ-SEC-328 | T53 | impl |
+| REQ-SEC-329 | T22 | impl |
+| REQ-SEC-330 | deferred(round-2) | C1 |
+| REQ-SEC-331 | deferred(round-2) | C1 |
+| REQ-SEC-332 | deferred(round-2) | C1 |
+| REQ-SEC-333 | deferred(round-2) | C1 |
+| REQ-SEC-334 | deferred(round-2) | C1 |
+| REQ-SEC-335 | T26 | later-slice |
+| REQ-SEC-336 | deferred(round-3) | C2 |
+| REQ-SEC-337 | deferred(round-2) | C1 |
+| REQ-SEC-338 | T82 | impl |
+| REQ-SEC-339 | deferred(round-2) | C1 |
+| REQ-SEC-340 | deferred(round-2) | C1 |
+| REQ-SEC-341 | deferred(round-2) | C1 |
+| REQ-SEC-342 | T80 | impl |
+| REQ-SEC-343 | deferred(round-3) | C2 |
+| REQ-SEC-400 | T60 | impl |
+| REQ-SEC-401 | T60 | impl |
+| REQ-SEC-402 | T60 | impl |
+| REQ-SEC-403 | T60 | impl |
+| REQ-SEC-404 | T60 | impl |
+| REQ-SEC-405 | T60 | impl |
+| REQ-SEC-406 | T60 | impl |
+| REQ-SEC-407 | T60 | impl |
+| REQ-SEC-408 | T61 | impl |
+| REQ-SEC-409 | T61 | impl |
+| REQ-SEC-410 | deferred(round-2) | C1 |
+| REQ-SEC-411 | T47 | impl |
+| REQ-SEC-412 | T60 | impl |
+| REQ-SEC-413 | T59 | impl |
+| REQ-SEC-414 | deferred(round-2) | C1 |
+| REQ-SEC-415 | T47 | impl |
+| REQ-SEC-416 | T47 | impl |
+| REQ-SEC-417 | T47 | impl |
+| REQ-SEC-418 | T59 | impl |
+| REQ-SEC-419 | T109 | impl |
+| REQ-SEC-420 | T59 | impl |
+| REQ-SEC-421 | T59 | impl |
+| REQ-SEC-422 | deferred(round-2) | C1 |
+| REQ-SEC-423 | T59 | impl |
+| REQ-SEC-424 | T59 | impl |
+| REQ-SEC-425 | deferred(round-2) | C1 |
+| REQ-SEC-426 | deferred(round-2) | C1 |
+| REQ-SEC-427 | deferred(round-2) | C1 |
+| REQ-SEC-428 | T60 | impl |
+| REQ-SEC-429 | T32 | impl |
+| REQ-SEC-430 | T50 | impl |
+| REQ-SEC-431 | T50 | impl |
+| REQ-SEC-432 | T32 | impl |
+| REQ-SEC-433 | T32 | impl |
+| REQ-SEC-434 | T32 | impl |
+| REQ-SEC-435 | T50 | impl |
+| REQ-SEC-436 | deferred(round-2) | C1 |
+| REQ-SEC-437 | T32 | impl |
+| REQ-SEC-438 | T49 | impl |
+| REQ-SEC-439 | deferred(round-2) | C1 |
+| REQ-SEC-440 | T60 | impl |
+| REQ-SEC-441 | T47 | impl |
+| REQ-SEC-442 | T47 | impl |
+| REQ-SEC-443 | T47 | impl |
+| REQ-SEC-444 | deferred(round-2) | C1 |
+| REQ-SEC-445 | T97 | impl |
+| REQ-SEC-446 | T97 | impl |
+| REQ-SEC-447 | T60 | impl |
+| REQ-SEC-500 | T46 | impl |
+| REQ-SEC-501 | T46 | impl |
+| REQ-SEC-502 | deferred(round-2) | C1 |
+| REQ-SEC-503 | deferred(round-2) | C1 |
+| REQ-SEC-504 | deferred(round-2) | C1 |
+| REQ-SEC-505 | deferred(round-2) | C1 |
+| REQ-SEC-506 | deferred(round-2) | C1 |
+| REQ-SEC-507 | deferred(round-2) | C1 |
+| REQ-SEC-508 | deferred(round-2) | C1 |
+| REQ-SEC-509 | deferred(round-2) | C1 |
+| REQ-SEC-510 | deferred(round-2) | C1 |
+| REQ-SEC-511 | deferred(round-2) | C1 |
+| REQ-SEC-512 | deferred(round-2) | C1 |
+| REQ-SEC-513 | deferred(round-2) | C1 |
+| REQ-SEC-514 | deferred(round-2) | C1 |
+| REQ-SEC-515 | deferred(round-2) | C1 |
+| REQ-SEC-516 | T48 | impl |
+| REQ-SEC-517 | T48 | impl |
+| REQ-SEC-518 | T48 | impl |
+| REQ-SEC-519 | deferred(round-2) | C1 |
+| REQ-SEC-520 | deferred(round-2) | C1 |
+| REQ-SEC-521 | T59 | impl |
+| REQ-SEC-522 | deferred(round-2) | C1 |
+| REQ-SEC-523 | deferred(round-2) | C1 |
+| REQ-SEC-524 | deferred(round-2) | C1 |
+| REQ-SEC-525 | deferred(round-2) | C1 |
+| REQ-SEC-526 | deferred(round-2) | C1 |
+| REQ-SEC-527 | deferred(round-2) | C1 |
+| REQ-SEC-528 | deferred(round-2) | C1 |
+| REQ-SEC-529 | deferred(round-2) | C1 |
+| REQ-SEC-530 | deferred(round-2) | C1 |
+| REQ-SEC-531 | deferred(round-3) | C2 |
+| REQ-SEC-532 | deferred(round-2) | C1 |
+| REQ-SEC-533 | deferred(round-2) | C1 |
+| REQ-SEC-600 | T56 | impl |
+| REQ-SEC-601 | T30 | impl |
+| REQ-SEC-602 | T62 | impl |
+| REQ-SEC-603 | T62 | impl |
+| REQ-SEC-604 | T56 | impl |
+| REQ-SEC-605 | T56 | impl |
+| REQ-SEC-606 | deferred(round-2) | C1 |
+| REQ-SEC-607 | T56 | impl |
+| REQ-SEC-608 | T74 | impl |
+| REQ-SEC-609 | T62 | impl |
+| REQ-SEC-610 | T57 | impl |
+| REQ-SEC-611 | T57 | impl |
+| REQ-SEC-612 | T57 | impl |
+| REQ-SEC-613 | T58 | impl |
+| REQ-SEC-614 | T62 | impl |
+| REQ-SEC-615 | T31 | impl |
+| REQ-SEC-616 | deferred(round-2) | C1 |
+| REQ-SEC-617 | deferred(round-2) | C1 |
+| REQ-SEC-618 | T58 | impl |
+| REQ-SEC-619 | deferred(round-2) | C1 |
+| REQ-SEC-620 | T55 | impl |
+| REQ-SEC-621 | T63 | impl |
+| REQ-SEC-622 | T63 | impl |
+| REQ-SEC-623 | T56 | impl |
+| REQ-SEC-624 | T62 | impl |
+| REQ-SEC-625 | T62 | impl |
+| REQ-SEC-626 | T62 | later-slice |
+| REQ-SEC-627 | T62 | impl |
+| REQ-SEC-628 | deferred(round-2) | C1 |
+| REQ-SEC-629 | deferred(round-2) | C1 |
+| REQ-SEC-630 | deferred(round-2) | C1 |
+| REQ-SEC-631 | deferred(round-2) | C1 |
+| REQ-SEC-632 | T70 | impl |
+| REQ-SEC-633 | deferred(round-2) | C1 |
+| REQ-SEC-634 | T63 | impl |
+| REQ-SEC-635 | T63 | impl |
+| REQ-SEC-636 | deferred(round-2) | C1 |
+| REQ-SEC-637 | deferred(round-2) | C1 |
+| REQ-SEC-638 | deferred(round-2) | C1 |
+| REQ-SEC-639 | deferred(round-2) | C1 |
+| REQ-SEC-640 | deferred(round-2) | C1 |
+| REQ-SEC-641 | deferred(round-2) | C1 |
+| REQ-SEC-642 | deferred(round-2) | C1 |
+| REQ-SEC-643 | deferred(round-2) | C1 |
+| REQ-SEC-644 | T74 | review |
+| REQ-SEC-700 | T74 | review |
+| REQ-SEC-701 | T74 | review |
+| REQ-SEC-702 | T70 | impl |
+| REQ-SEC-703 | T70 | impl |
+| REQ-SEC-704 | T70 | impl |
+| REQ-SEC-705 | T70 | impl |
+| REQ-SEC-706 | deferred(round-3) | C2 |
+| REQ-SEC-707 | T70 | later-slice |
+| REQ-SEC-708 | T32 | impl |
+| REQ-SEC-709 | T74 | impl |
+| REQ-SEC-710 | T55 | impl |
+| REQ-SEC-711 | T70 | impl |
+| REQ-SEC-712 | T70 | impl |
+| REQ-SEC-713 | T70 | impl |
+| REQ-SEC-714 | T58 | impl |
+| REQ-SEC-715 | deferred(round-3) | C2 |
+| REQ-SEC-716 | T43 | impl |
+| REQ-SEC-717 | T39 | impl |
+| REQ-SEC-718 | T70 | impl |
+| REQ-SEC-719 | deferred(round-3) | C2 |
+| REQ-SEC-720 | deferred(round-3) | C2 |
+| REQ-SEC-721 | deferred(round-3) | C2 |
+| REQ-SEC-722 | deferred(round-3) | C2 |
+| REQ-SEC-723 | deferred(round-3) | C2 |
+| REQ-SEC-724 | deferred(round-2) | C1 |
+| REQ-SEC-725 | deferred(round-2) | C1 |
+| REQ-SEC-726 | deferred(round-3) | C2 |
+| REQ-SEC-727 | deferred(round-3) | C2 |
+| REQ-SEC-728 | deferred(round-3) | C2 |
+| REQ-SEC-729 | deferred(round-2) | C1 |
+| REQ-SEC-730 | deferred(round-3) | C2 |
+| REQ-SEC-731 | deferred(round-3) | C2 |
+| REQ-SEC-732 | deferred(round-2) | C1 |
+| REQ-SEC-733 | T74 | review |
+| REQ-SEC-734 | T74 | review |
+| REQ-SEC-900 | T108 | impl |
+| REQ-SEC-901 | T108 | impl |
+| REQ-SEC-902 | T109 | impl |
+
+## Spec amendments applied
+Amendment 1 took the spec from SHA256 `778aeb29d5bc3da29f19dc82ef2b729029a5a2edb463cf0d8b2b2490062ee972` to `0ed63488945c6c983ba83f90080bf4123497ba0ce2c38000fc2249c0dabbcc98`, and `package-graph.csv` from `3af339234c371a57baf2c8fed6082bbaaccfa72234240f58355317864383fdab` to `2213cb9f56df4170fc2b850e1be52f28f3a3f4dc0c237b4d58801cae62cf474b`.
+- **The record.** [`a1-amendment-record.md`](../2_canonical_spec_artifacts/a1-amendment-record.md) (SHA256 `fb7e767145b58bd316b1e928eb19fa2e58fc4b9495e14545e7a77c2a055cce5c`) holds 114 entries (100 written on 2026-11-11 and 14 by the 2026-11-12 erratum), each with its old and new text, so the before and after are the pointer below. The erratum's result digests are in the record.
+- **Entries in every item.** E001 and E002 (the spec's Status and Delta lines) carry every item.
+- **The approvals** are verbatim in [`a1-operator-answers.md`](../2_canonical_spec_artifacts/a1-operator-answers.md) (SHA256 `0ef7cec2a0067623fbabea1e30bc4a8022823fac1ae227ee789c47bc66e2c6a0`).
+- **The ADR cell** names the ticket whose ADR records the decision, or none.
+
+- 2026-11-11 · A-01: spec Appendix D.2 (the closed value domains item) and the new adopted file `reserved-values-amendment-1.csv` (`outcome.not-scorable-reason@1`) · E022, N01 (and E001, E002) · approver: operator (OQ-07 #2, and the Amendment 1 names confirmation for the domain id, verbatim in a1-operator-answers.md) · ADR: none for the amendment (registry data); T86's ADR records the confirmed domain id
+- 2026-11-11 · A-02: REQ-PLAT-302 (§13.4), its part-table and Appendix A rows · R01b, R01a (and E001, E002) · approver: operator (OQ-15 #1, verbatim in a1-operator-answers.md) · ADR: none (a scope statement; T24 notes it)
+- 2026-11-11 · A-03: REQ-DX-513 and REQ-SEC-308 (§13.2), their part-table and Appendix A rows · R02b, R02a, R03b, R03a (and E001, E002) · approver: operator (OQ-15 #2, verbatim in a1-operator-answers.md) · ADR: none
+- 2026-11-11 · A-04: REQ-DX-610 (§13.6), its part-table and Appendix A rows · R04b, R04a (and E001, E002) · approver: operator (OQ-15 #3, verbatim in a1-operator-answers.md) · ADR: none
+- 2026-11-11 · A-05: REQ-PLAT-601 (§13.3) and REQ-ARCH-1502 (§3.11) rows; §0.3 SR-03; §3.5 counts; §3.6 heading and Release item · E003, E009, E010, E011, E012, E013, E014, R05b, R05a, R06b, R06a (and E001, E002) · approver: operator (OQ-17 and its consequence answer, verbatim in a1-operator-answers.md) · ADR: T16
+- 2026-11-11 · A-06: §3.4.1 (the LV-04 OBS-S3-003 item) and §3.8 (GATE-LIVE-0's share) · E007, E015 (and E001, E002) · approver: operator (OQ-01, verbatim in a1-operator-answers.md) · ADR: none (a budget allocation; the answer is the record)
+- 2026-11-11 · A-07: §0.3 SR-03; the new §3.4.2 adopting `leg-amendments-r1.csv`; §3.5 counts; the 16 rows re-placed as HOST (REQ-DX-141, REQ-KRN-108, REQ-KRN-111, REQ-KRN-206, REQ-DX-301, REQ-DX-311, REQ-ARCH-815, REQ-PLAT-502, REQ-SEC-623, REQ-PLAT-532, REQ-KRN-123, REQ-POS-300, REQ-KRN-219, REQ-POS-1303, REQ-SEC-716, REQ-POS-1306) · E003, E008, E009, E010, E011, R10b, R10a, R11b, R11a, R12b, R12a, R13b, R13a, R14b, R14a, R15b, R15a, R17b, R17a, R18b, R18a, R19b, R19a, R20b, R20a, R21b, R21a, R22b, R22a, R23b, R23a, R24b, R24a, R25b, R25a, R30b, R30a, D02 (and E001, E002) · approver: operator (OQ-02, verbatim in a1-operator-answers.md) · ADR: none (each injection seam is a shared decision already owned)
+- 2026-11-11 · A-08: REQ-POS-408 (§9.6), its part-table and Appendix A rows · R31b, R31a (and E001, E002) · approver: operator (OQ-03 item 3, verbatim in a1-operator-answers.md) · ADR: none (the A-AC is aligned to its design row; T64 notes it)
+- 2026-11-11 · A-09: REQ-KRN-509 (§9.1), its part-table and Appendix A rows · R32b, R32a (and E001, E002) · approver: operator (OQ-03 item 4, verbatim in a1-operator-answers.md) · ADR: T67
+- 2026-11-11 · A-10: REQ-SCOPE-311 (§13.7), its part-table and Appendix A rows · R33b, R33a (and E001, E002) · approver: operator (OQ-03 item 5, verbatim in a1-operator-answers.md) · ADR: none (a slice boundary; T87 notes it)
+- 2026-11-11 · A-11: REQ-POS-1306 (§9.6), amended in place, no new id · R30b, R30a (and E001, E002) · approver: operator (OQ-04, verbatim in a1-operator-answers.md) · ADR: T64
+- 2026-11-11 · A-12: §2.2, §2.4, §3.2, §13.4 and §13.6 prose; REQ-PLAT-323 (§13.4) rows; `package-graph.csv` (the `sdk` row and the new `deployment` row); the new file `a1-census-supplement.csv` · E004, E005, E006, E020, E021, R34b, R34a, P01, P02, N02 (and E001, E002) · approver: operator (OQ-05, and the Amendment 1 names confirmation for `deployment`, verbatim in a1-operator-answers.md) · ADR: T85
+- 2026-11-11 · A-13: §8.3, the Tiers paragraph (the C0 writer of the `trust.admission.*` facts) · E018 (and E001, E002) · approver: operator (OQ-08, verbatim in a1-operator-answers.md) · ADR: T80
+- 2026-11-11 · A-14: §8.1, Policy and UX (`heniochos/preset/readonly-commands@1`) · E017 (and E001, E002) · approver: operator (OQ-11, verbatim in a1-operator-answers.md) · ADR: none (adopted as written; T56 records its use)
+- 2026-11-11 · A-15: §7.2, the Tiers paragraph (`registry-readonly` and `code-host-readonly`) · E016, D01 (and E001, E002) · approver: operator (OQ-13, verbatim in a1-operator-answers.md) · ADR: none (preset data and a typed refusal; T47 notes it)
+- 2026-11-11 · A-16: §9.3, the Tiers paragraph; REQ-KRN-433, REQ-KRN-441 and REQ-POS-616 (§9.3) and REQ-SEC-302 (§9.2) rows · E019, R35b, R35a, R36b, R36a, R37b, R37a, R38b, R38a (and E001, E002) · approver: operator (OQ-14, verbatim in a1-operator-answers.md) · ADR: none (a slice boundary and a typed refusal)
+- 2026-11-11 · A-17: REQ-ARCH-220 (§5.1), its part-table and Appendix A rows · R39b, R39a (and E001, E002) · approver: operator (OQ-19 #1, verbatim in a1-operator-answers.md) · ADR: none (a scope statement; T42 notes it)
+- 2026-11-11 · A-18: REQ-OBS-302 (§5.3), REQ-KRN-333 and REQ-KRN-305 (§6.1) and REQ-RUN-210 (§5.1) rows · R40b, R40a, R41b, R41a, R42b, R42a, R43b, R43a (and E001, E002) · approver: operator (OQ-20, verbatim in a1-operator-answers.md) · ADR: none (a slice boundary)
+- 2026-11-11 · A-19: REQ-DX-332 (§12.1) rows and §3.4.2 (E008) · E008, R44b, R44a (and E001, E002) · approver: operator (the Amendment 1 confirmation on REQ-DX-332's hosted-writes clause, verbatim in a1-operator-answers.md) · ADR: none (a slice boundary)
+- 2026-11-11 · D01 (A-15; the review addendum, qualification (a)): §7.2 as E016 wrote it, "read-only GETs" → "read-only GET and HEAD requests", agreeing with REQ-SEC-443 and INJ-05i · D01 · approver: operator (OQ-13, verbatim in a1-operator-answers.md); requested by the Amendment 1 review · ADR: none
+- 2026-11-11 · D02 (A-07; the review addendum, qualification (e)): §3.4.2 as E008 wrote it, now naming the 9 rows decided at round-1 exit with their decision codes · D02 · approver: operator (OQ-02, verbatim in a1-operator-answers.md); requested by the Amendment 1 review · ADR: none
+- 2026-11-12 · the Amendment 1 erratum (contract reviews): `leg-amendments-r1.csv` (INJ-01l and HOST-05f re-targeted to the C0 plan path, INJ-05e withdrawn as code (d), HOST-01v and HOST-09f re-targeted to their design rows' outcomes); §3.4.2's exit-decided list (REQ-KRN-213 and REQ-SEC-435's OQ-10 cell added: ten rows plus the OQ-10 cell); Appendix A's pointer (Appendix A the authoritative index); the delta paragraph · X01, X02, X03, X04, X05, X06, X07, X10 (and E001, E002) · approver: operator (OQ-02 and OQ-10, with OQ-17 for X07, verbatim in a1-operator-answers.md); each correction stays inside those approvals and SR-11, as the record's erratum section states; requested by the contract reviews · ADR: none
+- 2026-11-12 · A-20: REQ-KRN-112 (§9.6) and REQ-POS-1115 (§9.2), their part-table and Appendix A rows (the at-each-spawn clauses become later slices at C1, arriving with children) · X08b, X08a, X09b, X09a, X10 (and E001, E002) · approver: operator (the Amendment 1 erratum answer on the at-each-spawn clauses, verbatim in a1-operator-answers.md) · ADR: none (a slice boundary)
+- 2026-11-12 · A-21: REQ-KRN-228 (§4.2), its part-table and Appendix A rows (the credential exception under REQ-SEC-401 stated) · X11b, X11a, X10 (and E001, E002) · approver: operator (the Amendment 1 erratum answer on REQ-KRN-228, verbatim in a1-operator-answers.md) · ADR: none (a clarifying clause; T22 and T27 carry it)
+
+## Decomposition decisions
+
+### tail=full (verbatim from hand-off §1)
+
+> tail=full (O6 hand-off, meta-plan §11). All three REC rows read live state, because round 1 has no production surface: it installs from packed tarballs and publishes nothing (REQ-ARCH-1210). The live state is therefore the CI read of every open chain PR plus the GATE-LIVE-1 evidence report. **REC.1** reads both, so that held, platform-held and release-gate rows enter the backlog with their homes. **REC.2** reads both, so that it reconciles landed tickets against the spec's per-requirement exit statuses (pass, hold, not-live, platform-held, release-gate; REQ-ARCH-1502). **REC.3** reads both and seeds the next `mode=extend` round, round 2a.
+
+### The split and the fallback (hand-off §5.4; Q-56, Q-65)
+
+- **The count.** The plan has **121 implementation tickets**. Markers, SETUP and the tail are excluded, and the 111 A-AC rows co-locate with their twins and add none. That is more than "about 85", so **the fallback fires**: round 1 splits into 1a and 1b (OBS-X4-002 closes on this count).
+  - **1a** is the pre-G0 closure (99 tickets, T1–T99) plus the 8 GATE-LIVE-0 leg tickets (T100–T107), then the GATE-G1 marker: 107 tickets.
+  - **1b** is 14 skeleton tickets after GATE-G1 (T108–T121; `Kind: skeleton`, no run line), whose bodies a later `mode=extend` round writes.
+- **What the split achieves.** 1a alone is still above "about 85". Q-65 kept 1a defined as the GATE-LIVE-0 closure, which is larger than its 596/597-row proxy (§3.2). The split's effect is that only 14 tickets wait for 1a's results. A smaller bound would need REQ-ARCH-1304's class rule and a full-text row review, and none is proposed.
+- **Sizing rule.** Each ticket is as large as the `subagent` ceiling allows: about 1,200 changed lines, with the working set under half a context, in X4's bands. Tickets merge where a shared decision would otherwise be severed, and split only above about 1,300 lines after routed rows land. No ticket overflows: the maximum budget is 1,290 lines, and 23 tickets sit at about 1,200 or more. T118 and T121 are recorded as 1b split candidates for the extend round.
+- **Split rationale per plane** (the plan's):
+  - **Platform.** The workspace (T1) and the sweeps (T4) come first, and dependency, provenance and licence admission (T14–T16) land before the first satellite. The deployment seam (T85) sits in Amendment 1's kernel-free `deployment` row (OQ-05). Trains, release evidence and docs (T111–T114) are 1b, and docs stay two tickets.
+  - **Foundation.** `contracts` is cut by seam family across T2, T3, T5 and T9–T13. Then come the testkit scaffold (T7), the graph gate (T8), the testkit modules (T17–T20), compose (T22, T26, T27), live-job control (T98) and NFT (T99).
+  - **Run.** The map's 16 candidates become 18. RUN-3 splits into T24 and T25, and RUN-12 into T39 and T40.
+  - **Model and compute.** The 11 candidates become 12, with MC-4's workspace manifest split out as T48. The Linux-helper platform rows go three to T108 and one (REQ-PLAT-224) to T109.
+  - **Authority.** The 16 candidates are kept; the AUTH-X1 and AUTH-X2 pointers resolve to T24 and T113.
+  - **Harness.** The 21 candidates become 22: HAR-7's named split gives T67.
+  - **Measurement and surfaces.** MS-4 is re-homed row by row. MS-8 splits into T93 (lands first) and T94. MS-2 merges with F-3 into T8, and MS-9 merges into T118.
+  - **Legs.** There are 13 leg tickets plus T121, the GATE-LIVE-1 exit ticket. LEG-0 (T100) is the shared harness, and LV-12 and LV-14 share T120.
+- **Merges and splits against the maps** (the plan's table, by row id):
+
+| change | rows | reason |
+|---|---|---|
+| F-3 + MS-2 → T8 (GRAPH) | ARCH-112, -916, -913, -114, -900, PLAT-410 with MS-2's 12 and SCOPE-302 | one checker in three maps |
+| F-3's PLAT-411 → T6 (MS-3) | REQ-PLAT-411 | its release gates sit with the census and API reports |
+| MS-1's DX-158 and MS-3's DX-122 → T3 (F-1) | REQ-DX-158, -122 (with SCOPE-312, DX-122's A-AC twin) | one owner of canonicalize and the single TypeBox source |
+| MS-9 → T118 (LEG-9) | REQ-DX-180, -500 | the same hand-rolled loop on tarballs |
+| RUN-3 → T24 + T25; RUN-12 → T39 + T40 | the plan's split and seam-move lists | overflow after routed rows; the maps' named seams |
+| HAR-21's A-AC rows re-homed | POS-100, -101 → T16; POS-325 → T6; POS-219 → T26 | re-home recommended; SR-11 co-location |
+| AUTH-7 at ceiling | ARCH-815 → T62 (AUTH-9) | AUTH-7 is at 1,250 lines |
+| F-4 → T9 + T10; F-6 → T12 + T13 | ARCH-212, DX-157 → T10; ARCH-215, -216 → T13 | types re-homed into contracts ahead of their consumers |
+| GRAPH → T7 (TK0) + T8 | ARCH-913, -114, -900 → T7 | testkit scaffold, contracts S0 and language policy versus the graph rules |
+| MC-4 → T46 + T48; HAR-7 → T66 + T67; MS-8 → T93 + T94 | SEC-516 to -518; KRN-508 to -511; DX-303, -305, -307, POS-508 | the maps' named seams |
+| row moves | DX-147 → T51; SCOPE-307 → T25; PLAT-409 → T118; RUN-230 → T24 | review revisions 8 and 10 |
+| ledger invariant checker and byte scan → T72 | no requirement row moves | bounds T100 |
+| GATE-LIVE-1 exit ticket added | REQ-SCOPE-300 | someone runs the G1 halves on the final build and writes `RoundOneExit` |
+
+- **Label resolution.** Every cross-plane label resolves to one concrete ticket, with the twin it follows. Receiving tickets were re-sized.
+- **Map defects reported, not silently fixed.**
+  - The REQ-SCOPE-307 twin defect was withdrawn: REQ-RUN-330 is its twin, in T25.
+  - Conflicting placement proposals (POS-502, POS-623, POS-811) were resolved by the assigning map's label.
+  - Hand-off §5.7 groups REQ-PLAT-615 with the release-group rows against its Appendix A hook. It is classified settled, and it stays in T14 with its G0 hook.
+
+### Functions in `contracts` and spec §2.4 invariant 1
+
+Invariant 1 ([§2.4](../2_canonical_spec.md#s2-4)) reads "`contracts` holds only inert types, schemas and the contract registry". The normative `package-graph.csv` contracts row allows "pure contract functions (canonicalize, digest, idempotency key, type guards); no I/O". The plan places two function sets in `contracts`, and both rest on that row's "pure contract functions":
+- T3's keyed-fingerprint matching over the credential-pattern data, beside its canonicalize and digest;
+- T34's canonical accounting semantics.
+
+Both are pure, I/O-free and of the row's listed kinds. No decision logic enters `contracts`. OQ-05 answered with a new package row (A-12), and OQ-06 with private build tooling, so no reading of the invariant's wording is pending.
+
+### A-AC co-location record (SR-11; hand-off §5.6)
+
+- **The 111 A-AC rows** are acceptance criteria of their part, with no ticket of their own. Each of the 108 with a C0 twin is indexed to its twin's ticket.
+- **The three with no C0 twin:**
+  - REQ-POS-101 is placed with the §13.3 licence rows in T16;
+  - REQ-POS-1308, a negative CI rule, stays in T90;
+  - REQ-SCOPE-107, the build secret scan's only requirement, is in T4.
+- **REQ-SCOPE-307** sits with its twin REQ-RUN-330 in T25. Its key-derivation clause is a design-governs record against REQ-RUN-320 and REQ-RUN-321 (below).
+
+### SR-11 records
+
+A design-governs record is a superseded A-AC clause, kept with both ids. The design row governs it (superseded clause → design row):
+- **Kernel and harness rows:**
+  - POS-506 → KRN-518 (triggers "from the model profile");
+  - POS-512 → KRN-202 ("replace built-ins by name", if the ticket confirms a conflict);
+  - POS-1003 → OBS-315/-303 (vocabularies only). Its "recorded operator override" clause is not superseded; REQ-KRN-114 (T64) states it;
+  - POS-602 → KRN-415 (the error-class names);
+  - POS-201 → KRN-104 (`blocked`/`aborted`);
+  - POS-702 → KRN-116 ("a step ends");
+  - POS-401 → KRN-120 (forced tools-disabled final step);
+  - POS-301 → KRN-423 (added/removed deltas);
+  - POS-205 → KRN-501/-502 ("outside the cacheable prefix");
+  - POS-103 → KRN-523 ("model named in the profile");
+  - POS-407 → KRN-522 (provider-native compaction "is a selectable strategy"; KRN-522 places it at C1; T75 AC4).
+- **Run and measurement rows:**
+  - SCOPE-307 → RUN-320/-321 (a key from the call id);
+  - SCOPE-320 → RUN-210 (the design is stricter);
+  - POS-800 → RUN-114/-200 ("stable name");
+  - POS-808 → RUN-300 (per-tool journal opt-out);
+  - POS-505 → RUN-315 (default resume refusing to cross unresolved effects, against the `surface` default; R3:631; T37 AC5a);
+  - POS-817 → RUN-404 ("unless an explicit migration is declared", at C0);
+  - POS-821 → RUN-343/-314 (re-run with the same key);
+  - POS-207 → RUN-309 (`not-started`);
+  - POS-1113 → OBS-304 (the purposes "review" and "curation").
+- **Safety and architecture rows:**
+  - POS-1302 → SEC-211 ("unless an explicit grant allows them");
+  - POS-604 → SEC-501;
+  - POS-323 → SEC-112/ARCH-1500 (per-call grant outside the sandbox);
+  - POS-211 → SEC-409 ("off unless configured");
+  - POS-1303 → SEC-210 (allow-by-default as recorded configuration);
+  - POS-503 → SEC-500 ("no teardown at run end");
+  - POS-408's `allow` network mode → ARCH-1500.
+
+**Stricter, safety-bearing candidates went to the operator** (OQ-03, OQ-04), and the answers settle them:
+- REQ-POS-518 and REQ-POS-209 are met as extra ACs in their twins' tickets (T49 and T64; mechanism T61);
+- REQ-POS-408 is aligned to REQ-SEC-104 (A-08);
+- REQ-SCOPE-309 holds through REQ-KRN-509's refusal (A-09);
+- REQ-SCOPE-311's preflight and floor clause is a later slice (A-10);
+- REQ-POS-1306 states a minimal C0 structural mode (OQ-04; A-11).
+
+### The recall residual, resolved by Amendment 1 §3.4.2
+
+- **What the plan found.** It parsed MAP-LEGS §6 into 150 (leg, row) pairs: 108 U and 42 B. 16 GATE-LIVE-0 spine rows were affected. OQ-02 was answered "Mixed".
+- **How §3.4.2 resolves it** (spec [§3.4.2](../2_canonical_spec.md#s3-4-2), line 946; Amendment 1, A-07, A-19 and D02). It adopts [`leg-amendments-r1.csv`](../2_canonical_spec_artifacts/leg-amendments-r1.csv):
+  - 107 conditions inside runs each leg already counts, adding 0 model runs and no cell (106 after the 2026-11-12 erratum withdrew INJ-05e);
+  - 16 rows that a host condition alone observes, re-placed as HOST and bound by SR-03;
+  - REQ-DX-332's undefined clause as a later slice (A-19), so GATE-LIVE-0 claims all 118 spine rows.
+- **The 10 rows still undefined** after the 2026-11-12 erratum stay unscorable on their legs, never passed. With REQ-SEC-435's LV-04 MAC cell (OQ-10, code (d): no C0 consumer; T50, T115), they are decided at round-1 exit by a per-leg REQ-SCOPE-316 waiver or a hold (REQ-ARCH-1502 (5)):
+  - (c), not definable without added runs: REQ-ARCH-802, REQ-ARCH-908 and REQ-SEC-714;
+  - (d), not definable at C0: REQ-POS-102, REQ-POS-412, REQ-SEC-218, REQ-ARCH-215, REQ-KRN-553, REQ-ARCH-810 and REQ-KRN-213 (its load branch; INJ-05e withdrawn, erratum E1).
+- **Recorded elsewhere.** The reasoning clauses of KRN-305, OBS-302, RUN-210 and KRN-333 are later slices (A-18). POS-522's container clause stays C1 and unobserved (§3.4.1). Each leg ticket lists its leg's residual rows and the §3.4.2 conditions that now define them.
+
+### Gap classification
+
+- **The totals.** All 132 map gaps and risks are classified once (the plan's `gaps.md`, SHA256 `3cc1d7e26c99fd3da35b4a2c68d35c9ff887ae13b54e191575d84cb3b3a632b4`): 34 settled, 56 implementation choices each with a named ADR owner, and 42 operator questions mapped to OQ-01 to OQ-22.
+- **The answers.** All 22 questions are answered (`open-questions.md`, SHA256 `6e577be0d9d195aab0cba6cdc2b64a22e4696c6a4a3ea2b372e86cccac8a366b`). The plan's 18 amendments plus A-19 are Amendment 1 (§ Spec amendments applied).
+
+### Operator answers (verbatim)
+
+These are the operator's answers to the decomposition's questions, verbatim from [`a1-operator-answers.md`](../2_canonical_spec_artifacts/a1-operator-answers.md) (SHA256 `0ef7cec2a0067623fbabea1e30bc4a8022823fac1ae227ee789c47bc66e2c6a0`).
+- **Channel and timing.** All came through Claude Code AskUserQuestion. The record's stamps are 2026-11-11T20:25:52Z (first receipt), 21:02:18Z, 21:41:28Z (batches 3–5) and 23:09:54Z (the Amendment 1 confirmations).
+- **The question.** For the first batch it is the record's "question (as presented, abridged)". For batches 3–5 and the confirmations, the record keeps no presented question text, so the item is given by its heading in the plan's `open-questions.md`, or by the record's item label, and labelled so.
+- **What the answer did.** The disposition after each answer is this manifest's record: the amendment it approved, or where an answer that changes no spec text is recorded. DECISIONS' Q-23 Amendment 1 addendum assigns that record here.
+
+- **OQ-01** — *question as presented (abridged):* GATE-LIVE-0 release 6 runs short · *first affected (the first plan's ids):* T39 · *disposition:* amendment A-06 (GATE-LIVE-0's share becomes 90 run-equivalents; HUMAN-H3; T103, T105).
+  > First answer: "it sounds like we should fund the 6 runs if that's what's required to rectify the issue but i'm not sure i understand the issue". After the coordinator's explanation: "Yes, move 6 freed runs (Recommended)" — option text: "The first gate's release becomes 90 runs, funded from the 48 already-reserved spare LV-04 runs (about $0.28 expected, $1.80 worst case); total spend stays inside $162; 42 spare runs remain for later residual cells."
+- **OQ-02** — *question as presented (abridged):* The recall residual (150 rows) · *first affected (the first plan's ids):* T94–T101, T109–T115 · *disposition:* amendment A-07, with D02 (spec §3.4.2 and `leg-amendments-r1.csv`; the leg tickets T100–T107 and T115–T121).
+  > "Mixed (Recommended)" — option text: "Amend the leg tables now with no-extra-run scripted injections for the 16 first-gate spine rows and every other row such an injection can define; decide the remainder at round-1 exit (per-leg waivers or holds). No added spend."
+- **OQ-03** — *question (its `open-questions.md` heading; the record keeps no presented text):* SR-11 candidates: stricter, safety-bearing A-AC clauses · *disposition:* items 1 and 2 are met as extra ACs in their twins' tickets (T49 and T64; mechanism T61); items 3, 4 and 5 are amendments A-08, A-09 and A-10.
+  > "Accept all five (Recommended)" — option text: "1-2 met as extra checks; 3 amend the A-AC to hooks+config; 4 amend the design to refuse; 5 move the preflight/floor clause to a later slice (the row stays in round 1). Three small spec amendments, approved by you."
+- **OQ-04** — *question (its `open-questions.md` heading; the record keeps no presented text):* Read-only and plan mode at C0 (REQ-POS-1306) · *disposition:* amendment A-11, in place in REQ-POS-1306, so round 1 stays at 953 rows (Q-64); the ADR is T64's.
+  > "Minimal mode (Recommended)" — option text: "Amend the spec to add a minimal round-1 design: write tools are removed by effect class, and shell runs under a read-only-workspace sandbox profile. The row and its first-gate test stay." Coordinator note: applied as an in-place amendment of REQ-POS-1306 (no new id), so round 1 stays at 953 rows (Q-64).
+- **OQ-05** — *question (its `open-questions.md` heading; the record keeps no presented text):* No C0 package home for the DeploymentSupervisor (REQ-PLAT-325) · *disposition:* amendment A-12, the kernel-free `deployment` package row; the ADR is T85's.
+  > "New kernel-free package (Recommended)" — option text: "Add a small round-1 package row to the package graph by amendment (re-checked acyclic and tier-ordered); its limits at round 1 are run and maintenance only. No reading of the contracts wording needed."
+- **OQ-06** — *question as presented (abridged):* The round-1 home of `evaluate(evidence, policy)` · *first affected (the first plan's ids):* T11 · *disposition:* no spec change; the shared `evaluate` is private build tooling outside the product graph and census, recorded by T14's ADR.
+  > "Private build tooling (Recommended)" — option text: "Repository tooling under the platform chain, outside the product package graph and census; round-2 `trust` later adopts it as the one verifier. No spec change."
+- **OQ-07** — *question as presented (abridged):* Register or refuse the three unregistered round-1 writes · *first affected (the first plan's ids):* T11 · *disposition:* #2 is amendment A-01; #1 and #3 change no spec text and are recorded by T14's and T31's ADRs (and T46's for #3).
+  > First answer: "i'm not sure about this one, help me decide best path and why". After the coordinator's explanation: "Yes, register #2 only (Recommended)" — option text: "One small registry amendment (an id and version for the existing not-scorable vocabulary); no new event family in the round-1 ledger, no invented spellings." The confirmed reading: #1 supply-chain decisions persist as committed, content-addressed audit files from the build tooling, with confidential attachments refused at C0; #3 operator-layer settings are recorded through the existing admission records, and mid-run changes are refused.
+- **OQ-08** — *question (its `open-questions.md` heading; the record keeps no presented text):* C0 trust records (MAP-HAR G-TRUST) · *disposition:* amendment A-13; the ADR is T80's.
+  > "Instructions loader (Recommended)" — option text: "Amend the spec to name the round-1 instructions loader as the writer (the spec already says these rules 'ship with the skills and MCP loaders'); admissions live in the run store's authority stream, tools-mcp reads them through a contracts seam, and a revoke is a configuration change recorded at the next admission."
+- **OQ-09** — *question (its `open-questions.md` heading; the record keeps no presented text):* C0 standing grants (MAP-AUTH G2) · *disposition:* no spec change (REQ-ARCH-1008 permits `standing-import-unavailable`); T58's ADR records it.
+  > "Mint in-run, refuse import (Recommended)" — option text: "Standing grants are minted and recorded in the minting run's authority stream; another run trying to import one is refused with 'standing-import-unavailable' (which the spec permits). Cross-run import arrives in round 2."
+- **OQ-10** — *question (its `open-questions.md` heading; the record keeps no presented text):* No C0 consumer of the custody MAC mint and verify (MAP-AUTH G1) · *disposition:* no spec change; T50's ADR records it. The LV-04 cell is unscorable, so its row holds at GATE-LIVE-1 and blocks exit unless a REQ-SCOPE-316 waiver names the leg, the row and the reason (REQ-ARCH-1502 (5)); the LV-04 skeleton T115 carries it, and the 2026-11-12 erratum adds the cell to §3.4.2's exit list (E3, X06).
+  > "Build it, no consumer (Recommended)" — option text: "Build the keys, derivation, mac/verify and fail-closed outage in round 1 with no token consumer; that one approvals cell is recorded unscorable."
+- **OQ-11** — *question (its `open-questions.md` heading; the record keeps no presented text):* `heniochos/preset/readonly-commands@1` is not defined (MAP-AUTH G5) · *disposition:* amendment A-14; T56 records its use.
+  > "Adopt the proposal (Recommended)" — option text: "Amend the spec to adopt the design note's preset: a routine permit over the tools part's read-only command forms. The comparison arm runs as planned."
+- **OQ-12** — *question as presented (abridged):* The C0 slice of long-HITL · *first affected (the first plan's ids):* T39 · *disposition:* no spec change (the answer fixes the C0 reading within the rows' text); T42's and T56's ADRs record it.
+  > "Refuse and display (Recommended)" — option text: "No long-HITL profile at C0: it refuses with a typed reason and shows the earliest bound; counters survive restart and no default is relaxed."
+- **OQ-13** — *question (its `open-questions.md` heading; the record keeps no presented text):* The egress preset host lists (MAP-MC G3) · *disposition:* amendment A-15, with D01; T47 notes it.
+  > "npm only; code host refuses (Recommended)" — option text: "Amend the spec to enumerate 'registry-readonly' as the npm registry (read-only GETs, credential-minting paths excluded), the round-1 need; 'code-host-readonly' refuses at round 1 with a typed reason (its rows decided at exit)."
+- **OQ-14** — *question (its `open-questions.md` heading; the record keeps no presented text):* MCP over HTTP at C0 (MAP-HAR G-MCP-HTTP) · *disposition:* amendment A-16; T80 and T82 carry it.
+  > "Refuse HTTP, clauses to round 2 (Recommended)" — option text: "Round 1 refuses HTTP MCP servers with a typed reason (fail-closed); the HTTP clauses of those rows become 'later' slices by amendment; the rows stay in round 1."
+- **OQ-15** — *question as presented (abridged):* Three C0 slice boundaries · *first affected (the first plan's ids):* T12, T21, T108 · *disposition:* amendments A-02, A-03 and A-04, written with the agent-drafted text the operator confirmed.
+  > First answer: "again i'm not really sure but you should amend if that's the best outcome in your critical judgement". The coordinator drafted the text (agent-drafted: "(1) REQ-PLAT-302's C0 slice is SQLite-serialized writes from several local processes plus independent homes; the serving daemon is C1. (2) REQ-DX-513/REQ-SEC-308's C0 slice is refusal-only: an install step is refused with a typed reason, never executed. (3) REQ-DX-610's C0 walk documents no pre-start preview; the preview arrives with its surface."). The operator confirmed that exact text: "Confirm, amend all three (Recommended)".
+- **OQ-16** — *question as presented (abridged):* Node v24 and a Rust toolchain; the operator-supplied term count and corpus path · *first affected (the first plan's ids):* T1 · *disposition:* no spec change: it is within the Q-23 build addendum's dependency installs inside the build worktree; T1 (with its ADR on the toolchain archives) and T4 carry it. The record's ticket-id note says "when T2 runs" now refers to T4, the confidentiality-sweep ticket.
+  > "Install in worktree (Recommended)" — option text: "Node 24 and Rust count as the build's own declared toolchain: installed inside the build worktree from official, checksum-verified archives under the 7-day floor. You supply the term count and corpus path through the environment when T2 runs; no digest is ever recorded (Q-60)."
+- **OQ-17** — *question as presented (abridged):* DCO sign-off on agent-authored commits · *first affected (the first plan's ids):* T13 · *disposition:* amendment A-05; DCO is HUMAN-H16 at the first public release gate; the ADR is T16's.
+  > "Defer to release gate (Recommended)" — option text: "DCO becomes a HUMAN row at the first public release gate; round 1 does not enforce it on the chain's history."
+- **OQ-17 (consequence)** — *question as presented (abridged):* REQ-PLAT-601 under the deferred DCO · *first affected (the first plan's ids):* T13 · *disposition:* amendment A-05 (REQ-PLAT-601 joins the release group and is reported `release-gate`).
+  > "Re-home to release group (Recommended)" — option text: "Amend REQ-PLAT-601 into the release group: it closes at the first public release gate, reported 'release-gate', and never blocks round-1 exit."
+- **OQ-18** — *question (its `open-questions.md` heading; the record keeps no presented text):* Authorization of the 1b planning run (`decompose-spec mode=extend`) · *disposition:* the round-1b pre-authorization recorded in the ledger (below).
+  > "Yes, covered (Recommended)" — option text: "Record a pre-authorization for the round-1b extend run; it runs after you disposition the first gate's readout. (The gate itself still pauses for your decision.)"
+- **OQ-19** — *question (its `open-questions.md` heading; the record keeps no presented text):* Three C0 readings that fix a row's meaning · *disposition:* #1 is amendment A-17; #2 and #3 are confirmed as read and recorded as ADRs by T110 and T31.
+  > "Amend #1, confirm #2-3 (Recommended)" — option text: "Write #1's TTL-to-deadline mapping into the spec (it is the substance of that row); #2 and #3 are confirmed as read and recorded as ADRs by their tickets."
+- **OQ-20** — *question (its `open-questions.md` heading; the record keeps no presented text):* Reasoning clauses no round-1 run can observe · *disposition:* amendment A-18; REQ-OBS-302 stays in GATE-G1's count.
+  > "Move clause to later slice (Recommended)" — option text: "Amend the four rows so their reasoning clauses are 'later' (round 2); the rows stay in round 1 and close on their other clauses; the first gate keeps its spine count."
+- **OQ-21** — *question (its `open-questions.md` heading; the record keeps no presented text):* Which component reads the operator and user policy files (MAP-AUTH G3) · *disposition:* no spec change; T94's and T95's ADRs record it, and T30 consumes the policy@1 data.
+  > "The composition reads (Recommended)" — option text: "The sdk and reference-agent compositions read the files, parse JSON (or YAML through the injected parser where present) and pass policy data to the authority factory. No spec change."
+- **OQ-22** — *question (its `open-questions.md` heading; the record keeps no presented text):* Starting the engine on the LV-14 Windows runner (MAP-LEGS item 7) · *disposition:* no spec change (it follows `live-legs.csv` line 15's hold); the LV-12 and LV-14 skeleton T120 carries it.
+  > "Record 'refusal unverified' (Recommended)" — option text: "A start failure is recorded as 'refusal unverified'; Windows stays a declared lower tier; no extra jobs."
+- **Amendment 1 confirmation: REQ-DX-332 hosted-writes clause** (the record's item label) · *disposition:* amendment A-19.
+  > "Move clause to round 2 (Recommended)" — option text: "Amend the row so its hosted-writes clause is a 'later' slice (round 2, where hosted surfaces exist); the row stays in round 1 and the first gate claims all 118 spine rows."
+- **Amendment 1 confirmation: Names chosen by the amendment worker** (the record's item label) · *disposition:* the names in A-12 (`deployment`) and A-01 (`outcome.not-scorable-reason@1`); T85's and T86's ADRs record them.
+  > "Confirm both (Recommended)" — option text: "Record `deployment` (platform part, standalone, contracts-only) and `outcome.not-scorable-reason@1` as approved; the owning tickets' ADRs record them."
+
+### Phase-4 adversarial review record
+
+The review reports are gitignored work paths, cited by name and SHA256, and not linked.
+- **The plan review chain.** Each review was a fresh read-only context on the frozen plan.
+  - **v1, `plan-review-verbatim.md`** (SHA256 `6bf84ce08c7aac4817274cea2995d48b30d497292e5b0a64ef5a3c7dc7f9ebe2`). 9 hunts: 1 PASS, 5 PARTIAL, 3 FAIL. "Plan acceptable as frozen: NO", with a bounded revision and no re-cut. Revision 1 applied all 12 of its revisions, with the operator's first-batch answers.
+  - **v2, `plan-confirmation-verbatim.md`** (SHA256 `7053859e1d54e06b6427640865cf7f97d1309c316d5a3e8d2bf1dd96d2e4cef3`). 7 items: 4 PASS, 2 PARTIAL, 1 FAIL. "Plan acceptable: NO", with every remaining defect mechanical. Revision 2 applied its 11 revisions, with the batch 3–5 answers.
+  - **v3, `plan-confirmation2-verbatim.md`** (SHA256 `64ef3594e3517882de1ce8c37865153cea4a45d6218a87fee650d1362c4392cf`). 5 items: 3 PASS, 2 PARTIAL. "NO as frozen, narrowly", with three text-level fixes. Revision 3 applied defects 1 and 2, with no change to ids, order, sizes or the partition. The coordinator recorded defect 3, the pre-authorization's carve-out for the approved amendments, in the ledger row's `voided-by` (below).
+  - **The freeze.** The coordinator froze revision 3 as the round-1 plan. Revision 4 applies the coordinator's rulings on the contract reviews and revision 5 the two rulings after the erratum (§ Contract-review dispositions), and the hashes under § How to build are revision 5's. Nothing in it is self-certified beyond its kept checks: 21 of 21 pass in `checks.txt` (SHA256 `db37555cdf0c451cafc108ae04dab2f0a2354a4a7a13ee91ddd759351c0e38f4`).
+- **The Amendment 1 review, `amend-review-verbatim.md`** (SHA256 `2754fcf3ac2b236ee11a4e5d338c72419f4d7aca9ffe95122f1f2ab98295d960`). 6 PASS, 0 PARTIAL, 0 FAIL: "accept YES", with qualifications (a)–(e), on the identity before the addendum.
+  - (a) and (e) were closed by the record's dated addendum entries D01 and D02, which gave the final identity `0ed63488…cc98`.
+  - (b), X4r1's six runs, is an accounting consequence stated in §3.8, with no added spend.
+  - (c) notes that REQ-POS-616 has no explicit HTTP clause.
+  - (d), the `deployment` row's `Platform` layer value, is for T85's ADR to record.
+
+### The operator's build pre-authorization
+
+**The Q-23 build-authorization addendum** (DECISIONS; transcript receipt 2026-11-11T19:01:26Z; channel: the Claude Code session). The operator's words, verbatim:
+
+> "Ok, I authohrize all of this in advance. Proceed. At the end we should update the founding PR for the code repo and I'll review before we merge"
+
+- **What DECISIONS reads it as authorizing:**
+  - `decompose-spec` with the hand-off §1 run line, including `build-memory init`;
+  - `orchestrate-build` over the resulting tickets;
+  - `implement-spec` for each ticket in a fresh context;
+  - the build's own dependency installs inside the build worktree;
+  - at the end, the founding PR #1's description updated for the operator's review, with nothing merged without the operator.
+- **What still needs its own release:**
+  - each paid job (Q-57, per gate, with a provider-side spend limit and per-job timeouts);
+  - each runner push (Q-58);
+  - any account, purchase or publication;
+  - Docker repair or prune;
+  - any push other than to `program/wave-1`;
+  - merging.
+- **The ledger row.** It is recorded in `docs/build/LEDGER.md` GATE DECISIONS as a `pre-authorization` row dated 2026-11-11T19:01:26Z. It names its items, `expires: GATE-ACCEPT` and `voided-by: the operator's revocation, or any spec change other than Amendment 1 (a1-amendment-record.md)`. It answers no gate: GATE-G1, GATE-G2, GATE-ACCEPT and every HUMAN row stay the operator's.
+
+**OQ-18, the 1b planning run.** The operator's answer, verbatim:
+
+> "Yes, covered (Recommended)" — option text: "Record a pre-authorization for the round-1b extend run; it runs after you disposition the first gate's readout. (The gate itself still pauses for your decision.)"
+
+- **The ledger row.** It is recorded in `docs/build/LEDGER.md` GATE DECISIONS as a `pre-authorization` row dated 2026-11-11T21:41:28Z, for the item `decompose-spec mode=extend` for Round 1b (the 14 skeletons T108–T121), run after the operator dispositions GATE-G1. It names `expires: GATE-G2` and `voided-by: GATE-G1 dispositioned other than PASSED, the operator's revocation, or any spec change other than Amendment 1`.
+- **Confirmation across the erratum.** GATE DECISIONS also holds a `confirmation` row dated 2026-11-12T03:10:59Z: the operator answered "Yes, both stay (Recommended)" — option text: "Record your words as a confirmation row in the build ledger: the erratum does not void either pre-authorization; any further spec change still does. The build proceeds." (Claude Code AskUserQuestion, 2026-11-12T03:10:59Z), so both pre-authorization rows stay in force across the Amendment 1 erratum, and any further spec change still voids them.
+- **What it does not cover.** GATE-G1's disposition. T108–T121 run only once that extend round has written their bodies.
+
+### Contract-review dispositions (2026-11-12)
+
+Three fresh read-only contract reviews read the round-1 contracts and this manifest. Their reports are gitignored work paths, cited by name and SHA256, and not linked.
+- **The reports.**
+  - **A, `contract-review-A-verbatim.md`** (SHA256 `0ac47d1854283bd16eb098336fc569e0da13ebf0f25b8d7018f8530c2113952e`): T1–T36; 332 PASS, 27 PARTIAL, 1 FAIL; "Segment acceptable: NO".
+  - **B, `contract-review-B-verbatim.md`** (SHA256 `4cb8c6c20241278db82ddf7694150fd0820e6818b1642edf3ffe597bc9e49fc8`): T37–T72; 316 PASS, 42 PARTIAL, 2 FAIL; "Segment acceptable: NO".
+  - **C, `contract-review-C-verbatim.md`** (SHA256 `5b0596ddfdc8e1d1c3f9ca629f2ff2c45abc5347250241de0dbc2831ae2486ae`): T73–T107, the 41 non-implementation rows and this manifest; 331 PASS, 18 PARTIAL, 1 FAIL over the contracts, 37 PASS and 4 PARTIAL over the rows, 5 PASS and 3 PARTIAL over the manifest; "Segment acceptable: NO, as frozen".
+- **The coordinator's 14 ownership rulings**, applied in the plan's revision 4 (`plan.md`, "Revision 4"). The earlier ticket owns a decision unless stated, and the other consumes it:
+  1. A-D1: T5 owns the REQ-ARCH-122 run-outcome set (SD-028); T13's `run.terminal@1` consumes it (SD-042).
+  2. A-D2: T34 owns the exact Decimal/Money arithmetic and the unknown-propagating fold (SD-065); T10 declares the types only (SD-033).
+  3. A-D3: T10 declares the `BudgetMeter` seam; T36 implements it (SD-066).
+  4. A-D4: T9 owns the idempotency-key derivation and the class and mode types (SD-032); T28's SD-067 is only REQ-RUN-320/-321's input and exclusion rule over it.
+  5. A-D5: T28 owns the attempt-cap rule and the durable count (SD-197); T40 owns settle-on-cap and consumes it.
+  6. A-D6: `DispatchPermit` stays T37's (SD-068); T28 neither consumes nor references it.
+  7. A-D10: T2 owns the one code-free validator engine (SD-154); T3's bounded `Check` consumes it.
+  8. B-11: T61 owns the local process-group `ComputeFence` (SD-097); T46 keeps only the seam or fake.
+  9. B-12: SD-188 (T44) is in-process scripted provider responses only; SD-190 (T59) owns the fault hop, INJ-10f's 529 included.
+  10. B-13: T53 owns the static-prefix × max-iterations helper (SD-198); T67 calls it.
+  11. B-14: T42 owns the long-HITL typed refusal and the OQ-12 ADR (SD-199); T56 consumes it.
+  12. C-D5: T71 owns the scope freeze/quiesce primitive in SD-071; T83 consumes it and keeps the erase-coordinator sequence (SD-124).
+  13. C-D8: T94 owns the policy-file reader of the compositions (SD-200); T95 consumes it.
+  14. C-D9: `run.cause@1` is T13's (SD-042); T86's SD-159 no longer claims it.
+- **The revision's other rulings.** C-D1 corrects the GATE-LIVE-1 halves to 132 run-equivalents (about USD 6.12 / 39.60) and LV-04 to 166 reserved and 118 used; B-23 makes T64 depend on T61, and C-D15 makes T107 depend on T106.
+- **The Amendment 1 erratum** ([`a1-amendment-record.md`](../2_canonical_spec_artifacts/a1-amendment-record.md), "Amendment 1 erratum (contract reviews), 2026-11-12"; the leg table changes are in [`leg-amendments-r1.csv`](../2_canonical_spec_artifacts/leg-amendments-r1.csv)):
+  - **E1** (review A, D8): entries X01, X02, X03 and X06. INJ-01l and HOST-05f use the C0 plan path; INJ-05e is withdrawn (code d), and REQ-KRN-213 joins §3.4.2's exit-decided rows.
+  - **E2** (review B, item 16): entries X04 and X05. HOST-01v and HOST-09f expect their design rows' outcomes (REQ-RUN-114 and REQ-RUN-200; REQ-SEC-210), under SR-11.
+  - **E3** (review B, item 17): entry X06. REQ-SEC-435's LV-04 MAC cell (OQ-10) joins the exit list, which reads ten rows plus the OQ-10 cell.
+  - **E4** (review B, item 4): put to the operator and applied by A-20, entries X08b, X08a, X09b and X09a.
+  - **A-21**: entries X11b and X11a, REQ-KRN-228's credential exception under REQ-SEC-401.
+  - **E5** (review A, D7): entry X07. Appendix A names itself the authoritative index, and `requirement-map-proposals.md` predates O3 and Amendment 1.
+  - **X10** adds the erratum's sentence to the delta paragraph. The record has 114 entries in all (§ Spec amendments applied).
+- **The operator's erratum answers, verbatim** from [`a1-operator-answers.md`](../2_canonical_spec_artifacts/a1-operator-answers.md), "Amendment 1 erratum: operator answers" (recorded 2026-11-12T01:42:38Z; channel: Claude Code AskUserQuestion; the record keeps the item label, not a presented question):
+  - **A-20: At-each-spawn clauses of REQ-KRN-112 and REQ-POS-1115** (the record's item label) · *disposition:* amendment A-20 (entries X08b, X08a, X09b, X09a and X10): both clauses are later slices at C1, arriving with children (REQ-KRN-115), and both rows stay C0 and close on their other clauses in T64.
+    > "Move to round 2 (Recommended)" — option text: "Amend both rows so their at-each-spawn clauses are 'later' slices arriving with children (REQ-KRN-115, round 2); the rows stay in round 1 and close on their other clauses. Same pattern you approved for the reasoning and HTTP clauses."
+  - **A-21: REQ-KRN-228 `toPlan()` "always succeeds" vs REQ-SEC-401** (the record's item label) · *disposition:* amendment A-21 (entries X11b, X11a and X10): REQ-KRN-228 states the exception; T22's `toPlan()` and T27's REQ-KRN-213 branches carry it.
+    > "Amend to state it (Recommended)" — option text: "Add a short clause to REQ-KRN-228: it always succeeds for any expressible plan, except that a credential-pattern value is refused under REQ-SEC-401. Removes the contradiction for implementers."
+- **The revision-5 rulings** (`plan.md`, "Revision 5"), on the two cross-ticket items the confirmation reviews of the fixed contracts found after the erratum. The reports are gitignored work paths, cited by name and SHA256: `contract-confirm-A-verbatim.md` (SHA256 `a4b31caac3c75696189ec0fea3cac211f6c43eefc2c1c510b6e82f211935cd68`), `contract-confirm-B-verbatim.md` (SHA256 `d1b258287676de2c99838f92a84459ddf3bf21abe38eb4e3b89508dde859f6d1`) and `contract-confirm-C-verbatim.md` (SHA256 `3f4ddc5f925b845f144813c8f3b5e4612db247f73db70fa15b6214a7d3152df7`).
+  - SD-201 (review A, N2): the compile-time credential refusal, the credential-pattern half of REQ-SEC-401 at `toPlan()` over T3's matcher (SD-175), with a hook through which the keyed-fingerprint half plugs in, is T27's. T60 consumes it: it adds the keyed-fingerprint half through the hook and builds no second pattern refusal. REQ-KRN-228 stays T22's, which lands before T27, and T22's `toPlan()` contract points to SD-201 for the A-21 exception.
+  - Parked runs (review C, N2): the rows give the parked-run cancel to T83. REQ-PLAT-529 (T83) requires parked runs cancelled with live and suspended ones before key destruction; REQ-ARCH-929 (T71) names only live and suspended runs for the quiesce primitive; and REQ-RUN-406 lets only a recorded unpark or a cancel move a parked run on. So T83 records the parked-run cancel before it calls T71's primitive (SD-124 as revision 5 reads), and T71's SD-071 is unchanged.
+  - The chain table above is revision 5's `tickets.csv`; revision 5 changed no ticket id, order, phase or kind.
+- **Where the fixes land.** The affected contracts, markers, skeletons and this manifest apply these rulings and the erratum; review B's item 22 makes every part contract's leg-closure AC a record of the owed legs, at layer `engineered`. A fresh reviewer confirms the fixes.
+
+## Plan extensions
+(none yet — append-only: inserts, splits and rounds, each dated from the clock)

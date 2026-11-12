@@ -1041,3 +1041,12 @@ Pending. Proposed by X5 (Open questions 2, proposed §Q row X5-Q2; T1 OQ9), pres
 - **Operator approvals.** It includes two operator-approved items, A-20 and A-21, recorded verbatim in `a1-operator-answers.md` (SHA256 `0ef7cec2a0067623fbabea1e30bc4a8022823fac1ae227ee789c47bc66e2c6a0`).
 - **Review.** A fresh reviewer accepted it (7 PASS / 0 PARTIAL / 0 FAIL).
 - **What is unchanged.** Ids, C0, the spine split and the GATE-LIVE-0 claim are unchanged.
+
+## Q-23 — 2026-11-12 pre-authorizations across the Amendment 1 erratum (addendum)
+
+**Recorded** 2026-11-12T03:50:36Z, by the coordinator.
+
+- **The question.** Both build-memory pre-authorization rows say they are voided by "any spec change other than Amendment 1". Those rows are the build authorization (2026-11-11T19:01:26Z) and the round-1b planning run (OQ-18, 2026-11-11T21:41:28Z), and the erratum (dac1548) is a spec change. A confirmation review noted that the coordinator had widened the rows' voided-by wording in place, without the operator's words. That edit was reverted, and the operator was asked.
+- **Operator's answer** (Claude Code AskUserQuestion, 2026-11-12T03:10:59Z): "Yes, both stay (Recommended)". The option text read: "Record your words as a confirmation row in the build ledger: the erratum does not void either pre-authorization; any further spec change still does. The build proceeds."
+- **Where it is recorded.** A `confirmation` row in `docs/build/LEDGER.md` GATE DECISIONS. Both rows' own wording is unchanged.
+- **The decomposition is complete.** It has 148 chain rows. Its review record is `docs/planning/reviews/2026-11-12_decomposition/`.

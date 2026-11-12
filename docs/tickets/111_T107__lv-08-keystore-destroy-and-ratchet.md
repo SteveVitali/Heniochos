@@ -1,0 +1,66 @@
+# T107 — LV-08 keystore destroy and ratchet (G0 cells)
+
+- **Sequence:** 111 of 148 · **Phase:** 1a · legs · **Kind:** ticket
+- **base_branch:** current checkout
+- **Depends on:** T84, T106
+- **Run:** `implement-spec spec=docs/tickets/111_T107__lv-08-keystore-destroy-and-ratchet.md`
+- **Gate status:** none
+- **Live stage:** offline-only
+- **Production mutations:** none
+- **Size budget:** 700 changed lines excl. generated/fixtures
+
+## Goal
+
+Run LV-08's model-free cells at GATE-LIVE-0 over the GATE-LIVE-0 LV-01 stores: keystore destroy and KEK ratchet at 10³ and 10⁴ live keys, byte scans of `keys.db`, WAL and shm after destroy and checkpoint, the pre-erasure keystore copy decryption attempt, the backup-exclusion check of the custody directory, the custody-kill and erase injections, and HOST-08a's retention-override cell. Every cell is a host cell bound to the LV-01 gate run's build and stores (SR-03). It adds no run to GATE-LIVE-0's share. As the last GATE-LIVE-0 leg, its regeneration of T100's claim report is the input to GATE-G1's readout.
+
+## Load (read these — do not re-read others)
+
+- **Spec sections** (`docs/2_canonical_spec.md` at SHA256 `134431b2…8bfa`): [§3.3](../2_canonical_spec.md#s3-3) (GATE-LIVE-0 runs LV-08's model-free cells over the gate's stores); [§3.4](../2_canonical_spec.md#s3-4) (LV-08's row); [§3.5](../2_canonical_spec.md#s3-5) (SR-03); [§3.8](../2_canonical_spec.md#s3-8); [Appendix A](../2_canonical_spec.md#appx-a) (the hooks of the rows below; query by script; never page Appendix A into context).
+- **Leg tables:** `docs/design/X4_artifacts/live-legs.csv` line 9 (LV-08's data, procedure, pass and hold); `docs/design/X4r1_artifacts/leg-corrections.csv` lines 24 and 44.
+- **Manifest:** `00_MANIFEST.md § Cross-cutting invariants`, `§ Operating rules` and `§ Milestone gates` (GATE-G1 and its pre-registered conditions).
+- **Earlier tickets:** T100 (SD-169, SD-184, SD-185: evidence assembly, the claim report, the SR-03 binding); T84 (SD-125: retention defaults and the generation gate); T72 (SD-186: the byte scan); T101 to T105 (the composed G0 runs whose stores these cells read); T106 (the LV-11 run, the GATE-LIVE-0 leg before this one, whose evidence AC6's complete claim report includes); T50 and T83 (destroy, ratchet and the erase coordinator, whose rows these cells observe).
+
+## In scope — deliverables
+
+1. **The GATE-LIVE-0 cells.** LV-08's procedure (`live-legs.csv` line 9) at GATE-LIVE-0 as model-free host cells over the GATE-LIVE-0 LV-01 stores (`leg-corrections.csv` line 44), with synthetic scopes at 10³ and 10⁴ live keys, N ≥ 5 per size: destroy and ratchet timings, byte scans of `keys.db`, WAL and shm after destroy and checkpoint (T72's scan), the pre-erasure copy decryption attempt and the backup-exclusion check of the custody directory, with the leg's injections (custody killed mid-destruction, a restore into a fresh installation, an erase racing an export reservation, erase of an in-use scope with and without `cancelRuns`). Model-free: it adds 0 run-equivalents to GATE-LIVE-0's 90-run share and needs no HUMAN release.
+2. **The LV-08 condition at GATE-LIVE-0**, entered in T100's catalogue: the X4r1 cell HOST-08a (line 24) of `leg-corrections.csv` (an unauthorized retention override and an authorized finite override on the host).
+3. **Evidence and the claim report.** One T100 evidence report whose cells bind to the LV-01 gate run's build and stores, with a per-requirement cell for each row LV-08 observes at GATE-LIVE-0, entered into T100's claim report: 9 C0 rows, 8 of them spine rows. HOST (9): REQ-PLAT-306, REQ-PLAT-311, REQ-PLAT-312, REQ-PLAT-423, REQ-PLAT-513, REQ-PLAT-514, REQ-PLAT-525, REQ-PLAT-529, REQ-PLAT-530. Spine rows among them: REQ-PLAT-306, REQ-PLAT-311, REQ-PLAT-312, REQ-PLAT-423, REQ-PLAT-513, REQ-PLAT-514, REQ-PLAT-529, REQ-PLAT-530.
+4. **The GATE-LIVE-0 claim report, complete.** After its own cells, T100's claim report regenerated over the evidence of T101 to T107, as the input to GATE-G1's readout.
+
+## Out of scope
+
+- The GATE-LIVE-1 run: T121 (1b). Destroy, ratchet, MAC roots, retention and the erase coordinator themselves: T50, T83, T84. The harness and the claim-report generator: T100.
+- GATE-G1's readout and disposition: the operator's; this ticket never pre-answers the gate.
+
+## Acceptance criteria
+
+- [ ] AC1 — The cells run at GATE-LIVE-0 over the GATE-LIVE-0 LV-01 stores, model-free, adding 0 run-equivalents to GATE-LIVE-0's 90-run share, each bound by T100 to the LV-01 gate run's build and stores (SR-03), N ≥ 5 per key-count size with T20's timing record. *(agentic · layer: live-executed)*
+- [ ] AC2 — After destroy and checkpoint, the byte scans of `keys.db`, WAL and shm find no copy of a destroyed wrapped key; the pre-erasure keystore copy cannot decrypt after the ratchet; the custody directory is excluded from backups as recorded; zeroization is observed. Locations only are reported. *(agentic · layer: live-executed)*
+- [ ] AC3 — The injections each yield a typed, recorded result: custody killed mid-destruction, a restore into a fresh installation, an erase racing an export reservation, and erase of an in-use scope with and without `cancelRuns`. *(agentic · layer: live-executed)*
+- [ ] AC4 — HOST-08a (`leg-corrections.csv` line 24): the unauthorized retention override is refused and the authorized finite override is recorded, on the host. *(agentic · layer: live-executed)*
+- [ ] AC5 — Pass and hold per `live-legs.csv` line 9: any recoverable key copy or unexcluded custody path holds the rows, and content capture then refuses on that platform (fails closed); no held row is reported passed. The claim report, regenerated after this ticket, holds one cell per row of deliverable 3. *(agentic · layer: live-executed)*
+- [ ] AC6 — The complete GATE-LIVE-0 claim report over T101 to T107 counts at most 118 spine rows, reports every row it claims with its cells and status, records §3.4.2's rows decided at exit (the ten, as the 2026-11-12 erratum amends it, of which REQ-ARCH-802, REQ-ARCH-908, REQ-POS-102 and REQ-KRN-213 are on GATE-LIVE-0 legs) as unscorable and never passed, and reports no row a leg did not run; it is committed as the input to `docs/build/readouts/GATE-G1.md`, which states no disposition. *(agentic · layer: live-executed)*
+- [ ] AC7 — Before the gate cells, the procedure runs end to end on a recorded fixture store at both key-count sizes and reports each cell's result. *(deterministic · layer: fixture-verified)*
+- [ ] verification green; every new behaviour has a test that fails if it is removed; requirement ids stamped in the PR; anything not automatically verifiable is a `DEFERRALS.md` row with its compensating control; ADRs written for every deviation and owned decision; `BUILD_INDEX.md` row and `LEDGER.md` advanced; operating clauses met — dates from the clock, PR checks read and recorded, AC layers stated, no living-record pins, protected records only appended, gate words verbatim, harness in the run-ledger header. *(agentic — the universal phase-gate AC)*
+
+## Requirement IDs to satisfy and stamp in the PR
+
+None. `req-index.csv` gives this leg ticket no requirement id. Its evidence closes, at GATE-LIVE-0, the HOST rows of deliverable 3, which their owning part tickets stamp.
+
+## Cross-cutting invariants
+
+From `docs/tickets/00_MANIFEST.md § Cross-cutting invariants`, by name: **enforced safety by default** (encryption from the first write; fail-closed capture), **one ledger identity** (the keystore is a separate database, excluded from ledger backups), **live-first acceptance** (HOST rows bind to a composed run; no gate reports a row it did not run), **confidentiality** (locations only), **precedence and the settled-wording table**.
+
+## Operating clauses
+
+- Cited from `docs/tickets/00_MANIFEST.md § Operating rules`; the gap table has one row per clause.
+
+## Notes
+
+- **Shared decisions owned:** none.
+- **Shared decisions consumed:** SD-001, SD-004 (T1); SD-146, SD-147, SD-148 (T2); SD-024, SD-026 (T3); SD-015 (T16); SD-186 (T72); SD-125 (T84); SD-169, SD-184, SD-185 (T100).
+- **Live stage:** `offline-only`, as `tickets.csv` gives it: the cells make no model call and no runner push, so the ticket waits on no HUMAN row. Its cells still reach `live-executed` as host cells over the gate run's stores (REQ-ARCH-1301; SR-03).
+- **Order:** it depends on T106, which runs after the composed G0 legs T102 to T105 (and T101, through them), so its cells read the gate stores and its claim report covers every other GATE-LIVE-0 leg (plan.md, GATE-G1; the plan's revision 4, ruling C-D15).
+- **Claim report:** deliverable 4 assigns the final regeneration to the last GATE-LIVE-0 leg; the generator is T100's (SD-184).
+- **Anchors to re-confirm at build time:** `live-legs.csv` line 9; `leg-corrections.csv` lines 24, 44; OBS-S4-004 and OBS-L6-002's C0 part.
+- **Open questions and gaps:** no residual row and none of §3.4.2's ten rows decided at exit (as the 2026-11-12 erratum amends it) is on LV-08; no open question withholds an AC.
