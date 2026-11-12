@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/exec-completion@1",
+  "type": "object",
+  "required": [
+    "exit",
+    "ms",
+    "environment"
+  ],
+  "properties": {
+    "exit": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "code"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "code"
+            },
+            "code": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "signal"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "signal"
+            },
+            "signal": {
+              "type": "string",
+              "pattern": "^SIG[A-Z0-9]{1,16}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "by"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "killed"
+            },
+            "by": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "timeout"
+                },
+                {
+                  "type": "string",
+                  "const": "stop"
+                },
+                {
+                  "type": "string",
+                  "const": "fence"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "writeSet": {
+      "type": "object",
+      "required": [
+        "method",
+        "created",
+        "modified",
+        "deleted",
+        "modeChanged"
+      ],
+      "properties": {
+        "method": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "live-watch"
+            },
+            {
+              "type": "string",
+              "const": "digest-diff"
+            },
+            {
+              "type": "string",
+              "const": "typed"
+            }
+          ]
+        },
+        "created": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "^(?:\\.|(?!\\.\\.?(?:/|$))[^/\\u0000]+(?:/(?!\\.\\.?(?:/|$))[^/\\u0000]+)*)$"
+          }
+        },
+        "modified": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "^(?:\\.|(?!\\.\\.?(?:/|$))[^/\\u0000]+(?:/(?!\\.\\.?(?:/|$))[^/\\u0000]+)*)$"
+          }
+        },
+        "deleted": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "^(?:\\.|(?!\\.\\.?(?:/|$))[^/\\u0000]+(?:/(?!\\.\\.?(?:/|$))[^/\\u0000]+)*)$"
+          }
+        },
+        "modeChanged": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "^(?:\\.|(?!\\.\\.?(?:/|$))[^/\\u0000]+(?:/(?!\\.\\.?(?:/|$))[^/\\u0000]+)*)$"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "environment": {
+      "type": "object",
+      "required": [
+        "placement",
+        "names",
+        "credentialNames",
+        "exposures"
+      ],
+      "properties": {
+        "placement": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "names": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$"
+          },
+          "uniqueItems": true
+        },
+        "credentialNames": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$"
+          },
+          "uniqueItems": true
+        },
+        "exposures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "grant"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$"
+              },
+              "grant": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

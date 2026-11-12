@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/account-vector@1",
+  "type": "object",
+  "patternProperties": {
+    "^(?:model_calls|tool_calls|steps|spawns|approval_requests|input_tokens|output_tokens|total_tokens|sandbox_instance_ms|cpu_ms|ingress_bytes|egress_bytes|network_requests|ledger_events|metadata_bytes|content_bytes|retained_storage_bytes|storage_byte_ms|live_sandboxes|live_child_slots|live_model_slots|depth|wall_ms|money:[A-Z]{3})$": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]*)$",
+      "maxLength": 128
+    }
+  },
+  "additionalProperties": false
+}

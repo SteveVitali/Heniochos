@@ -81,14 +81,23 @@ describe("createX(config, deps) (REQ-DX-131)", () => {
   });
 });
 
-describe("the contracts major (REQ-DX-108, runtime)", () => {
-  it("equals the major of the package version", () => {
+describe("the contracts major (REQ-DX-108, runtime; ADR-052)", () => {
+  it("is the compatibility unit of the package version: 0.y before 1.0, M from 1.0", () => {
     const { version } = JSON.parse(readFileSync(`${PACKAGE_DIR}package.json`, "utf8")) as { version: string };
-    expect(CONTRACTS_MAJOR).toBe(Number(version.split(".")[0]));
+    const [major, minor] = version.split(".");
+    expect(CONTRACTS_MAJOR).toBe(major === "0" ? `0.${minor}` : major);
   });
 
   it("a part built against another major refuses with contracts/version_mismatch at construction", () => {
-    expect(() => createKv({ capacity: 1 }, { store: memoryStore() }, CONTRACTS_MAJOR + 1)).toThrow(expect.objectContaining({ code: "contracts/version_mismatch", part: "contracts" }));
+    const [, minor] = CONTRACTS_MAJOR.split(".").map(Number);
+    expect(() => createKv({ capacity: 1 }, { store: memoryStore() }, `0.${(minor as number) + 1}`)).toThrow(expect.objectContaining({ code: "contracts/version_mismatch", part: "contracts" }));
     expect(() => requireContractsMajor("ref-kv", CONTRACTS_MAJOR)).not.toThrow();
+    expect(() => requireContractsMajor("ref-kv", `${CONTRACTS_MAJOR}.7`)).not.toThrow();
+  });
+
+  it("before 1.0 the minor is the unit: an older 0.y, a bare major or a malformed value refuses", () => {
+    const [, minor] = CONTRACTS_MAJOR.split(".").map(Number);
+    const refuses = (builtAgainst: unknown) => expect(() => requireContractsMajor("ref-kv", builtAgainst as string), String(builtAgainst)).toThrow(RefusedError);
+    for (const v of [`0.${(minor as number) - 1}`, `0.${(minor as number) - 1}.9`, `0.${(minor as number) + 1}.0`, "0", "1", "1.0.0", 0, Number(CONTRACTS_MAJOR), "", "0.x", "^0.1", "v0.1.0", "0.01", undefined]) refuses(v);
   });
 });

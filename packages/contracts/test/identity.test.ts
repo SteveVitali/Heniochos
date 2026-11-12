@@ -199,8 +199,8 @@ describe("REQ-ARCH-218: each named pair is two distinct, namespaced schemas", ()
     expect([valid(P.CodeCell, cell), valid(P.ExperimentCell, cell)]).toEqual([true, false]);
     const experiment = { scope, cell: "cell-1", levels: { model: "m-1" } };
     expect([valid(P.ExperimentCell, experiment), valid(P.ExperimentCell, { ...experiment, levels: { "bad key": "m-1" } }), valid(P.CodeCell, experiment)]).toEqual([true, false, false]);
-    const quantity = { state: "missing", reason: "not_reported", evidence: [] };
+    const quantity = { dimension: "input_tokens", state: "missing", reason: "not_reported", evidence: [] };
     expect(valid(P.Quantity, quantity)).toBe(true);
-    expect(valid(P.Quantity, { state: "known", value: "1.5", basis: "measured", evidence: [] })).toBe(false);
+    expect(valid(P.Quantity, { dimension: "input_tokens", state: "known", value: "1.5", basis: "measured", evidence: [] })).toBe(false);
   });
 });

@@ -69,12 +69,30 @@ export function validateConfig<C>(part: PartId, schema: JsonSchema, config: unkn
   return config as C;
 }
 
-/** The major of this `contracts` package; a part compares it with the major it was built against. */
-export const CONTRACTS_MAJOR = 0;
+/**
+ * The compatibility unit ("major") of this `contracts` package: `0.y` before 1.0, where the minor is
+ * the breaking position (ADR-040), and `M` from 1.0 (REQ-DX-108; ADR-016 as read by ADR-052).
+ */
+export const CONTRACTS_MAJOR = "0.1";
 
-/** Refuses `contracts/version_mismatch` when `part` was built against another `contracts` major (REQ-DX-108; ADR-016). */
-export function requireContractsMajor(part: PartId, builtAgainst: number): void {
-  if (builtAgainst !== CONTRACTS_MAJOR) {
-    throw new RefusedError("contracts", refusal("version_mismatch", `${part} was built against contracts major ${builtAgainst}, and this is major ${CONTRACTS_MAJOR}`, ["contracts"]));
+const VERSION = /^(0|[1-9][0-9]*)(?:\.(0|[1-9][0-9]*)(?:\.(0|[1-9][0-9]*))?)?$/;
+
+/** The compatibility unit of a version or unit string (`0.y` below 1.0, `M` from 1.0), or null when it names none. */
+const unitOf = (version: unknown): string | null => {
+  const m = typeof version === "string" ? VERSION.exec(version) : null;
+  if (!m) return null;
+  if (m[1] !== "0") return m[1] as string;
+  return m[2] === undefined ? null : `0.${m[2]}`;
+};
+
+/**
+ * Refuses `contracts/version_mismatch` unless `part` was built against this compatibility unit.
+ * `builtAgainst` is the `contracts` version or unit the part was compiled against, written into the
+ * part as a literal (`"0.1"` or `"0.1.0"`); a bare `0`, or anything that names no unit, refuses,
+ * because it cannot tell one breaking 0.x line from another (REQ-DX-108; ADR-052).
+ */
+export function requireContractsMajor(part: PartId, builtAgainst: string): void {
+  if (unitOf(builtAgainst) !== CONTRACTS_MAJOR) {
+    throw new RefusedError("contracts", refusal("version_mismatch", `${part} was built against contracts ${String(builtAgainst)}, and this is contracts ${CONTRACTS_MAJOR}`, ["contracts"]));
   }
 }

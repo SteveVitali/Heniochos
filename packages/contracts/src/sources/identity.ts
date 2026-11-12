@@ -49,7 +49,7 @@ const CONTROL_DOMAINS = ["operations", "authority", "custody", "accounting", "sc
 /** A principal-partitioned durable journal: not a fake model run. */
 const controlRef = ($id?: string) => object({ scope: scope(), partition: id("principal"), domain: literals(CONTROL_DOMAINS), stream: id("control") }, $id);
 export const ControlRefSchema = controlRef("heniochos/control-ref@1");
-const eventRef = ($id?: string) => object({ run: runRef(), seq: eventSeq(), hash: digest() }, $id);
+export const eventRef = ($id?: string) => object({ run: runRef(), seq: eventSeq(), hash: digest() }, $id);
 export const EventRefSchema = eventRef("heniochos/event-ref@1");
 /** The closed subject's recovery stream, bound to its exact terminal head. */
 const recoveryRef = ($id?: string) => object({ scope: scope(), subject: runRef(), terminal: eventRef(), stream: id("recovery") }, $id);

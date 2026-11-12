@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/uint@1",
+  "type": "string",
+  "pattern": "^(?:0|[1-9][0-9]*)$",
+  "maxLength": 128
+}

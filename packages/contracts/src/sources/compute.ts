@@ -1,0 +1,149 @@
+/**
+ * The compute records (SD-034, SD-176; ADR-054, ADR-055; spec §4.1, §7.1; S2 §4.6, S4 §3.4–§3.5;
+ * REQ-SEC-108, -408, -409), C0 slice: the one TypeBox source of each shape the `ExecHandle` seam and
+ * the spawn-environment contract carry. A spawned command gets only an explicit allowlist with
+ * recorded names plus its placement's credential environment; no record here holds a secret value,
+ * only placeholders, route tokens and names. The sandbox, broker and keystore implement them.
+ * Off the export map (ADR-023).
+ */
+import { Type } from "typebox";
+import { digest, id, instant, literals, object, ordinal, runRef, safeUInt } from "./identity.js";
+
+const MAX = Number.MAX_SAFE_INTEGER;
+const label = () => Type.String({ minLength: 1, maxLength: 256 });
+/** A relative POSIX path inside the workspace: no leading `/`, no empty, `.` or `..` segment, no NUL. */
+const workspacePath = ($id?: string) =>
+  Type.String({ minLength: 1, maxLength: 4096, pattern: "^(?:\\.|(?!\\.\\.?(?:/|$))[^/\\u0000]+(?:/(?!\\.\\.?(?:/|$))[^/\\u0000]+)*)$", ...($id ? { $id } : {}) });
+/** A portable environment variable name. */
+const envName = () => Type.String({ pattern: "^[A-Za-z_][A-Za-z0-9_]{0,127}$" });
+/** A run capability (route token or placeholder): useless without the broker, never a provider secret. Its format is the broker's (T60). */
+const runCapability = () => Type.Unsafe<string & { readonly runCapability: true }>(Type.String({ minLength: 16, maxLength: 512, pattern: "^[\\x21-\\x7e]+$" }));
+const exposures = () => Type.Array(object({ name: envName(), grant: id("grant") }));
+
+export const WorkspacePathSchema = workspacePath("heniochos/workspace-path@1");
+export const CommandSchema = Type.Union(
+  [object({ kind: Type.Literal("argv"), argv: Type.Array(Type.String({ minLength: 1 }), { minItems: 1 }) }), object({ kind: Type.Literal("shell"), script: Type.String({ minLength: 1 }) })],
+  { $id: "heniochos/command@1" },
+);
+
+/** What the broker mints for one placement: its route token, routes with placeholder headers, and an environment of proxy URLs and placeholders only (S4 §3.5). */
+const placementCredentials = ($id?: string) =>
+  object(
+    {
+      placement: id("placement"),
+      run: runRef(),
+      origin: Type.Optional(ordinal()),
+      routeToken: runCapability(),
+      routes: Type.Record(Type.String({ pattern: "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$" }), object({ baseUrl: Type.String({ minLength: 1, maxLength: 2048 }), placeholderHeaders: Type.Record(Type.String({ pattern: "^[a-z0-9-]{1,64}$" }), runCapability(), { additionalProperties: false }) }), { additionalProperties: false }),
+      env: Type.Record(envName(), Type.String({ maxLength: 4096 }), { additionalProperties: false }),
+      expiresAt: instant(),
+    },
+    $id,
+  );
+export const PlacementCredentialsSchema = placementCredentials("heniochos/placement-credentials@1");
+
+/**
+ * The spawn-environment contract (SD-176): the explicit allowlist, by name, and the one merge point,
+ * the placement's credential environment. The spawner merges `credentials.env` after the allowlist;
+ * a name in both refuses (`env_name_conflict`), and nothing else, never the parent's environment,
+ * reaches the command. `exposures` lists the names a `process-env` exposure grant admits (REQ-SEC-409).
+ */
+const spawnEnvironment = ($id?: string) =>
+  object({ allowlist: Type.Record(envName(), Type.String({ maxLength: 32768 }), { additionalProperties: false }), credentials: Type.Optional(placementCredentials()), exposures: exposures() }, $id);
+export const SpawnEnvironmentSchema = spawnEnvironment("heniochos/spawn-environment@1");
+/** What a spawn records of its environment: names only, never values. */
+const spawnRecord = ($id?: string) =>
+  object(
+    { placement: id("placement"), names: Type.Array(envName(), { uniqueItems: true }), credentialNames: Type.Array(envName(), { uniqueItems: true }), exposures: exposures() },
+    $id,
+  );
+export const SpawnEnvironmentRecordSchema = spawnRecord("heniochos/spawn-environment-record@1");
+/** The guard hook's verdict over the merged environment: admitted with the names recorded, or refused naming the offending variables, never their values. */
+export const SpawnGuardVerdictSchema = Type.Union(
+  [
+    object({ kind: Type.Literal("admitted"), record: spawnRecord() }),
+    object({
+      kind: Type.Literal("refused"),
+      code: literals(["secret_in_environment", "credential_pattern_in_environment", "env_name_conflict"] as const),
+      names: Type.Array(envName(), { minItems: 1, uniqueItems: true }),
+      reason: label(),
+    }),
+  ],
+  { $id: "heniochos/spawn-guard-verdict@1" },
+);
+
+/** One command's request data: its spawn environment, working directory, bounds and the holder generation it runs under. */
+export const ExecRequestSchema = object(
+  {
+    environment: spawnEnvironment(),
+    cwd: Type.Optional(workspacePath()),
+    timeoutMs: Type.Integer({ minimum: 1, maximum: MAX }),
+    stop: literals(["hard", "cooperative"] as const),
+    fence: object({ holder: id("holder"), generation: safeUInt() }),
+    writeSet: literals(["watch", "diff", "none"] as const),
+  },
+  "heniochos/exec-request@1",
+);
+const writeSet = ($id?: string) =>
+  object(
+    { method: literals(["live-watch", "digest-diff", "typed"] as const), created: Type.Array(workspacePath()), modified: Type.Array(workspacePath()), deleted: Type.Array(workspacePath()), modeChanged: Type.Array(workspacePath()) },
+    $id,
+  );
+export const WriteSetSchema = writeSet("heniochos/write-set@1");
+/** How a command ended, as recorded: its exit, duration, write set and the names of the environment it ran with. */
+export const ExecCompletionSchema = object(
+  {
+    exit: Type.Union([
+      object({ kind: Type.Literal("code"), code: Type.Integer({ minimum: 0, maximum: 255 }) }),
+      object({ kind: Type.Literal("signal"), signal: Type.String({ pattern: "^SIG[A-Z0-9]{1,16}$" }) }),
+      object({ kind: Type.Literal("killed"), by: literals(["timeout", "stop", "fence"] as const) }),
+    ]),
+    ms: safeUInt(),
+    writeSet: Type.Optional(writeSet()),
+    environment: spawnRecord(),
+  },
+  "heniochos/exec-completion@1",
+);
+export const FileEntrySchema = object(
+  { path: workspacePath(), kind: literals(["file", "directory", "symlink", "other"] as const), size: Type.Optional(safeUInt()), mode: Type.Optional(Type.Integer({ minimum: 0, maximum: 0o7777 })), digest: Type.Optional(digest()) },
+  "heniochos/file-entry@1",
+);
+/**
+ * The capability record of an `ExecHandle`'s backend (S2's `heniochos/sandbox-capabilities@1`), C0
+ * fields: what the backend claims to enforce and its lifecycle features. Claims are re-checked by the
+ * probe at admission; a claim is never authority.
+ */
+export const SandboxCapabilitiesSchema = object(
+  {
+    backend: object({ id: id("backend"), version: label(), location: literals(["local", "remote"] as const) }),
+    isolation: literals(["microvm", "gvisor", "container", "os-sandbox", "isolate", "emulated", "none"] as const),
+    enforcement: object({
+      fsRead: object({ roots: Type.Boolean(), denyBelowRoot: Type.Boolean() }),
+      fsWrite: object({ roots: Type.Boolean(), protectedPaths: Type.Boolean() }),
+      net: object({ denyAll: Type.Boolean(), brokerHop: literals(["loopback", "unix", "relay", "provider-tunnel", "none"] as const) }),
+      proc: object({ killTree: Type.Boolean(), noNewPrivs: Type.Union([Type.Boolean(), Type.Literal("n/a-vm")]) }),
+      env: object({ allowlistOnly: Type.Boolean() }),
+    }),
+    features: object({
+      snapshot: Type.Array(literals(["fs", "full", "dir", "archive"] as const), { uniqueItems: true }),
+      writeSet: literals(["live-watch", "digest-diff"] as const),
+      fence: literals(["kill-sandbox", "filesystem-pause", "stop", "destroy", "process-group"] as const),
+      pty: Type.Boolean(),
+    }),
+  },
+  "heniochos/sandbox-capabilities@1",
+);
+
+export const computeSources = {
+  WorkspacePath: WorkspacePathSchema,
+  Command: CommandSchema,
+  PlacementCredentials: PlacementCredentialsSchema,
+  SpawnEnvironment: SpawnEnvironmentSchema,
+  SpawnEnvironmentRecord: SpawnEnvironmentRecordSchema,
+  SpawnGuardVerdict: SpawnGuardVerdictSchema,
+  ExecRequest: ExecRequestSchema,
+  WriteSet: WriteSetSchema,
+  ExecCompletion: ExecCompletionSchema,
+  FileEntry: FileEntrySchema,
+  SandboxCapabilities: SandboxCapabilitiesSchema,
+} as const;

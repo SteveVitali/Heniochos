@@ -57,3 +57,7 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-049](ADR-049-r9-example-index-and-its-not-run-rule.md) | Rule R9 reads `examples/index.csv`, and a part without a run example is not-run, never a pass | T8 | Accepted |
 | [ADR-050](ADR-050-run-seams-store-profile-and-closure-admission.md) | The Run-plane seams, StoreProfile admission, the operation lookup rule and the ClosureProfile evaluator | T9 | Accepted |
 | [ADR-051](ADR-051-effect-lifecycle-stop-evidence-and-idempotency-key.md) | The effect lifecycle types, StopEvidence, ComputeFence, the three receipts and the idempotency key | T9 | Accepted |
+| [ADR-052](ADR-052-contracts-compatibility-unit-in-0x.md) | Before 1.0 the `contracts` compatibility unit is the minor, for the runtime check and the peer ranges | T10 | Accepted |
+| [ADR-053](ADR-053-accounting-and-pricing-types.md) | The accounting and pricing types, declared in `contracts`: Value, Quantity, Money, the funding records, BudgetMeter, UsageRecord and the price records | T10 | Accepted |
+| [ADR-054](ADR-054-exechandle-and-its-capability-record.md) | The `ExecHandle` seam and its capability record, C0 slice | T10 | Accepted |
+| [ADR-055](ADR-055-spawn-environment-contract-and-placement-credentials.md) | The spawn-environment contract's type part and `PlacementCredentials` | T10 | Accepted |
