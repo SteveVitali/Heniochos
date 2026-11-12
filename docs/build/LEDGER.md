@@ -34,7 +34,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/xhigh
-updatedAt:       2026-11-12T18:56:43Z
+updatedAt:       2026-11-12T20:17:16Z
 ```
 
 ## OPEN FINDINGS
@@ -55,6 +55,7 @@ updatedAt:       2026-11-12T18:56:43Z
 | 2026-11-12T04:54:39Z | T1 | T1 toolchain scope (extends OQ-16 A) | item: Node v26.13.0 and a pinned pnpm through the verified installer | "Yes, install both (Recommended)" — option text: "Add the official Node v26.13.0 archive (checksum-verified, past the release-age floor) and a pinned pnpm (from the npm registry under the floor) to T1's toolchain manifest, inside the worktree. Closes T1's REQ-PLAT-112 gap now instead of deferring it." (Claude Code AskUserQuestion) | recorder's reading: T1 adds both to its toolchain manifest, inside the worktree, checksum-verified and past the floor; no D-T1-4 deferral for them | decision |
 | 2026-11-12T14:26:40Z | T4 | the build's confidentiality sweep: the term-list floor (ADR-029) | item: `CONF_TERMS_FLOOR` | "50, the current count (Recommended)" — option text: "Adding terms is always fine; any loss below 50 makes every sweep fail closed until you raise or lower the floor." (Claude Code AskUserQuestion) | recorder's reading: the floor is 50; a load below 50 terms fails closed (verified: floor 51 gives a setup error, exit 2) | decision |
 | 2026-11-12T14:26:40Z | T4 | switching manifest operating rule 1 to the build's own checks (D-T4-3) | item: the switch-over | "Shadow, then switch (Recommended)" — option text: "At the next boundary I run the new term sweep and the new secret scan for real (location-only output). If they agree with the interim sweeps, they become the binding pre-commit and pre-push checks, and I keep the interim sweeps as a second check before every push. The overlap scan against the corpus stays where ADR-032 puts it: on your local runner at GATE-LIVE-1." (Claude Code AskUserQuestion) | recorder's reading: shadow run done at the T4 boundary (2026-11-12T14:26:40Z): the new term sweep and secret scan exit 0 against the real list and `.env`, as the interim sweeps do; from T5 on they are the binding pre-commit and pre-push checks, and the interim sweeps stay as a second check before every push; the overlap scan stays on the operator's runner at GATE-LIVE-1 | decision |
+| 2026-11-12T20:17:16Z | T10 | the `contracts` version check in 0.x (D-T6-2) | item: `requireContractsMajor` and the `contracts` peer ranges before 1.0 | "Minor counts in 0.x (Recommended)" — option text: "Before 1.0, the minor number marks breaking changes, as npm's caret ranges and the build's own version rule already treat it. T10 writes an ADR, makes the version check compare 0.y, changes the peer ranges to `^0.1.0`, bumps `contracts` to 0.1.0 and lands the full scope. That closes the three deferral rows involved." (Claude Code AskUserQuestion) | recorder's reading: before 1.0 the minor is the compatibility unit for the runtime check and the peer ranges, as ADR-040 already makes it the breaking position; T10 owns the bump, so it writes the ADR and implements the reading; the spec text is unchanged | decision |
 
 ## RETURN PASS
 

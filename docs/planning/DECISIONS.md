@@ -1085,3 +1085,12 @@ Pending. Proposed by X5 (Open questions 2, proposed §Q row X5-Q2; T1 OQ9), pres
   - From T5 on, the binding checks before a commit and before a push are the ADR-032 commands.
   - The interim `docs/planning/tools/` sweeps remain a second check before every push.
   - Deferral D-T4-3 is closed at the first later-dated boundary.
+
+## Q-23 — 2026-11-12 the 0.x reading of the `contracts` version check (addendum)
+
+**Recorded** 2026-11-12T20:17:16Z, by the coordinator. The operator answered via Claude Code AskUserQuestion, at the T10 dispatch.
+
+- **The question.** REQ-DX-108 says a part refuses an incompatible `contracts` major. The runtime check (`requireContractsMajor`, ADR-016) and the `^0` peer ranges key on the semver major, which stays 0 through 0.x, while ADR-040 makes the minor the breaking position in 0.x (deferral D-T6-2). T10 makes the first breaking `contracts` change, from 0.0.1 to 0.1.0.
+- **The answer.** "Minor counts in 0.x (Recommended)" — option text: "Before 1.0, the minor number marks breaking changes, as npm's caret ranges and the build's own version rule already treat it. T10 writes an ADR, makes the version check compare 0.y, changes the peer ranges to `^0.1.0`, bumps `contracts` to 0.1.0 and lands the full scope. That closes the three deferral rows involved."
+- **What changes.** Before 1.0, the minor is the compatibility unit for the runtime check and the `contracts` peer ranges. T10, the ticket that makes the bump, writes the ADR and implements this reading with the 0.1.0 bump. The spec text is unchanged: this settles what "major" means before 1.0.
+- **The deferral rows.** D-T6-2, D-T3-4 and D-T9-6 were opened on 2026-11-12, so their status flips wait for a later-dated note, as the build records require.
