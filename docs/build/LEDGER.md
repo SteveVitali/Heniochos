@@ -15,26 +15,26 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   NOT_STARTED        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextTicket:      SETUP
+projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
+nextTicket:      T1
 lastCompleted:   (none)
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
 pauseRequested:  false
-returnPass:      (none)             # comma-separated ticket ids only
+returnPass:      HUMAN-H1             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   docs/2_canonical_spec.md
 memoryRoot:      docs/build
 dispatchTarget:  subagent
-buildWorktree:   (set at SETUP)
-buildBranchBase: (set at SETUP)
-pinnedBaseSha:   (set at SETUP)
-chainTip:        (set at SETUP; advances per completed chained ticket)
-benchmarkSet:    PENDING_CREATE
-autonomy:        (set by orchestrate-build)
+buildWorktree:   /Users/stevenvitali/Heniochos-heniochos-spec1
+buildBranchBase: stevenvitali/heniochos-spec1
+pinnedBaseSha:   1ee692c49ccce03f8f766096aee49ff2664f5f79
+chainTip:        stevenvitali/heniochos-spec1
+benchmarkSet:    NONE (no ticket carries a repeat-scored metric)
+autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/xhigh
-updatedAt:       2026-11-12T03:50:36Z
+updatedAt:       2026-11-12T03:56:55Z
 ```
 
 ## OPEN FINDINGS
@@ -56,6 +56,7 @@ updatedAt:       2026-11-12T03:50:36Z
 
 | ticket | gates | what the operator must do | re-run line |
 |---|---|---|---|
+| HUMAN-H1 | operator work, trigger SETUP (blocks nothing) | Record Q-57's round-1 funding and its conditions per the marker checklist (spec §3.8; DECISIONS Q-57); ticks come from the operator's words | n/a (operator work; no implement-spec run) |
 
 ## PHASE LOG — Round 1
 
@@ -68,3 +69,4 @@ updatedAt:       2026-11-12T03:50:36Z
      round sets blockedOn. -->
 
 - 2026-11-12 — ROUND1 round — Ledger created by decompose-spec from `docs/2_canonical_spec.md` (SHA256 134431b262833d70ee108ea6a8931792b4c15e53ccd96f0d32c1a9aab8228bfa, Amendment 1 with its erratum); 148 chain rows: 121 implementation tickets (107 in 1a through GATE-G1, 14 skeletons in 1b), 16 HUMAN, 2 GATE, 9 tail; tail=full; plan revisable at run time.
+- 2026-11-12 — SETUP done — branch stevenvitali/heniochos-spec1 · PR none (local chain; rolls into #1) · base 1ee692c · worktree /Users/stevenvitali/Heniochos-heniochos-spec1 from the seed commit; autonomy=auto; dispatch subagent (Claude Code general-purpose, opus/xhigh, held and verified); docs-only baseline green; no benchmark set (no repeat-scored metric); HUMAN-H1 to RETURN PASS (blocks nothing) · **Verify:** check-build-memory exit 0 (plain and --planning); plan check 0 violations · **Deferrals:** none · **Deviations:** no per-ticket push or PR (operator: the founding PR #1 is reviewed at the end; program/wave-1 is fast-forwarded at ticket boundaries) · chainTip → stevenvitali/heniochos-spec1 · next → T1 · ci: none-declared (locally-green) · harness: claude-code/claude-opus-5-5/xhigh
