@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/control-ref@1",
+  "type": "object",
+  "required": [
+    "scope",
+    "partition",
+    "domain",
+    "stream"
+  ],
+  "properties": {
+    "scope": {
+      "type": "object",
+      "required": [
+        "deployment",
+        "tenant",
+        "store",
+        "storeEpoch"
+      ],
+      "properties": {
+        "deployment": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "tenant": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "store": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "storeEpoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    },
+    "partition": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+    },
+    "domain": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "operations"
+        },
+        {
+          "type": "string",
+          "const": "authority"
+        },
+        {
+          "type": "string",
+          "const": "custody"
+        },
+        {
+          "type": "string",
+          "const": "accounting"
+        },
+        {
+          "type": "string",
+          "const": "scheduler"
+        },
+        {
+          "type": "string",
+          "const": "coordination"
+        },
+        {
+          "type": "string",
+          "const": "fleet"
+        },
+        {
+          "type": "string",
+          "const": "distribution"
+        },
+        {
+          "type": "string",
+          "const": "identity"
+        },
+        {
+          "type": "string",
+          "const": "trace"
+        }
+      ]
+    },
+    "stream": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+    }
+  },
+  "additionalProperties": false
+}

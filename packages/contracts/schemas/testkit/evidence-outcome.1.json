@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/testkit/evidence-outcome@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "passed"
+    },
+    {
+      "type": "string",
+      "const": "failed"
+    },
+    {
+      "type": "string",
+      "const": "not-run"
+    }
+  ]
+}

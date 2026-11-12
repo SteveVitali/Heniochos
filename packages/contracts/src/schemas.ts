@@ -1,15 +1,18 @@
 /**
- * The TypeBox definitions of the convention shapes that are recorded or exchanged (U1 C2): the one
- * schema source of each, with its schema id. T3's pipeline emits each as a JSON Schema 2020-12
- * file and checks it for drift. They stay off the export map so that no TypeBox type reaches a
- * public signature (REQ-DX-124); the public TypeScript types are bound to these by a type-level
- * test until T3's pipeline derives them (ADR-012).
+ * The package's schema registry (REQ-DX-122; SD-024; ADR-012, ADR-023): the one TypeBox source of
+ * every shape `contracts` records, exchanges or documents, each with its schema id. The pipeline
+ * (`pnpm schemas`) emits each as a committed JSON Schema 2020-12 file under `schemas/` and derives
+ * its public TypeScript type into `src/generated/types.ts`; the drift gate fails when either
+ * differs from a regeneration. The sources stay off the export map, so no TypeBox type reaches a
+ * public signature (REQ-DX-124).
  */
 import { Type } from "typebox";
 import { identifierPatterns } from "./identifiers.js";
+import { identitySources, object } from "./sources/identity.js";
+import { JsonValueSchema, pairSources } from "./sources/pairs.js";
 
 const Path = Type.Array(Type.Union([Type.String(), Type.Integer({ minimum: 0 })]));
-const ErrorCode = Type.String({ pattern: identifierPatterns.errorCode });
+const ErrorCode = Type.Unsafe<`${string}/${string}`>(Type.String({ pattern: identifierPatterns.errorCode }));
 
 export const RefusalSchema = Type.Object(
   { kind: Type.Literal("refused"), code: Type.String({ pattern: "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$" }), reason: Type.String(), path: Type.Optional(Path) },
@@ -39,5 +42,25 @@ export const DiagnosticSchema = Type.Object(
   { $id: "heniochos/diagnostic@1", additionalProperties: false },
 );
 
-/** Every schema source in this package, for T3's pipeline. */
-export const schemaSources = [RefusalSchema, IssueSchema, ErrorJsonSchema, DiagnosticSchema] as const;
+/** The credential-pattern set as versioned data (SD-175; ADR-027): public token shapes only. */
+export const CredentialPatternSetSchema = object(
+  {
+    version: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }),
+    patterns: Type.Array(object({ id: Type.String({ pattern: "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$" }), description: Type.String(), pattern: Type.String({ minLength: 1 }) }), { minItems: 1 }),
+  },
+  "heniochos/credential-patterns@1",
+);
+
+/** Every schema source whose public type the pipeline derives, by that type's name. */
+export const schemaSources = {
+  Refusal: RefusalSchema,
+  Issue: IssueSchema,
+  HeniochosErrorJson: ErrorJsonSchema,
+  Diagnostic: DiagnosticSchema,
+  CredentialPatternSet: CredentialPatternSetSchema,
+  ...identitySources,
+  ...pairSources,
+} as const;
+
+/** Sources whose public type stays declared by hand because it is recursive (`JsonValue`, in json.ts), bound by a type test. */
+export const declaredSchemaSources = [JsonValueSchema] as const;

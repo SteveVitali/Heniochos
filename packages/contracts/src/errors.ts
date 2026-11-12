@@ -7,6 +7,7 @@
  * captured content (prompts, tool arguments or outputs, command lines, file contents), so error
  * text is safe to log; captured content travels by reference, never inside an error.
  */
+import type { HeniochosErrorJson as GeneratedErrorJson, Refusal as GeneratedRefusal } from "./generated/types.js";
 import { identifierPatterns } from "./identifiers.js";
 import type { Result } from "./result.js";
 
@@ -15,13 +16,8 @@ export type PartId = string;
 /** `<part>/<code>` (REQ-DX-132). */
 export type ErrorCode = `${PartId}/${string}`;
 
-/** A typed construction refusal (K7's shape): a snake_case code, a content-free reason, and where. */
-export interface Refusal {
-  readonly kind: "refused";
-  readonly code: string;
-  readonly reason: string;
-  readonly path?: readonly (string | number)[];
-}
+/** A typed construction refusal (K7's shape): a snake_case code, a content-free reason, and where. Derived from `heniochos/refusal@1`. */
+export type Refusal = GeneratedRefusal;
 
 export const refusal = (code: string, reason: string, path?: readonly (string | number)[]): Refusal =>
   path === undefined ? { kind: "refused", code, reason } : { kind: "refused", code, reason, path: [...path] };
@@ -31,16 +27,8 @@ export interface ForeignCauseJson {
   readonly name: string;
 }
 
-export interface HeniochosErrorJson {
-  readonly name: string;
-  readonly code: ErrorCode;
-  readonly part: PartId;
-  readonly message: string;
-  readonly retryable: boolean;
-  readonly cause?: HeniochosErrorJson | ForeignCauseJson;
-  readonly refusal?: Refusal;
-  readonly rule?: string;
-}
+/** The JSON form of a `HeniochosError`, derived from `heniochos/error@1`: a nested cause is another error's form, or a foreign cause's type name. */
+export type HeniochosErrorJson = GeneratedErrorJson;
 
 export interface HeniochosErrorOptions {
   readonly retryable?: boolean;

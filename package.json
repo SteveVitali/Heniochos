@@ -14,7 +14,9 @@
     "test:matrix": "node tooling/matrix/node-lines.mjs",
     "toolchain:install": "node tooling/toolchain/install.mjs",
     "lock-times": "node tooling/release-age/record-lock-times.mjs",
-    "lv11": "node tooling/lv11/run.mjs"
+    "lv11": "node tooling/lv11/run.mjs",
+    "schemas": "node tooling/bin/turbo.mjs run build && node tooling/schema/pipeline.mjs --write && node tooling/bin/turbo.mjs run build",
+    "schemas:check": "node tooling/schema/pipeline.mjs"
   },
   "devDependencies": {
     "@types/node": "24.19.2",

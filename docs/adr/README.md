@@ -27,3 +27,10 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-019](ADR-019-diagnostics-and-deprecations.md) | The diagnostics callback and the warn-once deprecation emitter | T2 | Accepted |
 | [ADR-020](ADR-020-identifier-grammars.md) | Identifier grammars and validators | T2 | Accepted |
 | [ADR-021](ADR-021-adopter-schemas-and-the-one-validator-engine.md) | Adopter-schema normalisation and the one code-free validator engine | T2 | Accepted |
+| [ADR-022](ADR-022-contracts-subpath-list-and-seam-home.md) | The contracts subpath list and the home of every seam type | T3 | Accepted |
+| [ADR-023](ADR-023-schema-pipeline-and-drift-gate.md) | The schema source, its generated artifacts and the drift gate | T3 | Accepted |
+| [ADR-024](ADR-024-bounded-check-for-untrusted-json.md) | The bounded check for untrusted JSON | T3 | Accepted |
+| [ADR-025](ADR-025-canonical-hashing.md) | canonicalize, digest and keyedDigest | T3 | Accepted |
+| [ADR-026](ADR-026-identity-and-ref-types.md) | The identity, reference and entity types (C0 slice) | T3 | Accepted |
+| [ADR-027](ADR-027-credential-patterns-and-fake-credentials.md) | The credential-pattern set, keyed-fingerprint matching and the fake-credential convention | T3 | Accepted |
+| [ADR-028](ADR-028-pure-functions-under-the-contracts-row.md) | Pure contract functions under the contracts row of package-graph.csv | T3 | Accepted |

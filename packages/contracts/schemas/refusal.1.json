@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/refusal@1",
+  "type": "object",
+  "required": [
+    "kind",
+    "code",
+    "reason"
+  ],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "refused"
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "path": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "integer",
+            "minimum": 0
+          }
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

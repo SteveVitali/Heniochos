@@ -4,16 +4,12 @@
  * `diagnostics` callback; a deprecation warning goes through `process.emitWarning` as a
  * `DeprecationWarning` with its `HENIOCHOS_DEP_<nnnn>` code, once per process.
  */
-import { ContractViolation, type ErrorCode, type PartId } from "./errors.js";
+import { ContractViolation } from "./errors.js";
+import type { Diagnostic as GeneratedDiagnostic } from "./generated/types.js";
 import { identifierPatterns } from "./identifiers.js";
 
-export interface Diagnostic {
-  readonly code: ErrorCode;
-  readonly part: PartId;
-  readonly level: "debug" | "info" | "warn" | "error";
-  /** Content-free, like an error message. */
-  readonly message: string;
-}
+/** One diagnostic: an error code, the part, a level and a content-free message. Derived from `heniochos/diagnostic@1`. */
+export type Diagnostic = GeneratedDiagnostic;
 
 export type DiagnosticsCallback = (diagnostic: Diagnostic) => void;
 

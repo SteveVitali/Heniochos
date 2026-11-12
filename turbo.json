@@ -25,6 +25,9 @@
         "package.json",
         "pnpm-workspace.yaml",
         "pnpm-lock.yaml",
+        "packages/*/src/**",
+        "packages/*/schemas/**",
+        "packages/*/test/fixtures/**",
         "docs/2_canonical_spec_artifacts/package-graph.csv"
       ]
     }

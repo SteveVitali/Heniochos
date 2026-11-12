@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/diagnostic@1",
+  "type": "object",
+  "required": [
+    "code",
+    "part",
+    "level",
+    "message"
+  ],
+  "properties": {
+    "code": {
+      "type": "string",
+      "pattern": "^_?[a-z][a-z0-9]*(?:-[a-z0-9]+)*/[a-z][a-z0-9]*(?:_[a-z0-9]+)*$"
+    },
+    "part": {
+      "type": "string"
+    },
+    "level": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "debug"
+        },
+        {
+          "type": "string",
+          "const": "info"
+        },
+        {
+          "type": "string",
+          "const": "warn"
+        },
+        {
+          "type": "string",
+          "const": "error"
+        }
+      ]
+    },
+    "message": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}
