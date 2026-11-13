@@ -19,18 +19,25 @@ function tree(edit = (r) => r, extra = [], files = {}) {
   const csv = ["part,example,packages,tier,status", ...[...rows, ...extra].map((r) => [r.part, r.example, r.packages, r.tier, r.status].join(","))].join("\n");
   return fixtureWorkspace({ ...LANDED, [EXAMPLE_INDEX]: `${csv}\n`, ...files });
 }
-const codes = (root, opts) => checkExampleIndex(root, opts).findings.map((f) => `${f.code} ${f.path}${f.line ? `:${f.line}` : ""}`);
+/** A runner that runs nothing: the index rules are checked apart from whatever runner is the default. */
+const unrun = () => ({ status: "not-run", reason: "runner-not-under-test" });
+const codes = (root, opts = { runExample: unrun }) => checkExampleIndex(root, opts).findings.map((f) => `${f.code} ${f.path}${f.line ? `:${f.line}` : ""}`);
 const indexLine = (root, part) => parseCsvRecords(readFileSync(join(root, EXAMPLE_INDEX), "utf8")).find((r) => r.row.part === part).line;
 const landed = (part, file, packages) => (r) => (r.part === part ? { ...r, example: file, packages } : r);
 
 describe("rule R9: the example index (REQ-DX-150)", () => {
-  it("passes the tree's index and reports every C0 part not-run, never pass, until its example lands", async () => {
+  it("passes the tree's index: no example fails, a part whose example has not landed is not-run, and the check passes only when every part's example passed", async () => {
+    // Invariants of the real tree, whichever examples have landed and run (BM-TEST-01).
     const { findings, parts } = checkExampleIndex(REPO_ROOT);
     expect(findings).toEqual([]);
-    expect(Object.values(parts).every((s) => s.status === "not-run")).toBe(true);
+    const landedParts = new Set(parseCsvRecords(REAL).filter((r) => r.row.example).map((r) => r.row.part));
+    for (const [part, s] of Object.entries(parts)) {
+      expect(s.status, part).not.toBe("fail");
+      if (!landedParts.has(part)) expect(s, part).toEqual({ status: "not-run", reason: "example-not-landed" });
+    }
     expect(Object.keys(parts)).toEqual(expect.arrayContaining(["contracts", "testkit", "ledger", "keystore", "platform", "documents"]));
     const result = await exampleIndexCheck.run({ root: REPO_ROOT });
-    expect(result.notRun).toBe("example-not-run");
+    expect(result.notRun).toBe(Object.values(parts).every((s) => s.status === "pass") ? undefined : "example-not-run");
   });
 
   it("fails an index without a row for a non-composition part, at the part's graph row", () => {
