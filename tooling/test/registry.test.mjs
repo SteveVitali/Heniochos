@@ -1,7 +1,7 @@
 // AC4 (REQ-ARCH-121, REQ-ARCH-109; SD-029, SD-030, SD-177; ADR-036 to ADR-038): the contract
 // registry and glossary are generated from the adopted sources only, every entry traces to its
 // source row, and the drift gate fails when a committed module differs from a regeneration.
-import { appendFileSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { REPO_ROOT, parseCsv, parseCsvRecords, run } from "../lib/common.mjs";
@@ -64,7 +64,14 @@ describe("every generated entry traces to its source row", () => {
     expect([byKind("sandbox.exec.completed").durability, byKind("sandbox.exec.completed").streams]).toEqual(["unknown", []]);
     expect(byKind("evals.reproduction.planned").streams).toEqual(["run"]);
     expect(byKind("ledger.store.created").streams).toBe("unknown");
-    for (const k of r.kinds) for (const f of ["versions", "retention", "contentSlots", "maxBodyBytes", "tier", "intent"]) expect(k[f]).toBe("unknown");
+  });
+
+  it("a kind's six owner-stated fields are all stated or all unknown, and stated exactly when the build-side input names it", () => {
+    // Invariant over the living table (BM-TEST-01): which kinds are stated is derived from the input, never pinned.
+    const input = "tooling/registry/kind-fields.json";
+    const stated = new Set(existsSync(join(REPO_ROOT, input)) ? JSON.parse(text(input)).kinds.map((e) => e.kind) : []);
+    const fields = ["versions", "retention", "contentSlots", "maxBodyBytes", "tier", "intent"];
+    for (const k of r.kinds) expect(fields.map((f) => k[f] === "unknown"), k.kind).toEqual(fields.map(() => !stated.has(k.kind)));
   });
 
   it("values: every reserved-values row and the amendment's 18 rows, each with its source qualification", () => {
