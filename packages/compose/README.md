@@ -5,8 +5,9 @@ run by digest, and assembles its components for the run. Its first slices are re
 slots, declared ordering, plan identity and placement by trust) and assembly (the plan bound before
 the first model call, all-or-nothing assembly with guarded calls and reverse teardown, compose's own
 events, the execution envelope resolved through an injected resolver, and the composition census).
-Knobs and definition documents come next. The one dependency is `@heniochos/contracts`, and nothing
-runs at import.
+Its third slice makes plans data only: every knob is declared and set within its schema, executables
+are argv data, and a credential value anywhere in a plan is refused at compile. Definition documents
+come at C1. The one dependency is `@heniochos/contracts`, and nothing runs at import.
 
 This package contains no third-party proprietary material.
 
@@ -120,3 +121,136 @@ each model call follows a budget call and the first exec call follows a decision
 append. It then re-runs the composition once per bound slot and per bound seam with that binder
 missing, and each mutant must fail. The LV-11 check `krn-224.composition-census` runs the census of
 every published composition.
+
+## Knobs
+
+Every configurable field of a component is a `KnobSpec` in its declaration: a field name, a JSON
+Schema 2020-12 document holding its bounds, a default that schema accepts, at least one observable
+effect, the id of the effect test that flips it, an optional precondition and the optional
+research-only mark. Compiling refuses `knob_undeclared` for a value set under no declared knob,
+`knob_value_invalid` for a value outside its knob's schema, and `knob_spec_invalid` (or
+`knob_duplicate`) for a knob declared other than as one `KnobSpec`. The only digest of a component's
+knobs is its instance's `configDigest`, taken over every knob with its default applied.
+
+A precondition is `slot:<slot key>` or `component:<kind>`. A knob the plan sets where its
+precondition cannot hold is reported in the resolution's `dormant` list, never refused at C0. A plan
+that sets a research-only knob away from its default is marked `researchOnly`; compiled with
+`production: true`, which a production composition sets, it is refused `research_only_refused` at
+that knob. `production` is compose's own knob, registered in `COMPOSE_KNOBS` and read only through
+its reader.
+
+A part registers each knob's reader (how its code reads the knob) and effect test beside its
+declarations, as a `KnobRegistration` from `@heniochos/contracts/compose`, and reads its
+configuration only through `readKnobs`. `knobParity` checks that the declarations and the readers
+agree: it fails `knob_reader_missing`,
+`knob_effect_test_missing` or `knob_reader_undeclared`, and each part's kit runs it beside its S4
+effect tests.
+
+## Plans are data
+
+A plan holds no code: a function or other non-data value anywhere in it is refused `plan_not_data`.
+An executable a component references (a validator's test command, a tool command, a hook or skill
+script) is a knob whose effect is `exec-arguments`, and its value is argv data, a non-empty array of
+non-empty strings. A shell string is refused `exec_not_argv`, in a set value or a default. The
+resolution's `exec` list hands each one on as a `SandboxedExecRequest`, data for a `sandboxed-exec`
+effect the run's `DecisionPoint` decides. `compose` has no exec path: it imports nothing that can
+start a process.
+
+Secrets appear only as reference names: the names in `bindings.secrets`, and any `secretRef` a knob
+holds. Before anything is resolved, digested or stored, compiling matches every string in the plan,
+member names included, against the credential-pattern set of `@heniochos/contracts`, and refuses a
+match `credential_value` at its path. The issue names the pattern, never the value, so no plan
+artifact, digest or `compose.*` event ever carries it. `credentialChecks`, a member of `CompileOptions`, plugs further
+checks into the same scan, such as keyed fingerprints of registered secrets, and `credentialIssues`
+runs the scan over any other data. A run resumed against a stored plan that was altered fails its
+digest, `plan_artifact_mismatch`, before anything reads it.
+
+## Conformance kit
+
+`test/kit.ts` is compose's kit, run by testkit's `runStandalone` and by the LV-11 check
+`krn-221.conformance-kits`. Its construction is the plan binder over a plan store, which refuses a
+missing store. Its adoption compiles, binds and assembles a plan built in code and runs the plan's
+model-request chain in the bare loop. S3 runs the resolution, assembly, knob, data-only and
+credential cases, and S4 flips `production` and observes a research-only plan compiled, then refused.
+
+## Example
+
+[`examples/compose/plan.ts`](../../examples/compose/plan.ts) imports only public entry points. A
+hand-rolled loop builds a plan in code from two declared components and an inline closure of its
+own, resolves it for the run with its placements checked, and applies the plan's model-request
+chain, in its sorted order, to every request:
+
+```ts
+// Adopting `@heniochos/compose` in a hand-rolled loop: a plan built in code from two declared
+// components and an inline closure of the host's own, resolved for the run with its placements
+// checked, then applied as the loop's model-request chain in the plan's sorted order. The inline
+// closure has no code digest, so the plan is `identified: false`: it still resolves and runs.
+import type { Digest, JsonObject, RunRef } from "@heniochos/contracts";
+import { type ComponentDeclaration, type ResolvedPlan, SLOT_KEYS } from "@heniochos/contracts/compose";
+import type { ModelRequest } from "@heniochos/contracts/model";
+import { type CodePlan, type PlanComponent, resolvePlan } from "@heniochos/compose";
+
+type Interceptor = (request: ModelRequest) => ModelRequest;
+const H = (c: string): Digest => `sha256:${c.repeat(64)}`;
+const declare = (kind: ComponentDeclaration["kind"], slot: string, extra: Partial<ComponentDeclaration> = {}): ComponentDeclaration =>
+  ({ kind, version: "1.0.0", fills: [slot as ComponentDeclaration["fills"][number]], knobs: [], needs: [], emits: [], placement: "in-process", ...extra });
+const text = (s: string): Interceptor => (r) => ({ ...r, system: [...r.system, { type: "text", text: s }] });
+
+/** The host's components: each declaration, and the factory the loop calls with the plan's resolved knobs. */
+const COMPONENTS: readonly { readonly use: PlanComponent; readonly create: (knobs: JsonObject) => Interceptor }[] = [
+  { use: { declaration: declare("@example/app#assemble", SLOT_KEYS.contextAssemble), origin: { kind: "application" } }, create: () => (r) => r },
+  { use: { declaration: declare("@example/app#output", SLOT_KEYS.toolsOutput), origin: { kind: "application" } }, create: () => (r) => r },
+  { use: { declaration: declare("@example/app#house", SLOT_KEYS.modelRequest, { ordering: { position: "innermost" } }), origin: { kind: "application" } }, create: () => text("House rules apply.") },
+  {
+    use: { declaration: declare("@example/app#brevity", SLOT_KEYS.modelRequest, { knobs: [{ name: "style", schema: { type: "string" }, default: "Be brief.", effect: [{ observable: "model-request" }], effectTest: "app.brevity.style" }] }), origin: { kind: "application" } },
+    create: (knobs) => text(String(knobs["style"])),
+  },
+];
+
+const BUDGET = { steps: 4, model_calls: 8, input_tokens: 100000, output_tokens: 10000, total_tokens: 110000, cost_usd: "not-enforced", turn_wall_ms: 60000, run_wall_ms: 300000, sandbox_ms: 60000, tool_calls: 8, spawns: 0, recursion_depth: 1, ledger_events: "not-enforced" } as const;
+const PLAN: CodePlan = {
+  components: COMPONENTS.map((c) => c.use),
+  bindings: {
+    model: { ref: { endpoint: "fixture", model: "fake-model" }, adapter: { kind: "@example/app#modelAdapter", version: "1.0.0", implDigest: H("1") } },
+    authority: { policyDigest: H("2"), vocabulary: "heniochos/capability@2" },
+    sandbox: { backend: "local", configDigest: H("3") },
+    envelope: {
+      profile: "example@1",
+      budget: BUDGET,
+      onExhausted: "end",
+      guards: { maxConsecutiveMalformed: 3, maxConsecutiveToolErrors: 3, maxIdenticalToolErrors: 3, noProgressMs: 60000, maxParallelCalls: 1 },
+      timeouts: { modelFirstChunkMs: 30000, modelCallMs: 60000, toolCallMs: 30000, stepMs: 120000, approvalDeadlineMs: 60000 },
+      retry: { retryable: ["timeout"], maxAttempts: 1, backoff: { initialMs: 1000, factor: 2, capMs: 1000, jitter: false, honorRetryAfter: true } },
+      validation: { maxRepairAttempts: 0 },
+      steering: { maxQueued: 1, followUpWhenIdle: false },
+      streamRecovery: "retry_step",
+    },
+    effects: { policyDigest: H("4") },
+    secrets: [],
+  },
+};
+
+/** The plan's model-request chain, outermost first, each interceptor created from its instance's resolved knobs. */
+const chainOf = (plan: ResolvedPlan): Interceptor[] =>
+  plan.instances.filter((i) => i.slot === SLOT_KEYS.modelRequest).map((i) => (COMPONENTS.find((c) => c.use.declaration.kind === i.identity.kind) as (typeof COMPONENTS)[number]).create(i.knobs as JsonObject));
+
+/** How the example runs against a hand-rolled loop (R9 runs it on testkit's bare loop): every request passes through the resolved chain. */
+export function adopt(): { readonly attach: { beforeModel(request: ModelRequest): Promise<ModelRequest>; onEnd(): Promise<void> } } {
+  const run = { scope: { deployment: "fixture", tenant: "fixture", store: "fixture", storeEpoch: 0 }, run: "run-1" } as RunRef;
+  const resolved = resolvePlan(PLAN, { run });
+  if (!resolved.ok) throw new Error("the example plan resolves");
+  const chain = chainOf(resolved.value.plan);
+  let requests = 0;
+  return {
+    attach: {
+      async beforeModel(request) {
+        requests += 1;
+        return chain.reduce((r, step) => step(r), request);
+      },
+      async onEnd() {
+        if (resolved.value.plan.identified || requests === 0) throw new Error("the unidentified plan resolved and ran its chain");
+      },
+    },
+  };
+}
+```

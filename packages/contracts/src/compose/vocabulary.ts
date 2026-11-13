@@ -19,6 +19,25 @@ export const PLAN_INSTANCE_LIMIT = 256;
 /** The run seams a component may call, bound by the composer and never composed (K7 F5): the members of `RunEnv`. */
 export const RUN_SEAM_NAMES = ["sink", "decide", "budget", "model", "exec", "spawn", "effects"] as const;
 
+/** The refusal codes of the YAML parse seam (`YamlParser`; REQ-KRN-209, REQ-PLAT-227), a closed list. */
+export const YAML_REFUSAL_CODES = [
+  "yaml_too_large",
+  "yaml_too_deep",
+  "yaml_too_many_nodes",
+  "yaml_syntax",
+  "yaml_multiple_documents",
+  "yaml_tag",
+  "yaml_anchor",
+  "yaml_alias",
+  "yaml_merge_key",
+  "yaml_duplicate_key",
+  "yaml_key_not_string",
+  "yaml_value_not_literal",
+  "work_deadline_exceeded",
+  "work_failed",
+] as const;
+export type YamlRefusalCode = (typeof YAML_REFUSAL_CODES)[number];
+
 /** The C0 slot keys (U1 §5.3); C1 slots join as their owners land. */
 export const SLOT_KEYS = {
   controlStrategy: "kernel/control-strategy@1",

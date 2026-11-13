@@ -1,5 +1,5 @@
 /**
- * The issue codes `compose` returns (ADR-107 to ADR-110, ADR-122), a closed list. Each names the rule a
+ * The issue codes `compose` returns (ADR-107 to ADR-110, ADR-122, ADR-125, ADR-126), a closed list. Each names the rule a
  * code-built plan broke; an issue's path locates it in the plan, and its message never carries a
  * value from the plan (REQ-DX-127). Placement refusals by trust use the `trust/*` spellings
  * REQ-SEC-301 reserves, from `contracts`.
@@ -30,8 +30,17 @@ export const COMPOSE_ISSUE_CODES = [
   "replace_slot_mismatch",
   "exclude_unknown",
   "exclude_non_removable",
-  // Values, identity and the loop's bounds (REQ-KRN-205, REQ-POS-512).
+  // Knobs (REQ-KRN-215, REQ-DX-144; ADR-125): declared only as KnobSpec, set within their schemas.
   "knob_undeclared",
+  "knob_spec_invalid",
+  "knob_duplicate",
+  "knob_value_invalid",
+  "research_only_refused",
+  // Data only (REQ-KRN-211, REQ-KRN-213; ADR-125, ADR-126): executables as argv, secrets by name.
+  "exec_not_argv",
+  "credential_value",
+  "plan_not_data",
+  // Values, identity and the loop's bounds (REQ-KRN-205, REQ-POS-512).
   "config_not_json",
   "bindings_not_json",
   "recursion_only_bound",

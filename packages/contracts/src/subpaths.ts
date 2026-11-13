@@ -35,6 +35,7 @@ export const seamTypeHomes: Readonly<Record<string, ContractsSubpath>> = Object.
   ContextControl: "./harness",
   ControlStrategy: "./harness",
   Assembly: "./compose",
+  YamlParser: "./compose",
   Spawner: "./coordination",
   Scorer: "./measurement",
   StorageConnection: ".",

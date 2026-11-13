@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/compose",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "graph": {
     "part": "compose",
     "kind": "core",

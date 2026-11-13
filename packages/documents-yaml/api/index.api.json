@@ -1,0 +1,50 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/documents-yaml",
+  "entry": ".",
+  "exports": {
+    "BoundedYamlParser": {
+      "kind": "interface",
+      "signature": [
+        "interface BoundedYamlParser extends YamlParser {",
+        "    check(schema: unknown, value: unknown, options?: CallOptions): Promise<Result<JsonValue, Refusal | CheckFailure>>;",
+        "}"
+      ],
+      "doc": "3c719556c9a48f74"
+    },
+    "YAML_DEFAULTS": {
+      "kind": "const",
+      "signature": [
+        "const YAML_DEFAULTS: YamlParserConfig;"
+      ],
+      "doc": "fa46c784ddeeed48"
+    },
+    "YAML_PARSER_KNOBS": {
+      "kind": "const",
+      "signature": [
+        "const YAML_PARSER_KNOBS: KnobRegistration;"
+      ],
+      "doc": "8e8314b5ce2adb51"
+    },
+    "YamlParserConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface YamlParserConfig {",
+        "    readonly maxBytes: number;",
+        "    readonly maxDepth: number;",
+        "    readonly maxNodes: number;",
+        "    readonly deadlineMs: number;",
+        "}"
+      ],
+      "doc": "6d33f06cc2fdb9e5"
+    },
+    "createYamlParser": {
+      "kind": "function",
+      "signature": [
+        "function createYamlParser(config: YamlParserConfig): BoundedYamlParser;"
+      ],
+      "doc": "e8cde89f9bd24330"
+    }
+  },
+  "internal": {}
+}

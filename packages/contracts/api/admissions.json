@@ -141,6 +141,8 @@
     {"name": "JournalLimits", "users": ["ledger", "effects"], "use": "seam"},
     {"name": "KeyDestructionProof", "users": ["keystore", "ledger", "authority"], "use": "ledger-payload"},
     {"name": "Keystore", "users": ["keystore", "ledger", "authority"], "use": "seam"},
+    {"name": "KnobReader", "users": ["compose", "documents-yaml", "tools"], "use": "seam"},
+    {"name": "KnobRegistration", "users": ["compose", "documents-yaml", "tools"], "use": "seam"},
     {"name": "KnobSpec", "users": ["compose", "context", "tools", "strategies"], "use": "seam"},
     {"name": "LabeledRef", "users": ["authority", "context", "tools"], "use": "seam"},
     {"name": "LeaseHolder", "users": ["ledger", "effects"], "use": "seam"},
@@ -303,7 +305,9 @@
     {"name": "WinningApproval", "users": ["authority", "effects", "identity"], "use": "ledger-payload"},
     {"name": "WorkspacePath", "users": ["sandbox", "tools", "effects"], "use": "process-boundary"},
     {"name": "WriteFileResult", "users": ["sandbox", "tools"], "use": "seam"},
-    {"name": "WriteSet", "users": ["sandbox", "tools", "effects"], "use": "process-boundary"}
+    {"name": "WriteSet", "users": ["sandbox", "tools", "effects"], "use": "process-boundary"},
+    {"name": "YamlParser", "users": ["documents-yaml", "instructions"], "use": "seam"},
+    {"name": "YamlRefusalCode", "users": ["documents-yaml", "instructions"], "use": "seam"}
   ],
   "baseline": [
     "AmbientDeps",

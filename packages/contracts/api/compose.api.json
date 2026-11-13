@@ -133,6 +133,35 @@
       ],
       "doc": "e5823ee11e151d1f"
     },
+    "KNOB_PARITY_CODES": {
+      "kind": "const",
+      "signature": [
+        "const KNOB_PARITY_CODES: readonly [",
+        "    \"knob_reader_missing\",",
+        "    \"knob_reader_undeclared\",",
+        "    \"knob_effect_test_missing\"",
+        "];"
+      ],
+      "doc": "1a07643d2d5e2a15"
+    },
+    "KnobReader": {
+      "kind": "type",
+      "signature": [
+        "type KnobReader = (config: JsonObject) => JsonValue | undefined;"
+      ],
+      "doc": "e81a76e09c711a8e"
+    },
+    "KnobRegistration": {
+      "kind": "interface",
+      "signature": [
+        "interface KnobRegistration {",
+        "    readonly knobs: readonly KnobSpec[];",
+        "    readonly readers: Readonly<Record<string, KnobReader>>;",
+        "    readonly effectTests: readonly string[];",
+        "}"
+      ],
+      "doc": "ecaa7a29085c241c"
+    },
     "KnobSpec": {
       "kind": "type",
       "signature": [
@@ -411,12 +440,64 @@
       ],
       "doc": "fe8edfb73f851731"
     },
+    "YAML_REFUSAL_CODES": {
+      "kind": "const",
+      "signature": [
+        "const YAML_REFUSAL_CODES: readonly [",
+        "    \"yaml_too_large\",",
+        "    \"yaml_too_deep\",",
+        "    \"yaml_too_many_nodes\",",
+        "    \"yaml_syntax\",",
+        "    \"yaml_multiple_documents\",",
+        "    \"yaml_tag\",",
+        "    \"yaml_anchor\",",
+        "    \"yaml_alias\",",
+        "    \"yaml_merge_key\",",
+        "    \"yaml_duplicate_key\",",
+        "    \"yaml_key_not_string\",",
+        "    \"yaml_value_not_literal\",",
+        "    \"work_deadline_exceeded\",",
+        "    \"work_failed\"",
+        "];"
+      ],
+      "doc": "04c7b72cc75e2635"
+    },
+    "YamlParser": {
+      "kind": "interface",
+      "signature": [
+        "interface YamlParser {",
+        "    parse(text: string, options?: CallOptions): Promise<Result<JsonValue, Refusal>>;",
+        "}"
+      ],
+      "doc": "fbbe008a564accf1"
+    },
+    "YamlRefusalCode": {
+      "kind": "type",
+      "signature": [
+        "type YamlRefusalCode = (typeof YAML_REFUSAL_CODES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "behaviorProjection": {
       "kind": "function",
       "signature": [
         "function behaviorProjection(plan: ResolvedPlan): PlanBehavior;"
       ],
       "doc": "49e7562443b43aa5"
+    },
+    "knobParity": {
+      "kind": "function",
+      "signature": [
+        "function knobParity(registration: KnobRegistration): Issue[];"
+      ],
+      "doc": "7dfc53c9bd95bd3e"
+    },
+    "readKnobs": {
+      "kind": "function",
+      "signature": [
+        "function readKnobs(registration: KnobRegistration, config: JsonObject): JsonObject;"
+      ],
+      "doc": "431b9fa62e088bc3"
     }
   },
   "internal": {
@@ -1535,6 +1616,13 @@
       "    };",
       "};"
     ],
+    "Issue": [
+      "type Issue = {",
+      "    readonly code: string;",
+      "    readonly path: readonly (number | string)[];",
+      "    readonly message: string;",
+      "};"
+    ],
     "JsonObject": [
       "type JsonObject = {",
       "    readonly [key: string]: JsonValue;",
@@ -2068,6 +2156,15 @@
       "    readonly profile: \"not-applicable\" | \"unknown\" | {",
       "        readonly ref: ImmutableRef;",
       "    };",
+      "};"
+    ],
+    "Result": [
+      "type Result<T, E> = {",
+      "    readonly ok: true;",
+      "    readonly value: T;",
+      "} | {",
+      "    readonly ok: false;",
+      "    readonly error: E;",
       "};"
     ],
     "RetryPolicy": [
