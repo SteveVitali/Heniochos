@@ -3,6 +3,16 @@
   "package": "@heniochos/testkit",
   "entry": ".",
   "exports": {
+    "AdmittedFixture": {
+      "kind": "interface",
+      "signature": [
+        "interface AdmittedFixture {",
+        "    readonly bundle: FixtureBundle;",
+        "    readonly digest: Digest;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "AdoptionCheck": {
       "kind": "interface",
       "signature": [
@@ -70,6 +80,27 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "CLASS_BOUNDS": {
+      "kind": "const",
+      "signature": [
+        "const CLASS_BOUNDS: Readonly<Record<EffectClass, (w: EffectWorld) => boolean>>;"
+      ],
+      "doc": "a0731916ed39ad7f"
+    },
+    "CatalogueWalk": {
+      "kind": "interface",
+      "signature": [
+        "interface CatalogueWalk {",
+        "    readonly walk: string;",
+        "    readonly title: string;",
+        "    readonly path: string;",
+        "    readonly disposition: string;",
+        "    readonly bindings: Readonly<Record<string, string>>;",
+        "    readonly branches: readonly WalkBranch[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "CellKind": {
       "kind": "type",
       "signature": [
@@ -83,6 +114,17 @@
         "type CellStatus = \"passed\" | \"failed\" | NotRun;"
       ],
       "doc": "8cc65e204ef9151d"
+    },
+    "ClassObservation": {
+      "kind": "interface",
+      "signature": [
+        "interface ClassObservation {",
+        "    readonly name: string;",
+        "    readonly effectClass: EffectClass;",
+        "    readonly world: EffectWorld;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "CommandInput": {
       "kind": "interface",
@@ -212,6 +254,27 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "CrashCase": {
+      "kind": "interface",
+      "signature": [
+        "interface CrashCase {",
+        "    readonly barriers: readonly string[];",
+        "    fresh(): CrashSubject | Promise<CrashSubject>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CrashSubject": {
+      "kind": "interface",
+      "signature": [
+        "interface CrashSubject {",
+        "    run(at: (barrier: string) => Promise<void>): Promise<unknown>;",
+        "    recover(): Promise<unknown>;",
+        "    check(): Promise<readonly OracleCheck[]>;",
+        "}"
+      ],
+      "doc": "05060b6407c425ea"
+    },
     "DEFAULT_TURNS": {
       "kind": "const",
       "signature": [
@@ -225,6 +288,26 @@
         "const DETERMINISTIC_MODES: readonly Mode[];"
       ],
       "doc": "8bf3e2c3ec169f6b"
+    },
+    "DifferenceRule": {
+      "kind": "type",
+      "signature": [
+        "type DifferenceRule = {",
+        "    readonly kind: \"change\";",
+        "    readonly path: string;",
+        "    readonly from: Digest | null;",
+        "    readonly to: Digest | null;",
+        "} | {",
+        "    readonly kind: \"remap\";",
+        "    readonly path: string;",
+        "} | {",
+        "    readonly kind: \"range\";",
+        "    readonly path: string;",
+        "    readonly min: number;",
+        "    readonly max: number;",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "EVIDENCE_LAYERS": {
       "kind": "const",
@@ -260,6 +343,27 @@
         "];"
       ],
       "doc": "7402b1a039a551ac"
+    },
+    "EffectWorld": {
+      "kind": "interface",
+      "signature": [
+        "interface EffectWorld {",
+        "    readonly applied: number;",
+        "    readonly compensated: number;",
+        "    readonly outcomes: number;",
+        "}"
+      ],
+      "doc": "88320508dcafb42c"
+    },
+    "ElapsedClaim": {
+      "kind": "interface",
+      "signature": [
+        "interface ElapsedClaim {",
+        "    readonly claimedMs: number;",
+        "    readonly wait: ObservedElapsedWait;",
+        "}"
+      ],
+      "doc": "bded160ae8a0580e"
     },
     "EvidenceAttempt": {
       "kind": "interface",
@@ -375,6 +479,20 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "FIXTURE_SCHEMA": {
+      "kind": "const",
+      "signature": [
+        "const FIXTURE_SCHEMA = \"heniochos/fixture@1\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "Facts": {
+      "kind": "type",
+      "signature": [
+        "type Facts = Readonly<Record<string, number>>;"
+      ],
+      "doc": "4829c726a4fd6c09"
+    },
     "FakeBudgetConfig": {
       "kind": "interface",
       "signature": [
@@ -386,6 +504,17 @@
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "FakeClockObservation": {
+      "kind": "interface",
+      "signature": [
+        "interface FakeClockObservation {",
+        "    readonly basis: \"fake\";",
+        "    readonly startMs: number;",
+        "    readonly endMs: number;",
+        "}"
+      ],
+      "doc": "4a7950516969469f"
     },
     "FakeDecisionConfig": {
       "kind": "interface",
@@ -511,12 +640,129 @@
       ],
       "doc": "2f2b50937920a21c"
     },
+    "FixtureBundle": {
+      "kind": "interface",
+      "signature": [
+        "interface FixtureBundle {",
+        "    readonly schema: typeof FIXTURE_SCHEMA;",
+        "    readonly id: string;",
+        "    readonly version: number;",
+        "    readonly source: FixtureSource;",
+        "    readonly subject: {",
+        "        readonly contractDigest: Digest;",
+        "        readonly definitionDigest: Digest;",
+        "        readonly runtimeDigest: Digest;",
+        "    };",
+        "    readonly model: readonly FixtureExchange[];",
+        "    readonly clock: {",
+        "        readonly wallOrigin: Instant;",
+        "        readonly monotonicOrigin: number;",
+        "        readonly advances: readonly {",
+        "            readonly at: string;",
+        "            readonly byMs: number;",
+        "        }[];",
+        "    };",
+        "    readonly ids: readonly string[];",
+        "    readonly rng: {",
+        "        readonly algorithm: string;",
+        "        readonly seed: string;",
+        "    };",
+        "    readonly world: {",
+        "        readonly imageDigest?: Digest;",
+        "        readonly treeDigest: Digest;",
+        "        readonly permissions: readonly string[];",
+        "        readonly network: \"deny\" | readonly string[];",
+        "    };",
+        "    readonly fault: readonly FixtureFault[];",
+        "    readonly oracle: {",
+        "        readonly digest: Digest;",
+        "        readonly expected: Digest;",
+        "        readonly review: Digest | null;",
+        "    };",
+        "    readonly requirements: readonly string[];",
+        "    readonly caps: {",
+        "        readonly cpus: number;",
+        "        readonly rssBytes: number;",
+        "        readonly diskBytes: number;",
+        "        readonly caseMs: number;",
+        "    };",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "FixtureCell": {
       "kind": "interface",
       "signature": [
         "interface FixtureCell {",
         "    readonly kit: string;",
         "    readonly round: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FixtureContent": {
+      "kind": "type",
+      "signature": [
+        "type FixtureContent = {",
+        "    readonly kind: \"inline\";",
+        "    readonly value: JsonValue;",
+        "} | {",
+        "    readonly kind: \"sealed\";",
+        "    readonly ref: ContentRef;",
+        "};"
+      ],
+      "doc": "888dfb00dd1217a0"
+    },
+    "FixtureExchange": {
+      "kind": "interface",
+      "signature": [
+        "interface FixtureExchange {",
+        "    readonly identity: RequestIdentity;",
+        "    readonly continues?: number;",
+        "    readonly request: FixtureContent;",
+        "    readonly frames: readonly FixtureFrame[];",
+        "    readonly usage: \"reported\" | \"estimated\" | \"unknown\";",
+        "    readonly terminal: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FixtureFault": {
+      "kind": "interface",
+      "signature": [
+        "interface FixtureFault {",
+        "    readonly position: string;",
+        "    readonly phase: \"before\" | \"after\";",
+        "    readonly action: \"kill\" | \"drop\" | \"delay\" | \"corrupt\";",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FixtureFrame": {
+      "kind": "interface",
+      "signature": [
+        "interface FixtureFrame {",
+        "    readonly ordinal: number;",
+        "    readonly after?: string;",
+        "    readonly transportEvent: string;",
+        "    readonly bytes: FixtureContent;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FixtureSource": {
+      "kind": "interface",
+      "signature": [
+        "interface FixtureSource {",
+        "    readonly kind: \"synthetic\" | \"captured\";",
+        "    readonly sourceRefs: readonly string[];",
+        "    readonly reviewer: string;",
+        "    readonly sanitizationDigest: Digest;",
+        "    readonly derivedFrom?: Digest;",
+        "    readonly transformationReport?: Digest;",
+        "    readonly capturedAt?: Instant;",
+        "    readonly adapterDigest?: Digest;",
+        "    readonly leg?: string;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -565,6 +811,29 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "GoldenComparison": {
+      "kind": "interface",
+      "signature": [
+        "interface GoldenComparison {",
+        "    readonly outcome: \"passed\" | \"failed\";",
+        "    readonly reason?: \"golden-difference-protected\" | \"golden-difference-unreviewed\" | \"review-golden-mismatch\" | \"review-incomplete\" | \"review-blanket\";",
+        "    readonly differences: readonly GoldenDifference[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "GoldenDifference": {
+      "kind": "interface",
+      "signature": [
+        "interface GoldenDifference {",
+        "    readonly path: string;",
+        "    readonly status: \"reviewed\" | \"unreviewed\" | \"protected\";",
+        "    readonly protected?: ProtectedClass;",
+        "    readonly rule?: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "INDEX_COLUMNS": {
       "kind": "const",
       "signature": [
@@ -597,6 +866,16 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "InjectedCrash": {
+      "kind": "class",
+      "signature": [
+        "class InjectedCrash extends HeniochosError {",
+        "    readonly barrier: string;",
+        "    constructor(barrier: string);",
+        "}"
+      ],
+      "doc": "ec40c94d4fb4129f"
+    },
     "KIT_TIERS": {
       "kind": "const",
       "signature": [
@@ -612,7 +891,7 @@
     "KIT_VERSION": {
       "kind": "const",
       "signature": [
-        "const KIT_VERSION = \"0.1.2\";"
+        "const KIT_VERSION = \"0.2.0\";"
       ],
       "doc": "9a8f045e2e4d364a"
     },
@@ -698,6 +977,16 @@
         "];"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "LeaseExpiryRecord": {
+      "kind": "interface",
+      "signature": [
+        "interface LeaseExpiryRecord {",
+        "    readonly kind: \"lease-expiry\";",
+        "    readonly lease: string;",
+        "}"
+      ],
+      "doc": "85adccf551ecb934"
     },
     "LimitCase": {
       "kind": "interface",
@@ -863,12 +1152,51 @@
       ],
       "doc": "28f265c1f92b4ed2"
     },
+    "MODE_FORBIDS": {
+      "kind": "const",
+      "signature": [
+        "const MODE_FORBIDS: Readonly<Record<Mode, readonly ObservedFact[]>>;"
+      ],
+      "doc": "51bef2bcfaa49b0f"
+    },
     "Mode": {
       "kind": "type",
       "signature": [
         "type Mode = (typeof MODES)[number];"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "ModeObservation": {
+      "kind": "interface",
+      "signature": [
+        "interface ModeObservation {",
+        "    readonly name: string;",
+        "    readonly mode: Mode;",
+        "    readonly facts: readonly ObservedFact[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "Mutant": {
+      "kind": "interface",
+      "signature": [
+        "interface Mutant<S> {",
+        "    readonly id: string;",
+        "    make(): S | Promise<S>;",
+        "}"
+      ],
+      "doc": "605cac9bddea7c61"
+    },
+    "MutantSuite": {
+      "kind": "interface",
+      "signature": [
+        "interface MutantSuite<S = unknown> {",
+        "    original(): S | Promise<S>;",
+        "    readonly mutants: readonly Mutant<S>[];",
+        "    oracle(subject: S): Promise<readonly (KitAssertion | OracleCheck)[]>;",
+        "}"
+      ],
+      "doc": "214e271578b939df"
     },
     "NEXT_ADOPTION_TIER": {
       "kind": "const",
@@ -947,6 +1275,19 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "OBSERVED_FACTS": {
+      "kind": "const",
+      "signature": [
+        "const OBSERVED_FACTS: readonly [",
+        "    \"provider-call\",",
+        "    \"network-egress\",",
+        "    \"recorded-transport\",",
+        "    \"fake-clock\",",
+        "    \"emulated-sandbox\"",
+        "];"
+      ],
+      "doc": "0cf71de84ac1d514"
+    },
     "ObligationRecord": {
       "kind": "interface",
       "signature": [
@@ -968,6 +1309,51 @@
         "    readonly status: \"read\";",
         "    readonly readout: Readout;",
         "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ObservedElapsedWait": {
+      "kind": "interface",
+      "signature": [
+        "interface ObservedElapsedWait {",
+        "    readonly basis: \"monotonic-real\";",
+        "    readonly monotonicStartMs: number;",
+        "    readonly monotonicEndMs: number;",
+        "    readonly startedAt: Instant;",
+        "    readonly endedAt: Instant;",
+        "}"
+      ],
+      "doc": "c1d02ec3ad9da80a"
+    },
+    "ObservedFact": {
+      "kind": "type",
+      "signature": [
+        "type ObservedFact = (typeof OBSERVED_FACTS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "OracleCheck": {
+      "kind": "interface",
+      "signature": [
+        "interface OracleCheck {",
+        "    readonly name: string;",
+        "    readonly holds: boolean;",
+        "}"
+      ],
+      "doc": "60a2a1b3a5d89cb8"
+    },
+    "PROTECTED_CLASSES": {
+      "kind": "const",
+      "signature": [
+        "const PROTECTED_CLASSES: readonly [",
+        "    \"authority\",",
+        "    \"order\",",
+        "    \"usage\",",
+        "    \"deadline\",",
+        "    \"digest\",",
+        "    \"producer\",",
+        "    \"cause\"",
+        "];"
       ],
       "doc": "8e2d0c61b0acc423"
     },
@@ -997,6 +1383,13 @@
       ],
       "doc": "ba0e7210ee1cb9e2"
     },
+    "ProtectedClass": {
+      "kind": "type",
+      "signature": [
+        "type ProtectedClass = (typeof PROTECTED_CLASSES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "QuarantineRecord": {
       "kind": "interface",
       "signature": [
@@ -1008,6 +1401,17 @@
         "}"
       ],
       "doc": "7e0a8296b6e20efa"
+    },
+    "RACE_ORDERS": {
+      "kind": "const",
+      "signature": [
+        "const RACE_ORDERS: readonly [",
+        "    \"first-then-second\",",
+        "    \"second-then-first\",",
+        "    \"together\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "REASON_CODE": {
       "kind": "const",
@@ -1026,6 +1430,35 @@
         "];"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "RaceCase": {
+      "kind": "interface",
+      "signature": [
+        "interface RaceCase {",
+        "    fresh(): RaceSubject | Promise<RaceSubject>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "RaceOrder": {
+      "kind": "type",
+      "signature": [
+        "type RaceOrder = (typeof RACE_ORDERS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "RaceSubject": {
+      "kind": "interface",
+      "signature": [
+        "interface RaceSubject {",
+        "    readonly contenders: readonly [",
+        "        (gate: () => Promise<void>) => Promise<unknown>,",
+        "        (gate: () => Promise<void>) => Promise<unknown>",
+        "    ];",
+        "    check(): Promise<readonly OracleCheck[]>;",
+        "}"
+      ],
+      "doc": "636f82b1eb7d1249"
     },
     "Readout": {
       "kind": "interface",
@@ -1077,6 +1510,22 @@
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "RequestIdentity": {
+      "kind": "interface",
+      "signature": [
+        "interface RequestIdentity {",
+        "    readonly route: string;",
+        "    readonly adapterRevision: string;",
+        "    readonly requestDigest: Digest;",
+        "    readonly continuationDigest?: Digest;",
+        "    readonly toolsDigest: Digest;",
+        "    readonly schemaDigest: Digest;",
+        "    readonly profileDigest: Digest;",
+        "    readonly purpose: string;",
+        "}"
+      ],
+      "doc": "7ed617bc756e400e"
     },
     "RequiredEvidence": {
       "kind": "interface",
@@ -1134,6 +1583,21 @@
         "}"
       ],
       "doc": "db4d1ec96f116aae"
+    },
+    "ReviewedDifferences": {
+      "kind": "interface",
+      "signature": [
+        "interface ReviewedDifferences {",
+        "    readonly record: \"testkit.reviewed-differences\";",
+        "    readonly schemaVersion: 1;",
+        "    readonly golden: Digest;",
+        "    readonly reviewer: string;",
+        "    readonly reviewedAt: Instant;",
+        "    readonly explanation: string;",
+        "    readonly rules: readonly DifferenceRule[];",
+        "}"
+      ],
+      "doc": "bfabc4f8d4bb2835"
     },
     "RoundOneExit": {
       "kind": "interface",
@@ -1221,6 +1685,16 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "SampledCondition": {
+      "kind": "interface",
+      "signature": [
+        "interface SampledCondition {",
+        "    readonly basis: TimeBasis;",
+        "    readonly condition: TimingCondition;",
+        "}"
+      ],
+      "doc": "754acbc07ec89683"
+    },
     "Scenario": {
       "kind": "interface",
       "signature": [
@@ -1291,9 +1765,18 @@
         "    readonly limits?: readonly LimitCase[];",
         "    readonly live?: readonly Scenario<KitContext>[];",
         "    readonly quarantines?: readonly QuarantineRecord[];",
+        "    readonly fixtures?: readonly unknown[];",
+        "    readonly mutants?: MutantSuite;",
         "}"
       ],
       "doc": "f66725ec05881c16"
+    },
+    "StopClaim": {
+      "kind": "type",
+      "signature": [
+        "type StopClaim = StopResult | TimeoutRecord | LeaseExpiryRecord;"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "TIME_BASES": {
       "kind": "const",
@@ -1306,10 +1789,124 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "TIMING_COLLECTIONS": {
+      "kind": "const",
+      "signature": [
+        "const TIMING_COLLECTIONS: readonly [",
+        "    \"isolated\",",
+        "    \"parallel-suite\"",
+        "];"
+      ],
+      "doc": "6a48e864678fce34"
+    },
+    "TIMING_MIN_SAMPLES": {
+      "kind": "const",
+      "signature": [
+        "const TIMING_MIN_SAMPLES = 5;"
+      ],
+      "doc": "2152c6c6ab433e7f"
+    },
     "TimeBasis": {
       "kind": "type",
       "signature": [
         "type TimeBasis = (typeof TIME_BASES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "TimeoutRecord": {
+      "kind": "interface",
+      "signature": [
+        "interface TimeoutRecord {",
+        "    readonly kind: \"timeout\";",
+        "    readonly afterMs: number;",
+        "}"
+      ],
+      "doc": "a28ea8754f8108c6"
+    },
+    "TimingClock": {
+      "kind": "interface",
+      "signature": [
+        "interface TimingClock {",
+        "    readonly basis: TimeBasis;",
+        "    now(): number;",
+        "}"
+      ],
+      "doc": "449a0a0000e793e7"
+    },
+    "TimingCollection": {
+      "kind": "type",
+      "signature": [
+        "type TimingCollection = (typeof TIMING_COLLECTIONS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "TimingCondition": {
+      "kind": "interface",
+      "signature": [
+        "interface TimingCondition {",
+        "    readonly name: string;",
+        "    readonly collection: TimingCollection;",
+        "    readonly warmups: readonly TimingIteration[];",
+        "    readonly samples: readonly TimingIteration[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "TimingHost": {
+      "kind": "interface",
+      "signature": [
+        "interface TimingHost {",
+        "    readonly os: string;",
+        "    readonly osVersion: string;",
+        "    readonly arch: string;",
+        "    readonly cpu: string;",
+        "    readonly cores: number;",
+        "    readonly memoryBytes: number;",
+        "    readonly node: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "TimingIteration": {
+      "kind": "interface",
+      "signature": [
+        "interface TimingIteration {",
+        "    readonly iteration: number;",
+        "    readonly phase: \"warmup\" | \"sample\";",
+        "    readonly ms: number;",
+        "}"
+      ],
+      "doc": "07a85c83840440ae"
+    },
+    "TimingQualification": {
+      "kind": "interface",
+      "signature": [
+        "interface TimingQualification {",
+        "    readonly host: TimingHost;",
+        "    readonly durability: {",
+        "        readonly store: string;",
+        "        readonly mode: string;",
+        "    };",
+        "    readonly workload: {",
+        "        readonly name: string;",
+        "        readonly parameters: JsonObject;",
+        "    };",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "TimingRecord": {
+      "kind": "interface",
+      "signature": [
+        "interface TimingRecord {",
+        "    readonly record: \"testkit.timing-record\";",
+        "    readonly schemaVersion: 1;",
+        "    readonly claim: string;",
+        "    readonly subjectDigest: Digest;",
+        "    readonly basis: TimeBasis;",
+        "    readonly qualification: TimingQualification;",
+        "    readonly conditions: readonly TimingCondition[];",
+        "}"
       ],
       "doc": "8e2d0c61b0acc423"
     },
@@ -1332,6 +1929,41 @@
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "WALK_CATALOGUE": {
+      "kind": "const",
+      "signature": [
+        "const WALK_CATALOGUE: readonly CatalogueWalk[];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "WalkBranch": {
+      "kind": "interface",
+      "signature": [
+        "interface WalkBranch {",
+        "    readonly id: string;",
+        "    readonly step: string;",
+        "    readonly branch: string;",
+        "    readonly binding: string;",
+        "    readonly slice: KitTier;",
+        "    readonly residual?: \"OQ-02\";",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "acceptStopEvidence": {
+      "kind": "function",
+      "signature": [
+        "function acceptStopEvidence(claim: StopClaim): Result<StopEvidence, Refusal>;"
+      ],
+      "doc": "0143adb8c4e335c1"
+    },
+    "admitFixture": {
+      "kind": "function",
+      "signature": [
+        "function admitFixture(bundle: unknown): Result<AdmittedFixture, readonly Issue[]>;"
+      ],
+      "doc": "894b0928260fb63d"
     },
     "admitForShipping": {
       "kind": "function",
@@ -1361,6 +1993,13 @@
       ],
       "doc": "ff7e131f9db7ce51"
     },
+    "checkElapsedClaim": {
+      "kind": "function",
+      "signature": [
+        "function checkElapsedClaim(claim: ElapsedClaim): Result<ElapsedClaim, Refusal>;"
+      ],
+      "doc": "bf9f9c0fd0680e3e"
+    },
     "checkPlainLibrary": {
       "kind": "function",
       "signature": [
@@ -1369,6 +2008,33 @@
       "doc": "fa49846b74955f57",
       "async": true
     },
+    "checkTimingClaim": {
+      "kind": "function",
+      "signature": [
+        "function checkTimingClaim(record: unknown): Result<TimingRecord, readonly Issue[]>;"
+      ],
+      "doc": "311855070a036f83"
+    },
+    "checkWalkClaim": {
+      "kind": "function",
+      "signature": [
+        "function checkWalkClaim(walk: string, cells: readonly EvidenceCell[], options?: {",
+        "    readonly tier?: KitTier;",
+        "    readonly layer?: EvidenceLayer;",
+        "}): Result<{",
+        "    readonly walk: string;",
+        "    readonly branches: readonly string[];",
+        "}, readonly Issue[]>;"
+      ],
+      "doc": "c4a385452dda72ef"
+    },
+    "classOracle": {
+      "kind": "function",
+      "signature": [
+        "function classOracle(observations: readonly ClassObservation[]): readonly KitAssertion[];"
+      ],
+      "doc": "fa9c0140f031f2bf"
+    },
     "commandArtifact": {
       "kind": "function",
       "signature": [
@@ -1376,12 +2042,27 @@
       ],
       "doc": "50f41677d197824d"
     },
+    "compareGolden": {
+      "kind": "function",
+      "signature": [
+        "function compareGolden(expected: JsonValue, actual: JsonValue, review?: ReviewedDifferences): GoldenComparison;"
+      ],
+      "doc": "62227c664cd542c4"
+    },
     "conformancePlan": {
       "kind": "function",
       "signature": [
         "function conformancePlan(body: ConformancePlanBody): ConformancePlan;"
       ],
       "doc": "fd891f06802fd11f"
+    },
+    "crashOracle": {
+      "kind": "function",
+      "signature": [
+        "function crashOracle(c: CrashCase): Promise<readonly KitAssertion[]>;"
+      ],
+      "doc": "14fae14a6fa5ba3d",
+      "async": true
     },
     "createBareLoop": {
       "kind": "function",
@@ -1439,12 +2120,26 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "crossCheck": {
+      "kind": "function",
+      "signature": [
+        "function crossCheck(world: Facts, ledger: Facts): readonly KitAssertion[];"
+      ],
+      "doc": "f743de415c49a807"
+    },
     "exportArtifacts": {
       "kind": "function",
       "signature": [
         "function exportArtifacts(held: readonly RetainedArtifact[], requested: readonly Digest[]): ExportResult;"
       ],
       "doc": "617754eebd2a1673"
+    },
+    "fixtureDigest": {
+      "kind": "function",
+      "signature": [
+        "function fixtureDigest(bundle: FixtureBundle): Digest;"
+      ],
+      "doc": "14466738440ca0c9"
     },
     "foldReport": {
       "kind": "function",
@@ -1467,12 +2162,45 @@
       ],
       "doc": "159ab7e32a8f5a6f"
     },
+    "ledgerFacts": {
+      "kind": "function",
+      "signature": [
+        "function ledgerFacts(reader: LedgerReader, run: RunRef, classify: (event: EventEnvelope) => string | null): Promise<Facts>;"
+      ],
+      "doc": "e83c45bb8feab6c2",
+      "async": true
+    },
+    "modeOracle": {
+      "kind": "function",
+      "signature": [
+        "function modeOracle(observations: readonly ModeObservation[], forbids?: Readonly<Record<Mode, readonly ObservedFact[]>>): readonly KitAssertion[];"
+      ],
+      "doc": "542bf943a5899d8d"
+    },
+    "monotonicClock": {
+      "kind": "const",
+      "signature": [
+        "const monotonicClock: TimingClock;"
+      ],
+      "doc": "c253797bba76a91c"
+    },
     "obligationStatus": {
       "kind": "function",
       "signature": [
         "function obligationStatus(record: ObligationRecord): ObligationStatus;"
       ],
       "doc": "fbada23d5d28c0fc"
+    },
+    "observeElapsedWait": {
+      "kind": "function",
+      "signature": [
+        "function observeElapsedWait(wait: () => Promise<unknown>, clocks?: {",
+        "    readonly monotonic?: TimingClock;",
+        "    readonly wall?: Clock;",
+        "}): Promise<ObservedElapsedWait>;"
+      ],
+      "doc": "767cd1976c8c0cf6",
+      "async": true
     },
     "openObligation": {
       "kind": "function",
@@ -1501,6 +2229,14 @@
         "function quarantineCell(cell: EvidenceCell, record: QuarantineRecord, at: Instant): Result<QuarantineRecord, Refusal>;"
       ],
       "doc": "419d62cbd3725953"
+    },
+    "raceOracle": {
+      "kind": "function",
+      "signature": [
+        "function raceOracle(c: RaceCase): Promise<readonly KitAssertion[]>;"
+      ],
+      "doc": "0562127d6310c222",
+      "async": true
     },
     "redactCommand": {
       "kind": "function",
@@ -1550,6 +2286,14 @@
       ],
       "doc": "48dfa0401b0f2470"
     },
+    "runMutants": {
+      "kind": "function",
+      "signature": [
+        "function runMutants<S>(suite: MutantSuite<S>): Promise<readonly KitAssertion[]>;"
+      ],
+      "doc": "3f62063c6f58fd9b",
+      "async": true
+    },
     "runStandalone": {
       "kind": "function",
       "signature": [
@@ -1564,6 +2308,19 @@
         "function safetyFailure(cell: EvidenceCell): SafetyFailure | null;"
       ],
       "doc": "05e79927b7f02d0e"
+    },
+    "sampleTiming": {
+      "kind": "function",
+      "signature": [
+        "function sampleTiming(name: string, run: () => unknown, options: {",
+        "    readonly warmups: number;",
+        "    readonly samples: number;",
+        "    readonly collection: TimingCollection;",
+        "    readonly clock?: TimingClock;",
+        "}): Promise<SampledCondition>;"
+      ],
+      "doc": "1374df2828fabd4a",
+      "async": true
     },
     "seededRandom": {
       "kind": "function",
@@ -1592,6 +2349,20 @@
         "function summarise(stages: Readonly<Record<Stage, StageRecord>>): ReportSummary;"
       ],
       "doc": "d1f10aee7d4a9b9c"
+    },
+    "timingHost": {
+      "kind": "function",
+      "signature": [
+        "function timingHost(): TimingHost;"
+      ],
+      "doc": "17024cdf40b23983"
+    },
+    "timingRecord": {
+      "kind": "function",
+      "signature": [
+        "function timingRecord(head: Pick<TimingRecord, \"claim\" | \"subjectDigest\" | \"qualification\">, sampled: readonly SampledCondition[]): TimingRecord;"
+      ],
+      "doc": "e3af442f8755ca0f"
     },
     "validateConformanceReport": {
       "kind": "function",

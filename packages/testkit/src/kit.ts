@@ -9,7 +9,8 @@
  * - S3 runs the owner's scenarios and the cases every kit owes: a typed `Refusal` at construction for
  *   each required config key and seam, each embedded policy switched off with its attempts visible,
  *   events in the part's namespace and envelope, teardown that leaves no registration, and for
- *   `authority` a floor no runtime input lowers.
+ *   `authority` a floor no runtime input lowers. It also admits each of the kit's `fixture@1`
+ *   bundles and runs its required mutants, each of which must be killed (T20).
  * - S4 runs each knob at two values (equal observations are an inert knob) and each limit either side
  *   of its boundary; every configuration key needs a case.
  * - S5 is C1. S6 runs the kit's live scenarios through the `options.live` hook, only for a part with a
@@ -18,10 +19,12 @@
 import { type Digest, HeniochosError, type Instant, type JsonObject, type JsonValue, RESERVED_ATTRIBUTES, RefusedError, type Clock, digest, refusal, systemClock, unwrap } from "@heniochos/contracts";
 import { type QuarantineRecord, quarantineCell } from "./acceptance.js";
 import { checkPlainLibrary } from "./adoption.js";
+import { admitFixture } from "./bundle.js";
 import { type ConformanceReport, KIT_VERSION, type KitAssertion, type KitTier, type KnobRecord, STAGES, STAGE_TABLE, type Stage, type StageRecord, foldStage, requiredStages, summarise } from "./conformance.js";
 import { type EvidenceCell, type Mode, isDigest } from "./evidence.js";
 import { type LoopFixture, createLoopFixture } from "./fixture.js";
 import { type BareLoopConfig, type LoopAttachment, type LoopSeams, createBareLoop } from "./loop.js";
+import { type MutantSuite, runMutants } from "./oracles.js";
 
 /** What a live scenario runs against: the loop's task, configuration and real seams. */
 export interface KitContext {
@@ -83,6 +86,10 @@ export interface StandaloneKit<C extends object = JsonObject, D extends object =
   readonly limits?: readonly LimitCase[];
   readonly live?: readonly Scenario<KitContext>[];
   readonly quarantines?: readonly QuarantineRecord[];
+  /** The kit's `fixture@1` bundles: S3 admits each, and an unadmitted one fails. */
+  readonly fixtures?: readonly unknown[];
+  /** The part's required mutants and the oracle that kills them: a surviving one fails S3. */
+  readonly mutants?: MutantSuite;
 }
 /** The S6 hook: a live leg's mode and the real backend's context. */
 export interface LiveLeg {
@@ -204,6 +211,12 @@ async function contractStage<C extends object, D extends object>(kit: Standalone
     }
     out.push(result);
   }
+  for (const [i, f] of (kit.fixtures ?? []).entries()) {
+    const name = `s3.fixture ${typeof (f as { id?: unknown })?.id === "string" ? (f as { id: string }).id : i}`;
+    const admitted = admitFixture(f);
+    out.push(admitted.ok ? passed(name) : failed(name, `fixture-${kebab(admitted.error[0]?.code ?? "invalid")}`));
+  }
+  if (kit.mutants) out.push(...(await runMutants(kit.mutants)).map((a) => ({ ...a, name: `s3.${a.name}` })));
   const ns = `${kit.namespace ?? kit.part}.`;
   const events: KitAssertion[] = [];
   for (const f of seen) {
@@ -285,7 +298,7 @@ export async function runStandalone<C extends object, D extends object>(kit: Sta
       s2.push(failed("s2.bare-loop", "adoption-threw"));
     }
   }
-  const contract = kit.construct || kit.scenarios || kit.policies || kit.floor || kit.part === "authority";
+  const contract = kit.construct || kit.scenarios || kit.policies || kit.floor || kit.fixtures || kit.mutants || kit.part === "authority";
   details.S3 = contract ? await contractStage(kit, fresh, options.subject.implDigest, at, quarantines).catch(() => [failed("s3.contract", "kit-case-threw")]) : [notRun("s3.contract", "skipped", "stage-not-in-kit")];
   const knobs = kit.knobs || kit.limits ? await knobStage(kit, fresh) : [];
   details.S4 = kit.knobs || kit.limits ? (knobs.length ? knobs.map(({ name, kind, observed: _, factor: __, ...r }) => ({ name: `s4.${kind} ${name}`, ...r })) : [passed("s4.no-configuration")]) : [notRun("s4.knobs", "skipped", "stage-not-in-kit")];

@@ -6,8 +6,8 @@ section per piece:
 - **Evidence**: the one outcome vocabulary, acceptance over it, coverage and the round-one exit.
 - **Bare loop and seam fakes**: the hand-rolled reference adopter and the fakes it runs over.
 - **Conformance kits**: `StandaloneKit`, the stage runner and the `ConformanceReport`.
-
-The fixtures, oracles and timing record join as their own section when they land.
+- **Fixtures, oracles and timing**: the fixture contract, golden comparison, the oracles and mutants,
+  the walk catalogue, the time basis and the timing record.
 
 This package contains no third-party proprietary material.
 
@@ -225,4 +225,91 @@ export async function check(): Promise<{ readonly status: string; readonly ships
   const report = await runStandalone(kit, { subject: { version: "0.1.0", implDigest: `sha256:${"0".repeat(64)}` } });
   return { status: report.summary.status, ships: admitForShipping(report).ok };
 }
+```
+
+## Fixtures, oracles and timing
+
+These are the deterministic inputs and independent checks that kits and live legs rely on. The rule
+throughout is that a deterministic fixture never stands in for stochastic quality, an elapsed wait or
+stop evidence.
+
+**Fixtures.** A `FixtureBundle` is the `heniochos/fixture@1` contract (`FIXTURE_SCHEMA`). It fixes a
+cell's exogenous inputs: the clock, the id sequence, the random algorithm and seed, the world, the
+transport order and the fault barriers. Its digest (`fixtureDigest`) is the cell's `fixtureDigest`.
+`admitFixture` admits a bundle only when:
+- its source and provenance are complete. A synthetic bundle claims no capture. A captured one names
+  when, through which adapter and in which released paid leg it was captured.
+- every exogenous input is fixed.
+- each model exchange carries its exact `RequestIdentity`, and a continuation its continuation
+  digest. An inline request's digest is recomputed.
+- its sanitation identity is named. A sanitized release bundle is a new bundle, with its original
+  and a transformation report.
+- captured content is sealed from its first write (a `ContentRef`), never plaintext
+  (`capture_not_encrypted`).
+- it holds no credential (`fixture_secret`).
+- it carries only its declared members (`unknown_field`), so no content rides outside these rules.
+
+A kit lists its bundles in `fixtures`, and S3 admits each one.
+
+**Golden comparison.** `compareGolden(expected, actual, review)` compares typed facts exactly. A
+difference passes only when a `ReviewedDifferences` record allows it. That record binds the golden by
+digest, names its reviewer and explains its semantic diff. Each of its rules is a `change` of one
+value, a one-to-one `remap` of new ids through every reference, or a `range` for a duration. There is
+no accept-all rule (`review-blanket`). A difference in a `PROTECTED_CLASSES` member fails whatever the
+review says: authority, order (including a reordered list), usage, deadlines, digests, producer
+identity and error causes. Each difference is reported by its path and status, never by its value.
+
+**Oracles and mutants.** Each oracle returns `KitAssertion`s:
+- `crashOracle` kills a `CrashSubject` at each named barrier (`InjectedCrash`), runs its public
+  recovery path and checks the outcome. A barrier never reached, or a kill the subject caught, fails.
+- `raceOracle` parks both contenders at their gate, then releases them in each of `RACE_ORDERS`: one
+  order, the other, and together. No sleep-based race is an ordering test.
+- `modeOracle` fails an observation that shows a fact its mode forbids (`MODE_FORBIDS`). A recorded
+  mode makes no provider call, and a live mode runs on no fake clock or emulated sandbox.
+- `classOracle` holds each effect class to its world bound (`CLASS_BOUNDS`). For example, an
+  `irreversible` effect is applied at most once.
+- `ledgerFacts` counts what the ledger claims, and `crossCheck` compares it with what the world shows.
+  A disagreement is `world-ledger-divergence`.
+
+`runMutants` runs a `MutantSuite`'s oracle on the original subject, which must pass, and then on each
+required mutant, which must be killed. A kit lists its suite in `mutants`, and a surviving mutant
+fails S3 with `required-mutant-survived`. A survivor fails the kit; it does not merely lower a score.
+
+**The walk catalogue.** `WALK_CATALOGUE` lists the adverse branches of each scenario walk that has a
+C0 cell: S-a, S-e, S-g and S-j's protected-oracle slice. Each branch names the binding it executes
+against and the tier slice it belongs to. `checkWalkClaim(walk, cells)` allows a claim only when
+every branch at the claimed tier has a passed result at the required layer. A missing, failed,
+below-layer or not-scorable result holds the claim.
+
+**The time basis.** A `FakeClockObservation` is fixture time, and an `ObservedElapsedWait` is a wait
+measured on a real monotonic clock (`observeElapsedWait`). The two types never stand in for each other,
+and `checkElapsedClaim` refuses fixture time at run time too. `acceptStopEvidence` admits only a
+confirmed stop with its observed mechanism and proof. It refuses a `TimeoutRecord`
+(`timeout_not_stop_evidence`) and a `LeaseExpiryRecord` (`lease_expiry_not_stop_evidence`).
+
+**The timing record.** `sampleTiming` keeps each raw iteration, with warm-ups apart from samples, and
+records how the samples were taken (`TIMING_COLLECTIONS`). Samples taken inside the parallel test
+suite are `parallel-suite`, which is noisy. `timingRecord` builds a `TimingRecord` and refuses mixed
+clock bases. `checkTimingClaim` refuses any of the following:
+- fewer than `TIMING_MIN_SAMPLES` samples in a condition;
+- warm-ups mixed into the samples;
+- a condition without raw iterations;
+- a missing host (`timingHost`), durability or workload qualification;
+- fixture time;
+- conditions sampled in different ways.
+
+A comparison is made only between two conditions of one record, as matched raw samples. The record has
+no field for an old figure.
+
+```ts
+import { acceptStopEvidence, checkTimingClaim, sampleTiming, timingHost, timingRecord } from "@heniochos/testkit";
+
+// Time a step on the real monotonic clock: two warm-ups kept apart, then five raw samples.
+const sampled = await sampleTiming("noop", () => {}, { warmups: 2, samples: 5, collection: "isolated" });
+const qualification = { host: timingHost(), durability: { store: "none", mode: "in-memory" }, workload: { name: "noop", parameters: {} } };
+const record = timingRecord({ claim: "noop step cost", subjectDigest: `sha256:${"0".repeat(64)}`, qualification }, [sampled]);
+export const admitted = checkTimingClaim(record).ok;
+
+// A timeout ends the wait, not the target: it is never stop evidence.
+export const stop = acceptStopEvidence({ kind: "timeout", afterMs: 30_000 });
 ```

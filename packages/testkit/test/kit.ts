@@ -2,9 +2,12 @@
 // fake part kit; `checkCensus` joins when T26 lands). CI-11a runs it like every part's kit, so it
 // imports only public entry points (S1). The bounded fake part is a step guard: an attachment that
 // refuses model requests past its limit and records each request it lets through as an event.
-import { type Digest, type JsonObject, refusal, requireSeams, validateConfig } from "@heniochos/contracts";
+// SD-049: the guard kit kills its required mutants, and testkit's kit admits its `fixture@1` bundle
+// for the standard task and checks that task's transcript against the golden the bundle binds.
+import { type Digest, type JsonObject, type JsonValue, digest, refusal, requireSeams, unwrap, validateConfig } from "@heniochos/contracts";
 import type { EventSink } from "@heniochos/contracts/run";
-import { type KitAdoption, type KitAssertion, type LoopFixture, type LoopSeams, type StandaloneKit, admitForShipping, createBareLoop, createLoopFixture, runStandalone, validateConformanceReport } from "@heniochos/testkit";
+import { type KitAdoption, type KitAssertion, type LoopFixture, type LoopSeams, type MutantSuite, type StandaloneKit, admitForShipping, compareGolden, createBareLoop, createLoopFixture, runStandalone, validateConformanceReport } from "@heniochos/testkit";
+import { BARE_LOOP_FIXTURE } from "./fixtures/bare-loop.fixture.js";
 
 export type StepGuardConfig = { readonly limit: number; readonly label: string; readonly record: boolean };
 export type StepGuardDeps = { readonly sink: EventSink };
@@ -37,6 +40,25 @@ export async function guarded(f: LoopFixture, config: StepGuardConfig, sink: Eve
   return { outcome: result.outcome, events };
 }
 
+/** The step guard's required mutants: one that never refuses, and one that refuses a step early. Its oracle runs the standard task either side of the limit. */
+export const GUARD_MUTANTS: MutantSuite<typeof createStepGuard> = {
+  original: () => createStepGuard,
+  mutants: [
+    { id: "never-refuses", make: () => (config, deps) => createStepGuard({ ...config, limit: Number.MAX_SAFE_INTEGER }, deps) },
+    { id: "refuses-early", make: () => (config, deps) => createStepGuard({ ...config, limit: Math.max(0, config.limit - 1) }, deps) },
+  ],
+  async oracle(construct) {
+    const outcome = async (limit: number) => {
+      const f = createLoopFixture();
+      return (await createBareLoop(f.config, { ...f.seams, ...f.deps, ...construct({ ...GUARD, limit }, { sink: f.seams.sink }) }).run(f.task, { maxSteps: 4 })).outcome;
+    };
+    return [
+      { name: "refuses the request past its limit", holds: (await outcome(1)) === "refused" },
+      { name: "completes within its limit", holds: (await outcome(2)) === "completed" },
+    ];
+  },
+};
+
 /** The bounded fake part's kit, with `over` replacing any member: conforming as given. */
 export function boundedPartKit(over: Partial<StandaloneKit<StepGuardConfig, StepGuardDeps>> = {}): StandaloneKit<StepGuardConfig, StepGuardDeps> {
   return {
@@ -65,6 +87,7 @@ export function boundedPartKit(over: Partial<StandaloneKit<StepGuardConfig, Step
       { name: "record", values: [true, false], observe: async (f, v) => (await guarded(f, { ...GUARD, record: v === true })).events.length },
     ],
     limits: [{ name: "limit", boundary: 2, fires: async (f, v) => (await guarded(f, { ...GUARD, limit: v })).outcome === "refused" }],
+    mutants: GUARD_MUTANTS,
     ...over,
   };
 }
@@ -75,6 +98,15 @@ export const SUBJECT = { version: "0.0.0", implDigest: `sha256:${"1".repeat(64)}
 const probe = (): readonly KitAssertion[] => [{ name: "s2.module-load", outcome: "passed" }];
 const fixture = createLoopFixture();
 
+/** The standard task's run, and everything it recorded, as JSON: the transcript its golden fixes. */
+export async function transcript(f: LoopFixture = createLoopFixture()): Promise<JsonValue> {
+  const result = await createBareLoop(f.config, { ...f.seams, ...f.deps }).run(f.task, { maxSteps: 4 });
+  const events = [];
+  for await (const e of f.ledger.events(f.config.run)) events.push(e);
+  const record = { result, events, decisions: f.seams.decisions.journal, budget: await f.seams.meter.view(f.config.account), exposure: await f.seams.meter.exposure(f.config.account), requests: f.seams.model.requests.length };
+  return JSON.parse(JSON.stringify(record)) as JsonValue;
+}
+
 /** testkit's kit: the bare loop is its construction, and its scenarios drive runStandalone over the bounded fake part kit. */
 export const kit: StandaloneKit<typeof fixture.config, LoopSeams> = {
   part: "testkit",
@@ -84,7 +116,25 @@ export const kit: StandaloneKit<typeof fixture.config, LoopSeams> = {
   construct: createBareLoop,
   required: { config: ["model", "maxTokens", "run", "account", "principal", "generation", "policy", "fence", "case"], seams: ["model", "sink", "reader", "exec", "decisions", "meter", "scorer"] },
   adopt: () => ({}),
+  fixtures: [BARE_LOOP_FIXTURE],
   scenarios: [
+    {
+      id: "matches-its-golden-transcript",
+      async run() {
+        const [first, second] = [await transcript(), await transcript()];
+        return [
+          { name: "the transcript is the golden the bundle binds", holds: unwrap(digest(first), "testkit") === BARE_LOOP_FIXTURE.oracle.expected },
+          { name: "two runs compare equal, with no reviewed difference", holds: compareGolden(first, second).outcome === "passed" },
+        ];
+      },
+    },
+    {
+      id: "fails-a-surviving-mutant",
+      async run() {
+        const r = await runStandalone(boundedPartKit({ mutants: { ...GUARD_MUTANTS, mutants: [{ id: "equivalent", make: () => createStepGuard }] } }), { subject: SUBJECT, stages: CI_SIDE, probe });
+        return [{ name: "S3 fails on the surviving mutant, and the part does not ship", holds: r.stages.S3.details.some((d) => d.name === "s3.mutant equivalent" && d.reason === "required-mutant-survived") && !admitForShipping(r).ok }];
+      },
+    },
     {
       id: "runs-a-conforming-part",
       async run() {

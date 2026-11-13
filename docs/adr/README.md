@@ -107,3 +107,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-099](ADR-099-the-bare-loop-seam-fakes-and-adoption-check-in-testkit.md) | The bare loop, the seam fakes and the plain-library adoption check live in `testkit` | T18 | Accepted |
 | [ADR-100](ADR-100-r9-runs-each-landed-example-against-the-bare-loop.md) | R9 compiles each landed example and runs it against the bare loop through its `adopt` export | T18 | Accepted |
 | [ADR-101](ADR-101-standalonekit-the-conformancereport-and-the-stage-runner.md) | `StandaloneKit`, the `ConformanceReport`, the stage runner and the standalone-set declaration | T19 | Accepted |
+| [ADR-102](ADR-102-fixtures-golden-comparison-oracles-walk-catalogue-and-timing-record.md) | The `fixture@1` contract, golden comparison, the oracles and mutant harness, the walk catalogue, the time basis and the timing record | T20 | Accepted |

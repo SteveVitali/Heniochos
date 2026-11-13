@@ -1,32 +1,15 @@
 // T18 AC6 (SD-047): the testkit docs page's section for the bare loop and the fakes names each of
 // them, and its example compiles against the built declarations, importing only public entry points.
 // T19 AC9 (SD-048): the page itself, its conformance-kit section, and the adoption example it shows.
+// T20 AC9 (SD-049): its section for the fixtures, oracles and timing record, and that section's example.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import ts from "typescript";
 import { describe, expect, it } from "vitest";
+import { compile } from "./support/compile.js";
 
 const PACKAGE_DIR = fileURLToPath(new URL("..", import.meta.url));
 const README = readFileSync(`${PACKAGE_DIR}README.md`, "utf8");
 const SECTION = README.slice(README.indexOf("## Bare loop and seam fakes"));
-const CONTRACTS = `${PACKAGE_DIR}../contracts/`;
-const subpaths = Object.keys((JSON.parse(readFileSync(`${CONTRACTS}package.json`, "utf8")) as { exports: Record<string, unknown> }).exports).filter((k) => k !== "./package.json");
-/** The public entry points as the published packages resolve them, from the built declarations. */
-const paths: Record<string, string[]> = {
-  "@heniochos/testkit": [`${PACKAGE_DIR}dist/index.d.ts`],
-  ...Object.fromEntries(subpaths.map((k) => [k === "." ? "@heniochos/contracts" : `@heniochos/contracts/${k.slice(2)}`, [`${CONTRACTS}dist/${k === "." ? "" : `${k.slice(2)}/`}index.d.ts`]])),
-};
-/** The diagnostics of one snippet, compiled strictly against the built declarations only. */
-function compile(text: string): string[] {
-  const file = `${PACKAGE_DIR}test/__docs_snippet__.ts`;
-  const options: ts.CompilerOptions = { strict: true, noEmit: true, target: ts.ScriptTarget.ES2024, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, exactOptionalPropertyTypes: true, noUncheckedIndexedAccess: true, verbatimModuleSyntax: true, skipLibCheck: true, types: [], paths };
-  const host = ts.createCompilerHost(options);
-  const { getSourceFile, fileExists, readFile } = host;
-  host.getSourceFile = (f, ...a) => (f === file ? ts.createSourceFile(f, text, ts.ScriptTarget.Latest, true) : getSourceFile.call(host, f, ...a));
-  host.fileExists = (f) => f === file || fileExists.call(host, f);
-  host.readFile = (f) => (f === file ? text : readFile.call(host, f));
-  return ts.getPreEmitDiagnostics(ts.createProgram([file], options, host)).map((d) => ts.flattenDiagnosticMessageText(d.messageText, " "));
-}
 /** A compile reads both packages' declarations: seconds under the parallel suite. */
 const HEAVY = 60_000;
 
@@ -68,5 +51,20 @@ describe("the testkit docs page and its conformance-kit section (T19 AC9)", () =
     expect([...snippet.matchAll(/from "([^"]+)"/g)].map((m) => m[1])).toEqual(["@heniochos/testkit"]);
     expect(compile(snippet)).toEqual([]);
     expect(compile(`${snippet}\nimport { contractStage } from "@heniochos/testkit";\nvoid contractStage;\n`).length).toBeGreaterThan(0);
+  }, HEAVY);
+});
+
+describe("the testkit docs page: fixtures, oracles and timing (T20 AC9)", () => {
+  const PART = README.slice(README.indexOf("## Fixtures, oracles and timing"));
+
+  it("comes after the conformance-kit section and names each piece, its refusals and the time basis", () => {
+    expect(README.indexOf("## Fixtures, oracles and timing")).toBeGreaterThan(README.indexOf("## Conformance kits"));
+    for (const name of ["FixtureBundle", "FIXTURE_SCHEMA", "fixtureDigest", "admitFixture", "RequestIdentity", "ContentRef", "capture_not_encrypted", "fixture_secret", "compareGolden", "ReviewedDifferences", "PROTECTED_CLASSES", "review-blanket", "crashOracle", "InjectedCrash", "raceOracle", "RACE_ORDERS", "modeOracle", "MODE_FORBIDS", "classOracle", "CLASS_BOUNDS", "ledgerFacts", "crossCheck", "runMutants", "MutantSuite", "required-mutant-survived", "WALK_CATALOGUE", "checkWalkClaim", "FakeClockObservation", "ObservedElapsedWait", "observeElapsedWait", "checkElapsedClaim", "acceptStopEvidence", "timeout_not_stop_evidence", "lease_expiry_not_stop_evidence", "sampleTiming", "TIMING_COLLECTIONS", "timingRecord", "checkTimingClaim", "TIMING_MIN_SAMPLES", "timingHost"]) expect(PART, name).toContain(`\`${name}`);
+  });
+
+  it("its example compiles against the built declarations, importing only public testkit exports", () => {
+    const snippet = /```ts\n([\s\S]*?)```/.exec(PART)?.[1] ?? "";
+    expect([...snippet.matchAll(/from "([^"]+)"/g)].map((m) => m[1])).toEqual(["@heniochos/testkit"]);
+    expect(compile(snippet)).toEqual([]);
   }, HEAVY);
 });
