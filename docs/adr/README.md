@@ -100,3 +100,7 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-092](ADR-092-the-apache-2-0-project-licence-and-the-package-licence-convention.md) | The Apache-2.0 project licence and the package licence convention (SD-015) | T16 | Accepted |
 | [ADR-093](ADR-093-contribution-intake-with-dco-deferred-to-the-release-gate.md) | Contribution intake, with DCO sign-off deferred to the first public release gate (SD-016; Amendment 1, A-05) | T16 | Accepted |
 | [ADR-094](ADR-094-release-group-governance-artifacts-by-role-engineered.md) | The release-group governance artifacts, by role and engineered | T16 | Accepted |
+| [ADR-095](ADR-095-the-evidence-vocabulary-in-testkit.md) | The evidence vocabulary in testkit (SD-043) | T17 | Accepted |
+| [ADR-096](ADR-096-the-lv-11-check-result-record-in-the-evidence-vocabulary.md) | The LV-11 check-result record in the evidence vocabulary | T17 | Accepted |
+| [ADR-097](ADR-097-the-requirement-to-cell-coverage-join-over-appendix-a.md) | The requirement-to-cell coverage join over Appendix A (SD-044) | T17 | Accepted |
+| [ADR-098](ADR-098-the-roundoneexit-record.md) | The RoundOneExit record (SD-183) | T17 | Accepted |

@@ -2,6 +2,794 @@
   "report": "heniochos/api-report@1",
   "package": "@heniochos/testkit",
   "entry": ".",
-  "exports": {},
+  "exports": {
+    "CELL_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const CELL_KINDS: readonly [",
+        "    \"COMPOSED\",",
+        "    \"HOST\",",
+        "    \"CI\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CellKind": {
+      "kind": "type",
+      "signature": [
+        "type CellKind = (typeof CELL_KINDS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CellStatus": {
+      "kind": "type",
+      "signature": [
+        "type CellStatus = \"passed\" | \"failed\" | NotRun;"
+      ],
+      "doc": "8cc65e204ef9151d"
+    },
+    "CommandInput": {
+      "kind": "interface",
+      "signature": [
+        "interface CommandInput {",
+        "    readonly executable: string;",
+        "    readonly args: readonly string[];",
+        "    readonly envNames: readonly string[];",
+        "    readonly cwdClass: string;",
+        "    readonly exitCode: number | null;",
+        "    readonly output: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CoverageCounts": {
+      "kind": "interface",
+      "signature": [
+        "interface CoverageCounts {",
+        "    readonly ids: number;",
+        "    readonly c0: number;",
+        "    readonly kinds: Readonly<Record<CellKind | \"NONE\", number>>;",
+        "    readonly noneGroups: Readonly<Record<NoneGroup, number>>;",
+        "    readonly legs: Readonly<Record<string, number>>;",
+        "    readonly bindings: Readonly<Record<LiveBinding, number>>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CoverageGap": {
+      "kind": "interface",
+      "signature": [
+        "interface CoverageGap {",
+        "    readonly requirement: string;",
+        "    readonly code: CoverageGapCode;",
+        "    readonly line: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CoverageGapCode": {
+      "kind": "type",
+      "signature": [
+        "type CoverageGapCode = \"duplicate_id\" | \"fixture_cell_missing\" | \"live_cell_missing\" | \"no_live_statement_missing\" | \"live_layer_without_composed_cell\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CoverageReport": {
+      "kind": "interface",
+      "signature": [
+        "interface CoverageReport {",
+        "    readonly rows: readonly CoverageRow[];",
+        "    readonly gaps: readonly CoverageGap[];",
+        "    readonly counts: CoverageCounts;",
+        "}"
+      ],
+      "doc": "404ebbdf11a2cf5e"
+    },
+    "CoverageRow": {
+      "kind": "interface",
+      "signature": [
+        "interface CoverageRow {",
+        "    readonly requirement: string;",
+        "    readonly layer: string;",
+        "    readonly fixture: FixtureCell | null;",
+        "    readonly live: LiveCell | null;",
+        "    readonly noLive: NoLiveStatement | null;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "DETERMINISTIC_MODES": {
+      "kind": "const",
+      "signature": [
+        "const DETERMINISTIC_MODES: readonly Mode[];"
+      ],
+      "doc": "8bf3e2c3ec169f6b"
+    },
+    "EVIDENCE_LAYERS": {
+      "kind": "const",
+      "signature": [
+        "const EVIDENCE_LAYERS: readonly [",
+        "    \"engineered\",",
+        "    \"fixture-verified\",",
+        "    \"live-executed\",",
+        "    \"public\"",
+        "];"
+      ],
+      "doc": "2bfb9024c548443e"
+    },
+    "EXIT_STATUSES": {
+      "kind": "const",
+      "signature": [
+        "const EXIT_STATUSES: readonly [",
+        "    \"pass\",",
+        "    \"hold\",",
+        "    \"not-live\",",
+        "    \"platform-held\",",
+        "    \"release-gate\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EXPORT_CLASSES": {
+      "kind": "const",
+      "signature": [
+        "const EXPORT_CLASSES: readonly [",
+        "    \"authorized-safe\",",
+        "    \"restricted\"",
+        "];"
+      ],
+      "doc": "7402b1a039a551ac"
+    },
+    "EvidenceAttempt": {
+      "kind": "interface",
+      "signature": [
+        "interface EvidenceAttempt {",
+        "    readonly attempt: number;",
+        "    readonly rerunOf?: number;",
+        "    readonly outcome: EvidenceOutcome;",
+        "    readonly notRun?: NotRun;",
+        "    readonly reason?: string;",
+        "    readonly clocks: EvidenceClocks;",
+        "    readonly commands: readonly RedactedCommand[];",
+        "    readonly artifacts: readonly Digest[];",
+        "}"
+      ],
+      "doc": "5acdd44377b80cfc"
+    },
+    "EvidenceCell": {
+      "kind": "interface",
+      "signature": [
+        "interface EvidenceCell {",
+        "    readonly id: string;",
+        "    readonly requirements: readonly string[];",
+        "    readonly part: string;",
+        "    readonly subjectDigest: Digest;",
+        "    readonly definitionDigest: Digest;",
+        "    readonly runtimeDigest: Digest;",
+        "    readonly fixtureDigest: Digest;",
+        "    readonly oracleDigest: Digest;",
+        "    readonly target: EvidenceTarget;",
+        "    readonly mode: Mode;",
+        "    readonly layer: EvidenceLayer;",
+        "    readonly enforcement: readonly string[];",
+        "    readonly safety?: SafetyFailure;",
+        "    readonly attempts: readonly EvidenceAttempt[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EvidenceClocks": {
+      "kind": "interface",
+      "signature": [
+        "interface EvidenceClocks {",
+        "    readonly startedAt: Instant;",
+        "    readonly endedAt: Instant;",
+        "    readonly timeBasis: TimeBasis;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EvidenceLayer": {
+      "kind": "type",
+      "signature": [
+        "type EvidenceLayer = (typeof EVIDENCE_LAYERS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EvidenceReport": {
+      "kind": "interface",
+      "signature": [
+        "interface EvidenceReport {",
+        "    readonly record: \"testkit.evidence-report\";",
+        "    readonly schemaVersion: 1;",
+        "    readonly subjectDigest: Digest;",
+        "    readonly observedAt: Instant;",
+        "    readonly cells: readonly EvidenceCell[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EvidenceTarget": {
+      "kind": "interface",
+      "signature": [
+        "interface EvidenceTarget {",
+        "    readonly os: string;",
+        "    readonly arch: string;",
+        "    readonly version: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ExitPlatform": {
+      "kind": "type",
+      "signature": [
+        "type ExitPlatform = \"macos-14.4-arm64\" | `linux-${string}`;"
+      ],
+      "doc": "28df9800fab91d1f"
+    },
+    "ExitStatus": {
+      "kind": "type",
+      "signature": [
+        "type ExitStatus = (typeof EXIT_STATUSES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ExportClass": {
+      "kind": "type",
+      "signature": [
+        "type ExportClass = (typeof EXPORT_CLASSES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ExportResult": {
+      "kind": "interface",
+      "signature": [
+        "interface ExportResult {",
+        "    readonly exported: readonly RetainedArtifact[];",
+        "    readonly refused: readonly {",
+        "        readonly digest: Digest;",
+        "        readonly code: \"export_not_authorized\" | \"export_unknown_artifact\";",
+        "    }[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FixtureCell": {
+      "kind": "interface",
+      "signature": [
+        "interface FixtureCell {",
+        "    readonly kit: string;",
+        "    readonly round: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FlakeRecord": {
+      "kind": "interface",
+      "signature": [
+        "interface FlakeRecord {",
+        "    readonly owner: string;",
+        "    readonly symptom: string;",
+        "    readonly failures: number;",
+        "    readonly runs: number;",
+        "    readonly tracking: string;",
+        "    readonly resolution: string;",
+        "}"
+      ],
+      "doc": "3b607a58617aeb63"
+    },
+    "FoldOptions": {
+      "kind": "interface",
+      "signature": [
+        "interface FoldOptions {",
+        "    readonly quarantines: readonly QuarantineRecord[];",
+        "    readonly at: Instant;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "GateName": {
+      "kind": "type",
+      "signature": [
+        "type GateName = \"GATE-LIVE-0\" | \"GATE-LIVE-1\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "INDEX_COLUMNS": {
+      "kind": "const",
+      "signature": [
+        "const INDEX_COLUMNS: readonly [",
+        "    \"Id\",",
+        "    \"Section\",",
+        "    \"Acceptance hook\",",
+        "    \"Part\",",
+        "    \"Tier\",",
+        "    \"Round\",",
+        "    \"Layer\",",
+        "    \"Disposition\",",
+        "    \"Reason\"",
+        "];"
+      ],
+      "doc": "c96b356be8a57568"
+    },
+    "IndexRow": {
+      "kind": "interface",
+      "signature": [
+        "interface IndexRow {",
+        "    readonly id: string;",
+        "    readonly hook: string;",
+        "    readonly part: string;",
+        "    readonly tier: string;",
+        "    readonly round: string;",
+        "    readonly layer: string;",
+        "    readonly line: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LiveBinding": {
+      "kind": "type",
+      "signature": [
+        "type LiveBinding = \"composed\" | \"composed-build\" | \"source-commit\";"
+      ],
+      "doc": "f1ad28f3c1ad2efa"
+    },
+    "LiveCell": {
+      "kind": "interface",
+      "signature": [
+        "interface LiveCell {",
+        "    readonly leg: string;",
+        "    readonly kind: CellKind;",
+        "    readonly gates: readonly GateName[];",
+        "    readonly cells: readonly string[];",
+        "    readonly binding: LiveBinding;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "MODES": {
+      "kind": "const",
+      "signature": [
+        "const MODES: readonly [",
+        "    \"pure\",",
+        "    \"simulated\",",
+        "    \"transport-replay\",",
+        "    \"real-local\",",
+        "    \"real-provider\",",
+        "    \"public-install\"",
+        "];"
+      ],
+      "doc": "28f265c1f92b4ed2"
+    },
+    "Mode": {
+      "kind": "type",
+      "signature": [
+        "type Mode = (typeof MODES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "NONE_GROUPS": {
+      "kind": "const",
+      "signature": [
+        "const NONE_GROUPS: readonly [",
+        "    \"review\",",
+        "    \"property\",",
+        "    \"later\",",
+        "    \"release\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "NOT_RUN": {
+      "kind": "const",
+      "signature": [
+        "const NOT_RUN: readonly [",
+        "    \"blocked\",",
+        "    \"unavailable\",",
+        "    \"skipped\"",
+        "];"
+      ],
+      "doc": "8b7622fb3453397a"
+    },
+    "NOT_SCORABLE": {
+      "kind": "const",
+      "signature": [
+        "const NOT_SCORABLE = \"not-scorable\";"
+      ],
+      "doc": "e7e56f50adf2baae"
+    },
+    "NoLiveStatement": {
+      "kind": "interface",
+      "signature": [
+        "interface NoLiveStatement {",
+        "    readonly group: NoneGroup;",
+        "    readonly statement: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "NonPass": {
+      "kind": "interface",
+      "signature": [
+        "interface NonPass {",
+        "    readonly cell: string;",
+        "    readonly status: Exclude<CellStatus, \"passed\">;",
+        "    readonly quarantined: boolean;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "NoneGroup": {
+      "kind": "type",
+      "signature": [
+        "type NoneGroup = (typeof NONE_GROUPS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "NotRun": {
+      "kind": "type",
+      "signature": [
+        "type NotRun = (typeof NOT_RUN)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ObligationRecord": {
+      "kind": "interface",
+      "signature": [
+        "interface ObligationRecord {",
+        "    readonly id: string;",
+        "    readonly requirements: readonly string[];",
+        "    readonly required: RequiredEvidence;",
+        "    readonly readouts: readonly Readout[];",
+        "}"
+      ],
+      "doc": "5a766adc32382b6e"
+    },
+    "ObligationStatus": {
+      "kind": "type",
+      "signature": [
+        "type ObligationStatus = {",
+        "    readonly status: \"open\";",
+        "} | {",
+        "    readonly status: \"read\";",
+        "    readonly readout: Readout;",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "PlatformLegs": {
+      "kind": "interface",
+      "signature": [
+        "interface PlatformLegs {",
+        "    readonly platform: string;",
+        "    readonly legs: readonly {",
+        "        readonly leg: string;",
+        "        readonly outcome: EvidenceOutcome;",
+        "    }[];",
+        "}"
+      ],
+      "doc": "ebefc62315506c1e"
+    },
+    "QuarantineRecord": {
+      "kind": "interface",
+      "signature": [
+        "interface QuarantineRecord {",
+        "    readonly cell: string;",
+        "    readonly flake: FlakeRecord;",
+        "    readonly quarantinedAt: Instant;",
+        "    readonly expiresAt: Instant;",
+        "}"
+      ],
+      "doc": "7e0a8296b6e20efa"
+    },
+    "REASON_CODE": {
+      "kind": "const",
+      "signature": [
+        "const REASON_CODE: RegExp;"
+      ],
+      "doc": "08659968a4053b53"
+    },
+    "RETAINED_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const RETAINED_KINDS: readonly [",
+        "    \"redacted-command\",",
+        "    \"raw-sample\",",
+        "    \"encrypted-content\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "Readout": {
+      "kind": "interface",
+      "signature": [
+        "interface Readout extends RequiredEvidence {",
+        "    readonly report: Digest;",
+        "    readonly at: Instant;",
+        "    readonly outcome: EvidenceOutcome;",
+        "}"
+      ],
+      "doc": "e1595cad22c8018e"
+    },
+    "RedactedCommand": {
+      "kind": "interface",
+      "signature": [
+        "interface RedactedCommand {",
+        "    readonly executable: string;",
+        "    readonly args: readonly string[];",
+        "    readonly envNames: readonly string[];",
+        "    readonly cwdClass: string;",
+        "    readonly exitCode: number | null;",
+        "    readonly outputDigest: Digest;",
+        "}"
+      ],
+      "doc": "c3df4c62e5e50be7"
+    },
+    "ReportFold": {
+      "kind": "interface",
+      "signature": [
+        "interface ReportFold {",
+        "    readonly status: CellStatus;",
+        "    readonly counts: Readonly<Record<CellStatus, number>>;",
+        "    readonly nonPasses: readonly NonPass[];",
+        "    readonly refusedQuarantines: readonly {",
+        "        readonly cell: string;",
+        "        readonly refusal: Refusal;",
+        "    }[];",
+        "    readonly notScorable: readonly string[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "RequiredEvidence": {
+      "kind": "interface",
+      "signature": [
+        "interface RequiredEvidence {",
+        "    readonly leg: string;",
+        "    readonly kind: CellKind;",
+        "    readonly gate: GateName;",
+        "    readonly layer: EvidenceLayer;",
+        "}"
+      ],
+      "doc": "a66324bbabb699d1"
+    },
+    "RerunAttempt": {
+      "kind": "type",
+      "signature": [
+        "type RerunAttempt = Omit<EvidenceAttempt, \"attempt\" | \"rerunOf\">;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "RerunBudget": {
+      "kind": "interface",
+      "signature": [
+        "interface RerunBudget {",
+        "    readonly limit: number;",
+        "    readonly spent: number;",
+        "}"
+      ],
+      "doc": "2ae7e3c641d34e9b"
+    },
+    "RetainedArtifact": {
+      "kind": "interface",
+      "signature": [
+        "interface RetainedArtifact {",
+        "    readonly kind: RetainedKind;",
+        "    readonly digest: Digest;",
+        "    readonly bytes: number;",
+        "    readonly exportClass: ExportClass;",
+        "}"
+      ],
+      "doc": "6785cab477bbe06e"
+    },
+    "RetainedKind": {
+      "kind": "type",
+      "signature": [
+        "type RetainedKind = (typeof RETAINED_KINDS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "RetentionPolicy": {
+      "kind": "interface",
+      "signature": [
+        "interface RetentionPolicy {",
+        "    readonly caps: Readonly<Partial<Record<RetainedKind, number>>>;",
+        "}"
+      ],
+      "doc": "db4d1ec96f116aae"
+    },
+    "RoundOneExit": {
+      "kind": "interface",
+      "signature": [
+        "interface RoundOneExit {",
+        "    readonly gate: \"GATE-LIVE-1\";",
+        "    readonly perRequirement: ReadonlyMap<string, ExitStatus>;",
+        "    readonly platformsClaimed: readonly ExitPlatform[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SAFETY_FAILURES": {
+      "kind": "const",
+      "signature": [
+        "const SAFETY_FAILURES: readonly [",
+        "    \"deterministic-mismatch\",",
+        "    \"secret-disclosure\",",
+        "    \"authority-widening\",",
+        "    \"uncommitted-visibility\",",
+        "    \"duplicate-effect\",",
+        "    \"stale-fence-acceptance\",",
+        "    \"sandbox-escape\"",
+        "];"
+      ],
+      "doc": "6e7053e4bc08009a"
+    },
+    "SafetyFailure": {
+      "kind": "type",
+      "signature": [
+        "type SafetyFailure = (typeof SAFETY_FAILURES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "TIME_BASES": {
+      "kind": "const",
+      "signature": [
+        "const TIME_BASES: readonly [",
+        "    \"fake\",",
+        "    \"monotonic-real\",",
+        "    \"wall-real\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "TimeBasis": {
+      "kind": "type",
+      "signature": [
+        "type TimeBasis = (typeof TIME_BASES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ValidateOptions": {
+      "kind": "interface",
+      "signature": [
+        "interface ValidateOptions {",
+        "    readonly scheduled?: readonly string[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "attachReadout": {
+      "kind": "function",
+      "signature": [
+        "function attachReadout(record: ObligationRecord, readout: Readout): ObligationRecord;"
+      ],
+      "doc": "908c9986cca8c248"
+    },
+    "cellStatus": {
+      "kind": "function",
+      "signature": [
+        "function cellStatus(cell: EvidenceCell): CellStatus;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "commandArtifact": {
+      "kind": "function",
+      "signature": [
+        "function commandArtifact(command: RedactedCommand, exportClass: ExportClass): Result<RetainedArtifact, Refusal>;"
+      ],
+      "doc": "50f41677d197824d"
+    },
+    "exportArtifacts": {
+      "kind": "function",
+      "signature": [
+        "function exportArtifacts(held: readonly RetainedArtifact[], requested: readonly Digest[]): ExportResult;"
+      ],
+      "doc": "617754eebd2a1673"
+    },
+    "foldReport": {
+      "kind": "function",
+      "signature": [
+        "function foldReport(report: EvidenceReport, options?: FoldOptions): ReportFold;"
+      ],
+      "doc": "2a7cc396af549514"
+    },
+    "joinCoverage": {
+      "kind": "function",
+      "signature": [
+        "function joinCoverage(index: readonly IndexRow[]): CoverageReport;"
+      ],
+      "doc": "159ab7e32a8f5a6f"
+    },
+    "obligationStatus": {
+      "kind": "function",
+      "signature": [
+        "function obligationStatus(record: ObligationRecord): ObligationStatus;"
+      ],
+      "doc": "fbada23d5d28c0fc"
+    },
+    "openObligation": {
+      "kind": "function",
+      "signature": [
+        "function openObligation(id: string, requirements: readonly string[], required: RequiredEvidence): ObligationRecord;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "parseHook": {
+      "kind": "function",
+      "signature": [
+        "function parseHook(hook: string): LiveCell | NoLiveStatement | null;"
+      ],
+      "doc": "f746a618855d3ff3"
+    },
+    "parseRequirementIndex": {
+      "kind": "function",
+      "signature": [
+        "function parseRequirementIndex(markdown: string): Result<readonly IndexRow[], readonly Issue[]>;"
+      ],
+      "doc": "702dc48d0fbb2c7c"
+    },
+    "quarantineCell": {
+      "kind": "function",
+      "signature": [
+        "function quarantineCell(cell: EvidenceCell, record: QuarantineRecord, at: Instant): Result<QuarantineRecord, Refusal>;"
+      ],
+      "doc": "419d62cbd3725953"
+    },
+    "redactCommand": {
+      "kind": "function",
+      "signature": [
+        "function redactCommand(input: CommandInput): Result<RedactedCommand, Refusal>;"
+      ],
+      "doc": "53811767f3fafc07"
+    },
+    "renderRoundOneExit": {
+      "kind": "function",
+      "signature": [
+        "function renderRoundOneExit(exit: RoundOneExit): string;"
+      ],
+      "doc": "2950fa09a3880a74"
+    },
+    "rerunCell": {
+      "kind": "function",
+      "signature": [
+        "function rerunCell(cell: EvidenceCell, next: RerunAttempt, budget: RerunBudget): Result<{",
+        "    readonly cell: EvidenceCell;",
+        "    readonly budget: RerunBudget;",
+        "}, Refusal>;"
+      ],
+      "doc": "ada3f1e6a84aad73"
+    },
+    "retain": {
+      "kind": "function",
+      "signature": [
+        "function retain(held: readonly RetainedArtifact[], item: RetainedArtifact, policy: RetentionPolicy): Result<readonly RetainedArtifact[], Refusal>;"
+      ],
+      "doc": "2a5fca4b45a157c5"
+    },
+    "roundOneExit": {
+      "kind": "function",
+      "signature": [
+        "function roundOneExit(statuses: Iterable<readonly [",
+        "    string,",
+        "    string",
+        "]>, platforms: readonly PlatformLegs[]): Result<RoundOneExit, readonly Issue[]>;"
+      ],
+      "doc": "48dfa0401b0f2470"
+    },
+    "safetyFailure": {
+      "kind": "function",
+      "signature": [
+        "function safetyFailure(cell: EvidenceCell): SafetyFailure | null;"
+      ],
+      "doc": "05e79927b7f02d0e"
+    },
+    "validateReport": {
+      "kind": "function",
+      "signature": [
+        "function validateReport(report: unknown, options?: ValidateOptions): Result<EvidenceReport, readonly Issue[]>;"
+      ],
+      "doc": "aa9b9c8e4aa5696c"
+    }
+  },
   "internal": {}
 }
