@@ -11,11 +11,13 @@ import { fixtureWorkspace } from "./helpers.mjs";
 
 const REAL = readFileSync(join(REPO_ROOT, EXAMPLE_INDEX), "utf8");
 const graphLine = (part) => parseCsvRecords(readFileSync(join(REPO_ROOT, GRAPH_FILE), "utf8")).find((r) => r.row.part === part).line;
+/** The real index's landed example files, copied as they are, so a fixture built from the index stays self-consistent. */
+const LANDED = Object.fromEntries(parseCsvRecords(REAL).filter((r) => r.row.example).map((r) => [r.row.example, readFileSync(join(REPO_ROOT, r.row.example), "utf8")]));
 /** The real index with `edit(row)` applied to each row (null drops it), plus `extra` rows and files. */
 function tree(edit = (r) => r, extra = [], files = {}) {
   const rows = parseCsvRecords(REAL).map((r) => edit({ ...r.row })).filter(Boolean);
   const csv = ["part,example,packages,tier,status", ...[...rows, ...extra].map((r) => [r.part, r.example, r.packages, r.tier, r.status].join(","))].join("\n");
-  return fixtureWorkspace({ [EXAMPLE_INDEX]: `${csv}\n`, ...files });
+  return fixtureWorkspace({ ...LANDED, [EXAMPLE_INDEX]: `${csv}\n`, ...files });
 }
 const codes = (root, opts) => checkExampleIndex(root, opts).findings.map((f) => `${f.code} ${f.path}${f.line ? `:${f.line}` : ""}`);
 const indexLine = (root, part) => parseCsvRecords(readFileSync(join(root, EXAMPLE_INDEX), "utf8")).find((r) => r.row.part === part).line;
@@ -73,7 +75,9 @@ describe("rule R9: the example index (REQ-DX-150)", () => {
     const root = tree(landed("ledger", "examples/ledger/index.ts", "ledger"), [], files);
     expect(checkExampleIndex(root).parts.ledger).toEqual({ status: "not-run", reason: "bare-loop-not-landed" });
     expect(checkExampleIndex(root, { runExample: () => ({ status: "pass" }) }).parts.ledger).toEqual({ status: "pass" });
-    expect(codes(root, { runExample: () => ({ status: "fail" }) })).toEqual([`r9.example-run-failed ${EXAMPLE_INDEX}:${indexLine(root, "ledger")}`]);
+    // Only ledger's run fails, so the assertion holds whichever other examples have landed in the real index.
+    const failLedger = ({ part }) => (part === "ledger" ? { status: "fail" } : { status: "not-run", reason: "bare-loop-not-landed" });
+    expect(codes(root, { runExample: failLedger })).toEqual([`r9.example-run-failed ${EXAMPLE_INDEX}:${indexLine(root, "ledger")}`]);
     // A two-part graph, both examples landed and run: the only case that passes.
     const graph = ["package,part,layer,kind,adoption_class,tier,deps,third_party_runtime,owner,notes,o3_change", "contracts,contracts,Foundation,core,foundation,C0,,typebox,U1,,", "ledger,ledger,Run,core,standalone-required,C0,contracts,,R2,,", ""].join("\n");
     const small = fixtureWorkspace({ [GRAPH_FILE]: graph, [EXAMPLE_INDEX]: "part,example,packages,tier,status\ncontracts,examples/c.ts,contracts,C0,\nledger,examples/l.ts,ledger,C0,\n", "examples/c.ts": 'import "@heniochos/contracts";\n', "examples/l.ts": 'import "@heniochos/ledger";\n' });
