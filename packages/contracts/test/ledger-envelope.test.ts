@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { check } from "../src/index.js";
 import { APPEND_REFUSAL_REASONS } from "../src/run/index.js";
-import { ModelCallCompletedBodySchema, ModelCallRequestedBodySchema, RunCreatedBodySchema, ToolObservabilitySchema } from "../src/sources/bodies.js";
+import { ModelCallCompletedBodySchema, ModelCallRequestedBodySchema, RunCreatedBodySchema, RunStartedBodySchema, ToolObservabilitySchema } from "../src/sources/bodies.js";
 import { EventEnvelopeSchema, MediaRefSchema, ProducerRefSchema } from "../src/sources/envelope.js";
 import { ModelRequestSchema } from "../src/sources/model.js";
 import { AppendErrorSchema, EventDraftSchema } from "../src/sources/run.js";
@@ -125,9 +125,21 @@ describe("the stated kinds' bounded bodies carry the OTel mapping's fields (REQ-
     expect(valid(RunCreatedBodySchema, { ...body, specVersion: "ledger@1" })).toBe(false);
   });
 
+  it("ledger.run.created carries the header links, and ledger.run.started its writer fence (T23)", () => {
+    const body = { specVersion: "heniochos/ledger@1", conversation: CONVERSATION, principal: "unknown", participantClass: "native" };
+    const run = "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a60";
+    expect(valid(RunCreatedBodySchema, { ...body, parent: { run }, forkOf: { run, before: 3 }, continues: { run } })).toBe(true);
+    expect(valid(RunCreatedBodySchema, { ...body, forkOf: { run } })).toBe(false);
+    expect(valid(RunCreatedBodySchema, { ...body, forkOf: { run, before: 0 } })).toBe(false);
+    expect(valid(RunCreatedBodySchema, { ...body, branch: { run } })).toBe(false);
+    expect(valid(RunStartedBodySchema, { fence: 1 })).toBe(true);
+    expect(valid(RunStartedBodySchema, { fence: 0 })).toBe(false);
+  });
+
   it("the committed schemas match their sources", () => {
     const committed = (path: string) => JSON.parse(readFileSync(new URL(`../schemas/${path}`, import.meta.url), "utf8")) as { $id: string };
     expect(committed("ledger/run-created.1.json").$id).toBe("heniochos/ledger/run-created@1");
+    expect(committed("ledger/run-started.1.json").$id).toBe("heniochos/ledger/run-started@1");
     expect(committed("model/call-requested.1.json").$id).toBe("heniochos/model/call-requested@1");
     expect(committed("model/call-completed.1.json").$id).toBe("heniochos/model/call-completed@1");
   });

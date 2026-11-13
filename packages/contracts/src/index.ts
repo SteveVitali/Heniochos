@@ -124,6 +124,7 @@ export type {
   RunIdentity,
   RunOutcome,
   RunRef,
+  RunStartedBody,
   SchemaRef,
   Step,
   StoreScope,

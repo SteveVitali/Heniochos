@@ -9,7 +9,9 @@ import { type TSchema, Type } from "typebox";
 import { identifierPatterns } from "../identifiers.js";
 import { RUN_OUTCOMES } from "../outcomes.js";
 import { APPEND_REFUSAL_REASONS, CLOSURE_REFUSAL_CODES, EFFECT_CLASSES, EFFECT_STATES, IDEMPOTENCY_MODES, MEDIATION_ORIGINS, STOP_MECHANISMS, STORE_CAPABILITY_NAMES } from "../run/vocabulary.js";
-import { ReservedAttributesSchema, ordinals } from "./envelope.js";
+import { ReservedAttributesSchema, eventCorrelation, ordinals } from "./envelope.js";
+import { planBinding } from "./compose.js";
+import { refusedOutcome } from "./control.js";
 import { digest, eventSeq, head, id, immutableRef, instant, literals, object, ordinal, recordRef, requestCommitment, runRef, safeUInt, schemaRef, scope, streamRef } from "./identity.js";
 import { accountRef } from "./accounting.js";
 import { reason } from "./outcomes.js";
@@ -137,7 +139,8 @@ const capabilities = ($id?: string) =>
       durableOperationDedupe: Type.Boolean(),
       uniqueEffectSlot: Type.Boolean(),
       atomicCursorPosting: Type.Boolean(),
-      durability: object({ mode: literals(["sqlite-wal-full", "sqlite-wal-full-fullfsync", "pg-synchronous-commit"] as const), evidence: immutableRef() }),
+      // `memory`: the reference store keeps records for its process's lifetime only (T23; ADR-111).
+      durability: object({ mode: literals(["memory", "sqlite-wal-full", "sqlite-wal-full-fullfsync", "pg-synchronous-commit"] as const), evidence: immutableRef() }),
       limits: journalLimits(),
       migration: object({ mode: literals(["maintenance-fence-drain", "expand-only"] as const), minWriter: schemaRef(), minReader: schemaRef() }),
       content: Type.Union([object({ inline: Type.Literal(true) }), object({ inline: Type.Literal(false), objectThresholdBytes: safeUInt(), uploadBeforeCommit: Type.Literal(true) })]),
@@ -208,6 +211,27 @@ export const AppendErrorSchema = union(
     object({ code: Type.Literal("unavailable"), cause: text() }),
   ],
   "heniochos/append-error@1",
+);
+/**
+ * R2's `RunHeader` (SD-058; ADR-112): what a run's creator states, and the ledger appends as the run's
+ * header group (REQ-RUN-202). Each link names a run of the same scope; a fork's `before` is the
+ * exclusive source position (REQ-RUN-201). The strategy body is the kernel's.
+ */
+export const RunHeaderSchema = object(
+  {
+    run: Type.Optional(id("run")),
+    conversation: id("conversation"),
+    principal: Type.Union([id("principal"), Type.Literal("unknown")]),
+    participantClass: literals(["native", "hosted"] as const),
+    correlate: Type.Optional(eventCorrelation()),
+    parent: Type.Optional(object({ run: id("run") })),
+    forkOf: Type.Optional(object({ run: id("run"), before: eventSeq() })),
+    continues: Type.Optional(object({ run: id("run") })),
+    plan: Type.Optional(planBinding()),
+    strategy: Type.Optional(object({ schema: schemaRef(), payload: Type.Unknown() })),
+    start: Type.Union([Type.Literal("started"), object({ refused: refusedOutcome() })]),
+  },
+  "heniochos/run-header@1",
 );
 /** A run lease's standing: held, held but expiring within the asked margin, or lost (R3 §5.4, §5.8). */
 export const LeaseStatusSchema = union(
@@ -290,6 +314,7 @@ export const runSources = {
   EventDraft: EventDraftSchema,
   AppendReceipt: AppendReceiptSchema,
   AppendError: AppendErrorSchema,
+  RunHeader: RunHeaderSchema,
   LeaseStatus: LeaseStatusSchema,
   ClosureProfile: ClosureProfileSchema,
   ClosureDemand: ClosureDemandSchema,

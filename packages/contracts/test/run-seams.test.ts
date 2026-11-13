@@ -21,6 +21,8 @@ const DECLARED = new Set([
   "BudgetMeter", "ExecHandle", "ExecResult", "ReadFileResult", "WriteFileResult", "SpawnGuard", "SpawnGuardContext",
   // T13's seam, contract and ceiling types, declared over sourced records (ADR-072, ADR-078).
   "ResumeGate", "DecideRetry", "Ceiling",
+  // T23's seam, declared over sourced records (ADR-111).
+  "Ledger",
 ]);
 
 const effect = { run: runRef, ordinal: 2 };
@@ -49,9 +51,9 @@ describe("the run and compute subpaths (AC1)", () => {
   it("export maps, seam homes and built entry points agree", () => {
     const manifest = JSON.parse(readFileSync(`${PACKAGE_DIR}package.json`, "utf8")) as { exports: Record<string, unknown> };
     expect(Object.keys(manifest.exports)).toEqual(expect.arrayContaining(["./run", "./compute"]));
-    for (const name of ["EventSink", "RunWriter", "LedgerReader", "RunLease", "StoreProfile"]) expect(seamTypeHomes[name], name).toBe("./run");
+    for (const name of ["EventSink", "RunWriter", "Ledger", "LedgerReader", "RunLease", "StoreProfile"]) expect(seamTypeHomes[name], name).toBe("./run");
     expect(seamTypeHomes.ComputeFence).toBe("./compute");
-    expect(Object.keys(report("run").exports)).toEqual(expect.arrayContaining(["EventSink", "RunWriter", "LedgerReader", "RunLease", "StoreProfile", "idempotencyKey", "evaluateClosure", "resolveOperation"]));
+    expect(Object.keys(report("run").exports)).toEqual(expect.arrayContaining(["EventSink", "RunWriter", "Ledger", "LedgerReader", "RunHeader", "RunLease", "StoreProfile", "idempotencyKey", "evaluateClosure", "resolveOperation"]));
     expect(Object.keys(report("compute").exports)).toEqual(expect.arrayContaining(["ComputeFence"]));
   });
 
@@ -65,9 +67,9 @@ describe("the run and compute subpaths (AC1)", () => {
         expect(existsSync(`${PACKAGE_DIR}schemas/${(id as string).slice("heniochos/".length, -2)}.1.json`), name).toBe(true);
       }
     }
-    // The seam modules reach only generated record types, T2's call and stream conventions, T3's id
-    // brand and their sibling seam modules.
-    const allowed = ["../generated/types.js", "../cancellation.js", "../streams.js", "../identity.js", "./seams.js", "./budget.js"];
+    // The seam modules reach only generated record types, T2's call, result and stream conventions,
+    // T3's id brand and their sibling seam modules (the result convention since T23's `Ledger`).
+    const allowed = ["../generated/types.js", "../cancellation.js", "../result.js", "../streams.js", "../identity.js", "./seams.js", "./budget.js"];
     for (const file of ["src/run/seams.ts", "src/run/budget.ts", "src/compute/index.ts", "src/compute/seams.ts"]) {
       const specifiers = [...readFileSync(`${PACKAGE_DIR}${file}`, "utf8").matchAll(/from "([^"]+)"/g)].map((m) => m[1]);
       expect(new Set(specifiers), file).toEqual(new Set(specifiers.filter((s) => allowed.includes(s as string))));

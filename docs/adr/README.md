@@ -116,3 +116,7 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-108](ADR-108-placement-by-trust-and-the-trust-refusal-codes.md) | Placement by trust, the `tcb` statement on `admission@1` and the `trust/*` refusal codes | T22 | Accepted |
 | [ADR-109](ADR-109-the-code-built-plan-slots-ordering-and-bound-run-seams.md) | The code-built plan, its slots and ordering, and the bound run seams | T22 | Accepted |
 | [ADR-110](ADR-110-sr-11-record-for-req-pos-512-replace-built-ins-by-name.md) | SR-11 record for REQ-POS-512's "replace built-ins by name": no conflict with REQ-KRN-202 | T22 | Accepted |
+| [ADR-111](ADR-111-the-store-adapter-streams-one-transaction-commit-and-the-storeprofile-refusal.md) | The store adapter, its streams, the one-transaction commit and the `StoreProfile` refusal | T23 | Accepted |
+| [ADR-112](ADR-112-the-run-header-group-its-order-and-the-runheader-shape.md) | The run header group, its order, and the `RunHeader` shape | T23 | Accepted |
+| [ADR-113](ADR-113-ledgerconformance-its-case-registry-and-the-producer-action-boundary-check.md) | `ledgerConformance`, its case registry, and the producer action-boundary check | T23 | Accepted |
+| [ADR-114](ADR-114-encode-before-hash-in-the-ledger.md) | Encode before hash in the ledger: large integers and non-finite numbers | T23 | Accepted |

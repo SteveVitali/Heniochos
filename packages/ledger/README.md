@@ -1,9 +1,11 @@
 # @heniochos/ledger
 
-The run ledger decides what may be appended, and records it. This is its first slice, the part
-that decides: the kind registry, event envelope and identity validation, the C0 taxonomy, versions
-on load and the ids of runs and conversations. Commit groups, the stores and the reader come next.
-The one dependency is `@heniochos/contracts`.
+The run ledger decides what may be appended, and records it. This slice has the kind registry,
+event envelope and identity validation, the C0 taxonomy, versions on load and the ids of runs and
+conversations. It also has the write and read contract over a store adapter: fenced, atomic commit
+groups, the run header, the stream model, the `StoreProfile` refusal, the reader, an in-memory store
+and the conformance suite every store passes. The SQLite store comes next. The one dependency is
+`@heniochos/contracts`.
 
 This package contains no third-party proprietary material.
 
@@ -65,7 +67,70 @@ explicit accept-list. `admitStateBlob` admits resumable state only as a projecti
 ledger head it was folded from. `runIds(uuidv7({ clock, random }))` mints UUIDv7 run and
 conversation ids from injected sources.
 
+## Stores and streams
+
+A store adapter (`StoreAdapter`) holds the streams of one `StoreScope`: run streams, the control
+streams and the per-subject recovery streams. It knows no database. The ledger validates, positions
+and chains every group. The adapter commits a transaction under a compare-and-set on each stream's
+writer fence and expected head, and writes all of it or nothing. It has no update or delete.
+`createMemoryStore({ scope })` is the reference store. It keeps records for its process's lifetime
+and declares durability `memory`.
+
+`createLedger(config, { store })` implements `contracts/run`'s `Ledger` seam over the store, and
+checks the store at start. A store that declares no atomic writer
+fence is refused: `fence_unavailable` when `workers` is above 1, `store_unfenced` otherwise. The
+fence is never optional.
+- **Store profile.** `describe()` returns the store's descriptor and capabilities.
+  `admit({ feature, needs })` admits a feature, or refuses it with `store_capability_missing`, naming
+  each capability the store lacks. A feature is never weakened to fit.
+- **One transaction per scope.** `transact(groups, context)` commits groups to several streams of the
+  scope in one transaction, for example a run's dispatch marker with an `authority` decision, or a
+  usage cursor with an `accounting` delta. A stream of another scope is refused, and so is a store
+  without `multiStreamAtomicCommit`. A recovery stream takes facts only once its subject is
+  terminal, bound to that exact terminal event.
+
+## Runs and commit groups
+
+`createRun(header, producers)` appends the run's header group atomically and returns its writer
+at fence 1. The header is `ledger.run.created` at seq 1, then `compose.plan.bound` when the run has a
+plan, then `kernel.strategy.bound` for a native kernel run, then `ledger.run.started`, or the terminal
+`ledger.run.refused`. Any other first group is refused `header_order`, and a header kind in a later
+group is too. A run is a line: a fork is a new run whose header records its source run and the
+exclusive position (`forkOf: { run, before }`).
+
+`writer.append(group)` is the `EventSink` seam. `writer.tryAppend(group)` gives the same outcome as a
+value:
+- **Positions.** A group commits at consecutive positions after the head, or not at all. A refused or
+  failed group allocates no position.
+- **The fence.** Every append carries the writer's fence, and the store checks it with the position.
+  After a takeover raises the fence, the old writer's append is refused `superseded` and writes
+  nothing. `fencingKey({ run, step, attempt })` derives a duplicate-execution key from ledger
+  identity, never from a transport message id.
+- **Producers.** Each draft is validated against its own producer, the producer of its kind's owner,
+  or a hand-rolled loop's `_<owner>` producer. A mixed group is checked draft by draft.
+- **Intents.** An intent kind names its `correlationId` in its body, and is unique per run,
+  correlation id and kind. A replayed or concurrent duplicate is refused `intent_duplicate`.
+  `reader.intent(run, kind, correlationId)` returns the one committed event.
+- **Immutability.** A committed event is frozen. A correction is a new event whose `causes` names its
+  target by position and hash, and an unresolved reference is refused `ref_unresolved`. After the
+  run's terminal event, an append is refused `closed`.
+- **Encoding.** A body is I-JSON. An integer past 2^53 − 1, a non-finite number or a bigint is
+  refused, never coerced. A large quantity is encoded as a decimal string before it is appended.
+- **Errors.** A failed `append` rejects with `AppendFailed`, which carries the typed `AppendError`.
+
+`onCommit(listener)` hears a wake-up after each commit returns. A wake-up carries a stream and its
+new head, never the facts, which a consumer reads from `reader`. `traceActions(sink)` and
+`checkActionBoundaries(trace)` check a producer's rule: the group before an external action is
+durable before the action starts, and the events between two actions are one group.
+
+## The store conformance suite
+
+`ledgerConformance(open)` runs every case of `STORE_CASES` against fresh stores from `open` and
+returns each check. `open({ fault })` gets a hook the store calls before each write of a
+transaction, so a case can fail one at any point. The memory store passes the suite, and every
+other store must.
+
 ## Example
 
-`examples/ledger/registry.ts` registers a loop's own kinds and validates every group the loop
-appends. The ledger's kit is `test/kit.ts`.
+`examples/ledger/registry.ts` registers a loop's own kinds and commits each of the loop's groups
+through a run writer over the memory store. The ledger's kit is `test/kit.ts`.

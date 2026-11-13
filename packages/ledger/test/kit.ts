@@ -1,11 +1,26 @@
-// ledger's conformance kit, T21 slice (SD-048; AC9). Its construction is the validating sink, its
-// adoption routes the bare loop's appends through it, and `LEDGER_CASES` are the registry and
-// envelope cases T72's ledger kit and invariant checker take over. CI-11a runs it like every part's
-// kit, so it imports only public entry points (S1). S6 needs the disk store (T24), so the kit's
-// report stays blocked until then, never a pass.
-import { type KindSpec, kindTable } from "@heniochos/contracts";
-import { CONTENT_FIELDS, type ValidatingSinkConfig, type ValidatingSinkDeps, checkMetadataBody, createValidatingSink, decodeEvent, loadKindRegistry, taxonomyOf, validateDraft } from "@heniochos/ledger";
-import type { KitAdoption, LoopSeams, Scenario, StandaloneKit } from "@heniochos/testkit";
+// ledger's conformance kit (SD-048; T21 AC9, T23). Its construction opens the ledger over the memory
+// store, its adoption commits the bare loop's groups through a real run writer, `LEDGER_CASES` are the
+// registry and envelope cases T72's ledger kit and invariant checker take over, and one scenario runs
+// the store conformance suite (SD-060) over the memory store. S4 runs its knobs and the journal limit.
+// CI-11a runs it like every part's kit, so it imports only public entry points (S1). S6 needs the disk
+// store (T24), so the kit's report stays blocked until then, never a pass.
+import { type KindSpec, type StoreScope, kindTable } from "@heniochos/contracts";
+import type { EventSink, RunHeader } from "@heniochos/contracts/run";
+import {
+  CONTENT_FIELDS,
+  type LedgerConfig,
+  type LedgerDeps,
+  type StoreAdapter,
+  checkMetadataBody,
+  createLedger,
+  createMemoryStore,
+  decodeEvent,
+  ledgerConformance,
+  loadKindRegistry,
+  taxonomyOf,
+  validateDraft,
+} from "@heniochos/ledger";
+import type { KitAdoption, LimitCase, LoopSeams, Scenario, StandaloneKit } from "@heniochos/testkit";
 import { BARE_LOOP_KINDS, CONVERSATION, EXTENSIONS, H, STATED_DRAFTS, content, extension, extensionDraft, media } from "./fixtures/drafts.fixture.js";
 
 const registry = loadKindRegistry({ extensions: [...EXTENSIONS, extension("_acme.media.attached", { contentSlots: ["image"] })] });
@@ -102,28 +117,79 @@ export const LEDGER_CASES: readonly Scenario[] = [
   },
 ];
 
-const CONFIG: ValidatingSinkConfig = { producer: { part: "_app" }, conversation: CONVERSATION, extensions: BARE_LOOP_KINDS };
+/** The kit's own store scope, apart from the bare loop's fixture scope. */
+const SCOPE = { deployment: "kit", tenant: "kit", store: "ledger-kit", storeEpoch: 0 } as StoreScope;
+const CONFIG: LedgerConfig = { workers: 1, extensions: BARE_LOOP_KINDS };
+const PRODUCERS = [{ part: "_app" }];
+const HEADER = { conversation: CONVERSATION, principal: "unknown", participantClass: "native", start: "started" } as RunHeader;
+const memory = (limits?: { maxEventsPerGroup: number }): StoreAdapter => createMemoryStore({ scope: SCOPE, ...(limits ? { limits } : {}) });
+const appDraft = { kind: "_app.model.completed", schema: { id: "heniochos/app/model-completed@1", digest: H("a") }, payload: { step: 1 } } as never;
+/** A store that declares no atomic writer fence: a foreign backend, as the `workers` knob meets it. */
+const unfenced = (): StoreAdapter => ((s) => ({ ...s, describe: () => ({ ...s.describe(), capabilities: { ...s.describe().capabilities, atomicFencedAppend: false as never } }) }))(memory());
+const refusalCode = (f: () => unknown): string => {
+  try {
+    f();
+    return "opened";
+  } catch (e) {
+    return (e as { refusal?: { code: string } }).refusal?.code ?? "threw";
+  }
+};
+const opened = async (config: LedgerConfig, store: StoreAdapter) => {
+  const run = await createLedger(config, { store }).createRun(HEADER, PRODUCERS);
+  if (!run.ok) throw new Error("the kit's header was refused");
+  return run.value;
+};
 
-/** The adoption: the loop's appends go through the validating sink, and at the end every event it recorded decodes. */
-export function adopt(seams: LoopSeams): KitAdoption {
-  const sink = createValidatingSink(CONFIG, { sink: seams.sink });
+/** The adoption: the loop's groups commit through a run writer over the memory store, and at the end every event decodes. */
+export async function adopt(seams: LoopSeams): Promise<KitAdoption> {
+  const ledger = createLedger(CONFIG, { store: memory() });
+  const writer = await ledger.createRun(HEADER, PRODUCERS);
+  if (!writer.ok) throw new Error("the kit's header was refused");
+  let groups = 0;
+  const sink: EventSink = {
+    async append(group, options) {
+      await writer.value.append(group, options);
+      groups += 1;
+      return seams.sink.append(group, options);
+    },
+  };
   return {
     sink,
     attach: {
       async onEnd(result) {
-        for await (const e of seams.reader.events(result.terminal.run)) if (!decodeEvent(e, sink.registry).ok) throw new Error("a recorded event does not decode");
+        let events = 0;
+        for await (const e of ledger.reader.events(writer.value.run)) if (decodeEvent(e, ledger.registry).ok) events += 1;
+        if (groups === 0 || events !== writer.value.head.seq) throw new Error("the loop's groups did not all commit through the run writer");
+        for await (const e of seams.reader.events(result.terminal.run)) if (!decodeEvent(e, ledger.registry).ok) throw new Error("a recorded event does not decode");
       },
     },
   } as KitAdoption;
 }
 
-export const kit: StandaloneKit<ValidatingSinkConfig, ValidatingSinkDeps> = {
+/** The store conformance suite over the memory store, one assertion per check. */
+const STORE_SCENARIO: Scenario = {
+  id: "passes-the-store-conformance-suite",
+  run: async () => (await ledgerConformance((deps) => createMemoryStore({ scope: SCOPE }, deps))).flatMap((c) => c.checks.map((k) => ({ name: `${c.id}: ${k.name}`, holds: k.holds }))),
+};
+/** The per-group event limit (X1 §13.1): a group of three trips it below 3 and holds at and above 3. */
+const GROUP_LIMIT: LimitCase = {
+  name: "maxEventsPerGroup",
+  boundary: 3,
+  fires: async (_ctx, value) => !(await (await opened(CONFIG, memory({ maxEventsPerGroup: value }))).tryAppend([appDraft, appDraft, appDraft])).ok,
+};
+
+export const kit: StandaloneKit<LedgerConfig, LedgerDeps> = {
   part: "ledger",
   tier: "C0",
   config: CONFIG,
-  deps: (seams) => ({ sink: seams.sink }),
-  construct: createValidatingSink,
-  required: { config: ["producer", "conversation"], seams: ["sink"] },
+  deps: () => ({ store: memory() }),
+  construct: createLedger,
+  required: { config: [], seams: ["store"] },
   adopt,
-  scenarios: LEDGER_CASES,
+  scenarios: [...LEDGER_CASES, STORE_SCENARIO],
+  knobs: [
+    { name: "workers", values: [1, 2], observe: async (_ctx, value) => refusalCode(() => createLedger({ workers: value as number }, { store: unfenced() })) },
+    { name: "extensions", values: [[], BARE_LOOP_KINDS as unknown as never], observe: async (_ctx, value) => (await (await opened({ extensions: value as unknown as readonly KindSpec[] }, memory())).tryAppend([appDraft])).ok },
+  ],
+  limits: [GROUP_LIMIT],
 };

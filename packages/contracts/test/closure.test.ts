@@ -156,5 +156,8 @@ describe("a seeded grid of profiles, stores and demands", () => {
     expect(valid(ClosureDemandSchema, demand(f))).toBe(true);
     expect(valid(StoreCapabilitiesSchema, store())).toBe(true);
     expect(valid(StoreCapabilitiesSchema, { ...store(), atomicFencedAppend: false })).toBe(false);
+    // T23: the reference store states its durability as memory, never as a disk mode it lacks.
+    expect(valid(StoreCapabilitiesSchema, { ...store(), durability: { ...store().durability, mode: "memory" } })).toBe(true);
+    expect(valid(StoreCapabilitiesSchema, { ...store(), durability: { ...store().durability, mode: "process" } })).toBe(false);
   });
 });

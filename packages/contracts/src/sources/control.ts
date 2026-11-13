@@ -56,7 +56,8 @@ const TERMINAL = {
     cause: literals(["subject", "infrastructure", "instrument", "policy", "unknown"] as const satisfies readonly Exclude<(typeof RUN_CAUSES)[number], "operator">[]),
     errorClass: Type.Optional(label()),
     guard: Type.Optional(literals(GUARD_COUNTERS)),
-    seam: Type.Optional(Type.String({ pattern: identifierPatterns.slotKey })),
+    // Bounded, so the terminal kinds' bodies have a derived cap (T23; ADR-105).
+    seam: Type.Optional(Type.String({ pattern: identifierPatterns.slotKey, maxLength: 256 })),
     invariant: Type.Optional(label()),
     detail: Type.Optional(contentRef()),
   },
@@ -80,11 +81,15 @@ export const terminalOutcome = ($id?: string) =>
       object({ kind: Type.Literal(failed), ...TERMINAL[failed] }),
       object({ kind: Type.Literal(cancelled), ...TERMINAL[cancelled] }),
       object({ kind: Type.Literal(exhausted), ...TERMINAL[exhausted] }),
-      object({ kind: Type.Literal(refused), ...TERMINAL[refused] }),
+      refusedOutcome(),
     ],
     $id ? { $id } : {},
   );
 export const TerminalOutcomeSchema = terminalOutcome("heniochos/terminal-outcome@1");
+/** The refusal member alone: the terminal outcome a run's header can end with (REQ-RUN-202). */
+export function refusedOutcome() {
+  return object({ kind: Type.Literal(refused), ...TERMINAL[refused] });
+}
 
 // ---- The execution envelope and retry (SD-191; K1 §5.3, U1 §5.1) ----
 

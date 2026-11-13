@@ -1,4 +1,4 @@
 {
-  "asyncExports": [],
+  "asyncExports": ["OpenStore", "ledgerConformance"],
   "runtimes": ["node"]
 }

@@ -5,7 +5,9 @@
  * drivers and hosting adapters receive them injected.
  */
 import type { CallOptions } from "../cancellation.js";
+import type { Result } from "../result.js";
 import type {
+  AppendError,
   AppendReceipt,
   AttemptInfo,
   EventDraft,
@@ -16,10 +18,13 @@ import type {
   Head,
   Instant,
   LeaseStatus,
+  MediationEvidence,
+  ProducerRef,
   ResumeGateRequest,
   ResumeGateVerdict,
   RetryDecision,
   RetryPolicy,
+  RunHeader,
   RunRef,
   StepFailure,
   StoreAdmission,
@@ -73,6 +78,22 @@ export interface RunLease {
   onLost(observer: (why: Extract<LeaseStatus, { readonly kind: "lost" }>["why"]) => void): () => void;
   /** The pre-dispatch check: an effect dispatches only when the lease is `held` with at least `minRemainingMs` left. */
   assertDispatchable(minRemainingMs: number, options?: CallOptions): Promise<LeaseStatus>;
+}
+
+/**
+ * The run ledger (SD-057, SD-058; ADR-111, ADR-112; R2 §3.3, U1 §5.5): it opens a run by committing
+ * its header group, reads the store's runs, and states its store's profile. `ledger` implements it
+ * over a store adapter; T25 adds the lease.
+ */
+export interface Ledger extends StoreProfile {
+  readonly reader: LedgerReader;
+  /**
+   * Commits `header` as the run's header group and returns its writer at fence 1, or the
+   * `AppendError` of a header that wrote nothing. Each draft is appended under the producer of its
+   * kind's owner among `producers`, or a hand-rolled loop's `_<owner>` producer, and every event
+   * records `evidence` (default: reported, completeness unknown).
+   */
+  createRun(header: RunHeader, producers: readonly ProducerRef[], evidence?: MediationEvidence): Promise<Result<RunWriter, AppendError>>;
 }
 
 /** A store's declared capabilities and its feature admission: a feature needing a capability the store lacks is refused, never weakened. */
