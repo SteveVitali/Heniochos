@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/compose/component-failed@1",
+  "type": "object",
+  "required": [
+    "instance",
+    "slot",
+    "phase",
+    "reason",
+    "criticality",
+    "consequence"
+  ],
+  "properties": {
+    "instance": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+    },
+    "slot": {
+      "type": "string",
+      "pattern": "^_?[a-z][a-z0-9]*(?:-[a-z0-9]+)*/[a-z][a-z0-9]*(?:-[a-z0-9]+)*@(?:0|[1-9][0-9]*)$",
+      "maxLength": 128
+    },
+    "phase": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "create"
+        },
+        {
+          "type": "string",
+          "const": "start"
+        },
+        {
+          "type": "string",
+          "const": "call"
+        },
+        {
+          "type": "string",
+          "const": "stop"
+        }
+      ]
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "threw"
+        },
+        {
+          "type": "string",
+          "const": "rejected"
+        }
+      ]
+    },
+    "errorClass": {
+      "type": "string",
+      "pattern": "^[A-Za-z_$][A-Za-z0-9_$]{0,63}$"
+    },
+    "criticality": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "removable"
+        },
+        {
+          "type": "string",
+          "const": "non-removable"
+        }
+      ]
+    },
+    "consequence": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "refused"
+        },
+        {
+          "type": "string",
+          "const": "degraded"
+        },
+        {
+          "type": "string",
+          "const": "run-ended"
+        },
+        {
+          "type": "string",
+          "const": "dropped"
+        },
+        {
+          "type": "string",
+          "const": "continued"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}

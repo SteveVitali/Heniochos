@@ -32,10 +32,10 @@
       "signature": [
         "interface Component<C> {",
         "    readonly declaration: ComponentDeclaration;",
-        "    create(config: JsonObject, deps: Partial<RunEnv>): C;",
+        "    create(config: JsonObject, deps: Partial<RunEnv>): CreatedComponent<C>;",
         "}"
       ],
-      "doc": "1aa2f62eb6163420"
+      "doc": "f7a1389d58a75a80"
     },
     "ComponentDeclaration": {
       "kind": "type",
@@ -55,6 +55,23 @@
         "};"
       ],
       "doc": "3c2e8e28e359f96d"
+    },
+    "ComponentFailed": {
+      "kind": "type",
+      "signature": [
+        "type ComponentFailed = {",
+        "    readonly errorClass?: string;",
+        "    readonly reason: \"rejected\" | \"threw\";",
+        "    readonly slot: `${string}/${string}@${number}`;",
+        "    readonly instance: string & {",
+        "        readonly identityKind: \"component-instance\";",
+        "    };",
+        "    readonly phase: \"call\" | \"create\" | \"start\" | \"stop\";",
+        "    readonly criticality: \"non-removable\" | \"removable\";",
+        "    readonly consequence: \"continued\" | \"degraded\" | \"dropped\" | \"refused\" | \"run-ended\";",
+        "};"
+      ],
+      "doc": "8d980a817af9efd1"
     },
     "ComponentIdentity": {
       "kind": "type",
@@ -86,12 +103,35 @@
       ],
       "doc": "bd76d8ba01cfcc5d"
     },
+    "ComponentPlaced": {
+      "kind": "type",
+      "signature": [
+        "type ComponentPlaced = {",
+        "    readonly slot: `${string}/${string}@${number}`;",
+        "    readonly instance: string & {",
+        "        readonly identityKind: \"component-instance\";",
+        "    };",
+        "    readonly placement: \"component-host\" | \"hosted-participant\" | \"in-process\" | \"sandboxed-exec\";",
+        "};"
+      ],
+      "doc": "e3dc3f6dec86c5d2"
+    },
     "ComponentPlacement": {
       "kind": "type",
       "signature": [
         "type ComponentPlacement = \"component-host\" | \"hosted-participant\" | \"in-process\" | \"sandboxed-exec\";"
       ],
       "doc": "d2b1eba0925af86c"
+    },
+    "CreatedComponent": {
+      "kind": "interface",
+      "signature": [
+        "interface CreatedComponent<C> {",
+        "    readonly value: C;",
+        "    dispose(): void | Promise<void>;",
+        "}"
+      ],
+      "doc": "e5823ee11e151d1f"
     },
     "KnobSpec": {
       "kind": "type",
@@ -128,6 +168,13 @@
       ],
       "doc": "42c0070d3650cf7b"
     },
+    "PLAN_INSTANCE_LIMIT": {
+      "kind": "const",
+      "signature": [
+        "const PLAN_INSTANCE_LIMIT = 256;"
+      ],
+      "doc": "ad729372a84d2778"
+    },
     "PLAN_REPORTED_MEMBERS": {
       "kind": "const",
       "signature": [
@@ -155,6 +202,22 @@
         "};"
       ],
       "doc": "650d5a88ccec84b4"
+    },
+    "PlanResolved": {
+      "kind": "type",
+      "signature": [
+        "type PlanResolved = {",
+        "    readonly run: RunRef;",
+        "    readonly plan: ContentRef;",
+        "    readonly planDigest: `sha256:${string}`;",
+        "    readonly identified: boolean;",
+        "    readonly researchOnly: boolean;",
+        "    readonly instances: readonly (string & {",
+        "        readonly identityKind: \"component-instance\";",
+        "    })[];",
+        "};"
+      ],
+      "doc": "49a4c6d4459e9fbe"
     },
     "ProfileBinding": {
       "kind": "type",

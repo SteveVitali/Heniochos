@@ -125,3 +125,8 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-117](ADR-117-the-durable-profile-at-admission.md) | The durable profile at admission: `durableCommit`, the `sqlite-wal-normal` mode, and `contracts` 0.9.0 | T24 | Accepted |
 | [ADR-118](ADR-118-the-run-lease-takeover-rules-and-runwriter-as-the-only-path.md) | The run lease on the run row, the takeover rules, and `RunWriter` as the only path to it (SD-061) | T25 | Accepted |
 | [ADR-119](ADR-119-the-maintenance-fence-and-the-sqlite-migration-gate.md) | The maintenance fence with drain, and the SQLite migration gate by declared minimum versions | T25 | Accepted |
+| [ADR-120](ADR-120-compose-c0-events-and-the-plan-artifact-by-digest.md) | compose's C0 events and the plan artifact by digest, with the producer instance id (SD-052) | T26 | Accepted |
+| [ADR-121](ADR-121-assembly-create-returns-its-disposer-and-guarded-calls.md) | Assembly: `create` returns its disposer, all-or-nothing creation, LIFO teardown and guarded calls | T26 | Accepted |
+| [ADR-122](ADR-122-the-execution-envelope-bound-through-an-injected-resolver.md) | The execution envelope bound at compile through an injected resolver | T26 | Accepted |
+| [ADR-123](ADR-123-the-composition-census-and-its-missing-binder-mutants.md) | The composition census, its missing-binder mutants and the LV-11 gate (SD-046) | T26 | Accepted |
+| [ADR-124](ADR-124-req-pos-219-c0-clauses-and-the-c1-hot-swap-slice.md) | REQ-POS-219's C0 clauses and its C1 hot-swap slice | T26 | Accepted |

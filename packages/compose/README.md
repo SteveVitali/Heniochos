@@ -1,9 +1,12 @@
 # @heniochos/compose
 
-The composer turns a plan built in code into a canonical, identified resolved plan. This is its
-first slice, resolution: typed slots, declared ordering, plan identity and placement by trust.
-Assembly, the `compose.plan.bound` record and the composition census come next, then knobs and
-definition documents. The one dependency is `@heniochos/contracts`, and nothing runs at import.
+The composer turns a plan built in code into a canonical, identified resolved plan, binds it to a
+run by digest, and assembles its components for the run. Its first slices are resolution (typed
+slots, declared ordering, plan identity and placement by trust) and assembly (the plan bound before
+the first model call, all-or-nothing assembly with guarded calls and reverse teardown, compose's own
+events, the execution envelope resolved through an injected resolver, and the composition census).
+Knobs and definition documents come next. The one dependency is `@heniochos/contracts`, and nothing
+runs at import.
 
 This package contains no third-party proprietary material.
 
@@ -44,8 +47,18 @@ not in the plan. Price tables, capability snapshots and a hosted participant's r
 recorded beside the digest and never move it. A plan with a component that has no code digest
 compiles with `identified: false`; it still runs and is recorded.
 
-`toPlan(plan)` compiles any expressible plan, reporting every problem at once. It checks no
+`toPlan(plan, options)` compiles any expressible plan, reporting every problem at once. It checks no
 placement.
+
+## The execution envelope
+
+`bindings.envelope` is either a resolved execution envelope or, as `RunSettings` carries it, a
+profile with per-field overrides. Compiling resolves the second form through the resolver the host
+injects as `resolveEnvelope` (the `budget` part's, which `compose` never imports), and every budget
+dimension must then be a number or `not-enforced`. `checkEffectiveExecutionEnvelope` is admission's
+check: a top-level run's recorded effective execution envelope equals its plan's, and a child's equals
+`childExecutionEnvelope(plan, carve)`, the per-dimension minimum of the plan's bound and the carve.
+Anything else is refused `definition_invalid`.
 
 ## Placement
 
@@ -67,3 +80,43 @@ There is no compartment or other language-level placement class. A `vm` realm, a
 compartment never counts as a sandbox.
 
 The admissions a resolution relied on are returned beside the plan, outside its digest.
+
+## Binding a run's plan
+
+`createPlanBinder({}, { plans })` takes the host's plan store. `bind(run, resolution)` stores the
+plan's canonical text as an artifact and returns the binding the run header records as
+`compose.plan.bound`, the first event after `ledger.run.created`. A run keeps its plan for its whole
+lifetime: another plan for a bound run is refused `plan_already_bound`, and a changed plan applies
+only to a new run. `resume(run, recorded)` reads the plan back by the digest the header recorded,
+never a newer one, and refuses an absent artifact or one whose digest differs. `compose` loads no
+code: a component reaches a run only as one the host passed to `assemble`.
+
+## Assembly
+
+`assemble(bound, { components, seams, sinks })` creates the plan's components from the host's
+components, read once:
+- before creating anything it refuses an instance with no component, another version, an unbound
+  seam it needs, or a dependency cycle among the registrations;
+- it creates in dependency order, all or nothing: when a `create` throws, every component already
+  created is disposed, newest first, and the assembly is refused;
+- each `create` returns its filler and its disposer, and `stop()` runs the disposers once,
+  sequentially, in reverse creation order, recording one that throws and running the rest.
+
+Every call into a filler is guarded. A throw or a rejected promise is recorded as
+`compose.component.failed`: an observer is dropped and its calls return at once; a removable slot
+degrades (its filler is dropped, and a chain passes its input on); a non-removable slot ends the run
+with `failed/seam_fault` naming the slot, which the assembly's `outcome` holds. A component that
+needs `sink` gets the host's sink for its own instance, so every event it appends names its instance
+id as `producer`. `compose` appends `compose.plan.resolved` and one `compose.component.placed` per
+instance before the assembly is returned, all with audit retention.
+
+## The composition census
+
+`runCensus(subject)` runs one fixture run of a composition and checks it: every bound run seam
+received a call; every instance received a call and appended an event under its instance id, or
+declares `silent` (which excuses the event, never an unused binding); its semantic oracle holds;
+every registered part, tool, hook or surface entry has a production call site; and on the same run
+each model call follows a budget call and the first exec call follows a decision and a durable
+append. It then re-runs the composition once per bound slot and per bound seam with that binder
+missing, and each mutant must fail. The LV-11 check `krn-224.composition-census` runs the census of
+every published composition.

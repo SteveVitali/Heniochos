@@ -1,11 +1,13 @@
 // compose's kit cases, T22 slice (deliverable 5; SD-050, SD-051): resolving a code-built plan, for
-// T27's compose kit to run. They import only public entry points (S1), so a kit can take them over
+// T27's compose kit to run; the T26 slice follows. They import only public entry points (S1), so a kit can take them over
 // as they are; each case returns named assertions over a fresh resolution.
+import { kindTable } from "@heniochos/contracts";
 import { SLOT_CATALOGUE, SLOT_KEYS, SLOT_KINDS } from "@heniochos/contracts/compose";
 import { TRUST_REFUSAL_CODES } from "@heniochos/contracts/authority";
-import { type CodePlan, type PlanComponent, type ResolveContext, resolvePlan, toPlan } from "@heniochos/compose";
+import { COMPOSE_EVENT_SCHEMAS, type CodePlan, type PlanComponent, type ResolveContext, assemble, checkEffectiveExecutionEnvelope, childExecutionEnvelope, createPlanBinder, resolvePlan, runCensus, toPlan } from "@heniochos/compose";
 import type { Scenario } from "@heniochos/testkit";
-import { BINDINGS, COMPACT, FIVE_KINDS, H, OTHER_RUN, REPAIR, REQUIRED, RUN, SCOPE, STRICT, TCB, TOOLS, VALIDATE, admission, codeOf, declare, firstPartyOf, plan, use } from "./fixtures/plans.fixture.js";
+import { ARGS, type Behaviour, type Journal, SMALL, TOOLS as TOOL_PROVIDER, WATCH, bindFor, censusSubject, component, planStore, runLog } from "./fixtures/assembly.fixture.js";
+import { ASSEMBLE, BINDINGS, COMPACT, ENVELOPE, FIVE_KINDS, H, OTHER_RUN, OUTPUT, REPAIR, REQUIRED, RUN, SCOPE, STRICT, TCB, TOOLS, VALIDATE, admission, codeOf, declare, firstPartyOf, plan, use } from "./fixtures/plans.fixture.js";
 
 const codes = (p: CodePlan, c?: ResolveContext): string[] => ((r) => (r.ok ? [] : r.error.map((i) => i.code)))(c === undefined ? toPlan(p) : resolvePlan(p, c));
 const digestOf = (p: CodePlan): string => ((r) => (r.ok ? r.value.planDigest : "refused"))(toPlan(p));
@@ -100,5 +102,112 @@ export const COMPOSE_CASES: readonly Scenario[] = [
       { name: "it never takes effect in the run that authored it", holds: codes(third({ origin: { kind: "model-authored", run: RUN }, placement: "sandboxed-exec" }), ctx(admitted())).join() === "model_authored_same_run" },
       { name: "a placement needing a component host is refused at C0", holds: codes(third({ placement: "component-host" }), ctx(admitted())).join() === "placement_unavailable" },
     ],
+  },
+];
+
+// T26 slice (deliverable 6; SD-046, SD-052): assembly, the plan bound by digest, compose's events,
+// the envelope binding and the census, for T27's compose kit. Each runs over fresh fixtures.
+const fillers = (j: Journal, b: { tools?: Behaviour; watch?: Behaviour; assemble?: Behaviour } = {}) => [component(ASSEMBLE, j, b.assemble), component(OUTPUT, j), component(TOOL_PROVIDER, j, b.tools), component(ARGS, j), component(WATCH, j, b.watch)];
+const created = (j: Journal) => j.filter((e) => e.startsWith("create ")).map((e) => e.slice(7));
+const disposed = (j: Journal) => j.filter((e) => e.startsWith("dispose ")).map((e) => e.slice(8));
+const resolvedOf = (p: CodePlan) => ((r) => (r.ok ? r.value : (undefined as never)))(toPlan(p));
+
+/** The assembly, binding, event, envelope and census cases (REQ-KRN-207, -218, -219, -224, -232, REQ-POS-219, REQ-DX-140, REQ-ARCH-917, REQ-PLAT-408, REQ-SCOPE-301, REQ-SEC-335). */
+export const ASSEMBLY_CASES: readonly Scenario[] = [
+  {
+    id: "assembles-all-or-nothing",
+    run: async () => {
+      const j: Journal = [];
+      const { bound } = await bindFor(SMALL);
+      const r = await assemble(bound, { components: fillers(j, { tools: { onCreate: "throw" } }), seams: {}, sinks: runLog().sinks });
+      return [
+        { name: "a create that throws refuses the assembly", holds: !r.ok && r.error.code === "create_failed" },
+        { name: "every component created before it is disposed, newest first", holds: disposed(j).join() === created(j).slice(0, -1).reverse().join() },
+      ];
+    },
+  },
+  {
+    id: "tears-down-in-reverse",
+    run: async () => {
+      const j: Journal = [];
+      const log = runLog();
+      const r = await assemble((await bindFor(SMALL)).bound, { components: fillers(j, { tools: { onDispose: "throw" } }), seams: {}, sinks: log.sinks });
+      if (r.ok) await r.value.stop();
+      return [
+        { name: "teardown disposes every component once, in reverse creation order", holds: r.ok && disposed(j).join() === [...created(j)].reverse().join() },
+        { name: "a disposer that throws is recorded and the rest still run", holds: r.ok && r.value.failures.length === 1 && r.value.failures[0]?.phase === "stop" && disposed(j).length === 5 },
+      ];
+    },
+  },
+  {
+    id: "types-call-failures",
+    run: async () => {
+      const build = async (b: Parameters<typeof fillers>[1]) => ((r) => (r.ok ? r.value : (undefined as never)))(await assemble((await bindFor(SMALL)).bound, { components: fillers([], b), seams: {}, sinks: runLog().sinks }));
+      const removable = await build({ tools: { onCall: "throw" } });
+      await (removable.slot<() => unknown>(SLOT_KEYS.toolsProvider) as readonly (() => unknown)[])[0]?.();
+      const required = await build({ assemble: { onCall: "throw" } });
+      const ended = await Promise.resolve().then(() => (required.slot<() => unknown>(SLOT_KEYS.contextAssemble) as () => unknown)()).then(() => false, () => true);
+      const observer = await build({ watch: { onCall: "hang" } });
+      return [
+        { name: "a removable slot degrades and the run continues", holds: removable.state === "active" && removable.failures[0]?.consequence === "degraded" },
+        { name: "a non-removable slot ends the run with failed/seam_fault", holds: ended && required.outcome?.kind === "failed" && required.outcome.reason === "seam_fault" },
+        { name: "an observer never blocks the run", holds: (observer.slot<() => unknown>(SLOT_KEYS.observeOutcome) as readonly (() => unknown)[])[0]?.() === undefined },
+      ];
+    },
+  },
+  {
+    id: "binds-and-resumes-by-digest",
+    run: async () => {
+      const store = planStore();
+      const binder = createPlanBinder({}, { plans: store });
+      const bound = await binder.bind(RUN, resolvedOf(SMALL));
+      const newer = resolvedOf(plan([...SMALL.components, use(COMPACT)]));
+      const again = await binder.bind(RUN, newer);
+      const back = bound.ok ? await createPlanBinder({}, { plans: store }).resume(RUN, bound.value.binding) : bound;
+      return [
+        { name: "the plan artifact is retrievable by its digest", holds: bound.ok && (await store.get(bound.value.planDigest)) !== undefined },
+        { name: "another plan for a running run is refused", holds: !again.ok && again.error.code === "plan_already_bound" },
+        { name: "a resume rebuilds from the recorded digest, not the newer plan", holds: back.ok && bound.ok && back.value.planDigest === bound.value.planDigest && back.value.planDigest !== newer.planDigest },
+      ];
+    },
+  },
+  {
+    id: "names-each-producer-instance",
+    run: async () => {
+      const bound = (await bindFor(SMALL)).bound;
+      const stamped = await runCensus(censusSubject(bound));
+      const unstamped = await runCensus(censusSubject(bound, "unstamped"));
+      return [
+        { name: "every event a component appends names its instance id as producer", holds: stamped.report.rows.every((r) => r.silent !== undefined || r.firstEvent !== undefined) },
+        { name: "an event appended without its instance id fails the case", holds: !unstamped.report.passed && unstamped.report.rows.some((r) => r.verdict === "no-event") },
+        { name: "compose's own C0 kinds are durable audit kinds", holds: Object.keys(COMPOSE_EVENT_SCHEMAS).every((k) => kindTable.some((s) => s.kind === k && s.durability === "durable" && s.retention === "audit")) },
+      ];
+    },
+  },
+  {
+    id: "binds-the-envelope",
+    run: async () => {
+      const resolve = () => ENVELOPE;
+      const r = toPlan(plan(FIVE_KINDS, { bindings: { ...BINDINGS, envelope: { profile: "default@1" } } }), { resolveEnvelope: resolve });
+      return [
+        { name: "the envelope resolves through the injected resolver into the plan", holds: r.ok && r.value.plan.bindings.envelope.profile === "default@1" },
+        { name: "a different recorded effective envelope is refused definition_invalid", holds: ((c) => !c.ok && c.error.kind === "refused" && c.error.reason === "definition_invalid")(checkEffectiveExecutionEnvelope(ENVELOPE, { ...ENVELOPE, onExhausted: "yield_to_principal" })) },
+        { name: "a child's envelope is the per-dimension minimum with its carve", holds: childExecutionEnvelope(ENVELOPE, { steps: 5, spawns: 9 }).budget.steps === 5 && childExecutionEnvelope(ENVELOPE, { steps: 5, spawns: 9 }).budget.spawns === 0 },
+      ];
+    },
+  },
+  {
+    id: "runs-the-census",
+    run: async () => {
+      const bound = (await bindFor(SMALL)).bound;
+      const ok = await runCensus(censusSubject(bound));
+      const gaps = await Promise.all((["seam-unexercised", "not-producing", "no-call-site"] as const).map(async (g) => (await runCensus(censusSubject(bound, g))).passed));
+      return [
+        { name: "a composition with every seam and component exercised passes", holds: ok.report.passed && ok.passed },
+        { name: "every missing-binder mutant fails", holds: ok.mutants.length > 0 && ok.mutants.every((m) => m.failed) },
+        { name: "each injected gap fails", holds: gaps.every((p) => !p) },
+        { name: "the budget, decision and checkpoint invariants hold on the same run", holds: ok.report.invariants.length === 3 && ok.report.invariants.every((i) => i.holds) },
+      ];
+    },
   },
 ];

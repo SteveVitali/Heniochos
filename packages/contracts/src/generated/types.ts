@@ -6426,6 +6426,40 @@ export type PlanBound = {
   readonly binding: PlanBinding;
 };
 
+/** Schema `heniochos/compose/plan-resolved@1`. */
+export type PlanResolved = {
+  readonly run: RunRef;
+  readonly plan: ContentRef;
+  readonly planDigest: `sha256:${string}`;
+  readonly identified: boolean;
+  readonly researchOnly: boolean;
+  readonly instances: readonly (string & {
+    readonly identityKind: "component-instance";
+  })[];
+};
+
+/** Schema `heniochos/compose/component-placed@1`. */
+export type ComponentPlaced = {
+  readonly slot: `${string}/${string}@${number}`;
+  readonly instance: string & {
+    readonly identityKind: "component-instance";
+  };
+  readonly placement: "component-host" | "hosted-participant" | "in-process" | "sandboxed-exec";
+};
+
+/** Schema `heniochos/compose/component-failed@1`. */
+export type ComponentFailed = {
+  readonly errorClass?: string;
+  readonly reason: "rejected" | "threw";
+  readonly slot: `${string}/${string}@${number}`;
+  readonly instance: string & {
+    readonly identityKind: "component-instance";
+  };
+  readonly phase: "call" | "create" | "start" | "stop";
+  readonly criticality: "non-removable" | "removable";
+  readonly consequence: "continued" | "degraded" | "dropped" | "refused" | "run-ended";
+};
+
 /** Schema `heniochos/principal-input@1`. */
 export type PrincipalInput = {
   readonly parts: readonly ({

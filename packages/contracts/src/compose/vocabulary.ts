@@ -13,6 +13,9 @@ export const SLOT_KINDS = ["strategy", "chain", "provider", "decision", "observe
 /** K7 §4.4's placement classes; placement follows trust, and in-process needs an admission at an exact implementation digest. */
 export const COMPONENT_PLACEMENTS = ["in-process", "component-host", "sandboxed-exec", "hosted-participant"] as const;
 
+/** The most instances one plan's `compose.plan.resolved` lists (ADR-120): K7 §3.10's tens of components, with room; `compose` refuses a larger plan at assembly. */
+export const PLAN_INSTANCE_LIMIT = 256;
+
 /** The run seams a component may call, bound by the composer and never composed (K7 F5): the members of `RunEnv`. */
 export const RUN_SEAM_NAMES = ["sink", "decide", "budget", "model", "exec", "spawn", "effects"] as const;
 

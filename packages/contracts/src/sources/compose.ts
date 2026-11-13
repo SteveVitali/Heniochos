@@ -2,13 +2,13 @@
  * The component model and plan identity (SD-040, SD-192; ADR-064, ADR-065, ADR-069; spec §4.1, §4.2; K7
  * §3.3–§4.4, U1 §5.1–§5.5, X1 §11.2 and ruling XR-14, I3 §3.1–§3.2, R2 §3.5): slot keys and
  * contracts, ordering, knobs, component identity, declarations and instances, `heniochos/plan@1`
- * with its exact profile and capability binding, `RunSettings`, `PlanBinding` and the
- * `compose.plan.bound` payload. Types only: `compose` resolves, assembles and emits (T22, T26,
- * T27). Off the export map (ADR-023).
+ * with its exact profile and capability binding, `RunSettings`, `PlanBinding`, the
+ * `compose.plan.bound` payload and the bodies of compose's other C0 lifecycle events (T26). Types
+ * only: `compose` resolves, assembles and emits (T22, T26, T27). Off the export map (ADR-023).
  */
 import { Type } from "typebox";
 import { GRANT_SET_VOCABULARIES } from "../authority/vocabulary.js";
-import { COMPONENT_PLACEMENTS, RUN_SEAM_NAMES, SLOT_KINDS } from "../compose/vocabulary.js";
+import { COMPONENT_PLACEMENTS, PLAN_INSTANCE_LIMIT, RUN_SEAM_NAMES, SLOT_KINDS } from "../compose/vocabulary.js";
 import { identifierPatterns } from "../identifiers.js";
 import { executionEnvelopeOverrides, executionEnvelopePolicy } from "./control.js";
 import { contentRef, digest, id, literals, object, runRef, safeUInt } from "./identity.js";
@@ -195,6 +195,41 @@ export const PlanBindingSchema = planBinding("heniochos/plan-binding@1");
 /** The `compose.plan.bound` payload: the first event after `ledger.run.created` (T26 emits it; the header order is T23's). */
 export const PlanBoundSchema = object({ run: runRef(), binding: planBinding() }, "heniochos/compose/plan-bound@1");
 
+// ---- compose's own lifecycle events, C0 slice (SD-052; ADR-120; K7 §3.5): every string and array bounded (ADR-105) ----
+
+const boundedSlot = () => Type.Unsafe<`${string}/${string}@${number}`>(Type.String({ pattern: identifierPatterns.slotKey, maxLength: 128 }));
+const placement = () => Type.Union(ComponentPlacementSchema.anyOf);
+/**
+ * `compose.plan.resolved`: the plan a run resolved to, by digest and by its stored artifact, with its
+ * instance ids in plan order. Each instance's slot, kind, version, digests and placement are in the
+ * plan artifact the event references, and each `compose.component.placed` names its slot and
+ * placement, so the body stays far under a store's per-record limit (ADR-120).
+ */
+export const PlanResolvedSchema = object(
+  { run: runRef(), planDigest: digest(), plan: contentRef(), identified: Type.Boolean(), researchOnly: Type.Boolean(), instances: Type.Array(id("component-instance"), { maxItems: PLAN_INSTANCE_LIMIT }) },
+  "heniochos/compose/plan-resolved@1",
+);
+/** `compose.component.placed`: an instance created and placed for the run. */
+export const ComponentPlacedSchema = object({ instance: id("component-instance"), slot: boundedSlot(), placement: placement() }, "heniochos/compose/component-placed@1");
+/**
+ * `compose.component.failed`: an instance that threw, when (`create`, `start`, `call` or `stop`), how
+ * (a throw or a rejected promise, and the error's type name, never its message), how critical its slot
+ * is, and what followed: the assembly refused, the slot degraded, the run ended, the observer dropped,
+ * or teardown continued.
+ */
+export const ComponentFailedSchema = object(
+  {
+    instance: id("component-instance"),
+    slot: boundedSlot(),
+    phase: literals(["create", "start", "call", "stop"] as const),
+    reason: literals(["threw", "rejected"] as const),
+    errorClass: Type.Optional(Type.String({ pattern: "^[A-Za-z_$][A-Za-z0-9_$]{0,63}$" })),
+    criticality: literals(["removable", "non-removable"] as const),
+    consequence: literals(["refused", "degraded", "run-ended", "dropped", "continued"] as const),
+  },
+  "heniochos/compose/component-failed@1",
+);
+
 export const composeSources = {
   SlotKey: SlotKeySchema,
   SlotKind: SlotKindSchema,
@@ -210,4 +245,7 @@ export const composeSources = {
   RunSettings: RunSettingsSchema,
   PlanBinding: PlanBindingSchema,
   PlanBound: PlanBoundSchema,
+  PlanResolved: PlanResolvedSchema,
+  ComponentPlaced: ComponentPlacedSchema,
+  ComponentFailed: ComponentFailedSchema,
 } as const;

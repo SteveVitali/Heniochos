@@ -3,6 +3,66 @@
   "package": "@heniochos/compose",
   "entry": ".",
   "exports": {
+    "ASSEMBLY_REFUSAL_CODES": {
+      "kind": "const",
+      "signature": [
+        "const ASSEMBLY_REFUSAL_CODES: readonly [",
+        "    \"plan_already_bound\",",
+        "    \"plan_artifact_missing\",",
+        "    \"plan_artifact_mismatch\",",
+        "    \"plan_too_large\",",
+        "    \"component_missing\",",
+        "    \"component_duplicate\",",
+        "    \"component_version_mismatch\",",
+        "    \"component_slot_mismatch\",",
+        "    \"seam_missing\",",
+        "    \"dependency_cycle\",",
+        "    \"create_failed\",",
+        "    \"events_unrecorded\"",
+        "];"
+      ],
+      "doc": "df84dbe09c4c55f4"
+    },
+    "AssembleDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface AssembleDeps {",
+        "    readonly components: readonly Component<unknown>[];",
+        "    readonly seams: Partial<RunEnv>;",
+        "    readonly sinks?: AssemblySinks;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "AssemblyRefusalCode": {
+      "kind": "type",
+      "signature": [
+        "type AssemblyRefusalCode = (typeof ASSEMBLY_REFUSAL_CODES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "AssemblySinks": {
+      "kind": "interface",
+      "signature": [
+        "interface AssemblySinks {",
+        "    readonly compose: EventSink;",
+        "    component(instance: ComponentInstance): EventSink;",
+        "}"
+      ],
+      "doc": "be10eb7c4453652f"
+    },
+    "BoundPlan": {
+      "kind": "interface",
+      "signature": [
+        "interface BoundPlan {",
+        "    readonly run: RunRef;",
+        "    readonly plan: ResolvedPlan;",
+        "    readonly planDigest: Digest;",
+        "    readonly binding: PlanBinding;",
+        "}"
+      ],
+      "doc": "73da05616ecae93e"
+    },
     "C0_PLACEMENTS": {
       "kind": "const",
       "signature": [
@@ -12,6 +72,30 @@
         "];"
       ],
       "doc": "e160446e04e7c959"
+    },
+    "COMPOSE_EVENT_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const COMPOSE_EVENT_SCHEMAS: Readonly<{",
+        "    readonly \"compose.plan.bound\": {",
+        "        readonly id: \"heniochos/compose/plan-bound@1\";",
+        "        readonly digest: \"sha256:e7fcd70f0e18a342a995f19eab8aa86d77a2010da6c5aa1b8a9313e540f305be\";",
+        "    };",
+        "    readonly \"compose.plan.resolved\": {",
+        "        readonly id: \"heniochos/compose/plan-resolved@1\";",
+        "        readonly digest: \"sha256:696e9da6d3ad56ae44fa7f37b5ab1769dc8697e546a2b8f158e6c75b86ad02de\";",
+        "    };",
+        "    readonly \"compose.component.placed\": {",
+        "        readonly id: \"heniochos/compose/component-placed@1\";",
+        "        readonly digest: \"sha256:c02085797e57e400646b1b4f3e610484fdb7941056d376498cdb442e6a822772\";",
+        "    };",
+        "    readonly \"compose.component.failed\": {",
+        "        readonly id: \"heniochos/compose/component-failed@1\";",
+        "        readonly digest: \"sha256:62e080a8d5de52174c0dbfc8eb63d32e44f27c63b39705b6b52d151ac3e42258\";",
+        "    };",
+        "}>;"
+      ],
+      "doc": "3b6396fa4ed27db9"
     },
     "COMPOSE_ISSUE_CODES": {
       "kind": "const",
@@ -40,6 +124,8 @@
         "    \"config_not_json\",",
         "    \"bindings_not_json\",",
         "    \"recursion_only_bound\",",
+        "    \"envelope_unresolved\",",
+        "    \"envelope_incomplete\",",
         "    \"placement_unknown\",",
         "    \"placement_unavailable\",",
         "    \"model_authored_in_process\",",
@@ -48,13 +134,131 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "CensusEntry": {
+      "kind": "interface",
+      "signature": [
+        "interface CensusEntry {",
+        "    readonly entry: string;",
+        "    readonly class: \"part\" | \"tool\" | \"hook\" | \"surface\";",
+        "    readonly callSites: readonly string[];",
+        "}"
+      ],
+      "doc": "c96a03dddeb07980"
+    },
+    "CensusEvidence": {
+      "kind": "interface",
+      "signature": [
+        "interface CensusEvidence {",
+        "    readonly composition: string;",
+        "    readonly planDigest: Digest;",
+        "    readonly instances: readonly {",
+        "        readonly id: string;",
+        "        readonly kind: ComponentDeclaration[\"kind\"];",
+        "        readonly slot: SlotKey;",
+        "        readonly calls: number;",
+        "        readonly silent?: string;",
+        "        readonly oracle?: boolean;",
+        "    }[];",
+        "    readonly seams: readonly {",
+        "        readonly seam: string;",
+        "        readonly calls: number;",
+        "    }[];",
+        "    readonly log: readonly string[];",
+        "    readonly events: readonly Event[];",
+        "    readonly entries?: readonly CensusEntry[];",
+        "    readonly error?: \"assembly-refused\" | \"run-threw\";",
+        "}"
+      ],
+      "doc": "ce954d1df235dabd"
+    },
+    "CensusFixture": {
+      "kind": "interface",
+      "signature": [
+        "interface CensusFixture {",
+        "    readonly seams: Partial<RunEnv>;",
+        "    readonly sinks: AssemblySinks;",
+        "    events(): Promise<readonly Event[]>;",
+        "}"
+      ],
+      "doc": "70c2c993b2009869"
+    },
+    "CensusReport": {
+      "kind": "interface",
+      "signature": [
+        "interface CensusReport {",
+        "    readonly composition: string;",
+        "    readonly planDigest: Digest;",
+        "    readonly passed: boolean;",
+        "    readonly rows: readonly CensusRow[];",
+        "    readonly seams: readonly {",
+        "        readonly seam: string;",
+        "        readonly calls: number;",
+        "        readonly verdict: \"passed\" | \"unexercised\";",
+        "    }[];",
+        "    readonly entries: readonly (CensusEntry & {",
+        "        readonly verdict: \"passed\" | \"no-call-site\";",
+        "    })[];",
+        "    readonly invariants: readonly {",
+        "        readonly name: Invariant;",
+        "        readonly holds: boolean;",
+        "    }[];",
+        "    readonly error?: CensusEvidence[\"error\"];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CensusResult": {
+      "kind": "interface",
+      "signature": [
+        "interface CensusResult {",
+        "    readonly report: CensusReport;",
+        "    readonly mutants: readonly {",
+        "        readonly removed: MissingBinder;",
+        "        readonly failed: boolean;",
+        "    }[];",
+        "    readonly passed: boolean;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CensusRow": {
+      "kind": "interface",
+      "signature": [
+        "interface CensusRow {",
+        "    readonly instance: string;",
+        "    readonly kind: ComponentDeclaration[\"kind\"];",
+        "    readonly slot: SlotKey;",
+        "    readonly calls: number;",
+        "    readonly firstEvent?: number;",
+        "    readonly silent?: string;",
+        "    readonly oracle: \"passed\" | \"failed\" | \"missing\";",
+        "    readonly verdict: \"passed\" | \"unexercised\" | \"no-event\" | \"oracle-failed\" | \"oracle-missing\";",
+        "}"
+      ],
+      "doc": "80cc33b1c2adf955"
+    },
+    "CensusSubject": {
+      "kind": "interface",
+      "signature": [
+        "interface CensusSubject {",
+        "    readonly composition: string;",
+        "    readonly bound: BoundPlan;",
+        "    readonly components: readonly Component<unknown>[];",
+        "    fixture(): CensusFixture;",
+        "    run(assembly: Assembly, seams: Partial<RunEnv>): Promise<void>;",
+        "    readonly oracles: Readonly<Record<string, (events: readonly Event[]) => boolean>>;",
+        "    readonly entries?: readonly CensusEntry[];",
+        "}"
+      ],
+      "doc": "557926da0e5c7160"
+    },
     "CodePlan": {
       "kind": "interface",
       "signature": [
         "interface CodePlan {",
         "    readonly components: readonly PlanComponent[];",
         "    readonly overlays?: readonly PlanOverlay[];",
-        "    readonly bindings: ResolvedPlan[\"bindings\"];",
+        "    readonly bindings: PlanBindings;",
         "    readonly hosted?: ResolvedPlan[\"hosted\"];",
         "    readonly beside?: {",
         "        readonly priceTable?: Digest;",
@@ -65,6 +269,15 @@
         "}"
       ],
       "doc": "f2474d4774bb0c85"
+    },
+    "CompileOptions": {
+      "kind": "interface",
+      "signature": [
+        "interface CompileOptions {",
+        "    readonly resolveEnvelope?: ExecutionEnvelopeResolver;",
+        "}"
+      ],
+      "doc": "e68c69aaff5e71dc"
     },
     "ComponentKind": {
       "kind": "type",
@@ -85,12 +298,26 @@
       ],
       "doc": "8940da792d83d847"
     },
+    "ComposeEventKind": {
+      "kind": "type",
+      "signature": [
+        "type ComposeEventKind = keyof typeof COMPOSE_EVENT_SCHEMAS;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "ComposeIssueCode": {
       "kind": "type",
       "signature": [
         "type ComposeIssueCode = (typeof COMPOSE_ISSUE_CODES)[number] | (typeof TRUST_REFUSAL_CODES)[number];"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "ExecutionEnvelopeResolver": {
+      "kind": "type",
+      "signature": [
+        "type ExecutionEnvelopeResolver = (profile: string, set?: ExecutionEnvelopeOverrides) => ExecutionEnvelopePolicy;"
+      ],
+      "doc": "fb540c40c9a4aa47"
     },
     "InstanceIdInput": {
       "kind": "interface",
@@ -105,6 +332,24 @@
       ],
       "doc": "78dd1a1a478c37f3"
     },
+    "Invariant": {
+      "kind": "type",
+      "signature": [
+        "type Invariant = \"budget\" | \"decision\" | \"checkpoint\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "MissingBinder": {
+      "kind": "type",
+      "signature": [
+        "type MissingBinder = {",
+        "    readonly slot: SlotKey;",
+        "} | {",
+        "    readonly seam: string;",
+        "};"
+      ],
+      "doc": "620d789b91cca8e1"
+    },
     "PlacementAdmission": {
       "kind": "interface",
       "signature": [
@@ -114,6 +359,34 @@
         "}"
       ],
       "doc": "e1ec6aa51b683190"
+    },
+    "PlanBinder": {
+      "kind": "interface",
+      "signature": [
+        "interface PlanBinder {",
+        "    bind(run: RunRef, resolution: PlanResolution, options?: CallOptions): Promise<Result<BoundPlan, Refusal>>;",
+        "    resume(run: RunRef, recorded: PlanBinding, options?: CallOptions): Promise<Result<BoundPlan, Refusal>>;",
+        "}"
+      ],
+      "doc": "b9dd4ab77953e9d3"
+    },
+    "PlanBinderDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface PlanBinderDeps {",
+        "    readonly plans: PlanStore;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "PlanBindings": {
+      "kind": "type",
+      "signature": [
+        "type PlanBindings = Omit<ResolvedPlan[\"bindings\"], \"envelope\"> & {",
+        "    readonly envelope: ResolvedPlan[\"bindings\"][\"envelope\"] | RunSettings[\"envelope\"];",
+        "};"
+      ],
+      "doc": "b6e2c511761550d9"
     },
     "PlanComponent": {
       "kind": "interface",
@@ -154,10 +427,20 @@
       ],
       "doc": "2e1f71c7bd27d632"
     },
+    "PlanStore": {
+      "kind": "interface",
+      "signature": [
+        "interface PlanStore {",
+        "    put(plan: StoredPlan, options?: CallOptions): Promise<ContentRef>;",
+        "    get(planDigest: Digest, options?: CallOptions): Promise<string | undefined>;",
+        "}"
+      ],
+      "doc": "1b88541b6e02297d"
+    },
     "ResolveContext": {
       "kind": "interface",
       "signature": [
-        "interface ResolveContext {",
+        "interface ResolveContext extends CompileOptions {",
         "    readonly run: RunRef;",
         "    readonly firstParty?: readonly Digest[];",
         "    readonly admissions?: Readonly<Record<ComponentKind, AdmittedSubject>>;",
@@ -166,12 +449,80 @@
       ],
       "doc": "78b8ff6bf7d153a8"
     },
+    "RunAssembly": {
+      "kind": "interface",
+      "signature": [
+        "interface RunAssembly extends Assembly {",
+        "    readonly run: RunRef;",
+        "    readonly binding: PlanBinding;",
+        "    readonly state: \"active\" | \"failed\" | \"stopped\";",
+        "    readonly outcome: TerminalOutcome | undefined;",
+        "    readonly failures: readonly ComponentFailed[];",
+        "    readonly creation: readonly string[];",
+        "    calls(instance: string): number;",
+        "}"
+      ],
+      "doc": "f0705c6a888b9bcb"
+    },
+    "StoredPlan": {
+      "kind": "interface",
+      "signature": [
+        "interface StoredPlan {",
+        "    readonly planDigest: Digest;",
+        "    readonly canonical: string;",
+        "}"
+      ],
+      "doc": "6480bbf0511c455e"
+    },
+    "assemble": {
+      "kind": "function",
+      "signature": [
+        "function assemble(bound: BoundPlan, deps: AssembleDeps): Promise<Result<RunAssembly, Refusal>>;"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "async": true
+    },
+    "bindExecutionEnvelope": {
+      "kind": "function",
+      "signature": [
+        "function bindExecutionEnvelope(envelope: RunSettings[\"envelope\"], resolve: ExecutionEnvelopeResolver, at?: Path): Result<ExecutionEnvelopePolicy, readonly Issue[]>;"
+      ],
+      "doc": "c5a1ccf17abe19b0"
+    },
+    "checkCensus": {
+      "kind": "function",
+      "signature": [
+        "function checkCensus(evidence: CensusEvidence): CensusReport;"
+      ],
+      "doc": "76a7868797a01e68"
+    },
+    "checkEffectiveExecutionEnvelope": {
+      "kind": "function",
+      "signature": [
+        "function checkEffectiveExecutionEnvelope(planEnvelope: ExecutionEnvelopePolicy, recorded: ExecutionEnvelopePolicy, carve?: BudgetVector): Result<ExecutionEnvelopePolicy, TerminalOutcome>;"
+      ],
+      "doc": "4261dc1c19630b60"
+    },
+    "childExecutionEnvelope": {
+      "kind": "function",
+      "signature": [
+        "function childExecutionEnvelope(planEnvelope: ExecutionEnvelopePolicy, carve: BudgetVector): ExecutionEnvelopePolicy;"
+      ],
+      "doc": "a39e5247dde7f73f"
+    },
     "componentInstanceId": {
       "kind": "function",
       "signature": [
         "function componentInstanceId(input: InstanceIdInput): Result<Digest, Refusal>;"
       ],
       "doc": "a58e6728ddf181e9"
+    },
+    "componentProducer": {
+      "kind": "const",
+      "signature": [
+        "const componentProducer: (instance: ComponentInstance, part: string) => ProducerRef;"
+      ],
+      "doc": "43a89a61ca37f12d"
     },
     "configDigest": {
       "kind": "const",
@@ -180,6 +531,13 @@
       ],
       "doc": "d2f58213b757f47b"
     },
+    "createPlanBinder": {
+      "kind": "function",
+      "signature": [
+        "function createPlanBinder(config: Record<string, never>, deps: PlanBinderDeps): PlanBinder;"
+      ],
+      "doc": "9998176c0c579088"
+    },
     "namesRunSeam": {
       "kind": "function",
       "signature": [
@@ -187,12 +545,26 @@
       ],
       "doc": "b1f381f08d34a516"
     },
+    "planBoundDraft": {
+      "kind": "const",
+      "signature": [
+        "const planBoundDraft: (b: BoundPlan) => EventDraft;"
+      ],
+      "doc": "0c8254e2710d380c"
+    },
     "planDigest": {
       "kind": "const",
       "signature": [
         "const planDigest: (plan: ResolvedPlan) => Result<Digest, Refusal>;"
       ],
       "doc": "3d636ae33ea5dd66"
+    },
+    "planResolvedBody": {
+      "kind": "const",
+      "signature": [
+        "const planResolvedBody: (b: BoundPlan) => PlanResolved;"
+      ],
+      "doc": "007ecc31381a91f7"
     },
     "resolveKnobs": {
       "kind": "function",
@@ -208,13 +580,28 @@
       ],
       "doc": "33b6c30303fe7ce5"
     },
+    "runCensus": {
+      "kind": "function",
+      "signature": [
+        "function runCensus(subject: CensusSubject): Promise<CensusResult>;"
+      ],
+      "doc": "a4b88507d9d73dc5",
+      "async": true
+    },
     "toPlan": {
       "kind": "function",
       "signature": [
-        "function toPlan(source: CodePlan): Result<PlanResolution, readonly Issue[]>;"
+        "function toPlan(source: CodePlan, options?: CompileOptions): Result<PlanResolution, readonly Issue[]>;"
       ],
-      "doc": "62774b452dbf2d52"
+      "doc": "c1043288d81d740d"
     }
   },
-  "internal": {}
+  "internal": {
+    "Event": [
+      "type Event = Pick<EventEnvelope, \"kind\" | \"seq\" | \"producer\">;"
+    ],
+    "Path": [
+      "type Path = readonly (string | number)[];"
+    ]
+  }
 }
