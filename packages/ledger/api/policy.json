@@ -1,4 +1,11 @@
 {
-  "asyncExports": ["OpenStore", "ledgerConformance"],
-  "runtimes": ["node"]
+  "asyncExports": [
+    "OpenStore",
+    "chainHash",
+    "ledgerConformance",
+    "verifyChain"
+  ],
+  "runtimes": [
+    "node"
+  ]
 }

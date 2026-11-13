@@ -34,8 +34,11 @@ export const EFFECT_STATES = [
  */
 export const STOP_MECHANISMS = ["process-tree", "provider-stop", "target-expiry", "target-generation"] as const;
 
-/** The capabilities a feature can require of a store (X3 §5.1). */
-export const STORE_CAPABILITY_NAMES = ["atomicFencedAppend", "multiStreamAtomicCommit", "conditionalControlAppend", "durableOperationDedupe", "uniqueEffectSlot", "atomicCursorPosting"] as const;
+/**
+ * The capabilities a feature can require of a store (X3 §5.1). `durableCommit` is a durable profile
+ * whose read-back settings hold (REQ-PLAT-303; T24): an effect-capable run needs it.
+ */
+export const STORE_CAPABILITY_NAMES = ["atomicFencedAppend", "multiStreamAtomicCommit", "conditionalControlAppend", "durableOperationDedupe", "uniqueEffectSlot", "atomicCursorPosting", "durableCommit"] as const;
 
 /**
  * Why the ledger refuses one draft of a commit group (SD-056; R2 §3.3 `AppendError`, with T21's

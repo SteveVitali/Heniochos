@@ -65,12 +65,75 @@
       ],
       "doc": "c024fb23fa299794"
     },
+    "CHAIN_FIELDS": {
+      "kind": "const",
+      "signature": [
+        "const CHAIN_FIELDS: readonly [",
+        "    \"schema\",",
+        "    \"kind\",",
+        "    \"stream\",",
+        "    \"seq\",",
+        "    \"commit\",",
+        "    \"at\",",
+        "    \"producer\",",
+        "    \"scope\",",
+        "    \"correlate\",",
+        "    \"causes\",",
+        "    \"evidence\",",
+        "    \"attrs\",",
+        "    \"payload\"",
+        "];"
+      ],
+      "doc": "6d2016f3bce355f4"
+    },
     "CONTENT_FIELDS": {
       "kind": "const",
       "signature": [
         "const CONTENT_FIELDS: readonly string[];"
       ],
       "doc": "dfb4ac32ecbf4976"
+    },
+    "ChainAnchor": {
+      "kind": "interface",
+      "signature": [
+        "interface ChainAnchor {",
+        "    readonly seq: number;",
+        "    readonly hash: Digest;",
+        "}"
+      ],
+      "doc": "eb727c8a28159168"
+    },
+    "ChainBreak": {
+      "kind": "type",
+      "signature": [
+        "type ChainBreak = \"position_gap\" | \"link_broken\" | \"hash_mismatch\" | \"record_unreadable\" | \"head_mismatch\" | \"scope_mismatch\";"
+      ],
+      "doc": "524b839cc2637716"
+    },
+    "ChainRecord": {
+      "kind": "type",
+      "signature": [
+        "type ChainRecord = Pick<EventEnvelope, Exclude<(typeof CHAIN_FIELDS)[number], \"correlate\">> & Partial<Pick<EventEnvelope, \"correlate\">>;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ChainReport": {
+      "kind": "type",
+      "signature": [
+        "type ChainReport = {",
+        "    readonly kind: \"verified\";",
+        "    readonly from: number;",
+        "    readonly head: Head;",
+        "    readonly checked: number;",
+        "} | {",
+        "    readonly kind: \"broken\";",
+        "    readonly from: number;",
+        "    readonly firstBad: number;",
+        "    readonly reason: ChainBreak;",
+        "    readonly checked: number;",
+        "};"
+      ],
+      "doc": "3e7d56e7c9918268"
     },
     "CommitOutcome": {
       "kind": "type",
@@ -122,6 +185,13 @@
         "}"
       ],
       "doc": "2390fbbc2a433788"
+    },
+    "EFFECT_CAPABLE_RUN": {
+      "kind": "const",
+      "signature": [
+        "const EFFECT_CAPABLE_RUN: FeatureRequirement;"
+      ],
+      "doc": "50b4d2527f1c21f0"
     },
     "Family": {
       "kind": "interface",
@@ -321,6 +391,9 @@
         "    createRun(header: RunHeader, producers: readonly ProducerRef[], evidence?: EventEnvelope[\"evidence\"]): Promise<Result<LedgerWriter, AppendError>>;",
         "    transact(groups: readonly StreamGroup[], context: WriterContext): Promise<Result<readonly AppendReceipt[], TransactError>>;",
         "    onCommit(listener: (wake: Wake) => void): () => void;",
+        "    verify(stream: StreamRef, options?: {",
+        "        readonly anchor?: ChainAnchor;",
+        "    }): Promise<ChainReport>;",
         "}"
       ],
       "doc": "428152283ec56808"
@@ -539,6 +612,21 @@
       ],
       "doc": "e2855ccbd87dce18"
     },
+    "chainHash": {
+      "kind": "function",
+      "signature": [
+        "function chainHash(prev: Digest, record: ChainRecord): Promise<Result<Digest, Refusal>>;"
+      ],
+      "doc": "711a80556515ce98",
+      "async": true
+    },
+    "chainRecord": {
+      "kind": "function",
+      "signature": [
+        "function chainRecord(envelope: EventEnvelope | ChainRecord): ChainRecord;"
+      ],
+      "doc": "39587aabd5af4e69"
+    },
     "checkActionBoundaries": {
       "kind": "function",
       "signature": [
@@ -732,6 +820,14 @@
         "function validateGroup(group: readonly unknown[], context: AppendContext): Result<readonly AdmittedDraft[], AppendError>;"
       ],
       "doc": "0890ab4d8b09cc12"
+    },
+    "verifyChain": {
+      "kind": "function",
+      "signature": [
+        "function verifyChain(records: AsyncIterable<EventEnvelope> | Iterable<EventEnvelope>, anchor: ChainAnchor, head?: Head): Promise<ChainReport>;"
+      ],
+      "doc": "bda463919ba0233f",
+      "async": true
     }
   },
   "internal": {}

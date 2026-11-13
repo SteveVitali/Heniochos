@@ -1,8 +1,8 @@
 {
   "name": "@heniochos/ledger",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "The run ledger: the kind registry, event envelope validation and the identity rules every appended fact meets.",
+  "description": "The run ledger: the kind registry, event envelope validation, commit groups, the hash chain, and the memory and SQLite stores.",
   "license": "Apache-2.0",
   "type": "module",
   "sideEffects": false,
@@ -10,6 +10,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./sqlite": {
+      "types": "./dist/sqlite.d.ts",
+      "default": "./dist/sqlite.js"
     },
     "./package.json": "./package.json"
   },
@@ -28,7 +32,7 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@heniochos/contracts": "^0.8.0"
+    "@heniochos/contracts": "^0.9.0"
   },
   "devDependencies": {
     "@heniochos/contracts": "workspace:*",

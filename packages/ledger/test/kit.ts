@@ -1,9 +1,13 @@
-// ledger's conformance kit (SD-048; T21 AC9, T23). Its construction opens the ledger over the memory
+// ledger's conformance kit (SD-048; T21 AC9, T23, T24). Its construction opens the ledger over the memory
 // store, its adoption commits the bare loop's groups through a real run writer, `LEDGER_CASES` are the
-// registry and envelope cases T72's ledger kit and invariant checker take over, and one scenario runs
-// the store conformance suite (SD-060) over the memory store. S4 runs its knobs and the journal limit.
-// CI-11a runs it like every part's kit, so it imports only public entry points (S1). S6 needs the disk
-// store (T24), so the kit's report stays blocked until then, never a pass.
+// registry and envelope cases T72's ledger kit and invariant checker take over, and two scenarios run
+// the store conformance suite (SD-060) over the memory store and over SQLite stores in a temporary
+// directory that the scenario removes. S4 runs its knobs and the journal limit. CI-11a runs it like
+// every part's kit, so it imports only public entry points (S1). S6 is a live leg against the disk
+// store, run through the live hook by the live-leg tickets (ADR-101), so the report stays blocked here.
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { type KindSpec, type StoreScope, kindTable } from "@heniochos/contracts";
 import type { EventSink, RunHeader } from "@heniochos/contracts/run";
 import {
@@ -20,6 +24,7 @@ import {
   taxonomyOf,
   validateDraft,
 } from "@heniochos/ledger";
+import { type SqliteStore, openSqliteStore } from "@heniochos/ledger/sqlite";
 import type { KitAdoption, LimitCase, LoopSeams, Scenario, StandaloneKit } from "@heniochos/testkit";
 import { BARE_LOOP_KINDS, CONVERSATION, EXTENSIONS, H, STATED_DRAFTS, content, extension, extensionDraft, media } from "./fixtures/drafts.fixture.js";
 
@@ -171,6 +176,21 @@ const STORE_SCENARIO: Scenario = {
   id: "passes-the-store-conformance-suite",
   run: async () => (await ledgerConformance((deps) => createMemoryStore({ scope: SCOPE }, deps))).flatMap((c) => c.checks.map((k) => ({ name: `${c.id}: ${k.name}`, holds: k.holds }))),
 };
+/** The same suite over SQLite stores, one file each, in a directory removed when the scenario ends (T24). */
+const SQLITE_SCENARIO: Scenario = {
+  id: "passes-the-store-conformance-suite-on-sqlite",
+  run: async () => {
+    const dir = mkdtempSync(join(tmpdir(), "heniochos-ledger-kit-"));
+    const opened: SqliteStore[] = [];
+    try {
+      const open = (deps: { readonly fault?: (point: number) => void }) => ((s) => (opened.push(s), s))(openSqliteStore({ scope: SCOPE, path: join(dir, `${opened.length}.db`), busyTimeoutMs: 1000 }, deps));
+      return (await ledgerConformance(open)).flatMap((c) => c.checks.map((k) => ({ name: `${c.id}: ${k.name}`, holds: k.holds })));
+    } finally {
+      for (const s of opened) s.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  },
+};
 /** The per-group event limit (X1 §13.1): a group of three trips it below 3 and holds at and above 3. */
 const GROUP_LIMIT: LimitCase = {
   name: "maxEventsPerGroup",
@@ -186,7 +206,7 @@ export const kit: StandaloneKit<LedgerConfig, LedgerDeps> = {
   construct: createLedger,
   required: { config: [], seams: ["store"] },
   adopt,
-  scenarios: [...LEDGER_CASES, STORE_SCENARIO],
+  scenarios: [...LEDGER_CASES, STORE_SCENARIO, SQLITE_SCENARIO],
   knobs: [
     { name: "workers", values: [1, 2], observe: async (_ctx, value) => refusalCode(() => createLedger({ workers: value as number }, { store: unfenced() })) },
     { name: "extensions", values: [[], BARE_LOOP_KINDS as unknown as never], observe: async (_ctx, value) => (await (await opened({ extensions: value as unknown as readonly KindSpec[] }, memory())).tryAppend([appDraft])).ok },
