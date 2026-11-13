@@ -3,6 +3,19 @@
   "package": "@heniochos/contracts",
   "entry": "./model",
   "exports": {
+    "CacheDirective": {
+      "kind": "type",
+      "signature": [
+        "type CacheDirective = {",
+        "    readonly key?: string;",
+        "    readonly at: \"system\" | \"tools\" | {",
+        "        readonly message: number;",
+        "    };",
+        "    readonly ttl: \"1h\" | \"5m\" | \"provider\";",
+        "};"
+      ],
+      "doc": "e58039224020388a"
+    },
     "CallEstimate": {
       "kind": "type",
       "signature": [
@@ -394,6 +407,53 @@
       ],
       "doc": "2461a1568f7e6564"
     },
+    "DEFAULT_RETRYABLE_CLASSES": {
+      "kind": "const",
+      "signature": [
+        "const DEFAULT_RETRYABLE_CLASSES: readonly [",
+        "    \"rate_limited\",",
+        "    \"overloaded\",",
+        "    \"provider_error\",",
+        "    \"timeout\",",
+        "    \"transport\"",
+        "];"
+      ],
+      "doc": "e183b79d2dab895f"
+    },
+    "MODEL_ERROR_CLASSES": {
+      "kind": "const",
+      "signature": [
+        "const MODEL_ERROR_CLASSES: readonly [",
+        "    \"auth\",",
+        "    \"permission\",",
+        "    \"not_found\",",
+        "    \"invalid_request\",",
+        "    \"context_overflow\",",
+        "    \"quota_exhausted\",",
+        "    \"rate_limited\",",
+        "    \"overloaded\",",
+        "    \"provider_error\",",
+        "    \"timeout\",",
+        "    \"transport\",",
+        "    \"aborted\",",
+        "    \"content_policy\",",
+        "    \"unknown\"",
+        "];"
+      ],
+      "doc": "0d3247d291c55c5e"
+    },
+    "ModelCallOptions": {
+      "kind": "interface",
+      "signature": [
+        "interface ModelCallOptions {",
+        "    readonly capture: {",
+        "        readonly requestBody: \"digest+artifact\" | \"digest\";",
+        "        readonly raw: boolean;",
+        "    };",
+        "}"
+      ],
+      "doc": "505cac5594ecfe11"
+    },
     "ModelCapabilities": {
       "kind": "type",
       "signature": [
@@ -454,6 +514,133 @@
       ],
       "doc": "5eefdef449aef232"
     },
+    "ModelClient": {
+      "kind": "interface",
+      "signature": [
+        "interface ModelClient {",
+        "    capabilities(model: ModelRef, options?: CommonCallOptions): Promise<ModelCapabilities | Refusal>;",
+        "    estimate(request: ModelRequest): CallEstimate;",
+        "    stream(request: ModelRequest, call: ModelCallOptions, options?: CommonCallOptions): EventStream<ModelEvent>;",
+        "}"
+      ],
+      "doc": "830b873d8f074647"
+    },
+    "ModelError": {
+      "kind": "type",
+      "signature": [
+        "type ModelError = {",
+        "    readonly status?: number;",
+        "    readonly gateway?: {",
+        "        readonly code?: string;",
+        "        readonly upstream?: string;",
+        "        readonly limitSource?: string;",
+        "        readonly product: string;",
+        "    };",
+        "    readonly retryAfterMs?: number;",
+        "    readonly providerType?: string;",
+        "    readonly body?: ContentRef;",
+        "    readonly retryable: boolean;",
+        "    readonly class: \"aborted\" | \"auth\" | \"content_policy\" | \"context_overflow\" | \"invalid_request\" | \"not_found\" | \"overloaded\" | \"permission\" | \"provider_error\" | \"quota_exhausted\" | \"rate_limited\" | \"timeout\" | \"transport\" | \"unknown\";",
+        "};"
+      ],
+      "doc": "27c5924badcc4119"
+    },
+    "ModelErrorClass": {
+      "kind": "type",
+      "signature": [
+        "type ModelErrorClass = \"aborted\" | \"auth\" | \"content_policy\" | \"context_overflow\" | \"invalid_request\" | \"not_found\" | \"overloaded\" | \"permission\" | \"provider_error\" | \"quota_exhausted\" | \"rate_limited\" | \"timeout\" | \"transport\" | \"unknown\";"
+      ],
+      "doc": "0e6f079c321fb609"
+    },
+    "ModelEvent": {
+      "kind": "type",
+      "signature": [
+        "type ModelEvent = {",
+        "    readonly type: \"start\";",
+        "    readonly model: ModelRef;",
+        "    readonly responseModel?: string;",
+        "    readonly dialect: string;",
+        "    readonly adapter: ComponentIdentity;",
+        "    readonly request: {",
+        "        readonly digest: Digest;",
+        "        readonly ref?: ContentRef;",
+        "        readonly injected: readonly {",
+        "            readonly kind: string;",
+        "            readonly digest: Digest;",
+        "        }[];",
+        "    };",
+        "    readonly usage?: UsageRecord;",
+        "    readonly warnings: readonly {",
+        "        readonly code: string;",
+        "        readonly detail?: JsonObject;",
+        "    }[];",
+        "} | {",
+        "    readonly type: \"text_delta\";",
+        "    readonly block: number;",
+        "    readonly delta: string;",
+        "} | {",
+        "    readonly type: \"text_end\";",
+        "    readonly block: number;",
+        "    readonly citations?: readonly JsonObject[];",
+        "} | {",
+        "    readonly type: \"reasoning_delta\";",
+        "    readonly block: number;",
+        "    readonly delta: string;",
+        "} | {",
+        "    readonly type: \"reasoning_end\";",
+        "    readonly block: number;",
+        "    readonly reasoning: ReasoningBlock;",
+        "} | {",
+        "    readonly type: \"tool_input_delta\";",
+        "    readonly call: string;",
+        "    readonly name: string;",
+        "    readonly delta: string;",
+        "} | {",
+        "    readonly type: \"tool_call\";",
+        "    readonly call: string;",
+        "    readonly name: string;",
+        "    readonly argumentsJson: string;",
+        "    readonly parsed: JsonObject | {",
+        "        readonly malformed: string;",
+        "    };",
+        "} | {",
+        "    readonly type: \"provider_tool\";",
+        "    readonly call: string;",
+        "    readonly name: string;",
+        "    readonly input: JsonValue;",
+        "    readonly result?: JsonValue | ContentRef;",
+        "} | {",
+        "    readonly type: \"warning\";",
+        "    readonly warning: {",
+        "        readonly code: string;",
+        "        readonly detail?: JsonObject;",
+        "    };",
+        "} | {",
+        "    readonly type: \"raw\";",
+        "    readonly value: JsonValue;",
+        "} | {",
+        "    readonly type: \"finish\";",
+        "    readonly stop: StopReason;",
+        "    readonly rawStop: string | undefined;",
+        "    readonly stopDetail?: JsonObject;",
+        "    readonly usage: UsageRecord;",
+        "    readonly cost: CostRecord;",
+        "    readonly reasoningBlocks: number;",
+        "    readonly toolCalls: number;",
+        "} | {",
+        "    readonly type: \"error\";",
+        "    readonly error: ModelError;",
+        "    readonly usage?: UsageRecord;",
+        "    readonly cost?: CostRecord;",
+        "} | {",
+        "    readonly type: \"aborted\";",
+        "    readonly by: \"signal\" | \"timeout\";",
+        "    readonly usage: UsageRecord;",
+        "    readonly cost: CostRecord;",
+        "};"
+      ],
+      "doc": "401dbe9ee60abfef"
+    },
     "ModelRef": {
       "kind": "type",
       "signature": [
@@ -464,6 +651,67 @@
         "};"
       ],
       "doc": "877c982a03279b86"
+    },
+    "ModelRequest": {
+      "kind": "type",
+      "signature": [
+        "type ModelRequest = {",
+        "    readonly reasoning?: {",
+        "        readonly effort?: string;",
+        "        readonly display?: \"full\" | \"omitted\" | \"summary\";",
+        "        readonly budgetTokens?: number;",
+        "        readonly mode: \"budget\" | \"effort\" | \"off\" | \"provider-default\";",
+        "    };",
+        "    readonly tools?: readonly ToolDeclaration[];",
+        "    readonly cache?: readonly CacheDirective[];",
+        "    readonly providerOptions?: {",
+        "        readonly [x: string]: {};",
+        "    };",
+        "    readonly toolChoice?: \"auto\" | \"none\" | \"required\" | {",
+        "        readonly tool: string;",
+        "    };",
+        "    readonly call: Ordinal;",
+        "    readonly attempt: Ordinal;",
+        "    readonly model: ModelRef;",
+        "    readonly purpose: \"compaction\" | \"judge\" | \"main\" | \"plan\" | \"retry\" | \"subcall\" | \"tool\" | \"validation\";",
+        "    readonly output: {",
+        "        readonly stop?: readonly string[];",
+        "        readonly format?: SchemaRef;",
+        "        readonly maxTokens: number;",
+        "    };",
+        "    readonly system: readonly {",
+        "        readonly type: \"text\";",
+        "        readonly text: string;",
+        "    }[];",
+        "    readonly messages: readonly {",
+        "        readonly role: \"assistant\" | \"tool\" | \"user\";",
+        "        readonly content: readonly ({",
+        "            readonly type: \"reasoning\";",
+        "            readonly block: ReasoningBlock;",
+        "        } | {",
+        "            readonly type: \"text\";",
+        "            readonly text: string;",
+        "        } | {",
+        "            readonly type: \"tool_call\";",
+        "            readonly name: string;",
+        "            readonly call: string;",
+        "            readonly argumentsJson: string;",
+        "        } | {",
+        "            readonly type: \"tool_result\";",
+        "            readonly call: string;",
+        "            readonly content: readonly ({",
+        "                readonly type: \"content\";",
+        "                readonly ref: ContentRef;",
+        "            } | {",
+        "                readonly type: \"text\";",
+        "                readonly text: string;",
+        "            })[];",
+        "            readonly isError: boolean;",
+        "        })[];",
+        "    }[];",
+        "};"
+      ],
+      "doc": "c6be90f5882a5a5b"
     },
     "PriceRecord": {
       "kind": "type",
@@ -531,6 +779,72 @@
         "};"
       ],
       "doc": "f8c65b12985734cf"
+    },
+    "ReasoningBlock": {
+      "kind": "type",
+      "signature": [
+        "type ReasoningBlock = {",
+        "    readonly continuation?: {",
+        "        readonly ref: ContentRef;",
+        "        readonly dialect: string;",
+        "        readonly bytes: number;",
+        "    };",
+        "    readonly boundTo?: {",
+        "        readonly model: string;",
+        "    };",
+        "    readonly text: string;",
+        "    readonly visibility: \"full\" | \"omitted\" | \"redacted\" | \"summary\";",
+        "};"
+      ],
+      "doc": "29d04d35a71d5ea6"
+    },
+    "STOP_REASONS": {
+      "kind": "const",
+      "signature": [
+        "const STOP_REASONS: readonly [",
+        "    \"end_turn\",",
+        "    \"tool_use\",",
+        "    \"max_tokens\",",
+        "    \"stop_sequence\",",
+        "    \"refusal\",",
+        "    \"content_filter\",",
+        "    \"paused\",",
+        "    \"context_window_exceeded\",",
+        "    \"compaction\",",
+        "    \"error\",",
+        "    \"unknown\"",
+        "];"
+      ],
+      "doc": "0c166edba826df88"
+    },
+    "StopReason": {
+      "kind": "type",
+      "signature": [
+        "type StopReason = \"compaction\" | \"content_filter\" | \"context_window_exceeded\" | \"end_turn\" | \"error\" | \"max_tokens\" | \"paused\" | \"refusal\" | \"stop_sequence\" | \"tool_use\" | \"unknown\";"
+      ],
+      "doc": "92798ee69e798283"
+    },
+    "ToolDeclaration": {
+      "kind": "type",
+      "signature": [
+        "type ToolDeclaration = {",
+        "    readonly defer?: boolean;",
+        "    readonly providerOptions?: {",
+        "        readonly [x: string]: {};",
+        "    };",
+        "    readonly description: string;",
+        "    readonly input: {",
+        "        readonly grammar?: string;",
+        "        readonly form: \"text\";",
+        "    } | {",
+        "        readonly schema: {};",
+        "        readonly form: \"json\";",
+        "        readonly strict: boolean;",
+        "    };",
+        "    readonly surfaceName: string;",
+        "};"
+      ],
+      "doc": "ea19544ca1d1ff73"
     },
     "UsagePurpose": {
       "kind": "type",
@@ -1050,12 +1364,28 @@
       "    readonly scope: StoreScope;",
       "};"
     ],
+    "CallOptions": [
+      "interface CallOptions {",
+      "    readonly signal?: AbortSignal;",
+      "    readonly timeoutMs?: number;",
+      "}"
+    ],
     "ChargeRef": [
       "type ChargeRef = {",
       "    readonly id: string & {",
       "        readonly identityKind: \"charge\";",
       "    };",
       "    readonly scope: StoreScope;",
+      "};"
+    ],
+    "CommonCallOptions": [
+      "type CommonCallOptions = CallOptions;"
+    ],
+    "ComponentIdentity": [
+      "type ComponentIdentity = {",
+      "    readonly implDigest?: `sha256:${string}`;",
+      "    readonly kind: `${string}#${string}`;",
+      "    readonly version: string;",
       "};"
     ],
     "ContentRef": [
@@ -1088,6 +1418,9 @@
       "    readonly scale: number;",
       "};"
     ],
+    "Digest": [
+      "type Digest = `sha256:${string}`;"
+    ],
     "EventRef": [
       "type EventRef = {",
       "    readonly run: RunRef;",
@@ -1100,10 +1433,26 @@
       "    readonly positiveEventSeq: true;",
       "};"
     ],
+    "EventStream": [
+      "type EventStream<E> = AsyncIterable<E>;"
+    ],
     "ImmutableRef": [
       "type ImmutableRef = {",
       "    readonly digest: `sha256:${string}`;",
       "    readonly schema: SchemaRef;",
+      "};"
+    ],
+    "JsonObject": [
+      "type JsonObject = {",
+      "    readonly [key: string]: JsonValue;",
+      "};"
+    ],
+    "JsonPrimitive": [
+      "type JsonPrimitive = string | number | boolean | null;"
+    ],
+    "JsonValue": [
+      "type JsonValue = JsonPrimitive | readonly JsonValue[] | {",
+      "    readonly [key: string]: JsonValue;",
       "};"
     ],
     "Money": [
@@ -1157,6 +1506,14 @@
       "    };",
       "    readonly subject: RunRef;",
       "    readonly terminal: EventRef;",
+      "};"
+    ],
+    "Refusal": [
+      "type Refusal = {",
+      "    readonly path?: readonly (number | string)[];",
+      "    readonly kind: \"refused\";",
+      "    readonly code: string;",
+      "    readonly reason: string;",
       "};"
     ],
     "RunRef": [

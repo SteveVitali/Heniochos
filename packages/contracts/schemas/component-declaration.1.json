@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/component-declaration@1",
+  "type": "object",
+  "required": [
+    "kind",
+    "version",
+    "fills",
+    "knobs",
+    "needs",
+    "emits",
+    "placement"
+  ],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "pattern": "^(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*#[A-Za-z_$][A-Za-z0-9_$]*$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    },
+    "fills": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^_?[a-z][a-z0-9]*(?:-[a-z0-9]+)*/[a-z][a-z0-9]*(?:-[a-z0-9]+)*@(?:0|[1-9][0-9]*)$"
+      },
+      "minItems": 1
+    },
+    "ordering": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "outermost"
+            },
+            {
+              "type": "string",
+              "const": "innermost"
+            }
+          ]
+        },
+        "wraps": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*#[A-Za-z_$][A-Za-z0-9_$]*$"
+          }
+        },
+        "wrappedBy": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*#[A-Za-z_$][A-Za-z0-9_$]*$"
+          }
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*#[A-Za-z_$][A-Za-z0-9_$]*$"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "knobs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "schema",
+          "default",
+          "effect",
+          "effectTest"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^_?[a-z][a-zA-Z0-9]*$"
+          },
+          "schema": {},
+          "default": {},
+          "effect": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "observable",
+                    "kind",
+                    "fields"
+                  ],
+                  "properties": {
+                    "observable": {
+                      "type": "string",
+                      "const": "event"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "pattern": "^_?[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:_[a-z0-9]+)*)+$"
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "observable"
+                  ],
+                  "properties": {
+                    "observable": {
+                      "type": "string",
+                      "const": "model-request"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "observable"
+                  ],
+                  "properties": {
+                    "observable": {
+                      "type": "string",
+                      "const": "exec-arguments"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "minItems": 1
+          },
+          "effectTest": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^\\S+$"
+          },
+          "precondition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "researchOnly": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "needs": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "sink"
+          },
+          {
+            "type": "string",
+            "const": "decide"
+          },
+          {
+            "type": "string",
+            "const": "budget"
+          },
+          {
+            "type": "string",
+            "const": "model"
+          },
+          {
+            "type": "string",
+            "const": "exec"
+          },
+          {
+            "type": "string",
+            "const": "spawn"
+          },
+          {
+            "type": "string",
+            "const": "effects"
+          }
+        ]
+      },
+      "uniqueItems": true
+    },
+    "emits": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^_?[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:_[a-z0-9]+)*)+$"
+      }
+    },
+    "placement": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "in-process"
+        },
+        {
+          "type": "string",
+          "const": "component-host"
+        },
+        {
+          "type": "string",
+          "const": "sandboxed-exec"
+        },
+        {
+          "type": "string",
+          "const": "hosted-participant"
+        }
+      ]
+    },
+    "silent": {
+      "type": "object",
+      "required": [
+        "reason"
+      ],
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

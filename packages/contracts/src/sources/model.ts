@@ -4,10 +4,13 @@
  * calls and hosted participants alike, `CostRecord`, `PriceRecord`/`PriceTable`, `CallEstimate` and
  * `ModelCapabilities`. Every count and price is exact and every absence a stated `Value` state; K4's
  * numbers are superseded by T3's exact values (X1 §6). Pricing (`priceCall`) is T35's and the
- * normalization T34's. Off the export map (ADR-023).
+ * normalization T34's. With them, the model seam's records (SD-039; ADR-063): `heniochos/stop@1`,
+ * the closed `heniochos/model-error@1`, the classified `ModelError`, and the request with its
+ * reasoning blocks, cache directives and tool declarations. Off the export map (ADR-023).
  */
 import { type Static, type TSchema, Type } from "typebox";
 import { accountRef, chargeRef, currency, decimal, knownFields, missingFields, money, uint, unknownFields, valueOf } from "./accounting.js";
+import { MODEL_ERROR_CLASSES, STOP_REASONS } from "../model/vocabulary.js";
 import { QuantitySchema } from "./pairs.js";
 import { contentRef, digest, id, immutableRef, instant, literals, object, ordinal, recordRef, runRef, safeUInt, schemaRef, scope } from "./identity.js";
 
@@ -19,7 +22,7 @@ const tri = () => Type.Union([Type.Boolean(), Type.Literal("unknown")]);
 const countOrUnknown = () => Type.Union([safeUInt(), Type.Literal("unknown")]);
 const PURPOSES = ["main", "plan", "validation", "subcall", "compaction", "retry", "judge", "tool"] as const;
 
-const modelRef = ($id?: string) => object({ endpoint: label(), model: label(), snapshot: Type.Optional(label()) }, $id);
+export const modelRef = ($id?: string) => object({ endpoint: label(), model: label(), snapshot: Type.Optional(label()) }, $id);
 export const ModelRefSchema = modelRef("heniochos/model-ref@1");
 export const UsagePurposeSchema = Type.Union(literals(PURPOSES).anyOf, { $id: "heniochos/usage-purpose@1" });
 
@@ -223,6 +226,90 @@ export const ModelCapabilitiesSchema = object(
   "heniochos/model-capabilities@1",
 );
 
+/** `heniochos/stop@1`: the normalized stop reasons; the raw value is always recorded beside it (REQ-KRN-301). */
+export const StopReasonSchema = Type.Union(literals(STOP_REASONS).anyOf, { $id: "heniochos/stop@1" });
+/** `heniochos/model-error@1`: the closed error-class set, declared once (REQ-KRN-302; T13's `RetryPolicy.retryable` ranges over it). */
+export const ModelErrorClassSchema = Type.Union(literals(MODEL_ERROR_CLASSES).anyOf, { $id: "heniochos/model-error@1" });
+/** One classified model error: from status, provider type and gateway metadata together; the body is a redacted reference only. */
+export const ModelErrorSchema = object(
+  {
+    class: Type.Union(ModelErrorClassSchema.anyOf),
+    retryable: Type.Boolean(),
+    retryAfterMs: Type.Optional(safeUInt()),
+    status: Type.Optional(Type.Integer({ minimum: 100, maximum: 599 })),
+    providerType: Type.Optional(label()),
+    gateway: Type.Optional(object({ product: label(), upstream: Type.Optional(label()), code: Type.Optional(label()), limitSource: Type.Optional(label()) })),
+    body: Type.Optional(contentRef()),
+  },
+  "heniochos/model-error-record@1",
+);
+/** A reasoning block to replay: its continuation bytes are an opaque reference, replayed byte-identical to the model that produced them. */
+const reasoningBlock = ($id?: string) =>
+  object(
+  {
+    text: Type.String(),
+    visibility: literals(["full", "summary", "omitted", "redacted"] as const),
+    continuation: Type.Optional(object({ dialect: label(), ref: contentRef(), bytes: safeUInt() })),
+    boundTo: Type.Optional(object({ model: label() })),
+  },
+  $id,
+);
+export const ReasoningBlockSchema = reasoningBlock("heniochos/reasoning-block@1");
+/** A cache breakpoint placed by a `model/request` component; where a provider caches automatically, `key` is the only effective field. */
+const cacheDirective = ($id?: string) =>
+  object({ at: Type.Union([literals(["tools", "system"] as const), object({ message: safeUInt() })]), ttl: literals(["5m", "1h", "provider"] as const), key: Type.Optional(label()) }, $id);
+export const CacheDirectiveSchema = cacheDirective("heniochos/cache-directive@1");
+/** A tool as the model sees it (K3 §5.4): `model` renders it and adds nothing. */
+const toolDeclaration = ($id?: string) =>
+  object(
+  {
+    surfaceName: Type.String({ pattern: "^[A-Za-z0-9_-]{1,64}$" }),
+    description: Type.String(),
+    input: Type.Union([object({ form: Type.Literal("json"), schema: Type.Unknown(), strict: Type.Boolean() }), object({ form: Type.Literal("text"), grammar: Type.Optional(Type.String()) })]),
+    defer: Type.Optional(Type.Boolean()),
+    providerOptions: Type.Optional(Type.Record(label(), Type.Unknown(), { additionalProperties: false })),
+  },
+  $id,
+);
+export const ToolDeclarationSchema = toolDeclaration("heniochos/tool-declaration@1");
+const textPart = () => object({ type: Type.Literal("text"), text: Type.String() });
+const messagePart = () =>
+  Type.Union([
+    textPart(),
+    object({ type: Type.Literal("reasoning"), block: reasoningBlock() }),
+    object({ type: Type.Literal("tool_call"), call: label(), name: label(), argumentsJson: Type.String() }),
+    object({ type: Type.Literal("tool_result"), call: label(), content: Type.Array(Type.Union([textPart(), object({ type: Type.Literal("content"), ref: contentRef() })])), isError: Type.Boolean() }),
+  ]);
+/**
+ * One model call's request (K4 §3.3): the attempt is the loop's counter and never the model part's;
+ * reasoning settings are checked against the capabilities, and an unsupported one is a typed
+ * refusal; each `providerOptions` key is a declared knob.
+ */
+export const ModelRequestSchema = object(
+  {
+    call: ordinal(),
+    attempt: ordinal(),
+    purpose: Type.Union(UsagePurposeSchema.anyOf),
+    model: modelRef(),
+    system: Type.Array(textPart()),
+    messages: Type.Array(object({ role: literals(["user", "assistant", "tool"] as const), content: Type.Array(messagePart(), { minItems: 1 }) })),
+    tools: Type.Optional(Type.Array(toolDeclaration())),
+    toolChoice: Type.Optional(Type.Union([literals(["auto", "none", "required"] as const), object({ tool: label() })])),
+    output: object({ maxTokens: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }), stop: Type.Optional(Type.Array(Type.String({ minLength: 1 }))), format: Type.Optional(schemaRef()) }),
+    reasoning: Type.Optional(
+      object({
+        mode: literals(["off", "effort", "budget", "provider-default"] as const),
+        effort: Type.Optional(label()),
+        budgetTokens: Type.Optional(safeUInt()),
+        display: Type.Optional(literals(["full", "summary", "omitted"] as const)),
+      }),
+    ),
+    cache: Type.Optional(Type.Array(cacheDirective())),
+    providerOptions: Type.Optional(Type.Record(label(), Type.Unknown(), { additionalProperties: false })),
+  },
+  "heniochos/model-request@1",
+);
+
 export const modelSources = {
   ModelRef: ModelRefSchema,
   UsagePurpose: UsagePurposeSchema,
@@ -232,4 +319,11 @@ export const modelSources = {
   PriceTable: PriceTableSchema,
   CallEstimate: CallEstimateSchema,
   ModelCapabilities: ModelCapabilitiesSchema,
+  StopReason: StopReasonSchema,
+  ModelErrorClass: ModelErrorClassSchema,
+  ModelError: ModelErrorSchema,
+  ReasoningBlock: ReasoningBlockSchema,
+  CacheDirective: CacheDirectiveSchema,
+  ToolDeclaration: ToolDeclarationSchema,
+  ModelRequest: ModelRequestSchema,
 } as const;

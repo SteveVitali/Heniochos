@@ -1,0 +1,566 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/plan@1",
+  "type": "object",
+  "required": [
+    "schema",
+    "participantClass",
+    "overlays",
+    "instances",
+    "bindings",
+    "identified",
+    "researchOnly"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "heniochos/plan@1"
+    },
+    "participantClass": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "native"
+        },
+        {
+          "type": "string",
+          "const": "hosted"
+        }
+      ]
+    },
+    "definition": {
+      "type": "object",
+      "required": [
+        "digest",
+        "apiVersion"
+      ],
+      "properties": {
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "apiVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^\\S+$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "overlays": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+      }
+    },
+    "instances": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "identity",
+          "slot",
+          "ordinal",
+          "knobs",
+          "configDigest",
+          "placement"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+          },
+          "identity": {
+            "type": "object",
+            "required": [
+              "kind",
+              "version"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "pattern": "^(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*#[A-Za-z_$][A-Za-z0-9_$]*$"
+              },
+              "version": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+              },
+              "implDigest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "slot": {
+            "type": "string",
+            "pattern": "^_?[a-z][a-z0-9]*(?:-[a-z0-9]+)*/[a-z][a-z0-9]*(?:-[a-z0-9]+)*@(?:0|[1-9][0-9]*)$"
+          },
+          "ordinal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "knobs": {
+            "type": "object",
+            "patternProperties": {
+              "^_?[a-z][a-zA-Z0-9]*$": {}
+            },
+            "additionalProperties": false
+          },
+          "configDigest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "placement": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "in-process"
+              },
+              {
+                "type": "string",
+                "const": "component-host"
+              },
+              {
+                "type": "string",
+                "const": "sandboxed-exec"
+              },
+              {
+                "type": "string",
+                "const": "hosted-participant"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "bindings": {
+      "type": "object",
+      "required": [
+        "model",
+        "authority",
+        "sandbox",
+        "envelope",
+        "effects",
+        "secrets"
+      ],
+      "properties": {
+        "model": {
+          "type": "object",
+          "required": [
+            "ref",
+            "adapter"
+          ],
+          "properties": {
+            "ref": {
+              "type": "object",
+              "required": [
+                "endpoint",
+                "model"
+              ],
+              "properties": {
+                "endpoint": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "pattern": "^\\S+$"
+                },
+                "model": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "pattern": "^\\S+$"
+                },
+                "snapshot": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "pattern": "^\\S+$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "adapter": {
+              "type": "object",
+              "required": [
+                "kind",
+                "version"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "pattern": "^(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*#[A-Za-z_$][A-Za-z0-9_$]*$"
+                },
+                "version": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+                },
+                "implDigest": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "profile": {
+          "type": "object",
+          "required": [
+            "id",
+            "version",
+            "behaviorDigest",
+            "domain",
+            "capabilityBinding",
+            "compiledOverlay",
+            "componentClosure",
+            "rules"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^\\S+$"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+            },
+            "behaviorDigest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "domain": {
+              "type": "object",
+              "required": [
+                "provider",
+                "requestedModel",
+                "immutableSnapshot",
+                "endpoint",
+                "route",
+                "upstream",
+                "dialect",
+                "adapter",
+                "capabilityEvidence",
+                "effectiveDefaults",
+                "requestConfig",
+                "identityAssurance"
+              ],
+              "properties": {
+                "provider": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "pattern": "^\\S+$"
+                },
+                "requestedModel": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "pattern": "^\\S+$"
+                },
+                "immutableSnapshot": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256,
+                      "pattern": "^\\S+$"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "unavailable"
+                      ],
+                      "properties": {
+                        "unavailable": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "endpoint": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "pattern": "^\\S+$"
+                },
+                "route": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "upstream": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256,
+                      "pattern": "^\\S+$"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "unavailable"
+                      ],
+                      "properties": {
+                        "unavailable": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "dialect": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "revision"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256,
+                      "pattern": "^\\S+$"
+                    },
+                    "revision": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256,
+                      "pattern": "^\\S+$"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "adapter": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "capabilityEvidence": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "effectiveDefaults": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "requestConfig": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "identityAssurance": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "immutable-snapshot"
+                    },
+                    {
+                      "type": "string",
+                      "const": "declared-route"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "capabilityBinding": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "compiledOverlay": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "componentClosure": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "rules": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "content"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "pattern": "^\\S+$"
+                  },
+                  "content": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "authority": {
+          "type": "object",
+          "required": [
+            "policyDigest",
+            "vocabulary"
+          ],
+          "properties": {
+            "policyDigest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "vocabulary": {
+              "type": "string",
+              "const": "heniochos/capability@2"
+            }
+          },
+          "additionalProperties": false
+        },
+        "sandbox": {
+          "type": "object",
+          "required": [
+            "backend",
+            "configDigest"
+          ],
+          "properties": {
+            "backend": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^\\S+$"
+            },
+            "configDigest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "workspaceManifest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "envelope": {
+          "type": "object",
+          "required": [
+            "profile",
+            "policyDigest"
+          ],
+          "properties": {
+            "profile": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^\\S+$"
+            },
+            "policyDigest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "effects": {
+          "type": "object",
+          "required": [
+            "policyDigest"
+          ],
+          "properties": {
+            "policyDigest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "secrets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{0,127}$"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "hosted": {
+      "type": "object",
+      "required": [
+        "adapter",
+        "participantVersion",
+        "capabilityRecordDigest",
+        "opaque"
+      ],
+      "properties": {
+        "adapter": {
+          "type": "object",
+          "required": [
+            "kind",
+            "version"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "pattern": "^(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*#[A-Za-z_$][A-Za-z0-9_$]*$"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+            },
+            "implDigest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "participantVersion": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^\\S+$"
+            },
+            {
+              "type": "string",
+              "const": "unknown"
+            }
+          ]
+        },
+        "capabilityRecordDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "opaque": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "identified": {
+      "type": "boolean"
+    },
+    "researchOnly": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}

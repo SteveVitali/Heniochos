@@ -2085,6 +2085,126 @@ export type ModelCapabilities = {
   };
 };
 
+/** Schema `heniochos/stop@1`. */
+export type StopReason = "compaction" | "content_filter" | "context_window_exceeded" | "end_turn" | "error" | "max_tokens" | "paused" | "refusal" | "stop_sequence" | "tool_use" | "unknown";
+
+/** Schema `heniochos/model-error@1`. */
+export type ModelErrorClass = "aborted" | "auth" | "content_policy" | "context_overflow" | "invalid_request" | "not_found" | "overloaded" | "permission" | "provider_error" | "quota_exhausted" | "rate_limited" | "timeout" | "transport" | "unknown";
+
+/** Schema `heniochos/model-error-record@1`. */
+export type ModelError = {
+  readonly status?: number;
+  readonly gateway?: {
+    readonly code?: string;
+    readonly upstream?: string;
+    readonly limitSource?: string;
+    readonly product: string;
+  };
+  readonly retryAfterMs?: number;
+  readonly providerType?: string;
+  readonly body?: ContentRef;
+  readonly retryable: boolean;
+  readonly class: "aborted" | "auth" | "content_policy" | "context_overflow" | "invalid_request" | "not_found" | "overloaded" | "permission" | "provider_error" | "quota_exhausted" | "rate_limited" | "timeout" | "transport" | "unknown";
+};
+
+/** Schema `heniochos/reasoning-block@1`. */
+export type ReasoningBlock = {
+  readonly continuation?: {
+    readonly ref: ContentRef;
+    readonly dialect: string;
+    readonly bytes: number;
+  };
+  readonly boundTo?: {
+    readonly model: string;
+  };
+  readonly text: string;
+  readonly visibility: "full" | "omitted" | "redacted" | "summary";
+};
+
+/** Schema `heniochos/cache-directive@1`. */
+export type CacheDirective = {
+  readonly key?: string;
+  readonly at: "system" | "tools" | {
+    readonly message: number;
+  };
+  readonly ttl: "1h" | "5m" | "provider";
+};
+
+/** Schema `heniochos/tool-declaration@1`. */
+export type ToolDeclaration = {
+  readonly defer?: boolean;
+  readonly providerOptions?: {
+    readonly [x: string]: {};
+  };
+  readonly description: string;
+  readonly input: {
+    readonly grammar?: string;
+    readonly form: "text";
+  } | {
+    readonly schema: {};
+    readonly form: "json";
+    readonly strict: boolean;
+  };
+  readonly surfaceName: string;
+};
+
+/** Schema `heniochos/model-request@1`. */
+export type ModelRequest = {
+  readonly reasoning?: {
+    readonly effort?: string;
+    readonly display?: "full" | "omitted" | "summary";
+    readonly budgetTokens?: number;
+    readonly mode: "budget" | "effort" | "off" | "provider-default";
+  };
+  readonly tools?: readonly ToolDeclaration[];
+  readonly cache?: readonly CacheDirective[];
+  readonly providerOptions?: {
+    readonly [x: string]: {};
+  };
+  readonly toolChoice?: "auto" | "none" | "required" | {
+    readonly tool: string;
+  };
+  readonly call: Ordinal;
+  readonly attempt: Ordinal;
+  readonly model: ModelRef;
+  readonly purpose: "compaction" | "judge" | "main" | "plan" | "retry" | "subcall" | "tool" | "validation";
+  readonly output: {
+    readonly stop?: readonly string[];
+    readonly format?: SchemaRef;
+    readonly maxTokens: number;
+  };
+  readonly system: readonly {
+    readonly type: "text";
+    readonly text: string;
+  }[];
+  readonly messages: readonly {
+    readonly role: "assistant" | "tool" | "user";
+    readonly content: readonly ({
+      readonly type: "reasoning";
+      readonly block: ReasoningBlock;
+    } | {
+      readonly type: "text";
+      readonly text: string;
+    } | {
+      readonly type: "tool_call";
+      readonly name: string;
+      readonly call: string;
+      readonly argumentsJson: string;
+    } | {
+      readonly type: "tool_result";
+      readonly call: string;
+      readonly content: readonly ({
+        readonly type: "content";
+        readonly ref: ContentRef;
+      } | {
+        readonly type: "text";
+        readonly text: string;
+      })[];
+      readonly isError: boolean;
+    })[];
+  }[];
+};
+
 /** Schema `heniochos/workspace-path@1`. */
 export type WorkspacePath = string;
 
@@ -2168,9 +2288,9 @@ export type ExecRequest = {
   readonly cwd?: string;
   readonly authorization?: Authorization;
   readonly fence: HolderGeneration;
+  readonly stop: "cooperative" | "hard";
   readonly environment: SpawnEnvironment;
   readonly timeoutMs: number;
-  readonly stop: "cooperative" | "hard";
   readonly writeSet: "diff" | "none" | "watch";
 };
 
@@ -5926,4 +6046,452 @@ export type SandboxProfile = {
     readonly identityKind: "placement";
   };
   readonly grantSet: `sha256:${string}`;
+};
+
+/** Schema `heniochos/slot-key@1`. */
+export type SlotKey = `${string}/${string}@${number}`;
+
+/** Schema `heniochos/slot-kind@1`. */
+export type SlotKind = "chain" | "decision" | "observer" | "provider" | "strategy";
+
+/** Schema `heniochos/slot-contract@1`. */
+export type SlotContract = {
+  readonly default?: "owner-default" | `${string}#${string}`;
+  readonly kind: "chain" | "decision" | "observer" | "provider" | "strategy";
+  readonly owner: string;
+  readonly key: `${string}/${string}@${number}`;
+  readonly cardinality: {
+    readonly min: 0 | 1;
+    readonly max: "many" | 1;
+  };
+  readonly removable: boolean;
+};
+
+/** Schema `heniochos/ordering@1`. */
+export type Ordering = {
+  readonly position?: "innermost" | "outermost";
+  readonly wraps?: readonly `${string}#${string}`[];
+  readonly wrappedBy?: readonly `${string}#${string}`[];
+  readonly requires?: readonly `${string}#${string}`[];
+};
+
+/** Schema `heniochos/knob-spec@1`. */
+export type KnobSpec = {
+  readonly precondition?: string;
+  readonly researchOnly?: true;
+  readonly name: string;
+  readonly schema: {};
+  readonly effect: readonly ({
+    readonly kind: string;
+    readonly observable: "event";
+    readonly fields: readonly string[];
+  } | {
+    readonly observable: "exec-arguments";
+  } | {
+    readonly observable: "model-request";
+  })[];
+  readonly default: {};
+  readonly effectTest: string;
+};
+
+/** Schema `heniochos/component-placement@1`. */
+export type ComponentPlacement = "component-host" | "hosted-participant" | "in-process" | "sandboxed-exec";
+
+/** Schema `heniochos/component-identity@1`. */
+export type ComponentIdentity = {
+  readonly implDigest?: `sha256:${string}`;
+  readonly kind: `${string}#${string}`;
+  readonly version: string;
+};
+
+/** Schema `heniochos/component-declaration@1`. */
+export type ComponentDeclaration = {
+  readonly ordering?: Ordering;
+  readonly silent?: {
+    readonly reason: string;
+  };
+  readonly kind: `${string}#${string}`;
+  readonly version: string;
+  readonly placement: "component-host" | "hosted-participant" | "in-process" | "sandboxed-exec";
+  readonly needs: readonly ("budget" | "decide" | "effects" | "exec" | "model" | "sink" | "spawn")[];
+  readonly fills: readonly `${string}/${string}@${number}`[];
+  readonly knobs: readonly KnobSpec[];
+  readonly emits: readonly string[];
+};
+
+/** Schema `heniochos/component-instance@1`. */
+export type ComponentInstance = {
+  readonly id: string & {
+    readonly identityKind: "component-instance";
+  };
+  readonly identity: ComponentIdentity;
+  readonly slot: `${string}/${string}@${number}`;
+  readonly placement: "component-host" | "hosted-participant" | "in-process" | "sandboxed-exec";
+  readonly ordinal: number;
+  readonly knobs: {
+    readonly [x: string]: {};
+  };
+  readonly configDigest: `sha256:${string}`;
+};
+
+/** Schema `heniochos/profile-binding@1`. */
+export type ProfileBinding = {
+  readonly version: string;
+  readonly id: string;
+  readonly domain: {
+    readonly provider: string;
+    readonly endpoint: string;
+    readonly route: `sha256:${string}`;
+    readonly upstream: string | {
+      readonly unavailable: true;
+    };
+    readonly dialect: {
+      readonly id: string;
+      readonly revision: string;
+    };
+    readonly requestedModel: string;
+    readonly immutableSnapshot: string | {
+      readonly unavailable: true;
+    };
+    readonly adapter: `sha256:${string}`;
+    readonly capabilityEvidence: `sha256:${string}`;
+    readonly effectiveDefaults: `sha256:${string}`;
+    readonly requestConfig: `sha256:${string}`;
+    readonly identityAssurance: "declared-route" | "immutable-snapshot";
+  };
+  readonly rules: readonly {
+    readonly id: string;
+    readonly content: `sha256:${string}`;
+  }[];
+  readonly behaviorDigest: `sha256:${string}`;
+  readonly capabilityBinding: `sha256:${string}`;
+  readonly compiledOverlay: `sha256:${string}`;
+  readonly componentClosure: `sha256:${string}`;
+};
+
+/** Schema `heniochos/plan@1`. */
+export type ResolvedPlan = {
+  readonly hosted?: {
+    readonly opaque: true;
+    readonly adapter: ComponentIdentity;
+    readonly participantVersion: string;
+    readonly capabilityRecordDigest: `sha256:${string}`;
+  };
+  readonly definition?: {
+    readonly digest: `sha256:${string}`;
+    readonly apiVersion: string;
+  };
+  readonly schema: "heniochos/plan@1";
+  readonly participantClass: "hosted" | "native";
+  readonly bindings: {
+    readonly profile?: ProfileBinding;
+    readonly authority: {
+      readonly policyDigest: `sha256:${string}`;
+      readonly vocabulary: "heniochos/capability@2";
+    };
+    readonly sandbox: {
+      readonly workspaceManifest?: `sha256:${string}`;
+      readonly backend: string;
+      readonly configDigest: `sha256:${string}`;
+    };
+    readonly model: {
+      readonly ref: ModelRef;
+      readonly adapter: ComponentIdentity;
+    };
+    readonly secrets: readonly string[];
+    readonly effects: {
+      readonly policyDigest: `sha256:${string}`;
+    };
+    readonly envelope: {
+      readonly profile: string;
+      readonly policyDigest: `sha256:${string}`;
+    };
+  };
+  readonly researchOnly: boolean;
+  readonly overlays: readonly `sha256:${string}`[];
+  readonly instances: readonly ComponentInstance[];
+  readonly identified: boolean;
+};
+
+/** Schema `heniochos/run-settings@1`. */
+export type RunSettings = {
+  readonly authority: {
+    readonly policy: string;
+  };
+  readonly sandbox: {
+    readonly workspace?: ContentRef;
+    readonly network?: string;
+    readonly backend: string;
+  };
+  readonly envelope: {
+    readonly profile: string;
+  };
+};
+
+/** Schema `heniochos/plan-binding@1`. */
+export type PlanBinding = {
+  readonly plan: ContentRef;
+  readonly bindings: {
+    readonly profile?: `sha256:${string}`;
+    readonly capabilities?: `sha256:${string}`;
+    readonly priceTable?: `sha256:${string}`;
+    readonly workspaceManifest?: `sha256:${string}`;
+    readonly authorityPolicy?: `sha256:${string}`;
+    readonly sandboxConfig?: `sha256:${string}`;
+  };
+  readonly identified: boolean;
+  readonly planDigest: `sha256:${string}`;
+  readonly definitionDigest: "sdk-built" | `sha256:${string}`;
+};
+
+/** Schema `heniochos/compose/plan-bound@1`. */
+export type PlanBound = {
+  readonly run: RunRef;
+  readonly binding: PlanBinding;
+};
+
+/** Schema `heniochos/principal-input@1`. */
+export type PrincipalInput = {
+  readonly parts: readonly ({
+    readonly kind: "content";
+    readonly ref: ContentRef;
+  } | {
+    readonly kind: "text";
+    readonly text: string;
+  })[];
+};
+
+/** Schema `heniochos/run-spec@1`. */
+export type RunSpec = {
+  readonly plan?: PlanBinding;
+  readonly task?: PrincipalInput;
+  readonly correlate?: {
+    readonly experiment?: string & {
+      readonly identityKind: "experiment";
+    };
+    readonly trial?: string & {
+      readonly identityKind: "trial";
+    };
+    readonly cell?: `sha256:${string}`;
+    readonly case?: string & {
+      readonly identityKind: "case";
+    };
+  };
+  readonly principal: "unknown" | (string & {
+    readonly identityKind: "principal";
+  });
+  readonly conversation: Conversation;
+};
+
+/** Schema `heniochos/context-item-ref@1`. */
+export type ContextItemRef = {
+  readonly event: EventRef;
+  readonly item: number;
+};
+
+/** Schema `heniochos/context-position@1`. */
+export type ContextPosition = {
+  readonly run: RunRef;
+  readonly epoch: number;
+  readonly head: Head;
+  readonly boundary: EventRef;
+};
+
+/** Schema `heniochos/context-edit@1`. */
+export type ContextEdit = {
+  readonly reason: "content_state" | "credential_pattern" | "redaction";
+  readonly item: ContextItemRef;
+  readonly op: "replace";
+  readonly replacement: ContentRef;
+} | {
+  readonly reason: "instruction_change" | "tool_set_change";
+  readonly binding: ImmutableRef;
+  readonly tiers: readonly ("context" | "stable")[];
+  readonly op: "refresh_prefix";
+};
+
+/** Schema `heniochos/context-edit-receipt@1`. */
+export type ContextEditReceipt = {
+  readonly unresolved: readonly EffectRef[];
+  readonly operation: OperationRef;
+  readonly op: "refresh_prefix" | "replace";
+  readonly before: ContextPosition;
+  readonly after: ContextPosition;
+  readonly recorded: EventRef;
+  readonly stateManifest: ImmutableRef;
+};
+
+/** Schema `heniochos/instruction-item@1`. */
+export type InstructionItem = {
+  readonly path: ContentRef;
+  readonly required: boolean;
+  readonly version: ImmutableRef;
+  readonly id: string & {
+    readonly identityKind: "instruction-source";
+  };
+  readonly scope: {
+    readonly targets: ContentRef;
+    readonly actions: readonly ("delete" | "execute" | "read" | "rename" | "write")[];
+    readonly base: ContentRef;
+  };
+  readonly root: string & {
+    readonly identityKind: "workspace-root";
+  };
+  readonly profile: ImmutableRef;
+  readonly content: ContentRef;
+  readonly bytes: number;
+  readonly precedence: {
+    readonly depth: number;
+    readonly ordinal: number;
+    readonly sourceRank: number;
+  };
+  readonly truncation: {
+    readonly reason: Reason;
+    readonly state: "excluded";
+    readonly originalBytes: number;
+  } | {
+    readonly state: "none";
+    readonly originalBytes: number;
+  };
+};
+
+/** Schema `heniochos/skill-index-item@1`. */
+export type SkillIndexItem = {
+  readonly name: string;
+  readonly id: {
+    readonly name: string;
+    readonly namespace: string & {
+      readonly identityKind: "skill-source";
+    };
+  };
+  readonly description: string;
+  readonly scope: ImmutableRef;
+  readonly origin: ImmutableRef;
+  readonly format: "agentskills-69ef37e9424c";
+  readonly tree: ImmutableRef;
+  readonly validationProfile: ImmutableRef;
+  readonly files: ImmutableRef;
+  readonly metadata: {
+    readonly [x: string]: string;
+  };
+  readonly requestedTools: readonly string[];
+  readonly executableSummary: ContentRef;
+  readonly validity: "invalid" | "valid";
+};
+
+/** Schema `heniochos/verification/task-contract@1`. */
+export type TaskContract = {
+  readonly previous?: ImmutableRef;
+  readonly id: string & {
+    readonly identityKind: "task";
+  };
+  readonly scope: {
+    readonly workspace: ImmutableRef;
+    readonly exclusions: readonly ContentRef[];
+  };
+  readonly binding: {
+    readonly stopOn: readonly (string & {
+      readonly identityKind: "component-instance";
+    })[];
+    readonly aggregation: ImmutableRef;
+  };
+  readonly revision: number;
+  readonly requirements: readonly {
+    readonly id: string;
+    readonly evidence: readonly ImmutableRef[];
+    readonly coverage: {
+      readonly domain: ContentRef;
+      readonly exclusions: readonly ContentRef[];
+      readonly adequacy: "bounded-fixture" | "formal" | "reviewed-invariant" | "unassessed";
+      readonly acceptedLimitations: readonly ContentRef[];
+    };
+    readonly statement: ContentRef;
+    readonly predicate: {
+      readonly kind: "assertion-group" | "conjunction" | "exact-equality" | "schema";
+      readonly definition: ImmutableRef;
+    };
+    readonly oracle: {
+      readonly component: ComponentIdentity;
+      readonly configDigest: `sha256:${string}`;
+      readonly instance: string & {
+        readonly identityKind: "component-instance";
+      };
+    };
+    readonly trigger: "both" | "post-effect" | "pre-finish";
+    readonly freshness: {
+      readonly workspace: "exact-generation";
+    };
+    readonly onFail: "block" | "escalate" | "retry";
+    readonly onNotScorable: "block" | "escalate" | "retry";
+  }[];
+  readonly instruction: ContentRef;
+  readonly authoredBy: {
+    readonly kind: "principal";
+    readonly principal: string & {
+      readonly identityKind: "principal";
+    };
+  } | {
+    readonly kind: "run";
+    readonly run: RunRef;
+  } | {
+    readonly kind: "template";
+    readonly template: ImmutableRef;
+  };
+  readonly acceptance: {
+    readonly required: readonly string[];
+    readonly class: "unverified" | "verified";
+    readonly mode: "all";
+  };
+  readonly maxRounds: number;
+};
+
+/** Schema `heniochos/spawn-request@1`. */
+export type SpawnRequest = {
+  readonly capabilities: readonly CapabilityRequirement[];
+  readonly budget: {
+    readonly [x: string]: string;
+  };
+  readonly child: RunSpec;
+};
+
+/** Schema `heniochos/coordination/delegation-task-contract@1`. */
+export type DelegationTaskContract = {
+  readonly domain: ImmutableRef;
+  readonly parent: RunRef;
+  readonly placement: ImmutableRef;
+  readonly task: string & {
+    readonly identityKind: "task";
+  };
+  readonly owner: string & {
+    readonly identityKind: "principal";
+  };
+  readonly definition: `sha256:${string}`;
+  readonly operation: OperationRef;
+  readonly limits: {
+    readonly expiry: string;
+    readonly attended: boolean;
+    readonly depthLeft: number;
+    readonly spawnsLeft: number;
+    readonly concurrencyPermit: string & {
+      readonly identityKind: "permit";
+    };
+  };
+  readonly input: ContentRef;
+  readonly base: number;
+  readonly parentSpawnEffect: EffectRef;
+  readonly inputDigest: `hmac-sha256:${string}`;
+  readonly resultSchema: `sha256:${string}`;
+  readonly authorityCeiling: `sha256:${string}`;
+  readonly derivation: EventRef;
+  readonly funding: string & {
+    readonly identityKind: "reservation";
+  };
+};
+
+/** Schema `heniochos/scoring-subject@1`. */
+export type ScoringSubject = {
+  readonly subject: TerminalSubject;
+  readonly trial: Trial;
+  readonly evidence: readonly RecordRef[];
+  readonly case: ImmutableRef;
 };

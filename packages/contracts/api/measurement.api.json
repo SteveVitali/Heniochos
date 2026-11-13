@@ -1,0 +1,191 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/contracts",
+  "entry": "./measurement",
+  "exports": {
+    "Scorer": {
+      "kind": "interface",
+      "signature": [
+        "interface Scorer {",
+        "    readonly identity: ComponentIdentity;",
+        "    score(subject: ScoringSubject, options?: CommonCallOptions): Promise<OutcomeRecord>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ScoringSubject": {
+      "kind": "type",
+      "signature": [
+        "type ScoringSubject = {",
+        "    readonly subject: TerminalSubject;",
+        "    readonly trial: Trial;",
+        "    readonly evidence: readonly RecordRef[];",
+        "    readonly case: ImmutableRef;",
+        "};"
+      ],
+      "doc": "0a34322bf3380742"
+    }
+  },
+  "internal": {
+    "CallOptions": [
+      "interface CallOptions {",
+      "    readonly signal?: AbortSignal;",
+      "    readonly timeoutMs?: number;",
+      "}"
+    ],
+    "CommonCallOptions": [
+      "type CommonCallOptions = CallOptions;"
+    ],
+    "ComponentIdentity": [
+      "type ComponentIdentity = {",
+      "    readonly implDigest?: `sha256:${string}`;",
+      "    readonly kind: `${string}#${string}`;",
+      "    readonly version: string;",
+      "};"
+    ],
+    "ContentRef": [
+      "type ContentRef = {",
+      "    readonly digest: `hmac-sha256:${string}`;",
+      "    readonly origin: StoreScope;",
+      "    readonly erasureScope: string & {",
+      "        readonly identityKind: \"erasure-scope\";",
+      "    };",
+      "    readonly epoch: number;",
+      "    readonly digestDomain: \"keyed-content@1\";",
+      "    readonly byteLength: number;",
+      "};"
+    ],
+    "ControlRef": [
+      "type ControlRef = {",
+      "    readonly scope: StoreScope;",
+      "    readonly partition: string & {",
+      "        readonly identityKind: \"principal\";",
+      "    };",
+      "    readonly domain: \"accounting\" | \"authority\" | \"coordination\" | \"custody\" | \"distribution\" | \"fleet\" | \"identity\" | \"operations\" | \"scheduler\" | \"trace\";",
+      "    readonly stream: string & {",
+      "        readonly identityKind: \"control\";",
+      "    };",
+      "};"
+    ],
+    "EventRef": [
+      "type EventRef = {",
+      "    readonly run: RunRef;",
+      "    readonly seq: EventSeq;",
+      "    readonly hash: `sha256:${string}`;",
+      "};"
+    ],
+    "EventSeq": [
+      "type EventSeq = number & {",
+      "    readonly positiveEventSeq: true;",
+      "};"
+    ],
+    "ImmutableRef": [
+      "type ImmutableRef = {",
+      "    readonly digest: `sha256:${string}`;",
+      "    readonly schema: SchemaRef;",
+      "};"
+    ],
+    "OutcomeRecord": [
+      "type OutcomeRecord = {",
+      "    readonly kind: \"errored\";",
+      "    readonly reason: Reason;",
+      "    readonly cause: \"infrastructure\" | \"instrument\" | \"unknown\";",
+      "    readonly target: ImmutableRef;",
+      "} | {",
+      "    readonly kind: \"not-scorable\";",
+      "    readonly reason: Reason;",
+      "    readonly cause: \"infrastructure\" | \"instrument\" | \"policy\" | \"task\" | \"unknown\";",
+      "    readonly target: ImmutableRef;",
+      "} | {",
+      "    readonly kind: \"scored\";",
+      "    readonly evidence: readonly RecordRef[];",
+      "    readonly scale: ImmutableRef;",
+      "    readonly target: ImmutableRef;",
+      "    readonly raw: {};",
+      "};"
+    ],
+    "Reason": [
+      "type Reason = {",
+      "    readonly detailsRef?: ContentRef;",
+      "    readonly code: string;",
+      "    readonly schema: SchemaRef;",
+      "};"
+    ],
+    "RecordRef": [
+      "type RecordRef = {",
+      "    readonly stream: StreamRef;",
+      "    readonly seq: EventSeq;",
+      "    readonly hash: `sha256:${string}`;",
+      "};"
+    ],
+    "RecoveryRef": [
+      "type RecoveryRef = {",
+      "    readonly scope: StoreScope;",
+      "    readonly stream: string & {",
+      "        readonly identityKind: \"recovery\";",
+      "    };",
+      "    readonly subject: RunRef;",
+      "    readonly terminal: EventRef;",
+      "};"
+    ],
+    "RunRef": [
+      "type RunRef = {",
+      "    readonly scope: StoreScope;",
+      "    readonly run: string & {",
+      "        readonly identityKind: \"run\";",
+      "    };",
+      "};"
+    ],
+    "SchemaRef": [
+      "type SchemaRef = {",
+      "    readonly id: string;",
+      "    readonly digest: `sha256:${string}`;",
+      "};"
+    ],
+    "StoreScope": [
+      "type StoreScope = {",
+      "    readonly deployment: string & {",
+      "        readonly identityKind: \"deployment\";",
+      "    };",
+      "    readonly tenant: string & {",
+      "        readonly identityKind: \"tenant\";",
+      "    };",
+      "    readonly store: string & {",
+      "        readonly identityKind: \"store\";",
+      "    };",
+      "    readonly storeEpoch: number;",
+      "};"
+    ],
+    "StreamRef": [
+      "type StreamRef = {",
+      "    readonly kind: \"control\";",
+      "    readonly ref: ControlRef;",
+      "} | {",
+      "    readonly kind: \"recovery\";",
+      "    readonly ref: RecoveryRef;",
+      "} | {",
+      "    readonly kind: \"run\";",
+      "    readonly ref: RunRef;",
+      "};"
+    ],
+    "TerminalSubject": [
+      "type TerminalSubject = {",
+      "    readonly run: RunRef;",
+      "    readonly terminal: EventRef;",
+      "};"
+    ],
+    "Trial": [
+      "type Trial = {",
+      "    readonly scope: StoreScope;",
+      "    readonly subject: RunRef;",
+      "    readonly scoring: readonly {",
+      "        readonly run: RunRef;",
+      "        readonly causedBy: EventRef;",
+      "    }[];",
+      "    readonly trial: string & {",
+      "        readonly identityKind: \"trial\";",
+      "    };",
+      "};"
+    ]
+  }
+}

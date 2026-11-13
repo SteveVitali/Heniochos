@@ -1,7 +1,28 @@
 /**
- * `@heniochos/contracts/model`, C0 slice so far: the model-plane accounting and pricing records
- * (SD-033; ADR-053; U1 §3.5; K4 §3.5–§3.7, X1 §6). The one `UsageRecord` serves model calls and
- * hosted participants alike. `model` produces them, `budget` and `trace` read them; the
- * `ModelClient` seam joins this subpath with T12.
+ * `@heniochos/contracts/model`, C0 slice: the model seam and the model-plane records (SD-033,
+ * SD-039; ADR-053, ADR-063; spec §4.1, §6.1; U1 §3.5; K4 §3.3–§3.7, X1 §6 and §8). `ModelClient`
+ * with its request, its per-call options (separate from the common ones) and its normalized events;
+ * `heniochos/stop@1`, the closed `heniochos/model-error@1` and the classified `ModelError`; the one
+ * `UsageRecord` that serves model calls and hosted participants alike, `CostRecord`, pricing,
+ * `CallEstimate` and the explicit per-model facts of `ModelCapabilities`. `model` implements and
+ * produces them; `budget`, `trace` and the loop read them.
  */
-export type { CallEstimate, CostRecord, ModelCapabilities, ModelRef, PriceRecord, PriceTable, UsagePurpose, UsageRecord } from "../generated/types.js";
+export type { ModelCallOptions, ModelClient, ModelEvent } from "./seams.js";
+export { DEFAULT_RETRYABLE_CLASSES, MODEL_ERROR_CLASSES, STOP_REASONS } from "./vocabulary.js";
+export type {
+  CacheDirective,
+  CallEstimate,
+  CostRecord,
+  ModelCapabilities,
+  ModelError,
+  ModelErrorClass,
+  ModelRef,
+  ModelRequest,
+  PriceRecord,
+  PriceTable,
+  ReasoningBlock,
+  StopReason,
+  ToolDeclaration,
+  UsagePurpose,
+  UsageRecord,
+} from "../generated/types.js";

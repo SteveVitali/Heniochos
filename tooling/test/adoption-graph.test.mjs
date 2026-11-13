@@ -45,9 +45,30 @@ describe("the graph file (R0–R8 over package-graph.csv)", () => {
     ["R7 a part not on contracts", (r) => (r.package === "verify" ? { ...r, deps: "" } : r), ["r7.contracts-not-direct verify"]],
     ["a satellite with no third-party, native or vendor reason", (r) => (r.package === "model-aisdk" ? { ...r, third_party_runtime: "" } : r), ["satellite-without-reason model-aisdk"]],
     ["a core part importing a satellite", (r) => (r.package === "instructions" ? { ...r, deps: "contracts;documents-yaml" } : r), ["satellite-imported-by-core instructions"]],
+    ["REQ-KRN-204 a component-only part on compose (T12 AC4)", (r) => (r.package === "verify" ? { ...r, deps: "contracts;compose" } : r), ["component-part-depends-on-compose verify"]],
     ["a package other than contracts shared by every part", (r) => (r.adoption_class !== "composition" && !["contracts", "ledger", "ledger-postgres"].includes(r.package) ? { ...r, deps: `${r.deps};ledger` } : r), ["shared-package-not-contracts ledger"]],
   ])("fails on %s, at the row", (_, edit, expected) => {
     expect(fileCodes(mutated(edit))).toEqual(expected.map((e) => { const [code, pkg] = e.split(" "); return `${code} ${g(pkg)}`; }));
+  });
+
+  // T12 AC9 (REQ-ARCH-100, REQ-ARCH-118): read over the frozen spec, graph and A3 note, so the counts are fixed.
+  it("every part sits in exactly one of the seven planes or the two layers, as §2.2 places it, and every landscape pillar maps to a part", () => {
+    const PLANES = ["Model", "Harness", "Run", "Compute", "Authority", "Coordination", "Measurement", "Foundation", "Surfaces"];
+    const byPart = Map.groupBy(loadGraph(REPO_ROOT).rows, (r) => r.part);
+    const spec = readFileSync(join(REPO_ROOT, SPEC_FILE), "utf8").split("\n");
+    for (const { part, line } of PARTS) {
+      const plane = spec[line - 1].split("|")[1].trim();
+      expect([part, PLANES.includes(plane)]).toEqual([part, true]);
+      expect([part, [...new Set(byPart.get(part).map((r) => r.layer))]]).toEqual([part, [plane]]);
+    }
+    const a3 = readFileSync(join(REPO_ROOT, "docs/design/A3_ontology_seed.md"), "utf8");
+    const rows = a3.slice(a3.indexOf("| Pillar (landscape notation)")).split("\n\n")[0].split("\n").filter((l) => l.startsWith("| **"));
+    expect(rows).toHaveLength(7);
+    for (const r of rows) {
+      const primary = [...r.split("|")[3].matchAll(/`([a-z-]+)`/g)].map((m) => m[1]);
+      expect(primary.length, r).toBeGreaterThan(0);
+      for (const p of primary) expect(byPart.has(p), p).toBe(true);
+    }
   });
 
   it("R8: one core package per part, named after it (deployment excepted), and every §2.2 part covered", () => {
@@ -137,6 +158,17 @@ describe("the AdoptionGraph gate over the workspace", () => {
     it.each(["kernel", "reference-agent", "server", "web", "expose", "sdk"])("fails a part depending on the composition %s", (composition) => {
       const root = base({ ledger: { manifest: manifest("ledger", { dependencies: dep(composition) }) } });
       expect(codes(root)).toContain(`r3.part-depends-on-composition ${at(root, "ledger", "dependencies", S(composition))}`);
+    });
+
+    // T12 AC4 (REQ-KRN-204): the C0 component-only parts take the component model from contracts/compose.
+    it.each(["context", "tools", "instructions", "verify"])("fails the component-only part %s declaring a dependency on compose", (part) => {
+      const root = base({ [part]: { manifest: manifest(part, { dependencies: dep("compose") }) } });
+      expect(codes(root)).toContain(`component-part-depends-on-compose ${at(root, part, "dependencies", S("compose"))}`);
+    });
+
+    it("fails contracts declaring a dependency on compose (T12 AC4)", () => {
+      const root = base({ contracts: { manifest: manifest("contracts", { dependencies: { typebox: "1.4.4", ...dep("compose") } }) } });
+      expect(codes(root)).toContain(`r2.contracts-depends-on-heniochos ${at(root, "contracts", "dependencies", S("compose"))}`);
     });
 
     it("fails sdk exporting a symbol that is not a re-export, and passes its re-exports and default compositions", () => {

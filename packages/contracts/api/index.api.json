@@ -83,7 +83,7 @@
     "CONTRACTS_MAJOR": {
       "kind": "const",
       "signature": [
-        "const CONTRACTS_MAJOR = \"0.3\";"
+        "const CONTRACTS_MAJOR = \"0.4\";"
       ],
       "doc": "4abfe3d54a7a4e3d"
     },
@@ -157,6 +157,13 @@
         "};"
       ],
       "doc": "6698495729ed658d"
+    },
+    "CommonCallOptions": {
+      "kind": "type",
+      "signature": [
+        "type CommonCallOptions = CallOptions;"
+      ],
+      "doc": "d5e07d6665db835d"
     },
     "Connection": {
       "kind": "type",
@@ -1645,7 +1652,7 @@
       "signature": [
         "function requireContractsMajor(part: PartId, builtAgainst: string): void;"
       ],
-      "doc": "0b56f6105634c42e"
+      "doc": "81ad1056b120892b"
     },
     "requireSeams": {
       "kind": "function",

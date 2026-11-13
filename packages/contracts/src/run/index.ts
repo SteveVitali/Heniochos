@@ -1,7 +1,8 @@
 /**
  * `@heniochos/contracts/run`: the Run-plane seams and the effect lifecycle (SD-031, SD-032; spec
  * §4.1; ADR-050, ADR-051), and the `BudgetMeter` seam with the funding, transfer and cursor records
- * and `Mediation` (SD-033; ADR-053), C0 slice. Types, schemas and pure contract functions only; the
+ * and `Mediation` (SD-033; ADR-053), and R2's `PlanBinding` on the run header (SD-192; ADR-069),
+ * C0 slice. Types, schemas and pure contract functions only; the
  * `ledger`, `effects`, `budget` and kernel parts implement and call them.
  */
 export type { EventSink, LedgerReader, RunLease, RunWriter, StoreProfile } from "./seams.js";
@@ -38,6 +39,7 @@ export type {
   OperationLookup,
   OperationReceipt,
   OperationRef,
+  PlanBinding,
   RequestBinding,
   ReservationRequest,
   ReservationSettlement,

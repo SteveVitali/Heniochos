@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/ordering@1",
+  "type": "object",
+  "properties": {
+    "position": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "outermost"
+        },
+        {
+          "type": "string",
+          "const": "innermost"
+        }
+      ]
+    },
+    "wraps": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*#[A-Za-z_$][A-Za-z0-9_$]*$"
+      }
+    },
+    "wrappedBy": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*#[A-Za-z_$][A-Za-z0-9_$]*$"
+      }
+    },
+    "requires": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*#[A-Za-z_$][A-Za-z0-9_$]*$"
+      }
+    }
+  },
+  "additionalProperties": false
+}

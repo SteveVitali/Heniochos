@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/tool-declaration@1",
+  "type": "object",
+  "required": [
+    "surfaceName",
+    "description",
+    "input"
+  ],
+  "properties": {
+    "surfaceName": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "description": {
+      "type": "string"
+    },
+    "input": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "form",
+            "schema",
+            "strict"
+          ],
+          "properties": {
+            "form": {
+              "type": "string",
+              "const": "json"
+            },
+            "schema": {},
+            "strict": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "form"
+          ],
+          "properties": {
+            "form": {
+              "type": "string",
+              "const": "text"
+            },
+            "grammar": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "defer": {
+      "type": "boolean"
+    },
+    "providerOptions": {
+      "type": "object",
+      "patternProperties": {
+        "^\\S+$": {}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

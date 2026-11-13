@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/cache-directive@1",
+  "type": "object",
+  "required": [
+    "at",
+    "ttl"
+  ],
+  "properties": {
+    "at": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "tools"
+            },
+            {
+              "type": "string",
+              "const": "system"
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "message"
+          ],
+          "properties": {
+            "message": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ttl": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "5m"
+        },
+        {
+          "type": "string",
+          "const": "1h"
+        },
+        {
+          "type": "string",
+          "const": "provider"
+        }
+      ]
+    },
+    "key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^\\S+$"
+    }
+  },
+  "additionalProperties": false
+}

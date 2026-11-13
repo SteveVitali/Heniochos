@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/component-placement@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "in-process"
+    },
+    {
+      "type": "string",
+      "const": "component-host"
+    },
+    {
+      "type": "string",
+      "const": "sandboxed-exec"
+    },
+    {
+      "type": "string",
+      "const": "hosted-participant"
+    }
+  ]
+}

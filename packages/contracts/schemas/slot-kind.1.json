@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/slot-kind@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "strategy"
+    },
+    {
+      "type": "string",
+      "const": "chain"
+    },
+    {
+      "type": "string",
+      "const": "provider"
+    },
+    {
+      "type": "string",
+      "const": "decision"
+    },
+    {
+      "type": "string",
+      "const": "observer"
+    }
+  ]
+}

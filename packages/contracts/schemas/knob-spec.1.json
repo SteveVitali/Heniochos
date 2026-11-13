@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/knob-spec@1",
+  "type": "object",
+  "required": [
+    "name",
+    "schema",
+    "default",
+    "effect",
+    "effectTest"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^_?[a-z][a-zA-Z0-9]*$"
+    },
+    "schema": {},
+    "default": {},
+    "effect": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "observable",
+              "kind",
+              "fields"
+            ],
+            "properties": {
+              "observable": {
+                "type": "string",
+                "const": "event"
+              },
+              "kind": {
+                "type": "string",
+                "pattern": "^_?[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:_[a-z0-9]+)*)+$"
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "observable"
+            ],
+            "properties": {
+              "observable": {
+                "type": "string",
+                "const": "model-request"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "observable"
+            ],
+            "properties": {
+              "observable": {
+                "type": "string",
+                "const": "exec-arguments"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "minItems": 1
+    },
+    "effectTest": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^\\S+$"
+    },
+    "precondition": {
+      "type": "string",
+      "minLength": 1
+    },
+    "researchOnly": {
+      "type": "boolean",
+      "const": true
+    }
+  },
+  "additionalProperties": false
+}
