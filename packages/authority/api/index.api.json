@@ -439,6 +439,20 @@
       ],
       "doc": "c0e552f49bee89f3"
     },
+    "IDENTITY_REFUSALS": {
+      "kind": "const",
+      "signature": [
+        "const IDENTITY_REFUSALS: readonly [",
+        "    \"not_authenticated\",",
+        "    \"forbidden\",",
+        "    \"method_not_found\",",
+        "    \"not_found\",",
+        "    \"invalid_params\",",
+        "    \"feature_unavailable\"",
+        "];"
+      ],
+      "doc": "737581008ea1c1a9"
+    },
     "InputLayer": {
       "kind": "type",
       "signature": [
@@ -456,6 +470,37 @@
         "}>;"
       ],
       "doc": "4b3cb623e6f5dfd9"
+    },
+    "LocalIdentity": {
+      "kind": "interface",
+      "signature": [
+        "interface LocalIdentity {",
+        "    readonly tenant: TenantRef;",
+        "    readonly owner: PrincipalRef;",
+        "    readonly operator: OperatorScopeHolder;",
+        "    readonly stores: readonly StoreScope[];",
+        "    records(): readonly IdentityRecord[];",
+        "    openAuthSession(ceiling?: readonly string[]): Result<PrincipalAuthSession, Refusal>;",
+        "    scope(credential: unknown, store: unknown): Result<ScopedPrincipalPort, Refusal>;",
+        "    authorize(credential: unknown, call: PrincipalCall): Result<PrincipalSubject, Refusal>;",
+        "    pair(request: unknown): Result<never, Refusal>;",
+        "    bindOperatorLayer(floor: BoundFloor, settings?: OperatorSettings): Result<OperatorLayer, Refusal>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LocalIdentityOptions": {
+      "kind": "interface",
+      "signature": [
+        "interface LocalIdentityOptions {",
+        "    readonly stores: readonly {",
+        "        readonly store: string;",
+        "        readonly storeEpoch: number;",
+        "    }[];",
+        "    readonly reader: (store: StoreScope) => ResourceReader;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "MONITOR_VERSION_PARTS": {
       "kind": "const",
@@ -494,6 +539,42 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "OperatorLayer": {
+      "kind": "interface",
+      "signature": [
+        "interface OperatorLayer {",
+        "    readonly holder: OperatorScopeHolder;",
+        "    readonly floor: {",
+        "        readonly digest: Digest;",
+        "        readonly lifted: BoundFloor[\"lifted\"];",
+        "    };",
+        "    readonly workspaceInclude: readonly string[];",
+        "    readonly direct: readonly string[];",
+        "    readonly digest: Digest;",
+        "}"
+      ],
+      "doc": "8d1da297095d8798"
+    },
+    "OperatorScopeHolder": {
+      "kind": "interface",
+      "signature": [
+        "interface OperatorScopeHolder {",
+        "    readonly kind: \"machine-operator\";",
+        "    readonly id: string;",
+        "}"
+      ],
+      "doc": "a10efcbd1264821e"
+    },
+    "OperatorSettings": {
+      "kind": "interface",
+      "signature": [
+        "interface OperatorSettings {",
+        "    readonly workspaceInclude?: readonly string[];",
+        "    readonly direct?: readonly string[];",
+        "}"
+      ],
+      "doc": "aabf968449762094"
+    },
     "POLICY_LAYERS": {
       "kind": "const",
       "signature": [
@@ -525,6 +606,20 @@
         "const POLICY_SCHEMA: \"heniochos/policy@1\";"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "PRESENCE_NEGATIVES": {
+      "kind": "const",
+      "signature": [
+        "const PRESENCE_NEGATIVES: readonly [",
+        "    \"tty\",",
+        "    \"keystroke\",",
+        "    \"accessibility-automation\",",
+        "    \"active-socket\",",
+        "    \"peer-flag\",",
+        "    \"cookie\"",
+        "];"
+      ],
+      "doc": "34298958a30c0976"
     },
     "PROTECTED_PATHS": {
       "kind": "const",
@@ -562,6 +657,16 @@
         "}>;"
       ],
       "doc": "3fcf1dc27d61e3d0"
+    },
+    "PROVENANCE_EXCEPTIONS": {
+      "kind": "const",
+      "signature": [
+        "const PROVENANCE_EXCEPTIONS: readonly [",
+        "    \"downgrade\",",
+        "    \"absence\"",
+        "];"
+      ],
+      "doc": "3690174b4e199fef"
     },
     "PolicyApprovals": {
       "kind": "interface",
@@ -673,6 +778,47 @@
       ],
       "doc": "85b93c219a6655c9"
     },
+    "PresenceResolution": {
+      "kind": "interface",
+      "signature": [
+        "interface PresenceResolution {",
+        "    readonly approvalClass: ApprovalClass;",
+        "    readonly eligibility: ImmutableRef;",
+        "    readonly evidence?: unknown;",
+        "}"
+      ],
+      "doc": "082397898ff13077"
+    },
+    "PrincipalAction": {
+      "kind": "type",
+      "signature": [
+        "type PrincipalAction = (typeof PRINCIPAL_ACTIONS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "PrincipalCall": {
+      "kind": "interface",
+      "signature": [
+        "interface PrincipalCall {",
+        "    readonly method: string;",
+        "    readonly action: string;",
+        "}"
+      ],
+      "doc": "b546c26b18559a1e"
+    },
+    "PrincipalSubject": {
+      "kind": "interface",
+      "signature": [
+        "interface PrincipalSubject {",
+        "    readonly subject: PrincipalRef;",
+        "    readonly session: Id<\"auth-session\">;",
+        "    readonly generation: number;",
+        "    readonly method: string;",
+        "    readonly action: PrincipalAction;",
+        "}"
+      ],
+      "doc": "de8848506919600f"
+    },
     "RequestOutcome": {
       "kind": "type",
       "signature": [
@@ -708,6 +854,26 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "ResourceReader": {
+      "kind": "interface",
+      "signature": [
+        "interface ResourceReader {",
+        "    run(ref: RunRef, options?: CallOptions): Promise<unknown>;",
+        "    receipt(operation: OperationRef, options?: CallOptions): Promise<unknown>;",
+        "}"
+      ],
+      "doc": "0bc7070af1c82359"
+    },
+    "RunCredential": {
+      "kind": "interface",
+      "signature": [
+        "interface RunCredential {",
+        "    readonly kind: \"run\";",
+        "    readonly run: RunRef;",
+        "}"
+      ],
+      "doc": "76223a109c1d6945"
+    },
     "SCOPE_REFUSALS": {
       "kind": "const",
       "signature": [
@@ -719,6 +885,76 @@
         "    \"scope_invalid\",",
         "    \"attenuation_widens\"",
         "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "TrustedLocalHost": {
+      "kind": "interface",
+      "signature": [
+        "interface TrustedLocalHost {",
+        "    readonly channel: \"in-process\" | \"trusted-stdio\";",
+        "    readonly installation: Digest;",
+        "    readonly operator: string;",
+        "    readonly ids: () => string;",
+        "}"
+      ],
+      "doc": "4fe70a671b0789d9"
+    },
+    "WeakeningOutcome": {
+      "kind": "interface",
+      "signature": [
+        "interface WeakeningOutcome {",
+        "    readonly refusal: Refusal;",
+        "    readonly record: RecordRef | null;",
+        "}"
+      ],
+      "doc": "d1afefd9940d26ab"
+    },
+    "WeakeningRecorder": {
+      "kind": "type",
+      "signature": [
+        "type WeakeningRecorder = (fact: WeakeningRefused) => Promise<RecordRef>;"
+      ],
+      "doc": "4bef7b016938de05",
+      "async": true
+    },
+    "WeakeningRefused": {
+      "kind": "interface",
+      "signature": [
+        "interface WeakeningRefused {",
+        "    readonly request: WeakeningRequest[\"kind\"] | \"invalid\";",
+        "    readonly mode?: WeakerMode;",
+        "    readonly exception?: (typeof PROVENANCE_EXCEPTIONS)[number];",
+        "    readonly acknowledged?: boolean;",
+        "    readonly refusal: Refusal;",
+        "}"
+      ],
+      "doc": "33d7b68b76835761"
+    },
+    "WeakeningRequest": {
+      "kind": "type",
+      "signature": [
+        "type WeakeningRequest = {",
+        "    readonly kind: \"weaker-mode\";",
+        "    readonly requirement: CapabilityRequirement;",
+        "} | {",
+        "    readonly kind: \"unsandboxed-command\";",
+        "    readonly execution: UnsandboxedExecution;",
+        "} | {",
+        "    readonly kind: \"provenance-exception\";",
+        "    readonly exception: (typeof PROVENANCE_EXCEPTIONS)[number];",
+        "} | {",
+        "    readonly kind: \"approval-disable\";",
+        "    readonly backend: string;",
+        "    readonly acknowledgement?: \"unsafe\";",
+        "};"
+      ],
+      "doc": "a40554e4fa926b8d"
+    },
+    "WeakerMode": {
+      "kind": "type",
+      "signature": [
+        "type WeakerMode = (typeof WEAKER_MODES)[number];"
       ],
       "doc": "8e2d0c61b0acc423"
     },
@@ -750,12 +986,40 @@
       ],
       "doc": "566c49fb5d801a56"
     },
+    "bootstrapLocalIdentity": {
+      "kind": "function",
+      "signature": [
+        "function bootstrapLocalIdentity(host: TrustedLocalHost, options: LocalIdentityOptions): Result<LocalIdentity, Refusal>;"
+      ],
+      "doc": "a4b129b369de30dc"
+    },
+    "changeOperatorLayer": {
+      "kind": "function",
+      "signature": [
+        "function changeOperatorLayer(_layer: OperatorLayer, change: unknown): Result<never, Refusal>;"
+      ],
+      "doc": "e7fbee1bf75a1091"
+    },
+    "checkApprovalClass": {
+      "kind": "function",
+      "signature": [
+        "function checkApprovalClass(approvalClass: unknown): Result<ApprovalClass, Refusal>;"
+      ],
+      "doc": "3344c4a92ed97b85"
+    },
     "checkAuthorityBody": {
       "kind": "function",
       "signature": [
         "function checkAuthorityBody(kind: string, body: unknown): readonly Refusal[];"
       ],
       "doc": "d491ad6cd7591c2a"
+    },
+    "checkPresenceEvidence": {
+      "kind": "function",
+      "signature": [
+        "function checkPresenceEvidence(evidence: unknown): Result<never, Refusal>;"
+      ],
+      "doc": "c7c2f244c8b084d4"
     },
     "commandsWithin": {
       "kind": "const",
@@ -897,12 +1161,27 @@
       ],
       "doc": "0a936966d17a7849"
     },
+    "refuseWeakening": {
+      "kind": "function",
+      "signature": [
+        "function refuseWeakening(request: unknown, record: WeakeningRecorder): Promise<WeakeningOutcome>;"
+      ],
+      "doc": "4506ed901198cdff",
+      "async": true
+    },
     "resolvePolicy": {
       "kind": "function",
       "signature": [
         "function resolvePolicy(layers: readonly PolicyLayerInput[], facts: AdmissionFacts): Result<PolicyResolution, Refusal>;"
       ],
-      "doc": "046b75f7b56eebde"
+      "doc": "b101c67cb9b0cfa0"
+    },
+    "resolvePresence": {
+      "kind": "function",
+      "signature": [
+        "function resolvePresence(input: PresenceResolution): Result<Presence, Refusal>;"
+      ],
+      "doc": "a360fac2b95a0fc7"
     }
   },
   "internal": {}

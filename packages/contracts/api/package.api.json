@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.13.1",
+  "version": "0.13.2",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -183,7 +183,11 @@
     "heniochos/held-exposure@1": "328c9b782d391b53",
     "heniochos/holder-generation@1": "5beef59d7023d88f",
     "heniochos/idempotency-mode@1": "a4d6a268465c0259",
+    "heniochos/identity/principal-auth-session@1": "5a8c0061e564c8a9",
+    "heniochos/identity/principal-ref@1": "7eca6cfcb06bd420",
+    "heniochos/identity/record@1": "1c19f510aa9aafd3",
     "heniochos/identity/store-scope@1": "ce9c43e980bdcd26",
+    "heniochos/identity/tenant-ref@1": "1fa166c162b139bd",
     "heniochos/immutable-ref@1": "473dbb0e18e92560",
     "heniochos/improvement/promotion-claim@1": "0ccd2bd9b7b69afd",
     "heniochos/in-flight-bound@1": "e3ec104d3a4b1960",
@@ -4933,6 +4937,71 @@
       "natural",
       "none",
       "precondition"
+    ],
+    "heniochos/identity/principal-auth-session@1#/properties/ceiling/items": [
+      "approval.answer",
+      "content.export",
+      "content.read",
+      "data.erase",
+      "data.policy",
+      "definition.read",
+      "definition.write",
+      "grant.revoke",
+      "identity.manage",
+      "policy.write",
+      "run.control",
+      "run.observe",
+      "run.start",
+      "server.admin",
+      "trust.read"
+    ],
+    "heniochos/identity/principal-auth-session@1#/properties/kind": [
+      "delegate",
+      "human",
+      "reviewer",
+      "service"
+    ],
+    "heniochos/identity/record@1#/anyOf/0/properties/status": [
+      "active",
+      "disabled",
+      "erasure-pending",
+      "recovery-hold",
+      "tombstoned"
+    ],
+    "heniochos/identity/record@1#/anyOf/1/properties/status": [
+      "active",
+      "disabled",
+      "erasure-pending",
+      "recovery-hold",
+      "tombstoned"
+    ],
+    "heniochos/identity/record@1#/anyOf/2/properties/status": [
+      "active",
+      "disabled",
+      "erasure-pending",
+      "recovery-hold",
+      "tombstoned"
+    ],
+    "heniochos/identity/record@1#/anyOf/3/properties/status": [
+      "active",
+      "disabled",
+      "erasure-pending",
+      "recovery-hold",
+      "tombstoned"
+    ],
+    "heniochos/identity/record@1#/anyOf/4/properties/status": [
+      "active",
+      "disabled",
+      "erasure-pending",
+      "recovery-hold",
+      "tombstoned"
+    ],
+    "heniochos/identity/record@1#/anyOf/5/properties/status": [
+      "active",
+      "disabled",
+      "erasure-pending",
+      "recovery-hold",
+      "tombstoned"
     ],
     "heniochos/improvement/promotion-claim@1#": [
       "cost",

@@ -5,7 +5,8 @@ decisions rest on: the `heniochos/capability@2` vocabulary, the closed scope for
 containment function that serves both matching and attenuation, and the exec decomposition grammar
 that turns a command string into the commands a grant must cover. The second slice adds the policy
 document `heniochos/policy@1` and its layers, the floor `heniochos/floor@1`, the read-only grant-set
-view and the authority event kinds. The one dependency is `@heniochos/contracts`, and nothing here
+view and the authority event kinds. The third adds the C0 local identity and the refusals that keep
+C0 honest about what it cannot verify. The one dependency is `@heniochos/contracts`, and nothing here
 performs I/O or reads a file. `createAuthority` and `decide`, and the full docs page, come with later
 slices.
 
@@ -133,3 +134,57 @@ four take the adopted `approval-continuation@4` bodies. `checkAuthorityBody` fin
 `basis` (`body_basis_free_text`) and an argument-derived scope or preview held inline instead of by
 reference (`body_content_inline`).
 
+## Local identity
+
+`bootstrapLocalIdentity(host, options)` creates the C0 local deployment, its tenant, the owner principal
+and the local host's device through a `TrustedLocalHost`: in process or over a trusted stdio
+composition, with opaque ids, an installation digest and the machine operator's designation, all
+supplied by the host. It reads no account name, path or host name, and a network caller can never become
+the owner (`not_authenticated`). `records()` gives the identities as `contracts`' `IdentityRecord`, each
+naming what it is a member of, with a status from `IDENTITY_STATUSES`. Pairing another device is C1, so
+`pair` is refused `feature_unavailable`.
+
+`openAuthSession(ceiling?)` gives the owner's `PrincipalAuthSession`. Only an auth session the identity
+opened authenticates: a copy built by a client does not. `scope(credential, store)` is the one way to a
+public lookup. It needs that auth session and one admitted store of the tenant, and then gives a
+`ScopedPrincipalPort`. A reference to another scope, another principal's operation receipt and an absent
+resource all answer the same `not-visible`, and a reference to another scope is never looked up, so a
+foreign store's existence is never revealed.
+
+`authorize(credential, { method, action })` checks a principal method against `contracts`' closed
+`PRINCIPAL_METHODS` registry (`method_not_found` outside it) and the auth session's ceiling
+(`forbidden`), and gives the principal subject the action is decided for. An ordinary `RunCredential` is
+refused `forbidden` for every principal-control namespace and opens no lookup port, so it reaches no
+receipt either. An adapter acting with one gains no principal control, approval answer, grant, generic
+proxy or child-run start. No run's grant table holds a principal action: opening a table or minting with
+one is refused `principal_action_in_run`. The codes in `IDENTITY_REFUSALS` are the code parts of the
+reserved `engine.rpc-error@1` values, so the Engine relays each as `engine/<code>`.
+
+## No presence verifier at C0
+
+C0 admits no presence verifier, so nothing here can verify presence, and every check below ends in a
+typed refusal, never a pass or a prompt. `PRESENCE_VERIFIER_NOT_ADMITTED`
+(`presence_verifier_not_admitted`) names the missing verifier.
+
+- `checkApprovalClass` admits `routine` and `principal`, and refuses `human-interactive`.
+- `checkPresenceEvidence` refuses absent evidence (`presence_absent`) and client-asserted evidence
+  (`presence_client_asserted`). It refuses each of `PRESENCE_NEGATIVES` (a TTY, a keystroke,
+  accessibility automation, an active socket, a peer flag and a cookie) as `presence_not_evidence`, at any
+  tier. A well-formed proof is refused too, because its verifier is not admitted.
+- `resolvePresence` gives an approval resolution's presence member: `not-required` for `routine` and
+  `principal`, with any offered evidence left unconsumed. C0 never records `consumed`.
+- `refuseWeakening(request, record)` refuses each weaker sandbox mode, a command outside the sandbox and
+  a provenance exception (`PROVENANCE_EXCEPTIONS`) for want of the verifier. A request to disable
+  per-call approval of an unsandboxed command is refused `approval_disable_refused` at every tier, with
+  or without an unsafe acknowledgement. Each refusal is recorded on the run through the recorder first.
+- `resolvePolicy` refuses a `sandbox.weaken` grant or request and a `human-interactive` grant in any
+  layer, so policy can neither auto-approve a weaker mode nor turn one into an ask.
+
+## The operator layer
+
+The C0 operator-scope holder is the machine operator (`OperatorScopeHolder`): a host-configured
+designation outside the workspace and every run's credentials, which is no principal. The identity's
+`bindOperatorLayer(floor, settings)` binds the operator layer at admission. That is the bound floor's
+digest and lifts, `workspace.include` and the credential handles named `direct`, as a frozen
+`OperatorLayer` with its digest. The run's admission record carries it, in the grant table's bound
+record. `changeOperatorLayer` refuses any change during a run (`operator_setting_mid_run`).

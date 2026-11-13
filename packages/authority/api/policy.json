@@ -1,4 +1,4 @@
 {
-  "asyncExports": [],
+  "asyncExports": ["WeakeningRecorder", "refuseWeakening"],
   "runtimes": ["node"]
 }

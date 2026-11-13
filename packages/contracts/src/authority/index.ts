@@ -7,8 +7,9 @@
  * `heniochos/approval-continuation@4` schemas; mediation evidence; the trust evaluator and admission
  * subjects (`admission@1`); content, erasure and the `Keystore` port; the content-release decision;
  * the backend-neutral `SandboxProfile`; the flow label with its pure joins and
- * `untrustedSinceTrustedInput`; and the `Revalidator` seam with its request. Types, schemas and
- * pure guards only.
+ * `untrustedSinceTrustedInput`; the `Revalidator` seam with its request; and the local identity
+ * model with `ScopedPrincipalPort`, the principal actions, the closed principal-method registry and
+ * SD-111's missing-verifier code (SD-110, SD-111). Types, schemas and pure guards only.
  */
 export type {
   AnswerCallResult,
@@ -24,6 +25,7 @@ export type {
   OpenResult,
   Revalidator,
   ScopedLookup,
+  ScopedPrincipalPort,
   SealResult,
   TrustEvaluator,
   TrustPolicy,
@@ -45,6 +47,11 @@ export {
   FLOW_INTEGRITY,
   GRANT_CASCADE_LIMIT,
   GRANT_SET_VOCABULARIES,
+  IDENTITY_KINDS,
+  IDENTITY_STATUSES,
+  PRESENCE_VERIFIER_NOT_ADMITTED,
+  PRINCIPAL_ACTIONS,
+  PRINCIPAL_METHODS,
   REVOCATION_CAUSES,
   TRUST_REFUSAL_CODES,
   WEAKER_MODES,
@@ -89,6 +96,7 @@ export type {
   GrantIssuedBody,
   GrantRevoked,
   GrantsBoundBodyV4,
+  IdentityRecord,
   ImportedAdmission,
   IssuanceKey,
   IssuanceRefusal,
@@ -102,6 +110,8 @@ export type {
   Presence,
   PresenceConsumedBody,
   PresenceProof,
+  PrincipalAuthSession,
+  PrincipalRef,
   ProjectTrustPolicy,
   ProposedEffect,
   ProtectedRoot,
@@ -117,6 +127,7 @@ export type {
   StandingCurrentGuard,
   StandingGrantBinding,
   StandingImportBinding,
+  TenantRef,
   TrustMaterialization,
   TrustVerdict,
   UnsandboxedExecution,

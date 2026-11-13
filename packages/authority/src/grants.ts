@@ -10,12 +10,18 @@
  * matched `ask` grant, which it carves), derivation for a child run (contained in a parent grant),
  * the run's own narrowing (never a widening), and revocation (operator, cascade, expiry, exhaustion,
  * fidelity). The floor bound at admission is frozen; nothing here changes it.
+ *
+ * T31 (ADR-136, ADR-139): no grant names a principal action (REQ-SEC-209's floor invariant), so opening
+ * a table or minting with one is refused `principal_action_in_run`; and the bound record carries the
+ * operator layer bound at admission, over the same floor.
  */
 import { type Digest, type RecordRef, type Refusal, type Result, type StoreScope, digest, err, ok, refusal } from "@heniochos/contracts";
-import { type CapabilityKind, type CapabilityRequirement, GRANT_CASCADE_LIMIT, GRANT_SET_VOCABULARIES, type GrantRevoked, type QualifiedSourceGrant, REVOCATION_CAUSES } from "@heniochos/contracts/authority";
+import { type CapabilityKind, type CapabilityRequirement, GRANT_CASCADE_LIMIT, GRANT_SET_VOCABULARIES, type GrantRevoked, PRINCIPAL_ACTIONS, type QualifiedSourceGrant, REVOCATION_CAUSES } from "@heniochos/contracts/authority";
 import { type BoundFloor, FLOOR_RULES } from "./floor.js";
+import type { OperatorLayer } from "./operator.js";
 import type { GrantMode, InputLayer, PolicyRequest, PolicyResolution } from "./policy.js";
 import { contains, normalizeCapability } from "./scopes.js";
+import { admitCapabilityKind } from "./vocabulary.js";
 
 export type Grant = QualifiedSourceGrant;
 export type RevocationCause = (typeof REVOCATION_CAUSES)[number];
@@ -43,7 +49,7 @@ export interface GrantSetView {
 }
 /** A change the recorder must make durable before the table applies it; `revoked` carries its `heniochos/authority/grant-revoked@1` body. */
 export type GrantChange =
-  | { readonly op: "bound"; readonly runId: string; readonly version: 1; readonly digest: Digest; readonly grants: readonly Grant[]; readonly floorDigest: Digest; readonly policyDigests: PolicyResolution["policyDigests"]; readonly outcomes: PolicyResolution["outcomes"] }
+  | { readonly op: "bound"; readonly runId: string; readonly version: 1; readonly digest: Digest; readonly grants: readonly Grant[]; readonly floorDigest: Digest; readonly policyDigests: PolicyResolution["policyDigests"]; readonly outcomes: PolicyResolution["outcomes"]; readonly operator?: OperatorLayer }
   | { readonly op: "issued"; readonly runId: string; readonly version: number; readonly digest: Digest; readonly grant: Grant; readonly replaces?: string }
   | { readonly op: "revoked"; readonly runId: string; readonly body: GrantRevoked };
 /** Makes a change durable and returns its committed record; a rejection or a non-record means nothing was recorded. */
@@ -53,6 +59,8 @@ export interface GrantTableDeps {
   readonly store: StoreScope;
   readonly record: GrantRecorder;
   readonly ids: () => string;
+  /** The operator layer bound at admission (OQ-07 #3; ADR-139): recorded in the bound record, over this admission's floor. */
+  readonly operator?: OperatorLayer;
 }
 export interface NarrowingProposal {
   readonly drop?: readonly string[];
@@ -98,6 +106,9 @@ const freeze = <T>(v: T): T => {
   return v;
 };
 const isRecordRef = (r: unknown): r is RecordRef => typeof r === "object" && r !== null && typeof (r as RecordRef).hash === "string" && Number.isSafeInteger((r as RecordRef).seq);
+/** REQ-SEC-209's floor invariant: a principal action is decided with a principal subject, and no run's grant table ever holds one. */
+const principalAction = (kind: unknown, path: readonly (string | number)[]): Refusal | null =>
+  (PRINCIPAL_ACTIONS as readonly unknown[]).includes(kind) ? refusal("principal_action_in_run", "no run's grant table holds a principal action; it is decided with a principal subject", path) : null;
 const FLOOR_KINDS: Readonly<Record<(typeof FLOOR_RULES)[number], CapabilityKind>> = { "floor/protected-paths": "fs.write", "floor/git-push": "exec", "floor/history-rewrite": "exec", "floor/secret-unbound": "secret.use", "floor/foreign-store": "state.write", "floor/unattended-unsandboxed": "sandbox.weaken" };
 
 /**
@@ -107,6 +118,7 @@ const FLOOR_KINDS: Readonly<Record<(typeof FLOOR_RULES)[number], CapabilityKind>
 export async function openGrantTable(resolution: PolicyResolution, deps: GrantTableDeps): Promise<Result<GrantTable, Refusal>> {
   if (!deps || typeof deps.record !== "function" || typeof deps.ids !== "function" || !ID.test(deps.runId ?? "")) return err(refusal("config_invalid", "the grant table takes the run id, its store, a recorder and an id source", ["deps"]));
   const { runId, store } = deps;
+  if (deps.operator !== undefined && deps.operator?.floor?.digest !== resolution.floor.digest) return err(refusal("config_invalid", "the operator layer is bound over this admission's floor", ["deps", "operator"]));
   const newId = (): Result<string, Refusal> => {
     const id = deps.ids();
     return typeof id === "string" && ID.test(id) ? ok(id) : err(refusal("config_invalid", "the id source gives identifiers", ["deps", "ids"]));
@@ -136,12 +148,17 @@ export async function openGrantTable(resolution: PolicyResolution, deps: GrantTa
     }
   };
   const initial: Grant[] = [];
-  for (const g of resolution.grants) {
+  for (const [i, g] of resolution.grants.entries()) {
+    const at = ["grants", i, "capability", "kind"];
+    const held = principalAction(g.capability?.kind, at);
+    if (held) return err(held);
+    const kind = admitCapabilityKind(g.capability?.kind);
+    if (!kind.ok) return err(refusal(kind.error.code, kind.error.reason, at));
     const built = build({ kind: g.capability.kind, scope: g.capability.scope, mode: g.mode, ...(g.approvalClass ? { approvalClass: g.approvalClass } : {}), issuer: g.issuer, origin: g.origin, provenance: { policyDigest: g.policyDigest, ...(g.ruleId ? { ruleId: g.ruleId } : {}) } } as Omit<Grant, "id" | "holder">);
     if (!built.ok) return built;
     initial.push(built.value);
   }
-  const bound = await record({ op: "bound", runId, version: 1, digest: setDigest(initial), grants: initial, floorDigest: resolution.floor.digest, policyDigests: resolution.policyDigests, outcomes: resolution.outcomes });
+  const bound = await record({ op: "bound", runId, version: 1, digest: setDigest(initial), grants: initial, floorDigest: resolution.floor.digest, policyDigests: resolution.policyDigests, outcomes: resolution.outcomes, ...(deps.operator ? { operator: deps.operator } : {}) });
   if (!bound.ok) return bound;
   active = initial;
   // One change at a time, so a version and its record never interleave with another change's.
@@ -207,6 +224,8 @@ export async function openGrantTable(resolution: PolicyResolution, deps: GrantTa
     view,
     mint: (m) =>
       serial(async () => {
+        const held = principalAction((m?.capability as { kind?: unknown } | undefined)?.kind, ["capability", "kind"]);
+        if (held) return err(held);
         const ask = find(m?.ask);
         const c = normalizeCapability(m?.capability);
         if (!ask || ask.mode !== "ask") return err(refusal("mint_without_ask", "an approval mints only within the run's matched ask grant", ["ask"]));
