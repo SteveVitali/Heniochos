@@ -3,8 +3,9 @@
  * S0–S6, that every part runs against the shared bare loop. The evidence model is here: the
  * vocabulary and `validateReport`, acceptance over it, the requirement-to-cell coverage join, routed
  * obligations and the `RoundOneExit` record. The bare loop, the seam fakes, their standard fixture and
- * the plain-library adoption check are here too (SD-047). The stage runner, and the fixtures and
- * oracles, land beside them.
+ * the plain-library adoption check are here too (SD-047), and so are the stage runner
+ * (`runStandalone`), the `ConformanceReport`, K7's per-part stage table, the standalone-required set
+ * and the conformance plan (SD-048). The fixtures and oracles land beside them.
  *
  * Its one graph dependency is `contracts` (a peer at the caret major). `contracts` never depends on
  * `testkit`, so its S0 stage runs from the testkit and CI side (ADR-045). Module evaluation stays
@@ -116,3 +117,29 @@ export {
 } from "./fakes.js";
 export { DEFAULT_TURNS, type LoopFixture, type LoopFixtureOptions, createLoopFixture } from "./fixture.js";
 export { type AdoptionCheck, type AdoptionFailure, LOOKUP_KINDS, type LookupFinding, type LookupKind, checkPlainLibrary } from "./adoption.js";
+export {
+  type ConformancePlan,
+  type ConformancePlanBody,
+  type ConformanceReport,
+  KIT_TIERS,
+  KIT_VERSION,
+  type KitAssertion,
+  type KitTier,
+  type KnobRecord,
+  NEXT_ADOPTION_TIER,
+  type ReportSummary,
+  STAGES,
+  STAGE_TABLE,
+  STANDALONE_REQUIRED,
+  type Stage,
+  type StagePlan,
+  type StageRecord,
+  admitForShipping,
+  checkConformancePlan,
+  conformancePlan,
+  foldStage,
+  requiredStages,
+  summarise,
+  validateConformanceReport,
+} from "./conformance.js";
+export { type FloorCase, type KitAdoption, type KitContext, type KnobCase, type LimitCase, type LiveLeg, type PolicyCase, type RunOptions, type Scenario, type StandaloneKit, runStandalone } from "./kit.js";

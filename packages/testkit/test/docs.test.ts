@@ -1,6 +1,6 @@
 // T18 AC6 (SD-047): the testkit docs page's section for the bare loop and the fakes names each of
 // them, and its example compiles against the built declarations, importing only public entry points.
-// The page itself is T19's.
+// T19 AC9 (SD-048): the page itself, its conformance-kit section, and the adoption example it shows.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
@@ -43,5 +43,30 @@ describe("the testkit docs page: the bare loop and the fakes (AC6)", () => {
     expect(imports).toEqual(["@heniochos/contracts", "@heniochos/testkit"]);
     expect(compile(snippet)).toEqual([]);
     expect(compile(`${snippet}\nimport { trapAmbient } from "@heniochos/testkit";\nvoid trapAmbient;\n`).length).toBeGreaterThan(0);
+  }, HEAVY);
+});
+
+describe("the testkit docs page and its conformance-kit section (T19 AC9)", () => {
+  const KITS = README.slice(README.indexOf("## Conformance kits"));
+  const EXAMPLE = fileURLToPath(new URL("../../../examples/testkit/kit.ts", import.meta.url));
+
+  it("has its sections in order, the neutral confidentiality phrase, and no prior-project wording", () => {
+    const at = ["## Evidence", "## Bare loop and seam fakes", "## Conformance kits"].map((h) => README.indexOf(h));
+    expect(at.every((i) => i > 0)).toBe(true);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(README).toContain("This package contains no third-party proprietary material.");
+    expect(README).not.toMatch(/prior project|predecessor|earlier codebase/i);
+  });
+
+  it("names the kit, the runner, the report, the shipping check, the standalone set, the plan and the CI checks", () => {
+    for (const name of ["StandaloneKit", "runStandalone", "ConformanceReport", "STAGE_TABLE", "requiredStages", "foldStage", "summarise", "validateConformanceReport", "admitForShipping", "QuarantineRecord", "STANDALONE_REQUIRED", "NEXT_ADOPTION_TIER", "conformancePlan", "checkConformancePlan", "PolicyCase", "FloorCase", "KnobCase", "LimitCase", "LiveLeg", "krn-221.conformance-kits", "arch-901.standalone-set", "not-applicable", "knob_inert", "stage_not_run"]) expect(KITS, name).toContain(`\`${name}`);
+  });
+
+  it("shows the adoption example as it is, which compiles importing only public testkit exports; an unexported name does not", () => {
+    const snippet = /```ts\n([\s\S]*?)```/.exec(KITS)?.[1] ?? "";
+    expect(snippet).toBe(readFileSync(EXAMPLE, "utf8"));
+    expect([...snippet.matchAll(/from "([^"]+)"/g)].map((m) => m[1])).toEqual(["@heniochos/testkit"]);
+    expect(compile(snippet)).toEqual([]);
+    expect(compile(`${snippet}\nimport { contractStage } from "@heniochos/testkit";\nvoid contractStage;\n`).length).toBeGreaterThan(0);
   }, HEAVY);
 });

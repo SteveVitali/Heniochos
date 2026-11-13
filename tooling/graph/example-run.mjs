@@ -8,7 +8,8 @@
 //   loop is not-run, never a pass.
 // First-party specifiers resolve to the workspace members' built entry points through a module hook,
 // so the example runs on the same build LV-11 composed. The transpiled example lives in a temporary
-// directory removed after the run.
+// directory removed after the run. T19's kit runner (tooling/kits/standalone.mjs) runs each kit through
+// the same child, whose prelude also records every module loaded (S2's module-load probe).
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -35,17 +36,54 @@ export function entryPoints(root) {
   return out;
 }
 
-// The child: map first-party specifiers to the build, import the bare loop and the example, adopt,
-// run, and print one report line behind the run's own marker, so nothing the example prints is
-// read as the report. Its own failures are reported as a failed run, never as a pass.
-const driver = (example, urls, marker) => `
+// The child's prelude: map first-party specifiers to the build, record every module it loads, and
+// print one report line behind the run's own marker, so nothing the code under test prints is read as
+// the report. Its own failures are reported as a failed run, never as a pass.
+const prelude = (urls, marker) => `
 import { registerHooks } from "node:module";
 const urls = ${JSON.stringify(urls)};
-registerHooks({ resolve: (specifier, context, next) => (Object.hasOwn(urls, specifier) ? { url: urls[specifier], shortCircuit: true } : next(specifier, context)) });
-const say = (r) => process.stdout.write("\\n" + ${JSON.stringify(marker)} + " " + JSON.stringify(r) + "\\n", () => process.exit(0));
+const loaded = [];
+registerHooks({ resolve: (specifier, context, next) => (Object.hasOwn(urls, specifier) ? { url: urls[specifier], shortCircuit: true } : next(specifier, context)), load: (url, context, next) => (loaded.push(url), next(url, context)) });
+const say = (r) => process.stdout.write("\\n" + ${JSON.stringify(marker)} + " " + JSON.stringify({ ...r, loaded }) + "\\n", () => process.exit(0));
+`;
+
+/**
+ * Transpiles `main` and every source file of `program` inside its directory into a fresh temporary
+ * directory, then runs `body` (module code that calls `say(report)`, with `main`'s URL as `MAIN`) in a
+ * fresh process after the prelude. Returns the report with the modules the child loaded, or null when
+ * none was printed (the child exited, crashed or hung). The directory is removed before it returns.
+ */
+export function runInChild({ program, main, urls, body }) {
+  const base = dirname(main);
+  const out = mkdtempSync(join(tmpdir(), "heniochos-child-"));
+  try {
+    for (const sf of program.getSourceFiles()) {
+      if (sf.isDeclarationFile || !isInside(base, sf.fileName)) continue;
+      const dest = join(out, relative(base, sf.fileName)).replace(/\.ts$/, ".js");
+      mkdirSync(dirname(dest), { recursive: true });
+      writeFileSync(dest, ts.transpileModule(sf.text, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2024, verbatimModuleSyntax: true } }).outputText);
+    }
+    writeFileSync(join(out, "package.json"), '{ "type": "module" }\n');
+    const marker = `child-report-${randomUUID()}`;
+    const url = pathToFileURL(join(out, relative(base, main)).replace(/\.ts$/, ".js")).href;
+    const r = spawnSync(process.execPath, ["--input-type=module", "-e", `${prelude(urls, marker)}\nconst MAIN = ${JSON.stringify(url)};\n${body}`], { cwd: out, encoding: "utf8", timeout: 60_000, maxBuffer: 64 * 1024 * 1024 });
+    try {
+      return JSON.parse(r.stdout.split("\n").find((l) => l.startsWith(`${marker} `))?.slice(marker.length + 1) ?? "null");
+    } catch {
+      return null;
+    }
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+}
+
+/** The module URL of each first-party entry point, for the child's resolve hook. */
+export const entryUrls = (entries) => Object.fromEntries(Object.entries(entries).map(([s, e]) => [s, pathToFileURL(e.js).href]));
+
+const EXAMPLE_BODY = `
 try {
   const { createBareLoop, createLoopFixture } = await import(urls[${JSON.stringify(TESTKIT)}]);
-  const mod = await import(${JSON.stringify(example)});
+  const mod = await import(MAIN);
   if (typeof mod.adopt !== "function") say({ status: "fail", reason: "example-adopt-missing" });
   else {
     const f = createLoopFixture();
@@ -58,36 +96,17 @@ try {
 
 /**
  * Compiles and runs the example at `file` (relative to `root`) against the bare loop. `workspace` is
- * the tree whose built packages it imports (default `root`). Returns R9's per-part result.
+ * the tree whose built packages it imports (default `root`), over any of `root`'s own. Returns R9's per-part result, and with
+ * `record` the modules the run loaded (`loaded`), for the standalone-set check.
  */
-export function runExampleOnBareLoop({ root, file, workspace = root }) {
-  const entries = entryPoints(workspace);
+export function runExampleOnBareLoop({ root, file, workspace = root, record = false }) {
+  const entries = { ...entryPoints(root), ...(workspace === root ? {} : entryPoints(workspace)) };
   if (!entries[TESTKIT] || !existsSync(entries[TESTKIT].js)) return { status: "not-run", reason: "bare-loop-not-built" };
   const main = join(root, file);
   const program = ts.createProgram([main], { ...OPTIONS, paths: Object.fromEntries(Object.entries(entries).map(([s, e]) => [s, [e.types]])) });
   if (ts.getPreEmitDiagnostics(program).length) return { status: "fail", reason: "example-compile-failed" };
-  const base = dirname(main);
-  const out = mkdtempSync(join(tmpdir(), "heniochos-example-"));
-  try {
-    for (const sf of program.getSourceFiles()) {
-      if (sf.isDeclarationFile || !isInside(base, sf.fileName)) continue;
-      const dest = join(out, relative(base, sf.fileName)).replace(/\.ts$/, ".js");
-      mkdirSync(dirname(dest), { recursive: true });
-      writeFileSync(dest, ts.transpileModule(sf.text, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2024, verbatimModuleSyntax: true } }).outputText);
-    }
-    writeFileSync(join(out, "package.json"), '{ "type": "module" }\n');
-    const urls = Object.fromEntries(Object.entries(entries).map(([s, e]) => [s, pathToFileURL(e.js).href]));
-    const example = pathToFileURL(join(out, relative(base, main)).replace(/\.ts$/, ".js")).href;
-    const marker = `r9-report-${randomUUID()}`;
-    const r = spawnSync(process.execPath, ["--input-type=module", "-e", driver(example, urls, marker)], { cwd: out, encoding: "utf8", timeout: 60_000 });
-    let result = null;
-    try {
-      result = JSON.parse(r.stdout.split("\n").find((l) => l.startsWith(`${marker} `))?.slice(marker.length + 1) ?? "null");
-    } catch {
-      /* no report: the child exited, crashed or hung */
-    }
-    return result?.status === "pass" || result?.status === "fail" ? result : { status: "fail", reason: "example-run-crashed" };
-  } finally {
-    rmSync(out, { recursive: true, force: true });
-  }
+  const result = runInChild({ program, main, urls: entryUrls(entries), body: EXAMPLE_BODY });
+  if (result?.status !== "pass" && result?.status !== "fail") return { status: "fail", reason: "example-run-crashed", ...(record ? { loaded: result?.loaded ?? [] } : {}) };
+  const { loaded, ...verdict } = result;
+  return record ? { ...verdict, loaded } : verdict;
 }

@@ -2,7 +2,7 @@ part,example,packages,tier,status
 contracts,examples/contracts/seams.ts,contracts,C0,landed (T12); runs against the bare loop once it lands (D-T8-3)
 compose,,compose,C0,planned (U1 §7.4)
 documents,,documents-yaml,C0,planned; the C0 slice is the documents-yaml satellite (spec §2.2)
-testkit,,testkit,C0,planned (U1 §7.4)
+testkit,examples/testkit/kit.ts,testkit,C0,landed (T19); its conformance kit is packages/testkit/test/kit.ts
 ledger,,ledger,C0,planned (U1 §7.2)
 effects,,effects;ledger,C0,planned (U1 §7.2)
 budget,,budget,C0,planned (U1 §7.2)

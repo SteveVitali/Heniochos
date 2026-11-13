@@ -207,13 +207,26 @@ export function dependencyReport(manifests, graph) {
   return out;
 }
 
+/** The gate's inputs over the tree at `root`: the graph, the workspace members, `checkIsolation`'s context and the lockfile. */
+export function gateInputs(root) {
+  const graph = loadGraph(root);
+  const members = listMembers(root);
+  return { graph, members, context: { graph, members: new Map(members.map((m) => [m.name, m.manifest])), helpers: readHelpers(root) }, lock: readLock(root) };
+}
+
+/** One product package's per-package findings: `checkIsolation` over its collected inputs, the source rules, tagged exports and the import probe (T19's S0 runs these for a part). */
+export function packageFindings(root, m, row, { context, lock }) {
+  const resolved = lock ? resolvedFor(lock, m) : null;
+  const report = checkIsolation(workspaceBuilt(m), entryGraphs(root, m), resolved, context);
+  const missing = lock && !resolved ? [finding("REQ-PLAT-410", "resolved-install-missing", LOCKFILE)] : [];
+  return { findings: [...missing, ...report.findings, ...sourceFindings(root, m, row), ...taggedExports(root, m), ...probe(root, m)], edges: report.edges };
+}
+
 /** The gate over the tree at `root`, with the composed build's packed `artifacts` when given. */
 export function checkAdoptionGraph(root, { artifacts = [], parts = readPartMap(root) } = {}) {
-  const graph = loadGraph(root);
+  const inputs = gateInputs(root);
+  const { graph, members, context, lock } = inputs;
   const findings = checkGraphFile(graph, parts);
-  const members = listMembers(root);
-  const context = { graph, members: new Map(members.map((m) => [m.name, m.manifest])), helpers: readHelpers(root) };
-  const lock = readLock(root);
   if (!lock) findings.push(finding("REQ-PLAT-410", "resolved-install-missing", LOCKFILE));
   const products = [];
   const edges = [];
@@ -226,10 +239,8 @@ export function checkAdoptionGraph(root, { artifacts = [], parts = readPartMap(r
       continue;
     }
     products.push({ m, row });
-    const resolved = lock ? resolvedFor(lock, m) : null;
-    if (lock && !resolved) findings.push(finding("REQ-PLAT-410", "resolved-install-missing", LOCKFILE));
-    const report = checkIsolation(workspaceBuilt(m), entryGraphs(root, m), resolved, context);
-    findings.push(...report.findings, ...sourceFindings(root, m, row), ...taggedExports(root, m), ...probe(root, m));
+    const report = packageFindings(root, m, row, inputs);
+    findings.push(...report.findings);
     edges.push(...report.edges.map((e) => ({ ...e, from: row.package })));
   }
   for (const a of artifacts) if (graph.row(unscope(a.name) ?? "")) findings.push(...checkIsolation(packedBuilt(a), [], null, context).findings);

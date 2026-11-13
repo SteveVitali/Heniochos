@@ -1,0 +1,270 @@
+// CI-11a, the CI side of every part's conformance kit (SD-048; ADR-101), over the built testkit's
+// `runStandalone`. A part's kit is `test/kit.ts` in one of its packages, exporting `kit` (a
+// `StandaloneKit`). It runs in a fresh process against the workspace's built packages, with the stages
+// that need a parser, the package graph or a process supplied from here:
+// - S0, static isolation: T8's per-package AdoptionGraph rules and T1's core-import rule over the part's
+//   packages (REQ-ARCH-112, REQ-PLAT-101);
+// - S1, public API only: each import of the kit and of the part's example resolves to an exported entry
+//   point and names only what that entry's API report exports; no relative import leaves the kit's or
+//   the example's directory, and no import is computed;
+// - S2's module-load probe: the child records every module it loads; a kernel, an undeclared `compose`,
+//   a composition or any other undeclared first-party module, or ambient async context, fails S2.
+// `contracts` has no kit module (ADR-045): its report records `arch-913.contracts-s0` as its S0.
+// `krn-221.conformance-kits` passes only when every landed part's report passed, and gives each kit's part
+// its digest-bound conformance plan (REQ-PLAT-406) when its example is kernel-free; `arch-901.standalone-set`
+// checks each landed standalone-required C0 part for its kit and its smallest adopter (its example, run
+// against the bare loop over the built packages), and that the adopter loads no kernel, composer or server.
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import ts from "typescript";
+import { SCOPE, finding, isInside, parseCsvRecords, readJson, rel, sha256, walk } from "../lib/common.mjs";
+import { reportFile } from "../api/report.mjs";
+import { entryPoints, entryUrls, runExampleOnBareLoop, runInChild } from "../graph/example-run.mjs";
+import { EXAMPLE_INDEX, exampleImports } from "../graph/examples.mjs";
+import { gateInputs, packageFindings } from "../graph/gate.mjs";
+import { isComposition, unscope } from "../graph/graph.mjs";
+import { exportKeys } from "../graph/isolation.mjs";
+import { packageOf } from "../scan/imports.mjs";
+import { checkCoreImports } from "../scan/rules.mjs";
+import { contractsS0Check } from "./contracts-s0.mjs";
+import { loadTestkit } from "./evidence.mjs";
+
+export const KIT = "test/kit.ts";
+const TESTKIT = `${SCOPE}/testkit`;
+const failed = (name, reason) => ({ name, outcome: "failed", reason });
+const at = (f) => `${f.path ?? "-"}${f.line ? `:${f.line}` : ""}`;
+const assertions = (findings, stage) => (findings.length ? findings.map((f) => failed(`${stage} ${at(f)}`, f.code)) : [{ name: `${stage}.${stage === "s0" ? "static-isolation" : "public-api"}`, outcome: "passed" }]);
+
+/** The workspace's non-composition parts and their members: part → [member]. */
+export function partsOf(inputs) {
+  const parts = new Map();
+  for (const m of inputs.members) {
+    const row = inputs.graph.row(unscope(m.name) ?? "");
+    if (row && !isComposition(row)) parts.set(row.part, [...(parts.get(row.part) ?? []), { ...m, row }]);
+  }
+  return parts;
+}
+
+/** S0 for one part: its packages' AdoptionGraph findings and their core-import findings. */
+export function staticStage(root, members, inputs = gateInputs(root)) {
+  const dirs = members.map((m) => `${m.rel}/`);
+  const findings = [...members.flatMap((m) => packageFindings(root, m, m.row, inputs).findings), ...checkCoreImports(root).filter((f) => dirs.some((d) => f.path?.startsWith(d)))];
+  return assertions(findings, "s0");
+}
+
+/** The names an import or re-export takes from its module (`default` for a default import; none for a namespace or `export *`). */
+function namesOf(node) {
+  const c = ts.isImportDeclaration(node) ? node.importClause : null;
+  const b = ts.isImportDeclaration(node) ? c?.namedBindings : node.exportClause;
+  return [...(c?.name ? ["default"] : []), ...(b && (ts.isNamedImports(b) || ts.isNamedExports(b)) ? b.elements.map((e) => (e.propertyName ?? e.name).text) : [])];
+}
+
+/** S1's findings over the import closure of `start` inside `dir`: public entry points and API-report names only. */
+export function publicApiFindings(root, start, dir, members) {
+  const out = [];
+  const seen = new Set();
+  const stack = [start];
+  const byName = new Map(members.map((m) => [m.name, m]));
+  while (stack.length) {
+    const file = stack.pop();
+    if (seen.has(file) || !existsSync(file)) continue;
+    seen.add(file);
+    const sf = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
+    const F = (node, code) => {
+      const { line, character } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
+      out.push(finding("REQ-KRN-221", code, rel(root, file), line + 1, character + 1));
+    };
+    const visit = (n) => {
+      const declared = (ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) && n.moduleSpecifier;
+      const dynamic = ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword;
+      if (!declared && !dynamic) return ts.forEachChild(n, visit);
+      const literal = declared ? n.moduleSpecifier : n.arguments[0];
+      if (!literal || !ts.isStringLiteral(literal)) return F(n, "s1.non-literal-import");
+      const s = literal.text;
+      if (s.startsWith(".")) {
+        const target = resolve(dirname(file), s);
+        if (!isInside(dir, target)) return F(n, "s1.relative-import-leaves-kit");
+        return void stack.push(target, target.replace(/\.js$/, ".ts"));
+      }
+      const pkg = packageOf(s);
+      if (!pkg?.startsWith(`${SCOPE}/`)) return;
+      const m = byName.get(pkg);
+      const sub = `.${s.slice(pkg.length)}`;
+      if (!m || !exportKeys(m.manifest).has(sub)) return F(n, "s1.deep-import");
+      const names = dynamic ? [] : namesOf(n);
+      if (!names.length) return;
+      const report = join(m.dir, reportFile(sub));
+      if (!existsSync(report)) return F(n, "s1.api-report-missing");
+      const exported = readJson(report).exports ?? {};
+      if (names.some((name) => !Object.hasOwn(exported, name))) F(n, "s1.not-exported");
+    };
+    visit(sf);
+  }
+  return out;
+}
+
+/** The part's example from the example index, or null. */
+function exampleOf(root, part) {
+  const path = join(root, EXAMPLE_INDEX);
+  if (!existsSync(path)) return null;
+  const hit = parseCsvRecords(readFileSync(path, "utf8")).find((r) => r.row.part === part);
+  return hit ? { line: hit.line, file: hit.row.example || null } : null;
+}
+
+/** The first-party packages a part may load: its own, their graph-dependency closure, `contracts` and `testkit`. */
+function allowedPackages(inputs, members) {
+  const allowed = new Set(["contracts", "testkit", ...members.map((m) => m.row.package)]);
+  const stack = [...allowed];
+  while (stack.length) for (const e of inputs.graph.edges.filter((x) => x.from === stack.pop())) if (!allowed.has(e.to)) allowed.add(e.to), stack.push(e.to);
+  return allowed;
+}
+
+/** What S2's probe refuses: each workspace package the part may not load, by URL prefix and reason code. */
+export function forbiddenModules(inputs, members) {
+  const allowed = allowedPackages(inputs, members);
+  return inputs.members.flatMap((m) => {
+    const row = inputs.graph.row(unscope(m.name) ?? "");
+    if (!row || allowed.has(row.package)) return [];
+    const code = row.package === "kernel" ? "kernel-module-loaded" : row.package === "compose" ? "composer-module-loaded" : isComposition(row) ? "composition-module-loaded" : "undeclared-part-loaded";
+    return [{ prefix: `${pathToFileURL(m.dir).href}/`, code }];
+  });
+}
+
+/** The part version under test: the core (or first) member's version, and a digest over every member's built files. */
+export function subjectOf(members) {
+  const h = createHash("sha256");
+  for (const m of [...members].sort((a, b) => a.name.localeCompare(b.name))) {
+    const dist = join(m.dir, "dist");
+    for (const f of existsSync(dist) ? walk(dist, new Set(["node_modules"])).sort() : []) h.update(`${m.name}/${rel(m.dir, f)}\0${sha256(readFileSync(f))}\n`);
+  }
+  return { version: (members.find((m) => m.row.kind === "core") ?? members[0]).manifest.version ?? "0.0.0", implDigest: `sha256:${h.digest("hex")}` };
+}
+
+const KIT_BODY = (input) => `
+const input = ${JSON.stringify(input)};
+const probe = () => {
+  const hits = new Set();
+  for (const u of loaded) {
+    for (const f of input.forbidden) if (u.startsWith(f.prefix)) hits.add(f.code);
+    if (/^node:(async_hooks|diagnostics_channel)$/.test(u)) hits.add("ambient-context-loaded");
+  }
+  return hits.size ? [...hits].map((reason) => ({ name: "s2.module-load", outcome: "failed", reason })) : [{ name: "s2.module-load", outcome: "passed" }];
+};
+try {
+  const { runStandalone } = await import(urls[${JSON.stringify(TESTKIT)}]);
+  const mod = await import(MAIN);
+  if (!mod.kit || typeof mod.kit !== "object") say({ status: "fail", reason: "kit-export-missing" });
+  else say({ status: "ran", report: await runStandalone(mod.kit, { subject: input.subject, stages: input.stages, probe }) });
+} catch { say({ status: "fail", reason: "kit-run-threw" }); }
+`;
+
+/**
+ * Runs one part's kit at `file` (relative to `root`): S0 and S1 here, then the kit in a fresh process
+ * with the probe. `workspace` supplies the built testkit and contracts (default `root`). Returns
+ * { status: "ran", report } or { status: "fail", reason }.
+ */
+export function runKit({ root, part, file, workspace = root, inputs = gateInputs(root) }) {
+  const members = partsOf(inputs).get(part) ?? [];
+  const entries = { ...entryPoints(root), ...(workspace === root ? {} : entryPoints(workspace)) };
+  if (!entries[TESTKIT] || !existsSync(entries[TESTKIT].js)) return { status: "fail", reason: "testkit-not-built" };
+  const main = join(root, file);
+  const example = exampleOf(root, part)?.file;
+  const s1 = [...publicApiFindings(root, main, join(root, dirname(file)), inputs.members), ...(example ? publicApiFindings(root, join(root, example), join(root, dirname(example)), inputs.members) : [])];
+  const input = { subject: subjectOf(members), stages: { S0: staticStage(root, members, inputs), S1: assertions(s1, "s1") }, forbidden: forbiddenModules(inputs, members) };
+  const program = ts.createProgram([main], { noEmit: true, noLib: true, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, target: ts.ScriptTarget.ES2024, types: [] });
+  const result = runInChild({ program, main, urls: entryUrls(entries), body: KIT_BODY(input) });
+  return result?.status === "ran" ? { status: "ran", report: result.report } : { status: "fail", reason: result?.reason ?? "kit-run-crashed" };
+}
+
+/** The part version's digest-bound plan (REQ-PLAT-406) from its report and example: `{ digest }`, or the reason it has none. */
+function planFor(T, root, part, report) {
+  const example = exampleOf(root, part)?.file;
+  if (!example) return { reason: "plan-without-example" };
+  if (!report.stages.S2.details.some((d) => d.name === "s2.module-load" && d.outcome === "passed")) return { reason: "plan-not-kernel-free" };
+  const table = T.STAGE_TABLE[part];
+  const plan = T.conformancePlan({ part, version: report.version, implDigest: report.implDigest, tier: report.tier, adoption: { entries: [...exampleImports(join(root, example))].sort().map((p) => `${SCOPE}/${p}`), example, kernelFree: true }, backend: table?.backend ?? null, foreignConsumer: table?.foreign ? { stage: "S5", from: table.foreign } : null });
+  const checked = T.checkConformancePlan(plan);
+  return checked.ok ? { digest: plan.digest } : { reason: checked.error[0].code.replaceAll("_", "-") };
+}
+
+/** The rule a failed stage breaks: S3 is REQ-KRN-222's cases, S4 REQ-PLAT-407's knobs and limits, every other stage REQ-KRN-221's. */
+const STAGE_RULE = { S3: "REQ-KRN-222", S4: "REQ-PLAT-407" };
+
+export const conformanceKitsCheck = {
+  async run({ root }) {
+    const T = await loadTestkit(root);
+    if (!T) return { findings: [finding("REQ-KRN-221", "testkit-not-built", "packages/testkit/dist/index.js")] };
+    const inputs = gateInputs(root);
+    const findings = [];
+    const parts = {};
+    for (const [part, members] of partsOf(inputs)) {
+      const kitFile = members.map((m) => `${m.rel}/${KIT}`).find((f) => existsSync(join(root, f)));
+      let result;
+      if (part === "contracts") {
+        const S0 = assertions((await contractsS0Check.run({ root })).findings, "s0");
+        result = { status: "ran", report: await T.runStandalone({ part, tier: "C0" }, { subject: subjectOf(members), stages: { S0 } }) };
+      } else if (!kitFile) {
+        parts[part] = { status: "not-run", reason: "kit-not-landed" };
+        continue;
+      } else result = runKit({ root, part, file: kitFile, inputs });
+      const where = kitFile ?? `${members[0].rel}/package.json`;
+      if (result.status !== "ran") {
+        findings.push(finding("REQ-KRN-221", result.reason, where));
+        parts[part] = { status: "failed", reason: result.reason };
+        continue;
+      }
+      const r = result.report;
+      if (!T.validateConformanceReport(r).ok) findings.push(finding("REQ-KRN-227", "kit-report-invalid", where));
+      for (const s of T.STAGES) if (r.stages[s].outcome === "failed") findings.push(finding(STAGE_RULE[s] ?? "REQ-KRN-221", `kit.${s.toLowerCase()}-failed`, where));
+      parts[part] = { status: r.summary.status, required: r.summary.required, stages: Object.fromEntries(T.STAGES.map((s) => [s, r.stages[s].outcome])), implDigest: r.implDigest, ...(kitFile ? { plan: planFor(T, root, part, r) } : {}) };
+    }
+    const details = { parts };
+    if (findings.length) return { findings, details };
+    return Object.values(parts).every((p) => p.status === "passed") ? { findings, details } : { notRun: "kit-not-run", details };
+  },
+};
+
+/** The kernel, composer, server and other composition modules an adopter must not load, by URL prefix. */
+function adopterCodes(inputs, loaded) {
+  const codes = new Set();
+  for (const m of inputs.members) {
+    const row = inputs.graph.row(unscope(m.name) ?? "");
+    if (!row || !(isComposition(row) || row.package === "compose")) continue;
+    const code = row.package === "kernel" ? "adopter-loads-kernel" : row.package === "compose" ? "adopter-loads-composer" : row.package === "server" ? "adopter-loads-server" : "adopter-loads-composition";
+    if (loaded.some((u) => u.startsWith(`${pathToFileURL(m.dir).href}/`))) codes.add(code);
+  }
+  return [...codes];
+}
+
+export const standaloneSetCheck = {
+  async run({ root, workspace = root }) {
+    const T = await loadTestkit(workspace);
+    if (!T) return { findings: [finding("REQ-ARCH-901", "testkit-not-built", "packages/testkit/dist/index.js")] };
+    const inputs = gateInputs(root);
+    const parts = partsOf(inputs);
+    const findings = [];
+    const status = {};
+    for (const { part } of T.STANDALONE_REQUIRED.filter((p) => p.tier === "C0")) {
+      const members = parts.get(part);
+      if (!members) {
+        status[part] = "not-landed";
+        continue;
+      }
+      const before = findings.length;
+      if (!members.some((m) => existsSync(join(m.dir, KIT)))) findings.push(finding("REQ-ARCH-901", "kit-missing", `${members[0].rel}/package.json`));
+      const example = exampleOf(root, part);
+      if (!example?.file) findings.push(finding("REQ-ARCH-901", "adopter-missing", EXAMPLE_INDEX, example?.line ?? null));
+      else {
+        const run = runExampleOnBareLoop({ root, file: example.file, workspace, record: true });
+        if (run.status !== "pass") findings.push(finding("REQ-ARCH-901", "adopter-run-failed", example.file));
+        for (const code of adopterCodes(inputs, run.loaded ?? [])) findings.push(finding("REQ-ARCH-901", code, example.file));
+      }
+      status[part] = findings.length === before ? "pass" : "fail";
+    }
+    const details = { parts: status, nextTier: [...T.NEXT_ADOPTION_TIER] };
+    if (findings.length) return { findings, details };
+    return Object.values(status).every((s) => s === "pass") ? { findings, details } : { notRun: "standalone-part-not-landed", details };
+  },
+};

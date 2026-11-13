@@ -12,7 +12,7 @@
       "outputs": ["dist/**"]
     },
     "typecheck": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "build"],
       "inputs": ["src/**", "test/**", "package.json", "tsconfig*.json"]
     },
     "test": {
@@ -41,6 +41,7 @@
         "packages/*/api/**",
         "packages/*/test/fixtures/**",
         "packages/*/test/release-gates/**",
+        "packages/*/test/kit.ts",
         "examples/**",
         "docs/2_canonical_spec_artifacts/package-graph.csv",
         "docs/2_canonical_spec_artifacts/reserved-values-amendment-1.csv",
