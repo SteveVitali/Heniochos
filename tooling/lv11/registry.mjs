@@ -60,4 +60,14 @@ export default [
   { id: "plat-207.release-age", requirements: ["REQ-PLAT-207", "REQ-ARCH-1105", "REQ-DX-510", "REQ-DX-511", "REQ-PLAT-208", "REQ-PLAT-210", "REQ-PLAT-219", "REQ-PLAT-615"], decisions: ["SD-011", "SD-012"], module: "../admission/checks.mjs", export: "releaseAgeCheck" },
   { id: "plat-233.audit-store", requirements: ["REQ-PLAT-233"], decisions: ["SD-010"], module: "../admission/checks.mjs", export: "auditStoreCheck" },
   { id: "plat-218.evaluator-placement", requirements: ["REQ-PLAT-218"], decisions: ["SD-011"], module: "../admission/checks.mjs", export: "placementCheck" },
+  // T15: provenance, signatures and feeds, the release outcome, the install-execution policy and
+  // package-manager isolation (ADR-084 to ADR-088). The evidence checks read live only with
+  // ADMISSION_LIVE=1, on the operator's runner; elsewhere they evaluate committed supply evidence,
+  // and are not-run without it.
+  { id: "plat-211.provenance", requirements: ["REQ-PLAT-211"], decisions: ["SD-011", "SD-012"], module: "../admission/supply-checks.mjs", export: "provenanceCheck" },
+  { id: "plat-212.signatures-feeds", requirements: ["REQ-PLAT-212"], decisions: ["SD-011"], module: "../admission/supply-checks.mjs", export: "signaturesFeedsCheck" },
+  { id: "plat-220.release-outcome", requirements: ["REQ-PLAT-220"], decisions: ["SD-011"], module: "../admission/supply-checks.mjs", export: "releaseOutcomeCheck" },
+  { id: "plat-213.install-execution", requirements: ["REQ-PLAT-213", "REQ-DX-513", "REQ-SEC-308"], decisions: ["SD-013", "SD-174"], module: "../admission/supply-checks.mjs", export: "installExecutionCheck" },
+  { id: "plat-213.install-hooks", requirements: ["REQ-PLAT-213", "REQ-DX-513"], decisions: ["SD-013"], module: "../admission/supply-checks.mjs", export: "installHooksCheck" },
+  { id: "plat-214.pm-isolation", requirements: ["REQ-PLAT-214"], decisions: ["SD-013"], module: "../admission/supply-checks.mjs", export: "pmIsolationCheck" },
 ];

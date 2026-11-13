@@ -2,6 +2,7 @@
   "$schema": "./node_modules/turbo/schema.json",
   "ui": "stream",
   "cacheDir": ".turbo/cache",
+  "remoteCache": { "enabled": false },
   "globalDependencies": ["tsconfig.base.json"],
   "globalEnv": ["HENIOCHOS_NODE_VERSION"],
   "tasks": {

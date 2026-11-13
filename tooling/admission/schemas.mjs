@@ -12,7 +12,18 @@ export const IDS = {
   admission: "heniochos/supply-chain/dependency-admission@1",
   floorReview: "heniochos/supply-chain/security-floor-review@1",
   provenanceAbsence: "heniochos/supply-chain/provenance-absence@1",
+  // T15 (ADR-084, ADR-085): the supply readings a bundle carries beside the publish readings, and
+  // the reviewed records the supply layer applies.
+  provenanceReading: "heniochos/supply-chain/provenance-reading@1",
+  signatureReading: "heniochos/supply-chain/signature-reading@1",
+  registryKeys: "heniochos/supply-chain/registry-keys@1",
+  feedSnapshot: "heniochos/supply-chain/feed-snapshot@1",
+  expectations: "heniochos/supply-chain/provenance-expectations@1",
+  reconsent: "heniochos/supply-chain/provenance-reconsent@1",
+  vulnerabilityReview: "heniochos/supply-chain/vulnerability-review@1",
 };
+/** The reading kinds a `distribution-evidence@1` bundle's `evidence` list may carry; any other schema is refused (REQ-PLAT-220). */
+export const READING_IDS = [IDS.reading, IDS.provenanceReading, IDS.signatureReading, IDS.registryKeys, IDS.feedSnapshot];
 export const SUPPLY_CHAIN_PAYLOADS = {
   "supply_chain.candidate.resolved": IDS.closure,
   "supply_chain.evaluation.completed": IDS.bundle,
@@ -61,6 +72,16 @@ const reading = obj({
   basis: str, origin: str, sourceDigest: nullable(digest), collectedAt: instant, collector: tool, error: nullable(oneOf(["absent", "unavailable", "over-bound"])),
   versions: list(obj({ version: str, publishedAt: str })),
 });
+const hex = (max) => ({ type: "string", pattern: "^([0-9a-f]{2})+$", maxLength: max });
+const collected = { origin: str, sourceDigest: nullable(digest), collectedAt: instant, collector: tool, error: nullable(oneOf(["absent", "unavailable", "over-bound"])) };
+const identity = obj({ repository: str, workflow: str, builder: str });
+const supplyReadings = {
+  [IDS.provenanceReading]: obj({ schema: { const: IDS.provenanceReading }, artifact: str, basis: str, ...collected,
+    statement: nullable(obj({ predicateType: str, subjectDigest: nullable(integrity), repository: nullable(str), workflow: nullable(str), builder: nullable(str) })) }),
+  [IDS.signatureReading]: obj({ schema: { const: IDS.signatureReading }, artifact: str, integrity: nullable(integrity), ...collected, signatures: list(obj({ keyid: digest, sig: hex(512) })) }),
+  [IDS.registryKeys]: obj({ schema: { const: IDS.registryKeys }, ...collected, keys: list(obj({ keyid: digest, publicKey: hex(1024), expiresAt: nullable(instant) })) }),
+  [IDS.feedSnapshot]: obj({ schema: { const: IDS.feedSnapshot }, feed: str, ...collected, entries: list(obj({ artifact: str, advisories: list(obj({ id: str, severity: str })) })) }),
+};
 const artifactResult = obj({
   artifact: str, result: oneOf(["pass", "fail", "absent", "stale", "unavailable"]), code: str,
   publishedAt: nullable(instant), floorClearsAt: nullable(instant), ageSeconds: nullable({ type: "integer" }), exception: nullable(digest),
@@ -72,7 +93,13 @@ export const SCHEMAS = {
   [IDS.reading]: { $schema: "https://json-schema.org/draft/2020-12/schema", $id: IDS.reading, ...reading },
   [IDS.bundle]: record(IDS.bundle, {
     closure: obj({ schema: { const: IDS.closure }, ...closureProps }),
-    policyDigest: digest, evaluatedAt: instant, evidence: list(reading), expectationsDigest: nullable(digest), reviews: list(digest), collectorVersions: list(tool),
+    policyDigest: digest, evaluatedAt: instant, evidence: list({ anyOf: [reading, ...Object.values(supplyReadings)] }), expectationsDigest: nullable(digest), reviews: list(digest), collectorVersions: list(tool),
+  }),
+  ...Object.fromEntries(Object.entries(supplyReadings).map(([id, s]) => [id, { $schema: "https://json-schema.org/draft/2020-12/schema", $id: id, ...s }])),
+  [IDS.expectations]: record(IDS.expectations, { expectations: list(obj({ name: str, provenance: nullable(identity), fixedBy: str })), supersedes: nullable(digest) }),
+  [IDS.reconsent]: record(IDS.reconsent, { subject, expectationsDigest: digest, changes: list(obj({ field: str, from: nullable(str), to: nullable(str) }), { minItems: 1 }), review: human }),
+  [IDS.vulnerabilityReview]: record(IDS.vulnerabilityReview, {
+    closureDigest: digest, artifact: str, advisory: str, decision: oneOf(["not-reachable", "mitigated"]), rationale: str, review: human, expiresAt: instant,
   }),
   [IDS.admission]: record(IDS.admission, {
     closureDigest: digest, policyDigest: digest, bundleDigest: digest, evaluatedAt: instant, scope: oneOf(["project-distribution", "operator-extension"]),
