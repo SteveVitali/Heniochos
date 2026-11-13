@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/authority/grant-revoked@1",
+  "type": "object",
+  "required": [
+    "store",
+    "grant",
+    "cause",
+    "cascade",
+    "version",
+    "grantSetDigest"
+  ],
+  "properties": {
+    "store": {
+      "type": "object",
+      "required": [
+        "deployment",
+        "tenant",
+        "store",
+        "storeEpoch"
+      ],
+      "properties": {
+        "deployment": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "tenant": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "store": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "storeEpoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    },
+    "grant": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+    },
+    "cause": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "operator"
+        },
+        {
+          "type": "string",
+          "const": "parent_revoked"
+        },
+        {
+          "type": "string",
+          "const": "expired"
+        },
+        {
+          "type": "string",
+          "const": "exhausted"
+        },
+        {
+          "type": "string",
+          "const": "participant_fidelity"
+        },
+        {
+          "type": "string",
+          "const": "self-narrowing"
+        }
+      ]
+    },
+    "cascade": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+      },
+      "maxItems": 256,
+      "uniqueItems": true
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "grantSetDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": false
+}

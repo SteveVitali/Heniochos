@@ -60,6 +60,17 @@
       ],
       "doc": "27a261f2d68e9fe2"
     },
+    "APPROVAL_SCOPES": {
+      "kind": "const",
+      "signature": [
+        "const APPROVAL_SCOPES: readonly [",
+        "    \"once\",",
+        "    \"run\",",
+        "    \"standing\"",
+        "];"
+      ],
+      "doc": "c11d02fd87f42d20"
+    },
     "AdmissionSelection": {
       "kind": "type",
       "signature": [
@@ -231,6 +242,25 @@
         "}"
       ],
       "doc": "81b8ec51e7877ed0"
+    },
+    "ApprovalRequested": {
+      "kind": "type",
+      "signature": [
+        "type ApprovalRequested = {",
+        "    readonly effect: EffectRef;",
+        "    readonly argsDigest: `hmac-sha256:${string}`;",
+        "    readonly deadline: string;",
+        "    readonly requirements: ContentRef;",
+        "    readonly preview: ContentRef;",
+        "    readonly approval: string & {",
+        "        readonly identityKind: \"approval\";",
+        "    };",
+        "    readonly approvalClass: \"human-interactive\" | \"principal\" | \"routine\";",
+        "    readonly requirementDigest: `sha256:${string}`;",
+        "    readonly offeredScopes: readonly (\"once\" | \"run\" | \"standing\")[];",
+        "};"
+      ],
+      "doc": "23b50074d7893b24"
     },
     "ApprovalRevision": {
       "kind": "type",
@@ -2592,6 +2622,13 @@
       ],
       "doc": "a84dbb616827d6f8"
     },
+    "GRANT_CASCADE_LIMIT": {
+      "kind": "const",
+      "signature": [
+        "const GRANT_CASCADE_LIMIT = 256;"
+      ],
+      "doc": "d75ffc10cdc1d7b7"
+    },
     "GRANT_SET_VOCABULARIES": {
       "kind": "const",
       "signature": [
@@ -2986,6 +3023,24 @@
         "};"
       ],
       "doc": "c7721ffbad821ee0"
+    },
+    "GrantRevoked": {
+      "kind": "type",
+      "signature": [
+        "type GrantRevoked = {",
+        "    readonly cause: \"exhausted\" | \"expired\" | \"operator\" | \"parent_revoked\" | \"participant_fidelity\" | \"self-narrowing\";",
+        "    readonly version: Ordinal;",
+        "    readonly store: StoreScope;",
+        "    readonly grant: string & {",
+        "        readonly identityKind: \"grant\";",
+        "    };",
+        "    readonly cascade: readonly (string & {",
+        "        readonly identityKind: \"grant\";",
+        "    })[];",
+        "    readonly grantSetDigest: `sha256:${string}`;",
+        "};"
+      ],
+      "doc": "f2c634b6e644f6ea"
     },
     "GrantsBoundBodyV4": {
       "kind": "type",
@@ -3710,6 +3765,20 @@
         "};"
       ],
       "doc": "8c9c3695715cc2bd"
+    },
+    "REVOCATION_CAUSES": {
+      "kind": "const",
+      "signature": [
+        "const REVOCATION_CAUSES: readonly [",
+        "    \"operator\",",
+        "    \"parent_revoked\",",
+        "    \"expired\",",
+        "    \"exhausted\",",
+        "    \"participant_fidelity\",",
+        "    \"self-narrowing\"",
+        "];"
+      ],
+      "doc": "31636cd7794af28a"
     },
     "Redaction": {
       "kind": "type",

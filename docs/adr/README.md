@@ -136,3 +136,8 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-128](ADR-128-the-attempt-cap-over-the-durable-dispatch-marker-count.md) | The attempt cap over the durable dispatch-marker count, and the failure classes (SD-197) | T28 | Accepted |
 | [ADR-129](ADR-129-capability-2-scope-normal-forms-and-the-one-containment-function.md) | The `capability@2` scope normal forms and the one containment function (SD-104) | T29 | Accepted |
 | [ADR-130](ADR-130-the-exec-decomposition-grammar-literal-extraction-and-parser-admission.md) | The exec decomposition grammar, literal extraction, the interpreter list and parser admission (SD-105) | T29 | Accepted |
+| [ADR-131](ADR-131-policy-1-closed-inert-parse-and-layer-precedence.md) | `policy@1` as closed inert data, and its layer precedence | T30 | Accepted |
+| [ADR-132](ADR-132-floor-1-contents-matching-and-change-rule.md) | `floor@1`'s contents, how it matches, and its change rule | T30 | Accepted |
+| [ADR-133](ADR-133-the-grant-table-and-grantsetview.md) | The per-run grant table and `GrantSetView` | T30 | Accepted |
+| [ADR-134](ADR-134-the-authority-kinds-and-their-body-convention.md) | The authority event kinds and their body convention | T30 | Accepted |
+| [ADR-135](ADR-135-sr-11-req-pos-1302-superseded-by-req-sec-211.md) | SR-11 record — REQ-POS-1302's grant clause is superseded by REQ-SEC-211's floor-change rule | T30 | Accepted |

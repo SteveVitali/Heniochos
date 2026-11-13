@@ -1,0 +1,64 @@
+/**
+ * The authority event kinds (REQ-SEC-223; SD-109; S3 §3.9; ADR-134): the six kinds REQ-SEC-223 lists,
+ * every one durable with audit retention, and the body convention they share. A body carries
+ * structural fields, digests and the closed `authority.basis@1` vocabulary; argument-derived scopes
+ * and previews are captured content, held in the kind's declared content slots by reference only, so
+ * erasure removes them and the chain still verifies.
+ *
+ * Two kinds have no `approval-continuation@4` overlay and take `authority`'s own bounded bodies:
+ * `authority.approval.requested` and `authority.grant.revoked`. The other four take the adopted v4
+ * body, their sole full body (spec §0.1 item 1), whose kind-table fields wait on its bounds (D-T11-5).
+ */
+import { type Refusal, refusal } from "@heniochos/contracts";
+import { APPROVAL_EVENT_BODIES, type ApprovalRequested, DECISION_BASES, type GrantRevoked } from "@heniochos/contracts/authority";
+import type { EventDraft } from "@heniochos/contracts/run";
+
+/** The committed body schemas of `authority`'s own kinds, by id and the digest of the committed file as canonical JSON; a test holds each equal to `packages/contracts/schemas/authority/`. */
+export const AUTHORITY_EVENT_SCHEMAS = Object.freeze({
+  "authority.approval.requested": { id: "heniochos/authority/approval-requested@1", digest: "sha256:0e0975e2056214ccef2fc6b4a3052db1aef48c8516bdb08bb9f52ee309fcb297" },
+  "authority.grant.revoked": { id: "heniochos/authority/grant-revoked@1", digest: "sha256:b77fda5f5047dc6147e6320fab279bf125dde488fbc90aeff0fa951d06564cb7" },
+} as const);
+
+/** REQ-SEC-223's six kinds: each durable with audit retention, its body's schema id, and the content slots its argument-derived fields use. */
+export const AUTHORITY_KINDS = Object.freeze({
+  "authority.grants.bound": { body: APPROVAL_EVENT_BODIES["authority.grants.bound"], retention: "audit", slots: "v4" },
+  "authority.decision.recorded": { body: APPROVAL_EVENT_BODIES["authority.decision.recorded"], retention: "audit", slots: "v4" },
+  "authority.approval.requested": { body: AUTHORITY_EVENT_SCHEMAS["authority.approval.requested"].id, retention: "audit", slots: ["preview", "requirements"] },
+  "authority.approval.resolved": { body: APPROVAL_EVENT_BODIES["authority.approval.resolved"], retention: "audit", slots: "v4" },
+  "authority.grant.issued": { body: APPROVAL_EVENT_BODIES["authority.grant.issued"], retention: "audit", slots: "v4" },
+  "authority.grant.revoked": { body: AUTHORITY_EVENT_SCHEMAS["authority.grant.revoked"].id, retention: "audit", slots: [] },
+} as const);
+export type AuthorityKind = keyof typeof AUTHORITY_KINDS;
+
+const isObject = (v: unknown): v is Readonly<Record<string, unknown>> => typeof v === "object" && v !== null && !Array.isArray(v);
+const isContentRef = (v: unknown): boolean => isObject(v) && v["digestDomain"] === "keyed-content@1" && typeof v["digest"] === "string" && /^hmac-sha256:[0-9a-f]{64}$/u.test(v["digest"]);
+
+/**
+ * The convention findings for an authority body, empty when it holds: an unknown kind
+ * (`body_kind_unknown`), a `basis` anywhere that is not an `authority.basis@1` value
+ * (`body_basis_free_text`), and a declared content slot holding anything but a content reference
+ * (`body_content_inline`). The ledger's append check refuses inline content in a slot as well.
+ */
+export function checkAuthorityBody(kind: string, body: unknown): readonly Refusal[] {
+  const spec = (AUTHORITY_KINDS as Readonly<Record<string, (typeof AUTHORITY_KINDS)[AuthorityKind]>>)[kind];
+  if (!spec) return [refusal("body_kind_unknown", "the kind is not one of the six authority kinds", ["kind"])];
+  const out: Refusal[] = [];
+  const seen = new WeakSet<object>();
+  const visit = (v: unknown, path: (string | number)[]): void => {
+    if (typeof v !== "object" || v === null || seen.has(v)) return;
+    seen.add(v);
+    for (const [k, x] of Object.entries(v)) {
+      const at = [...path, Array.isArray(v) ? Number(k) : k];
+      if (k === "basis" && !Array.isArray(v) && !(DECISION_BASES as readonly unknown[]).includes(x)) out.push(refusal("body_basis_free_text", "a basis is a closed authority.basis@1 value, never free text", at));
+      if (path.length === 0 && Array.isArray(spec.slots) && (spec.slots as readonly string[]).includes(k) && !isContentRef(x)) out.push(refusal("body_content_inline", "an argument-derived scope or preview is captured content, held by reference", at));
+      visit(x, at);
+    }
+  };
+  visit(body, []);
+  return out;
+}
+
+/** `authority.approval.requested`'s draft over its body. */
+export const approvalRequestedDraft = (body: ApprovalRequested, effect: number): EventDraft => ({ kind: "authority.approval.requested", schema: AUTHORITY_EVENT_SCHEMAS["authority.approval.requested"], scope: { effect }, payload: body }) as unknown as EventDraft;
+/** `authority.grant.revoked`'s draft over its body (the grant table's `revoked` change). */
+export const grantRevokedDraft = (body: GrantRevoked): EventDraft => ({ kind: "authority.grant.revoked", schema: AUTHORITY_EVENT_SCHEMAS["authority.grant.revoked"], payload: body }) as unknown as EventDraft;

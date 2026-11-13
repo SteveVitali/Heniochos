@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -82,6 +82,8 @@
     "heniochos/attempt-info@1": "d77a60f90e8ad807",
     "heniochos/attempt-ref@1": "f3a1559aa6f008f2",
     "heniochos/auth-session@1": "f61ebe377c84b2a0",
+    "heniochos/authority/approval-requested@1": "05abe04ef7645729",
+    "heniochos/authority/grant-revoked@1": "3d595b5d50c70f0c",
     "heniochos/authorization@1": "4bb1c68cd7e095aa",
     "heniochos/behavior-change@1": "88f673ec088fd47f",
     "heniochos/budget-dimension@1": "d21b709748278c04",
@@ -3202,6 +3204,24 @@
       "endorsed",
       "unknown",
       "untrusted"
+    ],
+    "heniochos/authority/approval-requested@1#/properties/approvalClass": [
+      "human-interactive",
+      "principal",
+      "routine"
+    ],
+    "heniochos/authority/approval-requested@1#/properties/offeredScopes/items": [
+      "once",
+      "run",
+      "standing"
+    ],
+    "heniochos/authority/grant-revoked@1#/properties/cause": [
+      "exhausted",
+      "expired",
+      "operator",
+      "parent_revoked",
+      "participant_fidelity",
+      "self-narrowing"
     ],
     "heniochos/authorization@1#/properties/decision/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
@@ -7400,12 +7420,16 @@
   "kinds": {
     "approval.presence.consumed": "unknown",
     "approval.presence.verified": "unknown",
-    "authority.approval.requested": "unknown",
+    "authority.approval.requested": [
+      1
+    ],
     "authority.approval.resolved": "unknown",
     "authority.authorization.use_refused": "unknown",
     "authority.decision.recorded": "unknown",
     "authority.grant.issued": "unknown",
-    "authority.grant.revoked": "unknown",
+    "authority.grant.revoked": [
+      1
+    ],
     "authority.grants.bound": "unknown",
     "authority.issuance.issued": "unknown",
     "authority.issuance.pending": "unknown",

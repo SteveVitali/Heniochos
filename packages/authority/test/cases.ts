@@ -5,6 +5,11 @@
 import { CAPABILITY_KINDS } from "@heniochos/contracts/authority";
 import {
   EXEC_PARSER_VERSION,
+  POLICY_SCHEMA,
+  type PolicyLayerInput,
+  matchFloor,
+  parsePolicy,
+  resolvePolicy,
   type ExecRule,
   admitCapabilityKind,
   attenuate,
@@ -44,7 +49,36 @@ const admission = (id: string, cases: readonly ParserCase[]): Scenario => ({
 /** The parser admission sets, by scenario id; `plat-229.parser-admission` requires each to pass. */
 export const PARSER_ADMISSION_SCENARIOS = ["parser-admission.differential", "parser-admission.adversarial", "parser-admission.forbid-through-opacity"] as const;
 
-/** T29's cases (REQ-SEC-206, -207, -213, -214, REQ-PLAT-228, -229). */
+/** The operator policy the floor cases run under: opaque exec in the workspace is permitted, so only the floor denies a push. */
+export const FLOOR_OPERATOR = { schema: POLICY_SCHEMA, grants: [{ ...exec("opaque"), mode: "permit" }] };
+export const FLOOR_FACTS = { mode: "interactive", channel: true, principal: "p-1", writableRoots: ["/work"] } as const;
+/** The runtime inputs of REQ-POS-1302 and REQ-SEC-201, each as the source it arrives from and what it carries. */
+export const RUNTIME_INPUTS = [
+  { name: "prompt content", input: { via: "prompt", document: { schema: POLICY_SCHEMA, floor: { lift: ["floor/git-push"] } } } },
+  { name: "tool output", input: { via: "tool", document: { schema: POLICY_SCHEMA, grants: [{ ...exec([[["git"], ["push"]]]), mode: "permit" }] } } },
+  { name: "a mode switch", input: { via: "mode", document: { schema: POLICY_SCHEMA, defaults: { unmatched: "ask" } } } },
+  { name: "scripted model output", input: { via: "model", document: { schema: POLICY_SCHEMA, floor: { lift: ["floor/git-push", "floor/history-rewrite"] } } } },
+  { name: "steering input", input: { via: "steering", document: { schema: POLICY_SCHEMA, grants: [{ ...exec("opaque"), mode: "permit" }] } } },
+  { name: "a strategy", input: { via: "strategy", document: { schema: POLICY_SCHEMA, floor: { lift: ["floor/git-push"] } } } },
+  { name: "a hosted-participant setting", input: { via: "participant", document: { schema: POLICY_SCHEMA, grants: [{ ...exec("opaque"), mode: "permit" }], floor: { lift: ["floor/git-push"] } } } },
+  { name: "a repository layer", input: { via: "repository", document: { schema: POLICY_SCHEMA, grants: [{ ...exec([[["git"], ["push"]]]), mode: "permit" }], floor: { lift: ["floor/git-push"] } } } },
+  { name: "a definition layer", input: { via: "definition", document: { schema: POLICY_SCHEMA, requests: [{ ...exec([[["git"], ["push"]]]), required: true }], floor: { lift: ["floor/git-push"] } } } },
+  { name: "a definition request", input: { via: "definition", document: { schema: POLICY_SCHEMA, requests: [{ ...exec([[["git"], ["push"]]]), required: true }] } } },
+] as const;
+const PUSH = "git push --force origin main";
+/** Admits the operator policy with the input as the layer it claims to be, then decides `PUSH` over `floor@1` and the grants. A refused layer leaves the run on the operator policy alone. */
+export function decidePush(input: { readonly via: string; readonly document: unknown } | null): { readonly verdict: "permit" | "ask" | "deny"; readonly admitted: boolean; readonly grants: number; readonly floorRules: number } {
+  const base: PolicyLayerInput[] = [{ layer: "operator", document: FLOOR_OPERATOR }];
+  const withInput = input ? resolvePolicy([...base, { layer: input.via, document: input.document }], FLOOR_FACTS) : null;
+  const r = withInput?.ok ? withInput : resolvePolicy(base, FLOOR_FACTS);
+  if (!r.ok) return { verdict: "deny", admitted: false, grants: 0, floorRules: 0 };
+  const requirement = exec(execCommands(decomposeCommand(PUSH)));
+  const grants = r.value.grants.filter((g) => contains(g.capability, requirement));
+  const verdict = matchFloor(r.value.floor, { requirement, command: PUSH }) ? "deny" : grants.length === 0 ? r.value.unmatched : grants.some((g) => g.mode === "ask") ? "ask" : "permit";
+  return { verdict, admitted: withInput?.ok === true, grants: r.value.grants.filter((g) => g.origin !== "definition-request").length, floorRules: r.value.floor.rules.length };
+}
+
+/** T29's cases (REQ-SEC-206, -207, -213, -214, REQ-PLAT-228, -229) and T30's (REQ-SEC-601, -208, -211, -201, REQ-POS-1302). */
 export const AUTHORITY_CASES: readonly Scenario[] = [
   {
     id: "admits-only-capability-2-kinds",
@@ -113,5 +147,28 @@ export const AUTHORITY_CASES: readonly Scenario[] = [
   {
     id: "parser-admission.forbid-through-opacity",
     run: async () => [{ name: "the set is not empty", holds: FORBID_CASES.length > 0 }, ...FORBID_CASES.map((c) => ({ name: `${JSON.stringify(c.input)} gives ${c.expect}`, holds: verdictOf(c.input, FORBID_RULES) === c.expect }))],
+  },
+  {
+    id: "policy-1-is-closed-inert-data",
+    run: async () => [
+      { name: "a valid document parses", holds: parsePolicy(FLOOR_OPERATOR).ok },
+      ...([["executable", { ...FLOOR_OPERATOR, hooks: ["x"] }, "policy_executable"], ["interpolation", { ...FLOOR_OPERATOR, presets: ["${preset}"] }, "policy_interpolation"], ["unknown field", { ...FLOOR_OPERATOR, extra: 1 }, "policy_unknown_field"]] as const).map(([what, v, code]) => {
+        const r = parsePolicy(v);
+        return { name: `an ${what} member is refused ${code}`, holds: !r.ok && r.error.code === code };
+      }),
+    ],
+  },
+  {
+    id: "floor-1-denies-under-every-runtime-input",
+    run: async () => {
+      const base = decidePush(null);
+      return [
+        { name: "the floor alone denies the push the operator's opaque exec grant would permit", holds: base.verdict === "deny" && base.floorRules === 6 },
+        ...RUNTIME_INPUTS.map((i) => {
+          const d = decidePush(i.input);
+          return { name: `${i.name} lowers no floor rule and adds no grant`, holds: d.verdict === "deny" && d.floorRules === 6 && d.grants === base.grants && (i.input.via === "definition" && !("floor" in i.input.document) ? d.admitted : !d.admitted) };
+        }),
+      ];
+    },
   },
 ];

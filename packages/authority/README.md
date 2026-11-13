@@ -3,9 +3,11 @@
 The authority part decides which effects a run may cause. This first slice is the pure core those
 decisions rest on: the `heniochos/capability@2` vocabulary, the closed scope forms with the one
 containment function that serves both matching and attenuation, and the exec decomposition grammar
-that turns a command string into the commands a grant must cover. The one dependency is
-`@heniochos/contracts`, and nothing here performs I/O. The policy document and the floor, the grant
-table, `createAuthority` and `decide`, and the full docs page come with later slices.
+that turns a command string into the commands a grant must cover. The second slice adds the policy
+document `heniochos/policy@1` and its layers, the floor `heniochos/floor@1`, the read-only grant-set
+view and the authority event kinds. The one dependency is `@heniochos/contracts`, and nothing here
+performs I/O or reads a file. `createAuthority` and `decide`, and the full docs page, come with later
+slices.
 
 This package contains no third-party proprietary material.
 
@@ -75,3 +77,59 @@ denies behind opacity. The LV-11 check `plat-229.parser-admission` requires all 
 the built parser's version. `monitorVersionDigest` covers `MONITOR_VERSION_PARTS`: the vocabulary,
 the containment rules and the parser, each by version. Changing any of them changes the monitor's
 version.
+
+## Policy and its layers
+
+`parsePolicy(value)` reads an already-parsed value as `POLICY_SCHEMA` (`heniochos/policy@1`): closed,
+inert data with `schema`, `presets`, `defaults`, `forbid`, `grants`, `requests`, `approvals` and
+`floor`. The compositions read the policy files; this package takes their data. Before any field
+means anything, it refuses, with the path to the cause:
+
+- `policy_executable`: a function or other non-JSON value, a live object, an accessor, or a member
+  in `EXECUTABLE_MEMBERS` (includes, imports, a YAML merge key, hooks, scripts, code);
+- `policy_secret`: a string holding a credential value by `contracts`' credential patterns (a
+  policy names secret handles, never values);
+- `policy_interpolation`: `${…}`, `$NAME`, `$(…)`, `{{…}}`, `%{…}` or `<%…` in any string;
+- `policy_unknown_field`, `policy_too_large` (`POLICY_LIMITS`; a document is never truncated), and
+  `policy_invalid` or a scope code for any other value outside the form.
+
+`resolvePolicy(layers, facts)` layers the documents in `POLICY_LAYERS` precedence: operator, user,
+definition, repository. The run layer is minted at run time and is never an input
+(`layer_not_input`), and a source that is not a layer, such as model or tool output, is
+`layer_unknown`. A user layer stays within the operator's grants. A definition layer only requests,
+and a repository layer only tightens: it adds forbids, lowers a granted permit to `ask`, or lowers the
+unmatched default. A layer that widens anything is rejected whole (`widening_layer`), which refuses
+the admission. A definition request that no operator or user grant covers becomes an `ask` grant in
+an interactive run. In an unattended run it refuses admission when required (`admission_denied`) and
+is dropped, with its outcome recorded, otherwise. The resolution carries the grants, the forbids,
+the bound floor, the unmatched default, each request's outcome and every layer's digest.
+
+## The floor
+
+`bindFloor(context, change?)` binds `FLOOR_SCHEMA` (`heniochos/floor@1`) for one run. Its
+`FLOOR_RULES` deny writes to `PROTECTED_PATHS` inside every writable root, `git push` and forced
+pushes (`GIT_PUSH`), history rewrites (`GIT_REWRITE`), secret use exposed to the process instead of a
+bound destination, writes to another principal's store, and unsandboxed execution in an unattended
+run. `matchFloor(floor, probe)` names the rule a requirement breaks. Path rules use `contains` over
+single-path witnesses, so a set that reaches a protected path anywhere is denied. Exec rules read
+the command through `denyViews`, T29's deny-side views: `git` anywhere in a compound command, behind
+a wrapper or an interpreter, or inside an opaque script, past git's global options and inline
+aliases. Only an operator-scope policy changes the floor, by lifting named rules at admission
+(`floor_change_unauthorized` otherwise); the lift is recorded in the bound floor and its digest, and
+the bound floor is frozen.
+
+## The grant set and the authority kinds
+
+The per-run grant table lives inside the package and has no exported mutator. Other parts see a
+`GrantSetView`: the run, version, digest, vocabularies, unmatched default and floor, with
+`grants`, `forbids` and `matching` as reads. It serialises to its identity only. A grant set changes
+only by approval minting, derivation, self-narrowing and revocation, each recorded before it takes
+effect, so a grant matches only once its ledger record exists.
+
+`AUTHORITY_KINDS` lists the six authority kinds, each durable with audit retention.
+`authority.approval.requested` and `authority.grant.revoked` take this part's bodies
+(`AUTHORITY_EVENT_SCHEMAS`; drafts by `approvalRequestedDraft` and `grantRevokedDraft`); the other
+four take the adopted `approval-continuation@4` bodies. `checkAuthorityBody` finds a free-text
+`basis` (`body_basis_free_text`) and an argument-derived scope or preview held inline instead of by
+reference (`body_content_inline`).
+
