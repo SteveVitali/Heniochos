@@ -1,0 +1,79 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    devDependencies:
+      fixture-build-tool:
+        specifier: 3.0.0
+        version: 3.0.0(fixture-peer@1.1.0)
+
+  packages/contracts:
+    dependencies:
+      fixture-runtime:
+        specifier: 1.0.0
+        version: 1.0.0
+    devDependencies:
+      fixture-dev:
+        specifier: 2.0.0
+        version: 2.0.0
+
+packages:
+
+  fixture-build-tool@3.0.0:
+    resolution: {integrity: sha512-U+a0mOUJ14AwFj4ykoijCp0TX/9Y7PUu6lBcLl3iPMo8o7XJzHZqRpWuISgJJ6r463yYA9HoW1meEfKm7dcCiA==}
+    hasBin: true
+    peerDependencies:
+      fixture-peer: ^1.0.0
+
+  fixture-dev@2.0.0:
+    resolution: {integrity: sha512-WgxggK9Gh5c53lb1Q1oq8DwD3aqVkvJ6A/z74rvSV62vVxtAbZWmKxEJkAov9XeR9fH3oo1hX78STlRs/8DeAw==}
+
+  fixture-native-darwin-arm64@1.0.0:
+    resolution: {integrity: sha512-gLZ68CaiKcL97KisvstgeGPc9zxuDO0X7WS07cpsA8aj7qakXLuMlzXuZfQmtUXpiGN1ANG8m8ZlclR7RBrqgw==}
+    cpu: [arm64]
+    os: [darwin]
+
+  fixture-native-linux-x64-gnu@1.0.0:
+    resolution: {integrity: sha512-lVA9HQWABciPWurJzhq33gTIwtskWDsjnSCiljDc6sHR9hmn4Ir3/7oFUrp2jGMiKdDtaph2dSDZq7eAYYsk+w==}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  fixture-peer@1.1.0:
+    resolution: {integrity: sha512-X+/d5RLblaSiSXTrm9mMeMliU60YplakkCQiWQMhQYIZD+N0TKNKW5wsJ/wQs6jbX2YDIihaCBi5NCgzYcliLw==}
+
+  fixture-runtime@1.0.0:
+    resolution: {integrity: sha512-5kCfRTt4igwTnAOlEvJeP8LZIdCocKNcQ74fwWyE+djo/y+46HsSJLujmpWGTxJYaYqqESFdKRHOfIuQtV/ssA==}
+
+  fixture-transitive@1.2.0:
+    resolution: {integrity: sha512-bgmcYHX0Qst2wGeJhK+tD7z0jXdgz5DG4ppudkzPbYrFcQrySR9NfU1tu7FcPSDrvZshqVg/PZX09OZcvD7KsQ==}
+
+snapshots:
+
+  fixture-build-tool@3.0.0(fixture-peer@1.1.0):
+    dependencies:
+      fixture-peer: 1.1.0
+
+  fixture-dev@2.0.0: {}
+
+  fixture-native-darwin-arm64@1.0.0:
+    optional: true
+
+  fixture-native-linux-x64-gnu@1.0.0:
+    optional: true
+
+  fixture-peer@1.1.0: {}
+
+  fixture-runtime@1.0.0:
+    dependencies:
+      fixture-transitive: 1.2.0
+
+  fixture-transitive@1.2.0:
+    optionalDependencies:
+      fixture-native-darwin-arm64: 1.0.0
+      fixture-native-linux-x64-gnu: 1.0.0

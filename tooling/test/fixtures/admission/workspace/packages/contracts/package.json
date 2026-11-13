@@ -1,0 +1,7 @@
+{
+  "name": "@heniochos/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": { "fixture-runtime": "1.0.0" },
+  "devDependencies": { "fixture-dev": "2.0.0" }
+}

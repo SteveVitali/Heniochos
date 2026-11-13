@@ -1,0 +1,22 @@
+{
+  "identity": {
+    "schema": {
+      "id": "heniochos/trust-policy/project@1",
+      "digest": "sha256:c7af379e251b7be6267c7ad4bece940e63a9a32bdecf629c2c460ff631a52830"
+    },
+    "digest": "sha256:2dc258e0bc42649882207b2a92ecef419c730efe325928de4da6e56f2452f200"
+  },
+  "scope": "project-distribution",
+  "rules": {
+    "floorSeconds": 604800,
+    "acceptedBases": [
+      "origin-tls",
+      "transparency-log"
+    ],
+    "instantToleranceSeconds": 300,
+    "required": [
+      "release-age"
+    ],
+    "onFail": {}
+  }
+}

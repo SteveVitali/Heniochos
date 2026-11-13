@@ -53,4 +53,11 @@ export default [
   { id: "dx-150.example-index", requirements: ["REQ-DX-150"], decisions: ["SD-045"], module: "../graph/examples.mjs", export: "exampleIndexCheck" },
   // T9: the run subpath's idempotency-key derivation against its golden vectors (ADR-051).
   { id: "dx-153.idempotency-vectors", requirements: ["REQ-DX-153"], decisions: ["SD-032"], module: "../schema/contract-functions.mjs", export: "idempotencyVectorsCheck" },
+  // T14: dependency admission (ADR-079 to ADR-083). `plat-207.release-age` reads the registries only
+  // with ADMISSION_LIVE=1, on the operator's runner; elsewhere it evaluates the committed evidence,
+  // and is not-run without it.
+  { id: "plat-206.candidate-closure", requirements: ["REQ-PLAT-206", "REQ-DX-510", "REQ-PLAT-208"], decisions: ["SD-010"], module: "../admission/checks.mjs", export: "closureCheck" },
+  { id: "plat-207.release-age", requirements: ["REQ-PLAT-207", "REQ-ARCH-1105", "REQ-DX-510", "REQ-DX-511", "REQ-PLAT-208", "REQ-PLAT-210", "REQ-PLAT-219", "REQ-PLAT-615"], decisions: ["SD-011", "SD-012"], module: "../admission/checks.mjs", export: "releaseAgeCheck" },
+  { id: "plat-233.audit-store", requirements: ["REQ-PLAT-233"], decisions: ["SD-010"], module: "../admission/checks.mjs", export: "auditStoreCheck" },
+  { id: "plat-218.evaluator-placement", requirements: ["REQ-PLAT-218"], decisions: ["SD-011"], module: "../admission/checks.mjs", export: "placementCheck" },
 ];
