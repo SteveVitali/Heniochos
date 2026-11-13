@@ -108,3 +108,7 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-100](ADR-100-r9-runs-each-landed-example-against-the-bare-loop.md) | R9 compiles each landed example and runs it against the bare loop through its `adopt` export | T18 | Accepted |
 | [ADR-101](ADR-101-standalonekit-the-conformancereport-and-the-stage-runner.md) | `StandaloneKit`, the `ConformanceReport`, the stage runner and the standalone-set declaration | T19 | Accepted |
 | [ADR-102](ADR-102-fixtures-golden-comparison-oracles-walk-catalogue-and-timing-record.md) | The `fixture@1` contract, golden comparison, the oracles and mutant harness, the walk catalogue, the time basis and the timing record | T20 | Accepted |
+| [ADR-103](ADR-103-the-kind-registry-runtime-and-kindspec-owner-enforcement.md) | The kind registry runtime, `KindSpec.owner` enforcement at append and the C0 taxonomy | T21 | Accepted |
+| [ADR-104](ADR-104-the-appenderror-union-and-envelope-validation-at-append.md) | The `AppendError` union, the envelope's producer, scope and correlation members, and validation at append | T21 | Accepted |
+| [ADR-105](ADR-105-the-kind-table-s-build-side-input-and-derived-body-caps.md) | The kind table's build-side input, with body caps derived from bounded schemas | T21 | Accepted |
+| [ADR-106](ADR-106-versions-on-load-accept-lists-and-uuidv7-run-ids.md) | Versions on load, accept-lists for persisted schemas, and UUIDv7 run and conversation ids | T21 | Accepted |

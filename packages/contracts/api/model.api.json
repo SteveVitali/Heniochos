@@ -442,6 +442,18 @@
       ],
       "doc": "0d3247d291c55c5e"
     },
+    "ModelCallCompletedBody": {
+      "kind": "type",
+      "signature": [
+        "type ModelCallCompletedBody = {",
+        "    readonly call: Ordinal;",
+        "    readonly stop: \"compaction\" | \"content_filter\" | \"context_window_exceeded\" | \"end_turn\" | \"error\" | \"max_tokens\" | \"paused\" | \"refusal\" | \"stop_sequence\" | \"tool_use\" | \"unknown\";",
+        "    readonly timing: ModelCallTiming;",
+        "    readonly response: ContentRef;",
+        "};"
+      ],
+      "doc": "540094fd11880eec"
+    },
     "ModelCallOptions": {
       "kind": "interface",
       "signature": [
@@ -453,6 +465,43 @@
         "}"
       ],
       "doc": "505cac5594ecfe11"
+    },
+    "ModelCallParams": {
+      "kind": "type",
+      "signature": [
+        "type ModelCallParams = {",
+        "    readonly temperature?: number;",
+        "    readonly topP?: number;",
+        "    readonly maxTokens?: number;",
+        "    readonly stopSequences?: number;",
+        "    readonly reasoningLevel?: string;",
+        "    readonly stream: boolean;",
+        "};"
+      ],
+      "doc": "d68c22efa2fb8072"
+    },
+    "ModelCallRequestedBody": {
+      "kind": "type",
+      "signature": [
+        "type ModelCallRequestedBody = {",
+        "    readonly call: Ordinal;",
+        "    readonly request: ContentRef;",
+        "    readonly endpoint: ModelEndpoint;",
+        "    readonly model: ModelRef;",
+        "    readonly purpose: \"compaction\" | \"judge\" | \"main\" | \"plan\" | \"retry\" | \"subcall\" | \"tool\" | \"validation\";",
+        "    readonly params: ModelCallParams;",
+        "};"
+      ],
+      "doc": "bbc8bd5d46410ce5"
+    },
+    "ModelCallTiming": {
+      "kind": "type",
+      "signature": [
+        "type ModelCallTiming = {",
+        "    readonly firstChunkMs: \"unknown\" | number;",
+        "};"
+      ],
+      "doc": "7deae8d44827eda7"
     },
     "ModelCapabilities": {
       "kind": "type",
@@ -524,6 +573,16 @@
         "}"
       ],
       "doc": "830b873d8f074647"
+    },
+    "ModelEndpoint": {
+      "kind": "type",
+      "signature": [
+        "type ModelEndpoint = {",
+        "    readonly host: string;",
+        "    readonly port: number;",
+        "};"
+      ],
+      "doc": "5bfad1685fe82cb1"
     },
     "ModelError": {
       "kind": "type",
@@ -684,8 +743,10 @@
         "        readonly text: string;",
         "    }[];",
         "    readonly messages: readonly {",
-        "        readonly role: \"assistant\" | \"tool\" | \"user\";",
         "        readonly content: readonly ({",
+        "            readonly type: \"media\";",
+        "            readonly media: MediaRef;",
+        "        } | {",
         "            readonly type: \"reasoning\";",
         "            readonly block: ReasoningBlock;",
         "        } | {",
@@ -708,6 +769,7 @@
         "            })[];",
         "            readonly isError: boolean;",
         "        })[];",
+        "        readonly role: \"assistant\" | \"tool\" | \"user\";",
         "    }[];",
         "};"
       ],
@@ -845,6 +907,15 @@
         "};"
       ],
       "doc": "ea19544ca1d1ff73"
+    },
+    "ToolObservability": {
+      "kind": "type",
+      "signature": [
+        "type ToolObservability = {",
+        "    readonly otelType: \"datastore\" | \"extension\" | \"function\";",
+        "};"
+      ],
+      "doc": "4c3724847271703d"
     },
     "UsagePurpose": {
       "kind": "type",
@@ -1453,6 +1524,12 @@
     "JsonValue": [
       "type JsonValue = JsonPrimitive | readonly JsonValue[] | {",
       "    readonly [key: string]: JsonValue;",
+      "};"
+    ],
+    "MediaRef": [
+      "type MediaRef = {",
+      "    readonly mediaType: string;",
+      "    readonly content: ContentRef;",
       "};"
     ],
     "Money": [

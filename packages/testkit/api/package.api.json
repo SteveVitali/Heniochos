@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/testkit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "graph": {
     "part": "testkit",
     "kind": "core",

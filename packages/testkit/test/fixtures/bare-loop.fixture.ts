@@ -237,7 +237,7 @@ export const BARE_LOOP_FIXTURE: FixtureBundle = {
   "fault": [],
   "oracle": {
     "digest": "sha256:762a4fc3b58316e3b4db1b1912fae6ec6958aa588895616431c2258952fd7581",
-    "expected": "sha256:b3f0517792ad0eb76444773ca055818654fdcb911c51b385b98cac1bf78d4b41",
+    "expected": "sha256:99da0d00d52cd0cd97d09c7c60eda33672bf292c369ada143e0482ee10c4658f",
     "review": null
   },
   "requirements": [

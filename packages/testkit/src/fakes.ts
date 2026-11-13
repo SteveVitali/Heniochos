@@ -27,6 +27,7 @@ import {
   type Instant,
   type JsonObject,
   type JsonSchema,
+  type ProducerRef,
   type RandomSource,
   type Reason,
   type RecordRef,
@@ -106,7 +107,10 @@ export function seededRandom(seed = 1): RandomSource {
 
 export interface FakeLedgerConfig {
   readonly scope: StoreScope;
-  readonly producer?: string;
+  /** The producer every event is recorded under (default: testkit's part, no instance). */
+  readonly producer?: ProducerRef;
+  /** The conversation every run of this ledger belongs to (default: one fixed id). */
+  readonly conversation?: string;
 }
 /** One store scope's in-memory ledger: it reads every run stream of the scope, and gives a sink per run. */
 export interface FakeLedger extends LedgerReader {
@@ -116,9 +120,10 @@ export interface FakeLedger extends LedgerReader {
 const REPORTED = { origin: "reported", placement: "offline", missing: [], coverage: [], completeness: "unknown" } as const;
 
 export function createFakeLedger(config: FakeLedgerConfig, deps: AmbientDeps = {}): FakeLedger {
-  const c = validateConfig<FakeLedgerConfig>(PART, shape(["scope"], { scope: OBJECT, producer: { type: "string" } }), config);
+  const c = validateConfig<FakeLedgerConfig>(PART, shape(["scope"], { scope: OBJECT, producer: OBJECT, conversation: { type: "string" } }), config);
   const { clock, ids } = ambient(deps);
-  const producer = id<"part-instance">(c.producer ?? "testkit.fake-ledger");
+  const producer: ProducerRef = c.producer ?? { part: PART };
+  const conversation = id<"conversation">(c.conversation ?? "fake-conversation");
   const streams = new Map<string, EventEnvelope[]>();
   const read = (run: RunRef): readonly EventEnvelope[] => (same(run.scope, c.scope) ? (streams.get(run.run) ?? []) : []);
   const genesis = (run: RunRef): Digest => hash({ genesis: run });
@@ -134,7 +139,7 @@ export function createFakeLedger(config: FakeLedgerConfig, deps: AmbientDeps = {
     const commit = id<"commit">(ids.next());
     const at = iso(clock.now());
     for (const d of group) {
-      const body = { kind: d.kind, schema: d.schema, at, stream: { kind: "run" as const, ref: run }, seq: seq(log.length + 1), previous: log.at(-1)?.hash ?? genesis(run), commit, producer, causes: d.causes ?? [], evidence: REPORTED, attrs: reserveAttributes(d.attrs), payload: d.payload };
+      const body = { kind: d.kind, schema: d.schema, at, stream: { kind: "run" as const, ref: run }, seq: seq(log.length + 1), previous: log.at(-1)?.hash ?? genesis(run), commit, producer, scope: { conversation, ...d.scope }, causes: d.causes ?? [], evidence: REPORTED, attrs: reserveAttributes(d.attrs), payload: d.payload };
       log.push({ ...body, hash: hash(body) });
     }
     streams.set(run.run, log); // the whole group commits, or (on any refusal above) none of it

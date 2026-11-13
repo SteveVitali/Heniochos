@@ -1,0 +1,110 @@
+// D-T5-4 (ADR-105): the kind table's build-side input. A stated kind's fields come from
+// tooling/registry/kind-fields.json, its `maxBodyBytes` is derived from the committed, bounded body
+// schema of every version (never stated), an unbounded or missing body refuses regeneration, and the
+// derivation is recorded in the kind's sources. The bound is an upper bound on canonical JSON bytes.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { REPO_ROOT } from "../lib/common.mjs";
+import { maxEncodedBytes, patternBytes } from "../registry/bound.mjs";
+import { KIND_FIELDS, applyKindFields, buildRegistry } from "../registry/generate.mjs";
+import { tempDir } from "./helpers.mjs";
+
+const bytes = (v) => Buffer.byteLength(JSON.stringify(v), "utf8");
+const bound = (schema) => maxEncodedBytes(schema).bound;
+const ID = "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$";
+
+describe("the serialized-size bound of a schema", () => {
+  it("bounds strings by const, enum, maxLength and anchored patterns, and nothing else", () => {
+    expect(bound({ const: "heniochos" })).toBe(11);
+    expect(bound({ enum: ["a", "bbb"] })).toBe(5);
+    expect(bound({ type: "string", maxLength: 4 })).toBe(26);
+    expect(bound({ type: "string", pattern: ID })).toBe(130);
+    expect(bound({ type: "string", pattern: "^sha256:[0-9a-f]{64}$" })).toBe(73);
+    expect(bound({ type: "string", pattern: ID, maxLength: 8 })).toBe(50);
+    expect(bound({ type: "string", pattern: "^(?:ab|cde)?x$" })).toBe(6);
+    for (const pattern of ["^a+$", "^a*$", "^a{2,}$", "a{3}", "^a|b$", "^(a)\\1$", "^\\p{L}{3}$"]) expect(patternBytes(pattern), pattern).toBeNull();
+    expect(bound({ type: "string" })).toBeNull();
+    expect(patternBytes('^["]{2}$')).toBe(4);
+    expect(patternBytes("^[^a]{2}$")).toBe(12);
+  });
+
+  it("bounds numbers, closed objects, arrays and unions; open objects, unbounded arrays and recursion are unbounded", () => {
+    expect(bound({ type: "integer", minimum: 1, maximum: 65535 })).toBe(5);
+    expect(bound({ type: "integer", minimum: -40, maximum: 9 })).toBe(3);
+    expect(bound({ type: "number" })).toBe(25);
+    expect(bound({ type: "boolean" })).toBe(5);
+    expect(bound({ type: "object", properties: { a: { type: "boolean" }, bc: { const: 1 } }, additionalProperties: false })).toBe(2 + 1 + (3 + 1 + 5) + (4 + 1 + 1));
+    expect(bound({ type: "object", properties: { a: { type: "boolean" } } })).toBeNull();
+    expect(bound({ type: "array", items: { type: "boolean" }, maxItems: 3 })).toBe(2 + 15 + 2);
+    expect(bound({ type: "array", items: { type: "boolean" } })).toBeNull();
+    expect(bound({ anyOf: [{ const: "unknown" }, { type: "integer", minimum: 0, maximum: 9 }] })).toBe(9);
+    expect(bound({ allOf: [{ type: "string" }, { type: "string", maxLength: 1 }] })).toBe(8);
+    expect(bound({ type: "object", patternProperties: { "^[a-z]{1,4}$": { type: "boolean" } }, additionalProperties: false, maxProperties: 2 })).toBe(2 + 2 * (6 + 1 + 5) + 1);
+    expect(bound({ type: "object", patternProperties: { "^[a-z]{1,4}$": { type: "boolean" } }, additionalProperties: false })).toBeNull();
+    const tree = { $defs: { n: { type: "object", properties: { kids: { type: "array", maxItems: 2, items: { $ref: "#/$defs/n" } } }, additionalProperties: false } }, $ref: "#/$defs/n" };
+    expect(maxEncodedBytes(tree)).toEqual({ bound: null, at: "#/$defs/n/properties/kids/items" });
+    expect(maxEncodedBytes({ type: "object", properties: { x: { type: "string" } }, additionalProperties: false }).at).toBe("#/properties/x");
+  });
+
+  it("is an upper bound: maximal and random instances of the stated bodies never exceed it", () => {
+    const maximal = (s) => (s.type === "string" && s.pattern === ID ? "A".repeat(128) : null);
+    expect(bytes(maximal({ type: "string", pattern: ID }))).toBe(bound({ type: "string", pattern: ID }));
+    const body = JSON.parse(readFileSync(join(REPO_ROOT, "packages/contracts/schemas/model/call-requested.1.json"), "utf8"));
+    const wide = "\u0001".repeat(256);
+    const instance = { call: Number.MAX_SAFE_INTEGER, purpose: "compaction", model: { endpoint: wide, model: wide, snapshot: wide }, params: { maxTokens: Number.MAX_SAFE_INTEGER, temperature: 1.2345678901234567, topP: 0.12345678901234568, stopSequences: Number.MAX_SAFE_INTEGER, reasoningLevel: wide, stream: false }, endpoint: { host: "h".repeat(253), port: 65535 }, request: { origin: { deployment: "d".repeat(128), tenant: "t".repeat(128), store: "s".repeat(128), storeEpoch: Number.MAX_SAFE_INTEGER }, erasureScope: "e".repeat(128), epoch: Number.MAX_SAFE_INTEGER, digest: `hmac-sha256:${"f".repeat(64)}`, digestDomain: "keyed-content@1", byteLength: Number.MAX_SAFE_INTEGER } };
+    expect(bytes(instance)).toBeLessThanOrEqual(bound(body));
+  });
+});
+
+describe("the build-side input of stated kind fields", () => {
+  const registry = buildRegistry();
+  const input = JSON.parse(readFileSync(join(REPO_ROOT, KIND_FIELDS), "utf8"));
+
+  it("states each named kind from its entry, derives maxBodyBytes from the committed bodies and records both in sources", () => {
+    for (const e of input.kinds) {
+      const k = registry.kinds.find((x) => x.kind === e.kind);
+      expect([k.versions, k.retention, k.contentSlots, k.tier, k.intent]).toEqual([e.versions, e.retention, e.contentSlots, e.tier, e.intent]);
+      const files = e.versions.map((v) => `packages/contracts/schemas/${e.body.slice("heniochos/".length)}.${v}.json`);
+      expect(k.maxBodyBytes).toBe(Math.max(...files.map((f) => bound(JSON.parse(readFileSync(join(REPO_ROOT, f), "utf8"))))));
+      expect(k.sources.slice(-1 - files.length)).toEqual([expect.stringMatching(new RegExp(`^${KIND_FIELDS}:[1-9]\\d*$`)), ...files.map((f) => `${f}:1`)]);
+      expect(Object.hasOwn(e, "maxBodyBytes")).toBe(false);
+    }
+    expect(input.kinds.map((e) => e.kind)).toEqual(input.kinds.map((e) => e.kind).sort());
+  });
+
+  it("refuses an entry that is malformed, names no registered kind, repeats one, or whose body is missing or unbounded", () => {
+    const root = tempDir();
+    mkdirSync(join(root, "tooling/registry"), { recursive: true });
+    mkdirSync(join(root, "packages/p/schemas/x"), { recursive: true });
+    writeFileSync(join(root, "packages/p/schemas/x/ok.1.json"), JSON.stringify({ $id: "heniochos/x/ok@1", type: "object", properties: { a: { type: "boolean" } }, additionalProperties: false }));
+    writeFileSync(join(root, "packages/p/schemas/x/open.1.json"), JSON.stringify({ $id: "heniochos/x/open@1", type: "object" }));
+    writeFileSync(join(root, "packages/p/schemas/x/ok.2.json"), JSON.stringify({ $id: "heniochos/x/ok@2", type: "object", additionalProperties: false }));
+    const entry = { kind: "a.b.c", versions: [1], body: "heniochos/x/ok", retention: "audit", contentSlots: [], tier: "C0", intent: false, basis: "fixture" };
+    const attempt = (over, extra = []) => {
+      writeFileSync(join(root, KIND_FIELDS), `{"kinds": [\n${[{ ...entry, ...over }, ...extra].map((e) => JSON.stringify(e).replaceAll('":', '": ').replaceAll('","', '", "')).join(",\n")}\n]}\n`);
+      const kinds = [{ kind: "a.b.c", owner: "accounting/guard", versions: "unknown", retention: "unknown", contentSlots: "unknown", maxBodyBytes: "unknown", tier: "unknown", intent: "unknown", sources: ["x.csv:2"] }];
+      try {
+        applyKindFields(root, kinds, ["budget", "ledger"]);
+        return kinds[0];
+      } catch (e) {
+        return String(e.message).split(" at ")[0];
+      }
+    };
+    expect(attempt({})).toMatchObject({ versions: [1], retention: "audit", maxBodyBytes: 2 + 3 + 1 + 5, owner: "accounting/guard", sources: ["x.csv:2", `${KIND_FIELDS}:2`, "packages/p/schemas/x/ok.1.json:1"] });
+    expect(attempt({ owner: "budget" }).owner).toBe("budget");
+    expect(attempt({ owner: "accounting" })).toBe("kind-fields owner-not-a-part");
+    expect(attempt({ maxBodyBytes: 64 })).toBe("kind-fields field-unknown");
+    expect(attempt({ kind: "a.b.d" })).toBe("kind-fields kind-unregistered");
+    expect(attempt({}, [entry])).toBe("kind-fields kind-duplicate");
+    expect(attempt({ versions: [2, 1] })).toBe("kind-fields versions-invalid");
+    expect(attempt({ versions: [1, 2] }).maxBodyBytes).toBe(2 + 3 + 1 + 5);
+    expect(attempt({ versions: [1, 2, 3] })).toBe("kind-fields body-schema-missing heniochos/x/ok@3");
+    expect(attempt({ body: "heniochos/x/open" })).toBe("kind-fields body-unbounded heniochos/x/open@1 #/additionalProperties");
+    expect(attempt({ retention: "forever" })).toBe("kind-fields retention-invalid");
+    expect(attempt({ contentSlots: ["a", "a"] })).toBe("kind-fields content-slots-invalid");
+    expect(attempt({ tier: "C9" })).toBe("kind-fields tier-invalid");
+    expect(attempt({ intent: "no" })).toBe("kind-fields intent-invalid");
+    expect(attempt({ basis: " " })).toBe("kind-fields basis-missing");
+  });
+});

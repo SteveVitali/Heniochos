@@ -5,7 +5,7 @@ import { appendFileSync, existsSync, readFileSync, rmSync, writeFileSync } from 
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { REPO_ROOT, parseCsv, parseCsvRecords, run } from "../lib/common.mjs";
-import { OUTPUTS, SOURCES, buildGlossary, buildRegistry, checkRegistryDrift, noteId } from "../registry/generate.mjs";
+import { KIND_FIELDS, OUTPUTS, SOURCES, buildGlossary, buildRegistry, checkRegistryDrift, noteId } from "../registry/generate.mjs";
 import { copyFromRepo, tempDir } from "./helpers.mjs";
 
 const GENERATOR = join(REPO_ROOT, "tooling/registry/generate.mjs");
@@ -22,7 +22,8 @@ describe("the registry drift gate", () => {
   });
 
   it("fails on a hand edit, a missing module and an edited source row; --write restores them byte for byte", () => {
-    const root = copyFromRepo(tempDir(), ...Object.values(SOURCES), ...Object.values(OUTPUTS));
+    const bodies = [...new Set(r.kinds.flatMap((k) => k.sources.filter((x) => x.startsWith("packages/")).map((x) => x.slice(0, x.lastIndexOf(":")))))];
+    const root = copyFromRepo(tempDir(), ...Object.values(SOURCES), ...Object.values(OUTPUTS), KIND_FIELDS, ...bodies);
     expect(checkRegistryDrift(root)).toEqual([]);
     writeFileSync(join(root, OUTPUTS.registry), readFileSync(join(root, OUTPUTS.registry), "utf8").replace('"kind":"ledger.run.created"', '"kind":"ledger.run.made"'));
     rmSync(join(root, OUTPUTS.glossary));
@@ -38,7 +39,13 @@ describe("the registry drift gate", () => {
 
 describe("every generated entry traces to its source row", () => {
   it("kinds: the CSV record that starts at each cited line, or the D.3 bullet spelling it", () => {
-    for (const k of r.kinds) for (const s of k.sources) expect(s.startsWith(SOURCES.spec) ? at(s).includes(`\`${k.kind}\``) : at(s).startsWith(`${k.kind},`), s).toBe(true);
+    const traces = (k, s) => {
+      if (s.startsWith(SOURCES.spec)) return at(s).includes(`\`${k.kind}\``);
+      if (s.startsWith(`${KIND_FIELDS}:`)) return at(s).includes(`"kind": "${k.kind}"`);
+      if (s.startsWith("packages/")) return JSON.parse(text(s.slice(0, s.lastIndexOf(":")))).$id.startsWith(`${JSON.parse(text(KIND_FIELDS)).kinds.find((e) => e.kind === k.kind).body}@`);
+      return at(s).startsWith(`${k.kind},`);
+    };
+    for (const k of r.kinds) for (const s of k.sources) expect(traces(k, s), s).toBe(true);
     for (const m of r.migrations) expect(at(m.sources[0]).startsWith(`${m.spelling},${m.classification},`)).toBe(true);
     for (const v of r.values) expect(at(v.sources[0]).startsWith(`${v.domain},${v.value},`)).toBe(true);
     for (const e of r.entries) expect(at(e.sources[0]).startsWith(`${e.name},`) || at(e.sources[0]).startsWith(`principal-action@X1,${e.name},`) || at(e.sources[0]).includes(`\`${e.name}\``)).toBe(true);

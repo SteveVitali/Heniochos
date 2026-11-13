@@ -1,0 +1,49 @@
+// Synthetic drafts and registrations for the ledger's suites and kit cases (T21). Every value is a
+// fixture: ids, digests and bodies are made up, and no content is captured. It is a module, not JSON,
+// because a kit runs from a transpiled copy that carries only its TypeScript sources.
+import type { ContentRef, KindSpec } from "@heniochos/contracts";
+
+export const H = (c: string) => `sha256:${c.repeat(64)}` as const;
+export const CONVERSATION = "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b";
+export const content: ContentRef = { origin: { deployment: "dep-1", tenant: "ten-1", store: "store-1", storeEpoch: 0 }, erasureScope: "conv-1", epoch: 1, digest: `hmac-sha256:${"e".repeat(64)}`, digestDomain: "keyed-content@1", byteLength: 2048 } as ContentRef;
+export const media = { mediaType: "image/png", content };
+const schema = (id: string) => ({ id, digest: H("a") });
+
+/** One conforming draft of each kind T21's input states, with the body its committed schema describes. */
+export const STATED_DRAFTS = {
+  "ledger.run.created": { kind: "ledger.run.created", schema: schema("heniochos/ledger/run-created@1"), payload: { specVersion: "heniochos/ledger@1", conversation: CONVERSATION, principal: "unknown", participantClass: "native" } },
+  "model.call.requested": {
+    kind: "model.call.requested",
+    schema: schema("heniochos/model/call-requested@1"),
+    scope: { turn: 1, step: 1 },
+    payload: { call: 1, purpose: "main", model: { endpoint: "anthropic", model: "m-1" }, params: { maxTokens: 1024, temperature: 0.2, stopSequences: 1, stream: true }, endpoint: { host: "api.example.com", port: 443 }, request: content },
+  },
+  "model.call.completed": { kind: "model.call.completed", schema: schema("heniochos/model/call-completed@1"), scope: { turn: 1, step: 1 }, payload: { call: 1, stop: "end_turn", timing: { firstChunkMs: 412 }, response: content } },
+} as const;
+
+/** An adopter's own kind, fully stated. */
+export const extension = (kind: string, over: Partial<KindSpec> = {}): KindSpec =>
+  ({
+    kind,
+    prefix: kind.split(".")[0] as string,
+    owner: kind.split(".").slice(0, -2).join("."),
+    category: "durable-event",
+    durability: "durable",
+    streams: ["run"],
+    status: "adopter-registered",
+    versions: [1],
+    retention: "eval",
+    contentSlots: ["note"],
+    maxBodyBytes: 4096,
+    tier: "C0",
+    intent: false,
+    sources: ["examples/fixture.ts:1"],
+    ...over,
+  }) as KindSpec;
+
+/** A hand-rolled loop's kinds: an npm-scope owner and a reverse-DNS owner. */
+export const EXTENSIONS: readonly KindSpec[] = [extension("_acme.plan.noted"), extension("_com.example.plan.noted", { versions: [1, 2, 3] })];
+export const extensionDraft = (kind: string, payload: unknown = { items: 3, labels: ["a", "b"], nested: { deep: [1, { x: true }] } }, version = 1) => ({ kind, schema: schema(`heniochos/acme/plan-noted@${version}`), payload });
+
+/** The bare loop's own kinds (testkit's reference adopter), registered as a hand-rolled loop registers its `_<owner>` kinds. */
+export const BARE_LOOP_KINDS: readonly KindSpec[] = ["_app.model.completed", "_app.tool.completed", "_app.run.ended"].map((kind) => extension(kind, { contentSlots: [], maxBodyBytes: 16384 }));

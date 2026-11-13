@@ -1,0 +1,37 @@
+{
+  "name": "@heniochos/ledger",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The run ledger: the kind registry, event envelope validation and the identity rules every appended fact meets.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "api",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@heniochos/contracts": "^0.6.0"
+  },
+  "devDependencies": {
+    "@heniochos/contracts": "workspace:*",
+    "@heniochos/testkit": "workspace:*"
+  }
+}

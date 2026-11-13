@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/model/call-completed@1",
+  "type": "object",
+  "required": [
+    "call",
+    "stop",
+    "timing",
+    "response"
+  ],
+  "properties": {
+    "call": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "stop": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "end_turn"
+        },
+        {
+          "type": "string",
+          "const": "tool_use"
+        },
+        {
+          "type": "string",
+          "const": "max_tokens"
+        },
+        {
+          "type": "string",
+          "const": "stop_sequence"
+        },
+        {
+          "type": "string",
+          "const": "refusal"
+        },
+        {
+          "type": "string",
+          "const": "content_filter"
+        },
+        {
+          "type": "string",
+          "const": "paused"
+        },
+        {
+          "type": "string",
+          "const": "context_window_exceeded"
+        },
+        {
+          "type": "string",
+          "const": "compaction"
+        },
+        {
+          "type": "string",
+          "const": "error"
+        },
+        {
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "timing": {
+      "type": "object",
+      "required": [
+        "firstChunkMs"
+      ],
+      "properties": {
+        "firstChunkMs": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "string",
+              "const": "unknown"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "response": {
+      "type": "object",
+      "required": [
+        "origin",
+        "erasureScope",
+        "epoch",
+        "digest",
+        "digestDomain",
+        "byteLength"
+      ],
+      "properties": {
+        "origin": {
+          "type": "object",
+          "required": [
+            "deployment",
+            "tenant",
+            "store",
+            "storeEpoch"
+          ],
+          "properties": {
+            "deployment": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "tenant": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "store": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "storeEpoch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false
+        },
+        "erasureScope": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+        },
+        "digestDomain": {
+          "type": "string",
+          "const": "keyed-content@1"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -145,4 +145,4 @@ export const admitAction = (name: unknown): Result<RegistryEntry, Refusal> => ad
 export const admitMethod = (name: unknown): Result<RegistryEntry, Refusal> => admitEntry("method", name);
 export const admitFeature = (name: unknown): Result<RegistryEntry, Refusal> => admitEntry("feature", name);
 
-export { kindTable, kindMigrations, valueEntries, registryEntries };
+export { kindTable, kindMigrations, valueEntries, registryEntries, partIds };

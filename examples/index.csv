@@ -3,7 +3,7 @@ contracts,examples/contracts/seams.ts,contracts,C0,landed (T12); runs against th
 compose,,compose,C0,planned (U1 §7.4)
 documents,,documents-yaml,C0,planned; the C0 slice is the documents-yaml satellite (spec §2.2)
 testkit,examples/testkit/kit.ts,testkit,C0,landed (T19); its conformance kit is packages/testkit/test/kit.ts
-ledger,,ledger,C0,planned (U1 §7.2)
+ledger,examples/ledger/registry.ts,ledger,C0,landed (T21); its conformance kit is packages/ledger/test/kit.ts
 effects,,effects;ledger,C0,planned (U1 §7.2)
 budget,,budget,C0,planned (U1 §7.2)
 model,,model;model-aisdk,C0,planned (U1 §7.2)

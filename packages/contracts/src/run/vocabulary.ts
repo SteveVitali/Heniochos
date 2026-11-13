@@ -37,6 +37,24 @@ export const STOP_MECHANISMS = ["process-tree", "provider-stop", "target-expiry"
 /** The capabilities a feature can require of a store (X3 §5.1). */
 export const STORE_CAPABILITY_NAMES = ["atomicFencedAppend", "multiStreamAtomicCommit", "conditionalControlAppend", "durableOperationDedupe", "uniqueEffectSlot", "atomicCursorPosting"] as const;
 
+/**
+ * Why the ledger refuses one draft of a commit group (SD-056; R2 §3.3 `AppendError`, with T21's
+ * `owner_mismatch` and `envelope_invalid`; ADR-104). `header_order`, `intent_duplicate` and
+ * `ref_unresolved` are the commit path's (T23, T33); the rest are checked at envelope validation.
+ */
+export const APPEND_REFUSAL_REASONS = [
+  "unknown_kind",
+  "version_unsupported",
+  "body_too_large",
+  "content_inline",
+  "header_order",
+  "intent_duplicate",
+  "ref_unresolved",
+  "ephemeral_kind",
+  "owner_mismatch",
+  "envelope_invalid",
+] as const;
+
 /** Every reason `evaluateClosure` refuses for, in the order it tests them. */
 export const CLOSURE_REFUSAL_CODES = [
   "closure_frontier_over_cap",

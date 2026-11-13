@@ -12,6 +12,7 @@ import { type Static, type TSchema, Type } from "typebox";
 import { accountRef, chargeRef, currency, decimal, knownFields, missingFields, money, uint, unknownFields, valueOf } from "./accounting.js";
 import { MODEL_ERROR_CLASSES, STOP_REASONS } from "../model/vocabulary.js";
 import { QuantitySchema } from "./pairs.js";
+import { MediaRefSchema } from "./envelope.js";
 import { contentRef, digest, id, immutableRef, instant, literals, object, ordinal, recordRef, runRef, safeUInt, schemaRef, scope } from "./identity.js";
 
 const label = () => Type.String({ minLength: 1, maxLength: 256, pattern: "^\\S+$" });
@@ -279,6 +280,8 @@ const messagePart = () =>
     object({ type: Type.Literal("reasoning"), block: reasoningBlock() }),
     object({ type: Type.Literal("tool_call"), call: label(), name: label(), argumentsJson: Type.String() }),
     object({ type: Type.Literal("tool_result"), call: label(), content: Type.Array(Type.Union([textPart(), object({ type: Type.Literal("content"), ref: contentRef() })])), isError: Type.Boolean() }),
+    // Non-text media (images, files, audio) by artifact reference, never inline (REQ-POS-1407; T21).
+    object({ type: Type.Literal("media"), media: Type.Object(MediaRefSchema.properties, { additionalProperties: false }) }),
   ]);
 /**
  * One model call's request (K4 §3.3): the attempt is the loop's counter and never the model part's;

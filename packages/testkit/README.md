@@ -109,7 +109,7 @@ is given. Any seam the part does not provide is a fake.
 `createFakeX(config, deps)`:
 - `createFakeLedger`: an `EventSink` per run (`sink(run)`) and a `LedgerReader` over the scope. An
   append commits its group whole and returns its position. A bad kind, an empty group or another scope
-  refuses.
+  refuses. Every event records one producer reference and the run's conversation, both configurable.
 - `createFakeModel`: replays scripted `FakeTurn`s as normalized streams. Each stream ends with exactly
   one terminal event, and usage and cost are explicit unknowns.
 - `createFakeExec`: an emulated workspace. It has a built-in `echo` and scripted programs, refuses a
