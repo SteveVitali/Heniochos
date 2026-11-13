@@ -5,20 +5,20 @@
 // empty and the row states the planned packages. R9 fails when a part lacks a row, when a row names an
 // unknown part, a composition part or an unknown package, when an example imports a composition or no
 // package of its own part, when a named example file is missing or its imports differ from `packages`,
-// and when an example run fails. Each landed example runs against the bare loop through `runExample`;
-// until T18's bare loop lands the runner reports not-run. A part with no landed or no run example is
-// not-run, never a pass, so the check passes only when every required part's example ran and passed.
+// and when an example run fails. Each landed example runs through `runExample`, by default T18's
+// runner: compiled, then run against the bare loop over the seam fakes (ADR-100). A part with no
+// landed or no run example is not-run, never a pass, so the check passes only when every required
+// part's example ran and passed.
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { SCOPE, finding, isInside, parseCsvRecords } from "../lib/common.mjs";
 import { GRAPH_FILE } from "../scan/rules.mjs";
 import { packageOf, scanSource } from "../scan/imports.mjs";
+import { runExampleOnBareLoop } from "./example-run.mjs";
 import { BUILD_TIER, isComposition, loadGraph, tierIndex, unscope } from "./graph.mjs";
 
 export const EXAMPLE_INDEX = "examples/index.csv";
 const R = "REQ-DX-150";
-/** The runner until T18's bare loop lands (D-T8-3): an example is not-run, never a pass. */
-export const bareLoopNotLanded = () => ({ status: "not-run", reason: "bare-loop-not-landed" });
 
 /** The first-party packages (unscoped) an example imports, following its relative imports inside its own directory. */
 export function exampleImports(file) {
@@ -39,7 +39,7 @@ export function exampleImports(file) {
 }
 
 /** R9 over the tree at `root`: { findings, parts: { part → { status, reason? } } }. */
-export function checkExampleIndex(root, { graph = loadGraph(root), runExample = bareLoopNotLanded } = {}) {
+export function checkExampleIndex(root, { graph = loadGraph(root), runExample = runExampleOnBareLoop } = {}) {
   const findings = [];
   const F = (code, line = null, path = EXAMPLE_INDEX) => findings.push(finding(R, code, path, line));
   const byPart = Map.groupBy(graph.rows, (r) => r.part);

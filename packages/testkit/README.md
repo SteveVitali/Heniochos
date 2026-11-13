@@ -64,3 +64,80 @@ the required layer or above and actually run.
 gets one of `pass`, `hold`, `not-live`, `platform-held` or `release-gate`. `platformsClaimed` lists only
 platforms whose legs all passed. `renderRoundOneExit` prints each status as itself, so a hold always
 reads `hold`.
+
+## Bare loop and seam fakes
+
+The bare loop is the hand-rolled reference adopter. Each standalone-required part's kit runs against
+it, and so does the `context` kit (REQ-POS-1305). It is framework-free: it imports only `contracts`,
+and it loads no kernel, `compose` or composition module.
+
+**The loop.** `createBareLoop(config, deps)` takes the run's identities as JSON `config`: the model,
+run, account, principal, generation, policy, fence and case. Its `deps` hold seven seams: `model`,
+`sink`, `reader`, `exec`, `decisions`, `meter` and `scorer`. On each step, `run(task, { maxSteps })`:
+1. offers the model request to the hooks;
+2. reserves one model call on the meter;
+3. streams the model and settles the reservation;
+4. has the decision point decide each tool call, and runs a permitted one;
+5. appends the step to the run.
+
+The built-in `exec` tool runs its `argv` through the `ExecHandle`, under the permit. The run ends with
+one of these outcomes:
+- `completed` on a finished turn with no tool call;
+- `budget_exhausted` when the meter refuses, or at the step limit;
+- `refused` when a hook refuses a request;
+- `cancelled` on an aborted stream;
+- `failed` on a model error.
+
+The loop then appends the terminal event, reads the run back through the `LedgerReader`, and has the
+`Scorer` score it. `LoopResult` carries the outcome, the step count, the terminal event's reference
+and the score.
+
+**Attaching a part.** A `LoopAttachment` brings a wrapped `model` client, more `tools` (each a
+`LoopTool` that names the capability it needs), or `attach` hooks. The hooks are `beforeModel`,
+`afterModel`, `beforeTool`, `afterTool` and `onEnd`, and a `before` hook may replace or refuse what it
+is given. Any seam the part does not provide is a fake.
+
+**The fakes.** Each fake implements its `contracts` declaration and is made by the factory convention,
+`createFakeX(config, deps)`:
+- `createFakeLedger`: an `EventSink` per run (`sink(run)`) and a `LedgerReader` over the scope. An
+  append commits its group whole and returns its position. A bad kind, an empty group or another scope
+  refuses.
+- `createFakeModel`: replays scripted `FakeTurn`s as normalized streams. Each stream ends with exactly
+  one terminal event, and usage and cost are explicit unknowns.
+- `createFakeExec`: an emulated workspace. It has a built-in `echo` and scripted programs, refuses a
+  stale fence, and checks the pre-image before a write.
+- `createFakeDecisionPoint`: permits or asks by requirement kind, and denies by default. A permit
+  carries an `Authorization` that `verify` binds to its effect and generation.
+- `createFakeBudget`: reserves within integer allocations and refuses past them (`budget_exhausted`).
+  A repeated operation returns its first outcome and is never charged twice.
+- `createFakeScorer`: scores a run by its case's verdict after reading the terminal event. A missing
+  event or verdict is `not-scorable`, never a zero.
+
+Under `steppedClock`, `sequentialIds` and `seededRandom`, every fake and the loop are deterministic.
+`createLoopFixture()` wires all six for one synthetic run. Its clock starts at the Unix epoch, so no
+fixture instant is a real date.
+
+**The adoption check.** `checkPlainLibrary(construct, config, deps)` constructs a part once and
+watches for the five lookups that REQ-KRN-200 forbids: an `environment-variable`, a `global`, a
+`registry`, a `container` and a `context-object`. It passes only a part made from its seams and its
+typed configuration alone. A finding names the lookup and where it was made, never a value.
+
+**Examples.** Each landed example exports `adopt(seams)`, which returns its attachment. Rule R9
+compiles the example and runs it against this loop over the fixture. The example passes when the run
+completes.
+
+```ts
+import { refusal } from "@heniochos/contracts";
+import { type LoopAttachment, checkPlainLibrary, createBareLoop, createLoopFixture } from "@heniochos/testkit";
+
+// A part that refuses any request whose history is over its budget, attached through a hook.
+const guard: LoopAttachment = {
+  attach: { beforeModel: async (request) => (request.messages.length > 20 ? refusal("history_over_budget", "the history is too long") : request) },
+};
+
+const fixture = createLoopFixture();
+const deps = { ...fixture.seams, ...fixture.deps, ...guard };
+const result = await createBareLoop(fixture.config, deps).run(fixture.task, { maxSteps: 4 });
+const adopted = await checkPlainLibrary(createBareLoop, fixture.config, deps);
+export const summary = { outcome: result.outcome, score: result.score.kind, adoption: adopted.outcome };
+```

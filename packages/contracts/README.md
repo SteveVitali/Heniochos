@@ -56,7 +56,7 @@ export const budgetNotice: ComponentDeclaration = {
 export const ready = (task: TaskContract) => checkTaskContract(task).ok && repairRounds(task.maxRounds) >= 0;
 ```
 
-The example is compiled against the built declarations by the package's tests.
+The example is compiled against the built declarations by the package's tests. Its `adopt` export attaches the wrapped client to a hand-rolled loop, and rule R9 runs it against `testkit`'s bare loop.
 
 ## Versions
 

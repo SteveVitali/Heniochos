@@ -30,6 +30,22 @@ export function countingClient(inner: ModelClient, seen: ModelRequest[]): ModelC
   };
 }
 
+/**
+ * How the example runs against a hand-rolled loop (R9 runs it on testkit's bare loop): it wraps the
+ * loop's model client, and when the run ends it checks that every request passed through the wrapper.
+ */
+export function adopt(loop: { readonly model: ModelClient }): { readonly model: ModelClient; readonly attach: { onEnd(): Promise<void> } } {
+  const seen: ModelRequest[] = [];
+  return {
+    model: countingClient(loop.model, seen),
+    attach: {
+      async onEnd() {
+        if (seen.length === 0) throw new Error("no model request reached the wrapped client");
+      },
+    },
+  };
+}
+
 /** What a loop checks before it starts: every filled slot is a catalogue key, and the task's binder set is exact. */
 export function preflight(task: TaskContract, plan: ResolvedPlan): { slots: string[]; repairs: number; binderIssues: string[]; projection: JsonObject } {
   const known = new Set<string>(SLOT_CATALOGUE.map((s) => s.key));

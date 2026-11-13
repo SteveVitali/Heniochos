@@ -1,10 +1,12 @@
 // T8 AC9 (REQ-DX-150; SD-045): rule R9 over the example index. It fails on a missing part, an example
 // importing a composition or no package of its own part, a missing or drifted example, and a failed
-// run; a part whose example has not landed or not run is not-run, never a pass.
+// run; a part whose example has not landed or not run is not-run, never a pass. T18 (D-T8-3; ADR-100):
+// the default runner compiles each landed example and runs it against the bare loop.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { REPO_ROOT, parseCsvRecords } from "../lib/common.mjs";
+import { runExampleOnBareLoop } from "../graph/example-run.mjs";
 import { EXAMPLE_INDEX, checkExampleIndex, exampleIndexCheck } from "../graph/examples.mjs";
 import { GRAPH_FILE } from "../scan/rules.mjs";
 import { fixtureWorkspace } from "./helpers.mjs";
@@ -24,6 +26,10 @@ const unrun = () => ({ status: "not-run", reason: "runner-not-under-test" });
 const codes = (root, opts = { runExample: unrun }) => checkExampleIndex(root, opts).findings.map((f) => `${f.code} ${f.path}${f.line ? `:${f.line}` : ""}`);
 const indexLine = (root, part) => parseCsvRecords(readFileSync(join(root, EXAMPLE_INDEX), "utf8")).find((r) => r.row.part === part).line;
 const landed = (part, file, packages) => (r) => (r.part === part ? { ...r, example: file, packages } : r);
+/** The bare-loop runner over this checkout's build, for an example in a fixture tree. */
+const onBuild = (args) => runExampleOnBareLoop({ ...args, workspace: REPO_ROOT });
+/** A compile and a run read the built declarations and start a process: seconds under the parallel suite. */
+const HEAVY = 60_000;
 
 describe("rule R9: the example index (REQ-DX-150)", () => {
   it("passes the tree's index: no example fails, a part whose example has not landed is not-run, and the check passes only when every part's example passed", async () => {
@@ -38,7 +44,7 @@ describe("rule R9: the example index (REQ-DX-150)", () => {
     expect(Object.keys(parts)).toEqual(expect.arrayContaining(["contracts", "testkit", "ledger", "keystore", "platform", "documents"]));
     const result = await exampleIndexCheck.run({ root: REPO_ROOT });
     expect(result.notRun).toBe(Object.values(parts).every((s) => s.status === "pass") ? undefined : "example-not-run");
-  });
+  }, HEAVY);
 
   it("fails an index without a row for a non-composition part, at the part's graph row", () => {
     // L7's "missing verify example" mutant.
@@ -77,10 +83,11 @@ describe("rule R9: the example index (REQ-DX-150)", () => {
     expect(codes(fixtureWorkspace({}))).toEqual([`r9.index-missing ${EXAMPLE_INDEX}`]);
   });
 
-  it("runs each landed example: not-run until the bare loop lands, a failed run fails, and the check passes only when every part's example passed", async () => {
+  it("runs each landed example: not-run without a built bare loop, a failed run fails, and the check passes only when every part's example passed", async () => {
     const files = { "examples/ledger/index.ts": 'import "@heniochos/ledger";\n' };
     const root = tree(landed("ledger", "examples/ledger/index.ts", "ledger"), [], files);
-    expect(checkExampleIndex(root).parts.ledger).toEqual({ status: "not-run", reason: "bare-loop-not-landed" });
+    // The fixture tree builds no package, so the default runner has no bare loop to run against.
+    expect(checkExampleIndex(root).parts.ledger).toEqual({ status: "not-run", reason: "bare-loop-not-built" });
     expect(checkExampleIndex(root, { runExample: () => ({ status: "pass" }) }).parts.ledger).toEqual({ status: "pass" });
     // Only ledger's run fails, so the assertion holds whichever other examples have landed in the real index.
     const failLedger = ({ part }) => (part === "ledger" ? { status: "fail" } : { status: "not-run", reason: "bare-loop-not-landed" });
@@ -92,4 +99,30 @@ describe("rule R9: the example index (REQ-DX-150)", () => {
     const all = await exampleIndexCheck.run({ root: small, runExample: () => ({ status: "pass" }) });
     expect(all).toEqual({ findings: [], details: { parts: { contracts: { status: "pass" }, ledger: { status: "pass" } }, counts: { pass: 2 } } });
   });
+});
+
+describe("the bare-loop example runner (D-T8-3; ADR-100)", () => {
+  const example = (body) => fixtureWorkspace({ "package.json": { type: "module" }, "examples/x/main.ts": body });
+  const run = (body) => onBuild({ root: example(body), file: "examples/x/main.ts" });
+
+  it("compiles the landed contracts example and runs it against the bare loop: a pass", () => {
+    expect(runExampleOnBareLoop({ root: REPO_ROOT, file: "examples/contracts/seams.ts" })).toEqual({ status: "pass" });
+  }, HEAVY);
+
+  it("fails an example that does not compile, exports no adopt, throws in a hook, or does not complete", () => {
+    expect(run('import "@heniochos/ledger";\nexport const adopt = () => ({});\n')).toEqual({ status: "fail", reason: "example-compile-failed" });
+    expect(run('export const adopt = (): number => "not a number";\n')).toEqual({ status: "fail", reason: "example-compile-failed" });
+    expect(run('import { ok } from "@heniochos/contracts";\nexport const value = ok(1);\n')).toEqual({ status: "fail", reason: "example-adopt-missing" });
+    expect(run('export const adopt = () => ({ attach: { async onEnd(): Promise<void> { throw new Error("broken"); } } });\n')).toEqual({ status: "fail", reason: "example-run-threw" });
+    expect(run('import { refusal } from "@heniochos/contracts";\nexport const adopt = () => ({ attach: { beforeModel: async () => refusal("held", "the example refuses every request") } });\n')).toEqual({ status: "fail", reason: "example-run-not-completed" });
+    // A report line the example prints itself is never read as the run's report.
+    expect(run('declare const process: { stdout: { write(s: string): void } };\nexport const adopt = () => (process.stdout.write(\'{"status":"pass"}\\n\'), { attach: { async onEnd(): Promise<void> { throw new Error("broken"); } } });\n')).toEqual({ status: "fail", reason: "example-run-threw" });
+  }, HEAVY);
+
+  it("a landed example whose run fails fails R9 (r9.example-run-failed)", () => {
+    const broken = 'import { ok } from "@heniochos/contracts";\nexport const adopt = () => ({ attach: { async onEnd(): Promise<void> { throw new Error(String(ok(0).ok)); } } });\n';
+    const root = tree(landed("contracts", "examples/contracts/broken.ts", "contracts"), [], { "package.json": { type: "module" }, "examples/contracts/broken.ts": broken });
+    expect(checkExampleIndex(root, { runExample: onBuild }).parts.contracts).toEqual({ status: "fail", reason: "example-run-threw" });
+    expect(codes(root, { runExample: onBuild })).toEqual([`r9.example-run-failed ${EXAMPLE_INDEX}:${indexLine(root, "contracts")}`]);
+  }, HEAVY);
 });

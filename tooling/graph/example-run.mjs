@@ -1,0 +1,93 @@
+// R9's example runner (REQ-DX-150; SD-045, SD-047; ADR-049, ADR-100; closes D-T8-3). A landed example
+// is compiled strictly against the built declarations of the first-party packages it imports, then
+// run in a fresh process against testkit's bare loop over its standard fixture of seam fakes:
+// - the example exports `adopt(seams)`, which receives the loop's seams and returns its attachment
+//   (a wrapped model client, more tools or hooks; ADR-100);
+// - the run passes when the loop completes with that attachment and no hook throws;
+// - a compile error, a missing `adopt`, a throw or any other outcome fails; a build without the bare
+//   loop is not-run, never a pass.
+// First-party specifiers resolve to the workspace members' built entry points through a module hook,
+// so the example runs on the same build LV-11 composed. The transpiled example lives in a temporary
+// directory removed after the run.
+import { spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, relative } from "node:path";
+import { pathToFileURL } from "node:url";
+import ts from "typescript";
+import { SCOPE, isInside } from "../lib/common.mjs";
+import { listMembers } from "../lib/workspace.mjs";
+
+const TESTKIT = `${SCOPE}/testkit`;
+/** The compile: strict, NodeNext, type imports marked, and no ambient Node types (an example is portable). */
+const OPTIONS = { strict: true, noEmit: true, target: ts.ScriptTarget.ES2024, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, exactOptionalPropertyTypes: true, noUncheckedIndexedAccess: true, verbatimModuleSyntax: true, skipLibCheck: true, types: [] };
+
+/** Each first-party entry point of the workspace at `root`: specifier → { types, js } (absolute paths). */
+export function entryPoints(root) {
+  const out = {};
+  for (const m of listMembers(root)) {
+    if (!m.name?.startsWith(`${SCOPE}/`)) continue;
+    for (const [sub, target] of Object.entries(m.manifest.exports ?? {})) {
+      if (target && typeof target === "object" && target.types && target.default) out[sub === "." ? m.name : `${m.name}/${sub.slice(2)}`] = { types: join(m.dir, target.types), js: join(m.dir, target.default) };
+    }
+  }
+  return out;
+}
+
+// The child: map first-party specifiers to the build, import the bare loop and the example, adopt,
+// run, and print one report line behind the run's own marker, so nothing the example prints is
+// read as the report. Its own failures are reported as a failed run, never as a pass.
+const driver = (example, urls, marker) => `
+import { registerHooks } from "node:module";
+const urls = ${JSON.stringify(urls)};
+registerHooks({ resolve: (specifier, context, next) => (Object.hasOwn(urls, specifier) ? { url: urls[specifier], shortCircuit: true } : next(specifier, context)) });
+const say = (r) => process.stdout.write("\\n" + ${JSON.stringify(marker)} + " " + JSON.stringify(r) + "\\n", () => process.exit(0));
+try {
+  const { createBareLoop, createLoopFixture } = await import(urls[${JSON.stringify(TESTKIT)}]);
+  const mod = await import(${JSON.stringify(example)});
+  if (typeof mod.adopt !== "function") say({ status: "fail", reason: "example-adopt-missing" });
+  else {
+    const f = createLoopFixture();
+    const attachment = (await mod.adopt(f.seams)) ?? {};
+    const result = await createBareLoop(f.config, { ...f.seams, ...f.deps, ...attachment }).run(f.task, { maxSteps: 4 });
+    say(result.outcome === "completed" ? { status: "pass" } : { status: "fail", reason: "example-run-not-completed" });
+  }
+} catch { say({ status: "fail", reason: "example-run-threw" }); }
+`;
+
+/**
+ * Compiles and runs the example at `file` (relative to `root`) against the bare loop. `workspace` is
+ * the tree whose built packages it imports (default `root`). Returns R9's per-part result.
+ */
+export function runExampleOnBareLoop({ root, file, workspace = root }) {
+  const entries = entryPoints(workspace);
+  if (!entries[TESTKIT] || !existsSync(entries[TESTKIT].js)) return { status: "not-run", reason: "bare-loop-not-built" };
+  const main = join(root, file);
+  const program = ts.createProgram([main], { ...OPTIONS, paths: Object.fromEntries(Object.entries(entries).map(([s, e]) => [s, [e.types]])) });
+  if (ts.getPreEmitDiagnostics(program).length) return { status: "fail", reason: "example-compile-failed" };
+  const base = dirname(main);
+  const out = mkdtempSync(join(tmpdir(), "heniochos-example-"));
+  try {
+    for (const sf of program.getSourceFiles()) {
+      if (sf.isDeclarationFile || !isInside(base, sf.fileName)) continue;
+      const dest = join(out, relative(base, sf.fileName)).replace(/\.ts$/, ".js");
+      mkdirSync(dirname(dest), { recursive: true });
+      writeFileSync(dest, ts.transpileModule(sf.text, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2024, verbatimModuleSyntax: true } }).outputText);
+    }
+    writeFileSync(join(out, "package.json"), '{ "type": "module" }\n');
+    const urls = Object.fromEntries(Object.entries(entries).map(([s, e]) => [s, pathToFileURL(e.js).href]));
+    const example = pathToFileURL(join(out, relative(base, main)).replace(/\.ts$/, ".js")).href;
+    const marker = `r9-report-${randomUUID()}`;
+    const r = spawnSync(process.execPath, ["--input-type=module", "-e", driver(example, urls, marker)], { cwd: out, encoding: "utf8", timeout: 60_000 });
+    let result = null;
+    try {
+      result = JSON.parse(r.stdout.split("\n").find((l) => l.startsWith(`${marker} `))?.slice(marker.length + 1) ?? "null");
+    } catch {
+      /* no report: the child exited, crashed or hung */
+    }
+    return result?.status === "pass" || result?.status === "fail" ? result : { status: "fail", reason: "example-run-crashed" };
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+}

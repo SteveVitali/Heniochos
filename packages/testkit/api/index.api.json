@@ -3,6 +3,62 @@
   "package": "@heniochos/testkit",
   "entry": ".",
   "exports": {
+    "AdoptionCheck": {
+      "kind": "interface",
+      "signature": [
+        "interface AdoptionCheck {",
+        "    readonly outcome: Extract<EvidenceOutcome, \"passed\" | \"failed\">;",
+        "    readonly reason?: AdoptionFailure;",
+        "    readonly findings: readonly LookupFinding[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "AdoptionFailure": {
+      "kind": "type",
+      "signature": [
+        "type AdoptionFailure = \"config-not-data\" | \"deps-not-seams\" | \"forbidden-lookup\" | \"construction-threw\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "BareLoop": {
+      "kind": "interface",
+      "signature": [
+        "interface BareLoop {",
+        "    readonly model: ModelClient;",
+        "    readonly tools: Readonly<Record<string, LoopTool>>;",
+        "    readonly attach: LoopHooks;",
+        "    run(task: string, limits: {",
+        "        readonly maxSteps: number;",
+        "    }): Promise<LoopResult>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "BareLoopConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface BareLoopConfig {",
+        "    readonly model: ModelRef;",
+        "    readonly maxTokens: number;",
+        "    readonly run: RunRef;",
+        "    readonly account: AccountRef;",
+        "    readonly principal: string;",
+        "    readonly generation: GenerationTuple;",
+        "    readonly policy: ImmutableRef;",
+        "    readonly fence: HolderGeneration;",
+        "    readonly case: ImmutableRef;",
+        "}"
+      ],
+      "doc": "cea0381a3f87fdd4"
+    },
+    "BareLoopDeps": {
+      "kind": "type",
+      "signature": [
+        "type BareLoopDeps = LoopSeams & LoopAttachment & AmbientDeps;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "CELL_KINDS": {
       "kind": "const",
       "signature": [
@@ -95,6 +151,13 @@
         "    readonly live: LiveCell | null;",
         "    readonly noLive: NoLiveStatement | null;",
         "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "DEFAULT_TURNS": {
+      "kind": "const",
+      "signature": [
+        "const DEFAULT_TURNS: readonly FakeTurn[];"
       ],
       "doc": "8e2d0c61b0acc423"
     },
@@ -254,6 +317,142 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "FakeBudgetConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface FakeBudgetConfig {",
+        "    readonly accounts: readonly {",
+        "        readonly account: AccountRef;",
+        "        readonly allocation: Readonly<Record<string, string>>;",
+        "    }[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FakeDecisionConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface FakeDecisionConfig {",
+        "    readonly permit: readonly CapabilityRequirement[\"kind\"][];",
+        "    readonly ask?: readonly CapabilityRequirement[\"kind\"][];",
+        "    readonly ttlMs?: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FakeDecisionPoint": {
+      "kind": "interface",
+      "signature": [
+        "interface FakeDecisionPoint extends DecisionPoint {",
+        "    readonly journal: readonly Decision[];",
+        "}"
+      ],
+      "doc": "8ef64a54a79d9baf"
+    },
+    "FakeExec": {
+      "kind": "interface",
+      "signature": [
+        "interface FakeExec extends ExecHandle {",
+        "    readonly files: ReadonlyMap<string, Uint8Array>;",
+        "}"
+      ],
+      "doc": "0d50dc9c3bcd1386"
+    },
+    "FakeExecConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface FakeExecConfig {",
+        "    readonly placement: string;",
+        "    readonly fence: HolderGeneration;",
+        "    readonly programs?: Readonly<Record<string, FakeProgram>>;",
+        "    readonly files?: Readonly<Record<string, string>>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FakeLedger": {
+      "kind": "interface",
+      "signature": [
+        "interface FakeLedger extends LedgerReader {",
+        "    sink(run: RunRef): EventSink;",
+        "}"
+      ],
+      "doc": "8c85f20244cde7b4"
+    },
+    "FakeLedgerConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface FakeLedgerConfig {",
+        "    readonly scope: StoreScope;",
+        "    readonly producer?: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FakeModel": {
+      "kind": "interface",
+      "signature": [
+        "interface FakeModel extends ModelClient {",
+        "    readonly requests: readonly ModelRequest[];",
+        "}"
+      ],
+      "doc": "b2b6b3d2b8ec94bb"
+    },
+    "FakeModelConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface FakeModelConfig {",
+        "    readonly scope: StoreScope;",
+        "    readonly turns: readonly FakeTurn[];",
+        "    readonly capabilities?: ModelCapabilities;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FakeProgram": {
+      "kind": "interface",
+      "signature": [
+        "interface FakeProgram {",
+        "    readonly stdout?: string;",
+        "    readonly stderr?: string;",
+        "    readonly code?: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FakeScorerConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface FakeScorerConfig {",
+        "    readonly verdicts: Readonly<Record<string, JsonObject>>;",
+        "    readonly scale: ImmutableRef;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FakeScorerDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface FakeScorerDeps extends AmbientDeps {",
+        "    readonly reader: LedgerReader;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FakeTurn": {
+      "kind": "interface",
+      "signature": [
+        "interface FakeTurn {",
+        "    readonly text?: string;",
+        "    readonly toolCalls?: readonly {",
+        "        readonly name: string;",
+        "        readonly args: JsonObject;",
+        "    }[];",
+        "    readonly error?: ModelError[\"class\"];",
+        "}"
+      ],
+      "doc": "2f2b50937920a21c"
+    },
     "FixtureCell": {
       "kind": "interface",
       "signature": [
@@ -327,6 +526,19 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "LOOKUP_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const LOOKUP_KINDS: readonly [",
+        "    \"environment-variable\",",
+        "    \"global\",",
+        "    \"registry\",",
+        "    \"container\",",
+        "    \"context-object\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "LiveBinding": {
       "kind": "type",
       "signature": [
@@ -346,6 +558,115 @@
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "LookupFinding": {
+      "kind": "interface",
+      "signature": [
+        "interface LookupFinding {",
+        "    readonly lookup: LookupKind;",
+        "    readonly at: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LookupKind": {
+      "kind": "type",
+      "signature": [
+        "type LookupKind = (typeof LOOKUP_KINDS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LoopAttachment": {
+      "kind": "interface",
+      "signature": [
+        "interface LoopAttachment {",
+        "    readonly model?: ModelClient;",
+        "    readonly tools?: Readonly<Record<string, LoopTool>>;",
+        "    readonly attach?: LoopHooks;",
+        "}"
+      ],
+      "doc": "b7631c361751eea0"
+    },
+    "LoopFixture": {
+      "kind": "interface",
+      "signature": [
+        "interface LoopFixture {",
+        "    readonly task: string;",
+        "    readonly config: BareLoopConfig;",
+        "    readonly seams: LoopSeams & {",
+        "        readonly model: FakeModel;",
+        "        readonly exec: FakeExec;",
+        "        readonly decisions: FakeDecisionPoint;",
+        "    };",
+        "    readonly ledger: FakeLedger;",
+        "    readonly deps: Required<AmbientDeps>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LoopFixtureOptions": {
+      "kind": "interface",
+      "signature": [
+        "interface LoopFixtureOptions {",
+        "    readonly turns?: readonly FakeTurn[];",
+        "    readonly permit?: readonly CapabilityRequirement[\"kind\"][];",
+        "    readonly allocation?: Readonly<Record<string, string>>;",
+        "    readonly seed?: number;",
+        "    readonly deps?: AmbientDeps;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LoopHooks": {
+      "kind": "interface",
+      "signature": [
+        "interface LoopHooks {",
+        "    beforeModel?(request: ModelRequest): Promise<ModelRequest | Refusal>;",
+        "    afterModel?(events: readonly ModelEvent[]): Promise<void>;",
+        "    beforeTool?(call: ToolCall): Promise<ToolCall | Refusal>;",
+        "    afterTool?(call: ToolCall, result: JsonValue): Promise<void>;",
+        "    onEnd?(result: LoopResult): Promise<void>;",
+        "}"
+      ],
+      "doc": "325236bd3dcae575"
+    },
+    "LoopResult": {
+      "kind": "interface",
+      "signature": [
+        "interface LoopResult {",
+        "    readonly outcome: RunOutcome;",
+        "    readonly steps: number;",
+        "    readonly terminal: EventRef;",
+        "    readonly score: OutcomeRecord;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LoopSeams": {
+      "kind": "interface",
+      "signature": [
+        "interface LoopSeams {",
+        "    readonly model: ModelClient;",
+        "    readonly sink: EventSink;",
+        "    readonly reader: LedgerReader;",
+        "    readonly exec: ExecHandle;",
+        "    readonly decisions: DecisionPoint;",
+        "    readonly meter: BudgetMeter;",
+        "    readonly scorer: Scorer;",
+        "}"
+      ],
+      "doc": "fd12b5e39f2e01eb"
+    },
+    "LoopTool": {
+      "kind": "interface",
+      "signature": [
+        "interface LoopTool {",
+        "    readonly description: string;",
+        "    requires(args: JsonObject): CapabilityRequirement;",
+        "    run(args: JsonObject, authorization: Authorization): Promise<JsonValue>;",
+        "}"
+      ],
+      "doc": "2954b43959bf0393"
     },
     "MODES": {
       "kind": "const",
@@ -649,6 +970,17 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "ToolCall": {
+      "kind": "interface",
+      "signature": [
+        "interface ToolCall {",
+        "    readonly call: string;",
+        "    readonly name: string;",
+        "    readonly args: JsonObject;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "ValidateOptions": {
       "kind": "interface",
       "signature": [
@@ -672,12 +1004,76 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "checkPlainLibrary": {
+      "kind": "function",
+      "signature": [
+        "function checkPlainLibrary<C, D extends object>(construct: (config: C, deps: D) => unknown, config: C, deps: D): Promise<AdoptionCheck>;"
+      ],
+      "doc": "fa49846b74955f57",
+      "async": true
+    },
     "commandArtifact": {
       "kind": "function",
       "signature": [
         "function commandArtifact(command: RedactedCommand, exportClass: ExportClass): Result<RetainedArtifact, Refusal>;"
       ],
       "doc": "50f41677d197824d"
+    },
+    "createBareLoop": {
+      "kind": "function",
+      "signature": [
+        "function createBareLoop(config: BareLoopConfig, deps: BareLoopDeps): BareLoop;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "createFakeBudget": {
+      "kind": "function",
+      "signature": [
+        "function createFakeBudget(config: FakeBudgetConfig, deps?: AmbientDeps): BudgetMeter;"
+      ],
+      "doc": "abf51225d80325ce"
+    },
+    "createFakeDecisionPoint": {
+      "kind": "function",
+      "signature": [
+        "function createFakeDecisionPoint(config: FakeDecisionConfig, deps?: AmbientDeps): FakeDecisionPoint;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "createFakeExec": {
+      "kind": "function",
+      "signature": [
+        "function createFakeExec(config: FakeExecConfig, deps?: AmbientDeps): FakeExec;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "createFakeLedger": {
+      "kind": "function",
+      "signature": [
+        "function createFakeLedger(config: FakeLedgerConfig, deps?: AmbientDeps): FakeLedger;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "createFakeModel": {
+      "kind": "function",
+      "signature": [
+        "function createFakeModel(config: FakeModelConfig, deps?: AmbientDeps): FakeModel;"
+      ],
+      "doc": "2ca093afb2ecf26b"
+    },
+    "createFakeScorer": {
+      "kind": "function",
+      "signature": [
+        "function createFakeScorer(config: FakeScorerConfig, deps: FakeScorerDeps): Scorer;"
+      ],
+      "doc": "8252c8a9e942785c"
+    },
+    "createLoopFixture": {
+      "kind": "function",
+      "signature": [
+        "function createLoopFixture(options?: LoopFixtureOptions): LoopFixture;"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "exportArtifacts": {
       "kind": "function",
@@ -782,6 +1178,27 @@
         "function safetyFailure(cell: EvidenceCell): SafetyFailure | null;"
       ],
       "doc": "05e79927b7f02d0e"
+    },
+    "seededRandom": {
+      "kind": "function",
+      "signature": [
+        "function seededRandom(seed?: number): RandomSource;"
+      ],
+      "doc": "270cced67cf17716"
+    },
+    "sequentialIds": {
+      "kind": "function",
+      "signature": [
+        "function sequentialIds(prefix?: string): IdSource;"
+      ],
+      "doc": "d9ba787ef1607a25"
+    },
+    "steppedClock": {
+      "kind": "function",
+      "signature": [
+        "function steppedClock(startMs?: number, stepMs?: number): Clock;"
+      ],
+      "doc": "f28d6826babf25f2"
     },
     "validateReport": {
       "kind": "function",
