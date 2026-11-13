@@ -112,3 +112,7 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-104](ADR-104-the-appenderror-union-and-envelope-validation-at-append.md) | The `AppendError` union, the envelope's producer, scope and correlation members, and validation at append | T21 | Accepted |
 | [ADR-105](ADR-105-the-kind-table-s-build-side-input-and-derived-body-caps.md) | The kind table's build-side input, with body caps derived from bounded schemas | T21 | Accepted |
 | [ADR-106](ADR-106-versions-on-load-accept-lists-and-uuidv7-run-ids.md) | Versions on load, accept-lists for persisted schemas, and UUIDv7 run and conversation ids | T21 | Accepted |
+| [ADR-107](ADR-107-plan-identity-instance-ids-plan-digest-coverage-and-identified-false.md) | Plan identity: instance ids, the plan digest's coverage and `identified: false` | T22 | Accepted |
+| [ADR-108](ADR-108-placement-by-trust-and-the-trust-refusal-codes.md) | Placement by trust, the `tcb` statement on `admission@1` and the `trust/*` refusal codes | T22 | Accepted |
+| [ADR-109](ADR-109-the-code-built-plan-slots-ordering-and-bound-run-seams.md) | The code-built plan, its slots and ordering, and the bound run seams | T22 | Accepted |
+| [ADR-110](ADR-110-sr-11-record-for-req-pos-512-replace-built-ins-by-name.md) | SR-11 record for REQ-POS-512's "replace built-ins by name": no conflict with REQ-KRN-202 | T22 | Accepted |

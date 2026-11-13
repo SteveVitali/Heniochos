@@ -200,9 +200,16 @@ const subject = () =>
     object({ kind: Type.Literal("executable"), closure: immutableRef(), installedTree: digest(), transport: digest() }),
     object({ kind: Type.Literal("remote-service"), endpoint: immutableRef(), protocol: schemaRef(), credentialAudience: digest() }),
   ]);
+/**
+ * S6's trusted-computing-base statement (SD-051; ADR-108): the admitted package runs `in-process`, so
+ * it joins the run's trusted computing base with the in-memory keys it can reach. Only an admission
+ * that carries it allows a third-party `in-process` placement (REQ-SEC-301); its absence admits only
+ * out-of-process placements.
+ */
+const tcbStatement = () => object({ inProcess: Type.Literal(true), keys: Type.Literal("in-memory-reachable") });
 const admitted = <const S extends readonly (typeof ADMISSION_STATES)[number][]>(states: S, $id?: string) =>
-  object({ scope: scope(), admission: id("admission"), subject: subject(), evidence: immutableRef(), policy: immutableRef(), state: literals(states) }, $id);
-/** Current local admission (`admission@1`): its store scope, subject, evidence, policy and state. */
+  object({ scope: scope(), admission: id("admission"), subject: subject(), evidence: immutableRef(), policy: immutableRef(), state: literals(states), tcb: Type.Optional(tcbStatement()) }, $id);
+/** Current local admission (`admission@1`): its store scope, subject, evidence, policy, state and, for an in-process admission, the `tcb` statement. */
 export const AdmittedSubjectSchema = admitted(ADMISSION_STATES, "heniochos/admission@1");
 /**
  * What a load or resume may select. A new selection needs an `admitted` subject; a superseded one

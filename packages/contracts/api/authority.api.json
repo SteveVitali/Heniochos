@@ -66,6 +66,10 @@
         "type AdmissionSelection = {",
         "    readonly kind: \"new-selection\";",
         "    readonly subject: {",
+        "        readonly tcb?: {",
+        "            readonly keys: \"in-memory-reachable\";",
+        "            readonly inProcess: true;",
+        "        };",
         "        readonly scope: StoreScope;",
         "        readonly subject: {",
         "            readonly kind: \"executable\";",
@@ -88,6 +92,10 @@
         "} | {",
         "    readonly kind: \"pinned-resume\";",
         "    readonly subject: {",
+        "        readonly tcb?: {",
+        "            readonly keys: \"in-memory-reachable\";",
+        "            readonly inProcess: true;",
+        "        };",
         "        readonly scope: StoreScope;",
         "        readonly subject: {",
         "            readonly kind: \"executable\";",
@@ -123,6 +131,10 @@
       "kind": "type",
       "signature": [
         "type AdmittedSubject = {",
+        "    readonly tcb?: {",
+        "        readonly keys: \"in-memory-reachable\";",
+        "        readonly inProcess: true;",
+        "    };",
         "    readonly scope: StoreScope;",
         "    readonly subject: {",
         "        readonly kind: \"executable\";",
@@ -4181,6 +4193,18 @@
         "};"
       ],
       "doc": "34521aa87bd3438b"
+    },
+    "TRUST_REFUSAL_CODES": {
+      "kind": "const",
+      "signature": [
+        "const TRUST_REFUSAL_CODES: readonly [",
+        "    \"trust/not_admitted\",",
+        "    \"trust/digest_mismatch\",",
+        "    \"trust/revoked\",",
+        "    \"trust/scope\"",
+        "];"
+      ],
+      "doc": "3caeb5e21e072c05"
     },
     "TrustEvaluator": {
       "kind": "interface",

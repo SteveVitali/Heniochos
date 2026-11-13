@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -34,8 +34,8 @@
     "heniochos/accounting/quantity@1": "5e5ceb126d4e5d8e",
     "heniochos/admission-state@1": "0117a3ca068f8d96",
     "heniochos/admission/imported@1": "fc66910cd778bd03",
-    "heniochos/admission/selection@1": "ba9216a50825ee00",
-    "heniochos/admission@1": "fd8ca14ac45ca83a",
+    "heniochos/admission/selection@1": "f58b3c7ec13ad88c",
+    "heniochos/admission@1": "dc29c5446191b204",
     "heniochos/append-error@1": "3b4d3d55eb4680ab",
     "heniochos/append-receipt@1": "5863fa44eefa527a",
     "heniochos/approval-continuation/answer-receipt@1": "2461ca085e749900",
