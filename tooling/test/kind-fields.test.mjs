@@ -69,6 +69,8 @@ describe("the build-side input of stated kind fields", () => {
       expect(k.maxBodyBytes).toBe(Math.max(...files.map((f) => bound(JSON.parse(readFileSync(join(REPO_ROOT, f), "utf8"))))));
       expect(k.sources.slice(-1 - files.length)).toEqual([expect.stringMatching(new RegExp(`^${KIND_FIELDS}:[1-9]\\d*$`)), ...files.map((f) => `${f}:1`)]);
       expect(Object.hasOwn(e, "maxBodyBytes")).toBe(false);
+      // Streams are stated only for a D.3 spelling, whose table row has none (T25).
+      if (e.streams) expect([k.streams, k.status]).toEqual([e.streams, "proposed-at-synthesis"]);
     }
     expect(input.kinds.map((e) => e.kind)).toEqual(input.kinds.map((e) => e.kind).sort());
   });
@@ -81,9 +83,9 @@ describe("the build-side input of stated kind fields", () => {
     writeFileSync(join(root, "packages/p/schemas/x/open.1.json"), JSON.stringify({ $id: "heniochos/x/open@1", type: "object" }));
     writeFileSync(join(root, "packages/p/schemas/x/ok.2.json"), JSON.stringify({ $id: "heniochos/x/ok@2", type: "object", additionalProperties: false }));
     const entry = { kind: "a.b.c", versions: [1], body: "heniochos/x/ok", retention: "audit", contentSlots: [], tier: "C0", intent: false, basis: "fixture" };
-    const attempt = (over, extra = []) => {
+    const attempt = (over, extra = [], streams = "unknown") => {
       writeFileSync(join(root, KIND_FIELDS), `{"kinds": [\n${[{ ...entry, ...over }, ...extra].map((e) => JSON.stringify(e).replaceAll('":', '": ').replaceAll('","', '", "')).join(",\n")}\n]}\n`);
-      const kinds = [{ kind: "a.b.c", owner: "accounting/guard", versions: "unknown", retention: "unknown", contentSlots: "unknown", maxBodyBytes: "unknown", tier: "unknown", intent: "unknown", sources: ["x.csv:2"] }];
+      const kinds = [{ kind: "a.b.c", owner: "accounting/guard", streams, versions: "unknown", retention: "unknown", contentSlots: "unknown", maxBodyBytes: "unknown", tier: "unknown", intent: "unknown", sources: ["x.csv:2"] }];
       try {
         applyKindFields(root, kinds, ["budget", "ledger"]);
         return kinds[0];
@@ -106,5 +108,9 @@ describe("the build-side input of stated kind fields", () => {
     expect(attempt({ tier: "C9" })).toBe("kind-fields tier-invalid");
     expect(attempt({ intent: "no" })).toBe("kind-fields intent-invalid");
     expect(attempt({ basis: " " })).toBe("kind-fields basis-missing");
+    expect(attempt({ streams: ["recovery", "control"] }).streams).toEqual(["control", "recovery"]);
+    expect(attempt({}).streams).toBe("unknown");
+    for (const streams of [[], ["system"], ["run", "run"], "control"]) expect(attempt({ streams }), JSON.stringify(streams)).toBe("kind-fields streams-invalid");
+    expect(attempt({ streams: ["control"] }, [], ["run"])).toBe("kind-fields streams-invalid");
   });
 });

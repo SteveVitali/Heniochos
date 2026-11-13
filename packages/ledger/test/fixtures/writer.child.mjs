@@ -1,12 +1,15 @@
 // T24 AC5's child process: one local writer of a SQLite store, or a holder of its write lock. It speaks
 // JSON lines on stdout and waits for one line on stdin before it writes (`write`) or releases (`hold`),
-// so the parent starts every writer at once and decides when the lock is let go. Synthetic values only.
+// so the parent starts every writer at once and decides when the lock is let go. T25's `lease` mode
+// creates a run under this host's lease and holds it until a line arrives, then releases it; the
+// parent may instead kill it. Synthetic values only.
 //   node writer.child.mjs write <path> <scope-json> <groups>
 //   node writer.child.mjs hold <path>
+//   node writer.child.mjs lease <path> <scope-json>
 import { createInterface } from "node:readline";
 import { DatabaseSync } from "node:sqlite";
 import { createLedger } from "@heniochos/ledger";
-import { openSqliteStore } from "@heniochos/ledger/sqlite";
+import { localHost, openSqliteStore } from "@heniochos/ledger/sqlite";
 
 const [mode, path, scope, groups] = process.argv.slice(2);
 const say = (o) => process.stdout.write(`${JSON.stringify(o)}\n`);
@@ -16,7 +19,16 @@ const NOTE = { kind: "_t24.note.recorded", prefix: "_t24", owner: "_t24", catego
 const note = (g, i) => ({ kind: NOTE.kind, schema: { id: "heniochos/t24/note@1", digest: `sha256:${"a".repeat(64)}` }, payload: { g, i } });
 const HEADER = { conversation: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b", principal: "unknown", participantClass: "native", start: "started" };
 
-if (mode === "hold") {
+if (mode === "lease") {
+  const store = openSqliteStore({ scope: JSON.parse(scope), path });
+  const writer = await createLedger({ extensions: [NOTE] }, { store, host: localHost() }).createRun(HEADER, [{ part: "_t24" }]);
+  if (!writer.ok) throw new Error(`header refused: ${writer.error.code}`);
+  say({ run: writer.value.run.run, pid: process.pid });
+  await signal();
+  await writer.value.lease.release();
+  store.close();
+  say({ released: true });
+} else if (mode === "hold") {
   const db = new DatabaseSync(path, { timeout: 5000 });
   db.exec("BEGIN IMMEDIATE");
   say({ held: true });

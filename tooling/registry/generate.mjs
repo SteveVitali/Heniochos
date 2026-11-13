@@ -10,8 +10,9 @@
 // - the glossary: spec D.1's terms and rule rows, A3 §7.2's banned and qualified forms and A3
 //   §7.4's rejected forms.
 // - stated kind fields: the build-side input `tooling/registry/kind-fields.json` (D-T5-4; ADR-105),
-//   where a kind's owner states its versions, retention, content slots, tier and intent; its
-//   `maxBodyBytes` is derived from the committed body schema of each version, never stated.
+//   where a kind's owner states its versions, retention, content slots, tier and intent, and the
+//   streams of a D.3 spelling the tables leave unstated; its `maxBodyBytes` is derived from the
+//   committed body schema of each version, never stated.
 // Every entry names its source row (`<path>:<line>`). It writes two contracts modules; the gate
 // fails when either differs from a regeneration. `--write` regenerates; `--root <dir>`; `--json`.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -90,7 +91,7 @@ const plain = (cell) => cell.replace(/\*/g, "").trim();
 
 const RETENTION = ["replay", "audit", "eval", "debug", "none"];
 const TIERS = ["C0", "C1", "C2", "C3"];
-const STATED = ["kind", "versions", "body", "retention", "contentSlots", "tier", "intent", "basis", "owner"];
+const STATED = ["kind", "versions", "body", "retention", "contentSlots", "tier", "intent", "basis", "owner", "streams"];
 const FIELD = /^[a-z][a-zA-Z0-9]*$/;
 const BODY = /^heniochos\/([a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*)$/;
 
@@ -136,6 +137,8 @@ export function applyKindFields(root, kinds, partIds) {
     if (typeof e.intent !== "boolean") fail("intent-invalid");
     if (typeof e.basis !== "string" || !e.basis.trim()) fail("basis-missing");
     if (e.owner !== undefined && !partIds.includes(e.owner)) fail("owner-not-a-part");
+    // A D.3 spelling has no allowed-streams cell, so its owner states the streams; a table row keeps its own (T25).
+    if (e.streams !== undefined && (spec.streams !== UNKNOWN || !Array.isArray(e.streams) || !e.streams.length || !e.streams.every((x, i) => STREAMS.has(x) && e.streams.indexOf(x) === i))) fail("streams-invalid");
     let maxBodyBytes = 0;
     const files = [];
     for (const v of e.versions) {
@@ -146,7 +149,7 @@ export function applyKindFields(root, kinds, partIds) {
       maxBodyBytes = Math.max(maxBodyBytes, r.bound);
       files.push(`${found.path}:1`);
     }
-    Object.assign(spec, { ...(e.owner ? { owner: e.owner } : {}), versions: e.versions, retention: e.retention, contentSlots: e.contentSlots, maxBodyBytes, tier: e.tier, intent: e.intent, sources: [...spec.sources, at, ...files] });
+    Object.assign(spec, { ...(e.owner ? { owner: e.owner } : {}), ...(e.streams ? { streams: [...STREAMS].filter((x) => e.streams.includes(x)) } : {}), versions: e.versions, retention: e.retention, contentSlots: e.contentSlots, maxBodyBytes, tier: e.tier, intent: e.intent, sources: [...spec.sources, at, ...files] });
   }
 }
 

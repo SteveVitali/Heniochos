@@ -158,6 +158,12 @@
         "    readonly index: number;",
         "    readonly record: number;",
         "} | {",
+        "    readonly kind: \"lease_changed\";",
+        "    readonly index: number;",
+        "} | {",
+        "    readonly kind: \"refused\";",
+        "    readonly code: string;",
+        "} | {",
         "    readonly kind: \"unavailable\";",
         "    readonly cause: string;",
         "};"
@@ -171,9 +177,18 @@
         "    readonly commit: string;",
         "    readonly writes: readonly StreamWrite[];",
         "    readonly blobs: readonly BlobWrite[];",
+        "    readonly maintenance?: MaintenanceState;",
+        "    readonly migration?: StoreMigration;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "DEFAULT_LEASE_MS": {
+      "kind": "const",
+      "signature": [
+        "const DEFAULT_LEASE_MS = 30000;"
+      ],
+      "doc": "8a6adec4652db05e"
     },
     "DecodedEvent": {
       "kind": "interface",
@@ -202,6 +217,19 @@
         "}"
       ],
       "doc": "dc1640d8f41baa81"
+    },
+    "FixtureTime": {
+      "kind": "interface",
+      "signature": [
+        "interface FixtureTime {",
+        "    readonly clock: Clock;",
+        "    readonly timers: LeaseTimers;",
+        "    advance(ms: number): void;",
+        "    intervals(): readonly number[];",
+        "    tick(): Promise<void>;",
+        "}"
+      ],
+      "doc": "c6e980cb13339428"
     },
     "HEADER_KINDS": {
       "kind": "const",
@@ -233,6 +261,33 @@
         "};"
       ],
       "doc": "6340876e5c0b4a76"
+    },
+    "HeldLease": {
+      "kind": "interface",
+      "signature": [
+        "interface HeldLease extends RunLease {",
+        "    readonly lost: \"superseded\" | \"unavailable\" | \"released\" | undefined;",
+        "    lose(why: \"superseded\" | \"unavailable\"): void;",
+        "    stop(): void;",
+        "}"
+      ],
+      "doc": "cbbf010ad7aaa86b"
+    },
+    "KeepOutcome": {
+      "kind": "type",
+      "signature": [
+        "type KeepOutcome = {",
+        "    readonly kind: \"kept\";",
+        "    readonly lease: LeaseRecord;",
+        "} | {",
+        "    readonly kind: \"superseded\";",
+        "    readonly current: number;",
+        "} | {",
+        "    readonly kind: \"refused\";",
+        "    readonly code: string;",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "KindLoadRefusal": {
       "kind": "interface",
@@ -268,6 +323,87 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "LEASE_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const LEASE_SCHEMAS: {",
+        "    readonly \"ledger.run.resumed\": {",
+        "        readonly id: \"heniochos/ledger/run-resumed@1\";",
+        "        readonly digest: \"sha256:251afe389b5c42efcb79de1c2abbc7864141243ed8ea4b68a2b20691860d8bfe\";",
+        "    };",
+        "    readonly \"ledger.maintenance.fence_taken\": {",
+        "        readonly id: \"heniochos/ledger/maintenance-fence-taken@1\";",
+        "        readonly digest: \"sha256:65dfe719d18faf12045151b2e562ae6a5ae97525f40bfa48eaab7d07171f4dcc\";",
+        "    };",
+        "    readonly \"ledger.maintenance.fence_released\": {",
+        "        readonly id: \"heniochos/ledger/maintenance-fence-released@1\";",
+        "        readonly digest: \"sha256:7b2263b6fc7f8c79963f1ce53e48596429705fa397f129c30c742b68b11dde65\";",
+        "    };",
+        "    readonly \"ledger.migration.step_applied\": {",
+        "        readonly id: \"heniochos/ledger/migration-step-applied@1\";",
+        "        readonly digest: \"sha256:5b3f1edcb1d6828280e3b324c2005df9e3be8d8c232e7094a6abda6fc8f93b1f\";",
+        "    };",
+        "};"
+      ],
+      "doc": "e5ccca332c47fa98"
+    },
+    "LeaseHost": {
+      "kind": "interface",
+      "signature": [
+        "interface LeaseHost {",
+        "    readonly process: Omit<LeaseHolder, \"instance\">;",
+        "    probe(holder: LeaseHolder): ProcessProbe;",
+        "}"
+      ],
+      "doc": "63a9dde4d851a73e"
+    },
+    "LeaseKeep": {
+      "kind": "type",
+      "signature": [
+        "type LeaseKeep = {",
+        "    readonly fence: number;",
+        "    readonly instance: string;",
+        "} & ({",
+        "    readonly leaseMs: number;",
+        "} | {",
+        "    readonly release: true;",
+        "});"
+      ],
+      "doc": "5fad08c63693a4a4"
+    },
+    "LeaseRecord": {
+      "kind": "interface",
+      "signature": [
+        "interface LeaseRecord {",
+        "    readonly holder: LeaseHolder;",
+        "    readonly expiresAt: number;",
+        "    readonly released: boolean;",
+        "}"
+      ],
+      "doc": "6985171578ed59d1"
+    },
+    "LeaseTimers": {
+      "kind": "interface",
+      "signature": [
+        "interface LeaseTimers {",
+        "    every(ms: number, tick: () => unknown): () => void;",
+        "}"
+      ],
+      "doc": "c24d75165d1e06a3"
+    },
+    "LeaseWrite": {
+      "kind": "interface",
+      "signature": [
+        "interface LeaseWrite {",
+        "    readonly holder: LeaseHolder;",
+        "    readonly leaseMs: number;",
+        "    readonly from: number;",
+        "    readonly expected: LeaseRecord | null;",
+        "    readonly force?: boolean;",
+        "}"
+      ],
+      "doc": "7ccd61aab666f0ea"
+    },
     "LedgerConfig": {
       "kind": "interface",
       "signature": [
@@ -275,6 +411,7 @@
         "    readonly workers?: number;",
         "    readonly tier?: Tier;",
         "    readonly extensions?: readonly KindSpec[];",
+        "    readonly leaseMs?: number;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -285,6 +422,8 @@
         "interface LedgerDeps extends AmbientDeps {",
         "    readonly store: StoreAdapter;",
         "    readonly registry?: KindRegistry;",
+        "    readonly timers?: LeaseTimers;",
+        "    readonly host?: LeaseHost;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -310,6 +449,7 @@
         "        readonly signal?: AbortSignal;",
         "        readonly timeoutMs?: number;",
         "    }): Promise<Result<AppendReceipt, AppendError>>;",
+        "    readonly lease: HeldLease;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -339,6 +479,16 @@
       ],
       "doc": "e8796519f506849a"
     },
+    "MaintenanceState": {
+      "kind": "interface",
+      "signature": [
+        "interface MaintenanceState {",
+        "    readonly generation: number;",
+        "    readonly fenced: boolean;",
+        "}"
+      ],
+      "doc": "6e3fcda4767cdd53"
+    },
     "MemoryStoreConfig": {
       "kind": "interface",
       "signature": [
@@ -358,14 +508,43 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "MigrationRefusal": {
+      "kind": "type",
+      "signature": [
+        "type MigrationRefusal = {",
+        "    readonly code: \"maintenance_fence_required\";",
+        "    readonly step: number;",
+        "} | {",
+        "    readonly code: \"drain_timeout\";",
+        "    readonly live: number;",
+        "    readonly generation: number;",
+        "} | {",
+        "    readonly code: \"refused\";",
+        "    readonly error: AppendError;",
+        "    readonly step?: number;",
+        "};"
+      ],
+      "doc": "7321a8d9d9d108e1"
+    },
+    "MigrationReport": {
+      "kind": "interface",
+      "signature": [
+        "interface MigrationReport {",
+        "    readonly applied: readonly number[];",
+        "    readonly generation?: number;",
+        "}"
+      ],
+      "doc": "5b27ea76d8afb1ef"
+    },
     "OpenStore": {
       "kind": "type",
       "signature": [
         "type OpenStore = (deps: {",
         "    readonly fault?: (point: number) => void;",
+        "    readonly clock?: Clock;",
         "}) => StoreAdapter | Promise<StoreAdapter>;"
       ],
-      "doc": "4cfd31995ced8759",
+      "doc": "296275adbcccea34",
       "async": true
     },
     "PROVIDER_ID_FIELDS": {
@@ -374,6 +553,20 @@
         "const PROVIDER_ID_FIELDS: readonly string[];"
       ],
       "doc": "1578d939a29fe429"
+    },
+    "ProcessProbe": {
+      "kind": "type",
+      "signature": [
+        "type ProcessProbe = {",
+        "    readonly kind: \"gone\";",
+        "} | {",
+        "    readonly kind: \"running\";",
+        "    readonly processStart?: Instant;",
+        "} | {",
+        "    readonly kind: \"unknown\";",
+        "};"
+      ],
+      "doc": "56d4cfcec1b0757c"
     },
     "Retention": {
       "kind": "type",
@@ -394,6 +587,15 @@
         "    verify(stream: StreamRef, options?: {",
         "        readonly anchor?: ChainAnchor;",
         "    }): Promise<ChainReport>;",
+        "    acquire(run: RunRef, producers: readonly ProducerRef[], request?: LeaseRequest): Promise<Result<LeasedRun & {",
+        "        readonly writer: LedgerWriter;",
+        "        readonly lease: HeldLease;",
+        "    }, TakeoverRefusal>>;",
+        "    migrate(options?: {",
+        "        readonly fence?: boolean;",
+        "        readonly drainMs?: number;",
+        "        readonly pollMs?: number;",
+        "    }): Promise<Result<MigrationReport, MigrationRefusal>>;",
         "}"
       ],
       "doc": "428152283ec56808"
@@ -447,6 +649,17 @@
         "        readonly kind: \"conflict\";",
         "        readonly current: number;",
         "    }>;",
+        "    now(): number;",
+        "    keep(stream: StreamRef, request: LeaseKeep): Promise<KeepOutcome>;",
+        "    leases(): Promise<readonly {",
+        "        readonly stream: StreamRef;",
+        "        readonly lease: LeaseRecord;",
+        "    }[]>;",
+        "    maintenance(): Promise<MaintenanceState>;",
+        "    versions?(): {",
+        "        readonly current: StoreVersions;",
+        "        readonly pending: readonly StoreMigration[];",
+        "    };",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -482,6 +695,30 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "StoreMigration": {
+      "kind": "interface",
+      "signature": [
+        "interface StoreMigration {",
+        "    readonly version: number;",
+        "    readonly minWriter: number;",
+        "    readonly minReader: number;",
+        "    readonly change: string;",
+        "}"
+      ],
+      "doc": "e53aa5337ebcb302"
+    },
+    "StoreVersions": {
+      "kind": "interface",
+      "signature": [
+        "interface StoreVersions {",
+        "    readonly schema: number;",
+        "    readonly minWriter: number;",
+        "    readonly minReader: number;",
+        "    readonly writer: number;",
+        "}"
+      ],
+      "doc": "bd06c034424025ad"
+    },
     "StreamGroup": {
       "kind": "interface",
       "signature": [
@@ -506,6 +743,7 @@
         "        readonly seq: number;",
         "        readonly hash: Digest;",
         "    };",
+        "    readonly lease?: LeaseRecord;",
         "}"
       ],
       "doc": "f4f92ab846d43c74"
@@ -523,6 +761,7 @@
         "        readonly key: string;",
         "    }[];",
         "    readonly closes: boolean;",
+        "    readonly lease?: LeaseWrite;",
         "}"
       ],
       "doc": "364700e6ebb29822"
@@ -705,6 +944,13 @@
       ],
       "doc": "403865c582d272fc"
     },
+    "fixtureTime": {
+      "kind": "function",
+      "signature": [
+        "function fixtureTime(startMs?: number): FixtureTime;"
+      ],
+      "doc": "d48025f115a98635"
+    },
     "headerGroup": {
       "kind": "function",
       "signature": [
@@ -718,6 +964,28 @@
         "function headerOrderBreak(kinds: readonly string[], first: boolean): number;"
       ],
       "doc": "fba169373a57da6f"
+    },
+    "holdLease": {
+      "kind": "function",
+      "signature": [
+        "function holdLease(o: {",
+        "    readonly store: StoreAdapter;",
+        "    readonly stream: StreamRef;",
+        "    readonly fence: WriterFence;",
+        "    readonly holder: LeaseHolder;",
+        "    readonly leaseMs: number;",
+        "    readonly expiresAt: number;",
+        "    readonly timers: LeaseTimers;",
+        "}): HeldLease;"
+      ],
+      "doc": "67cc746e2fca7594"
+    },
+    "holderDead": {
+      "kind": "function",
+      "signature": [
+        "function holderDead(host: LeaseHost, holder: LeaseHolder): boolean;"
+      ],
+      "doc": "d5d91985fe57fd9d"
     },
     "isUuidV7": {
       "kind": "const",
@@ -741,12 +1009,26 @@
       ],
       "doc": "622d7ac2c318a7d9"
     },
+    "movesMaintenance": {
+      "kind": "function",
+      "signature": [
+        "function movesMaintenance(now: MaintenanceState, m: MaintenanceState): MaintenanceState | string;"
+      ],
+      "doc": "7a5030826a672822"
+    },
     "mustAudit": {
       "kind": "const",
       "signature": [
         "const mustAudit: (kind: string) => boolean;"
       ],
       "doc": "17cac381ad28ee2c"
+    },
+    "opaqueHost": {
+      "kind": "const",
+      "signature": [
+        "const opaqueHost: LeaseHost;"
+      ],
+      "doc": "20fcde03a96ecdcb"
     },
     "runIds": {
       "kind": "function",
@@ -757,6 +1039,13 @@
         "};"
       ],
       "doc": "99976b28439198d1"
+    },
+    "sameLease": {
+      "kind": "const",
+      "signature": [
+        "const sameLease: (a: LeaseRecord | null | undefined, b: LeaseRecord | null | undefined) => boolean;"
+      ],
+      "doc": "cec893b5fd8cb4b3"
     },
     "schemaVersion": {
       "kind": "function",
@@ -778,6 +1067,13 @@
         "function streamKey(ref: StreamRef): string;"
       ],
       "doc": "9661e08493696bf1"
+    },
+    "systemTimers": {
+      "kind": "const",
+      "signature": [
+        "const systemTimers: LeaseTimers;"
+      ],
+      "doc": "d1ee615d46ca7c5f"
     },
     "taxonomyOf": {
       "kind": "function",

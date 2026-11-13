@@ -123,3 +123,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-115](ADR-115-the-per-stream-hash-chain-and-the-verify-report.md) | The per-stream hash chain, `sha256(prev ‖ JCS(record))`, and the verify report | T24 | Accepted |
 | [ADR-116](ADR-116-the-sqlite-store-on-node-sqlite.md) | The SQLite store on `node:sqlite`: open settings, normalized rows, qualifiers and local writers | T24 | Accepted |
 | [ADR-117](ADR-117-the-durable-profile-at-admission.md) | The durable profile at admission: `durableCommit`, the `sqlite-wal-normal` mode, and `contracts` 0.9.0 | T24 | Accepted |
+| [ADR-118](ADR-118-the-run-lease-takeover-rules-and-runwriter-as-the-only-path.md) | The run lease on the run row, the takeover rules, and `RunWriter` as the only path to it (SD-061) | T25 | Accepted |
+| [ADR-119](ADR-119-the-maintenance-fence-and-the-sqlite-migration-gate.md) | The maintenance fence with drain, and the SQLite migration gate by declared minimum versions | T25 | Accepted |

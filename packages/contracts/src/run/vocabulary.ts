@@ -116,6 +116,8 @@ export const RUN_REFUSAL_REASONS = [
 ] as const;
 /** `run.driver-stop@1`: a process stops driving a run, which stays suspended; never a terminal outcome. */
 export const DRIVER_STOPS = ["superseded", "evicted", "crashed", "host_shutdown", "ledger_unavailable"] as const;
+/** Why a run was taken over (REQ-RUN-331; R3 §5.3), recorded on `ledger.run.resumed`: the only four conditions a takeover is allowed on. */
+export const TAKEOVER_REASONS = ["lease_expired", "released", "holder_dead", "operator"] as const;
 /** `turn.outcome@1`: how each turn ends; `run_ended` is a turn outcome, not a durable event kind. */
 export const TURN_OUTCOMES = ["idle", "awaiting_input", "awaiting_decision", "suspended", "run_ended"] as const;
 

@@ -12,6 +12,7 @@ import { Type } from "typebox";
 import { eventCorrelation } from "./envelope.js";
 import { contentRef, eventSeq, id, literals, object, ordinal, safeUInt } from "./identity.js";
 import { ModelRefSchema, StopReasonSchema, UsagePurposeSchema } from "./model.js";
+import { leaseHolder, takeoverReason } from "./run.js";
 
 const label = () => Type.String({ minLength: 1, maxLength: 256, pattern: "^\\S+$" });
 
@@ -58,6 +59,35 @@ export const RunCreatedBodySchema = object(
 );
 /** `ledger.run.started` (R2 §3.5 header, last): the run was admitted, under the writer fence it starts with. */
 export const RunStartedBodySchema = object({ fence: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }) }, "heniochos/ledger/run-started@1");
+const fence = (minimum: number) => Type.Integer({ minimum, maximum: Number.MAX_SAFE_INTEGER });
+/**
+ * `ledger.run.resumed` (SD-061; R3 §5.3; REQ-RUN-331): a takeover, committed with the fence it raised
+ * by compare-and-set, the fence it replaced, why it was allowed, the previous holder (absent only
+ * when the run had no lease), the new holder, and the operator who forced it. T41 extends it with the
+ * snapshot, the code check and the resume count (R4 §3.3 step 2).
+ */
+export const RunResumedBodySchema = object(
+  { fence: fence(2), previousFence: fence(1), reason: takeoverReason(), previous: Type.Optional(leaseHolder()), holder: leaseHolder(), operator: Type.Optional(id("principal")) },
+  "heniochos/ledger/run-resumed@1",
+);
+/**
+ * The store-maintenance fence (D.3; X3 §5.1; REQ-ARCH-920): its generation, under which writers pause
+ * for a migration. It names no writer fence or lease: the two fences never share a record (FND-O2-102).
+ */
+export const MaintenanceFenceTakenBodySchema = object({ generation: fence(1), purpose: literals(["migration"] as const), drainMs: safeUInt() }, "heniochos/ledger/maintenance-fence-taken@1");
+export const MaintenanceFenceReleasedBodySchema = object(
+  { generation: fence(1), outcome: literals(["completed", "drain_timeout", "step_refused"] as const), steps: safeUInt() },
+  "heniochos/ledger/maintenance-fence-released@1",
+);
+/**
+ * `ledger.migration.step_applied` (D.3; REQ-ARCH-814): a numbered, forward-only store schema step, the
+ * minimum writer and reader versions it declares, and whether it ran under the maintenance fence
+ * (`generation`) or was a change every admitted older writer tolerates.
+ */
+export const MigrationStepAppliedBodySchema = object(
+  { version: fence(1), from: safeUInt(), minWriter: fence(1), minReader: fence(1), fenced: Type.Boolean(), generation: Type.Optional(fence(1)) },
+  "heniochos/ledger/migration-step-applied@1",
+);
 /** `model.call.requested`: the request by reference (its `request` content slot) and the mapping's fields. */
 export const ModelCallRequestedBodySchema = object(
   {
@@ -88,6 +118,10 @@ export const bodySources = {
   ToolObservability: ToolObservabilitySchema,
   RunCreatedBody: RunCreatedBodySchema,
   RunStartedBody: RunStartedBodySchema,
+  RunResumedBody: RunResumedBodySchema,
+  MaintenanceFenceTakenBody: MaintenanceFenceTakenBodySchema,
+  MaintenanceFenceReleasedBody: MaintenanceFenceReleasedBodySchema,
+  MigrationStepAppliedBody: MigrationStepAppliedBodySchema,
   ModelCallRequestedBody: ModelCallRequestedBodySchema,
   ModelCallCompletedBody: ModelCallCompletedBodySchema,
 } as const;

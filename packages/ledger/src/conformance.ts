@@ -2,21 +2,24 @@
  * The store conformance suite (SD-060; ADR-113): `ledgerConformance(open)` runs each case of a case
  * registry (default `STORE_CASES`) over fresh stores from `open` and reports every check. The memory
  * and SQLite stores pass it, and every later store must; `verifies-the-chain` (SD-059) holds the chain
- * and `verify` to one format on every store. `open` receives the fault hook its store calls before
- * each write of a transaction, so a case can fail a transaction at any point. Every value here is a
- * synthetic fixture.
+ * and `verify` to one format on every store; the lease, takeover and maintenance-fence cases (SD-061,
+ * T25) hold the run lease, REQ-RUN-331's takeover rules and the maintenance fence to one behaviour.
+ * `open` receives the fault hook its store calls before each write of a transaction, so a case can
+ * fail a transaction at any point, and the clock its store reads, so lease time is fixture time: a
+ * manual clock and timer move it, and no case waits. Every value here is a synthetic fixture.
  */
-import { type ContentRef, type Digest, type EventEnvelope, type KindSpec, RefusedError, type RunRef, type StoreScope, type StreamRef, canonicalize, kindTable } from "@heniochos/contracts";
+import { type Clock, type ContentRef, type Digest, type EventEnvelope, type KindSpec, RefusedError, type RunRef, type StoreScope, type StreamRef, canonicalize, kindTable } from "@heniochos/contracts";
 import type { EventDraft, PlanBinding, RunHeader } from "@heniochos/contracts/run";
 import { checkActionBoundaries, traceActions } from "./boundaries.js";
 import { type ChainReport, chainHash } from "./chain.js";
 import { headerGroup } from "./header.js";
+import { type LeaseHost, type LeaseTimers, type ProcessProbe } from "./lease.js";
 import { type LedgerWriter, type RunLedger, createLedger, fencingKey } from "./ledger.js";
 import { loadKindRegistry } from "./registry.js";
 import { type StoreAdapter, emptyHead } from "./store.js";
 
-/** Opens a fresh store; it calls `fault(point)` before writing record or blob `point` of each transaction. */
-export type OpenStore = (deps: { readonly fault?: (point: number) => void }) => StoreAdapter | Promise<StoreAdapter>;
+/** Opens a fresh store; it calls `fault(point)` before writing record or blob `point` of each transaction, and reads `clock`. */
+export type OpenStore = (deps: { readonly fault?: (point: number) => void; readonly clock?: Clock }) => StoreAdapter | Promise<StoreAdapter>;
 export interface StoreCheck {
   readonly name: string;
   readonly holds: boolean;
@@ -68,10 +71,40 @@ interface Rig {
   run(header?: Partial<RunHeader>, producers?: readonly { part: string }[]): Promise<LedgerWriter>;
   all(stream: StreamRef): Promise<readonly EventEnvelope[]>;
 }
-async function rig(open: OpenStore, wrap: (s: StoreAdapter) => StoreAdapter = (s) => s): Promise<Rig> {
+/** Fixture time for lease cases: a clock and timers that move only when a case moves them. */
+export interface FixtureTime {
+  readonly clock: Clock;
+  readonly timers: LeaseTimers;
+  advance(ms: number): void;
+  /** The intervals of the timers registered now. */
+  intervals(): readonly number[];
+  /** Fires every registered timer once and awaits the work each tick started. */
+  tick(): Promise<void>;
+}
+/** A clock that moves only when advanced, and timers that fire only on `tick`: lease time without a real wait. */
+export function fixtureTime(startMs = 1_000_000): FixtureTime {
+  let t = startMs;
+  const timers = new Map<number, { ms: number; tick: () => unknown }>();
+  let next = 0;
+  return {
+    clock: { now: () => t },
+    advance: (ms) => void (t += ms),
+    timers: { every: (ms, tick) => ((k) => (timers.set(k, { ms, tick }), () => void timers.delete(k)))((next += 1)) },
+    intervals: () => [...timers.values()].map((x) => x.ms),
+    tick: async () => void (await Promise.all([...timers.values()].map((x) => x.tick()))),
+  };
+}
+
+const LEASE = 30_000;
+/** Lets queued work run, one event-loop turn at a time, until `done`: a turn is never a wait on the clock, which only `advance` moves. */
+const until = async (done: () => boolean) => {
+  for (let i = 0; i < 1000 && !done(); i += 1) await new Promise((resolve) => setTimeout(resolve, 0));
+};
+const host = (pid: number, probe: (pid: number) => ProcessProbe = () => ({ kind: "running" })): LeaseHost => ({ process: { host: "host-1", pid, processStart: "2026-01-01T00:00:00.000Z" }, probe: (h) => probe(h.pid) });
+async function rig(open: OpenStore, wrap: (s: StoreAdapter) => StoreAdapter = (s) => s, time = fixtureTime(), lessee: LeaseHost = host(1)): Promise<Rig> {
   let armed = -1;
-  const store = wrap(await open({ fault: (p) => { if (p === armed) throw new Error("injected fault"); } }));
-  const ledger = createLedger({}, { store, registry: registry() });
+  const store = wrap(await open({ fault: (p) => { if (p === armed) throw new Error("injected fault"); }, clock: time.clock }));
+  const ledger = createLedger({ leaseMs: LEASE }, { store, registry: registry(), timers: time.timers, host: lessee });
   return {
     store,
     ledger,
@@ -116,6 +149,11 @@ const delegate = (s: StoreAdapter, over: Partial<StoreAdapter>): StoreAdapter =>
   blob: (d) => s.blob(d),
   commit: (req) => s.commit(req),
   raiseFence: (x, expected) => s.raiseFence(x, expected),
+  now: () => s.now(),
+  keep: (x, request) => s.keep(x, request),
+  leases: () => s.leases(),
+  maintenance: () => s.maintenance(),
+  ...(s.versions ? { versions: () => (s.versions as NonNullable<StoreAdapter["versions"]>)() } : {}),
   ...over,
 });
 const capabilities = (over: Record<string, unknown>) => (s: StoreAdapter): StoreAdapter => delegate(s, { describe: () => ((d) => ({ ...d, capabilities: { ...d.capabilities, ...over } }) as ReturnType<StoreAdapter["describe"]>)(s.describe()) });
@@ -297,7 +335,7 @@ export const STORE_CASES: readonly StoreCase[] = [
         { name: "header kinds in a later group are refused header_order", holds: later.every((x) => code(x) === "header_order") && w.head.seq === 2 },
         { name: "a run id is a UUIDv7, and one already in use is refused conflict", holds: code(reused) === "conflict" && code(notUuid) === "envelope_invalid" },
         { name: "a fork's header records its source run and exclusive position", holds: ((b) => b?.forkOf?.run === source.run.run && b.forkOf.before === 3)(fork[0]?.payload as { forkOf?: { run: string; before: number } }) && badFork.every((x) => code(x) === "ref_unresolved") },
-        { name: "a run is a line: the writer has no branch, and a draft cannot name a parent", holds: Object.keys(w).sort().join() === "append,fence,head,run,tryAppend" && code(await w.tryAppend([note(1, { parent: 1 } as never)])) === "envelope_invalid" },
+        { name: "a run is a line: the writer has no branch, and a draft cannot name a parent", holds: Object.keys(w).sort().join() === "append,fence,head,lease,run,tryAppend" && code(await w.tryAppend([note(1, { parent: 1 } as never)])) === "envelope_invalid" },
       ];
     },
   },
@@ -443,6 +481,169 @@ export const STORE_CASES: readonly StoreCase[] = [
         { name: "a changed artifact reference moves the chain; changed content bytes do not", holds: broke(ref, 5, "hash_mismatch") && bytes.kind === "verified" },
         { name: "a missing position, a truncated head, a wrong anchor and another scope's stream are reported", holds: broke(gap, 4, "position_gap") && broke(tail, 6, "head_mismatch") && broke(anchorWrong, 4, "link_broken") && broke(foreign, 1, "scope_mismatch") },
         { name: "an anchor trusts its prefix, and a member outside the spec version's fields never moves the chain", holds: pastTamper.kind === "verified" && added.kind === "verified" },
+      ];
+    },
+  },
+  {
+    id: "holds-the-run-lease",
+    requirements: ["REQ-RUN-330", "REQ-SCOPE-307", "REQ-DX-154", "REQ-DX-148"],
+    async run(open) {
+      const time = fixtureTime();
+      let keeps = 0;
+      let down = false;
+      const r = await rig(open, (s) => delegate(s, { keep: (x, q) => ((keeps += 1), down ? Promise.resolve({ kind: "refused", code: "store_error" }) : s.keep(x, q)) }), time);
+      const w = await r.run();
+      const row = (await r.store.state(runOf(w))).lease;
+      const [created, firstExpiry, intervals] = [time.clock.now(), w.lease.expiresAt, time.intervals()];
+      const foreign = await r.store.keep(runOf(w), { fence: 1, instance: "another-holder", leaseMs: LEASE });
+      await w.append([note("call")]);
+      // The loop is now blocked on a call that never returns; only the timer runs.
+      let blockedLoop = false;
+      void (async () => ((blockedLoop = true), await new Promise(() => undefined)))();
+      const expiries: boolean[] = [];
+      for (let i = 0; i < 6; i += 1) {
+        time.advance(LEASE / 3);
+        await time.tick();
+        expiries.push((await r.store.state(runOf(w))).lease?.expiresAt === time.clock.now() + LEASE);
+      }
+      const [events, stillHeld] = [await r.all(runOf(w)), w.lease.lost === undefined];
+      time.advance(LEASE - LEASE / 6);
+      const margin = await w.lease.assertDispatchable(LEASE / 3);
+      const renewedTo = time.clock.now() + LEASE;
+      const lost: string[] = [];
+      const other = await r.run();
+      other.lease.onLost((why) => void lost.push(why));
+      down = true;
+      time.advance(LEASE / 3);
+      await time.tick();
+      const early = [other.lease.lost, (await other.tryAppend([note("before expiry")])).ok] as const;
+      const blocked = await other.lease.assertDispatchable(LEASE);
+      time.advance(LEASE);
+      await time.tick();
+      down = false;
+      const after = await other.tryAppend([note("after loss")]);
+      const timersBefore = time.intervals().length;
+      const ending = await r.run();
+      await ending.append([draft("ledger.run.completed", COMPLETED)]);
+      const closedStops = time.intervals().length === timersBefore;
+      return [
+        { name: "a run's lease holds its fence, holder host, pid, process start and instance, and an expiry on the store's clock", holds: row?.holder.host === "host-1" && row.holder.pid === 1 && row.holder.processStart === "2026-01-01T00:00:00.000Z" && /^[0-9a-f-]{36}$/u.test(row.holder.instance) && row.expiresAt === created + LEASE && w.lease.fence.fence === 1 && w.fence.fence === 1 && firstExpiry === new Date(created + LEASE).toISOString() },
+        { name: "a timer renews it every leaseMs / 3 while the loop is blocked, keeping it past its first expiry", holds: intervals.join() === String(LEASE / 3) && blockedLoop && keeps >= 6 && expiries.length === 6 && expiries.every(Boolean) && stillHeld },
+        { name: "a renewal is conditional on the fence and the holder instance", holds: foreign.kind === "superseded" },
+        { name: "no renewal is a ledger event", holds: events.length === 3 && w.head.seq === 3 && kinds(events) === `ledger.run.created,ledger.run.started,${NOTE}` },
+        { name: "with less than the margin left, the pre-dispatch check renews first; failing that, it refuses dispatch", holds: margin.kind === "held" && Date.parse(margin.expiresAt) === renewedTo && blocked.kind === "expiring" },
+        { name: "a failed renewal keeps the lease until it expires; past expiry the holder stops, once, and its next append is refused", holds: early[0] === undefined && early[1] && other.lease.lost === "unavailable" && lost.join() === "unavailable" && code(after) === "unavailable" && (after as { error: { cause: string } }).error.cause === "lease_lost" && other.head.seq === 3 },
+        { name: "a closed run's renewal timer stops", holds: closedStops },
+        { name: "the writer exposes its run, fence and head with numeric positions over the minimal append seam", holds: typeof w.head.seq === "number" && typeof w.fence.fence === "number" && w.run.run === (runOf(w).ref as RunRef).run && typeof w.append === "function" },
+      ];
+    },
+  },
+  {
+    id: "takes-over-only-by-rule",
+    requirements: ["REQ-RUN-331", "REQ-RUN-101", "REQ-POS-801", "REQ-ARCH-904"],
+    async run(open) {
+      const time = fixtureTime();
+      const gone = new Set<number>();
+      const restarted = new Set<number>();
+      let raceRenewal: StreamRef | undefined;
+      // A delegate whose next commit is preceded by the holder's renewal: the takeover decided on a lease that then moved.
+      const a = await rig(open, (s) => delegate(s, { async commit(request) {
+        const target = raceRenewal;
+        raceRenewal = undefined;
+        const l = target && (await s.state(target)).lease;
+        if (target && l) await s.keep(target, { fence: 1, instance: l.holder.instance, leaseMs: LEASE });
+        return s.commit(request);
+      } }), time);
+      const peer = (s: StoreAdapter, lessee: LeaseHost) => createLedger({ leaseMs: LEASE }, { store: s, registry: registry(), timers: time.timers, host: lessee });
+      const b = peer(a.store, host(2, (pid) => (gone.has(pid) ? { kind: "gone" } : restarted.has(pid) ? { kind: "running", processStart: "2026-02-01T00:00:00.000Z" } : { kind: "running" })));
+      const take = (w: LedgerWriter, request?: { force?: { operator: string } }) => b.acquire(w.run, PRODUCERS, request as never);
+      const reasonOf = async (w: LedgerWriter, request?: { force?: { operator: string } }) => ((x) => (x.ok ? x.value.resumed.reason : x.error.code))(await take(w, request));
+      const live = await a.run();
+      const held = await take(live);
+      const [heldExpiry, heldHead] = [live.lease.expiresAt, (await a.store.state(runOf(live))).head.seq];
+      const elsewhere = await peer(a.store, { ...host(3, () => ({ kind: "gone" })), process: { host: "host-2", pid: 3, processStart: "2026-01-01T00:00:00.000Z" } }).acquire(live.run, PRODUCERS);
+      const quiet = await a.run();
+      const told: string[] = [];
+      live.lease.onLost((why) => void told.push(why));
+      time.advance(LEASE);
+      const expired = await take(live);
+      const stale = await live.tryAppend([note("stale")]);
+      const lostByAppend = [live.lease.lost, told.join()];
+      const staleRenewal = await live.lease.renew();
+      const quietTaken = await take(quiet);
+      const quietRenewal = await quiet.lease.renew();
+      const renewing = await a.run();
+      time.advance(LEASE);
+      raceRenewal = runOf(renewing);
+      const renewedFirst = await take(renewing);
+      const released = await a.run();
+      await released.lease.release();
+      const [dead, reused, forced, raced] = [await a.run(), await a.run(), await a.run(), await a.run()];
+      gone.add(1);
+      const deadReason = await reasonOf(dead);
+      gone.delete(1);
+      const alive = await reasonOf(reused);
+      restarted.add(1);
+      const reusedReason = await reasonOf(reused);
+      restarted.delete(1);
+      const forcedReason = await take(forced, { force: { operator: "operator-1" } });
+      time.advance(LEASE);
+      const both = await Promise.all([take(raced), peer(a.store, host(4)).acquire(raced.run, PRODUCERS)]);
+      const closed = await a.run();
+      await closed.append([draft("ledger.run.completed", COMPLETED)]);
+      const resumed = expired.ok ? (await a.all(runOf(live))).at(-1) : undefined;
+      const next = expired.ok ? await expired.value.writer.tryAppend([note("resumed")]) : undefined;
+      return [
+        { name: "a live holder's lease refuses a takeover as held, naming its holder and expiry, and writes nothing", holds: !held.ok && held.error.code === "held" && held.error.holder.pid === 1 && held.error.expiresAt === heldExpiry && !elsewhere.ok && elsewhere.error.code === "held" && heldHead === 2 },
+        { name: "an expired lease is taken over: the fence is raised by compare-and-set and ledger.run.resumed records the reason", holds: expired.ok && expired.value.resumed.reason === "lease_expired" && expired.value.resumed.fence === 2 && expired.value.resumed.previousFence === 1 && expired.value.resumed.previous?.pid === 1 && expired.value.writer.fence.fence === 2 && (await a.store.state(runOf(live))).fence === 2 && resumed?.kind === "ledger.run.resumed" && JSON.stringify(resumed.payload) === JSON.stringify(expired.value.resumed) && resumed.producer.part === "ledger" },
+        { name: "the old holder's next append is refused superseded and writes nothing, and its lease is lost, its observers told", holds: code(stale) === "superseded" && lostByAppend.join() === "superseded,superseded" && staleRenewal.kind === "lost" && !(await a.all(runOf(live))).some((e) => (e.payload as { n?: unknown }).n === "stale") },
+        { name: "an old holder that renews before it appends finds its lease superseded", holds: quietTaken.ok && quietRenewal.kind === "lost" && quietRenewal.why === "superseded" && quiet.lease.lost === "superseded" },
+        { name: "a takeover decided on a lease its holder renewed before the commit is refused held", holds: !renewedFirst.ok && renewedFirst.error.code === "held" && (await a.store.state(runOf(renewing))).fence === 1 && renewing.lease.lost === undefined },
+        { name: "a released lease, a dead holder on the same host and a pid now another process's are taken over at once", holds: (await reasonOf(released)) === "released" && deadReason === "holder_dead" && alive === "held" && reusedReason === "holder_dead" },
+        { name: "an operator forces a takeover of a live lease, recorded with the operator", holds: forcedReason.ok && forcedReason.value.resumed.reason === "operator" && forcedReason.value.resumed.operator === "operator-1" },
+        { name: "two racing takeovers serialize on the compare-and-set: one wins, the other is refused held", holds: both.filter((x) => x.ok).length === 1 && both.some((x) => !x.ok && x.error.code === "held") && (await a.store.state(runOf(raced))).fence === 2 },
+        { name: "a closed or unknown run is refused, and the new holder appends at the raised fence on a verifying chain", holds: (await reasonOf(closed)) === "closed" && !(await b.acquire({ ...live.run, run: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a99" } as RunRef, PRODUCERS)).ok && next?.ok === true && (await a.all(runOf(live))).at(-1)?.payload !== undefined && (await a.ledger.verify(runOf(live))).kind === "verified" },
+      ];
+    },
+  },
+  {
+    id: "fences-maintenance-apart",
+    requirements: ["REQ-ARCH-920", "REQ-ARCH-814"],
+    async run(open) {
+      const time = fixtureTime();
+      const r = await rig(open, undefined, time);
+      const w = await r.run();
+      const before = await r.store.state(runOf(w));
+      const pending = r.ledger.migrate({ fence: true, drainMs: 2 * LEASE, pollMs: LEASE / 3 });
+      await until(() => time.intervals().length === 2);
+      const fenced = await r.store.maintenance();
+      const paused = [await w.tryAppend([note("paused")]), await r.ledger.createRun(HEADER, PRODUCERS)];
+      const writerFenceDuring = (await r.store.state(runOf(w))).fence;
+      time.advance(LEASE);
+      await time.tick();
+      const done = await pending;
+      const ops = await r.all({ kind: "control", ref: { scope: r.store.scope, partition: "ledger", domain: "operations", stream: "maintenance" } } as StreamRef);
+      const after = await r.store.state(runOf(w));
+      const taken = await createLedger({ leaseMs: LEASE }, { store: r.store, registry: registry(), timers: time.timers, host: host(2) }).acquire(w.run, PRODUCERS);
+      const generation = (await r.store.maintenance()).generation;
+      const live = await r.run();
+      const timing = r.ledger.migrate({ fence: true, drainMs: LEASE / 3, pollMs: LEASE / 3 });
+      await until(() => time.intervals().length === 3);
+      time.advance(LEASE / 3);
+      await time.tick();
+      const timeout = await timing;
+      const resumedWrite = await live.tryAppend([note("after timeout")]);
+      // A migration that stopped after taking the fence (no release recorded) is resumed, never left fenced.
+      const crashed = await rig(open, undefined, time);
+      const stuck = await crashed.store.commit({ commit: "c-crash", writes: [], blobs: [], maintenance: { generation: 1, fenced: true } });
+      const recovered = await crashed.ledger.migrate({ fence: true, drainMs: LEASE, pollMs: LEASE / 3 });
+      return [
+        { name: "a fenced migration takes the maintenance fence, and live writers' appends and new runs are refused meanwhile", holds: fenced.fenced && fenced.generation === 1 && paused.every((x) => code(x) === "unavailable") && (paused[0] as { error: { cause: string } }).error.cause === "store_maintenance" },
+        { name: "the drain waits for every live lease to expire or be released, then releases the fence", holds: done.ok && done.value.generation === 1 && w.lease.lost === "unavailable" && !(await r.store.maintenance()).fenced },
+        { name: "the fence's taking and release are recorded on the store's operations stream", holds: kinds(ops) === "ledger.maintenance.fence_taken,ledger.maintenance.fence_released" && ops.every((e) => (e.payload as { generation: number }).generation === 1) && (ops[1]?.payload as { outcome: string }).outcome === "completed" },
+        { name: "the maintenance fence and the writer fence never share a record: neither moves the other", holds: writerFenceDuring === 1 && after.fence === before.fence && after.lease?.holder.instance === before.lease?.holder.instance && taken.ok && generation === 1 && ops.every((e) => !("fence" in (e.payload as object)) && !("holder" in (e.payload as object))) },
+        { name: "a fence a stopped migration left taken is resumed under its generation and released", holds: stuck.kind === "committed" && recovered.ok && recovered.value.generation === 1 && !(await crashed.store.maintenance()).fenced },
+        { name: "a drain that times out applies nothing, records why, and lets writers resume", holds: !timeout.ok && timeout.error.code === "drain_timeout" && ((x) => kinds(x) === "ledger.maintenance.fence_taken,ledger.maintenance.fence_released" && (x[1]?.payload as { outcome: string }).outcome === "drain_timeout")((await r.all(ops[0]?.stream as StreamRef)).slice(2)) && resumedWrite.ok },
       ];
     },
   },

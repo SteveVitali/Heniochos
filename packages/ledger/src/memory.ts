@@ -5,11 +5,13 @@
  * durable profile: the fenced compare-and-set append, one transaction across the scope's streams,
  * intent and effect-slot uniqueness, and blobs committed with their records. A transaction checks
  * every write before it writes anything and stages every record before any becomes visible, so an
- * injected `fault` at any write point leaves the store unchanged.
+ * injected `fault` at any write point leaves the store unchanged. A run's lease lives on its stream
+ * beside the writer fence, with its expiry on this store's clock (`deps.clock`), and the maintenance
+ * fence on the store itself. It has no physical schema, so it takes no migration step.
  */
 import { type AmbientDeps, type Digest, type EventEnvelope, type ImmutableRef, type StoreScope, type StreamRef, ambient, digest, unwrap } from "@heniochos/contracts";
 import type { JournalLimits, StoreDescriptor } from "@heniochos/contracts/run";
-import { type StoreAdapter, type StreamState, emptyHead, streamKey } from "./store.js";
+import { type LeaseRecord, type MaintenanceState, type StoreAdapter, type StreamState, emptyHead, movesMaintenance, sameLease, streamKey } from "./store.js";
 
 export interface MemoryStoreConfig {
   readonly scope: StoreScope;
@@ -22,7 +24,9 @@ export interface MemoryStoreDeps extends AmbientDeps {
 }
 
 interface Stream {
+  ref?: StreamRef;
   fence: number;
+  lease?: LeaseRecord;
   records: EventEnvelope[];
   terminal?: { readonly seq: number; readonly hash: Digest };
   intents: Map<string, number>;
@@ -62,11 +66,12 @@ export function createMemoryStore(config: MemoryStoreConfig, deps: MemoryStoreDe
       content: { inline: true },
     },
   } as StoreDescriptor;
+  let maintenance: MaintenanceState = { generation: 0, fenced: false };
   const at = (key: string): Stream => streams.get(key) ?? { fence: 1, records: [], intents: new Map() };
   const stateOf = (stream: StreamRef): StreamState => {
     const s = at(streamKey(stream));
     const last = s.records.at(-1);
-    return { head: last ? { kind: "committed", seq: last.seq, hash: last.hash } : emptyHead(stream), fence: s.fence, ...(s.terminal ? { terminal: s.terminal } : {}) };
+    return { head: last ? { kind: "committed", seq: last.seq, hash: last.hash } : emptyHead(stream), fence: s.fence, ...(s.terminal ? { terminal: s.terminal } : {}), ...(s.lease ? { lease: s.lease } : {}) };
   };
   return {
     scope: config.scope,
@@ -82,6 +87,11 @@ export function createMemoryStore(config: MemoryStoreConfig, deps: MemoryStoreDe
     },
     blob: async (d) => blobs.get(d),
     async commit(request) {
+      // The maintenance fence first: while it is taken, only a request holding it writes.
+      const m = request.maintenance;
+      const next = m ? movesMaintenance(maintenance, m) : maintenance.fenced ? "store_maintenance" : maintenance;
+      if (typeof next === "string") return { kind: "refused", code: next };
+      if (request.migration) return { kind: "refused", code: "migration_unsupported" };
       // Check every write against the committed state before anything is staged.
       const keys = request.writes.map((w) => streamKey(w.stream));
       for (const [index, w] of request.writes.entries()) {
@@ -90,6 +100,7 @@ export function createMemoryStore(config: MemoryStoreConfig, deps: MemoryStoreDe
         if (s.fence > w.fence) return { kind: "superseded", index, current: s.fence };
         if (s.terminal) return { kind: "closed", index, terminal: s.terminal.seq };
         if (head.seq !== w.expected.seq || head.hash !== w.expected.hash) return { kind: "conflict", index, actual: head };
+        if (w.lease && (s.fence !== w.lease.from || (!w.lease.force && !sameLease(s.lease, w.lease.expected)))) return { kind: "lease_changed", index };
         for (const i of w.intents) if (s.intents.has(i.key)) return { kind: "intent_duplicate", index, record: i.index };
       }
       // Stage: copies of every touched stream, then one swap. A fault discards the copies.
@@ -101,7 +112,8 @@ export function createMemoryStore(config: MemoryStoreConfig, deps: MemoryStoreDe
         for (const [index, w] of request.writes.entries()) {
           const key = keys[index] as string;
           const s = staged.get(key) ?? at(key);
-          const copy: Stream = { fence: s.fence, records: [...s.records], intents: new Map(s.intents), ...(s.terminal ? { terminal: s.terminal } : {}) };
+          const lease = w.lease ? { holder: w.lease.holder, expiresAt: clock.now() + w.lease.leaseMs, released: false } : s.lease;
+          const copy: Stream = { ref: w.stream, fence: w.lease ? w.fence : s.fence, records: [...s.records], intents: new Map(s.intents), ...(s.terminal ? { terminal: s.terminal } : {}), ...(lease ? { lease } : {}) };
           for (const r of w.records) deps.fault?.(point++), copy.records.push(r);
           for (const i of w.intents) copy.intents.set(i.key, (w.records[i.index] as EventEnvelope).seq);
           const last = w.records.at(-1);
@@ -113,6 +125,7 @@ export function createMemoryStore(config: MemoryStoreConfig, deps: MemoryStoreDe
       }
       for (const [key, s] of staged) streams.set(key, s);
       for (const [d, b] of stagedBlobs) blobs.set(d, b);
+      maintenance = next;
       return { kind: "committed", heads: request.writes.map((w) => stateOf(w.stream).head) };
     },
     async raiseFence(stream, expected) {
@@ -122,5 +135,18 @@ export function createMemoryStore(config: MemoryStoreConfig, deps: MemoryStoreDe
       streams.set(key, { ...s, fence: expected + 1 });
       return { kind: "raised", fence: expected + 1 };
     },
+    now: () => clock.now(),
+    async keep(stream, request) {
+      if (maintenance.fenced) return { kind: "refused", code: "store_maintenance" };
+      const key = streamKey(stream);
+      const s = at(key);
+      const release = "release" in request;
+      if (!s.lease || s.fence !== request.fence || s.lease.holder.instance !== request.instance || (s.lease.released && !release)) return { kind: "superseded", current: s.fence };
+      const lease = { ...s.lease, ...(release ? { released: true } : { expiresAt: clock.now() + request.leaseMs }) };
+      streams.set(key, { ...s, lease });
+      return { kind: "kept", lease };
+    },
+    leases: async () => [...streams.values()].flatMap((s) => (s.ref && s.lease && !s.terminal ? [{ stream: s.ref, lease: s.lease }] : [])),
+    maintenance: async () => maintenance,
   };
 }

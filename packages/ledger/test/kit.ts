@@ -2,29 +2,32 @@
 // store, its adoption commits the bare loop's groups through a real run writer, `LEDGER_CASES` are the
 // registry and envelope cases T72's ledger kit and invariant checker take over, and two scenarios run
 // the store conformance suite (SD-060) over the memory store and over SQLite stores in a temporary
-// directory that the scenario removes. S4 runs its knobs and the journal limit. CI-11a runs it like
+// directory that the scenario removes; `MIGRATION_SCENARIO` holds the SQLite migration gate (T25). S4
+// runs its knobs and the journal limit. CI-11a runs it like
 // every part's kit, so it imports only public entry points (S1). S6 is a live leg against the disk
 // store, run through the live hook by the live-leg tickets (ADR-101), so the report stays blocked here.
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type KindSpec, type StoreScope, kindTable } from "@heniochos/contracts";
+import { type EventEnvelope, type KindSpec, type StoreScope, kindTable } from "@heniochos/contracts";
 import type { EventSink, RunHeader } from "@heniochos/contracts/run";
 import {
   CONTENT_FIELDS,
   type LedgerConfig,
   type LedgerDeps,
   type StoreAdapter,
+  type StoreMigration,
   checkMetadataBody,
   createLedger,
   createMemoryStore,
   decodeEvent,
+  fixtureTime,
   ledgerConformance,
   loadKindRegistry,
   taxonomyOf,
   validateDraft,
 } from "@heniochos/ledger";
-import { type SqliteStore, openSqliteStore } from "@heniochos/ledger/sqlite";
+import { SQLITE_MIGRATIONS, type SqliteStore, openSqliteStore } from "@heniochos/ledger/sqlite";
 import type { KitAdoption, LimitCase, LoopSeams, Scenario, StandaloneKit } from "@heniochos/testkit";
 import { BARE_LOOP_KINDS, CONVERSATION, EXTENSIONS, H, STATED_DRAFTS, content, extension, extensionDraft, media } from "./fixtures/drafts.fixture.js";
 
@@ -191,6 +194,69 @@ const SQLITE_SCENARIO: Scenario = {
     }
   },
 };
+/**
+ * The migration gate on SQLite (REQ-ARCH-814, REQ-ARCH-920; T25 AC4). Three store codes share one file:
+ * the built-in steps, then a code adding step 2, which every admitted writer tolerates, then one adding
+ * step 3, which declares minimum writer 3. Lease time is fixture time; no check waits on a clock.
+ */
+const STEP_2: StoreMigration = { version: 2, minWriter: 1, minReader: 1, change: "CREATE INDEX IF NOT EXISTS events_kind ON events (tenant, store, kind)" };
+const STEP_3: StoreMigration = { version: 3, minWriter: 3, minReader: 1, change: "CREATE TABLE IF NOT EXISTS migration_fixture (tenant TEXT NOT NULL, store TEXT NOT NULL, note TEXT, PRIMARY KEY (tenant, store)) STRICT" };
+export const MIGRATION_SCENARIO: Scenario = {
+  id: "gates-sqlite-migrations",
+  run: async () => {
+    const dir = mkdtempSync(join(tmpdir(), "heniochos-ledger-migrate-"));
+    const opened: SqliteStore[] = [];
+    try {
+      const time = fixtureTime();
+      const LEASE = 30_000;
+      const path = join(dir, "store.db");
+      const code = (steps: readonly StoreMigration[], pid: number) => {
+        const store = ((s) => (opened.push(s), s))(openSqliteStore({ scope: SCOPE, path, busyTimeoutMs: 1000 }, { clock: time.clock, migrations: steps }));
+        return { store, ledger: createLedger({ leaseMs: LEASE, extensions: BARE_LOOP_KINDS }, { store, timers: time.timers, host: { process: { host: "kit-host", pid, processStart: "2026-01-01T00:00:00.000Z" }, probe: () => ({ kind: "running" }) } }) };
+      };
+      const turn = () => new Promise((resolve) => setTimeout(resolve, 0));
+      const old = code(SQLITE_MIGRATIONS, 1);
+      const live = await old.ledger.createRun(HEADER, PRODUCERS);
+      if (!live.ok) throw new Error("the kit's header was refused");
+      const before: string[] = [];
+      for await (const e of old.ledger.reader.events(live.value.run)) before.push(e.hash);
+      const mid = code([...SQLITE_MIGRATIONS, STEP_2], 2);
+      const next = code([...SQLITE_MIGRATIONS, STEP_2, STEP_3], 3);
+      const unfenced = await next.ledger.migrate();
+      const untouched = next.store.versions?.().current.schema;
+      const tolerated = await mid.ledger.migrate();
+      const oldStillWrites = await live.value.tryAppend([appDraft]);
+      const raw = await next.store.commit({ commit: "c-raw", writes: [], blobs: [], migration: STEP_3 });
+      const fenced = next.ledger.migrate({ fence: true, drainMs: 2 * LEASE, pollMs: LEASE / 3 });
+      for (let i = 0; i < 1000 && time.intervals().length < 2; i += 1) await turn();
+      const paused = await live.value.tryAppend([appDraft]);
+      time.advance(LEASE);
+      await time.tick();
+      const done = await fenced;
+      const ops: EventEnvelope[] = [];
+      for await (const e of next.ledger.reader.stream({ kind: "control", ref: { scope: SCOPE, partition: "ledger", domain: "operations", stream: "maintenance" } } as never)) ops.push(e);
+      const below = [await old.ledger.createRun(HEADER, PRODUCERS), await old.ledger.acquire(live.value.run, PRODUCERS)];
+      const reopened = code(SQLITE_MIGRATIONS, 4);
+      const resumed = await next.ledger.acquire(live.value.run, PRODUCERS);
+      const appended = resumed.ok ? await resumed.value.writer.tryAppend([appDraft]) : resumed;
+      const after: EventEnvelope[] = [];
+      for await (const e of next.ledger.reader.events(live.value.run)) after.push(e);
+      const caps = next.store.describe().capabilities.migration;
+      const cause = (x: unknown) => (x as { error?: { cause?: string; code?: string } }).error?.cause ?? (x as { error?: { code?: string } }).error?.code;
+      return [
+        { name: "a step that raises a minimum is refused without the maintenance fence, and nothing is applied", holds: !unfenced.ok && unfenced.error.code === "maintenance_fence_required" && unfenced.error.step === 3 && untouched === 1 && raw.kind === "refused" && raw.code === "maintenance_fence_required" },
+        { name: "a step every admitted older writer tolerates runs without the fence, and the older writer keeps writing", holds: tolerated.ok && tolerated.value.applied.join() === "2" && oldStillWrites.ok },
+        { name: "a fenced migration drains live writers, applies its step and records the D.3 events in order", holds: cause(paused) === "store_maintenance" && done.ok && done.value.applied.join() === "3" && ops.map((e) => e.kind).join() === "ledger.migration.step_applied,ledger.maintenance.fence_taken,ledger.migration.step_applied,ledger.maintenance.fence_released" },
+        { name: "each step records its declared minimum writer and reader versions, and the store declares them", holds: JSON.stringify(ops.filter((e) => e.kind === "ledger.migration.step_applied").map((e) => e.payload)) === JSON.stringify([{ version: 2, from: 1, minWriter: 1, minReader: 1, fenced: false }, { version: 3, from: 2, minWriter: 3, minReader: 1, fenced: true, generation: 1 }]) && caps.minWriter.id === "heniochos/ledger/sqlite-store@3" && caps.minReader.id === "heniochos/ledger/sqlite-store@1" && next.store.versions?.().current.schema === 3 },
+        { name: "a writer below the minimum is refused, though it still reads", holds: below.every((x) => cause(x) === "writer_below_minimum") && reopened.store.versions?.().current.writer === 1 },
+        { name: "a run created before the migration keeps its spec version and its records, and continues on a verifying chain", holds: resumed.ok && resumed.value.resumed.reason === "lease_expired" && appended.ok && (after[0]?.payload as { specVersion?: string }).specVersion === "heniochos/ledger@1" && before.every((h, i) => after[i]?.hash === h) && (await next.ledger.verify({ kind: "run", ref: live.value.run })).kind === "verified" },
+      ];
+    } finally {
+      for (const s of opened) s.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  },
+};
 /** The per-group event limit (X1 §13.1): a group of three trips it below 3 and holds at and above 3. */
 const GROUP_LIMIT: LimitCase = {
   name: "maxEventsPerGroup",
@@ -206,7 +272,7 @@ export const kit: StandaloneKit<LedgerConfig, LedgerDeps> = {
   construct: createLedger,
   required: { config: [], seams: ["store"] },
   adopt,
-  scenarios: [...LEDGER_CASES, STORE_SCENARIO, SQLITE_SCENARIO],
+  scenarios: [...LEDGER_CASES, STORE_SCENARIO, SQLITE_SCENARIO, MIGRATION_SCENARIO],
   knobs: [
     { name: "workers", values: [1, 2], observe: async (_ctx, value) => refusalCode(() => createLedger({ workers: value as number }, { store: unfenced() })) },
     { name: "extensions", values: [[], BARE_LOOP_KINDS as unknown as never], observe: async (_ctx, value) => (await (await opened({ extensions: value as unknown as readonly KindSpec[] }, memory())).tryAppend([appDraft])).ok },

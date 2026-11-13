@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -191,8 +191,14 @@
     "heniochos/kind-spec@1": "3218241bdf30ee84",
     "heniochos/knob-spec@1": "074b96d7ea12ad3a",
     "heniochos/labeled-ref@1": "7920cd34e1351ce3",
+    "heniochos/lease-holder@1": "6cb5daf5b1e9222e",
+    "heniochos/lease-request@1": "88a262997f8c6d8c",
     "heniochos/lease-status@1": "0069bff810acb593",
+    "heniochos/ledger/maintenance-fence-released@1": "b076f52641a04107",
+    "heniochos/ledger/maintenance-fence-taken@1": "4bdecfc56a259527",
+    "heniochos/ledger/migration-step-applied@1": "928ccf2aac16e9f8",
     "heniochos/ledger/run-created@1": "78d13d61e036408e",
+    "heniochos/ledger/run-resumed@1": "93742e3827885767",
     "heniochos/ledger/run-started@1": "86b616b76d2ccaf3",
     "heniochos/media-ref@1": "f6567b5bab50fcf1",
     "heniochos/mediation-evidence@1": "cd2b467c12b61b6c",
@@ -289,6 +295,8 @@
     "heniochos/strategy-binding@1": "5dfe11a569efad9f",
     "heniochos/strategy-context@1": "f460981cb09bf06d",
     "heniochos/stream-ref@1": "0ebd4722b40eeb00",
+    "heniochos/takeover-reason@1": "11fc5eac70fd16b9",
+    "heniochos/takeover-refusal@1": "21753d0331455d5c",
     "heniochos/terminal-outcome@1": "5855d686e788e34d",
     "heniochos/terminal-subject@1": "d8e0dcee9af8b099",
     "heniochos/testkit/evidence-outcome@1": "b45f7a30ca574113",
@@ -4973,9 +4981,23 @@
       "superseded",
       "unavailable"
     ],
+    "heniochos/ledger/maintenance-fence-released@1#/properties/outcome": [
+      "completed",
+      "drain_timeout",
+      "step_refused"
+    ],
+    "heniochos/ledger/maintenance-fence-taken@1#/properties/purpose": [
+      "migration"
+    ],
     "heniochos/ledger/run-created@1#/properties/participantClass": [
       "hosted",
       "native"
+    ],
+    "heniochos/ledger/run-resumed@1#/properties/reason": [
+      "holder_dead",
+      "lease_expired",
+      "operator",
+      "released"
     ],
     "heniochos/mediation-evidence@1#/properties/completeness": [
       "complete",
@@ -6629,6 +6651,12 @@
       "scheduler",
       "trace"
     ],
+    "heniochos/takeover-reason@1#": [
+      "holder_dead",
+      "lease_expired",
+      "operator",
+      "released"
+    ],
     "heniochos/terminal-outcome@1#/anyOf/0/properties/reason": [
       "answered",
       "closed_idle",
@@ -7620,9 +7648,15 @@
     "ledger.erasure.applied": "unknown",
     "ledger.input.received": "unknown",
     "ledger.input.steered": "unknown",
-    "ledger.maintenance.fence_released": "unknown",
-    "ledger.maintenance.fence_taken": "unknown",
-    "ledger.migration.step_applied": "unknown",
+    "ledger.maintenance.fence_released": [
+      1
+    ],
+    "ledger.maintenance.fence_taken": [
+      1
+    ],
+    "ledger.migration.step_applied": [
+      1
+    ],
     "ledger.projection.rebuilt": "unknown",
     "ledger.redaction.applied": "unknown",
     "ledger.retention.applied": "unknown",
@@ -7647,7 +7681,9 @@
     "ledger.run.refused": [
       1
     ],
-    "ledger.run.resumed": "unknown",
+    "ledger.run.resumed": [
+      1
+    ],
     "ledger.run.started": [
       1
     ],

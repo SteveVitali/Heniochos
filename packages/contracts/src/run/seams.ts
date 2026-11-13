@@ -17,6 +17,7 @@ import type {
   FeatureRequirement,
   Head,
   Instant,
+  LeaseRequest,
   LeaseStatus,
   MediationEvidence,
   ProducerRef,
@@ -26,10 +27,12 @@ import type {
   RetryPolicy,
   RunHeader,
   RunRef,
+  RunResumedBody,
   StepFailure,
   StoreAdmission,
   StoreDescriptor,
   StoreScope,
+  TakeoverRefusal,
   WriterFence,
 } from "../generated/types.js";
 import type { EventStream } from "../streams.js";
@@ -80,10 +83,17 @@ export interface RunLease {
   assertDispatchable(minRemainingMs: number, options?: CallOptions): Promise<LeaseStatus>;
 }
 
+/** A run taken over: its writer at the raised fence, its lease, and the `ledger.run.resumed` body committed with the takeover. */
+export interface LeasedRun {
+  readonly writer: RunWriter;
+  readonly lease: RunLease;
+  readonly resumed: RunResumedBody;
+}
+
 /**
- * The run ledger (SD-057, SD-058; ADR-111, ADR-112; R2 §3.3, U1 §5.5): it opens a run by committing
- * its header group, reads the store's runs, and states its store's profile. `ledger` implements it
- * over a store adapter; T25 adds the lease.
+ * The run ledger (SD-057, SD-058, SD-061; ADR-111, ADR-112; R2 §3.3, R3 §5.8, U1 §5.5): it opens a run
+ * by committing its header group under a new lease, takes a run over under the takeover rules, reads
+ * the store's runs, and states its store's profile. `ledger` implements it over a store adapter.
  */
 export interface Ledger extends StoreProfile {
   readonly reader: LedgerReader;
@@ -94,6 +104,13 @@ export interface Ledger extends StoreProfile {
    * records `evidence` (default: reported, completeness unknown).
    */
   createRun(header: RunHeader, producers: readonly ProducerRef[], evidence?: MediationEvidence): Promise<Result<RunWriter, AppendError>>;
+  /**
+   * Takes `run` over (REQ-RUN-331): only when its lease expired on the store's clock, its holder
+   * released it, its holder is a dead process on this host, or `request.force` names an operator. The
+   * fence is raised by compare-and-set in the commit that records `ledger.run.resumed` with the reason;
+   * a live holder's lease is refused `held`, and a refusal writes nothing.
+   */
+  acquire(run: RunRef, producers: readonly ProducerRef[], request?: LeaseRequest): Promise<Result<LeasedRun, TakeoverRefusal>>;
 }
 
 /** A store's declared capabilities and its feature admission: a feature needing a capability the store lacks is refused, never weakened. */

@@ -2,7 +2,9 @@
 // child processes write one SQLite store at once and SQLite serializes them; a third writes its own
 // home. A process holding the write lock past a writer's busy bound gets that writer a typed error, never
 // a hang. The run measures each append's latency and prints it as the single-writer limit's record; no
-// assertion is made on a duration. Teardown kills every child still running and deletes every file.
+// assertion is made on a duration. T25 AC8 adds INJ-02l's resume branch at the fixture layer: a second
+// process's resume of a run a live child holds is refused held, and it is taken over at once once the
+// child is dead or has released it. Teardown kills every child still running and deletes every file.
 import { type ChildProcess, spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -45,6 +47,7 @@ function child(args: readonly string[]) {
   createInterface({ input: c.stdout as NodeJS.ReadableStream }).on("line", (l) => ((v) => (waiting.length ? waiting.shift()?.(v) : queue.push(v)))(JSON.parse(l) as Record<string, unknown>));
   const exited = new Promise<number | null>((resolve) => c.once("exit", (code) => resolve(code)));
   return {
+    process: c,
     next: () => new Promise<Record<string, unknown>>((resolve) => (queue.length ? resolve(queue.shift() as Record<string, unknown>) : waiting.push(resolve))),
     signal: () => void c.stdin?.write("go\n"),
     exited,
@@ -128,6 +131,39 @@ describe("several local writers on one store, and independent homes (AC5; REQ-RU
     expect(after.ok && after.value.first).toBe(3);
     expect(await ledger.verify({ kind: "run", ref: w.value.run })).toMatchObject({ kind: "verified", checked: 3 });
     console.info(`T24 AC5 busy bound: busyTimeoutMs 200, the refused append returned after ${waitedMs.toFixed(1)} ms`);
+  }, 30_000);
+
+  it("refuses a second process's resume of a live run as held, and takes it over at once from a dead or released holder (T25 AC8)", async () => {
+    const path = join(dir, "home-lease.db");
+    openStore(HOME_A, path).close();
+    const holder = child(["lease", path, JSON.stringify(HOME_A)]);
+    const { run, pid } = (await holder.next()) as { run: string; pid: number };
+    const store = openStore(HOME_A, path);
+    const ledger = createLedger({ extensions: [NOTE] }, { store, host: sqlite.localHost() });
+    const producers = [{ part: "_t24" }];
+    // This second engine process appends its own model-free records beside the live run, then asks to resume it.
+    const own = await ledger.createRun({ conversation: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b", principal: "unknown", participantClass: "native", start: "started" } as never, producers);
+    if (!own.ok) throw new Error("header refused");
+    expect((await own.value.tryAppend([note])).ok).toBe(true);
+    const ref = { scope: HOME_A, run } as RunRef;
+    const held = await ledger.acquire(ref, producers);
+    expect(held.ok ? null : held.error).toMatchObject({ code: "held", holder: { pid, host: sqlite.localHost().process.host } });
+    expect((await store.state(runStream(HOME_A, run))).head.seq).toBe(2);
+    holder.process.kill("SIGKILL");
+    await holder.exited;
+    // The lease has most of its 30 s left: the dead-holder fast path takes the run over without waiting.
+    const dead = await ledger.acquire(ref, producers);
+    expect(dead.ok && dead.value.resumed).toMatchObject({ reason: "holder_dead", fence: 2, previousFence: 1, previous: { pid } });
+    expect(dead.ok && (await dead.value.writer.tryAppend([note])).ok).toBe(true);
+    expect(await ledger.verify(runStream(HOME_A, run))).toMatchObject({ kind: "verified", checked: 4 });
+    const releasing = child(["lease", path, JSON.stringify(HOME_A)]);
+    const second = (await releasing.next()) as { run: string };
+    releasing.signal();
+    expect(await releasing.next()).toEqual({ released: true });
+    expect(await releasing.exited).toBe(0);
+    const released = await ledger.acquire({ scope: HOME_A, run: second.run } as RunRef, producers);
+    expect(released.ok && released.value.resumed.reason).toBe("released");
+    for (const l of [own.value.lease, dead.ok && dead.value.lease, released.ok && released.value.lease]) if (l) await l.release();
   }, 30_000);
 
   it("ships no serving daemon: the SQLite subpath opens a file, and exports nothing that listens or serves", () => {

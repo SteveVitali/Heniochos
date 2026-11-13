@@ -8,7 +8,7 @@
 import { type TSchema, Type } from "typebox";
 import { identifierPatterns } from "../identifiers.js";
 import { RUN_OUTCOMES } from "../outcomes.js";
-import { APPEND_REFUSAL_REASONS, CLOSURE_REFUSAL_CODES, EFFECT_CLASSES, EFFECT_STATES, IDEMPOTENCY_MODES, MEDIATION_ORIGINS, STOP_MECHANISMS, STORE_CAPABILITY_NAMES } from "../run/vocabulary.js";
+import { APPEND_REFUSAL_REASONS, CLOSURE_REFUSAL_CODES, EFFECT_CLASSES, EFFECT_STATES, IDEMPOTENCY_MODES, MEDIATION_ORIGINS, STOP_MECHANISMS, STORE_CAPABILITY_NAMES, TAKEOVER_REASONS } from "../run/vocabulary.js";
 import { ReservedAttributesSchema, eventCorrelation, ordinals } from "./envelope.js";
 import { planBinding } from "./compose.js";
 import { refusedOutcome } from "./control.js";
@@ -245,6 +245,27 @@ export const LeaseStatusSchema = union(
   ],
   "heniochos/lease-status@1",
 );
+/**
+ * A run lease's holder (SD-061; R3 §5.2, §5.8; REQ-RUN-330): the host, process id and process start
+ * time of the process holding it, and the holder instance that took it, which `ComputeFence` stops.
+ */
+const leaseHolderFields = { host: Type.String({ minLength: 1, maxLength: 253, pattern: "^[A-Za-z0-9][A-Za-z0-9._-]{0,252}$" }), pid: safeUInt(), processStart: instant(), instance: id("holder") };
+export const leaseHolder = () => object(leaseHolderFields);
+export const LeaseHolderSchema = object(leaseHolderFields, "heniochos/lease-holder@1");
+export const takeoverReason = () => literals(TAKEOVER_REASONS);
+export const TakeoverReasonSchema = union(literals(TAKEOVER_REASONS).anyOf, "heniochos/takeover-reason@1");
+/** What a holder asks for: the lease length (default 30 s on the local tier, renewed every third), and an operator's force, recorded with the operator. */
+export const LeaseRequestSchema = object({ leaseMs: Type.Optional(Type.Integer({ minimum: 3, maximum: 86_400_000 })), force: Type.Optional(object({ operator: id("principal") })) }, "heniochos/lease-request@1");
+/** A refused takeover, which wrote nothing: a live holder's lease (`held`), a closed run, no such run, or the store unavailable (its cause). */
+export const TakeoverRefusalSchema = union(
+  [
+    object({ code: Type.Literal("held"), holder: leaseHolder(), expiresAt: instant() }),
+    object({ code: Type.Literal("closed"), terminal: eventSeq() }),
+    object({ code: Type.Literal("not_found") }),
+    object({ code: Type.Literal("unavailable"), cause: Type.String({ minLength: 1, maxLength: 64, pattern: "^[a-z][a-z0-9_]*$" }) }),
+  ],
+  "heniochos/takeover-refusal@1",
+);
 
 // ---- Finite closure (SD-031; X1 §13.1, X3 §5.2; REQ-ARCH-905) ----
 
@@ -319,6 +340,10 @@ export const runSources = {
   AppendError: AppendErrorSchema,
   RunHeader: RunHeaderSchema,
   LeaseStatus: LeaseStatusSchema,
+  LeaseHolder: LeaseHolderSchema,
+  TakeoverReason: TakeoverReasonSchema,
+  LeaseRequest: LeaseRequestSchema,
+  TakeoverRefusal: TakeoverRefusalSchema,
   ClosureProfile: ClosureProfileSchema,
   ClosureDemand: ClosureDemandSchema,
   ClosureAdmission: ClosureAdmissionSchema,

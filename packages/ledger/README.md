@@ -4,9 +4,10 @@ The run ledger decides what may be appended, and records it. This slice has the 
 event envelope and identity validation, the C0 taxonomy, versions on load and the ids of runs and
 conversations. It also has the write and read contract over a store adapter: fenced, atomic commit
 groups, the run header, the stream model, the `StoreProfile` refusal, the reader, the per-stream hash
-chain and its verifier, an in-memory store, the SQLite store on the `@heniochos/ledger/sqlite`
-subpath, and the conformance suite every store passes. The one dependency is `@heniochos/contracts`;
-the SQLite subpath uses Node's built-in `node:sqlite`, and nothing else loads a built-in.
+chain and its verifier, the run lease and takeover, the maintenance fence and the migration gate, an
+in-memory store, the SQLite store on the `@heniochos/ledger/sqlite` subpath, and the conformance suite
+every store passes. The one dependency is `@heniochos/contracts`; the SQLite subpath uses Node's
+built-ins `node:sqlite` and `node:os`, and nothing else loads a built-in.
 
 This package contains no third-party proprietary material.
 
@@ -145,6 +146,52 @@ repaired. A member outside the spec version's fields never moves a hash, so addi
 store keeps old hashes valid. On a single-user machine the owner can rewrite the store and the chain
 together, so the chain gives integrity, not evidence against the store's holder.
 
+## The run lease and takeover
+
+Only the holder of a run's lease writes it. The lease is kept on the run's row, beside its writer
+fence, with an expiry on the store's clock.
+- **Taking it.** `createRun` takes fence 1 and the run's lease in the header's commit. The writer's
+  `lease` is `contracts`' `RunLease`, which the composer hands to `effects`; drivers keep the
+  `RunWriter`. A lease names its holder: host, pid, process start time and a holder instance.
+- **Keeping it.** A timer renews it every `leaseMs / 3`, whatever the run's loop is doing. The default
+  `leaseMs` is 30 s, so it renews every 10 s. `deps.timers` replaces the timer. A renewal is a
+  compare-and-set on the fence and holder instance, and never an event.
+- **Losing it.** A renewal or an append refused `superseded`, or a renewal that fails until the lease
+  has expired, loses the lease. `onLost` observers are told once, the timer stops, and the writer
+  refuses every later append. `assertDispatchable(minMs)` renews first when less than `minMs` is left,
+  and returns `held` only with that much left. `release()` ends the lease cleanly, so the next process
+  may take the run over at once.
+- **Taking a run over.** `acquire(run, producers, { leaseMs?, force? })` takes a run over only when
+  its lease expired, its holder released it, its holder is a dead process on this host, or an operator
+  forces it. It raises the fence by compare-and-set in the commit that records `ledger.run.resumed`
+  with the reason, the previous and new holders and any operator. A live holder's run is refused
+  `{ code: "held", holder, expiresAt }`, and a refusal writes nothing. Two racing takeovers serialize:
+  one wins, and the other is refused `held`.
+- **The same host.** `deps.host` names this process and probes other holders. The default observes
+  nothing, so a takeover waits for an expiry or a release. `localHost()` from
+  `@heniochos/ledger/sqlite` probes this host's processes. A holder whose pid is gone is dead, and its
+  run is taken over without waiting for the expiry.
+
+## The maintenance fence and migrations
+
+The store's maintenance fence is not the writer fence, and the two never share a record. It is kept
+on the store's own record, and its facts go to the store's `operations` control stream.
+- **Steps.** A SQLite schema change is a numbered, forward-only step that declares minimum writer
+  and reader versions (`SQLITE_MIGRATIONS`; `deps.migrations` names the steps this code knows). A
+  write by code below the minimum writer version is refused `writer_below_minimum`. Code below the
+  minimum reader version cannot open the file.
+- **`migrate()`.** It applies the store's pending steps, each recorded as
+  `ledger.migration.step_applied` with its versions. A step that raises no minimum is one every
+  admitted older writer tolerates, and it runs as is. A step that raises one needs
+  `migrate({ fence: true })`; without the fence it is refused and nothing is applied.
+- **Fence and drain.** With `fence`, `migrate` records `ledger.maintenance.fence_taken`. While the
+  fence is taken, appends, renewals and new runs are refused `store_maintenance`. `migrate` waits for
+  every open run's lease to be released, expire or belong to a dead holder, applies the steps, and
+  records `ledger.maintenance.fence_released`. A drain past `drainMs` applies nothing and releases the
+  fence as `drain_timeout`. A fence left taken by a stopped migration is resumed under its generation.
+- **Runs keep their spec version.** A step never rewrites an event. A run created before it keeps its
+  header, records and chain, and a newer writer takes it over and continues it.
+
 ## The SQLite store
 
 `openSqliteStore({ scope, path }, deps)` from `@heniochos/ledger/sqlite` opens, or creates, one
@@ -182,12 +229,14 @@ store in one database file on a local filesystem. Never put it on a network shar
 ## The store conformance suite
 
 `ledgerConformance(open)` runs every case of `STORE_CASES` against fresh stores from `open` and
-returns each check. `open({ fault })` gets a hook the store calls before each write of a
-transaction, so a case can fail one at any point. The memory and SQLite stores pass the same suite,
-with one logical schema, on Node 24 and Node 26, and every other store must.
+returns each check. `open({ fault, clock })` gets a hook the store calls before each write of a
+transaction, so a case can fail one at any point, and the clock the store reads. The lease, takeover
+and maintenance-fence cases move that clock and their timers with `fixtureTime()`, so no case waits
+on real time. The memory and SQLite stores pass the same suite, with one logical schema, on Node 24
+and Node 26, and every other store must.
 
 ## Example
 
 `examples/ledger/registry.ts` registers a loop's own kinds and commits each of the loop's groups
 through a run writer over the memory store. The ledger's kit is `test/kit.ts`; it runs the suite over
-both stores.
+both stores, and the SQLite migration gate.
