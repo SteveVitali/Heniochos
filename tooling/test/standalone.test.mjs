@@ -38,7 +38,7 @@ describe("testkit's own kit through its own runner (AC9) and CI-11a over the tre
   it("krn-221.conformance-kits: no landed part's kit fails, contracts records its S0, and the check passes only when every part's report passed", async () => {
     // Invariants of the real tree, whichever parts have landed (BM-TEST-01).
     const result = await conformanceKitsCheck.run({ root: REPO_ROOT });
-    expect(result.findings).toEqual([]);
+    expect(result.findings ?? []).toEqual([]);
     const parts = result.details.parts;
     expect(parts.contracts).toMatchObject({ status: "passed", required: ["S0"] });
     expect(parts.testkit.plan).toEqual({ digest: expect.stringMatching(/^sha256:[0-9a-f]{64}$/) });

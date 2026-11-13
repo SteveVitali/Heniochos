@@ -36,6 +36,21 @@ export function entryPoints(root) {
   return out;
 }
 
+/**
+ * The entry points a run resolves: `workspace`'s built packages over `root`'s, except that a part
+ * `root` declares itself keeps its own entry. Only testkit and contracts (their subpaths included)
+ * always come from the workspace. A synthetic tree's stand-in part therefore wins over a real part of
+ * the same name, and a tree with no packages runs on the workspace's.
+ */
+export function mergedEntries(root, workspace = root) {
+  const own = entryPoints(root);
+  if (workspace === root) return own;
+  const out = { ...own, ...entryPoints(workspace) };
+  const supplied = (specifier) => [`${SCOPE}/contracts`, TESTKIT].some((p) => specifier === p || specifier.startsWith(`${p}/`));
+  for (const [specifier, entry] of Object.entries(own)) if (!supplied(specifier)) out[specifier] = entry;
+  return out;
+}
+
 // The child's prelude: map first-party specifiers to the build, record every module it loads, and
 // print one report line behind the run's own marker, so nothing the code under test prints is read as
 // the report. Its own failures are reported as a failed run, never as a pass.
@@ -96,11 +111,11 @@ try {
 
 /**
  * Compiles and runs the example at `file` (relative to `root`) against the bare loop. `workspace` is
- * the tree whose built packages it imports (default `root`), over any of `root`'s own. Returns R9's per-part result, and with
+ * the tree whose built packages it imports (default `root`), apart from a part `root` declares itself. Returns R9's per-part result, and with
  * `record` the modules the run loaded (`loaded`), for the standalone-set check.
  */
 export function runExampleOnBareLoop({ root, file, workspace = root, record = false }) {
-  const entries = { ...entryPoints(root), ...(workspace === root ? {} : entryPoints(workspace)) };
+  const entries = mergedEntries(root, workspace);
   if (!entries[TESTKIT] || !existsSync(entries[TESTKIT].js)) return { status: "not-run", reason: "bare-loop-not-built" };
   const main = join(root, file);
   const program = ts.createProgram([main], { ...OPTIONS, paths: Object.fromEntries(Object.entries(entries).map(([s, e]) => [s, [e.types]])) });
