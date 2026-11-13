@@ -13,7 +13,7 @@ import type { RecordRef, StoreScope } from "@heniochos/contracts";
 import * as authority from "@heniochos/authority";
 import { POLICY_SCHEMA, matchFloor, resolvePolicy } from "@heniochos/authority";
 import { afterAll, describe, expect, it } from "vitest";
-import { type GrantChange, type GrantRecorder, openGrantTable } from "../src/grants.js";
+import { type Grant, type GrantChange, type GrantRecorder, openGrantTable } from "../src/grants.js";
 
 const STORE = { deployment: "dep-1", tenant: "ten-1", store: "store-1", storeEpoch: 0 } as StoreScope;
 const ROOT = mkdtempSync(join(tmpdir(), "heniochos-t30-grants-"));
@@ -163,7 +163,7 @@ describe("each change is one of the closed ways, recorded first (AC5, REQ-SEC-20
   it("records every grant of a cascade longer than one body holds, in further parent_revoked records", async () => {
     const { log, record } = recorder();
     const t = await open(record);
-    const work = t.view().grants()[0]?.id.id as string;
+    const work = t.view().grants()[0]?.id.id as Grant["id"]["id"];
     const d = await t.derive({ child: "run-9", spawn: SPAWN as never, unattended: false, requests: Array.from({ length: 300 }, (_, i) => ({ capability: write(`${WORK}/f${i}`) as never, required: true })) });
     expect(d.ok && d.value.grants.length).toBe(300);
     expect((await t.revoke(work, "operator")).ok).toBe(true);
