@@ -21,6 +21,13 @@ export const IDS = {
   expectations: "heniochos/supply-chain/provenance-expectations@1",
   reconsent: "heniochos/supply-chain/provenance-reconsent@1",
   vulnerabilityReview: "heniochos/supply-chain/vulnerability-review@1",
+  // T16 (SD-014; ADR-090, ADR-091): licence classification, the scoped licence review, the notices
+  // bound to a packed artifact and the copied-source ledger.
+  licenceSubject: "heniochos/supply-chain/licence-subject@1",
+  licenceDecision: "heniochos/supply-chain/licence-decision@1",
+  licenceReview: "heniochos/supply-chain/licence-review@1",
+  noticeBinding: "heniochos/supply-chain/notice-binding@1",
+  copiedSourceLedger: "heniochos/supply-chain/copied-source-ledger@1",
 };
 /** The reading kinds a `distribution-evidence@1` bundle's `evidence` list may carry; any other schema is refused (REQ-PLAT-220). */
 export const READING_IDS = [IDS.reading, IDS.provenanceReading, IDS.signatureReading, IDS.registryKeys, IDS.feedSnapshot];
@@ -28,9 +35,14 @@ export const SUPPLY_CHAIN_PAYLOADS = {
   "supply_chain.candidate.resolved": IDS.closure,
   "supply_chain.evaluation.completed": IDS.bundle,
   "supply_chain.admission.recorded": IDS.admission,
+  "supply_chain.licence.classified": IDS.licenceDecision,
+  "supply_chain.review.recorded": IDS.licenceReview,
 };
 export const CATEGORIES = ["runtime", "build", "dev", "optional", "peer", "native", "config"];
 export const BASES = ["origin-tls", "transparency-log"];
+/** L3 §3.1's distribution scopes and §3.2's obligation kinds (SD-014). */
+export const DISTRIBUTION_SCOPES = ["runtime", "optional-satellite", "build-only", "external-peer", "test-fixture", "copied-source"];
+export const OBLIGATIONS = ["notice", "attribution", "modifications", "source", "relink", "other"];
 
 const DIGEST_PATTERN = "^sha256:[0-9a-f]{64}$";
 export const INSTANT_PATTERN = "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z$";
@@ -113,4 +125,36 @@ export const SCHEMAS = {
     unchangedProvenanceExpectations: digest, provenanceEvidence: digest, capabilitySummaryDigest: digest, expiresAt: instant,
   }),
   [IDS.provenanceAbsence]: record(IDS.provenanceAbsence, { subject, review: human, explanation: str, replacementPlan: str }),
+  ...licenceSchemas(),
 };
+
+function licenceSchemas() {
+  const scope = oneOf(DISTRIBUTION_SCOPES), obligations = list(oneOf(OBLIGATIONS), { uniqueItems: true });
+  const hex64 = { type: "string", pattern: "^[0-9a-f]{64}$" };
+  return {
+    [IDS.licenceSubject]: record(IDS.licenceSubject, {
+      identity: obj({ name: str, version: str, digest: { anyOf: [digest, integrity] }, target: nullable(str) }), scope, fileSetDigest: digest,
+      declaredExpression: nullable(str), forgeExpression: nullable(str),
+      observedTerms: list(obj({ path: str, digest, terms: nullable(str), code: nullable(str) })), notices: list(obj({ path: str, digest })), bundledSubjects: list(digest),
+    }),
+    [IDS.licenceDecision]: record(IDS.licenceDecision, {
+      subject: digest, policyDigest: digest, verdict: oneOf(["allow", "review", "deny"]), code: str, expression: nullable(str),
+      branchChoices: list(obj({ expression: str, selected: str, offeredBy: list(str) })), obligations,
+      disagreements: list(obj({ source: oneOf(["forge", "manifest"]), reported: str, concluded: nullable(str) })),
+      reasons: list(obj({ code: str, path: nullable(str) })), evidenceRefs: list(digest), reviewer: nullable(digest), artifactScope: scope,
+    }),
+    [IDS.licenceReview]: record(IDS.licenceReview, { subject: digest, artifactScope: scope, decision: oneOf(["allow", "deny"]), expression: str, obligations, rationale: str, review: human }),
+    [IDS.noticeBinding]: record(IDS.noticeBinding, {
+      artifact: obj({ name: str, version: str, digest }),
+      materials: list(obj({ kind: oneOf(["licence", "notice", "attribution", "source", "relink"]), path: str, sha256: hex64, entry: nullable(str) })),
+    }),
+    [IDS.copiedSourceLedger]: record(IDS.copiedSourceLedger, {
+      entries: list(obj({
+        id: str, grant: str, review: nullable(digest), modifications: str,
+        upstream: obj({ repository: https, commit: nullable({ type: "string", pattern: "^[0-9a-f]{40}$" }), artifact: nullable(obj({ name: str, version: { type: "string", pattern: EXACT_VERSION.source }, integrity })), path: str }),
+        notices: list(obj({ path: str, sha256: hex64 }), { minItems: 1 }),
+        destination: obj({ package: str, files: list(obj({ path: str, sha256: hex64 }), { minItems: 1 }), shipped: list(str) }),
+      })),
+    }),
+  };
+}

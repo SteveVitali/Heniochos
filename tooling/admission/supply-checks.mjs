@@ -22,7 +22,7 @@ import { admitExtensionInstall, checkInstallHooks, checkPmIsolation, installStep
 import { IDS } from "./schemas.mjs";
 
 /** The trusted policy's rules, or a finding when the committed policy is not the pinned one. */
-function trusted(root) {
+export function trusted(root) {
   const policy = readJson(join(root, POLICY_FILE));
   return jsonDigest(policy) === TRUSTED_POLICY_DIGEST ? { policy } : { findings: [finding("REQ-PLAT-218", "admission.policy-untrusted", POLICY_FILE)] };
 }

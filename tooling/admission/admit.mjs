@@ -24,7 +24,7 @@ import { IDS } from "./schemas.mjs";
 
 export const POLICY_FILE = "tooling/admission/policy/distribution.json";
 /** The trusted distribution policy digest, pinned here apart from the policy file (L3 §5.2: a package cannot select its own policy). */
-export const TRUSTED_POLICY_DIGEST = "sha256:52054a2b92652ae72fdfcc84bcc378d1202f1500ed0f199edf75d80a017e7adc";
+export const TRUSTED_POLICY_DIGEST = "sha256:5aaacde1e4be66ebc18a30306a7fdedc7179e5a4a4e4b8fd83bc5837ee2f7985";
 const COLLECTOR_CODES = new Set(["registry-unavailable", "collector-over-bound"]);
 
 /** An admission's non-pass artifacts and any refusal, as location-only findings at their lock entries. */

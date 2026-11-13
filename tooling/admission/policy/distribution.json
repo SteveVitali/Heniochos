@@ -4,7 +4,7 @@
       "id": "heniochos/trust-policy/project@1",
       "digest": "sha256:c7af379e251b7be6267c7ad4bece940e63a9a32bdecf629c2c460ff631a52830"
     },
-    "digest": "sha256:a770943abb2d2f36146515cee36cd24f832abafbba644a55d39601a23227d432"
+    "digest": "sha256:2a40d867cef8a2cec467d386a3ffd0af5ca05ccf10358b278094c6b0ead6bcc2"
   },
   "scope": "project-distribution",
   "rules": {
@@ -113,6 +113,244 @@
         "mayMerge": false,
         "mayGrantExceptions": false
       }
+    },
+    "licence": {
+      "project": {
+        "expression": "Apache-2.0",
+        "licenceFile": "LICENSE",
+        "licenceSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "noticeFile": "NOTICE",
+        "noticeRequires": [
+          "contains no third-party proprietary material",
+          "does not grant permission to use"
+        ]
+      },
+      "permissive": [
+        "MIT",
+        "Apache-2.0",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "ISC"
+      ],
+      "branchPreference": [
+        "Apache-2.0",
+        "MIT",
+        "BSD-3-Clause",
+        "BSD-2-Clause",
+        "ISC"
+      ],
+      "copyleft": [
+        "GPL-2.0",
+        "GPL-3.0",
+        "AGPL-3.0",
+        "LGPL-2.1",
+        "LGPL-3.0"
+      ],
+      "nonOsi": [
+        "BUSL-1.1",
+        "SSPL-1.0",
+        "Elastic-2.0"
+      ],
+      "texts": {
+        "MIT": {
+          "all": [
+            "permission is hereby granted free of charge to any person obtaining a copy of this software and associated documentation files",
+            "the above copyright notice and this permission notice shall be included in all copies or substantial portions of the software"
+          ],
+          "none": [],
+          "maxWords": 300
+        },
+        "ISC": {
+          "all": [
+            "distribute this software for any purpose with or without fee is hereby granted",
+            "provided that the above copyright notice and this permission notice appear in all copies"
+          ],
+          "none": [],
+          "maxWords": 220
+        },
+        "BSD-2-Clause": {
+          "all": [
+            "redistribution and use in source and binary forms with or without modification are permitted provided that the following conditions are met",
+            "redistributions of source code must retain the above copyright notice",
+            "redistributions in binary form must reproduce the above copyright notice"
+          ],
+          "none": [
+            "may be used to endorse or promote products",
+            "advertising materials"
+          ],
+          "maxWords": 300
+        },
+        "BSD-3-Clause": {
+          "all": [
+            "redistribution and use in source and binary forms with or without modification are permitted provided that the following conditions are met",
+            "redistributions of source code must retain the above copyright notice",
+            "redistributions in binary form must reproduce the above copyright notice",
+            "may be used to endorse or promote products derived from this software without specific prior written permission"
+          ],
+          "none": [
+            "advertising materials"
+          ],
+          "maxWords": 330
+        },
+        "Apache-2.0": {
+          "all": [
+            "apache license version 2 0 january 2004",
+            "terms and conditions for use reproduction and distribution"
+          ],
+          "none": [],
+          "maxWords": 1800
+        },
+        "MPL-2.0": {
+          "all": [
+            "mozilla public license version 2 0",
+            "covered software"
+          ],
+          "none": [],
+          "maxWords": 2700
+        },
+        "LGPL-2.1": {
+          "all": [
+            "gnu lesser general public license version 2 1 february 1999"
+          ],
+          "none": [],
+          "maxWords": 5000
+        },
+        "LGPL-3.0": {
+          "all": [
+            "gnu lesser general public license version 3 29 june 2007"
+          ],
+          "none": [],
+          "maxWords": 1500
+        },
+        "GPL-2.0": {
+          "all": [
+            "gnu general public license version 2 june 1991"
+          ],
+          "none": [
+            "gnu lesser general public license"
+          ],
+          "maxWords": 3500
+        },
+        "GPL-3.0": {
+          "all": [
+            "gnu general public license version 3 29 june 2007"
+          ],
+          "none": [
+            "gnu lesser general public license",
+            "gnu affero general public license"
+          ],
+          "maxWords": 6000
+        },
+        "AGPL-3.0": {
+          "all": [
+            "gnu affero general public license version 3 19 november 2007"
+          ],
+          "none": [],
+          "maxWords": 6000
+        },
+        "BUSL-1.1": {
+          "all": [
+            "business source license 1 1"
+          ],
+          "none": [],
+          "maxWords": 2000
+        },
+        "SSPL-1.0": {
+          "all": [
+            "server side public license",
+            "version 1 october 16 2018"
+          ],
+          "none": [],
+          "maxWords": 6500
+        },
+        "Elastic-2.0": {
+          "all": [
+            "elastic license 2 0"
+          ],
+          "none": [],
+          "maxWords": 1500
+        }
+      },
+      "customMarkers": [
+        "commons clause",
+        "production use",
+        "source available",
+        "not open source",
+        "noncommercial",
+        "non commercial",
+        "hosted or managed service"
+      ],
+      "obligations": {
+        "MIT": [
+          "notice"
+        ],
+        "ISC": [
+          "notice"
+        ],
+        "BSD-2-Clause": [
+          "notice"
+        ],
+        "BSD-3-Clause": [
+          "notice",
+          "other"
+        ],
+        "Apache-2.0": [
+          "notice",
+          "attribution",
+          "modifications"
+        ],
+        "MPL-2.0": [
+          "notice",
+          "modifications",
+          "source"
+        ],
+        "LGPL-2.1": [
+          "notice",
+          "modifications",
+          "source",
+          "relink"
+        ],
+        "LGPL-3.0": [
+          "notice",
+          "modifications",
+          "source",
+          "relink"
+        ],
+        "GPL-2.0": [
+          "notice",
+          "modifications",
+          "source"
+        ],
+        "GPL-3.0": [
+          "notice",
+          "modifications",
+          "source"
+        ],
+        "AGPL-3.0": [
+          "notice",
+          "modifications",
+          "source"
+        ]
+      },
+      "incumbents": [
+        {
+          "name": "mastra-ee",
+          "repository": "https://github.com/mastra-ai/mastra",
+          "pathSegments": [
+            "ee"
+          ],
+          "pathPrefixes": [
+            "packages/connect/src/providers/"
+          ]
+        },
+        {
+          "name": "voltops",
+          "repository": null,
+          "pathSegments": [],
+          "pathPrefixes": [],
+          "nameMarker": "voltops"
+        }
+      ]
     }
   }
 }
