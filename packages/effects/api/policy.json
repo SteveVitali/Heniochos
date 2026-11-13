@@ -1,0 +1,4 @@
+{
+  "asyncExports": ["admitAttempt", "attemptCount"],
+  "runtimes": ["node"]
+}

@@ -75,7 +75,7 @@ export interface Kv {
 /** The part's fold: synchronous, total and pure. */
 export const countEntries = (count: number, event: KvEvent): number => (event.kind === "entry" ? count + 1 : count);
 
-export function createKv(config: unknown, deps: KvDeps, builtAgainstContracts = "0.12"): Kv {
+export function createKv(config: unknown, deps: KvDeps, builtAgainstContracts = "0.13"): Kv {
   requireContractsMajor(PART, builtAgainstContracts);
   const c = validateConfig<KvConfig>(PART, configSchema, config);
   requireSeams(PART, deps, ["store"]);

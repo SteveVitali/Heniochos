@@ -8,11 +8,25 @@
 import { type TSchema, Type } from "typebox";
 import { identifierPatterns } from "../identifiers.js";
 import { RUN_OUTCOMES } from "../outcomes.js";
-import { APPEND_REFUSAL_REASONS, CLOSURE_REFUSAL_CODES, EFFECT_CLASSES, EFFECT_STATES, IDEMPOTENCY_MODES, MEDIATION_ORIGINS, STOP_MECHANISMS, STORE_CAPABILITY_NAMES, TAKEOVER_REASONS } from "../run/vocabulary.js";
+import {
+  APPEND_REFUSAL_REASONS,
+  CLOSURE_REFUSAL_CODES,
+  DELIVERY_MODES,
+  DOUBT_ACTIONS,
+  EFFECT_BOUNDARIES,
+  EFFECT_CLASSES,
+  EFFECT_STATES,
+  IDEMPOTENCY_MODES,
+  MEDIATION_ORIGINS,
+  STOP_MECHANISMS,
+  STORE_CAPABILITY_NAMES,
+  TAKEOVER_REASONS,
+  UNKNOWN_POLICIES,
+} from "../run/vocabulary.js";
 import { ReservedAttributesSchema, eventCorrelation, ordinals } from "./envelope.js";
 import { planBinding } from "./compose.js";
 import { refusedOutcome } from "./control.js";
-import { digest, eventSeq, head, id, immutableRef, instant, literals, object, ordinal, recordRef, requestCommitment, runRef, safeUInt, schemaRef, scope, streamRef } from "./identity.js";
+import { contentDigest, digest, eventSeq, head, id, immutableRef, instant, literals, object, ordinal, recordRef, requestCommitment, runRef, safeUInt, schemaRef, scope, streamRef } from "./identity.js";
 import { accountRef } from "./accounting.js";
 import { reason } from "./outcomes.js";
 
@@ -34,11 +48,48 @@ export const EffectSpecSchema = object(
   {
     class: literals(EFFECT_CLASSES),
     idempotency: literals(IDEMPOTENCY_MODES),
-    boundary: literals(["none", "workspace", "host", "external"] as const),
+    boundary: literals(EFFECT_BOUNDARIES),
     compensation: Type.Optional(object({ tool: id("tool"), from: literals(["preimage", "result", "key", "snapshot"] as const), absenceSafe: Type.Boolean() })),
     probe: Type.Optional(object({ tool: id("tool"), by: literals(["key", "handle", "args"] as const), consistency: literals(["read-your-writes", "eventual"] as const) })),
   },
   "heniochos/effect-spec@1",
+);
+
+/**
+ * R3 §3.4's `RecoveryPlan` (REQ-RUN-304; SD-067; ADR-127): delivery, doubt action, unknown policy and
+ * attempt cap, derived at intent time from the class, idempotency mode, probe, compensation and
+ * boundary, recorded with the intent, and never recomputed on resume. `fallback` is present exactly
+ * when `onDoubt` is `probe`: what follows an indeterminate probe.
+ */
+const recoveryPlan = ($id?: string) =>
+  object(
+    {
+      delivery: literals(DELIVERY_MODES),
+      onDoubt: literals(DOUBT_ACTIONS),
+      fallback: Type.Optional(literals(["compensate", "surface"] as const)),
+      onUnknown: literals(UNKNOWN_POLICIES),
+      maxAttempts: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }),
+    },
+    $id,
+  );
+export const RecoveryPlanSchema = recoveryPlan("heniochos/recovery-plan@1");
+/**
+ * The delivery terms an intent records (REQ-RUN-310, -311, -304, -320; SD-067; ADR-127): the class
+ * under its vocabulary id, so each run records the class set it ran under; the idempotency mode and
+ * boundary; the key bound to the intent's argument digest; and the recovery plan.
+ * `effects.effect.intended`'s body (T37) carries it.
+ */
+export const EffectDeliverySchema = object(
+  {
+    classVocabulary: Type.Literal("heniochos/effect-class@1"),
+    class: literals(EFFECT_CLASSES),
+    idempotency: literals(IDEMPOTENCY_MODES),
+    boundary: literals(EFFECT_BOUNDARIES),
+    key: digest(),
+    argsDigest: contentDigest(),
+    recovery: recoveryPlan(),
+  },
+  "heniochos/effect-delivery@1",
 );
 
 export const effectRef = ($id?: string) => object({ run: runRef(), ordinal: ordinal() }, $id);
@@ -318,6 +369,8 @@ export const runSources = {
   IdempotencyMode: IdempotencyModeSchema,
   EffectState: EffectStateSchema,
   EffectSpec: EffectSpecSchema,
+  RecoveryPlan: RecoveryPlanSchema,
+  EffectDelivery: EffectDeliverySchema,
   EffectRef: EffectRefSchema,
   AttemptRef: AttemptRefSchema,
   StopEvidence: StopEvidenceSchema,

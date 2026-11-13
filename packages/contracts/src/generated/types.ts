@@ -591,6 +591,26 @@ export type EffectSpec = {
   readonly boundary: "external" | "host" | "none" | "workspace";
 };
 
+/** Schema `heniochos/recovery-plan@1`. */
+export type RecoveryPlan = {
+  readonly fallback?: "compensate" | "surface";
+  readonly delivery: "at-least-once" | "at-most-once" | "recompute";
+  readonly onDoubt: "compensate" | "probe" | "recompute" | "reexecute" | "reexecute_keyed" | "reexecute_precondition" | "surface";
+  readonly onUnknown: "ask" | "fail" | "surface";
+  readonly maxAttempts: number;
+};
+
+/** Schema `heniochos/effect-delivery@1`. */
+export type EffectDelivery = {
+  readonly recovery: RecoveryPlan;
+  readonly class: "compensable" | "idempotent" | "irreversible" | "observe" | "pure";
+  readonly key: `sha256:${string}`;
+  readonly idempotency: "key" | "natural" | "none" | "precondition";
+  readonly boundary: "external" | "host" | "none" | "workspace";
+  readonly classVocabulary: "heniochos/effect-class@1";
+  readonly argsDigest: `hmac-sha256:${string}`;
+};
+
 /** Schema `heniochos/effect-ref@1`. */
 export type EffectRef = {
   readonly run: RunRef;
@@ -995,9 +1015,9 @@ export type TakeoverRefusal = {
 /** Schema `heniochos/closure-profile@1`. */
 export type ClosureProfile = {
   readonly identity: ImmutableRef;
+  readonly maxAttempts: number;
   readonly limits: JournalLimits;
   readonly serializer: ImmutableRef;
-  readonly maxAttempts: number;
   readonly maxFrontierSlots: number;
   readonly maxOpenEffects: number;
   readonly maxOpenChildren: number;
@@ -2780,8 +2800,8 @@ export type ProposedEffect = {
   readonly origin: "egress" | "hosted" | "invoke" | "kernel" | "model" | "nested";
   readonly effect: EffectRef;
   readonly args: ContentRef;
-  readonly requirements: readonly CapabilityRequirement[];
   readonly argsDigest: `hmac-sha256:${string}`;
+  readonly requirements: readonly CapabilityRequirement[];
   readonly effectClass: "compensable" | "idempotent" | "irreversible" | "observe" | "pure";
   readonly preview: ContentRef;
   readonly mediation: MediationEvidence;
@@ -2830,13 +2850,13 @@ export type PresenceProof = {
   };
   readonly generation: number;
   readonly target: `sha256:${string}`;
+  readonly surface: ImmutableRef;
   readonly expiresAt: string;
   readonly verifier: ImmutableRef;
   readonly challenge: string & {
     readonly identityKind: "challenge";
   };
   readonly offeredScope: `sha256:${string}`;
-  readonly surface: ImmutableRef;
   readonly attestation: ContentRef;
 };
 
@@ -3074,13 +3094,13 @@ export type Presence = {
     };
     readonly scope: StoreScope;
   };
+  readonly surface: ImmutableRef;
   readonly challenge: {
     readonly id: string & {
       readonly identityKind: "challenge";
     };
     readonly scope: StoreScope;
   };
-  readonly surface: ImmutableRef;
   readonly verified: {
     readonly kind: "approval.presence.verified";
     readonly record: RecordRef;

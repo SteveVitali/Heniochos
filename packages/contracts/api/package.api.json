@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -143,6 +143,7 @@
     "heniochos/documents/json-value@1": "90d6fde03ab5e636",
     "heniochos/driver-stop@1": "2ff273aa29e2f09a",
     "heniochos/effect-class@1": "fcf6bdd8369bfae0",
+    "heniochos/effect-delivery@1": "6b706a4dfd73e932",
     "heniochos/effect-ref@1": "d772e896d1215f4a",
     "heniochos/effect-settlement@1": "a92e1d043827f50c",
     "heniochos/effect-spec@1": "e7bba4a96b23578e",
@@ -243,6 +244,7 @@
     "heniochos/reason@1": "7555771725d335cb",
     "heniochos/reasoning-block@1": "c3cd060c1dccf53b",
     "heniochos/record-ref@1": "253404b959b690d5",
+    "heniochos/recovery-plan@1": "ddf0a4324e6498db",
     "heniochos/recovery-ref@1": "be38c70cdf93ed63",
     "heniochos/redaction@1": "661a2cfa2ba7ba28",
     "heniochos/refusal@1": "30f7f8c4794c69aa",
@@ -4030,6 +4032,48 @@
       "observe",
       "pure"
     ],
+    "heniochos/effect-delivery@1#/properties/boundary": [
+      "external",
+      "host",
+      "none",
+      "workspace"
+    ],
+    "heniochos/effect-delivery@1#/properties/class": [
+      "compensable",
+      "idempotent",
+      "irreversible",
+      "observe",
+      "pure"
+    ],
+    "heniochos/effect-delivery@1#/properties/idempotency": [
+      "key",
+      "natural",
+      "none",
+      "precondition"
+    ],
+    "heniochos/effect-delivery@1#/properties/recovery/properties/delivery": [
+      "at-least-once",
+      "at-most-once",
+      "recompute"
+    ],
+    "heniochos/effect-delivery@1#/properties/recovery/properties/fallback": [
+      "compensate",
+      "surface"
+    ],
+    "heniochos/effect-delivery@1#/properties/recovery/properties/onDoubt": [
+      "compensate",
+      "probe",
+      "recompute",
+      "reexecute",
+      "reexecute_keyed",
+      "reexecute_precondition",
+      "surface"
+    ],
+    "heniochos/effect-delivery@1#/properties/recovery/properties/onUnknown": [
+      "ask",
+      "fail",
+      "surface"
+    ],
     "heniochos/effect-settlement@1#/anyOf/0/properties/settled/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
       "authority",
@@ -5706,6 +5750,29 @@
       "operations",
       "scheduler",
       "trace"
+    ],
+    "heniochos/recovery-plan@1#/properties/delivery": [
+      "at-least-once",
+      "at-most-once",
+      "recompute"
+    ],
+    "heniochos/recovery-plan@1#/properties/fallback": [
+      "compensate",
+      "surface"
+    ],
+    "heniochos/recovery-plan@1#/properties/onDoubt": [
+      "compensate",
+      "probe",
+      "recompute",
+      "reexecute",
+      "reexecute_keyed",
+      "reexecute_precondition",
+      "surface"
+    ],
+    "heniochos/recovery-plan@1#/properties/onUnknown": [
+      "ask",
+      "fail",
+      "surface"
     ],
     "heniochos/redaction@1#/anyOf/0/properties/accessDenied/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",

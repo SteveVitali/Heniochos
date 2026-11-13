@@ -314,9 +314,9 @@
       "signature": [
         "type ClosureProfile = {",
         "    readonly identity: ImmutableRef;",
+        "    readonly maxAttempts: number;",
         "    readonly limits: JournalLimits;",
         "    readonly serializer: ImmutableRef;",
-        "    readonly maxAttempts: number;",
         "    readonly maxFrontierSlots: number;",
         "    readonly maxOpenEffects: number;",
         "    readonly maxOpenChildren: number;",
@@ -362,6 +362,32 @@
       ],
       "doc": "741c4f194202ae1d"
     },
+    "DELIVERY_MODES": {
+      "kind": "const",
+      "signature": [
+        "const DELIVERY_MODES: readonly [",
+        "    \"recompute\",",
+        "    \"at-least-once\",",
+        "    \"at-most-once\"",
+        "];"
+      ],
+      "doc": "7d3e6d56c20a962e"
+    },
+    "DOUBT_ACTIONS": {
+      "kind": "const",
+      "signature": [
+        "const DOUBT_ACTIONS: readonly [",
+        "    \"recompute\",",
+        "    \"reexecute\",",
+        "    \"reexecute_keyed\",",
+        "    \"reexecute_precondition\",",
+        "    \"compensate\",",
+        "    \"probe\",",
+        "    \"surface\"",
+        "];"
+      ],
+      "doc": "f00ee765f0f11af7"
+    },
     "DRIVER_STOPS": {
       "kind": "const",
       "signature": [
@@ -389,6 +415,18 @@
       ],
       "doc": "17824064c8e5d7df"
     },
+    "EFFECT_BOUNDARIES": {
+      "kind": "const",
+      "signature": [
+        "const EFFECT_BOUNDARIES: readonly [",
+        "    \"none\",",
+        "    \"workspace\",",
+        "    \"host\",",
+        "    \"external\"",
+        "];"
+      ],
+      "doc": "ace4272e2e33b7f8"
+    },
     "EFFECT_CLASSES": {
       "kind": "const",
       "signature": [
@@ -408,6 +446,21 @@
         "type EffectClass = \"compensable\" | \"idempotent\" | \"irreversible\" | \"observe\" | \"pure\";"
       ],
       "doc": "8ff272cd03d0831f"
+    },
+    "EffectDelivery": {
+      "kind": "type",
+      "signature": [
+        "type EffectDelivery = {",
+        "    readonly recovery: RecoveryPlan;",
+        "    readonly class: \"compensable\" | \"idempotent\" | \"irreversible\" | \"observe\" | \"pure\";",
+        "    readonly key: `sha256:${string}`;",
+        "    readonly idempotency: \"key\" | \"natural\" | \"none\" | \"precondition\";",
+        "    readonly boundary: \"external\" | \"host\" | \"none\" | \"workspace\";",
+        "    readonly classVocabulary: \"heniochos/effect-class@1\";",
+        "    readonly argsDigest: `hmac-sha256:${string}`;",
+        "};"
+      ],
+      "doc": "753a34352b7935f6"
     },
     "EffectRef": {
       "kind": "type",
@@ -681,6 +734,18 @@
         "};"
       ],
       "doc": "ecd137fdfe18f8bf"
+    },
+    "IDEMPOTENCY_MODES": {
+      "kind": "const",
+      "signature": [
+        "const IDEMPOTENCY_MODES: readonly [",
+        "    \"natural\",",
+        "    \"key\",",
+        "    \"precondition\",",
+        "    \"none\"",
+        "];"
+      ],
+      "doc": "c7b52a0cbe227101"
     },
     "IdempotencyMode": {
       "kind": "type",
@@ -987,6 +1052,19 @@
         "];"
       ],
       "doc": "f33c3480b3d2c65e"
+    },
+    "RecoveryPlan": {
+      "kind": "type",
+      "signature": [
+        "type RecoveryPlan = {",
+        "    readonly fallback?: \"compensate\" | \"surface\";",
+        "    readonly delivery: \"at-least-once\" | \"at-most-once\" | \"recompute\";",
+        "    readonly onDoubt: \"compensate\" | \"probe\" | \"recompute\" | \"reexecute\" | \"reexecute_keyed\" | \"reexecute_precondition\" | \"surface\";",
+        "    readonly onUnknown: \"ask\" | \"fail\" | \"surface\";",
+        "    readonly maxAttempts: number;",
+        "};"
+      ],
+      "doc": "89d91ac0ed3792b3"
     },
     "RequestBinding": {
       "kind": "type",
@@ -1506,6 +1584,17 @@
         "type TurnOutcomeKind = \"awaiting_decision\" | \"awaiting_input\" | \"idle\" | \"run_ended\" | \"suspended\";"
       ],
       "doc": "dbbe986ace14d127"
+    },
+    "UNKNOWN_POLICIES": {
+      "kind": "const",
+      "signature": [
+        "const UNKNOWN_POLICIES: readonly [",
+        "    \"surface\",",
+        "    \"ask\",",
+        "    \"fail\"",
+        "];"
+      ],
+      "doc": "d47103091ae7e0d1"
     },
     "evaluateClosure": {
       "kind": "function",

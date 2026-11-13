@@ -1,0 +1,332 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/effects",
+  "entry": ".",
+  "exports": {
+    "AttemptCap": {
+      "kind": "interface",
+      "signature": [
+        "interface AttemptCap {",
+        "    readonly maxAttempts: number;",
+        "    count(run: RunRef, effect: number, options?: CallOptions): Promise<number>;",
+        "    admit(run: RunRef, effect: number, options?: CallOptions): Promise<AttemptVerdict>;",
+        "}"
+      ],
+      "doc": "a27bdab01f480c2f"
+    },
+    "AttemptCapConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface AttemptCapConfig {",
+        "    readonly maxAttempts: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "AttemptCapDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface AttemptCapDeps {",
+        "    readonly reader: LedgerReader;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "AttemptVerdict": {
+      "kind": "type",
+      "signature": [
+        "type AttemptVerdict = {",
+        "    readonly kind: \"attempt\";",
+        "    readonly attempt: number;",
+        "} | {",
+        "    readonly kind: \"capped\";",
+        "    readonly attempts: number;",
+        "    readonly maxAttempts: number;",
+        "};"
+      ],
+      "doc": "0e7ae382217e9fb5"
+    },
+    "DEFAULT_PLAN_POLICY": {
+      "kind": "const",
+      "signature": [
+        "const DEFAULT_PLAN_POLICY: PlanPolicy;"
+      ],
+      "doc": "710e625cec4bdb81"
+    },
+    "DELIVERY": {
+      "kind": "const",
+      "signature": [
+        "const DELIVERY: {",
+        "    readonly [C in EffectClass]: Delivery;",
+        "};"
+      ],
+      "doc": "82b83c9a3ed089b9"
+    },
+    "DISPATCHED_KIND": {
+      "kind": "const",
+      "signature": [
+        "const DISPATCHED_KIND = \"effects.effect.dispatched\";"
+      ],
+      "doc": "24378d064cc119d7"
+    },
+    "Delivery": {
+      "kind": "interface",
+      "signature": [
+        "interface Delivery {",
+        "    readonly dispatch: RecoveryPlan[\"delivery\"];",
+        "    readonly worldChange: \"none\" | \"at-most-once\";",
+        "    readonly observation: \"once\";",
+        "}"
+      ],
+      "doc": "5840d4406c137476"
+    },
+    "DeliveryInput": {
+      "kind": "interface",
+      "signature": [
+        "interface DeliveryInput extends KeyInput {",
+        "    readonly argsDigest: ContentDigest;",
+        "    readonly spec: EffectSpec;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EFFECT_CLASS_VOCABULARY": {
+      "kind": "const",
+      "signature": [
+        "const EFFECT_CLASS_VOCABULARY = \"heniochos/effect-class@1\";"
+      ],
+      "doc": "14af701998ffefd4"
+    },
+    "EFFECT_SPEC_REFUSALS": {
+      "kind": "const",
+      "signature": [
+        "const EFFECT_SPEC_REFUSALS: readonly [",
+        "    \"effect_spec_invalid\",",
+        "    \"effect_class_unknown\",",
+        "    \"idempotency_mode_unknown\",",
+        "    \"effect_boundary_unknown\",",
+        "    \"idempotency_mode_required\"",
+        "];"
+      ],
+      "doc": "f890c6a92e384645"
+    },
+    "EffectFailure": {
+      "kind": "type",
+      "signature": [
+        "type EffectFailure = {",
+        "    readonly kind: \"tool_error\";",
+        "    readonly errorClass: ToolErrorClass;",
+        "    readonly retryAfterMs?: number;",
+        "} | {",
+        "    readonly kind: \"timeout\";",
+        "} | {",
+        "    readonly kind: \"cut_off\";",
+        "};"
+      ],
+      "doc": "e1331bbc6e156111"
+    },
+    "FAILURE_CLASSES": {
+      "kind": "const",
+      "signature": [
+        "const FAILURE_CLASSES: readonly [",
+        "    \"fatal\",",
+        "    \"retryable-after-delay\",",
+        "    \"transient\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FailureClass": {
+      "kind": "type",
+      "signature": [
+        "type FailureClass = (typeof FAILURE_CLASSES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "KEY_INPUT_MEMBERS": {
+      "kind": "const",
+      "signature": [
+        "const KEY_INPUT_MEMBERS: readonly [",
+        "    \"runId\",",
+        "    \"effect\"",
+        "];"
+      ],
+      "doc": "b021cc78a07a573e"
+    },
+    "KeyBinding": {
+      "kind": "type",
+      "signature": [
+        "type KeyBinding = Pick<EffectDelivery, \"key\" | \"argsDigest\">;"
+      ],
+      "doc": "8eabe320df75d263"
+    },
+    "KeyInput": {
+      "kind": "interface",
+      "signature": [
+        "interface KeyInput {",
+        "    readonly runId: string;",
+        "    readonly effect: number;",
+        "}"
+      ],
+      "doc": "38916125175f7060"
+    },
+    "PlanPolicy": {
+      "kind": "interface",
+      "signature": [
+        "interface PlanPolicy {",
+        "    readonly onUnknown: {",
+        "        readonly [B in Boundary]: UnknownPolicy;",
+        "    };",
+        "    readonly maxAttempts: number;",
+        "}"
+      ],
+      "doc": "504b013e6d1daaa8"
+    },
+    "TOOL_ERROR_FAILURES": {
+      "kind": "const",
+      "signature": [
+        "const TOOL_ERROR_FAILURES: {",
+        "    readonly [K in ToolErrorClass]: FailureClass;",
+        "};"
+      ],
+      "doc": "7540af6b0803aa24"
+    },
+    "admitAttempt": {
+      "kind": "function",
+      "signature": [
+        "function admitAttempt(reader: LedgerReader, run: RunRef, effect: number, plan: Pick<RecoveryPlan, \"maxAttempts\">, options?: CallOptions): Promise<AttemptVerdict>;"
+      ],
+      "doc": "dbb997a6c70884bb",
+      "async": true
+    },
+    "attemptCount": {
+      "kind": "function",
+      "signature": [
+        "function attemptCount(reader: LedgerReader, run: RunRef, effect: number, options?: CallOptions): Promise<number>;"
+      ],
+      "doc": "74f3c75d6956695b",
+      "async": true
+    },
+    "bindKey": {
+      "kind": "function",
+      "signature": [
+        "function bindKey(input: KeyInput, argsDigest: ContentDigest): Result<KeyBinding, Refusal>;"
+      ],
+      "doc": "566c598d2d6239a7"
+    },
+    "checkEffectSpec": {
+      "kind": "function",
+      "signature": [
+        "function checkEffectSpec(spec: EffectSpec): Result<EffectSpec, Refusal>;"
+      ],
+      "doc": "f26441d7e353861c"
+    },
+    "checkKeyBinding": {
+      "kind": "function",
+      "signature": [
+        "function checkKeyBinding(recorded: KeyBinding, presented: KeyInput & {",
+        "    readonly argsDigest: ContentDigest;",
+        "}): Result<KeyBinding, Refusal>;"
+      ],
+      "doc": "e4cae7b12bdf514d"
+    },
+    "classRank": {
+      "kind": "const",
+      "signature": [
+        "const classRank: (c: string) => number;"
+      ],
+      "doc": "9f95ae7360af7582"
+    },
+    "classifyFailure": {
+      "kind": "function",
+      "signature": [
+        "function classifyFailure(failure: EffectFailure): FailureClass;"
+      ],
+      "doc": "0c0de096798d2a3a"
+    },
+    "createAttemptCap": {
+      "kind": "function",
+      "signature": [
+        "function createAttemptCap(config: AttemptCapConfig, deps: AttemptCapDeps): AttemptCap;"
+      ],
+      "doc": "99b231a1fcdb9fd6"
+    },
+    "derivePlan": {
+      "kind": "function",
+      "signature": [
+        "function derivePlan(spec: EffectSpec, policy?: PlanPolicy): RecoveryPlan;"
+      ],
+      "doc": "73d82210f35cc96c"
+    },
+    "effectDelivery": {
+      "kind": "function",
+      "signature": [
+        "function effectDelivery(input: DeliveryInput, policy?: PlanPolicy): Result<EffectDelivery, Refusal>;"
+      ],
+      "doc": "1b74840661e8ce9a"
+    },
+    "effectKey": {
+      "kind": "function",
+      "signature": [
+        "function effectKey(input: KeyInput): Result<Digest, Refusal>;"
+      ],
+      "doc": "9e8c6bf722d905f2"
+    },
+    "effectiveClass": {
+      "kind": "function",
+      "signature": [
+        "function effectiveClass(spec: Pick<EffectSpec, \"class\" | \"idempotency\">): EffectClass;"
+      ],
+      "doc": "d4275d54fe0e0915"
+    },
+    "keyForwarding": {
+      "kind": "function",
+      "signature": [
+        "function keyForwarding(spec: Pick<EffectSpec, \"idempotency\">): \"required\" | \"optional\";"
+      ],
+      "doc": "9f017c172d4af318"
+    },
+    "mergePlans": {
+      "kind": "function",
+      "signature": [
+        "function mergePlans(a: RecoveryPlan, b: RecoveryPlan): RecoveryPlan;"
+      ],
+      "doc": "721118dc598320ce"
+    },
+    "nextAttempt": {
+      "kind": "function",
+      "signature": [
+        "function nextAttempt(count: number, plan: Pick<RecoveryPlan, \"maxAttempts\">): AttemptVerdict;"
+      ],
+      "doc": "3d45b12a67b54dc8"
+    },
+    "planPolicy": {
+      "kind": "function",
+      "signature": [
+        "function planPolicy(overrides?: {",
+        "    readonly onUnknown?: Partial<PlanPolicy[\"onUnknown\"]>;",
+        "    readonly maxAttempts?: number;",
+        "}): Result<PlanPolicy, Refusal>;"
+      ],
+      "doc": "251b2bab2de4f408"
+    },
+    "resumePlan": {
+      "kind": "function",
+      "signature": [
+        "function resumePlan(recorded: {",
+        "    readonly class: EffectClass;",
+        "    readonly plan: RecoveryPlan;",
+        "}, current: EffectSpec | undefined, policy?: PlanPolicy): RecoveryPlan;"
+      ],
+      "doc": "d5279957b5229dee"
+    }
+  },
+  "internal": {
+    "Boundary": [
+      "type Boundary = (typeof EFFECT_BOUNDARIES)[number];"
+    ],
+    "UnknownPolicy": [
+      "type UnknownPolicy = RecoveryPlan[\"onUnknown\"];"
+    ]
+  }
+}
