@@ -9,8 +9,10 @@ import type { CallOptions } from "../cancellation.js";
 import type {
   AccountRef,
   AccountingAdvance,
+  BudgetDimension,
   ChargeCorrection,
   ControlOutcome,
+  ExecutionEnvelopePolicy,
   FundingState,
   InFlightBound,
   OperationRef,
@@ -36,3 +38,6 @@ export interface BudgetMeter {
   /** Every held exposure with the tariff, retry and closure terms: the conservative bound hard admission uses. */
   exposure(account: AccountRef, options?: CallOptions): Promise<InFlightBound | Refusal>;
 }
+
+/** One budget dimension's ceiling in a resolved execution envelope (SD-191; ADR-072): a value in its unit, or `not-enforced`, never absent. */
+export type Ceiling<D extends BudgetDimension = BudgetDimension> = ExecutionEnvelopePolicy["budget"][D];

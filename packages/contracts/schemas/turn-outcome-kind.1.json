@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/turn-outcome-kind@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "idle"
+    },
+    {
+      "type": "string",
+      "const": "awaiting_input"
+    },
+    {
+      "type": "string",
+      "const": "awaiting_decision"
+    },
+    {
+      "type": "string",
+      "const": "suspended"
+    },
+    {
+      "type": "string",
+      "const": "run_ended"
+    }
+  ]
+}

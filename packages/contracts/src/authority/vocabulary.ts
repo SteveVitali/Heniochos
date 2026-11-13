@@ -79,3 +79,10 @@ export const GRANT_SET_VOCABULARIES = { capability: "heniochos/capability@2", po
 
 /** The two normative credential read-forbid lists (spec Appendix D.2), by name; each backend expands them. */
 export const CREDENTIAL_LISTS = ["heniochos/credential-stores@1", "heniochos/credential-files@1"] as const;
+
+/**
+ * S5 §4.1's integrity levels (SD-038; ADR-076), from most to least trusted: `endorsed` means endorsed
+ * for a bounded use, never true or privileged; `unknown` is the least trusted and suits no rule that
+ * needs endorsement. A join takes the later of two positions.
+ */
+export const FLOW_INTEGRITY = ["endorsed", "untrusted", "unknown"] as const;

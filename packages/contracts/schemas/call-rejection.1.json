@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/call-rejection@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "truncated_arguments"
+    },
+    {
+      "type": "string",
+      "const": "unknown_tool"
+    },
+    {
+      "type": "string",
+      "const": "unparseable"
+    },
+    {
+      "type": "string",
+      "const": "invalid_arguments"
+    }
+  ]
+}

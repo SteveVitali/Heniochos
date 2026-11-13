@@ -1,9 +1,10 @@
 /**
- * The authority seams (SD-035, SD-036, SD-037; ADR-057 to ADR-059; spec §4.1, §2.8; X1 §4, §4.1 and
- * §7; the adopted `approval-continuation@4` body), C0 slice: declared over the generated record
- * types. `authority` implements `DecisionPoint` and `ApprovalContinuation`, private build tooling the
- * pure trust evaluator (OQ-06 A; T14), and `keystore` the `Keystore` port. The privileged answer
- * port is not declared here: it stays the trusted mediator's own, and clients submit typed answers.
+ * The authority seams (SD-035, SD-036, SD-037, SD-194; ADR-057 to ADR-059, ADR-077; spec §4.1,
+ * §2.8; X1 §4, §4.1 and §7; the adopted `approval-continuation@4` body), C0 slice: declared over
+ * the generated record types. `authority` implements `DecisionPoint`, `ApprovalContinuation` and
+ * `Revalidator`, private build tooling the pure trust evaluator (OQ-06 A; T14), and `keystore` the
+ * `Keystore` port. The privileged answer port is not declared here: it stays the trusted
+ * mediator's own, and clients submit typed answers.
  */
 import type { APPROVAL_REVISION } from "./vocabulary.js";
 import type { CallOptions } from "../cancellation.js";
@@ -32,6 +33,7 @@ import type {
   RecordRef,
   Refusal,
   RequestCommitment,
+  RevalidationRequest,
   ScopeFreeze,
   TrustMaterialization,
   TrustVerdict,
@@ -51,6 +53,16 @@ export interface DecisionPoint {
   revalidate(ref: Authorization, effect: ProposedEffect, why: "dispatch" | "resume" | "redispatch" | "compensation", options?: CallOptions): Promise<Decision>;
   /** Pure: whether `ref` binds exactly this effect and these generations. It never establishes current policy. */
   verify(ref: Authorization, exact: { readonly effect: ProposedEffect; readonly generation: GenerationTuple }): boolean;
+}
+
+/**
+ * The one injected path by which a re-dispatch, a resume or a compensation regains current authority
+ * (SD-194; ADR-077). It re-decides the effect against current generations, grants and arguments:
+ * `ask` keeps an approval pending, a typed `deny` ends it, and a recorded permit is never reused.
+ * `authority` implements it over `DecisionPoint` (T63); recovery and the kernel receive it injected.
+ */
+export interface Revalidator {
+  revalidate(request: RevalidationRequest, effect: ProposedEffect, context: DecisionContext, options?: CallOptions): Promise<Decision>;
 }
 
 /** A project's release policy or an operator's extension policy: distinct types. */

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/retry-decision@1",
+  "anyOf": [
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "delayMs"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "retry"
+        },
+        "delayMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "give_up"
+        }
+      },
+      "additionalProperties": false
+    }
+  ]
+}

@@ -3,6 +3,248 @@
   "package": "@heniochos/contracts",
   "entry": "./harness",
   "exports": {
+    "ArgError": {
+      "kind": "type",
+      "signature": [
+        "type ArgError = {",
+        "    readonly pointer: string;",
+        "    readonly expected: string;",
+        "    readonly received: string;",
+        "};"
+      ],
+      "doc": "ca1cc6147a1c8c88"
+    },
+    "AssemblyRecord": {
+      "kind": "type",
+      "signature": [
+        "type AssemblyRecord = {",
+        "    readonly prefixReuse?: {",
+        "        readonly from: EventRef;",
+        "        readonly chunks: number;",
+        "        readonly renderMismatch: boolean;",
+        "    };",
+        "    readonly epoch: number;",
+        "    readonly tiers: {",
+        "        readonly stable: TierRange;",
+        "        readonly context: TierRange;",
+        "        readonly history: TierRange;",
+        "        readonly volatile: TierRange;",
+        "    };",
+        "    readonly assembler: ComponentIdentity;",
+        "    readonly need: \"fresh\" | \"full\" | \"summarize\";",
+        "    readonly boundaries: {",
+        "        readonly lookbackGuard?: number;",
+        "        readonly stable: number;",
+        "        readonly context: number;",
+        "        readonly history: number;",
+        "    };",
+        "    readonly bySource: {",
+        "        readonly [x: string]: TokenCount;",
+        "    };",
+        "    readonly notices: readonly {",
+        "        readonly provider: string & {",
+        "            readonly identityKind: \"component-instance\";",
+        "        };",
+        "        readonly key: string;",
+        "    }[];",
+        "    readonly window: {",
+        "        readonly provenance: \"capability\" | \"declared\" | \"fallback\";",
+        "        readonly tokens: number;",
+        "    };",
+        "    readonly estimate: {",
+        "        readonly method: \"heuristic\" | \"local_tokenizer\" | \"provider_count\" | \"reported_plus_delta\";",
+        "        readonly inputTokens: number;",
+        "        readonly errorBound: number;",
+        "    };",
+        "};"
+      ],
+      "doc": "e9f6d85c5a3ad9c8"
+    },
+    "AssemblySegment": {
+      "kind": "type",
+      "signature": [
+        "type AssemblySegment = {",
+        "    readonly ref: ImmutableRef | EventRef;",
+        "    readonly class: \"content\" | \"structural\";",
+        "    readonly tier: \"context\" | \"history\" | \"stable\" | \"volatile\";",
+        "    readonly role: \"assistant\" | \"developer\" | \"system\" | \"tool\" | \"tools\" | \"user\";",
+        "    readonly source: \"framework\" | \"plan\";",
+        "    readonly tokens: TokenCount;",
+        "    readonly trust: \"endorsed\" | \"unknown\" | \"untrusted\";",
+        "    readonly chunk: `hmac-sha256:${string}` | `sha256:${string}`;",
+        "} | {",
+        "    readonly ref: ImmutableRef | EventRef;",
+        "    readonly class: \"content\";",
+        "    readonly tier: \"context\" | \"history\" | \"stable\" | \"volatile\";",
+        "    readonly role: \"assistant\" | \"developer\" | \"system\" | \"tool\" | \"tools\" | \"user\";",
+        "    readonly source: \"compaction\" | \"context\" | \"instructions\" | \"model\" | \"notice\" | \"participant\" | \"principal\" | \"runtime\" | \"tool\" | \"verify\";",
+        "    readonly tokens: TokenCount;",
+        "    readonly trust: \"endorsed\" | \"unknown\" | \"untrusted\";",
+        "    readonly chunk: `hmac-sha256:${string}` | `sha256:${string}`;",
+        "};"
+      ],
+      "doc": "a78772a8bf5dcb5e"
+    },
+    "BehaviorChange": {
+      "kind": "type",
+      "signature": [
+        "type BehaviorChange = {",
+        "    readonly version: ImmutableRef;",
+        "    readonly subject: \"instruction\" | \"memory\" | \"skill\";",
+        "    readonly recompile: {",
+        "        readonly from: `sha256:${string}`;",
+        "        readonly binding: RecordRef;",
+        "        readonly to: `sha256:${string}`;",
+        "    };",
+        "};"
+      ],
+      "doc": "4af08ca981962fb1"
+    },
+    "CALL_OUTCOME_GUARDS": {
+      "kind": "const",
+      "signature": [
+        "const CALL_OUTCOME_GUARDS: {",
+        "    readonly [K in (typeof CALL_OUTCOME_KINDS)[number]]: Mapping;",
+        "};"
+      ],
+      "doc": "bbde67ab29eb612a"
+    },
+    "CALL_OUTCOME_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const CALL_OUTCOME_KINDS: readonly [",
+        "    \"rejected\",",
+        "    \"denied\",",
+        "    \"ok\",",
+        "    \"tool_error\",",
+        "    \"timeout\",",
+        "    \"cancelled\",",
+        "    \"unknown\"",
+        "];"
+      ],
+      "doc": "9f46b0ee0fc8e7e8"
+    },
+    "CALL_REJECTIONS": {
+      "kind": "const",
+      "signature": [
+        "const CALL_REJECTIONS: readonly [",
+        "    \"truncated_arguments\",",
+        "    \"unknown_tool\",",
+        "    \"unparseable\",",
+        "    \"invalid_arguments\"",
+        "];"
+      ],
+      "doc": "13fb796cb1f414e1"
+    },
+    "COMPACTION_REASONS": {
+      "kind": "const",
+      "signature": [
+        "const COMPACTION_REASONS: readonly [",
+        "    \"threshold\",",
+        "    \"overflow\",",
+        "    \"manual\",",
+        "    \"phase_boundary\",",
+        "    \"idle\",",
+        "    \"provider\",",
+        "    \"background\"",
+        "];"
+      ],
+      "doc": "1d3e6ec996d4d23d"
+    },
+    "CONTENT_SOURCES": {
+      "kind": "const",
+      "signature": [
+        "const CONTENT_SOURCES: readonly [",
+        "    \"instructions\",",
+        "    \"runtime\",",
+        "    \"principal\",",
+        "    \"model\",",
+        "    \"tool\",",
+        "    \"verify\",",
+        "    \"participant\",",
+        "    \"context\",",
+        "    \"compaction\",",
+        "    \"notice\"",
+        "];"
+      ],
+      "doc": "b012096cb1ef1c78"
+    },
+    "CallConcurrency": {
+      "kind": "type",
+      "signature": [
+        "type CallConcurrency = {",
+        "    readonly keys?: readonly string[];",
+        "    readonly mode: \"exclusive\" | \"shared\";",
+        "};"
+      ],
+      "doc": "c1686d3fb251456d"
+    },
+    "CallOutcome": {
+      "kind": "type",
+      "signature": [
+        "type CallOutcome = {",
+        "    readonly kind: \"cancelled\";",
+        "    readonly tool: string & {",
+        "        readonly identityKind: \"tool\";",
+        "    };",
+        "    readonly stop: \"cooperative\" | \"hard\";",
+        "} | {",
+        "    readonly kind: \"denied\";",
+        "    readonly tool: string & {",
+        "        readonly identityKind: \"tool\";",
+        "    };",
+        "    readonly decision: RecordRef;",
+        "} | {",
+        "    readonly kind: \"ok\";",
+        "    readonly tool: string & {",
+        "        readonly identityKind: \"tool\";",
+        "    };",
+        "    readonly result: LabeledRef;",
+        "} | {",
+        "    readonly kind: \"timeout\";",
+        "    readonly tool: string & {",
+        "        readonly identityKind: \"tool\";",
+        "    };",
+        "    readonly stop: \"cooperative\" | \"hard\";",
+        "    readonly acknowledged: boolean;",
+        "} | {",
+        "    readonly kind: \"unknown\";",
+        "    readonly tool: string & {",
+        "        readonly identityKind: \"tool\";",
+        "    };",
+        "} | {",
+        "    readonly result?: LabeledRef;",
+        "    readonly kind: \"tool_error\";",
+        "    readonly message: ContentRef;",
+        "    readonly tool: string & {",
+        "        readonly identityKind: \"tool\";",
+        "    };",
+        "    readonly errorClass: \"execution_failed\" | \"output_invalid\" | \"precondition_failed\" | \"provider_unavailable\" | \"remote_protocol_error\" | \"resource_limit\" | \"sandbox_refused\";",
+        "} | {",
+        "    readonly tool?: string & {",
+        "        readonly identityKind: \"tool\";",
+        "    };",
+        "    readonly kind: \"rejected\";",
+        "    readonly rejection: \"invalid_arguments\" | \"truncated_arguments\" | \"unknown_tool\" | \"unparseable\";",
+        "    readonly errors: readonly ArgError[];",
+        "};"
+      ],
+      "doc": "8ded9ed39ecc9e7a"
+    },
+    "CallRejection": {
+      "kind": "type",
+      "signature": [
+        "type CallRejection = \"invalid_arguments\" | \"truncated_arguments\" | \"unknown_tool\" | \"unparseable\";"
+      ],
+      "doc": "302e992125a76541"
+    },
+    "CompactionReason": {
+      "kind": "type",
+      "signature": [
+        "type CompactionReason = \"background\" | \"idle\" | \"manual\" | \"overflow\" | \"phase_boundary\" | \"provider\" | \"threshold\";"
+      ],
+      "doc": "572ad7f69c5c2483"
+    },
     "ContextControl": {
       "kind": "interface",
       "signature": [
@@ -51,6 +293,7 @@
         "    readonly before: ContextPosition;",
         "    readonly after: ContextPosition;",
         "    readonly recorded: EventRef;",
+        "    readonly createdHandles: readonly HandleBinding[];",
         "    readonly stateManifest: ImmutableRef;",
         "};"
       ],
@@ -66,6 +309,24 @@
       ],
       "doc": "e1c41db921e447b8"
     },
+    "ContextNeed": {
+      "kind": "type",
+      "signature": [
+        "type ContextNeed = {",
+        "    readonly prompt: ContentRef;",
+        "    readonly view: \"fresh\";",
+        "} | {",
+        "    readonly view: \"full\";",
+        "} | {",
+        "    readonly view: \"summarize\";",
+        "    readonly span: {",
+        "        readonly from: EventRef;",
+        "        readonly through: EventRef;",
+        "    };",
+        "};"
+      ],
+      "doc": "b5d89ee20905214c"
+    },
     "ContextPosition": {
       "kind": "type",
       "signature": [
@@ -77,6 +338,187 @@
         "};"
       ],
       "doc": "532446a623feedcf"
+    },
+    "ContextRewindReceipt": {
+      "kind": "type",
+      "signature": [
+        "type ContextRewindReceipt = {",
+        "    readonly unresolved: readonly EffectRef[];",
+        "    readonly by: \"operator\" | \"principal\";",
+        "    readonly operation: OperationRef;",
+        "    readonly to: ContextPosition;",
+        "    readonly suffix: {",
+        "        readonly from: EventRef;",
+        "        readonly through: Head;",
+        "        readonly effects: number;",
+        "    };",
+        "    readonly op: \"rewind\";",
+        "    readonly before: ContextPosition;",
+        "    readonly after: ContextPosition;",
+        "    readonly recorded: EventRef;",
+        "    readonly createdHandles: readonly HandleBinding[];",
+        "    readonly stateManifest: ImmutableRef;",
+        "    readonly settledSuffix: readonly {",
+        "        readonly effect: EffectRef;",
+        "        readonly outcome: RecordRef;",
+        "    }[];",
+        "    readonly effectsMeaning: \"still-applied-not-reverted\";",
+        "    readonly removed: readonly {",
+        "        readonly kind: \"principal-input\";",
+        "        readonly item: ContextItemRef;",
+        "    }[];",
+        "    readonly receiptContent: ContentRef;",
+        "};"
+      ],
+      "doc": "21b36eab8b99f599"
+    },
+    "ControlStrategy": {
+      "kind": "interface",
+      "signature": [
+        "interface ControlStrategy<S> extends StrategyDeclaration {",
+        "    init(context: StrategyContext): S;",
+        "    decide(state: S, observation: Observation): Directive;",
+        "    reduce(state: S, fact: EventEnvelope): S;",
+        "}"
+      ],
+      "doc": "e8f2094bb7e4f71d"
+    },
+    "Directive": {
+      "kind": "type",
+      "signature": [
+        "type Directive = {",
+        "    readonly kind: \"await_input\";",
+        "    readonly reason: \"clarification\" | \"plan_approval\";",
+        "} | {",
+        "    readonly kind: \"dispatch\";",
+        "    readonly calls: readonly Ordinal[];",
+        "} | {",
+        "    readonly kind: \"give_up\";",
+        "    readonly reason: Reason;",
+        "} | {",
+        "    readonly kind: \"invoke\";",
+        "    readonly call: {",
+        "        readonly tool: string & {",
+        "            readonly identityKind: \"tool\";",
+        "        };",
+        "        readonly args: ContentRef;",
+        "    };",
+        "} | {",
+        "    readonly kind: \"validate\";",
+        "    readonly validator: string & {",
+        "        readonly identityKind: \"component-instance\";",
+        "    };",
+        "} | {",
+        "    readonly kind: \"yield_turn\";",
+        "} | {",
+        "    readonly output?: SchemaRef;",
+        "    readonly modelRole?: string;",
+        "    readonly kind: \"model_step\";",
+        "    readonly purpose: \"compaction\" | \"judge\" | \"main\" | \"plan\" | \"retry\" | \"subcall\" | \"tool\" | \"validation\";",
+        "    readonly need: ContextNeed;",
+        "    readonly toolset: \"all\" | \"none\" | readonly string[];",
+        "} | {",
+        "    readonly result?: ContentRef;",
+        "    readonly kind: \"finish\";",
+        "    readonly reason: \"answered\" | \"plan_complete\" | \"submitted\";",
+        "} | {",
+        "    readonly target?: {",
+        "        readonly fractionOfWindow: number;",
+        "    };",
+        "    readonly kind: \"compact\";",
+        "    readonly reason: \"background\" | \"idle\" | \"manual\" | \"overflow\" | \"phase_boundary\" | \"provider\" | \"threshold\";",
+        "    readonly implicit: boolean;",
+        "};"
+      ],
+      "doc": "33b4e9458bac246d"
+    },
+    "FinalOutput": {
+      "kind": "type",
+      "signature": [
+        "type FinalOutput = {",
+        "    readonly kind: \"invalid\";",
+        "    readonly route: \"native\" | \"submit\";",
+        "    readonly rejection: \"invalid_arguments\" | \"unparseable\";",
+        "    readonly errors: readonly ArgError[];",
+        "    readonly repairs: readonly string[];",
+        "} | {",
+        "    readonly kind: \"truncated\";",
+        "    readonly route: \"native\" | \"submit\";",
+        "} | {",
+        "    readonly kind: \"valid\";",
+        "    readonly result: ContentRef;",
+        "    readonly route: \"native\" | \"submit\";",
+        "    readonly strict: \"downgraded\" | \"enforced\" | \"unrepresentable\";",
+        "    readonly repairs: readonly string[];",
+        "};"
+      ],
+      "doc": "dc544d20f2f83655"
+    },
+    "HANDLE_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const HANDLE_KINDS: readonly [",
+        "    \"out\",",
+        "    \"hist\",",
+        "    \"in\",",
+        "    \"proc\"",
+        "];"
+      ],
+      "doc": "e24e3388099fa5b1"
+    },
+    "HandleBinding": {
+      "kind": "type",
+      "signature": [
+        "type HandleBinding = {",
+        "    readonly content?: ContentRef;",
+        "    readonly expiresAt?: string;",
+        "    readonly labelRef?: ContentRef;",
+        "    readonly id: HandleId;",
+        "    readonly at: {",
+        "        readonly epoch: number;",
+        "    } | {",
+        "        readonly head: Head;",
+        "    };",
+        "    readonly origin: RunRef;",
+        "    readonly lineage: string & {",
+        "        readonly identityKind: \"context-lineage\";",
+        "    };",
+        "    readonly introduced: ContextItemRef;",
+        "};"
+      ],
+      "doc": "7ae88eb138473026"
+    },
+    "HandleId": {
+      "kind": "type",
+      "signature": [
+        "type HandleId = {",
+        "    readonly kind: \"hist\" | \"in\" | \"out\" | \"proc\";",
+        "    readonly ordinal: Ordinal;",
+        "};"
+      ],
+      "doc": "7003a4364cff02ba"
+    },
+    "HandleKind": {
+      "kind": "type",
+      "signature": [
+        "type HandleKind = \"hist\" | \"in\" | \"out\" | \"proc\";"
+      ],
+      "doc": "1238d2e7e62642a0"
+    },
+    "HandleResolution": {
+      "kind": "type",
+      "signature": [
+        "type HandleResolution = {",
+        "    readonly kind: \"available\";",
+        "    readonly binding: HandleBinding;",
+        "    readonly content: ContentRef;",
+        "} | {",
+        "    readonly kind: \"unavailable\";",
+        "    readonly reason: Reason;",
+        "    readonly state: \"ended\" | \"erased\" | \"expired\" | \"missing\" | \"redacted\" | \"unknown\";",
+        "};"
+      ],
+      "doc": "5ca880c03683e094"
     },
     "InstructionItem": {
       "kind": "type",
@@ -116,6 +558,73 @@
       ],
       "doc": "4fe43524a634554e"
     },
+    "InstructionReveal": {
+      "kind": "type",
+      "signature": [
+        "type InstructionReveal = {",
+        "    readonly plan: `sha256:${string}`;",
+        "    readonly content: ContentRef;",
+        "    readonly item: ImmutableRef;",
+        "};"
+      ],
+      "doc": "7718f186c0a62f58"
+    },
+    "MemoryAcceptance": {
+      "kind": "type",
+      "signature": [
+        "type MemoryAcceptance = {",
+        "    readonly kind: \"published\";",
+        "    readonly receipt: RecordRef;",
+        "    readonly content: ContentRef;",
+        "    readonly channel: {",
+        "        readonly channel: string & {",
+        "            readonly identityKind: \"memory-channel\";",
+        "        };",
+        "        readonly expectedBase: Head;",
+        "        readonly next: Head;",
+        "    };",
+        "    readonly lineage: {",
+        "        readonly copiedFrom?: ContentRef;",
+        "        readonly copy: RecordRef;",
+        "    };",
+        "} | {",
+        "    readonly kind: \"unreachable\";",
+        "    readonly reason: Reason;",
+        "};"
+      ],
+      "doc": "468b84e88d39f5b9"
+    },
+    "Observation": {
+      "kind": "type",
+      "signature": [
+        "type Observation = {",
+        "    readonly last?: {",
+        "        readonly stop: \"compaction\" | \"content_filter\" | \"context_window_exceeded\" | \"end_turn\" | \"error\" | \"max_tokens\" | \"paused\" | \"refusal\" | \"stop_sequence\" | \"tool_use\" | \"unknown\";",
+        "        readonly proposed: number;",
+        "        readonly truncated: boolean;",
+        "    };",
+        "    readonly context?: {",
+        "        readonly compaction?: {",
+        "            readonly reason: \"background\" | \"idle\" | \"manual\" | \"overflow\" | \"phase_boundary\" | \"provider\" | \"threshold\";",
+        "            readonly historyTokens: number;",
+        "            readonly modelFree: boolean;",
+        "        };",
+        "        readonly epoch: number;",
+        "        readonly window: number;",
+        "        readonly estimatedTokens: number;",
+        "    };",
+        "    readonly turn: {",
+        "        readonly turn: Ordinal;",
+        "        readonly step: Ordinal;",
+        "    };",
+        "    readonly budget: BudgetVector;",
+        "    readonly outcomes: readonly CallOutcome[];",
+        "    readonly validations: readonly OutcomeRecord[];",
+        "    readonly inputs: readonly PrincipalInput[];",
+        "};"
+      ],
+      "doc": "ac56c1e2754b357a"
+    },
     "Participant": {
       "kind": "interface",
       "signature": [
@@ -142,6 +651,27 @@
       ],
       "doc": "d24450461d6caedd"
     },
+    "REJECTION_GUARDS": {
+      "kind": "const",
+      "signature": [
+        "const REJECTION_GUARDS: {",
+        "    readonly [K in (typeof CALL_REJECTIONS)[number]]: Guard;",
+        "};"
+      ],
+      "doc": "252319d1b8bfe3db"
+    },
+    "Revocation": {
+      "kind": "type",
+      "signature": [
+        "type Revocation = {",
+        "    readonly subject: \"instruction\" | \"memory\" | \"skill\";",
+        "    readonly prior: ImmutableRef;",
+        "    readonly recorded: RecordRef;",
+        "    readonly withdrawn: readonly ImmutableRef[];",
+        "};"
+      ],
+      "doc": "67ddfbe75e8f6887"
+    },
     "RunEnv": {
       "kind": "interface",
       "signature": [
@@ -161,6 +691,7 @@
       "signature": [
         "interface RunHandle {",
         "    readonly run: RunRef;",
+        "    readonly done: Promise<TerminalOutcome>;",
         "    send(input: PrincipalInput, operation: OperationRef, options?: CommonCallOptions & {",
         "        readonly whenBusy?: \"steer\" | \"follow_up\";",
         "    }): Promise<ControlOutcome>;",
@@ -168,7 +699,7 @@
         "    events(after?: EventSeq, options?: CommonCallOptions): EventStream<EventEnvelope>;",
         "}"
       ],
-      "doc": "46e49ff565a42326"
+      "doc": "5d0251ced34a3982"
     },
     "RunSpec": {
       "kind": "type",
@@ -195,6 +726,48 @@
         "};"
       ],
       "doc": "7790d7bc4fd5dace"
+    },
+    "STOP_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const STOP_KINDS: readonly [",
+        "    \"hard\",",
+        "    \"cooperative\"",
+        "];"
+      ],
+      "doc": "542003d49191fa8a"
+    },
+    "STRUCTURAL_SOURCES": {
+      "kind": "const",
+      "signature": [
+        "const STRUCTURAL_SOURCES: readonly [",
+        "    \"plan\",",
+        "    \"framework\"",
+        "];"
+      ],
+      "doc": "93ab1d004a4791f4"
+    },
+    "SelectedImport": {
+      "kind": "type",
+      "signature": [
+        "type SelectedImport = {",
+        "    readonly source: ImmutableRef;",
+        "    readonly stage: \"parse\" | \"preview\" | \"publish\" | \"validate\";",
+        "    readonly inert: true;",
+        "    readonly loss: {",
+        "        readonly complete: true;",
+        "        readonly fields: readonly {",
+        "            readonly reason?: string;",
+        "            readonly pointer: string;",
+        "            readonly disposition: \"changed\" | \"dropped\" | \"kept\";",
+        "        }[];",
+        "    };",
+        "    readonly secretNeeds: readonly {",
+        "        readonly name: string;",
+        "    }[];",
+        "};"
+      ],
+      "doc": "aff3538233985681"
     },
     "SkillIndexItem": {
       "kind": "type",
@@ -223,6 +796,86 @@
         "};"
       ],
       "doc": "eabb5b6778f0accf"
+    },
+    "StopKind": {
+      "kind": "type",
+      "signature": [
+        "type StopKind = \"cooperative\" | \"hard\";"
+      ],
+      "doc": "806d613b7557f636"
+    },
+    "StrategyBinding": {
+      "kind": "type",
+      "signature": [
+        "type StrategyBinding = {",
+        "    readonly version: string;",
+        "    readonly id: `${string}#${string}`;",
+        "    readonly knobs: {",
+        "        readonly [x: string]: {};",
+        "    };",
+        "};"
+      ],
+      "doc": "ef61e6105bd59a00"
+    },
+    "StrategyContext": {
+      "kind": "type",
+      "signature": [
+        "type StrategyContext = {",
+        "    readonly task?: PrincipalInput;",
+        "    readonly tools: readonly string[];",
+        "    readonly budget: BudgetVector;",
+        "    readonly knobs: {",
+        "        readonly [x: string]: {};",
+        "    };",
+        "};"
+      ],
+      "doc": "aa039182c5d15569"
+    },
+    "StrategyDeclaration": {
+      "kind": "type",
+      "signature": [
+        "type StrategyDeclaration = {",
+        "    readonly version: string;",
+        "    readonly id: `${string}#${string}`;",
+        "    readonly requires: {",
+        "        readonly structuredOutputs?: readonly SchemaRef[];",
+        "        readonly validators?: readonly (string & {",
+        "            readonly identityKind: \"component-instance\";",
+        "        })[];",
+        "        readonly tools: \"exec\" | \"non-exec\" | \"none\";",
+        "    };",
+        "    readonly knobs: readonly KnobSpec[];",
+        "    readonly family: \"code-mode\" | \"plan-execute\" | \"state-graph\" | \"tool-loop\" | \"verify-retry\";",
+        "};"
+      ],
+      "doc": "0b069b22f70087bd"
+    },
+    "TIERS": {
+      "kind": "const",
+      "signature": [
+        "const TIERS: readonly [",
+        "    \"stable\",",
+        "    \"context\",",
+        "    \"history\",",
+        "    \"volatile\"",
+        "];"
+      ],
+      "doc": "41b94eb65a321db9"
+    },
+    "TOOL_ERROR_CLASSES": {
+      "kind": "const",
+      "signature": [
+        "const TOOL_ERROR_CLASSES: readonly [",
+        "    \"execution_failed\",",
+        "    \"output_invalid\",",
+        "    \"precondition_failed\",",
+        "    \"provider_unavailable\",",
+        "    \"remote_protocol_error\",",
+        "    \"sandbox_refused\",",
+        "    \"resource_limit\"",
+        "];"
+      ],
+      "doc": "018a4a87f85a06d5"
     },
     "TaskContract": {
       "kind": "type",
@@ -294,12 +947,54 @@
       ],
       "doc": "0ccfff72bebff6a5"
     },
+    "TierRange": {
+      "kind": "type",
+      "signature": [
+        "type TierRange = {",
+        "    readonly first: number;",
+        "    readonly tokens: TokenCount;",
+        "    readonly chunks: number;",
+        "};"
+      ],
+      "doc": "c38254c6c63d6119"
+    },
+    "TokenCount": {
+      "kind": "type",
+      "signature": [
+        "type TokenCount = {",
+        "    readonly value: number;",
+        "    readonly method: \"heuristic\" | \"local_tokenizer\" | \"provider_count\" | \"reported_plus_delta\";",
+        "};"
+      ],
+      "doc": "e328d066d846ca84"
+    },
+    "ToolErrorClass": {
+      "kind": "type",
+      "signature": [
+        "type ToolErrorClass = \"execution_failed\" | \"output_invalid\" | \"precondition_failed\" | \"provider_unavailable\" | \"remote_protocol_error\" | \"resource_limit\" | \"sandbox_refused\";"
+      ],
+      "doc": "24aed05772fa20d3"
+    },
+    "checkRewindReceipt": {
+      "kind": "function",
+      "signature": [
+        "function checkRewindReceipt(receipt: ContextRewindReceipt): Result<ContextRewindReceipt, Issue[]>;"
+      ],
+      "doc": "8ef2b9ee94a664cf"
+    },
     "checkTaskContract": {
       "kind": "function",
       "signature": [
         "function checkTaskContract(contract: TaskContract): Result<TaskContract, Issue[]>;"
       ],
       "doc": "ae7dae5671b4c796"
+    },
+    "narrowBy": {
+      "kind": "function",
+      "signature": [
+        "function narrowBy(active: readonly ImmutableRef[], revocation: Revocation): ImmutableRef[];"
+      ],
+      "doc": "e62e242569e496a4"
     },
     "repairRounds": {
       "kind": "const",
@@ -375,6 +1070,23 @@
       "    view(account: AccountRef, options?: CallOptions): Promise<FundingState | Refusal>;",
       "    exposure(account: AccountRef, options?: CallOptions): Promise<InFlightBound | Refusal>;",
       "}"
+    ],
+    "BudgetVector": [
+      "type BudgetVector = {",
+      "    readonly model_calls?: number;",
+      "    readonly tool_calls?: number;",
+      "    readonly steps?: number;",
+      "    readonly spawns?: number;",
+      "    readonly input_tokens?: number;",
+      "    readonly output_tokens?: number;",
+      "    readonly total_tokens?: number;",
+      "    readonly ledger_events?: number;",
+      "    readonly cost_usd?: Decimal;",
+      "    readonly turn_wall_ms?: number;",
+      "    readonly run_wall_ms?: number;",
+      "    readonly sandbox_ms?: number;",
+      "    readonly recursion_depth?: number;",
+      "};"
     ],
     "ByteStream": [
       "type ByteStream = ReadableStream<Uint8Array>;"
@@ -1218,6 +1930,13 @@
       "    readonly cursors: readonly AccountingCursor[];",
       "};"
     ],
+    "GUARD_COUNTERS": [
+      "const GUARD_COUNTERS: readonly [",
+      "    \"maxConsecutiveMalformed\",",
+      "    \"maxConsecutiveToolErrors\",",
+      "    \"maxIdenticalToolErrors\"",
+      "];"
+    ],
     "GenerationTuple": [
       "type GenerationTuple = {",
       "    readonly storeEpoch: number;",
@@ -1228,6 +1947,9 @@
       "    readonly writer: Ordinal;",
       "    readonly scopeFreeze: number;",
       "};"
+    ],
+    "Guard": [
+      "type Guard = (typeof GUARD_COUNTERS)[number];"
     ],
     "Head": [
       "type Head = {",
@@ -1311,6 +2033,37 @@
     "JsonValue": [
       "type JsonValue = JsonPrimitive | readonly JsonValue[] | {",
       "    readonly [key: string]: JsonValue;",
+      "};"
+    ],
+    "KnobSpec": [
+      "type KnobSpec = {",
+      "    readonly precondition?: string;",
+      "    readonly researchOnly?: true;",
+      "    readonly name: string;",
+      "    readonly schema: {};",
+      "    readonly effect: readonly ({",
+      "        readonly kind: string;",
+      "        readonly observable: \"event\";",
+      "        readonly fields: readonly string[];",
+      "    } | {",
+      "        readonly observable: \"exec-arguments\";",
+      "    } | {",
+      "        readonly observable: \"model-request\";",
+      "    })[];",
+      "    readonly default: {};",
+      "    readonly effectTest: string;",
+      "};"
+    ],
+    "LabeledRef": [
+      "type LabeledRef = {",
+      "    readonly content: ContentRef;",
+      "    readonly label: ContentRef;",
+      "};"
+    ],
+    "Mapping": [
+      "type Mapping = {",
+      "    readonly counts: readonly Guard[];",
+      "    readonly resets: readonly Guard[];",
       "};"
     ],
     "MediationEvidence": [
@@ -1597,6 +2350,25 @@
     "Ordinal": [
       "type Ordinal = number & {",
       "    readonly positiveRunOrdinal: true;",
+      "};"
+    ],
+    "OutcomeRecord": [
+      "type OutcomeRecord = {",
+      "    readonly kind: \"errored\";",
+      "    readonly reason: Reason;",
+      "    readonly cause: \"infrastructure\" | \"instrument\" | \"unknown\";",
+      "    readonly target: ImmutableRef;",
+      "} | {",
+      "    readonly kind: \"not-scorable\";",
+      "    readonly reason: Reason;",
+      "    readonly cause: \"infrastructure\" | \"instrument\" | \"policy\" | \"task\" | \"unknown\";",
+      "    readonly target: ImmutableRef;",
+      "} | {",
+      "    readonly kind: \"scored\";",
+      "    readonly evidence: readonly RecordRef[];",
+      "    readonly scale: ImmutableRef;",
+      "    readonly target: ImmutableRef;",
+      "    readonly raw: {};",
       "};"
     ],
     "PlacementCredentials": [
@@ -1936,6 +2708,50 @@
       "} | {",
       "    readonly kind: \"run\";",
       "    readonly ref: RunRef;",
+      "};"
+    ],
+    "TerminalOutcome": [
+      "type TerminalOutcome = {",
+      "    readonly errorClass?: string;",
+      "    readonly guard?: \"maxConsecutiveMalformed\" | \"maxConsecutiveToolErrors\" | \"maxIdenticalToolErrors\";",
+      "    readonly seam?: string;",
+      "    readonly invariant?: string;",
+      "    readonly detail?: ContentRef;",
+      "    readonly kind: \"failed\";",
+      "    readonly reason: \"budget_meter_unavailable\" | \"budget_unpriced\" | \"context_overflow\" | \"internal\" | \"invariant_violated\" | \"malformed_output_limit\" | \"model_error\" | \"no_progress\" | \"nondeterminism\" | \"sandbox_unavailable\" | \"seam_fault\" | \"strategy_fault\" | \"strategy_gave_up\" | \"strategy_invalid_directive\" | \"tool_error_limit\" | \"unresolved_effects\" | \"verification_failed\" | \"verification_unavailable\";",
+      "    readonly cause: \"infrastructure\" | \"instrument\" | \"policy\" | \"subject\" | \"unknown\";",
+      "} | {",
+      "    readonly kind: \"budget_exhausted\";",
+      "    readonly cause: \"subject\";",
+      "    readonly dimension: \"cost_usd\" | \"input_tokens\" | \"ledger_events\" | \"model_calls\" | \"output_tokens\" | \"recursion_depth\" | \"run_wall_ms\" | \"sandbox_ms\" | \"spawns\" | \"steps\" | \"tool_calls\" | \"total_tokens\" | \"turn_wall_ms\";",
+      "    readonly observed: number | Decimal;",
+      "    readonly limit: number | Decimal;",
+      "    readonly overshoot: \"unknown\" | {",
+      "        readonly value: number | Decimal;",
+      "        readonly provenance: \"estimated\" | \"measured\";",
+      "    };",
+      "} | {",
+      "    readonly kind: \"cancelled\";",
+      "    readonly reason: ContentRef;",
+      "    readonly cause: \"operator\";",
+      "    readonly by: \"operator\" | \"parent\" | \"principal\";",
+      "} | {",
+      "    readonly kind: \"refused\";",
+      "    readonly reason: \"budget_insufficient\" | \"budget_unpriced\" | \"definition_invalid\" | \"denied\" | \"enforcement_unavailable\" | \"model_refusal\" | \"resume_code_mismatch\" | \"schema_version_unsupported\" | \"unsupported_requirement\";",
+      "    readonly cause: \"infrastructure\" | \"policy\" | \"subject\";",
+      "    readonly by: \"authority\" | \"kernel\" | \"participant\" | \"sandbox\";",
+      "} | {",
+      "    readonly result?: ContentRef;",
+      "    readonly kind: \"completed\";",
+      "    readonly reason: \"answered\" | \"closed_idle\" | \"plan_complete\" | \"submitted\";",
+      "    readonly cause: \"subject\";",
+      "    readonly verification: {",
+      "        readonly required: false;",
+      "        readonly status: \"failed\" | \"not-run\" | \"not-scorable\" | \"passed\";",
+      "    } | {",
+      "        readonly required: true;",
+      "        readonly status: \"passed\";",
+      "    };",
       "};"
     ],
     "ToolDeclaration": [

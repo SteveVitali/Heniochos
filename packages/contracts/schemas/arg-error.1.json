@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/arg-error@1",
+  "type": "object",
+  "required": [
+    "pointer",
+    "expected",
+    "received"
+  ],
+  "properties": {
+    "pointer": {
+      "type": "string",
+      "pattern": "^(?:/[^/]*)*$",
+      "maxLength": 1024
+    },
+    "expected": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^\\S+$"
+    },
+    "received": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^\\S+$"
+    }
+  },
+  "additionalProperties": false
+}

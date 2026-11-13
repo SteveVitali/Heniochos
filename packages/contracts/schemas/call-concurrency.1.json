@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/call-concurrency@1",
+  "type": "object",
+  "required": [
+    "mode"
+  ],
+  "properties": {
+    "mode": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "shared"
+        },
+        {
+          "type": "string",
+          "const": "exclusive"
+        }
+      ]
+    },
+    "keys": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(?:\\*(?:-read)?|(?:fs|proc|mcp|browser):\\S.*)$",
+        "maxLength": 4096
+      }
+    }
+  },
+  "additionalProperties": false
+}

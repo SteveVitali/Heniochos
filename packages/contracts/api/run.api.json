@@ -59,6 +59,17 @@
       ],
       "doc": "80aaa219602e4539"
     },
+    "AttemptInfo": {
+      "kind": "type",
+      "signature": [
+        "type AttemptInfo = {",
+        "    readonly attempt: Ordinal;",
+        "    readonly jitter: number;",
+        "    readonly elapsedMs: number;",
+        "};"
+      ],
+      "doc": "a808ea221dcfd888"
+    },
     "AttemptRef": {
       "kind": "type",
       "signature": [
@@ -68,6 +79,44 @@
         "};"
       ],
       "doc": "48f1ecfcbc53cce1"
+    },
+    "BUDGET_DIMENSIONS": {
+      "kind": "const",
+      "signature": [
+        "const BUDGET_DIMENSIONS: [",
+        "    keyof typeof BUDGET_METERS,",
+        "    ...(keyof typeof BUDGET_METERS)[]",
+        "];"
+      ],
+      "doc": "92aaeffc4e6e687e"
+    },
+    "BUDGET_METERS": {
+      "kind": "const",
+      "signature": [
+        "const BUDGET_METERS: Readonly<{",
+        "    readonly steps: \"steps\";",
+        "    readonly model_calls: \"model_calls\";",
+        "    readonly input_tokens: \"input_tokens\";",
+        "    readonly output_tokens: \"output_tokens\";",
+        "    readonly total_tokens: \"total_tokens\";",
+        "    readonly cost_usd: \"money\";",
+        "    readonly turn_wall_ms: \"wall_ms\";",
+        "    readonly run_wall_ms: \"wall_ms\";",
+        "    readonly sandbox_ms: \"sandbox_instance_ms\";",
+        "    readonly tool_calls: \"tool_calls\";",
+        "    readonly spawns: \"spawns\";",
+        "    readonly recursion_depth: \"depth\";",
+        "    readonly ledger_events: \"ledger_events\";",
+        "}>;"
+      ],
+      "doc": "0c8b066af375308b"
+    },
+    "BudgetDimension": {
+      "kind": "type",
+      "signature": [
+        "type BudgetDimension = \"cost_usd\" | \"input_tokens\" | \"ledger_events\" | \"model_calls\" | \"output_tokens\" | \"recursion_depth\" | \"run_wall_ms\" | \"sandbox_ms\" | \"spawns\" | \"steps\" | \"tool_calls\" | \"total_tokens\" | \"turn_wall_ms\";"
+      ],
+      "doc": "9ebf4bf1b1a3869f"
     },
     "BudgetMeter": {
       "kind": "interface",
@@ -84,6 +133,27 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "BudgetVector": {
+      "kind": "type",
+      "signature": [
+        "type BudgetVector = {",
+        "    readonly model_calls?: number;",
+        "    readonly tool_calls?: number;",
+        "    readonly steps?: number;",
+        "    readonly spawns?: number;",
+        "    readonly input_tokens?: number;",
+        "    readonly output_tokens?: number;",
+        "    readonly total_tokens?: number;",
+        "    readonly ledger_events?: number;",
+        "    readonly cost_usd?: Decimal;",
+        "    readonly turn_wall_ms?: number;",
+        "    readonly run_wall_ms?: number;",
+        "    readonly sandbox_ms?: number;",
+        "    readonly recursion_depth?: number;",
+        "};"
+      ],
+      "doc": "9a84efcba89dc30f"
+    },
     "CLOSURE_REFUSAL_CODES": {
       "kind": "const",
       "signature": [
@@ -99,6 +169,13 @@
         "];"
       ],
       "doc": "5623cad08a6c0bd6"
+    },
+    "Ceiling": {
+      "kind": "type",
+      "signature": [
+        "type Ceiling<D extends BudgetDimension = BudgetDimension> = ExecutionEnvelopePolicy[\"budget\"][D];"
+      ],
+      "doc": "0a445026804cfdab"
     },
     "ChargeCorrection": {
       "kind": "type",
@@ -241,6 +318,33 @@
       ],
       "doc": "741c4f194202ae1d"
     },
+    "DRIVER_STOPS": {
+      "kind": "const",
+      "signature": [
+        "const DRIVER_STOPS: readonly [",
+        "    \"superseded\",",
+        "    \"evicted\",",
+        "    \"crashed\",",
+        "    \"host_shutdown\",",
+        "    \"ledger_unavailable\"",
+        "];"
+      ],
+      "doc": "d6e72234da75ba6c"
+    },
+    "DecideRetry": {
+      "kind": "type",
+      "signature": [
+        "type DecideRetry = (failure: StepFailure, attempt: AttemptInfo, policy: RetryPolicy) => RetryDecision;"
+      ],
+      "doc": "f9cdea142980698a"
+    },
+    "DriverStop": {
+      "kind": "type",
+      "signature": [
+        "type DriverStop = \"crashed\" | \"evicted\" | \"host_shutdown\" | \"ledger_unavailable\" | \"superseded\";"
+      ],
+      "doc": "17824064c8e5d7df"
+    },
     "EFFECT_CLASSES": {
       "kind": "const",
       "signature": [
@@ -353,6 +457,113 @@
       ],
       "doc": "49bad7244f8e3cf0"
     },
+    "ExecutionEnvelopeOverrides": {
+      "kind": "type",
+      "signature": [
+        "type ExecutionEnvelopeOverrides = {",
+        "    readonly retry?: {",
+        "        readonly retryable?: readonly (\"aborted\" | \"auth\" | \"content_policy\" | \"context_overflow\" | \"invalid_request\" | \"not_found\" | \"overloaded\" | \"permission\" | \"provider_error\" | \"quota_exhausted\" | \"rate_limited\" | \"timeout\" | \"transport\" | \"unknown\")[];",
+        "        readonly maxAttempts?: number;",
+        "        readonly backoff?: {",
+        "            readonly initialMs: number;",
+        "            readonly factor: number;",
+        "            readonly capMs: number;",
+        "            readonly jitter: boolean;",
+        "            readonly honorRetryAfter: boolean;",
+        "        };",
+        "    };",
+        "    readonly validation?: {",
+        "        readonly finalOutput?: SchemaRef;",
+        "        readonly maxRepairAttempts?: number;",
+        "    };",
+        "    readonly budget?: {",
+        "        readonly model_calls?: \"not-enforced\" | number;",
+        "        readonly tool_calls?: \"not-enforced\" | number;",
+        "        readonly steps?: \"not-enforced\" | number;",
+        "        readonly spawns?: \"not-enforced\" | number;",
+        "        readonly input_tokens?: \"not-enforced\" | number;",
+        "        readonly output_tokens?: \"not-enforced\" | number;",
+        "        readonly total_tokens?: \"not-enforced\" | number;",
+        "        readonly ledger_events?: \"not-enforced\" | number;",
+        "        readonly cost_usd?: \"not-enforced\" | Decimal;",
+        "        readonly turn_wall_ms?: \"not-enforced\" | number;",
+        "        readonly run_wall_ms?: \"not-enforced\" | number;",
+        "        readonly sandbox_ms?: \"not-enforced\" | number;",
+        "        readonly recursion_depth?: \"not-enforced\" | number;",
+        "    };",
+        "    readonly onExhausted?: \"end\" | \"yield_to_principal\";",
+        "    readonly guards?: {",
+        "        readonly maxConsecutiveMalformed?: number;",
+        "        readonly maxConsecutiveToolErrors?: number;",
+        "        readonly maxIdenticalToolErrors?: number;",
+        "        readonly noProgressMs?: number;",
+        "        readonly maxParallelCalls?: number;",
+        "    };",
+        "    readonly timeouts?: {",
+        "        readonly modelFirstChunkMs?: number;",
+        "        readonly modelCallMs?: number;",
+        "        readonly toolCallMs?: number;",
+        "        readonly stepMs?: number;",
+        "        readonly approvalDeadlineMs?: number;",
+        "    };",
+        "    readonly steering?: {",
+        "        readonly maxQueued?: number;",
+        "        readonly followUpWhenIdle?: boolean;",
+        "    };",
+        "    readonly streamRecovery?: \"continue_from_partial\" | \"retry_step\";",
+        "};"
+      ],
+      "doc": "f189b801496a5b56"
+    },
+    "ExecutionEnvelopePolicy": {
+      "kind": "type",
+      "signature": [
+        "type ExecutionEnvelopePolicy = {",
+        "    readonly profile: string;",
+        "    readonly retry: RetryPolicy;",
+        "    readonly validation: {",
+        "        readonly finalOutput?: SchemaRef;",
+        "        readonly maxRepairAttempts: number;",
+        "    };",
+        "    readonly budget: {",
+        "        readonly model_calls: \"not-enforced\" | number;",
+        "        readonly tool_calls: \"not-enforced\" | number;",
+        "        readonly steps: \"not-enforced\" | number;",
+        "        readonly spawns: \"not-enforced\" | number;",
+        "        readonly input_tokens: \"not-enforced\" | number;",
+        "        readonly output_tokens: \"not-enforced\" | number;",
+        "        readonly total_tokens: \"not-enforced\" | number;",
+        "        readonly ledger_events: \"not-enforced\" | number;",
+        "        readonly cost_usd: \"not-enforced\" | Decimal;",
+        "        readonly turn_wall_ms: \"not-enforced\" | number;",
+        "        readonly run_wall_ms: \"not-enforced\" | number;",
+        "        readonly sandbox_ms: \"not-enforced\" | number;",
+        "        readonly recursion_depth: \"not-enforced\" | number;",
+        "    };",
+        "    readonly onExhausted: \"end\" | \"yield_to_principal\";",
+        "    readonly guards: {",
+        "        readonly maxConsecutiveMalformed: number;",
+        "        readonly maxConsecutiveToolErrors: number;",
+        "        readonly maxIdenticalToolErrors: number;",
+        "        readonly noProgressMs: number;",
+        "        readonly maxParallelCalls: number;",
+        "    };",
+        "    readonly timeouts: {",
+        "        readonly modelFirstChunkMs: number;",
+        "        readonly modelCallMs: number;",
+        "        readonly toolCallMs: number;",
+        "        readonly stepMs: number;",
+        "        readonly approvalDeadlineMs: number;",
+        "    };",
+        "    readonly steering: {",
+        "        readonly maxQueued: number;",
+        "        readonly followUpWhenIdle: boolean;",
+        "    };",
+        "    readonly streamRecovery: \"continue_from_partial\" | \"retry_step\";",
+        "};"
+      ],
+      "doc": "d86adf38d9ddc6eb"
+    },
     "FeatureRequirement": {
       "kind": "type",
       "signature": [
@@ -390,6 +601,17 @@
         "};"
       ],
       "doc": "ee0a9261a89f1c9b"
+    },
+    "GUARD_COUNTERS": {
+      "kind": "const",
+      "signature": [
+        "const GUARD_COUNTERS: readonly [",
+        "    \"maxConsecutiveMalformed\",",
+        "    \"maxConsecutiveToolErrors\",",
+        "    \"maxIdenticalToolErrors\"",
+        "];"
+      ],
+      "doc": "9393d3e24c37766f"
     },
     "HeldExposure": {
       "kind": "type",
@@ -595,6 +817,75 @@
       ],
       "doc": "6fc2dadb89136d94"
     },
+    "RUN_CAUSES": {
+      "kind": "const",
+      "signature": [
+        "const RUN_CAUSES: readonly [",
+        "    \"subject\",",
+        "    \"infrastructure\",",
+        "    \"instrument\",",
+        "    \"policy\",",
+        "    \"operator\",",
+        "    \"unknown\"",
+        "];"
+      ],
+      "doc": "8685e15445f2bf0e"
+    },
+    "RUN_COMPLETED_REASONS": {
+      "kind": "const",
+      "signature": [
+        "const RUN_COMPLETED_REASONS: readonly [",
+        "    \"answered\",",
+        "    \"submitted\",",
+        "    \"plan_complete\",",
+        "    \"closed_idle\"",
+        "];"
+      ],
+      "doc": "5068a06d579b2e8e"
+    },
+    "RUN_FAILED_REASONS": {
+      "kind": "const",
+      "signature": [
+        "const RUN_FAILED_REASONS: readonly [",
+        "    \"model_error\",",
+        "    \"context_overflow\",",
+        "    \"malformed_output_limit\",",
+        "    \"tool_error_limit\",",
+        "    \"no_progress\",",
+        "    \"verification_failed\",",
+        "    \"verification_unavailable\",",
+        "    \"strategy_gave_up\",",
+        "    \"strategy_fault\",",
+        "    \"strategy_invalid_directive\",",
+        "    \"seam_fault\",",
+        "    \"invariant_violated\",",
+        "    \"budget_unpriced\",",
+        "    \"budget_meter_unavailable\",",
+        "    \"sandbox_unavailable\",",
+        "    \"unresolved_effects\",",
+        "    \"nondeterminism\",",
+        "    \"internal\"",
+        "];"
+      ],
+      "doc": "f99c2834ae8ab858"
+    },
+    "RUN_REFUSAL_REASONS": {
+      "kind": "const",
+      "signature": [
+        "const RUN_REFUSAL_REASONS: readonly [",
+        "    \"model_refusal\",",
+        "    \"unsupported_requirement\",",
+        "    \"definition_invalid\",",
+        "    \"budget_unpriced\",",
+        "    \"budget_insufficient\",",
+        "    \"schema_version_unsupported\",",
+        "    \"resume_code_mismatch\",",
+        "    \"denied\",",
+        "    \"enforcement_unavailable\"",
+        "];"
+      ],
+      "doc": "f33c3480b3d2c65e"
+    },
     "RequestBinding": {
       "kind": "type",
       "signature": [
@@ -660,6 +951,88 @@
       ],
       "doc": "cdf751d77c286410"
     },
+    "ResumeGate": {
+      "kind": "interface",
+      "signature": [
+        "interface ResumeGate {",
+        "    check(request: ResumeGateRequest, options?: CallOptions): Promise<ResumeGateVerdict>;",
+        "}"
+      ],
+      "doc": "578328dde178b3a0"
+    },
+    "ResumeGateRequest": {
+      "kind": "type",
+      "signature": [
+        "type ResumeGateRequest = {",
+        "    readonly run: RunRef;",
+        "    readonly head: Head;",
+        "    readonly moment: \"resume\" | \"start-up\";",
+        "};"
+      ],
+      "doc": "d01ede3815b4d241"
+    },
+    "ResumeGateVerdict": {
+      "kind": "type",
+      "signature": [
+        "type ResumeGateVerdict = {",
+        "    readonly reason: Reason;",
+        "    readonly verdict: \"refuse\";",
+        "} | {",
+        "    readonly verdict: \"admit\";",
+        "};"
+      ],
+      "doc": "838f9b71a320cced"
+    },
+    "RetryDecision": {
+      "kind": "type",
+      "signature": [
+        "type RetryDecision = {",
+        "    readonly kind: \"give_up\";",
+        "} | {",
+        "    readonly kind: \"retry\";",
+        "    readonly delayMs: number;",
+        "};"
+      ],
+      "doc": "bca0707615960074"
+    },
+    "RetryPolicy": {
+      "kind": "type",
+      "signature": [
+        "type RetryPolicy = {",
+        "    readonly retryable: readonly (\"aborted\" | \"auth\" | \"content_policy\" | \"context_overflow\" | \"invalid_request\" | \"not_found\" | \"overloaded\" | \"permission\" | \"provider_error\" | \"quota_exhausted\" | \"rate_limited\" | \"timeout\" | \"transport\" | \"unknown\")[];",
+        "    readonly maxAttempts: number;",
+        "    readonly backoff: {",
+        "        readonly initialMs: number;",
+        "        readonly factor: number;",
+        "        readonly capMs: number;",
+        "        readonly jitter: boolean;",
+        "        readonly honorRetryAfter: boolean;",
+        "    };",
+        "};"
+      ],
+      "doc": "accbaf80adad5a9f"
+    },
+    "RunCause": {
+      "kind": "type",
+      "signature": [
+        "type RunCause = \"infrastructure\" | \"instrument\" | \"operator\" | \"policy\" | \"subject\" | \"unknown\";"
+      ],
+      "doc": "a9bcf3ae633a23fb"
+    },
+    "RunCompletedReason": {
+      "kind": "type",
+      "signature": [
+        "type RunCompletedReason = \"answered\" | \"closed_idle\" | \"plan_complete\" | \"submitted\";"
+      ],
+      "doc": "56cea62ff3c8c201"
+    },
+    "RunFailedReason": {
+      "kind": "type",
+      "signature": [
+        "type RunFailedReason = \"budget_meter_unavailable\" | \"budget_unpriced\" | \"context_overflow\" | \"internal\" | \"invariant_violated\" | \"malformed_output_limit\" | \"model_error\" | \"no_progress\" | \"nondeterminism\" | \"sandbox_unavailable\" | \"seam_fault\" | \"strategy_fault\" | \"strategy_gave_up\" | \"strategy_invalid_directive\" | \"tool_error_limit\" | \"unresolved_effects\" | \"verification_failed\" | \"verification_unavailable\";"
+      ],
+      "doc": "821aa0dce3d11e3a"
+    },
     "RunLease": {
       "kind": "interface",
       "signature": [
@@ -675,6 +1048,13 @@
         "}"
       ],
       "doc": "27968f3a8a74838b"
+    },
+    "RunRefusalReason": {
+      "kind": "type",
+      "signature": [
+        "type RunRefusalReason = \"budget_insufficient\" | \"budget_unpriced\" | \"definition_invalid\" | \"denied\" | \"enforcement_unavailable\" | \"model_refusal\" | \"resume_code_mismatch\" | \"schema_version_unsupported\" | \"unsupported_requirement\";"
+      ],
+      "doc": "4dc0f25c079326ba"
     },
     "RunWriter": {
       "kind": "interface",
@@ -700,6 +1080,17 @@
         "];"
       ],
       "doc": "52ab3d219dc3518e"
+    },
+    "StepFailure": {
+      "kind": "type",
+      "signature": [
+        "type StepFailure = {",
+        "    readonly retryAfterMs?: number;",
+        "    readonly class: \"aborted\" | \"auth\" | \"content_policy\" | \"context_overflow\" | \"invalid_request\" | \"not_found\" | \"overloaded\" | \"permission\" | \"provider_error\" | \"quota_exhausted\" | \"rate_limited\" | \"timeout\" | \"transport\" | \"unknown\";",
+        "    readonly dispatch: \"not-sent\" | \"sent\" | \"unknown\";",
+        "};"
+      ],
+      "doc": "720e59c45b1a8c62"
     },
     "StopEvidence": {
       "kind": "type",
@@ -847,6 +1238,84 @@
         "}>;"
       ],
       "doc": "0fac971755e64afe"
+    },
+    "TURN_OUTCOMES": {
+      "kind": "const",
+      "signature": [
+        "const TURN_OUTCOMES: readonly [",
+        "    \"idle\",",
+        "    \"awaiting_input\",",
+        "    \"awaiting_decision\",",
+        "    \"suspended\",",
+        "    \"run_ended\"",
+        "];"
+      ],
+      "doc": "841d63e495fb577a"
+    },
+    "TerminalOutcome": {
+      "kind": "type",
+      "signature": [
+        "type TerminalOutcome = {",
+        "    readonly errorClass?: string;",
+        "    readonly guard?: \"maxConsecutiveMalformed\" | \"maxConsecutiveToolErrors\" | \"maxIdenticalToolErrors\";",
+        "    readonly seam?: string;",
+        "    readonly invariant?: string;",
+        "    readonly detail?: ContentRef;",
+        "    readonly kind: \"failed\";",
+        "    readonly reason: \"budget_meter_unavailable\" | \"budget_unpriced\" | \"context_overflow\" | \"internal\" | \"invariant_violated\" | \"malformed_output_limit\" | \"model_error\" | \"no_progress\" | \"nondeterminism\" | \"sandbox_unavailable\" | \"seam_fault\" | \"strategy_fault\" | \"strategy_gave_up\" | \"strategy_invalid_directive\" | \"tool_error_limit\" | \"unresolved_effects\" | \"verification_failed\" | \"verification_unavailable\";",
+        "    readonly cause: \"infrastructure\" | \"instrument\" | \"policy\" | \"subject\" | \"unknown\";",
+        "} | {",
+        "    readonly kind: \"budget_exhausted\";",
+        "    readonly cause: \"subject\";",
+        "    readonly dimension: \"cost_usd\" | \"input_tokens\" | \"ledger_events\" | \"model_calls\" | \"output_tokens\" | \"recursion_depth\" | \"run_wall_ms\" | \"sandbox_ms\" | \"spawns\" | \"steps\" | \"tool_calls\" | \"total_tokens\" | \"turn_wall_ms\";",
+        "    readonly observed: number | Decimal;",
+        "    readonly limit: number | Decimal;",
+        "    readonly overshoot: \"unknown\" | {",
+        "        readonly value: number | Decimal;",
+        "        readonly provenance: \"estimated\" | \"measured\";",
+        "    };",
+        "} | {",
+        "    readonly kind: \"cancelled\";",
+        "    readonly reason: ContentRef;",
+        "    readonly cause: \"operator\";",
+        "    readonly by: \"operator\" | \"parent\" | \"principal\";",
+        "} | {",
+        "    readonly kind: \"refused\";",
+        "    readonly reason: \"budget_insufficient\" | \"budget_unpriced\" | \"definition_invalid\" | \"denied\" | \"enforcement_unavailable\" | \"model_refusal\" | \"resume_code_mismatch\" | \"schema_version_unsupported\" | \"unsupported_requirement\";",
+        "    readonly cause: \"infrastructure\" | \"policy\" | \"subject\";",
+        "    readonly by: \"authority\" | \"kernel\" | \"participant\" | \"sandbox\";",
+        "} | {",
+        "    readonly result?: ContentRef;",
+        "    readonly kind: \"completed\";",
+        "    readonly reason: \"answered\" | \"closed_idle\" | \"plan_complete\" | \"submitted\";",
+        "    readonly cause: \"subject\";",
+        "    readonly verification: {",
+        "        readonly required: false;",
+        "        readonly status: \"failed\" | \"not-run\" | \"not-scorable\" | \"passed\";",
+        "    } | {",
+        "        readonly required: true;",
+        "        readonly status: \"passed\";",
+        "    };",
+        "};"
+      ],
+      "doc": "2b805cc8e6e89066"
+    },
+    "TurnOutcome": {
+      "kind": "type",
+      "signature": [
+        "type TurnOutcome = {",
+        "    readonly kind: \"awaiting_decision\" | \"awaiting_input\" | \"idle\" | \"run_ended\" | \"suspended\";",
+        "    readonly maxTokensHit: boolean;",
+        "};"
+      ],
+      "doc": "d3d6c04c506b78f2"
+    },
+    "TurnOutcomeKind": {
+      "kind": "type",
+      "signature": [
+        "type TurnOutcomeKind = \"awaiting_decision\" | \"awaiting_input\" | \"idle\" | \"run_ended\" | \"suspended\";"
+      ],
+      "doc": "dbbe986ace14d127"
     },
     "evaluateClosure": {
       "kind": "function",

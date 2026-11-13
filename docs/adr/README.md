@@ -76,3 +76,11 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-068](ADR-068-instruction-and-skills-index-item-types.md) | The instruction-manifest and skills-index item types | T12 | Accepted |
 | [ADR-069](ADR-069-planbinding-in-contracts-run.md) | `PlanBinding` in `contracts/run`, and the `compose.plan.bound` payload | T12 | Accepted |
 | [ADR-070](ADR-070-the-contracts-docs-page-and-example.md) | The `contracts` docs page and its compiled example | T12 | Accepted |
+| [ADR-071](ADR-071-loop-control-and-terminal-outcome-types.md) | Loop-control and terminal-outcome types | T13 | Accepted |
+| [ADR-072](ADR-072-execution-envelope-budget-vector-and-retry-policy.md) | The execution envelope, `BudgetVector` and `RetryPolicy` | T13 | Accepted |
+| [ADR-073](ADR-073-calloutcome-rejection-codes-and-the-guard-mapping.md) | `CallOutcome`, its rejection codes and the guard mapping | T13 | Accepted |
+| [ADR-074](ADR-074-assemblyrecord-and-segment-metadata.md) | `AssemblyRecord` and segment metadata | T13 | Accepted |
+| [ADR-075](ADR-075-final-output-concurrency-and-stop-kind-types.md) | Final-output, concurrency-classification and stop-kind types | T13 | Accepted |
+| [ADR-076](ADR-076-handles-labels-and-their-joins-and-the-reveal-types.md) | Handles, labels and their joins, and the reveal types | T13 | Accepted |
+| [ADR-077](ADR-077-the-revalidator-seam.md) | The `Revalidator` seam | T13 | Accepted |
+| [ADR-078](ADR-078-the-start-up-and-resume-gate-seam.md) | The start-up and resume-gate seam | T13 | Accepted |

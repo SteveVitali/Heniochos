@@ -1,20 +1,38 @@
 /**
  * `@heniochos/contracts/run`: the Run-plane seams and the effect lifecycle (SD-031, SD-032; spec
  * §4.1; ADR-050, ADR-051), and the `BudgetMeter` seam with the funding, transfer and cursor records
- * and `Mediation` (SD-033; ADR-053), and R2's `PlanBinding` on the run header (SD-192; ADR-069),
- * C0 slice. Types, schemas and pure contract functions only; the
- * `ledger`, `effects`, `budget` and kernel parts implement and call them.
+ * and `Mediation` (SD-033; ADR-053), R2's `PlanBinding` on the run header (SD-192; ADR-069), the
+ * terminal and turn outcomes with their reason and cause domains (SD-042; ADR-071), the execution
+ * envelope with `BudgetVector`, `RetryPolicy` and the `decideRetry` contract (SD-191; ADR-072), and
+ * the `ResumeGate` seam (SD-195; ADR-078), C0 slice. Types, schemas and pure contract functions
+ * only; the `ledger`, `effects`, `budget` and kernel parts implement and call them.
  */
-export type { EventSink, LedgerReader, RunLease, RunWriter, StoreProfile } from "./seams.js";
-export type { BudgetMeter } from "./budget.js";
-export { CLOSURE_REFUSAL_CODES, EFFECT_CLASSES, STORE_CAPABILITY_NAMES } from "./vocabulary.js";
+export type { DecideRetry, EventSink, LedgerReader, ResumeGate, RunLease, RunWriter, StoreProfile } from "./seams.js";
+export type { BudgetMeter, Ceiling } from "./budget.js";
+export {
+  BUDGET_DIMENSIONS,
+  BUDGET_METERS,
+  CLOSURE_REFUSAL_CODES,
+  DRIVER_STOPS,
+  EFFECT_CLASSES,
+  GUARD_COUNTERS,
+  RUN_CAUSES,
+  RUN_COMPLETED_REASONS,
+  RUN_FAILED_REASONS,
+  RUN_REFUSAL_REASONS,
+  STORE_CAPABILITY_NAMES,
+  TURN_OUTCOMES,
+} from "./vocabulary.js";
 export { type OperationQuery, type OperationResolution, type StoredOperation, evaluateClosure, idempotencyKey, resolveOperation } from "./rules.js";
 export type {
-  AccountVector,
   AccountingAdvance,
   AccountingCursor,
+  AccountVector,
   AppendReceipt,
+  AttemptInfo,
   AttemptRef,
+  BudgetDimension,
+  BudgetVector,
   ChargeCorrection,
   ChargeIdentity,
   ChargePosting,
@@ -22,12 +40,15 @@ export type {
   ClosureDemand,
   ClosureProfile,
   ControlOutcome,
+  DriverStop,
   EffectClass,
   EffectRef,
   EffectSettlement,
   EffectSpec,
   EffectState,
   EventDraft,
+  ExecutionEnvelopeOverrides,
+  ExecutionEnvelopePolicy,
   FeatureRequirement,
   FundingState,
   HeldExposure,
@@ -44,9 +65,21 @@ export type {
   ReservationRequest,
   ReservationSettlement,
   ReservationTransfer,
+  ResumeGateRequest,
+  ResumeGateVerdict,
+  RetryDecision,
+  RetryPolicy,
+  RunCause,
+  RunCompletedReason,
+  RunFailedReason,
+  RunRefusalReason,
+  StepFailure,
   StopEvidence,
   StopResult,
   StoreAdmission,
   StoreCapabilities,
   StoreDescriptor,
+  TerminalOutcome,
+  TurnOutcome,
+  TurnOutcomeKind,
 } from "../generated/types.js";

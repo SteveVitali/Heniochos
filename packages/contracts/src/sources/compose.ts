@@ -10,12 +10,13 @@ import { Type } from "typebox";
 import { GRANT_SET_VOCABULARIES } from "../authority/vocabulary.js";
 import { COMPONENT_PLACEMENTS, RUN_SEAM_NAMES, SLOT_KINDS } from "../compose/vocabulary.js";
 import { identifierPatterns } from "../identifiers.js";
+import { executionEnvelopeOverrides, executionEnvelopePolicy } from "./control.js";
 import { contentRef, digest, id, literals, object, runRef, safeUInt } from "./identity.js";
 import { modelRef } from "./model.js";
 
 const label = () => Type.String({ minLength: 1, maxLength: 256, pattern: "^\\S+$" });
 const partId = () => Type.String({ pattern: "^_?[a-z][a-z0-9]*(?:-[a-z0-9]+)*$" });
-const semver = () => Type.String({ pattern: "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$" });
+export const semver = () => Type.String({ pattern: "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$" });
 const slotKey = () => Type.Unsafe<`${string}/${string}@${number}`>(Type.String({ pattern: identifierPatterns.slotKey }));
 const componentKind = () => Type.Unsafe<`${string}#${string}`>(Type.String({ pattern: identifierPatterns.componentKind }));
 const eventKind = () => Type.String({ pattern: identifierPatterns.eventKind });
@@ -52,7 +53,7 @@ export const OrderingSchema = ordering("heniochos/ordering@1");
 const knobEffect = () =>
   Type.Union([object({ observable: Type.Literal("event"), kind: eventKind(), fields: Type.Array(Type.String({ minLength: 1 })) }), object({ observable: Type.Literal("model-request") }), object({ observable: Type.Literal("exec-arguments") })]);
 /** The one knob declaration: bounds live in its JSON Schema; every knob names its effect and the test that flips it. */
-const knobSpec = ($id?: string) =>
+export const knobSpec = ($id?: string) =>
   object(
   {
     name: knobName(),
@@ -137,7 +138,8 @@ export const ProfileBindingSchema = profileBinding("heniochos/profile-binding@1"
 /**
  * `heniochos/plan@1`, the frozen resolved plan: every value that selects behaviour, and nothing
  * that does not. `hosted.participantVersion` is the one reported member; the behaviour projection
- * drops it (ADR-065). The envelope and effect policies are bound by digest at C0 (D-T12-1).
+ * drops it (ADR-065). The envelope is the complete resolved `ExecutionEnvelopePolicy` (U1 §5.1 rule 1;
+ * ADR-072); the effect policy is bound by digest.
  */
 export const ResolvedPlanSchema = object(
   {
@@ -151,7 +153,7 @@ export const ResolvedPlanSchema = object(
       profile: Type.Optional(profileBinding()),
       authority: object({ policyDigest: digest(), vocabulary: Type.Literal(GRANT_SET_VOCABULARIES.capability) }),
       sandbox: object({ backend: label(), configDigest: digest(), workspaceManifest: Type.Optional(digest()) }),
-      envelope: object({ profile: label(), policyDigest: digest() }),
+      envelope: executionEnvelopePolicy(),
       effects: object({ policyDigest: digest() }),
       secrets: Type.Array(Type.String({ pattern: "^[A-Z][A-Z0-9_]{0,127}$" }), { uniqueItems: true }),
     }),
@@ -161,10 +163,10 @@ export const ResolvedPlanSchema = object(
   },
   "heniochos/plan@1",
 );
-/** The run-settings body (U1 §5.1): the envelope profile, the authority policy reference and the sandbox; overrides of the profile join with T13's policy (D-T12-1). */
+/** The run-settings body (U1 §5.1): the execution envelope as a profile plus per-field overrides, the authority policy reference and the sandbox. */
 export const RunSettingsSchema = object(
   {
-    envelope: object({ profile: label() }),
+    envelope: object({ profile: label(), set: Type.Optional(executionEnvelopeOverrides()) }),
     authority: object({ policy: label() }),
     sandbox: object({ backend: label(), network: Type.Optional(Type.Union([Type.Literal("none"), label()])), workspace: Type.Optional(contentRef()) }),
   },

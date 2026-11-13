@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/run-failed-reason@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "model_error"
+    },
+    {
+      "type": "string",
+      "const": "context_overflow"
+    },
+    {
+      "type": "string",
+      "const": "malformed_output_limit"
+    },
+    {
+      "type": "string",
+      "const": "tool_error_limit"
+    },
+    {
+      "type": "string",
+      "const": "no_progress"
+    },
+    {
+      "type": "string",
+      "const": "verification_failed"
+    },
+    {
+      "type": "string",
+      "const": "verification_unavailable"
+    },
+    {
+      "type": "string",
+      "const": "strategy_gave_up"
+    },
+    {
+      "type": "string",
+      "const": "strategy_fault"
+    },
+    {
+      "type": "string",
+      "const": "strategy_invalid_directive"
+    },
+    {
+      "type": "string",
+      "const": "seam_fault"
+    },
+    {
+      "type": "string",
+      "const": "invariant_violated"
+    },
+    {
+      "type": "string",
+      "const": "budget_unpriced"
+    },
+    {
+      "type": "string",
+      "const": "budget_meter_unavailable"
+    },
+    {
+      "type": "string",
+      "const": "sandbox_unavailable"
+    },
+    {
+      "type": "string",
+      "const": "unresolved_effects"
+    },
+    {
+      "type": "string",
+      "const": "nondeterminism"
+    },
+    {
+      "type": "string",
+      "const": "internal"
+    }
+  ]
+}

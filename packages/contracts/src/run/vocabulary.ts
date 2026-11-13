@@ -1,7 +1,9 @@
 /**
  * The closed vocabularies of the Run-plane seams and the effect lifecycle (SD-031, SD-032; ADR-050,
- * ADR-051), each spelled once and read by the schema sources.
+ * ADR-051), and of loop control and the execution envelope (SD-042, SD-191; ADR-071, ADR-072), each
+ * spelled once and read by the schema sources.
  */
+import type { RESOURCE_DIMENSIONS } from "../accounting.js";
 
 /** `heniochos/effect-class@1` (R3 §4.1, K3 §3.4), in caution order: an unknown class is `irreversible`. */
 export const EFFECT_CLASSES = ["pure", "observe", "idempotent", "compensable", "irreversible"] as const;
@@ -49,3 +51,74 @@ export const CLOSURE_REFUSAL_CODES = [
 
 /** `heniochos/mediation@1` (X1 XR-04, X1:173): who observed a fact. H1's `inferred` is `reconstructed` with a heuristic detection. */
 export const MEDIATION_ORIGINS = ["mediated", "reported", "reconstructed"] as const;
+
+// ---- Loop control and the execution envelope (SD-042, SD-191; K1 §5.3 and §6.1–§6.2) ----
+// Each value domain equals its registered `reserved-values.csv` domain; `_`-prefixed extensions are
+// never members (the registry admits exact entries only). `run.terminal@1` is T5's `RUN_OUTCOMES`.
+
+/** `run.cause@1`: who or what an outcome is attributed to, independent of its kind. */
+export const RUN_CAUSES = ["subject", "infrastructure", "instrument", "policy", "operator", "unknown"] as const;
+/** `run.completed-reason@1`. */
+export const RUN_COMPLETED_REASONS = ["answered", "submitted", "plan_complete", "closed_idle"] as const;
+/** `run.failed-reason@1`: `internal` is unknown, never implicit success. */
+export const RUN_FAILED_REASONS = [
+  "model_error",
+  "context_overflow",
+  "malformed_output_limit",
+  "tool_error_limit",
+  "no_progress",
+  "verification_failed",
+  "verification_unavailable",
+  "strategy_gave_up",
+  "strategy_fault",
+  "strategy_invalid_directive",
+  "seam_fault",
+  "invariant_violated",
+  "budget_unpriced",
+  "budget_meter_unavailable",
+  "sandbox_unavailable",
+  "unresolved_effects",
+  "nondeterminism",
+  "internal",
+] as const;
+/** `run.refusal-reason@1`: a domain refusal is a typed outcome, never a protocol parse error. */
+export const RUN_REFUSAL_REASONS = [
+  "model_refusal",
+  "unsupported_requirement",
+  "definition_invalid",
+  "budget_unpriced",
+  "budget_insufficient",
+  "schema_version_unsupported",
+  "resume_code_mismatch",
+  "denied",
+  "enforcement_unavailable",
+] as const;
+/** `run.driver-stop@1`: a process stops driving a run, which stays suspended; never a terminal outcome. */
+export const DRIVER_STOPS = ["superseded", "evicted", "crashed", "host_shutdown", "ledger_unavailable"] as const;
+/** `turn.outcome@1`: how each turn ends; `run_ended` is a turn outcome, not a durable event kind. */
+export const TURN_OUTCOMES = ["idle", "awaiting_input", "awaiting_decision", "suspended", "run_ended"] as const;
+
+/**
+ * K1 §5.3's budget dimensions (REQ-KRN-112), each metered on one T3 resource dimension, so the
+ * envelope composes the accounting vocabulary and declares no unit of its own. `cost_usd` is money
+ * in USD.
+ */
+export const BUDGET_METERS = Object.freeze({
+  steps: "steps",
+  model_calls: "model_calls",
+  input_tokens: "input_tokens",
+  output_tokens: "output_tokens",
+  total_tokens: "total_tokens",
+  cost_usd: "money",
+  turn_wall_ms: "wall_ms",
+  run_wall_ms: "wall_ms",
+  sandbox_ms: "sandbox_instance_ms",
+  tool_calls: "tool_calls",
+  spawns: "spawns",
+  recursion_depth: "depth",
+  ledger_events: "ledger_events",
+} as const satisfies Record<string, keyof typeof RESOURCE_DIMENSIONS>);
+/** The budget dimensions, in K1's order. */
+export const BUDGET_DIMENSIONS = Object.keys(BUDGET_METERS) as [keyof typeof BUDGET_METERS, ...(keyof typeof BUDGET_METERS)[]];
+/** The loop-shape guards a call outcome counts toward (K3 §4.5); the envelope's `guards` states their thresholds. */
+export const GUARD_COUNTERS = ["maxConsecutiveMalformed", "maxConsecutiveToolErrors", "maxIdenticalToolErrors"] as const;

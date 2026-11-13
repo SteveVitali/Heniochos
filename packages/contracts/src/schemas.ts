@@ -10,13 +10,16 @@ import { Type } from "typebox";
 import { identifierPatterns } from "./identifiers.js";
 import { accountingSources, budgetSources } from "./sources/accounting.js";
 import { approvalSources } from "./sources/approval.js";
+import { callSources } from "./sources/calls.js";
 import { authoritySources } from "./sources/authority.js";
 import { composeSources } from "./sources/compose.js";
+import { controlSources } from "./sources/control.js";
 import { computeSources } from "./sources/compute.js";
 import { coordinationSources } from "./sources/coordination.js";
 import { custodySources } from "./sources/custody.js";
 import { envelopeSources } from "./sources/envelope.js";
 import { evidenceSources } from "./sources/evidence.js";
+import { flowSources } from "./sources/flow.js";
 import { harnessSources } from "./sources/harness.js";
 import { identitySources, object } from "./sources/identity.js";
 import { measurementSources } from "./sources/measurement.js";
@@ -25,6 +28,7 @@ import { outcomeSources } from "./sources/outcomes.js";
 import { JsonValueSchema, pairSources } from "./sources/pairs.js";
 import { registrySources } from "./sources/registry.js";
 import { runSources } from "./sources/run.js";
+import { strategySources } from "./sources/strategy.js";
 
 const Path = Type.Array(Type.Union([Type.String(), Type.Integer({ minimum: 0 })]));
 const ErrorCode = Type.Unsafe<`${string}/${string}`>(Type.String({ pattern: identifierPatterns.errorCode }));
@@ -91,6 +95,10 @@ export const schemaSources = {
   ...harnessSources,
   ...coordinationSources,
   ...measurementSources,
+  ...controlSources,
+  ...flowSources,
+  ...callSources,
+  ...strategySources,
 } as const;
 
 /** Sources whose public type stays declared by hand because it is recursive (`JsonValue`, in json.ts), bound by a type test. */

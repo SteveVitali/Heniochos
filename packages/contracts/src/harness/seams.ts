@@ -3,13 +3,31 @@
  * §5.2, K1 §3.3, X1 §8 and §11.2, U1 §3.5), C0 slices, declared over the generated types of the
  * records they carry. A `Participant` fills a run's harness slot; its engine ports are the run
  * environment it is given and the handle it returns. `ContextControl` is the injected trusted host
- * port for X1's C0 replace and refresh edits; rewind and omit are its C1 extension.
+ * port for X1's C0 replace and refresh edits; rewind and omit are its C1 extension. A
+ * `ControlStrategy` is pure data plus pure functions over the strategy records (SD-042; ADR-071).
  */
 import type { CommonCallOptions } from "../cancellation.js";
 import type { DecisionPoint } from "../authority/seams.js";
 import type { Spawner } from "../coordination/seams.js";
 import type { ExecHandle } from "../compute/seams.js";
-import type { ContextEdit, ContextEditReceipt, ContextPosition, ControlOutcome, EventEnvelope, EventSeq, OperationReceipt, OperationRef, PrincipalInput, RunRef, RunSpec } from "../generated/types.js";
+import type {
+  ContextEdit,
+  ContextEditReceipt,
+  ContextPosition,
+  ControlOutcome,
+  Directive,
+  EventEnvelope,
+  EventSeq,
+  Observation,
+  OperationReceipt,
+  OperationRef,
+  PrincipalInput,
+  RunRef,
+  RunSpec,
+  StrategyContext,
+  StrategyDeclaration,
+  TerminalOutcome,
+} from "../generated/types.js";
 import type { ModelClient } from "../model/seams.js";
 import type { BudgetMeter } from "../run/budget.js";
 import type { EventSink } from "../run/seams.js";
@@ -29,9 +47,11 @@ export interface RunEnv {
   readonly spawn?: Spawner;
 }
 
-/** A started run, as its host holds it: principal input, cancellation, and the committed events then live deltas. Its terminal joins with T13's outcome (D-T12-4). */
+/** A started run, as its host holds it: principal input, cancellation, the committed events then live deltas, and its one terminal outcome. */
 export interface RunHandle {
   readonly run: RunRef;
+  /** Settles with the run's terminal outcome; it never rejects for a run-level reason, which is an outcome. */
+  readonly done: Promise<TerminalOutcome>;
   send(input: PrincipalInput, operation: OperationRef, options?: CommonCallOptions & { readonly whenBusy?: "steer" | "follow_up" }): Promise<ControlOutcome>;
   cancel(reason: string, by: "principal" | "parent" | "operator", options?: CommonCallOptions): Promise<void>;
   events(after?: EventSeq, options?: CommonCallOptions): EventStream<EventEnvelope>;
@@ -54,4 +74,14 @@ export interface ContextControl {
     edit: ContextEdit,
     options?: CommonCallOptions,
   ): Promise<{ readonly kind: "accepted"; readonly receipt: OperationReceipt; readonly edit: ContextEditReceipt } | Exclude<ControlOutcome, { readonly kind: "accepted" }>>;
+}
+
+/**
+ * A control strategy (K1 §4.3): its declared data, and three pure functions over typed facts. `decide`
+ * is deterministic and total, never throwing; `reduce` folds ledger facts, so resume is a refold.
+ */
+export interface ControlStrategy<S> extends StrategyDeclaration {
+  init(context: StrategyContext): S;
+  decide(state: S, observation: Observation): Directive;
+  reduce(state: S, fact: EventEnvelope): S;
 }

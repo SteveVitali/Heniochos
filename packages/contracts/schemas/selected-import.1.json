@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/selected-import@1",
+  "type": "object",
+  "required": [
+    "source",
+    "stage",
+    "inert",
+    "loss",
+    "secretNeeds"
+  ],
+  "properties": {
+    "source": {
+      "type": "object",
+      "required": [
+        "schema",
+        "digest"
+      ],
+      "properties": {
+        "schema": {
+          "type": "object",
+          "required": [
+            "id",
+            "digest"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "stage": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "parse"
+        },
+        {
+          "type": "string",
+          "const": "validate"
+        },
+        {
+          "type": "string",
+          "const": "preview"
+        },
+        {
+          "type": "string",
+          "const": "publish"
+        }
+      ]
+    },
+    "inert": {
+      "type": "boolean",
+      "const": true
+    },
+    "loss": {
+      "type": "object",
+      "required": [
+        "complete",
+        "fields"
+      ],
+      "properties": {
+        "complete": {
+          "type": "boolean",
+          "const": true
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "pointer",
+              "disposition"
+            ],
+            "properties": {
+              "pointer": {
+                "type": "string",
+                "pattern": "^(?:/[A-Za-z0-9_.@-]{1,128}){1,32}$"
+              },
+              "disposition": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "kept"
+                  },
+                  {
+                    "type": "string",
+                    "const": "changed"
+                  },
+                  {
+                    "type": "string",
+                    "const": "dropped"
+                  }
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$",
+                "maxLength": 64
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "secretNeeds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{0,127}$"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
