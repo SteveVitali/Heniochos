@@ -10,7 +10,7 @@
  */
 import { type Static, type TSchema, Type } from "typebox";
 import { accountRef, chargeRef, currency, decimal, knownFields, missingFields, money, uint, unknownFields, valueOf } from "./accounting.js";
-import { MODEL_ERROR_CLASSES, STOP_REASONS } from "../model/vocabulary.js";
+import { MODEL_ERROR_CLASSES, STOP_REASONS, USAGE_PURPOSES } from "../model/vocabulary.js";
 import { QuantitySchema } from "./pairs.js";
 import { MediaRefSchema } from "./envelope.js";
 import { contentRef, digest, id, immutableRef, instant, literals, object, ordinal, recordRef, runRef, safeUInt, schemaRef, scope } from "./identity.js";
@@ -21,7 +21,7 @@ const text = () => Type.String({ minLength: 1, maxLength: 256 });
 const ttl = () => Type.String({ pattern: "^(?:[1-9][0-9]{0,5}[mh]|provider|unknown)$" });
 const tri = () => Type.Union([Type.Boolean(), Type.Literal("unknown")]);
 const countOrUnknown = () => Type.Union([safeUInt(), Type.Literal("unknown")]);
-const PURPOSES = ["main", "plan", "validation", "subcall", "compaction", "retry", "judge", "tool"] as const;
+const PURPOSES = USAGE_PURPOSES;
 
 export const modelRef = ($id?: string) => object({ endpoint: label(), model: label(), snapshot: Type.Optional(label()) }, $id);
 export const ModelRefSchema = modelRef("heniochos/model-ref@1");

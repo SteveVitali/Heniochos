@@ -1,0 +1,53 @@
+/**
+ * `@heniochos/budget`, T34's slice (SD-065; ADR-146; spec §5.3): the canonical accounting values,
+ * re-exported unchanged from `contracts`, where they are pure contract functions with no I/O (the
+ * `package-graph.csv` contracts row). The meter and journal (T36) and the admission bound and
+ * `ExecutionGuard` (T43) build on them here.
+ */
+export {
+  ACCOUNTING_REFUSAL_CODES,
+  ROUNDING_MODES,
+  TIMING_INTERVALS,
+  addDecimal,
+  addMoney,
+  addQuantity,
+  checkDecimal,
+  checkMoney,
+  compareDecimal,
+  compareMoney,
+  compareQuantity,
+  convertMoney,
+  differenceCounts,
+  divideDecimal,
+  elapsedTotal,
+  foldValues,
+  formatDecimal,
+  intervalDuration,
+  knownValue,
+  missingValue,
+  multiplyDecimal,
+  observeCount,
+  parseDecimal,
+  roundDecimal,
+  subtractDecimal,
+  subtractMoney,
+  subtractQuantity,
+  sumCounts,
+  sumMoney,
+  timingOf,
+  unknownValue,
+} from "@heniochos/contracts";
+export {
+  USAGE_PURPOSES,
+  callMetadata,
+  callTiming,
+  captureReceipt,
+  checkCost,
+  checkPurpose,
+  combineIterations,
+  normalizeInput,
+  purposeLines,
+  usageBreakdown,
+  usageCharge,
+  usageProvenance,
+} from "@heniochos/contracts/model";

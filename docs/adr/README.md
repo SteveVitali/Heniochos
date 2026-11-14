@@ -151,3 +151,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-143](ADR-143-request-manifest-1-chunked-request-bodies-and-the-request-digest.md) | `request-manifest@1`: chunked request bodies, and the request digest as the manifest's | T33 | Accepted |
 | [ADR-144](ADR-144-the-capture-time-redactor-seam-loss-entries-and-the-persistence-policy.md) | The capture-time redactor seam, its loss entries, and the persistence policy | T33 | Accepted |
 | [ADR-145](ADR-145-the-content-store-meets-a-test-only-keystore-port-in-ledger-tests.md) | The content store's tests seal through a test-only `Keystore` port, not T32's custody | T33 | Accepted |
+| [ADR-146](ADR-146-canonical-accounting-values-as-pure-functions-in-contracts.md) | The canonical accounting values as pure functions in `contracts`, and `budget`'s first slice | T34 | Accepted |

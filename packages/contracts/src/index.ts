@@ -72,6 +72,39 @@ export {
 } from "./registry.js";
 export { type GlossaryMode, glossary, glossaryModes } from "./glossary.js";
 export { type MoneyBinary, type MoneyIn, type QuantityBinary, type QuantityComparison, type QuantityOf, RESOURCE_DIMENSIONS, type Value } from "./accounting.js";
+export {
+  ACCOUNTING_REFUSAL_CODES,
+  ROUNDING_MODES,
+  type RoundingMode,
+  addDecimal,
+  addMoney,
+  checkDecimal,
+  checkMoney,
+  compareDecimal,
+  compareMoney,
+  convertMoney,
+  divideDecimal,
+  formatDecimal,
+  multiplyDecimal,
+  parseDecimal,
+  roundDecimal,
+  subtractDecimal,
+  subtractMoney,
+} from "./arithmetic.js";
+export {
+  addQuantity,
+  compareQuantity,
+  differenceCounts,
+  foldValues,
+  knownValue,
+  missingValue,
+  observeCount,
+  subtractQuantity,
+  sumCounts,
+  sumMoney,
+  unknownValue,
+} from "./values.js";
+export { TIMING_INTERVALS, type TimingInterval, type TimingIntervalKind, elapsedTotal, intervalDuration, timingOf } from "./timing.js";
 export type {
   AccountRef,
   AuthSession,

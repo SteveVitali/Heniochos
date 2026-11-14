@@ -5,10 +5,29 @@
  * `heniochos/stop@1`, the closed `heniochos/model-error@1` and the classified `ModelError`; the one
  * `UsageRecord` that serves model calls and hosted participants alike, `CostRecord`, pricing,
  * `CallEstimate` and the explicit per-model facts of `ModelCapabilities`. `model` implements and
- * produces them; `budget`, `trace` and the loop read them.
+ * produces them; `budget`, `trace` and the loop read them. T34 adds the canonical usage semantics over
+ * them as pure functions (SD-065; ADR-146): normalization, provenance, the purpose domain, valuation
+ * rules and request-parameter provenance.
  */
 export type { ModelCallOptions, ModelClient, ModelEvent } from "./seams.js";
-export { DEFAULT_RETRYABLE_CLASSES, MODEL_ERROR_CLASSES, STOP_REASONS } from "./vocabulary.js";
+export { DEFAULT_RETRYABLE_CLASSES, MODEL_ERROR_CLASSES, STOP_REASONS, USAGE_PURPOSES } from "./vocabulary.js";
+export {
+  type InputInclusion,
+  type NormalizedInput,
+  type RawInputUsage,
+  type UsageBreakdown,
+  type UsageCharge,
+  type UsageProvenance,
+  checkCost,
+  checkPurpose,
+  combineIterations,
+  normalizeInput,
+  purposeLines,
+  usageBreakdown,
+  usageCharge,
+  usageProvenance,
+} from "./usage.js";
+export { type CallMetadata, type CallMetadataInput, callMetadata, callTiming, captureReceipt } from "./requests.js";
 export type {
   CacheDirective,
   CallEstimate,
