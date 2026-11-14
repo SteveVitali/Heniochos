@@ -6366,6 +6366,50 @@ export type SandboxProfile = {
   readonly grantSet: `sha256:${string}`;
 };
 
+/** Schema `heniochos/content-class@1`. */
+export type ContentClass = "content" | "structural";
+
+/** Schema `heniochos/structural-ref@1`. */
+export type StructuralRef = {
+  readonly digest: `sha256:${string}`;
+  readonly digestDomain: "structural@1";
+  readonly byteLength: number;
+};
+
+/** Schema `heniochos/artifact-ref@1`. */
+export type ArtifactRef = ContentRef | StructuralRef;
+
+/** Schema `heniochos/erasure-scope@1`. */
+export type ErasureScope = {
+  readonly kind: "conversation" | "dataset" | "export" | "principal";
+  readonly id: string;
+};
+
+/** Schema `heniochos/scope-provenance@1`. */
+export type ScopeProvenance = {
+  readonly scope: ErasureScopeRef;
+  readonly source: ErasureScopeRef;
+  readonly from: `hmac-sha256:${string}`;
+  readonly to: `hmac-sha256:${string}`;
+};
+
+/** Schema `heniochos/request-manifest@1`. */
+export type RequestManifest = {
+  readonly v: "heniochos/request-manifest@1";
+  readonly chunks: readonly {
+    readonly digest: `hmac-sha256:${string}`;
+    readonly byteLength: number;
+  }[];
+};
+
+/** Schema `heniochos/loss-entry@1`. */
+export type LossEntry = {
+  readonly pattern: string;
+  readonly rule: string;
+  readonly length: number;
+  readonly at: number;
+};
+
 /** Schema `heniochos/slot-key@1`. */
 export type SlotKey = `${string}/${string}@${number}`;
 
@@ -7581,6 +7625,7 @@ export type RunCreatedBody = {
     };
   };
   readonly correlate?: EventCorrelation;
+  readonly task?: ContentRef;
   readonly forkOf?: {
     readonly run: string & {
       readonly identityKind: "run";

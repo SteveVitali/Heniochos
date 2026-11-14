@@ -25,6 +25,8 @@ const DECLARED = new Set([
   "Ledger",
   // T25's takeover result: two seams and a sourced body (ADR-118).
   "LeasedRun",
+  // T33's byte forms and the redactor seam, declared over sourced records (ADR-142, ADR-144).
+  "ContentInput", "ContentResult", "RedactionResult", "Redactor", "RunContent",
 ]);
 
 const effect = { run: runRef, ordinal: 2 };
@@ -71,8 +73,8 @@ describe("the run and compute subpaths (AC1)", () => {
     }
     // The seam modules reach only generated record types, T2's call, result and stream conventions,
     // T3's id brand and their sibling seam modules (the result convention since T23's `Ledger`).
-    const allowed = ["../generated/types.js", "../cancellation.js", "../result.js", "../streams.js", "../identity.js", "./seams.js", "./budget.js"];
-    for (const file of ["src/run/seams.ts", "src/run/budget.ts", "src/compute/index.ts", "src/compute/seams.ts"]) {
+    const allowed = ["../generated/types.js", "../cancellation.js", "../result.js", "../streams.js", "../identity.js", "./seams.js", "./budget.js", "./content.js"];
+    for (const file of ["src/run/seams.ts", "src/run/budget.ts", "src/run/content.ts", "src/compute/index.ts", "src/compute/seams.ts"]) {
       const specifiers = [...readFileSync(`${PACKAGE_DIR}${file}`, "utf8").matchAll(/from "([^"]+)"/g)].map((m) => m[1]);
       expect(new Set(specifiers), file).toEqual(new Set(specifiers.filter((s) => allowed.includes(s as string))));
     }

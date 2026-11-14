@@ -6,8 +6,11 @@
  * fenced atomic commit groups, the run header (SD-058), the reader, the in-memory store and the
  * `ledgerConformance` suite every store passes (SD-060) (T23); the per-stream hash chain and its
  * verifier (SD-059) (T24); the run lease, takeover under REQ-RUN-331's rules, the maintenance fence and
- * the migration gate (SD-061) (T25). The SQLite store is the `@heniochos/ledger/sqlite` subpath, the only
- * place a built-in is loaded. Nothing runs at import.
+ * the migration gate (SD-061) (T25); the content store: captured content redacted and sealed through
+ * the `Keystore` port from its first write, structural artifacts by plain `sha256:`, chunked request
+ * bodies under `request-manifest@1`, digest-confirmed dedupe and the persistence policy (SD-062 to
+ * SD-064) (T33). The SQLite store is the `@heniochos/ledger/sqlite` subpath, the only place a built-in
+ * is loaded. Nothing runs at import.
  */
 export { type KindLoadRefusal, type KindRegistry, type KindRegistryOptions, type LoadedKind, type Retention, type Tier, extensionOwner, loadKindRegistry } from "./registry.js";
 export { type Family, mustAudit, taxonomyOf } from "./taxonomy.js";
@@ -23,3 +26,29 @@ export { type ActionStep, checkActionBoundaries, traceActions } from "./boundari
 export { type FixtureTime, type OpenStore, STORE_CASES, type StoreCase, type StoreCaseResult, type StoreCheck, fixtureTime, ledgerConformance } from "./conformance.js";
 export { DEFAULT_LEASE_MS, type HeldLease, LEASE_SCHEMAS, type LeaseHost, type LeaseTimers, type ProcessProbe, holdLease, holderDead, opaqueHost, systemTimers } from "./lease.js";
 export { CHAIN_FIELDS, type ChainAnchor, type ChainBreak, type ChainRecord, type ChainReport, chainHash, chainRecord, verifyChain } from "./chain.js";
+export {
+  BLOB_FORMAT,
+  type BlobHeader,
+  CONTENT_EPOCH,
+  type CaptureOptions,
+  type Captured,
+  type ContentStaging,
+  DEFAULT_INLINE_CAP,
+  type KeystoreProvider,
+  REQUEST_MANIFEST_MEDIA_TYPE,
+  PERSISTENCE_POLICY,
+  type RunContentWriter,
+  bytesDigest,
+  conversationScope,
+  credentialRedactor,
+  decodeBlob,
+  encodeBlob,
+  encodeForDigest,
+  erasureScopeId,
+  isArtifactRef,
+  readContent,
+  rebuildRequest,
+  referencedDigests,
+  structuralDigest,
+} from "./content.js";
+export { type TestKeystore, testKeystore } from "./test-keystore.js";

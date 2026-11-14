@@ -9,7 +9,7 @@
  * and provider identifiers stay `surface` fields, never join keys. Each refusal is an `AppendError` naming the draft's index, the rule and the field, never the
  * content. The commit path's checks (header order, intent uniqueness, reference resolution) are T23's.
  */
-import { type EventCorrelation, type EventScope, type JsonValue, type ProducerRef, type RecordRef, type Refusal, type ReservedAttributes, type Result, type SchemaRef, canonicalize, checkIJson, err, identifierPatterns, ok, refusal, reserveAttributes } from "@heniochos/contracts";
+import { type EventCorrelation, type EventScope, type JsonValue, type ProducerRef, type RecordRef, type Refusal, type ReservedAttributes, type Result, type SchemaRef, canonicalize, checkIJson, err, findCredentials, identifierPatterns, ok, refusal, reserveAttributes } from "@heniochos/contracts";
 import type { AppendError } from "@heniochos/contracts/run";
 import type { KindRegistry, LoadedKind } from "./registry.js";
 
@@ -177,6 +177,8 @@ export function validateDraft(draft: unknown, context: AppendContext, index = 0)
   if (joins.length) return invalid((joins[0] as Refusal).code, (joins[0] as Refusal).reason, (joins[0] as Refusal).path ?? []);
   const text = canonicalize(json.value);
   if (!text.ok) return invalid("payload_not_canonical", "the body has a canonical JSON form", ["payload", ...(text.error.path ?? [])]);
+  // The persistence policy excludes secret values (REQ-SCOPE-320): a body matching the credential-pattern set writes nothing.
+  if (findCredentials(text.value).length) return refused(index, "content_inline", "secret_value_inline", "a secret value is never persisted; it is redacted at capture or held by the keystore", ["payload"]);
   if (new TextEncoder().encode(text.value).length > kind.maxBodyBytes) return refused(index, "body_too_large", "body_too_large", "the body's canonical bytes exceed the kind's cap", ["payload"]);
   return ok({
     kind,

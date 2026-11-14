@@ -42,7 +42,8 @@ export const ToolObservabilitySchema = object({ otelType: literals(["function", 
  * `ledger.run.created` (R2 §3.5 header, seq 1): the spec version the run was created under
  * (REQ-RUN-104) and the header links (T23, SD-058): a child's parent, a fork's source run and
  * exclusive source position (REQ-RUN-201: the fork holds the source's events before `before`), and
- * the run a rollover continues. Each linked run is in the same store scope.
+ * the run a rollover continues. Each linked run is in the same store scope. The run's task is captured
+ * content, by reference in its `task` slot (T33; D-T23-5).
  */
 export const RunCreatedBodySchema = object(
   {
@@ -54,6 +55,7 @@ export const RunCreatedBodySchema = object(
     parent: Type.Optional(object({ run: id("run") })),
     forkOf: Type.Optional(object({ run: id("run"), before: eventSeq() })),
     continues: Type.Optional(object({ run: id("run") })),
+    task: Type.Optional(contentRef()),
   },
   "heniochos/ledger/run-created@1",
 );

@@ -226,6 +226,42 @@ store in one database file on a local filesystem. Never put it on a network shar
 - **Independent homes.** Each home has its own file and its own store. There is no serving process:
   every writer opens the file itself.
 
+## The content store
+
+Event bodies carry metadata only. Every byte string a run captures goes to the content store and is
+referenced by an `ArtifactRef` (ADR-142):
+
+- **Captured content.** Each run writer's `content.capture({ bytes, mediaType })` passes the bytes
+  through the capture-time redactor first. The default redactor replaces each credential-pattern match
+  and records one loss entry, never the original (ADR-144). The bytes are then sealed with
+  AES-256-GCM under the run's erasure scope's data key, through the `Keystore` port given as
+  `deps.keystore`, and addressed by their keyed `hmac-sha256:` digest. With no port, or a refusing
+  one, the capture is refused and nothing is written.
+- **Structural artifacts.** `class: "structural"` marks a plan, profile or table. It is addressed by
+  plain `sha256:` over its bytes and stored as it is. An absent or unknown class is captured content.
+- **Erasure scopes.** A run's scope is its conversation's. A child run's scope is its parent's, and
+  `content.copy(ref, { kind: "export", id })` re-encrypts into an export's own scope, returning its
+  provenance link.
+- **Requests.** `content.request(segments)` stores a request body as ordered chunks plus its
+  `request-manifest@1`, whose keyed digest is the request digest. `reader.request(ref)` rebuilds the
+  body byte for byte (ADR-143).
+- **Out of line.** `content.place(value, { cap })` keeps a member inline up to the kind's cap
+  (default 16 KiB) and stores it as an artifact above it. `capture(…, { maxBytes })` records a
+  truncation's original size and digest.
+- **Commits.** A capture is staged by its writer and committed in the transaction of the first append
+  that references it. It is skipped only once a committed append, or the store's committed set,
+  confirmed its digest. A failed or refused group's blobs are sent again, and a writer that takes over
+  starts from the committed set.
+- **Reads.** `reader.content(ref)` returns `ok` with the bytes, or `missing`, `corrupt` or
+  `unavailable`.
+- **The persistence policy.** `PERSISTENCE_POLICY` excludes secret values (an append whose body
+  matches a credential pattern is refused `content_inline` / `secret_value_inline`) and raw streaming
+  deltas (ephemeral kinds are never appended), and stores large payloads by content address.
+- **The task.** `createRun(header, producers, evidence, { task })` captures the run's task and
+  references it from `ledger.run.created`, in the header's own commit.
+- **Tests.** `testKeystore()` is a test-only port with in-memory, non-extractable keys. The suite's
+  content cases and the package tests seal through it (ADR-145). A composed run injects T32's port.
+
 ## The store conformance suite
 
 `ledgerConformance(open)` runs every case of `STORE_CASES` against fresh stores from `open` and
@@ -233,7 +269,7 @@ returns each check. `open({ fault, clock })` gets a hook the store calls before 
 transaction, so a case can fail one at any point, and the clock the store reads. The lease, takeover
 and maintenance-fence cases move that clock and their timers with `fixtureTime()`, so no case waits
 on real time. The memory and SQLite stores pass the same suite, with one logical schema, on Node 24
-and Node 26, and every other store must.
+and Node 26, and every other store must. Its content cases seal through `testKeystore()`.
 
 ## Example
 

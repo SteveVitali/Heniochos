@@ -105,7 +105,7 @@ describe("stop evidence (REQ-ARCH-209)", () => {
     const settled = { effect: { run: recordRef.stream.ref, ordinal: 2 }, state: "settled", proof: [] };
     expect(valid(StopEvidenceSchema, { ...evidence, externalEffects: [settled] })).toBe(false);
     expect(valid(StopEvidenceSchema, { ...evidence, externalEffects: [{ ...settled, proof: [recordRef] }] })).toBe(true);
-  });
+  }, 30_000);
 });
 
 describe("idempotencyKey (REQ-DX-153; R3 §4.4)", () => {

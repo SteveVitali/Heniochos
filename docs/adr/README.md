@@ -147,3 +147,7 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-139](ADR-139-operator-layer-settings-through-the-admission-record.md) | Operator-layer settings through the admission record; mid-run changes refused (OQ-07 #3) | T31 | Accepted |
 | [ADR-140](ADR-140-the-keystore-port-host-custody-child-ipc-hierarchy-and-report.md) | The keystore port host — custody child, IPC, key hierarchy and AAD, custody report | T32 | Accepted |
 | [ADR-141](ADR-141-the-scope-key-release-rule-and-the-s4-interface-deviations.md) | The scope-key release rule, and the deviations from S4 §5.7's interface sketch | T32 | Accepted |
+| [ADR-142](ADR-142-the-content-model-artifact-refs-classes-scopes-and-the-blob-format.md) | The content model: artifact refs, content classes, erasure scopes, digests and the blob format | T33 | Accepted |
+| [ADR-143](ADR-143-request-manifest-1-chunked-request-bodies-and-the-request-digest.md) | `request-manifest@1`: chunked request bodies, and the request digest as the manifest's | T33 | Accepted |
+| [ADR-144](ADR-144-the-capture-time-redactor-seam-loss-entries-and-the-persistence-policy.md) | The capture-time redactor seam, its loss entries, and the persistence policy | T33 | Accepted |
+| [ADR-145](ADR-145-the-content-store-meets-a-test-only-keystore-port-in-ledger-tests.md) | The content store's tests seal through a test-only `Keystore` port, not T32's custody | T33 | Accepted |

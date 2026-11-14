@@ -103,6 +103,13 @@
       ],
       "doc": "80aaa219602e4539"
     },
+    "ArtifactRef": {
+      "kind": "type",
+      "signature": [
+        "type ArtifactRef = ContentRef | StructuralRef;"
+      ],
+      "doc": "859c719d99e0dde5"
+    },
     "AttemptInfo": {
       "kind": "type",
       "signature": [
@@ -340,6 +347,54 @@
       ],
       "doc": "105f0c7c699dcde8"
     },
+    "ContentClass": {
+      "kind": "type",
+      "signature": [
+        "type ContentClass = \"content\" | \"structural\";"
+      ],
+      "doc": "152ad13095285cd9"
+    },
+    "ContentInput": {
+      "kind": "interface",
+      "signature": [
+        "interface ContentInput {",
+        "    readonly bytes: Uint8Array;",
+        "    readonly mediaType: string;",
+        "    readonly class?: ContentClass;",
+        "}"
+      ],
+      "doc": "566faab154f81e63"
+    },
+    "ContentResult": {
+      "kind": "type",
+      "signature": [
+        "type ContentResult = {",
+        "    readonly state: \"ok\";",
+        "    readonly bytes: Uint8Array;",
+        "    readonly mediaType: string;",
+        "    readonly losses: readonly LossEntry[];",
+        "} | {",
+        "    readonly state: \"erased\";",
+        "    readonly scope: ErasureScopeRef;",
+        "    readonly by: RecordRef;",
+        "} | {",
+        "    readonly state: \"redacted\";",
+        "    readonly by: RecordRef;",
+        "    readonly replacement?: ArtifactRef;",
+        "} | {",
+        "    readonly state: \"expired\";",
+        "    readonly by: RecordRef;",
+        "} | {",
+        "    readonly state: \"missing\";",
+        "} | {",
+        "    readonly state: \"corrupt\";",
+        "} | {",
+        "    readonly state: \"unavailable\";",
+        "    readonly refusal: Refusal;",
+        "};"
+      ],
+      "doc": "be51893f8fa553ec"
+    },
     "ControlOutcome": {
       "kind": "type",
       "signature": [
@@ -519,6 +574,16 @@
         "type EffectState = \"abandoned\" | \"accepted\" | \"awaiting_input\" | \"dispatched\" | \"in_doubt\" | \"intended\" | \"pending_approval\" | \"permitted\" | \"resolved\" | \"settled\" | \"settled_denied\" | \"settled_unknown\" | \"unresolved\";"
       ],
       "doc": "9104843231ef305c"
+    },
+    "ErasureScope": {
+      "kind": "type",
+      "signature": [
+        "type ErasureScope = {",
+        "    readonly kind: \"conversation\" | \"dataset\" | \"export\" | \"principal\";",
+        "    readonly id: string;",
+        "};"
+      ],
+      "doc": "16f9aad26b38f062"
     },
     "EventDraft": {
       "kind": "type",
@@ -848,7 +913,7 @@
       "signature": [
         "interface Ledger extends StoreProfile {",
         "    readonly reader: LedgerReader;",
-        "    createRun(header: RunHeader, producers: readonly ProducerRef[], evidence?: MediationEvidence): Promise<Result<RunWriter, AppendError>>;",
+        "    createRun(header: RunHeader, producers: readonly ProducerRef[], evidence?: MediationEvidence, content?: RunContent): Promise<Result<RunWriter, AppendError>>;",
         "    acquire(run: RunRef, producers: readonly ProducerRef[], request?: LeaseRequest): Promise<Result<LeasedRun, TakeoverRefusal>>;",
         "}"
       ],
@@ -869,6 +934,18 @@
         "}"
       ],
       "doc": "d01e43176dccce39"
+    },
+    "LossEntry": {
+      "kind": "type",
+      "signature": [
+        "type LossEntry = {",
+        "    readonly pattern: string;",
+        "    readonly rule: string;",
+        "    readonly length: number;",
+        "    readonly at: number;",
+        "};"
+      ],
+      "doc": "5c8ae6573f922ddf"
     },
     "Mediation": {
       "kind": "type",
@@ -1066,6 +1143,25 @@
       ],
       "doc": "89d91ac0ed3792b3"
     },
+    "RedactionResult": {
+      "kind": "interface",
+      "signature": [
+        "interface RedactionResult {",
+        "    readonly bytes: Uint8Array;",
+        "    readonly losses: readonly LossEntry[];",
+        "}"
+      ],
+      "doc": "a85eb5a5cab12b8e"
+    },
+    "Redactor": {
+      "kind": "interface",
+      "signature": [
+        "interface Redactor {",
+        "    redact(bytes: Uint8Array, options?: CallOptions): RedactionResult | Promise<RedactionResult>;",
+        "}"
+      ],
+      "doc": "e019fe290d639e87"
+    },
     "RequestBinding": {
       "kind": "type",
       "signature": [
@@ -1079,6 +1175,19 @@
         "};"
       ],
       "doc": "c6efcb87ae4b49b0"
+    },
+    "RequestManifest": {
+      "kind": "type",
+      "signature": [
+        "type RequestManifest = {",
+        "    readonly v: \"heniochos/request-manifest@1\";",
+        "    readonly chunks: readonly {",
+        "        readonly digest: `hmac-sha256:${string}`;",
+        "        readonly byteLength: number;",
+        "    }[];",
+        "};"
+      ],
+      "doc": "ecbf99f3274b0c53"
     },
     "ReservationRequest": {
       "kind": "type",
@@ -1206,6 +1315,15 @@
       ],
       "doc": "56cea62ff3c8c201"
     },
+    "RunContent": {
+      "kind": "interface",
+      "signature": [
+        "interface RunContent {",
+        "    readonly task?: ContentInput;",
+        "}"
+      ],
+      "doc": "81155549a24da030"
+    },
     "RunFailedReason": {
       "kind": "type",
       "signature": [
@@ -1309,6 +1427,18 @@
         "];"
       ],
       "doc": "36a8ad85b0cb7e3f"
+    },
+    "ScopeProvenance": {
+      "kind": "type",
+      "signature": [
+        "type ScopeProvenance = {",
+        "    readonly scope: ErasureScopeRef;",
+        "    readonly source: ErasureScopeRef;",
+        "    readonly from: `hmac-sha256:${string}`;",
+        "    readonly to: `hmac-sha256:${string}`;",
+        "};"
+      ],
+      "doc": "0a287b01c7e18206"
     },
     "StepFailure": {
       "kind": "type",
@@ -1468,6 +1598,17 @@
         "}>;"
       ],
       "doc": "0fac971755e64afe"
+    },
+    "StructuralRef": {
+      "kind": "type",
+      "signature": [
+        "type StructuralRef = {",
+        "    readonly digest: `sha256:${string}`;",
+        "    readonly digestDomain: \"structural@1\";",
+        "    readonly byteLength: number;",
+        "};"
+      ],
+      "doc": "d3a791e89492a78a"
     },
     "TAKEOVER_REASONS": {
       "kind": "const",
@@ -1673,6 +1814,14 @@
     ],
     "Digest": [
       "type Digest = `sha256:${string}`;"
+    ],
+    "ErasureScopeRef": [
+      "type ErasureScopeRef = {",
+      "    readonly scope: StoreScope;",
+      "    readonly erasureScope: string & {",
+      "        readonly identityKind: \"erasure-scope\";",
+      "    };",
+      "};"
     ],
     "EventCorrelation": [
       "type EventCorrelation = {",

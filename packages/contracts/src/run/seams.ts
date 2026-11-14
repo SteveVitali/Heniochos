@@ -36,6 +36,7 @@ import type {
   WriterFence,
 } from "../generated/types.js";
 import type { EventStream } from "../streams.js";
+import type { RunContent } from "./content.js";
 
 /**
  * The minimal append seam: a borrowed capability to append to one stream, what `budget`, hosting
@@ -101,9 +102,10 @@ export interface Ledger extends StoreProfile {
    * Commits `header` as the run's header group and returns its writer at fence 1, or the
    * `AppendError` of a header that wrote nothing. Each draft is appended under the producer of its
    * kind's owner among `producers`, or a hand-rolled loop's `_<owner>` producer, and every event
-   * records `evidence` (default: reported, completeness unknown).
+   * records `evidence` (default: reported, completeness unknown). `content.task` is captured into the
+   * run's erasure scope and referenced from `ledger.run.created`, in the header's own commit.
    */
-  createRun(header: RunHeader, producers: readonly ProducerRef[], evidence?: MediationEvidence): Promise<Result<RunWriter, AppendError>>;
+  createRun(header: RunHeader, producers: readonly ProducerRef[], evidence?: MediationEvidence, content?: RunContent): Promise<Result<RunWriter, AppendError>>;
   /**
    * Takes `run` over (REQ-RUN-331): only when its lease expired on the store's clock, its holder
    * released it, its holder is a dead process on this host, or `request.force` names an operator. The

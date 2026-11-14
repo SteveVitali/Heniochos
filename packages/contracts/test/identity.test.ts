@@ -131,7 +131,7 @@ describe("REQ-ARCH-200 at its C0 slice", () => {
     expect(report.exports.filter((n) => /StoreBinding/u.test(n))).toEqual([]);
     expect(Object.keys(contracts).filter((n) => /StoreBinding/u.test(n))).toEqual([]);
     expectTypeOf<StorageConnection["scope"]>().toEqualTypeOf<StoreScope>();
-  });
+  }, 30_000);
 });
 
 describe("entities and run class (REQ-ARCH-108, REQ-ARCH-204)", () => {

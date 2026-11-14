@@ -6,17 +6,22 @@
  * T25) hold the run lease, REQ-RUN-331's takeover rules and the maintenance fence to one behaviour.
  * `open` receives the fault hook its store calls before each write of a transaction, so a case can
  * fail a transaction at any point, and the clock its store reads, so lease time is fixture time: a
- * manual clock and timer move it, and no case waits. Every value here is a synthetic fixture.
+ * manual clock and timer move it, and no case waits. The content cases (SD-062 to SD-064, T33) seal
+ * through the test-only `Keystore` port (ADR-145) and hold first-write encryption, the two content
+ * classes, digest-confirmed dedupe and the request manifest to one behaviour. Every value here is a
+ * synthetic fixture.
  */
 import { type Clock, type ContentRef, type Digest, type EventEnvelope, type KindSpec, RefusedError, type RunRef, type StoreScope, type StreamRef, canonicalize, kindTable } from "@heniochos/contracts";
 import type { EventDraft, PlanBinding, RunHeader } from "@heniochos/contracts/run";
 import { checkActionBoundaries, traceActions } from "./boundaries.js";
 import { type ChainReport, chainHash } from "./chain.js";
+import { bytesDigest, conversationScope, decodeBlob } from "./content.js";
 import { headerGroup } from "./header.js";
 import { type LeaseHost, type LeaseTimers, type ProcessProbe } from "./lease.js";
-import { type LedgerWriter, type RunLedger, createLedger, fencingKey } from "./ledger.js";
+import { type LedgerDeps, type LedgerWriter, type RunLedger, createLedger, fencingKey } from "./ledger.js";
 import { loadKindRegistry } from "./registry.js";
 import { type StoreAdapter, emptyHead } from "./store.js";
+import { testKeystore } from "./test-keystore.js";
 
 /** Opens a fresh store; it calls `fault(point)` before writing record or blob `point` of each transaction, and reads `clock`. */
 export type OpenStore = (deps: { readonly fault?: (point: number) => void; readonly clock?: Clock }) => StoreAdapter | Promise<StoreAdapter>;
@@ -101,10 +106,10 @@ const until = async (done: () => boolean) => {
   for (let i = 0; i < 1000 && !done(); i += 1) await new Promise((resolve) => setTimeout(resolve, 0));
 };
 const host = (pid: number, probe: (pid: number) => ProcessProbe = () => ({ kind: "running" })): LeaseHost => ({ process: { host: "host-1", pid, processStart: "2026-01-01T00:00:00.000Z" }, probe: (h) => probe(h.pid) });
-async function rig(open: OpenStore, wrap: (s: StoreAdapter) => StoreAdapter = (s) => s, time = fixtureTime(), lessee: LeaseHost = host(1)): Promise<Rig> {
+async function rig(open: OpenStore, wrap: (s: StoreAdapter) => StoreAdapter = (s) => s, time = fixtureTime(), lessee: LeaseHost = host(1), extra: Partial<LedgerDeps> = {}): Promise<Rig> {
   let armed = -1;
   const store = wrap(await open({ fault: (p) => { if (p === armed) throw new Error("injected fault"); }, clock: time.clock }));
-  const ledger = createLedger({ leaseMs: LEASE }, { store, registry: registry(), timers: time.timers, host: lessee });
+  const ledger = createLedger({ leaseMs: LEASE }, { store, registry: registry(), timers: time.timers, host: lessee, ...extra });
   return {
     store,
     ledger,
@@ -156,6 +161,18 @@ const delegate = (s: StoreAdapter, over: Partial<StoreAdapter>): StoreAdapter =>
   ...(s.versions ? { versions: () => (s.versions as NonNullable<StoreAdapter["versions"]>)() } : {}),
   ...over,
 });
+const utf8 = (t: string) => new TextEncoder().encode(t);
+const text1 = (b: Uint8Array) => Array.from(b, (x) => String.fromCharCode(x)).join("");
+const has = (hay: Uint8Array | undefined, needle: Uint8Array) => hay !== undefined && text1(hay).includes(text1(needle));
+const same = (a: Uint8Array | undefined, b: Uint8Array) => a !== undefined && a.byteLength === b.byteLength && a.every((x, i) => x === b[i]);
+/** A rig with the test-only keystore whose commits' blob digests are recorded in `sent`, one list per commit request. */
+async function contentRig(open: OpenStore) {
+  const keystore = testKeystore();
+  const sent: string[][] = [];
+  const r = await rig(open, (s) => delegate(s, { commit: (req) => (sent.push(req.blobs.map((b) => b.digest)), s.commit(req)) }), fixtureTime(), host(1), { keystore });
+  return { ...r, keystore, sent };
+}
+const attach = (ref: unknown) => draft(ATTACHED, { content: ref });
 const capabilities = (over: Record<string, unknown>) => (s: StoreAdapter): StoreAdapter => delegate(s, { describe: () => ((d) => ({ ...d, capabilities: { ...d.capabilities, ...over } }) as ReturnType<StoreAdapter["describe"]>)(s.describe()) });
 
 export const STORE_CASES: readonly StoreCase[] = [
@@ -335,7 +352,7 @@ export const STORE_CASES: readonly StoreCase[] = [
         { name: "header kinds in a later group are refused header_order", holds: later.every((x) => code(x) === "header_order") && w.head.seq === 2 },
         { name: "a run id is a UUIDv7, and one already in use is refused conflict", holds: code(reused) === "conflict" && code(notUuid) === "envelope_invalid" },
         { name: "a fork's header records its source run and exclusive position", holds: ((b) => b?.forkOf?.run === source.run.run && b.forkOf.before === 3)(fork[0]?.payload as { forkOf?: { run: string; before: number } }) && badFork.every((x) => code(x) === "ref_unresolved") },
-        { name: "a run is a line: the writer has no branch, and a draft cannot name a parent", holds: Object.keys(w).sort().join() === "append,fence,head,lease,run,tryAppend" && code(await w.tryAppend([note(1, { parent: 1 } as never)])) === "envelope_invalid" },
+        { name: "a run is a line: the writer has no branch, and a draft cannot name a parent", holds: Object.keys(w).sort().join() === "append,content,fence,head,lease,run,tryAppend" && code(await w.tryAppend([note(1, { parent: 1 } as never)])) === "envelope_invalid" },
       ];
     },
   },
@@ -644,6 +661,83 @@ export const STORE_CASES: readonly StoreCase[] = [
         { name: "the maintenance fence and the writer fence never share a record: neither moves the other", holds: writerFenceDuring === 1 && after.fence === before.fence && after.lease?.holder.instance === before.lease?.holder.instance && taken.ok && generation === 1 && ops.every((e) => !("fence" in (e.payload as object)) && !("holder" in (e.payload as object))) },
         { name: "a fence a stopped migration left taken is resumed under its generation and released", holds: stuck.kind === "committed" && recovered.ok && recovered.value.generation === 1 && !(await crashed.store.maintenance()).fenced },
         { name: "a drain that times out applies nothing, records why, and lets writers resume", holds: !timeout.ok && timeout.error.code === "drain_timeout" && ((x) => kinds(x) === "ledger.maintenance.fence_taken,ledger.maintenance.fence_released" && (x[1]?.payload as { outcome: string }).outcome === "drain_timeout")((await r.all(ops[0]?.stream as StreamRef)).slice(2)) && resumedWrite.ok },
+      ];
+    },
+  },
+  {
+    id: "seals-captured-content-from-its-first-write",
+    requirements: ["REQ-RUN-220", "REQ-RUN-224", "REQ-RUN-208", "REQ-RUN-210", "REQ-RUN-221"],
+    async run(open) {
+      const r = await contentRig(open);
+      const plain = utf8("conformance fixture content: the quarterly widget tally, captured");
+      const task = utf8("conformance fixture task: summarise the widget ledger");
+      const created = await r.ledger.createRun(HEADER, PRODUCERS, undefined, { task: { bytes: task, mediaType: "text/plain" } });
+      const w = created.ok ? created.value : await r.run();
+      const head = (await r.all(runOf(w)))[0]?.payload as { task?: ContentRef } | undefined;
+      const c = await w.content.capture({ bytes: plain, mediaType: "text/plain" });
+      const ref = (c.ok ? c.value.ref : undefined) as ContentRef;
+      const appended = await w.tryAppend([attach(ref)]);
+      const carried = r.sent.at(-1)?.includes(ref?.digest) === true;
+      const blob = await r.store.blob(ref?.digest);
+      const read = await r.ledger.reader.content(ref);
+      const bytes = utf8('{"plan":"structural fixture"}');
+      const st = await w.content.capture({ bytes, mediaType: "application/json", class: "structural" });
+      const sref = st.ok ? st.value.ref : undefined;
+      await w.tryAppend([draft(NOTE, { n: 1, plan: sref })]);
+      const unknown = await w.content.capture({ bytes: utf8("conformance fixture of no stated class"), mediaType: "text/plain", class: "mystery" as never });
+      const moved = await r.ledger.reader.content({ ...ref, erasureScope: "conversation:another-conversation" } as ContentRef);
+      r.keystore.available = false;
+      const seq = w.head.seq;
+      const refusedCapture = await w.content.capture({ bytes: utf8("conformance fixture captured while the port is down"), mediaType: "text/plain" });
+      const refusedRun = await r.ledger.createRun(HEADER, PRODUCERS, undefined, { task: { bytes: task, mediaType: "text/plain" } });
+      r.keystore.available = true;
+      return [
+        { name: "captured content is keyed hmac-sha256 in the run's conversation scope and commits with the append that references it", holds: c.ok && appended.ok && /^hmac-sha256:[0-9a-f]{64}$/u.test(ref.digest) && ref.erasureScope === conversationScope(r.store.scope, HEADER.conversation).erasureScope && carried },
+        { name: "the stored blob holds no plaintext and reads back through the port", holds: blob !== undefined && !has(blob, plain) && decodeBlob(blob)?.header.class === "content" && read.state === "ok" && same(read.bytes, plain) },
+        { name: "a structural artifact has a plain sha256 address over its bytes and is stored unencrypted", holds: sref?.digestDomain === "structural@1" && sref.digest === (await bytesDigest(bytes)) && same(decodeBlob((await r.store.blob(sref.digest)) as Uint8Array)?.body, bytes) && (await r.ledger.reader.content(sref)).state === "ok" },
+        { name: "an artifact of unknown class is captured content", holds: unknown.ok && unknown.value.ref.digestDomain === "keyed-content@1" },
+        { name: "a ref moved to another scope does not open", holds: moved.state === "corrupt" || moved.state === "unavailable" },
+        { name: "the run's task is referenced from ledger.run.created and committed with the header", holds: created.ok && head?.task?.digestDomain === "keyed-content@1" && ((x) => x.state === "ok" && same(x.bytes, task))(await r.ledger.reader.content(head.task)) && r.sent[0]?.includes(head.task.digest) === true },
+        { name: "with the port unavailable, capture and a task-bearing header are refused and nothing is written", holds: !refusedCapture.ok && refusedCapture.error.code === "keystore_unavailable" && !refusedRun.ok && w.head.seq === seq && (await r.all(runOf(w))).length === seq },
+      ];
+    },
+  },
+  {
+    id: "sends-a-blob-until-a-commit-confirms-it",
+    requirements: ["REQ-RUN-219", "REQ-RUN-218", "REQ-RUN-207"],
+    async run(open) {
+      const r = await contentRig(open);
+      const w = await r.run();
+      const x = await w.content.capture({ bytes: utf8("conformance fixture blob x"), mediaType: "text/plain" });
+      const xr = (x.ok ? x.value.ref : undefined) as ContentRef;
+      r.arm(0);
+      const failed = await w.tryAppend([attach(xr)]);
+      r.arm(-1);
+      const refusedGroup = await w.tryAppend([attach(xr), draft(INTENT, {})]);
+      const kept = await w.tryAppend([attach(xr)]);
+      const sentAfter = r.sent.length;
+      const again = await w.content.capture({ bytes: utf8("conformance fixture blob x"), mediaType: "text/plain" });
+      const deduped = await w.tryAppend([attach(again.ok ? again.value.ref : undefined)]);
+      const y = await w.content.capture({ bytes: utf8("conformance fixture blob y, never appended"), mediaType: "text/plain" });
+      const other = createLedger({ leaseMs: LEASE }, { store: r.store, registry: registry(), timers: fixtureTime().timers, host: host(2), keystore: r.keystore });
+      const taken = await other.acquire(w.run, PRODUCERS, { force: { operator: "operator-1" } } as never);
+      const w2 = taken.ok ? taken.value.writer : w;
+      const x2 = await w2.content.capture({ bytes: utf8("conformance fixture blob x"), mediaType: "text/plain" });
+      const y2 = await w2.content.capture({ bytes: utf8("conformance fixture blob y, never appended"), mediaType: "text/plain" });
+      const after = await w2.tryAppend([attach(x2.ok ? x2.value.ref : undefined), attach(y2.ok ? y2.value.ref : undefined)]);
+      const segments = ['{"system":"conformance fixture prompt"}', '{"user":"conformance fixture question"}', '{"assistant":"conformance fixture answer"}'].map(utf8);
+      const m = await w2.content.request(segments);
+      const mref = (m.ok ? m.value.ref : undefined) as ContentRef;
+      const sent = await w2.tryAppend([attach(mref)]);
+      const rebuilt = await other.reader.request(mref);
+      const whole = utf8(segments.map((b) => new TextDecoder().decode(b)).join(""));
+      const manifest = await other.reader.content(mref);
+      const chunks = manifest.state === "ok" ? (JSON.parse(new TextDecoder().decode(manifest.bytes)) as { chunks: { digest: string }[] }).chunks : [];
+      return [
+        { name: "a failed group's blob is discarded with it and sent again with the next group", holds: code(failed) === "unavailable" && code(refusedGroup) === "envelope_invalid" && kept.ok && r.sent.filter((b) => b.includes(xr.digest)).length === 2 && (await r.store.blob(xr.digest)) !== undefined },
+        { name: "a blob a committed append confirmed is not sent again", holds: again.ok && again.value.ref.digest === xr.digest && deduped.ok && r.sent[sentAfter]?.length === 0 },
+        { name: "a writer that takes over starts from the committed set: it skips a committed blob and sends one only staged before", holds: taken.ok && after.ok && r.sent.at(-2)?.join() === (y2.ok ? y2.value.ref.digest : "") },
+        { name: "a request is chunks plus a manifest in the conversation scope, committed together, and rebuilds byte for byte", holds: sent.ok && r.sent.at(-1)?.length === 4 && rebuilt.ok && same(rebuilt.value, whole) && chunks.length === 3 && mref.erasureScope === conversationScope(r.store.scope, HEADER.conversation).erasureScope },
       ];
     },
   },

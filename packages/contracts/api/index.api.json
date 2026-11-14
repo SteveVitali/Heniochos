@@ -83,7 +83,7 @@
     "CONTRACTS_MAJOR": {
       "kind": "const",
       "signature": [
-        "const CONTRACTS_MAJOR = \"0.13\";"
+        "const CONTRACTS_MAJOR = \"0.14\";"
       ],
       "doc": "4abfe3d54a7a4e3d"
     },
@@ -1161,6 +1161,7 @@
         "        };",
         "    };",
         "    readonly correlate?: EventCorrelation;",
+        "    readonly task?: ContentRef;",
         "    readonly forkOf?: {",
         "        readonly run: string & {",
         "            readonly identityKind: \"run\";",

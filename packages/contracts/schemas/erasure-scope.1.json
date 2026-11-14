@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/erasure-scope@1",
+  "type": "object",
+  "required": [
+    "kind",
+    "id"
+  ],
+  "properties": {
+    "kind": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "conversation"
+        },
+        {
+          "type": "string",
+          "const": "principal"
+        },
+        {
+          "type": "string",
+          "const": "dataset"
+        },
+        {
+          "type": "string",
+          "const": "export"
+        }
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~-]{0,113}$"
+    }
+  },
+  "additionalProperties": false
+}
