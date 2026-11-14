@@ -4,17 +4,19 @@
 // the smallest adopter: a hand-rolled loop reads an Agent Skill's frontmatter through the parser and
 // lists the skill in its system prompt, loading no kernel, composer or server. S3 runs the read,
 // refusal, cap and bounded-work cases; S4 runs each cap's fires test and the deadline's effect test.
+// Every parser it builds, except the deadline's effect test and `construct`, runs at the test bound set.
 // CI-11a runs it from a transpiled copy, so it imports only public entry points (S1).
 import type { JsonValue } from "@heniochos/contracts";
 import type { ModelRequest } from "@heniochos/contracts/model";
 import { YAML_DEFAULTS, YAML_PARSER_KNOBS, type YamlParserConfig, createYamlParser } from "@heniochos/documents-yaml";
 import type { KitAdoption, KnobCase, LimitCase, Scenario, StandaloneKit } from "@heniochos/testkit";
+import { TEST_BOUNDS, withTestDeadline } from "./bounds.js";
 import { DOCUMENTS_CASES } from "./cases.js";
 import { FRONTMATTER, FRONTMATTER_BOUNDS, LARGE } from "./fixtures/documents.fixture.js";
 
 /** The smallest adopter: the skill's name and description, read inertly, join the loop's system prompt. */
 async function adopt(): Promise<KitAdoption> {
-  const parsed = await createYamlParser(YAML_DEFAULTS).parse(FRONTMATTER);
+  const parsed = await createYamlParser(TEST_BOUNDS).parse(FRONTMATTER);
   if (!parsed.ok) throw new Error("the frontmatter reads");
   const { name, description } = parsed.value as { readonly [k: string]: JsonValue };
   const listing = `Skill ${String(name)}: ${String(description)}`;
@@ -25,7 +27,7 @@ async function adopt(): Promise<KitAdoption> {
 const cap = (name: "maxBytes" | "maxDepth" | "maxNodes", boundary: number): LimitCase => ({
   name,
   boundary,
-  fires: async (_ctx, value) => !(await createYamlParser({ ...YAML_DEFAULTS, [name]: value }).parse(FRONTMATTER)).ok,
+  fires: async (_ctx, value) => !(await createYamlParser(withTestDeadline({ [name]: value })).parse(FRONTMATTER)).ok,
 });
 const LIMITS: readonly LimitCase[] = [cap("maxBytes", FRONTMATTER_BOUNDS.bytes), cap("maxDepth", FRONTMATTER_BOUNDS.depth), cap("maxNodes", FRONTMATTER_BOUNDS.nodes)];
 /** The deadline's effect test: a large input is terminated at one millisecond and read with room. */
