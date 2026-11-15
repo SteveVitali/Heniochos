@@ -1,0 +1,28 @@
+{
+  "report": "heniochos/package-report@1",
+  "package": "@heniochos/model-aisdk",
+  "version": "0.1.0",
+  "graph": {
+    "part": "model",
+    "kind": "satellite",
+    "tier": "C0"
+  },
+  "engines": ">=24.15.0",
+  "runtimes": [
+    "node"
+  ],
+  "entries": [
+    "."
+  ],
+  "asyncExports": [
+    "LanguageModelFactory"
+  ],
+  "schemas": {},
+  "vocabularies": {},
+  "kinds": {},
+  "safetyDefaults": {},
+  "upcasters": [],
+  "migrations": [],
+  "apiVersions": {},
+  "releases": {}
+}

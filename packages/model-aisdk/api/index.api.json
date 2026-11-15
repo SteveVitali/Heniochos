@@ -1,0 +1,56 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/model-aisdk",
+  "entry": ".",
+  "exports": {
+    "AISDK_ADOPTION": {
+      "kind": "const",
+      "signature": [
+        "const AISDK_ADOPTION: Readonly<{",
+        "    packages: Readonly<{",
+        "        \"@ai-sdk/anthropic\": \"4.0.81\";",
+        "        \"@ai-sdk/provider\": \"4.0.28\";",
+        "    }>;",
+        "    specificationVersion: \"v4\";",
+        "}>;"
+      ],
+      "doc": "aaaec1a25476179a"
+    },
+    "AISDK_BACKEND_VERSION": {
+      "kind": "const",
+      "signature": [
+        "const AISDK_BACKEND_VERSION = \"0.1.0\";"
+      ],
+      "doc": "0f318e1cbbfc0776"
+    },
+    "AiSdkBackendOptions": {
+      "kind": "interface",
+      "signature": [
+        "interface AiSdkBackendOptions {",
+        "    readonly languageModel?: LanguageModelFactory;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LanguageModelFactory": {
+      "kind": "type",
+      "signature": [
+        "type LanguageModelFactory = (settings: {",
+        "    readonly modelId: string;",
+        "    readonly baseURL: string;",
+        "    readonly fetch: typeof fetch;",
+        "}) => LanguageModelV4 | PromiseLike<LanguageModelV4>;"
+      ],
+      "doc": "5db8308ec77d8bce",
+      "async": true
+    },
+    "createAiSdkBackend": {
+      "kind": "function",
+      "signature": [
+        "function createAiSdkBackend(options?: AiSdkBackendOptions): ModelBackend;"
+      ],
+      "doc": "10c15388ca14fcc7"
+    }
+  },
+  "internal": {}
+}

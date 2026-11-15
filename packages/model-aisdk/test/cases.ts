@@ -1,4 +1,5 @@
-// The model kit's T35 cases (deliverable 7) and T44's provider cases, for T45's kit to run (D-T35-1, D-T44-1): the dialect tables, pricing,
+// The model kit's T35 cases (deliverable 7) and T44's provider cases, which T45's kit runs in S3 (D-T35-1, D-T44-1; moved here from
+// `packages/model/test/cases.ts` with the kit, because only the satellite reaches both backends): the dialect tables, pricing,
 // capability checks, snapshots and builders through `model`'s public entry. They need no store and no
 // loop. `ANTHROPIC_USAGE_VECTORS` is the dialect's usage mapping as a conformance fixture (REQ-KRN-305):
 // raw usage in, each normalized field out, so every backend that reports raw facts is held to the same
@@ -20,10 +21,9 @@ import type { ModelEvent } from "@heniochos/contracts/model";
 import { type RecordedExchange, checkEventStream, createModelClient, replayExchanges } from "@heniochos/model";
 import { createWireBackend } from "@heniochos/model/wire";
 import type { Scenario } from "@heniochos/testkit";
-import { BASE, CUT, IDENTITY, LENGTH, NOT_FOUND, TEXT, TEST_ONLY_KEY, TOOL, UNLISTED_STOP, directHandle, request as call } from "./fixtures/exchanges.fixture.js";
-import { AT, CAPS, EXPIRED, FREE, MODEL, PRICES, RUN, charge, ref, request } from "./fixtures/model.fixture.js";
+import { AT, BASE, CAPS, CUT, EXPIRED, FREE, IDENTITY, LENGTH, MODEL, NOT_FOUND, PRICES, RUN, TEXT, TOOL, UNLISTED_STOP, charge, directHandle, ref, request, testKey } from "./fixtures/kit.fixture.js";
 
-const show = (v: Value<string>): string => (v.state === "known" ? `${v.value}/${v.basis}` : `${v.state}/${v.reason}`);
+export const show = (v: Value<string>): string => (v.state === "known" ? `${v.value}/${v.basis}` : `${v.state}/${v.reason}`);
 type Vector = { readonly name: string; readonly raw: Record<string, unknown> | undefined; readonly produced?: number; readonly expect: Readonly<Record<"total" | "uncached" | "cacheRead" | "cacheWrite" | "output", string>> };
 /** Raw Anthropic usage → the normalized record's fields (K4 §3.5 rules 1–4; K4:293, K4:92, K2:280). */
 export const ANTHROPIC_USAGE_VECTORS: readonly Vector[] = [
@@ -105,7 +105,7 @@ async function replayed(exchanges: readonly RecordedExchange[], retry = false): 
   const backend = retry ? { ...wire, open: (r: Parameters<typeof wire.open>[0], ctx: Parameters<typeof wire.open>[1]) => wire.open(r, { ...ctx, fetch: async (u, i) => (await ctx.fetch(u, i), ctx.fetch(u, i)) }) } : wire;
   const client = createModelClient({ endpoint: { id: "anthropic", class: "provider", baseUrl: BASE }, backend, prices: PRICES }, { fetch: replay.fetch, identify: () => IDENTITY, clock: { now: () => Date.parse(AT) } });
   const events: ModelEvent[] = [];
-  for await (const e of client.stream(call(), { capture: { requestBody: "digest", raw: false }, credentials: directHandle(TEST_ONLY_KEY) })) events.push(e);
+  for await (const e of client.stream(request(), { capture: { requestBody: "digest", raw: false }, credentials: directHandle(testKey()) })) events.push(e);
   return { events, attempts: replay.received.length };
 }
 const last = (events: readonly ModelEvent[]) => events[events.length - 1] as ModelEvent;
@@ -154,7 +154,7 @@ export const PROVIDER_CASES: readonly Scenario[] = [
     mode: "transport-replay",
     run: async () => {
       const full = (await replayed([TOOL])).events.filter((e) => e.type === "tool_call");
-      const cut = (await replayed([{ ...TOOL, response: { ...TOOL.response, chunks: TOOL.response.chunks.slice(0, 3), end: "cut" } }])).events.filter((e) => e.type === "tool_call");
+      const cut = (await replayed([{ ...TOOL, response: { ...TOOL.response, chunks: TOOL.response.chunks.slice(0, 6), end: "cut" } }])).events.filter((e) => e.type === "tool_call");
       return [{ name: "a complete call is emitted once, a cut one never", holds: full.length === 1 && cut.length === 0 }];
     },
   },
