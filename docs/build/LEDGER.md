@@ -34,7 +34,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/xhigh
-updatedAt:       2026-11-15T22:40:22Z
+updatedAt:       2026-11-15T22:45:44Z
 ```
 
 ## OPEN FINDINGS
@@ -47,6 +47,7 @@ updatedAt:       2026-11-15T22:40:22Z
 - 2026-11-15 · the permit-surface guard in `packages/effects/test/surface.test.ts` (restated by T39) skips any `run.api.json` signature line that takes `permit: DispatchPermit` as a parameter. So a line that also returns or exposes a `DispatchPermit` would pass. The guard should check each permit occurrence, not the whole line · owner: T40 (assigned in its START) · OPEN
 - 2026-11-15 · CLOSED: the permit-surface guard finding above is fixed by T40 (fed15fd, close 5f2063d). The guard now checks each `DispatchPermit` occurrence in a signature, so only a received parameter passes; a fixture line that takes and returns a permit fails, and every earlier assertion is kept
 - 2026-11-15 · watched: in T41's first matrix run, the `tsc` build of `model` on Node v26.13.0 hung at process exit for over 8 minutes; Node's shutdown was waiting on a V8 worker thread, with no build code involved (docs/build/runs/T41.md). The worker killed it, so that run failed, and the two later matrix runs passed. It was not accepted by rerun · owner: the coordinator, who routes an insert (an exit watchdog or a toolchain note) if it recurs · OPEN
+- 2026-11-15 · watched: at T47's final gate, one tooling test case timed out twice on Node v26.13.0, at 137 s and 145 s against its 120 s bound. It is the regeneration case of `tooling/test/schema-pipeline.test.mjs` (T3), which builds a copy of `contracts` twice with tsc and starts four gate processes. Both runs were at load averages of 66–99 on 12 CPUs, from processes outside the build. T47 does not touch that test, and the result was not accepted by rerun. The coordinator ruled that the final gate run on the unchanged tree, starting each command only below a 1-minute load of 12. The forced matrix then passed on both lines, with the case at 25.7 s and 28.8 s, and LV-11's matrix passed with it at 23.8 s (docs/build/runs/T47.md) · owner: the coordinator, who routes an insert (a bound sized to the case's work, or one build in place of two) if it times out again with the load below 12, or if it takes more than 60 s under the build's own load · OPEN
 
 ## GATE DECISIONS
 
