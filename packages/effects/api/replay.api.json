@@ -152,9 +152,12 @@
       "    readonly markers: {",
       "        readonly attempt: number;",
       "        readonly fence: number;",
+      "        readonly deadline?: string;",
+      "        readonly precondition?: EffectDispatchedBody[\"precondition\"];",
       "    }[];",
       "    settled?: EffectSettledBody;",
       "    resolved?: EffectResolvedBody;",
+      "    readonly refs: RecordRef[];",
       "}"
     ]
   }

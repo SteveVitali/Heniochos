@@ -5,9 +5,10 @@ vocabulary (the effect classes and the delivery table, the registry rule for ide
 recovery plan recorded with every intent, the idempotency key's input and exclusion rule, the
 failure classes, and the attempt cap over a durable attempt count) and the `EffectGate`, the one
 path from a tool call to a durable effect. The one dependency is `@heniochos/contracts`; the ledger
-arrives through the injected `RunWriter`, `LedgerReader` and `RunLease` seams. The replay part's C0
-slice is the `@heniochos/effects/replay` subpath. The recovery procedure, the full docs page with the
-adoption example and the crash matrix come with later slices.
+arrives through the injected `RunWriter`, `LedgerReader` and `RunLease` seams. The gate's `recover`
+is the in-doubt procedure after a takeover. The replay part's C0 slice is the
+`@heniochos/effects/replay` subpath. The full docs page with the adoption example and the crash
+matrix come with later slices.
 
 This package contains no third-party proprietary material.
 
@@ -82,10 +83,55 @@ setting skips the journal.
   outcome is `unknown`.
 
 An effect cut off after its marker reads `in_doubt`, and `dispatch` refuses it
-(`effect_in_doubt`): only the recovery procedure sends it again. A lost lease stops the gate. Each
+(`effect_in_doubt`): only `recover` sends it again. A lost lease stops the gate. Each
 permit's `signal` is aborted, then its `kill` signal after `graceMs`, and every later call is
 refused `superseded` or `ledger_unavailable`. `GATE_REFUSALS` lists the codes, and
 `EFFECT_EVENT_SCHEMAS` names the four committed bodies.
+
+## Recovery
+
+`recover({ takeover, placements, context, actions, receipt? })` runs one procedure, in one order
+(ADR-159), on a gate built over the writer and lease a takeover returned. The gate also takes
+`fence` (a `ComputeFence`), `revalidator` (refused `revalidator_missing` without it) and
+`reservations` (a `ReservationHold`).
+
+1. **Acquire.** The writer holds the fence the takeover raised (`takeover_mismatch` otherwise), and
+   the lease renews as held.
+2. **Fence compute.** The previous holder generation is stopped on the run's placements. A stop
+   counts only when it is `confirmed` by a stop mechanism, about that generation and a run
+   placement, with no residual holder, and its proof is a committed record of this run (`stopOf`).
+   Anything else is `unproven` with its reason: `fence_unavailable`, `fence_failed`, `stop_held`,
+   `stop_unsupported` (a cooperative cancel), `stop_evidence_invalid`, `stop_evidence_mismatch`,
+   `stop_evidence_unrecorded` or `previous_holder_unknown`. An elapsed attempt deadline never
+   counts.
+3. **Fold** the run again from committed events.
+4. **Act** on each effect by ordinal, by `RECOVERY_TABLE` (`recoveryAction`):
+   - A pending approval stays pending.
+   - A permitted effect with no marker is dispatched as attempt 1.
+   - An in-doubt effect follows its recorded plan: recompute (`pure`), re-execute with the same key
+     or recorded precondition (`observe`, `idempotent`), probe, compensate, or settle `unknown`
+     (reconstructed).
+   - A settled `unknown` nobody resolved is re-executed, probed or compensated, then resolved.
+     Otherwise it stays surfaced.
+   - Every new attempt is revalidated through the revalidate seam, admitted by the durable attempt
+     count and marked before it runs.
+   - A probe or a compensation is a new decided helper effect. Only a read-your-writes
+     `not_applied` probe allows a re-dispatch; any other answer takes the plan's fallback.
+   - A probe, compensation or re-dispatch of a `compensable` or `irreversible` effect waits for a
+     confirmed stop. Without one it is `quarantine`d and stays in doubt, with the stop's reason.
+     Its recovery records name the stop's proof as their causes.
+5. **Report** a `RecoveryReport`, which holds:
+   - the steps, the takeover and the stop;
+   - one row per effect (found state, action, state after, attempts and reason);
+   - the interrupted effects with their attempt and stable key;
+   - each uncertain effect with its `unknown` policy;
+   - the effects whose reservation `reservations.hold` kept;
+   - `end: failed/unresolved_effects` when a policy is `fail`;
+   - `successClosure`, which is `refused` while anything stays uncertain.
+
+The `ask` policy is C1: a gate refuses it (`ask_unsupported`), and a recorded `ask` is reported
+refused. A later proposal with the tool and argument digest of an unresolved `unknown` effect carries
+`repeatOf` to the decision point and on its intent. A delivery receipt never settles anything.
 
 ## Replay (`@heniochos/effects/replay`)
 

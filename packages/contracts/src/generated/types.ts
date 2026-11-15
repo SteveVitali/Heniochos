@@ -2797,6 +2797,7 @@ export type Authorization = {
 
 /** Schema `heniochos/proposed-effect@1`. */
 export type ProposedEffect = {
+  readonly repeatOf?: Ordinal;
   readonly origin: "egress" | "hosted" | "invoke" | "kernel" | "model" | "nested";
   readonly effect: EffectRef;
   readonly args: ContentRef;
@@ -7997,6 +7998,56 @@ export type EffectResolvedBody = {
   readonly by: "compensation" | "late_result" | "principal" | "probe" | "reexecution" | "run_close";
   readonly resolution: "applied" | "compensated" | "not_applied" | "unresolved";
   readonly correlationId: string;
+};
+
+/** Schema `heniochos/recovery-report@1`. */
+export type RecoveryReport = {
+  readonly end?: {
+    readonly kind: "failed";
+    readonly reason: "unresolved_effects";
+  };
+  readonly run: RunRef;
+  readonly steps: readonly ("acquire" | "act" | "fence" | "fold" | "report")[];
+  readonly unknown: readonly {
+    readonly refused?: string;
+    readonly effect: Ordinal;
+    readonly policy: "ask" | "fail" | "surface";
+  }[];
+  readonly held: readonly Ordinal[];
+  readonly stop: {
+    readonly kind: "confirmed";
+    readonly evidence: StopEvidence;
+  } | {
+    readonly kind: "unproven";
+    readonly reason: string;
+  };
+  readonly effects: readonly {
+    readonly reason?: string;
+    readonly class: "compensable" | "idempotent" | "irreversible" | "observe" | "pure";
+    readonly effect: Ordinal;
+    readonly state: "abandoned" | "accepted" | "awaiting_input" | "dispatched" | "in_doubt" | "intended" | "pending_approval" | "permitted" | "resolved" | "settled" | "settled_denied" | "settled_unknown" | "unresolved";
+    readonly action: "compensate" | "dispatch" | "leave_pending" | "none" | "probe" | "quarantine" | "recompute" | "reexecute" | "surface";
+    readonly key: `sha256:${string}`;
+    readonly tool: string & {
+      readonly identityKind: "tool";
+    };
+    readonly attempts: number;
+    readonly found: "abandoned" | "accepted" | "awaiting_input" | "dispatched" | "in_doubt" | "intended" | "pending_approval" | "permitted" | "resolved" | "settled" | "settled_denied" | "settled_unknown" | "unresolved";
+  }[];
+  readonly takeover: {
+    readonly reason: "holder_dead" | "lease_expired" | "operator" | "released";
+    readonly fence: number;
+    readonly previousFence: number;
+  };
+  readonly interrupted: readonly {
+    readonly effect: Ordinal;
+    readonly key: `sha256:${string}`;
+    readonly tool: string & {
+      readonly identityKind: "tool";
+    };
+    readonly attempt: Ordinal;
+  }[];
+  readonly successClosure: "admissible" | "refused";
 };
 
 /** Schema `heniochos/projection-declaration@1`. */

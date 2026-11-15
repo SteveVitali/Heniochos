@@ -4,8 +4,8 @@
  * kernel and a hand-rolled loop receive it injected (`RunEnv.effects`). It is the one path from a
  * proposed tool call to a durable effect: the intent commits with its decision before any dispatch,
  * each attempt's marker is durable before its external action, and an outcome is visible only once
- * its settle has committed. `recover` (the in-doubt procedure) is T39's; `accept` and
- * `inputRequired` are C1.
+ * its settle has committed. `recover` is the one in-doubt procedure after a takeover (SD-072; T39;
+ * ADR-159); `accept` and `inputRequired` are C1.
  */
 import type { CallOptions } from "../cancellation.js";
 import type { Result } from "../result.js";
@@ -17,15 +17,22 @@ import type {
   DecisionContext,
   Digest,
   DriverStop,
+  EffectIntendedBody,
   EffectOutcome,
   EffectProposal,
+  EffectRef,
   EffectResolution,
   EffectTicket,
   EffectView,
   EventDraft,
+  FenceTarget,
   Instant,
+  OperationReceipt,
   ProposedEffect,
+  RecordRef,
+  RecoveryReport,
   Refusal,
+  RunResumedBody,
   WriterFence,
 } from "../generated/types.js";
 
@@ -82,6 +89,49 @@ export interface DispatchPermit {
   readonly precondition?: { readonly pre: Digest; readonly post?: Digest };
 }
 
+/** One effect as recovery acts on it: its ordinal, its committed intent, and its last durable attempt (0 when none). */
+export interface RecoveringEffect {
+  readonly effect: number;
+  readonly intent: EffectIntendedBody;
+  readonly attempt: number;
+}
+/** A helper effect recovery runs as a new decided effect (a probe or a compensation): its proposal and its executor. */
+export interface HelperEffect<V> {
+  readonly proposal: EffectProposal;
+  run(permit: DispatchPermit, options?: CallOptions): Promise<V>;
+}
+/** A probe's answer about the probed attempt; `applied` carries the outcome the effect settles with. */
+export type ProbeVerdict = { readonly verdict: "applied"; readonly outcome: EffectOutcome } | { readonly verdict: "not_applied" | "indeterminate" };
+/** A declared probe, an `observe` helper: its own outcome and its verdict. An `eventual` probe's `not_applied` counts as `indeterminate`. */
+export interface ProbeAction extends HelperEffect<{ readonly outcome: EffectOutcome; readonly verdict: ProbeVerdict }> {
+  readonly consistency: "read-your-writes" | "eventual";
+}
+/** What the caller supplies for the effects recovery acts on, from each effect's durable proposing step. */
+export interface RecoveryActions {
+  /** The effect as the decision point sees it; recovery keeps the recorded identity, arguments and class. */
+  propose(effect: RecoveringEffect): ProposedEffect;
+  /** One new attempt (a recompute, a re-execution or a re-dispatch) under its permit, which carries the effect's stable key. */
+  execute(effect: RecoveringEffect, permit: DispatchPermit, options?: CallOptions): Promise<EffectOutcome>;
+  /** The effect's declared probe, an `observe` helper effect. */
+  probe?(effect: RecoveringEffect): ProbeAction | undefined;
+  /** The effect's absence-safe compensation, a new decided effect. */
+  compensation?(effect: RecoveringEffect): HelperEffect<EffectOutcome> | undefined;
+}
+/** Keeps one effect's unknown-delivery reservation held for reconciliation: there is no release, refund or success path here (REQ-SEC-717). */
+export interface ReservationHold {
+  hold(effect: EffectRef, evidence: readonly RecordRef[], options?: CallOptions): Promise<Result<void, Refusal>>;
+}
+/** One recovery's inputs: the takeover it follows, the placements its fence stops, the current decision context and the actions. */
+export interface RecoveryRequest {
+  /** The `ledger.run.resumed` body `Ledger.acquire` committed (`LeasedRun.resumed`); the gate's writer holds its fence. */
+  readonly takeover: RunResumedBody;
+  readonly placements: FenceTarget["placements"];
+  readonly context: DecisionContext;
+  readonly actions: RecoveryActions;
+  /** The delivery receipt of the wake or handoff that started this recovery: request acceptance only, never evidence that an effect applied (REQ-RUN-608). */
+  readonly receipt?: OperationReceipt;
+}
+
 export interface EffectGate {
   /** CG-1: assigns the ordinal, asks the decision point, and commits the intent with its decision (a deny settles in that group). */
   begin(proposal: EffectProposal, context: DecisionContext, options?: CallOptions & { readonly immediate?: boolean }): Promise<Result<EffectTicket, Refusal>>;
@@ -93,6 +143,12 @@ export interface EffectGate {
   resolve(effect: number, resolution: EffectResolution, options?: CallOptions): Promise<Result<EffectView, Refusal>>;
   /** `begin`, `dispatch`, the executor and `settle`; a `pure` effect that completes before any other is intended commits in one group (CG-6). */
   run(proposal: EffectProposal, context: DecisionContext, exec: (permit: DispatchPermit) => Promise<EffectOutcome>, options?: CallOptions): Promise<Result<EffectView, Refusal>>;
+  /**
+   * The in-doubt procedure (REQ-RUN-340): confirm the takeover's lease, fence the previous holder's
+   * compute, refold, act on each effect per its recorded plan and the action table, then report. An
+   * at-most-once effect is probed, compensated or re-dispatched only after recorded stop evidence.
+   */
+  recover(request: RecoveryRequest, options?: CallOptions): Promise<Result<RecoveryReport, Refusal>>;
   /** The fold's view of one effect, from committed facts only. */
   view(effect: number, options?: CallOptions): Promise<Result<EffectView, Refusal>>;
   /** Why the gate stopped driving the run after its lease was lost; it appends nothing more. */

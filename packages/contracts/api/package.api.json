@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -264,7 +264,7 @@
     "heniochos/profile-binding@1": "a3c698296e1273b0",
     "heniochos/projection-cursor@1": "de9467f86b668be4",
     "heniochos/projection-declaration@1": "9fb99446c04cc116",
-    "heniochos/proposed-effect@1": "bfbd3c11c41e2fdf",
+    "heniochos/proposed-effect@1": "2b317874e582594a",
     "heniochos/protected-root@1": "47e01fc71b345beb",
     "heniochos/read-only-index@1": "2fc3eb1a816bf603",
     "heniochos/reason@1": "7555771725d335cb",
@@ -272,6 +272,7 @@
     "heniochos/record-ref@1": "253404b959b690d5",
     "heniochos/recovery-plan@1": "ddf0a4324e6498db",
     "heniochos/recovery-ref@1": "be38c70cdf93ed63",
+    "heniochos/recovery-report@1": "2102109028460fd9",
     "heniochos/redaction@1": "661a2cfa2ba7ba28",
     "heniochos/refusal@1": "30f7f8c4794c69aa",
     "heniochos/registry-entry@1": "f5042f4e3aa6fb0f",
@@ -6400,6 +6401,130 @@
       "surface"
     ],
     "heniochos/recovery-plan@1#/properties/onUnknown": [
+      "ask",
+      "fail",
+      "surface"
+    ],
+    "heniochos/recovery-report@1#/properties/effects/items/properties/action": [
+      "compensate",
+      "dispatch",
+      "leave_pending",
+      "none",
+      "probe",
+      "quarantine",
+      "recompute",
+      "reexecute",
+      "surface"
+    ],
+    "heniochos/recovery-report@1#/properties/effects/items/properties/class": [
+      "compensable",
+      "idempotent",
+      "irreversible",
+      "observe",
+      "pure"
+    ],
+    "heniochos/recovery-report@1#/properties/effects/items/properties/found": [
+      "abandoned",
+      "accepted",
+      "awaiting_input",
+      "dispatched",
+      "in_doubt",
+      "intended",
+      "pending_approval",
+      "permitted",
+      "resolved",
+      "settled",
+      "settled_denied",
+      "settled_unknown",
+      "unresolved"
+    ],
+    "heniochos/recovery-report@1#/properties/effects/items/properties/state": [
+      "abandoned",
+      "accepted",
+      "awaiting_input",
+      "dispatched",
+      "in_doubt",
+      "intended",
+      "pending_approval",
+      "permitted",
+      "resolved",
+      "settled",
+      "settled_denied",
+      "settled_unknown",
+      "unresolved"
+    ],
+    "heniochos/recovery-report@1#/properties/steps/items": [
+      "acquire",
+      "act",
+      "fence",
+      "fold",
+      "report"
+    ],
+    "heniochos/recovery-report@1#/properties/stop/anyOf/0/properties/evidence/properties/externalEffects/items/anyOf/0/properties/proof/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/recovery-report@1#/properties/stop/anyOf/0/properties/evidence/properties/externalEffects/items/anyOf/1/properties/proof/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/recovery-report@1#/properties/stop/anyOf/0/properties/evidence/properties/keyReleaseProof/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/recovery-report@1#/properties/stop/anyOf/0/properties/evidence/properties/mechanism": [
+      "process-tree",
+      "provider-stop",
+      "target-expiry",
+      "target-generation"
+    ],
+    "heniochos/recovery-report@1#/properties/stop/anyOf/0/properties/evidence/properties/proof/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/recovery-report@1#/properties/successClosure": [
+      "admissible",
+      "refused"
+    ],
+    "heniochos/recovery-report@1#/properties/takeover/properties/reason": [
+      "holder_dead",
+      "lease_expired",
+      "operator",
+      "released"
+    ],
+    "heniochos/recovery-report@1#/properties/unknown/items/properties/policy": [
       "ask",
       "fail",
       "surface"

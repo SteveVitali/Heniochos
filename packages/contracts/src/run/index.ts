@@ -8,12 +8,28 @@
  * `EffectDelivery` (SD-067; ADR-127), and `budget`'s accounting control-stream bodies (SD-066;
  * ADR-151), and the `EffectGate` seam with its records and the four C0 `effects` bodies (SD-068,
  * SD-196; ADR-153, ADR-154), and the `Projection` contract with its declaration and cursor records,
- * `projectEvent` and `heniochos/replay-mode@1` (SD-069, SD-070; ADR-156, ADR-157), C0 slice. Types, schemas and pure contract functions
+ * `projectEvent` and `heniochos/replay-mode@1` (SD-069, SD-070; ADR-156, ADR-157), and the in-doubt
+ * recovery request and `RecoveryReport` (SD-072; ADR-159), C0 slice. Types, schemas and pure contract functions
  * only; the `ledger`, `effects`, `budget` and kernel parts implement and call them.
  */
 export type { DecideRetry, EventSink, LeasedRun, Ledger, LedgerReader, ResumeGate, RunLease, RunWriter, StoreProfile } from "./seams.js";
 export type { BudgetMeter, Ceiling } from "./budget.js";
-export type { DecisionDrafts, DispatchPermit, EffectGate, EffectPreparation, EffectRecheck, MarkerHook, MarkerSlot } from "./effects.js";
+export type {
+  DecisionDrafts,
+  DispatchPermit,
+  EffectGate,
+  EffectPreparation,
+  EffectRecheck,
+  HelperEffect,
+  MarkerHook,
+  MarkerSlot,
+  ProbeAction,
+  ProbeVerdict,
+  RecoveringEffect,
+  RecoveryActions,
+  RecoveryRequest,
+  ReservationHold,
+} from "./effects.js";
 export type { ContentInput, ContentResult, RedactionResult, Redactor, RunContent } from "./content.js";
 export { type Projection, projectEvent } from "./projection.js";
 export {
@@ -29,11 +45,14 @@ export {
   GUARD_COUNTERS,
   IDEMPOTENCY_MODES,
   PROJECTION_DROPPABLE_FIELDS,
+  RECOVERY_ACTIONS,
+  RECOVERY_STEPS,
   REPLAY_MODES,
   RUN_CAUSES,
   RUN_COMPLETED_REASONS,
   RUN_FAILED_REASONS,
   RUN_REFUSAL_REASONS,
+  STOP_MECHANISMS,
   STORE_CAPABILITY_NAMES,
   TAKEOVER_REASONS,
   TURN_OUTCOMES,
@@ -105,6 +124,7 @@ export type {
   ReservationRequest,
   ReservationSettlement,
   RecoveryPlan,
+  RecoveryReport,
   ReservationTransfer,
   ResumeGateRequest,
   ResumeGateVerdict,

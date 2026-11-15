@@ -5,15 +5,17 @@
 // `kernel.strategy.bound`; every `effects` kind runs on its stated fields. Synthetic values only.
 import { type ContentRef, type EventEnvelope, type KindSpec, type RunRef, kindTable } from "@heniochos/contracts";
 import type { Authorization, Decision, DecisionContext, DecisionPoint, ProposedEffect } from "@heniochos/contracts/authority";
-import type { DecisionDrafts, EffectGate, EffectProposal, EffectSpec, EventDraft } from "@heniochos/contracts/run";
+import type { DecisionDrafts, EffectGate, EffectProposal, EffectSpec, EventDraft, LeasedRun } from "@heniochos/contracts/run";
 import { type EffectGateConfig, createEffectGate } from "@heniochos/effects";
 import { type FixtureTime, type LedgerWriter, type RunLedger, type StoreAdapter, createLedger, createMemoryStore, fixtureTime, loadKindRegistry, testKeystore } from "@heniochos/ledger";
 import { HEADER, SCOPE } from "./ledger.fixture.js";
 
 export const PRODUCERS = [{ part: "effects" }, { part: "authority" }] as const;
 const DECISION = "authority.decision.recorded";
-/** The generated table, with `authority.decision.recorded` given fixture fields until D-T11-5's owner states it. */
-export const gateTable = (): KindSpec[] => kindTable.map((k) => (k.kind === DECISION && k.maxBodyBytes === "unknown" ? ({ ...k, versions: [1], retention: "audit", contentSlots: [], maxBodyBytes: 4096, tier: "C0", intent: false } as KindSpec) : k));
+/** T39's fake compute fence records its stop observation as `sandbox.fence.applied`, whose body is T61's: fixture fields until then. */
+const FENCE = "sandbox.fence.applied";
+/** The generated table, with `authority.decision.recorded` (until D-T11-5's owner states it) and `sandbox.fence.applied` (until T61 does) given fixture fields. */
+export const gateTable = (): KindSpec[] => kindTable.map((k) => ((k.kind === DECISION || k.kind === FENCE) && k.maxBodyBytes === "unknown" ? ({ ...k, versions: [1], retention: "audit", contentSlots: [], maxBodyBytes: 4096, tier: "C0", intent: false } as KindSpec) : k));
 
 const hex = (c: string) => c.repeat(64);
 /** A keyed content reference in the fixture scope. */
@@ -54,6 +56,10 @@ export const decisionDrafts: DecisionDrafts = (decision, effect) => {
   return [record, { kind: "authority.approval.requested", schema: { id: "heniochos/authority/approval-requested@1", digest: "sha256:0e0975e2056214ccef2fc6b4a3052db1aef48c8516bdb08bb9f52ee309fcb297" }, payload: ask } as unknown as EventDraft];
 };
 
+/** The decision context of the rig's principal on `run`. */
+export const contextOf = (run: RunRef | LedgerWriter["run"]): DecisionContext =>
+  ({ run, principal: "principal-1", residency: "attached", approverEligibility: "human", generation: { storeEpoch: 0, session: 1, principalPolicy: 1, grants: 1, writer: 1, scopeFreeze: 0, placement: 0 }, evaluatedAt: "2026-01-01T00:00:00.000Z", policy: { schema: { id: "heniochos/t37/policy@1", digest: `sha256:${hex("2")}` }, digest: `sha256:${hex("3")}` }, budgetAccount: { scope: SCOPE, account: "acct-1" }, taintFacts: [] }) as unknown as DecisionContext;
+
 export interface GateRig {
   readonly time: FixtureTime;
   readonly store: StoreAdapter;
@@ -70,6 +76,8 @@ export interface GateRig {
   groups(): Promise<readonly string[][]>;
   /** Process `pid` takes the run over (the rig's host reports every other pid dead), at the raised fence. */
   takeOver(pid: number): Promise<LedgerWriter>;
+  /** The same takeover with its `ledger.run.resumed` body, under `producers` (T39's recovery). */
+  acquire(pid: number, producers?: readonly { readonly part: string }[]): Promise<LeasedRun & { readonly writer: LedgerWriter }>;
 }
 const host = (pid: number) => ({ process: { host: "host-1", pid, processStart: "2026-01-01T00:00:00.000Z" }, probe: (h: { pid: number }) => (h.pid === pid ? { kind: "running" as const } : { kind: "gone" as const }) });
 
@@ -84,7 +92,7 @@ export async function gateRig(o: { readonly verdict?: Decision["verdict"]; reado
   if (!created.ok) throw new Error(`createRun refused: ${created.error.code}`);
   const writer = created.value;
   const decide = decisions(o.verdict);
-  const context = { run: writer.run, principal: "principal-1", residency: "attached", approverEligibility: "human", generation: { storeEpoch: 0, session: 1, principalPolicy: 1, grants: 1, writer: 1, scopeFreeze: 0, placement: 0 }, evaluatedAt: "2026-01-01T00:00:00.000Z", policy: { schema: { id: "heniochos/t37/policy@1", digest: `sha256:${hex("2")}` }, digest: `sha256:${hex("3")}` }, budgetAccount: { scope: SCOPE, account: "acct-1" }, taintFacts: [] } as unknown as DecisionContext;
+  const context = contextOf(writer.run);
   const events = async (kinds?: readonly string[]) => {
     const out: EventEnvelope[] = [];
     for await (const e of first.reader.events(writer.run as RunRef, kinds ? { kinds } : {})) out.push(e);
@@ -108,6 +116,11 @@ export async function gateRig(o: { readonly verdict?: Decision["verdict"]; reado
       const r = await ledgerOf(pid).acquire(writer.run, PRODUCERS);
       if (!r.ok) throw new Error(`takeover refused: ${r.error.code}`);
       return r.value.writer as LedgerWriter;
+    },
+    async acquire(pid, producers = PRODUCERS) {
+      const r = await ledgerOf(pid).acquire(writer.run, producers);
+      if (!r.ok) throw new Error(`takeover refused: ${r.error.code}`);
+      return r.value as LeasedRun & { readonly writer: LedgerWriter };
     },
   };
 }

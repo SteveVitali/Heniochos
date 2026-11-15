@@ -3769,6 +3769,7 @@
       "kind": "type",
       "signature": [
         "type ProposedEffect = {",
+        "    readonly repeatOf?: Ordinal;",
         "    readonly origin: \"egress\" | \"hosted\" | \"invoke\" | \"kernel\" | \"model\" | \"nested\";",
         "    readonly effect: EffectRef;",
         "    readonly args: ContentRef;",

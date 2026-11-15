@@ -130,6 +130,8 @@ export const ProposedEffectSchema = object(
     effectClass: literals(EFFECT_CLASSES),
     preview: contentRef(),
     mediation: mediationEvidence(),
+    // The run's unresolved `unknown` effect whose tool and argument digest this proposal repeats (REQ-RUN-315; T39).
+    repeatOf: Type.Optional(ordinal()),
   },
   "heniochos/proposed-effect@1",
 );

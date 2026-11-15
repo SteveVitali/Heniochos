@@ -31,6 +31,8 @@ const DECLARED = new Set([
   "EffectGate", "DispatchPermit", "EffectPreparation", "EffectRecheck", "MarkerHook", "MarkerSlot", "DecisionDrafts",
   // T38's projection contract, declared over its sourced declaration (ADR-156).
   "Projection",
+  // T39's recovery request, its caller actions and the reservation hold, declared over sourced records (ADR-159).
+  "RecoveryRequest", "RecoveryActions", "RecoveringEffect", "HelperEffect", "ProbeAction", "ProbeVerdict", "ReservationHold",
 ]);
 
 const effect = { run: runRef, ordinal: 2 };
