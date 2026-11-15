@@ -34,7 +34,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/xhigh
-updatedAt:       2026-11-15T04:49:39Z
+updatedAt:       2026-11-15T04:55:42Z
 ```
 
 ## OPEN FINDINGS
@@ -43,6 +43,7 @@ updatedAt:       2026-11-15T04:49:39Z
 - 2026-11-14 · the `documents-yaml` kit cases fail under parallel test load (T33 and T34 boundaries): test parsers run at the 1,000 ms default deadline, which counts worker module load and main-thread stalls · owner: T34a (inserted) · OPEN
 - 2026-11-15 · CLOSED: the `documents-yaml` load flake above is fixed by T34a (728b053, close 2144783): every non-deadline test parser runs at a 30,000 ms test bound under an AST guard, verified by one matrix and three forced `pnpm test` runs; the production default is D-T34a-1, owned by REC.2
 - 2026-11-15 · harness timeouts under load (T33, T34 and T37 boundaries): the test commands start unbounded turbo tasks and vitest workers, about 10 tasks × 11 forks on 12 CPUs; T37 also recorded other processes in the load · owner: T37a (inserted) · OPEN
+- 2026-11-15 · CLOSED: the harness-timeout finding above is fixed by T37a (e514d94, close eafd1bf). The wrapper bounds turbo concurrency and every vitest run (3 × 3 on 12 CPUs) through pass-through variables that key no cache, under a guard. Forced pnpm test: peak load average 35.43 → 10.59, slowest contracts test 13.7 s → 1.9 s, swap growth +351 MiB → 0. Load from other processes stays out of scope
 
 ## GATE DECISIONS
 
