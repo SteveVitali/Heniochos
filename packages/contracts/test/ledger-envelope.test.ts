@@ -99,7 +99,9 @@ describe("the AppendError union (SD-056)", () => {
 
 describe("the stated kinds' bounded bodies carry the OTel mapping's fields (REQ-OBS-118, REQ-RUN-104)", () => {
   it("model.call.requested carries the non-content request parameters and the endpoint's host and port", () => {
-    const body = { call: 1, purpose: "main", model: { endpoint: "anthropic", model: "m-1" }, params: { maxTokens: 1024, temperature: 0.2, topP: 0.9, stopSequences: 2, reasoningLevel: "high", stream: true }, endpoint: { host: "api.example.com", port: 443 }, request: content };
+    // T35 (ADR-150) added the record fields of REQ-KRN-317 and REQ-DX-152 beside the OTel mapping's.
+    const record = { attempt: 1, endpointClass: "provider", dialect: "anthropic-messages", adapter: { kind: "@heniochos/model#testAdapter", version: "0.1.0", implDigest: `sha256:${"a".repeat(64)}` }, estimate: { inputTokens: { value: "10", method: "heuristic", errorBound: "30" }, outputCap: "1024", cost: { state: "unpriced" } }, strict: { requested: false, applied: false } };
+    const body = { call: 1, purpose: "main", model: { endpoint: "anthropic", model: "m-1" }, params: { maxTokens: 1024, temperature: 0.2, topP: 0.9, stopSequences: 2, reasoningLevel: "high", stream: true }, endpoint: { host: "api.example.com", port: 443 }, request: content, ...record };
     expect(valid(ModelCallRequestedBodySchema, body)).toBe(true);
     for (const drop of ["params", "endpoint", "request"]) expect(valid(ModelCallRequestedBodySchema, { ...body, [drop]: undefined }), drop).toBe(false);
     expect(valid(ModelCallRequestedBodySchema, { ...body, params: { ...body.params, stopSequences: ["END"] } })).toBe(false);
@@ -107,7 +109,8 @@ describe("the stated kinds' bounded bodies carry the OTel mapping's fields (REQ-
   });
 
   it("model.call.completed carries the first-chunk timing, unknown when none was timed and never zero by default", () => {
-    const body = { call: 1, stop: "end_turn", timing: { firstChunkMs: 412 }, response: content };
+    const structural = (c: string) => ({ digest: `sha256:${c.repeat(64)}`, digestDomain: "structural@1", byteLength: 100 });
+    const body = { call: 1, attempt: 1, stop: "end_turn", rawStop: "end_turn", usage: structural("b"), cost: structural("c"), reasoningBlocks: 0, toolCalls: 0, timing: { firstChunkMs: 412 }, response: content };
     expect(valid(ModelCallCompletedBodySchema, body)).toBe(true);
     expect(valid(ModelCallCompletedBodySchema, { ...body, timing: { firstChunkMs: "unknown" } })).toBe(true);
     expect(valid(ModelCallCompletedBodySchema, { ...body, timing: {} })).toBe(false);

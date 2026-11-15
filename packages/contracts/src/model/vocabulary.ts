@@ -34,3 +34,9 @@ export const DEFAULT_RETRYABLE_CLASSES = ["rate_limited", "overloaded", "provide
  * `curation` are not purposes; `main` is the main turn.
  */
 export const USAGE_PURPOSES = ["main", "plan", "validation", "subcall", "compaction", "retry", "judge", "tool"] as const;
+
+/** K4's endpoint classes (K4:363): a provider's own API, a gateway in front of providers, or a local runtime. */
+export const ENDPOINT_CLASSES = ["provider", "gateway", "local"] as const;
+
+/** K4's dialects (K4:364). C0 builds the Anthropic Messages dialect only; `gemini` is C1 and unmeasured. */
+export const MODEL_DIALECTS = ["anthropic-messages", "openai-responses", "openai-chat", "gemini"] as const;

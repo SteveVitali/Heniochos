@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -223,9 +223,11 @@
     "heniochos/model-error@1": "7edcc70a295085ea",
     "heniochos/model-ref@1": "f1e3bd55185e7f62",
     "heniochos/model-request@1": "95d35a719c9761f8",
-    "heniochos/model/call-completed@1": "e69afa179190226c",
+    "heniochos/model/call-completed@1": "db8fb2c4220baa72",
+    "heniochos/model/call-delta@1": "60b6978659293e9e",
+    "heniochos/model/call-failed@1": "1fd5dae90187321f",
     "heniochos/model/call-params@1": "b891316ddfa5abb3",
-    "heniochos/model/call-requested@1": "c0cb0db8a8f34f0c",
+    "heniochos/model/call-requested@1": "e730113a0678cff0",
     "heniochos/model/call-timing@1": "f38b5bef5c5665cf",
     "heniochos/model/endpoint@1": "12721b84191b5149",
     "heniochos/money@1": "85335b9ed64bef99",
@@ -5396,6 +5398,46 @@
       "tool_use",
       "unknown"
     ],
+    "heniochos/model/call-delta@1#/properties/part": [
+      "reasoning",
+      "text",
+      "tool_input"
+    ],
+    "heniochos/model/call-failed@1#/properties/error/properties/class": [
+      "aborted",
+      "auth",
+      "content_policy",
+      "context_overflow",
+      "invalid_request",
+      "not_found",
+      "overloaded",
+      "permission",
+      "provider_error",
+      "quota_exhausted",
+      "rate_limited",
+      "timeout",
+      "transport",
+      "unknown"
+    ],
+    "heniochos/model/call-failed@1#/properties/reconstructed/properties/reason": [
+      "driver_stop"
+    ],
+    "heniochos/model/call-requested@1#/properties/dialect": [
+      "anthropic-messages",
+      "gemini",
+      "openai-chat",
+      "openai-responses"
+    ],
+    "heniochos/model/call-requested@1#/properties/endpointClass": [
+      "gateway",
+      "local",
+      "provider"
+    ],
+    "heniochos/model/call-requested@1#/properties/estimate/properties/inputTokens/properties/method": [
+      "heuristic",
+      "local_tokenizer",
+      "provider_count"
+    ],
     "heniochos/model/call-requested@1#/properties/purpose": [
       "compaction",
       "judge",
@@ -7923,8 +7965,12 @@
     "model.call.completed": [
       1
     ],
-    "model.call.delta": "unknown",
-    "model.call.failed": "unknown",
+    "model.call.delta": [
+      1
+    ],
+    "model.call.failed": [
+      1
+    ],
     "model.call.requested": [
       1
     ],

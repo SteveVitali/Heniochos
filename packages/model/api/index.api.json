@@ -1,0 +1,525 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/model",
+  "entry": ".",
+  "exports": {
+    "ANTHROPIC_MESSAGES": {
+      "kind": "const",
+      "signature": [
+        "const ANTHROPIC_MESSAGES: DialectTable;"
+      ],
+      "doc": "8dd155f7941bfd69"
+    },
+    "BoundSnapshots": {
+      "kind": "interface",
+      "signature": [
+        "interface BoundSnapshots {",
+        "    readonly bindings: {",
+        "        readonly priceTable: Digest;",
+        "        readonly capabilities: Digest;",
+        "    };",
+        "    readonly prices: PriceTable;",
+        "    readonly capabilities: readonly ModelCapabilities[];",
+        "    capabilitiesOf(model: ModelRef): ModelCapabilities | undefined;",
+        "}"
+      ],
+      "doc": "3a86815ba13eca2f"
+    },
+    "CapabilityCheck": {
+      "kind": "interface",
+      "signature": [
+        "interface CapabilityCheck {",
+        "    readonly strict: {",
+        "        readonly requested: boolean;",
+        "        readonly applied: boolean | \"unknown\";",
+        "    };",
+        "    readonly unknown: readonly string[];",
+        "}"
+      ],
+      "doc": "7c2dac828b7aa9f5"
+    },
+    "CapabilityNeed": {
+      "kind": "type",
+      "signature": [
+        "type CapabilityNeed = \"tools.supported\" | \"tools.parallel\" | \"tools.forcedChoice\" | \"tools.strictSchemas\" | \"tools.freeform\" | \"tools.deferral\" | \"cache\" | \"context.nativeCompaction\" | \"prompt.midConversationSystem\" | \"sampling.temperature\" | \"sampling.topP\" | `reasoning:${\"off\" | \"effort\" | \"budget\" | \"adaptive\"}`;"
+      ],
+      "doc": "058d56f4245e61bc"
+    },
+    "CompletedInput": {
+      "kind": "interface",
+      "signature": [
+        "interface CompletedInput {",
+        "    readonly call: number;",
+        "    readonly attempt: number;",
+        "    readonly stop: MappedStop;",
+        "    readonly responseModel?: string;",
+        "    readonly routedUpstream?: string;",
+        "    readonly usage: UsageRecord;",
+        "    readonly cost: CostRecord;",
+        "    readonly reasoningBlocks: number;",
+        "    readonly toolCalls: number;",
+        "    readonly timing: ModelCallTiming;",
+        "    readonly responseRef: ContentRef;",
+        "    readonly step?: number;",
+        "}"
+      ],
+      "doc": "0b74f8511341d9c6"
+    },
+    "DIALECT_TABLES": {
+      "kind": "const",
+      "signature": [
+        "const DIALECT_TABLES: Readonly<Partial<Record<ModelDialect, DialectTable>>>;"
+      ],
+      "doc": "0408ae8d30ed324f"
+    },
+    "DeltaFrame": {
+      "kind": "interface",
+      "signature": [
+        "interface DeltaFrame {",
+        "    readonly kind: \"model.call.delta\";",
+        "    readonly schema: (typeof MODEL_EVENT_SCHEMAS)[\"model.call.delta\"];",
+        "    readonly payload: {",
+        "        readonly call: number;",
+        "        readonly after: number;",
+        "        readonly part: \"text\" | \"reasoning\" | \"tool_input\";",
+        "        readonly block?: number;",
+        "        readonly toolCall?: string;",
+        "        readonly delta: string;",
+        "    };",
+        "}"
+      ],
+      "doc": "96c699d7b2e9d306"
+    },
+    "DialectTable": {
+      "kind": "interface",
+      "signature": [
+        "interface DialectTable {",
+        "    readonly dialect: ModelDialect;",
+        "    readonly stops: Readonly<Record<string, StopReason>>;",
+        "    readonly gatedStops: Readonly<Record<string, {",
+        "        readonly stop: StopReason;",
+        "        readonly when: \"providerCompaction\";",
+        "    }>>;",
+        "    readonly errorTypes: Readonly<Record<string, ModelErrorClass>>;",
+        "    readonly statuses: Readonly<Record<number, ModelErrorClass>>;",
+        "    readonly usage: {",
+        "        readonly input: string;",
+        "        readonly output: string;",
+        "        readonly cacheRead: string;",
+        "        readonly cacheWrite: string;",
+        "        readonly iterations: string;",
+        "        readonly inclusion: {",
+        "            readonly cacheRead: \"included\" | \"excluded\";",
+        "            readonly cacheWrite: \"included\" | \"excluded\";",
+        "        };",
+        "        readonly absentMeansZero: readonly string[];",
+        "    };",
+        "}"
+      ],
+      "doc": "d539599c4b733a11"
+    },
+    "FailedInput": {
+      "kind": "interface",
+      "signature": [
+        "interface FailedInput {",
+        "    readonly call: number;",
+        "    readonly attempt: number;",
+        "    readonly error: ModelError;",
+        "    readonly usage?: UsageRecord;",
+        "    readonly cost?: CostRecord;",
+        "    readonly reconstructed?: \"driver_stop\";",
+        "    readonly step?: number;",
+        "}"
+      ],
+      "doc": "56b06179828317cb"
+    },
+    "GatewayErrorTable": {
+      "kind": "interface",
+      "signature": [
+        "interface GatewayErrorTable {",
+        "    readonly product: string;",
+        "    readonly codes: Readonly<Record<string, ModelErrorClass>>;",
+        "}"
+      ],
+      "doc": "6c2d9d72d640aef1"
+    },
+    "MODEL_EVENT_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const MODEL_EVENT_SCHEMAS: Readonly<{",
+        "    readonly \"model.call.requested\": {",
+        "        readonly id: \"heniochos/model/call-requested@1\";",
+        "        readonly digest: \"sha256:6732534243e993ec20f5e7c3918a9d2011af9c699c7b415019d1cab356e54cae\";",
+        "    };",
+        "    readonly \"model.call.completed\": {",
+        "        readonly id: \"heniochos/model/call-completed@1\";",
+        "        readonly digest: \"sha256:cc68490584000fd6cab4d972221eac353986c65afb9ceebf4ca6193ef6f52754\";",
+        "    };",
+        "    readonly \"model.call.failed\": {",
+        "        readonly id: \"heniochos/model/call-failed@1\";",
+        "        readonly digest: \"sha256:1d62387ae2b7720f90d050e4c47cc8543396977363a0f01231e6dd122aebbdfc\";",
+        "    };",
+        "    readonly \"model.call.delta\": {",
+        "        readonly id: \"heniochos/model/call-delta@1\";",
+        "        readonly digest: \"sha256:63cf1f65dac2d33e32f567cf3d6c2ea7577e87c76588e50ae03dcd34df3aef41\";",
+        "    };",
+        "}>;"
+      ],
+      "doc": "d8fdeb13401d9e5c"
+    },
+    "MappedStop": {
+      "kind": "interface",
+      "signature": [
+        "interface MappedStop {",
+        "    readonly stop: StopReason;",
+        "    readonly raw: string | undefined;",
+        "}"
+      ],
+      "doc": "e8cbab92a6572881"
+    },
+    "ModelDialect": {
+      "kind": "type",
+      "signature": [
+        "type ModelDialect = \"anthropic-messages\" | \"openai-responses\" | \"openai-chat\" | \"gemini\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ModelKind": {
+      "kind": "type",
+      "signature": [
+        "type ModelKind = keyof typeof MODEL_EVENT_SCHEMAS;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "PriceModifiers": {
+      "kind": "interface",
+      "signature": [
+        "interface PriceModifiers {",
+        "    readonly inferenceGeo?: string;",
+        "    readonly serviceTier?: string;",
+        "    readonly speed?: string;",
+        "    readonly batch?: boolean;",
+        "}"
+      ],
+      "doc": "62fcdd7fb17f6f83"
+    },
+    "RawCallFacts": {
+      "kind": "interface",
+      "signature": [
+        "interface RawCallFacts {",
+        "    readonly dialect: ModelDialect;",
+        "    readonly stop?: string;",
+        "    readonly usage?: JsonObject;",
+        "    readonly responseModel?: string;",
+        "    readonly routedUpstream?: string;",
+        "    readonly produced: {",
+        "        readonly textChars: number;",
+        "        readonly reasoningBlocks: number;",
+        "        readonly toolCalls: number;",
+        "    };",
+        "    readonly failure?: RawFailure;",
+        "    readonly reportedCost?: {",
+        "        readonly amount: Money;",
+        "        readonly channel: \"provider\" | \"gateway\";",
+        "        readonly field: string;",
+        "    };",
+        "}"
+      ],
+      "doc": "c3db47d1680a4721"
+    },
+    "RawFailure": {
+      "kind": "type",
+      "signature": [
+        "type RawFailure = {",
+        "    readonly kind: \"http\";",
+        "    readonly status: number;",
+        "    readonly providerType?: string;",
+        "    readonly retryAfter?: string;",
+        "    readonly gateway?: {",
+        "        readonly product: string;",
+        "        readonly upstream?: string;",
+        "        readonly code?: string;",
+        "        readonly limitSource?: string;",
+        "    };",
+        "    readonly body?: ContentRef;",
+        "} | {",
+        "    readonly kind: \"transport\" | \"timeout\" | \"aborted\";",
+        "    readonly body?: ContentRef;",
+        "};"
+      ],
+      "doc": "dec01308f95e93ea"
+    },
+    "RequestedInput": {
+      "kind": "interface",
+      "signature": [
+        "interface RequestedInput {",
+        "    readonly request: Pick<ModelRequest, \"call\" | \"attempt\" | \"purpose\" | \"model\">;",
+        "    readonly metadata: Pick<CallMetadata, \"params\" | \"endpoint\">;",
+        "    readonly route: {",
+        "        readonly endpointClass: \"provider\" | \"gateway\" | \"local\";",
+        "        readonly product?: string;",
+        "        readonly dialect: ModelDialect;",
+        "    };",
+        "    readonly adapter: ComponentIdentity;",
+        "    readonly estimate: CallEstimate;",
+        "    readonly strict: CapabilityCheck[\"strict\"];",
+        "    readonly requestRef: ContentRef;",
+        "    readonly step?: number;",
+        "}"
+      ],
+      "doc": "28f8e69115feeba2"
+    },
+    "StructuralArtifact": {
+      "kind": "interface",
+      "signature": [
+        "interface StructuralArtifact {",
+        "    readonly ref: StructuralRef;",
+        "    readonly input: ContentInput;",
+        "}"
+      ],
+      "doc": "b9475ac6d072486f"
+    },
+    "TerminalRecord": {
+      "kind": "interface",
+      "signature": [
+        "interface TerminalRecord {",
+        "    readonly draft: EventDraft;",
+        "    readonly artifacts: readonly StructuralArtifact[];",
+        "}"
+      ],
+      "doc": "11aa23be09e712bb"
+    },
+    "UnpricedReason": {
+      "kind": "type",
+      "signature": [
+        "type UnpricedReason = \"no_price_record\" | \"usage_unknown\" | \"price_expired\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "UsageContext": {
+      "kind": "interface",
+      "signature": [
+        "interface UsageContext {",
+        "    readonly observation: RecordRef;",
+        "    readonly charge: ChargeRef;",
+        "    readonly attempt: {",
+        "        readonly run: RunRef;",
+        "        readonly call: number;",
+        "        readonly attempt: number;",
+        "    };",
+        "    readonly purpose: UsagePurpose;",
+        "    readonly observer: string;",
+        "    readonly stop?: StopReason;",
+        "    readonly cache?: ModelRequest[\"cache\"];",
+        "    readonly epoch?: Value<UInt>;",
+        "    readonly rawUsage?: ContentRef;",
+        "    readonly modifiers?: JsonObject;",
+        "}"
+      ],
+      "doc": "b5b84225614aa35d"
+    },
+    "abortedError": {
+      "kind": "const",
+      "signature": [
+        "const abortedError: () => ModelError;"
+      ],
+      "doc": "8092a59435d5216e"
+    },
+    "bindSnapshots": {
+      "kind": "function",
+      "signature": [
+        "function bindSnapshots(prices: PriceTable, capabilities: readonly ModelCapabilities[]): Result<BoundSnapshots, Refusal>;"
+      ],
+      "doc": "278e9b13bd4053f9"
+    },
+    "cacheMarkers": {
+      "kind": "function",
+      "signature": [
+        "function cacheMarkers(request: Pick<ModelRequest, \"cache\">): readonly {",
+        "    readonly at: NonNullable<ModelRequest[\"cache\"]>[number][\"at\"];",
+        "    readonly ttl: \"5m\" | \"1h\" | \"provider\";",
+        "}[];"
+      ],
+      "doc": "8b56da45d9413f75"
+    },
+    "capabilitySnapshotDigest": {
+      "kind": "const",
+      "signature": [
+        "const capabilitySnapshotDigest: (snapshot: readonly ModelCapabilities[]) => Digest;"
+      ],
+      "doc": "b89b78564b0dd86a"
+    },
+    "checkNeeds": {
+      "kind": "function",
+      "signature": [
+        "function checkNeeds(capabilities: ModelCapabilities, needs: readonly CapabilityNeed[]): Result<readonly string[], Refusal>;"
+      ],
+      "doc": "5f14b29c071ad685"
+    },
+    "checkPriceTable": {
+      "kind": "function",
+      "signature": [
+        "function checkPriceTable(table: PriceTable): Result<PriceTable, Refusal>;"
+      ],
+      "doc": "cd47d9b553a02417"
+    },
+    "checkRequest": {
+      "kind": "function",
+      "signature": [
+        "function checkRequest(request: ModelRequest, capabilities: ModelCapabilities): Result<CapabilityCheck, Refusal>;"
+      ],
+      "doc": "1c7ad3385003e171"
+    },
+    "classifyError": {
+      "kind": "function",
+      "signature": [
+        "function classifyError(table: DialectTable, failure: RawFailure, options?: {",
+        "    readonly gateway?: GatewayErrorTable;",
+        "    readonly now?: number;",
+        "}): ModelError;"
+      ],
+      "doc": "a1e01dac83a97be6"
+    },
+    "completedDraft": {
+      "kind": "function",
+      "signature": [
+        "function completedDraft(input: CompletedInput): Result<TerminalRecord, Refusal>;"
+      ],
+      "doc": "ccb17a95a70d7d15"
+    },
+    "costDivergence": {
+      "kind": "function",
+      "signature": [
+        "function costDivergence(cost: CostRecord, rounding?: {",
+        "    readonly scale: number;",
+        "    readonly mode: \"half-even\" | \"half-up\" | \"down\" | \"up\" | \"floor\" | \"ceiling\";",
+        "}): Result<{",
+        "    readonly difference: Money;",
+        "    readonly relative: Decimal;",
+        "}, Refusal>;"
+      ],
+      "doc": "40da6afe644a7826"
+    },
+    "deltaFrame": {
+      "kind": "function",
+      "signature": [
+        "function deltaFrame(payload: DeltaFrame[\"payload\"]): Result<DeltaFrame, Refusal>;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "dialectTable": {
+      "kind": "function",
+      "signature": [
+        "function dialectTable(dialect: string): Result<DialectTable, Refusal>;"
+      ],
+      "doc": "4b635dad14845a92"
+    },
+    "effectiveCost": {
+      "kind": "function",
+      "signature": [
+        "function effectiveCost(cost: CostRecord): {",
+        "    readonly state: \"priced\";",
+        "    readonly basis: \"reported\" | \"estimated\";",
+        "    readonly amount: Money;",
+        "} | {",
+        "    readonly state: \"free\";",
+        "} | {",
+        "    readonly state: \"unpriced\";",
+        "    readonly reason: UnpricedReason;",
+        "};"
+      ],
+      "doc": "f16d13b3558a4c92"
+    },
+    "estimate": {
+      "kind": "function",
+      "signature": [
+        "function estimate(request: ModelRequest, table: PriceTable, options: {",
+        "    readonly at: Instant;",
+        "    readonly upstream?: string;",
+        "    readonly modifiers?: PriceModifiers;",
+        "    readonly inputTokens?: CallEstimate[\"inputTokens\"];",
+        "}): CallEstimate;"
+      ],
+      "doc": "e9d5fdfc0275c987"
+    },
+    "failedDraft": {
+      "kind": "function",
+      "signature": [
+        "function failedDraft(input: FailedInput): Result<TerminalRecord, Refusal>;"
+      ],
+      "doc": "4a3b5bbc7a7861bc"
+    },
+    "mapStopReason": {
+      "kind": "function",
+      "signature": [
+        "function mapStopReason(table: DialectTable, raw: string | undefined, context?: {",
+        "    readonly providerCompaction?: boolean;",
+        "}): MappedStop;"
+      ],
+      "doc": "05965c2a942c89a2"
+    },
+    "priceCall": {
+      "kind": "function",
+      "signature": [
+        "function priceCall(usage: UsageRecord, table: PriceTable, ref: ModelRef, options: {",
+        "    readonly at: Instant;",
+        "    readonly upstream?: string;",
+        "    readonly enforcement: RecordRef;",
+        "    readonly reported?: Money;",
+        "    readonly modifiers?: PriceModifiers;",
+        "}): CostRecord;"
+      ],
+      "doc": "204442b5f6f6d5a0"
+    },
+    "priceRecordDigest": {
+      "kind": "const",
+      "signature": [
+        "const priceRecordDigest: (record: PriceRecord) => Digest;"
+      ],
+      "doc": "67be2a9c443b28ac"
+    },
+    "priceTableDigest": {
+      "kind": "const",
+      "signature": [
+        "const priceTableDigest: (entries: readonly PriceRecord[]) => Digest;"
+      ],
+      "doc": "aa2d0c51f09225f2"
+    },
+    "requestedDraft": {
+      "kind": "function",
+      "signature": [
+        "function requestedDraft(input: RequestedInput): Result<EventDraft, Refusal>;"
+      ],
+      "doc": "3958eeac70c3ff99"
+    },
+    "selectPrice": {
+      "kind": "function",
+      "signature": [
+        "function selectPrice(table: PriceTable, ref: ModelRef, at: Instant, upstream?: string): {",
+        "    readonly state: \"found\";",
+        "    readonly record: PriceRecord;",
+        "    readonly digest: Digest;",
+        "} | {",
+        "    readonly state: \"unpriced\";",
+        "    readonly reason: UnpricedReason;",
+        "};"
+      ],
+      "doc": "1442d4875ad1289c"
+    },
+    "structuralArtifact": {
+      "kind": "function",
+      "signature": [
+        "function structuralArtifact(value: unknown): Result<StructuralArtifact, Refusal>;"
+      ],
+      "doc": "f8935de1fa9dc16d"
+    },
+    "usageFromRaw": {
+      "kind": "function",
+      "signature": [
+        "function usageFromRaw(table: DialectTable, facts: RawCallFacts, context: UsageContext): Result<UsageRecord, Refusal>;"
+      ],
+      "doc": "0175e18dc2803a25"
+    }
+  },
+  "internal": {}
+}

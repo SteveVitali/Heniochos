@@ -172,6 +172,8 @@
     {"name": "MemoryAcceptance", "users": ["improve", "instructions", "trace"], "use": "ledger-payload"},
     {"name": "MigrationStepAppliedBody", "users": ["ledger", "trace"], "use": "ledger-payload"},
     {"name": "ModelCallCompletedBody", "users": ["model", "ledger", "trace"], "use": "ledger-payload"},
+    {"name": "ModelCallDeltaBody", "users": ["model", "trace"], "use": "ledger-payload"},
+    {"name": "ModelCallFailedBody", "users": ["model", "ledger", "trace"], "use": "ledger-payload"},
     {"name": "ModelCallOptions", "users": ["model", "kernel"], "use": "seam"},
     {"name": "ModelCallParams", "users": ["model", "ledger", "trace"], "use": "ledger-payload"},
     {"name": "ModelCallRequestedBody", "users": ["model", "ledger", "trace"], "use": "ledger-payload"},
