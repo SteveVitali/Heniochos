@@ -4,7 +4,10 @@
  * facts (SD-081), usage from raw usage, pricing and the pre-call estimate (SD-082), capability checks
  * and the run's price and capability snapshots (SD-083), and the `model.call.*` payload builders
  * (SD-084). The model part is the sole writer of model attempts and of their usage and cost records.
- * `createModelClient` and the wire backend are T44's, the AI SDK backend T45's. No import has a side effect.
+ * T44 adds `createModelClient`, its stream normalization and dispatch gate over a backend plug-in point
+ * (SD-085), the declared-knob registry (SD-087), the recorded-exchange format with its replay, recorder
+ * and table cross-check (SD-088), and the scripted-response wrapper (SD-188); its Anthropic Messages
+ * wire backend is `@heniochos/model/wire`. The AI SDK backend is T45's. No import has a side effect.
  */
 export {
   ANTHROPIC_MESSAGES,
@@ -51,3 +54,30 @@ export {
   requestedDraft,
   structuralArtifact,
 } from "./records.js";
+export { type BackendContext, type BackendPart, type ModelBackend, NO_KNOBS, readProviderOptions } from "./backend.js";
+export {
+  type CallIdentity,
+  type EndpointConfig,
+  MODEL_EVENT_TYPES,
+  type ModelClientConfig,
+  type ModelClientDeps,
+  TERMINAL_EVENT_TYPES,
+  checkEventStream,
+  createModelClient,
+  parseToolArguments,
+} from "./client.js";
+export {
+  CREDENTIAL_HEADERS,
+  EXCHANGE_FORMAT,
+  RECORDED_RESPONSE_HEADERS,
+  type RecordedExchange,
+  type ReplayFetch,
+  type ReplayedRequest,
+  type TableGaps,
+  checkExchange,
+  eventChunks,
+  recordExchanges,
+  replayExchanges,
+  tableGaps,
+} from "./exchange.js";
+export { type ScriptStep, scriptModelClient, scriptedToolCall } from "./scripted.js";

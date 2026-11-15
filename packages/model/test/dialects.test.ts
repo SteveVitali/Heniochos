@@ -1,6 +1,7 @@
 // T35 AC1, AC2 and the cache-marker half of AC5 (REQ-KRN-301, -302, -304, -305, -320; SD-081): the
 // Anthropic Messages tables over raw facts. Every raw value here is one a cited source records (see
 // src/dialects.ts); the unlisted ones are the routes to `unknown`.
+import "./no-network.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { check } from "@heniochos/contracts";

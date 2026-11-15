@@ -172,3 +172,8 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-164](ADR-164-the-long-hitl-typed-refusal-and-the-oq-12-a-reading.md) | The long-HITL typed refusal value and the OQ-12 A reading | T42 | Accepted |
 | [ADR-165](ADR-165-the-executionguard-the-admission-bound-and-the-broker-lease-api.md) | The ExecutionGuard, the admission bound and the broker-lease API | T43 | Accepted |
 | [ADR-166](ADR-166-execution-envelope-profiles-the-resolver-and-default-1.md) | Execution envelope profiles, the resolver and `default@1` | T43 | Accepted |
+| [ADR-167](ADR-167-createmodelclient-the-dispatch-gate-the-terminal-invariant-and-the-backend-plug-in-point.md) | `createModelClient`, the dispatch gate, the terminal invariant and the backend plug-in point | T44 | Accepted |
+| [ADR-168](ADR-168-the-credentialhandle-union-and-the-credential-mode-field.md) | The `CredentialHandle` union and the credential-mode field | T44 | Accepted |
+| [ADR-169](ADR-169-the-declared-knob-registry-for-provideroptions.md) | The declared-knob registry for `providerOptions` | T44 | Accepted |
+| [ADR-170](ADR-170-the-recorded-exchange-format-injected-fetch-replay-and-the-wire-backend-as-oracle.md) | The recorded-exchange format, injected-fetch replay, and the wire backend as oracle | T44 | Accepted |
+| [ADR-171](ADR-171-the-public-modelclient-wrapper-seam-for-scripted-responses.md) | The public ModelClient-wrapper seam for scripted responses | T44 | Accepted |

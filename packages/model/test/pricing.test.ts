@@ -2,6 +2,7 @@
 // TEST-ONLY tables. Golden amounts are hand-computed from the fixture rates (per 1,000,000 tokens):
 // base 10 uncached × 1 + 20 cache reads × 0.1 + 30 five-minute writes × 1.25 + 5 output × 5 = 74.5,
 // so 0.0000745 USD; the tier above 1,000 prompt tokens: 2,000 × 2 + 100 × 10 = 5,000, so 0.005 USD.
+import "./no-network.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { type Decimal, type Money, check, compareDecimal, parseDecimal } from "@heniochos/contracts";

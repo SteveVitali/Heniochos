@@ -44,7 +44,7 @@ function propertyNames(s: unknown, out = new Set<string>()): Set<string> {
 describe("call options (AC1; REQ-ARCH-214)", () => {
   it("CommonCallOptions and ModelCallOptions are separate types with no shared member, and the stream takes each in its own parameter", () => {
     expectTypeOf<keyof CommonCallOptions>().toEqualTypeOf<"signal" | "timeoutMs">();
-    expectTypeOf<keyof ModelCallOptions>().toEqualTypeOf<"capture">();
+    expectTypeOf<keyof ModelCallOptions>().toEqualTypeOf<"capture" | "credentials">();
     expectTypeOf<Extract<keyof ModelCallOptions, keyof CommonCallOptions>>().toBeNever();
     expectTypeOf<Parameters<ModelClient["stream"]>>().toEqualTypeOf<[ModelRequest, ModelCallOptions, (CommonCallOptions | undefined)?]>();
     // @ts-expect-error the common options are not the per-call options

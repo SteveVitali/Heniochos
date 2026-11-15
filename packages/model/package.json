@@ -1,8 +1,8 @@
 {
   "name": "@heniochos/model",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "The model part: the model-plane tables, records and pricing. This first slice holds the Anthropic Messages dialect tables over backend-neutral raw facts, usage from raw usage, pricing and the pre-call estimate, capability checks, the run's price and capability snapshots, and the model.call payload builders.",
+  "description": "The model part: ModelClient and its stream normalization over a backend plug-in point, the Anthropic Messages wire backend behind the wire subpath (fetch only), the recorded-exchange format with its replay and recorder, the scripted-response wrapper, and the model-plane tables, records and pricing: the Anthropic Messages dialect tables over backend-neutral raw facts, usage from raw usage, pricing and the pre-call estimate, capability checks, the run's price and capability snapshots, and the model.call payload builders.",
   "license": "Apache-2.0",
   "type": "module",
   "sideEffects": false,
@@ -10,6 +10,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./wire": {
+      "types": "./dist/wire.d.ts",
+      "default": "./dist/wire.js"
     },
     "./package.json": "./package.json"
   },
@@ -28,7 +32,7 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@heniochos/contracts": "^0.24.0"
+    "@heniochos/contracts": "^0.25.0"
   },
   "devDependencies": {
     "@heniochos/contracts": "workspace:*",

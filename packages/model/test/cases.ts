@@ -1,4 +1,4 @@
-// The model kit's T35 cases (deliverable 7), for T45's kit to run (D-T35-1): the dialect tables, pricing,
+// The model kit's T35 cases (deliverable 7) and T44's provider cases, for T45's kit to run (D-T35-1, D-T44-1): the dialect tables, pricing,
 // capability checks, snapshots and builders through `model`'s public entry. They need no store and no
 // loop. `ANTHROPIC_USAGE_VECTORS` is the dialect's usage mapping as a conformance fixture (REQ-KRN-305):
 // raw usage in, each normalized field out, so every backend that reports raw facts is held to the same
@@ -16,7 +16,11 @@ import {
   priceCall,
   usageFromRaw,
 } from "@heniochos/model";
+import type { ModelEvent } from "@heniochos/contracts/model";
+import { type RecordedExchange, checkEventStream, createModelClient, replayExchanges } from "@heniochos/model";
+import { createWireBackend } from "@heniochos/model/wire";
 import type { Scenario } from "@heniochos/testkit";
+import { BASE, CUT, IDENTITY, LENGTH, NOT_FOUND, TEXT, TEST_ONLY_KEY, TOOL, UNLISTED_STOP, directHandle, request as call } from "./fixtures/exchanges.fixture.js";
 import { AT, CAPS, EXPIRED, FREE, MODEL, PRICES, RUN, charge, ref, request } from "./fixtures/model.fixture.js";
 
 const show = (v: Value<string>): string => (v.state === "known" ? `${v.value}/${v.basis}` : `${v.state}/${v.reason}`);
@@ -93,3 +97,79 @@ export const MODEL_CASES: readonly Scenario[] = [
     },
   },
 ];
+
+/** One stream of the wire backend over an in-process replay of `exchanges`; `retry` makes the backend try a second attempt. */
+async function replayed(exchanges: readonly RecordedExchange[], retry = false): Promise<{ readonly events: readonly ModelEvent[]; readonly attempts: number }> {
+  const replay = replayExchanges(exchanges);
+  const wire = createWireBackend();
+  const backend = retry ? { ...wire, open: (r: Parameters<typeof wire.open>[0], ctx: Parameters<typeof wire.open>[1]) => wire.open(r, { ...ctx, fetch: async (u, i) => (await ctx.fetch(u, i), ctx.fetch(u, i)) }) } : wire;
+  const client = createModelClient({ endpoint: { id: "anthropic", class: "provider", baseUrl: BASE }, backend, prices: PRICES }, { fetch: replay.fetch, identify: () => IDENTITY, clock: { now: () => Date.parse(AT) } });
+  const events: ModelEvent[] = [];
+  for await (const e of client.stream(call(), { capture: { requestBody: "digest", raw: false }, credentials: directHandle(TEST_ONLY_KEY) })) events.push(e);
+  return { events, attempts: replay.received.length };
+}
+const last = (events: readonly ModelEvent[]) => events[events.length - 1] as ModelEvent;
+
+/**
+ * T44's provider cases (REQ-PLAT-412, REQ-KRN-300, -309, -311, -314), each `transport-replay`: a
+ * synthetic exchange replayed through injected fetch is never runtime-by-dialect evidence. They keep
+ * unknown stop, usage and cost unknown and one HTTP attempt per stream. `recordedEvidence` is the
+ * separate real-provider case, which runs only over recorded exchanges a live leg supplies.
+ */
+export const PROVIDER_CASES: readonly Scenario[] = [
+  {
+    id: "replays-exactly-one-terminal",
+    mode: "transport-replay",
+    run: async () => Promise.all([TEXT, TOOL, LENGTH, UNLISTED_STOP, CUT, NOT_FOUND].map(async (x, i) => ({ name: `exchange ${i} ends in one accounted terminal`, holds: checkEventStream((await replayed([x])).events) === undefined }))),
+  },
+  {
+    id: "keeps-unknown-stop-usage-and-cost",
+    mode: "transport-replay",
+    run: async () => {
+      const t = last((await replayed([UNLISTED_STOP])).events);
+      return [
+        { name: "an unlisted raw stop is unknown with its raw value", holds: t.type === "finish" && t.stop === "unknown" && t.rawStop === "test_unlisted_stop" },
+        { name: "absent usage stays missing and its cost unknown, never zero", holds: t.type === "finish" && t.usage.output.total.state === "missing" && t.cost.estimated.state === "unknown" },
+      ];
+    },
+  },
+  {
+    id: "keeps-partial-usage-when-cut",
+    mode: "transport-replay",
+    run: async () => {
+      const t = last((await replayed([CUT])).events);
+      return [{ name: "a cut stream keeps the input it was sent and flags the running output", holds: t.type === "error" && t.usage?.input.uncached.state === "known" && t.usage.output.total.state === "unknown" && t.usage.output.total.reason === "aborted" }];
+    },
+  },
+  {
+    id: "makes-one-attempt",
+    mode: "transport-replay",
+    run: async () => {
+      const r = await replayed([TEXT, TEXT], true);
+      return [{ name: "a backend's second attempt is refused at the gate", holds: r.attempts === 1 && last(r.events).type === "error" }];
+    },
+  },
+  {
+    id: "emits-complete-tool-calls",
+    mode: "transport-replay",
+    run: async () => {
+      const full = (await replayed([TOOL])).events.filter((e) => e.type === "tool_call");
+      const cut = (await replayed([{ ...TOOL, response: { ...TOOL.response, chunks: TOOL.response.chunks.slice(0, 3), end: "cut" } }])).events.filter((e) => e.type === "tool_call");
+      return [{ name: "a complete call is emitted once, a cut one never", holds: full.length === 1 && cut.length === 0 }];
+    },
+  },
+];
+
+/**
+ * The real-provider case (REQ-PLAT-412): the same one-terminal check, run only over exchanges the
+ * recorder captured. Over none (a build context has no recording) it yields no check: not-run, never
+ * a pass. A synthetic exchange never counts.
+ */
+export function recordedEvidence(exchanges: readonly RecordedExchange[]): Scenario {
+  const recorded = exchanges.filter((x) => x.provenance.kind === "recorded");
+  return {
+    id: "replays-recorded-provider-evidence",
+    mode: "real-provider",
+    run: async () => Promise.all(recorded.map(async (x, i) => ({ name: `recorded exchange ${i} ends in one accounted terminal`, holds: checkEventStream((await replayed([x])).events) === undefined }))),
+  };
+}

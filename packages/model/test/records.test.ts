@@ -1,5 +1,6 @@
 // T35 AC5 and AC1's recorded raw stop (REQ-KRN-301, -317, -319, -320, -331; SD-084): the model.call.*
 // payload builders, checked against the committed body schemas and the generated kind table.
+import "./no-network.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
