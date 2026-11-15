@@ -5,7 +5,8 @@
  * proposed tool call to a durable effect: the intent commits with its decision before any dispatch,
  * each attempt's marker is durable before its external action, and an outcome is visible only once
  * its settle has committed. `recover` is the one in-doubt procedure after a takeover (SD-072; T39;
- * ADR-159); `accept` and `inputRequired` are C1.
+ * ADR-159); `wave` re-reads cancellation before each wave of markers and `close` writes the closing
+ * group (T40; ADR-160); `accept` and `inputRequired` are C1.
  */
 import type { CallOptions } from "../cancellation.js";
 import type { Result } from "../result.js";
@@ -108,9 +109,13 @@ export interface ProbeAction extends HelperEffect<{ readonly outcome: EffectOutc
 }
 /** What the caller supplies for the effects recovery acts on, from each effect's durable proposing step. */
 export interface RecoveryActions {
-  /** The effect as the decision point sees it; recovery keeps the recorded identity, arguments and class. */
+  /**
+   * The effect as the caller presents it again, from its durable proposing step: recovery keeps the
+   * recorded identity and class, and refuses the attempt `digest_mismatch` when the presented
+   * arguments' digest differs from the intent's (REQ-RUN-308).
+   */
   propose(effect: RecoveringEffect): ProposedEffect;
-  /** One new attempt (a recompute, a re-execution or a re-dispatch) under its permit, which carries the effect's stable key. */
+  /** One new attempt (a recompute, a re-execution or a re-dispatch) under its permit, which carries the effect's stable key and the first marker's precondition. */
   execute(effect: RecoveringEffect, permit: DispatchPermit, options?: CallOptions): Promise<EffectOutcome>;
   /** The effect's declared probe, an `observe` helper effect. */
   probe?(effect: RecoveringEffect): ProbeAction | undefined;
@@ -135,20 +140,42 @@ export interface RecoveryRequest {
 export interface EffectGate {
   /** CG-1: assigns the ordinal, asks the decision point, and commits the intent with its decision (a deny settles in that group). */
   begin(proposal: EffectProposal, context: DecisionContext, options?: CallOptions & { readonly immediate?: boolean }): Promise<Result<EffectTicket, Refusal>>;
-  /** CG-2: after the lease and cancellation re-checks, commits the attempt's marker and hands out its permit. */
+  /** CG-2: after the lease and cancellation re-checks, commits the attempt's marker and hands out its permit; a wave of one. */
   dispatch(ticket: EffectTicket, preparation?: EffectPreparation, options?: CallOptions): Promise<Result<DispatchPermit, Refusal>>;
+  /**
+   * One wave of dispatch markers (REQ-RUN-335; a K3 batch): each entry is prepared as `dispatch`
+   * prepares it, the run's cancellation is re-read once after every wait, and the wave's markers
+   * commit as one group. A pending cancel settles every prepared effect of the wave
+   * `abandoned{cancelled}` in one group instead, with no marker and no permit. One result per entry,
+   * in order.
+   */
+  wave(entries: readonly { readonly ticket: EffectTicket; readonly preparation?: EffectPreparation }[], options?: CallOptions): Promise<Result<readonly Result<DispatchPermit, Refusal>[], Refusal>>;
   /** CG-4: the effect's one settle; its outcome is visible once this resolves. */
   settle(effect: number, outcome: EffectOutcome, options?: CallOptions): Promise<Result<EffectView, Refusal>>;
   /** CG-5: the one resolution of a settled `unknown`. */
   resolve(effect: number, resolution: EffectResolution, options?: CallOptions): Promise<Result<EffectView, Refusal>>;
-  /** `begin`, `dispatch`, the executor and `settle`; a `pure` effect that completes before any other is intended commits in one group (CG-6). */
-  run(proposal: EffectProposal, context: DecisionContext, exec: (permit: DispatchPermit) => Promise<EffectOutcome>, options?: CallOptions): Promise<Result<EffectView, Refusal>>;
+  /**
+   * `begin`, `dispatch`, the executor and `settle`; a `pure` effect that completes before any other is
+   * intended commits in one group (CG-6). `prepare` reads the preparation between the decide group
+   * and the marker, which then never folds. An `idempotent` effect whose cooperative stop went
+   * unacknowledged is re-executed here as attempt n+1, under its own key or the first marker's
+   * precondition, and settles with that attempt's outcome, never handed to the model (REQ-RUN-317).
+   */
+  run(proposal: EffectProposal, context: DecisionContext, exec: (permit: DispatchPermit) => Promise<EffectOutcome>, options?: CallOptions & { readonly prepare?: (ticket: EffectTicket) => Promise<EffectPreparation> }): Promise<Result<EffectView, Refusal>>;
   /**
    * The in-doubt procedure (REQ-RUN-340): confirm the takeover's lease, fence the previous holder's
    * compute, refold, act on each effect per its recorded plan and the action table, then report. An
    * at-most-once effect is probed, compensated or re-dispatched only after recorded stop evidence.
    */
   recover(request: RecoveryRequest, options?: CallOptions): Promise<Result<RecoveryReport, Refusal>>;
+  /**
+   * The closing group (REQ-RUN-342): every still-dispatched effect settles `unknown{run_closed}`, every
+   * never-dispatched one `abandoned{run_ended}`, and every `unknown` nobody resolved resolves
+   * `unresolved` with `by: 'run_close'`, committed with `terminal`, the run's terminal event, last in
+   * the same group. Resolves with the views of the effects it closed. Afterwards the gate writes
+   * nothing more to the run: a reconciliation goes to the subject's recovery stream (REQ-ARCH-802).
+   */
+  close(terminal: readonly EventDraft[], options?: CallOptions): Promise<Result<readonly EffectView[], Refusal>>;
   /** The fold's view of one effect, from committed facts only. */
   view(effect: number, options?: CallOptions): Promise<Result<EffectView, Refusal>>;
   /** Why the gate stopped driving the run after its lease was lost; it appends nothing more. */

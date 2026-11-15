@@ -24,8 +24,11 @@ const fence = () => Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER 
 
 /**
  * One effect's outcome (R3 §3.4 `EffectOutcome`): K3's `CallOutcome` members for a dispatched call,
- * `denied` (settled in the decide group, linked to its decision by the effect's ordinal), `unknown`
- * with its reason, and `abandoned`, never dispatched. A call rejected at intake is never an effect.
+ * the crash-loop `tool_error{resource_limit, crash_loop}` the gate settles a re-executable effect with
+ * once its durable attempts reach the cap (REQ-RUN-341; no tool wrote its text, so it carries the
+ * typed reason instead of a message), `denied` (settled in the decide group, linked to its decision
+ * by the effect's ordinal), `unknown` with its reason, and `abandoned`, never dispatched. A call
+ * rejected at intake is never an effect.
  */
 const [, , ok, toolError, timeout, cancelled] = CallOutcomeSchema.anyOf;
 const outcomeOf = ($id?: string) =>
@@ -33,6 +36,7 @@ const outcomeOf = ($id?: string) =>
     [
       ok,
       toolError,
+      object({ kind: Type.Literal("tool_error"), tool: id("tool"), errorClass: Type.Literal("resource_limit"), reason: Type.Literal("crash_loop") }),
       timeout,
       cancelled,
       object({ kind: Type.Literal("denied"), tool: id("tool") }),

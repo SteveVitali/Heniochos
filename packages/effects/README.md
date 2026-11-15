@@ -6,7 +6,7 @@ recovery plan recorded with every intent, the idempotency key's input and exclus
 failure classes, and the attempt cap over a durable attempt count) and the `EffectGate`, the one
 path from a tool call to a durable effect. The one dependency is `@heniochos/contracts`; the ledger
 arrives through the injected `RunWriter`, `LedgerReader` and `RunLease` seams. The gate's `recover`
-is the in-doubt procedure after a takeover. The replay part's C0 slice is the
+is the in-doubt procedure after a takeover, and its `close` writes the run's closing group. The replay part's C0 slice is the
 `@heniochos/effects/replay` subpath. The full docs page with the adoption example and the crash
 matrix come with later slices.
 
@@ -77,10 +77,25 @@ setting skips the journal.
 - `settle` and `resolve` commit once each. The store's unique slots refuse a second marker for an
   attempt, a second settle and a second resolve. A settle about an earlier writer's attempt records
   `mediation: 'reconstructed'`.
+- `wave` dispatches a batch: each entry is prepared as `dispatch` prepares it, the run's
+  cancellation is re-read once after every wait, and the markers commit as one group. A pending
+  cancel settles the whole wave `abandoned{cancelled}` in one group, with no marker. `dispatch` is a
+  wave of one.
 - `run` does all four. A `pure` call that completes before any other effect is intended commits as
-  one group.
+  one group. `prepare` reads a preparation (a precondition) after the decide group; the marker then
+  never folds. When an `idempotent` attempt's cooperative stop goes unacknowledged
+  (`timeout{stop: 'cooperative', acknowledged: false}`), `run` re-executes it as attempt n+1 under
+  its own key or the first marker's precondition and settles with that attempt's outcome, so the
+  model never sees the doubt. Without a new attempt (a cancel, a lost lease, a denied re-check) it
+  settles `unknown{stop_unacknowledged}`. Above `observe`, such a stop always settles `unknown`,
+  never `timeout`.
 - `view` is the fold (`foldEvent`, `viewOf`) over committed events. Until a settle commits, the
   outcome is `unknown`.
+
+A never-dispatched effect settles `abandoned` with its reason: `cancelled`, `recheck_denied`,
+`approval_expired` (only past the approval request's recorded deadline) or `run_ended` (only in the
+closing group). `wordingOf` gives the model-facing wording: `abandoned` is "not started", and
+`unknown` "may or may not have run" (`EFFECT_WORDING`).
 
 An effect cut off after its marker reads `in_doubt`, and `dispatch` refuses it
 (`effect_in_doubt`): only `recover` sends it again. A lost lease stops the gate. Each
@@ -113,8 +128,16 @@ refused `superseded` or `ledger_unavailable`. `GATE_REFUSALS` lists the codes, a
      (reconstructed).
    - A settled `unknown` nobody resolved is re-executed, probed or compensated, then resolved.
      Otherwise it stays surfaced.
-   - Every new attempt is revalidated through the revalidate seam, admitted by the durable attempt
-     count and marked before it runs.
+   - Every new attempt presents the intent's recorded arguments (`propose`; `digest_mismatch`
+     otherwise), is revalidated through the revalidate seam, admitted by the durable attempt count
+     and marked before it runs. A precondition re-execution uses the precondition the first marker
+     recorded, never one read now.
+   - A permitted effect whose re-check is denied, or whose run is cancelled, settles `abandoned`
+     with that reason.
+   - An effect whose durable attempts reached the cap (`attempt_cap_reached`) settles typed, never
+     crashing again: `tool_error{resource_limit, crash_loop}` for `pure`, `observe` and `idempotent`,
+     `unknown{crash_loop}` for `compensable` and `irreversible`, and a capped re-execution of a
+     settled `unknown` resolves it `unresolved`.
    - A probe or a compensation is a new decided helper effect. Only a read-your-writes
      `not_applied` probe allows a re-dispatch; any other answer takes the plan's fallback.
    - A probe, compensation or re-dispatch of a `compensable` or `irreversible` effect waits for a
@@ -132,6 +155,26 @@ refused `superseded` or `ledger_unavailable`. `GATE_REFUSALS` lists the codes, a
 The `ask` policy is C1: a gate refuses it (`ask_unsupported`), and a recorded `ask` is reported
 refused. A later proposal with the tool and argument digest of an unresolved `unknown` effect carries
 `repeatOf` to the decision point and on its intent. A delivery receipt never settles anything.
+
+## Closing the run and after it
+
+`close(terminal)` writes the closing group (ADR-160): a still-dispatched effect settles
+`unknown{run_closed}`, a never-dispatched one `abandoned{run_ended}`, and every `unknown` nobody
+resolved resolves `unresolved` with `by: 'run_close'`, all before `terminal`, the run's terminal
+event, in one group (`terminal_invalid` for any other group). It resolves with the views of the
+effects it closed, and stops every attempt still running.
+
+A terminal run takes nothing more on its run stream. The gate (a fresh one too, from the fold's
+`TERMINAL_KINDS`) refuses every new effect, attempt, settle and recovery `subject_terminal`. A late
+result or a principal's word about an effect it left uncertain is a reconciliation fact: `resolve`
+writes it to the subject's recovery stream, the `recovery` sink the composer binds to the terminal
+event (`recovery_stream_missing` without it). A probe, compensation or re-execution is refused
+`recovery_work_required`: it runs in a separately admitted recovery-work run. `admitRecoveryWork`
+admits one when the subject is terminal at exactly the named event, the effect is one it left
+uncertain, its recorded plan declares the work, and the work runs in another run of the subject's
+scope. The admitted run receives the subject's protected work account (`closure.protected.work`).
+`reconcileWork` checks the admission again and records the work's finding, evidenced by a committed
+settle of the work run, on the subject's recovery stream. `RECOVERY_WORK_REFUSALS` lists the codes.
 
 ## Replay (`@heniochos/effects/replay`)
 

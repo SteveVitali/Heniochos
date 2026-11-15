@@ -165,3 +165,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-157](ADR-157-replay-mode-1-the-c0-admission-and-inspect.md) | `heniochos/replay-mode@1`, the C0 admission and `inspect` | T38 | Accepted |
 | [ADR-158](ADR-158-the-redelivery-and-reorder-wrapper-over-projection-feeds.md) | The redelivery and reorder wrapper over projection feeds | T38 | Accepted |
 | [ADR-159](ADR-159-in-doubt-recovery-the-action-table-and-the-stop-evidence-requirement.md) | In-doubt recovery, the (class × state) action table and the stop-evidence requirement | T39 | Accepted |
+| [ADR-160](ADR-160-recovery-guards-run-close-settlement-and-the-terminal-subject.md) | Recovery guards, run-close settlement and the terminal subject | T40 | Accepted |
