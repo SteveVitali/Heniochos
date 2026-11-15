@@ -34,7 +34,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/xhigh
-updatedAt:       2026-11-15T07:38:26Z
+updatedAt:       2026-11-15T07:47:24Z
 ```
 
 ## OPEN FINDINGS
@@ -45,6 +45,7 @@ updatedAt:       2026-11-15T07:38:26Z
 - 2026-11-15 · harness timeouts under load (T33, T34 and T37 boundaries): the test commands start unbounded turbo tasks and vitest workers, about 10 tasks × 11 forks on 12 CPUs; T37 also recorded other processes in the load · owner: T37a (inserted) · OPEN
 - 2026-11-15 · CLOSED: the harness-timeout finding above is fixed by T37a (e514d94, close eafd1bf). The wrapper bounds turbo concurrency and every vitest run (3 × 3 on 12 CPUs) through pass-through variables that key no cache, under a guard. Forced pnpm test: peak load average 35.43 → 10.59, slowest contracts test 13.7 s → 1.9 s, swap growth +351 MiB → 0. Load from other processes stays out of scope
 - 2026-11-15 · the permit-surface guard in `packages/effects/test/surface.test.ts` (restated by T39) skips any `run.api.json` signature line that takes `permit: DispatchPermit` as a parameter. So a line that also returns or exposes a `DispatchPermit` would pass. The guard should check each permit occurrence, not the whole line · owner: T40 (assigned in its START) · OPEN
+- 2026-11-15 · CLOSED: the permit-surface guard finding above is fixed by T40 (fed15fd, close 5f2063d). The guard now checks each `DispatchPermit` occurrence in a signature, so only a received parameter passes; a fixture line that takes and returns a permit fails, and every earlier assertion is kept
 
 ## GATE DECISIONS
 
