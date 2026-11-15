@@ -5,6 +5,7 @@
   "remoteCache": { "enabled": false },
   "globalDependencies": ["tsconfig.base.json"],
   "globalEnv": ["HENIOCHOS_NODE_VERSION"],
+  "globalPassThroughEnv": ["VITEST_MAX_WORKERS", "HENIOCHOS_TEST_BOUND"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
