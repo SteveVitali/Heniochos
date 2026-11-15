@@ -16,7 +16,7 @@
  */
 import { type AmbientDeps, type CallOptions, type Digest, type EventStream, type Id, type RecordRef, type Refusal, RefusedError, type RunRef, ambient, digest, findCredentials, requireSeams, unwrap, validateConfig } from "@heniochos/contracts";
 import { PRESENCE_VERIFIER_NOT_ADMITTED, type SandboxProfile, WEAKER_MODES } from "@heniochos/contracts/authority";
-import type { Command, ComputeFence, ExecHandle, ExecRequest, HolderGeneration, SpawnGuard } from "@heniochos/contracts/compute";
+import type { Command, ComputeFence, ExecHandle, ExecRequest, HolderGeneration, SpawnGuard, WorkspaceMaterializedBody } from "@heniochos/contracts/compute";
 import { arch, platform } from "node:os";
 import { matchesCredentialList } from "./credentials.js";
 import { type SandboxSettings, type SettingsLayer, narrowProfile, resolveSettings } from "./layers.js";
@@ -29,11 +29,12 @@ export interface SandboxConfig {
   readonly run: RunRef;
   readonly policy?: BackendPolicy;
 }
-/** What the sandbox records on the run, before it answers: an admission, a placement's reference, a refused weakening. */
+/** What the sandbox records on the run, before it answers: an admission, a placement's reference, a refused weakening, a materialised workspace (the `sandbox.workspace.materialized` body). */
 export type SandboxFact =
   | { readonly kind: "admission"; readonly admission: SandboxAdmission }
   | { readonly kind: "reference"; readonly reference: SandboxSessionRef }
-  | { readonly kind: "weakening-refused"; readonly mode: (typeof WEAKER_MODES)[number] | "invalid"; readonly acknowledged: boolean; readonly refusal: Refusal };
+  | { readonly kind: "weakening-refused"; readonly mode: (typeof WEAKER_MODES)[number] | "invalid"; readonly acknowledged: boolean; readonly refusal: Refusal }
+  | { readonly kind: "materialized"; readonly body: WorkspaceMaterializedBody };
 /** Makes a fact durable on the run and returns its committed record. */
 export type SandboxRecorder = (fact: SandboxFact) => Promise<RecordRef>;
 export interface SandboxDeps extends AmbientDeps {

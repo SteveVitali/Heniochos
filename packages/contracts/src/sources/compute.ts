@@ -3,12 +3,13 @@
  * REQ-SEC-108, -408, -409), C0 slice: the one TypeBox source of each shape the `ExecHandle` seam and
  * the spawn-environment contract carry. A spawned command gets only an explicit allowlist with
  * recorded names plus its placement's credential environment; no record here holds a secret value,
- * only placeholders, route tokens and names. The sandbox, broker and keystore implement them.
+ * only placeholders, route tokens and names. The sandbox, broker and keystore implement them. The
+ * workspace manifest and its materialised record are the sandbox's (SD-092; ADR-184, ADR-185).
  * Off the export map (ADR-023).
  */
 import { Type } from "typebox";
 import { authorization } from "./authority.js";
-import { digest, id, instant, literals, object, ordinal, runRef, safeUInt } from "./identity.js";
+import { contentRef, digest, id, instant, literals, object, ordinal, runRef, safeUInt } from "./identity.js";
 
 const MAX = Number.MAX_SAFE_INTEGER;
 const label = () => Type.String({ minLength: 1, maxLength: 256 });
@@ -141,6 +142,66 @@ export const SandboxCapabilitiesSchema = object(
   "heniochos/sandbox-capabilities@1",
 );
 
+/** An absolute, resolved host path: no empty, `.` or `..` segment, no NUL. */
+const hostPath = () => Type.String({ minLength: 2, maxLength: 4096, pattern: "^(?:/(?!\\.\\.?(?:/|$))[^/\\u0000]+)+$" });
+const commit = () => Type.String({ pattern: "^[0-9a-f]{40}(?:[0-9a-f]{24})?$" });
+const globs = () => Type.Array(Type.String({ minLength: 1, maxLength: 1024, pattern: "^[^/\\u0000][^\\u0000]*$" }), { maxItems: 256, uniqueItems: true });
+const fileMode = () => Type.Optional(Type.Integer({ minimum: 0, maximum: 0o7777 }));
+/** The most entries one workspace manifest holds, so its materialised record (one digest per entry) stays far inside a store's record limit. */
+const MAX_ENTRIES = 256;
+/**
+ * `heniochos/workspace-manifest@1` (SD-092; S2 §5.3; REQ-SEC-516): the desired starting workspace of
+ * a placement, data only and content-addressed. Entries are keyed by workspace path; C0 serves
+ * `dir`, `file` and `local`, and the later kinds are spelled here so that C0 refuses them by kind.
+ * `exclude` adds to the default credential exclusions and never removes one; `environment` holds
+ * non-secret literals only; no member holds a credential, so a typed mount's credential is an unknown key.
+ * A blob and an archive are stored content, referenced by `ContentRef` (ADR-184).
+ */
+export const WorkspaceManifestSchema = object(
+  {
+    schema: Type.Literal("heniochos/workspace-manifest@1"),
+    root: Type.Optional(hostPath()),
+    base: Type.Optional(Type.Union([object({ image: label() }), object({ snapshot: label() }), object({ template: label() })])),
+    entries: Type.Record(
+      workspacePath(),
+      Type.Union([
+        object({ kind: Type.Literal("dir"), mode: fileMode() }),
+        object({ kind: Type.Literal("file"), content: Type.Union([object({ text: Type.String({ maxLength: 1_048_576 }) }), object({ blob: contentRef() })]), mode: fileMode() }),
+        object({ kind: Type.Literal("local"), src: hostPath(), select: literals(["git-tracked", "all"] as const), readOnly: Type.Optional(Type.Boolean()) }),
+        object({ kind: Type.Literal("git"), repo: Type.String({ minLength: 1, maxLength: 2048 }), ref: commit(), subpath: Type.Optional(workspacePath()), route: Type.Optional(id("route")) }),
+        object({ kind: Type.Literal("worktree"), repo: hostPath(), base: commit(), branch: label() }),
+        object({ kind: Type.Literal("archive"), ref: contentRef() }),
+        object({ kind: Type.Literal("mount"), ref: Type.Union([object({ kind: Type.Literal("provider-volume"), name: label() }), object({ kind: Type.Literal("bucket-gateway"), route: id("route"), prefix: Type.String({ maxLength: 1024 }) })]), readOnly: Type.Boolean() }),
+      ]),
+      { additionalProperties: false, maxProperties: MAX_ENTRIES },
+    ),
+    exclude: Type.Optional(globs()),
+    environment: Type.Optional(Type.Record(envName(), object({ value: Type.String({ maxLength: 4096 }), description: Type.Optional(Type.String({ maxLength: 1024 })) }), { additionalProperties: false, maxProperties: 128 })),
+    restoreScope: Type.Optional(object({ exclude: globs() })),
+  },
+  "heniochos/workspace-manifest@1",
+);
+/**
+ * The `sandbox.workspace.materialized` body (S2 §4.8, §5.4; REQ-SEC-517): the workspace manifest's
+ * digest, the materialisation key over that digest and the sandbox session, the placement and mode,
+ * each entry's digest in walk order (S2 §5.4: `dir`, `file`, then `local`; by path within a kind), the
+ * tree digest, and how many paths were excluded and how many the operator layer's `workspace.include`
+ * let in. Digests and counts only, never file contents.
+ */
+export const WorkspaceMaterializedBodySchema = object(
+  {
+    workspaceManifest: digest(),
+    key: digest(),
+    placement: id("placement"),
+    mode: literals(["copy", "bind"] as const),
+    entries: Type.Array(digest(), { maxItems: MAX_ENTRIES }),
+    tree: digest(),
+    excluded: safeUInt(),
+    included: safeUInt(),
+  },
+  "heniochos/workspace-materialized@1",
+);
+
 export const computeSources = {
   WorkspacePath: WorkspacePathSchema,
   Command: CommandSchema,
@@ -153,4 +214,9 @@ export const computeSources = {
   ExecCompletion: ExecCompletionSchema,
   FileEntry: FileEntrySchema,
   SandboxCapabilities: SandboxCapabilitiesSchema,
+} as const;
+/** The workspace records, registered after every other source so that their member names leave the printed member order of earlier types as it was. */
+export const workspaceSources = {
+  WorkspaceManifest: WorkspaceManifestSchema,
+  WorkspaceMaterializedBody: WorkspaceMaterializedBodySchema,
 } as const;

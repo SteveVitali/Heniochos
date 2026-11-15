@@ -1,7 +1,9 @@
 // T46 AC2 and AC9, the static checks (REQ-POS-623; SD-097): the compute side holds no approval
 // authority, so no `sandbox` source names the decision seam, decides, asks or approves, or imports
 // `authority`; and no local process-group fence is implemented here (T61 owns it): no source spawns or
-// signals a process. The docs page exists and names what the C0 slice serves and refuses.
+// signals a process. The docs page exists and names what the C0 slice serves and refuses. T48's
+// workspace materialisation adds the `EffectGate` seam's subpath and the host file system, hashing
+// and path built-ins it copies with; still no other part, and no process.
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -16,7 +18,7 @@ describe("the sandbox's static boundary", () => {
     for (const { f, text } of sources) {
       const c = code(text);
       expect(c, f).not.toMatch(/\bDecisionPoint\b|\.decide\s*\(|\bapprov\w*\s*\(|\.ask\s*\(|\banswer\s*\(/u);
-      for (const m of c.matchAll(/from\s+"([^"]+)"/gu)) expect(m[1], f).toMatch(/^(?:\.\/[a-z-]+\.js|@heniochos\/contracts(?:\/(?:authority|compute))?|node:os)$/u);
+      for (const m of c.matchAll(/from\s+"([^"]+)"/gu)) expect(m[1], f).toMatch(/^(?:\.\/[a-z-]+\.js|@heniochos\/contracts(?:\/(?:authority|compute|run))?|node:(?:os|crypto|path|fs\/promises))$/u);
     }
   });
 

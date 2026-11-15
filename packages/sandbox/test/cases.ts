@@ -2,13 +2,17 @@
 // creation with the reference recorded first, weaker modes refused in both branches with nothing run,
 // a probe that disagrees with the record, the Windows refusal, the fence through T9's `ComputeFence`
 // seam over a fake, and typed answers for every operation the C0 slice does not serve. The mutants
-// fabricate an answer where the part must refuse or say n/a; the oracle kills each one.
-import type { Refusal } from "@heniochos/contracts";
+// fabricate an answer where the part must refuse or say n/a; the oracle kills each one. T48 adds the
+// workspace manifest's C0 slice and the materialise effect: later entry kinds refused by kind, one
+// effect per manifest and sandbox session, and the default exclusions on a copy, over a stand-in gate
+// and per-test temporary directories.
+import { join } from "node:path";
+import { type Refusal, fakeCredential } from "@heniochos/contracts";
 import { PRESENCE_VERIFIER_NOT_ADMITTED } from "@heniochos/contracts/authority";
 import type { HolderGeneration } from "@heniochos/contracts/compute";
-import { type FeatureAnswer, type SandboxAdmission, type SandboxHandle, createSandbox } from "@heniochos/sandbox";
+import { type FeatureAnswer, type SandboxAdmission, type SandboxHandle, createSandbox, loadWorkspaceManifest, materializeWorkspace } from "@heniochos/sandbox";
 import type { MutantSuite, Scenario } from "@heniochos/testkit";
-import { CLOCK, FENCE, PLATFORM, RUN, type FakeProviderOptions, execRequest, fakeProvider, profile, recorder } from "./fakes.js";
+import { CLOCK, FENCE, PLATFORM, RUN, SESSION, type FakeProviderOptions, execRequest, fakeProvider, gateLog, materializeDeps, profile, recorder, tempTree, treeOf } from "./fakes.js";
 
 const ECHO = { kind: "argv", argv: ["echo", "kit"] } as const;
 const over = (options: FakeProviderOptions = {}, os: string = PLATFORM.os) => {
@@ -67,6 +71,54 @@ export const SANDBOX_CASES: readonly Scenario[] = [
       const previous = { holder: "holder-0", generation: 0 } as HolderGeneration;
       const r = await sandbox.fence.stop(previous, { run: RUN, placements: ["placement-1" as never], deadline: "1970-01-01T00:00:05.000Z" });
       return [{ name: "the backend's fence answers, confirmed only with its stop evidence", holds: backend.calls.join() === "fence" && r.kind === "confirmed" && r.evidence.subject.generation === 0 && r.evidence.proof.length > 0 }];
+    },
+  },
+  {
+    id: "workspace-manifest-c0-slice",
+    async run() {
+      const doc = (entries: Record<string, unknown>, root?: string) => ({ schema: "heniochos/workspace-manifest@1", ...(root ? { root } : {}), entries });
+      const a = loadWorkspaceManifest(doc({ out: { kind: "dir" } }));
+      const b = loadWorkspaceManifest(doc({ out: { kind: "dir" } }, "/fixture/ws"));
+      const later = ["git", "worktree", "archive", "mount"].map((kind) => loadWorkspaceManifest(doc({ x: { kind } })));
+      return [
+        { name: "a C0 manifest loads with its digest, and the digest follows the document", holds: a.ok && b.ok && a.value.digest !== b.value.digest },
+        { name: "every later entry kind refuses by kind", holds: later.every((r) => !r.ok && r.error.code === "feature_unavailable" && r.error.path?.join() === "entries,x,kind") },
+      ];
+    },
+  },
+  {
+    id: "materialize-once-per-manifest-and-sandbox-session",
+    async run() {
+      const t = tempTree({ "src/a.ts": "a\n" });
+      try {
+        const w = loadWorkspaceManifest({ schema: "heniochos/workspace-manifest@1", entries: { app: { kind: "local", src: join(t.dir, "src"), select: "all" } } });
+        if (!w.ok) return [{ name: "the manifest loads", holds: false }];
+        const log = gateLog();
+        const m = await materializeDeps({ log });
+        const request = { workspace: w.value, session: SESSION, root: join(t.dir, "ws"), mode: "copy" } as const;
+        const [first, second] = [await materializeWorkspace(request, m.deps), await materializeWorkspace(request, m.deps)];
+        return [
+          { name: "twice is one effect through the gate", holds: first.ok && second.ok && log.intents.length === 1 && log.settles.length === 1 },
+          { name: "its fact records per-entry and tree digests", holds: m.bodies().length === 1 && m.bodies()[0]?.entries.length === 1 && first.ok && m.bodies()[0]?.tree === first.value.tree },
+        ];
+      } finally {
+        t.drop();
+      }
+    },
+  },
+  {
+    id: "credential-exclusions-on-every-copy",
+    async run() {
+      const t = tempTree({ "home/p/app.ts": "x\n", "home/p/.env": `K=${fakeCredential("anthropic-api-key", 8)}\n`, "home/.aws/credentials": fakeCredential("openai-api-key", 9) });
+      try {
+        const w = loadWorkspaceManifest({ schema: "heniochos/workspace-manifest@1", entries: { ".": { kind: "local", src: join(t.dir, "home"), select: "all" } } });
+        if (!w.ok) return [{ name: "the manifest loads", holds: false }];
+        const m = await materializeDeps({ log: gateLog(), home: join(t.dir, "home") });
+        const r = await materializeWorkspace({ workspace: w.value, session: SESSION, root: join(t.dir, "ws"), mode: "copy" }, m.deps);
+        return [{ name: "the fake credential file and the store path stay out, counted", holds: r.ok && r.value.excluded === 2 && Object.keys(treeOf(join(t.dir, "ws"))).join() === "p/app.ts" }];
+      } finally {
+        t.drop();
+      }
     },
   },
 ];

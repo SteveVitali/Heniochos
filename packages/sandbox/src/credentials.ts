@@ -49,13 +49,13 @@ export interface CredentialRoots {
 }
 
 const escape = (s: string): string => s.replace(/[.+?^${}()|[\]\\]/gu, "\\$&");
-/** One pattern as a whole-path expression: a leading double-star segment is any leading directories, a trailing one the directory and all below, and a single star stays within one segment. */
-const compile = (pattern: string): RegExp =>
+/** One pattern as a whole-path expression: a leading double-star segment is any leading directories, a trailing one the directory and all below, and a single star stays within one segment. A workspace manifest's own exclusions read the same way. */
+export const compile = (pattern: string): RegExp =>
   new RegExp(`^${pattern.split(/(\*\*\/|\/\*\*$|\*)/u).map((t) => (t === "**/" ? "(?:[^/]+/)*" : t === "/**" ? "(?:/.*)?" : t === "*" ? "[^/]*" : escape(t))).join("")}$`, "iu");
 const COMPILED = new Map(Object.values(CREDENTIAL_PATH_LISTS).flatMap((l) => l.patterns.map((p) => [p, compile(p)] as const)));
 const under = (path: string, dir: string): boolean => path.toLowerCase() === dir.toLowerCase() || path.toLowerCase().startsWith(`${dir.toLowerCase().replace(/\/$/u, "")}/`);
 /** The path with empty and `.` segments dropped and each `..` resolved, never above the root, so no other spelling of a path escapes its pattern. */
-const normal = (path: string): string => {
+export const normal = (path: string): string => {
   const out: string[] = [];
   for (const s of path.split("/")) {
     if (s === "..") out.pop();

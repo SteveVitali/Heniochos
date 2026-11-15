@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.25.1",
+  "version": "0.25.2",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -372,6 +372,8 @@
     "heniochos/verification/task-contract@1": "bbd562f441c7326c",
     "heniochos/wait-counters@1": "151f07e399a61a10",
     "heniochos/wait-record@1": "f523eebca8a77342",
+    "heniochos/workspace-manifest@1": "ccdc698fe2cb67f8",
+    "heniochos/workspace-materialized@1": "6f4160b8e6b56671",
     "heniochos/workspace-path@1": "2fad2769a348d257",
     "heniochos/write-set@1": "174e96132328181b",
     "heniochos/writer-fence@1": "d6f55aa30673c847"
@@ -8165,6 +8167,14 @@
       "scheduler",
       "wait"
     ],
+    "heniochos/workspace-manifest@1#/properties/entries/patternProperties/^(?:\\.|(?!\\.\\.?(?:~1|$))[^~1\\u0000]+(?:~1(?!\\.\\.?(?:~1|$))[^~1\\u0000]+)*)$/anyOf/2/properties/select": [
+      "all",
+      "git-tracked"
+    ],
+    "heniochos/workspace-materialized@1#/properties/mode": [
+      "bind",
+      "copy"
+    ],
     "heniochos/write-set@1#/properties/method": [
       "digest-diff",
       "live-watch",
@@ -8943,7 +8953,9 @@
     "sandbox.session.resumed": "unknown",
     "sandbox.snapshot.deleted": "unknown",
     "sandbox.snapshot.taken": "unknown",
-    "sandbox.workspace.materialized": "unknown",
+    "sandbox.workspace.materialized": [
+      1
+    ],
     "scheduler.agent.registered": "unknown",
     "scheduler.agent.revised": "unknown",
     "scheduler.calendar.evaluated": "unknown",
