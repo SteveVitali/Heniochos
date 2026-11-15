@@ -15,11 +15,11 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   PAUSED             # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
+projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextTicket:      T47
 lastCompleted:   T46
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
-pauseRequested:  true
+pauseRequested:  false
 returnPass:      HUMAN-H1             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   docs/2_canonical_spec.md
@@ -33,8 +33,8 @@ benchmarkSet:    NONE (no ticket carries a repeat-scored metric)
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
-harness:         devin/claude-opus-5-5-xhigh
-updatedAt:       2026-11-15T20:32:56Z
+harness:         claude-code/claude-opus-5-5/xhigh
+updatedAt:       2026-11-15T20:47:25Z
 ```
 
 ## OPEN FINDINGS
@@ -141,3 +141,4 @@ updatedAt:       2026-11-15T20:32:56Z
 - 2026-11-15 — T46 harness-switch — claude-code/claude-opus-5-5/xhigh → devin/claude-opus-5-5-xhigh · reason: the previous coordinator's weekly usage limit ran out mid-T46; operator handoff to a fresh Devin session · operator: "Resume, finish in progress work, and find a safe place to pause. Then carefully draft a prompt for me to use to safely and robustly bootstrap all the relevant context from this session into a fresh Devin session running Opus 5.5 1M on xhigh effort and resume exactly where we left off and finish the work. Write this prompt out for me so I can just copy/paste directly into a new Devin session, and then pause again" (2026-11-15, Claude Code session) · chainTip → stevenvitali/heniochos-spec1-t45 (unchanged) · next → T46
 - 2026-11-15 — T46 done — branch stevenvitali/heniochos-spec1-t46 · PR local (rolls into #1) · base 0fd3ddb · the sandbox core (sandbox 0.1.0, contracts only): createSandbox over the ExecHandle seam and the local SandboxProvider slice, with the reference recorded before fallible setup; admission against each backend capability record and a per-dimension probe under the narrowed profile, refusals naming the failed prerequisite; every weaker mode refused presence_verifier_not_admitted in both branches, recorded first, nothing run; narrow-only settings layers bound in the admission record, mid-run changes refused; the support statement and platform dispatch (Windows os_unsupported); the credential lists as data with one normalising matcher; injectExecFaults; the kit skeleton (S2, S3), the docs page and the example; resumed by a second context after the harness switch, re-verified from disk with three fixes; ADR-176 to ADR-180 · **Verify:** typecheck pass; test:matrix pass on v24.22.2 and v26.13.0 (sandbox 48, tooling 481); api no drift, semver pass; LV-11 53/62 pass, 8 not-run, the one expected red scope-104.overlap-scan corpus-not-supplied; glossary clean; both sweeps clean · **Deferrals:** opened D-T46-1 to D-T46-8; closed none · **Deviations:** create split from setup and every dimension required at C0 (ADR-176); settings never grant (ADR-179); size 873 source and 928 test lines against 1,050, an overrun · chainTip → stevenvitali/heniochos-spec1-t46 · next → T47 · ci: none-declared (locally-green) · layer: fixture-verified · harness: devin/claude-opus-5-5-xhigh
 - 2026-11-15 — T47 pause — branch stevenvitali/heniochos-spec1-t47 (not yet created) · PR local (rolls into #1) · base ef4bac3 · operator-requested pause at the T46 boundary: the operator asked for a safe pause and a resume prompt for a fresh Claude Code session (the 2026-11-15T20:32:56Z addendum to docs/planning/reviews/2026-11-15_build_pause_handoff.md, with docs/planning/reviews/2026-11-15_build_resume_prompt_claude_code.txt beside it) · **Verify:** T46 landed and program/wave-1 = ef4bac3; the worktree is clean on the chain tip, with no stash and no live subagent · **Deferrals:** none · **Deviations:** none · chainTip → stevenvitali/heniochos-spec1-t46 (unchanged) · next → T47 · harness: devin/claude-opus-5-5-xhigh
+- 2026-11-15 — T47 harness-switch — devin/claude-opus-5-5-xhigh → claude-code/claude-opus-5-5/xhigh · reason: the operator moved the coordinator role from the Devin session to a fresh Claude Code session at the T46 boundary · operator: "Continue the work that is in progress and when you're able, come to a safe pause point. Then I want you to write out complete robust resume prompt for our old claude session so it can pick up where you left off" / "Minor amendment. We're going to bootstrap context and resume from a totally fresh Claude Code session, not the one we were in earlier. Not sure if that changes the substance of the reesume prompt you're drafting, but FYI" / "check progress" (2026-11-15, Devin session mutual-pluto) · chainTip → stevenvitali/heniochos-spec1-t46 (unchanged) · next → T47

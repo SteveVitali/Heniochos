@@ -118,6 +118,12 @@ node docs/planning/tools/coordinator/{rows,order,csvcheck,landcheck,merge,regche
   - **Tools.** `vhold.sh` and `vsave.sh` now require `CC_SESSION`, the coordinator's own Claude Code session id. Land each ticket with `CC_SESSION=<id> bash land.sh …`.
   - **Limits.** All standing limits still apply, and nothing is merged.
 
+- **Build resumed in a fresh Claude Code session (2026-11-15; recorded 2026-11-15T20:47:25Z).** The operator resumed the round-1 build at T47 in a fresh Claude Code session (`4a8458b2-ffe3-4b5d-8922-5b9ce31e1298`), not an earlier one, with `docs/planning/reviews/2026-11-15_build_resume_prompt_claude_code.txt`. The build is IN_PROGRESS, and a `harness-switch` PHASE LOG entry quotes the operator's words.
+  - **Coordinator runtime.** It was verified from its own transcript as `claude-opus-5-5` at effort `xhigh`. The session opened at `high`: its first 28 entries, all read-only, read `high`. The coordinator stopped and reported this. The operator then switched the effort and wrote "Switched effort to xhigh. Proceed". Every entry from 20:45:58Z on reads `xhigh` (`docs/planning/work/_coordinator/2026-11-15-build-resume-claude-code-coordinator.json`).
+  - **Workers and reviewers.** Each is a fresh `general-purpose` subagent with model `opus` and effort `xhigh`, held and then started. Each is verified with `CC_SESSION=4a8458b2-ffe3-4b5d-8922-5b9ce31e1298` `vhold.sh` before START and `vsave.sh` at landing.
+  - **Other sessions.** A second fresh session, `9b432ee3…`, also holds the resume marker. It stopped at 20:43:31Z after read-only calls, and it does not act as coordinator.
+  - **State and procedures.** They stay in `docs/planning/reviews/2026-11-15_build_pause_handoff.md` and its 2026-11-15T20:32:56Z addendum. All standing limits still apply, and nothing is merged.
+
 ## Build memory
 
 This repo uses committed build memory (agent-skills `build-memory` v2). If you are running a
