@@ -18,4 +18,7 @@ and the part's docs page is [`@heniochos/model`](../model/README.md).
   client's gate and show in the stream. Retries are the retry policy's.
 - **No knobs.** It declares no `providerOptions` knob, so any such setting is refused before sending.
 
+`THIRD_PARTY_NOTICES` carries the provider packages' licence notices unchanged, with the full Apache-2.0
+text; the packages are dependencies, not bundled.
+
 The model kit lives in this package (`test/kit.ts`) because only the satellite reaches both C0 backends.

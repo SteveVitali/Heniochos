@@ -180,3 +180,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-172](ADR-172-the-model-kit-harness-cross-backend-parity-and-the-upgrade-check.md) | The model kit harness: cross-backend parity, its home in the satellite, and the upgrade check | T45 | Accepted |
 | [ADR-173](ADR-173-the-model-aisdk-backend-its-pins-and-the-rendering-check-against-the-oracle.md) | The model-aisdk backend: its adopted pins, raw-field mapping, and the rendering check against the oracle | T45 | Accepted |
 | [ADR-174](ADR-174-the-offline-plan-c0-slice-admitted-snapshots-and-an-inference-only-transport.md) | The offline plan's C0 slice: admitted snapshots and an inference-only transport | T45 | Accepted |
+| [ADR-175](ADR-175-licence-reviews-for-the-ai-sdk-closure-and-its-carried-third-party-notices.md) | Licence reviews for the AI SDK closure and the build tools, and the satellite's carried third-party notices | T45 | Accepted |

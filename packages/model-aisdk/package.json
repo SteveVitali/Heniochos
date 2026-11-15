@@ -17,7 +17,8 @@
     "dist",
     "api",
     "LICENSE",
-    "NOTICE"
+    "NOTICE",
+    "THIRD_PARTY_NOTICES"
   ],
   "engines": {
     "node": ">=24.15.0"
