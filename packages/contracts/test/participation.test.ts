@@ -128,7 +128,7 @@ describe("Participant, Scorer, Spawner and the engine ports (AC7; SD-041)", () =
   it("types: a participant declares its class; the environment injects the run seams; a spawn and a score are typed", () => {
     expectTypeOf<Participant["participantClass"]>().toEqualTypeOf<"native" | "hosted">();
     expectTypeOf<ReturnType<Participant["start"]>>().toEqualTypeOf<RunHandle>();
-    expectTypeOf<keyof RunEnv>().toEqualTypeOf<"sink" | "decide" | "budget" | "model" | "exec" | "spawn">();
+    expectTypeOf<keyof RunEnv>().toEqualTypeOf<"sink" | "decide" | "budget" | "model" | "exec" | "spawn" | "effects">();
     expectTypeOf<Awaited<ReturnType<Spawner["spawn"]>>>().toMatchTypeOf<RunHandle | { kind: "refused" }>();
     expectTypeOf<Awaited<ReturnType<Scorer["score"]>>["kind"]>().toEqualTypeOf<"scored" | "not-scorable" | "errored">();
     expectTypeOf<ReturnType<ContextControl["capabilities"]>>().toEqualTypeOf<{ readonly replace: true; readonly refreshPrefix: true; readonly rewind: false; readonly omit: false }>();

@@ -13,10 +13,10 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import type { RunRef } from "@heniochos/contracts";
 import { attemptCount, effectKey } from "@heniochos/effects";
-import { createLedger, loadKindRegistry } from "@heniochos/ledger";
+import { createLedger } from "@heniochos/ledger";
 import { openSqliteStore } from "@heniochos/ledger/sqlite";
 import { afterAll, describe, expect, it } from "vitest";
-import { SCOPE, fixtureTable } from "./fixtures/ledger.fixture.js";
+import { SCOPE } from "./fixtures/ledger.fixture.js";
 
 const CHILD = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "attempt.child.mjs");
 const dir = mkdtempSync(join(tmpdir(), "heniochos-t28-attempts-"));
@@ -62,7 +62,7 @@ describe("the attempt cap over the durable count, with real kills (AC4, AC6, AC8
 
     const store = openSqliteStore({ scope: SCOPE, path });
     try {
-      const reader = createLedger({}, { store, registry: loadKindRegistry({ table: fixtureTable() }) }).reader;
+      const reader = createLedger({}, { store }).reader;
       expect(await attemptCount(reader, { scope: SCOPE, run } as RunRef, 1)).toBe(3);
     } finally {
       store.close();

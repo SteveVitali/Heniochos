@@ -158,3 +158,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-150](ADR-150-the-model-call-payload-builders.md) | The `model.call.*` payload builders | T35 | Accepted |
 | [ADR-151](ADR-151-the-budget-meter-over-an-accounting-journal.md) | The `BudgetMeter` over an `AccountingJournal`, its kinds and the C0 refusals | T36 | Accepted |
 | [ADR-152](ADR-152-the-ledger-backed-journal-over-contracts-run-seams.md) | The ledger-backed journal over `contracts/run` seams, and where its tests run | T36 | Accepted |
+| [ADR-153](ADR-153-the-effectgate-api-its-commit-groups-refusals-and-fold.md) | The `EffectGate` API, its commit groups, refusals, fold and `EffectOutcome` | T37 | Accepted |
+| [ADR-154](ADR-154-the-marker-transaction-hook-for-approval-stage-c.md) | The marker-transaction hook for approval stage C | T37 | Accepted |

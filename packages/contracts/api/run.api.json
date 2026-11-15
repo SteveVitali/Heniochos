@@ -586,6 +586,32 @@
       ],
       "doc": "f9cdea142980698a"
     },
+    "DecisionDrafts": {
+      "kind": "type",
+      "signature": [
+        "type DecisionDrafts = (decision: Decision, effect: ProposedEffect, context: DecisionContext) => readonly EventDraft[];"
+      ],
+      "doc": "3c43eb856cf23c0d"
+    },
+    "DispatchPermit": {
+      "kind": "interface",
+      "signature": [
+        "interface DispatchPermit {",
+        "    readonly effect: number;",
+        "    readonly attempt: number;",
+        "    readonly key: Digest;",
+        "    readonly fence: WriterFence;",
+        "    readonly deadline: Instant;",
+        "    readonly signal: AbortSignal;",
+        "    readonly kill: AbortSignal;",
+        "    readonly precondition?: {",
+        "        readonly pre: Digest;",
+        "        readonly post?: Digest;",
+        "    };",
+        "}"
+      ],
+      "doc": "da7c5e20eaf1ad09"
+    },
     "DriverStop": {
       "kind": "type",
       "signature": [
@@ -640,6 +666,164 @@
       ],
       "doc": "753a34352b7935f6"
     },
+    "EffectDispatchedBody": {
+      "kind": "type",
+      "signature": [
+        "type EffectDispatchedBody = {",
+        "    readonly precondition?: {",
+        "        readonly post?: `sha256:${string}`;",
+        "        readonly pre: `sha256:${string}`;",
+        "    };",
+        "    readonly preimage?: ContentRef;",
+        "    readonly fence: number;",
+        "    readonly attempt: Ordinal;",
+        "    readonly deadline: string;",
+        "    readonly round: 0;",
+        "    readonly correlationId: string;",
+        "};"
+      ],
+      "doc": "0c3a05db2a4f29b7"
+    },
+    "EffectGate": {
+      "kind": "interface",
+      "signature": [
+        "interface EffectGate {",
+        "    begin(proposal: EffectProposal, context: DecisionContext, options?: CallOptions & {",
+        "        readonly immediate?: boolean;",
+        "    }): Promise<Result<EffectTicket, Refusal>>;",
+        "    dispatch(ticket: EffectTicket, preparation?: EffectPreparation, options?: CallOptions): Promise<Result<DispatchPermit, Refusal>>;",
+        "    settle(effect: number, outcome: EffectOutcome, options?: CallOptions): Promise<Result<EffectView, Refusal>>;",
+        "    resolve(effect: number, resolution: EffectResolution, options?: CallOptions): Promise<Result<EffectView, Refusal>>;",
+        "    run(proposal: EffectProposal, context: DecisionContext, exec: (permit: DispatchPermit) => Promise<EffectOutcome>, options?: CallOptions): Promise<Result<EffectView, Refusal>>;",
+        "    view(effect: number, options?: CallOptions): Promise<Result<EffectView, Refusal>>;",
+        "    readonly stopped: Extract<DriverStop, \"superseded\" | \"ledger_unavailable\"> | undefined;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EffectIntendedBody": {
+      "kind": "type",
+      "signature": [
+        "type EffectIntendedBody = {",
+        "    readonly parent?: Ordinal;",
+        "    readonly repeatOf?: Ordinal;",
+        "    readonly tool: {",
+        "        readonly version: string;",
+        "        readonly id: string & {",
+        "            readonly identityKind: \"tool\";",
+        "        };",
+        "    };",
+        "    readonly args: ContentRef;",
+        "    readonly delivery: EffectDelivery;",
+        "    readonly timeoutMs: number;",
+        "    readonly correlationId: string;",
+        "};"
+      ],
+      "doc": "16166fa2f32f1f75"
+    },
+    "EffectOutcome": {
+      "kind": "type",
+      "signature": [
+        "type EffectOutcome = {",
+        "    readonly kind: \"abandoned\";",
+        "    readonly reason: \"approval_expired\" | \"cancelled\" | \"recheck_denied\" | \"run_ended\";",
+        "    readonly tool: string & {",
+        "        readonly identityKind: \"tool\";",
+        "    };",
+        "} | {",
+        "    readonly kind: \"cancelled\";",
+        "    readonly tool: string & {",
+        "        readonly identityKind: \"tool\";",
+        "    };",
+        "    readonly stop: \"cooperative\" | \"hard\";",
+        "} | {",
+        "    readonly kind: \"denied\";",
+        "    readonly tool: string & {",
+        "        readonly identityKind: \"tool\";",
+        "    };",
+        "} | {",
+        "    readonly kind: \"ok\";",
+        "    readonly tool: string & {",
+        "        readonly identityKind: \"tool\";",
+        "    };",
+        "    readonly result: LabeledRef;",
+        "} | {",
+        "    readonly kind: \"timeout\";",
+        "    readonly tool: string & {",
+        "        readonly identityKind: \"tool\";",
+        "    };",
+        "    readonly stop: \"cooperative\" | \"hard\";",
+        "    readonly acknowledged: boolean;",
+        "} | {",
+        "    readonly kind: \"unknown\";",
+        "    readonly reason: string;",
+        "    readonly tool: string & {",
+        "        readonly identityKind: \"tool\";",
+        "    };",
+        "} | {",
+        "    readonly result?: LabeledRef;",
+        "    readonly kind: \"tool_error\";",
+        "    readonly message: ContentRef;",
+        "    readonly tool: string & {",
+        "        readonly identityKind: \"tool\";",
+        "    };",
+        "    readonly errorClass: \"execution_failed\" | \"output_invalid\" | \"precondition_failed\" | \"provider_unavailable\" | \"remote_protocol_error\" | \"resource_limit\" | \"sandbox_refused\";",
+        "};"
+      ],
+      "doc": "aa62b340ebfd3adc"
+    },
+    "EffectPreparation": {
+      "kind": "interface",
+      "signature": [
+        "interface EffectPreparation {",
+        "    readonly precondition?: {",
+        "        readonly pre: Digest;",
+        "        readonly post?: Digest;",
+        "    };",
+        "    readonly preimage?: ContentRef;",
+        "    readonly recheck?: EffectRecheck;",
+        "    readonly hook?: MarkerHook;",
+        "}"
+      ],
+      "doc": "5d0236e76f5e10be"
+    },
+    "EffectProposal": {
+      "kind": "type",
+      "signature": [
+        "type EffectProposal = {",
+        "    readonly parent?: Ordinal;",
+        "    readonly repeatOf?: Ordinal;",
+        "    readonly origin: \"egress\" | \"hosted\" | \"invoke\" | \"kernel\" | \"model\" | \"nested\";",
+        "    readonly tool: {",
+        "        readonly version: string;",
+        "        readonly id: string & {",
+        "            readonly identityKind: \"tool\";",
+        "        };",
+        "    };",
+        "    readonly args: ContentRef;",
+        "    readonly timeoutMs: number;",
+        "    readonly requirements: readonly CapabilityRequirement[];",
+        "    readonly preview: ContentRef;",
+        "    readonly mediation: MediationEvidence;",
+        "    readonly spec: EffectSpec;",
+        "};"
+      ],
+      "doc": "c67557e54c9c1505"
+    },
+    "EffectRecheck": {
+      "kind": "interface",
+      "signature": [
+        "interface EffectRecheck {",
+        "    readonly authorization: Authorization;",
+        "    readonly input: {",
+        "        readonly value: unknown;",
+        "        readonly digest: ContentDigest;",
+        "        readonly schema: unknown;",
+        "    };",
+        "}"
+      ],
+      "doc": "ec8aa52e16d4e751"
+    },
     "EffectRef": {
       "kind": "type",
       "signature": [
@@ -649,6 +833,43 @@
         "};"
       ],
       "doc": "141b4894841660e2"
+    },
+    "EffectResolution": {
+      "kind": "type",
+      "signature": [
+        "type EffectResolution = {",
+        "    readonly evidence?: RecordRef;",
+        "    readonly result?: ContentRef;",
+        "    readonly by: \"compensation\" | \"late_result\" | \"principal\" | \"probe\" | \"reexecution\" | \"run_close\";",
+        "    readonly resolution: \"applied\" | \"compensated\" | \"not_applied\" | \"unresolved\";",
+        "};"
+      ],
+      "doc": "022a55f30b086a6d"
+    },
+    "EffectResolvedBody": {
+      "kind": "type",
+      "signature": [
+        "type EffectResolvedBody = {",
+        "    readonly evidence?: RecordRef;",
+        "    readonly result?: ContentRef;",
+        "    readonly by: \"compensation\" | \"late_result\" | \"principal\" | \"probe\" | \"reexecution\" | \"run_close\";",
+        "    readonly resolution: \"applied\" | \"compensated\" | \"not_applied\" | \"unresolved\";",
+        "    readonly correlationId: string;",
+        "};"
+      ],
+      "doc": "86e8887b854acd97"
+    },
+    "EffectSettledBody": {
+      "kind": "type",
+      "signature": [
+        "type EffectSettledBody = {",
+        "    readonly attempt?: Ordinal;",
+        "    readonly mediation: \"mediated\" | \"reconstructed\" | \"reported\";",
+        "    readonly outcome: EffectOutcome;",
+        "    readonly correlationId: string;",
+        "};"
+      ],
+      "doc": "b248eae2527f4ce3"
     },
     "EffectSettlement": {
       "kind": "type",
@@ -697,6 +918,31 @@
         "type EffectState = \"abandoned\" | \"accepted\" | \"awaiting_input\" | \"dispatched\" | \"in_doubt\" | \"intended\" | \"pending_approval\" | \"permitted\" | \"resolved\" | \"settled\" | \"settled_denied\" | \"settled_unknown\" | \"unresolved\";"
       ],
       "doc": "9104843231ef305c"
+    },
+    "EffectTicket": {
+      "kind": "type",
+      "signature": [
+        "type EffectTicket = {",
+        "    readonly plan: RecoveryPlan;",
+        "    readonly effect: EffectRef;",
+        "    readonly key: `sha256:${string}`;",
+        "    readonly verdict: \"ask\" | \"deny\" | \"permit\";",
+        "    readonly folded: boolean;",
+        "};"
+      ],
+      "doc": "bc521707693ecfaa"
+    },
+    "EffectView": {
+      "kind": "type",
+      "signature": [
+        "type EffectView = {",
+        "    readonly effect: EffectRef;",
+        "    readonly state: \"abandoned\" | \"accepted\" | \"awaiting_input\" | \"dispatched\" | \"in_doubt\" | \"intended\" | \"pending_approval\" | \"permitted\" | \"resolved\" | \"settled\" | \"settled_denied\" | \"settled_unknown\" | \"unresolved\";",
+        "    readonly outcome: EffectOutcome;",
+        "    readonly attempts: number;",
+        "};"
+      ],
+      "doc": "c1c57ba3e7f55f10"
     },
     "ErasureScope": {
       "kind": "type",
@@ -1069,6 +1315,27 @@
         "};"
       ],
       "doc": "5c8ae6573f922ddf"
+    },
+    "MarkerHook": {
+      "kind": "interface",
+      "signature": [
+        "interface MarkerHook {",
+        "    stageC(marker: MarkerSlot, options?: CallOptions): Promise<Result<readonly EventDraft[], Refusal>>;",
+        "}"
+      ],
+      "doc": "8008341c42745940"
+    },
+    "MarkerSlot": {
+      "kind": "interface",
+      "signature": [
+        "interface MarkerSlot {",
+        "    readonly effect: number;",
+        "    readonly attempt: number;",
+        "    readonly fence: WriterFence;",
+        "    readonly key: Digest;",
+        "}"
+      ],
+      "doc": "6e979658daa7f6a3"
     },
     "Mediation": {
       "kind": "type",
@@ -1891,11 +2158,165 @@
       "    readonly scope: StoreScope;",
       "};"
     ],
+    "Authorization": [
+      "type Authorization = {",
+      "    readonly scope: StoreScope;",
+      "    readonly generation: GenerationTuple;",
+      "    readonly effect: EffectRef;",
+      "    readonly args: `hmac-sha256:${string}`;",
+      "    readonly expiresAt: string;",
+      "    readonly decision: RecordRef;",
+      "    readonly requirements: `sha256:${string}`;",
+      "    readonly singleUse: boolean;",
+      "};"
+    ],
     "CallOptions": [
       "interface CallOptions {",
       "    readonly signal?: AbortSignal;",
       "    readonly timeoutMs?: number;",
       "}"
+    ],
+    "CapabilityRequirement": [
+      "type CapabilityRequirement = {",
+      "    readonly kind: \"browser\";",
+      "    readonly scope: {",
+      "        readonly origins: readonly string[];",
+      "        readonly actions: readonly string[];",
+      "    };",
+      "} | {",
+      "    readonly kind: \"budget.extend\";",
+      "    readonly scope: {",
+      "        readonly dimension: \"approval_requests\" | \"content_bytes\" | \"cpu_ms\" | \"depth\" | \"egress_bytes\" | \"ingress_bytes\" | \"input_tokens\" | \"ledger_events\" | \"live_child_slots\" | \"live_model_slots\" | \"live_sandboxes\" | \"metadata_bytes\" | \"model_calls\" | \"money\" | \"network_requests\" | \"output_tokens\" | \"retained_storage_bytes\" | \"sandbox_instance_ms\" | \"spawns\" | \"steps\" | \"storage_byte_ms\" | \"tool_calls\" | \"total_tokens\" | \"wall_ms\";",
+      "        readonly by: Decimal;",
+      "    };",
+      "} | {",
+      "    readonly kind: \"code.exec\";",
+      "    readonly scope: {",
+      "        readonly limits: ImmutableRef;",
+      "        readonly bindings: readonly {",
+      "            readonly implDigest?: `sha256:${string}`;",
+      "            readonly versions: string;",
+      "            readonly tool: string & {",
+      "                readonly identityKind: \"tool\";",
+      "            };",
+      "        }[];",
+      "        readonly isolate: string;",
+      "    };",
+      "} | {",
+      "    readonly kind: \"exec\";",
+      "    readonly scope: {",
+      "        readonly cwd: {",
+      "            readonly include: readonly string[];",
+      "            readonly except: readonly string[];",
+      "        };",
+      "        readonly pty: boolean;",
+      "        readonly program: string;",
+      "        readonly commands: \"opaque\" | readonly (readonly (readonly string[])[])[];",
+      "        readonly network: \"none\" | \"proxy\";",
+      "    };",
+      "} | {",
+      "    readonly kind: \"fs.read\";",
+      "    readonly scope: {",
+      "        readonly paths: {",
+      "            readonly include: readonly string[];",
+      "            readonly except: readonly string[];",
+      "        };",
+      "    };",
+      "} | {",
+      "    readonly kind: \"fs.write\";",
+      "    readonly scope: {",
+      "        readonly mode: \"create\" | \"delete\" | \"modify\";",
+      "        readonly paths: {",
+      "            readonly include: readonly string[];",
+      "            readonly except: readonly string[];",
+      "        };",
+      "    };",
+      "} | {",
+      "    readonly kind: \"mcp.call\";",
+      "    readonly scope: {",
+      "        readonly tool: string;",
+      "        readonly admitted: boolean;",
+      "        readonly server: string & {",
+      "            readonly identityKind: \"mcp-server\";",
+      "        };",
+      "    };",
+      "} | {",
+      "    readonly kind: \"model.call\";",
+      "    readonly scope: {",
+      "        readonly provider?: string & {",
+      "            readonly identityKind: \"provider\";",
+      "        };",
+      "        readonly model?: string;",
+      "        readonly maxCost?: Decimal;",
+      "        readonly purpose: string;",
+      "    };",
+      "} | {",
+      "    readonly kind: \"net.connect\";",
+      "    readonly scope: {",
+      "        readonly sni?: string;",
+      "        readonly origin: EffectRef;",
+      "        readonly protocol: \"http\" | \"https\" | \"tcp\";",
+      "        readonly host: string;",
+      "        readonly port: number;",
+      "    };",
+      "} | {",
+      "    readonly kind: \"net.fetch\";",
+      "    readonly scope: {",
+      "        readonly hosts: readonly string[];",
+      "        readonly methods: readonly string[];",
+      "    };",
+      "} | {",
+      "    readonly kind: \"net.search\";",
+      "    readonly scope: {",
+      "        readonly provider: string & {",
+      "            readonly identityKind: \"provider\";",
+      "        };",
+      "    };",
+      "} | {",
+      "    readonly kind: \"principal.ask\";",
+      "    readonly scope: {",
+      "        readonly channel: string;",
+      "    };",
+      "} | {",
+      "    readonly kind: \"sandbox.weaken\";",
+      "    readonly scope: {",
+      "        readonly paths?: {",
+      "            readonly include: readonly string[];",
+      "            readonly except: readonly string[];",
+      "        };",
+      "        readonly socket?: string;",
+      "        readonly placement: \"browser\" | \"component-host\" | \"exec\" | \"hosted-participant\" | \"mcp-stdio\";",
+      "        readonly mode: \"nested-weaker\" | \"network-direct\" | \"none\" | \"unix-socket\" | \"write-outside-roots\";",
+      "    };",
+      "} | {",
+      "    readonly kind: \"secret.use\";",
+      "    readonly scope: {",
+      "        readonly name: string;",
+      "        readonly destination: readonly string[];",
+      "        readonly exposure: \"header\" | \"process-env\";",
+      "    };",
+      "} | {",
+      "    readonly kind: \"spawn\";",
+      "    readonly scope: {",
+      "        readonly definition: {",
+      "            readonly kind: \"component\";",
+      "            readonly versions: string;",
+      "            readonly component: string;",
+      "        } | {",
+      "            readonly kind: \"digest\";",
+      "            readonly digest: `sha256:${string}`;",
+      "        };",
+      "        readonly requestDigest: `sha256:${string}`;",
+      "        readonly isolation: string;",
+      "        readonly carve: ImmutableRef;",
+      "    };",
+      "} | {",
+      "    readonly kind: \"state.write\";",
+      "    readonly scope: {",
+      "        readonly store: string;",
+      "        readonly owner: string;",
+      "    };",
+      "};"
     ],
     "ChargeRef": [
       "type ChargeRef = {",
@@ -1904,6 +2325,9 @@
       "    };",
       "    readonly scope: StoreScope;",
       "};"
+    ],
+    "ContentDigest": [
+      "type ContentDigest = `hmac-sha256:${string}`;"
     ],
     "ContentRef": [
       "type ContentRef = {",
@@ -1933,6 +2357,39 @@
       "type Decimal = {",
       "    readonly coefficient: string;",
       "    readonly scale: number;",
+      "};"
+    ],
+    "Decision": [
+      "type Decision = {",
+      "    readonly authorization: Authorization;",
+      "    readonly verdict: \"permit\";",
+      "} | {",
+      "    readonly class: \"human-interactive\" | \"principal\" | \"routine\";",
+      "    readonly deadline: string;",
+      "    readonly binding: `sha256:${string}`;",
+      "    readonly verdict: \"ask\";",
+      "    readonly approval: string & {",
+      "        readonly identityKind: \"approval\";",
+      "    };",
+      "} | {",
+      "    readonly reason: Reason;",
+      "    readonly record: RecordRef;",
+      "    readonly verdict: \"deny\";",
+      "};"
+    ],
+    "DecisionContext": [
+      "type DecisionContext = {",
+      "    readonly run: RunRef;",
+      "    readonly principal: string & {",
+      "        readonly identityKind: \"principal\";",
+      "    };",
+      "    readonly generation: GenerationTuple;",
+      "    readonly policy: ImmutableRef;",
+      "    readonly residency: \"attached\" | \"unattended\";",
+      "    readonly approverEligibility: \"human\" | \"routine-reviewer\" | \"unattended-deny\";",
+      "    readonly evaluatedAt: string;",
+      "    readonly budgetAccount: AccountRef;",
+      "    readonly taintFacts: readonly RecordRef[];",
       "};"
     ],
     "Digest": [
@@ -2014,6 +2471,17 @@
     "EventStream": [
       "type EventStream<E> = AsyncIterable<E>;"
     ],
+    "GenerationTuple": [
+      "type GenerationTuple = {",
+      "    readonly storeEpoch: number;",
+      "    readonly session: number;",
+      "    readonly placement: number;",
+      "    readonly principalPolicy: number;",
+      "    readonly grants: number;",
+      "    readonly writer: Ordinal;",
+      "    readonly scopeFreeze: number;",
+      "};"
+    ],
     "Head": [
       "type Head = {",
       "    readonly kind: \"committed\";",
@@ -2033,6 +2501,12 @@
     ],
     "Instant": [
       "type Instant = string;"
+    ],
+    "LabeledRef": [
+      "type LabeledRef = {",
+      "    readonly content: ContentRef;",
+      "    readonly label: ContentRef;",
+      "};"
     ],
     "MediationEvidence": [
       "type MediationEvidence = {",
@@ -2073,6 +2547,18 @@
       "        readonly identityKind: \"component-instance\";",
       "    };",
       "    readonly part: string;",
+      "};"
+    ],
+    "ProposedEffect": [
+      "type ProposedEffect = {",
+      "    readonly origin: \"egress\" | \"hosted\" | \"invoke\" | \"kernel\" | \"model\" | \"nested\";",
+      "    readonly effect: EffectRef;",
+      "    readonly args: ContentRef;",
+      "    readonly argsDigest: `hmac-sha256:${string}`;",
+      "    readonly requirements: readonly CapabilityRequirement[];",
+      "    readonly effectClass: \"compensable\" | \"idempotent\" | \"irreversible\" | \"observe\" | \"pure\";",
+      "    readonly preview: ContentRef;",
+      "    readonly mediation: MediationEvidence;",
       "};"
     ],
     "Quantity": [

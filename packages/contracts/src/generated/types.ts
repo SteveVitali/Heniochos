@@ -7860,3 +7860,141 @@ export type BudgetReservationHeldBody = {
   };
   readonly revision: number;
 };
+
+/** Schema `heniochos/effect-outcome@1`. */
+export type EffectOutcome = {
+  readonly kind: "abandoned";
+  readonly reason: "approval_expired" | "cancelled" | "recheck_denied" | "run_ended";
+  readonly tool: string & {
+    readonly identityKind: "tool";
+  };
+} | {
+  readonly kind: "cancelled";
+  readonly tool: string & {
+    readonly identityKind: "tool";
+  };
+  readonly stop: "cooperative" | "hard";
+} | {
+  readonly kind: "denied";
+  readonly tool: string & {
+    readonly identityKind: "tool";
+  };
+} | {
+  readonly kind: "ok";
+  readonly tool: string & {
+    readonly identityKind: "tool";
+  };
+  readonly result: LabeledRef;
+} | {
+  readonly kind: "timeout";
+  readonly tool: string & {
+    readonly identityKind: "tool";
+  };
+  readonly stop: "cooperative" | "hard";
+  readonly acknowledged: boolean;
+} | {
+  readonly kind: "unknown";
+  readonly reason: string;
+  readonly tool: string & {
+    readonly identityKind: "tool";
+  };
+} | {
+  readonly result?: LabeledRef;
+  readonly kind: "tool_error";
+  readonly message: ContentRef;
+  readonly tool: string & {
+    readonly identityKind: "tool";
+  };
+  readonly errorClass: "execution_failed" | "output_invalid" | "precondition_failed" | "provider_unavailable" | "remote_protocol_error" | "resource_limit" | "sandbox_refused";
+};
+
+/** Schema `heniochos/effect-resolution@1`. */
+export type EffectResolution = {
+  readonly evidence?: RecordRef;
+  readonly result?: ContentRef;
+  readonly by: "compensation" | "late_result" | "principal" | "probe" | "reexecution" | "run_close";
+  readonly resolution: "applied" | "compensated" | "not_applied" | "unresolved";
+};
+
+/** Schema `heniochos/effect-proposal@1`. */
+export type EffectProposal = {
+  readonly parent?: Ordinal;
+  readonly repeatOf?: Ordinal;
+  readonly origin: "egress" | "hosted" | "invoke" | "kernel" | "model" | "nested";
+  readonly tool: {
+    readonly version: string;
+    readonly id: string & {
+      readonly identityKind: "tool";
+    };
+  };
+  readonly args: ContentRef;
+  readonly timeoutMs: number;
+  readonly requirements: readonly CapabilityRequirement[];
+  readonly preview: ContentRef;
+  readonly mediation: MediationEvidence;
+  readonly spec: EffectSpec;
+};
+
+/** Schema `heniochos/effect-ticket@1`. */
+export type EffectTicket = {
+  readonly plan: RecoveryPlan;
+  readonly effect: EffectRef;
+  readonly key: `sha256:${string}`;
+  readonly verdict: "ask" | "deny" | "permit";
+  readonly folded: boolean;
+};
+
+/** Schema `heniochos/effect-view@1`. */
+export type EffectView = {
+  readonly effect: EffectRef;
+  readonly state: "abandoned" | "accepted" | "awaiting_input" | "dispatched" | "in_doubt" | "intended" | "pending_approval" | "permitted" | "resolved" | "settled" | "settled_denied" | "settled_unknown" | "unresolved";
+  readonly outcome: EffectOutcome;
+  readonly attempts: number;
+};
+
+/** Schema `heniochos/effect-intended@1`. */
+export type EffectIntendedBody = {
+  readonly parent?: Ordinal;
+  readonly repeatOf?: Ordinal;
+  readonly tool: {
+    readonly version: string;
+    readonly id: string & {
+      readonly identityKind: "tool";
+    };
+  };
+  readonly args: ContentRef;
+  readonly delivery: EffectDelivery;
+  readonly timeoutMs: number;
+  readonly correlationId: string;
+};
+
+/** Schema `heniochos/effect-dispatched@1`. */
+export type EffectDispatchedBody = {
+  readonly precondition?: {
+    readonly post?: `sha256:${string}`;
+    readonly pre: `sha256:${string}`;
+  };
+  readonly preimage?: ContentRef;
+  readonly fence: number;
+  readonly attempt: Ordinal;
+  readonly deadline: string;
+  readonly round: 0;
+  readonly correlationId: string;
+};
+
+/** Schema `heniochos/effect-settled@1`. */
+export type EffectSettledBody = {
+  readonly attempt?: Ordinal;
+  readonly mediation: "mediated" | "reconstructed" | "reported";
+  readonly outcome: EffectOutcome;
+  readonly correlationId: string;
+};
+
+/** Schema `heniochos/effect-resolved@1`. */
+export type EffectResolvedBody = {
+  readonly evidence?: RecordRef;
+  readonly result?: ContentRef;
+  readonly by: "compensation" | "late_result" | "principal" | "probe" | "reexecution" | "run_close";
+  readonly resolution: "applied" | "compensated" | "not_applied" | "unresolved";
+  readonly correlationId: string;
+};

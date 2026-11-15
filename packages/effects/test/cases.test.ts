@@ -1,12 +1,13 @@
-// T28 AC1–AC6 and AC8 at the fixture layer: every case T28 hands T73's effects kit holds by name,
-// the store-free cases and those over the memory store.
+// T28 AC1–AC6 and AC8, and T37 deliverable 7, at the fixture layer: every case T28 and T37 hand
+// T73's effects kit holds by name, the store-free cases and those over the memory store.
 import { describe, expect, it } from "vitest";
 import { EFFECTS_CASES } from "./cases.js";
+import { EFFECTS_GATE_CASES } from "./gate-cases.js";
 import { EFFECTS_LEDGER_CASES } from "./ledger-cases.js";
 
-const CASES = [...EFFECTS_CASES, ...EFFECTS_LEDGER_CASES];
+const CASES = [...EFFECTS_CASES, ...EFFECTS_LEDGER_CASES, ...EFFECTS_GATE_CASES];
 
-describe("the effects kit's T28 cases", () => {
+describe("the effects kit's T28 and T37 cases", () => {
   it("names each case once", () => {
     expect(new Set(CASES.map((c) => c.id)).size).toBe(CASES.length);
   });

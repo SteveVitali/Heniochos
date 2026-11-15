@@ -1,11 +1,11 @@
 // A ledger over the memory store for T28's durable-count, takeover and intent cases (SD-080: a store
 // suite takes ledger stores as devDependencies). `effects.effect.intended` and `effects.effect.dispatched`
-// are registered, but their bodies and fields are T37's (SD-068); until T37 states them these cases
-// state fixture fields, as T23 did for `kernel.strategy.bound` (D-T23-5), and the bodies are fixtures:
-// the intent carries T28's `EffectDelivery` slice and the marker `{ attempt, fence }`. Synthetic values only.
-import { type EventEnvelope, type KindSpec, type RunRef, type StoreScope, kindTable } from "@heniochos/contracts";
-import type { EffectDelivery, EventDraft, RunHeader } from "@heniochos/contracts/run";
-import { type LeaseHost, type LedgerWriter, type RunLedger, createLedger, createMemoryStore, loadKindRegistry } from "@heniochos/ledger";
+// run on the fields and bodies T37 states (D-T28-1): the intent carries T28's `EffectDelivery` and the
+// marker `{ attempt, fence }`, each built by the gate's own drafts. Synthetic values only.
+import type { ContentRef, EventEnvelope, RunRef, StoreScope } from "@heniochos/contracts";
+import type { EffectDelivery, EffectProposal, EventDraft, RunHeader } from "@heniochos/contracts/run";
+import { intendedDraft, markerDraft } from "@heniochos/effects";
+import { type LeaseHost, type LedgerWriter, type RunLedger, createLedger, createMemoryStore } from "@heniochos/ledger";
 
 export const SCOPE = { deployment: "dep-1", tenant: "ten-1", store: "store-t28", storeEpoch: 0 } as StoreScope;
 export const HEADER = { conversation: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b", principal: "unknown", participantClass: "native", start: "started" } as RunHeader;
@@ -13,17 +13,13 @@ export const HEADER = { conversation: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b", pr
 export const PRODUCERS = [{ part: "_t28" }, { part: "effects" }] as const;
 export const INTENDED = "effects.effect.intended";
 export const DISPATCHED = "effects.effect.dispatched";
-const H = (c: string) => `sha256:${c.repeat(64)}`;
 export { ARGS } from "./specs.fixture.js";
 
-/** The generated table, with T37's two kinds given fixture fields while they are unstated. */
-export const fixtureTable = (): KindSpec[] =>
-  kindTable.map((k) => (k.kind === DISPATCHED || k.kind === INTENDED) && k.maxBodyBytes === "unknown" ? ({ ...k, versions: [1], retention: "audit", contentSlots: [], maxBodyBytes: 4096, tier: "C0", intent: k.kind === INTENDED } as KindSpec) : k);
-
-export const marker = (effect: number, attempt: number, fence: number): EventDraft => ({ kind: DISPATCHED, schema: { id: "heniochos/effects/dispatched@1", digest: H("d") }, scope: { effect }, payload: { attempt, fence } }) as unknown as EventDraft;
-/** An intent whose body carries T28's delivery slice; the intent kind is unique per run and correlation id, the ordinal's text form. */
+const args = { origin: { deployment: "dep-1", tenant: "ten-1", store: "store-t28", storeEpoch: 0 }, erasureScope: "conversation:c-1", epoch: 0, digestDomain: "keyed-content@1", byteLength: 8 };
+export const marker = (effect: number, attempt: number, fence: number): EventDraft => markerDraft(effect, { attempt, fence, deadline: "2026-01-01T00:01:00.000Z" });
+/** An intent whose body carries T28's delivery record; the intent kind is unique per run and correlation id, the ordinal's text form. */
 export const intended = (effect: number, delivery: EffectDelivery): EventDraft =>
-  ({ kind: INTENDED, schema: { id: "heniochos/effects/intended@1", digest: H("e") }, scope: { effect }, payload: { correlationId: `e${effect}`, delivery } }) as unknown as EventDraft;
+  intendedDraft(effect, { tool: { id: "acme-tool", version: "1.0.0" }, args: { ...args, digest: delivery.argsDigest } as unknown as ContentRef, timeoutMs: 60_000 } as EffectProposal, delivery);
 
 /** This host, pid `pid`, whose probe reports every other pid of the host dead: a takeover is `holder_dead` at once. */
 export const host = (pid: number): LeaseHost => ({ process: { host: "host-1", pid, processStart: "2026-01-01T00:00:00.000Z" }, probe: (h) => (h.pid === pid ? { kind: "running" } : { kind: "gone" }) });
@@ -39,7 +35,7 @@ export interface Rig {
 }
 export function rig(): Rig {
   const store = createMemoryStore({ scope: SCOPE });
-  const process = (pid: number) => createLedger({}, { store, registry: loadKindRegistry({ table: fixtureTable() }), host: host(pid) });
+  const process = (pid: number) => createLedger({}, { store, host: host(pid) });
   const first = process(1);
   return {
     store,

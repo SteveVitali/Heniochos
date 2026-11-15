@@ -19,6 +19,7 @@ import { controlSources } from "./sources/control.js";
 import { computeSources } from "./sources/compute.js";
 import { coordinationSources } from "./sources/coordination.js";
 import { custodySources } from "./sources/custody.js";
+import { effectSources } from "./sources/effects.js";
 import { envelopeSources } from "./sources/envelope.js";
 import { evidenceSources } from "./sources/evidence.js";
 import { flowSources } from "./sources/flow.js";
@@ -103,6 +104,7 @@ export const schemaSources = {
   ...callSources,
   ...strategySources,
   ...bodySources,
+  ...effectSources,
 } as const;
 
 /** Sources whose public type stays declared by hand because it is recursive (`JsonValue`, in json.ts), bound by a type test. */
