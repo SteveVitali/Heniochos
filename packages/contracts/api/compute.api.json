@@ -25,6 +25,42 @@
       ],
       "doc": "b323c7428655998f"
     },
+    "EgressEnforcementReport": {
+      "kind": "type",
+      "signature": [
+        "type EgressEnforcementReport = {",
+        "    readonly modes: {",
+        "        readonly route: {",
+        "            readonly paths: boolean;",
+        "            readonly methods: boolean;",
+        "            readonly available: boolean;",
+        "            readonly query: boolean;",
+        "            readonly injection: boolean;",
+        "            readonly serverNamePinned: boolean;",
+        "        };",
+        "        readonly inspect: {",
+        "            readonly paths: boolean;",
+        "            readonly methods: boolean;",
+        "            readonly available: boolean;",
+        "            readonly query: boolean;",
+        "            readonly injection: boolean;",
+        "            readonly serverNamePinned: boolean;",
+        "        };",
+        "        readonly tunnel: {",
+        "            readonly paths: boolean;",
+        "            readonly methods: boolean;",
+        "            readonly available: boolean;",
+        "            readonly query: boolean;",
+        "            readonly injection: boolean;",
+        "            readonly serverNamePinned: boolean;",
+        "        };",
+        "    };",
+        "    readonly enforcer: string;",
+        "    readonly setter: \"absent\" | \"all-or-nothing\" | \"broker-hop\";",
+        "};"
+      ],
+      "doc": "f5c6bce246d41caa"
+    },
     "ExecCompletion": {
       "kind": "type",
       "signature": [

@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.25.0",
+  "version": "0.25.1",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -166,6 +166,12 @@
     "heniochos/effect-state@1": "0ff5fca07408de2b",
     "heniochos/effect-ticket@1": "01611bc0857b6c79",
     "heniochos/effect-view@1": "e128c922afea253d",
+    "heniochos/egress-destination-rule@1": "aeb7334055504c5e",
+    "heniochos/egress-enforcement-report@1": "482725e57adf6c83",
+    "heniochos/egress-http-rules@1": "eda8001d7bdc5e70",
+    "heniochos/egress-policy@1": "2496377f2abc37cf",
+    "heniochos/egress-preset@1": "71abd2a1946c7197",
+    "heniochos/egress-route-rule@1": "5ce2f399b7c303d2",
     "heniochos/erasure-scope-ref@1": "53e656fcf14da66f",
     "heniochos/erasure-scope@1": "872ccd8f4a4bda91",
     "heniochos/erasure-status@1": "13a2f8d7607e708b",
@@ -4725,6 +4731,140 @@
       "settled_denied",
       "settled_unknown",
       "unresolved"
+    ],
+    "heniochos/egress-destination-rule@1#/properties/http/items/properties/methods/items": [
+      "DELETE",
+      "GET",
+      "HEAD",
+      "OPTIONS",
+      "PATCH",
+      "POST",
+      "PUT"
+    ],
+    "heniochos/egress-destination-rule@1#/properties/match/properties/protocol": [
+      "http",
+      "https",
+      "tcp"
+    ],
+    "heniochos/egress-destination-rule@1#/properties/mode": [
+      "inspect",
+      "tunnel"
+    ],
+    "heniochos/egress-destination-rule@1#/properties/verdict": [
+      "ask",
+      "deny",
+      "permit"
+    ],
+    "heniochos/egress-enforcement-report@1#/properties/setter": [
+      "absent",
+      "all-or-nothing",
+      "broker-hop"
+    ],
+    "heniochos/egress-http-rules@1#/properties/methods/items": [
+      "DELETE",
+      "GET",
+      "HEAD",
+      "OPTIONS",
+      "PATCH",
+      "POST",
+      "PUT"
+    ],
+    "heniochos/egress-policy@1#/properties/destinations/items/properties/http/items/properties/methods/items": [
+      "DELETE",
+      "GET",
+      "HEAD",
+      "OPTIONS",
+      "PATCH",
+      "POST",
+      "PUT"
+    ],
+    "heniochos/egress-policy@1#/properties/destinations/items/properties/match/properties/protocol": [
+      "http",
+      "https",
+      "tcp"
+    ],
+    "heniochos/egress-policy@1#/properties/destinations/items/properties/mode": [
+      "inspect",
+      "tunnel"
+    ],
+    "heniochos/egress-policy@1#/properties/destinations/items/properties/verdict": [
+      "ask",
+      "deny",
+      "permit"
+    ],
+    "heniochos/egress-policy@1#/properties/routes/items/properties/http/items/properties/methods/items": [
+      "DELETE",
+      "GET",
+      "HEAD",
+      "OPTIONS",
+      "PATCH",
+      "POST",
+      "PUT"
+    ],
+    "heniochos/egress-policy@1#/properties/routes/items/properties/upstream/properties/tls": [
+      "loopback-plain",
+      "verify"
+    ],
+    "heniochos/egress-policy@1#/properties/routes/items/properties/verdict": [
+      "ask",
+      "permit"
+    ],
+    "heniochos/egress-preset@1#/properties/destinations/items/properties/http/items/properties/methods/items": [
+      "DELETE",
+      "GET",
+      "HEAD",
+      "OPTIONS",
+      "PATCH",
+      "POST",
+      "PUT"
+    ],
+    "heniochos/egress-preset@1#/properties/destinations/items/properties/match/properties/protocol": [
+      "http",
+      "https",
+      "tcp"
+    ],
+    "heniochos/egress-preset@1#/properties/destinations/items/properties/mode": [
+      "inspect",
+      "tunnel"
+    ],
+    "heniochos/egress-preset@1#/properties/destinations/items/properties/verdict": [
+      "ask",
+      "deny",
+      "permit"
+    ],
+    "heniochos/egress-preset@1#/properties/routes/items/properties/http/items/properties/methods/items": [
+      "DELETE",
+      "GET",
+      "HEAD",
+      "OPTIONS",
+      "PATCH",
+      "POST",
+      "PUT"
+    ],
+    "heniochos/egress-preset@1#/properties/routes/items/properties/upstream/properties/tls": [
+      "loopback-plain",
+      "verify"
+    ],
+    "heniochos/egress-preset@1#/properties/routes/items/properties/verdict": [
+      "ask",
+      "permit"
+    ],
+    "heniochos/egress-route-rule@1#/properties/http/items/properties/methods/items": [
+      "DELETE",
+      "GET",
+      "HEAD",
+      "OPTIONS",
+      "PATCH",
+      "POST",
+      "PUT"
+    ],
+    "heniochos/egress-route-rule@1#/properties/upstream/properties/tls": [
+      "loopback-plain",
+      "verify"
+    ],
+    "heniochos/egress-route-rule@1#/properties/verdict": [
+      "ask",
+      "permit"
     ],
     "heniochos/erasure-scope@1#/properties/kind": [
       "conversation",

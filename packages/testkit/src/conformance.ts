@@ -19,7 +19,7 @@ export type Stage = (typeof STAGES)[number];
 export const KIT_TIERS = ["C0", "C1", "C2", "C3"] as const;
 export type KitTier = (typeof KIT_TIERS)[number];
 /** This `testkit`'s version, written into every report (a test holds it equal to the package's). */
-export const KIT_VERSION = "0.3.0";
+export const KIT_VERSION = "0.4.0";
 
 /** A part's kit stages: its required stages, S5 from a tier, S6 against a named real backend, or the census of a composition (T26). */
 export interface StagePlan {

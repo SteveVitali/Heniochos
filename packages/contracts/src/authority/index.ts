@@ -6,7 +6,8 @@
  * `heniochos/capability@2` vocabulary and its candidate extensions; the adopted
  * `heniochos/approval-continuation@4` schemas; mediation evidence; the trust evaluator and admission
  * subjects (`admission@1`); content, erasure and the `Keystore` port; the content-release decision;
- * the backend-neutral `SandboxProfile`; the flow label with its pure joins and
+ * the backend-neutral `SandboxProfile`; the compiled `heniochos/egress-policy@1` with its rule
+ * records and the versioned egress preset document (SD-099); the flow label with its pure joins and
  * `untrustedSinceTrustedInput`; the `Revalidator` seam with its request; and the local identity
  * model with `ScopedPrincipalPort`, the principal actions, the closed principal-method registry and
  * SD-111's missing-verifier code (SD-110, SD-111). Types, schemas and pure guards only.
@@ -82,7 +83,12 @@ export type {
   DecisionFacts,
   DispatchBody,
   EffectBinding,
+  EgressDestinationRule,
+  EgressHttpRules,
+  EgressPolicy,
+  EgressPreset,
   EgressRetryBinding,
+  EgressRouteRule,
   EnforcedDecisionBody,
   ErasureScopeRef,
   ErasureStatus,

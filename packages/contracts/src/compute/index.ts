@@ -2,7 +2,8 @@
  * `@heniochos/contracts/compute`, C0 slice: the `ComputeFence` seam (SD-032; ADR-051; U1 §3.5 and
  * §5.9; X1 §5), which `sandbox` and `hosting` implement and recovery calls before acting on an
  * in-doubt effect after a takeover; and the `ExecHandle` seam with its capability record and the
- * spawn-environment contract with `PlacementCredentials` (SD-034, SD-176; ADR-054, ADR-055).
+ * spawn-environment contract with `PlacementCredentials` (SD-034, SD-176; ADR-054, ADR-055); and
+ * the egress enforcer's per-mode enforcement report (SD-099; ADR-181).
  */
 import type { CallOptions } from "../cancellation.js";
 import type { FenceTarget, HolderGeneration, StopResult } from "../generated/types.js";
@@ -11,6 +12,7 @@ export type { FenceTarget, HolderGeneration } from "../generated/types.js";
 export type { ExecHandle, ExecResult, ReadFileResult, SpawnGuard, SpawnGuardContext, WriteFileResult } from "./seams.js";
 export type {
   Command,
+  EgressEnforcementReport,
   ExecCompletion,
   ExecRequest,
   FileEntry,

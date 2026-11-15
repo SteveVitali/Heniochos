@@ -1869,6 +1869,87 @@
       ],
       "doc": "eacdf2a4fb2d4bbd"
     },
+    "EgressDestinationRule": {
+      "kind": "type",
+      "signature": [
+        "type EgressDestinationRule = {",
+        "    readonly http?: readonly EgressHttpRules[];",
+        "    readonly credential?: {",
+        "        readonly binding?: string & {",
+        "            readonly identityKind: \"binding\";",
+        "        };",
+        "        readonly slot: string;",
+        "    };",
+        "    readonly id: string;",
+        "    readonly match: {",
+        "        readonly protocol: \"http\" | \"https\" | \"tcp\";",
+        "        readonly host: string;",
+        "        readonly port: number;",
+        "    };",
+        "    readonly from: {",
+        "        readonly grant?: string;",
+        "        readonly forbid?: string;",
+        "        readonly preset?: string;",
+        "    };",
+        "    readonly mode: \"inspect\" | \"tunnel\";",
+        "    readonly verdict: \"ask\" | \"deny\" | \"permit\";",
+        "};"
+      ],
+      "doc": "1f6f284fa6e102f7"
+    },
+    "EgressHttpRules": {
+      "kind": "type",
+      "signature": [
+        "type EgressHttpRules = {",
+        "    readonly bodyBytes?: number;",
+        "    readonly paths: {",
+        "        readonly prefix?: readonly string[];",
+        "        readonly exact?: readonly string[];",
+        "        readonly templates?: readonly string[];",
+        "    };",
+        "    readonly methods: readonly (\"DELETE\" | \"GET\" | \"HEAD\" | \"OPTIONS\" | \"PATCH\" | \"POST\" | \"PUT\")[];",
+        "    readonly query: \"none\" | {",
+        "        readonly keys: readonly string[];",
+        "    };",
+        "};"
+      ],
+      "doc": "d970b2266dce47ce"
+    },
+    "EgressPolicy": {
+      "kind": "type",
+      "signature": [
+        "type EgressPolicy = {",
+        "    readonly schema: \"heniochos/egress-policy@1\";",
+        "    readonly version: number;",
+        "    readonly placement: \"base\" | (string & {",
+        "        readonly identityKind: \"placement\";",
+        "    });",
+        "    readonly routes: readonly EgressRouteRule[];",
+        "    readonly grantSet: `sha256:${string}`;",
+        "    readonly presets: readonly SchemaRef[];",
+        "    readonly default: \"deny\";",
+        "    readonly destinations: readonly EgressDestinationRule[];",
+        "    readonly addresses: {",
+        "        readonly literals: readonly string[];",
+        "    };",
+        "};"
+      ],
+      "doc": "2d6c0328ab70654d"
+    },
+    "EgressPreset": {
+      "kind": "type",
+      "signature": [
+        "type EgressPreset = {",
+        "    readonly narrowedFrom?: `sha256:${string}`;",
+        "    readonly id: string;",
+        "    readonly digest: `sha256:${string}`;",
+        "    readonly version: number;",
+        "    readonly routes: readonly EgressRouteRule[];",
+        "    readonly destinations: readonly EgressDestinationRule[];",
+        "};"
+      ],
+      "doc": "a4ac2cf8dc8f1f23"
+    },
     "EgressRetryBinding": {
       "kind": "type",
       "signature": [
@@ -1897,6 +1978,31 @@
         "};"
       ],
       "doc": "6019ce1cfd5cee58"
+    },
+    "EgressRouteRule": {
+      "kind": "type",
+      "signature": [
+        "type EgressRouteRule = {",
+        "    readonly credential?: {",
+        "        readonly binding?: string & {",
+        "            readonly identityKind: \"binding\";",
+        "        };",
+        "        readonly slot: string;",
+        "    };",
+        "    readonly id: string;",
+        "    readonly from: {",
+        "        readonly grant?: string;",
+        "        readonly preset?: string;",
+        "    };",
+        "    readonly upstream: {",
+        "        readonly origin: string;",
+        "        readonly tls: \"loopback-plain\" | \"verify\";",
+        "    };",
+        "    readonly http: readonly EgressHttpRules[];",
+        "    readonly verdict: \"ask\" | \"permit\";",
+        "};"
+      ],
+      "doc": "b805d3588c089043"
     },
     "EnforcedDecisionBody": {
       "kind": "type",

@@ -1,0 +1,33 @@
+{
+  "report": "heniochos/package-report@1",
+  "package": "@heniochos/egress",
+  "version": "0.1.0",
+  "graph": {
+    "part": "egress",
+    "kind": "core",
+    "tier": "C0"
+  },
+  "engines": ">=24.15.0",
+  "runtimes": [
+    "node"
+  ],
+  "entries": [
+    "."
+  ],
+  "asyncExports": [],
+  "schemas": {},
+  "vocabularies": {},
+  "kinds": {},
+  "safetyDefaults": {
+    "egress": {
+      "value": "deny",
+      "ladder": [
+        "deny"
+      ]
+    }
+  },
+  "upcasters": [],
+  "migrations": [],
+  "apiVersions": {},
+  "releases": {}
+}
