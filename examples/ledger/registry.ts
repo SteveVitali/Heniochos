@@ -2,8 +2,10 @@
 // `_<owner>.<noun>.<verb>` kinds, opens the ledger over the in-memory store, creates its run (the
 // header group), and appends each of its commit groups through the run's fenced writer. The writer
 // validates every draft against the registry, positions the group after the run's head and commits it
-// atomically, so a group is durable before the loop's next external action.
+// atomically, so a group is durable before the loop's next external action. When the loop ends it
+// also runs `./waits.ts`, the kernel-free adoption of the C0 persisted wait (T42).
 import { type LedgerConfig, type LedgerWriter, type MemoryStoreConfig, createLedger, createMemoryStore, runIds, uuidv7 } from "@heniochos/ledger";
+import { timerWait } from "./waits.js";
 
 type KindRegistration = NonNullable<LedgerConfig["extensions"]>[number];
 /** The loop's append seam, as the run writer offers it. */
@@ -56,6 +58,9 @@ export async function adopt(loop: { readonly sink: Sink }): Promise<{ readonly s
     attach: {
       async onEnd() {
         if (groups === 0 || writer.head.seq <= 2) throw new Error("no commit group reached the run's writer");
+        // The same adopter's persisted wait (T42, `./waits.ts`): it outlives its writer and resumes once.
+        const w = await timerWait();
+        if (w.before !== "pending" || w.after !== "due" || w.resumed !== 1) throw new Error("the persisted wait did not resume once");
       },
     },
   };

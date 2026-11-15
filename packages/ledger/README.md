@@ -295,6 +295,16 @@ A projection is a view rebuilt from committed events, never a source of truth. I
   projection feed for injected-fault legs (ADR-158). It never redelivers an event of an effect whose
   recorded plan is `at-most-once`. `ledgerFeed(reader, runs)` interleaves runs' committed events.
 
+## Persisted waits and the start-up sweep
+
+The C0 persisted wait (SD-074; T42; spec §5.1) is an unresolved condition in the run's own record, never a Promise, a timer or a queue.
+- **The record.** `suspendedDraft` builds `ledger.run.suspended` (`heniochos/ledger/run-suspended@1`): the run's open waits (at most 16), each with its identity, its source, its tier, its target acceptance TTL and its captured content by reference, plus the accumulated counters and the last confirmed instant. A driver appends it at a durable boundary, then releases the lease.
+- **Triggers.** `admitTrigger` admits the C0 sources (a timer, a HITL response, an input) on the wait and manual tiers, targeting the run itself. Cron, interval and source triggers are refused `unsupported_source`, the deadline and scheduler tiers `tier_unsupported`.
+- **The TTL (Amendment 1, A-17).** `approvalWait` binds a committed `authority.approval.requested` and takes its deadline as the TTL. Every other wait is `held`, and no clock expires it. `readWaits` folds the run's events at an instant the caller gives: a timer is `due` at its instant, an approval `expired` at its request's recorded deadline (a wait record cannot move it) and `resolved` once its effect is dispatched or settled, an input `resolved` once it is received.
+- **Restarts.** After a takeover from a holder that died or whose lease expired, `recordStop` reconstructs the stop as `ledger.run.suspended { driverStop: 'crashed', reconstructed: true }`, with the counters carried unchanged and the interval from the last committed record to the takeover recorded as `uncertain`.
+- **Long HITL (SD-199, OQ-12 A).** C0 has no long-HITL profile. `longHitl` refuses a request for one, and a wait past the execution envelope's earliest HITL bound, with `long_hitl_unsupported` naming that bound; it relaxes no default.
+- **Listing and sweep.** `RunLedger.open()` lists the open runs with their lease standing (`live`, `released`, `holder_dead`, `expired`). `createSweeper` lists every open run's standing with no client (`parked`, `lineage_parked`, `live`, `engine_bound`, `unproven`, `gate_refused`, `waiting`, `actionable`); `advance` resumes an actionable run only through the injected resume, which takes the lease and fence; `sweep` visits roots before children, stops at its bound and never advances a child whose parent was held. A parked run holds its whole lineage until an authorized unpark or cancel, and an expired lease is never proof that its holder stopped.
+
 ## The store conformance suite
 
 `ledgerConformance(open)` runs every case of `STORE_CASES` against fresh stores from `open` and
@@ -307,6 +317,9 @@ and Node 26, and every other store must. Its content cases seal through `testKey
 ## Example
 
 `examples/ledger/registry.ts` registers a loop's own kinds and commits each of the loop's groups
-through a run writer over the memory store. The ledger's kit is `test/kit.ts`; it runs the suite over
+through a run writer over the memory store; when the loop ends it runs `examples/ledger/waits.ts`, the
+kernel-free adoption of the persisted wait (a timer recorded, read back by a fresh reader and resumed
+once by the sweep). The ledger's kit is `test/kit.ts`; its S2 adoption runs the wait seams and its S3
+stage `WAIT_CASES` (`test/wait-cases.ts`); it runs the suite over
 both stores, and the SQLite migration gate. The projection cases for T72's kit wait in
 `test/projection-cases.ts`.

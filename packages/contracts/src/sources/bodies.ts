@@ -19,10 +19,11 @@ import { semver } from "./compose.js";
 import { StructuralRefSchema } from "./content.js";
 import { eventCorrelation } from "./envelope.js";
 import { accountRef, boundedVector } from "./accounting.js";
-import { contentRef, digest, eventSeq, head, id, literals, object, ordinal, recordRef, requestCommitment, runRef, safeUInt, streamRef } from "./identity.js";
+import { contentRef, digest, eventSeq, head, id, instant, literals, object, ordinal, recordRef, requestCommitment, runRef, safeUInt, streamRef } from "./identity.js";
 import { CallEstimateSchema, ModelErrorSchema, ModelRefSchema, StopReasonSchema, UsagePurposeSchema } from "./model.js";
 import { EFFECT_CLASSES } from "../run/vocabulary.js";
-import { ResumeFactsSchema, leaseHolder, operationRef, takeoverReason } from "./run.js";
+import { ResumeFactsSchema, WaitCountersSchema, WaitRecordSchema, leaseHolder, operationRef, takeoverReason } from "./run.js";
+import { DriverStopSchema } from "./control.js";
 
 const label = () => Type.String({ minLength: 1, maxLength: 256, pattern: "^\\S+$" });
 
@@ -104,6 +105,23 @@ export const RunParkedBodySchema = object(
     lastError: Type.Optional(Type.String({ pattern: "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$", maxLength: 64 })),
   },
   "heniochos/ledger/run-parked@1",
+);
+/**
+ * `ledger.run.suspended` (SD-074; T42; K1 §7.1; R5 §4.1–§4.4; REQ-RUN-601, -624): the C0 persisted
+ * wait record. A driver at a durable boundary records the run's open waits, its accumulated counters
+ * and the last instant its clock was confirmed, then releases the lease. A stop nobody recorded is
+ * reconstructed by the next holder (`reconstructed`), with the counters carried unchanged and the
+ * interval whose activity is unknown recorded as `uncertain`, never counted idle.
+ */
+export const RunSuspendedBodySchema = object(
+  {
+    waits: Type.Array(Type.Object(WaitRecordSchema.properties, { additionalProperties: false }), { maxItems: 16 }),
+    counters: Type.Object(WaitCountersSchema.properties, { additionalProperties: false }),
+    clock: object({ confirmedAt: instant(), uncertain: Type.Optional(object({ from: instant(), to: instant() })) }),
+    driverStop: Type.Optional(Type.Union(DriverStopSchema.anyOf)),
+    reconstructed: Type.Optional(Type.Literal(true)),
+  },
+  "heniochos/ledger/run-suspended@1",
 );
 /**
  * The store-maintenance fence (D.3; X3 §5.1; REQ-ARCH-920): its generation, under which writers pause
@@ -264,6 +282,7 @@ export const bodySources = {
   RunStartedBody: RunStartedBodySchema,
   RunResumedBody: RunResumedBodySchema,
   RunParkedBody: RunParkedBodySchema,
+  RunSuspendedBody: RunSuspendedBodySchema,
   MaintenanceFenceTakenBody: MaintenanceFenceTakenBodySchema,
   MaintenanceFenceReleasedBody: MaintenanceFenceReleasedBodySchema,
   MigrationStepAppliedBody: MigrationStepAppliedBodySchema,

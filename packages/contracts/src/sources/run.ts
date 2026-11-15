@@ -22,12 +22,16 @@ import {
   STORE_CAPABILITY_NAMES,
   TAKEOVER_REASONS,
   UNKNOWN_POLICIES,
+  C0_TRIGGER_SOURCES,
+  HITL_CLOCKS,
+  LONG_HITL_REFUSAL,
+  WAIT_TIERS,
 } from "../run/vocabulary.js";
 import { ReservedAttributesSchema, eventCorrelation, ordinals } from "./envelope.js";
 import { planBinding } from "./compose.js";
 import { refusedOutcome } from "./control.js";
-import { contentDigest, digest, eventSeq, head, id, immutableRef, instant, literals, object, ordinal, recordRef, requestCommitment, runRef, safeUInt, schemaRef, scope, streamRef } from "./identity.js";
-import { accountRef } from "./accounting.js";
+import { contentDigest, contentRef, digest, eventSeq, head, id, immutableRef, instant, literals, object, ordinal, recordRef, requestCommitment, runRef, safeUInt, schemaRef, scope, streamRef } from "./identity.js";
+import { accountRef, boundedVector } from "./accounting.js";
 import { reason } from "./outcomes.js";
 
 const text = () => Type.String({ minLength: 1, maxLength: 256 });
@@ -428,6 +432,67 @@ export const ClosureAdmissionSchema = union(
  */
 export const MediationSchema = union(literals(MEDIATION_ORIGINS).anyOf, "heniochos/mediation@1");
 
+// ---- Persisted waits and triggers, C0 slice (SD-074, SD-199; T42; R5 §2.2–§2.5, §4.1–§4.3) ----
+
+/** The C0 sources, each a run-local wait (R5 §2.2): a timer due at an instant, the answer to one recorded approval request, or one input by its operation id. */
+const c0Source = () =>
+  Type.Union([
+    object({ kind: Type.Literal(C0_TRIGGER_SOURCES[0]), at: instant() }),
+    object({ kind: Type.Literal(C0_TRIGGER_SOURCES[1]), approval: id("approval"), effect: ordinal(), request: positionRef() }),
+    object({ kind: Type.Literal(C0_TRIGGER_SOURCES[2]), operation: id("operation") }),
+  ]);
+/**
+ * `heniochos/trigger@1` (REQ-RUN-603; R5 §2.3): a source, an explicit target and an explicit tier.
+ * The C2 sources (cron, a fixed interval, an admitted webhook, file or repository source) are
+ * vocabulary here so a request names them; C0 admission refuses them `unsupported_source`.
+ */
+export const TriggerSpecSchema = object(
+  {
+    source: Type.Union([
+      ...c0Source().anyOf,
+      object({ kind: Type.Literal("cron"), expression: Type.String({ minLength: 1, maxLength: 128 }) }),
+      object({ kind: Type.Literal("interval"), everyMs: ordinal() }),
+      object({ kind: Type.Literal("source"), source: id("source") }),
+    ]),
+    target: object({ kind: Type.Literal("run"), run: runRef() }),
+    tier: literals(WAIT_TIERS),
+  },
+  "heniochos/trigger@1",
+);
+/**
+ * One persisted wait (REQ-RUN-601; R5 §4.1–§4.2): its own identity, what it waits on (its source and
+ * the record it binds), its tier, its target acceptance TTL — an approval's recorded deadline, or
+ * `held` (Amendment 1, A-17) — and its captured content by reference only (REQ-RUN-615).
+ */
+export const WaitRecordSchema = object(
+  {
+    id: id("wait"),
+    source: c0Source(),
+    tier: literals(WAIT_TIERS),
+    ttl: Type.Union([object({ kind: Type.Literal("deadline"), at: instant() }), object({ kind: Type.Literal("held") })]),
+    content: Type.Optional(contentRef()),
+  },
+  "heniochos/wait-record@1",
+);
+/** The counters a wait carries across restarts (R5 §4.3): never reset by a wait, a suspension or a resume. `consumed` is the run's accumulated spend by account dimension. */
+export const WaitCountersSchema = object(
+  { activeMs: safeUInt(), steps: safeUInt(), modelCalls: safeUInt(), effects: safeUInt(), consumed: Type.Optional(boundedVector()) },
+  "heniochos/wait-counters@1",
+);
+/**
+ * SD-199 (OQ-12 A; REQ-RUN-624, REQ-SEC-623): C0 has no long-HITL profile. A request for one, or for a
+ * wait longer than the execution envelope's earliest HITL bound, is refused with this value, which
+ * names that bound; no ordinary default is relaxed to fit it. `authority`'s presets (T56) refuse with it.
+ */
+export const LongHitlRefusalSchema = object(
+  {
+    code: Type.Literal(LONG_HITL_REFUSAL),
+    earliest: object({ clock: literals(HITL_CLOCKS), ms: safeUInt() }),
+    requested: object({ profile: Type.Optional(Type.String({ minLength: 1, maxLength: 128, pattern: "^\\S+$" })), waitMs: Type.Optional(safeUInt()) }),
+  },
+  "heniochos/long-hitl-refusal@1",
+);
+
 export const runSources = {
   EffectClass: EffectClassSchema,
   IdempotencyMode: IdempotencyModeSchema,
@@ -469,4 +534,8 @@ export const runSources = {
   ClosureDemand: ClosureDemandSchema,
   ClosureAdmission: ClosureAdmissionSchema,
   Mediation: MediationSchema,
+  TriggerSpec: TriggerSpecSchema,
+  WaitRecord: WaitRecordSchema,
+  WaitCounters: WaitCountersSchema,
+  LongHitlRefusal: LongHitlRefusalSchema,
 } as const;

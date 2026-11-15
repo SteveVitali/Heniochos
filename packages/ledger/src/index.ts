@@ -12,7 +12,10 @@
  * SD-064) (T33); the projection runner with per-run cursors, idempotent upserts and
  * `assertRebuildEqualsIncremental`, P-search, P-live and the redelivery and reorder wrapper over
  * projection feeds (SD-069, SD-187) (T38). The SQLite store and the durable projection store are the
- * `@heniochos/ledger/sqlite` subpath, the only place a built-in is loaded. Nothing runs at import.
+ * `@heniochos/ledger/sqlite` subpath, the only place a built-in is loaded. T42 adds the C0 persisted
+ * wait (`ledger.run.suspended`, trigger admission, the wait fold, the reconstructed stop and SD-199's
+ * long-HITL refusal) and the listing, advance and start-up sweep over a store's open runs (SD-074,
+ * SD-199). Nothing runs at import.
  */
 export { type KindLoadRefusal, type KindRegistry, type KindRegistryOptions, type LoadedKind, type Retention, type Tier, extensionOwner, loadKindRegistry } from "./registry.js";
 export { type Family, mustAudit, taxonomyOf } from "./taxonomy.js";
@@ -23,7 +26,7 @@ export { type ValidatingSinkConfig, type ValidatingSinkDeps, createValidatingSin
 export { type BlobWrite, type CommitOutcome, type CommitRequest, type KeepOutcome, type LeaseKeep, type LeaseRecord, type LeaseWrite, type MaintenanceState, type StoreAdapter, type StoreMigration, type StoreVersions, type StreamState, type StreamWrite, emptyHead, movesMaintenance, sameLease, scopeOf, streamKey } from "./store.js";
 export { MEMORY_JOURNAL_LIMITS, type MemoryStoreConfig, type MemoryStoreDeps, createMemoryStore } from "./memory.js";
 export { HEADER_KINDS, HEADER_SCHEMAS, TERMINAL_KINDS, headerGroup, headerOrderBreak } from "./header.js";
-export { AppendFailed, EFFECT_CAPABLE_RUN, type LedgerConfig, type LedgerDeps, type LedgerStreamReader, type LedgerWriter, type MigrationRefusal, type MigrationReport, type RunLedger, type StreamGroup, type TransactError, type Wake, type WriterContext, createLedger, fencingKey } from "./ledger.js";
+export { AppendFailed, EFFECT_CAPABLE_RUN, type LedgerConfig, type LedgerDeps, type LedgerStreamReader, type LedgerWriter, type MigrationRefusal, type MigrationReport, type OpenRun, type RunLedger, type StreamGroup, type TransactError, type Wake, type WriterContext, createLedger, fencingKey } from "./ledger.js";
 export { type ActionStep, checkActionBoundaries, traceActions } from "./boundaries.js";
 export { type FixtureTime, type OpenStore, STORE_CASES, type StoreCase, type StoreCaseResult, type StoreCheck, fixtureTime, ledgerConformance } from "./conformance.js";
 export { DEFAULT_LEASE_MS, type HeldLease, LEASE_SCHEMAS, type LeaseHost, type LeaseTimers, type ProcessProbe, holdLease, holderDead, opaqueHost, systemTimers } from "./lease.js";
@@ -56,4 +59,6 @@ export {
 export { type TestKeystore, testKeystore } from "./test-keystore.js";
 export { type FeedFaults, type ProjectionFeed, type ProjectionStore, type Projector, type ProjectorDeps, type StoredRow, assertRebuildEqualsIncremental, createMemoryProjectionStore, createProjector, ledgerFeed, perturbFeed } from "./projection.js";
 export { SEARCH_PROJECTION, type SearchRow } from "./search.js";
+export { MAX_WAITS, SUSPENDED_KIND, type Suspension, WAIT_SCHEMAS, type WaitFacts, type WaitView, admitTrigger, approvalWait, longHitl, readWaits, recordStop, suspendedDraft } from "./waits.js";
+export { type AdvanceResult, type RunStanding, type Standing, type SweepOutcome, type SweepReport, type Sweeper, type SweeperDeps, createSweeper } from "./sweep.js";
 export { LIVE_DECLARATION, type Live, type LiveDelta, type LiveItem, type LiveSource, createLive } from "./live.js";

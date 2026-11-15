@@ -162,6 +162,7 @@ export type {
   RunParkedBody,
   RunRef,
   RunResumedBody,
+  RunSuspendedBody,
   RunStartedBody,
   RunUnparkedBody,
   SchemaRef,

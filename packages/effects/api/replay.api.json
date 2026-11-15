@@ -494,6 +494,8 @@
       "    intent?: EffectIntendedBody;",
       "    approval: boolean;",
       "    approvalDeadline?: string;",
+      "    approvalId?: string;",
+      "    approvalBinding?: string;",
       "    readonly markers: {",
       "        readonly attempt: number;",
       "        readonly fence: number;",

@@ -33,6 +33,21 @@
       ],
       "doc": "a9df25507533091f"
     },
+    "AdvanceResult": {
+      "kind": "type",
+      "signature": [
+        "type AdvanceResult = {",
+        "    readonly advanced: SweepOutcome;",
+        "    readonly stop?: {",
+        "        readonly seq: number;",
+        "        readonly hash: string;",
+        "    };",
+        "} | {",
+        "    readonly skipped: Standing;",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "AppendContext": {
       "kind": "interface",
       "signature": [
@@ -634,6 +649,13 @@
       ],
       "doc": "b3002d914c1a0d56"
     },
+    "MAX_WAITS": {
+      "kind": "const",
+      "signature": [
+        "const MAX_WAITS = 16;"
+      ],
+      "doc": "815318ac8d1881eb"
+    },
     "MEMORY_JOURNAL_LIMITS": {
       "kind": "const",
       "signature": [
@@ -697,6 +719,18 @@
         "}"
       ],
       "doc": "5b27ea76d8afb1ef"
+    },
+    "OpenRun": {
+      "kind": "interface",
+      "signature": [
+        "interface OpenRun {",
+        "    readonly run: RunRef;",
+        "    readonly lease: \"live\" | \"released\" | \"holder_dead\" | \"expired\";",
+        "    readonly holder: LeaseHolder;",
+        "    readonly expiresAt: string;",
+        "}"
+      ],
+      "doc": "21879949545dbf00"
     },
     "OpenStore": {
       "kind": "type",
@@ -838,6 +872,7 @@
       "kind": "interface",
       "signature": [
         "interface RunLedger extends Ledger {",
+        "    open(): Promise<readonly OpenRun[]>;",
         "    readonly registry: KindRegistry;",
         "    readonly reader: LedgerStreamReader;",
         "    createRun(header: RunHeader, producers: readonly ProducerRef[], evidence?: EventEnvelope[\"evidence\"], content?: RunContent): Promise<Result<LedgerWriter, AppendError>>;",
@@ -859,6 +894,21 @@
       ],
       "doc": "428152283ec56808"
     },
+    "RunStanding": {
+      "kind": "interface",
+      "signature": [
+        "interface RunStanding {",
+        "    readonly run: RunRef;",
+        "    readonly standing: Standing;",
+        "    readonly lease: OpenRun[\"lease\"];",
+        "    readonly depth: number;",
+        "    readonly parent?: string;",
+        "    readonly parked?: WaitFacts[\"parked\"];",
+        "    readonly waits: readonly WaitView[];",
+        "}"
+      ],
+      "doc": "9d4d885a0964e605"
+    },
     "SEARCH_PROJECTION": {
       "kind": "const",
       "signature": [
@@ -877,6 +927,13 @@
       "kind": "const",
       "signature": [
         "const STORE_CASES: readonly StoreCase[];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SUSPENDED_KIND": {
+      "kind": "const",
+      "signature": [
+        "const SUSPENDED_KIND = \"ledger.run.suspended\";"
       ],
       "doc": "8e2d0c61b0acc423"
     },
@@ -900,6 +957,13 @@
         "};"
       ],
       "doc": "2e14acfd025ad0f2"
+    },
+    "Standing": {
+      "kind": "type",
+      "signature": [
+        "type Standing = \"closed\" | \"parked\" | \"lineage_parked\" | \"live\" | \"engine_bound\" | \"unproven\" | \"gate_refused\" | \"waiting\" | \"actionable\";"
+      ],
+      "doc": "e182efa320d99160"
     },
     "StateBlob": {
       "kind": "interface",
@@ -1065,6 +1129,73 @@
       ],
       "doc": "364700e6ebb29822"
     },
+    "Suspension": {
+      "kind": "interface",
+      "signature": [
+        "interface Suspension {",
+        "    readonly waits: readonly WaitRecord[];",
+        "    readonly counters: WaitCounters;",
+        "    readonly driverStop?: DriverStop;",
+        "}"
+      ],
+      "doc": "28603e70f4148f13"
+    },
+    "SweepOutcome": {
+      "kind": "type",
+      "signature": [
+        "type SweepOutcome = {",
+        "    readonly kind: \"resumed\";",
+        "    readonly writer?: RunWriter;",
+        "} | {",
+        "    readonly kind: \"parked\";",
+        "} | {",
+        "    readonly kind: \"refused\";",
+        "    readonly code: string;",
+        "};"
+      ],
+      "doc": "4db5c5e73d91b621"
+    },
+    "SweepReport": {
+      "kind": "interface",
+      "signature": [
+        "interface SweepReport {",
+        "    readonly visited: readonly {",
+        "        readonly run: RunRef;",
+        "        readonly standing: Standing;",
+        "        readonly advanced?: SweepOutcome;",
+        "        readonly skipped?: \"ancestor_held\" | \"bound_reached\";",
+        "    }[];",
+        "    readonly advanced: number;",
+        "    readonly truncated: boolean;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "Sweeper": {
+      "kind": "interface",
+      "signature": [
+        "interface Sweeper {",
+        "    list(options?: CallOptions): Promise<readonly RunStanding[]>;",
+        "    advance(run: RunRef, options?: CallOptions): Promise<AdvanceResult>;",
+        "    sweep(options: CallOptions & {",
+        "        readonly limit: number;",
+        "    }): Promise<SweepReport>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SweeperDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface SweeperDeps extends AmbientDeps {",
+        "    readonly ledger: Pick<RunLedger, \"open\" | \"reader\">;",
+        "    resume(run: RunRef, options?: CallOptions): Promise<SweepOutcome>;",
+        "    bound?(run: RunRef): boolean | Promise<boolean>;",
+        "    readonly gate?: ResumeGate;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "TERMINAL_KINDS": {
       "kind": "const",
       "signature": [
@@ -1121,6 +1252,49 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "WAIT_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const WAIT_SCHEMAS: Readonly<{",
+        "    readonly \"ledger.run.suspended\": {",
+        "        readonly id: \"heniochos/ledger/run-suspended@1\";",
+        "        readonly digest: \"sha256:04d32bf822b6be17b491a131f3543a123819d29c1bcd416935d1f124c41deecf\";",
+        "    };",
+        "}>;"
+      ],
+      "doc": "f5d1dca38c0ec8c7"
+    },
+    "WaitFacts": {
+      "kind": "interface",
+      "signature": [
+        "interface WaitFacts {",
+        "    readonly run: RunRef;",
+        "    readonly head?: Position;",
+        "    readonly terminal?: Position;",
+        "    readonly parent?: string;",
+        "    readonly parked?: Position;",
+        "    readonly suspended?: {",
+        "        readonly at: Position;",
+        "        readonly body: RunSuspendedBody;",
+        "        readonly resumedSince: boolean;",
+        "    };",
+        "    readonly waits: readonly WaitView[];",
+        "    readonly ready: boolean;",
+        "}"
+      ],
+      "doc": "539d59ecbd768814"
+    },
+    "WaitView": {
+      "kind": "interface",
+      "signature": [
+        "interface WaitView {",
+        "    readonly record: WaitRecord;",
+        "    readonly state: \"pending\" | \"due\" | \"expired\" | \"resolved\";",
+        "    readonly at?: string;",
+        "}"
+      ],
+      "doc": "90ba816e952b7584"
+    },
     "Wake": {
       "kind": "interface",
       "signature": [
@@ -1159,6 +1333,20 @@
         "function admitStateBlob(blob: unknown, accept: readonly string[]): Result<StateBlob, Refusal>;"
       ],
       "doc": "e2855ccbd87dce18"
+    },
+    "admitTrigger": {
+      "kind": "function",
+      "signature": [
+        "function admitTrigger(spec: TriggerSpec, run?: RunRef): Result<TriggerSpec, Refusal>;"
+      ],
+      "doc": "6c6dbaf849d376c7"
+    },
+    "approvalWait": {
+      "kind": "function",
+      "signature": [
+        "function approvalWait(request: EventEnvelope, id: string, content?: WaitRecord[\"content\"]): Result<WaitRecord, Refusal>;"
+      ],
+      "doc": "6680fae81ff2ee80"
     },
     "assertRebuildEqualsIncremental": {
       "kind": "function",
@@ -1258,6 +1446,13 @@
         "function createProjector<Row extends JsonValue>(projection: Projection<Row>, deps: ProjectorDeps): Projector<Row>;"
       ],
       "doc": "45f9867adc6ef296"
+    },
+    "createSweeper": {
+      "kind": "function",
+      "signature": [
+        "function createSweeper(deps: SweeperDeps): Sweeper;"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "createValidatingSink": {
       "kind": "function",
@@ -1417,6 +1612,18 @@
       ],
       "doc": "622d7ac2c318a7d9"
     },
+    "longHitl": {
+      "kind": "function",
+      "signature": [
+        "function longHitl(policy: ExecutionEnvelopePolicy, request: {",
+        "    readonly profile?: string;",
+        "    readonly waitMs?: number;",
+        "}): Result<{",
+        "    readonly earliest: LongHitlRefusal[\"earliest\"];",
+        "}, LongHitlRefusal>;"
+      ],
+      "doc": "cec0959accb5f796"
+    },
     "movesMaintenance": {
       "kind": "function",
       "signature": [
@@ -1453,12 +1660,28 @@
       "doc": "49e3ab649a89af5d",
       "async": true
     },
+    "readWaits": {
+      "kind": "function",
+      "signature": [
+        "function readWaits(reader: LedgerReader, run: RunRef, now: number, options?: CallOptions): Promise<WaitFacts>;"
+      ],
+      "doc": "5cab7f0254fca1e7",
+      "async": true
+    },
     "rebuildRequest": {
       "kind": "function",
       "signature": [
         "function rebuildRequest(store: StoreAdapter, keystore: KeystoreProvider | undefined, ref: ContentRef, options?: CallOptions): Promise<Result<Uint8Array, Refusal>>;"
       ],
       "doc": "a3cc09327c2390db",
+      "async": true
+    },
+    "recordStop": {
+      "kind": "function",
+      "signature": [
+        "function recordStop(writer: RunWriter, reader: LedgerReader, options?: CallOptions): Promise<Result<Position | undefined, Refusal>>;"
+      ],
+      "doc": "eeefb0323a6ab24b",
       "async": true
     },
     "referencedDigests": {
@@ -1512,6 +1735,13 @@
         "const structuralDigest: (value: unknown) => Result<Digest, Refusal>;"
       ],
       "doc": "726911a94c31bc25"
+    },
+    "suspendedDraft": {
+      "kind": "function",
+      "signature": [
+        "function suspendedDraft(s: Suspension, deps?: AmbientDeps): Result<EventDraft, Refusal>;"
+      ],
+      "doc": "df1a6d319962f0e3"
     },
     "systemTimers": {
       "kind": "const",
@@ -1578,5 +1808,12 @@
       "async": true
     }
   },
-  "internal": {}
+  "internal": {
+    "Position": [
+      "interface Position {",
+      "    readonly seq: number;",
+      "    readonly hash: string;",
+      "}"
+    ]
+  }
 }

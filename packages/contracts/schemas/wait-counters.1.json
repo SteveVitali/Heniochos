@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/wait-counters@1",
+  "type": "object",
+  "required": [
+    "activeMs",
+    "steps",
+    "modelCalls",
+    "effects"
+  ],
+  "properties": {
+    "activeMs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "steps": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "modelCalls": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "effects": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "consumed": {
+      "type": "object",
+      "patternProperties": {
+        "^(?:model_calls|tool_calls|steps|spawns|approval_requests|input_tokens|output_tokens|total_tokens|sandbox_instance_ms|cpu_ms|ingress_bytes|egress_bytes|network_requests|ledger_events|metadata_bytes|content_bytes|retained_storage_bytes|storage_byte_ms|live_sandboxes|live_child_slots|live_model_slots|depth|wall_ms|money:[A-Z]{3})$": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,127})$"
+        }
+      },
+      "additionalProperties": false,
+      "maxProperties": 24
+    }
+  },
+  "additionalProperties": false
+}

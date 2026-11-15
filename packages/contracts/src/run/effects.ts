@@ -175,6 +175,14 @@ export interface EffectGate {
    */
   recover(request: RecoveryRequest, options?: CallOptions): Promise<Result<RecoveryReport, Refusal>>;
   /**
+   * Resolves a `pending_approval` effect from the run's own record (REQ-POS-805; T42): from any
+   * surface, after any process loss, with no client-carried history. Current authority comes only
+   * from the revalidate seam over the recorded approval (`ask` keeps it pending, `deny` settles it
+   * `denied`); a `permit` dispatches it under the recorded arguments, which the call presented again
+   * must match, and settles it. At or past the recorded deadline it takes the typed default deny.
+   */
+  answer(effect: number, request: Pick<RecoveryRequest, "context" | "actions">, options?: CallOptions): Promise<Result<EffectView, Refusal>>;
+  /**
    * The closing group (REQ-RUN-342): every still-dispatched effect settles `unknown{run_closed}`, every
    * never-dispatched one `abandoned{run_ended}`, and every `unknown` nobody resolved resolves
    * `unresolved` with `by: 'run_close'`, committed with `terminal`, the run's terminal event, last in

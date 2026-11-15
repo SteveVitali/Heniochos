@@ -24,6 +24,9 @@ export interface EffectRecord {
   approval: boolean;
   /** The approval request's recorded deadline: an approval expires only past it. */
   approvalDeadline?: string;
+  /** The approval request's id and the requirement digest it binds, which an answer is revalidated against (REQ-POS-805; T42). */
+  approvalId?: string;
+  approvalBinding?: string;
   readonly markers: { readonly attempt: number; readonly fence: number; readonly deadline?: string; readonly precondition?: EffectDispatchedBody["precondition"] }[];
   settled?: EffectSettledBody;
   resolved?: EffectResolvedBody;
@@ -42,8 +45,10 @@ export function foldEvent(table: EffectTable, e: Pick<EventEnvelope, "kind" | "p
   if (e.kind === INTENDED_KIND) r.intent = e.payload as EffectIntendedBody;
   else if (e.kind === APPROVAL_REQUESTED_KIND) {
     r.approval = true;
-    const deadline = (e.payload as { readonly deadline?: unknown } | null)?.deadline;
+    const { deadline, approval, requirementDigest } = (e.payload as { readonly deadline?: unknown; readonly approval?: unknown; readonly requirementDigest?: unknown } | null) ?? {};
     if (typeof deadline === "string") r.approvalDeadline = deadline;
+    if (typeof approval === "string") r.approvalId = approval;
+    if (typeof requirementDigest === "string") r.approvalBinding = requirementDigest;
   } else if (e.kind === DISPATCHED_KIND) {
     const { attempt, fence, deadline, precondition } = e.payload as EffectDispatchedBody;
     r.markers.push({ attempt, fence, deadline, ...(precondition ? { precondition } : {}) });

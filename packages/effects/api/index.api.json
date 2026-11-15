@@ -213,6 +213,8 @@
         "    intent?: EffectIntendedBody;",
         "    approval: boolean;",
         "    approvalDeadline?: string;",
+        "    approvalId?: string;",
+        "    approvalBinding?: string;",
         "    readonly markers: {",
         "        readonly attempt: number;",
         "        readonly fence: number;",
@@ -301,7 +303,8 @@
         "    \"terminal_invalid\",",
         "    \"recovery_work_required\",",
         "    \"effect_not_unresolved\",",
-        "    \"recovery_stream_missing\"",
+        "    \"recovery_stream_missing\",",
+        "    \"not_pending_approval\"",
         "];"
       ],
       "doc": "f489c5652de5dacb"

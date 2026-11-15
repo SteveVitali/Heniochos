@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/long-hitl-refusal@1",
+  "type": "object",
+  "required": [
+    "code",
+    "earliest",
+    "requested"
+  ],
+  "properties": {
+    "code": {
+      "type": "string",
+      "const": "long_hitl_unsupported"
+    },
+    "earliest": {
+      "type": "object",
+      "required": [
+        "clock",
+        "ms"
+      ],
+      "properties": {
+        "clock": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "approvalDeadlineMs"
+            },
+            {
+              "type": "string",
+              "const": "stepMs"
+            },
+            {
+              "type": "string",
+              "const": "noProgressMs"
+            },
+            {
+              "type": "string",
+              "const": "turn_wall_ms"
+            },
+            {
+              "type": "string",
+              "const": "run_wall_ms"
+            }
+          ]
+        },
+        "ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    },
+    "requested": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^\\S+$"
+        },
+        "waitMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

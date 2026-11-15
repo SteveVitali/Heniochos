@@ -182,3 +182,20 @@ export const RESUME_STEPS = ["read", "admit", "acquire", "fence", "guard", "effe
 export const REPLAY_MODES = ["inspect", "verify", "resume", "fork", "counterfactual", "counterfactual-gated"] as const;
 /** The event envelope's fields a projection may declare dropped (R2 §6.2 `drops`). Identity and position (`kind`, `stream`, `seq`, `previous`, `hash`) are never dropped. */
 export const PROJECTION_DROPPABLE_FIELDS = ["schema", "commit", "at", "producer", "scope", "correlate", "causes", "evidence", "attrs", "payload"] as const;
+
+// ---- Persisted waits and triggers, C0 slice (SD-074, SD-199; T42; R5 §2.2, §4.1, §4.3; REQ-RUN-603, -624, REQ-ARCH-220) ----
+
+/** `heniochos/trigger@1`'s source kinds, R5 §2.2's catalogue: a one-shot timer, a HITL response, a generic input, then the C2 cron, interval and admitted-source kinds. */
+export const TRIGGER_SOURCES = ["timer", "hitl_response", "input", "cron", "interval", "source"] as const;
+/** The source kinds C0 admits, each a run-local wait; the others are refused `unsupported_source`. */
+export const C0_TRIGGER_SOURCES = ["timer", "hitl_response", "input"] as const;
+/** REQ-ARCH-220's tiers: the run-local wait, manual resume, then the C1 deadline waker and the C2 full scheduler. */
+export const WAIT_TIERS = ["wait", "manual", "deadline", "scheduler"] as const;
+/** The tiers C0 admits; it keeps no private queue, and a wait is resumed through the run's own record. */
+export const C0_WAIT_TIERS = ["wait", "manual"] as const;
+/** Why a trigger or wait is not admitted at C0: a later source, a later tier, a target other than its own run, or a target acceptance TTL on a wait that has no approval deadline (Amendment 1, A-17). */
+export const TRIGGER_REFUSALS = ["unsupported_source", "tier_unsupported", "target_unsupported", "ttl_unsupported"] as const;
+/** The clocks that bound a HITL wait under an execution envelope (R5 §4.3), in the order an earliest-bound tie is reported. */
+export const HITL_CLOCKS = ["approvalDeadlineMs", "stepMs", "noProgressMs", "turn_wall_ms", "run_wall_ms"] as const;
+/** SD-199: the long-HITL typed refusal's code (OQ-12 A). C0 has no long-HITL profile; a request for one, or for a wait past the earliest bound, is refused with it. */
+export const LONG_HITL_REFUSAL = "long_hitl_unsupported";

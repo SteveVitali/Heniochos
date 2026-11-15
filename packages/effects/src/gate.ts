@@ -72,7 +72,7 @@ export const GATE_REFUSALS = [
   "input_invalid", "authorization_mismatch", "recheck_denied", "cancelled", "lease_low", "attempt_cap_reached", "precondition_required",
   "hook_failed", "hook_refused", "hook_draft_invalid", "outcome_invalid", "effect_not_dispatched", "effect_not_unknown", "executor_failed",
   "revalidator_missing", "takeover_mismatch", "subject_terminal", "terminal_invalid", "recovery_work_required",
-  "effect_not_unresolved", "recovery_stream_missing",
+  "effect_not_unresolved", "recovery_stream_missing", "not_pending_approval",
 ] as const;
 type GateRefusal = (typeof GATE_REFUSALS)[number];
 
@@ -606,6 +606,47 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     },
     execute: (permit) => request.actions.execute(subject, permit, options),
   });
+  /**
+   * REQ-POS-805 (T42): a `pending_approval` effect answered from the run's own record, after any
+   * process loss and with no client-carried history. Its authority is the revalidate seam's decision
+   * over the recorded approval (`ask` keeps it pending and writes nothing, `deny` settles it `denied`);
+   * a permit dispatches attempt 1 under the recorded arguments, which the call presented again must
+   * match, and settles it. At or past the recorded deadline, expiry wins: the typed default deny.
+   */
+  async function answer(effect: number, request: Pick<RecoveryRequest, "context" | "actions">, options?: CallOptions): Promise<Result<EffectView, Refusal>> {
+    const stop = halted();
+    if (stop) return stop;
+    callSignal(options)?.throwIfAborted();
+    await load(options);
+    const end = ended();
+    if (end) return end;
+    const r = table.get(effect);
+    if (!r?.intent) return no("effect_unknown", "no committed intent of this run has that ordinal");
+    if (stateOf(r, false) !== "pending_approval") return no("not_pending_approval", "only an effect pending approval is answered");
+    if (!deps.revalidator) return no("revalidator_missing", "an answer regains current authority only through the injected revalidate seam");
+    const tool = r.intent.tool.id as EffectOutcome["tool"];
+    if (r.approvalDeadline !== undefined && Date.parse(r.approvalDeadline) <= clock.now()) return settle(effect, { kind: "abandoned", tool, reason: "approval_expired" } as EffectOutcome, options);
+    const subject: RecoveringEffect = { effect, intent: r.intent, attempt: 1 };
+    const recorded = { kind: "pending-approval", approval: r.approvalId, binding: r.approvalBinding, deadline: r.approvalDeadline };
+    let verdict: Decision["verdict"] | undefined;
+    const why = await reattempt(r, "settle", [], {
+      presented: request.actions.propose(subject),
+      async authorize(proposed) {
+        try {
+          const d = await (deps.revalidator as Revalidator).revalidate({ purpose: "resume", effect: proposed.effect, recorded } as RevalidationRequest, proposed, request.context, options);
+          return (verdict = d.verdict), d;
+        } catch {
+          return "decision_unavailable";
+        }
+      },
+      execute: (permit) => request.actions.execute(subject, permit, options),
+    }, options);
+    if (verdict === "deny") {
+      const denied = await commit([settledDraft(effect, { kind: "denied", tool } as EffectOutcome, "mediated")], options);
+      if (!denied.ok) return denied;
+    } else if (why !== undefined && why !== "recheck_pending") return err(refusal(why, "the answer did not settle the effect; it stays pending unless its attempt began"));
+    return ok(view(r));
+  }
   const code = (r: Result<unknown, Refusal>) => (r.ok ? undefined : r.error.code);
   const unknownOf = (r: EffectRecord): EffectOutcome => ({ kind: "unknown", tool: r.intent?.tool.id, reason: "in_doubt" }) as EffectOutcome;
 
@@ -788,6 +829,7 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     resolve: (effect, resolution, options) => resolve(effect, resolution, options),
     run: runEffect,
     recover,
+    answer,
     close,
     async view(effect, options) {
       await load(options);

@@ -146,8 +146,22 @@ export interface Wake {
   readonly stream: StreamRef;
   readonly head: Head;
 }
+/**
+ * An open run (no terminal event) and its lease's standing on the store's clock and this host
+ * (SD-061; T42): `live` while its holder may still be running; `released` by a clean stop;
+ * `holder_dead` when this host observed the holding process gone, the one stop evidence a lease
+ * gives; `expired`, which proves nothing about the holder's compute (REQ-PLAT-315).
+ */
+export interface OpenRun {
+  readonly run: RunRef;
+  readonly lease: "live" | "released" | "holder_dead" | "expired";
+  readonly holder: LeaseHolder;
+  readonly expiresAt: string;
+}
 /** The ledger over a store adapter: `contracts`' `Ledger` seam, with the part's own registry, multi-stream transaction and wake-ups. */
 export interface RunLedger extends Ledger {
+  /** The store's open runs and their lease standing, read with no client and no writer: what a start-up sweep and a listing start from (REQ-PLAT-315, -316). */
+  open(): Promise<readonly OpenRun[]>;
   readonly registry: KindRegistry;
   readonly reader: LedgerStreamReader;
   /** Commits the header group (REQ-RUN-202), with the run's task captured and referenced from `ledger.run.created`, and returns the run's writer, at fence 1. */
@@ -606,6 +620,12 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
       return released.ok ? ok({ applied, generation }) : err({ code: "refused", error: released.error.error });
     },
     transact: (groups, context) => transact(groups, context),
+    async open() {
+      const now = store.now();
+      return (await store.leases()).flatMap(({ stream, lease: l }) =>
+        stream.kind !== "run" ? [] : [{ run: stream.ref, lease: l.released ? "released" : holderDead(host, l.holder) ? "holder_dead" : now >= l.expiresAt ? "expired" : "live", holder: l.holder, expiresAt: iso(l.expiresAt) } as OpenRun],
+      );
+    },
     onCommit(listener) {
       listeners.add(listener);
       return () => void listeners.delete(listener);

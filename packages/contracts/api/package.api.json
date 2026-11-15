@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.22.0",
+  "version": "0.23.0",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -227,7 +227,9 @@
     "heniochos/ledger/run-parked@1": "8da1d0a3d06ca43d",
     "heniochos/ledger/run-resumed@1": "b1ddf05512bb78ff",
     "heniochos/ledger/run-started@1": "86b616b76d2ccaf3",
+    "heniochos/ledger/run-suspended@1": "52132de530b72981",
     "heniochos/ledger/run-unparked@1": "454be4b7fca5f336",
+    "heniochos/long-hitl-refusal@1": "e1ad6f9392cfcdb4",
     "heniochos/loss-entry@1": "07c4c328cdbce2f9",
     "heniochos/media-ref@1": "f6567b5bab50fcf1",
     "heniochos/mediation-evidence@1": "cd2b467c12b61b6c",
@@ -347,6 +349,7 @@
     "heniochos/tool-error-class@1": "51393e31323aaee7",
     "heniochos/tools/observability@1": "0d7c1e22468c322f",
     "heniochos/trial@1": "b4df87716fcb49fc",
+    "heniochos/trigger@1": "58e78c9857c07cc5",
     "heniochos/trust-materialization@1": "f0ac3d348ab3c285",
     "heniochos/trust-policy/extension@1": "9ed7f47bd49d7176",
     "heniochos/trust-policy/project@1": "15b6eb3ed6c91da4",
@@ -360,6 +363,8 @@
     "heniochos/value-entry@1": "d7707d23c689370d",
     "heniochos/verification-evidence@1": "f1caa419219f0e0d",
     "heniochos/verification/task-contract@1": "bbd562f441c7326c",
+    "heniochos/wait-counters@1": "151f07e399a61a10",
+    "heniochos/wait-record@1": "f523eebca8a77342",
     "heniochos/workspace-path@1": "2fad2769a348d257",
     "heniochos/write-set@1": "174e96132328181b",
     "heniochos/writer-fence@1": "d6f55aa30673c847"
@@ -5661,9 +5666,29 @@
       "mismatch",
       "recorded"
     ],
+    "heniochos/ledger/run-suspended@1#/properties/driverStop": [
+      "crashed",
+      "evicted",
+      "host_shutdown",
+      "ledger_unavailable",
+      "superseded"
+    ],
+    "heniochos/ledger/run-suspended@1#/properties/waits/items/properties/tier": [
+      "deadline",
+      "manual",
+      "scheduler",
+      "wait"
+    ],
     "heniochos/ledger/run-unparked@1#/properties/by/properties/kind": [
       "operator",
       "principal"
+    ],
+    "heniochos/long-hitl-refusal@1#/properties/earliest/properties/clock": [
+      "approvalDeadlineMs",
+      "noProgressMs",
+      "run_wall_ms",
+      "stepMs",
+      "turn_wall_ms"
     ],
     "heniochos/mediation-evidence@1#/properties/completeness": [
       "complete",
@@ -7673,6 +7698,12 @@
       "extension",
       "function"
     ],
+    "heniochos/trigger@1#/properties/tier": [
+      "deadline",
+      "manual",
+      "scheduler",
+      "wait"
+    ],
     "heniochos/trust-materialization@1#/anyOf/0/properties/evidence/items/properties/kind": [
       "integrity",
       "licence",
@@ -7920,6 +7951,12 @@
       "both",
       "post-effect",
       "pre-finish"
+    ],
+    "heniochos/wait-record@1#/properties/tier": [
+      "deadline",
+      "manual",
+      "scheduler",
+      "wait"
     ],
     "heniochos/write-set@1#/properties/method": [
       "digest-diff",
@@ -8608,7 +8645,9 @@
     "ledger.run.started": [
       1
     ],
-    "ledger.run.suspended": "unknown",
+    "ledger.run.suspended": [
+      1
+    ],
     "ledger.run.unparked": [
       1
     ],

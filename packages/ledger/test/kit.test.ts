@@ -6,6 +6,7 @@
 import { type ConformanceReport, runStandalone, validateConformanceReport } from "@heniochos/testkit";
 import { describe, expect, it } from "vitest";
 import { LEDGER_CASES, kit } from "./kit.js";
+import { WAIT_CASES, waitAdoption } from "./wait-cases.js";
 
 describe("the ledger kit", () => {
   it("passes S2, S3 and S4 over the bare loop, and stays blocked on S6 until a live leg runs it", async () => {
@@ -18,5 +19,13 @@ describe("the ledger kit", () => {
     for (const c of ["passes-the-store-conformance-suite", "passes-the-store-conformance-suite-on-sqlite"]) expect(report.stages.S3.details.some((d) => d.name === c && d.outcome === "passed"), c).toBe(true);
     expect(report.knobs.map((k) => `${k.kind} ${k.name} ${k.outcome}`).sort()).toEqual(["knob extensions passed", "knob workers passed", "limit maxEventsPerGroup passed"]);
     expect([report.stages.S6.outcome, report.summary.status]).toEqual(["not-run", "blocked"]);
+  }, 30_000);
+
+  it("stages T42's wait seams: the adoption in S2 and each wait case in S3 (REQ-RUN-633)", async () => {
+    expect(await waitAdoption()).toBe(true);
+    const report = await runStandalone(kit, { subject: { version: "0.8.0", implDigest: `sha256:${"1".repeat(64)}` }, probe: () => [{ name: "s2.module-load", outcome: "passed" }] });
+    expect(report.stages.S2.details.find((d) => d.name === "s2.bare-loop")?.outcome).toBe("passed");
+    expect(WAIT_CASES.map((c) => c.id)).toEqual(["admits-the-c0-triggers-and-refuses-later-kinds", "takes-the-approval-deadline-as-the-ttl-and-holds-every-other-wait", "refuses-a-long-hitl-profile-with-sd-199", "lists-parked-lineage-live-and-unproven-runs-without-advancing-them"]);
+    for (const c of WAIT_CASES) expect(report.stages.S3.details.filter((d) => d.name.startsWith(c.id)).every((d) => d.outcome === "passed") && report.stages.S3.details.some((d) => d.name.startsWith(c.id)), c.id).toBe(true);
   }, 30_000);
 });

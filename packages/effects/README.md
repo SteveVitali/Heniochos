@@ -103,6 +103,10 @@ permit's `signal` is aborted, then its `kill` signal after `graceMs`, and every 
 refused `superseded` or `ledger_unavailable`. `GATE_REFUSALS` lists the codes, and
 `EFFECT_EVENT_SCHEMAS` names the four committed bodies.
 
+## Answering a pending approval (`EffectGate.answer`)
+
+A tool call awaiting approval is the durable `pending_approval` state of its effect, inside its run, with its arguments sealed in the intent (REQ-POS-805; T42). `answer(effect, { context, actions })` resolves it from that record alone, from any surface and after any process loss: the call presented again must match the recorded arguments (`digest_mismatch` otherwise, with nothing written), and its authority is the revalidate seam's decision over the recorded approval (`recorded: { kind: 'pending-approval', approval, binding, deadline }`). An `ask` keeps it pending and writes nothing, a `deny` settles it `denied`, and a `permit` dispatches attempt 1 and settles it. At or past the recorded deadline the answer takes the typed default deny, `abandoned{approval_expired}`. A wake, a sweep or a resume never authorizes it: recovery leaves it pending.
+
 ## Recovery
 
 `recover({ takeover, placements, context, actions, receipt? })` runs one procedure, in one order
