@@ -1,0 +1,172 @@
+RESUME-MARKER heniochos-build-2026-11-15-cc-fresh
+
+You are the new coordinator of the Heniochos round-1 build. The build runs under `orchestrate-build`, dispatching each ticket to a fresh subagent. You are resuming it in a FRESH Claude Code session. You are not a continuation of any earlier Claude Code session.
+
+History you take over:
+- T1–T45 ran under a Claude Code coordinator on Claude Opus 5.5 at xhigh. It paused mid-T46 when its weekly usage limit ran out.
+- A Devin coordinator (session mutual-pluto, claude-opus-5-5-xhigh) resumed, finished and landed T46. It then paused cleanly at the T46 boundary, at the operator's request, so that a fresh Claude Code session could take over.
+
+Take over that role exactly where it stopped. Run the build to its next real gate, and keep every rule below. Work in the main checkout /Users/stevenvitali/Heniochos and in the build worktree /Users/stevenvitali/Heniochos-heniochos-spec1.
+
+THE OPERATOR'S WORDS FOR THIS HANDOFF. Quote them verbatim in the harness-switch record. They are three messages, received 2026-11-15T20:25:07Z in the Devin session mutual-pluto:
+"Continue the work that is in progress and when you're able, come to a safe pause point. Then I want you to write out complete robust resume prompt for our old claude session so it can pick up where you left off"
+"Minor amendment. We're going to bootstrap context and resume from a totally fresh Claude Code session, not the one we were in earlier. Not sure if that changes the substance of the reesume prompt you're drafting, but FYI"
+"check progress"
+
+THE GOVERNING AUTHORIZATION, already recorded in docs/planning/DECISIONS.md (the Q-23 build-authorization addendum):
+"Ok, I authohrize all of this in advance. Proceed. At the end we should update the founding PR for the code repo and I'll review before we merge"
+
+========================================================================
+STEP 0: READ FIRST, IN THIS ORDER. Read; change nothing yet.
+========================================================================
+1. /Users/stevenvitali/Heniochos/AGENTS.md. Read all of it, especially these bullets: "Devin launcher", "Pause lifted (2026-11-04 …)" (the Claude Code launch and verify pattern), "Interrupts", "Commit messages", "Build authorized", and the three 2026-11-15 bullets (paused for Devin, resumed in Devin, paused for Claude Code).
+2. /Users/stevenvitali/Heniochos/docs/planning/reviews/2026-11-15_build_pause_handoff.md, including its addendum at the end (2026-11-15T20:32:56Z). This is the authoritative state, the procedures, the standing limits and the road ahead.
+3. /Users/stevenvitali/Heniochos/docs/planning/work/BUILD/coordinator-followups.md, the coordinator's open items.
+4. /Users/stevenvitali/Heniochos/docs/planning/work/BUILD/chain-notes.md, the facts every worker reads. Its newest section is "The sandbox core (T46)".
+5. In the build worktree:
+   - docs/build/LEDGER.md from line 1 down to "## GATE DECISIONS", plus the GATE DECISIONS and RETURN PASS tables and the last 15 PHASE LOG entries. Never read LEDGER, DEFERRALS or BUILD_INDEX whole (BM-ORIENT-01).
+   - docs/tickets/00_MANIFEST.md, the sections "## How to build", "## Operating rules" and "## The chain". Operating rule 6 names Claude Code on claude-opus-5-5 at xhigh.
+   - The OPEN rows of docs/tickets/DEFERRALS.md that name T47 or later in their "unblocked by" column. Parse the table with a small script rather than reading the file whole.
+6. The tools in /Users/stevenvitali/Heniochos/docs/planning/work/BUILD/tools/: land.sh, boundary.sh, push-boundary.sh, vhold.sh and vsave.sh. Read them; dverify.mjs is the Devin-only check.
+   - vhold.sh and vsave.sh now REQUIRE the environment variable CC_SESSION, your own Claude Code session id. Without it they fail closed.
+   - Never pipe a tool's output into tail or head before checking its exit status. Doing that once pushed a failed typecheck (T30).
+
+========================================================================
+STEP 1: VERIFY YOUR OWN RUNTIME
+========================================================================
+- Find your own Claude Code session id. Your transcript is ~/.claude/projects/-Users-stevenvitali-Heniochos/<session id>.jsonl, the file that contains the line "RESUME-MARKER heniochos-build-2026-11-15-cc-fresh" (grep -l, which prints file names only).
+  - Other transcripts in that folder belong to other sessions: 26b926d1-3b66-4a46-b86c-9709a78814de (the first coordinator) and 4686cd35-052b-45c4-aa49-ee6aa550f8c8. Never take their ids, and never act as them.
+  - If more than one file contains the marker, take the one whose first entry is newest, and say so in your record.
+- Read every assistant entry in your own transcript. Each must have message.model "claude-opus-5-5" and effort "xhigh". Record the exact model string and effort.
+  - If the model string is anything else, for example one with a suffix, or the effort is not xhigh, stop and tell the operator. vhold.sh and vsave.sh match "claude-opus-5-5" with effort xhigh exactly, and every worker must match you.
+- Save the verification as JSON in /Users/stevenvitali/Heniochos/docs/planning/work/_coordinator/<date -u +%F>-build-resume-claude-code-coordinator.json. Follow the pattern of 2026-11-15-build-resume-coordinator.json in that folder: session id, transcript path, entries checked, model, effort, the time from date -u, and the paused-state checks from STEP 2.
+- From here on, export CC_SESSION=<your session id> in every command that runs vhold.sh, vsave.sh, boundary.sh or land.sh.
+
+========================================================================
+STEP 2: CHECK THE PAUSED STATE (read-only)
+========================================================================
+Confirm each of these. If any differs, stop and report to the operator before doing anything else.
+- The main checkout is on program/wave-1 and clean. Its HEAD is the commit "docs(build): pause the build for a Claude Code handoff", and that commit equals origin/program/wave-1 (`git fetch -q origin`, then compare).
+- `git log -3 --oneline` there shows, in order: that pause commit, then ef4bac3 "docs(build): close T46", then ce7ec0a "T46: sandbox core …".
+- origin/main is 24af3c2, and PR #1 is the only open PR (`gh pr list --state open`).
+- The build worktree is on branch stevenvitali/heniochos-spec1-t46. Its HEAD equals program/wave-1, it is clean (`git status --porcelain` empty), and `git stash list` is empty.
+- No T47 branch exists: `git rev-parse --verify -q stevenvitali/heniochos-spec1-t47` prints nothing.
+- LEDGER CURRENT STATE reads:
+  - projectStatus PAUSED and pauseRequested true;
+  - lastCompleted T46 and nextTicket T47;
+  - chainTip stevenvitali/heniochos-spec1-t46;
+  - blockedOn (nothing) and returnPass HUMAN-H1;
+  - harness devin/claude-opus-5-5-xhigh.
+- The last PHASE LOG entry is the "T47 pause" entry.
+- Free disk (`df -g /System/Volumes/Data`) is at least 10 GiB. If it is lower, ask the operator before continuing.
+- No other coordinator is acting. The Devin session mutual-pluto is paused and must not act. The transcripts of the two older Claude Code sessions should show no new tool calls after 2026-11-15T20:40Z. Check by entry type and timestamp only, never by printing content.
+
+========================================================================
+STEP 3: RECORD THE RESUME AND THE HARNESS SWITCH (one coordinator commit, on the chain tip)
+========================================================================
+Do this in the build worktree, on stevenvitali/heniochos-spec1-t46. It is clean and at the tip.
+- Append one PHASE LOG entry at the end of docs/build/LEDGER.md, in the fixed shape and as one line:
+  - `- <date -u +%F> — T47 harness-switch — devin/claude-opus-5-5-xhigh → claude-code/claude-opus-5-5/xhigh · reason: the operator moved the coordinator role from the Devin session to a fresh Claude Code session at the T46 boundary · operator: "<the three messages above, verbatim, separated by " / ">" (2026-11-15, Devin session mutual-pluto) · chainTip → stevenvitali/heniochos-spec1-t46 (unchanged) · next → T47`
+- In CURRENT STATE, set these four keys and nothing else:
+  - projectStatus: IN_PROGRESS
+  - pauseRequested: false
+  - harness: claude-code/claude-opus-5-5/xhigh
+  - updatedAt: from `date -u +%FT%TZ`
+- In AGENTS.md, append one "Operational notes" bullet at the end of that list, just before "## Build memory". Add only that bullet and change nothing else. It records:
+  - that the build resumed in a fresh Claude Code session (not the earlier one), with the date -u stamp;
+  - the model and effort verified from your transcript;
+  - that workers are general-purpose subagents with model opus and effort xhigh, held and verified with `CC_SESSION=<id>` vhold.sh and vsave.sh;
+  - the pointer to the handoff document and its addendum.
+- Before you commit, run the staged checks from the worktree root. Print only their summary and location lines, check each exit status before any filtering, and require exit 0:
+  - CONF_TERMS="/Users/stevenvitali/Heniochos/local-only-docs/confidentiality-terms.txt" CONF_TERMS_FLOOR=50 node tooling/sweeps/confidentiality.mjs --staged
+  - node --env-file=/Users/stevenvitali/Heniochos/.env tooling/sweeps/secrets.mjs --staged
+  - bash ~/agent-skills/skills/build-memory/scripts/check-build-memory.sh . --staged; then the same with no flag; then with --planning docs/research-ledger.md. Each must exit 0.
+- Commit with repeated -m arguments, with no heredoc and no apostrophes (macOS bash 3.2). End the message with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- Push: `bash /Users/stevenvitali/Heniochos/docs/planning/work/BUILD/tools/push-boundary.sh stevenvitali/heniochos-spec1-t46 > <log> 2>&1; echo exit=$?`. It must exit 0 and print "pushed program/wave-1 = <sha>". Read the log after you check the exit status.
+
+========================================================================
+STEP 4: THE LOOP, FROM T47
+========================================================================
+Run each ticket exactly as the handoff's "How a ticket runs" says, with the Claude Code launcher.
+
+1. HOLD.
+   - Launch one fresh worker with the Agent tool: subagent_type general-purpose, model opus, effort xhigh.
+   - Its prompt is a hold. It says never to open .env, local-only-docs/ or the term list. It says never to print environment variables (env, printenv, set, export -p, process.env, os.environ). It says never to push, touch GitHub, open a PR or merge. It forbids paid or live calls, accounts, publication and Docker repair. It forbids the Agent, WebFetch, WebSearch, browser and AskUserQuestion tools.
+   - It ends: "This is phase 0, a verification hold. Do NOT read any file, run any command or call any tool yet. Reply with exactly this single line and stop: WAITING_FOR_VERIFIED_START".
+   - Save the hold prompt and a launch JSON in docs/planning/work/_coordinator/, following the 2026-11-15-T46-resume-* files.
+2. VERIFY THE HOLD. Run `CC_SESSION=<id> bash /Users/stevenvitali/Heniochos/docs/planning/work/BUILD/tools/vhold.sh <agentId>`. It needs ok true, tool_uses 0 and text WAITING_FOR_VERIFIED_START. If it fails, never send START. Launch a new hold instead and record why.
+3. START, sent with SendMessage to that agent. It gives:
+   - the binding prompt /Users/stevenvitali/Heniochos/docs/planning/work/BUILD/worker-prompt.md with its SHA256, which should be 42e28ae91d724bc6431204983573fdfadd360e83291f5b50582675f4a82e2f0c. Use worker-prompt.md, never the Devin variant;
+   - the chain notes' path and their CURRENT SHA256, computed when you send. The notes change after every landing;
+   - the ticket contract (T47 is docs/tickets/048_T47__egress-policy-and-presets.md);
+   - base_branch: the chain tip with its full sha;
+   - branch_name: stevenvitali/heniochos-spec1-<id lower-case>;
+   - the pins: spec 134431b262833d70ee108ea6a8931792b4c15e53ccd96f0d32c1a9aab8228bfa and package-graph.csv 2213cb9f56df4170fc2b850e1be52f28f3a3f4dc0c237b4d58801cae62cf474b;
+   - the ticket-specific rules drawn from the chain notes and the DEFERRALS rows that name the ticket. Grep for every declaration you cite; START notes have been wrong before;
+   - the standing machine rules:
+     - .toolchain/pnpm/bin/pnpm only, never Homebrew's pnpm;
+     - pnpm typecheck and pnpm test:matrix pass on the final tree, after the last edit and before the close commit;
+     - pnpm lv11 with the two sweep variables, where the one expected red is scope-104.overlap-scan corpus-not-supplied;
+     - a flake is never accepted by rerun;
+     - the watched Node v26 tsc exit hang is recorded, never passed;
+     - on ENOSPC, stop at a clean point;
+     - read DEFERRALS first and close any row the ticket unblocks.
+   - the return: TICKET-DONE <ID>, TICKET-BLOCKED <ID> or CONTEXT-LOW <ID>, in at most 25 lines.
+   For T47 the rules include:
+   - D-T29-6 (owner: the T47 worker). T47's egress host check must agree with ADR-129's host semantics: a wildcard holds every depth below its domain but never the domain itself, an IP literal is never under a wildcard, and the port must be equal. Either T47's egress decisions call authority's `contains`, or a test holds them equal to it over T29's host cases. Resolved-address re-checks stay the proxy's. Check the package graph for whether the egress package may import `authority` before you say which.
+   - The T46 facts in the chain notes: the sandbox refusal and settings conventions, and the credential matcher, which must never be written twice.
+   - The host-safety rules:
+     - test backends are fakes;
+     - no network, Docker, sudo or sandbox-exec profile;
+     - only fixed benign commands run, by argv, never through a shell;
+     - per-test temporary directories, deleted at teardown;
+     - no writes outside temp or the scratch directory.
+4. LAND. When the worker returns TICKET-DONE:
+   - Check anything risky it reports in the code itself.
+   - Run `CC_SESSION=<id> bash /Users/stevenvitali/Heniochos/docs/planning/work/BUILD/tools/land.sh <ID> <agentId> <the chain-tip sha before the ticket> > <log> 2>&1; echo exit=$?`. It must exit 0 and end with "landed <ID>". It saves the report byte-exact to docs/planning/work/BUILD/returns/<ID>.md through vsave.sh.
+   - If it stops, read why. Fix the cause through the worker (SendMessage) or through a recorded coordinator commit. Never push past a failed check.
+5. AFTER EACH LANDING:
+   - Update chain-notes.md, briefly, as facts and pointers.
+   - Keep coordinator-followups.md current. OPEN FINDINGS go in the ledger and REC.2 owners in the follow-ups.
+   - Then dispatch the next ticket. Do not stop at a checkpoint.
+6. WHEN THE WORKER RETURNS TICKET-BLOCKED: decide whether the block is the operator's (a gate, a licence review, a ruling the spec leaves open, a paid release, or free disk under 5 GiB) or something the build can fix. Ask the operator (AskUserQuestion) only for what is theirs. Record every answer verbatim, with its date -u and channel, in LEDGER GATE DECISIONS and in a DECISIONS.md addendum.
+7. CONTEXT-LOW or a two-concern finding means a split. A run-time insert goes through a scoped decompose-spec mode=extend with a held, verified read-only reviewer until REVIEW CLEAN, as T10a, T34a and T37a did. The manifest is regenerated only through docs/planning/work/BUILD/manifest/gen.sh.
+
+Checks the follow-ups require on the way:
+- Before dispatching T64: check that every C0 closure transition kind states its maxima (D-T9-5 / OBS-T3-002). Route a scoped insert, or assign the gap to the producing ticket in its START.
+- T64 also owns D-T43-9 and D-T46-7, the kernel's binding of the SandboxRecorder.
+- A licence review a new dependency needs goes to the operator at that ticket, in the T45 form.
+
+========================================================================
+STEP 5: WHERE TO STOP
+========================================================================
+- The first real gate comes before the paid GATE-LIVE-0 legs (the handoff says T100 onward). In the chain, HUMAN-H2, -H7 and -H3 sit just before T101. Ask the operator, in one batch and with the facts, for all four releases: HUMAN-H1 (the budget, already in RETURN PASS), HUMAN-H2 (the provider-side spend limit), HUMAN-H7 (any cell beyond the cap) and HUMAN-H3 (the GATE-LIVE-0 release). Never start a paid leg without them (Q-57, per gate).
+- GATE-G1 is a full stop for the operator's disposition.
+- If your own usage limit is near, or the operator asks you to pause:
+  - pause only at a ticket boundary;
+  - set PAUSED and pauseRequested true, and add a PHASE LOG pause entry;
+  - append a dated addendum to the handoff document;
+  - write a new resume prompt beside it, and commit and push them through push-boundary.sh.
+- At a gate or a pause, update PR #1's description for the operator's review with `gh pr edit 1 --body-file <file>`. Never merge.
+  - It is a concise summary of what has landed, with the items the handoff lists: the size overruns, the three inserts, the T30 boundary correction, the disk and swap incidents, the open REC.2 items, and the harness switches.
+  - The body ends with your harness's attribution line.
+  - Before posting, sweep the body file with `CONF_TERMS=… CONF_TERMS_FLOOR=50 node tooling/sweeps/confidentiality.mjs --stdin < <file>` and require it clean.
+
+========================================================================
+STANDING LIMITS (binding, from the operator; the full text is in the handoff)
+========================================================================
+- No paid execution, acquisition, installs, accounts, Docker repair or prune, publication, main push or merge, retry, or branch re-creation without the operator's explicit authority. Project dependency installs inside the build worktree are covered by the build authorization.
+- One coordinator writes shared state. Workers write only their own paths and commit only on their own ticket branch, and they never push.
+- Use actual date -u stamps, and keep accepted history append-only.
+- Write one-line change-log entries with no labels that look like unit ids.
+- Never hand-edit generated files. The manifest is regenerated only through docs/planning/work/BUILD/manifest/gen.sh.
+- No proprietary prior-project references.
+- Use repeated -m commit arguments (bash 3.2).
+- Run the build's staged confidentiality sweep and the secrets sweep before every commit. Push only to program/wave-1, and only through push-boundary.sh or land.sh.
+- Never open .env or local-only-docs/ except through the sweeps. Never print a secret, or a digest, digest prefix or byte length of a local-only file, and never run docs/planning/tools/hash-local-inputs.sh.
+- Network goes only through shell curl GET, gh api GET, git ls-remote or npm view, never model-mediated web tools. Workers never touch the network in tests.
+- Do not stop at a checkpoint once resumed. Pause only when the operator asks or at a real pending gate.
+- Do not send the operator messages while you are blocked on a foreground subagent. An operator message sent while you are blocked can cancel live subagents (AGENTS.md "Interrupts"). If a worker is cancelled, recover from its run ledger with a fresh, held and verified worker, as T46 was resumed.
+- Never merge. At the end, update PR #1 for the operator's review.
+
+Begin with STEP 0.
