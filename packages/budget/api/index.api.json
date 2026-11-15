@@ -31,6 +31,28 @@
       ],
       "doc": "5f9beae35b65b419"
     },
+    "ADMISSION_REFUSAL_CODES": {
+      "kind": "const",
+      "signature": [
+        "const ADMISSION_REFUSAL_CODES: readonly [",
+        "    \"estimate_unlabelled\",",
+        "    \"estimate_not_hard\",",
+        "    \"request_bound_missing\",",
+        "    \"output_bound_missing\",",
+        "    \"tariff_bound_missing\",",
+        "    \"tariff_unbounded\",",
+        "    \"unsupported_enforcement\",",
+        "    \"context_exceeded\",",
+        "    \"anchor_prefix_edited\",",
+        "    \"anchor_compacted\",",
+        "    \"anchor_model_changed\",",
+        "    \"anchor_rendering_changed\",",
+        "    \"anchor_report_suspect\",",
+        "    \"exposure_unbounded\"",
+        "];"
+      ],
+      "doc": "ae32af262d46ae46"
+    },
     "AccountMeter": {
       "kind": "interface",
       "signature": [
@@ -76,6 +98,21 @@
         "    readonly exclusive: ScopeView;",
         "    readonly inclusive: ScopeView;",
         "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "Admission": {
+      "kind": "type",
+      "signature": [
+        "type Admission = {",
+        "    readonly verdict: \"admit\";",
+        "} | {",
+        "    readonly verdict: \"stop\";",
+        "    readonly outcome: TerminalOutcome;",
+        "} | {",
+        "    readonly verdict: \"wait\";",
+        "    readonly guard: \"maxParallelCalls\";",
+        "};"
       ],
       "doc": "8e2d0c61b0acc423"
     },
@@ -137,6 +174,22 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "C0_FINITE_DIMENSIONS": {
+      "kind": "const",
+      "signature": [
+        "const C0_FINITE_DIMENSIONS: readonly [",
+        "    \"steps\",",
+        "    \"model_calls\",",
+        "    \"total_tokens\",",
+        "    \"turn_wall_ms\",",
+        "    \"tool_calls\",",
+        "    \"sandbox_ms\",",
+        "    \"spawns\",",
+        "    \"recursion_depth\"",
+        "];"
+      ],
+      "doc": "df235864c4ba8d1e"
+    },
     "CLOSURE_POOLS": {
       "kind": "const",
       "signature": [
@@ -148,6 +201,21 @@
         "];"
       ],
       "doc": "d06cf186b693d20b"
+    },
+    "CallBound": {
+      "kind": "interface",
+      "signature": [
+        "interface CallBound {",
+        "    readonly attempt: string;",
+        "    readonly purpose: UsagePurpose;",
+        "    readonly request?: TokenEstimate;",
+        "    readonly output?: number;",
+        "    readonly tariff?: TariffBound;",
+        "    readonly supported?: readonly BudgetDimension[];",
+        "    readonly contextWindow?: number;",
+        "}"
+      ],
+      "doc": "6b8cda80d71210e8"
     },
     "ChargeLine": {
       "kind": "interface",
@@ -196,6 +264,13 @@
       ],
       "doc": "e82b310a676726d8"
     },
+    "DEFAULT_EXECUTION_ENVELOPE": {
+      "kind": "const",
+      "signature": [
+        "const DEFAULT_EXECUTION_ENVELOPE: ExecutionEnvelopePolicy;"
+      ],
+      "doc": "d3e7e0f98baf6c42"
+    },
     "DIMENSION_KINDS": {
       "kind": "const",
       "signature": [
@@ -222,6 +297,232 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "DirectiveSummary": {
+      "kind": "type",
+      "signature": [
+        "type DirectiveSummary = {",
+        "    readonly kind: \"turn\";",
+        "} | {",
+        "    readonly kind: \"step\";",
+        "} | {",
+        "    readonly kind: \"tool\";",
+        "    readonly tool: string;",
+        "};"
+      ],
+      "doc": "716c084bedeb989f"
+    },
+    "DisclosureBudget": {
+      "kind": "interface",
+      "signature": [
+        "interface DisclosureBudget {",
+        "    readonly resource: AccountVector;",
+        "    readonly captureBytes: number;",
+        "    readonly recipients: number;",
+        "}"
+      ],
+      "doc": "14d58b4c4a26fd64"
+    },
+    "DisclosureGate": {
+      "kind": "interface",
+      "signature": [
+        "interface DisclosureGate {",
+        "    reserve(disclosure: string, budget: DisclosureBudget, expectedRevision: number, operation: OperationRef): Promise<Result<DisclosureBudget, Refusal>>;",
+        "    prepare(disclosure: string): Result<DisclosureBudget, Refusal>;",
+        "    handoff<T>(disclosure: string, send: () => T): Promise<Result<HandoffResult<T>, Refusal>>;",
+        "    revoke(): Promise<{",
+        "        readonly after: readonly string[];",
+        "    }>;",
+        "    erase(): Promise<{",
+        "        readonly after: readonly string[];",
+        "    }>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "DisclosureGateConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface DisclosureGateConfig {",
+        "    readonly account: AccountRef;",
+        "    readonly run: RunRef;",
+        "    readonly captureBytes: number;",
+        "    readonly recipients: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "DisclosureGateDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface DisclosureGateDeps {",
+        "    readonly meter: BudgetMeter;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ESTIMATE_BOUNDS": {
+      "kind": "const",
+      "signature": [
+        "const ESTIMATE_BOUNDS: readonly [",
+        "    \"exact\",",
+        "    \"conservative\",",
+        "    \"empirical\",",
+        "    \"unknown\"",
+        "];"
+      ],
+      "doc": "dfb05e8744dbe285"
+    },
+    "EXECUTION_ENVELOPE_PROFILES": {
+      "kind": "const",
+      "signature": [
+        "const EXECUTION_ENVELOPE_PROFILES: Readonly<Record<string, ExecutionEnvelopePolicy>>;"
+      ],
+      "doc": "11849d45ef03b305"
+    },
+    "EstimateBound": {
+      "kind": "type",
+      "signature": [
+        "type EstimateBound = {",
+        "    readonly kind: \"exact\";",
+        "} | {",
+        "    readonly kind: \"conservative\";",
+        "    readonly maxError: string;",
+        "    readonly evidence: Digest;",
+        "    readonly domain: string;",
+        "} | {",
+        "    readonly kind: \"empirical\";",
+        "    readonly n: number;",
+        "    readonly min: string;",
+        "    readonly max: string;",
+        "    readonly corpus: Digest;",
+        "} | {",
+        "    readonly kind: \"unknown\";",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ExecutionGuard": {
+      "kind": "interface",
+      "signature": [
+        "interface ExecutionGuard {",
+        "    admit(d: DirectiveSummary): Promise<Admission>;",
+        "    beforeModelCall(call: CallBound): Promise<Admission>;",
+        "    afterResponse(attempt: string, usage?: UsageRecord): Promise<Admission>;",
+        "    onToolOutcome(outcome: CallOutcome, measured?: {",
+        "        readonly sandboxMs?: number;",
+        "    }): Promise<Admission>;",
+        "    onSpawn(request: BudgetVector): Promise<{",
+        "        readonly carve: BudgetVector;",
+        "    } | Refusal>;",
+        "    onChildUsage(child: RunRef, usage: BudgetVector): Promise<Admission>;",
+        "    tick(now?: number): Promise<Admission>;",
+        "    view(): Promise<GuardView>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ExecutionGuardConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface ExecutionGuardConfig {",
+        "    readonly policy: ExecutionEnvelopePolicy;",
+        "    readonly run: RunRef;",
+        "    readonly account: AccountRef;",
+        "    readonly principal: string;",
+        "    readonly depth?: number;",
+        "    readonly startedAt?: number;",
+        "    readonly moneyScale?: number;",
+        "    readonly hostedExposure?: Decimal;",
+        "    readonly unpricedOverride?: RecordRef;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ExecutionGuardDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface ExecutionGuardDeps extends AmbientDeps {",
+        "    readonly meter: BudgetMeter;",
+        "    readonly sink: EventSink;",
+        "    readonly reader: LedgerReader;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "GUARD_EVENT_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const GUARD_EVENT_SCHEMAS: Readonly<{",
+        "    readonly \"budget.usage.consumed\": {",
+        "        readonly id: \"heniochos/budget-usage-consumed@1\";",
+        "        readonly digest: Digest;",
+        "    };",
+        "}>;"
+      ],
+      "doc": "53ec57bd90217cde"
+    },
+    "GuardView": {
+      "kind": "interface",
+      "signature": [
+        "interface GuardView {",
+        "    readonly consumed: BudgetVector;",
+        "    readonly inFlight: BudgetVector;",
+        "    readonly remaining: BudgetVector;",
+        "    readonly overshoot: Decimal;",
+        "    readonly maxOvershoot: Decimal;",
+        "    readonly unpriced: boolean;",
+        "    readonly counters: {",
+        "        readonly malformed: number;",
+        "        readonly toolErrors: number;",
+        "        readonly identical: readonly {",
+        "            readonly tool: string;",
+        "            readonly error: string;",
+        "            readonly count: number;",
+        "        }[];",
+        "    };",
+        "}"
+      ],
+      "doc": "20c7b0b5b2e70b6b"
+    },
+    "HandoffResult": {
+      "kind": "type",
+      "signature": [
+        "type HandoffResult<T> = {",
+        "    readonly kind: \"handed_off\";",
+        "    readonly value: T;",
+        "} | {",
+        "    readonly kind: \"cancelled\";",
+        "    readonly by: \"revoke\" | \"erase\";",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "HardAdmissionInput": {
+      "kind": "interface",
+      "signature": [
+        "interface HardAdmissionInput {",
+        "    readonly request?: TokenEstimate;",
+        "    readonly output?: number;",
+        "    readonly tariff?: TariffBound;",
+        "    readonly required: readonly BudgetDimension[];",
+        "    readonly supported: readonly BudgetDimension[];",
+        "    readonly contextWindow?: number;",
+        "}"
+      ],
+      "doc": "a6b24adad960e98c"
+    },
+    "HardBound": {
+      "kind": "interface",
+      "signature": [
+        "interface HardBound {",
+        "    readonly inputTokens: number;",
+        "    readonly outputTokens: number;",
+        "    readonly totalTokens: number;",
+        "    readonly cost: Decimal | \"unpriced\";",
+        "}"
+      ],
+      "doc": "624aea593a67c710"
+    },
     "HoldRequest": {
       "kind": "interface",
       "signature": [
@@ -230,6 +531,16 @@
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "InFlightAttempt": {
+      "kind": "interface",
+      "signature": [
+        "interface InFlightAttempt {",
+        "    readonly attempt: string;",
+        "    readonly unreserved: Decimal | \"unbounded\";",
+        "}"
+      ],
+      "doc": "4cd0301ef7a071c0"
     },
     "JournalCapabilities": {
       "kind": "interface",
@@ -283,6 +594,122 @@
         "};"
       ],
       "doc": "798c9a94a9a0d589"
+    },
+    "LeaseBroker": {
+      "kind": "interface",
+      "signature": [
+        "interface LeaseBroker {",
+        "    readonly generation: number;",
+        "    grant(meter: BudgetMeter, request: Omit<LeaseGrant, \"generation\" | \"reservation\"> & {",
+        "        readonly expectedRevision: number;",
+        "    }, operation: OperationRef): Promise<Result<LeaseGrant, Refusal>>;",
+        "    fence(generation: number): Result<number, Refusal>;",
+        "    reserve(lease: string, attempt: string, amount: AccountVector): Result<LeaseView, Refusal>;",
+        "    settle(lease: string, attempt: string, consumed: AccountVector): Result<LeaseView, Refusal>;",
+        "    hold(lease: string, attempt: string): Result<LeaseView, Refusal>;",
+        "    close(lease: string): Result<{",
+        "        readonly released: AccountVector;",
+        "        readonly held: AccountVector;",
+        "    }, Refusal>;",
+        "    view(lease: string): LeaseView | undefined;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LeaseBrokerConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface LeaseBrokerConfig {",
+        "    readonly generation: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LeaseBrokerDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface LeaseBrokerDeps {",
+        "    readonly log: LeaseLog;",
+        "    readonly clock?: Clock;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LeaseEntry": {
+      "kind": "type",
+      "signature": [
+        "type LeaseEntry = {",
+        "    readonly kind: \"fenced\";",
+        "    readonly generation: number;",
+        "} | {",
+        "    readonly kind: \"granted\";",
+        "    readonly grant: LeaseGrant;",
+        "} | {",
+        "    readonly kind: \"reserved\";",
+        "    readonly lease: string;",
+        "    readonly attempt: string;",
+        "    readonly amount: AccountVector;",
+        "    readonly generation: number;",
+        "} | {",
+        "    readonly kind: \"settled\";",
+        "    readonly lease: string;",
+        "    readonly attempt: string;",
+        "    readonly consumed: AccountVector;",
+        "} | {",
+        "    readonly kind: \"held\";",
+        "    readonly lease: string;",
+        "    readonly attempt: string;",
+        "} | {",
+        "    readonly kind: \"closed\";",
+        "    readonly lease: string;",
+        "    readonly released: AccountVector;",
+        "    readonly held: AccountVector;",
+        "};"
+      ],
+      "doc": "50adf79308411225"
+    },
+    "LeaseGrant": {
+      "kind": "interface",
+      "signature": [
+        "interface LeaseGrant {",
+        "    readonly lease: string;",
+        "    readonly account: AccountRef;",
+        "    readonly run: RunRef;",
+        "    readonly route: string;",
+        "    readonly reservation: string;",
+        "    readonly vector: AccountVector;",
+        "    readonly generation: number;",
+        "    readonly expiresAt: number;",
+        "    readonly maxInFlight: number;",
+        "}"
+      ],
+      "doc": "0c22fe35202a028b"
+    },
+    "LeaseLog": {
+      "kind": "interface",
+      "signature": [
+        "interface LeaseLog {",
+        "    entries(): readonly LeaseEntry[];",
+        "    append(entry: LeaseEntry): void;",
+        "}"
+      ],
+      "doc": "da2bc892e6439654"
+    },
+    "LeaseView": {
+      "kind": "interface",
+      "signature": [
+        "interface LeaseView {",
+        "    readonly grant: LeaseGrant;",
+        "    readonly attempts: Readonly<Record<string, {",
+        "        readonly state: \"reserved\" | \"settled\" | \"held\";",
+        "        readonly amount: AccountVector;",
+        "        readonly consumed?: AccountVector;",
+        "    }>>;",
+        "    readonly available: AccountVector;",
+        "    readonly closed: boolean;",
+        "}"
+      ],
+      "doc": "61bf21cd5b406c15"
     },
     "LedgerJournalDeps": {
       "kind": "interface",
@@ -345,6 +772,20 @@
       ],
       "doc": "e711977789c2b491"
     },
+    "PrefixAnchor": {
+      "kind": "interface",
+      "signature": [
+        "interface PrefixAnchor {",
+        "    readonly reportedInput: string;",
+        "    readonly model: string;",
+        "    readonly dialect: string;",
+        "    readonly rendering: Digest;",
+        "    readonly prefix: Digest;",
+        "    readonly report: \"complete\" | \"suspect\" | \"incomplete\";",
+        "}"
+      ],
+      "doc": "c227ed77c31389b6"
+    },
     "ProjectedDimension": {
       "kind": "type",
       "signature": [
@@ -367,6 +808,21 @@
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "PromptState": {
+      "kind": "interface",
+      "signature": [
+        "interface PromptState {",
+        "    readonly request: Digest;",
+        "    readonly model: string;",
+        "    readonly dialect: string;",
+        "    readonly rendering: Digest;",
+        "    readonly prefix: Digest;",
+        "    readonly compacted: boolean;",
+        "    readonly appended: readonly string[];",
+        "}"
+      ],
+      "doc": "313fae151c5a46f3"
     },
     "ROUNDING_MODES": {
       "kind": "const",
@@ -434,6 +890,64 @@
         "];"
       ],
       "doc": "f974f1eb3be6b063"
+    },
+    "TariffBound": {
+      "kind": "interface",
+      "signature": [
+        "interface TariffBound {",
+        "    readonly priceRecord: Digest;",
+        "    readonly currency: \"USD\";",
+        "    readonly rates: readonly {",
+        "        readonly input: Decimal;",
+        "        readonly output: Decimal;",
+        "    }[];",
+        "    readonly change: {",
+        "        readonly kind: \"agreed\";",
+        "    } | {",
+        "        readonly kind: \"bounded\";",
+        "        readonly fraction: Decimal;",
+        "    } | {",
+        "        readonly kind: \"unbounded\";",
+        "    };",
+        "}"
+      ],
+      "doc": "025b25d4880f78ad"
+    },
+    "TokenEstimate": {
+      "kind": "interface",
+      "signature": [
+        "interface TokenEstimate {",
+        "    readonly method: string;",
+        "    readonly version: string;",
+        "    readonly domain: {",
+        "        readonly request: Digest;",
+        "        readonly model: string;",
+        "        readonly dialect: string;",
+        "    };",
+        "    readonly tokens: string;",
+        "    readonly bound: EstimateBound;",
+        "}"
+      ],
+      "doc": "566084faeb092f14"
+    },
+    "TurnBoundary": {
+      "kind": "interface",
+      "signature": [
+        "interface TurnBoundary {",
+        "    before(call: CallBound): Promise<boolean>;",
+        "    after(attempt: string, usage?: UsageRecord): Promise<boolean>;",
+        "}"
+      ],
+      "doc": "de99ef783e639fa6"
+    },
+    "TurnBoundaryHost": {
+      "kind": "interface",
+      "signature": [
+        "interface TurnBoundaryHost {",
+        "    stop(outcome: TerminalOutcome): void;",
+        "}"
+      ],
+      "doc": "e5aca0703ccb145c"
     },
     "UNCERTAIN_CAUSES": {
       "kind": "const",
@@ -550,6 +1064,13 @@
       ],
       "doc": "9fd861a6c368b6bb"
     },
+    "checkEstimate": {
+      "kind": "function",
+      "signature": [
+        "function checkEstimate(e: unknown): Result<TokenEstimate, Refusal>;"
+      ],
+      "doc": "75204b72254d9822"
+    },
     "checkMoney": {
       "kind": "function",
       "signature": [
@@ -624,6 +1145,27 @@
       ],
       "doc": "6fc267a8ff863b0d"
     },
+    "createDisclosureGate": {
+      "kind": "function",
+      "signature": [
+        "function createDisclosureGate(config: DisclosureGateConfig, deps: DisclosureGateDeps): DisclosureGate;"
+      ],
+      "doc": "94a4e12a28073d22"
+    },
+    "createExecutionGuard": {
+      "kind": "function",
+      "signature": [
+        "function createExecutionGuard(config: ExecutionGuardConfig, deps: ExecutionGuardDeps): ExecutionGuard;"
+      ],
+      "doc": "1f21fd7f58109834"
+    },
+    "createLeaseBroker": {
+      "kind": "function",
+      "signature": [
+        "function createLeaseBroker(config: LeaseBrokerConfig, deps: LeaseBrokerDeps): LeaseBroker;"
+      ],
+      "doc": "148fe928153032fe"
+    },
     "createLedgerJournal": {
       "kind": "function",
       "signature": [
@@ -642,6 +1184,13 @@
         "}): AccountingJournal;"
       ],
       "doc": "f50b78622b1414ca"
+    },
+    "createMemoryLeaseLog": {
+      "kind": "function",
+      "signature": [
+        "function createMemoryLeaseLog(prior?: readonly LeaseEntry[]): LeaseLog;"
+      ],
+      "doc": "798301c58b85b64b"
     },
     "differenceCounts": {
       "kind": "function",
@@ -693,6 +1242,13 @@
         "function formatDecimal(d: Decimal): string;"
       ],
       "doc": "23b84527a2669bdc"
+    },
+    "hardAdmissionBound": {
+      "kind": "function",
+      "signature": [
+        "function hardAdmissionBound(input: HardAdmissionInput): Result<HardBound, Refusal>;"
+      ],
+      "doc": "fa172c38d45b4380"
     },
     "intervalDuration": {
       "kind": "function",
@@ -766,6 +1322,13 @@
       ],
       "doc": "80c0016bd23ad137"
     },
+    "priceTokens": {
+      "kind": "function",
+      "signature": [
+        "function priceTokens(tariff: TariffBound, input: number, output: number): Decimal;"
+      ],
+      "doc": "3f9edd408a124ce8"
+    },
     "purposeLines": {
       "kind": "function",
       "signature": [
@@ -773,12 +1336,33 @@
       ],
       "doc": "09d9f7091825489c"
     },
+    "reportedPlusDelta": {
+      "kind": "function",
+      "signature": [
+        "function reportedPlusDelta(anchor: PrefixAnchor, now: PromptState, version?: string): Result<TokenEstimate, Refusal>;"
+      ],
+      "doc": "2598a76fd0c43ab9"
+    },
     "requestCommitter": {
       "kind": "function",
       "signature": [
         "function requestCommitter(key: Uint8Array, epoch: number): RequestCommitter;"
       ],
       "doc": "ae70c20742034dda"
+    },
+    "residualExposure": {
+      "kind": "function",
+      "signature": [
+        "function residualExposure(attempts: readonly InFlightAttempt[], hosted?: Decimal): Result<Decimal, Refusal>;"
+      ],
+      "doc": "ca682f569036726e"
+    },
+    "resolveExecutionEnvelope": {
+      "kind": "function",
+      "signature": [
+        "function resolveExecutionEnvelope(profile: string, set?: ExecutionEnvelopeOverrides): ExecutionEnvelopePolicy;"
+      ],
+      "doc": "063da21580393fe0"
     },
     "roundDecimal": {
       "kind": "function",
@@ -834,6 +1418,13 @@
         "function timingOf(intervals: readonly TimingInterval[]): Readonly<Record<TimingIntervalKind, Value<UInt>>>;"
       ],
       "doc": "06d679073ae515dd"
+    },
+    "turnBoundary": {
+      "kind": "function",
+      "signature": [
+        "function turnBoundary(guard: ExecutionGuard, host: TurnBoundaryHost): TurnBoundary;"
+      ],
+      "doc": "a37b133321442972"
     },
     "unknownValue": {
       "kind": "function",

@@ -77,6 +77,7 @@ export type {
   BudgetAccountOpenedBody,
   BudgetAccountReconciledBody,
   BudgetReservationHeldBody,
+  BudgetUsageConsumedBody,
   AccountingCursor,
   AccountVector,
   AppendError,

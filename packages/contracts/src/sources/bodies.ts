@@ -10,7 +10,8 @@
  * (SD-084; ADR-150): the endpoint class, product and dialect, the adapter identity and digest, the
  * estimate and the strict mode on the request; the raw stop, response model, routed upstream and the
  * usage and cost records on the terminal kinds. T36 adds `budget`'s three accounting control-stream
- * bodies (SD-066; ADR-151). Off the export map (ADR-023).
+ * bodies (SD-066; ADR-151); T43 the guard's run-stream `budget.usage.consumed` body (SD-075; ADR-165).
+ * Off the export map (ADR-023).
  */
 import { type TSchema, Type } from "typebox";
 import { ENDPOINT_CLASSES, MODEL_DIALECTS } from "../model/vocabulary.js";
@@ -18,10 +19,11 @@ import { identifierPatterns } from "../identifiers.js";
 import { semver } from "./compose.js";
 import { StructuralRefSchema } from "./content.js";
 import { eventCorrelation } from "./envelope.js";
-import { accountRef, boundedVector } from "./accounting.js";
+import { accountRef, boundedVector, decimal } from "./accounting.js";
 import { contentRef, digest, eventSeq, head, id, instant, literals, object, ordinal, recordRef, requestCommitment, runRef, safeUInt, streamRef } from "./identity.js";
 import { CallEstimateSchema, ModelErrorSchema, ModelRefSchema, StopReasonSchema, UsagePurposeSchema } from "./model.js";
 import { EFFECT_CLASSES } from "../run/vocabulary.js";
+import { TOOL_ERROR_CLASSES } from "../harness/vocabulary.js";
 import { ResumeFactsSchema, WaitCountersSchema, WaitRecordSchema, leaseHolder, operationRef, takeoverReason } from "./run.js";
 import { DriverStopSchema } from "./control.js";
 
@@ -273,6 +275,44 @@ export const BudgetReservationHeldBodySchema = step(
   "heniochos/budget-reservation-held@1",
 );
 
+// ---- The ExecutionGuard's run-stream record (T43; SD-075; ADR-165; K1 §5.5 rules 2, 4, 7 and 8, §5.12) ----
+
+const tokenBasis = () => literals(["reported", "measured", "derived", "estimated"] as const);
+/**
+ * `budget.usage.consumed`: one model response, or one child's spend, charged by the `ExecutionGuard` on
+ * the run's stream (REQ-KRN-124, REQ-POS-1003 under SR-11's vocabularies, REQ-OBS-303). It carries the
+ * attempt and its reservation, the purpose, the usage observation's channel and accumulation, each
+ * charged amount with its basis (a token count the response did not report is charged at its reserved
+ * bound, `estimated`, never zero; cost is `unpriced`, never zero, when no tariff or no reported count
+ * priced it), the last
+ * cumulative totals a cumulative report is differenced against, and the guard's counters after the
+ * charge, so every counter is a fold over the run's ledger (K1 INV-10).
+ */
+export const BudgetUsageConsumedBodySchema = object(
+  {
+    attempt: id("attempt"),
+    reservation: Type.Optional(reservation()),
+    child: Type.Optional(runRef()),
+    purpose: Type.Union(UsagePurposeSchema.anyOf),
+    channel: literals(["provider", "gateway", "egress", "participant", "estimator", "local_meter"] as const),
+    accumulation: literals(["final", "cumulative", "incremental"] as const),
+    observation: Type.Optional(recordRef()),
+    charged: object({ model_calls: safeUInt(), input_tokens: safeUInt(), output_tokens: safeUInt(), total_tokens: safeUInt(), cost_usd: Type.Union([decimal(), Type.Literal("unpriced")]) }),
+    basis: object({ input_tokens: tokenBasis(), output_tokens: tokenBasis(), cost_usd: literals(["priced", "unpriced"] as const) }),
+    cumulative: Type.Optional(object({ scope: id("usage-scope"), input_tokens: safeUInt(), output_tokens: safeUInt() })),
+    counters: object({
+      steps: safeUInt(),
+      tool_calls: safeUInt(),
+      sandbox_ms: safeUInt(),
+      spawns: safeUInt(),
+      malformed: safeUInt(),
+      toolErrors: safeUInt(),
+      identical: Type.Array(object({ tool: id("tool"), error: literals([...TOOL_ERROR_CLASSES, "denied", "timeout"] as const), count: safeUInt() }), { maxItems: 32 }),
+    }),
+  },
+  "heniochos/budget-usage-consumed@1",
+);
+
 export const bodySources = {
   ModelCallParams: ModelCallParamsSchema,
   ModelEndpoint: ModelEndpointSchema,
@@ -293,4 +333,5 @@ export const bodySources = {
   BudgetAccountOpenedBody: BudgetAccountOpenedBodySchema,
   BudgetAccountReconciledBody: BudgetAccountReconciledBodySchema,
   BudgetReservationHeldBody: BudgetReservationHeldBodySchema,
+  BudgetUsageConsumedBody: BudgetUsageConsumedBodySchema,
 } as const;

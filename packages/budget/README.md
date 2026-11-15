@@ -3,8 +3,11 @@
 The budget part owns cost, latency and token accounting, budgets and live run monitoring (spec §5.3).
 It re-exports the canonical accounting values from `@heniochos/contracts`, unchanged: they are pure
 contract functions with no I/O, so the model part and any adopter use the same semantics. It
-implements `contracts/run`'s `BudgetMeter` over an injected `AccountingJournal`. The admission bound,
-the `ExecutionGuard` and this part's full docs page come with a later slice (T43).
+implements `contracts/run`'s `BudgetMeter` over an injected `AccountingJournal`, the admission bound,
+broker leases and disclosure reservations, the loop-agnostic `ExecutionGuard` that enforces the
+execution envelope before each model call, and the execution envelope profiles. Each piece is
+adoptable on its own with its dependencies injected; none needs the kernel, and each refuses, typed,
+a capability its adopter lacks.
 
 ## What the values guarantee
 
@@ -64,4 +67,74 @@ the `ExecutionGuard` and this part's full docs page come with a later slice (T43
   charge identities. Known subtotals and unresolved coverage are kept separate, and an unknown value
   is never zero.
 
-The adoption example is `examples/budget/usage.ts`.
+## Estimates and the admission bound
+
+- **Four labels.** A `TokenEstimate` names its method and version, its request, model and dialect
+  domain, and its bound kind: `exact`, `conservative` (a finite maximum error with its evidence),
+  `empirical` (sample statistics) or `unknown`. `checkEstimate` refuses a missing label.
+- **Reported-plus-delta is advisory.** `reportedPlusDelta` adds every appended or changed chunk to the
+  prior inclusive reported input. It needs a complete, trusted report under the same model, dialect,
+  rendering and unchanged prefix; a compaction, a prefix edit, a model or rendering change and a
+  suspect report each refuse with their own code. Its bound is `unknown`, so it never admits a hard
+  ceiling.
+- **Hard admission.** `hardAdmissionBound` binds the rendered whole request's `exact` or
+  `conservative` estimate, the declared output bound and a finite `TariffBound` (the highest reachable
+  rate per token class, scaled by the price-change bound). A missing bound, an empirical or unknown
+  estimate, an unbounded tariff and a required enforcement the route cannot provide are each refused
+  typed (`ADMISSION_REFUSAL_CODES`). `priceTokens` prices tokens exactly.
+- **Residual exposure.** `residualExposure` sums each unique simultaneous attempt's unreserved exposure
+  once, plus a bounded unmediated-host exposure, and refuses an unbounded term.
+
+## Broker leases and disclosures
+
+- **Leases.** `createLeaseBroker(config, { log })` keeps its own lease log, a fold over synchronous
+  entries (`createMemoryLeaseLog` is volatile), so a restarted broker reconstructs every grant and
+  attempt. `grant` reserves the lease's vector on the account through the meter first. A broker writes
+  under a generation, and `fence` makes every older generation stale. `reserve` takes an attempt's bound
+  within the lease before forwarding; `settle` (partial: only the proven-unused rest returns) and `hold`
+  settle it once; `close` needs no live attempt and keeps held amounts held. These calls are
+  synchronous and touch only the log, so settlement does not wait on the orchestrator's event loop.
+- **Disclosures.** `createDisclosureGate` reserves a disclosure's resource (on the account), capture and
+  recipient budgets before `prepare` admits it. `handoff` runs the last check and starts the send in
+  one step of the same order as `revoke` and `erase`: one ordered before it cancels the handoff, and one
+  ordered after it is recorded as after.
+
+## The ExecutionGuard
+
+- **Construction.** `createExecutionGuard(config, { meter, sink, reader, clock?, ids? })` takes the
+  resolved execution envelope, the run, the account and the principal. A missing seam is refused
+  `seam_missing`; a C0-required dimension left `not-enforced` is refused `limit_not_finite`; a C1
+  value (`ledger_events` enforced, `yield_to_principal`, `continue_from_partial`) is refused
+  `limit_unsupported`, so no configured limit is silently inert.
+- **Seven methods.** `admit` (a turn, a step or a tool call), `beforeModelCall`, `afterResponse`,
+  `onToolOutcome`, `onSpawn`, `onChildUsage` and `tick`, plus `view`. Each returns an `Admission`:
+  `admit`, `stop` with a typed `TerminalOutcome`, or `wait` when the parallel-call permit is taken.
+- **Reserve, then consume.** `beforeModelCall` refuses a call whose hard bound, with everything in
+  flight, exceeds a token or USD ceiling, and reserves it on the meter. `afterResponse` charges the
+  actuals and releases the rest; a count the response did not report is charged at its reserved bound,
+  never zero, and that call's cost is `unpriced`. A cumulative report is differenced against the last
+  one of its scope. The documented
+  maximum overshoot is the residual exposure over every attempt in flight plus the hosted bound.
+- **Unpriced is typed.** Under a cost ceiling, a call with no tariff is refused `budget_unpriced`
+  before any call has run, or ends the run `failed/budget_unpriced` after one, and so does a response
+  whose usage is unavailable; a recorded operator override (`unpricedOverride`) lets it proceed.
+  Without a cost ceiling, its cost is recorded `unpriced`, never zero.
+- **Counters from the ledger.** Every charge is a `budget.usage.consumed` record on the run's stream
+  with its purpose, channel, accumulation, per-field basis and the guard's counters after it. The guard
+  folds its counters from those records through the `LedgerReader`, so a guard constructed again over
+  the same run has the same counters, and a retry cannot reset them.
+- **Loop-shape guards.** `onToolOutcome` follows `contracts/harness`' `CALL_OUTCOME_GUARDS`: malformed
+  calls, consecutive tool errors and identical errors per tool and class, each failing the run with
+  its guard; `tick` checks the turn and run wall clocks and the no-progress window.
+- **Foreign loops.** `turnBoundary(guard, { stop })` is the turn-boundary adapter: a check before each
+  model turn and after its response, ending the host loop through its own typed exit or interrupt.
+
+## Execution envelope profiles
+
+`resolveExecutionEnvelope(profile, set?)` resolves a published profile with per-field overrides into a
+complete `ExecutionEnvelopePolicy`, every budget dimension a value or `not-enforced`. It has the shape of
+`compose`'s injected resolver, so a loop without the kernel resolves the same execution envelope a
+compiling plan does. `DEFAULT_EXECUTION_ENVELOPE` is `default@1`, uncalibrated.
+
+The adoption example is `examples/budget/usage.ts`. The conformance kit is `test/kit.ts` (S0–S4); its
+hand-rolled loop is `test/hand-loop.ts`.

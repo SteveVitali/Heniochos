@@ -3,8 +3,11 @@
  * re-exported unchanged from `contracts`, where they are pure contract functions with no I/O (the
  * `package-graph.csv` contracts row). T36's slice (SD-066; ADR-151, ADR-152): the `BudgetMeter` over
  * an injected `AccountingJournal` (a memory journal and a ledger-backed journal over `contracts/run`
- * seams), the dimension laws, closure admission and the public accounting projection. The admission
- * bound and the `ExecutionGuard` (T43) build on them here.
+ * seams), the dimension laws, closure admission and the public accounting projection. T43's slice
+ * (SD-075, SD-076; ADR-165, ADR-166): the admission bound (estimate labels, reported-plus-delta, the
+ * hard bound and residual exposure), broker leases and disclosure reservations, the loop-agnostic
+ * `ExecutionGuard` with its turn-boundary adapter, and the execution envelope profiles with their
+ * resolver and `default@1`.
  */
 export {
   ACCOUNTING_REFUSAL_CODES,
@@ -87,3 +90,53 @@ export {
   requestCommitter,
 } from "./meter.js";
 export { type AccountingProjection, type ChargeLine, PROJECTED_DIMENSIONS, type ProjectedDimension, type ProjectionInput, type ScopeView, accountingProjection } from "./projection.js";
+export {
+  ADMISSION_REFUSAL_CODES,
+  ESTIMATE_BOUNDS,
+  type EstimateBound,
+  type HardAdmissionInput,
+  type HardBound,
+  type InFlightAttempt,
+  type PrefixAnchor,
+  type PromptState,
+  type TariffBound,
+  type TokenEstimate,
+  checkEstimate,
+  hardAdmissionBound,
+  priceTokens,
+  reportedPlusDelta,
+  residualExposure,
+} from "./admission.js";
+export {
+  type DisclosureBudget,
+  type DisclosureGate,
+  type DisclosureGateConfig,
+  type DisclosureGateDeps,
+  type HandoffResult,
+  type LeaseBroker,
+  type LeaseBrokerConfig,
+  type LeaseBrokerDeps,
+  type LeaseEntry,
+  type LeaseGrant,
+  type LeaseLog,
+  type LeaseView,
+  createDisclosureGate,
+  createLeaseBroker,
+  createMemoryLeaseLog,
+} from "./lease.js";
+export {
+  type Admission,
+  C0_FINITE_DIMENSIONS,
+  type CallBound,
+  type DirectiveSummary,
+  type ExecutionGuard,
+  type ExecutionGuardConfig,
+  type ExecutionGuardDeps,
+  GUARD_EVENT_SCHEMAS,
+  type GuardView,
+  type TurnBoundary,
+  type TurnBoundaryHost,
+  createExecutionGuard,
+  turnBoundary,
+} from "./guard.js";
+export { DEFAULT_EXECUTION_ENVELOPE, EXECUTION_ENVELOPE_PROFILES, resolveExecutionEnvelope } from "./profiles.js";

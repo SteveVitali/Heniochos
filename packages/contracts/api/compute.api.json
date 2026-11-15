@@ -180,10 +180,10 @@
       "signature": [
         "type SandboxCapabilities = {",
         "    readonly backend: {",
-        "        readonly version: string;",
         "        readonly id: string & {",
         "            readonly identityKind: \"backend\";",
         "        };",
+        "        readonly version: string;",
         "        readonly location: \"local\" | \"remote\";",
         "    };",
         "    readonly isolation: \"container\" | \"emulated\" | \"gvisor\" | \"isolate\" | \"microvm\" | \"none\" | \"os-sandbox\";",
@@ -281,8 +281,8 @@
         "    readonly record: SpawnEnvironmentRecord;",
         "} | {",
         "    readonly kind: \"refused\";",
-        "    readonly code: \"credential_pattern_in_environment\" | \"env_name_conflict\" | \"secret_in_environment\";",
         "    readonly reason: string;",
+        "    readonly code: \"credential_pattern_in_environment\" | \"env_name_conflict\" | \"secret_in_environment\";",
         "    readonly names: readonly string[];",
         "};"
       ],
@@ -413,8 +413,8 @@
     "Reason": [
       "type Reason = {",
       "    readonly detailsRef?: ContentRef;",
-      "    readonly code: string;",
       "    readonly schema: SchemaRef;",
+      "    readonly code: string;",
       "};"
     ],
     "RecordRef": [
@@ -438,8 +438,8 @@
       "type Refusal = {",
       "    readonly path?: readonly (number | string)[];",
       "    readonly kind: \"refused\";",
-      "    readonly code: string;",
       "    readonly reason: string;",
+      "    readonly code: string;",
       "};"
     ],
     "RunRef": [

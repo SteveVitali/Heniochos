@@ -170,3 +170,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-162](ADR-162-the-reconstructed-model-call-written-through-models-injected-builder.md) | The reconstructed model call is written through `model`'s injected builder | T41 | Accepted |
 | [ADR-163](ADR-163-the-c0-persisted-wait-record-trigger-kinds-and-the-start-up-sweep.md) | The C0 persisted wait: its record, deadlines as instants, the C0 trigger kinds and the start-up sweep | T42 | Accepted |
 | [ADR-164](ADR-164-the-long-hitl-typed-refusal-and-the-oq-12-a-reading.md) | The long-HITL typed refusal value and the OQ-12 A reading | T42 | Accepted |
+| [ADR-165](ADR-165-the-executionguard-the-admission-bound-and-the-broker-lease-api.md) | The ExecutionGuard, the admission bound and the broker-lease API | T43 | Accepted |
+| [ADR-166](ADR-166-execution-envelope-profiles-the-resolver-and-default-1.md) | Execution envelope profiles, the resolver and `default@1` | T43 | Accepted |
