@@ -16,8 +16,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextTicket:      T36
-lastCompleted:   T35
+nextTicket:      T37
+lastCompleted:   T36
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
 pauseRequested:  false
 returnPass:      HUMAN-H1             # comma-separated ticket ids only
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/Heniochos-heniochos-spec1
 buildBranchBase: stevenvitali/heniochos-spec1
 pinnedBaseSha:   1ee692c49ccce03f8f766096aee49ff2664f5f79
-chainTip:        stevenvitali/heniochos-spec1-t35
+chainTip:        stevenvitali/heniochos-spec1-t36
 benchmarkSet:    NONE (no ticket carries a repeat-scored metric)
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/xhigh
-updatedAt:       2026-11-15T02:05:55Z
+updatedAt:       2026-11-15T03:05:02Z
 ```
 
 ## OPEN FINDINGS
@@ -118,3 +118,4 @@ updatedAt:       2026-11-15T02:05:55Z
 - 2026-11-14 — T34a inserted — branch stevenvitali/heniochos-spec1-t34a (not yet created) · PR local (rolls into #1) · base 165a0e9 · after T34 and before T35: the documents-yaml test parsers move to an ample test deadline bound, the four deadline sites stay exact, an AST guard is added, and a REC.2 deferral row records the production default · **Verify:** contract from a scoped decompose-spec mode=extend; fresh-context review REVISE, REVISE, then CLEAN (docs/planning/reviews/2026-11-14_insert-T34a/); manifest regenerated from the frozen generator plus the recorded extensions · **Deferrals:** none · **Deviations:** none · chainTip → stevenvitali/heniochos-spec1-t34 (unchanged) · next → T34a
 - 2026-11-14 — T34a done — branch stevenvitali/heniochos-spec1-t34a · PR local (rolls into #1) · base 72f7922 · documents-yaml kit cases independent of machine load, test-only: every test parser whose subject is not the deadline runs at one named test bound set, { ...YAML_DEFAULTS, deadlineMs: 30_000 } (test/bounds.ts, with withTestDeadline for a case's own caps); the four deadline sites (quick, short, ample, the S4 deadlineMs case) unchanged; the refusal case parses one input after another; an AST guard (test/bounds.test.ts) fails any other parser off the bound and a bound outside 30,000–60,000 ms, mutation-checked both ways; src/ and the example untouched · **Verify:** forced test:matrix once, both lines pass (documents-yaml 8, contracts 490, tooling 463, krn-221 and R9 green); three forced pnpm test on v24.22.2 pass; typecheck 20/20; lv11 51/61 with only scope-104 corpus-not-supplied red; sweeps clean · **Deferrals:** opened D-T34a-1 (REC.2: the 1,000 ms production default), closed none · **Deviations:** none · chainTip → stevenvitali/heniochos-spec1-t34a · next → T35 · ci: none-declared (locally-green) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/xhigh
 - 2026-11-15 — T35 done — branch stevenvitali/heniochos-spec1-t35 · PR local (rolls into #1) · base f3c4b29 · model 0.1.0, the model plane's pure data and functions: the Anthropic Messages dialect tables over backend-neutral raw facts (SD-081; every entry cited, uncited values routed to unknown, raw stop_sequence among them), usage from raw usage, priceCall, effectiveCost, costDivergence and estimate with no default zero (SD-082), capability refusals by name and the bound snapshots (SD-083), the model.call builders with usage and cost by structural reference (SD-084); contracts 0.16.0 extends the two stated model.call bodies and states model.call.failed and model.call.delta; every peer range ^0.16.0 · **Verify:** test:matrix both lines (contracts 490, model 43, tooling 463), typecheck 22/22, lv11 51/61 with only scope-104 corpus-not-supplied red, semver pass, sweeps clean, four mutants red · **Deferrals:** opened D-T35-1…6, closed none · **Deviations:** usage and cost by StructuralRef (ADR-150); effective cost and divergence derived (ADR-148); output_tokens cited from K2:280, outside the Load list (ADR-147); no real price or capability data (D-T35-3); size ~1770 vs 1140 recorded · chainTip → stevenvitali/heniochos-spec1-t35 · next → T36 · ci: none-declared (locally-green) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/xhigh
+- 2026-11-15 — T36 done — branch stevenvitali/heniochos-spec1-t36 · PR local (rolls into #1) · base da12481 · budget 0.2.0: the contracts/run BudgetMeter over an injected AccountingJournal, a fold over its committed entries with the journal arbitrating every compare-and-set (SD-066): reserve before dispatch against A - C - R - P with the four balances and overrun apart; the conserved cursor, source range and balance transfer in one record, gaps refused, duplicates once; five uncertain causes held until reconciliation; four closure pools kept from normal work, admitClosure, closeResult; C0 refusals for carves, corrections, carve restore and post-terminal writes; the dimension laws and the accounting projection; the memory and ledger-backed journals pass one parity suite, the ledger-backed one over contracts/run seams only (ADR-152); contracts 0.17.0 states budget.account.opened, budget.account.reconciled and budget.reservation.held; every peer range ^0.17.0 · **Verify:** test:matrix both lines (budget 65, contracts 490, ledger 78, tooling 463), typecheck 22/22, lv11 51/61 with only scope-104 corpus-not-supplied red, semver pass, sweeps clean, five mutants red on all three journals · **Deferrals:** opened D-T36-1…6, closed none · **Deviations:** reservation and release as budget.account.reconciled steps, budget.reservation.made being the guard's run-stream kind (ADR-151); refusals not journaled (ADR-151); journal history and joint commit through the composer (ADR-152, D-T36-6); flat body ids for the ./run invariant; registry owner invariant extended for stated owners; size ~1900 vs 1150 recorded · chainTip → stevenvitali/heniochos-spec1-t36 · next → T37 · ci: none-declared (locally-green) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/xhigh
