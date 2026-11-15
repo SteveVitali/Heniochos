@@ -108,6 +108,11 @@ node docs/planning/tools/coordinator/{rows,order,csvcheck,landcheck,merge,regche
   - **To resume.** Read `docs/planning/reviews/2026-11-15_build_pause_handoff.md` first, then start the new session with `docs/planning/reviews/2026-11-15_build_resume_prompt.txt`. Under Devin, verify every context with `docs/planning/work/BUILD/tools/dverify.mjs` (read-only `sessions.db`). Land each ticket with `land.sh` and `HARNESS=devin`.
   - **Limits.** All standing limits still apply, and nothing is merged.
 
+- **Build resumed in Devin (2026-11-15; recorded 2026-11-15T19:52:50Z).** The operator resumed the round-1 build in a fresh Devin session with the saved 2026-11-15 resume prompt; the build is IN_PROGRESS at T46, and a `harness-switch` PHASE LOG entry records the operator's words.
+  - The coordinator runs on `claude-opus-5-5-xhigh`, verified read-only from `~/.local/share/devin/cli/sessions.db` on every assistant node. The launcher record names no context window, so the 1M window is not separately verifiable there.
+  - Every worker and reviewer is a fresh `subagent_general` context, held and verified with `docs/planning/work/BUILD/tools/dverify.mjs --expect claude-opus-5-5-xhigh` before START. Tickets land through `land.sh` with `HARNESS=devin`.
+  - The authoritative state and procedures stay in `docs/planning/reviews/2026-11-15_build_pause_handoff.md`. All standing limits still apply, and nothing is merged.
+
 ## Build memory
 
 This repo uses committed build memory (agent-skills `build-memory` v2). If you are running a

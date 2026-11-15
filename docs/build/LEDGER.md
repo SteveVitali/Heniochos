@@ -15,11 +15,11 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   PAUSED             # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
+projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
 nextTicket:      T46
 lastCompleted:   T45
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
-pauseRequested:  true
+pauseRequested:  false
 returnPass:      HUMAN-H1             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   docs/2_canonical_spec.md
@@ -33,8 +33,8 @@ benchmarkSet:    NONE (no ticket carries a repeat-scored metric)
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
-harness:         claude-code/claude-opus-5-5/xhigh
-updatedAt:       2026-11-15T19:40:04Z
+harness:         devin/claude-opus-5-5-xhigh
+updatedAt:       2026-11-15T19:52:36Z
 ```
 
 ## OPEN FINDINGS
@@ -138,3 +138,4 @@ updatedAt:       2026-11-15T19:40:04Z
 - 2026-11-15 — T44 done — branch stevenvitali/heniochos-spec1-t44 · PR local (rolls into #1) · base 6638f4c · createModelClient over a backend plug-in point with a dispatch gate (one attempt; declared destination and headers; the digest of the exact bytes held until the consumer pulls past start; the credential put in its slot only then); the closed 13-kind union with exactly one accounted terminal and checkEventStream; partial usage on abort, timeout and cut with the running output count unknown/aborted; complete tool calls at the message-level stop; CredentialHandle (brokered, direct) and credentialMode; the declared-knob registry; the exchange format, injected-fetch replay, recorder and tableGaps; the Anthropic Messages wire backend behind model/wire, every value cited and the unrecorded refused; reasoning continuation by reference, replayed byte-identical; scriptModelClient with no 529 or retry-after; provider kit cases; a no-network test guard; ADR-167 to ADR-171 · **Verify:** typecheck 22/22; test:matrix pass on v24.22.2 and v26.13.0 (model 91, contracts 490, tooling 480); api no drift, semver pass; LV-11 52/62 pass, 9 not-run, the one expected red scope-104.overlap-scan corpus-not-supplied; glossary clean; both sweeps clean · **Deferrals:** opened D-T44-1 to D-T44-8; closed D-T12-3 · **Deviations:** start precedes dispatch and finish carries the response model (ADR-167); blocks close at the message-level stop; unrecorded wire features refused (ADR-170); size about 1,156 source and 780 test lines against 1,190 · chainTip → stevenvitali/heniochos-spec1-t44 · next → T45 · ci: none-declared (locally-green) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/xhigh
 - 2026-11-15 — T45 done — branch stevenvitali/heniochos-spec1-t45 · PR local (rolls into #1) · base 30c6024 · the model-aisdk satellite: LanguageModelV4.doStream only over @ai-sdk/anthropic 4.0.81 and @ai-sdk/provider 4.0.28 (exact, as K4 measured), one spec major, raw finish reason, raw usage and provider metadata, the rendering checked against the wire oracle and sent canonical, one HTTP attempt, no knobs, no import-time effect; the model kit S0–S4 in the satellite with T35's and T44's cases, cross-backend parity over every REQ-KRN-315 stream, knob effect tests and the upgrade check; the offline plan C0 slice in model; raw usage stored canonical; the standalone example and the docs page; ten licence reviews from the operator's answers (027bfd8) with THIRD_PARTY_NOTICES bound and verified after extraction; ADR-172 to ADR-175 · **Verify:** typecheck pass; test:matrix pass on v24.22.2 and v26.13.0 (model-aisdk 17, model 80, tooling 481); the CI-side kit S0–S4 passed, S6 not-run; api no drift, semver pass; LV-11 53/62 pass, 8 not-run, the one expected red scope-104.overlap-scan corpus-not-supplied; arch-1110 nothing held; glossary clean; both sweeps clean · **Deferrals:** opened D-T45-1 to D-T45-5; closed D-T35-1, D-T44-1, D-T45-1, D-T16-7 · **Deviations:** the kit and T35/T44 cases moved to the satellite (ADR-172); only the Anthropic provider adopted (ADR-173); the offline plan in model with no contracts record (ADR-174); provider-utils reviewed as Apache-2.0 AND ISC (ADR-175); blocked once on the licence holds, resumed on the operator's answer · chainTip → stevenvitali/heniochos-spec1-t45 · next → T46 · ci: none-declared (locally-green) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/xhigh
 - 2026-11-15 — T46 pause — branch stevenvitali/heniochos-spec1-t46 (no commits; its staged work is stashed) · PR local (rolls into #1) · base 967140d · operator-requested pause: the T46 worker's weekly usage limit ran out mid-ticket after phases 0 to 4 and its self-review, and the operator asked for a safe pause and a handoff to a fresh Devin session (docs/planning/reviews/2026-11-15_build_pause_handoff.md, with the resume prompt beside it) · **Verify:** the T46 work is staged and stashed as stash@{0}, a byte-exact backup patch is in the coordinator's work folder, and the worktree is clean on the chain tip · **Deferrals:** none · **Deviations:** none · chainTip → stevenvitali/heniochos-spec1-t45 (unchanged) · next → T46
+- 2026-11-15 — T46 harness-switch — claude-code/claude-opus-5-5/xhigh → devin/claude-opus-5-5-xhigh · reason: the previous coordinator's weekly usage limit ran out mid-T46; operator handoff to a fresh Devin session · operator: "Resume, finish in progress work, and find a safe place to pause. Then carefully draft a prompt for me to use to safely and robustly bootstrap all the relevant context from this session into a fresh Devin session running Opus 5.5 1M on xhigh effort and resume exactly where we left off and finish the work. Write this prompt out for me so I can just copy/paste directly into a new Devin session, and then pause again" (2026-11-15, Claude Code session) · chainTip → stevenvitali/heniochos-spec1-t45 (unchanged) · next → T46
