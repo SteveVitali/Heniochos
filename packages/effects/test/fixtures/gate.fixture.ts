@@ -7,7 +7,7 @@ import { type ContentRef, type EventEnvelope, type KindSpec, type RunRef, kindTa
 import type { Authorization, Decision, DecisionContext, DecisionPoint, ProposedEffect } from "@heniochos/contracts/authority";
 import type { DecisionDrafts, EffectGate, EffectProposal, EffectSpec, EventDraft } from "@heniochos/contracts/run";
 import { type EffectGateConfig, createEffectGate } from "@heniochos/effects";
-import { type FixtureTime, type LedgerWriter, type StoreAdapter, createLedger, createMemoryStore, fixtureTime, loadKindRegistry, testKeystore } from "@heniochos/ledger";
+import { type FixtureTime, type LedgerWriter, type RunLedger, type StoreAdapter, createLedger, createMemoryStore, fixtureTime, loadKindRegistry, testKeystore } from "@heniochos/ledger";
 import { HEADER, SCOPE } from "./ledger.fixture.js";
 
 export const PRODUCERS = [{ part: "effects" }, { part: "authority" }] as const;
@@ -57,6 +57,8 @@ export const decisionDrafts: DecisionDrafts = (decision, effect) => {
 export interface GateRig {
   readonly time: FixtureTime;
   readonly store: StoreAdapter;
+  /** The first process's ledger: its reader, chain check and content reads, with the rig's keystore. */
+  readonly ledger: RunLedger;
   readonly writer: LedgerWriter;
   readonly decide: ScriptedDecisions;
   readonly context: DecisionContext;
@@ -71,14 +73,14 @@ export interface GateRig {
 }
 const host = (pid: number) => ({ process: { host: "host-1", pid, processStart: "2026-01-01T00:00:00.000Z" }, probe: (h: { pid: number }) => (h.pid === pid ? { kind: "running" as const } : { kind: "gone" as const }) });
 
-export async function gateRig(o: { readonly verdict?: Decision["verdict"]; readonly store?: StoreAdapter; readonly fault?: { point: number } } = {}): Promise<GateRig> {
+export async function gateRig(o: { readonly verdict?: Decision["verdict"]; readonly store?: StoreAdapter; readonly fault?: { point: number }; readonly producers?: readonly { readonly part: string }[] } = {}): Promise<GateRig> {
   const time = fixtureTime();
   const store = o.store ?? createMemoryStore({ scope: SCOPE }, { clock: time.clock, fault: (p) => { if (o.fault && p === o.fault.point) throw new Error("injected fault"); } });
   const registry = loadKindRegistry({ table: gateTable() });
   const keystore = testKeystore();
   const ledgerOf = (pid: number) => createLedger({ leaseMs: 30_000 }, { store, registry, timers: time.timers, clock: time.clock, host: host(pid), keystore });
   const first = ledgerOf(1);
-  const created = await first.createRun(HEADER, PRODUCERS);
+  const created = await first.createRun(HEADER, o.producers ?? PRODUCERS);
   if (!created.ok) throw new Error(`createRun refused: ${created.error.code}`);
   const writer = created.value;
   const decide = decisions(o.verdict);
@@ -91,6 +93,7 @@ export async function gateRig(o: { readonly verdict?: Decision["verdict"]; reado
   return {
     time,
     store,
+    ledger: first,
     writer,
     decide,
     context,

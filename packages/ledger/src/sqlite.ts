@@ -25,9 +25,10 @@
  */
 import { hostname } from "node:os";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
-import { type AmbientDeps, type Digest, type EventEnvelope, type Head, HeniochosError, type ImmutableRef, type RunRef, RefusedError, type StoreScope, type StreamRef, ambient, digest, refusal, unwrap, validateConfig } from "@heniochos/contracts";
+import { type AmbientDeps, type Digest, type EventEnvelope, type Head, HeniochosError, type ImmutableRef, type JsonValue, type RunRef, RefusedError, type StoreScope, type StreamRef, ambient, canonicalize, digest, refusal, unwrap, validateConfig } from "@heniochos/contracts";
 import type { JournalLimits, StoreCapabilities, StoreDescriptor } from "@heniochos/contracts/run";
 import type { LeaseHost } from "./lease.js";
+import type { ProjectionStore, StoredRow } from "./projection.js";
 import { type CommitOutcome, type LeaseRecord, type MaintenanceState, type StoreAdapter, type StoreMigration, type StreamState, emptyHead, movesMaintenance, sameLease, streamKey } from "./store.js";
 
 const PART = "ledger";
@@ -513,4 +514,65 @@ export function openSqliteStore(config: SqliteStoreConfig, deps: SqliteStoreDeps
     close: () => db.close(),
   };
   return store;
+}
+
+const PROJECTION_SCHEMA = `
+CREATE TABLE IF NOT EXISTS projections (projection TEXT PRIMARY KEY, schema_version INTEGER NOT NULL) STRICT;
+CREATE TABLE IF NOT EXISTS projection_cursors (projection TEXT NOT NULL, run TEXT NOT NULL, seq INTEGER NOT NULL, PRIMARY KEY (projection, run)) STRICT;
+CREATE TABLE IF NOT EXISTS projection_rows (projection TEXT NOT NULL, run TEXT NOT NULL, key TEXT NOT NULL, seq INTEGER NOT NULL, row TEXT NOT NULL, PRIMARY KEY (projection, run, key)) STRICT;
+`;
+/**
+ * The durable projection store (SD-069; ADR-156): a projector's rows and per-run cursors in their own
+ * SQLite file beside the ledger's, opened with the ledger's durable settings (WAL, FULL, fullfsync).
+ * A projection is rebuilt, never migrated, so this file has no schema steps and never touches the
+ * store's numbered migration list. Each `apply` is one `BEGIN IMMEDIATE` transaction.
+ */
+export function openSqliteProjectionStore(config: { readonly path: string; readonly busyTimeoutMs?: number }): ProjectionStore & { close(): void } {
+  let db: DatabaseSync;
+  let open = true;
+  try {
+    db = new DatabaseSync(config.path, { timeout: config.busyTimeoutMs ?? DEFAULT_BUSY_TIMEOUT_MS });
+    db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA fullfsync=ON; ${PROJECTION_SCHEMA}`);
+  } catch {
+    throw refuse("store_open_failed", "the projection database could not be opened", ["config", "path"]);
+  }
+  const tx = <T>(f: () => T): T => {
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      const out = f();
+      db.exec("COMMIT");
+      return out;
+    } catch (e) {
+      db.exec("ROLLBACK");
+      throw e;
+    }
+  };
+  const cursor = (p: string, run: string): number => Number(db.prepare("SELECT seq FROM projection_cursors WHERE projection = ? AND run = ?").get(p, run)?.["seq"] ?? 0);
+  const setVersion = (p: string, v: number) => db.prepare("INSERT INTO projections (projection, schema_version) VALUES (?, ?) ON CONFLICT (projection) DO UPDATE SET schema_version = excluded.schema_version").run(p, v);
+  return {
+    schema: async (p) => db.prepare("SELECT schema_version AS v FROM projections WHERE projection = ?").get(p)?.["v"] as number | undefined,
+    cursor: async (p, run) => cursor(p, run),
+    async rows(p, run) {
+      const all = (run === undefined ? db.prepare("SELECT run, key, seq, row FROM projection_rows WHERE projection = ? ORDER BY run, key").all(p) : db.prepare("SELECT run, key, seq, row FROM projection_rows WHERE projection = ? AND run = ? ORDER BY key").all(p, run)) as Row[];
+      return all.map((r): StoredRow => ({ run: String(r["run"]), key: String(r["key"]), seq: Number(r["seq"]), row: JSON.parse(String(r["row"])) as JsonValue }));
+    },
+    async apply(p, version, run, seq, rows) {
+      const texts = rows.map((r) => [r.key, unwrap(canonicalize(r.row), PART)] as const);
+      return tx(() => {
+        if (seq <= cursor(p, run)) return false;
+        for (const [key, text] of texts) db.prepare("INSERT INTO projection_rows (projection, run, key, seq, row) VALUES (?, ?, ?, ?, ?) ON CONFLICT (projection, run, key) DO UPDATE SET seq = excluded.seq, row = excluded.row").run(p, run, key, seq, text);
+        db.prepare("INSERT INTO projection_cursors (projection, run, seq) VALUES (?, ?, ?) ON CONFLICT (projection, run) DO UPDATE SET seq = excluded.seq").run(p, run, seq);
+        setVersion(p, version);
+        return true;
+      });
+    },
+    async clear(p, version) {
+      tx(() => {
+        db.prepare("DELETE FROM projection_rows WHERE projection = ?").run(p);
+        db.prepare("DELETE FROM projection_cursors WHERE projection = ?").run(p);
+        setVersion(p, version);
+      });
+    },
+    close: () => void (open && ((open = false), db.close())),
+  };
 }

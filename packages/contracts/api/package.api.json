@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -262,6 +262,8 @@
     "heniochos/principal-input@1": "b3720c75c816e667",
     "heniochos/producer-ref@1": "d325662c2c057ceb",
     "heniochos/profile-binding@1": "a3c698296e1273b0",
+    "heniochos/projection-cursor@1": "de9467f86b668be4",
+    "heniochos/projection-declaration@1": "9fb99446c04cc116",
     "heniochos/proposed-effect@1": "bfbd3c11c41e2fdf",
     "heniochos/protected-root@1": "47e01fc71b345beb",
     "heniochos/read-only-index@1": "2fc3eb1a816bf603",
@@ -273,6 +275,7 @@
     "heniochos/redaction@1": "661a2cfa2ba7ba28",
     "heniochos/refusal@1": "30f7f8c4794c69aa",
     "heniochos/registry-entry@1": "f5042f4e3aa6fb0f",
+    "heniochos/replay-mode@1": "fc729ba0295c1b17",
     "heniochos/request-binding@1": "4dd020af5027d10f",
     "heniochos/request-commitment@1": "4aa813925a842fe8",
     "heniochos/request-manifest@1": "7f9a3a5e5ab0d637",
@@ -6176,6 +6179,28 @@
       "declared-route",
       "immutable-snapshot"
     ],
+    "heniochos/projection-declaration@1#/properties/drops/items": [
+      "at",
+      "attrs",
+      "causes",
+      "commit",
+      "correlate",
+      "evidence",
+      "payload",
+      "producer",
+      "schema",
+      "scope"
+    ],
+    "heniochos/projection-declaration@1#/properties/rows": [
+      "none",
+      "per-run",
+      "per-step",
+      "per-trial"
+    ],
+    "heniochos/projection-declaration@1#/properties/update": [
+      "after-commit",
+      "on-demand"
+    ],
     "heniochos/proposed-effect@1#/properties/effectClass": [
       "compensable",
       "idempotent",
@@ -6476,6 +6501,14 @@
       "action",
       "feature",
       "method"
+    ],
+    "heniochos/replay-mode@1#": [
+      "counterfactual",
+      "counterfactual-gated",
+      "fork",
+      "inspect",
+      "resume",
+      "verify"
     ],
     "heniochos/request-binding@1#/properties/target/anyOf/1/properties/ref/properties/domain": [
       "accounting",

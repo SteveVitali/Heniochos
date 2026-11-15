@@ -1,0 +1,161 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/effects",
+  "entry": "./replay",
+  "exports": {
+    "ChainVerdict": {
+      "kind": "type",
+      "signature": [
+        "type ChainVerdict = {",
+        "    readonly kind: \"verified\";",
+        "} | {",
+        "    readonly kind: \"broken\";",
+        "    readonly firstBad: number;",
+        "};"
+      ],
+      "doc": "f77c986dc9feae3a"
+    },
+    "EFFECTS_PROJECTION": {
+      "kind": "const",
+      "signature": [
+        "const EFFECTS_PROJECTION: Projection<readonly EffectRecord[]>;"
+      ],
+      "doc": "2ca465593ab445d6"
+    },
+    "InspectDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface InspectDeps {",
+        "    readonly reader: LedgerReader;",
+        "    readonly verify: (run: RunRef, options?: CallOptions) => Promise<ChainVerdict>;",
+        "    readonly content?: (ref: ArtifactRef, options?: CallOptions) => Promise<ContentResult>;",
+        "    readonly projections?: {",
+        "        readonly state?: Projection;",
+        "        readonly transcript?: Projection;",
+        "        readonly handles?: Projection;",
+        "        readonly budget?: Projection;",
+        "    };",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "REPLAY_MODE_TABLE": {
+      "kind": "const",
+      "signature": [
+        "const REPLAY_MODE_TABLE: readonly ReplayModeEntry[];"
+      ],
+      "doc": "ba9092d2c5cc3f87"
+    },
+    "REPLAY_REFUSALS": {
+      "kind": "const",
+      "signature": [
+        "const REPLAY_REFUSALS: readonly [",
+        "    \"replay_mode_unknown\",",
+        "    \"replay_mode_not_served\",",
+        "    \"restart_not_served\",",
+        "    \"time_travel_not_served\",",
+        "    \"run_unknown\",",
+        "    \"position_unavailable\",",
+        "    \"chain_broken\"",
+        "];"
+      ],
+      "doc": "ed783b46891e79ed"
+    },
+    "ReplayModeEntry": {
+      "kind": "interface",
+      "signature": [
+        "interface ReplayModeEntry {",
+        "    readonly mode: ReplayMode | \"hosted\";",
+        "    readonly newRun: string;",
+        "    readonly served: string;",
+        "    readonly recomputed: string;",
+        "    readonly effectClasses: string;",
+        "    readonly identical: string;",
+        "    readonly divergence: string;",
+        "    readonly refusals: readonly string[];",
+        "    readonly erased: string;",
+        "    readonly tier: \"C0\" | \"C1\" | \"C2\";",
+        "    readonly c0: \"served\" | \"refused\";",
+        "}"
+      ],
+      "doc": "e918347fd6162752"
+    },
+    "ReplayRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface ReplayRequest {",
+        "    readonly mode?: string;",
+        "    readonly restartFromStep?: number;",
+        "    readonly timeTravelTo?: number;",
+        "}"
+      ],
+      "doc": "f224ac1e2cc2db04"
+    },
+    "RunView": {
+      "kind": "interface",
+      "signature": [
+        "interface RunView {",
+        "    readonly run: RunRef;",
+        "    readonly at: number;",
+        "    readonly head: Head;",
+        "    readonly chain: ChainVerdict;",
+        "    readonly state?: unknown;",
+        "    readonly transcript?: unknown;",
+        "    readonly handles?: unknown;",
+        "    readonly budget?: unknown;",
+        "    readonly effects: readonly EffectView[];",
+        "    readonly content: readonly ServedContent[];",
+        "    readonly contentState: \"complete\" | \"partial\" | \"metadata-only\";",
+        "}"
+      ],
+      "doc": "198e23ceadda5764"
+    },
+    "ServedContent": {
+      "kind": "interface",
+      "signature": [
+        "interface ServedContent {",
+        "    readonly at: number;",
+        "    readonly path: readonly (string | number)[];",
+        "    readonly ref: ArtifactRef;",
+        "    readonly read: ContentResult | {",
+        "        readonly state: \"not-read\";",
+        "    };",
+        "}"
+      ],
+      "doc": "a5536ec94709b96c"
+    },
+    "admitReplay": {
+      "kind": "function",
+      "signature": [
+        "function admitReplay(request: ReplayRequest): Result<ReplayModeEntry, Refusal>;"
+      ],
+      "doc": "a472f9407df0839f"
+    },
+    "inspect": {
+      "kind": "function",
+      "signature": [
+        "function inspect(deps: InspectDeps, run: RunRef, options?: CallOptions & {",
+        "    readonly at?: number;",
+        "    readonly content?: boolean;",
+        "}): Promise<Result<RunView, Refusal>>;"
+      ],
+      "doc": "67cfc435bc25a519",
+      "async": true
+    }
+  },
+  "internal": {
+    "EffectRecord": [
+      "interface EffectRecord {",
+      "    readonly effect: number;",
+      "    intent?: EffectIntendedBody;",
+      "    approval: boolean;",
+      "    readonly markers: {",
+      "        readonly attempt: number;",
+      "        readonly fence: number;",
+      "    }[];",
+      "    settled?: EffectSettledBody;",
+      "    resolved?: EffectResolvedBody;",
+      "}"
+    ]
+  }
+}

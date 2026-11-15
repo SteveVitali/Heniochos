@@ -29,6 +29,8 @@ const DECLARED = new Set([
   "ContentInput", "ContentResult", "RedactionResult", "Redactor", "RunContent",
   // T37's gate seam, its call types and the stage-C hook, declared over sourced records (ADR-153, ADR-154).
   "EffectGate", "DispatchPermit", "EffectPreparation", "EffectRecheck", "MarkerHook", "MarkerSlot", "DecisionDrafts",
+  // T38's projection contract, declared over its sourced declaration (ADR-156).
+  "Projection",
 ]);
 
 const effect = { run: runRef, ordinal: 2 };
@@ -76,7 +78,7 @@ describe("the run and compute subpaths (AC1)", () => {
     // The seam modules reach only generated record types, T2's call, result and stream conventions,
     // T3's id brand and their sibling seam modules (the result convention since T23's `Ledger`).
     const allowed = ["../generated/types.js", "../cancellation.js", "../result.js", "../streams.js", "../identity.js", "./seams.js", "./budget.js", "./content.js", "./effects.js"];
-    for (const file of ["src/run/seams.ts", "src/run/budget.ts", "src/run/content.ts", "src/run/effects.ts", "src/compute/index.ts", "src/compute/seams.ts"]) {
+    for (const file of ["src/run/seams.ts", "src/run/budget.ts", "src/run/content.ts", "src/run/effects.ts", "src/run/projection.ts", "src/compute/index.ts", "src/compute/seams.ts"]) {
       const specifiers = [...readFileSync(`${PACKAGE_DIR}${file}`, "utf8").matchAll(/from "([^"]+)"/g)].map((m) => m[1]);
       expect(new Set(specifiers), file).toEqual(new Set(specifiers.filter((s) => allowed.includes(s as string))));
     }

@@ -1,6 +1,7 @@
 {
   "asyncExports": [
     "OpenStore",
+    "assertRebuildEqualsIncremental",
     "bytesDigest",
     "chainHash",
     "ledgerConformance",

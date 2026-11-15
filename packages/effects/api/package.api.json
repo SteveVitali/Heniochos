@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/effects",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "graph": {
     "part": "effects",
     "kind": "core",
@@ -12,11 +12,13 @@
     "node"
   ],
   "entries": [
-    "."
+    ".",
+    "./replay"
   ],
   "asyncExports": [
     "admitAttempt",
-    "attemptCount"
+    "attemptCount",
+    "inspect"
   ],
   "schemas": {},
   "vocabularies": {},

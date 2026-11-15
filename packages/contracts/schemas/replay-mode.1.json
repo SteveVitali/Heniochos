@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/replay-mode@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "inspect"
+    },
+    {
+      "type": "string",
+      "const": "verify"
+    },
+    {
+      "type": "string",
+      "const": "resume"
+    },
+    {
+      "type": "string",
+      "const": "fork"
+    },
+    {
+      "type": "string",
+      "const": "counterfactual"
+    },
+    {
+      "type": "string",
+      "const": "counterfactual-gated"
+    }
+  ]
+}

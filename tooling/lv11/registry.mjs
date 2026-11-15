@@ -93,4 +93,7 @@ export default [
   // T29: the exec parser's production admission (ADR-130): its recorded differential, adversarial and
   // forbid-through-opacity sets, run as the authority kit's cases. Not-run until the authority part lands.
   { id: "plat-229.parser-admission", requirements: ["REQ-PLAT-228", "REQ-PLAT-229"], decisions: ["SD-105"], module: "../kits/parser-admission.mjs", export: "parserAdmissionCheck" },
+  // T38: the deterministic shell's components read only recorded inputs: no wall clock, unseeded
+  // randomness, unrecorded file or network (ADR-157). T106 reports it over the composed build.
+  { id: "run-446.deterministic-shell", requirements: ["REQ-RUN-446"], decisions: ["SD-070"], module: "../scan/shell.mjs", export: "deterministicShellCheck" },
 ];

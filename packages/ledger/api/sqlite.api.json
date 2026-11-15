@@ -114,6 +114,18 @@
       ],
       "doc": "d84e07e9ad14c616"
     },
+    "openSqliteProjectionStore": {
+      "kind": "function",
+      "signature": [
+        "function openSqliteProjectionStore(config: {",
+        "    readonly path: string;",
+        "    readonly busyTimeoutMs?: number;",
+        "}): ProjectionStore & {",
+        "    close(): void;",
+        "};"
+      ],
+      "doc": "b961d46af1130c1e"
+    },
     "openSqliteStore": {
       "kind": "function",
       "signature": [
@@ -229,6 +241,18 @@
       "    readonly kind: \"unknown\";",
       "};"
     ],
+    "ProjectionStore": [
+      "interface ProjectionStore {",
+      "    schema(projection: string): Promise<number | undefined>;",
+      "    cursor(projection: string, run: string): Promise<number>;",
+      "    rows(projection: string, run?: string): Promise<readonly StoredRow[]>;",
+      "    apply(projection: string, schemaVersion: number, run: string, seq: number, rows: readonly {",
+      "        readonly key: string;",
+      "        readonly row: JsonValue;",
+      "    }[]): Promise<boolean>;",
+      "    clear(projection: string, schemaVersion: number): Promise<void>;",
+      "}"
+    ],
     "StoreAdapter": [
       "interface StoreAdapter {",
       "    readonly scope: StoreScope;",
@@ -275,6 +299,14 @@
       "    readonly minWriter: number;",
       "    readonly minReader: number;",
       "    readonly writer: number;",
+      "}"
+    ],
+    "StoredRow": [
+      "interface StoredRow<Row = JsonValue> {",
+      "    readonly run: string;",
+      "    readonly key: string;",
+      "    readonly seq: number;",
+      "    readonly row: Row;",
       "}"
     ],
     "StreamState": [
