@@ -20,6 +20,170 @@
         }
       },
       "additionalProperties": false
+    },
+    "resume": {
+      "type": "object",
+      "required": [
+        "code",
+        "resumesWithoutProgress"
+      ],
+      "properties": {
+        "snapshot": {
+          "type": "object",
+          "required": [
+            "seq",
+            "digest"
+          ],
+          "properties": {
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "code": {
+          "type": "object",
+          "required": [
+            "check",
+            "result",
+            "identity"
+          ],
+          "properties": {
+            "check": {
+              "type": "string",
+              "const": "pinned"
+            },
+            "result": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "equal"
+                },
+                {
+                  "type": "string",
+                  "const": "recorded"
+                },
+                {
+                  "type": "string",
+                  "const": "mismatch"
+                }
+              ]
+            },
+            "identity": {
+              "type": "object",
+              "properties": {
+                "planDigest": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "strategy": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "version",
+                    "knobsHash"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                    },
+                    "version": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$",
+                      "maxLength": 64
+                    },
+                    "knobsHash": {
+                      "type": "string",
+                      "pattern": "^sha256:[0-9a-f]{64}$"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "codeIdentity": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "participant": {
+                  "type": "object",
+                  "required": [
+                    "package",
+                    "version"
+                  ],
+                  "properties": {
+                    "package": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 214,
+                      "pattern": "^(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*$"
+                    },
+                    "version": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$",
+                      "maxLength": 64
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "resumesWithoutProgress": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    },
+    "unpark": {
+      "type": "object",
+      "required": [
+        "by",
+        "operation"
+      ],
+      "properties": {
+        "by": {
+          "type": "object",
+          "required": [
+            "kind",
+            "id"
+          ],
+          "properties": {
+            "kind": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "principal"
+                },
+                {
+                  "type": "string",
+                  "const": "operator"
+                }
+              ]
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "operation": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false

@@ -39,6 +39,67 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "JournalAnswer": {
+      "kind": "type",
+      "signature": [
+        "type JournalAnswer = {",
+        "    readonly served: {",
+        "        readonly ordinal: number;",
+        "        readonly outcome: EffectOutcome;",
+        "    };",
+        "} | {",
+        "    readonly live: {",
+        "        readonly ordinal: number;",
+        "    };",
+        "} | {",
+        "    readonly nondeterminism: {",
+        "        readonly ordinal: number;",
+        "        readonly recorded: {",
+        "            readonly name: string;",
+        "            readonly kind: string;",
+        "        };",
+        "        readonly produced: {",
+        "            readonly name: string;",
+        "            readonly kind: string;",
+        "        };",
+        "    };",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "JournalEntry": {
+      "kind": "interface",
+      "signature": [
+        "interface JournalEntry {",
+        "    readonly ordinal: number;",
+        "    readonly name: string;",
+        "    readonly kind: EffectClass;",
+        "    readonly view: EffectView;",
+        "}"
+      ],
+      "doc": "17736ad9327b44ce"
+    },
+    "PROGRESS_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const PROGRESS_KINDS: readonly [",
+        "    \"ledger.step.closed\",",
+        "    \"ledger.turn.closed\",",
+        "    \"ledger.input.received\"",
+        "];"
+      ],
+      "doc": "c2432620ee4d1668"
+    },
+    "Position": {
+      "kind": "interface",
+      "signature": [
+        "interface Position {",
+        "    readonly seq: number;",
+        "    readonly hash: Digest;",
+        "}"
+      ],
+      "doc": "e80ed264d6af502b"
+    },
     "REPLAY_MODE_TABLE": {
       "kind": "const",
       "signature": [
@@ -60,6 +121,83 @@
         "];"
       ],
       "doc": "ed783b46891e79ed"
+    },
+    "RESUMER_ERRORS": {
+      "kind": "const",
+      "signature": [
+        "const RESUMER_ERRORS: readonly [",
+        "    \"run_unknown\",",
+        "    \"chain_broken\",",
+        "    \"ledger_unavailable\",",
+        "    \"append_refused\",",
+        "    \"reconstruction_invalid\",",
+        "    \"not_parked\",",
+        "    \"recovery_refused\"",
+        "];"
+      ],
+      "doc": "64439311b3cc3a89"
+    },
+    "RESUME_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const RESUME_SCHEMAS: Readonly<{",
+        "    readonly \"ledger.run.parked\": {",
+        "        readonly id: \"heniochos/ledger/run-parked@1\";",
+        "        readonly digest: \"sha256:6ba1b0ffcf97724d647a6babb33feb00b04d87d6f58b1d02408bca766bca5dc5\";",
+        "    };",
+        "    readonly terminal: {",
+        "        readonly id: \"heniochos/terminal-outcome@1\";",
+        "        readonly digest: \"sha256:8fc73e879affd1d32c43c5c8a9689f74f36a5a134d66492db545da6d8087f9b4\";",
+        "    };",
+        "}>;"
+      ],
+      "doc": "76f17ddffd8e70ac"
+    },
+    "ReaderVersions": {
+      "kind": "interface",
+      "signature": [
+        "interface ReaderVersions {",
+        "    readonly supported: readonly string[];",
+        "    decode(e: EventEnvelope): Result<unknown, Refusal>;",
+        "}"
+      ],
+      "doc": "1e3ab116cbfc6674"
+    },
+    "ReconstructedCall": {
+      "kind": "interface",
+      "signature": [
+        "interface ReconstructedCall {",
+        "    readonly call: number;",
+        "    readonly attempt: number;",
+        "    readonly effectCeiling?: EffectClass;",
+        "    readonly providerEffects?: \"may_have_run\";",
+        "    readonly resend: \"retry_policy\" | \"never\";",
+        "}"
+      ],
+      "doc": "f203ec685df5ea02"
+    },
+    "ReplayFold": {
+      "kind": "interface",
+      "signature": [
+        "interface ReplayFold<S = unknown> extends Projection<S> {",
+        "    readonly format: string;",
+        "    readonly implDigest: Digest;",
+        "}"
+      ],
+      "doc": "67d55b8c6d1bbc0e"
+    },
+    "ReplayJournal": {
+      "kind": "interface",
+      "signature": [
+        "interface ReplayJournal {",
+        "    readonly entries: readonly JournalEntry[];",
+        "    next(produced: {",
+        "        readonly name: string;",
+        "        readonly kind: string;",
+        "    }, options?: CallOptions): Promise<JournalAnswer>;",
+        "}"
+      ],
+      "doc": "ce99ac3c9f4ce0d4"
     },
     "ReplayModeEntry": {
       "kind": "interface",
@@ -90,6 +228,178 @@
         "}"
       ],
       "doc": "f224ac1e2cc2db04"
+    },
+    "ResumeChainVerdict": {
+      "kind": "type",
+      "signature": [
+        "type ChainVerdict = {",
+        "    readonly kind: \"verified\";",
+        "} | {",
+        "    readonly kind: \"broken\";",
+        "    readonly firstBad: number;",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ResumeOptions": {
+      "kind": "interface",
+      "signature": [
+        "interface ResumeOptions extends CallOptions {",
+        "    readonly code: CodeIdentity;",
+        "    readonly placements: FenceTarget[\"placements\"];",
+        "    readonly context: DecisionContext;",
+        "    readonly actions: RecoveryActions;",
+        "    readonly onRefusal?: \"leave\" | \"close\";",
+        "    readonly fold?: Projection | ReplayFold;",
+        "    readonly snapshot?: ResumeSnapshot;",
+        "    readonly projections?: {",
+        "        readonly transcript?: Projection;",
+        "        readonly handles?: Projection;",
+        "    };",
+        "    readonly trace?: (step: ResumeStep) => void | Promise<void>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ResumeOutcome": {
+      "kind": "type",
+      "signature": [
+        "type ResumeOutcome = {",
+        "    readonly resumed: ResumeReport;",
+        "    readonly writer: RunWriter;",
+        "    readonly lease: RunLease;",
+        "    readonly gate: EffectGate;",
+        "    readonly state: unknown;",
+        "    readonly views: {",
+        "        readonly transcript?: unknown;",
+        "        readonly handles?: unknown;",
+        "    };",
+        "    readonly journal: ReplayJournal;",
+        "} | {",
+        "    readonly parked: {",
+        "        readonly at: Position;",
+        "        readonly resumesWithoutProgress: number;",
+        "    };",
+        "} | {",
+        "    readonly closed: {",
+        "        readonly refusal: ResumeRefusal;",
+        "        readonly effects: readonly EffectView[];",
+        "    };",
+        "} | {",
+        "    readonly refused: ResumeRefusal;",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ResumeReport": {
+      "kind": "interface",
+      "signature": [
+        "interface ResumeReport {",
+        "    readonly run: RunRef;",
+        "    readonly fence: number;",
+        "    readonly steps: readonly ResumeStep[];",
+        "    readonly foldedEvents: number;",
+        "    readonly facts: ResumeFacts;",
+        "    readonly unparked?: Position;",
+        "    readonly effects: RecoveryReport;",
+        "    readonly modelCalls: readonly ReconstructedCall[];",
+        "    readonly observations: readonly {",
+        "        readonly kind: \"may_have_run\";",
+        "        readonly call: number;",
+        "        readonly attempt: number;",
+        "    }[];",
+        "    readonly approvals: {",
+        "        readonly pending: number;",
+        "        readonly expired: number;",
+        "        readonly revalidated: number;",
+        "        readonly invalidated: number;",
+        "    };",
+        "    readonly attempts: readonly {",
+        "        readonly effect: number;",
+        "        readonly attempt: number;",
+        "        readonly deadline?: string;",
+        "        readonly passed: boolean;",
+        "    }[];",
+        "    readonly children: readonly never[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ResumeSnapshot": {
+      "kind": "interface",
+      "signature": [
+        "interface ResumeSnapshot {",
+        "    readonly seq: number;",
+        "    readonly anchorHash: Digest;",
+        "    readonly format: string;",
+        "    readonly foldImpl: Digest;",
+        "    readonly stateDigest: Digest;",
+        "    readonly state: unknown;",
+        "}"
+      ],
+      "doc": "e4c24eb7baee3ce0"
+    },
+    "ResumeStep": {
+      "kind": "type",
+      "signature": [
+        "type ResumeStep = (typeof RESUME_STEPS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "Resumer": {
+      "kind": "interface",
+      "signature": [
+        "interface Resumer {",
+        "    resume(run: RunRef, options: ResumeOptions): Promise<Result<ResumeOutcome, Refusal>>;",
+        "    unpark(run: RunRef, request: UnparkRequest, options: ResumeOptions): Promise<Result<ResumeOutcome | {",
+        "        readonly unparked: Position;",
+        "        readonly repeated: true;",
+        "    }, Refusal>>;",
+        "    cancel(run: RunRef, terminal: readonly EventDraft[], options: Pick<ResumeOptions, \"code\" | \"signal\">): Promise<Result<{",
+        "        readonly cancelled: readonly EffectView[];",
+        "    } | {",
+        "        readonly refused: ResumeRefusal;",
+        "    }, Refusal>>;",
+        "    suspended(candidates: Iterable<RunRef> | AsyncIterable<RunRef>, q?: {",
+        "        readonly parked?: boolean;",
+        "    }, options?: CallOptions): AsyncIterable<{",
+        "        readonly run: RunRef;",
+        "        readonly parked: boolean;",
+        "        readonly resumesWithoutProgress: number;",
+        "    }>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ResumerConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface ResumerConfig {",
+        "    readonly maxResumesWithoutProgress?: number;",
+        "    readonly leaseMs?: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ResumerDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface ResumerDeps extends AmbientDeps {",
+        "    readonly ledger: Pick<Ledger, \"reader\" | \"acquire\">;",
+        "    readonly producers: readonly ProducerRef[];",
+        "    readonly effects: (seams: {",
+        "        readonly writer: RunWriter;",
+        "        readonly reader: LedgerReader;",
+        "        readonly lease: RunLease;",
+        "    }) => EffectGate;",
+        "    readonly verify: (run: RunRef, options?: CallOptions & {",
+        "        readonly anchor?: Position;",
+        "    }) => Promise<ChainVerdict>;",
+        "    readonly versions: ReaderVersions;",
+        "    readonly callFailed: ReconstructedCallBuilder;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "RunView": {
       "kind": "interface",
@@ -124,12 +434,46 @@
       ],
       "doc": "a5536ec94709b96c"
     },
+    "UnparkRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface UnparkRequest {",
+        "    readonly by: RunUnparkedBody[\"by\"];",
+        "    readonly operation: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "admitReplay": {
       "kind": "function",
       "signature": [
         "function admitReplay(request: ReplayRequest): Result<ReplayModeEntry, Refusal>;"
       ],
       "doc": "a472f9407df0839f"
+    },
+    "checkCode": {
+      "kind": "function",
+      "signature": [
+        "function checkCode(recorded: CodeIdentity, running: CodeIdentity): ResumeFacts[\"code\"][\"result\"];"
+      ],
+      "doc": "7fb00cdd1952c141"
+    },
+    "createResumer": {
+      "kind": "function",
+      "signature": [
+        "function createResumer(config: ResumerConfig, deps: ResumerDeps): Resumer;"
+      ],
+      "doc": "dc06f1cf3a512a6f"
+    },
+    "inactivity": {
+      "kind": "function",
+      "signature": [
+        "function inactivity(timeoutMs: number, deadline: string, deps?: AmbientDeps): Readonly<{",
+        "    beat: () => undefined;",
+        "    expired: () => \"inactive\" | \"deadline\" | undefined;",
+        "}>;"
+      ],
+      "doc": "29f193a544ec4e07"
     },
     "inspect": {
       "kind": "function",

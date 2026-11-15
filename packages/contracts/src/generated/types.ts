@@ -987,6 +987,81 @@ export type LeaseHolder = {
 /** Schema `heniochos/takeover-reason@1`. */
 export type TakeoverReason = "holder_dead" | "lease_expired" | "operator" | "released";
 
+/** Schema `heniochos/code-identity@1`. */
+export type CodeIdentity = {
+  readonly participant?: {
+    readonly version: string;
+    readonly package: string;
+  };
+  readonly planDigest?: `sha256:${string}`;
+  readonly strategy?: {
+    readonly version: string;
+    readonly id: string & {
+      readonly identityKind: "strategy";
+    };
+    readonly knobsHash: `sha256:${string}`;
+  };
+  readonly codeIdentity?: `sha256:${string}`;
+};
+
+/** Schema `heniochos/resume-facts@1`. */
+export type ResumeFacts = {
+  readonly snapshot?: {
+    readonly digest: `sha256:${string}`;
+    readonly seq: EventSeq;
+  };
+  readonly code: {
+    readonly identity: CodeIdentity;
+    readonly result: "equal" | "mismatch" | "recorded";
+    readonly check: "pinned";
+  };
+  readonly resumesWithoutProgress: Ordinal;
+};
+
+/** Schema `heniochos/ledger/run-unparked@1`. */
+export type RunUnparkedBody = {
+  readonly by: {
+    readonly kind: "operator" | "principal";
+    readonly id: string & {
+      readonly identityKind: "principal";
+    };
+  };
+  readonly operation: string & {
+    readonly identityKind: "operation";
+  };
+};
+
+/** Schema `heniochos/resume-refusal@1`. */
+export type ResumeRefusal = {
+  readonly code: "closed";
+  readonly terminal: {
+    readonly seq: EventSeq;
+    readonly hash: `sha256:${string}`;
+  };
+} | {
+  readonly code: "held";
+  readonly holder: LeaseHolder;
+  readonly expiresAt: string;
+} | {
+  readonly code: "history_unavailable";
+  readonly earliestAvailable: EventSeq;
+} | {
+  readonly code: "parked";
+  readonly at: {
+    readonly seq: EventSeq;
+    readonly hash: `sha256:${string}`;
+  };
+  readonly resumesWithoutProgress: Ordinal;
+} | {
+  readonly code: "resume_code_mismatch";
+  readonly recorded: CodeIdentity;
+  readonly running: CodeIdentity;
+} | {
+  readonly code: "schema_version_unsupported";
+  readonly recorded: string;
+  readonly supported: readonly string[];
+};
+
 /** Schema `heniochos/lease-request@1`. */
 export type LeaseRequest = {
   readonly leaseMs?: number;
@@ -995,6 +1070,8 @@ export type LeaseRequest = {
       readonly identityKind: "principal";
     };
   };
+  readonly resume?: ResumeFacts;
+  readonly unpark?: RunUnparkedBody;
 };
 
 /** Schema `heniochos/takeover-refusal@1`. */
@@ -6286,10 +6363,10 @@ export type CopyAlias = {
   readonly target: ContentRef;
   readonly verification: {
     readonly evidence: RecordRef;
+    readonly equal: true;
     readonly verifier: ImmutableRef;
     readonly sourcePlaintextDigest: ContentRef;
     readonly targetPlaintextDigest: ContentRef;
-    readonly equal: true;
   };
   readonly reservation: CopyReservation;
   readonly authenticatedBy: RecordRef;
@@ -6748,9 +6825,9 @@ export type ContextEditReceipt = {
   readonly unresolved: readonly EffectRef[];
   readonly operation: OperationRef;
   readonly before: ContextPosition;
+  readonly recorded: EventRef;
   readonly op: "refresh_prefix" | "replace";
   readonly after: ContextPosition;
-  readonly recorded: EventRef;
   readonly createdHandles: readonly HandleBinding[];
   readonly stateManifest: ImmutableRef;
 };
@@ -6761,6 +6838,7 @@ export type ContextRewindReceipt = {
   readonly by: "operator" | "principal";
   readonly operation: OperationRef;
   readonly before: ContextPosition;
+  readonly recorded: EventRef;
   readonly to: ContextPosition;
   readonly suffix: {
     readonly from: EventRef;
@@ -6769,7 +6847,6 @@ export type ContextRewindReceipt = {
   };
   readonly op: "rewind";
   readonly after: ContextPosition;
-  readonly recorded: EventRef;
   readonly createdHandles: readonly HandleBinding[];
   readonly stateManifest: ImmutableRef;
   readonly settledSuffix: readonly {
@@ -7227,8 +7304,8 @@ export type BehaviorChange = {
 /** Schema `heniochos/revocation@1`. */
 export type Revocation = {
   readonly subject: "instruction" | "memory" | "skill";
-  readonly prior: ImmutableRef;
   readonly recorded: RecordRef;
+  readonly prior: ImmutableRef;
   readonly withdrawn: readonly ImmutableRef[];
 };
 
@@ -7274,7 +7351,6 @@ export type SelectedImport = {
 /** Schema `heniochos/revalidation-request@1`. */
 export type RevalidationRequest = {
   readonly effect: EffectRef;
-  readonly purpose: "compensation" | "redispatch" | "resume";
   readonly recorded: {
     readonly kind: "none";
   } | {
@@ -7288,6 +7364,7 @@ export type RevalidationRequest = {
     readonly kind: "permit";
     readonly authorization: Authorization;
   };
+  readonly purpose: "compensation" | "redispatch" | "resume";
 };
 
 /** Schema `heniochos/resume-gate-request@1`. */
@@ -7659,10 +7736,22 @@ export type RunResumedBody = {
   readonly operator?: string & {
     readonly identityKind: "principal";
   };
+  readonly resume?: ResumeFacts;
   readonly reason: "holder_dead" | "lease_expired" | "operator" | "released";
   readonly fence: number;
   readonly holder: LeaseHolder;
   readonly previousFence: number;
+};
+
+/** Schema `heniochos/ledger/run-parked@1`. */
+export type RunParkedBody = {
+  readonly lastProgress?: {
+    readonly seq: EventSeq;
+    readonly hash: `sha256:${string}`;
+  };
+  readonly lastError?: string;
+  readonly resumesWithoutProgress: Ordinal;
+  readonly maxResumesWithoutProgress: Ordinal;
 };
 
 /** Schema `heniochos/ledger/maintenance-fence-taken@1`. */
@@ -7692,6 +7781,7 @@ export type MigrationStepAppliedBody = {
 /** Schema `heniochos/model/call-requested@1`. */
 export type ModelCallRequestedBody = {
   readonly product?: string;
+  readonly effectCeiling?: "compensable" | "idempotent" | "irreversible" | "observe" | "pure";
   readonly call: Ordinal;
   readonly request: ContentRef;
   readonly attempt: Ordinal;
@@ -7736,6 +7826,7 @@ export type ModelCallFailedBody = {
     readonly reason: "driver_stop";
   };
   readonly usage?: StructuralRef;
+  readonly providerEffects?: "may_have_run";
   readonly error: ModelError;
   readonly call: Ordinal;
   readonly attempt: Ordinal;
@@ -8013,6 +8104,7 @@ export type RecoveryReport = {
     readonly kind: "failed";
     readonly reason: "unresolved_effects";
   };
+  readonly halted?: "guard";
   readonly run: RunRef;
   readonly steps: readonly ("acquire" | "act" | "fence" | "fold" | "report")[];
   readonly unknown: readonly {

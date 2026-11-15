@@ -7,8 +7,8 @@ failure classes, and the attempt cap over a durable attempt count) and the `Effe
 path from a tool call to a durable effect. The one dependency is `@heniochos/contracts`; the ledger
 arrives through the injected `RunWriter`, `LedgerReader` and `RunLease` seams. The gate's `recover`
 is the in-doubt procedure after a takeover, and its `close` writes the run's closing group. The replay part's C0 slice is the
-`@heniochos/effects/replay` subpath. The full docs page with the adoption example and the crash
-matrix come with later slices.
+`@heniochos/effects/replay` subpath, with `inspect` and the resumer (`createResumer`). The full docs
+page with the adoption example and the crash matrix come with later slices.
 
 This package contains no third-party proprietary material.
 
@@ -203,3 +203,53 @@ guaranteed identical, its typed divergence or refusal codes, what erased content
   Without `content: true`, the view is metadata-only. It reads the same on every call, appends
   nothing, and holds no model client, tool or gate. `REPLAY_REFUSALS` lists the codes.
 
+## The resumer (`createResumer`, `@heniochos/effects/replay`)
+
+`createResumer(config, deps)` rebuilds a run from the ledger alone and hands it back to its
+participant (ADR-161). Its seams are injected: `deps.ledger` (the `Ledger` seam's reader and
+`acquire`), the run's `producers`, `effects` (the composer's gate factory over a taken-over writer),
+`verify` (the ledger's chain check), `versions` (the reader's `decode` and the stamps it supports)
+and `callFailed`, `model`'s `failedDraft` through the `ReconstructedCallBuilder` seam type (ADR-162).
+It never imports `ledger` or `model`.
+
+- **`resume(run, options)`** runs `RESUME_STEPS` in order. It reads and admits with nothing appended
+  and no fence. Then it takes the run over: `ledger.run.resumed` records `ResumeFacts`, which are the
+  snapshot used, the pinned code check with its `result`, and the resumes since the last progress
+  fact. Next it calls the gate's `recover`, whose `guard` is the crash-loop guard. Then it closes
+  each cut-off model call, re-validates approvals and permits, refolds the participant's
+  projections, and hands back the state, the writer, the lease, the gate and a `ReplayJournal`.
+  - **Refusals.** A refused resume returns one of the six `RESUME_REFUSALS` values (`closed`, `held`,
+    `parked`, `schema_version_unsupported`, `resume_code_mismatch`, `history_unavailable`) and
+    appends nothing. With `onRefusal: 'close'`, a version or code refusal takes the fence and ends
+    the run `refused/<code>` after the closing group.
+  - **Snapshots.** A snapshot is used only when its format, fold implementation digest, anchor hash
+    and state digest all check. C0 writes none, so its resume is a full replay.
+- **Code identity.** `checkCode(recorded, running)` is the pinned check. A plan digest and strategy
+  binding must equal the ones recorded at start. A hand-rolled loop's `codeIdentity`, or a hosted
+  participant's package and version, is recorded on the run's first resume (`recorded`) and must
+  match after that.
+- **The crash-loop park.** After `maxResumesWithoutProgress` resumes (default 5) with no progress
+  fact (`PROGRESS_KINDS`, or a settle with a definite outcome), the guard appends `ledger.run.parked`
+  and releases the lease. The count is read back from durable records. Further resumes are refused
+  `parked`, and `suspended(candidates)` skips a parked run.
+  - **Unpark.** `unpark(run, { by, operation }, options)` records `ledger.run.unparked` first in the
+    takeover group and resumes, with the count starting again from one. A repeat with the same
+    operation id appends nothing.
+  - **Cancel.** `cancel(run, terminal, options)` takes the run over and writes the closing group,
+    with no recovery.
+- **Model calls.** A `model.call.requested` with no terminal record is closed by a reconstructed
+  `model.call.failed` (`aborted`, `driver_stop`), written under `model`'s producer before any new
+  request. The retry policy may send it again only when its recorded `effectCeiling` is at most
+  `observe`. Above that, the reconstruction carries `providerEffects: 'may_have_run'`, the call is
+  never sent again, and the strategy gets it as a typed observation.
+- **Approvals, permits and deadlines.** A permit with no marker is re-checked through `recover`'s
+  dispatch action, against its recorded argument digest and current policy. It then runs as attempt
+  1, or settles `abandoned{recheck_denied}`. An approval whose recorded deadline has passed takes the
+  typed default deny, `abandoned{approval_expired}`. Each interrupted attempt's recorded deadline is
+  compared as an instant. `inactivity(timeoutMs, deadline)` is a heartbeat timer whose beat resets
+  only the tool's own inactivity timeout, and it records nothing.
+- **The replay journal.** `journal.next({ name, kind })` checks the code's next intent against the one
+  recorded at the next run-local ordinal. It serves a settled effect from the journal, or answers
+  `live`. A different kind (effect class) or tool name is a typed `nondeterminism` answer: the run
+  ends `failed/nondeterminism` and nothing is re-executed. One tool name at two ordinals replays
+  without error. `RESUMER_ERRORS` lists the codes for the operational failures.

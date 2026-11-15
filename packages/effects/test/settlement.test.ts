@@ -51,13 +51,14 @@ async function recovered(c: Crashed, pid: number, o: { readonly acts?: (base: Re
 }
 
 describe("recorded arguments and the first marker's precondition (AC1, REQ-RUN-308)", () => {
+  // A never-dispatched permit presented with other arguments then settles `abandoned{recheck_denied}` (REQ-RUN-307, T41); an in-doubt one stays in doubt.
   it("refuses a recovery attempt whose presented arguments' digest differs from the intent's, with no marker and no execution", async () => {
     for (const boundary of ["B2", "B1b"] as const) {
       for (const change of [{ args: cref("b"), argsDigest: cref("b").digest }, { argsDigest: cref("b").digest }, { args: cref("b") }]) {
         const c = await crashed(["In"], boundary);
         const calls: string[] = [];
         const { report } = await recovered(c, 2, { acts: (b) => ({ ...b, propose: (s) => ({ ...b.propose(s), ...change }) as never, execute: async (s, p) => (calls.push("execute"), b.execute(s, p)) }) });
-        expect([boundary, row(report, 1).reason, row(report, 1).state, (await ofEffect(c.r, DISPATCHED, 1)).length, calls]).toEqual([boundary, "digest_mismatch", boundary === "B2" ? "in_doubt" : "permitted", boundary === "B2" ? 1 : 0, []]);
+        expect([boundary, row(report, 1).reason, row(report, 1).state, (await ofEffect(c.r, DISPATCHED, 1)).length, calls]).toEqual([boundary, "digest_mismatch", boundary === "B2" ? "in_doubt" : "abandoned", boundary === "B2" ? 1 : 0, []]);
       }
       const control = await crashed(["In"], boundary);
       expect(row((await recovered(control, 2)).report, 1).state).toBe("settled");

@@ -769,6 +769,23 @@
       "    readonly scope: StoreScope;",
       "};"
     ],
+    "CodeIdentity": [
+      "type CodeIdentity = {",
+      "    readonly participant?: {",
+      "        readonly version: string;",
+      "        readonly package: string;",
+      "    };",
+      "    readonly planDigest?: `sha256:${string}`;",
+      "    readonly strategy?: {",
+      "        readonly version: string;",
+      "        readonly id: string & {",
+      "            readonly identityKind: \"strategy\";",
+      "        };",
+      "        readonly knobsHash: `sha256:${string}`;",
+      "    };",
+      "    readonly codeIdentity?: `sha256:${string}`;",
+      "};"
+    ],
     "Command": [
       "type Command = {",
       "    readonly kind: \"argv\";",
@@ -2381,6 +2398,7 @@
       "        readonly kind: \"failed\";",
       "        readonly reason: \"unresolved_effects\";",
       "    };",
+      "    readonly halted?: \"guard\";",
       "    readonly run: RunRef;",
       "    readonly steps: readonly (\"acquire\" | \"act\" | \"fence\" | \"fold\" | \"report\")[];",
       "    readonly unknown: readonly {",
@@ -2432,6 +2450,7 @@
       "    readonly context: DecisionContext;",
       "    readonly actions: RecoveryActions;",
       "    readonly receipt?: OperationReceipt;",
+      "    guard?(options?: CallOptions): Promise<boolean>;",
       "}"
     ],
     "Refusal": [
@@ -2523,6 +2542,20 @@
       "    readonly error: E;",
       "};"
     ],
+    "ResumeFacts": [
+      "type ResumeFacts = {",
+      "    readonly snapshot?: {",
+      "        readonly digest: `sha256:${string}`;",
+      "        readonly seq: EventSeq;",
+      "    };",
+      "    readonly code: {",
+      "        readonly identity: CodeIdentity;",
+      "        readonly result: \"equal\" | \"mismatch\" | \"recorded\";",
+      "        readonly check: \"pinned\";",
+      "    };",
+      "    readonly resumesWithoutProgress: Ordinal;",
+      "};"
+    ],
     "RetryPolicy": [
       "type RetryPolicy = {",
       "    readonly retryable: readonly (\"aborted\" | \"auth\" | \"content_policy\" | \"context_overflow\" | \"invalid_request\" | \"not_found\" | \"overloaded\" | \"permission\" | \"provider_error\" | \"quota_exhausted\" | \"rate_limited\" | \"timeout\" | \"transport\" | \"unknown\")[];",
@@ -2572,6 +2605,7 @@
       "    readonly operator?: string & {",
       "        readonly identityKind: \"principal\";",
       "    };",
+      "    readonly resume?: ResumeFacts;",
       "    readonly reason: \"holder_dead\" | \"lease_expired\" | \"operator\" | \"released\";",
       "    readonly fence: number;",
       "    readonly holder: LeaseHolder;",

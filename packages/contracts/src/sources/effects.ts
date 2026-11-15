@@ -130,7 +130,9 @@ export const EffectResolvedBodySchema = object({ correlationId: effectSlot(), ..
  * state through the action the table names to its state after; the interrupted effects with their
  * attempt and stable key (REQ-POS-802); the effects left uncertain under their `unknown` policy, with
  * the run's end when one is `fail`; the effects whose unknown-delivery reservation was held; and
- * whether a success closure is admissible (never after an ambiguous handoff, REQ-SEC-717).
+ * whether a success closure is admissible (never after an ambiguous handoff, REQ-SEC-717). `halted`
+ * says the request's guard stopped it after the fence (the resumer's crash-loop guard, T41), so no
+ * effect was folded or acted on.
  */
 const recoveryReport = ($id?: string) =>
   object(
@@ -157,6 +159,7 @@ const recoveryReport = ($id?: string) =>
     held: Type.Array(ordinal()),
     end: Type.Optional(object({ kind: Type.Literal("failed"), reason: Type.Literal("unresolved_effects") })),
     successClosure: literals(["admissible", "refused"] as const),
+    halted: Type.Optional(Type.Literal("guard")),
   },
     $id,
   );

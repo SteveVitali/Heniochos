@@ -11,6 +11,8 @@
  * - `verify`: a stream's hash chain recomputed up to its committed head (SD-059; ADR-115);
  * - the run lease (SD-061; ADR-118): `createRun` takes it with the header, `acquire` takes a run over
  *   only under REQ-RUN-331's four conditions, and a writer whose lease is lost refuses every append;
+ *   a resume's takeover records the resumer's facts on `ledger.run.resumed` and its unpark first in
+ *   the same group (T41; SD-073);
  * - `migrate`: the store's pending schema steps, under the maintenance fence with drain where a step
  *   raises a minimum version (REQ-ARCH-814, REQ-ARCH-920; ADR-119);
  * - the content store (SD-062 to SD-064; ADR-142 to ADR-145): each writer's `content` captures into
@@ -219,10 +221,17 @@ const CONFIG_SCHEMA = {
   properties: { workers: { type: "integer", minimum: 1, maximum: 1024 }, tier: { enum: ["C0", "C1", "C2", "C3"] }, extensions: { type: "array", items: { type: "object" } }, leaseMs: { type: "integer", minimum: 3, maximum: 86_400_000 } },
 } as const;
 const RESUMED = "ledger.run.resumed";
+const UNPARKED = "ledger.run.unparked";
+/** A resume's facts and unpark are the resumer's (T41), recorded as given: `heniochos/resume-facts@1` and `heniochos/ledger/run-unparked@1`, each bounded by its kind's body cap. */
 const REQUEST_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  properties: { leaseMs: { type: "integer", minimum: 3, maximum: 86_400_000 }, force: { type: "object", additionalProperties: false, required: ["operator"], properties: { operator: { type: "string", pattern: ID.source } } } },
+  properties: {
+    leaseMs: { type: "integer", minimum: 3, maximum: 86_400_000 },
+    force: { type: "object", additionalProperties: false, required: ["operator"], properties: { operator: { type: "string", pattern: ID.source } } },
+    resume: { type: "object", required: ["code", "resumesWithoutProgress"], properties: { resumesWithoutProgress: { type: "integer", minimum: 1 } } },
+    unpark: { type: "object", additionalProperties: false, required: ["by", "operation"], properties: { by: { type: "object" }, operation: { type: "string", pattern: ID.source } } },
+  },
 } as const;
 /** The store's own operations stream (X3 §5.1), where the maintenance facts are recorded. */
 const operations = (scope: StoreScope): StreamRef => ({ kind: "control", ref: { scope, partition: "ledger", domain: "operations", stream: "maintenance" } }) as StreamRef;
@@ -544,8 +553,10 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
         const ctx: WriterContext = { producers, conversation: first?.scope.conversation as string, ...(first?.correlate ? { correlate: first.correlate } : {}) };
         const holder = { ...host.process, instance: ids.next() } as LeaseHolder;
         const fence = state.fence + 1;
-        const resumed = { fence, previousFence: state.fence, reason, ...(l ? { previous: l.holder } : {}), holder, ...(ask.force ? { operator: ask.force.operator } : {}) } as RunResumedBody;
-        const r = await transact([{ to: { stream, expected: state.head, fence }, group: [{ kind: RESUMED, schema: LEASE_SCHEMAS[RESUMED], payload: resumed } as EventDraft] }], ctx, () => LEDGER_PRODUCER, {
+        const resumed = { fence, previousFence: state.fence, reason, ...(l ? { previous: l.holder } : {}), holder, ...(ask.force ? { operator: ask.force.operator } : {}), ...(ask.resume ? { resume: ask.resume } : {}) } as RunResumedBody;
+        // A resume's recorded unpark is the first record of the takeover group it allows (T41; R4 §3.3 step 4).
+        const group = [...(ask.unpark ? [{ kind: UNPARKED, schema: LEASE_SCHEMAS[UNPARKED], payload: ask.unpark } as EventDraft] : []), { kind: RESUMED, schema: LEASE_SCHEMAS[RESUMED], payload: resumed } as EventDraft];
+        const r = await transact([{ to: { stream, expected: state.head, fence }, group }], ctx, () => LEDGER_PRODUCER, {
           lease: { holder, leaseMs: ms, from: state.fence, expected: l ?? null, ...(ask.force ? { force: true } : {}) },
         });
         if (r.ok) {

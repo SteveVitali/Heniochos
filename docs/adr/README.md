@@ -166,3 +166,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-158](ADR-158-the-redelivery-and-reorder-wrapper-over-projection-feeds.md) | The redelivery and reorder wrapper over projection feeds | T38 | Accepted |
 | [ADR-159](ADR-159-in-doubt-recovery-the-action-table-and-the-stop-evidence-requirement.md) | In-doubt recovery, the (class × state) action table and the stop-evidence requirement | T39 | Accepted |
 | [ADR-160](ADR-160-recovery-guards-run-close-settlement-and-the-terminal-subject.md) | Recovery guards, run-close settlement and the terminal subject | T40 | Accepted |
+| [ADR-161](ADR-161-the-resumer-api-refusals-code-identity-park-and-unpark.md) | The Resumer API: its procedure, refusals, code identity, park and unpark | T41 | Accepted |
+| [ADR-162](ADR-162-the-reconstructed-model-call-written-through-models-injected-builder.md) | The reconstructed model call is written through `model`'s injected builder | T41 | Accepted |

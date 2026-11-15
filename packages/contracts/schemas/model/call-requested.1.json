@@ -440,6 +440,30 @@
         }
       },
       "additionalProperties": false
+    },
+    "effectCeiling": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "pure"
+        },
+        {
+          "type": "string",
+          "const": "observe"
+        },
+        {
+          "type": "string",
+          "const": "idempotent"
+        },
+        {
+          "type": "string",
+          "const": "compensable"
+        },
+        {
+          "type": "string",
+          "const": "irreversible"
+        }
+      ]
     }
   },
   "additionalProperties": false

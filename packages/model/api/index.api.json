@@ -128,6 +128,7 @@
         "    readonly usage?: UsageRecord;",
         "    readonly cost?: CostRecord;",
         "    readonly reconstructed?: \"driver_stop\";",
+        "    readonly providerEffects?: \"may_have_run\";",
         "    readonly step?: number;",
         "}"
       ],
@@ -149,7 +150,7 @@
         "const MODEL_EVENT_SCHEMAS: Readonly<{",
         "    readonly \"model.call.requested\": {",
         "        readonly id: \"heniochos/model/call-requested@1\";",
-        "        readonly digest: \"sha256:6732534243e993ec20f5e7c3918a9d2011af9c699c7b415019d1cab356e54cae\";",
+        "        readonly digest: \"sha256:112761cfb8562d4f904633ecc158ec637a2bad923e228439a2837d30816645e7\";",
         "    };",
         "    readonly \"model.call.completed\": {",
         "        readonly id: \"heniochos/model/call-completed@1\";",
@@ -157,7 +158,7 @@
         "    };",
         "    readonly \"model.call.failed\": {",
         "        readonly id: \"heniochos/model/call-failed@1\";",
-        "        readonly digest: \"sha256:1d62387ae2b7720f90d050e4c47cc8543396977363a0f01231e6dd122aebbdfc\";",
+        "        readonly digest: \"sha256:63cab41e6e3772fea67b65a67eea38be7ae009889fde612d571cc9cfd14aeeeb\";",
         "    };",
         "    readonly \"model.call.delta\": {",
         "        readonly id: \"heniochos/model/call-delta@1\";",
@@ -264,6 +265,7 @@
         "    readonly estimate: CallEstimate;",
         "    readonly strict: CapabilityCheck[\"strict\"];",
         "    readonly requestRef: ContentRef;",
+        "    readonly effectCeiling?: EffectClass;",
         "    readonly step?: number;",
         "}"
       ],
@@ -490,7 +492,7 @@
       "signature": [
         "function requestedDraft(input: RequestedInput): Result<EventDraft, Refusal>;"
       ],
-      "doc": "3958eeac70c3ff99"
+      "doc": "68e056ec227590e9"
     },
     "selectPrice": {
       "kind": "function",

@@ -99,6 +99,13 @@ describe("the model.call.* builders (AC5, REQ-KRN-317, -319)", () => {
     expect(f.ok && [f.value.kind, check(bodySchema("model.call.delta"), f.value.payload).ok]).toEqual(["model.call.delta", true]);
     expect(deltaFrame({ call: 1, after: 4, part: "text", delta: "x".repeat(16_385) })).toMatchObject({ ok: false, error: { code: "metadata_out_of_bound" } });
   });
+  it("records the effect ceiling of a request that enables provider-executed tools, and none otherwise (T41; REQ-ARCH-918, REQ-RUN-318)", () => {
+    const above = requested({ effectCeiling: "irreversible" });
+    const none = requested();
+    if (!above.ok || !none.ok) throw new Error("fixture");
+    expect([(above.value.payload as { effectCeiling?: string }).effectCeiling, check(bodySchema("model.call.requested"), above.value.payload).ok]).toEqual(["irreversible", true]);
+    expect("effectCeiling" in (none.value.payload as object)).toBe(false);
+  });
 });
 
 describe("the purpose tag (AC5, REQ-KRN-331)", () => {

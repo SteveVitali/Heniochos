@@ -18,7 +18,8 @@
  *   takeover's lease, stops the previous holder's compute through `ComputeFence` and checks that the
  *   stop evidence is recorded, refolds, acts on each effect by ordinal per the action table, and
  *   reports. Every write goes through the writer under the lease, and an at-most-once effect's
- *   recovery records name the stop evidence as their causes.
+ *   recovery records name the stop evidence as their causes. A request's `guard` (T41's crash-loop
+ *   guard) runs after the fence and may stop it there.
  * - The recovery guards (T40; ADR-160; R3 §4.3, §5.7, §6.1–§6.2): every new attempt presents the
  *   recorded arguments and uses the first marker's precondition (REQ-RUN-308); an `idempotent` effect
  *   whose cooperative stop went unacknowledged is re-executed by `run` (REQ-RUN-317); the durable cap
@@ -642,11 +643,16 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     return (await surface(r, causes, options)) ?? "probe_indeterminate";
   }
 
-  /** A permitted effect that never dispatched: its first attempt after revalidation, or `abandoned` with why (a denied re-check or a cancel; REQ-RUN-309). */
+  /**
+   * A permitted effect that never dispatched: its first attempt after revalidation, or `abandoned`
+   * with why (REQ-RUN-307, -309): a denied re-check, which includes a call presented with other
+   * arguments than its recorded digest (T41), or a cancel.
+   */
   async function resume(r: EffectRecord, subject: RecoveringEffect, causes: readonly RecordRef[], request: RecoveryRequest, options?: CallOptions): Promise<string | undefined> {
     const why = await reattempt(r, "settle", causes, recovering(subject, "resume", request, options), options);
-    if ((why !== "recheck_denied" && why !== "cancelled") || r.settled || r.markers.length > 0) return why;
-    return code(await settle(r.effect, { kind: "abandoned", tool: subject.intent.tool.id, reason: why } as EffectOutcome, options)) ?? why;
+    if ((why !== "recheck_denied" && why !== "cancelled" && why !== "digest_mismatch") || r.settled || r.markers.length > 0) return why;
+    const reason = why === "cancelled" ? "cancelled" : "recheck_denied";
+    return code(await settle(r.effect, { kind: "abandoned", tool: subject.intent.tool.id, reason } as EffectOutcome, options)) ?? why;
   }
 
   /** Step 4 for one effect: the table's action under the stop-evidence requirement, and its report row. */
@@ -690,6 +696,10 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     // 2. Fence compute, before any in-doubt effect is touched (REQ-RUN-333).
     const stop = await fenceCompute(t, request.placements, options);
     steps.push("fence");
+    // The request's guard runs between the fence and the fold: the resumer's crash-loop guard parks the run here (T41).
+    if (request.guard && !(await request.guard(options))) {
+      return ok({ run, steps, takeover: { fence: t.fence, previousFence: t.previousFence, reason: t.reason }, stop, effects: [], interrupted: [], unknown: [], held: [], successClosure: "refused", halted: "guard" } as RecoveryReport);
+    }
     // 3. Fold from committed facts only, after the fence.
     table.clear();
     ready = undefined;

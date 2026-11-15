@@ -9,7 +9,9 @@
  * ADR-151), and the `EffectGate` seam with its records and the four C0 `effects` bodies (SD-068,
  * SD-196; ADR-153, ADR-154), and the `Projection` contract with its declaration and cursor records,
  * `projectEvent` and `heniochos/replay-mode@1` (SD-069, SD-070; ADR-156, ADR-157), and the in-doubt
- * recovery request and `RecoveryReport` (SD-072; ADR-159), C0 slice. Types, schemas and pure contract functions
+ * recovery request and `RecoveryReport` (SD-072; ADR-159), and the resumer's records (`CodeIdentity`,
+ * `ResumeFacts`, `ResumeRefusal`, the parked and unparked bodies) and its reconstructed-call builder
+ * seam (SD-073, SD-079; T41), C0 slice. Types, schemas and pure contract functions
  * only; the `ledger`, `effects`, `budget` and kernel parts implement and call them.
  */
 export type { DecideRetry, EventSink, LeasedRun, Ledger, LedgerReader, ResumeGate, RunLease, RunWriter, StoreProfile } from "./seams.js";
@@ -31,6 +33,7 @@ export type {
   ReservationHold,
 } from "./effects.js";
 export type { ContentInput, ContentResult, RedactionResult, Redactor, RunContent } from "./content.js";
+export type { ReconstructedCallBuilder, ReconstructedCallInput } from "./resume.js";
 export { type Projection, projectEvent } from "./projection.js";
 export {
   APPEND_REFUSAL_REASONS,
@@ -48,6 +51,8 @@ export {
   RECOVERY_ACTIONS,
   RECOVERY_STEPS,
   REPLAY_MODES,
+  RESUME_REFUSALS,
+  RESUME_STEPS,
   RUN_CAUSES,
   RUN_COMPLETED_REASONS,
   RUN_FAILED_REASONS,
@@ -78,6 +83,7 @@ export type {
   ChargePosting,
   ClosureAdmission,
   ClosureDemand,
+  CodeIdentity,
   ClosureProfile,
   ContentClass,
   ControlOutcome,
@@ -126,8 +132,10 @@ export type {
   RecoveryPlan,
   RecoveryReport,
   ReservationTransfer,
+  ResumeFacts,
   ResumeGateRequest,
   ResumeGateVerdict,
+  ResumeRefusal,
   RetryDecision,
   RetryPolicy,
   RunCause,

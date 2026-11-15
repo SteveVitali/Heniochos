@@ -290,9 +290,9 @@
         "    readonly unresolved: readonly EffectRef[];",
         "    readonly operation: OperationRef;",
         "    readonly before: ContextPosition;",
+        "    readonly recorded: EventRef;",
         "    readonly op: \"refresh_prefix\" | \"replace\";",
         "    readonly after: ContextPosition;",
-        "    readonly recorded: EventRef;",
         "    readonly createdHandles: readonly HandleBinding[];",
         "    readonly stateManifest: ImmutableRef;",
         "};"
@@ -347,6 +347,7 @@
         "    readonly by: \"operator\" | \"principal\";",
         "    readonly operation: OperationRef;",
         "    readonly before: ContextPosition;",
+        "    readonly recorded: EventRef;",
         "    readonly to: ContextPosition;",
         "    readonly suffix: {",
         "        readonly from: EventRef;",
@@ -355,7 +356,6 @@
         "    };",
         "    readonly op: \"rewind\";",
         "    readonly after: ContextPosition;",
-        "    readonly recorded: EventRef;",
         "    readonly createdHandles: readonly HandleBinding[];",
         "    readonly stateManifest: ImmutableRef;",
         "    readonly settledSuffix: readonly {",
@@ -665,8 +665,8 @@
       "signature": [
         "type Revocation = {",
         "    readonly subject: \"instruction\" | \"memory\" | \"skill\";",
-        "    readonly prior: ImmutableRef;",
         "    readonly recorded: RecordRef;",
+        "    readonly prior: ImmutableRef;",
         "    readonly withdrawn: readonly ImmutableRef[];",
         "};"
       ],
@@ -1289,6 +1289,23 @@
       "        readonly identityKind: \"charge\";",
       "    };",
       "    readonly scope: StoreScope;",
+      "};"
+    ],
+    "CodeIdentity": [
+      "type CodeIdentity = {",
+      "    readonly participant?: {",
+      "        readonly version: string;",
+      "        readonly package: string;",
+      "    };",
+      "    readonly planDigest?: `sha256:${string}`;",
+      "    readonly strategy?: {",
+      "        readonly version: string;",
+      "        readonly id: string & {",
+      "            readonly identityKind: \"strategy\";",
+      "        };",
+      "        readonly knobsHash: `sha256:${string}`;",
+      "    };",
+      "    readonly codeIdentity?: `sha256:${string}`;",
       "};"
     ],
     "Command": [
@@ -2854,6 +2871,7 @@
       "        readonly kind: \"failed\";",
       "        readonly reason: \"unresolved_effects\";",
       "    };",
+      "    readonly halted?: \"guard\";",
       "    readonly run: RunRef;",
       "    readonly steps: readonly (\"acquire\" | \"act\" | \"fence\" | \"fold\" | \"report\")[];",
       "    readonly unknown: readonly {",
@@ -2905,6 +2923,7 @@
       "    readonly context: DecisionContext;",
       "    readonly actions: RecoveryActions;",
       "    readonly receipt?: OperationReceipt;",
+      "    guard?(options?: CallOptions): Promise<boolean>;",
       "}"
     ],
     "Refusal": [
@@ -2996,6 +3015,20 @@
       "    readonly error: E;",
       "};"
     ],
+    "ResumeFacts": [
+      "type ResumeFacts = {",
+      "    readonly snapshot?: {",
+      "        readonly digest: `sha256:${string}`;",
+      "        readonly seq: EventSeq;",
+      "    };",
+      "    readonly code: {",
+      "        readonly identity: CodeIdentity;",
+      "        readonly result: \"equal\" | \"mismatch\" | \"recorded\";",
+      "        readonly check: \"pinned\";",
+      "    };",
+      "    readonly resumesWithoutProgress: Ordinal;",
+      "};"
+    ],
     "RunRef": [
       "type RunRef = {",
       "    readonly scope: StoreScope;",
@@ -3010,6 +3043,7 @@
       "    readonly operator?: string & {",
       "        readonly identityKind: \"principal\";",
       "    };",
+      "    readonly resume?: ResumeFacts;",
       "    readonly reason: \"holder_dead\" | \"lease_expired\" | \"operator\" | \"released\";",
       "    readonly fence: number;",
       "    readonly holder: LeaseHolder;",

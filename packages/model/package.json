@@ -1,6 +1,6 @@
 {
   "name": "@heniochos/model",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "The model part: the model-plane tables, records and pricing. This first slice holds the Anthropic Messages dialect tables over backend-neutral raw facts, usage from raw usage, pricing and the pre-call estimate, capability checks, the run's price and capability snapshots, and the model.call payload builders.",
   "license": "Apache-2.0",
@@ -28,7 +28,7 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@heniochos/contracts": "^0.21.0"
+    "@heniochos/contracts": "^0.22.0"
   },
   "devDependencies": {
     "@heniochos/contracts": "workspace:*",
