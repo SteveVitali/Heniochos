@@ -34,7 +34,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/xhigh
-updatedAt:       2026-11-15T08:47:14Z
+updatedAt:       2026-11-15T08:57:36Z
 ```
 
 ## OPEN FINDINGS
@@ -46,6 +46,7 @@ updatedAt:       2026-11-15T08:47:14Z
 - 2026-11-15 · CLOSED: the harness-timeout finding above is fixed by T37a (e514d94, close eafd1bf). The wrapper bounds turbo concurrency and every vitest run (3 × 3 on 12 CPUs) through pass-through variables that key no cache, under a guard. Forced pnpm test: peak load average 35.43 → 10.59, slowest contracts test 13.7 s → 1.9 s, swap growth +351 MiB → 0. Load from other processes stays out of scope
 - 2026-11-15 · the permit-surface guard in `packages/effects/test/surface.test.ts` (restated by T39) skips any `run.api.json` signature line that takes `permit: DispatchPermit` as a parameter. So a line that also returns or exposes a `DispatchPermit` would pass. The guard should check each permit occurrence, not the whole line · owner: T40 (assigned in its START) · OPEN
 - 2026-11-15 · CLOSED: the permit-surface guard finding above is fixed by T40 (fed15fd, close 5f2063d). The guard now checks each `DispatchPermit` occurrence in a signature, so only a received parameter passes; a fixture line that takes and returns a permit fails, and every earlier assertion is kept
+- 2026-11-15 · watched: in T41's first matrix run, the `tsc` build of `model` on Node v26.13.0 hung at process exit for over 8 minutes; Node's shutdown was waiting on a V8 worker thread, with no build code involved (docs/build/runs/T41.md). The worker killed it, so that run failed, and the two later matrix runs passed. It was not accepted by rerun · owner: the coordinator, who routes an insert (an exit watchdog or a toolchain note) if it recurs · OPEN
 
 ## GATE DECISIONS
 
