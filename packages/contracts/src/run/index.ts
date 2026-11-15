@@ -5,7 +5,8 @@
  * terminal and turn outcomes with their reason and cause domains (SD-042; ADR-071), the execution
  * envelope with `BudgetVector`, `RetryPolicy` and the `decideRetry` contract (SD-191; ADR-072), and
  * the `ResumeGate` seam (SD-195; ADR-078), and the delivery vocabularies with `RecoveryPlan` and
- * `EffectDelivery` (SD-067; ADR-127), C0 slice. Types, schemas and pure contract functions
+ * `EffectDelivery` (SD-067; ADR-127), and `budget`'s accounting control-stream bodies (SD-066;
+ * ADR-151), C0 slice. Types, schemas and pure contract functions
  * only; the `ledger`, `effects`, `budget` and kernel parts implement and call them.
  */
 export type { DecideRetry, EventSink, LeasedRun, Ledger, LedgerReader, ResumeGate, RunLease, RunWriter, StoreProfile } from "./seams.js";
@@ -35,6 +36,9 @@ export {
 export { type OperationQuery, type OperationResolution, type StoredOperation, evaluateClosure, idempotencyKey, resolveOperation } from "./rules.js";
 export type {
   AccountingAdvance,
+  BudgetAccountOpenedBody,
+  BudgetAccountReconciledBody,
+  BudgetReservationHeldBody,
   AccountingCursor,
   AccountVector,
   AppendError,

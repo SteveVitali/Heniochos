@@ -58,6 +58,8 @@ export const accountingSources = {
 /** An amount per account key: a count dimension, or `money:<currency>` in the account's declared quantum. */
 const ACCOUNT_KEY = `^(?:${COUNT_DIMENSIONS.join("|")}|money:[A-Z]{3})$`;
 export const vector = ($id?: string) => Type.Record(Type.String({ pattern: ACCOUNT_KEY }), uint(), { additionalProperties: false, ...($id ? { $id } : {}) });
+/** The same vector bounded for a ledger body (T36): at most 24 keys, each amount at most 128 digits by pattern, so its kind's `maxBodyBytes` derives. */
+export const boundedVector = () => Type.Record(Type.String({ pattern: ACCOUNT_KEY }), Type.String({ pattern: "^(?:0|[1-9][0-9]{0,127})$" }), { additionalProperties: false, maxProperties: 24 });
 const reservation = () => id("reservation");
 const revision = () => safeUInt();
 const cursor = ($id?: string) => object({ stream: streamRef(), head: head() }, $id);

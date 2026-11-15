@@ -38,6 +38,9 @@ importers:
       '@heniochos/contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@heniochos/ledger':
+        specifier: workspace:*
+        version: link:../ledger
       '@heniochos/testkit':
         specifier: workspace:*
         version: link:../testkit

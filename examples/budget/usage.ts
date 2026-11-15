@@ -2,7 +2,8 @@
 // a hand-rolled loop checks the call's purpose tag against the closed domain and refuses an untagged
 // or unknown one; after each call, it folds the call's input and output tokens into the run's totals,
 // which stay `unknown` or `missing`, never zero, while any call's usage is. No kernel, composer or
-// server is loaded; the meter that reserves and settles comes with a later slice of the part.
+// server is loaded. The meter that reserves before dispatch is `createBudgetMeter` (T36); its
+// hand-rolled-loop adoption comes with T43.
 import type { Refusal, UInt, Value } from "@heniochos/contracts";
 import type { ModelEvent, ModelRequest } from "@heniochos/contracts/model";
 import { checkPurpose, sumCounts } from "@heniochos/budget";

@@ -31,6 +31,343 @@
       ],
       "doc": "5f9beae35b65b419"
     },
+    "AccountMeter": {
+      "kind": "interface",
+      "signature": [
+        "interface AccountMeter extends BudgetMeter {",
+        "    open(operation: OperationRef, options?: CallOptions): Promise<ControlOutcome>;",
+        "    reserveClosure(request: ReservationRequest & {",
+        "        readonly pool: ClosurePool;",
+        "    }, operation: OperationRef, options?: CallOptions): Promise<ControlOutcome>;",
+        "    hold(request: HoldRequest, operation: OperationRef, options?: CallOptions): Promise<ControlOutcome>;",
+        "    reconcile(request: ReconcileRequest, operation: OperationRef, options?: CallOptions): Promise<ControlOutcome>;",
+        "    restore(request: unknown, operation: OperationRef, options?: CallOptions): Promise<ControlOutcome>;",
+        "    late(request: unknown, operation: OperationRef, options?: CallOptions): Promise<ControlOutcome>;",
+        "}"
+      ],
+      "doc": "91c40f4475c6d068"
+    },
+    "AccountingJournal": {
+      "kind": "interface",
+      "signature": [
+        "interface AccountingJournal {",
+        "    readonly stream: StreamRef;",
+        "    capabilities(): JournalCapabilities;",
+        "    transact(entry: JournalEntry, options?: CallOptions): Promise<JournalOutcome>;",
+        "    entries(): readonly CommittedEntry[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "AccountingProjection": {
+      "kind": "interface",
+      "signature": [
+        "interface AccountingProjection {",
+        "    readonly account: FundingState[\"account\"];",
+        "    readonly revision: number;",
+        "    readonly state: FundingState[\"state\"];",
+        "    readonly balances: Balances;",
+        "    readonly reservations: {",
+        "        readonly reserved: FundingState[\"reserved\"];",
+        "        readonly closure: FundingState[\"closureReserve\"];",
+        "        readonly held: readonly HeldExposure[];",
+        "        readonly bound: InFlightBound[\"bound\"];",
+        "    };",
+        "    readonly exclusive: ScopeView;",
+        "    readonly inclusive: ScopeView;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "BUDGET_EVENT_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const BUDGET_EVENT_SCHEMAS: Readonly<{",
+        "    readonly \"budget.account.opened\": {",
+        "        readonly id: \"heniochos/budget-account-opened@1\";",
+        "        readonly digest: \"sha256:17854ddc9214798f95cd587a238979797e2a690ed4fafac9d201c6c901aa87bd\";",
+        "    };",
+        "    readonly \"budget.account.reconciled\": {",
+        "        readonly id: \"heniochos/budget-account-reconciled@1\";",
+        "        readonly digest: \"sha256:32aa4049ba97e365b4171d76e6e3107ebef773c2b983c9bf53782b9f36bc423e\";",
+        "    };",
+        "    readonly \"budget.reservation.held\": {",
+        "        readonly id: \"heniochos/budget-reservation-held@1\";",
+        "        readonly digest: \"sha256:e4046837c97c82a45232d132045c89b18a899cc368ee14baa9c60465e50ae0eb\";",
+        "    };",
+        "}>;"
+      ],
+      "doc": "85d1570e3d53384d"
+    },
+    "Balances": {
+      "kind": "interface",
+      "signature": [
+        "interface Balances {",
+        "    readonly authorized: AccountVector;",
+        "    readonly consumed: AccountVector;",
+        "    readonly reserved: AccountVector;",
+        "    readonly closure: AccountVector;",
+        "    readonly available: AccountVector;",
+        "    readonly overrun: AccountVector;",
+        "    readonly deficit: AccountVector;",
+        "}"
+      ],
+      "doc": "878f5a62c201ddce"
+    },
+    "BudgetMeterConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface BudgetMeterConfig {",
+        "    readonly account: AccountRef;",
+        "    readonly owner: RunRef;",
+        "    readonly allocation: AccountVector;",
+        "    readonly closure?: Partial<Readonly<Record<ClosurePool, AccountVector>>>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "BudgetMeterDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface BudgetMeterDeps {",
+        "    readonly journal: AccountingJournal;",
+        "    readonly commit: RequestCommitter;",
+        "    readonly reader?: LedgerReader;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CLOSURE_POOLS": {
+      "kind": "const",
+      "signature": [
+        "const CLOSURE_POOLS: readonly [",
+        "    \"failure\",",
+        "    \"skip\",",
+        "    \"hold\",",
+        "    \"release\"",
+        "];"
+      ],
+      "doc": "d06cf186b693d20b"
+    },
+    "ChargeLine": {
+      "kind": "interface",
+      "signature": [
+        "interface ChargeLine {",
+        "    readonly charge: ChargeRef;",
+        "    readonly served?: ChargeRef;",
+        "    readonly purpose: UsageCharge[\"purpose\"];",
+        "    readonly run: RunRef;",
+        "    readonly basis: UsageProvenance[\"basis\"];",
+        "    readonly coverage: UsageRecord[\"coverage\"];",
+        "}"
+      ],
+      "doc": "b1b193257c7b5e0d"
+    },
+    "ClosedResult": {
+      "kind": "type",
+      "signature": [
+        "type ClosedResult = {",
+        "    readonly kind: \"inline\";",
+        "    readonly result: JsonValue;",
+        "    readonly bytes: number;",
+        "} | {",
+        "    readonly kind: \"reference\";",
+        "    readonly receipt: RecordRef;",
+        "    readonly digest: Digest;",
+        "    readonly bytes: number;",
+        "};"
+      ],
+      "doc": "ab4dd4d194fcf623"
+    },
+    "ClosurePool": {
+      "kind": "type",
+      "signature": [
+        "type ClosurePool = (typeof CLOSURE_POOLS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CommittedEntry": {
+      "kind": "interface",
+      "signature": [
+        "interface CommittedEntry {",
+        "    readonly entry: JournalEntry;",
+        "    readonly record: RecordRef;",
+        "}"
+      ],
+      "doc": "e82b310a676726d8"
+    },
+    "DIMENSION_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const DIMENSION_KINDS: readonly [",
+        "    \"counter\",",
+        "    \"gauge\",",
+        "    \"path\",",
+        "    \"deadline\"",
+        "];"
+      ],
+      "doc": "5347f0d874b0c9e9"
+    },
+    "DIMENSION_LAWS": {
+      "kind": "const",
+      "signature": [
+        "const DIMENSION_LAWS: Readonly<Record<ResourceDimensionName, DimensionKind>>;"
+      ],
+      "doc": "c2e4b309ad618fd6"
+    },
+    "DimensionKind": {
+      "kind": "type",
+      "signature": [
+        "type DimensionKind = (typeof DIMENSION_KINDS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "HoldRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface HoldRequest extends Revised {",
+        "    readonly cause: UncertainCause;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "JournalCapabilities": {
+      "kind": "interface",
+      "signature": [
+        "interface JournalCapabilities {",
+        "    readonly durable: boolean;",
+        "    readonly fencedCAS: boolean;",
+        "    readonly atomicCursorAndBalance: boolean;",
+        "    readonly atomicTransfer: false;",
+        "    readonly postTerminalEvidence: false;",
+        "    readonly limits: JournalLimits | \"unknown\";",
+        "}"
+      ],
+      "doc": "dec01caa0a65cab9"
+    },
+    "JournalEntry": {
+      "kind": "type",
+      "signature": [
+        "type JournalEntry = {",
+        "    readonly kind: \"budget.account.opened\";",
+        "    readonly body: BudgetAccountOpenedBody;",
+        "} | {",
+        "    readonly kind: \"budget.account.reconciled\";",
+        "    readonly body: BudgetAccountReconciledBody;",
+        "} | {",
+        "    readonly kind: \"budget.reservation.held\";",
+        "    readonly body: BudgetReservationHeldBody;",
+        "};"
+      ],
+      "doc": "7349b28772ec1e16"
+    },
+    "JournalKind": {
+      "kind": "type",
+      "signature": [
+        "type JournalKind = keyof typeof BUDGET_EVENT_SCHEMAS;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "JournalOutcome": {
+      "kind": "type",
+      "signature": [
+        "type JournalOutcome = {",
+        "    readonly kind: \"committed\";",
+        "    readonly record: RecordRef;",
+        "} | {",
+        "    readonly kind: \"conflict\";",
+        "    readonly revision: number | undefined;",
+        "} | {",
+        "    readonly kind: \"failed\";",
+        "    readonly refusal: Refusal;",
+        "};"
+      ],
+      "doc": "798c9a94a9a0d589"
+    },
+    "LedgerJournalDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface LedgerJournalDeps {",
+        "    readonly sink: EventSink;",
+        "    readonly store: StoreProfile;",
+        "    readonly reader: LedgerReader;",
+        "    readonly history?: readonly EventEnvelope[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "METER_REFUSAL_CODES": {
+      "kind": "const",
+      "signature": [
+        "const METER_REFUSAL_CODES: readonly [",
+        "    \"account_open\",",
+        "    \"revision_stale\",",
+        "    \"operation_conflict\",",
+        "    \"amount_invalid\",",
+        "    \"dimension_not_additive\",",
+        "    \"dimension_unbudgeted\",",
+        "    \"owner_not_funded\",",
+        "    \"budget_exhausted\",",
+        "    \"closure_capacity_exhausted\",",
+        "    \"pool_unknown\",",
+        "    \"reservation_exists\",",
+        "    \"reservation_unknown\",",
+        "    \"reservation_closed\",",
+        "    \"reservation_held\",",
+        "    \"reservation_not_held\",",
+        "    \"stream_invalid\",",
+        "    \"range_empty\",",
+        "    \"range_gap\",",
+        "    \"cursor_stale\",",
+        "    \"cursor_mismatch\",",
+        "    \"advance_split_invalid\",",
+        "    \"settlement_unaccounted\",",
+        "    \"evidence_invalid\",",
+        "    \"cause_unknown\",",
+        "    \"reconciliation_not_disjoint\",",
+        "    \"transfer_unsupported\",",
+        "    \"correction_unsupported\",",
+        "    \"carve_restore_unsupported\",",
+        "    \"post_terminal_unsupported\"",
+        "];"
+      ],
+      "doc": "7469e1442839c9de"
+    },
+    "PROJECTED_DIMENSIONS": {
+      "kind": "const",
+      "signature": [
+        "const PROJECTED_DIMENSIONS: readonly [",
+        "    \"model_calls\",",
+        "    \"input_tokens\",",
+        "    \"output_tokens\",",
+        "    \"total_tokens\"",
+        "];"
+      ],
+      "doc": "e711977789c2b491"
+    },
+    "ProjectedDimension": {
+      "kind": "type",
+      "signature": [
+        "type ProjectedDimension = (typeof PROJECTED_DIMENSIONS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ProjectionInput": {
+      "kind": "interface",
+      "signature": [
+        "interface ProjectionInput {",
+        "    readonly funding: FundingState;",
+        "    readonly exposure: InFlightBound;",
+        "    readonly run: RunRef;",
+        "    readonly descendants?: readonly RunRef[];",
+        "    readonly usage: readonly {",
+        "        readonly record: UsageRecord;",
+        "        readonly cost?: CostRecord;",
+        "    }[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "ROUNDING_MODES": {
       "kind": "const",
       "signature": [
@@ -45,6 +382,45 @@
       ],
       "doc": "1095213590baa0b6"
     },
+    "ReconcileRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface ReconcileRequest extends Revised {",
+        "    readonly consumed: AccountVector;",
+        "    readonly unused: AccountVector;",
+        "}"
+      ],
+      "doc": "6f5ef3ad2d80c420"
+    },
+    "RequestCommitter": {
+      "kind": "type",
+      "signature": [
+        "type RequestCommitter = (scope: StoreScope, request: unknown) => RequestCommitment;"
+      ],
+      "doc": "b7e5e2c6cc741bce"
+    },
+    "ResourceDimensionName": {
+      "kind": "type",
+      "signature": [
+        "type ResourceDimensionName = keyof typeof RESOURCE_DIMENSIONS;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ScopeView": {
+      "kind": "interface",
+      "signature": [
+        "interface ScopeView {",
+        "    readonly runs: readonly RunRef[];",
+        "    readonly charges: readonly ChargeLine[];",
+        "    readonly totals: Readonly<Record<ProjectedDimension, Value<UInt>>>;",
+        "    readonly known: Readonly<Record<ProjectedDimension, UInt>>;",
+        "    readonly unresolved: Readonly<Record<ProjectedDimension, number>>;",
+        "    readonly purposes: ReturnType<typeof purposeLines>;",
+        "    readonly unattributed: number;",
+        "}"
+      ],
+      "doc": "a1b36b90b7e90d56"
+    },
     "TIMING_INTERVALS": {
       "kind": "const",
       "signature": [
@@ -58,6 +434,19 @@
         "];"
       ],
       "doc": "f974f1eb3be6b063"
+    },
+    "UNCERTAIN_CAUSES": {
+      "kind": "const",
+      "signature": [
+        "const UNCERTAIN_CAUSES: readonly [",
+        "    \"abort\",",
+        "    \"crash\",",
+        "    \"lost-receipt\",",
+        "    \"erased-evidence\",",
+        "    \"inbox-expiry\"",
+        "];"
+      ],
+      "doc": "91c989a40e142a96"
     },
     "USAGE_PURPOSES": {
       "kind": "const",
@@ -74,6 +463,20 @@
         "];"
       ],
       "doc": "81923107844c59b8"
+    },
+    "UncertainCause": {
+      "kind": "type",
+      "signature": [
+        "type UncertainCause = (typeof UNCERTAIN_CAUSES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "accountingProjection": {
+      "kind": "function",
+      "signature": [
+        "function accountingProjection(input: ProjectionInput): Result<AccountingProjection, Refusal>;"
+      ],
+      "doc": "effd857c2f220cd4"
     },
     "addDecimal": {
       "kind": "const",
@@ -95,6 +498,20 @@
         "const addQuantity: QuantityBinary;"
       ],
       "doc": "2e1a4fc0ac2c7099"
+    },
+    "admitClosure": {
+      "kind": "function",
+      "signature": [
+        "function admitClosure(capabilities: JournalCapabilities, profile: ClosureProfile, demand: ClosureDemand): ClosureAdmission | Refusal;"
+      ],
+      "doc": "5232828f2d1e577a"
+    },
+    "balances": {
+      "kind": "function",
+      "signature": [
+        "function balances(state: FundingState): Balances;"
+      ],
+      "doc": "72ded93530398343"
     },
     "callMetadata": {
       "kind": "function",
@@ -147,6 +564,20 @@
       ],
       "doc": "20daba99c34a03b1"
     },
+    "closeResult": {
+      "kind": "function",
+      "signature": [
+        "function closeResult(result: JsonValue, receipt: RecordRef, limits: JournalLimits | \"unknown\"): Result<ClosedResult, Refusal>;"
+      ],
+      "doc": "2d07983491048a49"
+    },
+    "combine": {
+      "kind": "function",
+      "signature": [
+        "function combine(dimension: ResourceDimensionName, a: bigint, b: bigint): bigint;"
+      ],
+      "doc": "e8edc4ca87bd3315"
+    },
     "combineIterations": {
       "kind": "function",
       "signature": [
@@ -186,12 +617,45 @@
       ],
       "doc": "ae3a9c2307cf7502"
     },
+    "createBudgetMeter": {
+      "kind": "function",
+      "signature": [
+        "function createBudgetMeter(config: BudgetMeterConfig, deps: BudgetMeterDeps): AccountMeter;"
+      ],
+      "doc": "6fc267a8ff863b0d"
+    },
+    "createLedgerJournal": {
+      "kind": "function",
+      "signature": [
+        "function createLedgerJournal(config: {",
+        "    readonly stream: StreamRef;",
+        "}, deps: LedgerJournalDeps): AccountingJournal;"
+      ],
+      "doc": "a9aaef9d2880af41"
+    },
+    "createMemoryJournal": {
+      "kind": "function",
+      "signature": [
+        "function createMemoryJournal(config: {",
+        "    readonly stream: StreamRef;",
+        "    readonly limits?: JournalLimits;",
+        "}): AccountingJournal;"
+      ],
+      "doc": "f50b78622b1414ca"
+    },
     "differenceCounts": {
       "kind": "function",
       "signature": [
         "function differenceCounts(a: Value<UInt>, b: Value<UInt>): Value<UInt>;"
       ],
       "doc": "5e52edf5457416c9"
+    },
+    "dimensionOf": {
+      "kind": "function",
+      "signature": [
+        "function dimensionOf(key: string): ResourceDimensionName | undefined;"
+      ],
+      "doc": "28e783d136139cd0"
     },
     "divideDecimal": {
       "kind": "function",
@@ -237,6 +701,13 @@
       ],
       "doc": "2f8d0c5f6d040fe7"
     },
+    "isAdditive": {
+      "kind": "const",
+      "signature": [
+        "const isAdditive: (key: string) => boolean;"
+      ],
+      "doc": "48ee462541fe39a4"
+    },
     "knownValue": {
       "kind": "function",
       "signature": [
@@ -261,6 +732,13 @@
         "const multiplyDecimal: (a: Decimal, b: Decimal) => Result<Decimal, Refusal>;"
       ],
       "doc": "5eb30ab5126ab00e"
+    },
+    "narrows": {
+      "kind": "function",
+      "signature": [
+        "function narrows(dimension: ResourceDimensionName, parent: bigint, child: bigint): boolean;"
+      ],
+      "doc": "673f1c3e8a2aae1e"
     },
     "normalizeInput": {
       "kind": "function",
@@ -294,6 +772,13 @@
         "function purposeLines(charges: readonly UsageCharge[]): Partial<Readonly<Record<UsagePurpose, UsageCharge[\"quantities\"]>>>;"
       ],
       "doc": "09d9f7091825489c"
+    },
+    "requestCommitter": {
+      "kind": "function",
+      "signature": [
+        "function requestCommitter(key: Uint8Array, epoch: number): RequestCommitter;"
+      ],
+      "doc": "ae70c20742034dda"
     },
     "roundDecimal": {
       "kind": "function",
@@ -381,5 +866,14 @@
       "doc": "584486aced39e07c"
     }
   },
-  "internal": {}
+  "internal": {
+    "Revised": [
+      "interface Revised {",
+      "    readonly account: AccountRef;",
+      "    readonly reservation: ReservationRequest[\"reservation\"];",
+      "    readonly evidence: readonly RecordRef[];",
+      "    readonly expectedRevision: number;",
+      "}"
+    ]
+  }
 }

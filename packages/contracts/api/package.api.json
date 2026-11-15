@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -87,7 +87,10 @@
     "heniochos/authority/grant-revoked@1": "3d595b5d50c70f0c",
     "heniochos/authorization@1": "4bb1c68cd7e095aa",
     "heniochos/behavior-change@1": "88f673ec088fd47f",
+    "heniochos/budget-account-opened@1": "b548ba93e26e3445",
+    "heniochos/budget-account-reconciled@1": "ca8953880c966274",
     "heniochos/budget-dimension@1": "d21b709748278c04",
+    "heniochos/budget-reservation-held@1": "4002b004d6d11547",
     "heniochos/budget-vector@1": "00602d77ae8e7ae5",
     "heniochos/cache-directive@1": "7d56fa8c2b48de43",
     "heniochos/call-concurrency@1": "61be3c526975f817",
@@ -3265,6 +3268,49 @@
       "memory",
       "skill"
     ],
+    "heniochos/budget-account-reconciled@1#/anyOf/0/properties/pool": [
+      "failure",
+      "hold",
+      "release",
+      "skip",
+      "work"
+    ],
+    "heniochos/budget-account-reconciled@1#/anyOf/1/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/budget-account-reconciled@1#/anyOf/2/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/budget-account-reconciled@1#/anyOf/3/properties/proof/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
     "heniochos/budget-dimension@1#": [
       "cost_usd",
       "input_tokens",
@@ -3279,6 +3325,25 @@
       "tool_calls",
       "total_tokens",
       "turn_wall_ms"
+    ],
+    "heniochos/budget-reservation-held@1#/properties/cause": [
+      "abort",
+      "crash",
+      "erased-evidence",
+      "inbox-expiry",
+      "lost-receipt"
+    ],
+    "heniochos/budget-reservation-held@1#/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
     ],
     "heniochos/cache-directive@1#/properties/at/anyOf/0": [
       "system",
@@ -7562,15 +7627,21 @@
     "authority.issuance.issued": "unknown",
     "authority.issuance.pending": "unknown",
     "authority.issuance.refused": "unknown",
-    "budget.account.opened": "unknown",
-    "budget.account.reconciled": "unknown",
+    "budget.account.opened": [
+      1
+    ],
+    "budget.account.reconciled": [
+      1
+    ],
     "budget.child.charged": "unknown",
     "budget.guard.tripped": "unknown",
     "budget.lease.granted": "unknown",
     "budget.lease.settled": "unknown",
     "budget.limit.exhausted": "unknown",
     "budget.limit.warned": "unknown",
-    "budget.reservation.held": "unknown",
+    "budget.reservation.held": [
+      1
+    ],
     "budget.reservation.made": "unknown",
     "budget.reservation.released": "unknown",
     "budget.reservation.transferred": "unknown",

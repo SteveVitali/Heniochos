@@ -1,5 +1,6 @@
 // The abort-cleanup release gate's scenarios for budget (REQ-PLAT-411; ADR-044). T34's slice is the
-// canonical accounting values, re-exported from contracts: pure, synchronous functions that hold no
-// stream, handle or timer. T36's meter adds the first cancellable operation, and its first scenario.
+// canonical accounting values: pure, synchronous functions that hold no stream, handle or timer. T36's
+// meter and journals open no stream either: each call checks its signal before it writes, hands it to
+// the journal (the ledger-backed journal's `EventSink`), and settles once; an aborted call writes nothing.
 export const abortScenarios = [];
-export const noAbortScenario = "T34 slice: pure accounting functions with no cancellable stream or handle until T36's BudgetMeter";
+export const noAbortScenario = "T36 slice: the meter's calls settle once and check their signal before any journal write; no stream or handle";
