@@ -68,12 +68,15 @@ describe("the enforceability issues (AC3; REQ-SEC-216)", () => {
     expect(r).toMatchObject({ ok: false, error: { code } });
     expect([run.view().version, run.view().digest]).toEqual([before.version, before.digest]);
   });
-  it("judges a clean mint, then refuses it feature_unavailable until the v4 issuance body lands; a revocation is never refused", async () => {
+  it("judges a clean mint, and never applies one that has no issuance record to commit with; a revocation is never refused", async () => {
     const backend = fakeBackend();
     const { result, seam } = await admit([G.read, G.exec, G.ask], backend);
     if (!result.ok) throw new Error(result.error.refusal.code);
     const probes = backend.seen.length;
-    expect(await mintAsk(result.value)).toMatchObject({ ok: false, error: { code: "feature_unavailable" } });
+    const before = result.value.view();
+    // Its version is judged (the backend probed under the new profile), but with no record the grant never takes effect.
+    expect((await mintAsk(result.value)).ok).toBe(false);
+    expect([result.value.view().version, result.value.view().digest]).toEqual([before.version, before.digest]);
     expect(backend.seen.length).toBe(probes + 1);
     backend.set(missing("helper_missing"));
     const ask = result.value.view().grants().find((g) => g.mode === "ask")?.id.id as string;
