@@ -34,7 +34,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/xhigh
-updatedAt:       2026-11-16T00:36:53Z
+updatedAt:       2026-11-16T00:45:04Z
 ```
 
 ## OPEN FINDINGS
@@ -48,6 +48,7 @@ updatedAt:       2026-11-16T00:36:53Z
 - 2026-11-15 · CLOSED: the permit-surface guard finding above is fixed by T40 (fed15fd, close 5f2063d). The guard now checks each `DispatchPermit` occurrence in a signature, so only a received parameter passes; a fixture line that takes and returns a permit fails, and every earlier assertion is kept
 - 2026-11-15 · watched: in T41's first matrix run, the `tsc` build of `model` on Node v26.13.0 hung at process exit for over 8 minutes; Node's shutdown was waiting on a V8 worker thread, with no build code involved (docs/build/runs/T41.md). The worker killed it, so that run failed, and the two later matrix runs passed. It was not accepted by rerun · owner: the coordinator, who routes an insert (an exit watchdog or a toolchain note) if it recurs · OPEN
 - 2026-11-15 · watched: at T47's final gate, one tooling test case timed out twice on Node v26.13.0, at 137 s and 145 s against its 120 s bound. It is the regeneration case of `tooling/test/schema-pipeline.test.mjs` (T3), which builds a copy of `contracts` twice with tsc and starts four gate processes. Both runs were at load averages of 66–99 on 12 CPUs, from processes outside the build. T47 does not touch that test, and the result was not accepted by rerun. The coordinator ruled that the final gate run on the unchanged tree, starting each command only below a 1-minute load of 12. The forced matrix then passed on both lines, with the case at 25.7 s and 28.8 s, and LV-11's matrix passed with it at 23.8 s (docs/build/runs/T47.md) · owner: the coordinator, who routes an insert (a bound sized to the case's work, or one build in place of two) if it times out again with the load below 12, or if it takes more than 60 s under the build's own load · OPEN
+- 2026-11-16 · `authority.grants.bound` has no stated kind-table fields. The adopted `approval-continuation@4` body bounds none of its arrays (`policyDigests`, `presets`, `admissionOutcomes`, `standingImports`), so its `maxBodyBytes` stays `unknown`, and a real store refuses a header group that carries it (T49; ADR-186; D-T30-4, D-T11-5). T49's `admit` puts the kind into every run's header group, so no run can admit on a real store until the kind is bounded; the ledger's header test runs it as a fixture entry. `kernel.strategy.bound` is in the same state; T51 owns it (D-T23-5) · owner: T55, assigned in its START, to state the table fields of the REQ-SEC-223 v4 kinds it produces, `authority.grants.bound` included, through T21's generator input. The coordinator checks this is closed before T64 wires admission into the kernel · OPEN
 
 ## GATE DECISIONS
 
