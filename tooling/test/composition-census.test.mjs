@@ -29,7 +29,10 @@ describe("the composition-census gate (krn-224.composition-census)", { timeout: 
     expect(compositionsOf(gateInputs(root))).toEqual([]);
     expect(codes(await check(root))).toEqual(["not-run composition-not-landed"]);
     expect(NOT_RUN_CLASSES["composition-not-landed"]).toBe("blocked");
-    expect(codes(await check(REPO_ROOT))).toEqual(["not-run composition-not-landed"]);
+    // The real tree, read as an invariant rather than pinned (BM-TEST-01): never a vacuous pass, but not-run with a classified reason, or every census run clean.
+    const real = await check(REPO_ROOT);
+    if (real.notRun) expect(NOT_RUN_CLASSES[real.notRun]).toBe("blocked");
+    else expect(real.findings).toEqual([]);
   });
 
   it("passes a synthetic composition whose census passes, whose every mutant fails and whose entries have production call sites", async () => {
