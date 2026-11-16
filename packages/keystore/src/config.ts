@@ -32,6 +32,11 @@ export const BACKUP_PROFILES = Object.freeze({ "no-escrow": "C0", "recovery-key"
 export type BackupProfile = keyof typeof BACKUP_PROFILES;
 /** The largest secret value the keystore wraps. */
 export const MAX_SECRET_BYTES = 16_384;
+/** The purpose-tagged MAC masters (REQ-SEC-435): one per purpose, never released, escrowed or exported. */
+export const MAC_PURPOSES = ["grant-token", "server-session"] as const;
+export type MacPurpose = (typeof MAC_PURPOSES)[number];
+/** The most bytes one MAC covers. */
+export const MAX_MAC_BYTES = 65_536;
 
 export interface KeystoreConfig {
   /** The keystore directory, which holds `keys.db` (0700). A relative path resolves against the working directory at construction. */

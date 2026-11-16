@@ -1,4 +1,4 @@
-// T32's package checks: `keystore` depends on `contracts` alone, as package-graph.csv row 54 states;
+// T32's package checks (T50 extends the docs page's names): `keystore` depends on `contracts` alone, as package-graph.csv row 54 states;
 // its source imports no other first-party package and no OS credential store; every refusal code it
 // writes is snake_case (the refusal schema's form); the docs page names the surface and uses the
 // neutral phrase.
@@ -36,7 +36,7 @@ describe("the keystore manifest and source", () => {
 describe("the keystore docs page", () => {
   it("names its surface and uses the neutral phrase", () => {
     const page = read("packages/keystore/README.md");
-    for (const name of ["createKeystore", "serveCustody", "KEYSTORE_CHANNEL", "scopeKeys", "ScopeKeys", "ContentRelease", "secrets.put", "custody()", "checkBackupSet", "firstWriteEvidence", "SEALED_FORMAT", "CUSTODY_PROVIDERS", "BACKUP_PROFILES", "KEY_CLASSES", "custody_provider_not_admitted", "backup_profile_not_admitted", "custody_class_restricted", "release_decision_required", "key_class_not_releasable", "destroy_not_supported"]) expect(page, name).toContain(name);
+    for (const name of ["createKeystore", "serveCustody", "KEYSTORE_CHANNEL", "scopeKeys", "ScopeKeys", "ContentRelease", "secrets.put", "custody()", "checkBackupSet", "firstWriteEvidence", "SEALED_FORMAT", "CUSTODY_PROVIDERS", "BACKUP_PROFILES", "KEY_CLASSES", "custody_provider_not_admitted", "backup_profile_not_admitted", "custody_class_restricted", "release_decision_required", "key_class_not_releasable", "destroyKeys", "receipt(freeze)", "ratchet()", "DestructionEvidence", "erasureAppliedBody", "RECEIPT_STATUSES", "MAC_PURPOSES", "mac.mint", "mac.verify", "mac.rotate", "backup.export", "backup.restore", "scope_destroyed", "scope_frozen", "master_rotated", "mac_invalid", "backup_epoch_retired", "destruction_evidence_required", "keystore_settings_unenforced"]) expect(page, name).toContain(name);
     expect(page).toContain("This package contains no third-party proprietary material.");
     expect(page).not.toMatch(/prior project|predecessor|earlier codebase/iu);
   });

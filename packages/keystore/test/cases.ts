@@ -1,12 +1,16 @@
-// The keystore kit's T32 cases (deliverable 6), for T50's kit to take over: the port cases run over a
-// keystore maker, so the package suite runs each of them in both placements (in-process here, the
-// custody child in `sidecar.test.ts`) and the kit's S3 runs them in-process; the configuration
-// refusals need no keystore. Each case opens its keystores under a fresh temporary root and removes
-// it. Public entry points only (S1).
+// The keystore kit's cases: T32's (its deliverable 6) and T50's, which make REQ-PLAT-423's C0 custody
+// tests (first-write encryption, the secret-path census, the KEK ratchet with its copy and WAL scans,
+// backup exclusion and the restore of masters). The port cases run over a keystore maker, so the
+// package suite runs each of them in both placements (in-process here, the custody child in
+// `sidecar.test.ts`) and the kit's S3 runs them in-process; the configuration refusals need no
+// keystore. Each case opens its keystores under a fresh temporary root and removes it. Public entry
+// points and Node built-ins only (S1); the crash points are the package suite's (`destroy.test.ts`).
+import { chmodSync, cpSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { type ContentRef, fakeCredential, refusal } from "@heniochos/contracts";
-import { type CustodyKeystore, type CustodyReport, KEY_CLASSES, type KeystoreConfig, createKeystore, firstWriteEvidence } from "@heniochos/keystore";
+import { type CustodyKeystore, type CustodyReport, type DestructionReceipt, KEY_CLASSES, type KeystoreConfig, createKeystore, firstWriteEvidence } from "@heniochos/keystore";
 import type { Scenario } from "@heniochos/testkit";
-import { type Roots, releaseFor, scopeOf, stream, tempRoots, text } from "./support.js";
+import { type Roots, dbFiles, filesUnder, freezeOf, holders, mastersOf, releaseFor, scopeOf, stream, tempRoots, text, wrappedOf } from "./support.js";
 
 export type Check = { readonly name: string; readonly holds: boolean };
 export type Make = (roots: Roots, config?: Partial<KeystoreConfig>) => CustodyKeystore;
@@ -20,11 +24,11 @@ const A = scopeOf("conv-a");
 const B = scopeOf("conv-b");
 
 /** Runs `body` over fresh roots, closing every keystore it made and removing the roots. */
-async function over(label: string, make: Make, body: (mk: (c?: Partial<KeystoreConfig>) => CustodyKeystore) => Promise<Check[]>): Promise<Check[]> {
+async function over(label: string, make: Make, body: (mk: (c?: Partial<KeystoreConfig>) => CustodyKeystore, roots: Roots) => Promise<Check[]>): Promise<Check[]> {
   const roots = tempRoots(label);
   const made: CustodyKeystore[] = [];
   try {
-    return await body((c) => ((k) => (made.push(k), k))(make(roots, c)));
+    return await body((c) => ((k) => (made.push(k), k))(make(roots, c)), roots);
   } finally {
     for (const k of made) await k.close();
     roots.remove();
@@ -48,7 +52,7 @@ export const PORT_CASES: readonly PortCase[] = [
           { name: "a changed byte does not open", holds: code(await ks.open(sealed.ref, flipped)) === "content_open_failed" },
           { name: "a changed ref does not open", holds: code(await ks.open(moved, sealed.ciphertext)) === "content_open_failed" },
           { name: "another scope is not this writer's", holds: code(await ks.seal(B, 0, text("x"))) === "scope_not_current" },
-          { name: "destroy is a later slice", holds: code(await ks.destroy({} as never)) === "destroy_not_supported" },
+          { name: "destroy without evidence destroys nothing", holds: code(await ks.destroy({} as never)) === "destruction_evidence_required" },
           { name: "a malformed scope or ref is refused, not thrown", holds: code(await ks.seal({ scope: { storeEpoch: Number.NaN } } as never, 0, text("x"))) === "request_invalid" && code(await ks.open({ ...sealed.ref, epoch: -1 }, sealed.ciphertext)) === "content_ref_invalid" },
         ];
       }),
@@ -101,7 +105,7 @@ export const PORT_CASES: readonly PortCase[] = [
   {
     id: "keystore.secrets",
     run: (make) =>
-      over("secrets", make, async (mk) => {
+      over("secrets", make, async (mk, roots) => {
         const ks = mk();
         const secret = fakeCredential("anthropic-api-key", 32);
         const value = text(secret);
@@ -116,6 +120,7 @@ export const PORT_CASES: readonly PortCase[] = [
           { name: "a name is an opaque identifier", holds: code(await ks.secrets.put("bad name", stream(value))) === "secret_name_invalid" },
           { name: "an empty value is no secret", holds: code(await ks.secrets.put("empty", stream())) === "secret_value_invalid" },
           { name: "removed", holds: (await ks.secrets.remove("provider-key")).kind === "removed" && (await ks.secrets.has("provider-key")).kind === "absent" },
+          { name: "the secret-path census: no keystore or custody file holds it", holds: holders([...dbFiles(roots.dir), ...filesUnder(roots.custodyDir)], [text(secret)]).length === 0 },
         ];
       }),
   },
@@ -147,19 +152,136 @@ export const PORT_CASES: readonly PortCase[] = [
         ];
       }),
   },
+  {
+    id: "keystore.destroy",
+    run: (make) =>
+      over("destroy", make, async (mk, roots) => {
+        const [ks, other] = [mk(), mk()];
+        const [a, b] = [await ks.seal(A, 0, text("erasable content")), await other.seal(B, 0, text("live content"))];
+        const held = await ks.scopeKeys({ scope: A, epoch: 0 });
+        if (a.kind !== "sealed" || b.kind !== "sealed" || held.kind !== "released") return [{ name: "sealed", holds: false }];
+        const wrapped = wrappedOf(roots.dir, "conv-a");
+        const r = (await ks.destroyKeys(freezeOf(A))) as DestructionReceipt;
+        const again = await ks.destroyKeys(freezeOf(A));
+        await other.close();
+        const report = (await mk().custody()) as CustodyReport;
+        return [
+          { name: "the wrapped key is gone from keys.db, its WAL and its shm", holds: wrapped.length === 1 && holders(dbFiles(roots.dir), wrapped).length === 0 },
+          { name: "the port's derived keys are zero-filled", holds: zero(held.keys.dek) && zero(held.keys.mac) },
+          { name: "applied and ratcheted, escrow pending until a backup set is checked", holds: r.status === "escrow-pending" && r.ratchet?.from === 0 && r.ratchet.to === 1 && r.residuals.join() === "ledger-backup-unverified,platform-exclusion-unobserved" },
+          { name: "a repeat returns the same receipt", holds: JSON.stringify(again) === JSON.stringify(r) },
+          { name: "its content no longer decrypts, and nothing is sealed in it again", holds: code(await mk().open(a.ref, a.ciphertext)) === "scope_destroyed" && code(await mk().seal(A, 0, text("x"))) === "scope_destroyed" },
+          { name: "live rows decrypt under the new KEK epoch", holds: (await mk().open(b.ref, b.ciphertext)).kind === "opened" && report.epoch === 1 },
+        ];
+      }),
+  },
+  {
+    id: "keystore.ratchet-copy",
+    run: (make) =>
+      over("copy", make, async (mk, roots) => {
+        const ks = mk();
+        const a = await ks.seal(A, 0, text("before the erasure"));
+        await ks.close();
+        const copy = join(roots.root, "copy");
+        cpSync(roots.dir, copy, { recursive: true });
+        chmodSync(copy, 0o700);
+        const kek0 = readFileSync(join(roots.custodyDir, "kek-0.key"));
+        const r = (await mk().destroyKeys(freezeOf(A))) as DestructionReceipt;
+        // The copy opens under a custody of its own, in this process, with the same custody root.
+        const overCopy = createKeystore({ dir: copy, custodyDir: roots.custodyDir });
+        const fromCopy = a.kind === "sealed" ? await overCopy.open(a.ref, a.ciphertext) : undefined;
+        await overCopy.close();
+        return [
+          { name: "the KEK epoch advanced", holds: r.ratchet?.to === 1 },
+          { name: "the old KEK is deleted from custody", holds: readdirSync(roots.custodyDir).join() === "kek-1.key" && holders([...filesUnder(roots.root)], [kek0]).length === 0 },
+          { name: "a keystore over the pre-erasure copy cannot decrypt the destroyed scope", holds: code(fromCopy) === "custody_unavailable" },
+          { name: "nor can the copy be restored", holds: code(await mk().backup.restore(join(copy, "keys.db"))) === "backup_epoch_retired" },
+        ];
+      }),
+  },
+  {
+    id: "keystore.receipts",
+    // Holders are counted per custody: the custody child serves every port over its roots, while in-process
+    // each port is its own custody, so there the blocked receipt is the package suite's (`destroy.test.ts`).
+    run: (make, placement) =>
+      over("receipts", make, async (mk, roots) => {
+        const [writer, eraser] = [mk(), mk()];
+        await writer.seal(A, 0, text("held"));
+        if (placement === "in-process") await writer.close();
+        const blocked = (await eraser.destroyKeys(freezeOf(A))) as DestructionReceipt;
+        await writer.close();
+        const applied = (await eraser.destroyKeys(freezeOf(A))) as DestructionReceipt;
+        writeFileSync(join(roots.root, "ledger.db"), "ciphertext stand-in");
+        const verified = await eraser.checkBackupSet({ files: [join(roots.root, "ledger.db")] });
+        const qualified = (await eraser.receipt(freezeOf(A))) as DestructionReceipt;
+        return [
+          { name: "blocked while a writer its custody serves holds the scope's keys", holds: placement === "in-process" ? blocked.id === applied.id : blocked.status === "blocked" && blocked.holders === 1 && blocked.key === undefined },
+          { name: "applied by the same receipt once the holder is gone", holds: applied.id === blocked.id && applied.status === "escrow-pending" && applied.holders === 0 && typeof applied.key === "string" },
+          { name: "boundary-qualified once the ledger backup set is verified", holds: (verified as { kind?: string }).kind === "verified" && qualified.status === "boundary-qualified" && qualified.residuals.join() === "platform-exclusion-unobserved" && qualified.digest === applied.digest },
+          { name: "no receipt for a scope never destroyed", holds: code(await eraser.receipt(freezeOf(B))) === "receipt_absent" },
+        ];
+      }),
+  },
+  {
+    id: "keystore.masters",
+    run: (make) =>
+      over("masters", make, async (mk) => {
+        const ks = mk();
+        const data = text("grant-token@1 body");
+        const minted = await Promise.all([ks.mac.mint("grant-token", "run-1", data), ks.mac.mint("grant-token", "run-2", data), ks.mac.mint("server-session", "run-1", data)]);
+        const tokens = minted.flatMap((m) => (m.kind === "minted" ? [m.token] : []));
+        if (tokens.length !== 3) return [{ name: "minted", holds: false }];
+        const [g1, g2, s1] = tokens as [(typeof tokens)[0], (typeof tokens)[0], (typeof tokens)[0]];
+        const verifies = async (t: typeof g1, d = data) => (await ks.mac.verify(t, d)).kind === "verified";
+        const rotated = await ks.mac.rotate("grant-token");
+        const fresh = await mk().mac.mint("grant-token", "run-1", data);
+        return [
+          { name: "tags differ by run and by purpose", holds: new Set(tokens.map((t) => Buffer.from(t.tag).toString("hex"))).size === 3 },
+          { name: "each verifies for its own purpose, subject and data only", holds: (await Promise.all([verifies(s1), verifies({ ...g1, purpose: "server-session" }), verifies({ ...g1, subject: "run-2" }), verifies(g1, text("other"))])).join() === "true,false,false,false" },
+          { name: "rotating a master revokes every token it derived", holds: rotated.kind === "rotated" && rotated.generation === 1 && code(await ks.mac.verify(g1, data)) === "master_rotated" && code(await ks.mac.verify(g2, data)) === "master_rotated" },
+          { name: "the new generation mints a different root, and the other purpose is untouched", holds: fresh.kind === "minted" && !Buffer.from(fresh.token.tag).equals(Buffer.from(g1.tag)) && (await verifies(fresh.token)) && (await verifies(s1)) },
+          { name: "rotating the server-session master revokes its per-generation keys' tokens", holds: (await ks.mac.rotate("server-session")).kind === "rotated" && code(await ks.mac.verify(s1, data)) === "master_rotated" },
+          { name: "an unknown purpose is refused", holds: code(await ks.mac.mint("copy-manifest" as never, "run-1", data)) === "mac_purpose_unknown" },
+        ];
+      }),
+  },
+  {
+    id: "keystore.backup-restore",
+    run: (make) =>
+      over("backup", make, async (mk, roots) => {
+        const ks = mk();
+        const sealed = await ks.seal(A, 0, text("restored content"));
+        const token = await ks.mac.mint("server-session", "gen-1", text("session"));
+        await ks.close();
+        const dest = join(roots.root, "keys-backup.db");
+        const masters = mastersOf(join(roots.dir, "keys.db"));
+        const kek = readFileSync(join(roots.custodyDir, "kek-0.key"));
+        const exported = await mk().backup.export(dest);
+        const restored = await mk().backup.restore(dest);
+        const after = mk();
+        return [
+          { name: "the export holds no master and no KEK", holds: exported.kind === "exported" && exported.masters === "excluded" && masters.length === 2 && holders([dest], [...masters, kek]).length === 0 && (statSync(dest).mode & 0o777) === 0o600 },
+          { name: "an export never overwrites a file", holds: code(await mk().backup.export(dest)) === "backup_destination_exists" },
+          { name: "the restore regenerates the masters at a new generation", holds: restored.kind === "restored" && restored.generation === 1 && mastersOf(join(roots.dir, "keys.db")).length === 2 },
+          { name: "a token minted before the backup carries no authority", holds: token.kind === "minted" && code(await after.mac.verify(token.token, text("session"))) === "master_rotated" },
+          { name: "the restored content still opens", holds: sealed.kind === "sealed" && (await after.open(sealed.ref, sealed.ciphertext)).kind === "opened" },
+        ];
+      }),
+  },
 ];
 
+const base = { dir: "/var/empty/heniochos-t32/keys", custodyDir: "/var/empty/heniochos-t32/custody" };
+/** The code construction refuses `c` with over fictitious roots (construction does no I/O), or undefined when it constructs. */
+export const refusedAs = (c: Partial<KeystoreConfig>): string | undefined => {
+  try {
+    createKeystore({ ...base, ...c });
+    return undefined;
+  } catch (e) {
+    return (e as { refusal?: { code?: string } }).refusal?.code;
+  }
+};
 /** Construction refusals: the C0 provider and profile, and the roots' placement. */
 async function configRefusals(): Promise<Check[]> {
-  const base = { dir: "/var/empty/heniochos-t32/keys", custodyDir: "/var/empty/heniochos-t32/custody" };
-  const refusedAs = (c: Partial<KeystoreConfig>) => {
-    try {
-      createKeystore({ ...base, ...c });
-      return undefined;
-    } catch (e) {
-      return (e as { refusal?: { code?: string } }).refusal?.code;
-    }
-  };
   return [
     { name: "macos-keychain", holds: refusedAs({ provider: "macos-keychain" }) === "custody_provider_not_admitted" },
     { name: "a C1 provider", holds: ["secret-service", "windows-dpapi", "kms"].every((provider) => refusedAs({ provider }) === "custody_provider_not_admitted") },
@@ -172,7 +294,7 @@ async function configRefusals(): Promise<Check[]> {
   ];
 }
 
-const inProcess: Make = (roots, config = {}) => createKeystore({ dir: roots.dir, custodyDir: roots.custodyDir, ...config });
+export const inProcess: Make = (roots, config = {}) => createKeystore({ dir: roots.dir, custodyDir: roots.custodyDir, ...config });
 export const KEYSTORE_CASES: readonly Scenario[] = [
   ...PORT_CASES.map((c): Scenario => ({ id: c.id, run: () => c.run(inProcess, "in-process") })),
   { id: "keystore.config-refusals", run: configRefusals },

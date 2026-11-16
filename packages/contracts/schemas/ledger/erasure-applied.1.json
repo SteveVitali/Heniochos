@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/ledger/erasure-applied@1",
+  "type": "object",
+  "required": [
+    "scope",
+    "epoch",
+    "reason",
+    "by",
+    "counts",
+    "state",
+    "escrowPending",
+    "kekEpoch",
+    "completion",
+    "receipt",
+    "residuals"
+  ],
+  "properties": {
+    "scope": {
+      "type": "object",
+      "required": [
+        "scope",
+        "erasureScope"
+      ],
+      "properties": {
+        "scope": {
+          "type": "object",
+          "required": [
+            "deployment",
+            "tenant",
+            "store",
+            "storeEpoch"
+          ],
+          "properties": {
+            "deployment": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "tenant": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "store": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "storeEpoch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false
+        },
+        "erasureScope": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "epoch": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "reason": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "by": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "keys"
+      ],
+      "properties": {
+        "keys": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    },
+    "state": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "applied"
+        },
+        {
+          "type": "string",
+          "const": "complete"
+        }
+      ]
+    },
+    "escrowPending": {
+      "type": "boolean"
+    },
+    "kekEpoch": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "completion": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "applied"
+        },
+        {
+          "type": "string",
+          "const": "escrow-pending"
+        },
+        {
+          "type": "string",
+          "const": "boundary-qualified"
+        },
+        {
+          "type": "string",
+          "const": "complete"
+        }
+      ]
+    },
+    "receipt": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "ratchet": {
+      "type": "object",
+      "required": [
+        "from",
+        "to",
+        "liveKeys"
+      ],
+      "properties": {
+        "from": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "to": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "liveKeys": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    },
+    "residuals": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "ratchet-pending"
+          },
+          {
+            "type": "string",
+            "const": "ledger-backup-unverified"
+          },
+          {
+            "type": "string",
+            "const": "ledger-backup-violated"
+          },
+          {
+            "type": "string",
+            "const": "platform-exclusion-unobserved"
+          },
+          {
+            "type": "string",
+            "const": "wal-not-truncated"
+          }
+        ]
+      },
+      "maxItems": 5,
+      "uniqueItems": true
+    }
+  },
+  "additionalProperties": false
+}

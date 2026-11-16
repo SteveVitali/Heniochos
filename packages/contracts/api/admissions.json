@@ -134,6 +134,7 @@
     {"name": "EgressRetryBinding", "users": ["authority", "effects", "identity"], "use": "ledger-payload"},
     {"name": "EgressRouteRule", "users": ["authority", "egress"], "use": "seam"},
     {"name": "EnforcedDecisionBody", "users": ["authority", "effects", "identity"], "use": "ledger-payload"},
+    {"name": "ErasureAppliedBody", "users": ["keystore", "ledger", "trace"], "use": "ledger-payload"},
     {"name": "ErasureScope", "users": ["ledger", "keystore", "authority"], "use": "ledger-payload"},
     {"name": "ErasureScopeRef", "users": ["keystore", "ledger", "authority"], "use": "ledger-payload"},
     {"name": "ErasureStatus", "users": ["keystore", "ledger", "authority"], "use": "ledger-payload"},

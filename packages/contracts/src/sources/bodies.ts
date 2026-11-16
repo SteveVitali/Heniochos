@@ -11,6 +11,7 @@
  * estimate and the strict mode on the request; the raw stop, response model, routed upstream and the
  * usage and cost records on the terminal kinds. T36 adds `budget`'s three accounting control-stream
  * bodies (SD-066; ADR-151); T43 the guard's run-stream `budget.usage.consumed` body (SD-075; ADR-165).
+ * T50 adds `ledger.erasure.applied` with its extended fields (SD-123; ADR-189).
  * Off the export map (ADR-023).
  */
 import { type TSchema, Type } from "typebox";
@@ -26,6 +27,7 @@ import { EFFECT_CLASSES } from "../run/vocabulary.js";
 import { TOOL_ERROR_CLASSES } from "../harness/vocabulary.js";
 import { ResumeFactsSchema, WaitCountersSchema, WaitRecordSchema, leaseHolder, operationRef, takeoverReason } from "./run.js";
 import { DriverStopSchema } from "./control.js";
+import { ErasureScopeRefSchema } from "./custody.js";
 
 const label = () => Type.String({ minLength: 1, maxLength: 256, pattern: "^\\S+$" });
 
@@ -337,3 +339,31 @@ export const bodySources = {
   BudgetReservationHeldBody: BudgetReservationHeldBodySchema,
   BudgetUsageConsumedBody: BudgetUsageConsumedBodySchema,
 } as const;
+
+/**
+ * `ledger.erasure.applied` (SD-123; T50; ADR-189; R2 §7.4; S4 §5.3 step 5 and §5.8; X1r1 event-body-contracts
+ * `ledger-erasure-applied`; REQ-PLAT-530, REQ-SEC-432): one scope epoch's crypto-erasure, on the store's
+ * control stream. R2's scope, reason (a snake_case code, as L6's `ReasonCode`), by and counts; S4's extension (`state`, `escrowPending`, the KEK
+ * epoch); and REQ-PLAT-530's distinctions: the custody `completion` (a blocked destruction is never
+ * applied, so it has no such record), the destruction receipt's digest, the ratchet's epochs and live
+ * keys, and the residuals that withhold `complete`.
+ */
+export const ErasureAppliedBodySchema = object(
+  {
+    scope: Type.Object(ErasureScopeRefSchema.properties, { additionalProperties: false }),
+    epoch: safeUInt(),
+    reason: Type.String({ pattern: "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$", maxLength: 64 }),
+    by: id("principal"),
+    counts: object({ keys: safeUInt() }),
+    state: literals(["applied", "complete"] as const),
+    escrowPending: Type.Boolean(),
+    kekEpoch: safeUInt(),
+    completion: literals(["applied", "escrow-pending", "boundary-qualified", "complete"] as const),
+    receipt: digest(),
+    ratchet: Type.Optional(object({ from: safeUInt(), to: safeUInt(), liveKeys: safeUInt() })),
+    residuals: Type.Array(literals(["ratchet-pending", "ledger-backup-unverified", "ledger-backup-violated", "platform-exclusion-unobserved", "wal-not-truncated"] as const), { maxItems: 5, uniqueItems: true }),
+  },
+  "heniochos/ledger/erasure-applied@1",
+);
+/** Registered after every other source, so no earlier type's printed form changes. */
+export const erasureBodySources = { ErasureAppliedBody: ErasureAppliedBodySchema } as const;

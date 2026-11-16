@@ -37,8 +37,8 @@ describe("the kek-file provider and keys.db (AC2, AC3, AC4)", () => {
     try {
       expect(db.prepare("SELECT epoch, provider, profile FROM header").get()).toEqual({ epoch: 0, provider: "kek-file", profile: "no-escrow" });
       const rows = db.prepare("SELECT id, class, subject, scope_epoch, kek_epoch, wrapped FROM keys ORDER BY class").all();
-      expect(rows.map((x) => [x["class"], x["kek_epoch"]])).toEqual([["scope-key", 0], ["secret", 0]]);
-      const row = rows[0] as Record<string, unknown>;
+      expect(rows.map((x) => [x["class"], x["kek_epoch"]])).toEqual([["master", 0], ["master", 0], ["scope-key", 0], ["secret", 0]]);
+      const row = rows[2] as Record<string, unknown>;
       const place = { id: String(row["id"]), class: "scope-key", subject: scopeSubject(A), epoch: 0 };
       expect(row["subject"]).toBe(scopeSubject(A));
       expect(unwrapKey(kek, place, row["wrapped"] as Uint8Array)?.byteLength).toBe(32);

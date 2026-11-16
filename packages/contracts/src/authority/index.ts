@@ -90,6 +90,7 @@ export type {
   EgressRetryBinding,
   EgressRouteRule,
   EnforcedDecisionBody,
+  ErasureAppliedBody,
   ErasureScopeRef,
   ErasureStatus,
   EvidenceBundle,

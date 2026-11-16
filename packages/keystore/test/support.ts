@@ -1,11 +1,12 @@
-// Shared test support for T32 (public entry points and Node built-ins only, so the kit can take it as
-// it is). Every keystore a test opens lives under a fresh directory of the OS temp directory, which
-// the test removes; no key byte is ever printed, only compared.
-import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+// Shared test support for T32 and T50 (public entry points and Node built-ins only, so the kit can take
+// it as it is). Every keystore a test opens lives under a fresh directory of the OS temp directory,
+// which the test removes; no key byte is ever printed, only compared.
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type ContentRef, type StoreScope, digest } from "@heniochos/contracts";
-import type { ContentRelease, ErasureScopeRef } from "@heniochos/contracts/authority";
+import type { ContentRelease, ErasureScopeRef, ScopeFreeze } from "@heniochos/contracts/authority";
+import { DatabaseSync } from "node:sqlite";
 
 /** Fictitious store scope of every fixture. */
 export const STORE = { deployment: "dep-t32", tenant: "ten-t32", store: "store-t32", storeEpoch: 0 } as StoreScope;
@@ -54,3 +55,20 @@ export const text = (s: string): Uint8Array => new TextEncoder().encode(s);
 export async function* stream(...chunks: readonly Uint8Array[]): AsyncIterable<Uint8Array> {
   for (const c of chunks) yield c;
 }
+/** A synthetic freeze record of `scope` at `epoch`, with no holder, copy or reservation inventoried. */
+export const freezeOf = (scope: ErasureScopeRef, epoch = 0, holders: readonly string[] = []): ScopeFreeze =>
+  ({ scope: scope.scope, erasureScope: scope.erasureScope, epoch, freeze: { stream: { kind: "run", ref: { scope: STORE, run: "run-t50" } }, seq: 2, hash: `sha256:${"b".repeat(64)}` }, holders, registeredCopies: [], inFlightReservations: [] }) as unknown as ScopeFreeze;
+/** keys.db and its WAL and shared-memory files under `dir`, those that exist. */
+export const dbFiles = (dir: string): string[] => ["keys.db", "keys.db-wal", "keys.db-shm"].map((f) => join(dir, f)).filter((f) => existsSync(f));
+/** Rows of keys.db read through a read-only connection of its own. */
+export function rowsOf(file: string, sql: string, ...args: (string | number)[]): Record<string, unknown>[] {
+  const db = new DatabaseSync(file, { readOnly: true });
+  try {
+    return db.prepare(sql).all(...args);
+  } finally {
+    db.close();
+  }
+}
+/** The wrapped bytes of `erasureScope`'s scope keys, and of the masters, in keys.db under `dir`. */
+export const wrappedOf = (dir: string, erasureScope: string): Uint8Array[] => rowsOf(join(dir, "keys.db"), "SELECT wrapped FROM keys WHERE class = 'scope-key' AND instr(subject, ?) > 0", `"${erasureScope}"`).map((r) => r["wrapped"] as Uint8Array);
+export const mastersOf = (file: string): Uint8Array[] => rowsOf(file, "SELECT wrapped FROM keys WHERE class = 'master'").map((r) => r["wrapped"] as Uint8Array);
