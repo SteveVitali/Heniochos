@@ -25,13 +25,14 @@ export const AUTHORITY_EVENT_SCHEMAS = Object.freeze({
 
 /**
  * The committed schemas admission names (T49; ADR-186): the adopted v4 body `authority.grants.bound`
- * carries, the probe report its `enforcement.probe` reference is to, and the egress preset document
- * its `presets` reference; a test holds each equal to the committed file.
+ * carries, the probe report its `enforcement.probe` reference is to, and the egress preset and grant
+ * preset documents its `presets` references (T56); a test holds each equal to the committed file.
  */
 export const ADMISSION_SCHEMAS = Object.freeze({
   "authority.grants.bound": { id: "heniochos/approval-continuation/grants-bound-body-v4@1", digest: "sha256:1fb085f29c188049087c58b1a89d9973d4d3734d269f1e86d209e452633b8479" },
   probe: { id: "heniochos/probe-report@1", digest: "sha256:4cc68c093adbb60b9bad9289577366aad71e2c14201fd06f5111250a6deb8a11" },
   preset: { id: "heniochos/egress-preset@1", digest: "sha256:57427367c690b07ff89727811fb54b8dda413724444691c0f33c7408d1a0f136" },
+  grantPreset: { id: "heniochos/grant-preset@1", digest: "sha256:41fa83a3a650dace638cd0f52c86517c6df63f32ab30f48928347e72bd211b7d" },
 } as const);
 
 /** REQ-SEC-223's six kinds: each durable with audit retention, its body's schema id, and the content slots its argument-derived fields use. */

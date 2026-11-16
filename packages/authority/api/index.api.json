@@ -19,9 +19,13 @@
         "        readonly id: \"heniochos/egress-preset@1\";",
         "        readonly digest: \"sha256:57427367c690b07ff89727811fb54b8dda413724444691c0f33c7408d1a0f136\";",
         "    };",
+        "    readonly grantPreset: {",
+        "        readonly id: \"heniochos/grant-preset@1\";",
+        "        readonly digest: \"sha256:41fa83a3a650dace638cd0f52c86517c6df63f32ab30f48928347e72bd211b7d\";",
+        "    };",
         "}>;"
       ],
-      "doc": "cb6a12c168dc04fa"
+      "doc": "10b5b84cdc198a93"
     },
     "AUTHORITY_EVENT_SCHEMAS": {
       "kind": "const",
@@ -106,6 +110,7 @@
         "    readonly refusal: Refusal;",
         "    readonly cause: \"denied\" | \"enforcement_unavailable\" | \"definition_invalid\" | \"unsupported_requirement\";",
         "    readonly issues: readonly EnforceabilityIssue[];",
+        "    readonly hitl?: LongHitlRefusal;",
         "}"
       ],
       "doc": "cffd2b3bc70024f0"
@@ -171,6 +176,7 @@
         "        bindOperatorLayer(floor: PolicyResolution[\"floor\"], settings?: OperatorSettings): Result<OperatorLayer, Refusal>;",
         "    };",
         "    readonly egress?: EgressCheck;",
+        "    readonly hitl?: HitlCheck;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -181,6 +187,16 @@
         "type AuthorityKind = keyof typeof AUTHORITY_KINDS;"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "BLANKET_MODES": {
+      "kind": "const",
+      "signature": [
+        "const BLANKET_MODES: readonly [",
+        "    \"full\",",
+        "    \"auto-approve\"",
+        "];"
+      ],
+      "doc": "0e18caf18cc8774e"
     },
     "Basis": {
       "kind": "type",
@@ -215,6 +231,13 @@
         "}>[\"endpoints\"][number];"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "C0_DEFAULT_PRESET": {
+      "kind": "const",
+      "signature": [
+        "const C0_DEFAULT_PRESET = \"heniochos/preset/coding@1\";"
+      ],
+      "doc": "85690243bee90adc"
     },
     "CAPABILITY_V1_KINDS": {
       "kind": "const",
@@ -736,6 +759,13 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "GRANT_PRESETS": {
+      "kind": "const",
+      "signature": [
+        "const GRANT_PRESETS: Readonly<Record<string, GrantPreset>>;"
+      ],
+      "doc": "d30e917cc6590e8d"
+    },
     "Grant": {
       "kind": "type",
       "signature": [
@@ -753,7 +783,7 @@
     "GrantOrigin": {
       "kind": "type",
       "signature": [
-        "type GrantOrigin = \"operator-policy\" | \"user-policy\" | \"definition-request\";"
+        "type GrantOrigin = \"operator-policy\" | \"user-policy\" | \"preset\" | \"definition-request\";"
       ],
       "doc": "8e2d0c61b0acc423"
     },
@@ -780,6 +810,18 @@
         "}"
       ],
       "doc": "c0e552f49bee89f3"
+    },
+    "HitlCheck": {
+      "kind": "type",
+      "signature": [
+        "type HitlCheck = (request: {",
+        "    readonly profile?: string;",
+        "    readonly waitMs?: number;",
+        "}) => Result<{",
+        "    readonly earliest: LongHitlRefusal[\"earliest\"];",
+        "}, LongHitlRefusal>;"
+      ],
+      "doc": "8931515ac02b4ac4"
     },
     "IDENTITY_REFUSALS": {
       "kind": "const",
@@ -859,12 +901,68 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "MEDIATION_MODES": {
+      "kind": "const",
+      "signature": [
+        "const MEDIATION_MODES: readonly [",
+        "    \"attended\",",
+        "    \"unattended\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "MONITOR_VERSION_PARTS": {
       "kind": "const",
       "signature": [
         "const MONITOR_VERSION_PARTS: MonitorVersionParts;"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "MediationContract": {
+      "kind": "interface",
+      "signature": [
+        "interface MediationContract {",
+        "    readonly classes: readonly string[];",
+        "}"
+      ],
+      "doc": "8c5c332857c70c84"
+    },
+    "ModeRefusal": {
+      "kind": "interface",
+      "signature": [
+        "interface ModeRefusal {",
+        "    readonly refusal: Refusal;",
+        "    readonly hitl?: LongHitlRefusal;",
+        "}"
+      ],
+      "doc": "18232aff16487db1"
+    },
+    "ModeRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface ModeRequest {",
+        "    readonly preset: string;",
+        "    readonly mediation: string;",
+        "    readonly profile: string;",
+        "    readonly rules?: readonly string[];",
+        "    readonly approvalWaitMs?: number;",
+        "    readonly longHitlProfile?: string;",
+        "}"
+      ],
+      "doc": "41e2e136f8ae0b2c"
+    },
+    "ModeSelection": {
+      "kind": "interface",
+      "signature": [
+        "interface ModeSelection {",
+        "    readonly preset: (typeof SANDBOX_PRESETS)[number];",
+        "    readonly mediation: (typeof MEDIATION_MODES)[number];",
+        "    readonly profile: string;",
+        "    readonly rules: readonly string[];",
+        "    readonly presets: readonly string[];",
+        "}"
+      ],
+      "doc": "4ec36821013045ec"
     },
     "MonitorTable": {
       "kind": "interface",
@@ -1211,6 +1309,27 @@
       ],
       "doc": "082397898ff13077"
     },
+    "PresetExpansion": {
+      "kind": "interface",
+      "signature": [
+        "interface PresetExpansion {",
+        "    readonly grants: readonly {",
+        "        readonly capability: CapabilityRequirement;",
+        "        readonly mode: GrantMode;",
+        "        readonly approvalClass?: ApprovalClass;",
+        "        readonly ruleId: string;",
+        "        readonly preset: GrantPreset;",
+        "    }[];",
+        "    readonly forbids: readonly {",
+        "        readonly capability: CapabilityRequirement;",
+        "        readonly ruleId: string;",
+        "        readonly preset: GrantPreset;",
+        "    }[];",
+        "    readonly unattended: boolean;",
+        "}"
+      ],
+      "doc": "1cefe6c6161e0cfe"
+    },
     "PrincipalAction": {
       "kind": "type",
       "signature": [
@@ -1326,6 +1445,7 @@
         "    readonly placements?: readonly PlacementInput[];",
         "    readonly backend?: EnforcementBackend | (() => EnforcementBackend | Promise<EnforcementBackend>);",
         "    readonly fallback?: \"remote\" | \"local-vm\" | \"human-interactive\";",
+        "    readonly selection?: ModeRequest;",
         "}"
       ],
       "doc": "ab920d2d21a0e66b"
@@ -1354,6 +1474,16 @@
         "}"
       ],
       "doc": "76223a109c1d6945"
+    },
+    "SANDBOX_PRESETS": {
+      "kind": "const",
+      "signature": [
+        "const SANDBOX_PRESETS: readonly [",
+        "    \"heniochos/preset/read-only@1\",",
+        "    \"heniochos/preset/coding@1\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "SCOPE_REFUSALS": {
       "kind": "const",
@@ -1438,6 +1568,17 @@
         "type WeakerMode = (typeof WEAKER_MODES)[number];"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "WorkspaceResidual": {
+      "kind": "interface",
+      "signature": [
+        "interface WorkspaceResidual {",
+        "    readonly placement: string;",
+        "    readonly writable: readonly string[];",
+        "    readonly protected: readonly string[];",
+        "}"
+      ],
+      "doc": "80ddd6eaec4ea601"
     },
     "admitCapabilityKind": {
       "kind": "function",
@@ -1618,6 +1759,13 @@
       ],
       "doc": "364978e8bc72f281"
     },
+    "expandPresets": {
+      "kind": "function",
+      "signature": [
+        "function expandPresets(ids: readonly string[], roots: readonly string[]): Result<PresetExpansion, Refusal>;"
+      ],
+      "doc": "f0803ea7a98ea2da"
+    },
     "fromCapabilityV1": {
       "kind": "function",
       "signature": [
@@ -1669,6 +1817,13 @@
         "function matchFloor(floor: BoundFloor, probe: FloorProbe): FloorMatch | null;"
       ],
       "doc": "f272fec9fd1cd276"
+    },
+    "mediationContext": {
+      "kind": "function",
+      "signature": [
+        "function mediationContext(mediation: (typeof MEDIATION_MODES)[number], contract?: MediationContract): Result<Pick<DecisionContext, \"residency\" | \"approverEligibility\">, Refusal>;"
+      ],
+      "doc": "415c2c47e727c995"
     },
     "monitorVersionDigest": {
       "kind": "function",
@@ -1746,12 +1901,19 @@
       "doc": "4506ed901198cdff",
       "async": true
     },
+    "residualsOf": {
+      "kind": "function",
+      "signature": [
+        "function residualsOf(compiled: CompiledAuthority): readonly WorkspaceResidual[];"
+      ],
+      "doc": "8d2124c6a0affa7a"
+    },
     "resolvePolicy": {
       "kind": "function",
       "signature": [
-        "function resolvePolicy(layers: readonly PolicyLayerInput[], facts: AdmissionFacts): Result<PolicyResolution, Refusal>;"
+        "function resolvePolicy(layers: readonly PolicyLayerInput[], facts: AdmissionFacts, selected?: readonly string[]): Result<PolicyResolution, Refusal>;"
       ],
-      "doc": "b101c67cb9b0cfa0"
+      "doc": "bb08f6548840675b"
     },
     "resolvePresence": {
       "kind": "function",
@@ -1759,6 +1921,13 @@
         "function resolvePresence(input: PresenceResolution): Result<Presence, Refusal>;"
       ],
       "doc": "a360fac2b95a0fc7"
+    },
+    "selectMode": {
+      "kind": "function",
+      "signature": [
+        "function selectMode(request: ModeRequest, hitl?: HitlCheck): Result<ModeSelection, ModeRefusal>;"
+      ],
+      "doc": "61ce37f008f44fe4"
     },
     "unprovenTargets": {
       "kind": "const",

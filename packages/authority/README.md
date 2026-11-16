@@ -235,3 +235,31 @@ record. `changeOperatorLayer` refuses any change during a run (`operator_setting
 - `census(events, options)` finds every dispatch, and every proxied connection, that does not trace to
   a permit in a committed group; `recompute(records)` re-runs `decideEffect` over recorded decisions
   and names any that do not reproduce.
+
+## Presets and the three axes
+
+- The presets are part data (`GRANT_PRESETS`): each a `heniochos/grant-preset@1` document sealed by
+  the digest of its body, named by its exact versioned id, and each setting one axis. The sandbox
+  presets are `heniochos/preset/read-only@1` (workspace reads; every write and opaque `/bin/sh`
+  forbidden) and `heniochos/preset/coding@1` (workspace reads and writes, and opaque `/bin/sh` in the
+  workspace, the C0 default `C0_DEFAULT_PRESET`). Both name the two credential lists, which the sandbox
+  expands, and both run under `floor@1`, so a protected write is denied by the floor under either.
+  `heniochos/preset/unattended@1` is the mediation overlay, and
+  `heniochos/preset/readonly-commands@1` (Amendment 1, A-14) is a `routine` permit over the argv forms
+  of `contracts`' `READONLY_COMMAND_FORMS`, K3's classifier allowlist. `find` is not permitted: a prefix
+  permit cannot exclude its `-exec` and `-delete`.
+- A preset an operator or user layer names, or a run's mode selection names, expands at admission
+  (`expandPresets`) onto the run's writable roots, with origin `preset`. `authority.grants.bound` names
+  each by reference, beside the egress preset documents, never inline; an unknown id refuses
+  `preset_unknown`, and more than `GRANTS_BOUND_LIMITS.presets` references refuse `bounds_exceeded`.
+- `selectMode(request, hitl)` keeps the sandbox preset, the mediation mode, the execution profile and
+  the standing rules as separate fields. A blanket full or auto-approve mode is refused
+  `presence_verifier_not_admitted`, naming the explicit presets, and no run starts. An approval wait
+  past the execution envelope's earliest bound, or any long-HITL profile, is refused with SD-199's
+  `LongHitlRefusal` through the injected check, and no default moves. An unattended selection adds
+  `unattended@1`, which makes the run unattended and only ever removes authority.
+- `mediationContext(mode, contract)` gives the decision context's mediation members. An unattended run
+  or a background child asks only through a separately admitted mediation contract, and only for its
+  classes; without one every ask denies.
+- `residualsOf(compiled)` is the writable-workspace residual of opaque exec in the coding box: per exec
+  placement, the paths an opaque command can still change and the protected paths within them.

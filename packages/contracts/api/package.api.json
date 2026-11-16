@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.26.6",
+  "version": "0.26.7",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -202,6 +202,7 @@
     "heniochos/generation-tuple@1": "45eaef8cf4ef91d3",
     "heniochos/glossary-form@1": "17c13fd030f1f453",
     "heniochos/glossary-term@1": "0c1bc92f85325081",
+    "heniochos/grant-preset@1": "5ff94be79ecd224a",
     "heniochos/handle-binding@1": "622df14e15fe4ad3",
     "heniochos/handle-id@1": "d0594477acd2c0e2",
     "heniochos/handle-kind@1": "9baeb94a3347ea58",
@@ -5754,6 +5755,287 @@
       "deficit",
       "held",
       "released"
+    ],
+    "heniochos/grant-preset@1#/properties/axis": [
+      "mediation",
+      "rules",
+      "sandbox"
+    ],
+    "heniochos/grant-preset@1#/properties/forbid/items/anyOf/1/properties/scope/properties/mode": [
+      "create",
+      "delete",
+      "modify"
+    ],
+    "heniochos/grant-preset@1#/properties/forbid/items/anyOf/10/properties/scope/properties/exposure": [
+      "header",
+      "process-env"
+    ],
+    "heniochos/grant-preset@1#/properties/forbid/items/anyOf/14/properties/scope/properties/store/anyOf/0": [
+      "definitions",
+      "memory",
+      "schedules",
+      "skills"
+    ],
+    "heniochos/grant-preset@1#/properties/forbid/items/anyOf/15/properties/scope/properties/dimension": [
+      "approval_requests",
+      "content_bytes",
+      "cpu_ms",
+      "depth",
+      "egress_bytes",
+      "ingress_bytes",
+      "input_tokens",
+      "ledger_events",
+      "live_child_slots",
+      "live_model_slots",
+      "live_sandboxes",
+      "metadata_bytes",
+      "model_calls",
+      "money",
+      "network_requests",
+      "output_tokens",
+      "retained_storage_bytes",
+      "sandbox_instance_ms",
+      "spawns",
+      "steps",
+      "storage_byte_ms",
+      "tool_calls",
+      "total_tokens",
+      "wall_ms"
+    ],
+    "heniochos/grant-preset@1#/properties/forbid/items/anyOf/2/properties/scope/properties/network": [
+      "none",
+      "proxy"
+    ],
+    "heniochos/grant-preset@1#/properties/forbid/items/anyOf/3/properties/scope/properties/mode": [
+      "nested-weaker",
+      "network-direct",
+      "none",
+      "unix-socket",
+      "write-outside-roots"
+    ],
+    "heniochos/grant-preset@1#/properties/forbid/items/anyOf/3/properties/scope/properties/placement": [
+      "browser",
+      "component-host",
+      "exec",
+      "hosted-participant",
+      "mcp-stdio"
+    ],
+    "heniochos/grant-preset@1#/properties/forbid/items/anyOf/5/properties/scope/properties/protocol": [
+      "http",
+      "https",
+      "tcp"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/0/properties/approvalClass": [
+      "human-interactive",
+      "principal",
+      "routine"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/0/properties/mode": [
+      "ask",
+      "permit"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/1/properties/approvalClass": [
+      "human-interactive",
+      "principal",
+      "routine"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/1/properties/mode": [
+      "ask",
+      "permit"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/1/properties/scope/properties/mode": [
+      "create",
+      "delete",
+      "modify"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/10/properties/approvalClass": [
+      "human-interactive",
+      "principal",
+      "routine"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/10/properties/mode": [
+      "ask",
+      "permit"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/10/properties/scope/properties/exposure": [
+      "header",
+      "process-env"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/11/properties/approvalClass": [
+      "human-interactive",
+      "principal",
+      "routine"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/11/properties/mode": [
+      "ask",
+      "permit"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/12/properties/approvalClass": [
+      "human-interactive",
+      "principal",
+      "routine"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/12/properties/mode": [
+      "ask",
+      "permit"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/13/properties/approvalClass": [
+      "human-interactive",
+      "principal",
+      "routine"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/13/properties/mode": [
+      "ask",
+      "permit"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/14/properties/approvalClass": [
+      "human-interactive",
+      "principal",
+      "routine"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/14/properties/mode": [
+      "ask",
+      "permit"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/14/properties/scope/properties/store/anyOf/0": [
+      "definitions",
+      "memory",
+      "schedules",
+      "skills"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/15/properties/approvalClass": [
+      "human-interactive",
+      "principal",
+      "routine"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/15/properties/mode": [
+      "ask",
+      "permit"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/15/properties/scope/properties/dimension": [
+      "approval_requests",
+      "content_bytes",
+      "cpu_ms",
+      "depth",
+      "egress_bytes",
+      "ingress_bytes",
+      "input_tokens",
+      "ledger_events",
+      "live_child_slots",
+      "live_model_slots",
+      "live_sandboxes",
+      "metadata_bytes",
+      "model_calls",
+      "money",
+      "network_requests",
+      "output_tokens",
+      "retained_storage_bytes",
+      "sandbox_instance_ms",
+      "spawns",
+      "steps",
+      "storage_byte_ms",
+      "tool_calls",
+      "total_tokens",
+      "wall_ms"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/2/properties/approvalClass": [
+      "human-interactive",
+      "principal",
+      "routine"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/2/properties/mode": [
+      "ask",
+      "permit"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/2/properties/scope/properties/network": [
+      "none",
+      "proxy"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/3/properties/approvalClass": [
+      "human-interactive",
+      "principal",
+      "routine"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/3/properties/mode": [
+      "ask",
+      "permit"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/3/properties/scope/properties/mode": [
+      "nested-weaker",
+      "network-direct",
+      "none",
+      "unix-socket",
+      "write-outside-roots"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/3/properties/scope/properties/placement": [
+      "browser",
+      "component-host",
+      "exec",
+      "hosted-participant",
+      "mcp-stdio"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/4/properties/approvalClass": [
+      "human-interactive",
+      "principal",
+      "routine"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/4/properties/mode": [
+      "ask",
+      "permit"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/5/properties/approvalClass": [
+      "human-interactive",
+      "principal",
+      "routine"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/5/properties/mode": [
+      "ask",
+      "permit"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/5/properties/scope/properties/protocol": [
+      "http",
+      "https",
+      "tcp"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/6/properties/approvalClass": [
+      "human-interactive",
+      "principal",
+      "routine"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/6/properties/mode": [
+      "ask",
+      "permit"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/7/properties/approvalClass": [
+      "human-interactive",
+      "principal",
+      "routine"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/7/properties/mode": [
+      "ask",
+      "permit"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/8/properties/approvalClass": [
+      "human-interactive",
+      "principal",
+      "routine"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/8/properties/mode": [
+      "ask",
+      "permit"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/9/properties/approvalClass": [
+      "human-interactive",
+      "principal",
+      "routine"
+    ],
+    "heniochos/grant-preset@1#/properties/grants/items/anyOf/9/properties/mode": [
+      "ask",
+      "permit"
+    ],
+    "heniochos/grant-preset@1#/properties/lists/items": [
+      "heniochos/credential-files@1",
+      "heniochos/credential-stores@1"
     ],
     "heniochos/handle-binding@1#/properties/id/properties/kind": [
       "hist",

@@ -6,7 +6,7 @@
  * revision, never inside it. Off the export map (ADR-023).
  */
 import { type TLiteral, type TObject, type TProperties, type TSchema, type TUnion, Type } from "typebox";
-import { ADMISSION_STATES, APPROVAL_CLASSES, APPROVAL_SCOPES, CAPABILITY_KINDS, DECISION_BASES, DECISION_GRANT_LIMIT, FLOW_INTEGRITY, GRANT_CASCADE_LIMIT, IDENTITY_STATUSES, PRINCIPAL_ACTIONS, REVOCATION_CAUSES, WEAKER_MODES } from "../authority/vocabulary.js";
+import { ADMISSION_STATES, APPROVAL_CLASSES, APPROVAL_SCOPES, CAPABILITY_KINDS, CREDENTIAL_LISTS, DECISION_BASES, DECISION_GRANT_LIMIT, FLOW_INTEGRITY, GRANT_CASCADE_LIMIT, IDENTITY_STATUSES, PRINCIPAL_ACTIONS, REVOCATION_CAUSES, WEAKER_MODES } from "../authority/vocabulary.js";
 import { identifierPatterns } from "../identifiers.js";
 import { EFFECT_CLASSES } from "../run/vocabulary.js";
 import { accountRef, decimal, dimension } from "./accounting.js";
@@ -413,3 +413,28 @@ export const authoritySources = {
 } as const;
 /** T55's body, registered after every other source so no earlier type's printed form changes. */
 export const decisionSources = { DecisionRecorded: DecisionRecordedSchema } as const;
+
+/**
+ * A grant preset (SD-116; S3 §8, S7 §3.3; T56): `authority` part data, named by its exact versioned id
+ * in a `policy@1` operator or user layer or by a run's mode selection, and recorded by reference
+ * (`{ schema, digest }`) in `authority.grants.bound`'s `presets`, never inline. Each preset sets one
+ * axis: `sandbox` (fs and opaque exec, with the credential lists it names), `mediation` (`unattended@1`'s
+ * mode) or `rules` (argv-prefix exec permits). A `workspace` entry's absolute patterns are rebased onto
+ * each of the run's writable roots at expansion. `residual` names what a permit leaves to the sandbox.
+ */
+const presetEntry = <X extends TProperties>(extra: X) => byKind({ id: Type.String({ pattern: "^[a-z0-9][a-z0-9./_-]{0,63}$" }), workspace: Type.Boolean(), ...extra }, undefined, true);
+export const GrantPresetSchema = object(
+  {
+    id: Type.String({ pattern: "^heniochos/preset/[a-z][a-z0-9-]{0,63}@[1-9][0-9]{0,8}$", maxLength: 128 }),
+    axis: literals(["sandbox", "mediation", "rules"] as const),
+    grants: Type.Array(presetEntry({ mode: literals(["permit", "ask"] as const), approvalClass: Type.Optional(literals(APPROVAL_CLASSES)) }), { maxItems: SCOPE_BOUNDS.set }),
+    forbid: Type.Array(presetEntry({}), { maxItems: SCOPE_BOUNDS.set }),
+    lists: Type.Array(literals(CREDENTIAL_LISTS), { maxItems: CREDENTIAL_LISTS.length, uniqueItems: true }),
+    mode: Type.Optional(Type.Literal("unattended")),
+    residual: Type.Optional(Type.Literal("writable-workspace")),
+    digest: digest(),
+  },
+  "heniochos/grant-preset@1",
+);
+/** T56's document, registered after T55's body for the same reason. */
+export const presetSources = { GrantPreset: GrantPresetSchema } as const;

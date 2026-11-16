@@ -11,7 +11,7 @@
  * The answer port stays private: the public `answer` takes a typed submission. Off the export map (ADR-023).
  */
 import { type TProperties, type TSchema, Type } from "typebox";
-import { APPROVAL_CLASSES, APPROVAL_REVISION, CAPABILITY_KINDS, DECISION_BASES, GRANT_SET_VOCABULARIES, WEAKER_MODES } from "../authority/vocabulary.js";
+import { APPROVAL_CLASSES, APPROVAL_REVISION, CAPABILITY_KINDS, DECISION_BASES, GRANTS_BOUND_LIMITS, GRANT_SET_VOCABULARIES, WEAKER_MODES } from "../authority/vocabulary.js";
 import { identifierPatterns } from "../identifiers.js";
 import { EFFECT_CLASSES } from "../run/vocabulary.js";
 import { SCOPE_BOUNDS, anyScope, byKind, generationTuple, presenceProof } from "./authority.js";
@@ -328,14 +328,6 @@ const grantAdmissionOutcomeOf = ($id?: string) =>
     { request: byKind({ required: Type.Boolean(), weaker: Type.Optional(literals(WEAKER_MODES)) }, undefined, true), outcome: literals(["granted-permit", "granted-ask", "dropped", "refused"] as const), grant: Type.Optional(q("grant")) },
     $id,
   );
-/**
- * The bounds of `authority.grants.bound`'s body (T55; ADR-204), each from a cited source: at most one
- * policy digest per layer `resolvePolicy` keeps (operator, user, definition, repository) and the
- * operator layer's (ADR-139); the presets and each scope set at S7:273's 256 entries per set; one
- * admission outcome per definition-layer request, at most S7:273's 4,096 rules per document; and no
- * standing import, which C0 never makes (admission records none until a standing grant can be issued).
- */
-export const GRANTS_BOUND_LIMITS = { policyDigests: 5, presets: 256, admissionOutcomes: 4096, standingImports: 0 } as const;
 const boundedRef = () => object({ schema: object({ id: Type.String({ pattern: identifierPatterns.schemaId, maxLength: SCOPE_BOUNDS.label }), digest: digest() }), digest: digest() });
 const grantsBoundBodyOf = ($id?: string) =>
   object(
