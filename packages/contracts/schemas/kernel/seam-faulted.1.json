@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/kernel/seam-faulted@1",
+  "type": "object",
+  "required": [
+    "seam",
+    "fault",
+    "errorClass"
+  ],
+  "properties": {
+    "seam": {
+      "type": "string",
+      "pattern": "^_?[a-z][a-z0-9]*(?:-[a-z0-9]+)*/[a-z][a-z0-9]*(?:-[a-z0-9]+)*@(?:0|[1-9][0-9]*)$",
+      "maxLength": 128
+    },
+    "fault": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "threw"
+        },
+        {
+          "type": "string",
+          "const": "malformed"
+        }
+      ]
+    },
+    "errorClass": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^\\S+$"
+    }
+  },
+  "additionalProperties": false
+}

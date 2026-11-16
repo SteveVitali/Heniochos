@@ -196,3 +196,6 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-188](ADR-188-the-probe-report-in-contracts-and-authoritys-cross-part-inputs.md) | The probe report in contracts, and how authority takes its other cross-part inputs | T49 | Accepted |
 | [ADR-189](ADR-189-destroy-the-kek-ratchet-and-the-destruction-receipt.md) | Destroy, the KEK ratchet and the destruction receipt | T50 | Accepted |
 | [ADR-190](ADR-190-mac-masters-backup-and-restore-and-the-oq-10-reading.md) | The MAC masters, backup and restore, and the OQ-10 reading | T50 | Accepted |
+| [ADR-191](ADR-191-the-kernel-handling-table-over-k1-6-3.md) | The kernel's handling table over K1 §6.3, its fact classes and the default row | T51 | Accepted |
+| [ADR-192](ADR-192-kernel-family-17-payloads-scope-bodies-and-producers.md) | The kernel's family-17 payloads, the scope bodies, directives in payloads and the producers | T51 | Accepted |
+| [ADR-193](ADR-193-createkernel-its-deps-the-run-opening-and-the-host-seams.md) | `createKernel`, its injected parts, opening the run through the `Ledger` seam, and the C0 host seams | T51 | Accepted |

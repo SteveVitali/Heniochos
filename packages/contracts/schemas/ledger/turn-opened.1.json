@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/ledger/turn-opened@1",
+  "type": "object",
+  "required": [
+    "turn",
+    "trigger"
+  ],
+  "properties": {
+    "turn": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "trigger": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "task"
+        },
+        {
+          "type": "string",
+          "const": "input"
+        },
+        {
+          "type": "string",
+          "const": "continue"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}

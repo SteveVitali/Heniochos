@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/ledger/step-closed@1",
+  "type": "object",
+  "required": [
+    "turn",
+    "step",
+    "stop",
+    "proposed",
+    "truncated"
+  ],
+  "properties": {
+    "turn": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "step": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "stop": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "end_turn"
+        },
+        {
+          "type": "string",
+          "const": "tool_use"
+        },
+        {
+          "type": "string",
+          "const": "max_tokens"
+        },
+        {
+          "type": "string",
+          "const": "stop_sequence"
+        },
+        {
+          "type": "string",
+          "const": "refusal"
+        },
+        {
+          "type": "string",
+          "const": "content_filter"
+        },
+        {
+          "type": "string",
+          "const": "paused"
+        },
+        {
+          "type": "string",
+          "const": "context_window_exceeded"
+        },
+        {
+          "type": "string",
+          "const": "compaction"
+        },
+        {
+          "type": "string",
+          "const": "error"
+        },
+        {
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "proposed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4096
+    },
+    "truncated": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}

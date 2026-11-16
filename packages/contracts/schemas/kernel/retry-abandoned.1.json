@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/kernel/retry-abandoned@1",
+  "type": "object",
+  "required": [
+    "call",
+    "attempt",
+    "errorClass"
+  ],
+  "properties": {
+    "call": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "errorClass": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "auth"
+        },
+        {
+          "type": "string",
+          "const": "permission"
+        },
+        {
+          "type": "string",
+          "const": "not_found"
+        },
+        {
+          "type": "string",
+          "const": "invalid_request"
+        },
+        {
+          "type": "string",
+          "const": "context_overflow"
+        },
+        {
+          "type": "string",
+          "const": "quota_exhausted"
+        },
+        {
+          "type": "string",
+          "const": "rate_limited"
+        },
+        {
+          "type": "string",
+          "const": "overloaded"
+        },
+        {
+          "type": "string",
+          "const": "provider_error"
+        },
+        {
+          "type": "string",
+          "const": "timeout"
+        },
+        {
+          "type": "string",
+          "const": "transport"
+        },
+        {
+          "type": "string",
+          "const": "aborted"
+        },
+        {
+          "type": "string",
+          "const": "content_policy"
+        },
+        {
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}

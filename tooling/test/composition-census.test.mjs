@@ -43,6 +43,10 @@ describe("the composition-census gate (krn-224.composition-census)", { timeout: 
 
   it("fails a composition with no census, a failing census, a surviving mutant, or a registered entry with no call site", async () => {
     expect(codes(await check(tree({ census: false })))).toEqual(["REQ-ARCH-917 census-missing"]);
+    // An unpublished composition may land before its census: never run or passed, the gate is not-run (ADR-193).
+    const unpublished = workspace({ contracts: {}, "reference-agent": { manifest: { ...manifest("reference-agent", { peerDependencies: undefined, devDependencies: undefined }), private: true }, files: { "src/index.ts": SRC, "src/wire.ts": WIRE } } });
+    expect(codes(await check(unpublished))).toEqual(["not-run census-not-landed"]);
+    expect(NOT_RUN_CLASSES["census-not-landed"]).toBe("blocked");
     expect(codes(await check(tree({ mode: "gap" })))).toEqual(["REQ-KRN-224 census-failed"]);
     expect(codes(await check(tree({ mode: "forged" })))).toEqual(["REQ-ARCH-917 mutant-survived"]);
     expect(codes(await check(tree({ src: 'import { codingTools } from "@heniochos/tools";\nexport const compose = () => codingTools;\n' })))).toEqual(["REQ-SCOPE-301 entry-without-call-site"]);

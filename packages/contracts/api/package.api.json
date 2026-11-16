@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.26.1",
+  "version": "0.26.2",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -220,6 +220,11 @@
     "heniochos/instruction-reveal@1": "da50829fef61339f",
     "heniochos/issue@1": "9a30ee9bbfeb3091",
     "heniochos/journal-limits@1": "04149766f1ace47f",
+    "heniochos/kernel/interrupt-applied@1": "3b41fdb6a18083b9",
+    "heniochos/kernel/retry-abandoned@1": "17c94c4ad6418d63",
+    "heniochos/kernel/retry-scheduled@1": "2c35f4d3d372f980",
+    "heniochos/kernel/seam-faulted@1": "d72837e1c418c4ca",
+    "heniochos/kernel/strategy-bound@1": "fc185936674210b4",
     "heniochos/key-destruction-proof@1": "72c780bc093bb9eb",
     "heniochos/kind-migration@1": "0dc212a02c2a9e20",
     "heniochos/kind-spec@1": "3218241bdf30ee84",
@@ -238,6 +243,10 @@
     "heniochos/ledger/run-started@1": "86b616b76d2ccaf3",
     "heniochos/ledger/run-suspended@1": "52132de530b72981",
     "heniochos/ledger/run-unparked@1": "454be4b7fca5f336",
+    "heniochos/ledger/step-closed@1": "f70f066f812e220d",
+    "heniochos/ledger/step-opened@1": "67968f2e1bd0df6a",
+    "heniochos/ledger/turn-closed@1": "2b1a0382ee9014c3",
+    "heniochos/ledger/turn-opened@1": "341606b8fcbe7c94",
     "heniochos/long-hitl-refusal@1": "e1ad6f9392cfcdb4",
     "heniochos/loss-entry@1": "07c4c328cdbce2f9",
     "heniochos/media-ref@1": "f6567b5bab50fcf1",
@@ -5743,6 +5752,58 @@
       "rename",
       "write"
     ],
+    "heniochos/kernel/interrupt-applied@1#/properties/stop": [
+      "cooperative",
+      "hard"
+    ],
+    "heniochos/kernel/interrupt-applied@1#/properties/target": [
+      "child",
+      "stream",
+      "tool"
+    ],
+    "heniochos/kernel/retry-abandoned@1#/properties/errorClass": [
+      "aborted",
+      "auth",
+      "content_policy",
+      "context_overflow",
+      "invalid_request",
+      "not_found",
+      "overloaded",
+      "permission",
+      "provider_error",
+      "quota_exhausted",
+      "rate_limited",
+      "timeout",
+      "transport",
+      "unknown"
+    ],
+    "heniochos/kernel/retry-scheduled@1#/properties/errorClass": [
+      "aborted",
+      "auth",
+      "content_policy",
+      "context_overflow",
+      "invalid_request",
+      "not_found",
+      "overloaded",
+      "permission",
+      "provider_error",
+      "quota_exhausted",
+      "rate_limited",
+      "timeout",
+      "transport",
+      "unknown"
+    ],
+    "heniochos/kernel/seam-faulted@1#/properties/fault": [
+      "malformed",
+      "threw"
+    ],
+    "heniochos/kernel/strategy-bound@1#/properties/family": [
+      "code-mode",
+      "plan-execute",
+      "state-graph",
+      "tool-loop",
+      "verify-retry"
+    ],
     "heniochos/key-destruction-proof@1#/properties/effectiveKeys/items/properties/destroyed/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
       "authority",
@@ -5917,6 +5978,51 @@
     "heniochos/ledger/run-unparked@1#/properties/by/properties/kind": [
       "operator",
       "principal"
+    ],
+    "heniochos/ledger/step-closed@1#/properties/stop": [
+      "compaction",
+      "content_filter",
+      "context_window_exceeded",
+      "end_turn",
+      "error",
+      "max_tokens",
+      "paused",
+      "refusal",
+      "stop_sequence",
+      "tool_use",
+      "unknown"
+    ],
+    "heniochos/ledger/step-opened@1#/properties/directive/properties/purpose": [
+      "compaction",
+      "judge",
+      "main",
+      "plan",
+      "retry",
+      "subcall",
+      "tool",
+      "validation"
+    ],
+    "heniochos/ledger/step-opened@1#/properties/directive/properties/toolset/anyOf/0": [
+      "all",
+      "none"
+    ],
+    "heniochos/ledger/turn-closed@1#/properties/directive/properties/kind": [
+      "await_input",
+      "finish",
+      "give_up",
+      "yield_turn"
+    ],
+    "heniochos/ledger/turn-closed@1#/properties/outcome/properties/kind": [
+      "awaiting_decision",
+      "awaiting_input",
+      "idle",
+      "run_ended",
+      "suspended"
+    ],
+    "heniochos/ledger/turn-opened@1#/properties/trigger": [
+      "continue",
+      "input",
+      "task"
     ],
     "heniochos/long-hitl-refusal@1#/properties/earliest/properties/clock": [
       "approvalDeadlineMs",
@@ -8919,14 +9025,24 @@
     "interop.receipt.observed": "unknown",
     "interop.request.intended": "unknown",
     "interop.resync.required": "unknown",
-    "kernel.interrupt.applied": "unknown",
+    "kernel.interrupt.applied": [
+      1
+    ],
     "kernel.persona.switched": "unknown",
     "kernel.plan.item_closed": "unknown",
     "kernel.plan.item_opened": "unknown",
-    "kernel.retry.abandoned": "unknown",
-    "kernel.retry.scheduled": "unknown",
-    "kernel.seam.faulted": "unknown",
-    "kernel.strategy.bound": "unknown",
+    "kernel.retry.abandoned": [
+      1
+    ],
+    "kernel.retry.scheduled": [
+      1
+    ],
+    "kernel.seam.faulted": [
+      1
+    ],
+    "kernel.strategy.bound": [
+      1
+    ],
     "keystore.backup.exported": "unknown",
     "keystore.initialized": "unknown",
     "keystore.kek.rotated": "unknown",
@@ -8985,12 +9101,20 @@
     "ledger.run.unparked": [
       1
     ],
-    "ledger.step.closed": "unknown",
-    "ledger.step.opened": "unknown",
+    "ledger.step.closed": [
+      1
+    ],
+    "ledger.step.opened": [
+      1
+    ],
     "ledger.store.created": "unknown",
     "ledger.store.restored": "unknown",
-    "ledger.turn.closed": "unknown",
-    "ledger.turn.opened": "unknown",
+    "ledger.turn.closed": [
+      1
+    ],
+    "ledger.turn.opened": [
+      1
+    ],
     "memory.candidate.created": "unknown",
     "memory.copy.published": "unknown",
     "memory.copy.reserved": "unknown",

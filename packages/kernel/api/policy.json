@@ -1,0 +1,4 @@
+{
+  "asyncExports": ["ToolDispatch"],
+  "runtimes": ["node"]
+}
