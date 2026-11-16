@@ -3,6 +3,7 @@
 // rest at load with a typed reason, holds authority decisions, approvals and effect outcomes to
 // durable audit retention, and keeps the C0 taxonomy.
 import { type KindSpec, canonicalize, kindTable, unwrap } from "@heniochos/contracts";
+import { AUTHORITY_EVENT_KINDS } from "@heniochos/contracts/authority";
 import { describe, expect, it } from "vitest";
 import { loadKindRegistry, taxonomyOf } from "../src/index.js";
 import { EXTENSIONS, extension } from "./fixtures/drafts.fixture.js";
@@ -44,6 +45,24 @@ describe("loading the generated kind table (AC1)", () => {
     expect(first(anyStated, { retention: "none" })?.code).toBe("retention_invalid");
     expect(first(anyStated, { owner: "accounting" })?.code).toBe("owner_unresolved");
     expect(loadKindRegistry({ table: [anyStated, anyStated] }).refused().map((r) => r.refusal.code)).toEqual(["kind_duplicate"]);
+  });
+
+  it("loads structural positions only on REQ-SEC-223's six kinds, each a distinct, well-formed pointer with no content-slot segment (T56a AC2; ADR-207)", () => {
+    for (const k of registry.loaded()) {
+      expect(k.structuralPositions, k.kind).toEqual(k.spec.structuralPositions ?? []);
+      if (k.structuralPositions.length > 0) expect(AUTHORITY_EVENT_KINDS, k.kind).toContain(k.kind);
+    }
+    const g = kindTable.find((k) => k.kind === "authority.grants.bound") as KindSpec;
+    const P = "/admissionOutcomes/*/request/scope/paths";
+    for (const kind of AUTHORITY_EVENT_KINDS) expect(first(g, { kind, structuralPositions: [P] }), kind).toBeUndefined();
+    const refused = (k: KindSpec, over: Partial<KindSpec>) => ((r) => [r?.code, r?.path?.slice(2)])(first(k, over));
+    for (const bad of ["admissionOutcomes/*/request/scope/paths", "", "/admissionOutcomes//paths", "/a/~2", "/a/paths/"]) expect(refused(g, { structuralPositions: [P, bad] }), bad).toEqual(["kind_spec_invalid", ["structuralPositions", 1]]);
+    expect(refused(g, { structuralPositions: "/paths" as never })).toEqual(["kind_spec_invalid", ["structuralPositions"]]);
+    expect(refused(g, { structuralPositions: [P, P] })).toEqual(["kind_spec_invalid", ["structuralPositions", 1]]);
+    expect(refused(g, { contentSlots: ["scope"], structuralPositions: [P] })).toEqual(["kind_spec_invalid", ["structuralPositions", 0]]);
+    for (const kind of ["ledger.run.created", "authority.issuance.pending", "authority.grants"]) expect(refused(g, { kind, prefix: kind.split(".")[0] as string, structuralPositions: [P] }), kind).toEqual(["kind_spec_invalid", ["structuralPositions"]]);
+    const ext = loadKindRegistry({ table: [], extensions: [extension("_acme.plan.noted", { structuralPositions: ["/paths"] })] });
+    expect(ext.refused().map((r) => [r.kind, r.refusal.code, r.refusal.path])).toEqual([["_acme.plan.noted", "kind_spec_invalid", ["kinds", "_acme.plan.noted", "structuralPositions"]]]);
   });
 
   it("resolves an owner to the part a producer must be: a part id, or the part before the slash", () => {

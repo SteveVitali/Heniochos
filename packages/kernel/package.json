@@ -29,7 +29,7 @@
   },
   "peerDependencies": {
     "@heniochos/budget": "^0.3.0",
-    "@heniochos/contracts": "^0.26.0"
+    "@heniochos/contracts": "^0.27.0"
   },
   "devDependencies": {
     "@heniochos/budget": "workspace:*",

@@ -21,6 +21,13 @@ refused at load with a typed reason, so an append of it is refused too.
   it registers the kind's payload schema. The generator derives the body cap from the committed,
   bounded body schema of each version. A cap is never typed in by hand, and an unbounded body fails
   generation.
+- **Structural positions.** One of REQ-SEC-223's six authority kinds may also state
+  `structuralPositions`: JSON Pointers (RFC 6901, with `*` for one array index) to the policy-derived
+  scope members its body holds inline, such as `authority.grants.bound`'s
+  `/admissionOutcomes/*/request/scope/paths` and `.../cwd` (ADR-207). The generator refuses a list on
+  any other kind, and a pointer that does not reach a path set in a `capability@2` scope in every
+  committed body version. The loader refuses a list on any other kind, a malformed, empty or repeated
+  pointer, and one that passes through a content slot, with `kind_spec_invalid`.
 - **Durable records.** Authority decisions, approvals and effect outcomes load only as `durable`
   with `audit` retention. An ephemeral kind is published live and never appended: an append of one
   is refused `ephemeral_kind`.
@@ -50,7 +57,11 @@ field, never the content:
   (`envelope_invalid`);
 - its body is JSON metadata within the kind's cap (`body_too_large`). Captured content and media
   appear only as references in the kind's declared slots. Error bodies, command lines, paths,
-  arguments and outputs are content (`content_inline`);
+  arguments and outputs are content (`content_inline`). Only the exact member a kind's structural
+  position names skips that name check. Its value is still walked, so inline binary, a data URI, a
+  stray reference or a content field inside it is still refused, and so is a content field beside it.
+  An object on the way to a declared position is checked at each occurrence; any other shared
+  object is walked once, so the check stays linear;
 - provider and participant ids are `surface` fields, never join keys.
 
 The event envelope's `producer` names the part, the component instance, the version and any participant.

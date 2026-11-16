@@ -111,7 +111,7 @@
     "CONTRACTS_MAJOR": {
       "kind": "const",
       "signature": [
-        "const CONTRACTS_MAJOR = \"0.26\";"
+        "const CONTRACTS_MAJOR = \"0.27\";"
       ],
       "doc": "4abfe3d54a7a4e3d"
     },
@@ -674,6 +674,7 @@
       "kind": "type",
       "signature": [
         "type KindSpec = {",
+        "    readonly structuralPositions?: readonly string[];",
         "    readonly kind: string;",
         "    readonly sources: readonly string[];",
         "    readonly prefix: string;",

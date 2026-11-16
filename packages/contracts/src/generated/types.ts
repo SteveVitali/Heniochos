@@ -504,6 +504,7 @@ export type OutcomeRecord = {
 
 /** Schema `heniochos/kind-spec@1`. */
 export type KindSpec = {
+  readonly structuralPositions?: readonly string[];
   readonly kind: string;
   readonly sources: readonly string[];
   readonly prefix: string;
@@ -8700,13 +8701,13 @@ export type ContextMessageAppendedBody = {
 /** Schema `heniochos/instruction-set@1`. */
 export type InstructionSet = {
   readonly profile: ImmutableRef;
-  readonly workspace: "trusted" | "unknown" | "untrusted";
   readonly items: readonly {
     readonly origin: "principal" | "repository";
     readonly integrity: "endorsed" | "unknown" | "untrusted";
     readonly item: InstructionItem;
     readonly label: ContentRef;
   }[];
+  readonly workspace: "trusted" | "unknown" | "untrusted";
   readonly bindings: readonly {
     readonly subject: "memory-snapshot" | "prompt" | "skill-catalogue";
     readonly version: `sha256:${string}`;

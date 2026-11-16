@@ -64,6 +64,14 @@ export function schemaVersion(id: unknown): number | null {
   return Number.isSafeInteger(major) ? major : null;
 }
 
+const POINTER = /^(?:\/(?:[^~/]|~[01])+)+$/u;
+/** The unescaped tokens of a structural position, a JSON Pointer (RFC 6901) whose `*` matches one array index; null when it is malformed or empty, the whole body (T56a; ADR-207). */
+export function parsePosition(pointer: unknown): readonly string[] | null {
+  if (typeof pointer !== "string" || !POINTER.test(pointer)) return null;
+  return pointer.slice(1).split("/").map((t) => t.replaceAll("~1", "/").replaceAll("~0", "~"));
+}
+const atPosition = (path: Path, tokens: readonly string[]): boolean => path.length === tokens.length && tokens.every((t, i) => (t === "*" ? typeof path[i] === "number" : String(path[i]) === t));
+
 /**
  * Findings for captured content carried as metadata (REQ-RUN-223, REQ-POS-1407), empty when the body
  * is clean: inline binary, a declared slot holding an inline value, a reference outside the kind's
@@ -71,34 +79,51 @@ export function schemaVersion(id: unknown): number | null {
  * output) or a base64 data URI held inline. A slot holds a `ContentRef`, or a `MediaRef` for non-text
  * media. An extension kind's body is opaque at append (REQ-RUN-215): only its structure and its own
  * declared slots are checked. The conformance kit runs the full check and fails a kind with a finding.
+ *
+ * `positions` are the kind's structural positions (T56a; ADR-207): only the exact member each names
+ * skips the content-field name check, and its value is still walked, so inline binary, inline media, a
+ * stray reference and a content field inside it are still found. A malformed position skips nothing.
+ * The walk is linear. Below a path that is no proper prefix of a declared position, the verdict does
+ * not depend on where an object sits, so such an object is walked once, at its first and strictest
+ * occurrence (a global seen-set). Only an object on the way to a declared position is walked again at
+ * each occurrence, and the ancestor chain stops a cycle.
  */
-export function checkMetadataBody(body: unknown, slots: readonly string[], options: { readonly opaque?: boolean } = {}): readonly Refusal[] {
+export function checkMetadataBody(body: unknown, slots: readonly string[], options: { readonly opaque?: boolean; readonly positions?: readonly string[] } = {}): readonly Refusal[] {
   const interpret = options.opaque !== true;
+  const positions = (options.positions ?? []).map(parsePosition).filter((p): p is readonly string[] => p !== null);
+  const declared = (at: Path): boolean => positions.some((p) => atPosition(at, p));
+  const prefix = (at: Path): boolean => positions.some((p) => at.length < p.length && atPosition(at, p.slice(0, at.length)));
   const out: Refusal[] = [];
+  const ancestors = new Set<object>();
   const seen = new WeakSet<object>();
   const visit = (v: unknown, path: (string | number)[]): void => {
-    if (typeof v === "object" && v !== null) {
-      if (seen.has(v)) return;
-      seen.add(v);
-    }
     if (isBinary(v)) out.push(refusal("inline_binary", "binary content is never inline; it is stored and referenced", path));
     else if (typeof v === "string") {
       if (interpret && INLINE_MEDIA.test(v)) out.push(refusal("inline_media", "media is carried by artifact reference, never as a data URI", path));
-    } else if (Array.isArray(v)) {
-      for (const [i, x] of v.entries()) {
-        if (isContentRef(x) || isMediaRef(x)) out.push(refusal("slot_undeclared", "content is referenced only from the kind's declared content slots", [...path, i]));
-        else visit(x, [...path, i]);
+    } else if (Array.isArray(v) || isObject(v)) {
+      if (ancestors.has(v)) return;
+      if (!prefix(path)) {
+        if (seen.has(v)) return;
+        seen.add(v);
       }
-    } else if (isObject(v)) {
-      for (const [key, value] of Object.entries(v)) {
-        const at = [...path, key];
-        if (isBinary(value)) out.push(refusal("inline_binary", "binary content is never inline; it is stored and referenced", at));
-        else if (isContentRef(value) || isMediaRef(value)) {
-          if (!slots.includes(key)) out.push(refusal("slot_undeclared", "content is referenced only from the kind's declared content slots", at));
-        } else if (slots.includes(key)) out.push(refusal("slot_inline", "a content slot holds a content reference, never the content", at));
-        else if (interpret && CONTENT_FIELDS.includes(key)) out.push(refusal("content_field_inline", "error bodies, command lines, paths, arguments and outputs are content, never metadata", at));
-        else visit(value, at);
+      ancestors.add(v);
+      if (Array.isArray(v)) {
+        for (const [i, x] of v.entries()) {
+          if (isContentRef(x) || isMediaRef(x)) out.push(refusal("slot_undeclared", "content is referenced only from the kind's declared content slots", [...path, i]));
+          else visit(x, [...path, i]);
+        }
+      } else {
+        for (const [key, value] of Object.entries(v)) {
+          const at = [...path, key];
+          if (isBinary(value)) out.push(refusal("inline_binary", "binary content is never inline; it is stored and referenced", at));
+          else if (isContentRef(value) || isMediaRef(value)) {
+            if (!slots.includes(key)) out.push(refusal("slot_undeclared", "content is referenced only from the kind's declared content slots", at));
+          } else if (slots.includes(key)) out.push(refusal("slot_inline", "a content slot holds a content reference, never the content", at));
+          else if (interpret && CONTENT_FIELDS.includes(key) && !declared(at)) out.push(refusal("content_field_inline", "error bodies, command lines, paths, arguments and outputs are content, never metadata", at));
+          else visit(value, at);
+        }
       }
+      ancestors.delete(v);
     }
   };
   visit(body, []);
@@ -169,7 +194,7 @@ export function validateDraft(draft: unknown, context: AppendContext, index = 0)
   const attrs = draft["attrs"] ?? {};
   if (!isObject(attrs)) return invalid("attrs_invalid", "the attributes are resource, provenance and profile", ["attrs"]);
   for (const k of Object.keys(attrs)) if (!ATTRS.includes(k)) return invalid("member_unknown", "the attributes are resource, provenance and profile", ["attrs", k]);
-  const content = checkMetadataBody(draft["payload"], kind.contentSlots, { opaque: kind.ownerPart.startsWith("_") });
+  const content = checkMetadataBody(draft["payload"], kind.contentSlots, { opaque: kind.ownerPart.startsWith("_"), positions: kind.structuralPositions });
   if (content.length) return refused(index, "content_inline", (content[0] as Refusal).code, (content[0] as Refusal).reason, ["payload", ...((content[0] as Refusal).path ?? [])]);
   const json = checkIJson(draft["payload"]);
   if (!json.ok) return invalid("payload_not_json", "the body is I-JSON metadata", ["payload", ...(json.error[0]?.path ?? [])]);

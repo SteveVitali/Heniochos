@@ -3,7 +3,7 @@
 // malformed field is a typed `AppendError`; accepted envelopes validate against the committed
 // `heniochos/event-envelope@1` schema through the one validator engine.
 import { readFileSync } from "node:fs";
-import { type EventCorrelation, type JsonSchema, type ProducerRef, RefusedError, check, kindTable } from "@heniochos/contracts";
+import { type EventCorrelation, type JsonSchema, type KindSpec, type ProducerRef, RefusedError, check, kindTable } from "@heniochos/contracts";
 import type { EventSink } from "@heniochos/contracts/run";
 import { describe, expect, it } from "vitest";
 import { type AdmittedDraft, type AppendContext, checkJoinKeys, checkMetadataBody, createValidatingSink, loadKindRegistry, validateDraft, validateGroup } from "../src/index.js";
@@ -99,6 +99,80 @@ describe("captured content stays out of metadata (AC2, AC4; REQ-RUN-223, REQ-POS
     expect(reason(validateDraft({ ...requested, payload: { ...requested.payload, picture: "data:image/png;base64,iVBORw0KGgo=" } }, ctx()))).toBe("content_inline/inline_media");
     const ok = validateDraft(extensionDraft("_acme.media.attached", { image: media }), loop);
     expect(ok.ok && check(committed("media-ref.1.json"), (ok.value.payload as { image: unknown }).image).ok).toBe(true);
+  });
+});
+
+describe("structural positions skip only the name check, only at the declared member (T56a AC1, AC2; ADR-207)", () => {
+  const bound = STATED_DRAFTS["authority.grants.bound"];
+  const authority = ctx({ producer: { part: "authority" } });
+  const PATHS = { include: ["/work/**"], except: [] };
+  type Body = Record<string, unknown> & { admissionOutcomes: Record<string, unknown>[] };
+  /** The fixture body with its first request's scope replaced, and `extra` members merged in. */
+  const body = (scope?: unknown, extra: Record<string, unknown> = {}): Body => {
+    const b = structuredClone(bound.payload) as unknown as Body;
+    if (scope !== undefined) b.admissionOutcomes[0] = { request: { kind: "fs.read", scope, required: true }, outcome: "dropped" };
+    return { ...b, ...extra };
+  };
+  const at = (payload: unknown) => ((r) => (r.ok ? ["ok"] : r.error.code === "refused" ? [`${r.error.reason}/${r.error.detail.code}`, r.error.detail.path] : [r.error.code]))(validateDraft({ ...bound, payload }, authority));
+  const scopeAt = ["payload", "admissionOutcomes", 0, "request", "scope"];
+
+  it("appends a definition's fs.read, fs.write and exec scopes, their paths and cwd held inline at the declared positions", () => {
+    expect(registry.get("authority.grants.bound")?.structuralPositions).toEqual(["/admissionOutcomes/*/request/scope/paths", "/admissionOutcomes/*/request/scope/cwd"]);
+    expect(at(bound.payload)).toEqual(["ok"]);
+  });
+
+  it("refuses a content field beside a declared member in the same scope", () => {
+    for (const field of ["stdout", "args"]) expect(at(body({ paths: PATHS, [field]: "x" })), field).toEqual(["content_inline/content_field_inline", [...scopeAt, field]]);
+  });
+
+  it("refuses a declared member's name at any undeclared position", () => {
+    expect(at(body(undefined, { enforcement: { ...(bound.payload.enforcement as object), paths: PATHS } }))).toEqual(["content_inline/content_field_inline", ["payload", "enforcement", "paths"]]);
+    const b = body();
+    b.admissionOutcomes[0] = { ...b.admissionOutcomes[0], paths: PATHS };
+    expect(at(b)).toEqual(["content_inline/content_field_inline", ["payload", "admissionOutcomes", 0, "paths"]]);
+    expect(at(body({ nested: { paths: PATHS } }))).toEqual(["content_inline/content_field_inline", [...scopeAt, "nested", "paths"]]);
+  });
+
+  it("checks an object aliased at a declared and a later undeclared position at both", () => {
+    const scope = { paths: PATHS };
+    expect(at(body(scope, { standingImports: [{ scope }] }))).toEqual(["content_inline/content_field_inline", ["payload", "standingImports", 0, "scope", "paths"]]);
+    const cyclic: Record<string, unknown> = { a: 1 };
+    cyclic["self"] = cyclic;
+    expect(checkMetadataBody(cyclic, [])).toEqual([]);
+  });
+
+  it("walks a shared object outside the declared prefixes once, so the walk stays linear, and re-walks one on the way to a declared position", () => {
+    const walks = new Map<string, number>();
+    const counted = <T extends object>(name: string, o: T): T => new Proxy(o, { ownKeys: (t) => (walks.set(name, (walks.get(name) ?? 0) + 1), Reflect.ownKeys(t)) });
+    // A chain of 16 objects, each holding two references to the next: 2^17 - 1 paths, 17 objects.
+    let node: object = counted("end", { end: true });
+    for (let i = 0; i < 16; i++) node = counted(`n${i}`, { l: node, r: node });
+    const shared = counted("shared", { note: "x" });
+    const scope = counted("scope", { paths: PATHS });
+    const outcome = (s: unknown) => ({ request: { kind: "fs.read", scope: s, required: true }, outcome: "dropped" });
+    const positions = ["/admissionOutcomes/*/request/scope/paths", "/admissionOutcomes/*/request/scope/cwd"];
+    const findings = checkMetadataBody({ chain: node, a: shared, b: [shared, shared], enforcement: { shared }, admissionOutcomes: [outcome(scope), outcome(scope)] }, [], { positions });
+    expect(findings).toEqual([]);
+    expect([...walks.values()].reduce((a, b) => a + b, 0) - (walks.get("scope") ?? 0)).toBe(17 + 1);
+    expect(walks.get("scope")).toBe(2);
+  });
+
+  it("still runs the binary, inline-media, reference and name checks inside a declared member's value", () => {
+    expect(at(body({ paths: { include: [new Uint8Array(1)], except: [] } }))).toEqual(["content_inline/inline_binary", [...scopeAt, "paths", "include", 0]]);
+    expect(at(body({ paths: new Uint8Array(2) }))).toEqual(["content_inline/inline_binary", [...scopeAt, "paths"]]);
+    expect(at(body({ paths: { include: ["data:text/plain;base64,QUJD"], except: [] } }))).toEqual(["content_inline/inline_media", [...scopeAt, "paths", "include", 0]]);
+    expect(at(body({ paths: { include: [content], except: [] } }))).toEqual(["content_inline/slot_undeclared", [...scopeAt, "paths", "include", 0]]);
+    expect(at(body({ paths: { ...PATHS, stdout: "x" } }))).toEqual(["content_inline/content_field_inline", [...scopeAt, "paths", "stdout"]]);
+  });
+
+  it("behaves as before for a kind or a call that declares no position, and a malformed position skips nothing", () => {
+    const fields = (positions?: readonly string[]) => checkMetadataBody(bound.payload, [], positions ? { positions } : {}).map((f) => f.path?.slice(-1)[0]);
+    expect(fields()).toEqual(["paths", "paths", "cwd"]);
+    expect(fields(["/admissionOutcomes/*/request/scope/paths", "/admissionOutcomes/*/request/scope/cwd"])).toEqual([]);
+    expect(fields(["admissionOutcomes/*/request/scope/paths", "", "/admissionOutcomes/*/request/scope/cwd/"])).toEqual(["paths", "paths", "cwd"]);
+    const plain = Object.fromEntries(Object.entries(kindTable.find((k) => k.kind === "authority.grants.bound") as KindSpec).filter(([k]) => k !== "structuralPositions")) as KindSpec;
+    const r = validateDraft(bound, { ...authority, registry: loadKindRegistry({ table: [plain] }) });
+    expect(reason(r)).toBe("content_inline/content_field_inline");
   });
 });
 

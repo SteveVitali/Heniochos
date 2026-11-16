@@ -74,10 +74,26 @@ export const LEDGER_CASES: readonly Scenario[] = [
   {
     id: "keeps-content-out-of-metadata",
     run: async () => [
-      { name: "each stated kind's fixture body is clean metadata", holds: Object.values(STATED_DRAFTS).every((d) => checkMetadataBody(d.payload, registry.get(d.kind)?.contentSlots ?? []).length === 0) },
+      { name: "each stated kind's fixture body is clean metadata", holds: Object.values(STATED_DRAFTS).every((d) => checkMetadataBody(d.payload, registry.get(d.kind)?.contentSlots ?? [], { positions: registry.get(d.kind)?.structuralPositions ?? [] }).length === 0) },
       { name: "a body carrying an error body, command line, path, argument or output fails the case", holds: CONTENT_FIELDS.every((f) => checkMetadataBody({ ...STATED_DRAFTS["model.call.completed"].payload, [f]: "x" }, ["response"]).length === 1) },
       { name: "media by artifact reference passes; inline binary is refused", holds: accepts(extensionDraft("_acme.media.attached", { image: media }), "_acme") && refuses(extensionDraft("_acme.media.attached", { image: new Uint8Array(1) }), "_acme", "content_inline") },
     ],
+  },
+  {
+    // T56a (ADR-207): a kind's structural positions skip the content-field name check at that exact member only.
+    id: "honours-structural-positions",
+    run: async () => {
+      const bound = STATED_DRAFTS["authority.grants.bound"];
+      const paths = { include: ["/work/**"], except: [] };
+      const withOutcome = (outcome: unknown) => ({ ...bound, payload: { ...bound.payload, admissionOutcomes: [outcome] } });
+      const created = kindTable.find((k) => k.kind === "ledger.run.created") as KindSpec;
+      return [
+        { name: "a declared member admits definition-layer scopes with paths and cwd", holds: accepts(bound, "authority") },
+        { name: "a content field beside a declared member is refused", holds: refuses(withOutcome({ request: { kind: "fs.read", scope: { paths, stdout: "x" }, required: true }, outcome: "dropped" }), "authority", "content_inline") },
+        { name: "a declared member's name at an undeclared position is refused", holds: refuses(withOutcome({ request: { kind: "fs.read", scope: { paths }, required: true, paths }, outcome: "dropped" }), "authority", "content_inline") },
+        { name: "a position on a kind outside REQ-SEC-223's six fails to load", holds: loadKindRegistry({ table: [{ ...created, structuralPositions: ["/paths"] }] }).refused()[0]?.refusal.code === "kind_spec_invalid" },
+      ];
+    },
   },
   {
     id: "validates-envelope-and-identity",
