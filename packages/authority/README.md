@@ -128,10 +128,11 @@ only by approval minting, derivation, self-narrowing and revocation, each record
 effect, so a grant matches only once its ledger record exists.
 
 `AUTHORITY_KINDS` lists the six authority kinds, each durable with audit retention; a test holds its keys equal to `contracts`' `AUTHORITY_EVENT_KINDS`.
-`authority.approval.requested`, `authority.grant.revoked`, `authority.decision.recorded` and
-`authority.approval.resolved` take this part's bodies (`AUTHORITY_EVENT_SCHEMAS`; drafts by
-`approvalRequestedDraft`, `grantRevokedDraft`, `decisionRecordedDraft` and `approvalResolvedDraft`);
-`authority.grants.bound` and `authority.grant.issued` take the adopted `approval-continuation@4` bodies. `checkAuthorityBody` finds a free-text
+`authority.approval.requested`, `authority.grant.revoked`, `authority.decision.recorded`,
+`authority.approval.resolved` and `authority.grant.issued` take this part's bodies
+(`AUTHORITY_EVENT_SCHEMAS`; drafts by `approvalRequestedDraft`, `grantRevokedDraft`,
+`decisionRecordedDraft` and `approvalResolvedDraft`), as do the issuance and use kinds the approval
+stages record; `authority.grants.bound` takes the adopted `approval-continuation@4` body. `checkAuthorityBody` finds a free-text
 `basis` (`body_basis_free_text`) and an argument-derived scope or preview held inline instead of by
 reference (`body_content_inline`).
 
@@ -296,3 +297,36 @@ record. `changeOperatorLayer` refuses any change during a run (`operator_setting
   - `revalidate(approval, effect, context)` re-decides an approved effect through the decision point
     against the grants current at that moment, so a revocation or forbid in between still denies. It is
     a separate call from `lookupAnswer`, and it mints nothing: issuance and use are later stages.
+
+## Approval stages B and C
+
+`createApprovalContinuation(config, deps)` serves one run's issuance and use over its committed record
+and its authority journal: the run's `authority` control stream, partitioned by its principal
+(`authorityJournal(run, principal)`), committed and read through the injected `ScopeJournal` seam,
+which `ledger`'s `scopeJournal` implements over its one transaction. Its other deps are the run's
+authority, its decision point (`createDecisionPoint`'s result), the route, the mediator's
+`approver(operation)` check, the current decision context, the proposed effects and the gate's
+dispatch of a use. Its calls are `ApprovalContinuation`'s stage-B and stage-C calls:
+
+- `continue(key)` starts only from a committed approved answer, so a wake signal or an inbox message
+  with no answer issues nothing. It re-checks the answering principal's current eligibility, the
+  original deadline, the arguments, the floor and the enforcement the ask was made under, then the
+  decision point's `approved` decision (grants, forbids, budget and fidelity). Then it commits, in one
+  transaction, the selection (`authority.issuance.pending`) and the result (`authority.issuance.issued`
+  or `.refused`). A store failure between them leaves neither, and a terminal result is returned as it
+  was committed.
+- A `run` or `standing` answer mints one grant in the same transaction through the grant table's
+  `mint`, with `authority.grant.issued`. Its scope is the requirement's own, contained in the matched
+  `ask` grant and carved out of it. A standing grant names the tool with its version, the argument
+  pattern and a finite expiry (`standingTtlMs`), and stays in the run that minted it:
+  `standingGrants(journal, run, principal)` lists them, and an admission that would reload one is
+  refused `standing_import_unavailable`, its v4 value `standing-import-unavailable` in the refusal's
+  `standing` member.
+- `hook(command)` is the effect gate's SD-196 hook: its drafts, the current decision, commit in the
+  dispatch marker's own group. Before them it checks the use against its issuance and marker slot, the
+  run's one authenticated `authority.grants.bound` before its first intent, the permit's seal (arguments,
+  source selection, destination, policy generation) and the floor, enforcement and fidelity, then
+  re-decides. A once entitlement is used once, for its exact target.
+- `consume(command)` records a pre-use refusal or a refused use as `authority.authorization.use_refused`
+  and dispatches a valid one through the gate with the hook; `lookup`, `lookupUse` and
+  `lookupUseOperation` answer from the records.

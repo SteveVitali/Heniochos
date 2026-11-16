@@ -92,6 +92,10 @@ export interface ApprovalMint {
   readonly ask: string;
   readonly capability: CapabilityRequirement;
   readonly scopeKind: "run" | "standing";
+  /** The minted grant's expiry: stage B gives every standing grant a finite one (REQ-SEC-618; T58). */
+  readonly expiresAt?: string;
+  /** Records this mint's `issued` change in place of the table's recorder: approval stage B commits it with its issuance result in one transaction (T58; ADR-209). */
+  readonly commit?: GrantRecorder;
 }
 export interface GrantTable {
   view(): GrantSetView;
@@ -145,7 +149,7 @@ export async function openGrantTable(resolution: PolicyResolution, deps: GrantTa
     const d = digest({ runId, grants: [...grants].sort((a, b) => (a.id.id < b.id.id ? -1 : 1)), forbids, floor: resolution.floor.digest, unmatched: resolution.unmatched });
     return d.ok ? d.value : (`sha256:${"0".repeat(64)}` as Digest);
   };
-  const record = async (change: GrantChange, pending: GrantSetView): Promise<Result<RecordRef, Refusal>> => {
+  const record = async (change: GrantChange, pending: GrantSetView, via: GrantRecorder = deps.record): Promise<Result<RecordRef, Refusal>> => {
     if (deps.check) {
       let held: Refusal | null;
       try {
@@ -156,7 +160,7 @@ export async function openGrantTable(resolution: PolicyResolution, deps: GrantTa
       if (held) return err(held);
     }
     try {
-      const r = await deps.record(change);
+      const r = await via(change);
       return isRecordRef(r) ? ok(r) : err(refusal("grant_unrecorded", "the change has no ledger record, so it does not take effect", []));
     } catch {
       return err(refusal("grant_unrecorded", "the change has no ledger record, so it does not take effect", []));
@@ -183,9 +187,9 @@ export async function openGrantTable(resolution: PolicyResolution, deps: GrantTa
     queue = next.catch(() => undefined);
     return next;
   };
-  const issue = async (g: Grant, replaces?: string): Promise<Result<RecordRef, Refusal>> => {
+  const issue = async (g: Grant, replaces?: string, via?: GrantRecorder): Promise<Result<RecordRef, Refusal>> => {
     const next = g.holder === runId ? [...active, g] : active;
-    return record({ op: "issued", runId, version: version + 1, digest: setDigest(next), grant: g, ...(replaces ? { replaces } : {}) }, viewOf(next, version + 1));
+    return record({ op: "issued", runId, version: version + 1, digest: setDigest(next), grant: g, ...(replaces ? { replaces } : {}) }, viewOf(next, version + 1), via);
   };
   const descendants = (id: string): Grant[] => {
     const all = [...active, ...derived];
@@ -250,9 +254,10 @@ export async function openGrantTable(resolution: PolicyResolution, deps: GrantTa
         if (!isRecordRef(m.resolution) || typeof m.approval !== "string" || !ID.test(m.approval)) return err(refusal("mint_without_approval", "minting needs the approval's committed resolution record", ["resolution"]));
         if (!c.ok || !contains(capOf(ask), c.value)) return err(refusal("mint_widens", "a minted grant is never wider than its ask grant", ["capability"]));
         if (m.scopeKind !== "run" && m.scopeKind !== "standing") return err(refusal("mint_scope_invalid", "an approval mints a run or standing grant; a once answer mints no grant", ["scopeKind"]));
-        const g = build({ kind: c.value.kind, scope: c.value.scope, mode: "permit", ...(ask.approvalClass ? { approvalClass: ask.approvalClass } : {}), issuer: "authority", origin: "approval", provenance: { approvalId: { scope: store, id: m.approval }, decision: { kind: "authority.approval.resolved", record: m.resolution } } } as Omit<Grant, "id" | "holder">);
+        if (m.expiresAt !== undefined && !Number.isFinite(Date.parse(m.expiresAt))) return err(refusal("mint_scope_invalid", "a grant's expiry is an instant", ["expiresAt"]));
+        const g = build({ kind: c.value.kind, scope: c.value.scope, mode: "permit", ...(ask.approvalClass ? { approvalClass: ask.approvalClass } : {}), ...(m.expiresAt ? { expiresAt: m.expiresAt } : {}), issuer: "authority", origin: "approval", provenance: { approvalId: { scope: store, id: m.approval }, decision: { kind: "authority.approval.resolved", record: m.resolution } } } as Omit<Grant, "id" | "holder">);
         if (!g.ok) return g;
-        const r = await issue(g.value);
+        const r = await issue(g.value, undefined, m.commit);
         if (!r.ok) return r;
         active = [...active, g.value];
         carves.set(g.value.id.id, ask.id.id);

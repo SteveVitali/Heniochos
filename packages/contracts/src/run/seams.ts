@@ -32,6 +32,7 @@ import type {
   StoreAdmission,
   StoreDescriptor,
   StoreScope,
+  StreamRef,
   TakeoverRefusal,
   WriterFence,
 } from "../generated/types.js";
@@ -66,6 +67,36 @@ export interface LedgerReader {
   /** Committed events after `after` and up to `until`, in position order, optionally of the given kinds only. */
   events(run: RunRef, options?: CallOptions & { readonly after?: EventSeq; readonly until?: EventSeq; readonly kinds?: readonly string[] }): EventStream<EventEnvelope>;
   get(ref: EventRef, options?: CallOptions): Promise<EventEnvelope | undefined>;
+}
+
+/** A stream of the scope that no `RunWriter` holds (a control stream), at the head its group expects. */
+export interface StreamAt {
+  readonly stream: StreamRef;
+  readonly expected: Head;
+}
+/** One group of a scope transaction: on a run writer's stream, or on another stream of the scope at its expected head. */
+export interface ScopeGroup {
+  readonly to: RunWriter | StreamAt;
+  readonly group: readonly EventDraft[];
+}
+/** A refused scope transaction: the group that refused (its index) and why. Nothing was written. */
+export interface ScopeRefusal {
+  readonly at: number;
+  readonly error: AppendError;
+}
+/**
+ * One store scope's transaction across its streams (spec §2.6 D1; ADR-06; REQ-ARCH-903; T58, ADR-209):
+ * every group commits, or none does, and each kind only on a stream its registry entry allows. It is
+ * how a part with no `ledger` edge commits to a control stream, such as a run's authority journal, and
+ * reads it back. The `ledger` part implements it over its own transaction; `authority` takes it injected.
+ */
+export interface ScopeJournal {
+  readonly scope: StoreScope;
+  commit(groups: readonly ScopeGroup[], options?: CallOptions): Promise<Result<readonly AppendReceipt[], ScopeRefusal>>;
+  /** The stream's committed head (its empty head when it holds no record). */
+  head(stream: StreamRef, options?: CallOptions): Promise<Head>;
+  /** The stream's committed records after `after`, in position order. */
+  read(stream: StreamRef, options?: CallOptions & { readonly after?: EventSeq }): EventStream<EventEnvelope>;
 }
 
 /**

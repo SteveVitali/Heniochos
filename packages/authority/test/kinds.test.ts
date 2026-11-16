@@ -34,7 +34,7 @@ describe("the authority kinds (AC6, REQ-SEC-223)", () => {
     for (const k of SIX) {
       const spec = kindTable.find((e) => e.kind === k);
       expect([spec?.durability, spec?.owner, AUTHORITY_KINDS[k as keyof typeof AUTHORITY_KINDS].retention], k).toEqual(["durable", "authority", "audit"]);
-      expect(spec?.retention === "audit" || (spec?.retention === "unknown" && AUTHORITY_KINDS[k as keyof typeof AUTHORITY_KINDS].slots === "v4"), k).toBe(true);
+      expect(spec?.retention === "audit" || (spec?.retention === "unknown" && (AUTHORITY_KINDS[k as keyof typeof AUTHORITY_KINDS].slots as unknown) === "v4"), k).toBe(true);
     }
     for (const k of ["authority.approval.requested", "authority.grant.revoked"] as const) {
       const spec = kindTable.find((e) => e.kind === k);

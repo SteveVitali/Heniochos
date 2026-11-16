@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/authority",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "graph": {
     "part": "authority",
     "kind": "core",
@@ -15,8 +15,10 @@
     "."
   ],
   "asyncExports": [
+    "UseDispatch",
     "WeakeningRecorder",
-    "refuseWeakening"
+    "refuseWeakening",
+    "standingGrants"
   ],
   "schemas": {},
   "vocabularies": {},

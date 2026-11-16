@@ -9,6 +9,7 @@ export const content: ContentRef = { origin: { deployment: "dep-1", tenant: "ten
 export const media = { mediaType: "image/png", content };
 const schema = (id: string) => ({ id, digest: H("a") });
 
+const ISSUANCE_KEY = { approval: "ap-1", answer: "an-1", ordinal: 1 } as const;
 /** One conforming draft of each kind T21's input states, with the body its committed schema describes. */
 export const STATED_DRAFTS = {
   "ledger.run.created": { kind: "ledger.run.created", schema: schema("heniochos/ledger/run-created@1"), payload: { specVersion: "heniochos/ledger@1", conversation: CONVERSATION, principal: "unknown", participantClass: "native" } },
@@ -113,6 +114,42 @@ export const STATED_DRAFTS = {
       deadline: "2026-11-16T12:15:00.000Z",
       processedAt: "2026-11-16T12:01:00.000Z",
     },
+  },
+  // T58's stage-B and stage-C bodies on the run's authority journal, under producer `authority`: the selection and its result
+  // (a run grant's mint with its carve), and a use refused at C. Each names its issuance by its key ids, never a record of its group.
+  "authority.issuance.pending": {
+    kind: "authority.issuance.pending",
+    schema: schema("heniochos/authority/issuance-pending@1"),
+    scope: { effect: 1 },
+    payload: { key: ISSUANCE_KEY, effect: 1, selectionDigest: H("3"), resolution: { stream: { kind: "run", ref: { scope: content.origin, run: CONVERSATION } }, seq: 5, hash: H("4") }, selection: { kind: "run", selected: content }, originalDeadline: "2026-11-16T12:15:00.000Z" },
+  },
+  "authority.issuance.issued": {
+    kind: "authority.issuance.issued",
+    schema: schema("heniochos/authority/issuance-issued@1"),
+    scope: { effect: 1 },
+    payload: {
+      key: ISSUANCE_KEY,
+      effect: 1,
+      selectionDigest: H("3"),
+      scopeKind: "run",
+      grants: ["g-7"],
+      authorization: { id: "au-1", singleUse: false, expiresAt: "2026-11-16T12:02:00.000Z" },
+      seal: { argsDigest: `hmac-sha256:${"5".repeat(64)}`, selection: H("6"), destination: H("7"), policy: H("8") },
+      current: { grantSetVersion: 1, grantSetDigest: H("9"), floorDigest: H("a"), enforcement: H("b"), fidelity: H("c"), basis: "revalidated", evaluatedAt: "2026-11-16T12:01:00.000Z" },
+      originalDeadline: "2026-11-16T12:15:00.000Z",
+    },
+  },
+  "authority.issuance.refused": { kind: "authority.issuance.refused", schema: schema("heniochos/authority/issuance-refused@1"), scope: { effect: 1 }, payload: { key: ISSUANCE_KEY, effect: 1, selectionDigest: H("3"), code: "ineligible_principal" } },
+  "authority.grant.issued": {
+    kind: "authority.grant.issued",
+    schema: schema("heniochos/authority/grant-issued@1"),
+    payload: { store: content.origin, grant: "g-7", holder: CONVERSATION, kind: "fs.read", selected: content, scopeDigest: H("d"), key: ISSUANCE_KEY, carve: { ask: "g-2" }, version: 2, grantSetDigest: H("e"), scopeKind: "run" },
+  },
+  "authority.authorization.use_refused": {
+    kind: "authority.authorization.use_refused",
+    schema: schema("heniochos/authority/use-refused@1"),
+    scope: { effect: 1 },
+    payload: { stage: "C", key: ISSUANCE_KEY, effect: 1, operation: { scope: content.origin, principal: "p-1", id: "op-2" }, request: { domain: "scoped-request@1", scope: content.origin, epoch: 1, digest: `hmac-sha256:${"f".repeat(64)}` }, attempt: 1, reason: "permit_invalidated" },
   },
 } as const;
 

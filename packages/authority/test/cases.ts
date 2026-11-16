@@ -40,6 +40,9 @@ import { BOUND, CONFIG, FORBID, GR, R, RUN, admitRun, context, cref, effect, per
 import { BROKER, EXEC, FACTS, G, MCP, ROOTS, STORE, WORK, fakeBackend, headerSeam, ids, missing, operator, withEnforcement } from "./admission-support.js";
 import { EARLIEST, P, SELECT, SH_WRITE, admitPresets, argv, hitlStandIn, ran, shell } from "./preset-support.js";
 import { askOf, op, rig, submission } from "./stage-support.js";
+import { admitInto, readEffect, world } from "./continuation-support.js";
+import { createFakeLedger } from "@heniochos/testkit";
+import { standingGrants } from "@heniochos/authority";
 import { ADVERSARIAL_CASES } from "./fixtures/parser-adversarial.fixture.js";
 import { DIFFERENTIAL_CASES, FIXTURE_PARSER_VERSION, type ParserCase } from "./fixtures/parser-differential.fixture.js";
 import { FORBID_CASES, FORBID_RULES } from "./fixtures/parser-forbid.fixture.js";
@@ -272,10 +275,67 @@ const STAGE_CASES: readonly Scenario[] = [
   },
 ];
 
+/** T58's stages B and C (SD-118, SD-078), for T74's kit: issuance in one transaction, the mint, C0's standing rule, C in the marker's group. */
+const CONTINUATION_CASES: readonly Scenario[] = [
+  {
+    id: "approval-stage-b-issues-atomically-and-mints-within-the-ask",
+    run: async () => {
+      const w = await world();
+      const key = await w.approve(readEffect(1), "run");
+      w.fault.point = 1;
+      const torn = await w.stage.continue(key);
+      const tornLeft = w.journal.records().length;
+      w.fault.point = -1;
+      const v = (await w.stage.continue(key)) as { state: string; result?: { carve?: unknown } };
+      const view = w.admitted.view();
+      const minted = view.grants().find((g) => g.origin === "approval");
+      return [
+        { name: "a store fault between the selection and the result leaves neither", holds: (torn as { state: string }).state === "unavailable" && tornLeft === 0 },
+        { name: "the retry issues the selection, the result and the carved grant in one transaction", holds: v.state === "issued" && new Set(w.journal.records().map((e) => e.commit)).size === 1 && w.journal.records().length === 3 },
+        { name: "the minted grant holds the request's scope, inside its ask grant, which no longer matches it", holds: !!minted && view.matching(R.read()).every((g) => g.mode === "permit") },
+      ];
+    },
+  },
+  {
+    id: "approval-standing-grants-stay-in-their-run-at-c0",
+    run: async () => {
+      const w = await world();
+      await w.stage.continue(await w.approve(readEffect(1), "standing"));
+      const standing = await standingGrants(w.journal, RUN, "p-1");
+      const { admitted, log } = await admitInto(createFakeLedger({ scope: STORE }), [GR.readAsk], { standing });
+      return [
+        { name: "the standing grant is recorded in the minting run's authority journal with its tool version", holds: standing.length === 1 && (standing[0] as { toolIdentity?: { version?: string } }).toolIdentity?.version === "1.0.0" },
+        { name: "a new run that would reload it is refused standing-import-unavailable and records nothing", holds: !admitted.ok && admitted.error.standing === "standing-import-unavailable" && log.length === 0 },
+      ];
+    },
+  },
+  {
+    id: "approval-stage-c-commits-in-the-marker-group-or-not-at-all",
+    run: async () => {
+      const w = await world();
+      const e = readEffect(1);
+      const v = (await w.stage.continue(await w.approve(e, "once"))) as unknown as { result: { key: never } };
+      w.armSink();
+      const failed = await w.gate(w.command(v.result.key, e));
+      const leftover = (await w.runEvents(["effects.effect.dispatched"])).length;
+      const sent = await w.gate(w.command(v.result.key, e));
+      const group = (await w.runEvents()).slice(-2);
+      w.now.generation = { principalPolicy: 2 };
+      const again = await w.gate(w.command(v.result.key, readEffect(1), { attempt: 1 }));
+      return [
+        { name: "a forced failure of the marker group leaves neither the marker nor C", holds: !failed.ok && leftover === 0 },
+        { name: "C's current decision commits in the marker's group", holds: sent.ok && group.map((x) => x.kind).join() === "effects.effect.dispatched,authority.decision.recorded" && group[0]?.commit === group[1]?.commit },
+        { name: "a spent once entitlement or a changed policy generation refuses the dispatch", holds: !again.ok },
+      ];
+    },
+  },
+];
+
 export const AUTHORITY_CASES: readonly Scenario[] = [
   ...DECIDE_CASES,
   ...PRESET_CASES,
   ...STAGE_CASES,
+  ...CONTINUATION_CASES,
   {
     id: "admits-only-capability-2-kinds",
     run: async () => {

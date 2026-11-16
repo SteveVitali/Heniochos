@@ -58,6 +58,7 @@ export const SUBMISSION_REFUSAL_SCHEMA = Object.freeze({ id: "heniochos/approval
 /** The typed denial each system resolution records. */
 const SYSTEM_CODES = Object.freeze({ deadline: "approval_expired", "resume-invalidated": "resume_invalidated", cancelled: "cancelled", "run-terminal": "run_ended" } as const);
 const CLASS_RANK = { routine: 0, principal: 1, "human-interactive": 2 } as const;
+const why = (code: string) => ({ code, schema: { ...AUTHORITY_EVENT_SCHEMAS[RESOLVED] } });
 
 export type SystemDecider = (typeof SYSTEM_DECIDERS)[number];
 /** A reference to one committed resolution. */
@@ -105,6 +106,13 @@ export interface ApprovalStage extends Pick<ApprovalContinuation, "answer" | "lo
   revalidate(approval: string, effect: ProposedEffect, context: DecisionContext, options?: CallOptions): Promise<Revalidation>;
 }
 
+/** A committed request and its resolution, as a receipt is rebuilt from them. */
+export interface AnsweredApproval {
+  readonly approval: string;
+  readonly envelope: EventEnvelope;
+  readonly request: ApprovalRequested;
+  readonly resolved?: { readonly body: ApprovalResolved; readonly record: RecordRef };
+}
 /** One approval as the fold knows it. */
 interface Entry {
   readonly approval: string;
@@ -135,6 +143,51 @@ function wellFormed(s: unknown): s is AuthenticatedSubmission {
   return r["domain"] === "scoped-request@1" && isObject(r["scope"]) && Number.isSafeInteger(r["epoch"]) && typeof r["digest"] === "string" && KEYED.test(r["digest"]) && typeof s["approval"]["id"] === "string" && typeof c["approve"] === "boolean" && (APPROVAL_SCOPES as readonly unknown[]).includes(c["scope"]);
 }
 
+/**
+ * The original v4 receipt of a committed answer, rebuilt from its records alone (approval-contract.md:64–71):
+ * the request and its resolution, the decision's effect class and the intent. Stages B and C build their
+ * views on its winner (T58).
+ */
+export function answerReceiptFrom(run: RunRef, a: AnsweredApproval, d: { readonly effectClass: EffectBinding["effectClass"] } | undefined, intent: EventEnvelope | undefined): AnswerReceipt | undefined {
+  const b = a.resolved?.body as Answered | undefined;
+  if (!b || !d || !intent || !a.resolved) return undefined;
+  const r = a.request;
+  const q = (id: string) => ({ scope: run.scope, id });
+  const target = { effect: r.effect, intent: { kind: INTENDED, record: refOf(intent) }, attempt: 1, args: r.argsDigest, requirements: r.requirementDigest, requirementsRef: r.requirements, effectClass: d.effectClass, dispatchScope: { kind: "initial", round: 0 } } as unknown as EffectBinding;
+  const eligibility: ImmutableRef = { schema: { ...AUTHORITY_EVENT_SCHEMAS[RESOLVED] }, digest: sure({ class: b.class, decider: b.decider }) } as ImmutableRef;
+  // C0 consumes no presence: an approval records `not-required` (T31's resolvePresence), and a valid deny consumes none either.
+  const presence = b.resolution === "denied" ? ok({ kind: "not-required", eligibility }) : resolvePresence({ approvalClass: b.class, eligibility });
+  if (!presence.ok) return undefined;
+  const committed = { kind: RESOLVED, record: a.resolved.record };
+  if (b.resolution === "denied")
+    return { schema: APPROVAL_REVISION, result: "denied", approval: q(b.approval), answer: q(b.answerId), operation: b.operation, request: b.request, binding: b.bindingDigest, target, decider: { schema: { ...AUTHORITY_EVENT_SCHEMAS[RESOLVED] }, digest: sure(b.decider) }, presence: presence.value, denial: why(b.code), committed } as unknown as AnswerReceipt;
+  const reqs = r.requirements;
+  const tool = { schema: intent.schema, digest: sure((intent.payload as { tool?: unknown } | null)?.tool ?? null) };
+  const selection = (b.scope === "once" ? { kind: "once", exact: target, scope: reqs } : b.scope === "run" ? { kind: "run", run: r.effect.run, scope: reqs, offeredPattern: reqs } : { kind: "standing", principal: q(b.decider.id), toolIdentity: tool, pattern: reqs, scope: reqs, offeredPattern: reqs }) as unknown as Selection;
+  const winner = {
+    approval: q(b.approval),
+    answer: q(b.answerId),
+    operation: b.operation,
+    request: b.request,
+    answerReceipt: committed,
+    binding: b.bindingDigest,
+    originTarget: target,
+    preview: r.preview,
+    previewDigest: r.preview.digest,
+    askEnvelope: { schema: a.envelope.schema, digest: sure(r) },
+    selection,
+    principal: q(b.decider.id),
+    eligibility,
+    presence: presence.value,
+    policy: b.policy,
+    fidelity: { schema: intent.schema, digest: sure(intent.evidence) },
+    generations: b.generations,
+    deadline: b.deadline,
+    wonAt: b.processedAt,
+  };
+  return { schema: APPROVAL_REVISION, result: "approved", winner, issuance: { approval: q(b.approval), winningAnswer: q(b.answerId), ordinal: 1 }, initialIssuance: "pending" } as unknown as AnswerReceipt;
+}
+
 /** One run's approval stage A over its committed record. */
 export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalStage, Refusal> {
   const need = ["sink", "reader", "point"] as const;
@@ -158,7 +211,6 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
     return next;
   };
   const opKey = (o: OperationRef) => canon({ scope: o?.scope, principal: o?.principal, id: o?.id }) as string;
-  const why = (code: string) => ({ code, schema: { ...AUTHORITY_EVENT_SCHEMAS[RESOLVED] } });
   const refused = (operation: OperationRef, value: SubmissionRefusal): AnswerCallResult => ({ kind: "submission-refused", operation, reason: { code: value, schema: { ...SUBMISSION_REFUSAL_SCHEMA } } }) as AnswerCallResult;
   const resolutionOf = (e: Entry): ApprovalResolution => ({ kind: RESOLVED, record: (e.resolved as NonNullable<Entry["resolved"]>).record });
 
@@ -235,48 +287,7 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
     }
   }
 
-  /** The original v4 receipt of a committed answer, rebuilt from the record alone (approval-contract.md:64–71). */
-  function receiptOf(a: Entry): AnswerReceipt | undefined {
-    const b = a.resolved?.body as Answered | undefined;
-    const d = decided.get(a.approval);
-    const intent = intents.get(a.request.effect.ordinal);
-    if (!b || !d || !intent || !a.resolved) return undefined;
-    const r = a.request;
-    const q = (id: string) => ({ scope: run.scope, id });
-    const target = { effect: r.effect, intent: { kind: INTENDED, record: refOf(intent) }, attempt: 1, args: r.argsDigest, requirements: r.requirementDigest, requirementsRef: r.requirements, effectClass: d.effectClass, dispatchScope: { kind: "initial", round: 0 } } as unknown as EffectBinding;
-    const eligibility: ImmutableRef = { schema: { ...AUTHORITY_EVENT_SCHEMAS[RESOLVED] }, digest: sure({ class: b.class, decider: b.decider }) } as ImmutableRef;
-    // C0 consumes no presence: an approval records `not-required` (T31's resolvePresence), and a valid deny consumes none either.
-    const presence = b.resolution === "denied" ? ok({ kind: "not-required", eligibility }) : resolvePresence({ approvalClass: b.class, eligibility });
-    if (!presence.ok) return undefined;
-    const committed = { kind: RESOLVED, record: a.resolved.record };
-    if (b.resolution === "denied")
-      return { schema: APPROVAL_REVISION, result: "denied", approval: q(b.approval), answer: q(b.answerId), operation: b.operation, request: b.request, binding: b.bindingDigest, target, decider: { schema: { ...AUTHORITY_EVENT_SCHEMAS[RESOLVED] }, digest: sure(b.decider) }, presence: presence.value, denial: why(b.code), committed } as unknown as AnswerReceipt;
-    const reqs = r.requirements;
-    const tool = { schema: intent.schema, digest: sure((intent.payload as { tool?: unknown } | null)?.tool ?? null) };
-    const selection = (b.scope === "once" ? { kind: "once", exact: target, scope: reqs } : b.scope === "run" ? { kind: "run", run: r.effect.run, scope: reqs, offeredPattern: reqs } : { kind: "standing", principal: q(b.decider.id), toolIdentity: tool, pattern: reqs, scope: reqs, offeredPattern: reqs }) as unknown as Selection;
-    const winner = {
-      approval: q(b.approval),
-      answer: q(b.answerId),
-      operation: b.operation,
-      request: b.request,
-      answerReceipt: committed,
-      binding: b.bindingDigest,
-      originTarget: target,
-      preview: r.preview,
-      previewDigest: r.preview.digest,
-      askEnvelope: { schema: a.envelope.schema, digest: sure(r) },
-      selection,
-      principal: q(b.decider.id),
-      eligibility,
-      presence: presence.value,
-      policy: b.policy,
-      fidelity: { schema: intent.schema, digest: sure(intent.evidence) },
-      generations: b.generations,
-      deadline: b.deadline,
-      wonAt: b.processedAt,
-    };
-    return { schema: APPROVAL_REVISION, result: "approved", winner, issuance: { approval: q(b.approval), winningAnswer: q(b.answerId), ordinal: 1 }, initialIssuance: "pending" } as unknown as AnswerReceipt;
-  }
+  const receiptOf = (a: Entry): AnswerReceipt | undefined => answerReceiptFrom(run, a, decided.get(a.approval), intents.get(a.request.effect.ordinal));
 
   async function answer(operation: OperationRef, submission: AuthenticatedSubmission, options?: CallOptions): Promise<AnswerCallResult> {
     options?.signal?.throwIfAborted();

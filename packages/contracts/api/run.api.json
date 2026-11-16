@@ -2339,6 +2339,30 @@
       ],
       "doc": "36a8ad85b0cb7e3f"
     },
+    "ScopeGroup": {
+      "kind": "interface",
+      "signature": [
+        "interface ScopeGroup {",
+        "    readonly to: RunWriter | StreamAt;",
+        "    readonly group: readonly EventDraft[];",
+        "}"
+      ],
+      "doc": "e39263dc20a04022"
+    },
+    "ScopeJournal": {
+      "kind": "interface",
+      "signature": [
+        "interface ScopeJournal {",
+        "    readonly scope: StoreScope;",
+        "    commit(groups: readonly ScopeGroup[], options?: CallOptions): Promise<Result<readonly AppendReceipt[], ScopeRefusal>>;",
+        "    head(stream: StreamRef, options?: CallOptions): Promise<Head>;",
+        "    read(stream: StreamRef, options?: CallOptions & {",
+        "        readonly after?: EventSeq;",
+        "    }): EventStream<EventEnvelope>;",
+        "}"
+      ],
+      "doc": "59bc55c9fcfa5f0c"
+    },
     "ScopeProvenance": {
       "kind": "type",
       "signature": [
@@ -2350,6 +2374,16 @@
         "};"
       ],
       "doc": "0a287b01c7e18206"
+    },
+    "ScopeRefusal": {
+      "kind": "interface",
+      "signature": [
+        "interface ScopeRefusal {",
+        "    readonly at: number;",
+        "    readonly error: AppendError;",
+        "}"
+      ],
+      "doc": "6952242011d7d5f0"
     },
     "StepFailure": {
       "kind": "type",
@@ -2509,6 +2543,16 @@
         "}>;"
       ],
       "doc": "0fac971755e64afe"
+    },
+    "StreamAt": {
+      "kind": "interface",
+      "signature": [
+        "interface StreamAt {",
+        "    readonly stream: StreamRef;",
+        "    readonly expected: Head;",
+        "}"
+      ],
+      "doc": "aef662d7b111017c"
     },
     "StructuralRef": {
       "kind": "type",

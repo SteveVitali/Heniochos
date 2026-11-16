@@ -72,7 +72,16 @@ export {
   resolvePolicy,
 } from "./policy.js";
 export type { ForbidRule, Grant, GrantSetView } from "./grants.js";
-export { ADMISSION_SCHEMAS, AUTHORITY_EVENT_SCHEMAS, AUTHORITY_KINDS, type AuthorityKind, approvalRequestedDraft, approvalResolvedDraft, checkAuthorityBody, grantRevokedDraft } from "./kinds.js";
+export {
+  ADMISSION_SCHEMAS,
+  AUTHORITY_EVENT_SCHEMAS,
+  AUTHORITY_KINDS,
+  type AuthorityKind,
+  approvalRequestedDraft,
+  approvalResolvedDraft,
+  checkAuthorityBody,
+  grantRevokedDraft,
+} from "./kinds.js";
 export {
   IDENTITY_REFUSALS,
   type LocalIdentity,
@@ -105,7 +114,7 @@ export { type BrokerEndpoint, type CompileContext, type CompileIssue, type Compi
 export { CUSTODY_PURPOSES, CUSTODY_TARGET_SOURCES, custodyDenials, unprovenTargets } from "./custody.js";
 export { ENFORCEABILITY_CODES, type EgressCheck, type EgressIssueInput, type Enforcement, type EnforcementBackend, type EnforceabilityIssue, type EnforceabilityIssueCode, checkEnforceability, causeOf } from "./enforce.js";
 export { type Basis, type DecideFacts, type DecideInput, type DecisionOutcome, type IntegrityFacts, type OfferedScope, decideEffect, integrityOf, normalizeRequirements } from "./decide.js";
-export { type AuthorityDecisions, DECIDE_VERSION, type DecisionPointConfig, type DecisionPointDeps, createDecisionPoint, decisionRecordedDraft, monitorVersionRecord, weakeningDecisionDraft } from "./point.js";
+export { type ApprovedAsk, type AuthorityDecisions, DECIDE_VERSION, type DecisionPointConfig, type DecisionPointDeps, createDecisionPoint, decisionRecordedDraft, monitorVersionRecord, weakeningDecisionDraft } from "./point.js";
 export { APPROVAL_BINDING, APPROVER_ELIGIBILITY, type AnswerChoice, type ApprovalBindingFields, type ApprovalRoute, type Approver, type ApproverKind, approvalBinding, checkPreview, eligibleAnswer } from "./approval.js";
 export {
   type ApprovalResolution,
@@ -119,6 +128,7 @@ export {
   type SystemResolution,
   createApprovalStage,
 } from "./stage.js";
+export { type ApprovalContinuationStage, type ContinuationConfig, type ContinuationDeps, type UseDispatch, authorityJournal, createApprovalContinuation, standingGrants } from "./continuation.js";
 export { type CensusFinding, type CensusOptions, type ProxiedConnection, type RecomputeFinding, type RecordedDecision, census, recompute } from "./census.js";
 export {
   BLANKET_MODES,

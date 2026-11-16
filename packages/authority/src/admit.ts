@@ -21,7 +21,7 @@
  * within `GRANTS_BOUND_LIMITS.presets`.
  */
 import { type Digest, type RecordRef, type Refusal, type Result, type SchemaRef, type StoreScope, digest, err, ok, refusal, unwrap } from "@heniochos/contracts";
-import { type EgressPreset, GRANTS_BOUND_LIMITS, type GrantsBoundBodyV4, type ProtectedRoot } from "@heniochos/contracts/authority";
+import { type EgressPreset, GRANTS_BOUND_LIMITS, type GrantIssued, type GrantsBoundBodyV4, type ProtectedRoot, type STANDING_IMPORT_REFUSALS } from "@heniochos/contracts/authority";
 import type { EventDraft, LongHitlRefusal } from "@heniochos/contracts/run";
 import { type BrokerEndpoint, type CompiledAuthority, PLACEMENT_KINDS, type PlacementInput, compileAuthority } from "./compile.js";
 import { CUSTODY_PURPOSES } from "./custody.js";
@@ -64,6 +64,8 @@ export interface RunAdmission {
   readonly fallback?: "remote" | "local-vm" | "human-interactive";
   /** The run's start request for its mode (T56): the sandbox preset, mediation mode and execution profile, judged by `selectMode`. */
   readonly selection?: ModeRequest;
+  /** Standing grants another run minted that this admission would reload (REQ-SEC-220): refused `standing-import-unavailable` at C0 (OQ-09; T58). */
+  readonly standing?: readonly GrantIssued[];
 }
 /** Why admission refused: the typed refusal, its K1 reason (S3 §3.7) and every enforceability issue. */
 export interface AdmissionRefusal {
@@ -72,6 +74,8 @@ export interface AdmissionRefusal {
   readonly issues: readonly EnforceabilityIssue[];
   /** SD-199's value, unchanged, when a long-HITL wait was refused (OQ-12 A). */
   readonly hitl?: LongHitlRefusal;
+  /** The v4 use refusal, unchanged, when the run would reload a standing grant: cross-run import is refused at C0 (OQ-09; REQ-ARCH-1008; T58). */
+  readonly standing?: (typeof STANDING_IMPORT_REFUSALS)[1];
 }
 /** A run's authority after admission: its bound record, the read-only view, the cached compile per version, and the grant-set changes, each judged before its record. */
 export interface RunAuthority {
@@ -153,6 +157,9 @@ export function createAuthority(config: AuthorityConfig, deps: AuthorityDeps): R
   const approvedSockets = broker.flatMap((e) => (e.kind === "unix" ? [e.path] : []));
   const admit = async (r: RunAdmission): Promise<Result<RunAuthority, AdmissionRefusal>> => {
     if (r?.fallback === "human-interactive") return err(refused(verifierNotAdmitted("the per-call human-interactive sandbox.weaken fallback", ["fallback"]), "unsupported_requirement"));
+    // OQ-09: a standing grant stays in its minting run; this backend cannot authenticate another run's digests, so nothing is recorded.
+    if (r?.standing !== undefined && (!Array.isArray(r.standing) || r.standing.length > 0))
+      return err(Object.freeze({ ...refused(refusal("standing_import_unavailable", "a standing grant is used only in the run that minted it at C0; cross-run import is round 2's", ["standing"]), "unsupported_requirement"), standing: "standing-import-unavailable" as const }));
     if (r?.fallback !== undefined) return err(refused(refusal("feature_unavailable", "the remote (C1) and local VM (C2) fallbacks are not built at C0; there is no unsandboxed fallback", ["fallback"]), "unsupported_requirement"));
     const layers = r?.layers ?? [];
     const own = layers.findIndex((l) => l?.layer !== "definition" && l?.layer !== "repository");
@@ -219,8 +226,8 @@ export function createAuthority(config: AuthorityConfig, deps: AuthorityDeps): R
         return fromIssues(found).refusal;
       }
       (cache.get(`${pending.version}:${pending.digest}`) as { probe: Digest }).probe = unwrap(digest(c.value.placements.map((p) => reports[p.placement] ?? null)), "authority");
-      // A judged mid-run grant still has no record body at C0: the v4 issuance body is the approval stages' (T57, T58).
-      return change.op === "issued" ? refusal("feature_unavailable", "a mid-run issued grant records the v4 issuance body, which the approval stages build (T57, T58)", ["change"]) : null;
+      // Only an approval's mint has a record body at C0: stage B commits it with its issuance result (T58; ADR-209). A derivation or a narrowing's replacement still has none.
+      return change.op === "issued" && change.grant.origin !== "approval" ? refusal("feature_unavailable", "a mid-run issued grant other than an approval's mint has no record body at C0", ["change"]) : null;
     };
     const record = async (change: GrantChange): Promise<RecordRef> => {
       if (change.op === "bound") {

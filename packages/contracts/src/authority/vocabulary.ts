@@ -124,6 +124,21 @@ export const SYSTEM_DECIDERS = ["deadline", "resume-invalidated", "cancelled", "
 export const SUBMISSION_REFUSALS = ["malformed-submission", "stale-submission", "ineligible-answerer", "answer-binding-mismatch", "operation-conflict"] as const;
 
 /**
+ * The use stage's pre-use refusals: the pre-use branch of the v4 `UseRefusalBody`
+ * (approval-contract.md:282–291), which `authority`'s own C0 use-refusal body records unchanged (T58; ADR-209).
+ */
+export const PRE_USE_REFUSALS = ["issuance-not-visible", "issuance-not-found", "issuance-pending", "issuance-refused", "binding-mismatch", "unsupported-revision"] as const;
+/** `V4UseRefusal`'s two refinements (qualified-value-overlays.csv): at C0 a standing import is refused `standing-import-unavailable` (OQ-09). */
+export const STANDING_IMPORT_REFUSALS = ["standing-import-invalid", "standing-import-unavailable"] as const;
+/**
+ * The most grants one approval issuance mints (T58; ADR-209). A C0 cap with a reopen clause: the grant
+ * table records one mint per change, so B's one transaction carries one minted grant, its carve and its
+ * result; an effect whose ask spans several requirements is approved `once` at C0, and a batch mint
+ * reopens the cap.
+ */
+export const ISSUANCE_GRANT_LIMIT = 1;
+
+/**
  * Why a grant left the grant set (S3 §3.9 `authority.grant.revoked`; §3.10): revocation, expiry or use
  * exhaustion, and a run's own narrowing (S3 §5.4 drops grants, and every drop is recorded; ADR-133).
  */
