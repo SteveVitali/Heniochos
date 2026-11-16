@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.27.0",
+  "version": "0.27.1",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -71,6 +71,7 @@
     "heniochos/approval-continuation/standing-current-guard@1": "af2334ff0162db52",
     "heniochos/approval-continuation/standing-grant-binding@1": "8e5aa5abfaa162a3",
     "heniochos/approval-continuation/standing-import-binding@1": "d937f30bf8918a68",
+    "heniochos/approval-continuation/submission-refusal@1": "434c44afe1f13793",
     "heniochos/approval-continuation/use-command@1": "b3ef88105d32a498",
     "heniochos/approval-continuation/use-key@1": "5e6537fb07b64c3a",
     "heniochos/approval-continuation/use-refusal-body@1": "a9070ea751b4c393",
@@ -84,6 +85,7 @@
     "heniochos/attempt-ref@1": "f3a1559aa6f008f2",
     "heniochos/auth-session@1": "f61ebe377c84b2a0",
     "heniochos/authority/approval-requested@1": "05abe04ef7645729",
+    "heniochos/authority/approval-resolved@1": "759e0f9b567a9637",
     "heniochos/authority/decision-recorded@1": "d3a3139daeed65da",
     "heniochos/authority/grant-revoked@1": "3d595b5d50c70f0c",
     "heniochos/authorization@1": "4bb1c68cd7e095aa",
@@ -3068,6 +3070,13 @@
       "scheduler",
       "trace"
     ],
+    "heniochos/approval-continuation/submission-refusal@1#": [
+      "answer-binding-mismatch",
+      "ineligible-answerer",
+      "malformed-submission",
+      "operation-conflict",
+      "stale-submission"
+    ],
     "heniochos/approval-continuation/use-command@1#/$defs/EffectBinding/properties/effectClass": [
       "compensable",
       "idempotent",
@@ -3290,6 +3299,80 @@
       "once",
       "run",
       "standing"
+    ],
+    "heniochos/authority/approval-resolved@1#/anyOf/0/properties/class": [
+      "human-interactive",
+      "principal",
+      "routine"
+    ],
+    "heniochos/authority/approval-resolved@1#/anyOf/0/properties/decider/properties/kind": [
+      "human",
+      "human-interactive",
+      "policy",
+      "reviewer"
+    ],
+    "heniochos/authority/approval-resolved@1#/anyOf/0/properties/requested/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/authority/approval-resolved@1#/anyOf/0/properties/scope": [
+      "once",
+      "run",
+      "standing"
+    ],
+    "heniochos/authority/approval-resolved@1#/anyOf/1/properties/class": [
+      "human-interactive",
+      "principal",
+      "routine"
+    ],
+    "heniochos/authority/approval-resolved@1#/anyOf/1/properties/decider/properties/kind": [
+      "human",
+      "human-interactive",
+      "policy",
+      "reviewer"
+    ],
+    "heniochos/authority/approval-resolved@1#/anyOf/1/properties/requested/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/authority/approval-resolved@1#/anyOf/2/properties/class": [
+      "human-interactive",
+      "principal",
+      "routine"
+    ],
+    "heniochos/authority/approval-resolved@1#/anyOf/2/properties/decider/properties/kind": [
+      "cancelled",
+      "deadline",
+      "resume-invalidated",
+      "run-terminal"
+    ],
+    "heniochos/authority/approval-resolved@1#/anyOf/2/properties/requested/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
     ],
     "heniochos/authority/decision-recorded@1#/anyOf/0/properties/advisory/properties/risk": [
       "high",
@@ -9211,7 +9294,9 @@
     "authority.approval.requested": [
       1
     ],
-    "authority.approval.resolved": "unknown",
+    "authority.approval.resolved": [
+      1
+    ],
     "authority.authorization.use_refused": "unknown",
     "authority.decision.recorded": [
       1

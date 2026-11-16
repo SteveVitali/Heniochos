@@ -27,6 +27,20 @@
       ],
       "doc": "10b5b84cdc198a93"
     },
+    "APPROVAL_BINDING": {
+      "kind": "const",
+      "signature": [
+        "const APPROVAL_BINDING = \"heniochos/authority/approval-binding@1\";"
+      ],
+      "doc": "c5f50655201677b7"
+    },
+    "APPROVER_ELIGIBILITY": {
+      "kind": "const",
+      "signature": [
+        "const APPROVER_ELIGIBILITY: Readonly<Record<ApprovalClass, readonly ApproverKind[]>>;"
+      ],
+      "doc": "0857457ac2acb772"
+    },
     "AUTHORITY_EVENT_SCHEMAS": {
       "kind": "const",
       "signature": [
@@ -42,6 +56,10 @@
         "    readonly \"authority.decision.recorded\": {",
         "        readonly id: \"heniochos/authority/decision-recorded@1\";",
         "        readonly digest: \"sha256:e106849e657bd6eb8479ca28e78d73376e57cd9307aa145a31fbf2484f22ee11\";",
+        "    };",
+        "    readonly \"authority.approval.resolved\": {",
+        "        readonly id: \"heniochos/authority/approval-resolved@1\";",
+        "        readonly digest: \"sha256:f05551e7e954afb1df7f5ccad0dd05335099b65c9897361b99c94420efdd6dc9\";",
         "    };",
         "}>;"
       ],
@@ -72,9 +90,10 @@
         "        ];",
         "    };",
         "    readonly \"authority.approval.resolved\": {",
-        "        readonly body: \"heniochos/approval-continuation/resolution-body@1\";",
+        "        readonly body: \"heniochos/authority/approval-resolved@1\";",
         "        readonly retention: \"audit\";",
-        "        readonly slots: \"v4\";",
+        "        readonly slots: readonly [",
+        "        ];",
         "    };",
         "    readonly \"authority.grant.issued\": {",
         "        readonly body: \"heniochos/approval-continuation/grant-issued-body@1\";",
@@ -115,10 +134,111 @@
       ],
       "doc": "cffd2b3bc70024f0"
     },
+    "AnswerChoice": {
+      "kind": "interface",
+      "signature": [
+        "interface AnswerChoice {",
+        "    readonly approve: boolean;",
+        "    readonly scope: ApprovalScope;",
+        "}"
+      ],
+      "doc": "738dae89b2e5734c"
+    },
+    "ApprovalBindingFields": {
+      "kind": "interface",
+      "signature": [
+        "interface ApprovalBindingFields {",
+        "    readonly approval: string;",
+        "    readonly run: RunRef;",
+        "    readonly effect: number;",
+        "    readonly argsDigest: string;",
+        "    readonly requirementDigest: Digest;",
+        "    readonly preview: ContentRef;",
+        "    readonly approvalClass: ApprovalClass;",
+        "    readonly offeredScopes: readonly ApprovalScope[];",
+        "    readonly route: ApprovalRoute;",
+        "    readonly deadline: string;",
+        "}"
+      ],
+      "doc": "68f13fe962352d03"
+    },
     "ApprovalClass": {
       "kind": "type",
       "signature": [
         "type ApprovalClass = (typeof APPROVAL_CLASSES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ApprovalResolution": {
+      "kind": "type",
+      "signature": [
+        "type ApprovalResolution = {",
+        "    readonly kind: typeof RESOLVED;",
+        "    readonly record: RecordRef;",
+        "};"
+      ],
+      "doc": "c0fb50ff28b5868d"
+    },
+    "ApprovalRoute": {
+      "kind": "interface",
+      "signature": [
+        "interface ApprovalRoute {",
+        "    readonly principal: string;",
+        "    readonly eligibility: DecisionContext[\"approverEligibility\"];",
+        "}"
+      ],
+      "doc": "bcbf02461a55d698"
+    },
+    "ApprovalStage": {
+      "kind": "interface",
+      "signature": [
+        "interface ApprovalStage extends Pick<ApprovalContinuation, \"answer\" | \"lookupAnswer\"> {",
+        "    pending(options?: CallOptions): Promise<Result<readonly PendingApproval[], Refusal>>;",
+        "    outcome(options?: CallOptions): Promise<Result<Extract<(typeof TURN_OUTCOMES)[number], \"awaiting_decision\"> | undefined, Refusal>>;",
+        "    expire(approval: string, options?: CallOptions): Promise<Result<SystemResolution, Refusal>>;",
+        "    cancel(approval: string, decider: Exclude<SystemDecider, \"deadline\">, options?: CallOptions): Promise<Result<SystemResolution, Refusal>>;",
+        "    revalidate(approval: string, effect: ProposedEffect, context: DecisionContext, options?: CallOptions): Promise<Revalidation>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ApprovalStageDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface ApprovalStageDeps extends AmbientDeps {",
+        "    readonly run: RunRef;",
+        "    readonly sink: EventSink;",
+        "    readonly reader: LedgerReader;",
+        "    readonly route: ApprovalRoute;",
+        "    readonly approver: (operation: OperationRef) => Approver | undefined;",
+        "    readonly point: DecisionPoint;",
+        "    readonly current: () => DecisionContext;",
+        "    readonly wait: ApprovalWait;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ApprovalWait": {
+      "kind": "type",
+      "signature": [
+        "type ApprovalWait = (request: EventEnvelope, id: string) => Result<WaitRecord, Refusal>;"
+      ],
+      "doc": "ae0ce75b3de03839"
+    },
+    "Approver": {
+      "kind": "interface",
+      "signature": [
+        "interface Approver {",
+        "    readonly kind: ApproverKind;",
+        "    readonly principal: string;",
+        "}"
+      ],
+      "doc": "d853e238585b66d9"
+    },
+    "ApproverKind": {
+      "kind": "type",
+      "signature": [
+        "type ApproverKind = (typeof APPROVER_KINDS)[number];"
       ],
       "doc": "8e2d0c61b0acc423"
     },
@@ -1156,6 +1276,18 @@
       ],
       "doc": "3690174b4e199fef"
     },
+    "PendingApproval": {
+      "kind": "interface",
+      "signature": [
+        "interface PendingApproval {",
+        "    readonly approval: string;",
+        "    readonly request: ApprovalRequested;",
+        "    readonly binding: Digest;",
+        "    readonly wait: WaitRecord;",
+        "}"
+      ],
+      "doc": "bb60d365b0f4e2c2"
+    },
     "PlacementCompile": {
       "kind": "interface",
       "signature": [
@@ -1435,6 +1567,20 @@
       ],
       "doc": "0bc7070af1c82359"
     },
+    "Revalidation": {
+      "kind": "type",
+      "signature": [
+        "type Revalidation = {",
+        "    readonly kind: \"revalidated\";",
+        "    readonly decision: Decision;",
+        "} | {",
+        "    readonly kind: \"refused\";",
+        "    readonly code: string;",
+        "    readonly decision?: Decision;",
+        "};"
+      ],
+      "doc": "5ea08845e5edad0d"
+    },
     "RunAdmission": {
       "kind": "interface",
       "signature": [
@@ -1498,6 +1644,33 @@
         "];"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "SUBMISSION_REFUSAL_SCHEMA": {
+      "kind": "const",
+      "signature": [
+        "const SUBMISSION_REFUSAL_SCHEMA: Readonly<{",
+        "    readonly id: \"heniochos/approval-continuation/submission-refusal@1\";",
+        "    readonly digest: \"sha256:e395d10d65f6930037947790e31b3292f59042f0786003b6984f8682a7fec2db\";",
+        "}>;"
+      ],
+      "doc": "b35df035ae3daa6c"
+    },
+    "SystemDecider": {
+      "kind": "type",
+      "signature": [
+        "type SystemDecider = (typeof SYSTEM_DECIDERS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SystemResolution": {
+      "kind": "type",
+      "signature": [
+        "type SystemResolution = {",
+        "    readonly kind: \"committed\" | \"already-resolved\";",
+        "    readonly resolution: ApprovalResolution;",
+        "};"
+      ],
+      "doc": "c5cb58c532b067bc"
     },
     "TrustedLocalHost": {
       "kind": "interface",
@@ -1587,12 +1760,26 @@
       ],
       "doc": "573de56d4de69a21"
     },
+    "approvalBinding": {
+      "kind": "function",
+      "signature": [
+        "function approvalBinding(f: ApprovalBindingFields): Result<Digest, Refusal>;"
+      ],
+      "doc": "d8fc9985216cd34f"
+    },
     "approvalRequestedDraft": {
       "kind": "const",
       "signature": [
         "const approvalRequestedDraft: (body: ApprovalRequested, effect: number) => EventDraft;"
       ],
       "doc": "8b45d120428a8540"
+    },
+    "approvalResolvedDraft": {
+      "kind": "const",
+      "signature": [
+        "const approvalResolvedDraft: (body: ApprovalResolved) => EventDraft;"
+      ],
+      "doc": "c2dc78417606b599"
     },
     "attenuate": {
       "kind": "function",
@@ -1664,6 +1851,13 @@
       ],
       "doc": "c7c2f244c8b084d4"
     },
+    "checkPreview": {
+      "kind": "function",
+      "signature": [
+        "function checkPreview(preview: ContentRef, payload: ContentRef): Result<ContentRef, Refusal>;"
+      ],
+      "doc": "1146fed0b8ea8cbe"
+    },
     "commandsWithin": {
       "kind": "const",
       "signature": [
@@ -1684,6 +1878,13 @@
         "function contains(outer: CapabilityRequirement, inner: CapabilityRequirement): boolean;"
       ],
       "doc": "6a5b5e2bef7c5e53"
+    },
+    "createApprovalStage": {
+      "kind": "function",
+      "signature": [
+        "function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalStage, Refusal>;"
+      ],
+      "doc": "a05a36e18e422391"
     },
     "createAuthority": {
       "kind": "function",
@@ -1751,6 +1952,13 @@
         "};"
       ],
       "doc": "b3c00a53eb3778c4"
+    },
+    "eligibleAnswer": {
+      "kind": "function",
+      "signature": [
+        "function eligibleAnswer(approvalClass: ApprovalClass, approver: Approver, choice: AnswerChoice, route: ApprovalRoute, weaken?: boolean): Result<Approver, Refusal>;"
+      ],
+      "doc": "fb16af21a3c1efc1"
     },
     "execCommands": {
       "kind": "function",
@@ -1945,6 +2153,12 @@
     }
   },
   "internal": {
+    "ApprovalClass": [
+      "type ApprovalClass = (typeof APPROVAL_CLASSES)[number];"
+    ],
+    "ApprovalScope": [
+      "type ApprovalScope = (typeof APPROVAL_SCOPES)[number];"
+    ],
     "NarrowingProposal": [
       "interface NarrowingProposal {",
       "    readonly drop?: readonly string[];",
@@ -1960,6 +2174,9 @@
       "    readonly path: string;",
       "    readonly match: \"exact\" | \"subtree\";",
       "};"
+    ],
+    "RESOLVED": [
+      "const RESOLVED = \"authority.approval.resolved\";"
     ],
     "RevocationCause": [
       "type RevocationCause = (typeof REVOCATION_CAUSES)[number];"

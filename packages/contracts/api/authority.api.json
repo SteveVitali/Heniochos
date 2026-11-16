@@ -71,6 +71,18 @@
       ],
       "doc": "c11d02fd87f42d20"
     },
+    "APPROVER_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const APPROVER_KINDS: readonly [",
+        "    \"human\",",
+        "    \"human-interactive\",",
+        "    \"policy\",",
+        "    \"reviewer\"",
+        "];"
+      ],
+      "doc": "7baf4bc09a13c55a"
+    },
     "AUTHORITY_EVENT_KINDS": {
       "kind": "const",
       "signature": [
@@ -287,6 +299,80 @@
         "};"
       ],
       "doc": "23b50074d7893b24"
+    },
+    "ApprovalResolved": {
+      "kind": "type",
+      "signature": [
+        "type ApprovalResolved = {",
+        "    readonly class: \"human-interactive\" | \"principal\" | \"routine\";",
+        "    readonly effect: Ordinal;",
+        "    readonly code: string;",
+        "    readonly deadline: string;",
+        "    readonly approval: string & {",
+        "        readonly identityKind: \"approval\";",
+        "    };",
+        "    readonly requested: RecordRef;",
+        "    readonly decider: {",
+        "        readonly kind: \"cancelled\" | \"deadline\" | \"resume-invalidated\" | \"run-terminal\";",
+        "    };",
+        "    readonly resolution: \"system-denied\";",
+        "    readonly bindingDigest: `sha256:${string}`;",
+        "    readonly processedAt: string;",
+        "} | {",
+        "    readonly class: \"human-interactive\" | \"principal\" | \"routine\";",
+        "    readonly effect: Ordinal;",
+        "    readonly request: RequestCommitment;",
+        "    readonly code: string;",
+        "    readonly policy: ImmutableRef;",
+        "    readonly deadline: string;",
+        "    readonly operation: OperationRef;",
+        "    readonly approval: string & {",
+        "        readonly identityKind: \"approval\";",
+        "    };",
+        "    readonly requested: RecordRef;",
+        "    readonly answer: \"deny\";",
+        "    readonly generations: GenerationTuple;",
+        "    readonly decider: {",
+        "        readonly id: string & {",
+        "            readonly identityKind: \"principal\";",
+        "        };",
+        "        readonly kind: \"human\" | \"human-interactive\" | \"policy\" | \"reviewer\";",
+        "    };",
+        "    readonly resolution: \"denied\";",
+        "    readonly bindingDigest: `sha256:${string}`;",
+        "    readonly answerId: string & {",
+        "        readonly identityKind: \"answer\";",
+        "    };",
+        "    readonly processedAt: string;",
+        "} | {",
+        "    readonly scope: \"once\" | \"run\" | \"standing\";",
+        "    readonly class: \"human-interactive\" | \"principal\" | \"routine\";",
+        "    readonly effect: Ordinal;",
+        "    readonly request: RequestCommitment;",
+        "    readonly policy: ImmutableRef;",
+        "    readonly deadline: string;",
+        "    readonly operation: OperationRef;",
+        "    readonly approval: string & {",
+        "        readonly identityKind: \"approval\";",
+        "    };",
+        "    readonly requested: RecordRef;",
+        "    readonly answer: \"approve\";",
+        "    readonly generations: GenerationTuple;",
+        "    readonly decider: {",
+        "        readonly id: string & {",
+        "            readonly identityKind: \"principal\";",
+        "        };",
+        "        readonly kind: \"human\" | \"human-interactive\" | \"policy\" | \"reviewer\";",
+        "    };",
+        "    readonly resolution: \"approved\";",
+        "    readonly bindingDigest: `sha256:${string}`;",
+        "    readonly answerId: string & {",
+        "        readonly identityKind: \"answer\";",
+        "    };",
+        "    readonly processedAt: string;",
+        "};"
+      ],
+      "doc": "5967d2116d3d4e4c"
     },
     "ApprovalRevision": {
       "kind": "type",
@@ -4747,6 +4833,31 @@
       ],
       "doc": "49679398353736c6"
     },
+    "SUBMISSION_REFUSALS": {
+      "kind": "const",
+      "signature": [
+        "const SUBMISSION_REFUSALS: readonly [",
+        "    \"malformed-submission\",",
+        "    \"stale-submission\",",
+        "    \"ineligible-answerer\",",
+        "    \"answer-binding-mismatch\",",
+        "    \"operation-conflict\"",
+        "];"
+      ],
+      "doc": "ac996973eea75954"
+    },
+    "SYSTEM_DECIDERS": {
+      "kind": "const",
+      "signature": [
+        "const SYSTEM_DECIDERS: readonly [",
+        "    \"deadline\",",
+        "    \"resume-invalidated\",",
+        "    \"cancelled\",",
+        "    \"run-terminal\"",
+        "];"
+      ],
+      "doc": "d584ff9aff82c85c"
+    },
     "SameKeyRewrap": {
       "kind": "type",
       "signature": [
@@ -5117,6 +5228,13 @@
         "};"
       ],
       "doc": "34521aa87bd3438b"
+    },
+    "SubmissionRefusal": {
+      "kind": "type",
+      "signature": [
+        "type SubmissionRefusal = \"answer-binding-mismatch\" | \"ineligible-answerer\" | \"malformed-submission\" | \"operation-conflict\" | \"stale-submission\";"
+      ],
+      "doc": "52d0bf95cea20603"
     },
     "TRUST_REFUSAL_CODES": {
       "kind": "const",

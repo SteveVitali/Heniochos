@@ -90,6 +90,30 @@ export const STATED_DRAFTS = {
       standingImports: [],
     },
   },
+  // T57's stage-A resolution, under producer `authority`: an approved answer naming its request's record (an earlier group), its operation and request commitment, the decider kind, and its processing instant beside the original deadline.
+  "authority.approval.resolved": {
+    kind: "authority.approval.resolved",
+    schema: schema("heniochos/authority/approval-resolved@1"),
+    scope: { effect: 1 },
+    payload: {
+      resolution: "approved",
+      answer: "approve",
+      scope: "once",
+      approval: "ap-1",
+      effect: 1,
+      requested: { stream: { kind: "run", ref: { scope: content.origin, run: CONVERSATION } }, seq: 3, hash: H("d") },
+      class: "routine",
+      bindingDigest: H("e"),
+      operation: { scope: content.origin, principal: "p-1", id: "op-1" },
+      request: { domain: "scoped-request@1", scope: content.origin, epoch: 1, digest: `hmac-sha256:${"f".repeat(64)}` },
+      answerId: "an-1",
+      decider: { kind: "human", id: "p-1" },
+      policy: { schema: { id: "heniochos/policy@1", digest: H("1") }, digest: H("2") },
+      generations: { storeEpoch: 0, session: 1, principalPolicy: 1, grants: 1, writer: 1, scopeFreeze: 0, placement: 0 },
+      deadline: "2026-11-16T12:15:00.000Z",
+      processedAt: "2026-11-16T12:01:00.000Z",
+    },
+  },
 } as const;
 
 /** An adopter's own kind, fully stated. */

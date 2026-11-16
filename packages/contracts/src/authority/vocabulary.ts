@@ -105,6 +105,25 @@ export const GRANT_SET_VOCABULARIES = { capability: "heniochos/capability@2", po
 export const APPROVAL_SCOPES = ["once", "run", "standing"] as const;
 
 /**
+ * Who answers an approval (S3:687's `decider.kind`; §4.7 rule 1): a human principal, a human with
+ * verified fresh presence, a policy rule, or an automated reviewer. The kind comes from the trusted
+ * mediator's authentication of the answering operation, never from a submission (S7 §4.1).
+ */
+export const APPROVER_KINDS = ["human", "human-interactive", "policy", "reviewer"] as const;
+/** What resolves an approval with no answer (S3:687 and the v4 `ResolutionBody`'s system-denied `decider`): its deadline, a resume that invalidated it, a cancellation, or the run ending. */
+export const SYSTEM_DECIDERS = ["deadline", "resume-invalidated", "cancelled", "run-terminal"] as const;
+
+/**
+ * The v4 `SubmissionRefusal` union (SR-08, spec §8.1; REQ-ARCH-1403; FND-O2-109; T57): the named causes
+ * a submission is refused for at answer time, spelled at schema generation as the v4 contract's values
+ * are. Each refuses only that submission, leaves the approval pending and consumes nothing.
+ * `answer-binding-mismatch` is the answer-stage binding-digest mismatch, distinct from the use-stage
+ * `binding-mismatch` of `UseRefusalBody`; `operation-conflict` is an operation id already committed
+ * with another request (S7 §4.2; approval-contract.md:315).
+ */
+export const SUBMISSION_REFUSALS = ["malformed-submission", "stale-submission", "ineligible-answerer", "answer-binding-mismatch", "operation-conflict"] as const;
+
+/**
  * Why a grant left the grant set (S3 §3.9 `authority.grant.revoked`; §3.10): revocation, expiry or use
  * exhaustion, and a run's own narrowing (S3 §5.4 drops grants, and every drop is recorded; ADR-133).
  */

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/approval-continuation/submission-refusal@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "malformed-submission"
+    },
+    {
+      "type": "string",
+      "const": "stale-submission"
+    },
+    {
+      "type": "string",
+      "const": "ineligible-answerer"
+    },
+    {
+      "type": "string",
+      "const": "answer-binding-mismatch"
+    },
+    {
+      "type": "string",
+      "const": "operation-conflict"
+    }
+  ]
+}
