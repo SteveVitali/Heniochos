@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/tools/surface-recorded@1",
+  "type": "object",
+  "required": [
+    "surface",
+    "registry",
+    "reason",
+    "tools",
+    "added",
+    "removed",
+    "profileRules",
+    "declarations"
+  ],
+  "properties": {
+    "surface": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "registry": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "initial"
+        },
+        {
+          "type": "string",
+          "const": "hydrated"
+        },
+        {
+          "type": "string",
+          "const": "list_changed"
+        },
+        {
+          "type": "string",
+          "const": "model_changed"
+        },
+        {
+          "type": "string",
+          "const": "toolset_changed"
+        }
+      ]
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "tool",
+          "version",
+          "surfaceName",
+          "observability",
+          "strict"
+        ],
+        "properties": {
+          "tool": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$",
+            "maxLength": 64
+          },
+          "surfaceName": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "observability": {
+            "type": "object",
+            "required": [
+              "otelType"
+            ],
+            "properties": {
+              "otelType": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "function"
+                  },
+                  {
+                    "type": "string",
+                    "const": "extension"
+                  },
+                  {
+                    "type": "string",
+                    "const": "datastore"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "strict": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "requested"
+              },
+              {
+                "type": "string",
+                "const": "not-requested"
+              },
+              {
+                "type": "string",
+                "const": "unrepresentable"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "maxItems": 48
+    },
+    "added": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      },
+      "maxItems": 48,
+      "uniqueItems": true
+    },
+    "removed": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      },
+      "maxItems": 48,
+      "uniqueItems": true
+    },
+    "profileRules": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^\\S+$"
+      },
+      "maxItems": 16,
+      "uniqueItems": true
+    },
+    "declarations": {
+      "type": "object",
+      "required": [
+        "digest",
+        "digestDomain",
+        "byteLength"
+      ],
+      "properties": {
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "digestDomain": {
+          "type": "string",
+          "const": "structural@1"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

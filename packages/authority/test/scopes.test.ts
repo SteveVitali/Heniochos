@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { type JsonSchema, normalizeSchema, validator } from "@heniochos/contracts";
 import { CAPABILITY_KINDS, type CapabilityRequirement } from "@heniochos/contracts/authority";
 import { attenuate, commandsWithin, contains, normalizeCapability, normalizeCommands, prefixMatches } from "@heniochos/authority";
-import { HOST_VECTORS } from "@heniochos/testkit";
+import { CAPABILITY_VECTORS, HOST_VECTORS } from "@heniochos/testkit";
 import { describe, expect, it } from "vitest";
 import { SCOPE_OF, SEGMENTS, capability, garbage, narrow, pathSet, rng } from "./fixtures/capabilities.fixture.js";
 
@@ -150,6 +150,15 @@ describe("hosts, argv patterns and the other forms (AC2)", () => {
     expect(contains(fetch(["[::1]:443"]), fetch(["[0:0:0:0:0:0:0:1]:443"]))).toBe(true);
     expect([code(fetch(["example.com:0"])), code(fetch(["example.com:0443"])), code(fetch(["999.1.1.1:80"])), code(fetch(["*.[::1]:80"])), code(fetch(["example.com"]))]).toEqual(["scope_invalid", "scope_invalid", "scope_invalid", "scope_invalid", "scope_invalid"]);
     expect(normalizeCapability(fetch(["*.Example.COM:443", "[0:0::1]:80"]))).toMatchObject({ ok: true, value: { scope: { hosts: ["*.example.com:443", "[::1]:80"] } } });
+  });
+
+  it("reads the tools part's derived requirements as stated, on testkit's shared capability vectors (ADR-202)", () => {
+    expect(CAPABILITY_VECTORS.length).toBeGreaterThan(10);
+    for (const { requirement, grant, within } of CAPABILITY_VECTORS) {
+      const req = requirement as unknown as CapabilityRequirement;
+      expect(normalizeCapability(req), JSON.stringify(req)).toEqual({ ok: true, value: req });
+      expect(contains(grant as unknown as CapabilityRequirement, req), `${JSON.stringify(grant)} ⊇ ${JSON.stringify(req)}`).toBe(within);
+    }
   });
 
   it("agrees with egress's host matcher on testkit's shared host vectors (D-T29-6; ADR-183)", () => {

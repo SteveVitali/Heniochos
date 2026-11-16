@@ -32,6 +32,15 @@ export const STATED_DRAFTS = {
   "instruction.revealed": { kind: "instruction.revealed", schema: schema("heniochos/instruction/revealed@1"), payload: { plan: H("8"), set: H("5"), id: "src-1", version: H("6"), content } },
   "instruction.change_observed": { kind: "instruction.change_observed", schema: schema("heniochos/instruction/change-observed@1"), payload: { set: H("5"), change: "changed", id: "src-1", bound: H("6"), pending: content } },
   "instruction.suppressed": { kind: "instruction.suppressed", schema: schema("heniochos/instruction/suppressed@1"), payload: { set: H("5"), id: "src-1", version: H("6"), reason: "revoked", required: false } },
+  // T54's tools bodies, under producer `tools`: a surface with K3's otelType per tool, a rejected call, and the MCP connection facts.
+  "tools.surface.recorded": {
+    kind: "tools.surface.recorded",
+    schema: schema("heniochos/tools/surface-recorded@1"),
+    payload: { surface: H("5"), registry: H("6"), reason: "initial", tools: [{ tool: "read", version: "1.0.0", surfaceName: "read", observability: { otelType: "function" }, strict: "requested" }], added: ["read"], removed: [], profileRules: [], declarations: { digest: H("7"), digestDomain: "structural@1", byteLength: 120 } },
+  },
+  "tools.call.rejected": { kind: "tools.call.rejected", schema: schema("heniochos/tools/call-rejected@1"), payload: { surface: H("5"), surfaceName: "reed", rejection: "unknown_tool", errors: [], repairsTried: ["case-fold@1"], call: content } },
+  "tools.mcp.connected": { kind: "tools.mcp.connected", schema: schema("heniochos/tools/mcp-connected@1"), payload: { server: "fs", transport: "stdio", era: "modern", revision: "2026-07-28", serverInfo: content, capabilities: H("8"), listDigest: H("9"), excluded: [] } },
+  "tools.mcp.refused": { kind: "tools.mcp.refused", schema: schema("heniochos/tools/mcp-refused@1"), payload: { server: "remote", transport: "http", offered: [], supported: ["2026-07-28"], code: "transport_refused" } },
 } as const;
 
 /** An adopter's own kind, fully stated. */

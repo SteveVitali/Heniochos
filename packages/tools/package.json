@@ -1,0 +1,37 @@
+{
+  "name": "@heniochos/tools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The tools part, its C0 registry and surface compiler: every callable tool as a ToolDefinition in one registry snapshot, one declared effect class per tool with a classifier that only lowers it, capability@2 requirements derived by a pure total function of the validated arguments, a pure byte-stable surface compiler with MCP tools namespaced by configured server id, strict mode recorded per tool and checked against the per-call echo, the oneOf schema lint, declared knobs, and the four C0 tools.* ledger bodies.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "api",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@heniochos/contracts": "^0.26.0"
+  },
+  "devDependencies": {
+    "@heniochos/contracts": "workspace:*",
+    "@heniochos/testkit": "workspace:*"
+  }
+}

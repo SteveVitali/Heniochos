@@ -10,7 +10,8 @@
  * rules and request-parameter provenance. T35 adds the endpoint classes, the dialects and the
  * `model.call.failed` and `model.call.delta` bodies (SD-084; ADR-150); `model` builds the records.
  * T44 adds the credential handle and mode, the call's content port, and the response model on
- * `finish` (SD-085, SD-086; ADR-167, ADR-168).
+ * `finish` (SD-085, SD-086; ADR-167, ADR-168). T54 adds the `tools.surface.recorded` body, beside the tool
+ * declaration and `ToolObservability`, with the strict state and surface reason (SD-135; ADR-201).
  */
 export type { CallContent, CredentialHandle, CredentialMode, DirectSecret, ModelCallOptions, ModelClient, ModelEvent } from "./seams.js";
 export { DEFAULT_RETRYABLE_CLASSES, ENDPOINT_CLASSES, MODEL_DIALECTS, MODEL_ERROR_CLASSES, STOP_REASONS, USAGE_PURPOSES } from "./vocabulary.js";
@@ -51,8 +52,11 @@ export type {
   PriceTable,
   ReasoningBlock,
   StopReason,
+  StrictState,
+  SurfaceReason,
   ToolDeclaration,
   ToolObservability,
+  ToolsSurfaceRecordedBody,
   UsagePurpose,
   UsageRecord,
 } from "../generated/types.js";

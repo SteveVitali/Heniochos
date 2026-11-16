@@ -206,3 +206,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-198](ADR-198-the-instruction-set-record-and-the-instruction-kinds-it-states.md) | The instruction set record, the five instruction kinds it states, and the source configuration | T53 | Accepted |
 | [ADR-199](ADR-199-scope-selection-trust-and-version-binding-over-injected-seams.md) | Scope selection, trust and version binding over injected seams | T53 | Accepted |
 | [ADR-200](ADR-200-sd-198-the-static-prefix-consistency-helper-and-prompt-budgets.md) | SD-198, the static-prefix consistency helper, and prompt accounting and budgets | T53 | Accepted |
+| [ADR-201](ADR-201-sd-135-the-tool-definition-registry-surface-and-tools-kinds.md) | SD-135, the tool definition, registry, effect classes, surface compiler and `tools.*` kinds | T54 | Accepted |
+| [ADR-202](ADR-202-capability-requirements-derived-in-authority-normal-form.md) | Capability requirements derived in `authority`'s normal form, held by shared vectors | T54 | Accepted |

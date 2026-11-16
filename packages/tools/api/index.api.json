@@ -1,0 +1,543 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/tools",
+  "entry": ".",
+  "exports": {
+    "CallClass": {
+      "kind": "interface",
+      "signature": [
+        "interface CallClass {",
+        "    readonly classVocabulary: typeof EFFECT_CLASS_VOCABULARY;",
+        "    readonly class: EffectClass;",
+        "    readonly declared: EffectClass;",
+        "    readonly warning?: {",
+        "        readonly code: ClassifierWarning;",
+        "        readonly detail?: JsonObject;",
+        "    };",
+        "}"
+      ],
+      "doc": "ae4c3024b422f8eb"
+    },
+    "ClassifierWarning": {
+      "kind": "type",
+      "signature": [
+        "type ClassifierWarning = \"classifier_threw\" | \"classifier_unknown_class\" | \"classifier_above_ceiling\";"
+      ],
+      "doc": "5ee3e4b7f1b431ff"
+    },
+    "EFFECT_CLASS_VOCABULARY": {
+      "kind": "const",
+      "signature": [
+        "const EFFECT_CLASS_VOCABULARY = \"heniochos/effect-class@1\";"
+      ],
+      "doc": "da5f10139a3cc667"
+    },
+    "MCP_SERVER_ID": {
+      "kind": "const",
+      "signature": [
+        "const MCP_SERVER_ID: RegExp;"
+      ],
+      "doc": "b9d507b2c9882334"
+    },
+    "McpListedTool": {
+      "kind": "interface",
+      "signature": [
+        "interface McpListedTool {",
+        "    readonly server: string;",
+        "    readonly name: string;",
+        "    readonly description: string;",
+        "    readonly inputSchema: JsonSchema;",
+        "    readonly listDigest: Digest;",
+        "    readonly revision: string;",
+        "    readonly timeoutMs: {",
+        "        readonly default: number;",
+        "        readonly max: number;",
+        "    };",
+        "}"
+      ],
+      "doc": "40e299cbd1843e7d"
+    },
+    "PART": {
+      "kind": "const",
+      "signature": [
+        "const PART = \"tools\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "RegisteredTool": {
+      "kind": "interface",
+      "signature": [
+        "interface RegisteredTool {",
+        "    readonly definition: ToolDefinition;",
+        "    readonly provider: string;",
+        "    readonly effect: EffectSpec;",
+        "    readonly foreign: boolean;",
+        "}"
+      ],
+      "doc": "ede56be8e6ee5dfe"
+    },
+    "SURFACE_TOOL_LIMIT": {
+      "kind": "const",
+      "signature": [
+        "const SURFACE_TOOL_LIMIT = 48;"
+      ],
+      "doc": "dc46c20c48cd573a"
+    },
+    "StrictEchoCheck": {
+      "kind": "interface",
+      "signature": [
+        "interface StrictEchoCheck {",
+        "    readonly state: \"consistent\" | \"downgraded\" | \"unconfirmed\";",
+        "    readonly warnings: readonly {",
+        "        readonly code: \"strict_downgraded\" | \"strict_not_requested\" | \"strict_unasked\";",
+        "        readonly detail: JsonObject;",
+        "    }[];",
+        "}"
+      ],
+      "doc": "73a3779521f33b9e"
+    },
+    "SurfaceRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface SurfaceRequest {",
+        "    readonly registry: ToolRegistry;",
+        "    readonly toolset: \"all\" | \"none\" | readonly string[];",
+        "    readonly profileRules: readonly string[];",
+        "    readonly capabilities: ModelCapabilities;",
+        "    readonly hydrated: readonly string[];",
+        "    readonly config: JsonObject;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SurfaceTool": {
+      "kind": "interface",
+      "signature": [
+        "interface SurfaceTool {",
+        "    readonly tool: string;",
+        "    readonly version: string;",
+        "    readonly surfaceName: string;",
+        "    readonly observability: ToolObservability;",
+        "    readonly strict: StrictState;",
+        "}"
+      ],
+      "doc": "3bece681cbf19896"
+    },
+    "TOOLS_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const TOOLS_KINDS: readonly [",
+        "    \"tools.surface.recorded\",",
+        "    \"tools.call.rejected\",",
+        "    \"tools.mcp.connected\",",
+        "    \"tools.mcp.refused\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "TOOLS_KNOBS": {
+      "kind": "const",
+      "signature": [
+        "const TOOLS_KNOBS: KnobRegistration;"
+      ],
+      "doc": "4118167a3cb4fe73"
+    },
+    "TOOLS_REFUSALS": {
+      "kind": "const",
+      "signature": [
+        "const TOOLS_REFUSALS: Readonly<{",
+        "    tool_definition_invalid: \"a tool definition lacks a field REQ-KRN-400 lists, or a field is outside its shape\";",
+        "    tool_duplicate: \"two definitions share one tool id; a registry never keeps the last writer\";",
+        "    tool_schema_invalid: \"a tool's input schema is not a JSON Schema 2020-12 document with an object root\";",
+        "    effect_spec_missing: \"a first-party or package definition declares no effect spec\";",
+        "    effect_spec_invalid: \"an effect spec is an object with a class, an idempotency mode and a boundary\";",
+        "    effect_class_unknown: \"an effect class is a value of heniochos/effect-class@1\";",
+        "    idempotency_mode_unknown: \"an idempotency mode is natural, key, precondition or none\";",
+        "    effect_boundary_unknown: \"a boundary is none, workspace, host or external\";",
+        "    idempotency_mode_required: \"an idempotent tool declares natural, precondition or key\";",
+        "    requirements_underived: \"the requirement function threw or returned no list, so the call states no authority\";",
+        "    requirements_empty: \"only a pure tool has an empty requirement list\";",
+        "    capability_kind_unknown: \"a requirement's kind is not an exact entry of heniochos/capability@2\";",
+        "    scope_invalid: \"an argument names a path or host no capability@2 scope can state\";",
+        "    tool_not_registered: \"the toolset or hydration state names a tool the registry snapshot does not hold\";",
+        "    surface_name_invalid: \"a surface name after mangling is outside [A-Za-z0-9_-]{1,64}\";",
+        "    surface_name_collision: \"two tools take one surface name after mangling; a collision is never renamed\";",
+        "    bounds_exceeded: \"a surface would declare more tools than one record holds\";",
+        "    knob_value_invalid: \"a knob's value is one its schema accepts\";",
+        "    knob_undeclared: \"the configuration sets a field no tools knob declares\";",
+        "    digest_mismatch: \"stored surface declarations are not the bytes the surface record names\";",
+        "    capability_unsupported: \"the model's capability record marks tools unsupported, and the surface is not empty\";",
+        "    feature_unavailable: \"a later slice: profile tool-surface rules, text input forms or an admitted MCP mapping (C1)\";",
+        "}>;"
+      ],
+      "doc": "15ee84354ced18a2"
+    },
+    "TOOLS_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const TOOLS_SCHEMAS: Readonly<{",
+        "    \"tools.surface.recorded\": SchemaRef;",
+        "    \"tools.call.rejected\": SchemaRef;",
+        "    \"tools.mcp.connected\": SchemaRef;",
+        "    \"tools.mcp.refused\": SchemaRef;",
+        "}>;"
+      ],
+      "doc": "18d8a8d45c680d7b"
+    },
+    "ToolAuthoritySpec": {
+      "kind": "interface",
+      "signature": [
+        "interface ToolAuthoritySpec {",
+        "    readonly requires: (args: JsonObject) => readonly CapabilityRequirement[];",
+        "    readonly version: string;",
+        "    readonly risk: \"low\" | \"medium\" | \"high\";",
+        "    readonly openWorld: boolean;",
+        "    readonly outputTrust: \"trusted\" | \"untrusted\";",
+        "}"
+      ],
+      "doc": "13eb5fde15bffa2b"
+    },
+    "ToolDefinition": {
+      "kind": "interface",
+      "signature": [
+        "interface ToolDefinition {",
+        "    readonly id: string;",
+        "    readonly version: string;",
+        "    readonly provenance: ToolProvenance;",
+        "    readonly model: {",
+        "        readonly name: string;",
+        "        readonly description: string;",
+        "        readonly input: {",
+        "            readonly form: \"json\";",
+        "            readonly schema: JsonSchema;",
+        "        };",
+        "    };",
+        "    readonly effect?: ToolEffectSpec;",
+        "    readonly authority?: ToolAuthoritySpec;",
+        "    readonly execution: {",
+        "        readonly timeoutMs: {",
+        "            readonly default: number;",
+        "            readonly max: number;",
+        "        };",
+        "    };",
+        "    readonly output: {",
+        "        readonly chars: number;",
+        "        readonly lines: number;",
+        "    };",
+        "    readonly cost: {",
+        "        readonly kind: \"none\" | \"compute\" | \"model\" | \"metered\";",
+        "        readonly dimensions: readonly string[];",
+        "    };",
+        "    readonly observability: ToolObservability;",
+        "    readonly validation: {",
+        "        readonly repairs: readonly string[];",
+        "    };",
+        "    readonly knobs: readonly KnobSpec[];",
+        "    readonly tier: \"C0\" | \"C1\" | \"C2\";",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ToolEffectSpec": {
+      "kind": "interface",
+      "signature": [
+        "interface ToolEffectSpec extends EffectSpec {",
+        "    readonly classify?: (args: JsonObject) => EffectClass;",
+        "    readonly classifier?: string;",
+        "}"
+      ],
+      "doc": "814f5766e8672ddc"
+    },
+    "ToolProvenance": {
+      "kind": "type",
+      "signature": [
+        "type ToolProvenance = {",
+        "    readonly kind: \"builtin\";",
+        "    readonly package: string;",
+        "} | {",
+        "    readonly kind: \"package\";",
+        "    readonly package: string;",
+        "    readonly implDigest: Digest;",
+        "    readonly admission?: Digest;",
+        "} | {",
+        "    readonly kind: \"mcp\";",
+        "    readonly server: string;",
+        "    readonly toolName: string;",
+        "    readonly listDigest: Digest;",
+        "    readonly revision: string;",
+        "    readonly trust: \"unadmitted\";",
+        "} | {",
+        "    readonly kind: \"provider\";",
+        "    readonly dialect: string;",
+        "    readonly providerTool: string;",
+        "} | {",
+        "    readonly kind: \"host\";",
+        "    readonly seam: \"kernel\" | \"verify\";",
+        "};"
+      ],
+      "doc": "506a0ffadf8fcf79"
+    },
+    "ToolRegistry": {
+      "kind": "interface",
+      "signature": [
+        "interface ToolRegistry {",
+        "    readonly digest: Digest;",
+        "    readonly vocabularies: {",
+        "        readonly effectClass: \"heniochos/effect-class@1\";",
+        "        readonly capability: \"heniochos/capability@2\";",
+        "    };",
+        "    readonly tools: readonly RegisteredTool[];",
+        "    readonly lint: Readonly<Record<string, readonly Issue[]>>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ToolSource": {
+      "kind": "interface",
+      "signature": [
+        "interface ToolSource {",
+        "    readonly provider: string;",
+        "    readonly tools: readonly ToolDefinition[];",
+        "}"
+      ],
+      "doc": "9420c68133b1391f"
+    },
+    "ToolSurface": {
+      "kind": "interface",
+      "signature": [
+        "interface ToolSurface {",
+        "    readonly digest: Digest;",
+        "    readonly registry: Digest;",
+        "    readonly declarations: readonly ToolDeclaration[];",
+        "    readonly tools: readonly SurfaceTool[];",
+        "    readonly nameMap: Readonly<Record<string, string>>;",
+        "    readonly strictState: Readonly<Record<string, StrictState>>;",
+        "    readonly deferred: {",
+        "        readonly mode: \"none\";",
+        "    };",
+        "    readonly rules: readonly string[];",
+        "    readonly basis: {",
+        "        readonly capabilities: Digest;",
+        "        readonly toolset: SurfaceRequest[\"toolset\"];",
+        "        readonly hydrated: readonly string[];",
+        "        readonly knobs: JsonObject;",
+        "    };",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ToolsKind": {
+      "kind": "type",
+      "signature": [
+        "type ToolsKind = (typeof TOOLS_KINDS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ToolsRefusalCode": {
+      "kind": "type",
+      "signature": [
+        "type ToolsRefusalCode = keyof typeof TOOLS_REFUSALS;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "callRejectedDraft": {
+      "kind": "const",
+      "signature": [
+        "const callRejectedDraft: (body: ToolsCallRejectedBody) => EventDraft;"
+      ],
+      "doc": "396a9d5eced8056c"
+    },
+    "cautionRank": {
+      "kind": "const",
+      "signature": [
+        "const cautionRank: (c: unknown) => number;"
+      ],
+      "doc": "3c68b2552f73787e"
+    },
+    "checkEffectSpec": {
+      "kind": "function",
+      "signature": [
+        "function checkEffectSpec(spec: unknown): Result<EffectSpec, Refusal>;"
+      ],
+      "doc": "e6be33453a8f1506"
+    },
+    "checkStrictEcho": {
+      "kind": "function",
+      "signature": [
+        "function checkStrictEcho(surface: Pick<ToolSurface, \"tools\">, echo: ModelCallRequestedBody[\"strict\"]): StrictEchoCheck;"
+      ],
+      "doc": "5d685dd5fc9026c0"
+    },
+    "clampClass": {
+      "kind": "function",
+      "signature": [
+        "function clampClass(declared: EffectClass, returned: unknown): Pick<CallClass, \"class\" | \"warning\">;"
+      ],
+      "doc": "ad692b4d29ef21dc"
+    },
+    "classifyCall": {
+      "kind": "function",
+      "signature": [
+        "function classifyCall(tool: RegisteredTool, args: JsonObject): CallClass;"
+      ],
+      "doc": "0630f51eb5a08653"
+    },
+    "compileSurface": {
+      "kind": "function",
+      "signature": [
+        "function compileSurface(req: SurfaceRequest): Result<ToolSurface, Refusal>;"
+      ],
+      "doc": "06d37f180ef5d1ef"
+    },
+    "consumerClass": {
+      "kind": "const",
+      "signature": [
+        "const consumerClass: (c: unknown) => EffectClass;"
+      ],
+      "doc": "0322d72f51097978"
+    },
+    "createToolRegistry": {
+      "kind": "function",
+      "signature": [
+        "function createToolRegistry(sources: readonly ToolSource[]): Result<ToolRegistry, Refusal>;"
+      ],
+      "doc": "5823a7415b48bcf1"
+    },
+    "effectClassToolset": {
+      "kind": "function",
+      "signature": [
+        "function effectClassToolset(registry: ToolRegistry, ceiling: EffectClass): readonly string[];"
+      ],
+      "doc": "0ef24b6b25ee75f3"
+    },
+    "fsRead": {
+      "kind": "const",
+      "signature": [
+        "const fsRead: (root: string, paths: readonly string[]) => CapabilityRequirement;"
+      ],
+      "doc": "8c7acfd7c4159a74"
+    },
+    "fsWrite": {
+      "kind": "const",
+      "signature": [
+        "const fsWrite: (root: string, paths: readonly string[], mode: \"create\" | \"modify\" | \"delete\") => CapabilityRequirement;"
+      ],
+      "doc": "381c641af550158b"
+    },
+    "lastSurface": {
+      "kind": "function",
+      "signature": [
+        "function lastSurface(events: readonly {",
+        "    readonly kind: string;",
+        "    readonly payload: unknown;",
+        "}[]): ToolsSurfaceRecordedBody | undefined;"
+      ],
+      "doc": "da263fa806f4565e"
+    },
+    "lintToolSchema": {
+      "kind": "function",
+      "signature": [
+        "function lintToolSchema(schema: unknown, path?: readonly (string | number)[]): Issue[];"
+      ],
+      "doc": "ecb91c041342a10b"
+    },
+    "mangle": {
+      "kind": "const",
+      "signature": [
+        "const mangle: (name: string) => string;"
+      ],
+      "doc": "5b7f02f6a4e5d65b"
+    },
+    "mcpCall": {
+      "kind": "const",
+      "signature": [
+        "const mcpCall: (server: string, tool: string) => CapabilityRequirement;"
+      ],
+      "doc": "4d7da7f2106b2930"
+    },
+    "mcpConnectedDraft": {
+      "kind": "const",
+      "signature": [
+        "const mcpConnectedDraft: (body: ToolsMcpConnectedBody) => EventDraft;"
+      ],
+      "doc": "36fc529d64ee5901"
+    },
+    "mcpRefusedDraft": {
+      "kind": "const",
+      "signature": [
+        "const mcpRefusedDraft: (body: ToolsMcpRefusedBody) => EventDraft;"
+      ],
+      "doc": "9dd4a86675919611"
+    },
+    "mcpTool": {
+      "kind": "function",
+      "signature": [
+        "function mcpTool(t: McpListedTool): ToolDefinition;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "mcpToolId": {
+      "kind": "const",
+      "signature": [
+        "const mcpToolId: (server: string, toolName: string) => string;"
+      ],
+      "doc": "3124bfa7d6f28fee"
+    },
+    "netFetch": {
+      "kind": "function",
+      "signature": [
+        "function netFetch(hosts: readonly string[], methods: readonly string[]): CapabilityRequirement;"
+      ],
+      "doc": "483da2762f92dce4"
+    },
+    "readSurfaceArtifact": {
+      "kind": "function",
+      "signature": [
+        "function readSurfaceArtifact(body: ToolsSurfaceRecordedBody, bytes: Uint8Array): Result<{",
+        "    readonly declarations: readonly ToolDeclaration[];",
+        "    readonly nameMap: Readonly<Record<string, string>>;",
+        "}, Refusal>;"
+      ],
+      "doc": "16b0d08dee0eaba5"
+    },
+    "recordSurface": {
+      "kind": "function",
+      "signature": [
+        "function recordSurface(last: ToolsSurfaceRecordedBody | undefined, next: ToolSurface, cause?: \"hydrated\" | \"model_changed\" | \"toolset_changed\"): EventDraft | undefined;"
+      ],
+      "doc": "772e463afc488012"
+    },
+    "requirementsFor": {
+      "kind": "function",
+      "signature": [
+        "function requirementsFor(tool: RegisteredTool, args: JsonObject): Result<readonly CapabilityRequirement[], Refusal>;"
+      ],
+      "doc": "474f68e5165ac326"
+    },
+    "resolvePath": {
+      "kind": "function",
+      "signature": [
+        "function resolvePath(root: string, path: string): string;"
+      ],
+      "doc": "6a2a3722f0a927df"
+    },
+    "strictRepresentable": {
+      "kind": "function",
+      "signature": [
+        "function strictRepresentable(schema: unknown, root?: boolean): boolean;"
+      ],
+      "doc": "bf5e3da110fbc815"
+    },
+    "surfaceArtifact": {
+      "kind": "function",
+      "signature": [
+        "function surfaceArtifact(surface: ToolSurface): {",
+        "    readonly bytes: Uint8Array;",
+        "    readonly ref: StructuralRef;",
+        "};"
+      ],
+      "doc": "ee3283f3d1f67a21"
+    }
+  },
+  "internal": {}
+}

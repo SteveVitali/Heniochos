@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/tools/strict-state@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "requested"
+    },
+    {
+      "type": "string",
+      "const": "not-requested"
+    },
+    {
+      "type": "string",
+      "const": "unrepresentable"
+    }
+  ]
+}

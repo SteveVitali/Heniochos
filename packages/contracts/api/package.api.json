@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.26.4",
+  "version": "0.26.5",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -374,7 +374,13 @@
     "heniochos/token-count@1": "42bec4ed030b7fe7",
     "heniochos/tool-declaration@1": "e9300edf4a307cc5",
     "heniochos/tool-error-class@1": "51393e31323aaee7",
+    "heniochos/tools/call-rejected@1": "1ec85af470dba7df",
+    "heniochos/tools/mcp-connected@1": "76847db1d4581664",
+    "heniochos/tools/mcp-refused@1": "4abefe9217cdafa3",
     "heniochos/tools/observability@1": "0d7c1e22468c322f",
+    "heniochos/tools/strict-state@1": "68c8ba2053fdf359",
+    "heniochos/tools/surface-reason@1": "3abd4cd7aef131d3",
+    "heniochos/tools/surface-recorded@1": "297fbbbd4502c587",
     "heniochos/trial@1": "b4df87716fcb49fc",
     "heniochos/trigger@1": "58e78c9857c07cc5",
     "heniochos/trust-materialization@1": "f0ac3d348ab3c285",
@@ -8216,10 +8222,53 @@
       "resource_limit",
       "sandbox_refused"
     ],
+    "heniochos/tools/call-rejected@1#/properties/rejection": [
+      "invalid_arguments",
+      "truncated_arguments",
+      "unknown_tool",
+      "unparseable"
+    ],
+    "heniochos/tools/mcp-connected@1#/properties/era": [
+      "legacy",
+      "modern"
+    ],
+    "heniochos/tools/mcp-refused@1#/properties/transport": [
+      "http",
+      "stdio"
+    ],
     "heniochos/tools/observability@1#/properties/otelType": [
       "datastore",
       "extension",
       "function"
+    ],
+    "heniochos/tools/strict-state@1#": [
+      "not-requested",
+      "requested",
+      "unrepresentable"
+    ],
+    "heniochos/tools/surface-reason@1#": [
+      "hydrated",
+      "initial",
+      "list_changed",
+      "model_changed",
+      "toolset_changed"
+    ],
+    "heniochos/tools/surface-recorded@1#/properties/reason": [
+      "hydrated",
+      "initial",
+      "list_changed",
+      "model_changed",
+      "toolset_changed"
+    ],
+    "heniochos/tools/surface-recorded@1#/properties/tools/items/properties/observability/properties/otelType": [
+      "datastore",
+      "extension",
+      "function"
+    ],
+    "heniochos/tools/surface-recorded@1#/properties/tools/items/properties/strict": [
+      "not-requested",
+      "requested",
+      "unrepresentable"
     ],
     "heniochos/trigger@1#/properties/tier": [
       "deadline",
@@ -9373,10 +9422,18 @@
     "supply_chain.release.signed": "unknown",
     "supply_chain.review.recorded": "unknown",
     "supply_chain.update.proposed": "unknown",
-    "tools.call.rejected": "unknown",
-    "tools.mcp.connected": "unknown",
-    "tools.mcp.refused": "unknown",
-    "tools.surface.recorded": "unknown",
+    "tools.call.rejected": [
+      1
+    ],
+    "tools.mcp.connected": [
+      1
+    ],
+    "tools.mcp.refused": [
+      1
+    ],
+    "tools.surface.recorded": [
+      1
+    ],
     "tools.task.status": "unknown",
     "trace.export.recorded": "unknown",
     "trust.admission.proposed": "unknown",

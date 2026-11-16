@@ -1190,6 +1190,55 @@
       ],
       "doc": "24aed05772fa20d3"
     },
+    "ToolsCallRejectedBody": {
+      "kind": "type",
+      "signature": [
+        "type ToolsCallRejectedBody = {",
+        "    readonly tool?: string & {",
+        "        readonly identityKind: \"tool\";",
+        "    };",
+        "    readonly surfaceName?: string;",
+        "    readonly call: ContentRef;",
+        "    readonly surface: `sha256:${string}`;",
+        "    readonly rejection: \"invalid_arguments\" | \"truncated_arguments\" | \"unknown_tool\" | \"unparseable\";",
+        "    readonly errors: readonly ArgError[];",
+        "    readonly repairsTried: readonly string[];",
+        "};"
+      ],
+      "doc": "0d99d2659f038b13"
+    },
+    "ToolsMcpConnectedBody": {
+      "kind": "type",
+      "signature": [
+        "type ToolsMcpConnectedBody = {",
+        "    readonly capabilities: `sha256:${string}`;",
+        "    readonly revision: string;",
+        "    readonly transport: \"stdio\";",
+        "    readonly excluded: readonly {",
+        "        readonly reason: string;",
+        "        readonly tool: string;",
+        "    }[];",
+        "    readonly server: string;",
+        "    readonly era: \"legacy\" | \"modern\";",
+        "    readonly serverInfo: ContentRef;",
+        "    readonly listDigest: `sha256:${string}`;",
+        "};"
+      ],
+      "doc": "81b13dbb1e0f4476"
+    },
+    "ToolsMcpRefusedBody": {
+      "kind": "type",
+      "signature": [
+        "type ToolsMcpRefusedBody = {",
+        "    readonly code: string;",
+        "    readonly supported: readonly string[];",
+        "    readonly transport: \"http\" | \"stdio\";",
+        "    readonly server: string;",
+        "    readonly offered: readonly string[];",
+        "};"
+      ],
+      "doc": "80a826dd3e74b739"
+    },
     "checkRewindReceipt": {
       "kind": "function",
       "signature": [
