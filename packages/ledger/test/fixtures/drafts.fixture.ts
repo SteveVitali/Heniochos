@@ -26,6 +26,12 @@ export const STATED_DRAFTS = {
     payload: { edit: { op: "replace", item: { event: { run: { scope: content.origin, run: CONVERSATION }, seq: 2, hash: H("3") }, item: 1 }, replacement: content, reason: "credential_pattern" }, epoch: 1, handles: [] },
   },
   "context.message.appended": { kind: "context.message.appended", schema: schema("heniochos/context/message-appended@1"), payload: { purpose: "instructions", role: "developer", ref: content, source: { digest: H("4") } } },
+  // T53's instruction bodies, under producer `instructions` (the kinds' owner, not their `instruction` prefix).
+  "instruction.discovered": { kind: "instruction.discovered", schema: schema("heniochos/instruction/discovered@1"), payload: { set: H("5"), stored: content, loaded: [{ id: "src-1", version: H("6"), origin: "repository", required: true, state: "bound" }], bindings: [{ subject: "prompt", channel: "prompts/system", version: H("7") }] } },
+  "instruction.selected": { kind: "instruction.selected", schema: schema("heniochos/instruction/selected@1"), payload: { set: H("5"), action: "rename", targets: 2, selected: [{ id: "src-1", version: H("6"), rank: 0, covers: [0, 1] }] } },
+  "instruction.revealed": { kind: "instruction.revealed", schema: schema("heniochos/instruction/revealed@1"), payload: { plan: H("8"), set: H("5"), id: "src-1", version: H("6"), content } },
+  "instruction.change_observed": { kind: "instruction.change_observed", schema: schema("heniochos/instruction/change-observed@1"), payload: { set: H("5"), change: "changed", id: "src-1", bound: H("6"), pending: content } },
+  "instruction.suppressed": { kind: "instruction.suppressed", schema: schema("heniochos/instruction/suppressed@1"), payload: { set: H("5"), id: "src-1", version: H("6"), reason: "revoked", required: false } },
 } as const;
 
 /** An adopter's own kind, fully stated. */

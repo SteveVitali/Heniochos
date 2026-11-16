@@ -1,0 +1,594 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/instructions",
+  "entry": ".",
+  "exports": {
+    "Applicable": {
+      "kind": "interface",
+      "signature": [
+        "interface Applicable {",
+        "    readonly source: BoundSource;",
+        "    readonly rank: number;",
+        "    readonly covers: readonly number[];",
+        "}"
+      ],
+      "doc": "797556bc1f21bdae"
+    },
+    "BoundInstructions": {
+      "kind": "interface",
+      "signature": [
+        "interface BoundInstructions {",
+        "    readonly set: InstructionSet;",
+        "    readonly digest: Digest;",
+        "    readonly sources: readonly BoundSource[];",
+        "    readonly roots: readonly BoundRoot[];",
+        "    readonly suppressed: ReadonlySet<string>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "BoundRoot": {
+      "kind": "interface",
+      "signature": [
+        "interface BoundRoot {",
+        "    readonly id: string;",
+        "    readonly real: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "BoundSource": {
+      "kind": "interface",
+      "signature": [
+        "interface BoundSource {",
+        "    readonly entry: InstructionEntry;",
+        "    readonly dir?: readonly string[];",
+        "    readonly fingerprint: string;",
+        "}"
+      ],
+      "doc": "6cb4fe579c774cf7"
+    },
+    "C0_CAPS": {
+      "kind": "const",
+      "signature": [
+        "const C0_CAPS: Readonly<{",
+        "    roots: 8;",
+        "    files: 64;",
+        "    principal: 16;",
+        "    depth: 32;",
+        "    entries: 65536;",
+        "    fileBytes: 65536;",
+        "    tokens: 6000;",
+        "    targets: 16;",
+        "    bindings: 16;",
+        "}>;"
+      ],
+      "doc": "092b7a9ccc6505d5"
+    },
+    "Candidate": {
+      "kind": "interface",
+      "signature": [
+        "interface Candidate {",
+        "    readonly source: string;",
+        "    readonly version: Digest;",
+        "    readonly required: boolean;",
+        "    readonly bytes: Uint8Array;",
+        "    readonly size?: number;",
+        "    readonly wrapper: string;",
+        "    readonly loadStage: \"startup\" | \"on-demand\";",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ChannelResolver": {
+      "kind": "interface",
+      "signature": [
+        "interface ChannelResolver {",
+        "    resolve(request: VersionRequest, options?: CallOptions): Promise<Result<Digest, Refusal>>;",
+        "}"
+      ],
+      "doc": "46065a8348511db1"
+    },
+    "CompileDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface CompileDeps {",
+        "    readonly files: InstructionFiles;",
+        "    readonly content: ContentPort;",
+        "    readonly channels?: ChannelResolver;",
+        "    readonly counter?: TokenCounter;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ContentPort": {
+      "kind": "interface",
+      "signature": [
+        "interface ContentPort {",
+        "    capture(input: ContentInput, options?: CallOptions): Promise<Result<{",
+        "        readonly ref: ArtifactRef;",
+        "    }, Refusal>>;",
+        "    read(ref: ContentRef, options?: CallOptions): Promise<ContentResult>;",
+        "}"
+      ],
+      "doc": "2ff809d119440272"
+    },
+    "EXCLUSION_REASON": {
+      "kind": "const",
+      "signature": [
+        "const EXCLUSION_REASON = \"optional_over_budget\";"
+      ],
+      "doc": "5420ba75a8b437c7"
+    },
+    "EntryKind": {
+      "kind": "type",
+      "signature": [
+        "type EntryKind = \"file\" | \"directory\" | \"link\" | \"other\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "INSTRUCTIONS_SLOT": {
+      "kind": "const",
+      "signature": [
+        "const INSTRUCTIONS_SLOT: \"instructions/source@1\";"
+      ],
+      "doc": "ef16e47ac48f0605"
+    },
+    "INSTRUCTION_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const INSTRUCTION_KINDS: readonly [",
+        "    \"instruction.discovered\",",
+        "    \"instruction.selected\",",
+        "    \"instruction.revealed\",",
+        "    \"instruction.change_observed\",",
+        "    \"instruction.suppressed\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "INSTRUCTION_REASONS": {
+      "kind": "const",
+      "signature": [
+        "const INSTRUCTION_REASONS: SchemaRef;"
+      ],
+      "doc": "bde74e62cdcc46be"
+    },
+    "INSTRUCTION_REFUSALS": {
+      "kind": "const",
+      "signature": [
+        "const INSTRUCTION_REFUSALS: Readonly<{",
+        "    path_escape: \"a path leaves its root: an absolute path, an empty, `.` or `..` segment, or a link whose target is outside the root\";",
+        "    path_ambiguous: \"one spelling could name two files: a case or normalization alias, or a link inside the root\";",
+        "    root_ambiguous: \"roots repeat an id or overlap, a root is not a directory, or a target names no selected root\";",
+        "    source_changed: \"the file read is not the file selected: it changed between selection and read\";",
+        "    instruction_scope_unknown: \"an opaque operation with no bounded scope cannot claim complete rule coverage\";",
+        "    instruction_not_bound: \"only a source the run's set bound and has not suppressed is revealed\";",
+        "    required_instruction_unavailable: \"a required source was suppressed, or its bound bytes cannot be read\";",
+        "    required_over_budget: \"required instructions exceed a byte or token cap; nothing is truncated\";",
+        "    static_asset_over_budget: \"a static instruction asset counts more tokens than its declared budget\";",
+        "    bounds_exceeded: \"a fixed C0 cap (roots, files, depth, entries, targets, principal sources or version bindings) is exceeded\";",
+        "    token_count_unknown: \"a count the check needs is unknown, and a count is never guessed\";",
+        "    estimate_not_hard: \"a hard token limit needs an exact or conservative full-request bound\";",
+        "    budget_insufficient: \"the step or call ceiling times the static prefix exceeds the input-token ceiling\";",
+        "    content_ref_invalid: \"captured instruction content is a keyed content reference\";",
+        "    digest_mismatch: \"the stored set does not match the digest the run recorded\";",
+        "    seam_missing: \"a dependency the operation needs was not supplied\";",
+        "}>;"
+      ],
+      "doc": "f3ee0c22c7f8d814"
+    },
+    "INSTRUCTION_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const INSTRUCTION_SCHEMAS: Readonly<{",
+        "    \"instruction.discovered\": SchemaRef;",
+        "    \"instruction.selected\": SchemaRef;",
+        "    \"instruction.revealed\": SchemaRef;",
+        "    \"instruction.change_observed\": SchemaRef;",
+        "    \"instruction.suppressed\": SchemaRef;",
+        "    set: SchemaRef;",
+        "    item: SchemaRef;",
+        "}>;"
+      ],
+      "doc": "3d2b06161a048504"
+    },
+    "INSTRUCTION_WRAPPER": {
+      "kind": "const",
+      "signature": [
+        "const INSTRUCTION_WRAPPER: Readonly<{",
+        "    open: \"<instructions source=\\\"{source}\\\" origin=\\\"{origin}\\\" trust=\\\"{trust}\\\">\";",
+        "    close: \"</instructions>\";",
+        "}>;"
+      ],
+      "doc": "f2942e969caa1d54"
+    },
+    "InstructionAccounting": {
+      "kind": "interface",
+      "signature": [
+        "interface InstructionAccounting {",
+        "    readonly method: TokenCount[\"method\"] | \"none\";",
+        "    readonly segments: readonly SegmentAccount[];",
+        "    readonly wrapper: {",
+        "        readonly bytes: number;",
+        "        readonly tokens: TokenCount | \"unknown\";",
+        "    };",
+        "    readonly residual: \"unknown\";",
+        "}"
+      ],
+      "doc": "3b27021955a50816"
+    },
+    "InstructionAction": {
+      "kind": "type",
+      "signature": [
+        "type InstructionAction = {",
+        "    readonly kind: \"read\" | \"write\" | \"delete\";",
+        "    readonly targets: readonly Target[];",
+        "} | {",
+        "    readonly kind: \"rename\";",
+        "    readonly from: Target;",
+        "    readonly to: Target;",
+        "} | {",
+        "    readonly kind: \"execute\";",
+        "    readonly cwd: Target;",
+        "    readonly targets: readonly Target[];",
+        "    readonly opaque?: boolean;",
+        "    readonly bound?: Target;",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "InstructionBudget": {
+      "kind": "interface",
+      "signature": [
+        "interface InstructionBudget {",
+        "    readonly bytes?: number;",
+        "    readonly tokens?: number;",
+        "    readonly fileBytes?: number;",
+        "    readonly hard?: boolean;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "InstructionEntry": {
+      "kind": "type",
+      "signature": [
+        "type InstructionEntry = InstructionSet[\"items\"][number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "InstructionFiles": {
+      "kind": "interface",
+      "signature": [
+        "interface InstructionFiles {",
+        "    root(path: string): Promise<Result<string, Refusal>>;",
+        "    list(root: string, dir: readonly string[]): Promise<Result<readonly ListedEntry[] | undefined, Refusal>>;",
+        "    read(root: string, path: readonly string[], identity: string): Promise<Result<Uint8Array, Refusal>>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "InstructionFold": {
+      "kind": "interface",
+      "signature": [
+        "interface InstructionFold {",
+        "    readonly discovered?: InstructionDiscoveredBody;",
+        "    readonly suppressed: ReadonlySet<string>;",
+        "    readonly pending: readonly InstructionChangeObservedBody[];",
+        "}"
+      ],
+      "doc": "b73609edcb78000a"
+    },
+    "InstructionKind": {
+      "kind": "type",
+      "signature": [
+        "type InstructionKind = (typeof INSTRUCTION_KINDS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "InstructionRefusalCode": {
+      "kind": "type",
+      "signature": [
+        "type InstructionRefusalCode = keyof typeof INSTRUCTION_REFUSALS;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "InstructionSelection": {
+      "kind": "interface",
+      "signature": [
+        "interface InstructionSelection {",
+        "    readonly roots: readonly WorkspaceRoot[];",
+        "    readonly principal?: readonly PrincipalInstruction[];",
+        "    readonly versions?: readonly VersionRequest[];",
+        "    readonly workspace?: \"trusted\" | \"untrusted\";",
+        "    readonly generation: GenerationTuple;",
+        "    readonly budget?: InstructionBudget;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ListedEntry": {
+      "kind": "interface",
+      "signature": [
+        "interface ListedEntry {",
+        "    readonly name: string;",
+        "    readonly kind: EntryKind;",
+        "    readonly identity: string;",
+        "    readonly size: number;",
+        "    readonly inside?: boolean;",
+        "}"
+      ],
+      "doc": "cdfe9973268364b3"
+    },
+    "NATIVE_PROFILE": {
+      "kind": "const",
+      "signature": [
+        "const NATIVE_PROFILE: Readonly<{",
+        "    name: \"agents-md\";",
+        "    file: \"AGENTS.md\";",
+        "    spec: \"217be548739f\";",
+        "    precedence: \"nearest-file\";",
+        "    principal: \"overrides\";",
+        "    deviations: readonly string[];",
+        "}>;"
+      ],
+      "doc": "839c461d4aa2cc6a"
+    },
+    "PENDING_NOTICE": {
+      "kind": "const",
+      "signature": [
+        "const PENDING_NOTICE = \"An instruction file changed during this run. The change is pending and applies from the next run; this run keeps the version it bound.\";"
+      ],
+      "doc": "e5dd76567d725506"
+    },
+    "PrincipalInstruction": {
+      "kind": "interface",
+      "signature": [
+        "interface PrincipalInstruction {",
+        "    readonly text: string;",
+        "    readonly required?: boolean;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "STATIC_ASSETS": {
+      "kind": "const",
+      "signature": [
+        "const STATIC_ASSETS: readonly StaticAsset[];"
+      ],
+      "doc": "b513f8ad8e6bf2a5"
+    },
+    "SegmentAccount": {
+      "kind": "interface",
+      "signature": [
+        "interface SegmentAccount {",
+        "    readonly source: string;",
+        "    readonly version: Digest;",
+        "    readonly tier: \"context\";",
+        "    readonly loadStage: \"startup\" | \"on-demand\";",
+        "    readonly bytes: number;",
+        "    readonly tokens: TokenCount | \"unknown\";",
+        "    readonly inclusion: \"included\" | \"excluded\";",
+        "    readonly reason?: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "StaticAsset": {
+      "kind": "interface",
+      "signature": [
+        "interface StaticAsset {",
+        "    readonly name: string;",
+        "    readonly text: string;",
+        "    readonly budget: {",
+        "        readonly tokens: number;",
+        "    };",
+        "}"
+      ],
+      "doc": "369f1dc126250525"
+    },
+    "StaticPrefixReport": {
+      "kind": "interface",
+      "signature": [
+        "interface StaticPrefixReport {",
+        "    readonly iterations: number | \"unbounded\";",
+        "    readonly staticPrefixTokens: TokenCount | \"unknown\";",
+        "    readonly inputTokens: number | \"unbounded\";",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "Target": {
+      "kind": "interface",
+      "signature": [
+        "interface Target {",
+        "    readonly root: string;",
+        "    readonly path: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "TokenCounter": {
+      "kind": "interface",
+      "signature": [
+        "interface TokenCounter {",
+        "    readonly method: TokenCount[\"method\"];",
+        "    readonly bound: \"exact\" | \"conservative\" | \"empirical\" | \"unknown\";",
+        "    readonly fullRequest: boolean;",
+        "    count(bytes: Uint8Array): TokenCount | \"unknown\";",
+        "}"
+      ],
+      "doc": "414923cf0a5a3f62"
+    },
+    "VersionRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface VersionRequest {",
+        "    readonly subject: VersionSubject;",
+        "    readonly channel: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "VersionSubject": {
+      "kind": "type",
+      "signature": [
+        "type VersionSubject = InstructionSet[\"bindings\"][number][\"subject\"];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "WorkspaceRoot": {
+      "kind": "interface",
+      "signature": [
+        "interface WorkspaceRoot {",
+        "    readonly id: string;",
+        "    readonly path: string;",
+        "    readonly required?: boolean;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "checkStaticAssets": {
+      "kind": "function",
+      "signature": [
+        "function checkStaticAssets(assets: readonly StaticAsset[], counter: TokenCounter | undefined): Result<readonly {",
+        "    readonly name: string;",
+        "    readonly tokens: TokenCount;",
+        "}[], Refusal>;"
+      ],
+      "doc": "758a4e5b5d886d98"
+    },
+    "checkStaticPrefix": {
+      "kind": "function",
+      "signature": [
+        "function checkStaticPrefix(staticPrefixTokens: TokenCount | \"unknown\", ceilings: BudgetVector): Result<StaticPrefixReport, Refusal>;"
+      ],
+      "doc": "4acc4def56bd9355"
+    },
+    "compileInstructions": {
+      "kind": "function",
+      "signature": [
+        "function compileInstructions(selection: InstructionSelection, deps: CompileDeps, options?: CallOptions): Promise<Result<{",
+        "    readonly bound: BoundInstructions;",
+        "    readonly accounting: InstructionAccounting;",
+        "    readonly drafts: readonly EventDraft[];",
+        "}, Refusal>>;"
+      ],
+      "doc": "a7d698b965689216",
+      "async": true
+    },
+    "foldInstructions": {
+      "kind": "function",
+      "signature": [
+        "function foldInstructions(events: Iterable<EventEnvelope>): InstructionFold;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "foldName": {
+      "kind": "const",
+      "signature": [
+        "const foldName: (name: string) => string;"
+      ],
+      "doc": "bf32bb584e69ea63"
+    },
+    "forAction": {
+      "kind": "function",
+      "signature": [
+        "function forAction(bound: BoundInstructions, action: InstructionAction, files: InstructionFiles, options?: CallOptions): Promise<Result<{",
+        "    readonly ordered: readonly Applicable[];",
+        "    readonly integrity: FlowIntegrity | undefined;",
+        "    readonly drafts: readonly EventDraft[];",
+        "}, Refusal>>;"
+      ],
+      "doc": "f5fec5ab2a7c4aea",
+      "async": true
+    },
+    "nodeFiles": {
+      "kind": "function",
+      "signature": [
+        "function nodeFiles(): InstructionFiles;"
+      ],
+      "doc": "c0740105ab98545c"
+    },
+    "observeChanges": {
+      "kind": "function",
+      "signature": [
+        "function observeChanges(bound: BoundInstructions, deps: {",
+        "    readonly files: InstructionFiles;",
+        "    readonly content: ContentPort;",
+        "}, options?: CallOptions): Promise<Result<{",
+        "    readonly notice?: string;",
+        "    readonly drafts: readonly EventDraft[];",
+        "}, Refusal>>;"
+      ],
+      "doc": "e31b14333491f117",
+      "async": true
+    },
+    "resumeInstructions": {
+      "kind": "function",
+      "signature": [
+        "function resumeInstructions(reader: LedgerReader, run: RunRef, deps: {",
+        "    readonly content: ContentPort;",
+        "    readonly roots: readonly BoundRoot[];",
+        "}, options?: CallOptions): Promise<Result<{",
+        "    readonly bound: BoundInstructions;",
+        "    readonly fold: InstructionFold;",
+        "}, Refusal>>;"
+      ],
+      "doc": "fb62017bcca45c5f",
+      "async": true
+    },
+    "revealInstruction": {
+      "kind": "function",
+      "signature": [
+        "function revealInstruction(bound: BoundInstructions, id: string, plan: Digest, content: ContentPort, options?: CallOptions): Promise<Result<{",
+        "    readonly text: string;",
+        "    readonly drafts: readonly EventDraft[];",
+        "}, Refusal>>;"
+      ],
+      "doc": "cb455a21dd9d3428",
+      "async": true
+    },
+    "segments": {
+      "kind": "function",
+      "signature": [
+        "function segments(path: string): Result<readonly string[], Refusal>;"
+      ],
+      "doc": "aebb6f83ef42c06d"
+    },
+    "selectWithinBudget": {
+      "kind": "function",
+      "signature": [
+        "function selectWithinBudget(candidates: readonly Candidate[], budget: InstructionBudget, counter: TokenCounter | undefined): Result<InstructionAccounting, Refusal>;"
+      ],
+      "doc": "590f56353ee9f710"
+    },
+    "sourceConfiguration": {
+      "kind": "const",
+      "signature": [
+        "const sourceConfiguration: (bound: BoundInstructions) => {",
+        "    readonly set: Digest;",
+        "};"
+      ],
+      "doc": "6f8679508ce012af"
+    },
+    "suppressInstruction": {
+      "kind": "function",
+      "signature": [
+        "function suppressInstruction(bound: BoundInstructions, id: string, reason: InstructionSuppressedBody[\"reason\"]): Result<{",
+        "    readonly bound: BoundInstructions;",
+        "    readonly drafts: readonly EventDraft[];",
+        "}, Refusal>;"
+      ],
+      "doc": "fad08913e6426862"
+    },
+    "wrapInstruction": {
+      "kind": "const",
+      "signature": [
+        "const wrapInstruction: (source: string, origin: string, trust: string, text: string) => string;"
+      ],
+      "doc": "90842db322959996"
+    }
+  },
+  "internal": {}
+}

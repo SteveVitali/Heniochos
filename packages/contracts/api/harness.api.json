@@ -548,6 +548,46 @@
       ],
       "doc": "5ca880c03683e094"
     },
+    "InstructionChangeObservedBody": {
+      "kind": "type",
+      "signature": [
+        "type InstructionChangeObservedBody = {",
+        "    readonly bound?: `sha256:${string}`;",
+        "    readonly pending?: ContentRef;",
+        "    readonly id: string & {",
+        "        readonly identityKind: \"instruction-source\";",
+        "    };",
+        "    readonly set: `sha256:${string}`;",
+        "    readonly change: \"added\" | \"changed\" | \"removed\";",
+        "};"
+      ],
+      "doc": "30631fd3b0b5e2e1"
+    },
+    "InstructionDiscoveredBody": {
+      "kind": "type",
+      "signature": [
+        "type InstructionDiscoveredBody = {",
+        "    readonly bindings: readonly {",
+        "        readonly subject: \"memory-snapshot\" | \"prompt\" | \"skill-catalogue\";",
+        "        readonly version: `sha256:${string}`;",
+        "        readonly channel: string;",
+        "    }[];",
+        "    readonly set: `sha256:${string}`;",
+        "    readonly stored: ContentRef;",
+        "    readonly loaded: readonly {",
+        "        readonly reason?: string;",
+        "        readonly id: string & {",
+        "            readonly identityKind: \"instruction-source\";",
+        "        };",
+        "        readonly origin: \"principal\" | \"repository\";",
+        "        readonly required: boolean;",
+        "        readonly state: \"bound\" | \"excluded\";",
+        "        readonly version: `sha256:${string}`;",
+        "    }[];",
+        "};"
+      ],
+      "doc": "d8b3cafdaf5b7576"
+    },
     "InstructionItem": {
       "kind": "type",
       "signature": [
@@ -596,6 +636,76 @@
         "};"
       ],
       "doc": "7718f186c0a62f58"
+    },
+    "InstructionRevealedBody": {
+      "kind": "type",
+      "signature": [
+        "type InstructionRevealedBody = {",
+        "    readonly id: string & {",
+        "        readonly identityKind: \"instruction-source\";",
+        "    };",
+        "    readonly plan: `sha256:${string}`;",
+        "    readonly version: `sha256:${string}`;",
+        "    readonly content: ContentRef;",
+        "    readonly set: `sha256:${string}`;",
+        "};"
+      ],
+      "doc": "892dc866cb0b866a"
+    },
+    "InstructionSelectedBody": {
+      "kind": "type",
+      "signature": [
+        "type InstructionSelectedBody = {",
+        "    readonly action: \"delete\" | \"execute\" | \"read\" | \"rename\" | \"write\";",
+        "    readonly targets: number;",
+        "    readonly set: `sha256:${string}`;",
+        "    readonly selected: readonly {",
+        "        readonly id: string & {",
+        "            readonly identityKind: \"instruction-source\";",
+        "        };",
+        "        readonly version: `sha256:${string}`;",
+        "        readonly rank: number;",
+        "        readonly covers: readonly number[];",
+        "    }[];",
+        "};"
+      ],
+      "doc": "307c986386e563cc"
+    },
+    "InstructionSet": {
+      "kind": "type",
+      "signature": [
+        "type InstructionSet = {",
+        "    readonly profile: ImmutableRef;",
+        "    readonly workspace: \"trusted\" | \"unknown\" | \"untrusted\";",
+        "    readonly items: readonly {",
+        "        readonly origin: \"principal\" | \"repository\";",
+        "        readonly integrity: \"endorsed\" | \"unknown\" | \"untrusted\";",
+        "        readonly item: InstructionItem;",
+        "        readonly label: ContentRef;",
+        "    }[];",
+        "    readonly bindings: readonly {",
+        "        readonly subject: \"memory-snapshot\" | \"prompt\" | \"skill-catalogue\";",
+        "        readonly version: `sha256:${string}`;",
+        "        readonly channel: string;",
+        "    }[];",
+        "};"
+      ],
+      "doc": "6ae0e7b7075f6ac2"
+    },
+    "InstructionSuppressedBody": {
+      "kind": "type",
+      "signature": [
+        "type InstructionSuppressedBody = {",
+        "    readonly id: string & {",
+        "        readonly identityKind: \"instruction-source\";",
+        "    };",
+        "    readonly required: boolean;",
+        "    readonly reason: \"erased\" | \"expired\" | \"revoked\";",
+        "    readonly version: `sha256:${string}`;",
+        "    readonly set: `sha256:${string}`;",
+        "};"
+      ],
+      "doc": "d92feea9f4d7d754"
     },
     "InterruptAppliedBody": {
       "kind": "type",

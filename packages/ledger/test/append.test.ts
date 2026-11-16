@@ -24,7 +24,7 @@ const requested = STATED_DRAFTS["model.call.requested"];
 describe("the registry at append (AC2)", () => {
   it("accepts a conforming draft of each stated kind under its owner, and its envelope validates against the committed schema", () => {
     for (const d of Object.values(STATED_DRAFTS)) {
-      const owner = d.kind.split(".")[0] as string;
+      const owner = kindTable.find((k) => k.kind === d.kind)?.owner as string;
       const r = validateDraft(d, ctx({ producer: { part: owner } }));
       expect(reason(r), d.kind).toBe("ok");
       if (r.ok) expect(check(ENVELOPE, JSON.parse(JSON.stringify(envelope(r.value)))).ok, d.kind).toBe(true);

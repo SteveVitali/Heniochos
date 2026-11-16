@@ -8696,3 +8696,89 @@ export type ContextMessageAppendedBody = {
   };
   readonly purpose: "deployment_facts" | "instructions" | "pin" | "rewind_receipt" | "skill_loaded" | `_${string}`;
 };
+
+/** Schema `heniochos/instruction-set@1`. */
+export type InstructionSet = {
+  readonly profile: ImmutableRef;
+  readonly workspace: "trusted" | "unknown" | "untrusted";
+  readonly items: readonly {
+    readonly origin: "principal" | "repository";
+    readonly integrity: "endorsed" | "unknown" | "untrusted";
+    readonly item: InstructionItem;
+    readonly label: ContentRef;
+  }[];
+  readonly bindings: readonly {
+    readonly subject: "memory-snapshot" | "prompt" | "skill-catalogue";
+    readonly version: `sha256:${string}`;
+    readonly channel: string;
+  }[];
+};
+
+/** Schema `heniochos/instruction/discovered@1`. */
+export type InstructionDiscoveredBody = {
+  readonly bindings: readonly {
+    readonly subject: "memory-snapshot" | "prompt" | "skill-catalogue";
+    readonly version: `sha256:${string}`;
+    readonly channel: string;
+  }[];
+  readonly set: `sha256:${string}`;
+  readonly stored: ContentRef;
+  readonly loaded: readonly {
+    readonly reason?: string;
+    readonly id: string & {
+      readonly identityKind: "instruction-source";
+    };
+    readonly origin: "principal" | "repository";
+    readonly required: boolean;
+    readonly state: "bound" | "excluded";
+    readonly version: `sha256:${string}`;
+  }[];
+};
+
+/** Schema `heniochos/instruction/selected@1`. */
+export type InstructionSelectedBody = {
+  readonly action: "delete" | "execute" | "read" | "rename" | "write";
+  readonly targets: number;
+  readonly set: `sha256:${string}`;
+  readonly selected: readonly {
+    readonly id: string & {
+      readonly identityKind: "instruction-source";
+    };
+    readonly version: `sha256:${string}`;
+    readonly rank: number;
+    readonly covers: readonly number[];
+  }[];
+};
+
+/** Schema `heniochos/instruction/revealed@1`. */
+export type InstructionRevealedBody = {
+  readonly id: string & {
+    readonly identityKind: "instruction-source";
+  };
+  readonly plan: `sha256:${string}`;
+  readonly version: `sha256:${string}`;
+  readonly content: ContentRef;
+  readonly set: `sha256:${string}`;
+};
+
+/** Schema `heniochos/instruction/change-observed@1`. */
+export type InstructionChangeObservedBody = {
+  readonly bound?: `sha256:${string}`;
+  readonly pending?: ContentRef;
+  readonly id: string & {
+    readonly identityKind: "instruction-source";
+  };
+  readonly set: `sha256:${string}`;
+  readonly change: "added" | "changed" | "removed";
+};
+
+/** Schema `heniochos/instruction/suppressed@1`. */
+export type InstructionSuppressedBody = {
+  readonly id: string & {
+    readonly identityKind: "instruction-source";
+  };
+  readonly required: boolean;
+  readonly reason: "erased" | "expired" | "revoked";
+  readonly version: `sha256:${string}`;
+  readonly set: `sha256:${string}`;
+};

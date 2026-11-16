@@ -1,0 +1,4 @@
+{
+  "asyncExports": ["compileInstructions", "forAction", "observeChanges", "revealInstruction", "resumeInstructions"],
+  "runtimes": ["node"]
+}

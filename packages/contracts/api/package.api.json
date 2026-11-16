@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.26.3",
+  "version": "0.26.4",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -220,6 +220,12 @@
     "heniochos/instant@1": "779c2f5c40356faa",
     "heniochos/instruction-item@1": "dd3cfcdae374187f",
     "heniochos/instruction-reveal@1": "da50829fef61339f",
+    "heniochos/instruction-set@1": "edefaea286f781d2",
+    "heniochos/instruction/change-observed@1": "695ef1cdb190da81",
+    "heniochos/instruction/discovered@1": "95312b2e9092d0c3",
+    "heniochos/instruction/revealed@1": "79622b409f3467ac",
+    "heniochos/instruction/selected@1": "4eb3f7310d1fd7d3",
+    "heniochos/instruction/suppressed@1": "f861f3ae62d67127",
     "heniochos/issue@1": "9a30ee9bbfeb3091",
     "heniochos/journal-limits@1": "04149766f1ace47f",
     "heniochos/kernel/interrupt-applied@1": "3b41fdb6a18083b9",
@@ -5785,6 +5791,62 @@
       "rename",
       "write"
     ],
+    "heniochos/instruction-set@1#/properties/bindings/items/properties/subject": [
+      "memory-snapshot",
+      "prompt",
+      "skill-catalogue"
+    ],
+    "heniochos/instruction-set@1#/properties/items/items/properties/integrity": [
+      "endorsed",
+      "unknown",
+      "untrusted"
+    ],
+    "heniochos/instruction-set@1#/properties/items/items/properties/item/properties/scope/properties/actions/items": [
+      "delete",
+      "execute",
+      "read",
+      "rename",
+      "write"
+    ],
+    "heniochos/instruction-set@1#/properties/items/items/properties/origin": [
+      "principal",
+      "repository"
+    ],
+    "heniochos/instruction-set@1#/properties/workspace": [
+      "trusted",
+      "unknown",
+      "untrusted"
+    ],
+    "heniochos/instruction/change-observed@1#/properties/change": [
+      "added",
+      "changed",
+      "removed"
+    ],
+    "heniochos/instruction/discovered@1#/properties/bindings/items/properties/subject": [
+      "memory-snapshot",
+      "prompt",
+      "skill-catalogue"
+    ],
+    "heniochos/instruction/discovered@1#/properties/loaded/items/properties/origin": [
+      "principal",
+      "repository"
+    ],
+    "heniochos/instruction/discovered@1#/properties/loaded/items/properties/state": [
+      "bound",
+      "excluded"
+    ],
+    "heniochos/instruction/selected@1#/properties/action": [
+      "delete",
+      "execute",
+      "read",
+      "rename",
+      "write"
+    ],
+    "heniochos/instruction/suppressed@1#/properties/reason": [
+      "erased",
+      "expired",
+      "revoked"
+    ],
     "heniochos/kernel/interrupt-applied@1#/properties/stop": [
       "cooperative",
       "hard"
@@ -9038,12 +9100,22 @@
     "improve.standing.issued": "unknown",
     "improve.standing.revoked": "unknown",
     "improve.suspended": "unknown",
-    "instruction.change_observed": "unknown",
-    "instruction.discovered": "unknown",
+    "instruction.change_observed": [
+      1
+    ],
+    "instruction.discovered": [
+      1
+    ],
     "instruction.refused": "unknown",
-    "instruction.revealed": "unknown",
-    "instruction.selected": "unknown",
-    "instruction.suppressed": "unknown",
+    "instruction.revealed": [
+      1
+    ],
+    "instruction.selected": [
+      1
+    ],
+    "instruction.suppressed": [
+      1
+    ],
     "interop.bridge.admitted": "unknown",
     "interop.bridge.failed": "unknown",
     "interop.bridge.frame.accepted": "unknown",
