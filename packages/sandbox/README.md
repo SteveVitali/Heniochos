@@ -53,6 +53,8 @@ part's conformance kit.
    enforced. A dimension that is not is refused `enforcement_unavailable`, with the failed prerequisite
    (`helper_missing`, `user_namespaces_unavailable`, `procfs_unavailable`, `os_unsupported`) in its
    path. Any other disagreement is `capability_probe_mismatch`. The record's claim is never authority.
+   The report and its vocabularies are `contracts/compute` records, re-exported here, so `authority`
+   reads the same report at admission; its `custody` section states each REQ-SEC-438 target.
 
 Construction already refuses a backend from its record alone: `isolation: none`
 (`unconfined_backend`), a remote backend (`remote_backend_unplaced`), an isolation class outside the

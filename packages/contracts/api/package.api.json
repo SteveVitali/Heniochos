@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.25.2",
+  "version": "0.26.0",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -148,6 +148,7 @@
     "heniochos/decision@1": "6c5135d3150abf3a",
     "heniochos/diagnostic@1": "1b3278bbcb7fee45",
     "heniochos/digest@1": "58b9718c36951d23",
+    "heniochos/dimension-probe@1": "174c9abf7222afe3",
     "heniochos/directive@1": "5b5fa38cef7665f2",
     "heniochos/documents/json-value@1": "90d6fde03ab5e636",
     "heniochos/driver-stop@1": "2ff273aa29e2f09a",
@@ -272,6 +273,7 @@
     "heniochos/price@1": "93e5a8f5cfeca716",
     "heniochos/prices@1": "c2da4b247d78d1a8",
     "heniochos/principal-input@1": "b3720c75c816e667",
+    "heniochos/probe-report@1": "822b33022caa962e",
     "heniochos/producer-ref@1": "d325662c2c057ceb",
     "heniochos/profile-binding@1": "a3c698296e1273b0",
     "heniochos/projection-cursor@1": "de9467f86b668be4",
@@ -309,7 +311,7 @@
     "heniochos/run-class@1": "43bb6e91c734b457",
     "heniochos/run-completed-reason@1": "8783cd4a006a0faf",
     "heniochos/run-failed-reason@1": "c59c06d132363c2c",
-    "heniochos/run-header@1": "7c2e01b4c1e84a28",
+    "heniochos/run-header@1": "38e0385f2f29c318",
     "heniochos/run-identity@1": "5d209972b73f6022",
     "heniochos/run-outcome@1": "d3220bdd8752551a",
     "heniochos/run-ref@1": "2912e6b6db0e8dff",
@@ -4182,6 +4184,16 @@
       "info",
       "warn"
     ],
+    "heniochos/dimension-probe@1#/anyOf/1/properties/prerequisite": [
+      "helper_missing",
+      "os_unsupported",
+      "procfs_unavailable",
+      "user_namespaces_unavailable"
+    ],
+    "heniochos/dimension-probe@1#/anyOf/1/properties/state": [
+      "none",
+      "partial"
+    ],
     "heniochos/directive@1#/anyOf/0/properties/purpose": [
       "compaction",
       "judge",
@@ -6439,6 +6451,89 @@
       "gateway",
       "official",
       "operator"
+    ],
+    "heniochos/probe-report@1#/properties/custody/properties/custodyDirectory": [
+      "reachable",
+      "unreachable"
+    ],
+    "heniochos/probe-report@1#/properties/custody/properties/keychainServices": [
+      "reachable",
+      "unreachable"
+    ],
+    "heniochos/probe-report@1#/properties/custody/properties/keystore": [
+      "reachable",
+      "unreachable"
+    ],
+    "heniochos/probe-report@1#/properties/custody/properties/processEnvironment": [
+      "reachable",
+      "unreachable"
+    ],
+    "heniochos/probe-report@1#/properties/custody/properties/processMemory": [
+      "reachable",
+      "unreachable"
+    ],
+    "heniochos/probe-report@1#/properties/custody/properties/sessionBus": [
+      "reachable",
+      "unreachable"
+    ],
+    "heniochos/probe-report@1#/properties/custody/properties/unixSockets": [
+      "reachable",
+      "unreachable"
+    ],
+    "heniochos/probe-report@1#/properties/dimensions/properties/env/anyOf/1/properties/prerequisite": [
+      "helper_missing",
+      "os_unsupported",
+      "procfs_unavailable",
+      "user_namespaces_unavailable"
+    ],
+    "heniochos/probe-report@1#/properties/dimensions/properties/env/anyOf/1/properties/state": [
+      "none",
+      "partial"
+    ],
+    "heniochos/probe-report@1#/properties/dimensions/properties/fsRead/anyOf/1/properties/prerequisite": [
+      "helper_missing",
+      "os_unsupported",
+      "procfs_unavailable",
+      "user_namespaces_unavailable"
+    ],
+    "heniochos/probe-report@1#/properties/dimensions/properties/fsRead/anyOf/1/properties/state": [
+      "none",
+      "partial"
+    ],
+    "heniochos/probe-report@1#/properties/dimensions/properties/fsWrite/anyOf/1/properties/prerequisite": [
+      "helper_missing",
+      "os_unsupported",
+      "procfs_unavailable",
+      "user_namespaces_unavailable"
+    ],
+    "heniochos/probe-report@1#/properties/dimensions/properties/fsWrite/anyOf/1/properties/state": [
+      "none",
+      "partial"
+    ],
+    "heniochos/probe-report@1#/properties/dimensions/properties/net/anyOf/1/properties/prerequisite": [
+      "helper_missing",
+      "os_unsupported",
+      "procfs_unavailable",
+      "user_namespaces_unavailable"
+    ],
+    "heniochos/probe-report@1#/properties/dimensions/properties/net/anyOf/1/properties/state": [
+      "none",
+      "partial"
+    ],
+    "heniochos/probe-report@1#/properties/dimensions/properties/proc/anyOf/1/properties/prerequisite": [
+      "helper_missing",
+      "os_unsupported",
+      "procfs_unavailable",
+      "user_namespaces_unavailable"
+    ],
+    "heniochos/probe-report@1#/properties/dimensions/properties/proc/anyOf/1/properties/state": [
+      "none",
+      "partial"
+    ],
+    "heniochos/probe-report@1#/properties/level": [
+      "full",
+      "none",
+      "partial"
     ],
     "heniochos/profile-binding@1#/properties/domain/properties/identityAssurance": [
       "declared-route",

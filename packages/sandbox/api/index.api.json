@@ -77,11 +77,11 @@
         "type DimensionProbe = {",
         "    readonly state: \"enforced\";",
         "} | {",
-        "    readonly state: \"partial\" | \"none\";",
-        "    readonly prerequisite: Prerequisite;",
+        "    readonly state: \"none\" | \"partial\";",
+        "    readonly prerequisite: \"helper_missing\" | \"os_unsupported\" | \"procfs_unavailable\" | \"user_namespaces_unavailable\";",
         "};"
       ],
-      "doc": "30eb94063329b999"
+      "doc": "24ded9c486b700cc"
     },
     "ExecFault": {
       "kind": "type",
@@ -270,7 +270,7 @@
         "    \"env\"",
         "];"
       ],
-      "doc": "0c85d4de995cd00f"
+      "doc": "42be165b94150326"
     },
     "PlatformFacts": {
       "kind": "interface",
@@ -326,19 +326,36 @@
       "doc": "8e2d0c61b0acc423"
     },
     "ProbeReport": {
-      "kind": "interface",
+      "kind": "type",
       "signature": [
-        "interface ProbeReport {",
+        "type ProbeReport = {",
+        "    readonly custody?: {",
+        "        readonly keystore?: \"reachable\" | \"unreachable\";",
+        "        readonly custodyDirectory?: \"reachable\" | \"unreachable\";",
+        "        readonly keychainServices?: \"reachable\" | \"unreachable\";",
+        "        readonly sessionBus?: \"reachable\" | \"unreachable\";",
+        "        readonly unixSockets?: \"reachable\" | \"unreachable\";",
+        "        readonly processMemory?: \"reachable\" | \"unreachable\";",
+        "        readonly processEnvironment?: \"reachable\" | \"unreachable\";",
+        "    };",
+        "    readonly at: string;",
+        "    readonly level: \"full\" | \"none\" | \"partial\";",
+        "    readonly profile: `sha256:${string}`;",
+        "    readonly capabilities: `sha256:${string}`;",
         "    readonly backend: string;",
-        "    readonly capabilities: Digest;",
-        "    readonly profile: Digest;",
-        "    readonly at: Instant;",
-        "    readonly level: \"full\" | \"partial\" | \"none\";",
-        "    readonly dimensions: Readonly<Record<ProbeDimension, DimensionProbe>>;",
-        "    readonly facts: Readonly<Record<string, string>>;",
-        "}"
+        "    readonly facts: {",
+        "        readonly [x: string]: string;",
+        "    };",
+        "    readonly dimensions: {",
+        "        readonly env: DimensionProbe;",
+        "        readonly fsRead: DimensionProbe;",
+        "        readonly fsWrite: DimensionProbe;",
+        "        readonly net: DimensionProbe;",
+        "        readonly proc: DimensionProbe;",
+        "    };",
+        "};"
       ],
-      "doc": "1f5ebe931fac7fd3"
+      "doc": "aae06fe4a4f7a3b7"
     },
     "ReadForbid": {
       "kind": "type",

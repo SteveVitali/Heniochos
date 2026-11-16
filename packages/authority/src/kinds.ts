@@ -19,6 +19,17 @@ export const AUTHORITY_EVENT_SCHEMAS = Object.freeze({
   "authority.grant.revoked": { id: "heniochos/authority/grant-revoked@1", digest: "sha256:b77fda5f5047dc6147e6320fab279bf125dde488fbc90aeff0fa951d06564cb7" },
 } as const);
 
+/**
+ * The committed schemas admission names (T49; ADR-186): the adopted v4 body `authority.grants.bound`
+ * carries, the probe report its `enforcement.probe` reference is to, and the egress preset document
+ * its `presets` reference; a test holds each equal to the committed file.
+ */
+export const ADMISSION_SCHEMAS = Object.freeze({
+  "authority.grants.bound": { id: "heniochos/approval-continuation/grants-bound-body-v4@1", digest: "sha256:a542d6067bb84a71069dbef53d61345e088732c3773a17ad1e448bcfe8593822" },
+  probe: { id: "heniochos/probe-report@1", digest: "sha256:4cc68c093adbb60b9bad9289577366aad71e2c14201fd06f5111250a6deb8a11" },
+  preset: { id: "heniochos/egress-preset@1", digest: "sha256:57427367c690b07ff89727811fb54b8dda413724444691c0f33c7408d1a0f136" },
+} as const);
+
 /** REQ-SEC-223's six kinds: each durable with audit retention, its body's schema id, and the content slots its argument-derived fields use. */
 export const AUTHORITY_KINDS = Object.freeze({
   "authority.grants.bound": { body: APPROVAL_EVENT_BODIES["authority.grants.bound"], retention: "audit", slots: "v4" },

@@ -4,20 +4,24 @@
  * in-doubt effect after a takeover; and the `ExecHandle` seam with its capability record and the
  * spawn-environment contract with `PlacementCredentials` (SD-034, SD-176; ADR-054, ADR-055); and
  * the egress enforcer's per-mode enforcement report (SD-099; ADR-181); and the workspace manifest
- * with its materialised record (SD-092; ADR-184, ADR-185).
+ * with its materialised record (SD-092; ADR-184, ADR-185); and the probe report with its dimension,
+ * prerequisite and custody-target vocabularies (SD-090, SD-113; ADR-188).
  */
 import type { CallOptions } from "../cancellation.js";
 import type { FenceTarget, HolderGeneration, StopResult } from "../generated/types.js";
 
 export type { FenceTarget, HolderGeneration } from "../generated/types.js";
 export type { ExecHandle, ExecResult, ReadFileResult, SpawnGuard, SpawnGuardContext, WriteFileResult } from "./seams.js";
+export { CUSTODY_TARGETS, type CustodyTarget, PREREQUISITES, PROBE_DIMENSIONS, type Prerequisite, type ProbeDimension } from "./vocabulary.js";
 export type {
   Command,
+  DimensionProbe,
   EgressEnforcementReport,
   ExecCompletion,
   ExecRequest,
   FileEntry,
   PlacementCredentials,
+  ProbeReport,
   SandboxCapabilities,
   SpawnEnvironment,
   SpawnEnvironmentRecord,

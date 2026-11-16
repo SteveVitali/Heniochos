@@ -16,6 +16,12 @@
  * registry; no principal action in any run's grant table; no presence verifier, so `human-interactive`,
  * every weaker sandbox mode, an unsandboxed command and a provenance exception are refused with the code
  * naming the missing verifier; and the operator layer taken only at admission.
+ *
+ * T49's slice (SD-112, SD-113; ADR-186 to ADR-188): `createAuthority` and `admit`, which record
+ * `authority.grants.bound` in the run's header group only after the bound version compiled into its
+ * monitor table, one sandbox profile and one egress policy per placement, and passed the
+ * enforceability check against the bound backend's probe; every compiled profile carries the
+ * REQ-SEC-438 custody denials.
  */
 export { CAPABILITY_V1_KINDS, CAPABILITY_VOCABULARY, admitCapabilityKind, fromCapabilityV1, planAuthorityBinding } from "./vocabulary.js";
 export { type ArgvPattern, CONDITION_MEMBERS, CONTAINMENT_VERSION, type ExecCommands, SCOPE_REFUSALS, attenuate, commandsWithin, contains, normalizeCapability, normalizeCommands, prefixMatches } from "./scopes.js";
@@ -48,7 +54,7 @@ export {
   resolvePolicy,
 } from "./policy.js";
 export type { ForbidRule, Grant, GrantSetView } from "./grants.js";
-export { AUTHORITY_EVENT_SCHEMAS, AUTHORITY_KINDS, type AuthorityKind, approvalRequestedDraft, checkAuthorityBody, grantRevokedDraft } from "./kinds.js";
+export { ADMISSION_SCHEMAS, AUTHORITY_EVENT_SCHEMAS, AUTHORITY_KINDS, type AuthorityKind, approvalRequestedDraft, checkAuthorityBody, grantRevokedDraft } from "./kinds.js";
 export {
   IDENTITY_REFUSALS,
   type LocalIdentity,
@@ -76,3 +82,7 @@ export {
   refuseWeakening,
   resolvePresence,
 } from "./presence.js";
+export { type AdmissionRefusal, type Authority, type AuthorityConfig, type AuthorityDeps, type RunAdmission, type RunAuthority, createAuthority } from "./admit.js";
+export { type BrokerEndpoint, type CompileContext, type CompileIssue, type CompiledAuthority, type MonitorTable, PLACEMENT_KINDS, type PlacementCompile, type PlacementInput, type PlacementKind, compileAuthority } from "./compile.js";
+export { CUSTODY_PURPOSES, CUSTODY_TARGET_SOURCES, custodyDenials, unprovenTargets } from "./custody.js";
+export { ENFORCEABILITY_CODES, type EgressCheck, type EgressIssueInput, type Enforcement, type EnforcementBackend, type EnforceabilityIssue, type EnforceabilityIssueCode, checkEnforceability, causeOf } from "./enforce.js";

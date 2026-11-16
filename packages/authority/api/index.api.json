@@ -3,6 +3,26 @@
   "package": "@heniochos/authority",
   "entry": ".",
   "exports": {
+    "ADMISSION_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const ADMISSION_SCHEMAS: Readonly<{",
+        "    readonly \"authority.grants.bound\": {",
+        "        readonly id: \"heniochos/approval-continuation/grants-bound-body-v4@1\";",
+        "        readonly digest: \"sha256:a542d6067bb84a71069dbef53d61345e088732c3773a17ad1e448bcfe8593822\";",
+        "    };",
+        "    readonly probe: {",
+        "        readonly id: \"heniochos/probe-report@1\";",
+        "        readonly digest: \"sha256:4cc68c093adbb60b9bad9289577366aad71e2c14201fd06f5111250a6deb8a11\";",
+        "    };",
+        "    readonly preset: {",
+        "        readonly id: \"heniochos/egress-preset@1\";",
+        "        readonly digest: \"sha256:57427367c690b07ff89727811fb54b8dda413724444691c0f33c7408d1a0f136\";",
+        "    };",
+        "}>;"
+      ],
+      "doc": "cb6a12c168dc04fa"
+    },
     "AUTHORITY_EVENT_SCHEMAS": {
       "kind": "const",
       "signature": [
@@ -73,6 +93,17 @@
       ],
       "doc": "8de8e1fafb5ae991"
     },
+    "AdmissionRefusal": {
+      "kind": "interface",
+      "signature": [
+        "interface AdmissionRefusal {",
+        "    readonly refusal: Refusal;",
+        "    readonly cause: \"denied\" | \"enforcement_unavailable\" | \"definition_invalid\" | \"unsupported_requirement\";",
+        "    readonly issues: readonly EnforceabilityIssue[];",
+        "}"
+      ],
+      "doc": "cffd2b3bc70024f0"
+    },
     "ApprovalClass": {
       "kind": "type",
       "signature": [
@@ -84,6 +115,46 @@
       "kind": "type",
       "signature": [
         "type ArgvPattern = readonly (readonly string[])[];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "Authority": {
+      "kind": "interface",
+      "signature": [
+        "interface Authority {",
+        "    admit(r: RunAdmission): Promise<Result<RunAuthority, AdmissionRefusal>>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "AuthorityConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface AuthorityConfig {",
+        "    readonly policies?: readonly PolicyLayerInput[];",
+        "    readonly roots: readonly ProtectedRoot[];",
+        "    readonly broker?: readonly BrokerEndpoint[];",
+        "    readonly operator?: OperatorSettings;",
+        "}"
+      ],
+      "doc": "f6d5278065fcae67"
+    },
+    "AuthorityDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface AuthorityDeps {",
+        "    readonly store: StoreScope;",
+        "    readonly ids: () => string;",
+        "    readonly header: (grantsBound: {",
+        "        readonly schema: SchemaRef;",
+        "        readonly payload: GrantsBoundBodyV4;",
+        "    }) => Promise<RecordRef>;",
+        "    readonly append?: (draft: EventDraft) => Promise<RecordRef>;",
+        "    readonly identity?: {",
+        "        bindOperatorLayer(floor: PolicyResolution[\"floor\"], settings?: OperatorSettings): Result<OperatorLayer, Refusal>;",
+        "    };",
+        "    readonly egress?: EgressCheck;",
+        "}"
       ],
       "doc": "8e2d0c61b0acc423"
     },
@@ -111,6 +182,15 @@
         "}"
       ],
       "doc": "167db41717830f88"
+    },
+    "BrokerEndpoint": {
+      "kind": "type",
+      "signature": [
+        "type BrokerEndpoint = Extract<NonNullable<SandboxProfile[\"net\"]>, {",
+        "    readonly mode: \"broker\";",
+        "}>[\"endpoints\"][number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "CAPABILITY_V1_KINDS": {
       "kind": "const",
@@ -146,6 +226,73 @@
         "const CONTAINMENT_VERSION = \"heniochos/scope-containment@1\";"
       ],
       "doc": "596d09656442176d"
+    },
+    "CUSTODY_PURPOSES": {
+      "kind": "const",
+      "signature": [
+        "const CUSTODY_PURPOSES: readonly [",
+        "    \"custody\",",
+        "    \"keystore\"",
+        "];"
+      ],
+      "doc": "1caf4cd9cdf50a7e"
+    },
+    "CUSTODY_TARGET_SOURCES": {
+      "kind": "const",
+      "signature": [
+        "const CUSTODY_TARGET_SOURCES: Readonly<Record<CustodyTarget, string>>;"
+      ],
+      "doc": "ad11c566b38039e1"
+    },
+    "CompileContext": {
+      "kind": "interface",
+      "signature": [
+        "interface CompileContext {",
+        "    readonly placements: readonly PlacementInput[];",
+        "    readonly roots: readonly ProtectedRoot[];",
+        "    readonly broker?: readonly BrokerEndpoint[];",
+        "}"
+      ],
+      "doc": "c998ad39b1ce92fc"
+    },
+    "CompileIssue": {
+      "kind": "interface",
+      "signature": [
+        "interface CompileIssue {",
+        "    readonly code: \"unenforceable_bound\";",
+        "    readonly rule: string;",
+        "    readonly placement: string;",
+        "    readonly reason: string;",
+        "}"
+      ],
+      "doc": "9c9e43dd3a6c8f0e"
+    },
+    "CompiledAuthority": {
+      "kind": "interface",
+      "signature": [
+        "interface CompiledAuthority {",
+        "    readonly grantSet: Digest;",
+        "    readonly version: number;",
+        "    readonly monitor: MonitorTable;",
+        "    readonly placements: readonly PlacementCompile[];",
+        "    readonly profileDigest: Digest;",
+        "    readonly egressDigest: Digest;",
+        "    readonly issues: readonly CompileIssue[];",
+        "}"
+      ],
+      "doc": "6319c8e807eb35ba"
+    },
+    "ENFORCEABILITY_CODES": {
+      "kind": "const",
+      "signature": [
+        "const ENFORCEABILITY_CODES: readonly [",
+        "    \"unenforceable_forbid\",",
+        "    \"unenforceable_bound\",",
+        "    \"backend_dimension_missing\",",
+        "    \"widening_layer\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "EXECUTABLE_MEMBERS": {
       "kind": "const",
@@ -209,6 +356,74 @@
         "const EXEC_WRAPPERS: readonly string[];"
       ],
       "doc": "21117a12a6673a43"
+    },
+    "EgressCheck": {
+      "kind": "type",
+      "signature": [
+        "type EgressCheck = (policy: EgressPolicy) => readonly EgressIssueInput[];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EgressIssueInput": {
+      "kind": "interface",
+      "signature": [
+        "interface EgressIssueInput {",
+        "    readonly code: \"unenforceable_bound\" | \"backend_dimension_missing\";",
+        "    readonly rule: string;",
+        "    readonly reason: string;",
+        "}"
+      ],
+      "doc": "b3477c66c9082c36"
+    },
+    "EnforceabilityIssue": {
+      "kind": "interface",
+      "signature": [
+        "interface EnforceabilityIssue {",
+        "    readonly code: EnforceabilityIssueCode;",
+        "    readonly rule: string;",
+        "    readonly placement?: string;",
+        "    readonly dimension?: string;",
+        "    readonly competing?: {",
+        "        readonly kind: CapabilityKind;",
+        "        readonly grant: string;",
+        "    };",
+        "    readonly reason: string;",
+        "}"
+      ],
+      "doc": "f19c6c5d40e5bdd6"
+    },
+    "EnforceabilityIssueCode": {
+      "kind": "type",
+      "signature": [
+        "type EnforceabilityIssueCode = (typeof ENFORCEABILITY_CODES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "Enforcement": {
+      "kind": "interface",
+      "signature": [
+        "interface Enforcement {",
+        "    readonly backend?: {",
+        "        readonly capabilities: SandboxCapabilities;",
+        "        readonly reports: Readonly<Record<string, ProbeReport>>;",
+        "    };",
+        "    readonly roots: readonly ProtectedRoot[];",
+        "    readonly approvedSockets: readonly string[];",
+        "    readonly egress?: EgressCheck;",
+        "    readonly ceiling?: readonly Grant[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EnforcementBackend": {
+      "kind": "interface",
+      "signature": [
+        "interface EnforcementBackend {",
+        "    readonly capabilities: SandboxCapabilities;",
+        "    probe(profile: SandboxProfile): Promise<ProbeReport>;",
+        "}"
+      ],
+      "doc": "d5798e3c8235cfb8"
     },
     "ExecCommands": {
       "kind": "type",
@@ -509,6 +724,21 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "MonitorTable": {
+      "kind": "interface",
+      "signature": [
+        "interface MonitorTable {",
+        "    readonly grantSet: Digest;",
+        "    readonly version: number;",
+        "    readonly monitorVersion: Digest;",
+        "    readonly floor: Digest;",
+        "    readonly unmatched: \"ask\" | \"deny\";",
+        "    readonly grants: Readonly<Partial<Record<CapabilityKind, readonly Grant[]>>>;",
+        "    readonly forbids: Readonly<Partial<Record<CapabilityKind | \"*\", readonly ForbidRule[]>>>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "MonitorVersionParts": {
       "kind": "interface",
       "signature": [
@@ -574,6 +804,17 @@
         "}"
       ],
       "doc": "aabf968449762094"
+    },
+    "PLACEMENT_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const PLACEMENT_KINDS: readonly [",
+        "    \"exec\",",
+        "    \"mcp-stdio\",",
+        "    \"browser\"",
+        "];"
+      ],
+      "doc": "d90d0d610474ea37"
     },
     "POLICY_LAYERS": {
       "kind": "const",
@@ -667,6 +908,38 @@
         "];"
       ],
       "doc": "3690174b4e199fef"
+    },
+    "PlacementCompile": {
+      "kind": "interface",
+      "signature": [
+        "interface PlacementCompile {",
+        "    readonly placement: string;",
+        "    readonly kind: PlacementKind;",
+        "    readonly profile: SandboxProfile;",
+        "    readonly egress: EgressPolicy;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "PlacementInput": {
+      "kind": "interface",
+      "signature": [
+        "interface PlacementInput {",
+        "    readonly id: string;",
+        "    readonly kind: PlacementKind;",
+        "    readonly workspace?: readonly string[];",
+        "    readonly forbids?: readonly PathRule[];",
+        "    readonly presets?: readonly EgressPreset[];",
+        "}"
+      ],
+      "doc": "3119e25e01bceddd"
+    },
+    "PlacementKind": {
+      "kind": "type",
+      "signature": [
+        "type PlacementKind = (typeof PLACEMENT_KINDS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "PolicyApprovals": {
       "kind": "interface",
@@ -864,6 +1137,35 @@
       ],
       "doc": "0bc7070af1c82359"
     },
+    "RunAdmission": {
+      "kind": "interface",
+      "signature": [
+        "interface RunAdmission {",
+        "    readonly runId: string;",
+        "    readonly facts: AdmissionFacts;",
+        "    readonly layers?: readonly PolicyLayerInput[];",
+        "    readonly placements?: readonly PlacementInput[];",
+        "    readonly backend?: EnforcementBackend | (() => EnforcementBackend | Promise<EnforcementBackend>);",
+        "    readonly fallback?: \"remote\" | \"local-vm\" | \"human-interactive\";",
+        "}"
+      ],
+      "doc": "ab920d2d21a0e66b"
+    },
+    "RunAuthority": {
+      "kind": "interface",
+      "signature": [
+        "interface RunAuthority {",
+        "    readonly runId: string;",
+        "    readonly bound: RecordRef;",
+        "    view(): GrantSetView;",
+        "    compile(): CompiledAuthority;",
+        "    compiles(): number;",
+        "    narrow(p: NarrowingProposal): Promise<Result<GrantSetView, AdmissionRefusal>>;",
+        "    revoke(grant: string, cause: RevocationCause): Promise<Result<GrantSetView, AdmissionRefusal>>;",
+        "}"
+      ],
+      "doc": "95a335dd0e0c0529"
+    },
     "RunCredential": {
       "kind": "interface",
       "signature": [
@@ -993,6 +1295,13 @@
       ],
       "doc": "a4b129b369de30dc"
     },
+    "causeOf": {
+      "kind": "const",
+      "signature": [
+        "const causeOf: (code: EnforceabilityIssueCode) => \"definition_invalid\" | \"enforcement_unavailable\";"
+      ],
+      "doc": "226ce41b9f3fe75c"
+    },
     "changeOperatorLayer": {
       "kind": "function",
       "signature": [
@@ -1014,6 +1323,13 @@
       ],
       "doc": "d491ad6cd7591c2a"
     },
+    "checkEnforceability": {
+      "kind": "function",
+      "signature": [
+        "function checkEnforceability(compiled: CompiledAuthority, view: GrantSetView, e: Enforcement): readonly EnforceabilityIssue[];"
+      ],
+      "doc": "28f9cc4ae1ac5499"
+    },
     "checkPresenceEvidence": {
       "kind": "function",
       "signature": [
@@ -1028,6 +1344,13 @@
       ],
       "doc": "f0e945922a1e28fa"
     },
+    "compileAuthority": {
+      "kind": "function",
+      "signature": [
+        "function compileAuthority(view: GrantSetView, ctx: CompileContext): Result<CompiledAuthority, Refusal>;"
+      ],
+      "doc": "5173096ff5fc928f"
+    },
     "contains": {
       "kind": "function",
       "signature": [
@@ -1035,12 +1358,26 @@
       ],
       "doc": "6a5b5e2bef7c5e53"
     },
+    "createAuthority": {
+      "kind": "function",
+      "signature": [
+        "function createAuthority(config: AuthorityConfig, deps: AuthorityDeps): Result<Authority, Refusal>;"
+      ],
+      "doc": "7c9a2114107f6a20"
+    },
     "createExecMatcher": {
       "kind": "function",
       "signature": [
         "function createExecMatcher(config: ExecMatcherConfig, _deps?: object): ExecMatcher;"
       ],
       "doc": "51d3e98e41ef1144"
+    },
+    "custodyDenials": {
+      "kind": "function",
+      "signature": [
+        "function custodyDenials(profile: SandboxProfile, roots: readonly ProtectedRoot[], approved?: readonly string[]): readonly Refusal[];"
+      ],
+      "doc": "e92d03131ab988e0"
     },
     "decomposeArgv": {
       "kind": "function",
@@ -1182,7 +1519,34 @@
         "function resolvePresence(input: PresenceResolution): Result<Presence, Refusal>;"
       ],
       "doc": "a360fac2b95a0fc7"
+    },
+    "unprovenTargets": {
+      "kind": "const",
+      "signature": [
+        "const unprovenTargets: (report: ProbeReport | undefined) => readonly CustodyTarget[];"
+      ],
+      "doc": "c78c11c6768f148d"
     }
   },
-  "internal": {}
+  "internal": {
+    "NarrowingProposal": [
+      "interface NarrowingProposal {",
+      "    readonly drop?: readonly string[];",
+      "    readonly lower?: readonly string[];",
+      "    readonly shrink?: readonly {",
+      "        readonly grant: string;",
+      "        readonly capability: CapabilityRequirement;",
+      "    }[];",
+      "}"
+    ],
+    "PathRule": [
+      "type PathRule = {",
+      "    readonly path: string;",
+      "    readonly match: \"exact\" | \"subtree\";",
+      "};"
+    ],
+    "RevocationCause": [
+      "type RevocationCause = (typeof REVOCATION_CAUSES)[number];"
+    ]
+  }
 }

@@ -6,9 +6,9 @@ containment function that serves both matching and attenuation, and the exec dec
 that turns a command string into the commands a grant must cover. The second slice adds the policy
 document `heniochos/policy@1` and its layers, the floor `heniochos/floor@1`, the read-only grant-set
 view and the authority event kinds. The third adds the C0 local identity and the refusals that keep
-C0 honest about what it cannot verify. The one dependency is `@heniochos/contracts`, and nothing here
-performs I/O or reads a file. `createAuthority` and `decide`, and the full docs page, come with later
-slices.
+C0 honest about what it cannot verify. The fourth is the entry point, `createAuthority` and `admit`,
+with the compile and the enforceability check. The one dependency is `@heniochos/contracts`, and
+nothing here performs I/O or reads a file. `decide` and the full docs page come with later slices.
 
 This package contains no third-party proprietary material.
 
@@ -188,3 +188,26 @@ designation outside the workspace and every run's credentials, which is no princ
 digest and lifts, `workspace.include` and the credential handles named `direct`, as a frozen
 `OperatorLayer` with its digest. The run's admission record carries it, in the grant table's bound
 record. `changeOperatorLayer` refuses any change during a run (`operator_setting_mid_run`).
+
+## Admission, the compile and the enforceability check
+
+- `createAuthority(config, deps)` takes the host's operator and user policy layers, the protected
+  roots as configured `heniochos/protected-root@1` records (custody and keystore are required, never
+  guessed), the broker's endpoints and the operator settings. A layer that does not parse, a missing
+  root or a missing seam refuses with a typed code.
+- `admit(run)` resolves the run's definition and repository layers, then compiles the bound version.
+  The compile gives the monitor table, one `heniochos/sandbox-profile@1` per placement and one
+  `heniochos/egress-policy@1` per placement, each stamped with the grant-set digest; whatever the
+  input leaves out compiles to its deny value. Admission probes the bound backend (a value or a
+  factory, judged the same) under each profile and runs the check. Only then does it record
+  `authority.grants.bound` through the header seam the composition places in the run's header group
+  after the plan binding. It returns a `RunAuthority`, or an `AdmissionRefusal` with every issue.
+- The check's four codes are `unenforceable_forbid`, `unenforceable_bound`,
+  `backend_dimension_missing` and `widening_layer` (`ENFORCEABILITY_CODES`). It runs again before
+  every grant-set change is recorded. An absent backend, a missing helper and an unenforced dimension
+  refuse exec; no fallback is built at C0, and the per-call `human-interactive` one is refused
+  `presence_verifier_not_admitted`.
+- Every profile denies reads and writes of the protected roots, carries both credential lists and
+  reaches no Unix socket but the broker's. The probe must report each REQ-SEC-438 target unreachable
+  (`CUSTODY_TARGETS`; their recorded sources are `CUSTODY_TARGET_SOURCES`), and `custodyDenials`
+  names whatever a profile lacks.

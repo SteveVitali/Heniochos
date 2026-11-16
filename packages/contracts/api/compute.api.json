@@ -3,6 +3,21 @@
   "package": "@heniochos/contracts",
   "entry": "./compute",
   "exports": {
+    "CUSTODY_TARGETS": {
+      "kind": "const",
+      "signature": [
+        "const CUSTODY_TARGETS: readonly [",
+        "    \"custodyDirectory\",",
+        "    \"keystore\",",
+        "    \"keychainServices\",",
+        "    \"sessionBus\",",
+        "    \"unixSockets\",",
+        "    \"processMemory\",",
+        "    \"processEnvironment\"",
+        "];"
+      ],
+      "doc": "bc789679d018e944"
+    },
     "Command": {
       "kind": "type",
       "signature": [
@@ -24,6 +39,25 @@
         "}"
       ],
       "doc": "b323c7428655998f"
+    },
+    "CustodyTarget": {
+      "kind": "type",
+      "signature": [
+        "type CustodyTarget = (typeof CUSTODY_TARGETS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "DimensionProbe": {
+      "kind": "type",
+      "signature": [
+        "type DimensionProbe = {",
+        "    readonly state: \"enforced\";",
+        "} | {",
+        "    readonly state: \"none\" | \"partial\";",
+        "    readonly prerequisite: \"helper_missing\" | \"os_unsupported\" | \"procfs_unavailable\" | \"user_namespaces_unavailable\";",
+        "};"
+      ],
+      "doc": "24ded9c486b700cc"
     },
     "EgressEnforcementReport": {
       "kind": "type",
@@ -170,6 +204,31 @@
       ],
       "doc": "1a11d79b49252168"
     },
+    "PREREQUISITES": {
+      "kind": "const",
+      "signature": [
+        "const PREREQUISITES: readonly [",
+        "    \"helper_missing\",",
+        "    \"user_namespaces_unavailable\",",
+        "    \"procfs_unavailable\",",
+        "    \"os_unsupported\"",
+        "];"
+      ],
+      "doc": "8a2d52ddac965c61"
+    },
+    "PROBE_DIMENSIONS": {
+      "kind": "const",
+      "signature": [
+        "const PROBE_DIMENSIONS: readonly [",
+        "    \"fsRead\",",
+        "    \"fsWrite\",",
+        "    \"net\",",
+        "    \"proc\",",
+        "    \"env\"",
+        "];"
+      ],
+      "doc": "42be165b94150326"
+    },
     "PlacementCredentials": {
       "kind": "type",
       "signature": [
@@ -199,6 +258,52 @@
         "};"
       ],
       "doc": "d8889e58ea948722"
+    },
+    "Prerequisite": {
+      "kind": "type",
+      "signature": [
+        "type Prerequisite = (typeof PREREQUISITES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ProbeDimension": {
+      "kind": "type",
+      "signature": [
+        "type ProbeDimension = (typeof PROBE_DIMENSIONS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ProbeReport": {
+      "kind": "type",
+      "signature": [
+        "type ProbeReport = {",
+        "    readonly custody?: {",
+        "        readonly keystore?: \"reachable\" | \"unreachable\";",
+        "        readonly custodyDirectory?: \"reachable\" | \"unreachable\";",
+        "        readonly keychainServices?: \"reachable\" | \"unreachable\";",
+        "        readonly sessionBus?: \"reachable\" | \"unreachable\";",
+        "        readonly unixSockets?: \"reachable\" | \"unreachable\";",
+        "        readonly processMemory?: \"reachable\" | \"unreachable\";",
+        "        readonly processEnvironment?: \"reachable\" | \"unreachable\";",
+        "    };",
+        "    readonly at: string;",
+        "    readonly level: \"full\" | \"none\" | \"partial\";",
+        "    readonly profile: `sha256:${string}`;",
+        "    readonly capabilities: `sha256:${string}`;",
+        "    readonly backend: string;",
+        "    readonly facts: {",
+        "        readonly [x: string]: string;",
+        "    };",
+        "    readonly dimensions: {",
+        "        readonly env: DimensionProbe;",
+        "        readonly fsRead: DimensionProbe;",
+        "        readonly fsWrite: DimensionProbe;",
+        "        readonly net: DimensionProbe;",
+        "        readonly proc: DimensionProbe;",
+        "    };",
+        "};"
+      ],
+      "doc": "aae06fe4a4f7a3b7"
     },
     "ReadFileResult": {
       "kind": "type",

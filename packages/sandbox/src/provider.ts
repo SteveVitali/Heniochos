@@ -6,30 +6,17 @@
  * a grant it cannot enforce at configuration time; only the probe, run at admission under the run's
  * real profile, can admit one, and only for the dimensions it reports enforced.
  */
-import { type CallOptions, type Digest, type EventStream, type Id, type Instant, type Refusal, type RunRef, digest, unwrap } from "@heniochos/contracts";
+import { type CallOptions, type Digest, type EventStream, type Id, type Refusal, type RunRef, digest, unwrap } from "@heniochos/contracts";
 import type { SandboxProfile } from "@heniochos/contracts/authority";
-import type { ComputeFence, ExecHandle, HolderGeneration, SandboxCapabilities } from "@heniochos/contracts/compute";
-import { PREREQUISITES, type Prerequisite, refuse } from "./refusals.js";
+import { type ComputeFence, type ExecHandle, type HolderGeneration, PREREQUISITES, PROBE_DIMENSIONS, type ProbeDimension, type ProbeReport, type SandboxCapabilities } from "@heniochos/contracts/compute";
+import { refuse } from "./refusals.js";
 
-/** The enforcement half of the record (REQ-SEC-501), each a dimension the probe re-checks. */
-export const PROBE_DIMENSIONS = ["fsRead", "fsWrite", "net", "proc", "env"] as const;
-export type ProbeDimension = (typeof PROBE_DIMENSIONS)[number];
-/** One dimension as the probe found it: enforced, or not, naming the prerequisite that failed. */
-export type DimensionProbe = { readonly state: "enforced" } | { readonly state: "partial" | "none"; readonly prerequisite: Prerequisite };
 /**
- * What a backend's probe found under one profile (S2's `ProbeReport`, refined by REQ-SEC-101 to name a
- * failed prerequisite): the record and the profile it ran for, by digest, the enforcement level
- * (REQ-SEC-110's `full` or `partial`, or `none`), each dimension, and platform facts.
+ * The probe report and its dimensions (S2's `ProbeReport`, refined by REQ-SEC-101 to name a failed
+ * prerequisite) are `contracts/compute` records since T49 (ADR-188), so that `authority` reads a probe
+ * at admission without importing `sandbox`; they are re-exported here unchanged in meaning.
  */
-export interface ProbeReport {
-  readonly backend: string;
-  readonly capabilities: Digest;
-  readonly profile: Digest;
-  readonly at: Instant;
-  readonly level: "full" | "partial" | "none";
-  readonly dimensions: Readonly<Record<ProbeDimension, DimensionProbe>>;
-  readonly facts: Readonly<Record<string, string>>;
-}
+export { PROBE_DIMENSIONS, type DimensionProbe, type ProbeDimension, type ProbeReport } from "@heniochos/contracts/compute";
 
 /** A placement as its backend knows it: the provider's id and what it serves. It never holds a credential. */
 export interface SandboxSessionRef {

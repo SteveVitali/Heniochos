@@ -9,6 +9,7 @@
  */
 import { Type } from "typebox";
 import { authorization } from "./authority.js";
+import { PREREQUISITES } from "../compute/vocabulary.js";
 import { contentRef, digest, id, instant, literals, object, ordinal, runRef, safeUInt } from "./identity.js";
 
 const MAX = Number.MAX_SAFE_INTEGER;
@@ -219,4 +220,44 @@ export const computeSources = {
 export const workspaceSources = {
   WorkspaceManifest: WorkspaceManifestSchema,
   WorkspaceMaterializedBody: WorkspaceMaterializedBodySchema,
+} as const;
+
+// ---- The probe report (SD-090, SD-113; ADR-176, ADR-188; REQ-SEC-501, REQ-SEC-101, REQ-SEC-438) ----
+
+const reach = () => Type.Optional(literals(["unreachable", "reachable"] as const));
+/** One dimension as the probe found it: enforced, or not, naming the REQ-SEC-101 prerequisite that failed. */
+export const DimensionProbeSchema = Type.Union([object({ state: Type.Literal("enforced") }), object({ state: literals(["partial", "none"] as const), prerequisite: literals(PREREQUISITES) })], { $id: "heniochos/dimension-probe@1" });
+/**
+ * What a backend's probe found under one profile (S2's `ProbeReport`, refined by REQ-SEC-101 to name a
+ * failed prerequisite; T46's shape, moved here by T49): the record and the profile it ran for, by
+ * digest, the enforcement level, each dimension and platform facts. `custody` states, per REQ-SEC-438
+ * target, whether the probe found it unreachable; a target it does not state was not shown denied.
+ */
+export const ProbeReportSchema = object(
+  {
+    backend: Type.String({ minLength: 1, maxLength: 128 }),
+    capabilities: digest(),
+    profile: digest(),
+    at: instant(),
+    level: literals(["full", "partial", "none"] as const),
+    dimensions: object({ fsRead: DimensionProbeSchema, fsWrite: DimensionProbeSchema, net: DimensionProbeSchema, proc: DimensionProbeSchema, env: DimensionProbeSchema }),
+    facts: Type.Record(Type.String({ minLength: 1, maxLength: 128 }), Type.String({ maxLength: 1024 })),
+    custody: Type.Optional(
+      object({
+        custodyDirectory: reach(),
+        keystore: reach(),
+        keychainServices: reach(),
+        sessionBus: reach(),
+        unixSockets: reach(),
+        processMemory: reach(),
+        processEnvironment: reach(),
+      }),
+    ),
+  },
+  "heniochos/probe-report@1",
+);
+/** The probe records, registered after every other source so that the printed member order of earlier types stays as it was. */
+export const probeSources = {
+  DimensionProbe: DimensionProbeSchema,
+  ProbeReport: ProbeReportSchema,
 } as const;

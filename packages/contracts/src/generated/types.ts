@@ -941,6 +941,10 @@ export type RunHeader = {
       readonly identityKind: "run";
     };
   };
+  readonly grantsBound?: {
+    readonly schema: SchemaRef;
+    readonly payload: {};
+  };
   readonly strategy?: {
     readonly schema: SchemaRef;
     readonly payload: {};
@@ -8534,4 +8538,40 @@ export type WorkspaceMaterializedBody = {
   readonly included: number;
   readonly excluded: number;
   readonly tree: `sha256:${string}`;
+};
+
+/** Schema `heniochos/dimension-probe@1`. */
+export type DimensionProbe = {
+  readonly state: "enforced";
+} | {
+  readonly state: "none" | "partial";
+  readonly prerequisite: "helper_missing" | "os_unsupported" | "procfs_unavailable" | "user_namespaces_unavailable";
+};
+
+/** Schema `heniochos/probe-report@1`. */
+export type ProbeReport = {
+  readonly custody?: {
+    readonly keystore?: "reachable" | "unreachable";
+    readonly custodyDirectory?: "reachable" | "unreachable";
+    readonly keychainServices?: "reachable" | "unreachable";
+    readonly sessionBus?: "reachable" | "unreachable";
+    readonly unixSockets?: "reachable" | "unreachable";
+    readonly processMemory?: "reachable" | "unreachable";
+    readonly processEnvironment?: "reachable" | "unreachable";
+  };
+  readonly at: string;
+  readonly level: "full" | "none" | "partial";
+  readonly profile: `sha256:${string}`;
+  readonly capabilities: `sha256:${string}`;
+  readonly backend: string;
+  readonly facts: {
+    readonly [x: string]: string;
+  };
+  readonly dimensions: {
+    readonly env: DimensionProbe;
+    readonly fsRead: DimensionProbe;
+    readonly fsWrite: DimensionProbe;
+    readonly net: DimensionProbe;
+    readonly proc: DimensionProbe;
+  };
 };

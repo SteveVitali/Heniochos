@@ -14,6 +14,10 @@
  * T31 (ADR-136, ADR-139): no grant names a principal action (REQ-SEC-209's floor invariant), so opening
  * a table or minting with one is refused `principal_action_in_run`; and the bound record carries the
  * operator layer bound at admission, over the same floor.
+ *
+ * T49 (ADR-187): an injected `check` judges each version before its change is recorded, the bound set
+ * included, so the enforceability check runs at admission and on every grant-set change; a refusal
+ * records nothing and leaves the set as it was.
  */
 import { type Digest, type RecordRef, type Refusal, type Result, type StoreScope, digest, err, ok, refusal } from "@heniochos/contracts";
 import { type CapabilityKind, type CapabilityRequirement, GRANT_CASCADE_LIMIT, GRANT_SET_VOCABULARIES, type GrantRevoked, PRINCIPAL_ACTIONS, type QualifiedSourceGrant, REVOCATION_CAUSES } from "@heniochos/contracts/authority";
@@ -61,6 +65,8 @@ export interface GrantTableDeps {
   readonly ids: () => string;
   /** The operator layer bound at admission (OQ-07 #3; ADR-139): recorded in the bound record, over this admission's floor. */
   readonly operator?: OperatorLayer;
+  /** Judges the version a change would make before it is recorded (T49; ADR-187); a refusal records nothing. */
+  readonly check?: (pending: GrantSetView, change: GrantChange) => Promise<Refusal | null>;
 }
 export interface NarrowingProposal {
   readonly drop?: readonly string[];
@@ -139,7 +145,16 @@ export async function openGrantTable(resolution: PolicyResolution, deps: GrantTa
     const d = digest({ runId, grants: [...grants].sort((a, b) => (a.id.id < b.id.id ? -1 : 1)), forbids, floor: resolution.floor.digest, unmatched: resolution.unmatched });
     return d.ok ? d.value : (`sha256:${"0".repeat(64)}` as Digest);
   };
-  const record = async (change: GrantChange): Promise<Result<RecordRef, Refusal>> => {
+  const record = async (change: GrantChange, pending: GrantSetView): Promise<Result<RecordRef, Refusal>> => {
+    if (deps.check) {
+      let held: Refusal | null;
+      try {
+        held = await deps.check(pending, change);
+      } catch {
+        held = refusal("check_failed", "the version could not be judged, so the change does not take effect", []);
+      }
+      if (held) return err(held);
+    }
     try {
       const r = await deps.record(change);
       return isRecordRef(r) ? ok(r) : err(refusal("grant_unrecorded", "the change has no ledger record, so it does not take effect", []));
@@ -158,7 +173,7 @@ export async function openGrantTable(resolution: PolicyResolution, deps: GrantTa
     if (!built.ok) return built;
     initial.push(built.value);
   }
-  const bound = await record({ op: "bound", runId, version: 1, digest: setDigest(initial), grants: initial, floorDigest: resolution.floor.digest, policyDigests: resolution.policyDigests, outcomes: resolution.outcomes, ...(deps.operator ? { operator: deps.operator } : {}) });
+  const bound = await record({ op: "bound", runId, version: 1, digest: setDigest(initial), grants: initial, floorDigest: resolution.floor.digest, policyDigests: resolution.policyDigests, outcomes: resolution.outcomes, ...(deps.operator ? { operator: deps.operator } : {}) }, viewOf(initial, 1));
   if (!bound.ok) return bound;
   active = initial;
   // One change at a time, so a version and its record never interleave with another change's.
@@ -168,7 +183,10 @@ export async function openGrantTable(resolution: PolicyResolution, deps: GrantTa
     queue = next.catch(() => undefined);
     return next;
   };
-  const issue = async (g: Grant, replaces?: string): Promise<Result<RecordRef, Refusal>> => record({ op: "issued", runId, version: version + 1, digest: setDigest(g.holder === runId ? [...active, g] : active), grant: g, ...(replaces ? { replaces } : {}) });
+  const issue = async (g: Grant, replaces?: string): Promise<Result<RecordRef, Refusal>> => {
+    const next = g.holder === runId ? [...active, g] : active;
+    return record({ op: "issued", runId, version: version + 1, digest: setDigest(next), grant: g, ...(replaces ? { replaces } : {}) }, viewOf(next, version + 1));
+  };
   const descendants = (id: string): Grant[] => {
     const all = [...active, ...derived];
     const out: Grant[] = [];
@@ -188,7 +206,7 @@ export async function openGrantTable(resolution: PolicyResolution, deps: GrantTa
     for (let i = GRANT_CASCADE_LIMIT; i < ids.length; i += GRANT_CASCADE_LIMIT + 1) chunks.push({ grant: ids[i] as string, cause: "parent_revoked", cascade: ids.slice(i + 1, i + 1 + GRANT_CASCADE_LIMIT) });
     for (const c of chunks) {
       const body = { store, grant: c.grant, cause: c.cause, cascade: c.cascade, version: version + 1, grantSetDigest: setDigest(left) } as unknown as GrantRevoked;
-      const r = await record({ op: "revoked", runId, body: freeze(body) });
+      const r = await record({ op: "revoked", runId, body: freeze(body) }, viewOf(left, version + 1));
       if (!r.ok) return r;
     }
     active = left;
@@ -199,10 +217,10 @@ export async function openGrantTable(resolution: PolicyResolution, deps: GrantTa
   };
   const find = (id: string) => active.find((g) => g.id.id === id);
 
-  const view = (): GrantSetView => {
-    const grants = [...active];
+  const view = (): GrantSetView => viewOf(active, version);
+  function viewOf(set: readonly Grant[], v: number): GrantSetView {
+    const grants = [...set];
     const d = setDigest(grants);
-    const v = version;
     return freeze({
       runId,
       version: v,
@@ -218,7 +236,7 @@ export async function openGrantTable(resolution: PolicyResolution, deps: GrantTa
       },
       toJSON: () => ({ runId, version: v, digest: d }),
     });
-  };
+  }
 
   const table: GrantTable = {
     view,

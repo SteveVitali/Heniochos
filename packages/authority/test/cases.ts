@@ -2,8 +2,8 @@
 // the capability@2 vocabulary, containment, the decomposition grammar, forbids through opacity, the
 // INJ-03c branches, and the parser admission sets (REQ-PLAT-229) that `plat-229.parser-admission` reads
 // from S3; T30's policy and floor cases; and T31's local identity, principal-boundary, presence-negative
-// and weaker-mode cases (deliverable 6). They import only public entry points, so a kit can take them
-// over as they are (S1).
+// and weaker-mode cases (deliverable 6); and T49's admission, enforceability and custody cases
+// (deliverable 6). They import only public entry points, so a kit can take them over as they are (S1).
 import { CAPABILITY_KINDS, PRESENCE_VERIFIER_NOT_ADMITTED, WEAKER_MODES } from "@heniochos/contracts/authority";
 import {
   EXEC_PARSER_VERSION,
@@ -29,7 +29,9 @@ import {
   refuseWeakening,
   resolvePresence,
 } from "@heniochos/authority";
+import { ENFORCEABILITY_CODES, type RunAdmission, createAuthority, custodyDenials } from "@heniochos/authority";
 import type { Scenario } from "@heniochos/testkit";
+import { BROKER, EXEC, FACTS, G, MCP, ROOTS, STORE, fakeBackend, headerSeam, ids, missing, operator, withEnforcement } from "./admission-support.js";
 import { ADVERSARIAL_CASES } from "./fixtures/parser-adversarial.fixture.js";
 import { DIFFERENTIAL_CASES, FIXTURE_PARSER_VERSION, type ParserCase } from "./fixtures/parser-differential.fixture.js";
 import { FORBID_CASES, FORBID_RULES } from "./fixtures/parser-forbid.fixture.js";
@@ -100,6 +102,15 @@ const localHome = (home: string, calls: string[]) => {
 const codeOf = (r: { readonly ok: boolean; readonly error?: { readonly code: string } }) => (r.ok ? "ok" : (r.error?.code ?? ""));
 
 /** T29's cases (REQ-SEC-206, -207, -213, -214, REQ-PLAT-228, -229), T30's (REQ-SEC-601, -208, -211, -201, REQ-POS-1302) and T31's (REQ-PLAT-500, -502, -505, -508, -522, REQ-HST-231, REQ-SEC-209, -615, REQ-ARCH-806, -1500, REQ-POS-522). */
+/** T49: admits `grants` on `backend` through `createAuthority`, returning the outcome and what the header seam recorded. */
+const admitOn = async (grants: readonly object[], backend: ReturnType<typeof fakeBackend> | undefined) => {
+  const seam = headerSeam();
+  const a = createAuthority({ policies: [operator(grants)], roots: ROOTS, broker: BROKER }, { store: STORE, ids: ids(), header: seam.header, egress: () => [] });
+  if (!a.ok) throw new Error(a.error.code);
+  return { result: await a.value.admit({ runId: "run-1", facts: FACTS, placements: [EXEC, MCP], ...(backend ? { backend } : {}) } as RunAdmission), seam };
+};
+const refusedWith = (r: Awaited<ReturnType<typeof admitOn>>["result"]) => (r.ok ? "admitted" : r.error.refusal.code);
+
 export const AUTHORITY_CASES: readonly Scenario[] = [
   {
     id: "admits-only-capability-2-kinds",
@@ -254,6 +265,44 @@ export const AUTHORITY_CASES: readonly Scenario[] = [
         { name: "disabling per-call approval is refused with and without an unsafe acknowledgement, and recorded", holds: disable.every((o) => o.refusal.code === "approval_disable_refused" && o.record !== null) },
         { name: "no outcome is a prompt", holds: [...modes, ...disable].every((o) => JSON.stringify(Object.keys(o).sort()) === '["record","refusal"]') && facts.length === WEAKER_MODES.length + 2 },
         { name: "a policy layer granting a weaker mode is refused at admission", holds: (() => { const r = resolvePolicy([{ layer: "operator", document: { schema: POLICY_SCHEMA, grants: [{ kind: "sandbox.weaken", scope: { mode: "none", placement: "exec" }, mode: "ask" }] } }], FLOOR_FACTS); return !r.ok && r.error.code === PRESENCE_VERIFIER_NOT_ADMITTED; })() },
+      ];
+    },
+  },
+  {
+    id: "admission-records-grants-bound-after-the-check",
+    run: async () => {
+      const ok = await admitOn([G.read, G.exec], fakeBackend());
+      const gone = await admitOn([G.exec], fakeBackend(missing("helper_missing")));
+      const none = await admitOn([G.exec], undefined);
+      return [
+        { name: "an enforceable grant set records one authority.grants.bound and admits", holds: ok.result.ok && ok.seam.log.length === 1 },
+        { name: "a backend whose helper is gone refuses exec, recording nothing", holds: refusedWith(gone.result) === "backend_dimension_missing" && gone.seam.log.length === 0 },
+        { name: "no backend at all refuses exec", holds: refusedWith(none.result) === "backend_dimension_missing" && none.seam.log.length === 0 },
+      ];
+    },
+  },
+  {
+    id: "enforceability-refuses-with-each-code",
+    run: async () => {
+      const forbid = await admitOn([G.read, G.exec], fakeBackend({ capabilities: withEnforcement({ fsRead: { roots: false, denyBelowRoot: false } }) }));
+      const bound = await admitOn([G.fetch, G.exec], fakeBackend({ capabilities: withEnforcement({ net: { denyAll: true, brokerHop: "none" } }) }));
+      const custody = await admitOn([G.exec], fakeBackend({ custody: null }));
+      return [
+        { name: "the four codes are REQ-SEC-216's", holds: ENFORCEABILITY_CODES.join() === "unenforceable_forbid,unenforceable_bound,backend_dimension_missing,widening_layer" },
+        { name: "a path rule beside an unconfined exec is refused unenforceable_bound", holds: !forbid.result.ok && forbid.result.error.issues.some((i) => i.code === "unenforceable_bound" && i.competing?.kind === "exec") },
+        { name: "a network grant with no broker hop is refused unenforceable_bound", holds: refusedWith(bound.result) === "unenforceable_bound" },
+        { name: "a probe that does not assert the custody targets unreachable is refused unenforceable_forbid", holds: refusedWith(custody.result) === "unenforceable_forbid" },
+      ];
+    },
+  },
+  {
+    id: "every-profile-carries-the-custody-denials",
+    run: async () => {
+      const { result } = await admitOn([G.read, G.write, G.exec, G.fetch], fakeBackend());
+      const profiles = result.ok ? result.value.compile().placements.map((p) => p.profile) : [];
+      return [
+        { name: "every placement's profile denies the custody and keystore roots and holds no unapproved socket", holds: profiles.length === 2 && profiles.every((p) => custodyDenials(p, ROOTS, ["/fixture/run/broker.sock"]).length === 0) },
+        { name: "a profile without the custody root's read deny is caught", holds: profiles.every((p) => custodyDenials({ ...p, fs: { ...p.fs, read: { ...p.fs?.read, deny: [] } } } as never, ROOTS).length > 0) },
       ];
     },
   },
