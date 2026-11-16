@@ -1,0 +1,31 @@
+{
+  "report": "heniochos/package-report@1",
+  "package": "@heniochos/context",
+  "version": "0.1.0",
+  "graph": {
+    "part": "context",
+    "kind": "core",
+    "tier": "C0"
+  },
+  "engines": ">=24.15.0",
+  "runtimes": [
+    "node"
+  ],
+  "entries": [
+    "."
+  ],
+  "asyncExports": [
+    "prepareHistory",
+    "readHandle",
+    "resolveHandle",
+    "resumeContext"
+  ],
+  "schemas": {},
+  "vocabularies": {},
+  "kinds": {},
+  "safetyDefaults": {},
+  "upcasters": [],
+  "migrations": [],
+  "apiVersions": {},
+  "releases": {}
+}

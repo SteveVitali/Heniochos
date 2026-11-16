@@ -8676,3 +8676,23 @@ export type StepClosedBody = {
   readonly proposed: number;
   readonly truncated: boolean;
 };
+
+/** Schema `heniochos/context/edit-recorded@1`. */
+export type ContextEditRecordedBody = {
+  readonly epoch: number;
+  readonly edit: ContextEdit;
+  readonly handles: readonly HandleBinding[];
+};
+
+/** Schema `heniochos/context/message-appended@1`. */
+export type ContextMessageAppendedBody = {
+  readonly items?: readonly ContextItemRef[];
+  readonly ref: ContentRef;
+  readonly role: "developer" | "system" | "user";
+  readonly source: {
+    readonly digest?: `sha256:${string}`;
+    readonly event?: EventRef;
+    readonly path?: ContentRef;
+  };
+  readonly purpose: "deployment_facts" | "instructions" | "pin" | "rewind_receipt" | "skill_loaded" | `_${string}`;
+};

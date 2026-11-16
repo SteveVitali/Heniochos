@@ -1,0 +1,467 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/context",
+  "entry": ".",
+  "exports": {
+    "BINDING_SITES": {
+      "kind": "const",
+      "signature": [
+        "const BINDING_SITES: Readonly<Record<string, string>>;"
+      ],
+      "doc": "436fe2485fae2870"
+    },
+    "BindingSpec": {
+      "kind": "type",
+      "signature": [
+        "type BindingSpec = Omit<HandleBinding, \"id\"> & {",
+        "    readonly kind: string;",
+        "};"
+      ],
+      "doc": "6a21645c4a2a7f9c"
+    },
+    "BoundHandle": {
+      "kind": "interface",
+      "signature": [
+        "interface BoundHandle {",
+        "    readonly binding: HandleBinding;",
+        "    readonly origin: EventRef;",
+        "}"
+      ],
+      "doc": "2dccabc8581383a4"
+    },
+    "CONTEXT_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const CONTEXT_KINDS: readonly [",
+        "    \"context.message.appended\",",
+        "    \"context.compaction.recorded\",",
+        "    \"context.edit.recorded\"",
+        "];"
+      ],
+      "doc": "55eed5f10c12f6ef"
+    },
+    "CONTEXT_REASONS": {
+      "kind": "const",
+      "signature": [
+        "const CONTEXT_REASONS: SchemaRef;"
+      ],
+      "doc": "03b82cd5048d0130"
+    },
+    "CONTEXT_REFUSALS": {
+      "kind": "const",
+      "signature": [
+        "const CONTEXT_REFUSALS: Readonly<{",
+        "    handle_malformed: \"the text is not `<kind>:<n>` with a positive ordinal\";",
+        "    handle_positional: \"a position (a message, step, turn or bare index) never addresses an artifact\";",
+        "    handle_kind_unregistered: \"the handle's kind is not registered to an owning part\";",
+        "    handle_unbound: \"the handle has no committed binding in the run's lineage\";",
+        "    handle_ordinal_invalid: \"a new binding's ordinal is not one more than its kind's lineage maximum\";",
+        "    handle_binding_invalid: \"a content handle binds its committed blob; a live `proc` handle binds none\";",
+        "    edit_target_unknown: \"a replace names an exact item of the transcript\";",
+        "    edit_not_on_boundary: \"an edit lands on a step boundary, never between a model call and its result\";",
+        "    content_missing: \"a referenced blob has no committed bytes, so assembly is refused\";",
+        "    content_corrupt: \"a referenced blob fails its authentication or digest, so assembly is refused\";",
+        "    content_unavailable: \"the content read was refused (for example, the keystore is unavailable)\";",
+        "    content_ref_invalid: \"a placeholder is captured content, referenced by a keyed content reference\";",
+        "    feature_unavailable: \"a later slice: rewind and omit, fork lineage folding, extension-kind bindings, reading `in` and `proc` handles\";",
+        "}>;"
+      ],
+      "doc": "92107af51afa64c4"
+    },
+    "CONTEXT_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const CONTEXT_SCHEMAS: Readonly<{",
+        "    \"context.edit.recorded\": SchemaRef;",
+        "    \"context.message.appended\": SchemaRef;",
+        "}>;"
+      ],
+      "doc": "77021f91959f281c"
+    },
+    "ContextFold": {
+      "kind": "interface",
+      "signature": [
+        "interface ContextFold {",
+        "    readonly transcript: TranscriptView;",
+        "    readonly handles: HandleTable;",
+        "    readonly epoch: number;",
+        "    readonly state: ContextState;",
+        "    readonly seq: number;",
+        "}"
+      ],
+      "doc": "d4fddbae3f36acf0"
+    },
+    "ContextKind": {
+      "kind": "type",
+      "signature": [
+        "type ContextKind = (typeof CONTEXT_KINDS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ContextRefusalCode": {
+      "kind": "type",
+      "signature": [
+        "type ContextRefusalCode = keyof typeof CONTEXT_REFUSALS;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ContextState": {
+      "kind": "interface",
+      "signature": [
+        "interface ContextState {",
+        "    readonly task: ContextItemRef | null;",
+        "    readonly pins: readonly ContextItemRef[];",
+        "    readonly facts: readonly ContextItemRef[];",
+        "    readonly recorded: Digest | null;",
+        "}"
+      ],
+      "doc": "4d9153393d0b0bb7"
+    },
+    "EMPTY_TABLE": {
+      "kind": "const",
+      "signature": [
+        "const EMPTY_TABLE: HandleTable;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EMPTY_VIEW": {
+      "kind": "const",
+      "signature": [
+        "const EMPTY_VIEW: TranscriptView;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EditRequest": {
+      "kind": "type",
+      "signature": [
+        "type EditRequest = ContextEdit | {",
+        "    readonly op: \"rewind\" | \"omit\";",
+        "};"
+      ],
+      "doc": "ccd0c110eaa6eaaa"
+    },
+    "HANDLE_KIND_OWNERS": {
+      "kind": "const",
+      "signature": [
+        "const HANDLE_KIND_OWNERS: Readonly<Record<(typeof HANDLE_KINDS)[number], string>>;"
+      ],
+      "doc": "6fcc41dc4b88a5e0"
+    },
+    "HANDLE_TABLE": {
+      "kind": "const",
+      "signature": [
+        "const HANDLE_TABLE: Projection<HandleTable>;"
+      ],
+      "doc": "b3432a8779379208"
+    },
+    "HandleKinds": {
+      "kind": "type",
+      "signature": [
+        "type HandleKinds = Readonly<Record<string, string>>;"
+      ],
+      "doc": "795f89e36f88439e"
+    },
+    "HandleRead": {
+      "kind": "type",
+      "signature": [
+        "type HandleRead = {",
+        "    readonly kind: \"available\";",
+        "    readonly handle: string;",
+        "    readonly bytes: Uint8Array;",
+        "    readonly mediaType: string;",
+        "    readonly total: number;",
+        "} | (Extract<HandleResolution, {",
+        "    kind: \"unavailable\";",
+        "}> & {",
+        "    readonly handle: string;",
+        "});"
+      ],
+      "doc": "b5560386aa581689"
+    },
+    "HandleTable": {
+      "kind": "interface",
+      "signature": [
+        "interface HandleTable {",
+        "    readonly max: Readonly<Record<string, number>>;",
+        "    readonly bound: Readonly<Record<string, BoundHandle>>;",
+        "    readonly resumedAt: number;",
+        "    readonly conflicts: readonly string[];",
+        "}"
+      ],
+      "doc": "f28310d6efd0e17d"
+    },
+    "LiveResolution": {
+      "kind": "interface",
+      "signature": [
+        "interface LiveResolution {",
+        "    readonly kind: \"live\";",
+        "    readonly binding: HandleBinding;",
+        "}"
+      ],
+      "doc": "3d956dcc53d5318c"
+    },
+    "Placeholder": {
+      "kind": "type",
+      "signature": [
+        "type Placeholder = {",
+        "    readonly reason: \"credential_pattern\";",
+        "    readonly pattern: string;",
+        "} | {",
+        "    readonly reason: \"content_state\";",
+        "    readonly state: \"erased\" | \"redacted\" | \"expired\";",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "PrepareDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface PrepareDeps {",
+        "    content(ref: ArtifactRef, options?: CallOptions): Promise<ContentResult>;",
+        "    capture(input: ContentInput, options?: CallOptions): Promise<Result<{",
+        "        readonly ref: ArtifactRef;",
+        "    }, Refusal>>;",
+        "    readonly patterns?: CredentialPatternSet;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "RenderedItem": {
+      "kind": "interface",
+      "signature": [
+        "interface RenderedItem {",
+        "    readonly item: TranscriptItem;",
+        "    readonly text: string;",
+        "    readonly placeholder?: Placeholder[\"reason\"];",
+        "}"
+      ],
+      "doc": "2021079127cf25aa"
+    },
+    "ResolveDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface ResolveDeps {",
+        "    content(ref: ArtifactRef, options?: CallOptions): Promise<ContentResult>;",
+        "    live?(handle: string): boolean;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "TRANSCRIPT": {
+      "kind": "const",
+      "signature": [
+        "const TRANSCRIPT: Projection<TranscriptView>;"
+      ],
+      "doc": "7e30924f673ffceb"
+    },
+    "TRANSCRIPT_PURPOSES": {
+      "kind": "const",
+      "signature": [
+        "const TRANSCRIPT_PURPOSES: readonly [",
+        "    \"main\",",
+        "    \"plan\",",
+        "    \"validation\"",
+        "];"
+      ],
+      "doc": "1317699737ddd115"
+    },
+    "TranscriptItem": {
+      "kind": "interface",
+      "signature": [
+        "interface TranscriptItem {",
+        "    readonly item: ContextItemRef;",
+        "    readonly source: TranscriptSource;",
+        "    readonly role: TranscriptRole;",
+        "    readonly content?: ArtifactRef;",
+        "    readonly call?: number;",
+        "    readonly effect?: number;",
+        "    readonly handle?: string;",
+        "    readonly replaced?: {",
+        "        readonly by: EventRef;",
+        "        readonly epoch: number;",
+        "        readonly replacement: ArtifactRef;",
+        "        readonly reason: string;",
+        "    };",
+        "    readonly covered?: number;",
+        "}"
+      ],
+      "doc": "25f94eddd94e0212"
+    },
+    "TranscriptRole": {
+      "kind": "type",
+      "signature": [
+        "type TranscriptRole = \"system\" | \"developer\" | \"user\" | \"assistant\" | \"tool\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "TranscriptSource": {
+      "kind": "type",
+      "signature": [
+        "type TranscriptSource = \"principal\" | \"model\" | \"tool\" | \"context\" | \"compaction\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "TranscriptView": {
+      "kind": "interface",
+      "signature": [
+        "interface TranscriptView {",
+        "    readonly epoch: number;",
+        "    readonly items: readonly TranscriptItem[];",
+        "    readonly calls: Readonly<Record<string, {",
+        "        readonly purpose: string;",
+        "        readonly open: boolean;",
+        "    }>>;",
+        "    readonly prefix: {",
+        "        readonly epoch: number;",
+        "        readonly tiers: readonly string[];",
+        "        readonly binding: unknown;",
+        "    } | null;",
+        "    readonly state: ContextState;",
+        "}"
+      ],
+      "doc": "5d2b7453b4c488b6"
+    },
+    "bindHandles": {
+      "kind": "function",
+      "signature": [
+        "function bindHandles(table: HandleTable | undefined, specs: readonly BindingSpec[]): Result<readonly HandleBinding[], Refusal>;"
+      ],
+      "doc": "c20719ce16851548"
+    },
+    "bindingsOf": {
+      "kind": "function",
+      "signature": [
+        "function bindingsOf(event: EventEnvelope): readonly HandleBinding[];"
+      ],
+      "doc": "1faaadcb8d13f26c"
+    },
+    "checkBindings": {
+      "kind": "function",
+      "signature": [
+        "function checkBindings(table: HandleTable | undefined, bindings: readonly HandleBinding[]): Result<true, Refusal>;"
+      ],
+      "doc": "63ba11856d1b478c"
+    },
+    "checkPrinted": {
+      "kind": "function",
+      "signature": [
+        "function checkPrinted(table: HandleTable | undefined, text: string, kinds?: HandleKinds): Result<readonly string[], Refusal>;"
+      ],
+      "doc": "4a984bad9ba5f9f9"
+    },
+    "editDrafts": {
+      "kind": "function",
+      "signature": [
+        "function editDrafts(view: TranscriptView, edits: readonly EditRequest[], options?: {",
+        "    readonly table?: HandleTable;",
+        "    readonly handles?: readonly HandleBinding[];",
+        "}): Result<readonly EventDraft[], Refusal>;"
+      ],
+      "doc": "9f991e9b46ad6f4f"
+    },
+    "foldLineage": {
+      "kind": "function",
+      "signature": [
+        "function foldLineage(lineage: readonly EventEnvelope[]): ContextFold;"
+      ],
+      "doc": "161faad9f7532067"
+    },
+    "handleKinds": {
+      "kind": "function",
+      "signature": [
+        "function handleKinds(extensions?: HandleKinds): Result<HandleKinds, Refusal>;"
+      ],
+      "doc": "f7fac1ef0d9a208b"
+    },
+    "liveContent": {
+      "kind": "const",
+      "signature": [
+        "const liveContent: (view: TranscriptView) => readonly {",
+        "    readonly item: TranscriptItem;",
+        "    readonly ref: ArtifactRef | ContentRef;",
+        "}[];"
+      ],
+      "doc": "e0a7e53ced4ca014"
+    },
+    "messageDraft": {
+      "kind": "const",
+      "signature": [
+        "const messageDraft: (body: ContextMessageAppendedBody) => EventDraft;"
+      ],
+      "doc": "e707c49d4004d13a"
+    },
+    "nextHandle": {
+      "kind": "const",
+      "signature": [
+        "const nextHandle: (table: HandleTable | undefined, kind: (typeof HANDLE_KINDS)[number]) => HandleId;"
+      ],
+      "doc": "2574ae1a7983b388"
+    },
+    "parseHandle": {
+      "kind": "function",
+      "signature": [
+        "function parseHandle(text: string, kinds?: HandleKinds): Result<{",
+        "    readonly kind: string;",
+        "    readonly ordinal: number;",
+        "}, Refusal>;"
+      ],
+      "doc": "fd332e55397008ea"
+    },
+    "placeholderText": {
+      "kind": "const",
+      "signature": [
+        "const placeholderText: (p: Placeholder) => string;"
+      ],
+      "doc": "87511c609ffc3a88"
+    },
+    "prepareHistory": {
+      "kind": "function",
+      "signature": [
+        "function prepareHistory(view: TranscriptView, deps: PrepareDeps, options?: CallOptions): Promise<Result<{",
+        "    readonly items: readonly RenderedItem[];",
+        "    readonly edits: readonly EventDraft[];",
+        "}, Refusal>>;"
+      ],
+      "doc": "09e9ca64d446cfb3",
+      "async": true
+    },
+    "printHandle": {
+      "kind": "const",
+      "signature": [
+        "const printHandle: (id: HandleId | {",
+        "    readonly kind: string;",
+        "    readonly ordinal: number;",
+        "}) => string;"
+      ],
+      "doc": "03eb34636060ea46"
+    },
+    "readHandle": {
+      "kind": "function",
+      "signature": [
+        "function readHandle(table: HandleTable | undefined, text: string, deps: ResolveDeps, options?: CallOptions & {",
+        "    readonly offset?: number;",
+        "    readonly limit?: number;",
+        "}): Promise<Result<HandleRead, Refusal>>;"
+      ],
+      "doc": "9744615345421159",
+      "async": true
+    },
+    "resolveHandle": {
+      "kind": "function",
+      "signature": [
+        "function resolveHandle(table: HandleTable | undefined, text: string, deps: ResolveDeps, options?: CallOptions): Promise<Result<HandleResolution | LiveResolution, Refusal>>;"
+      ],
+      "doc": "79fb446fb690d656",
+      "async": true
+    },
+    "resumeContext": {
+      "kind": "function",
+      "signature": [
+        "function resumeContext(reader: LedgerReader, run: RunRef, options?: CallOptions): Promise<Result<ContextFold, Refusal>>;"
+      ],
+      "doc": "6fa52b30d660bc46",
+      "async": true
+    }
+  },
+  "internal": {}
+}

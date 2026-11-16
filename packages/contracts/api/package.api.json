@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.26.2",
+  "version": "0.26.3",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -132,6 +132,8 @@
     "heniochos/context-need@1": "c29c6d25092a558c",
     "heniochos/context-position@1": "d52930eab249c48a",
     "heniochos/context-rewind-receipt@1": "8920e31430d23d0e",
+    "heniochos/context/edit-recorded@1": "d304169ac23cfcfa",
+    "heniochos/context/message-appended@1": "c366c51fb158e704",
     "heniochos/control-outcome@1": "cadbee36b93bfc39",
     "heniochos/control-ref@1": "e402ee487a8456b9",
     "heniochos/control-strategy@1": "2cdb7eb29984eacd",
@@ -3773,6 +3775,37 @@
       "operations",
       "scheduler",
       "trace"
+    ],
+    "heniochos/context/edit-recorded@1#/properties/edit/anyOf/0/properties/reason": [
+      "content_state",
+      "credential_pattern",
+      "redaction"
+    ],
+    "heniochos/context/edit-recorded@1#/properties/edit/anyOf/1/properties/reason": [
+      "instruction_change",
+      "tool_set_change"
+    ],
+    "heniochos/context/edit-recorded@1#/properties/edit/anyOf/1/properties/tiers/items": [
+      "context",
+      "stable"
+    ],
+    "heniochos/context/edit-recorded@1#/properties/handles/items/properties/id/properties/kind": [
+      "hist",
+      "in",
+      "out",
+      "proc"
+    ],
+    "heniochos/context/message-appended@1#/properties/purpose/anyOf/0": [
+      "deployment_facts",
+      "instructions",
+      "pin",
+      "rewind_receipt",
+      "skill_loaded"
+    ],
+    "heniochos/context/message-appended@1#/properties/role": [
+      "developer",
+      "system",
+      "user"
     ],
     "heniochos/control-outcome@1#/anyOf/0/properties/receipt/properties/accepted/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
@@ -8735,8 +8768,12 @@
     "content.disclosure.held": "unknown",
     "content.disclosure.reserved": "unknown",
     "context.compaction.recorded": "unknown",
-    "context.edit.recorded": "unknown",
-    "context.message.appended": "unknown",
+    "context.edit.recorded": [
+      1
+    ],
+    "context.message.appended": [
+      1
+    ],
     "coord.board.closed": "unknown",
     "coord.board.committed": "unknown",
     "coord.board.created": "unknown",

@@ -1,8 +1,8 @@
 {
   "record": "release-age.lock-times",
   "schemaVersion": 1,
-  "resolvedAt": "2026-11-16T03:33:03.740Z",
-  "lockfileSha256": "4d345d72982d47221184ab4134f05f9df7c4642357051d594e707e48a8c4475c",
+  "resolvedAt": "2026-11-16T05:21:46.843Z",
+  "lockfileSha256": "1b8ac07c9cb4e59da760a8a43fb59c05eaafe19bf22475b78c63afa97c9e52c8",
   "source": "npm registry time field (npm view <name> time), unauthenticated",
   "published": {
     "@ai-sdk/anthropic@4.0.81": "2026-10-15T18:11:11.001Z",

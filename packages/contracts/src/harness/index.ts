@@ -8,7 +8,8 @@
  * `StrategyBinding`; SD-042, ADR-071); the closed `CallOutcome` with its guard mapping, the assembly
  * record and segments, final output, concurrency and stop kinds (SD-178 to SD-180; ADR-073 to
  * ADR-075); lineage-qualified handles, the rewind receipt and the reveal, behaviour-change,
- * revocation, memory and import records (SD-038; REQ-ARCH-215, -216; ADR-076). Types and pure
+ * revocation, memory and import records (SD-038; REQ-ARCH-215, -216; ADR-076); and R1 family 9's
+ * `context.edit.recorded` and `context.message.appended` bodies (SD-131; ADR-194). Types and pure
  * functions only.
  */
 export type { ContextControl, ControlStrategy, Participant, RunEnv, RunHandle } from "./seams.js";
@@ -36,8 +37,10 @@ export type {
   CallRejection,
   CompactionReason,
   ContextEdit,
+  ContextEditRecordedBody,
   ContextEditReceipt,
   ContextItemRef,
+  ContextMessageAppendedBody,
   ContextNeed,
   ContextPosition,
   ContextRewindReceipt,
