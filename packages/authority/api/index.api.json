@@ -9,7 +9,7 @@
         "const ADMISSION_SCHEMAS: Readonly<{",
         "    readonly \"authority.grants.bound\": {",
         "        readonly id: \"heniochos/approval-continuation/grants-bound-body-v4@1\";",
-        "        readonly digest: \"sha256:a542d6067bb84a71069dbef53d61345e088732c3773a17ad1e448bcfe8593822\";",
+        "        readonly digest: \"sha256:1fb085f29c188049087c58b1a89d9973d4d3734d269f1e86d209e452633b8479\";",
         "    };",
         "    readonly probe: {",
         "        readonly id: \"heniochos/probe-report@1\";",
@@ -35,6 +35,10 @@
         "        readonly id: \"heniochos/authority/grant-revoked@1\";",
         "        readonly digest: \"sha256:b77fda5f5047dc6147e6320fab279bf125dde488fbc90aeff0fa951d06564cb7\";",
         "    };",
+        "    readonly \"authority.decision.recorded\": {",
+        "        readonly id: \"heniochos/authority/decision-recorded@1\";",
+        "        readonly digest: \"sha256:e106849e657bd6eb8479ca28e78d73376e57cd9307aa145a31fbf2484f22ee11\";",
+        "    };",
         "}>;"
       ],
       "doc": "57cb9e629fd4c44b"
@@ -46,12 +50,14 @@
         "    readonly \"authority.grants.bound\": {",
         "        readonly body: \"heniochos/approval-continuation/grants-bound-body-v4@1\";",
         "        readonly retention: \"audit\";",
-        "        readonly slots: \"v4\";",
+        "        readonly slots: readonly [",
+        "        ];",
         "    };",
         "    readonly \"authority.decision.recorded\": {",
-        "        readonly body: \"heniochos/approval-continuation/decision-body@1\";",
+        "        readonly body: \"heniochos/authority/decision-recorded@1\";",
         "        readonly retention: \"audit\";",
-        "        readonly slots: \"v4\";",
+        "        readonly slots: readonly [",
+        "        ];",
         "    };",
         "    readonly \"authority.approval.requested\": {",
         "        readonly body: \"heniochos/authority/approval-requested@1\";",
@@ -139,6 +145,17 @@
       ],
       "doc": "f6d5278065fcae67"
     },
+    "AuthorityDecisions": {
+      "kind": "interface",
+      "signature": [
+        "interface AuthorityDecisions {",
+        "    readonly point: DecisionPoint;",
+        "    readonly guard: AuthorizationGuard;",
+        "    readonly drafts: DecisionDrafts;",
+        "}"
+      ],
+      "doc": "0815c7f577dcc7ed"
+    },
     "AuthorityDeps": {
       "kind": "interface",
       "signature": [
@@ -162,6 +179,13 @@
       "kind": "type",
       "signature": [
         "type AuthorityKind = keyof typeof AUTHORITY_KINDS;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "Basis": {
+      "kind": "type",
+      "signature": [
+        "type Basis = (typeof DECISION_BASES)[number];"
       ],
       "doc": "8e2d0c61b0acc423"
     },
@@ -244,6 +268,27 @@
       ],
       "doc": "ad11c566b38039e1"
     },
+    "CensusFinding": {
+      "kind": "interface",
+      "signature": [
+        "interface CensusFinding {",
+        "    readonly code: \"dispatch_without_permit\" | \"connection_without_permit\";",
+        "    readonly seq: number;",
+        "    readonly effect: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CensusOptions": {
+      "kind": "interface",
+      "signature": [
+        "interface CensusOptions {",
+        "    readonly connection?: (event: EventEnvelope) => ProxiedConnection | null;",
+        "    readonly rules?: readonly string[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "CompileContext": {
       "kind": "interface",
       "signature": [
@@ -281,6 +326,88 @@
         "}"
       ],
       "doc": "6319c8e807eb35ba"
+    },
+    "DECIDE_VERSION": {
+      "kind": "const",
+      "signature": [
+        "const DECIDE_VERSION = \"heniochos/authority-decide@1\";"
+      ],
+      "doc": "0867d0ce6bbaa36c"
+    },
+    "DecideFacts": {
+      "kind": "interface",
+      "signature": [
+        "interface DecideFacts {",
+        "    readonly budgetExhausted?: string | null;",
+        "    readonly exposure?: readonly ExposureFact[];",
+        "    readonly advisory?: {",
+        "        readonly risk: \"low\" | \"medium\" | \"high\";",
+        "        readonly source: \"model\" | \"judge\";",
+        "    };",
+        "    readonly compensation?: readonly CapabilityRequirement[];",
+        "    readonly command?: string | readonly string[];",
+        "}"
+      ],
+      "doc": "36876670e0d332cc"
+    },
+    "DecideInput": {
+      "kind": "interface",
+      "signature": [
+        "interface DecideInput {",
+        "    readonly effect: ProposedEffect;",
+        "    readonly context: DecisionContext;",
+        "    readonly grants: GrantSetView;",
+        "    readonly facts?: DecideFacts;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "DecisionOutcome": {
+      "kind": "interface",
+      "signature": [
+        "interface DecisionOutcome {",
+        "    readonly verdict: Verdict;",
+        "    readonly basis: Basis;",
+        "    readonly effectClass: EffectClass;",
+        "    readonly kinds: readonly CapabilityKind[];",
+        "    readonly requirementDigest: Digest;",
+        "    readonly grantIds: readonly string[];",
+        "    readonly consumed: readonly string[];",
+        "    readonly ruleIds: readonly string[];",
+        "    readonly singleUse: boolean;",
+        "    readonly code?: string;",
+        "    readonly approval?: {",
+        "        readonly class: ApprovalClass;",
+        "        readonly offeredScopes: readonly OfferedScope[];",
+        "    };",
+        "    readonly integrity: IntegrityFacts;",
+        "    readonly inputDigest: Digest;",
+        "}"
+      ],
+      "doc": "33e789b77857e4b4"
+    },
+    "DecisionPointConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface DecisionPointConfig {",
+        "    readonly approvalDeadlineMs: number;",
+        "    readonly permitTtlMs: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "DecisionPointDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface DecisionPointDeps {",
+        "    readonly grants: () => GrantSetView;",
+        "    readonly bound: RecordRef;",
+        "    readonly facts?: (effect: ProposedEffect, context: DecisionContext) => DecideFacts;",
+        "    readonly requirements?: (effect: ProposedEffect) => ContentRef | undefined;",
+        "    readonly current?: (effect: ProposedEffect) => DecisionContext;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "ENFORCEABILITY_CODES": {
       "kind": "const",
@@ -675,6 +802,21 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "IntegrityFacts": {
+      "kind": "interface",
+      "signature": [
+        "interface IntegrityFacts {",
+        "    readonly untrustedSinceTrustedInput: boolean;",
+        "    readonly labels: {",
+        "        readonly joined?: FlowIntegrity;",
+        "        readonly endorsed: number;",
+        "        readonly untrusted: number;",
+        "        readonly unknown: number;",
+        "    };",
+        "}"
+      ],
+      "doc": "62d3a5954a6b0dc7"
+    },
     "LITERAL_LIMITS": {
       "kind": "const",
       "signature": [
@@ -759,6 +901,13 @@
         "    \"error\",",
         "    \"limit\"",
         "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "OfferedScope": {
+      "kind": "type",
+      "signature": [
+        "type OfferedScope = \"once\" | \"run\" | \"standing\";"
       ],
       "doc": "8e2d0c61b0acc423"
     },
@@ -1092,6 +1241,36 @@
       ],
       "doc": "de8848506919600f"
     },
+    "ProxiedConnection": {
+      "kind": "interface",
+      "signature": [
+        "interface ProxiedConnection {",
+        "    readonly effect: number;",
+        "    readonly rule?: string;",
+        "}"
+      ],
+      "doc": "e9f0c96b9ee508c0"
+    },
+    "RecomputeFinding": {
+      "kind": "interface",
+      "signature": [
+        "interface RecomputeFinding {",
+        "    readonly effect: number;",
+        "    readonly code: \"input_mismatch\" | \"decision_mismatch\" | \"monitor_changed\";",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "RecordedDecision": {
+      "kind": "interface",
+      "signature": [
+        "interface RecordedDecision {",
+        "    readonly body: DecisionRecorded;",
+        "    readonly input: DecideInput;",
+        "}"
+      ],
+      "doc": "aac5c5d0c49d23a1"
+    },
     "RequestOutcome": {
       "kind": "type",
       "signature": [
@@ -1302,6 +1481,13 @@
       ],
       "doc": "226ce41b9f3fe75c"
     },
+    "census": {
+      "kind": "function",
+      "signature": [
+        "function census(events: readonly EventEnvelope[], options?: CensusOptions): readonly CensusFinding[];"
+      ],
+      "doc": "d2d650f7209689de"
+    },
     "changeOperatorLayer": {
       "kind": "function",
       "signature": [
@@ -1365,6 +1551,13 @@
       ],
       "doc": "7c9a2114107f6a20"
     },
+    "createDecisionPoint": {
+      "kind": "function",
+      "signature": [
+        "function createDecisionPoint(config: DecisionPointConfig, deps: DecisionPointDeps): Result<AuthorityDecisions, Refusal>;"
+      ],
+      "doc": "ff043899d7a8f427"
+    },
     "createExecMatcher": {
       "kind": "function",
       "signature": [
@@ -1378,6 +1571,20 @@
         "function custodyDenials(profile: SandboxProfile, roots: readonly ProtectedRoot[], approved?: readonly string[]): readonly Refusal[];"
       ],
       "doc": "e92d03131ab988e0"
+    },
+    "decideEffect": {
+      "kind": "function",
+      "signature": [
+        "function decideEffect(input: DecideInput): DecisionOutcome;"
+      ],
+      "doc": "6fdc93175d95c794"
+    },
+    "decisionRecordedDraft": {
+      "kind": "const",
+      "signature": [
+        "const decisionRecordedDraft: (body: DecisionRecorded) => EventDraft;"
+      ],
+      "doc": "34659361243a7096"
     },
     "decomposeArgv": {
       "kind": "function",
@@ -1432,6 +1639,13 @@
       ],
       "doc": "82327b9f3919b8b4"
     },
+    "integrityOf": {
+      "kind": "function",
+      "signature": [
+        "function integrityOf(exposure: readonly ExposureFact[]): IntegrityFacts;"
+      ],
+      "doc": "0ba24e46fe8f11fe"
+    },
     "literalWords": {
       "kind": "function",
       "signature": [
@@ -1463,6 +1677,13 @@
       ],
       "doc": "e2a78aba2d618af5"
     },
+    "monitorVersionRecord": {
+      "kind": "function",
+      "signature": [
+        "function monitorVersionRecord(parts?: MonitorVersionParts): DecisionRecorded[\"monitorVersion\"];"
+      ],
+      "doc": "a835a5a70e6f5253"
+    },
     "normalizeCapability": {
       "kind": "function",
       "signature": [
@@ -1476,6 +1697,18 @@
         "function normalizeCommands(v: unknown): Result<ExecCommands, Refusal>;"
       ],
       "doc": "361d73d94774cf4b"
+    },
+    "normalizeRequirements": {
+      "kind": "function",
+      "signature": [
+        "function normalizeRequirements(requirements: readonly unknown[]): {",
+        "    readonly list: readonly CapabilityRequirement[];",
+        "    readonly digest: Digest;",
+        "} | {",
+        "    readonly code: string;",
+        "};"
+      ],
+      "doc": "f91ab5a1bad5a589"
     },
     "parsePolicy": {
       "kind": "function",
@@ -1497,6 +1730,13 @@
         "const prefixMatches: (p: ArgvPattern, argv: readonly string[]) => boolean;"
       ],
       "doc": "0a936966d17a7849"
+    },
+    "recompute": {
+      "kind": "function",
+      "signature": [
+        "function recompute(records: readonly RecordedDecision[]): readonly RecomputeFinding[];"
+      ],
+      "doc": "4ea3b7c5e61af41b"
     },
     "refuseWeakening": {
       "kind": "function",
@@ -1526,6 +1766,13 @@
         "const unprovenTargets: (report: ProbeReport | undefined) => readonly CustodyTarget[];"
       ],
       "doc": "c78c11c6768f148d"
+    },
+    "weakeningDecisionDraft": {
+      "kind": "function",
+      "signature": [
+        "function weakeningDecisionDraft(fact: WeakeningRefused): EventDraft;"
+      ],
+      "doc": "3e46228fec03fc8b"
     }
   },
   "internal": {
@@ -1547,6 +1794,9 @@
     ],
     "RevocationCause": [
       "type RevocationCause = (typeof REVOCATION_CAUSES)[number];"
+    ],
+    "Verdict": [
+      "type Verdict = \"permit\" | \"ask\" | \"deny\";"
     ]
   }
 }

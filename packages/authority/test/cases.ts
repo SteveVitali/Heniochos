@@ -3,7 +3,8 @@
 // INJ-03c branches, and the parser admission sets (REQ-PLAT-229) that `plat-229.parser-admission` reads
 // from S3; T30's policy and floor cases; and T31's local identity, principal-boundary, presence-negative
 // and weaker-mode cases (deliverable 6); and T49's admission, enforceability and custody cases
-// (deliverable 6). They import only public entry points, so a kit can take them over as they are (S1).
+// (deliverable 6); and T55's decide, brand, census and recomputation cases (deliverable 7). They import
+// only public entry points, so a kit can take them over as they are (S1).
 import { CAPABILITY_KINDS, PRESENCE_VERIFIER_NOT_ADMITTED, WEAKER_MODES } from "@heniochos/contracts/authority";
 import {
   EXEC_PARSER_VERSION,
@@ -30,7 +31,10 @@ import {
   resolvePresence,
 } from "@heniochos/authority";
 import { ENFORCEABILITY_CODES, type RunAdmission, createAuthority, custodyDenials } from "@heniochos/authority";
-import type { Scenario } from "@heniochos/testkit";
+import { census, createDecisionPoint, decideEffect, recompute } from "@heniochos/authority";
+import type { Authorization, DecisionRecorded } from "@heniochos/contracts/authority";
+import { AUTHORIZATION_VECTORS, type Scenario } from "@heniochos/testkit";
+import { BOUND, CONFIG, FORBID, GR, R, RUN, admitRun, context, cref, effect, permutations } from "./decide-support.js";
 import { BROKER, EXEC, FACTS, G, MCP, ROOTS, STORE, fakeBackend, headerSeam, ids, missing, operator, withEnforcement } from "./admission-support.js";
 import { ADVERSARIAL_CASES } from "./fixtures/parser-adversarial.fixture.js";
 import { DIFFERENTIAL_CASES, FIXTURE_PARSER_VERSION, type ParserCase } from "./fixtures/parser-differential.fixture.js";
@@ -111,7 +115,64 @@ const admitOn = async (grants: readonly object[], backend: ReturnType<typeof fak
 };
 const refusedWith = (r: Awaited<ReturnType<typeof admitOn>>["result"]) => (r.ok ? "admitted" : r.error.refusal.code);
 
+/** T55's cases for T74's kit: `decide`'s combination and floor, the brand over the shared vectors, and the census and recomputation over a decided run. */
+const DECIDE_CASES: readonly Scenario[] = [
+  {
+    id: "decide-combines-deny-over-ask-over-permit",
+    run: async () => {
+      const verdicts = new Set<string>();
+      for (const order of permutations([GR.read, GR.write, { ...GR.fetch, mode: "ask" }])) {
+        const view = (await admitRun(order, { forbid: [FORBID] })).view();
+        for (const rs of permutations([R.read(), R.write(), R.fetch()])) verdicts.add(decideEffect({ effect: effect(rs, "idempotent"), context: context(), grants: view }).verdict);
+      }
+      const forced = decideEffect({ effect: effect([R.exec([[["git"], ["push"], ["--force"]]])], "irreversible"), context: context(), grants: (await admitRun([GR.exec])).view(), facts: { advisory: { risk: "low", source: "model" } } });
+      return [
+        { name: "one verdict, ask, under every grant and requirement order", holds: [...verdicts].join() === "ask" },
+        { name: "a forced push is denied by the floor whatever the model's advisory input says", holds: forced.verdict === "deny" && forced.basis === "floor" },
+      ];
+    },
+  },
+  {
+    id: "brand-refuses-each-shared-vector",
+    run: async () => {
+      const results = [];
+      for (const v of AUTHORIZATION_VECTORS) {
+        const run = await admitRun([GR.read]);
+        const made = createDecisionPoint(CONFIG, { grants: () => run.view(), bound: BOUND });
+        if (!made.ok) return [{ name: "the decision point is built", holds: false }];
+        const d = await made.value.point.decide(effect([R.read()], v.singleUse ? "irreversible" : "observe"), context());
+        const minted = (d as { authorization: Authorization }).authorization;
+        const presented = { none: undefined, minted, unminted: { ...minted, effect: { ...minted.effect, ordinal: 999 } }, tampered: { ...minted, args: `hmac-sha256:${"e".repeat(64)}` } };
+        results.push({ name: `vector ${v.name}`, holds: JSON.stringify(v.presented.map((p) => made.value.guard.use(presented[p] as Authorization, { run: RUN }))) === JSON.stringify(v.expect) });
+      }
+      return results;
+    },
+  },
+  {
+    id: "census-and-recomputation-over-a-decided-run",
+    run: async () => {
+      const run = await admitRun([GR.read, GR.write]);
+      const made = createDecisionPoint(CONFIG, { grants: () => run.view(), bound: BOUND, requirements: () => cref("9") });
+      if (!made.ok) return [{ name: "the decision point is built", holds: false }];
+      const e = effect([R.write()], "idempotent");
+      const d = await made.value.point.decide(e, context());
+      const [draft] = made.value.drafts(d, e, context());
+      const at = (kind: string, seq: number, payload: unknown) => ({ kind, seq, scope: { effect: 1 }, payload }) as never;
+      const marker = at("effects.effect.dispatched", 3, { correlationId: "e1.a1" });
+      const body = draft?.payload as DecisionRecorded;
+      const lying = { ...run.view(), matching: () => [] } as never;
+      return [
+        { name: "a dispatch after its permit passes the census", holds: census([at("effects.effect.intended", 1, {}), at(draft?.kind as string, 2, body), marker]).length === 0 },
+        { name: "a dispatch with no permit fails it", holds: census([at("effects.effect.intended", 1, {}), marker]).length === 1 },
+        { name: "the recorded decision is reproduced", holds: recompute([{ body, input: { effect: e, context: context(), grants: run.view(), facts: {} } }]).length === 0 },
+        { name: "a mutated grant set does not reproduce it", holds: recompute([{ body, input: { effect: e, context: context(), grants: lying, facts: {} } }]).length === 1 },
+      ];
+    },
+  },
+];
+
 export const AUTHORITY_CASES: readonly Scenario[] = [
+  ...DECIDE_CASES,
   {
     id: "admits-only-capability-2-kinds",
     run: async () => {

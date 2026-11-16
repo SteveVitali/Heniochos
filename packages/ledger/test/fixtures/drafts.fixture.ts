@@ -41,6 +41,50 @@ export const STATED_DRAFTS = {
   "tools.call.rejected": { kind: "tools.call.rejected", schema: schema("heniochos/tools/call-rejected@1"), payload: { surface: H("5"), surfaceName: "reed", rejection: "unknown_tool", errors: [], repairsTried: ["case-fold@1"], call: content } },
   "tools.mcp.connected": { kind: "tools.mcp.connected", schema: schema("heniochos/tools/mcp-connected@1"), payload: { server: "fs", transport: "stdio", era: "modern", revision: "2026-07-28", serverInfo: content, capabilities: H("8"), listDigest: H("9"), excluded: [] } },
   "tools.mcp.refused": { kind: "tools.mcp.refused", schema: schema("heniochos/tools/mcp-refused@1"), payload: { server: "remote", transport: "http", offered: [], supported: ["2026-07-28"], code: "transport_refused" } },
+  // T55's authority bodies, under producer `authority`: a permit decision linked to its intent by the effect ordinal, and the v4 admission header.
+  "authority.decision.recorded": {
+    kind: "authority.decision.recorded",
+    schema: schema("heniochos/authority/decision-recorded@1"),
+    scope: { effect: 1 },
+    payload: {
+      subject: "effect",
+      effect: 1,
+      origin: "model",
+      verdict: "permit",
+      basis: "grant",
+      effectClass: "observe",
+      kinds: ["fs.read"],
+      requirementDigest: H("1"),
+      argsDigest: `hmac-sha256:${"2".repeat(64)}`,
+      grantSetVersion: 1,
+      grantSetDigest: H("3"),
+      floorDigest: H("4"),
+      grantIds: ["g-1"],
+      consumed: [],
+      ruleIds: [],
+      integrity: { untrustedSinceTrustedInput: false, labels: { joined: "endorsed", endorsed: 1, untrusted: 0, unknown: 0 } },
+      monitorVersion: { vocabulary: "heniochos/capability@2", containment: "heniochos/scope-containment@1", parser: "heniochos/exec-parser@1", decide: "heniochos/authority-decide@1", digest: H("5") },
+      evaluatedAt: "2026-11-16T12:00:00.000Z",
+      inputDigest: H("6"),
+    },
+  },
+  "authority.grants.bound": {
+    kind: "authority.grants.bound",
+    schema: schema("heniochos/approval-continuation/grants-bound-body-v4@1"),
+    payload: {
+      grantSetDigest: H("7"),
+      version: 1,
+      vocabularies: { capability: "heniochos/capability@2", policy: "heniochos/policy@1", floor: "heniochos/floor@1" },
+      floorDigest: H("4"),
+      policyDigests: [H("8")],
+      presets: [],
+      // A request scope with a path or cwd member is refused inline at append (CONTENT_FIELDS, REQ-RUN-223): an OPEN finding of T55's (ADR-204).
+      admissionOutcomes: [{ request: { kind: "net.fetch", scope: { hosts: ["api.example.com:443"], methods: ["GET"] }, required: true }, outcome: "granted-permit", grant: { scope: content.origin, id: "g-1" } }],
+      enforcement: { probe: { schema: { id: "heniochos/probe-report@1", digest: H("9") }, digest: H("a") }, profileDigest: H("b"), egressDigest: H("c") },
+      mode: "interactive",
+      standingImports: [],
+    },
+  },
 } as const;
 
 /** An adopter's own kind, fully stated. */

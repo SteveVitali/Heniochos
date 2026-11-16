@@ -6,8 +6,11 @@
  * erasure removes them and the chain still verifies.
  *
  * Two kinds have no `approval-continuation@4` overlay and take `authority`'s own bounded bodies:
- * `authority.approval.requested` and `authority.grant.revoked`. The other four take the adopted v4
- * body, their sole full body (spec §0.1 item 1), whose kind-table fields wait on its bounds (D-T11-5).
+ * `authority.approval.requested` and `authority.grant.revoked`. `authority.decision.recorded` takes
+ * `authority`'s own C0 body too (T55; ADR-203): the v4 body names its intent by a `RecordRef`, and the
+ * decision commits in the intent's own group, where no producer can know one (ADR-153).
+ * `authority.grants.bound` takes the adopted v4 body, bounded in place (ADR-204). The approval stages'
+ * two kinds keep the v4 body, whose kind-table fields wait on its bounds (D-T11-5; T57, T58).
  */
 import { type Refusal, refusal } from "@heniochos/contracts";
 import { APPROVAL_EVENT_BODIES, type ApprovalRequested, DECISION_BASES, type GrantRevoked } from "@heniochos/contracts/authority";
@@ -17,6 +20,7 @@ import type { EventDraft } from "@heniochos/contracts/run";
 export const AUTHORITY_EVENT_SCHEMAS = Object.freeze({
   "authority.approval.requested": { id: "heniochos/authority/approval-requested@1", digest: "sha256:0e0975e2056214ccef2fc6b4a3052db1aef48c8516bdb08bb9f52ee309fcb297" },
   "authority.grant.revoked": { id: "heniochos/authority/grant-revoked@1", digest: "sha256:b77fda5f5047dc6147e6320fab279bf125dde488fbc90aeff0fa951d06564cb7" },
+  "authority.decision.recorded": { id: "heniochos/authority/decision-recorded@1", digest: "sha256:e106849e657bd6eb8479ca28e78d73376e57cd9307aa145a31fbf2484f22ee11" },
 } as const);
 
 /**
@@ -25,15 +29,15 @@ export const AUTHORITY_EVENT_SCHEMAS = Object.freeze({
  * its `presets` reference; a test holds each equal to the committed file.
  */
 export const ADMISSION_SCHEMAS = Object.freeze({
-  "authority.grants.bound": { id: "heniochos/approval-continuation/grants-bound-body-v4@1", digest: "sha256:a542d6067bb84a71069dbef53d61345e088732c3773a17ad1e448bcfe8593822" },
+  "authority.grants.bound": { id: "heniochos/approval-continuation/grants-bound-body-v4@1", digest: "sha256:1fb085f29c188049087c58b1a89d9973d4d3734d269f1e86d209e452633b8479" },
   probe: { id: "heniochos/probe-report@1", digest: "sha256:4cc68c093adbb60b9bad9289577366aad71e2c14201fd06f5111250a6deb8a11" },
   preset: { id: "heniochos/egress-preset@1", digest: "sha256:57427367c690b07ff89727811fb54b8dda413724444691c0f33c7408d1a0f136" },
 } as const);
 
 /** REQ-SEC-223's six kinds: each durable with audit retention, its body's schema id, and the content slots its argument-derived fields use. */
 export const AUTHORITY_KINDS = Object.freeze({
-  "authority.grants.bound": { body: APPROVAL_EVENT_BODIES["authority.grants.bound"], retention: "audit", slots: "v4" },
-  "authority.decision.recorded": { body: APPROVAL_EVENT_BODIES["authority.decision.recorded"], retention: "audit", slots: "v4" },
+  "authority.grants.bound": { body: APPROVAL_EVENT_BODIES["authority.grants.bound"], retention: "audit", slots: [] },
+  "authority.decision.recorded": { body: AUTHORITY_EVENT_SCHEMAS["authority.decision.recorded"].id, retention: "audit", slots: [] },
   "authority.approval.requested": { body: AUTHORITY_EVENT_SCHEMAS["authority.approval.requested"].id, retention: "audit", slots: ["preview", "requirements"] },
   "authority.approval.resolved": { body: APPROVAL_EVENT_BODIES["authority.approval.resolved"], retention: "audit", slots: "v4" },
   "authority.grant.issued": { body: APPROVAL_EVENT_BODIES["authority.grant.issued"], retention: "audit", slots: "v4" },

@@ -27,7 +27,9 @@ await handle.close();                                    // tears the placement 
 - `record` makes a fact durable on the run and returns its record: the admission, a placement's
   reference, and every refused weakening are recorded before the call answers.
 - `request` is the compute seam's `ExecRequest`. It must carry the decision point's `Authorization`; without one, or
-  with an expired one, the command is refused `unauthorized`.
+  with an expired one, the command is refused `unauthorized`. With `deps.authorizations` (the decision point's
+  `AuthorizationGuard`) wired, a forged, mismatched or reused authorization is refused `unauthorized` too, its
+  path naming which.
 - Exit codes are data. Every refusal is a `heniochos/refusal@1` value, and `refusalClass(r)` says
   whether it is `transient` or `permanent`; an unknown code reads as permanent.
 

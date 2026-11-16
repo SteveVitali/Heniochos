@@ -1,21 +1,22 @@
 // The gate's rig (T37): a ledger over the memory or SQLite store (SD-080: the effects suites take
 // ledger stores as devDependencies, never a source import), fixture time, a scriptable decision
-// point and the authority side's decision drafts. `authority.decision.recorded`'s v4 body and fields
-// are D-T11-5's owner's (T55), so this rig states fixture fields for that one kind, as T23 did for
-// `kernel.strategy.bound`; every `effects` kind runs on its stated fields. Synthetic values only.
+// point and the authority side's decision drafts. `authority.decision.recorded` is stated (T55), so
+// the rig runs it on its stated fields, and its drafts come from testkit's stand-in of `authority`'s
+// builder, which `authority`'s suite holds alike (D-T37-1; ADR-205): `effects` has no `authority`
+// edge. Synthetic values only.
 import { type ContentRef, type EventEnvelope, type KindSpec, type RunRef, kindTable } from "@heniochos/contracts";
 import type { Authorization, Decision, DecisionContext, DecisionPoint, ProposedEffect } from "@heniochos/contracts/authority";
 import type { DecisionDrafts, EffectGate, EffectProposal, EffectSpec, EventDraft, LeasedRun } from "@heniochos/contracts/run";
 import { type EffectGateConfig, createEffectGate } from "@heniochos/effects";
 import { type FixtureTime, type LedgerWriter, type RunLedger, type StoreAdapter, createLedger, createMemoryStore, fixtureTime, loadKindRegistry, testKeystore } from "@heniochos/ledger";
+import { standInDecisionDrafts } from "@heniochos/testkit";
 import { HEADER, SCOPE } from "./ledger.fixture.js";
 
 export const PRODUCERS = [{ part: "effects" }, { part: "authority" }] as const;
-const DECISION = "authority.decision.recorded";
 /** T39's fake compute fence records its stop observation as `sandbox.fence.applied`, whose body is T61's: fixture fields until then. */
 const FENCE = "sandbox.fence.applied";
-/** The generated table, with `authority.decision.recorded` (until D-T11-5's owner states it) and `sandbox.fence.applied` (until T61 does) given fixture fields. */
-export const gateTable = (): KindSpec[] => kindTable.map((k) => ((k.kind === DECISION || k.kind === FENCE) && k.maxBodyBytes === "unknown" ? ({ ...k, versions: [1], retention: "audit", contentSlots: [], maxBodyBytes: 4096, tier: "C0", intent: false } as KindSpec) : k));
+/** The generated table, with `sandbox.fence.applied` (until T61 states it) given fixture fields. */
+export const gateTable = (): KindSpec[] => kindTable.map((k) => (k.kind === FENCE && k.maxBodyBytes === "unknown" ? ({ ...k, versions: [1], retention: "audit", contentSlots: [], maxBodyBytes: 4096, tier: "C0", intent: false } as KindSpec) : k));
 
 const hex = (c: string) => c.repeat(64);
 /** A keyed content reference in the fixture scope. */
@@ -48,13 +49,8 @@ export function decisions(verdict: Decision["verdict"] = "permit"): ScriptedDeci
   };
   return d;
 }
-/** The authority side's drafts: the decision record, and for an ask its approval request (T30's stated body). */
-export const decisionDrafts: DecisionDrafts = (decision, effect) => {
-  const record = { kind: DECISION, schema: { id: "heniochos/t37-fixture/decision-recorded@1", digest: `sha256:${hex("1")}` }, payload: { verdict: decision.verdict, by: "_t37.policy" } } as unknown as EventDraft;
-  if (decision.verdict !== "ask") return [record];
-  const ask = { approval: decision.approval, effect: effect.effect, approvalClass: "routine", deadline: decision.deadline, preview: effect.preview, requirements: cref("9"), requirementDigest: `sha256:${hex("c")}`, argsDigest: effect.argsDigest, offeredScopes: ["once"] };
-  return [record, { kind: "authority.approval.requested", schema: { id: "heniochos/authority/approval-requested@1", digest: "sha256:0e0975e2056214ccef2fc6b4a3052db1aef48c8516bdb08bb9f52ee309fcb297" }, payload: ask } as unknown as EventDraft];
-};
+/** The authority side's drafts: testkit's stand-in of `authority`'s builder, whose ask requests hold the requirements as captured content. */
+export const decisionDrafts: DecisionDrafts = standInDecisionDrafts(cref("9"));
 
 /** The decision context of the rig's principal on `run`. */
 export const contextOf = (run: RunRef | LedgerWriter["run"]): DecisionContext =>

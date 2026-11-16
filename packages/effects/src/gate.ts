@@ -287,6 +287,8 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
   async function recheck(l: Live, r: EffectRecord, p: EffectPreparation | undefined, options?: CallOptions): Promise<Result<void, Refusal>> {
     const rc = p?.recheck;
     if (!rc) return l.ticket.verdict === "permit" ? ok(undefined) : no("recheck_required", "an approved call is re-checked at dispatch against current policy, its schema and its approved digest");
+    // REQ-SEC-202 (T55): a re-check without its authorization is refused like no re-check, writing nothing.
+    if (!rc.authorization || typeof rc.authorization !== "object") return no("recheck_required", "an approved call is re-checked with the authorization it was approved under");
     if (rc.input.digest !== r.intent?.delivery.argsDigest || rc.input.digest !== rc.authorization.args) return no("digest_mismatch", "the presented call's canonical digest differs from the approved one");
     if (!check(rc.input.schema, rc.input.value).ok) return no("input_invalid", "the presented input does not validate against the tool's schema");
     if (!decide.verify(rc.authorization, { effect: l.proposed, generation: rc.authorization.generation })) return no("authorization_mismatch", "the authorization does not bind this effect");

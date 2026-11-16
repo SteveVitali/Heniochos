@@ -71,6 +71,18 @@
       ],
       "doc": "c11d02fd87f42d20"
     },
+    "AUTHORIZATION_REFUSALS": {
+      "kind": "const",
+      "signature": [
+        "const AUTHORIZATION_REFUSALS: readonly [",
+        "    \"absent\",",
+        "    \"forged\",",
+        "    \"mismatched\",",
+        "    \"reused\"",
+        "];"
+      ],
+      "doc": "8d6e9ac8694a0af1"
+    },
     "AdmissionSelection": {
       "kind": "type",
       "signature": [
@@ -457,6 +469,26 @@
         "};"
       ],
       "doc": "777d416144e73af9"
+    },
+    "AuthorizationCall": {
+      "kind": "interface",
+      "signature": [
+        "interface AuthorizationCall {",
+        "    readonly run: RunRef;",
+        "    readonly effect?: EffectRef;",
+        "    readonly args?: Authorization[\"args\"];",
+        "}"
+      ],
+      "doc": "495630cc0ed24108"
+    },
+    "AuthorizationGuard": {
+      "kind": "interface",
+      "signature": [
+        "interface AuthorizationGuard {",
+        "    use(ref: Authorization | undefined, call: AuthorizationCall): (typeof AUTHORIZATION_REFUSALS)[number] | null;",
+        "}"
+      ],
+      "doc": "be18e9d56b7d96c0"
     },
     "CANDIDATE_CAPABILITIES": {
       "kind": "const",
@@ -920,6 +952,13 @@
         "];"
       ],
       "doc": "7105db1a61117841"
+    },
+    "DECISION_GRANT_LIMIT": {
+      "kind": "const",
+      "signature": [
+        "const DECISION_GRANT_LIMIT = 128;"
+      ],
+      "doc": "99f4cc9a621650b8"
     },
     "Decision": {
       "kind": "type",
@@ -1657,6 +1696,79 @@
         "}"
       ],
       "doc": "a59460b372d9490d"
+    },
+    "DecisionRecorded": {
+      "kind": "type",
+      "signature": [
+        "type DecisionRecorded = {",
+        "    readonly code?: string;",
+        "    readonly approval?: {",
+        "        readonly id: string & {",
+        "            readonly identityKind: \"approval\";",
+        "        };",
+        "        readonly class: \"human-interactive\" | \"principal\" | \"routine\";",
+        "        readonly deadline: string;",
+        "        readonly binding: `sha256:${string}`;",
+        "        readonly offeredScopes: readonly (\"once\" | \"run\" | \"standing\")[];",
+        "    };",
+        "    readonly advisory?: {",
+        "        readonly source: \"judge\" | \"model\";",
+        "        readonly risk: \"high\" | \"low\" | \"medium\";",
+        "    };",
+        "    readonly subject: \"effect\";",
+        "    readonly origin: \"egress\" | \"hosted\" | \"invoke\" | \"kernel\" | \"model\" | \"nested\";",
+        "    readonly effect: Ordinal;",
+        "    readonly basis: \"approval\" | \"budget-exhausted\" | \"deadline\" | \"default-ask\" | \"default-deny\" | \"fidelity\" | \"floor\" | \"forbid\" | \"grant\" | \"monitor-fault\" | \"no-approver\" | \"no-requirement\" | \"revalidated\" | \"revalidation-failed\" | \"unknown-kind\";",
+        "    readonly argsDigest: `hmac-sha256:${string}`;",
+        "    readonly consumed: readonly (string & {",
+        "        readonly identityKind: \"grant\";",
+        "    })[];",
+        "    readonly effectClass: \"compensable\" | \"idempotent\" | \"irreversible\" | \"observe\" | \"pure\";",
+        "    readonly verdict: \"ask\" | \"deny\" | \"permit\";",
+        "    readonly evaluatedAt: string;",
+        "    readonly integrity: {",
+        "        readonly untrustedSinceTrustedInput: boolean;",
+        "        readonly labels: {",
+        "            readonly joined?: \"endorsed\" | \"unknown\" | \"untrusted\";",
+        "            readonly unknown: number;",
+        "            readonly endorsed: number;",
+        "            readonly untrusted: number;",
+        "        };",
+        "    };",
+        "    readonly requirementDigest: `sha256:${string}`;",
+        "    readonly grantSetDigest: `sha256:${string}`;",
+        "    readonly ruleIds: readonly string[];",
+        "    readonly monitorVersion: {",
+        "        readonly digest: `sha256:${string}`;",
+        "        readonly decide: string;",
+        "        readonly vocabulary: string;",
+        "        readonly containment: string;",
+        "        readonly parser: string;",
+        "    };",
+        "    readonly grantIds: readonly (string & {",
+        "        readonly identityKind: \"grant\";",
+        "    })[];",
+        "    readonly floorDigest: `sha256:${string}`;",
+        "    readonly inputDigest: `sha256:${string}`;",
+        "    readonly kinds: readonly (\"browser\" | \"budget.extend\" | \"code.exec\" | \"exec\" | \"fs.read\" | \"fs.write\" | \"mcp.call\" | \"model.call\" | \"net.connect\" | \"net.fetch\" | \"net.search\" | \"principal.ask\" | \"sandbox.weaken\" | \"secret.use\" | \"spawn\" | \"state.write\")[];",
+        "    readonly grantSetVersion: Ordinal;",
+        "} | {",
+        "    readonly mode?: \"nested-weaker\" | \"network-direct\" | \"none\" | \"unix-socket\" | \"write-outside-roots\";",
+        "    readonly subject: \"weakening\";",
+        "    readonly request: \"approval-disable\" | \"invalid\" | \"provenance-exception\" | \"unsandboxed-command\" | \"weaker-mode\";",
+        "    readonly basis: \"approval\" | \"budget-exhausted\" | \"deadline\" | \"default-ask\" | \"default-deny\" | \"fidelity\" | \"floor\" | \"forbid\" | \"grant\" | \"monitor-fault\" | \"no-approver\" | \"no-requirement\" | \"revalidated\" | \"revalidation-failed\" | \"unknown-kind\";",
+        "    readonly code: string;",
+        "    readonly verdict: \"deny\";",
+        "    readonly monitorVersion: {",
+        "        readonly digest: `sha256:${string}`;",
+        "        readonly decide: string;",
+        "        readonly vocabulary: string;",
+        "        readonly containment: string;",
+        "        readonly parser: string;",
+        "    };",
+        "};"
+      ],
+      "doc": "69f960ea512c8df8"
     },
     "DestroyResult": {
       "kind": "type",

@@ -3,6 +3,13 @@
   "package": "@heniochos/testkit",
   "entry": ".",
   "exports": {
+    "AUTHORIZATION_VECTORS": {
+      "kind": "const",
+      "signature": [
+        "const AUTHORIZATION_VECTORS: readonly AuthorizationVector[];"
+      ],
+      "doc": "3eb0f41c1191dde3"
+    },
     "AdmittedFixture": {
       "kind": "interface",
       "signature": [
@@ -28,6 +35,25 @@
       "kind": "type",
       "signature": [
         "type AdoptionFailure = \"config-not-data\" | \"deps-not-seams\" | \"forbidden-lookup\" | \"construction-threw\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "AuthorizationRefusal": {
+      "kind": "type",
+      "signature": [
+        "type AuthorizationRefusal = (typeof AUTHORIZATION_REFUSALS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "AuthorizationVector": {
+      "kind": "interface",
+      "signature": [
+        "interface AuthorizationVector {",
+        "    readonly name: string;",
+        "    readonly singleUse: boolean;",
+        "    readonly presented: readonly Presentation[];",
+        "    readonly expect: readonly (AuthorizationRefusal | null)[];",
+        "}"
       ],
       "doc": "8e2d0c61b0acc423"
     },
@@ -997,7 +1023,7 @@
     "KIT_VERSION": {
       "kind": "const",
       "signature": [
-        "const KIT_VERSION = \"0.5.0\";"
+        "const KIT_VERSION = \"0.6.0\";"
       ],
       "doc": "9a8f045e2e4d364a"
     },
@@ -1489,6 +1515,13 @@
       ],
       "doc": "ba0e7210ee1cb9e2"
     },
+    "Presentation": {
+      "kind": "type",
+      "signature": [
+        "type Presentation = \"none\" | \"minted\" | \"unminted\" | \"tampered\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "ProtectedClass": {
       "kind": "type",
       "signature": [
@@ -1784,6 +1817,22 @@
       ],
       "doc": "453a31422ec24cf4"
     },
+    "STAND_IN_DECISION_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const STAND_IN_DECISION_SCHEMAS: Readonly<{",
+        "    \"authority.decision.recorded\": Readonly<{",
+        "        id: \"heniochos/authority/decision-recorded@1\";",
+        "        digest: \"sha256:e106849e657bd6eb8479ca28e78d73376e57cd9307aa145a31fbf2484f22ee11\";",
+        "    }>;",
+        "    \"authority.approval.requested\": Readonly<{",
+        "        id: \"heniochos/authority/approval-requested@1\";",
+        "        digest: \"sha256:0e0975e2056214ccef2fc6b4a3052db1aef48c8516bdb08bb9f52ee309fcb297\";",
+        "    }>;",
+        "}>;"
+      ],
+      "doc": "c87559cb0caad475"
+    },
     "SafetyFailure": {
       "kind": "type",
       "signature": [
@@ -1847,6 +1896,18 @@
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "StandInAuthority": {
+      "kind": "interface",
+      "signature": [
+        "interface StandInAuthority {",
+        "    mint(effect: ProposedEffect, context: DecisionContext, singleUse: boolean): Authorization;",
+        "    present(p: Presentation, effect: ProposedEffect, context: DecisionContext): Authorization | undefined;",
+        "    readonly guard: AuthorizationGuard;",
+        "    readonly verify: DecisionPoint[\"verify\"];",
+        "}"
+      ],
+      "doc": "59b4e92af70cd09f"
     },
     "StandaloneKit": {
       "kind": "interface",
@@ -2226,6 +2287,13 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "createStandInAuthority": {
+      "kind": "function",
+      "signature": [
+        "function createStandInAuthority(bound: RecordRef): StandInAuthority;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "crossCheck": {
       "kind": "function",
       "signature": [
@@ -2441,6 +2509,13 @@
         "function sequentialIds(prefix?: string): IdSource;"
       ],
       "doc": "d9ba787ef1607a25"
+    },
+    "standInDecisionDrafts": {
+      "kind": "function",
+      "signature": [
+        "function standInDecisionDrafts(requirements: ContentRef): DecisionDrafts;"
+      ],
+      "doc": "0fa95f7d9a913caa"
     },
     "steppedClock": {
       "kind": "function",

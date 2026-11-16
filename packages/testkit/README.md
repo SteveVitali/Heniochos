@@ -331,3 +331,10 @@ builders against `requirement`; `authority` checks the normal form and the conta
 one caution order, `contracts`' `EFFECT_CLASSES` (ADR-201): the lower-only clamp of a classifier's answer under
 a declared class, a consumer's reading of a recorded class (an unregistered value is `irreversible`),
 and the registry rule's verdict on an effect spec.
+
+`AUTHORIZATION_VECTORS` hold `authority`'s decision point and the enforcement points that check its
+`Authorization` (`sandbox`'s `ExecHandle`, `effects`' gate) to one answer for each presentation (ADR-205):
+none (`absent`), one never minted (`forged`), the minted one with its digest replaced (`mismatched`), and a
+single-use one presented twice (`reused`). `createStandInAuthority` is the stand-in the enforcement points'
+suites mint and check with, and `standInDecisionDrafts` the stand-in of `authority`'s drafts builder that
+the gate's suite commits; `authority`'s suite holds its real guard, `verify` and drafts to both.
