@@ -2,7 +2,7 @@
 // older schema version of a kind permanently and never rewrites them, refuses a newer version with a
 // typed error, loads persisted schemas only from an explicit accept-list, and admits a resumable
 // state blob only as a projection; run and conversation ids are UUIDv7 from the injected source.
-import type { EventEnvelope } from "@heniochos/contracts";
+import { type EventEnvelope, kindTable } from "@heniochos/contracts";
 import { describe, expect, it } from "vitest";
 import { SPEC_VERSIONS, admitPersisted, admitStateBlob, decodeEvent, isUuidV7, loadKindRegistry, runIds, uuidv7 } from "../src/index.js";
 import { CONVERSATION, EXTENSIONS, H, STATED_DRAFTS } from "./fixtures/drafts.fixture.js";
@@ -27,7 +27,8 @@ describe("decoding stored events (AC5, REQ-RUN-104)", () => {
     expect(code(stored("_com.example.plan.noted", "heniochos/acme/plan-noted@4", {}))).toBe("version_newer");
     expect(code(stored("_com.example.plan.noted", "plan-noted", {}))).toBe("version_missing");
     expect(code(stored("_acme.plan.noted", "heniochos/acme/plan-noted@2", {}))).toBe("version_newer");
-    expect(code(stored("ledger.turn.opened", "heniochos/ledger/turn-opened@1", {}))).toBe("kind_undecodable");
+    // Every ledger kind its owner has not stated yet, read from the table rather than pinned (BM-TEST-01).
+    for (const k of kindTable.filter((x) => x.owner === "ledger" && x.versions === "unknown")) expect(code(stored(k.kind, `heniochos/${k.kind.replaceAll(".", "-")}@1`, {})), k.kind).toBe("kind_undecodable");
   });
 
   it("ledger.run.created records the spec version, and a reader refuses a newer spec version", () => {
