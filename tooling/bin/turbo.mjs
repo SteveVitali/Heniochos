@@ -5,7 +5,9 @@
 // line's results never stand in for another's (REQ-PLAT-100).
 // Every run is bounded (ADR-155): the wrapper adds `--concurrency` unless the caller set one, and
 // gives each test task's vitest its worker count in VITEST_MAX_WORKERS, a turbo pass-through
-// variable, so the bound keys no cache.
+// variable, so the bound keys no cache. A run of vitest tasks only also gets an ample default test and
+// hook timeout as pass-through arguments, which turbo hands to the named tasks and never to their
+// dependencies (ADR-197; T34a's rule: no load-sensitive limit in a test that is not about it).
 import { spawnSync } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";
 import { availableParallelism } from "node:os";
@@ -34,6 +36,36 @@ export function chooseBound({ concurrency = null, workers = null, parallelism = 
   return { concurrency: c, workers: workers ?? Math.max(1, Math.floor(parallelism / c) - 1) };
 }
 
+/** The vitest tasks a run may name; a run naming any other task gets no timeout arguments, which would reach that task too. */
+const VITEST_TASKS = new Set(["test", "test:tooling"]);
+/** turbo 2.11's `run` flags that take a separate value, so the word after one is not a task. */
+const VALUE_FLAGS = new Set(["--filter", "-F", "--concurrency", "--cache-dir", "--cache", "--output-logs", "--log-order", "--log-prefix", "--env-mode", "--profile", "--anon-profile", "--cache-workers", "--remote-cache-timeout", "--ui"]);
+/** The default per-test and per-hook timeout of every vitest task the wrapper runs (ADR-197): tooling's own config value (tooling/vitest.config.mjs). */
+export const TEST_TIMEOUT_MS = 120_000;
+
+/** The tasks a run names (before any `--`): its words that are neither flags nor a flag's separate value, without `run`. */
+export function namedTasks(head) {
+  const out = [];
+  for (let i = 0; i < head.length; i++) {
+    if (head[i].startsWith("-")) {
+      if (!head[i].includes("=") && VALUE_FLAGS.has(head[i])) i += 1;
+      continue;
+    }
+    out.push(head[i]);
+  }
+  return out[0] === "run" ? out.slice(1) : out;
+}
+/**
+ * The timeout arguments a run's pass-through gains: `--testTimeout` and `--hookTimeout` at TEST_TIMEOUT_MS,
+ * each unless the caller passed it (camel or kebab case), and none unless every named task is a vitest task.
+ */
+export function timeoutArgs(head, tail) {
+  const tasks = namedTasks(head);
+  if (tasks.length === 0 || !tasks.every((t) => VITEST_TASKS.has(t.slice(t.indexOf("#") + 1)))) return [];
+  const given = (name) => tail.some((a) => new RegExp(`^--(?:${name}|${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)})(?:=|$)`).test(a));
+  return ["testTimeout", "hookTimeout"].filter((n) => !given(n)).map((n) => `--${n}=${TEST_TIMEOUT_MS}`);
+}
+
 const readTurboConfig = () => JSON.parse(readFileSync(join(root, "turbo.json"), "utf8"));
 
 /**
@@ -41,6 +73,7 @@ const readTurboConfig = () => JSON.parse(readFileSync(join(root, "turbo.json"), 
  * `--concurrency=<c>` before any `--` unless the caller set its concurrency by flag, TURBO_CONCURRENCY or
  * turbo.json, in turbo's precedence. VITEST_MAX_WORKERS is the caller's positive integer or the derived
  * count, and HENIOCHOS_TEST_BOUND records the caller's values for the guard (tooling/test/test-bound.test.mjs).
+ * A run of vitest tasks gets `timeoutArgs` after the caller's own pass-through arguments.
  */
 export function boundInvocation(argv, { env = process.env, config = readTurboConfig(), parallelism = availableParallelism() } = {}) {
   const end = argv.includes("--") ? argv.indexOf("--") : argv.length;
@@ -54,7 +87,10 @@ export function boundInvocation(argv, { env = process.env, config = readTurboCon
   if (raw !== undefined && concurrency === null) return { refused: "the caller's concurrency is not one turbo resolves" };
   const workers = /^\d+$/.test(env.VITEST_MAX_WORKERS ?? "") && Number(env.VITEST_MAX_WORKERS) >= 1 ? Number(env.VITEST_MAX_WORKERS) : null;
   const bound = chooseBound({ concurrency, workers, parallelism });
-  const args = raw === undefined ? [...head, `--concurrency=${bound.concurrency}`, ...argv.slice(end)] : argv;
+  const tail = argv.slice(end + 1);
+  const timeouts = timeoutArgs(head, tail);
+  const bounded = raw === undefined ? [...head, `--concurrency=${bound.concurrency}`] : head;
+  const args = timeouts.length || end < argv.length ? [...bounded, "--", ...tail, ...timeouts] : bounded;
   return { args, env: { VITEST_MAX_WORKERS: String(bound.workers), HENIOCHOS_TEST_BOUND: JSON.stringify({ concurrency, workers }) } };
 }
 

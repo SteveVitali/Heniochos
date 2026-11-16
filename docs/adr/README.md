@@ -199,3 +199,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-191](ADR-191-the-kernel-handling-table-over-k1-6-3.md) | The kernel's handling table over K1 §6.3, its fact classes and the default row | T51 | Accepted |
 | [ADR-192](ADR-192-kernel-family-17-payloads-scope-bodies-and-producers.md) | The kernel's family-17 payloads, the scope bodies, directives in payloads and the producers | T51 | Accepted |
 | [ADR-193](ADR-193-createkernel-its-deps-the-run-opening-and-the-host-seams.md) | `createKernel`, its injected parts, opening the run through the `Ledger` seam, and the C0 host seams | T51 | Accepted |
+| [ADR-197](ADR-197-an-ample-default-test-timeout-for-every-package-suite.md) | An ample default test and hook timeout for every package suite, set by the turbo wrapper | T52 | Accepted |
