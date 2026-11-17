@@ -37,7 +37,7 @@
       "signature": [
         "const BROKER_ENFORCEMENT: EgressEnforcementReport;"
       ],
-      "doc": "47117c4ec9705bac"
+      "doc": "8de789376701fce3"
     },
     "BROKER_LIMITS": {
       "kind": "const",
@@ -57,7 +57,7 @@
     "BROKER_VERSION": {
       "kind": "const",
       "signature": [
-        "const BROKER_VERSION = \"0.2.0\";"
+        "const BROKER_VERSION = \"0.3.0\";"
       ],
       "doc": "8e2d0c61b0acc423"
     },
@@ -89,6 +89,7 @@
         "        readonly count: number;",
         "    }) => void;",
         "    readonly appended?: number;",
+        "    readonly content?: (value: JsonValue) => Promise<ContentRef>;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -104,6 +105,7 @@
         "    readonly estimate?: (route: string, body: Uint8Array) => AccountVector | null;",
         "    readonly wait?: (ms: number) => Promise<void>;",
         "    readonly now?: () => number;",
+        "    readonly secrets?: SecretSource;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -174,6 +176,12 @@
         "    };",
         "    readonly refusals?: number;",
         "    readonly turnInterrupted?: true;",
+        "    readonly reflection?: {",
+        "        readonly headers: number;",
+        "        readonly body: number;",
+        "        readonly ordinal: number;",
+        "        readonly revoked?: true;",
+        "    };",
         "}"
       ],
       "doc": "d76fe2efbfd0f070"
@@ -210,6 +218,20 @@
         "    readonly op: \"lease\";",
         "    readonly placement: string;",
         "    readonly lease: string;",
+        "} | {",
+        "    readonly op: \"bind\";",
+        "    readonly bindings: readonly CredentialBinding[];",
+        "} | {",
+        "    readonly op: \"fingerprint\";",
+        "    readonly key: Uint8Array;",
+        "    readonly secrets: readonly SecretRef[];",
+        "} | {",
+        "    readonly op: \"mint\";",
+        "    readonly placement: string;",
+        "    readonly placeholders: Readonly<Record<string, string>>;",
+        "} | {",
+        "    readonly op: \"revoke\";",
+        "    readonly placement: string;",
         "} | {",
         "    readonly op: \"flush\";",
         "} | {",
@@ -254,6 +276,31 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "BrokeredHandle": {
+      "kind": "type",
+      "signature": [
+        "type BrokeredHandle = {",
+        "    readonly kind: \"brokered\";",
+        "    readonly route: string;",
+        "    readonly baseUrl: string;",
+        "    readonly headers: Readonly<Record<string, string>>;",
+        "};"
+      ],
+      "doc": "45c93cc597b528d3"
+    },
+    "CREDENTIAL_HEADERS": {
+      "kind": "const",
+      "signature": [
+        "const CREDENTIAL_HEADERS: readonly [",
+        "    \"authorization\",",
+        "    \"proxy-authorization\",",
+        "    \"x-api-key\",",
+        "    \"api-key\",",
+        "    \"cookie\"",
+        "];"
+      ],
+      "doc": "2ed4a958c534c104"
+    },
     "CanonicalHost": {
       "kind": "type",
       "signature": [
@@ -277,6 +324,18 @@
         "}"
       ],
       "doc": "bd83e9174a417cb1"
+    },
+    "CredentialPlan": {
+      "kind": "type",
+      "signature": [
+        "type CredentialPlan = {",
+        "    readonly headers: Record<string, string | readonly string[]>;",
+        "    readonly injected?: HeldBinding;",
+        "} | {",
+        "    readonly refused: \"placeholder_misplaced\" | \"credential_slot_mismatch\" | \"plaintext_injection_refused\";",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "EGRESS_BASES": {
       "kind": "const",
@@ -371,6 +430,15 @@
         "    readonly feature_unavailable: \"permanent\";",
         "    readonly enforcement_unavailable: \"permanent\";",
         "    readonly egress_unavailable: \"transient\";",
+        "    readonly bounds_exceeded: \"permanent\";",
+        "    readonly secret_class_unknown: \"permanent\";",
+        "    readonly secret_unbound: \"permanent\";",
+        "    readonly binding_spans_destinations: \"permanent\";",
+        "    readonly unenforceable_bound: \"permanent\";",
+        "    readonly secret_unavailable: \"permanent\";",
+        "    readonly custody_locked: \"transient\";",
+        "    readonly secret_export_refused: \"permanent\";",
+        "    readonly credential_mode_refused: \"permanent\";",
         "}>;"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -426,6 +494,15 @@
         "    }, Refusal>>;",
         "    turn(placement: string, turn: string): Promise<Result<void, Refusal>>;",
         "    routeBase(placement: string, route: string): Result<string, Refusal>;",
+        "    bind(bindings: readonly CredentialBinding[]): Promise<Result<void, Refusal>>;",
+        "    fingerprints(secrets: readonly SecretRef[]): Promise<Result<RegisteredFingerprints, Refusal>>;",
+        "    mint(placement: {",
+        "        readonly id: string;",
+        "        readonly run: RunRef;",
+        "        readonly origin?: number;",
+        "        readonly expiresAt: string;",
+        "    }): Promise<Result<PlacementCredentials, Refusal>>;",
+        "    revoke(placement: string, cause: \"settled\" | \"run-closed\" | \"revoked\", effect?: number): Promise<Result<void, Refusal>>;",
         "    flush(): Promise<void>;",
         "    close(): Promise<void>;",
         "}"
@@ -560,6 +637,32 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "HeldBinding": {
+      "kind": "interface",
+      "signature": [
+        "interface HeldBinding {",
+        "    readonly binding: CredentialBinding;",
+        "    readonly value: Uint8Array;",
+        "    reflections: number;",
+        "    revoked: boolean;",
+        "}"
+      ],
+      "doc": "8596ecb48896c785"
+    },
+    "PLACEHOLDER_PATTERN": {
+      "kind": "const",
+      "signature": [
+        "const PLACEHOLDER_PATTERN: RegExp;"
+      ],
+      "doc": "183a646b4cb5dbf5"
+    },
+    "PLACEHOLDER_PREFIX": {
+      "kind": "const",
+      "signature": [
+        "const PLACEHOLDER_PREFIX = \"heniochos-ph-\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "PresetLayer": {
       "kind": "interface",
       "signature": [
@@ -579,6 +682,95 @@
         "type ReachableModes = Readonly<Record<string, readonly EgressMode[]>>;"
       ],
       "doc": "0cf4aa873f154d9c"
+    },
+    "SCRUBBED": {
+      "kind": "const",
+      "signature": [
+        "const SCRUBBED = \"[heniochos:scrubbed]\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SECRET_EVENT_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const SECRET_EVENT_SCHEMAS: Readonly<{",
+        "    readonly \"secrets.bindings.bound\": {",
+        "        readonly id: \"heniochos/secrets-bindings-bound@1\";",
+        "        readonly digest: \"sha256:81f3ebcfc66d1d710d6041b72f058b60e35abd69482c98fffc7089d9c5fba8be\";",
+        "    };",
+        "    readonly \"secrets.placement.minted\": {",
+        "        readonly id: \"heniochos/secrets-placement-minted@1\";",
+        "        readonly digest: \"sha256:888eb6382fad88b14e1b01512736010775039045c56b2c3eaa27ab2352e0344d\";",
+        "    };",
+        "    readonly \"secrets.placement.revoked\": {",
+        "        readonly id: \"heniochos/secrets-placement-revoked@1\";",
+        "        readonly digest: \"sha256:52265cd5d4a6697ffedc1783a934547cecf02cdfceedcf9c2ab3e0dc29784b4a\";",
+        "    };",
+        "    readonly \"secrets.reflection.scrubbed\": {",
+        "        readonly id: \"heniochos/secrets-reflection-scrubbed@1\";",
+        "        readonly digest: \"sha256:e2e58023df0882af24913c8dc973099d0dd1929c992e9ab4f144fea07d7b3bc2\";",
+        "    };",
+        "}>;"
+      ],
+      "doc": "6e8e0b1e3c24edfb"
+    },
+    "Scrubber": {
+      "kind": "interface",
+      "signature": [
+        "interface Scrubber {",
+        "    push(chunk: Uint8Array): Buffer;",
+        "    end(): Buffer;",
+        "    readonly count: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SecretExport": {
+      "kind": "interface",
+      "signature": [
+        "interface SecretExport {",
+        "    readonly recipient: \"command\" | \"mcp-server\" | \"child-harness\" | \"hosted-participant\";",
+        "    readonly channel: \"environment\" | \"file\" | \"argument\";",
+        "    readonly secret: string;",
+        "    readonly baseUrl?: {",
+        "        readonly keyVariable: string;",
+        "        readonly urlVariable: string;",
+        "        readonly route: string;",
+        "    };",
+        "}"
+      ],
+      "doc": "e513df83861795b9"
+    },
+    "SecretKind": {
+      "kind": "type",
+      "signature": [
+        "type SecretKind = keyof typeof SECRET_EVENT_SCHEMAS;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SecretSource": {
+      "kind": "interface",
+      "signature": [
+        "interface SecretSource {",
+        "    resolve(secret: SecretRef): Promise<{",
+        "        readonly value: Uint8Array;",
+        "        readonly custody: (typeof SECRET_CUSTODY_KINDS)[number];",
+        "    } | Refusal>;",
+        "}"
+      ],
+      "doc": "b07ab4bfcae0fc3f"
+    },
+    "SecretUseGrant": {
+      "kind": "interface",
+      "signature": [
+        "interface SecretUseGrant {",
+        "    readonly id: string;",
+        "    readonly secret: SecretRef;",
+        "    readonly destination: readonly string[];",
+        "    readonly exposure: \"header\" | \"process-env\";",
+        "}"
+      ],
+      "doc": "1ffdff3011d080ce"
     },
     "UpstreamFaultHop": {
       "kind": "interface",
@@ -628,6 +820,18 @@
       ],
       "doc": "2585d4bcbeedce36"
     },
+    "admitCredentialHandle": {
+      "kind": "function",
+      "signature": [
+        "function admitCredentialHandle(handle: {",
+        "    readonly kind: \"brokered\" | \"direct\";",
+        "}, layer: {",
+        "    readonly adopter: \"composition\" | \"standalone\";",
+        "    readonly operatorDirect?: boolean;",
+        "}): Result<\"brokered\" | \"direct\", Refusal>;"
+      ],
+      "doc": "4b6b6dd836c8c263"
+    },
     "admitEgress": {
       "kind": "function",
       "signature": [
@@ -635,12 +839,26 @@
       ],
       "doc": "5857f3d3cd2b0cef"
     },
+    "bindingsBoundDraft": {
+      "kind": "const",
+      "signature": [
+        "const bindingsBoundDraft: (body: SecretsBindingsBoundBody) => EventDraft;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "brokerLifecycleDraft": {
       "kind": "const",
       "signature": [
         "const brokerLifecycleDraft: (body: EgressBrokerLifecycleBody) => EventDraft;"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "brokeredHandle": {
+      "kind": "function",
+      "signature": [
+        "function brokeredHandle(credentials: PlacementCredentials, route: string): Result<BrokeredHandle, Refusal>;"
+      ],
+      "doc": "291f2a2191e1cca5"
     },
     "canonicalHost": {
       "kind": "function",
@@ -677,6 +895,16 @@
       ],
       "doc": "5ed8755903816c30"
     },
+    "compileBindings": {
+      "kind": "function",
+      "signature": [
+        "function compileBindings(grants: readonly SecretUseGrant[], policy: EgressPolicy, reach?: ReachableModes): Result<{",
+        "    readonly policy: EgressPolicy;",
+        "    readonly bindings: readonly CredentialBinding[];",
+        "}, Refusal>;"
+      ],
+      "doc": "00c3c378a0f0670e"
+    },
     "compileEndpoint": {
       "kind": "function",
       "signature": [
@@ -701,12 +929,65 @@
       ],
       "doc": "432bf87676e1395c"
     },
+    "createScrubber": {
+      "kind": "function",
+      "signature": [
+        "function createScrubber(value: Uint8Array): Scrubber;"
+      ],
+      "doc": "40dc0dfcd8999a45"
+    },
+    "credentialCensus": {
+      "kind": "function",
+      "signature": [
+        "function credentialCensus(input: {",
+        "    readonly grants: readonly {",
+        "        readonly id: string;",
+        "        readonly kind: string;",
+        "    }[];",
+        "    readonly bound: readonly SecretsBindingsBoundBody[];",
+        "    readonly decided: readonly EgressRequestDecidedBody[];",
+        "}): readonly string[];"
+      ],
+      "doc": "a8bee6064c7bf517"
+    },
+    "credentialPlan": {
+      "kind": "function",
+      "signature": [
+        "function credentialPlan(request: {",
+        "    readonly method: string;",
+        "    readonly path: string;",
+        "    readonly query: string;",
+        "    readonly headers: Headers;",
+        "    readonly body: Uint8Array;",
+        "}, route: EgressRouteRule, held: HeldBinding | undefined, placeholder: string | undefined): CredentialPlan;"
+      ],
+      "doc": "6de54270b40479d4"
+    },
     "decide": {
       "kind": "function",
       "signature": [
         "function decide(policy: EgressPolicy | undefined, request: EgressRequest): EgressDecision;"
       ],
       "doc": "3dbb6feebff7d100"
+    },
+    "exportCredential": {
+      "kind": "function",
+      "signature": [
+        "function exportCredential(request: SecretExport, credentials: PlacementCredentials): Result<{",
+        "    readonly env: Readonly<Record<string, string>>;",
+        "}, Refusal>;"
+      ],
+      "doc": "694ae6ed9ee0d742"
+    },
+    "fingerprintCheck": {
+      "kind": "const",
+      "signature": [
+        "const fingerprintCheck: (registered: RegisteredFingerprints) => {",
+        "    readonly id: string;",
+        "    matches(value: string): boolean;",
+        "};"
+      ],
+      "doc": "38f345aa4fd746b4"
     },
     "hostWithin": {
       "kind": "function",
@@ -727,6 +1008,13 @@
         "const journalGapDraft: (body: EgressJournalGapBody) => EventDraft;"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "mintPlaceholder": {
+      "kind": "function",
+      "signature": [
+        "function mintPlaceholder(random?: (n: number) => Uint8Array): string;"
+      ],
+      "doc": "ea5171be5771b1e1"
     },
     "narrowPreset": {
       "kind": "function",
@@ -767,6 +1055,20 @@
       ],
       "doc": "8908118bb9d15236"
     },
+    "placementMintedDraft": {
+      "kind": "const",
+      "signature": [
+        "const placementMintedDraft: (body: SecretsPlacementMintedBody) => EventDraft;"
+      ],
+      "doc": "3d2b16ed53a302c2"
+    },
+    "placementRevokedDraft": {
+      "kind": "const",
+      "signature": [
+        "const placementRevokedDraft: (body: SecretsPlacementRevokedBody, effect?: number) => EventDraft;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "policyLoadedDraft": {
       "kind": "const",
       "signature": [
@@ -781,12 +1083,19 @@
       ],
       "doc": "66f91307a3ded0fc"
     },
+    "reflectionScrubbedDraft": {
+      "kind": "const",
+      "signature": [
+        "const reflectionScrubbedDraft: (body: SecretsReflectionScrubbedBody, effect?: number) => EventDraft;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "refusalClass": {
       "kind": "const",
       "signature": [
         "const refusalClass: (r: Pick<Refusal, \"code\">) => \"transient\" | \"permanent\";"
       ],
-      "doc": "df06bd78ad43fdeb"
+      "doc": "cf74388d2885ed7b"
     },
     "requestDecidedDraft": {
       "kind": "const",
@@ -811,6 +1120,16 @@
         "} | null;"
       ],
       "doc": "044f0b7e6fd984d0"
+    },
+    "scrubHeaders": {
+      "kind": "function",
+      "signature": [
+        "function scrubHeaders(headers: Headers, value: Uint8Array): {",
+        "    readonly headers: Record<string, string | readonly string[]>;",
+        "    readonly count: number;",
+        "};"
+      ],
+      "doc": "e876c0845bf577fa"
     },
     "serveBroker": {
       "kind": "function",
@@ -857,9 +1176,19 @@
       ],
       "doc": "edcb418ab32e9ddb",
       "async": true
+    },
+    "withinBinding": {
+      "kind": "const",
+      "signature": [
+        "const withinBinding: (b: CredentialBinding, method: string, path: string) => boolean;"
+      ],
+      "doc": "6edeaa35e6106adb"
     }
   },
   "internal": {
+    "Headers": [
+      "type Headers = Readonly<Record<string, string | readonly string[] | undefined>>;"
+    ],
     "METHODS": [
       "const METHODS: readonly [",
       "    \"GET\",",

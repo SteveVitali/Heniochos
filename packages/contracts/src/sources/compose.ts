@@ -9,6 +9,7 @@
 import { Type } from "typebox";
 import { GRANT_SET_VOCABULARIES } from "../authority/vocabulary.js";
 import { COMPONENT_PLACEMENTS, PLAN_INSTANCE_LIMIT, RUN_SEAM_NAMES, SLOT_KINDS } from "../compose/vocabulary.js";
+import { SECRET_NAME_PATTERN } from "../compute/vocabulary.js";
 import { identifierPatterns } from "../identifiers.js";
 import { executionEnvelopeOverrides, executionEnvelopePolicy } from "./control.js";
 import { contentRef, digest, id, literals, object, runRef, safeUInt } from "./identity.js";
@@ -155,7 +156,7 @@ export const ResolvedPlanSchema = object(
       sandbox: object({ backend: label(), configDigest: digest(), workspaceManifest: Type.Optional(digest()) }),
       envelope: executionEnvelopePolicy(),
       effects: object({ policyDigest: digest() }),
-      secrets: Type.Array(Type.String({ pattern: "^[A-Z][A-Z0-9_]{0,127}$" }), { uniqueItems: true }),
+      secrets: Type.Array(Type.String({ pattern: SECRET_NAME_PATTERN }), { uniqueItems: true }),
     }),
     hosted: Type.Optional(object({ adapter: componentIdentity(), participantVersion: Type.Union([label(), Type.Literal("unknown")]), capabilityRecordDigest: digest(), opaque: Type.Literal(true) })),
     identified: Type.Boolean(),

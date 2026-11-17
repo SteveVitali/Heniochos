@@ -10,17 +10,23 @@
  * broker goes, the handle is unavailable, `routeBase` refuses `egress_unavailable`, and an unexpected
  * exit is recorded as `crashed`. `createEgressDecider` is the adapter of S4 §4.5 over `DecisionPoint`.
  * `startEgressBroker` forks the standalone broker child (`child/broker-child.mjs`, an executable entry
- * outside `src/`) under the spawn-environment contract.
+ * outside `src/`) under the spawn-environment contract. T60 adds the secret broker's client side
+ * (SD-101, SD-102): `bind` records `secrets.bindings.bound` once the broker has resolved each binding,
+ * `fingerprints` provisions the run's `FingerprintKey` and returns the registered fingerprints, `mint`
+ * records a placement's credentials before it pushes their placeholders, and `revoke` voids them; a
+ * scrubbed response's reflections are recorded as `secrets.reflection.scrubbed` with its decided record.
  */
 import { fork } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
-import { type ContentRef, type Digest, type JsonValue, type Refusal, type Result, digest, err, ok, refusal, unwrap } from "@heniochos/contracts";
+import { type ContentRef, type Digest, type JsonValue, type Refusal, type RegisteredFingerprints, type Result, type RunRef, digest, err, ok, refusal, unwrap } from "@heniochos/contracts";
 import type { Decision, DecisionContext, DecisionPoint, EgressPolicy, ProposedEffect } from "@heniochos/contracts/authority";
-import type { EgressEnforcementReport, EgressJournalGapBody, EgressRequestDecidedBody } from "@heniochos/contracts/compute";
+import { type CredentialBinding, type EgressEnforcementReport, type EgressJournalGapBody, type EgressRequestDecidedBody, type PlacementCredentials, SECRET_LIMITS, type SecretRef, type SecretsBindingsBoundBody } from "@heniochos/contracts/compute";
 import type { EventDraft } from "@heniochos/contracts/run";
 import { BROKER_CHANNEL, type BrokerChannel, type BrokerEndpoint, type BrokerObservation, type BrokerRequest, type EgressRequestFacts, type EgressVerdict } from "./broker.js";
 import { EGRESS_BASES, type EgressBasis, checkPolicy } from "./policy.js";
-import { brokerLifecycleDraft, journalGapDraft, policyLoadedDraft, requestDecidedDraft } from "./records.js";
+import { bindingsBoundDraft, brokerLifecycleDraft, journalGapDraft, placementMintedDraft, placementRevokedDraft, policyLoadedDraft, reflectionScrubbedDraft, requestDecidedDraft } from "./records.js";
+import { deepFreeze } from "./refusals.js";
+import { mintPlaceholder } from "./secrets.js";
 
 export interface EgressDecider {
   decide(facts: EgressRequestFacts): Promise<EgressVerdict>;
@@ -73,6 +79,8 @@ export interface BrokerClientDeps {
   readonly interrupt?: (event: { readonly placement: string; readonly turn: string | null; readonly reason: EgressBasis; readonly count: number }) => void;
   /** The appended counter's last value, when a resumed run continues one. */
   readonly appended?: number;
+  /** Stores a binding's path prefix as captured content for `secrets.bindings.bound`; `bind` needs it. */
+  readonly content?: (value: JsonValue) => Promise<ContentRef>;
 }
 export interface BrokerStart {
   readonly listen?: { readonly kind: "loopback" } | { readonly kind: "unix"; readonly path: string };
@@ -95,6 +103,14 @@ export interface EgressBrokerHandle {
   turn(placement: string, turn: string): Promise<Result<void, Refusal>>;
   /** The base URL a client of `route` uses for `placement`; never an upstream's own origin. */
   routeBase(placement: string, route: string): Result<string, Refusal>;
+  /** Has the broker resolve each binding's secret, then records `secrets.bindings.bound`; an unresolved secret refuses with its outcome. */
+  bind(bindings: readonly CredentialBinding[]): Promise<Result<void, Refusal>>;
+  /** The run's `FingerprintKey` and the keyed fingerprints of `secrets` (SD-101), for `fingerprintCheck` at compile; no value comes back. */
+  fingerprints(secrets: readonly SecretRef[]): Promise<Result<RegisteredFingerprints, Refusal>>;
+  /** Mints a loaded placement's placeholders for its bound routes, records `secrets.placement.minted`, then pushes them. */
+  mint(placement: { readonly id: string; readonly run: RunRef; readonly origin?: number; readonly expiresAt: string }): Promise<Result<PlacementCredentials, Refusal>>;
+  /** Voids a placement's placeholders and route token, then records `secrets.placement.revoked`. */
+  revoke(placement: string, cause: "settled" | "run-closed" | "revoked", effect?: number): Promise<Result<void, Refusal>>;
   /** Makes the broker hand over its batch now and waits for it to be appended. */
   flush(): Promise<void>;
   close(): Promise<void>;
@@ -107,6 +123,9 @@ const unrecorded = () => refusal("egress_unavailable", "the policy version was n
 export async function connectBroker(channel: BrokerChannel & { once?(event: "exit", listener: () => void): unknown }, start: BrokerStart, deps: BrokerClientDeps): Promise<Result<EgressBrokerHandle, Refusal>> {
   const pending = new Map<string, (result: unknown) => void>();
   const tokens = new Map<string, string>();
+  const policies = new Map<string, EgressPolicy>();
+  const bound = new Map<string, CredentialBinding>();
+  let fingerprintKey: Uint8Array | undefined;
   let [state, closing, appended] = ["ready" as "ready" | "unavailable", false, deps.appended ?? start.counter ?? 0];
   let chain = Promise.resolve();
   /** Builds and appends one group after every earlier one; whether it committed. A lost batch leaves `appended` behind, so the next one records the gap. */
@@ -143,8 +162,11 @@ export async function connectBroker(channel: BrokerChannel & { once?(event: "exi
     const build = async () => {
       const [first, last] = [records[0]!.seq, records.at(-1)!.seq];
       const gap = first > appended + 1 ? [journalGapDraft({ fromSeq: appended + 1, toSeq: first - 1, brokerCounter: last } as EgressJournalGapBody)] : [];
-      const decided = await Promise.all(records.map(async ({ target, ...o }) => requestDecidedDraft({ ...o, ...(target === undefined ? {} : { targetDigest: await deps.keyed(target) }) } as EgressRequestDecidedBody)));
-      return [...gap, ...decided];
+      const decided = await Promise.all(records.map(async ({ target, reflection: x, ...o }) => [
+        requestDecidedDraft({ ...o, ...(target === undefined ? {} : { targetDigest: await deps.keyed(target) }) } as EgressRequestDecidedBody),
+        ...(x ? ([["response-header", x.headers], ["response-body", x.body]] as const).filter(([, n]) => n > 0).map(([location, count]) => reflectionScrubbedDraft({ seq: o.seq, placement: o.placement, binding: o.binding, location, count, reflection: x.ordinal, ...(x.revoked ? { bindingRevoked: true } : {}) } as never, o.origin)) : []),
+      ]));
+      return [...gap, ...decided.flat()];
     };
     void commit(build, records.map((r) => r.seq));
   };
@@ -182,6 +204,15 @@ export async function connectBroker(channel: BrokerChannel & { once?(event: "exi
   const { endpoint, enforcement, pid } = s as { endpoint: BrokerEndpoint; enforcement: EgressEnforcementReport; pid: number };
   const enforcementDigest = unwrap(digest(enforcement), "egress");
   const result = <T>(r: unknown, map: (v: never) => T): Result<T, Refusal> => ((r as { kind?: string })?.kind === "refused" ? err(r as Refusal) : ok(map(r as never)));
+  const routeBase = (placement: string, route: string): Result<string, Refusal> => {
+    const token = tokens.get(placement);
+    if (state === "unavailable") return err(gone());
+    if (!token) return err(refusal("config_invalid", "the placement has no loaded policy", ["placement"]));
+    const at = endpoint.kind === "loopback" ? `http://127.0.0.1:${endpoint.port}` : "http://localhost";
+    // A route id is an ID_PATTERN string, every character of which a path segment spells as is.
+    if (!/^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$/u.test(route)) return err(refusal("config_invalid", "a route id is an identifier", ["route"]));
+    return ok(`${at}/${token}/${route}`);
+  };
   return ok({
     endpoint,
     enforcement,
@@ -195,7 +226,7 @@ export async function connectBroker(channel: BrokerChannel & { once?(event: "exi
       if (!(await commit([policyLoadedDraft({ placement: placement.id, version: checked.value.version, grantSet: checked.value.grantSet, policy: policyDigest, presets: checked.value.presets, enforcement: enforcementDigest, ...(placement.unmetered ? { unmeteredModelRoutes: true } : {}) } as never)]))) return err(unrecorded());
       const r = await send({ op: "load", placement: placement.id, token, ...(placement.origin === undefined ? {} : { origin: placement.origin }), ...(placement.unmetered ? { unmetered: true } : {}), policy: checked.value });
       const out = result(r, (v: { version: number; digest: Digest }) => ({ token, version: v.version, digest: v.digest }));
-      if (out.ok) tokens.set(placement.id, token);
+      if (out.ok) (tokens.set(placement.id, token), policies.set(placement.id, checked.value));
       return out;
     },
     async extend(effect, policy) {
@@ -207,14 +238,43 @@ export async function connectBroker(channel: BrokerChannel & { once?(event: "exi
     async turn(placement, turn) {
       return result(await send({ op: "turn", placement, turn }), () => undefined);
     },
-    routeBase(placement, route) {
-      const token = tokens.get(placement);
+    routeBase,
+    async bind(bindings) {
+      if (bindings.length === 0 || bindings.length > SECRET_LIMITS.bindings) return err(refusal("bounds_exceeded", `a run binds from 1 to ${SECRET_LIMITS.bindings} credentials at C0`, ["bindings"]));
+      if (!deps.content) return err(refusal("config_invalid", "recording a binding's path prefix needs the run's content port", ["content"]));
+      const r = (await send({ op: "bind", bindings })) as { kind?: string; resolved: readonly { id: string; custody?: string; outcome: string }[] };
+      if (r.kind !== "bound") return err(r as unknown as Refusal);
+      const entries = await Promise.all(bindings.map(async (b, i) => ({ ...b, destination: { ...b.destination, pathPrefix: await deps.content!(b.destination.pathPrefix) }, ...(r.resolved[i]?.custody ? { custody: r.resolved[i].custody } : {}), outcome: r.resolved[i]?.outcome ?? "secret_unavailable" })));
+      if (!(await commit([bindingsBoundDraft({ bindings: entries } as unknown as SecretsBindingsBoundBody)]))) return err(unrecorded());
+      const missing = entries.findIndex((e) => e.outcome !== "resolved");
+      if (missing >= 0) return err(refusal(entries[missing]!.outcome, `the bound secret ${bindings[missing]!.secret.name} could not be resolved, so the run is not admitted`, ["bindings", missing]));
+      for (const b of bindings) bound.set(b.id, b);
+      return ok(undefined);
+    },
+    async fingerprints(secrets) {
+      fingerprintKey ??= new Uint8Array(randomBytes(32));
+      const r = (await send({ op: "fingerprint", key: fingerprintKey, secrets })) as { kind?: string; fingerprints: readonly string[] };
+      return r.kind === "fingerprinted" ? ok(Object.freeze({ key: fingerprintKey, fingerprints: Object.freeze([...r.fingerprints]) })) : err(r as unknown as Refusal);
+    },
+    async mint(placement) {
+      const [token, loaded] = [tokens.get(placement.id), policies.get(placement.id)];
       if (state === "unavailable") return err(gone());
-      if (!token) return err(refusal("config_invalid", "the placement has no loaded policy", ["placement"]));
-      const at = endpoint.kind === "loopback" ? `http://127.0.0.1:${endpoint.port}` : "http://localhost";
-      // A route id is an ID_PATTERN string, every character of which a path segment spells as is.
-      if (!/^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$/u.test(route)) return err(refusal("config_invalid", "a route id is an identifier", ["route"]));
-      return ok(`${at}/${token}/${route}`);
+      if (!token || !loaded) return err(refusal("config_invalid", "the placement has no loaded policy", ["placement"]));
+      const routes = loaded.routes.filter((r) => r.credential?.binding !== undefined && bound.has(r.credential.binding));
+      const bySecret = new Map<string, string>();
+      const entries = routes.map((r) => ((b) => ({ route: r, b, ph: bySecret.get(b.secret.name) ?? (bySecret.set(b.secret.name, mintPlaceholder()), bySecret.get(b.secret.name)!) }))(bound.get(r.credential!.binding!)!));
+      const origin = placement.origin === undefined ? {} : { origin: placement.origin };
+      if (!(await commit([placementMintedDraft({ placement: placement.id, ...origin, bindings: entries.map((e) => ({ binding: e.b.id, secret: e.b.secret.name, route: e.route.id })), expiresAt: placement.expiresAt } as never)]))) return err(unrecorded());
+      const pushed = await send({ op: "mint", placement: placement.id, placeholders: Object.fromEntries(entries.map((e) => [e.b.id, e.ph])) });
+      if ((pushed as { kind?: string }).kind !== "ok") return err(pushed as Refusal);
+      const credentialed = Object.fromEntries(entries.map((e) => [e.route.id, { baseUrl: (routeBase(placement.id, e.route.id) as { value: string }).value, placeholderHeaders: { [e.b.slot.header]: e.ph } }]));
+      return ok(deepFreeze({ placement: placement.id, run: placement.run, ...origin, routeToken: token, routes: credentialed, env: {}, expiresAt: placement.expiresAt } as unknown as PlacementCredentials));
+    },
+    async revoke(placement, cause, effect) {
+      const r = await send({ op: "revoke", placement });
+      if ((r as { kind?: string }).kind !== "ok") return err(r as Refusal);
+      (tokens.delete(placement), policies.delete(placement));
+      return (await commit([placementRevokedDraft({ placement, cause } as never, effect)])) ? ok(undefined) : err(unrecorded());
     },
     async flush() {
       await send({ op: "flush" });

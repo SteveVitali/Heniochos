@@ -9,7 +9,8 @@
  */
 import { Type } from "typebox";
 import { boundedVector } from "./accounting.js";
-import { ID_PATTERN, contentDigest, digest, eventSeq, id, literals, object, ordinal, safeUInt } from "./identity.js";
+import { SECRET_CLASSES, SECRET_CUSTODY_KINDS, SECRET_LIMITS, SECRET_NAME_PATTERN } from "../compute/vocabulary.js";
+import { ID_PATTERN, contentDigest, contentRef, digest, eventSeq, id, instant, literals, object, ordinal, safeUInt } from "./identity.js";
 
 const LABEL = "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?";
 const IPV4_OCTET = "(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])";
@@ -201,4 +202,90 @@ export const egressSources = {
   EgressPolicy: EgressPolicySchema,
   EgressPreset: EgressPresetSchema,
   EgressEnforcementReport: EgressEnforcementReportSchema,
+} as const;
+
+// ---- The secret broker's records (T60; SD-101, SD-102; ADR-212, ADR-213; REQ-SEC-401, -403, -404, -406, -447; S4 §3.3–§3.5, §3.9) ----
+
+const ORIGIN = `^https?://(?:${LABEL}(?:\\.${LABEL})*|${IPV4}|${IPV6})(?::[1-9][0-9]{0,4})?$`;
+const secretName = () => Type.String({ pattern: SECRET_NAME_PATTERN });
+const methods = () => Type.Array(literals(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"] as const), { minItems: 1, maxItems: 7, uniqueItems: true });
+const slot = () => object({ header: Type.String({ pattern: "^[a-z0-9-]{1,64}$" }), scheme: literals(["raw", "bearer"] as const) });
+/** What definitions, policies, grants and plans carry of a secret: its reference name and its closed class, never a value. */
+export const SecretRefSchema = object({ name: secretName(), class: literals(SECRET_CLASSES) }, "heniochos/secret-ref@1");
+/**
+ * A credential binding (REQ-SEC-403; S4 §3.5), compiled from one `secret.use{name, destination}` grant:
+ * one destination's origin, port, path prefix and methods, the one header slot the broker fills, and
+ * the exposure. It names its secret and never holds a value.
+ */
+export const CredentialBindingSchema = object(
+  {
+    id: id("binding"),
+    grant: id("grant"),
+    secret: SecretRefSchema,
+    destination: object({ origin: Type.String({ pattern: ORIGIN, maxLength: 270 }), port: port(), pathPrefix: Type.String({ pattern: "^/[^\\\\\\s?#{}]*$", maxLength: 2048 }), methods: methods() }),
+    slot: slot(),
+    exposure: literals(["header", "process-env"] as const),
+  },
+  "heniochos/credential-binding@1",
+);
+/**
+ * `secrets.bindings.bound` (S4 §3.9): the run's bindings at admission, each by id with its grant,
+ * secret, destination, slot, exposure, the custody it resolved from (absent when it did not) and the
+ * resolution outcome. The path prefix
+ * is content, held by reference in the `pathPrefix` slot; no member holds a value or a placeholder.
+ */
+export const SecretsBindingsBoundBodySchema = object(
+  {
+    bindings: Type.Array(
+      object({
+        id: id("binding"),
+        grant: id("grant"),
+        secret: SecretRefSchema,
+        destination: object({ origin: Type.String({ pattern: ORIGIN, maxLength: 270 }), port: port(), pathPrefix: contentRef(), methods: methods() }),
+        slot: slot(),
+        exposure: literals(["header", "process-env"] as const),
+        custody: Type.Optional(literals(SECRET_CUSTODY_KINDS)),
+        outcome: literals(["resolved", "secret_unavailable", "custody_locked"] as const),
+      }),
+      { minItems: 1, maxItems: SECRET_LIMITS.bindings },
+    ),
+  },
+  "heniochos/secrets-bindings-bound@1",
+);
+/** `secrets.placement.minted` (S4 §3.9): a placement's credentials, by binding, secret name and route, and their expiry; never a placeholder or route token. */
+export const SecretsPlacementMintedBodySchema = object(
+  {
+    placement: id("placement"),
+    origin: Type.Optional(ordinal()),
+    bindings: Type.Array(object({ binding: id("binding"), secret: secretName(), route: ruleId() }), { maxItems: SECRET_LIMITS.bindings }),
+    expiresAt: instant(),
+  },
+  "heniochos/secrets-placement-minted@1",
+);
+/** `secrets.placement.revoked` (S4 §3.9, §3.10): the placement's placeholders and route token are void, with the cause. */
+export const SecretsPlacementRevokedBodySchema = object({ placement: id("placement"), cause: literals(["settled", "run-closed", "revoked"] as const) }, "heniochos/secrets-placement-revoked@1");
+/**
+ * `secrets.reflection.scrubbed` (REQ-SEC-406; S4 §3.9, §3.12): occurrences of an injected value the
+ * broker replaced in one response, by location, numbered by the decided record's `seq`; the run's
+ * third reflecting response on a binding revokes it and says so.
+ */
+export const SecretsReflectionScrubbedBodySchema = object(
+  {
+    seq: eventSeq(),
+    placement: id("placement"),
+    binding: id("binding"),
+    location: literals(["response-header", "response-body"] as const),
+    count: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }),
+    reflection: Type.Integer({ minimum: 1, maximum: SECRET_LIMITS.reflections }),
+    bindingRevoked: Type.Optional(Type.Literal(true)),
+  },
+  "heniochos/secrets-reflection-scrubbed@1",
+);
+
+export const secretSources = { SecretRef: SecretRefSchema, CredentialBinding: CredentialBindingSchema } as const;
+export const secretBodySources = {
+  SecretsBindingsBoundBody: SecretsBindingsBoundBodySchema,
+  SecretsPlacementMintedBody: SecretsPlacementMintedBodySchema,
+  SecretsPlacementRevokedBody: SecretsPlacementRevokedBodySchema,
+  SecretsReflectionScrubbedBody: SecretsReflectionScrubbedBodySchema,
 } as const;

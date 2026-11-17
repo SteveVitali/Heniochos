@@ -4,7 +4,7 @@
  * in-doubt effect after a takeover; and the `ExecHandle` seam with its capability record and the
  * spawn-environment contract with `PlacementCredentials` (SD-034, SD-176; ADR-054, ADR-055); and
  * the egress enforcer's per-mode enforcement report (SD-099; ADR-181) and the broker's four C0 record
- * bodies (SD-100; T59); and the workspace manifest
+ * bodies (SD-100; T59); and the secret broker's records and vocabularies (SD-101, SD-102; T60); and the workspace manifest
  * with its materialised record (SD-092; ADR-184, ADR-185); and the probe report with its dimension,
  * prerequisite and custody-target vocabularies (SD-090, SD-113; ADR-188).
  */
@@ -13,9 +13,10 @@ import type { FenceTarget, HolderGeneration, StopResult } from "../generated/typ
 
 export type { FenceTarget, HolderGeneration } from "../generated/types.js";
 export type { ExecHandle, ExecResult, ReadFileResult, SpawnGuard, SpawnGuardContext, WriteFileResult } from "./seams.js";
-export { CUSTODY_TARGETS, type CustodyTarget, PREREQUISITES, PROBE_DIMENSIONS, type Prerequisite, type ProbeDimension } from "./vocabulary.js";
+export { CUSTODY_TARGETS, type CustodyTarget, PREREQUISITES, PROBE_DIMENSIONS, type Prerequisite, type ProbeDimension, SECRET_CLASSES, SECRET_CUSTODY_KINDS, SECRET_LIMITS, SECRET_NAME_PATTERN } from "./vocabulary.js";
 export type {
   Command,
+  CredentialBinding,
   DimensionProbe,
   EgressBrokerLifecycleBody,
   EgressEnforcementReport,
@@ -28,6 +29,11 @@ export type {
   PlacementCredentials,
   ProbeReport,
   SandboxCapabilities,
+  SecretRef,
+  SecretsBindingsBoundBody,
+  SecretsPlacementMintedBody,
+  SecretsPlacementRevokedBody,
+  SecretsReflectionScrubbedBody,
   SpawnEnvironment,
   SpawnEnvironmentRecord,
   SpawnGuardVerdict,

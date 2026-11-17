@@ -9690,3 +9690,96 @@ export type EgressJournalGapBody = {
   readonly toSeq: EventSeq;
   readonly brokerCounter: EventSeq;
 };
+
+/** Schema `heniochos/secret-ref@1`. */
+export type SecretRef = {
+  readonly class: "oauth-token-set" | "provider-key" | "run-capability" | "service-token";
+  readonly name: string;
+};
+
+/** Schema `heniochos/credential-binding@1`. */
+export type CredentialBinding = {
+  readonly id: string & {
+    readonly identityKind: "binding";
+  };
+  readonly destination: {
+    readonly origin: string;
+    readonly methods: readonly ("DELETE" | "GET" | "HEAD" | "OPTIONS" | "PATCH" | "POST" | "PUT")[];
+    readonly port: number;
+    readonly pathPrefix: string;
+  };
+  readonly slot: {
+    readonly header: string;
+    readonly scheme: "bearer" | "raw";
+  };
+  readonly grant: string & {
+    readonly identityKind: "grant";
+  };
+  readonly exposure: "header" | "process-env";
+  readonly secret: SecretRef;
+};
+
+/** Schema `heniochos/secrets-bindings-bound@1`. */
+export type SecretsBindingsBoundBody = {
+  readonly bindings: readonly {
+    readonly custody?: "env-import" | "keystore" | "macos-keychain";
+    readonly id: string & {
+      readonly identityKind: "binding";
+    };
+    readonly destination: {
+      readonly origin: string;
+      readonly methods: readonly ("DELETE" | "GET" | "HEAD" | "OPTIONS" | "PATCH" | "POST" | "PUT")[];
+      readonly port: number;
+      readonly pathPrefix: ContentRef;
+    };
+    readonly slot: {
+      readonly header: string;
+      readonly scheme: "bearer" | "raw";
+    };
+    readonly grant: string & {
+      readonly identityKind: "grant";
+    };
+    readonly exposure: "header" | "process-env";
+    readonly outcome: "custody_locked" | "resolved" | "secret_unavailable";
+    readonly secret: SecretRef;
+  }[];
+};
+
+/** Schema `heniochos/secrets-placement-minted@1`. */
+export type SecretsPlacementMintedBody = {
+  readonly origin?: Ordinal;
+  readonly placement: string & {
+    readonly identityKind: "placement";
+  };
+  readonly bindings: readonly {
+    readonly binding: string & {
+      readonly identityKind: "binding";
+    };
+    readonly route: string;
+    readonly secret: string;
+  }[];
+  readonly expiresAt: string;
+};
+
+/** Schema `heniochos/secrets-placement-revoked@1`. */
+export type SecretsPlacementRevokedBody = {
+  readonly placement: string & {
+    readonly identityKind: "placement";
+  };
+  readonly cause: "revoked" | "run-closed" | "settled";
+};
+
+/** Schema `heniochos/secrets-reflection-scrubbed@1`. */
+export type SecretsReflectionScrubbedBody = {
+  readonly bindingRevoked?: true;
+  readonly seq: EventSeq;
+  readonly placement: string & {
+    readonly identityKind: "placement";
+  };
+  readonly binding: string & {
+    readonly identityKind: "binding";
+  };
+  readonly location: "response-body" | "response-header";
+  readonly count: number;
+  readonly reflection: number;
+};

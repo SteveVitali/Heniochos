@@ -18,31 +18,38 @@
  * - **Records.** Every handled request is one observation, batched to the orchestrator (at most 32, or
  *   100 ms); none carries a header value, a body, a secret or a route token, and an unmatched target is
  *   handed over only for the orchestrator to digest under its keyed MAC.
+ * - **Credentials (T60; SD-101, SD-102; REQ-SEC-400, -403–-407).** `bind` resolves each binding's secret
+ *   from the injected `SecretSource` into a buffer the broker zero-fills at close; no frame returns it.
+ *   On every route request the client's credential headers are stripped, and the value goes into the
+ *   binding's slot only when the placement's own placeholder is presented there over a verified
+ *   upstream (a decider's permit must pair with the route's binding). The response is scrubbed while it
+ *   streams, and a binding's third reflecting response in the run revokes it.
  */
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import http from "node:http";
 import type net from "node:net";
 import { networkInterfaces } from "node:os";
-import type { Duplex } from "node:stream";
+import { type Duplex, Transform } from "node:stream";
 import tls from "node:tls";
 import { fileURLToPath } from "node:url";
-import { type Refusal, type Result, digest, refusal, unwrap } from "@heniochos/contracts";
+import { type Refusal, type Result, credentialFingerprint, digest, refusal, unwrap } from "@heniochos/contracts";
 import type { EgressPolicy, EgressRouteRule } from "@heniochos/contracts/authority";
-import type { EgressEnforcementReport } from "@heniochos/contracts/compute";
+import { type CredentialBinding, type EgressEnforcementReport, SECRET_LIMITS, type SecretRef } from "@heniochos/contracts/compute";
 import type { AccountVector } from "@heniochos/contracts/run";
 import { canonicalHost } from "./hosts.js";
 import { type BrokerNetwork, clientHelloServerName, systemNetwork } from "./network.js";
 import { type EgressBasis, checkAddresses, checkPolicy, decide, serverNamePinned } from "./policy.js";
 import { deepFreeze } from "./refusals.js";
+import { type HeldBinding, PLACEHOLDER_PATTERN, type SecretSource, createScrubber, credentialPlan, scrubHeaders } from "./secrets.js";
 
 export const BROKER_CHANNEL = "heniochos/egress-broker@1";
-export const BROKER_VERSION = "0.2.0";
+export const BROKER_VERSION = "0.3.0";
 /** C0 bounds (ADR-210): a batch fits half the stores' 64-event group; S4 §4.5's 100 ms and 2 s; REQ-SEC-413's 2 s renewal and third refusal. */
 export const BROKER_LIMITS = Object.freeze({ batch: 32, batchMs: 100, decideMs: 2000, renewalMs: 2000, refusalLoop: 3, bodyBytes: 16 * 1024 * 1024, helloBytes: 16_389 });
 const mode = (on: Partial<Record<"methods" | "paths" | "query" | "injection" | "serverNamePinned", boolean>>, available = true) => ({ available, methods: false, paths: false, query: false, injection: false, serverNamePinned: false, ...on });
-/** What the C0 broker holds per mode (S4 §4.3): route rules on routes, the server-name pin on tunnels, no injection (T60) and no inspect (C1). */
-export const BROKER_ENFORCEMENT: EgressEnforcementReport = deepFreeze({ enforcer: `heniochos/egress-broker@${BROKER_VERSION}`, setter: "broker-hop", modes: { route: mode({ methods: true, paths: true, query: true }), tunnel: mode({ serverNamePinned: true }), inspect: mode({}, false) } });
+/** What the C0 broker holds per mode (S4 §4.3): route rules and injection into a bound slot on routes (T60), the server-name pin and never an injection on tunnels, and no inspect (C1). */
+export const BROKER_ENFORCEMENT: EgressEnforcementReport = deepFreeze({ enforcer: `heniochos/egress-broker@${BROKER_VERSION}`, setter: "broker-hop", modes: { route: mode({ methods: true, paths: true, query: true, injection: true }), tunnel: mode({ serverNamePinned: true }), inspect: mode({}, false) } });
 const METHODS = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"] as const;
 const MODEL_PRESETS = "heniochos/egress-preset/model-provider/";
 const STATUS: Partial<Record<EgressBasis, number>> = { proxy_auth_required: 407, misdirected: 421, body_too_large: 413, decider_unavailable: 503, tls_verification_failed: 502, upstream_unreachable: 502 };
@@ -76,6 +83,8 @@ export interface BrokerDeps {
   /** Settles after `ms`: the decider deadline and the renewal wait. */
   readonly wait?: (ms: number) => Promise<void>;
   readonly now?: () => number;
+  /** Custody's read of a bound secret in this process (T94 binds the keystore); without it nothing resolves. */
+  readonly secrets?: SecretSource;
 }
 export type BrokerEndpoint = { readonly kind: "loopback"; readonly host: "127.0.0.1"; readonly port: number } | { readonly kind: "unix"; readonly path: string };
 export type BrokerRequest =
@@ -84,6 +93,10 @@ export type BrokerRequest =
   | { readonly op: "extend"; readonly effect: number; readonly policy: EgressPolicy }
   | { readonly op: "turn"; readonly placement: string; readonly turn: string }
   | { readonly op: "lease"; readonly placement: string; readonly lease: string }
+  | { readonly op: "bind"; readonly bindings: readonly CredentialBinding[] }
+  | { readonly op: "fingerprint"; readonly key: Uint8Array; readonly secrets: readonly SecretRef[] }
+  | { readonly op: "mint"; readonly placement: string; readonly placeholders: Readonly<Record<string, string>> }
+  | { readonly op: "revoke"; readonly placement: string }
   | { readonly op: "flush" }
   | { readonly op: "stop" };
 /** The normalized facts of a miss or an `ask`, all the decider sees: never a header value, a body or a path. */
@@ -118,6 +131,8 @@ export interface BrokerObservation {
   readonly lease?: { readonly id: string; readonly amount: AccountVector };
   readonly refusals?: number;
   readonly turnInterrupted?: true;
+  /** A response that reflected the injected value: occurrences by location, the binding's reflection ordinal in the run, and whether it revoked the binding. */
+  readonly reflection?: { readonly headers: number; readonly body: number; readonly ordinal: number; readonly revoked?: true };
 }
 export interface BrokerServer {
   readonly closed: Promise<void>;
@@ -134,8 +149,10 @@ interface Placement {
   next?: string;
   renewing?: boolean;
   readonly refusals: Map<string, number>;
+  /** Binding id to this placement's placeholder for its secret. */
+  readonly placeholders: Map<string, string>;
 }
-type Outcome = Omit<BrokerObservation, "seq" | "mode" | "durationMs" | "bytes" | "scrubbed" | "placement" | "origin" | "policyVersion" | "method" | "status">;
+type Outcome = Omit<BrokerObservation, "seq" | "mode" | "durationMs" | "bytes" | "scrubbed" | "placement" | "origin" | "policyVersion" | "method" | "status"> & { readonly scrubbed?: number };
 const fits = (available: AccountVector, amount: AccountVector) => Object.entries(amount).every(([k, n]) => BigInt(available[k] ?? "0") >= BigInt(n));
 const noop = () => undefined;
 const settled = (e: Duplex, event: string) => new Promise<boolean>((resolve) => (e.once(event, () => resolve(true)), e.once("error", () => resolve(false))));
@@ -154,6 +171,7 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
   const extensions = new Map<number, EgressPolicy[]>();
   const sockets = new Set<Duplex>();
   const asks = new Map<string, (answer: unknown) => void>();
+  const held = new Map<string, HeldBinding>();
   let server: http.Server | undefined;
   let [counter, restarts, stopped] = [0, 0, false];
   let batch: BrokerObservation[] = [];
@@ -270,16 +288,23 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
     const d = decide(policy, { mode: "route", route: routeId, method: req.method ?? "", path, query: keys });
     const rule = d.rule ? { rule: d.rule } : {};
     const origin = route ? new URL(route.upstream.origin) : undefined;
+    let paired = true;
     if (d.verdict === "ask" && origin) {
       const secure = origin.protocol === "https:";
       const v = await consult({ placement: p.id, ...(p.origin === undefined ? {} : { origin: p.origin }), mode: "route", host: origin.hostname, port: Number(origin.port || (secure ? 443 : 80)), protocol: secure ? "https" : "http", ...(secure && canonicalHost(origin.hostname)?.kind === "name" ? { sni: origin.hostname } : {}) });
       if (v.verdict === "ask") return refuse("approval_required", { verdict: "ask", approval: v.approval, ...rule });
       if (v.verdict === "deny") return refuse(v.basis, rule);
+      // A decider's permit carries the credential binding it permits; the route's own binding injects only when they pair.
+      paired = v.binding !== undefined && v.binding === route?.credential?.binding;
     } else if (d.verdict !== "permit") return refuse(d.basis, rule);
     if (!route || !origin) return refuse("default_deny");
     await ended;
     if (inBytes > BROKER_LIMITS.bodyBytes) return refuse("body_too_large", rule);
     const body = Buffer.concat(chunks);
+    const bound = route.credential?.binding;
+    const plan = credentialPlan({ method: req.method ?? "", path, query, headers: req.headers, body }, route, bound !== undefined && paired ? held.get(bound) : undefined, bound === undefined ? undefined : p.placeholders.get(bound));
+    if ("refused" in plan) return refuse(plan.refused, rule);
+    const inj = plan.injected;
     const lease = metered ? await gate(p, route, body) : undefined;
     if (typeof lease === "string") return refuse(lease, rule);
     const leased = lease ? { lease: { id: lease.id, amount: lease.amount } } : {};
@@ -289,7 +314,7 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
       if (lease) deps.leases?.settle(lease.id, lease.attempt, {});
       return refuse(socket, rule);
     }
-    const headers = Object.fromEntries(Object.entries(req.headers).filter(([k]) => !HOP.has(k)));
+    const headers = Object.fromEntries(Object.entries(plan.headers).filter(([k]) => !HOP.has(k)));
     const up = http.request({ createConnection: () => socket as net.Socket, method: req.method, path: `${path}${query ? `?${query}` : ""}`, headers: { ...headers, host: origin.host, "content-length": String(body.length) } });
     up.on("error", () => {
       if (res.headersSent) return;
@@ -297,14 +322,27 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
       refuse("upstream_unreachable", rule);
     });
     up.on("response", (r) => {
-      res.writeHead(r.statusCode ?? 502, Object.fromEntries(Object.entries(r.headers).filter(([k]) => !HOP.has(k) || k === "content-length")));
+      // An encoded body cannot be scrubbed, so a credentialed response that ignored `accept-encoding: identity` is not delivered.
+      if (inj && (r.headers["content-encoding"] ?? "identity") !== "identity") return void (r.destroy(), lease && deps.leases?.hold(lease.id, lease.attempt), refuse("upstream_unreachable", rule));
+      const scrubbed = inj ? scrubHeaders(r.headers, inj.value) : { headers: r.headers, count: 0 };
+      res.writeHead(r.statusCode ?? 502, Object.fromEntries(Object.entries(scrubbed.headers).filter(([k]) => !HOP.has(k) || (k === "content-length" && !inj))) as http.OutgoingHttpHeaders);
+      const s = inj ? createScrubber(inj.value) : undefined;
+      const t = s ? new Transform({ transform: (c: Buffer, _e, cb) => cb(null, s.push(c)), flush: (cb) => cb(null, s.end()) }) : undefined;
       r.on("data", (c: Buffer) => (outBytes += c.length));
-      r.pipe(res);
-      r.on("close", () => {
-        if (!r.complete) res.destroy();
+      (t ? r.pipe(t) : r).pipe(res);
+      let once = false;
+      // A scrubbed response is recorded once the scrubber has seen every byte, or when the response is cut.
+      const settle = () => {
+        if (once) return;
+        once = true;
         if (lease) void (r.complete ? deps.leases?.settle(lease.id, lease.attempt, lease.amount) : deps.leases?.hold(lease.id, lease.attempt));
-        record(r.statusCode ?? 502, { verdict: "permit", basis: "grant", ...rule, ...leased });
-      });
+        const n = scrubbed.count + (s?.count ?? 0);
+        if (inj && n > 0) [inj.reflections, inj.revoked] = [inj.reflections + 1, inj.revoked || inj.reflections + 1 >= SECRET_LIMITS.reflections];
+        const reflection = inj && n > 0 ? { reflection: { headers: scrubbed.count, body: s!.count, ordinal: Math.min(inj.reflections, SECRET_LIMITS.reflections), ...(inj.revoked ? { revoked: true as const } : {}) } } : {};
+        record(r.statusCode ?? 502, { verdict: "permit", basis: "grant", ...rule, ...leased, ...(inj ? { binding: inj.binding.id, scrubbed: n } : {}), ...reflection });
+      };
+      t?.on("finish", settle);
+      r.on("close", () => (r.complete ? undefined : res.destroy(), !t || !r.complete ? settle() : undefined));
     });
     up.end(body);
   };
@@ -385,7 +423,7 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
         if (![r.placement, "base"].includes(checked.value.placement)) return refusal("policy_invalid", "a placement's policy names that placement or the base", ["policy", "placement"]);
         if (cur && checked.value.version <= cur.policy.version) return refusal("policy_invalid", "a placement's policy versions only rise", ["policy", "version"]);
         if (cur ? cur.token !== r.token : byToken.has(r.token) || !/^[A-Za-z0-9_-]{43,128}$/u.test(r.token)) return refusal("config_invalid", "each placement keeps its own route token of at least 256 bits", ["token"]);
-        const p: Placement = cur ?? { id: r.placement, token: r.token, ...(r.origin === undefined ? {} : { origin: r.origin }), ...(r.unmetered ? { unmetered: true } : {}), policy: checked.value, refusals: new Map() };
+        const p: Placement = cur ?? { id: r.placement, token: r.token, ...(r.origin === undefined ? {} : { origin: r.origin }), ...(r.unmetered ? { unmetered: true } : {}), policy: checked.value, refusals: new Map(), placeholders: new Map() };
         p.policy = checked.value;
         placements.set(p.id, p);
         byToken.set(p.token, p);
@@ -408,6 +446,47 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
         }
         return { kind: "ok" };
       }
+      case "bind": {
+        const resolved: { readonly id: string; readonly custody?: string; readonly outcome: string }[] = [];
+        for (const b of r.bindings) {
+          const got = b.exposure === "header" ? await deps.secrets?.resolve(b.secret).catch(() => undefined) : undefined;
+          if (got && "value" in got && got.value.byteLength > 0) {
+            held.get(b.id)?.value.fill(0);
+            held.set(b.id, { binding: b, value: got.value, reflections: 0, revoked: false });
+            resolved.push({ id: b.id, custody: got.custody, outcome: "resolved" });
+          } else resolved.push({ id: b.id, outcome: got && "code" in got && got.code === "custody_locked" ? "custody_locked" : "secret_unavailable" });
+        }
+        return { kind: "bound", resolved };
+      }
+      case "fingerprint": {
+        // The run's fingerprint key is the orchestrator's: this copy and each value read for it are zero-filled before the answer.
+        const fingerprints: string[] = [];
+        try {
+          for (const ref of r.secrets) {
+            const got = await deps.secrets?.resolve(ref).catch(() => undefined);
+            if (!got || !("value" in got)) return refusal(got && "code" in got && got.code === "custody_locked" ? "custody_locked" : "secret_unavailable", "a named secret could not be resolved", ["secrets"]);
+            const f = credentialFingerprint(r.key, Buffer.from(got.value.buffer, got.value.byteOffset, got.value.byteLength).toString("utf8"));
+            got.value.fill(0);
+            if (!f.ok) return f.error;
+            fingerprints.push(f.value);
+          }
+        } finally {
+          r.key.fill(0);
+        }
+        return { kind: "fingerprinted", fingerprints };
+      }
+      case "mint": {
+        const p = placements.get(r.placement);
+        const entries = Object.entries(r.placeholders);
+        if (!p || entries.some(([b, ph]) => !held.has(b) || !new RegExp(`^${PLACEHOLDER_PATTERN.source}$`, "u").test(ph))) return refusal("config_invalid", "a placement's placeholders name its bound bindings, in the placeholder format", ["placeholders"]);
+        for (const [b, ph] of entries) p.placeholders.set(b, ph);
+        return { kind: "ok" };
+      }
+      case "revoke": {
+        const p = placements.get(r.placement);
+        if (p) (placements.delete(p.id), byToken.delete(p.token));
+        return { kind: "ok" };
+      }
       case "flush":
         flush();
         return { kind: "ok" };
@@ -425,6 +504,8 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
     for (const s of sockets) s.destroy();
     server?.close();
     for (const settle of asks.values()) settle(TIMEOUT);
+    for (const h of held.values()) h.value.fill(0);
+    held.clear();
     const frames = [{ event: "lifecycle", body: { state: "stopped", version: BROKER_VERSION, implementation: implementationDigest(), restarts } }, ...(last ? [last] : [])];
     let left = frames.length;
     const sent = () => --left === 0 && done();

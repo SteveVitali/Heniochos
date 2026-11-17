@@ -40,6 +40,32 @@
       ],
       "doc": "b323c7428655998f"
     },
+    "CredentialBinding": {
+      "kind": "type",
+      "signature": [
+        "type CredentialBinding = {",
+        "    readonly id: string & {",
+        "        readonly identityKind: \"binding\";",
+        "    };",
+        "    readonly destination: {",
+        "        readonly origin: string;",
+        "        readonly methods: readonly (\"DELETE\" | \"GET\" | \"HEAD\" | \"OPTIONS\" | \"PATCH\" | \"POST\" | \"PUT\")[];",
+        "        readonly port: number;",
+        "        readonly pathPrefix: string;",
+        "    };",
+        "    readonly slot: {",
+        "        readonly header: string;",
+        "        readonly scheme: \"bearer\" | \"raw\";",
+        "    };",
+        "    readonly grant: string & {",
+        "        readonly identityKind: \"grant\";",
+        "    };",
+        "    readonly exposure: \"header\" | \"process-env\";",
+        "    readonly secret: SecretRef;",
+        "};"
+      ],
+      "doc": "e0edbe162b71e821"
+    },
     "CustodyTarget": {
       "kind": "type",
       "signature": [
@@ -400,6 +426,46 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "SECRET_CLASSES": {
+      "kind": "const",
+      "signature": [
+        "const SECRET_CLASSES: readonly [",
+        "    \"provider-key\",",
+        "    \"service-token\",",
+        "    \"oauth-token-set\",",
+        "    \"run-capability\"",
+        "];"
+      ],
+      "doc": "cf111bc8984ab306"
+    },
+    "SECRET_CUSTODY_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const SECRET_CUSTODY_KINDS: readonly [",
+        "    \"keystore\",",
+        "    \"macos-keychain\",",
+        "    \"env-import\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SECRET_LIMITS": {
+      "kind": "const",
+      "signature": [
+        "const SECRET_LIMITS: Readonly<{",
+        "    readonly bindings: 16;",
+        "    readonly reflections: 3;",
+        "}>;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SECRET_NAME_PATTERN": {
+      "kind": "const",
+      "signature": [
+        "const SECRET_NAME_PATTERN = \"^[A-Z][A-Z0-9_]{0,127}$\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "SandboxCapabilities": {
       "kind": "type",
       "signature": [
@@ -442,6 +508,97 @@
         "};"
       ],
       "doc": "3c0ad5c1a0ac0294"
+    },
+    "SecretRef": {
+      "kind": "type",
+      "signature": [
+        "type SecretRef = {",
+        "    readonly class: \"oauth-token-set\" | \"provider-key\" | \"run-capability\" | \"service-token\";",
+        "    readonly name: string;",
+        "};"
+      ],
+      "doc": "c10f99b149fd6a98"
+    },
+    "SecretsBindingsBoundBody": {
+      "kind": "type",
+      "signature": [
+        "type SecretsBindingsBoundBody = {",
+        "    readonly bindings: readonly {",
+        "        readonly custody?: \"env-import\" | \"keystore\" | \"macos-keychain\";",
+        "        readonly id: string & {",
+        "            readonly identityKind: \"binding\";",
+        "        };",
+        "        readonly destination: {",
+        "            readonly origin: string;",
+        "            readonly methods: readonly (\"DELETE\" | \"GET\" | \"HEAD\" | \"OPTIONS\" | \"PATCH\" | \"POST\" | \"PUT\")[];",
+        "            readonly port: number;",
+        "            readonly pathPrefix: ContentRef;",
+        "        };",
+        "        readonly slot: {",
+        "            readonly header: string;",
+        "            readonly scheme: \"bearer\" | \"raw\";",
+        "        };",
+        "        readonly grant: string & {",
+        "            readonly identityKind: \"grant\";",
+        "        };",
+        "        readonly exposure: \"header\" | \"process-env\";",
+        "        readonly outcome: \"custody_locked\" | \"resolved\" | \"secret_unavailable\";",
+        "        readonly secret: SecretRef;",
+        "    }[];",
+        "};"
+      ],
+      "doc": "82072ad9e57b7612"
+    },
+    "SecretsPlacementMintedBody": {
+      "kind": "type",
+      "signature": [
+        "type SecretsPlacementMintedBody = {",
+        "    readonly origin?: Ordinal;",
+        "    readonly placement: string & {",
+        "        readonly identityKind: \"placement\";",
+        "    };",
+        "    readonly bindings: readonly {",
+        "        readonly binding: string & {",
+        "            readonly identityKind: \"binding\";",
+        "        };",
+        "        readonly route: string;",
+        "        readonly secret: string;",
+        "    }[];",
+        "    readonly expiresAt: string;",
+        "};"
+      ],
+      "doc": "5a91d193d1c5f20c"
+    },
+    "SecretsPlacementRevokedBody": {
+      "kind": "type",
+      "signature": [
+        "type SecretsPlacementRevokedBody = {",
+        "    readonly placement: string & {",
+        "        readonly identityKind: \"placement\";",
+        "    };",
+        "    readonly cause: \"revoked\" | \"run-closed\" | \"settled\";",
+        "};"
+      ],
+      "doc": "ad2dbcaf318ba316"
+    },
+    "SecretsReflectionScrubbedBody": {
+      "kind": "type",
+      "signature": [
+        "type SecretsReflectionScrubbedBody = {",
+        "    readonly bindingRevoked?: true;",
+        "    readonly seq: EventSeq;",
+        "    readonly placement: string & {",
+        "        readonly identityKind: \"placement\";",
+        "    };",
+        "    readonly binding: string & {",
+        "        readonly identityKind: \"binding\";",
+        "    };",
+        "    readonly location: \"response-body\" | \"response-header\";",
+        "    readonly count: number;",
+        "    readonly reflection: number;",
+        "};"
+      ],
+      "doc": "7f28659a553cbbc7"
     },
     "SpawnEnvironment": {
       "kind": "type",
