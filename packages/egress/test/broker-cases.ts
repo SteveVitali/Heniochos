@@ -141,7 +141,7 @@ export const BROKER_CASES: readonly Scenario<unknown>[] = [
     const a = await w.load("pl-m", { routes: [httpRoute("svc", "https://api.example.com")], destinations: [dest("api", "api.example.com", "permit")] });
     const viaRoute = await route(a.base("svc"), "/v1/items?beta=true", { headers: { "x-test": "1" } });
     const routed = policy({ routes: [httpRoute("svc", "https://api.example.com")], destinations: [dest("api", "api.example.com", "permit")] });
-    const stated = JSON.stringify(w.handle.enforcement) === JSON.stringify(BROKER_ENFORCEMENT) && admitEgress(routed, w.handle.enforcement).ok && checkEnforceability(policy({ routes: [httpRoute("svc", "https://api.example.com", { credential: { slot: "x-api-key" } })] }), w.handle.enforcement).some((i) => i.code === "unenforceable_bound");
+    const stated = JSON.stringify(w.handle.enforcement) === JSON.stringify(BROKER_ENFORCEMENT) && admitEgress(routed, w.handle.enforcement).ok && !w.handle.enforcement.modes.tunnel.injection && checkEnforceability(policy({ routes: [httpRoute("svc", "https://api.example.com", { credential: { slot: "x-api-key" } })] }), w.handle.enforcement, { "api.example.com:443": ["tunnel"] }).some((i) => i.code === "unenforceable_bound");
     const viaTunnel = await tunnel(w.port, a.token, "api.example.com:443", { ca: w.ca!.ca });
     const pinned = await tunnel(w.port, a.token, "api.example.com:443", { ca: w.ca!.ca, serverName: "other.example.com" });
     await w.handle.flush();
@@ -150,7 +150,7 @@ export const BROKER_CASES: readonly Scenario<unknown>[] = [
       c("a route forwards over verified TLS, its path and query as spelled, and answers", viaRoute.status === 200 && viaRoute.body === "{}" && w.hop.received[0]?.path === "/v1/items?beta=true" && w.hop.received[0].headers.includes("x-test")),
       c("a tunnel carries the client's own verified TLS end to end", viaTunnel.status === 200 && /^HTTP\/1\.1 200/u.test(viaTunnel.answer ?? "")),
       c("a ClientHello naming another host is cut, recorded misdirected", pinned.status === 200 && !pinned.answer && last?.["basis"] === "misdirected" && last["status"] === 421),
-      c("the broker states its enforcement report: route rules held, no injection before T60", stated),
+      c("the broker states its enforcement report: route rules held, and never an injection in a tunnel, so a credential reachable only by tunnel is unenforceable", stated),
     ];
   }),
   // AC4 — misses through the EgressDecider (REQ-SEC-421).
