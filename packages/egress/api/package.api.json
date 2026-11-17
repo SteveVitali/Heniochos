@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/egress",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "graph": {
     "part": "egress",
     "kind": "core",
@@ -14,7 +14,11 @@
   "entries": [
     "."
   ],
-  "asyncExports": [],
+  "asyncExports": [
+    "connectBroker",
+    "startEgressBroker",
+    "upstreamFaultHop"
+  ],
   "schemas": {},
   "vocabularies": {},
   "kinds": {},

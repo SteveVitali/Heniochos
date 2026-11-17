@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.27.2",
+  "version": "0.27.3",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -177,11 +177,15 @@
     "heniochos/effect-state@1": "0ff5fca07408de2b",
     "heniochos/effect-ticket@1": "01611bc0857b6c79",
     "heniochos/effect-view@1": "e128c922afea253d",
+    "heniochos/egress-broker-lifecycle@1": "c6093acc95c2ab03",
     "heniochos/egress-destination-rule@1": "aeb7334055504c5e",
     "heniochos/egress-enforcement-report@1": "482725e57adf6c83",
     "heniochos/egress-http-rules@1": "eda8001d7bdc5e70",
+    "heniochos/egress-journal-gap@1": "80a9379018eaaaf1",
+    "heniochos/egress-policy-loaded@1": "74be9a53c4737aad",
     "heniochos/egress-policy@1": "2496377f2abc37cf",
     "heniochos/egress-preset@1": "71abd2a1946c7197",
+    "heniochos/egress-request-decided@1": "0bd15a7ecf7933fd",
     "heniochos/egress-route-rule@1": "5ce2f399b7c303d2",
     "heniochos/erasure-scope-ref@1": "53e656fcf14da66f",
     "heniochos/erasure-scope@1": "872ccd8f4a4bda91",
@@ -5120,6 +5124,13 @@
       "settled_unknown",
       "unresolved"
     ],
+    "heniochos/egress-broker-lifecycle@1#/properties/state": [
+      "crashed",
+      "ready",
+      "restarted",
+      "started",
+      "stopped"
+    ],
     "heniochos/egress-destination-rule@1#/properties/http/items/properties/methods/items": [
       "DELETE",
       "GET",
@@ -5235,6 +5246,49 @@
     ],
     "heniochos/egress-preset@1#/properties/routes/items/properties/verdict": [
       "ask",
+      "permit"
+    ],
+    "heniochos/egress-request-decided@1#/properties/basis": [
+      "address_not_allowed",
+      "approval_required",
+      "body_too_large",
+      "budget_exhausted",
+      "budget_unavailable",
+      "credential_slot_mismatch",
+      "decider_unavailable",
+      "default_deny",
+      "floor",
+      "forbid",
+      "grant",
+      "host_not_allowed",
+      "method_not_allowed",
+      "misdirected",
+      "path_not_allowed",
+      "path_refused",
+      "placeholder_misplaced",
+      "plaintext_injection_refused",
+      "proxy_auth_required",
+      "query_not_allowed",
+      "tls_verification_failed",
+      "upstream_unreachable"
+    ],
+    "heniochos/egress-request-decided@1#/properties/method": [
+      "CONNECT",
+      "DELETE",
+      "GET",
+      "HEAD",
+      "OPTIONS",
+      "PATCH",
+      "POST",
+      "PUT"
+    ],
+    "heniochos/egress-request-decided@1#/properties/mode": [
+      "route",
+      "tunnel"
+    ],
+    "heniochos/egress-request-decided@1#/properties/verdict": [
+      "ask",
+      "deny",
       "permit"
     ],
     "heniochos/egress-route-rule@1#/properties/http/items/properties/methods/items": [
@@ -9590,11 +9644,19 @@
       1
     ],
     "effects.replay.diverged": "unknown",
-    "egress.broker.lifecycle": "unknown",
-    "egress.journal.gap": "unknown",
+    "egress.broker.lifecycle": [
+      1
+    ],
+    "egress.journal.gap": [
+      1
+    ],
     "egress.participant.refusal_loop": "unknown",
-    "egress.policy.loaded": "unknown",
-    "egress.request.decided": "unknown",
+    "egress.policy.loaded": [
+      1
+    ],
+    "egress.request.decided": [
+      1
+    ],
     "engine.binding.bound": "unknown",
     "engine.binding.released": "unknown",
     "evals.bundle.disclosure_recorded": "unknown",

@@ -33,6 +33,8 @@ export interface EgressDecision {
   readonly address?: AddressClass | "unreadable";
 }
 
+/** A tunnel's TLS server name pins to its CONNECT host (S4 §4.3); the broker re-applies it to the ClientHello it reads. */
+export const serverNamePinned = (r: { readonly host: string; readonly serverName?: string | undefined }): boolean => r.serverName === r.host;
 const decision = (verdict: EgressDecision["verdict"], basis: EgressBasis, rule?: string): EgressDecision => Object.freeze({ verdict, basis, ...(rule ? { rule } : {}) });
 
 /** The upstream `{ host, port, protocol }` of a route origin (`https://host[:port]` or `http://host:port`), or null. */
@@ -84,7 +86,7 @@ export function decide(policy: EgressPolicy | undefined, request: EgressRequest)
   } else {
     const host = canonicalHost(request.host);
     if (!host || (host.kind === "ip" && !literals.includes(host.host))) return decision("deny", "host_not_allowed");
-    if (request.serverName !== request.host) return decision("deny", "misdirected");
+    if (!serverNamePinned(request)) return decision("deny", "misdirected");
     target = request;
   }
   const rules: { readonly id: string; readonly verdict: string }[] = route ? [route] : [];

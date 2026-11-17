@@ -3,8 +3,30 @@
  * -442, -443): the matcher over `heniochos/egress-policy@1` with deny over ask over permit in any rule
  * order and every decision's `egress.basis@1`; the resolved-address classes for the broker; the
  * versioned presets, narrowed only by repository and definition layers; model endpoints compiled to
- * routes; and the egress half of the enforceability check. The broker that enforces it is T59's.
+ * routes; and the egress half of the enforceability check. T59 adds the broker that enforces it (SD-100,
+ * SD-190; REQ-SEC-105, -106, -413, -418, -420, -421, -423, -424, -521): the broker module of the
+ * custody+broker sidecar with its process protocol and lifeline, the orchestrator's client and
+ * `EgressDecider`, the four C0 record drafts, and the public resolver stub and scripted upstream hop.
  */
+export {
+  BROKER_CHANNEL,
+  BROKER_ENFORCEMENT,
+  BROKER_LIMITS,
+  BROKER_VERSION,
+  type BrokerChannel,
+  type BrokerDeps,
+  type BrokerEndpoint,
+  type BrokerLeases,
+  type BrokerObservation,
+  type BrokerRequest,
+  type BrokerServer,
+  type EgressRequestFacts,
+  type EgressVerdict,
+  serveBroker,
+} from "./broker.js";
+export { type BrokerClientDeps, type BrokerStart, type EgressBrokerHandle, type EgressDecider, type EgressDeciderDeps, connectBroker, createEgressDecider, startEgressBroker } from "./client.js";
+export { type BrokerNetwork, type BrokerSocket, type UpstreamFaultHop, type UpstreamScript, type UpstreamSeen, clientHelloServerName, resolverStub, systemNetwork, upstreamFaultHop } from "./network.js";
+export { EGRESS_EVENT_SCHEMAS, type EgressKind, brokerLifecycleDraft, journalGapDraft, policyLoadedDraft, requestDecidedDraft } from "./records.js";
 export { ADDRESS_CLASSES, type AddressClass, type CanonicalHost, addressClass, canonicalHost, hostWithin, ruleHost } from "./hosts.js";
 export { type CompiledEndpoint, type EgressEndpoint, compileEndpoint } from "./endpoints.js";
 export { type EgressAdmission, type EgressAdmissionRefusal, type EgressIssue, type EgressMode, type ReachableModes, admitEgress, checkEnforceability } from "./enforce.js";
@@ -21,6 +43,7 @@ export {
   originOf,
   pathAdmitted,
   pathRefused,
+  serverNamePinned,
 } from "./policy.js";
 export { EGRESS_PRESETS, EGRESS_PRESET_IDS, type PresetLayer, narrowPreset, presetDocument } from "./presets.js";
 export { EGRESS_REFUSALS, type EgressRefusalCode, refusalClass } from "./refusals.js";
