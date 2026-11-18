@@ -6,7 +6,7 @@
  * into a new run whose header records the source run and the exclusive source position. `RunHeader`
  * is `contracts/run`'s record; `headerGroup` builds its group and `headerOrderBreak` checks any group.
  */
-import { RUN_OUTCOMES, type RunCreatedBody, type RunRef, type SchemaRef } from "@heniochos/contracts";
+import { type ContentRef, RUN_OUTCOMES, type RunCreatedBody, type RunRef, type SchemaRef } from "@heniochos/contracts";
 import type { EventDraft, RunHeader } from "@heniochos/contracts/run";
 
 export const SPEC_VERSION = "heniochos/ledger@1";
@@ -25,7 +25,7 @@ export const HEADER_KINDS: readonly string[] = [CREATED, PLAN_BOUND, STRATEGY_BO
  * JSON; a test holds each equal to the committed file, so a regenerated schema moves it.
  */
 export const HEADER_SCHEMAS = {
-  [CREATED]: { id: "heniochos/ledger/run-created@1", digest: "sha256:ec260007a251287a69ebce85aa99e5cba3bbf7bd87ccf1d6e8e141bd6b94165f" },
+  [CREATED]: { id: "heniochos/ledger/run-created@1", digest: "sha256:d8c2b4143c20d68e8576cc7a3eb667717856a0f306d9526a96eed2089fdb0ee7" },
   [PLAN_BOUND]: { id: "heniochos/compose/plan-bound@1", digest: "sha256:e7fcd70f0e18a342a995f19eab8aa86d77a2010da6c5aa1b8a9313e540f305be" },
   [STARTED]: { id: "heniochos/ledger/run-started@1", digest: "sha256:4c781a530c8614c443224893903ef302d0fb8f734d334125fdf342faa3754243" },
   terminal: { id: "heniochos/terminal-outcome@1", digest: "sha256:8fc73e879affd1d32c43c5c8a9689f74f36a5a134d66492db545da6d8087f9b4" },
@@ -45,8 +45,8 @@ export function headerOrderBreak(kinds: readonly string[], first: boolean): numb
   return at === kinds.length - 1 ? -1 : at + 1;
 }
 
-/** The header group a `RunHeader` states, for `run`, at writer fence 1. */
-export function headerGroup(header: RunHeader, run: RunRef): readonly EventDraft[] {
+/** The header group a `RunHeader` states, for `run`, at writer fence 1, with the run's captured task by reference. */
+export function headerGroup(header: RunHeader, run: RunRef, task?: ContentRef): readonly EventDraft[] {
   const created: RunCreatedBody = {
     specVersion: SPEC_VERSION,
     conversation: header.conversation,
@@ -56,6 +56,7 @@ export function headerGroup(header: RunHeader, run: RunRef): readonly EventDraft
     ...(header.parent ? { parent: header.parent } : {}),
     ...(header.forkOf ? { forkOf: header.forkOf } : {}),
     ...(header.continues ? { continues: header.continues } : {}),
+    ...(task ? { task } : {}),
   } as RunCreatedBody;
   const draft = (kind: string, schema: SchemaRef, payload: unknown): EventDraft => ({ kind, schema, payload }) as EventDraft;
   return [

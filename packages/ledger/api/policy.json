@@ -1,8 +1,11 @@
 {
   "asyncExports": [
     "OpenStore",
+    "bytesDigest",
     "chainHash",
     "ledgerConformance",
+    "readContent",
+    "rebuildRequest",
     "verifyChain"
   ],
   "runtimes": [

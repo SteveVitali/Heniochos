@@ -38,7 +38,7 @@ export const RULES = [
   { code: "bare-session", label: "session", forms: ["session (bare)"], pattern: /\bsessions?\b/gi, allow: /\b(?:auth|ACP|sandbox|Claude) sessions?\b/gi },
   { code: "bare-runtime", label: "runtime", forms: ["runtime (bare)"], pattern: /\bruntimes?\b/gi, allow: /\b(?:JS|JavaScript) runtimes?\b|\bCloudflare's runtime\b/gi },
   { code: "bare-envelope", label: "envelope", forms: ["envelope (bare)"], pattern: /\benvelopes?\b/gi, allow: /\b(?:execution|event) envelopes?\b/gi },
-  { code: "bare-manifest", label: "manifest", forms: ["manifest (bare)"], pattern: /\bmanifests?\b/gi, allow: /\b(?:workspace|package) manifests?\b/gi },
+  { code: "bare-manifest", label: "manifest", forms: ["manifest (bare)"], pattern: /\bmanifests?\b/gi, allow: /\b(?:workspace|package) manifests?\b|\brequest(?:-body)?[- ]manifests?\b/gi },
 ];
 
 // Forms a pattern cannot decide, because the rule turns on a word's sense or on what it names; they

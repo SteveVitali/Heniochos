@@ -55,6 +55,26 @@
       ],
       "doc": "ece6893c8b3a996e"
     },
+    "BLOB_FORMAT": {
+      "kind": "const",
+      "signature": [
+        "const BLOB_FORMAT = \"heniochos/blob@1\";"
+      ],
+      "doc": "b8f84ce0116dd69a"
+    },
+    "BlobHeader": {
+      "kind": "interface",
+      "signature": [
+        "interface BlobHeader {",
+        "    readonly format: typeof BLOB_FORMAT;",
+        "    readonly class: ContentClass;",
+        "    readonly mediaType: string;",
+        "    readonly losses?: readonly LossEntry[];",
+        "    readonly retention?: \"replay\";",
+        "}"
+      ],
+      "doc": "a9062054cb9b5a49"
+    },
     "BlobWrite": {
       "kind": "interface",
       "signature": [
@@ -86,12 +106,43 @@
       ],
       "doc": "6d2016f3bce355f4"
     },
+    "CONTENT_EPOCH": {
+      "kind": "const",
+      "signature": [
+        "const CONTENT_EPOCH = 1;"
+      ],
+      "doc": "562a9e5d7a6e6baa"
+    },
     "CONTENT_FIELDS": {
       "kind": "const",
       "signature": [
         "const CONTENT_FIELDS: readonly string[];"
       ],
       "doc": "dfb4ac32ecbf4976"
+    },
+    "CaptureOptions": {
+      "kind": "interface",
+      "signature": [
+        "interface CaptureOptions extends CallOptions {",
+        "    readonly maxBytes?: number;",
+        "    readonly retention?: \"replay\";",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "Captured": {
+      "kind": "interface",
+      "signature": [
+        "interface Captured {",
+        "    readonly ref: ArtifactRef;",
+        "    readonly losses: readonly LossEntry[];",
+        "    readonly truncated?: {",
+        "        readonly byteLength: number;",
+        "        readonly digest: string;",
+        "    };",
+        "}"
+      ],
+      "doc": "c641a09c7085ce2f"
     },
     "ChainAnchor": {
       "kind": "interface",
@@ -183,6 +234,24 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "ContentStaging": {
+      "kind": "interface",
+      "signature": [
+        "interface ContentStaging {",
+        "    readonly api: RunContentWriter;",
+        "    blobs(keys: readonly string[]): readonly BlobWrite[];",
+        "    confirm(keys: readonly string[]): void;",
+        "}"
+      ],
+      "doc": "d69af6fb809c4877"
+    },
+    "DEFAULT_INLINE_CAP": {
+      "kind": "const",
+      "signature": [
+        "const DEFAULT_INLINE_CAP: number;"
+      ],
+      "doc": "266f2d8f2a9d56d9"
+    },
     "DEFAULT_LEASE_MS": {
       "kind": "const",
       "signature": [
@@ -244,7 +313,7 @@
         "const HEADER_SCHEMAS: {",
         "    readonly \"ledger.run.created\": {",
         "        readonly id: \"heniochos/ledger/run-created@1\";",
-        "        readonly digest: \"sha256:ec260007a251287a69ebce85aa99e5cba3bbf7bd87ccf1d6e8e141bd6b94165f\";",
+        "        readonly digest: \"sha256:d8c2b4143c20d68e8576cc7a3eb667717856a0f306d9526a96eed2089fdb0ee7\";",
         "    };",
         "    readonly \"compose.plan.bound\": {",
         "        readonly id: \"heniochos/compose/plan-bound@1\";",
@@ -288,6 +357,13 @@
         "};"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "KeystoreProvider": {
+      "kind": "type",
+      "signature": [
+        "type KeystoreProvider = Keystore | ((scope: ErasureScopeRef) => Keystore | undefined);"
+      ],
+      "doc": "09309cddc489f4e0"
     },
     "KindLoadRefusal": {
       "kind": "interface",
@@ -424,6 +500,8 @@
         "    readonly registry?: KindRegistry;",
         "    readonly timers?: LeaseTimers;",
         "    readonly host?: LeaseHost;",
+        "    readonly keystore?: KeystoreProvider;",
+        "    readonly redactor?: Redactor;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -437,6 +515,12 @@
         "        readonly until?: number;",
         "    }): EventStream<EventEnvelope>;",
         "    intent(run: RunRef, kind: string, correlationId: string): Promise<EventEnvelope | undefined>;",
+        "    content(ref: ArtifactRef, options?: {",
+        "        readonly signal?: AbortSignal;",
+        "    }): Promise<ContentResult>;",
+        "    request(ref: ContentRef, options?: {",
+        "        readonly signal?: AbortSignal;",
+        "    }): Promise<Result<Uint8Array, Refusal>>;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -450,6 +534,7 @@
         "        readonly timeoutMs?: number;",
         "    }): Promise<Result<AppendReceipt, AppendError>>;",
         "    readonly lease: HeldLease;",
+        "    readonly content: RunContentWriter;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -547,6 +632,18 @@
       "doc": "296275adbcccea34",
       "async": true
     },
+    "PERSISTENCE_POLICY": {
+      "kind": "const",
+      "signature": [
+        "const PERSISTENCE_POLICY: Readonly<{",
+        "    readonly secretValues: \"excluded\";",
+        "    readonly streamingDeltas: \"excluded\";",
+        "    readonly largePayloads: \"content-address\";",
+        "    readonly inlineCapBytes: number;",
+        "}>;"
+      ],
+      "doc": "2033ad2d2641290e"
+    },
     "PROVIDER_ID_FIELDS": {
       "kind": "const",
       "signature": [
@@ -568,6 +665,13 @@
       ],
       "doc": "56d4cfcec1b0757c"
     },
+    "REQUEST_MANIFEST_MEDIA_TYPE": {
+      "kind": "const",
+      "signature": [
+        "const REQUEST_MANIFEST_MEDIA_TYPE = \"application/vnd.heniochos.request-manifest+json\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "Retention": {
       "kind": "type",
       "signature": [
@@ -575,13 +679,34 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "RunContentWriter": {
+      "kind": "interface",
+      "signature": [
+        "interface RunContentWriter {",
+        "    readonly scope: ErasureScopeRef;",
+        "    capture(input: ContentInput, options?: CaptureOptions): Promise<Result<Captured, Refusal>>;",
+        "    request(segments: readonly Uint8Array[], options?: CallOptions): Promise<Result<Captured, Refusal>>;",
+        "    place(value: JsonValue, options?: {",
+        "        readonly cap?: number;",
+        "        readonly class?: ContentClass;",
+        "    }): Promise<Result<{",
+        "        readonly inline: JsonValue;",
+        "    } | Captured, Refusal>>;",
+        "    copy(ref: ContentRef, to: ErasureScope, options?: CallOptions): Promise<Result<{",
+        "        readonly ref: ContentRef;",
+        "        readonly provenance: ScopeProvenance;",
+        "    }, Refusal>>;",
+        "}"
+      ],
+      "doc": "211646c9d14c3ebe"
+    },
     "RunLedger": {
       "kind": "interface",
       "signature": [
         "interface RunLedger extends Ledger {",
         "    readonly registry: KindRegistry;",
         "    readonly reader: LedgerStreamReader;",
-        "    createRun(header: RunHeader, producers: readonly ProducerRef[], evidence?: EventEnvelope[\"evidence\"]): Promise<Result<LedgerWriter, AppendError>>;",
+        "    createRun(header: RunHeader, producers: readonly ProducerRef[], evidence?: EventEnvelope[\"evidence\"], content?: RunContent): Promise<Result<LedgerWriter, AppendError>>;",
         "    transact(groups: readonly StreamGroup[], context: WriterContext): Promise<Result<readonly AppendReceipt[], TransactError>>;",
         "    onCommit(listener: (wake: Wake) => void): () => void;",
         "    verify(stream: StreamRef, options?: {",
@@ -773,6 +898,16 @@
       ],
       "doc": "9f4ce3c2449d4467"
     },
+    "TestKeystore": {
+      "kind": "interface",
+      "signature": [
+        "interface TestKeystore extends Keystore {",
+        "    available: boolean;",
+        "    readonly seals: number;",
+        "}"
+      ],
+      "doc": "120f6032d704263a"
+    },
     "Tier": {
       "kind": "type",
       "signature": [
@@ -851,6 +986,14 @@
       ],
       "doc": "e2855ccbd87dce18"
     },
+    "bytesDigest": {
+      "kind": "function",
+      "signature": [
+        "function bytesDigest(bytes: Uint8Array): Promise<Digest>;"
+      ],
+      "doc": "ff2ad1c6bf4ca1a7",
+      "async": true
+    },
     "chainHash": {
       "kind": "function",
       "signature": [
@@ -889,6 +1032,13 @@
       ],
       "doc": "41cdc8cd714a48a3"
     },
+    "conversationScope": {
+      "kind": "const",
+      "signature": [
+        "const conversationScope: (store: StoreScope, conversation: string) => ErasureScopeRef;"
+      ],
+      "doc": "66c4e0ef8091b985"
+    },
     "createLedger": {
       "kind": "function",
       "signature": [
@@ -912,6 +1062,23 @@
       ],
       "doc": "cd5bf9ff59bb13e4"
     },
+    "credentialRedactor": {
+      "kind": "function",
+      "signature": [
+        "function credentialRedactor(set?: CredentialPatternSet): Redactor;"
+      ],
+      "doc": "7f86c010d83cda20"
+    },
+    "decodeBlob": {
+      "kind": "function",
+      "signature": [
+        "function decodeBlob(blob: Uint8Array): {",
+        "    readonly header: BlobHeader;",
+        "    readonly body: Uint8Array;",
+        "} | undefined;"
+      ],
+      "doc": "8bf42a89d976c4b8"
+    },
     "decodeEvent": {
       "kind": "function",
       "signature": [
@@ -925,6 +1092,27 @@
         "const emptyHead: (ref: StreamRef) => Head;"
       ],
       "doc": "9e16e168e1c36c8d"
+    },
+    "encodeBlob": {
+      "kind": "function",
+      "signature": [
+        "function encodeBlob(header: BlobHeader, body: Uint8Array): Uint8Array;"
+      ],
+      "doc": "fda76ffe81f68113"
+    },
+    "encodeForDigest": {
+      "kind": "function",
+      "signature": [
+        "function encodeForDigest(value: unknown): unknown;"
+      ],
+      "doc": "f1ba0b6be579c667"
+    },
+    "erasureScopeId": {
+      "kind": "const",
+      "signature": [
+        "const erasureScopeId: (scope: ErasureScope) => string;"
+      ],
+      "doc": "35559c9aee6e8c7c"
     },
     "extensionOwner": {
       "kind": "function",
@@ -954,9 +1142,9 @@
     "headerGroup": {
       "kind": "function",
       "signature": [
-        "function headerGroup(header: RunHeader, run: RunRef): readonly EventDraft[];"
+        "function headerGroup(header: RunHeader, run: RunRef, task?: ContentRef): readonly EventDraft[];"
       ],
-      "doc": "424a3b8ad4baf093"
+      "doc": "ae69f33d5206747b"
     },
     "headerOrderBreak": {
       "kind": "function",
@@ -986,6 +1174,13 @@
         "function holderDead(host: LeaseHost, holder: LeaseHolder): boolean;"
       ],
       "doc": "d5d91985fe57fd9d"
+    },
+    "isArtifactRef": {
+      "kind": "function",
+      "signature": [
+        "function isArtifactRef(v: unknown): v is ArtifactRef;"
+      ],
+      "doc": "13474e50dbbbdfe3"
     },
     "isUuidV7": {
       "kind": "const",
@@ -1030,6 +1225,29 @@
       ],
       "doc": "20fcde03a96ecdcb"
     },
+    "readContent": {
+      "kind": "function",
+      "signature": [
+        "function readContent(store: StoreAdapter, keystore: KeystoreProvider | undefined, ref: ArtifactRef, options?: CallOptions): Promise<ContentResult>;"
+      ],
+      "doc": "49e3ab649a89af5d",
+      "async": true
+    },
+    "rebuildRequest": {
+      "kind": "function",
+      "signature": [
+        "function rebuildRequest(store: StoreAdapter, keystore: KeystoreProvider | undefined, ref: ContentRef, options?: CallOptions): Promise<Result<Uint8Array, Refusal>>;"
+      ],
+      "doc": "a3cc09327c2390db",
+      "async": true
+    },
+    "referencedDigests": {
+      "kind": "function",
+      "signature": [
+        "function referencedDigests(value: unknown, out?: Set<string>): Set<string>;"
+      ],
+      "doc": "a7228821ce4a3bb9"
+    },
     "runIds": {
       "kind": "function",
       "signature": [
@@ -1068,6 +1286,13 @@
       ],
       "doc": "9661e08493696bf1"
     },
+    "structuralDigest": {
+      "kind": "const",
+      "signature": [
+        "const structuralDigest: (value: unknown) => Result<Digest, Refusal>;"
+      ],
+      "doc": "726911a94c31bc25"
+    },
     "systemTimers": {
       "kind": "const",
       "signature": [
@@ -1081,6 +1306,13 @@
         "function taxonomyOf(kind: string): Family | null;"
       ],
       "doc": "b83fe4006d8faca8"
+    },
+    "testKeystore": {
+      "kind": "function",
+      "signature": [
+        "function testKeystore(): TestKeystore;"
+      ],
+      "doc": "82087e629523ceaa"
     },
     "traceActions": {
       "kind": "function",

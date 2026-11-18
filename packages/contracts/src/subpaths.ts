@@ -24,6 +24,7 @@ export const seamTypeHomes: Readonly<Record<string, ContractsSubpath>> = Object.
   EffectGate: "./run",
   BudgetMeter: "./run",
   ResumeGate: "./run",
+  Redactor: "./run",
   ModelClient: "./model",
   ExecHandle: "./compute",
   SandboxLauncher: "./compute",
