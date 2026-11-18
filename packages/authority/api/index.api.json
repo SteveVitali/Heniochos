@@ -61,6 +61,26 @@
         "        readonly id: \"heniochos/authority/approval-resolved@1\";",
         "        readonly digest: \"sha256:f05551e7e954afb1df7f5ccad0dd05335099b65c9897361b99c94420efdd6dc9\";",
         "    };",
+        "    readonly \"authority.grant.issued\": {",
+        "        readonly id: \"heniochos/authority/grant-issued@1\";",
+        "        readonly digest: \"sha256:ed8ec6c30b0ffe4cfa377aaa3a8b45a8bab802530907cd3c067fc2e388d0c7ae\";",
+        "    };",
+        "    readonly \"authority.issuance.pending\": {",
+        "        readonly id: \"heniochos/authority/issuance-pending@1\";",
+        "        readonly digest: \"sha256:610ffc87fdbcb5053b83d0464650a323c6ffdc5bddd1acb9222aacd23be61753\";",
+        "    };",
+        "    readonly \"authority.issuance.issued\": {",
+        "        readonly id: \"heniochos/authority/issuance-issued@1\";",
+        "        readonly digest: \"sha256:18117c0c91c65c116d6a68d7116889407248b8edee60c19bf6aa473a74f4de0a\";",
+        "    };",
+        "    readonly \"authority.issuance.refused\": {",
+        "        readonly id: \"heniochos/authority/issuance-refused@1\";",
+        "        readonly digest: \"sha256:8c12b5c8ee9ad6304d4d45dcb2b595c5b06d3fb2df3dc2a4eaddb8221a0b222a\";",
+        "    };",
+        "    readonly \"authority.authorization.use_refused\": {",
+        "        readonly id: \"heniochos/authority/use-refused@1\";",
+        "        readonly digest: \"sha256:e61b741540731309fbdc4e259fbecd36201447fba9e1cba1d4740b25628ddd37\";",
+        "    };",
         "}>;"
       ],
       "doc": "57cb9e629fd4c44b"
@@ -96,9 +116,12 @@
         "        ];",
         "    };",
         "    readonly \"authority.grant.issued\": {",
-        "        readonly body: \"heniochos/approval-continuation/grant-issued-body@1\";",
+        "        readonly body: \"heniochos/authority/grant-issued@1\";",
         "        readonly retention: \"audit\";",
-        "        readonly slots: \"v4\";",
+        "        readonly slots: readonly [",
+        "            \"selected\",",
+        "            \"pattern\"",
+        "        ];",
         "    };",
         "    readonly \"authority.grant.revoked\": {",
         "        readonly body: \"heniochos/authority/grant-revoked@1\";",
@@ -130,6 +153,7 @@
         "    readonly cause: \"denied\" | \"enforcement_unavailable\" | \"definition_invalid\" | \"unsupported_requirement\";",
         "    readonly issues: readonly EnforceabilityIssue[];",
         "    readonly hitl?: LongHitlRefusal;",
+        "    readonly standing?: (typeof STANDING_IMPORT_REFUSALS)[1];",
         "}"
       ],
       "doc": "cffd2b3bc70024f0"
@@ -166,6 +190,15 @@
       "kind": "type",
       "signature": [
         "type ApprovalClass = (typeof APPROVAL_CLASSES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ApprovalContinuationStage": {
+      "kind": "interface",
+      "signature": [
+        "interface ApprovalContinuationStage extends Pick<ApprovalContinuation, \"lookup\" | \"continue\" | \"consume\" | \"lookupUse\" | \"lookupUseOperation\"> {",
+        "    hook(command: UseCommand): MarkerHook;",
+        "}"
       ],
       "doc": "8e2d0c61b0acc423"
     },
@@ -225,6 +258,21 @@
       ],
       "doc": "ae0ce75b3de03839"
     },
+    "ApprovedAsk": {
+      "kind": "interface",
+      "signature": [
+        "interface ApprovedAsk {",
+        "    readonly id: string;",
+        "    readonly class: ApprovalClass;",
+        "    readonly binding: Digest;",
+        "    readonly deadline: string;",
+        "    readonly offeredScopes: readonly OfferedScope[];",
+        "    readonly scopeKind: OfferedScope;",
+        "    readonly grants?: readonly string[];",
+        "}"
+      ],
+      "doc": "c409049315f8a141"
+    },
     "Approver": {
       "kind": "interface",
       "signature": [
@@ -277,6 +325,7 @@
         "    readonly point: DecisionPoint;",
         "    readonly guard: AuthorizationGuard;",
         "    readonly drafts: DecisionDrafts;",
+        "    readonly approved: (effect: ProposedEffect, context: DecisionContext, ask: ApprovedAsk) => Decision;",
         "}"
       ],
       "doc": "0815c7f577dcc7ed"
@@ -469,6 +518,33 @@
         "}"
       ],
       "doc": "6319c8e807eb35ba"
+    },
+    "ContinuationConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface ContinuationConfig {",
+        "    readonly standingTtlMs: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ContinuationDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface ContinuationDeps extends AmbientDeps {",
+        "    readonly run: RunRef;",
+        "    readonly route: ApprovalRoute;",
+        "    readonly reader: LedgerReader;",
+        "    readonly journal: ScopeJournal;",
+        "    readonly authority: () => RunAuthority;",
+        "    readonly decisions: AuthorityDecisions;",
+        "    readonly approver: (operation: OperationRef) => Approver | undefined;",
+        "    readonly current: () => DecisionContext;",
+        "    readonly proposed: (effect: number) => ProposedEffect | undefined;",
+        "    readonly dispatch?: UseDispatch;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "DECIDE_VERSION": {
       "kind": "const",
@@ -1592,6 +1668,7 @@
         "    readonly backend?: EnforcementBackend | (() => EnforcementBackend | Promise<EnforcementBackend>);",
         "    readonly fallback?: \"remote\" | \"local-vm\" | \"human-interactive\";",
         "    readonly selection?: ModeRequest;",
+        "    readonly standing?: readonly GrantIssued[];",
         "}"
       ],
       "doc": "ab920d2d21a0e66b"
@@ -1683,6 +1760,14 @@
         "}"
       ],
       "doc": "4fe70a671b0789d9"
+    },
+    "UseDispatch": {
+      "kind": "type",
+      "signature": [
+        "type UseDispatch = (command: UseCommand, hook: MarkerHook, options?: CallOptions) => Promise<Result<unknown, Refusal>>;"
+      ],
+      "doc": "16731e797d936729",
+      "async": true
     },
     "WeakeningOutcome": {
       "kind": "interface",
@@ -1788,6 +1873,13 @@
       ],
       "doc": "700b9610807ad55d"
     },
+    "authorityJournal": {
+      "kind": "const",
+      "signature": [
+        "const authorityJournal: (run: RunRef, principal: string) => StreamRef;"
+      ],
+      "doc": "0f6a7bb05d807afa"
+    },
     "bindFloor": {
       "kind": "function",
       "signature": [
@@ -1878,6 +1970,13 @@
         "function contains(outer: CapabilityRequirement, inner: CapabilityRequirement): boolean;"
       ],
       "doc": "6a5b5e2bef7c5e53"
+    },
+    "createApprovalContinuation": {
+      "kind": "function",
+      "signature": [
+        "function createApprovalContinuation(config: ContinuationConfig, deps: ContinuationDeps): Result<ApprovalContinuationStage, Refusal>;"
+      ],
+      "doc": "d35190e16d94b8dc"
     },
     "createApprovalStage": {
       "kind": "function",
@@ -2136,6 +2235,14 @@
         "function selectMode(request: ModeRequest, hitl?: HitlCheck): Result<ModeSelection, ModeRefusal>;"
       ],
       "doc": "61ce37f008f44fe4"
+    },
+    "standingGrants": {
+      "kind": "function",
+      "signature": [
+        "function standingGrants(journal: ScopeJournal, run: RunRef, principal: string, options?: CallOptions): Promise<readonly GrantIssued[]>;"
+      ],
+      "doc": "43d9e39fa7e8abae",
+      "async": true
     },
     "unprovenTargets": {
       "kind": "const",

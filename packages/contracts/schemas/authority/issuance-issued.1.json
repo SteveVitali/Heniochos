@@ -1,0 +1,445 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/authority/issuance-issued@1",
+  "anyOf": [
+    {
+      "type": "object",
+      "required": [
+        "key",
+        "effect",
+        "selectionDigest",
+        "authorization",
+        "seal",
+        "current",
+        "originalDeadline",
+        "scopeKind"
+      ],
+      "properties": {
+        "key": {
+          "type": "object",
+          "required": [
+            "approval",
+            "answer",
+            "ordinal"
+          ],
+          "properties": {
+            "approval": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "answer": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "ordinal": {
+              "type": "number",
+              "const": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "effect": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "selectionDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "authorization": {
+          "type": "object",
+          "required": [
+            "id",
+            "singleUse",
+            "expiresAt"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "singleUse": {
+              "type": "boolean"
+            },
+            "expiresAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "seal": {
+          "type": "object",
+          "required": [
+            "argsDigest",
+            "selection",
+            "destination",
+            "policy"
+          ],
+          "properties": {
+            "argsDigest": {
+              "type": "string",
+              "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+            },
+            "selection": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "destination": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "policy": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "current": {
+          "type": "object",
+          "required": [
+            "grantSetVersion",
+            "grantSetDigest",
+            "floorDigest",
+            "enforcement",
+            "fidelity",
+            "basis",
+            "evaluatedAt"
+          ],
+          "properties": {
+            "grantSetVersion": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "grantSetDigest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "floorDigest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "enforcement": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "fidelity": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "basis": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "no-requirement"
+                },
+                {
+                  "type": "string",
+                  "const": "grant"
+                },
+                {
+                  "type": "string",
+                  "const": "default-ask"
+                },
+                {
+                  "type": "string",
+                  "const": "default-deny"
+                },
+                {
+                  "type": "string",
+                  "const": "no-approver"
+                },
+                {
+                  "type": "string",
+                  "const": "floor"
+                },
+                {
+                  "type": "string",
+                  "const": "forbid"
+                },
+                {
+                  "type": "string",
+                  "const": "budget-exhausted"
+                },
+                {
+                  "type": "string",
+                  "const": "fidelity"
+                },
+                {
+                  "type": "string",
+                  "const": "approval"
+                },
+                {
+                  "type": "string",
+                  "const": "deadline"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidated"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidation-failed"
+                },
+                {
+                  "type": "string",
+                  "const": "monitor-fault"
+                },
+                {
+                  "type": "string",
+                  "const": "unknown-kind"
+                }
+              ]
+            },
+            "evaluatedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "originalDeadline": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+        },
+        "scopeKind": {
+          "type": "string",
+          "const": "once"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "key",
+        "effect",
+        "selectionDigest",
+        "authorization",
+        "seal",
+        "current",
+        "originalDeadline",
+        "scopeKind",
+        "grants"
+      ],
+      "properties": {
+        "key": {
+          "type": "object",
+          "required": [
+            "approval",
+            "answer",
+            "ordinal"
+          ],
+          "properties": {
+            "approval": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "answer": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "ordinal": {
+              "type": "number",
+              "const": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "effect": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "selectionDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "authorization": {
+          "type": "object",
+          "required": [
+            "id",
+            "singleUse",
+            "expiresAt"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "singleUse": {
+              "type": "boolean"
+            },
+            "expiresAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "seal": {
+          "type": "object",
+          "required": [
+            "argsDigest",
+            "selection",
+            "destination",
+            "policy"
+          ],
+          "properties": {
+            "argsDigest": {
+              "type": "string",
+              "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+            },
+            "selection": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "destination": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "policy": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "current": {
+          "type": "object",
+          "required": [
+            "grantSetVersion",
+            "grantSetDigest",
+            "floorDigest",
+            "enforcement",
+            "fidelity",
+            "basis",
+            "evaluatedAt"
+          ],
+          "properties": {
+            "grantSetVersion": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "grantSetDigest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "floorDigest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "enforcement": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "fidelity": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "basis": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "no-requirement"
+                },
+                {
+                  "type": "string",
+                  "const": "grant"
+                },
+                {
+                  "type": "string",
+                  "const": "default-ask"
+                },
+                {
+                  "type": "string",
+                  "const": "default-deny"
+                },
+                {
+                  "type": "string",
+                  "const": "no-approver"
+                },
+                {
+                  "type": "string",
+                  "const": "floor"
+                },
+                {
+                  "type": "string",
+                  "const": "forbid"
+                },
+                {
+                  "type": "string",
+                  "const": "budget-exhausted"
+                },
+                {
+                  "type": "string",
+                  "const": "fidelity"
+                },
+                {
+                  "type": "string",
+                  "const": "approval"
+                },
+                {
+                  "type": "string",
+                  "const": "deadline"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidated"
+                },
+                {
+                  "type": "string",
+                  "const": "revalidation-failed"
+                },
+                {
+                  "type": "string",
+                  "const": "monitor-fault"
+                },
+                {
+                  "type": "string",
+                  "const": "unknown-kind"
+                }
+              ]
+            },
+            "evaluatedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "originalDeadline": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+        },
+        "scopeKind": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "run"
+            },
+            {
+              "type": "string",
+              "const": "standing"
+            }
+          ]
+        },
+        "grants": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+          },
+          "minItems": 1,
+          "maxItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    }
+  ]
+}

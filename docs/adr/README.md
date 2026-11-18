@@ -214,3 +214,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-206](ADR-206-sd-116-preset-data-and-the-three-axes-mode-and-profile-model.md) | SD-116, preset data and the three-axes, mode and profile model | T56 | Accepted |
 | [ADR-207](ADR-207-structural-positions-for-policy-derived-scopes-in-authority-bodies.md) | Structural positions for policy-derived scopes in authority bodies | T56a (a run-time insert after T56) | Accepted |
 | [ADR-208](ADR-208-sd-117-approval-stage-a-the-binding-eligibility-and-the-answer-stage-refusal.md) | SD-117 — approval stage A: the binding, eligibility, the answer-stage refusal and operation dedupe | T57 | Accepted |
+| [ADR-209](ADR-209-sd-118-sd-078-approval-stages-b-and-c-the-scope-journal-and-standing-grants-in-run.md) | SD-118 and SD-078 — approval stages B and C, the scope journal, and standing grants in their run (OQ-09) | T58 | Accepted |

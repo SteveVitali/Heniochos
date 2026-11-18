@@ -18,8 +18,11 @@ import {
   FLOW_INTEGRITY,
   GRANT_CASCADE_LIMIT,
   IDENTITY_STATUSES,
+  ISSUANCE_GRANT_LIMIT,
+  PRE_USE_REFUSALS,
   PRINCIPAL_ACTIONS,
   REVOCATION_CAUSES,
+  STANDING_IMPORT_REFUSALS,
   SYSTEM_DECIDERS,
   WEAKER_MODES,
 } from "../authority/vocabulary.js";
@@ -502,3 +505,76 @@ export const ApprovalResolvedSchema = Type.Union(
 );
 /** T57's body, registered after T56's document for the same reason. */
 export const resolutionSources = { ApprovalResolved: ApprovalResolvedSchema } as const;
+
+/**
+ * Approval stages B and C, C0 (T58; SD-118; SD-078; ADR-209): `authority`'s own bodies for
+ * `authority.issuance.pending`, `.issued` and `.refused`, `authority.grant.issued` and
+ * `authority.authorization.use_refused`, on the run's authority control journal. Each v4 body names
+ * records of its own commit group (`Issued.resultRef` names itself, `issuanceDecision` and the carve's
+ * `issuanceEvent` its group's other records), which no producer can (ADR-153, ADR-203). So the issuance
+ * key is three ids, the approved resolution is named by its record (an earlier group), and the issuance
+ * decision's facts are members of the result. A selected scope and a standing argument pattern are
+ * argument-derived, so they are content by reference in the `selected` and `pattern` slots (REQ-SEC-223).
+ */
+const issuanceKey = () => object({ approval: id("approval"), answer: id("answer"), ordinal: Type.Literal(1) });
+/** A standing grant's tool identity: its id with a version or an implementation digest, never a bare name (REQ-POS-519). */
+const toolIdentity = () => Type.Union([object({ tool: id("tool"), version: text(64), implDigest: Type.Optional(digest()) }), object({ tool: id("tool"), implDigest: digest() })]);
+const selected = () =>
+  Type.Union([
+    object({ kind: literals(["once", "run"] as const), selected: contentRef() }),
+    object({ kind: Type.Literal("standing"), selected: contentRef(), pattern: contentRef(), toolIdentity: toolIdentity(), expiresAt: instant() }),
+  ]);
+/** The current facts B re-validated under after approval (REQ-SEC-613): the grant set, the floor, the enforcement and the fidelity, and the decision's basis. */
+const issuanceFacts = () =>
+  object({ grantSetVersion: ordinal(), grantSetDigest: digest(), floorDigest: digest(), enforcement: digest(), fidelity: digest(), basis: literals(DECISION_BASES), evaluatedAt: instant() });
+/** What a prepared permit is sealed to (REQ-SEC-714): the normalized arguments, the source selection, the destination and the policy generation. */
+const permitSeal = () => object({ argsDigest: contentDigest(), selection: digest(), destination: digest(), policy: digest() });
+const issuanceBase = () => ({ key: issuanceKey(), effect: ordinal(), selectionDigest: digest() });
+export const IssuancePendingSchema = object(
+  { ...issuanceBase(), resolution: recordRef(), selection: selected(), originalDeadline: instant() },
+  "heniochos/authority/issuance-pending@1",
+);
+const issuedBase = () => ({
+  ...issuanceBase(),
+  authorization: object({ id: id("authorization"), singleUse: Type.Boolean(), expiresAt: instant() }),
+  seal: permitSeal(),
+  current: issuanceFacts(),
+  originalDeadline: instant(),
+});
+export const IssuanceIssuedSchema = Type.Union(
+  [
+    object({ ...issuedBase(), scopeKind: Type.Literal("once") }),
+    object({ ...issuedBase(), scopeKind: literals(["run", "standing"] as const), grants: Type.Array(id("grant"), { minItems: 1, maxItems: ISSUANCE_GRANT_LIMIT, uniqueItems: true }) }),
+  ],
+  { $id: "heniochos/authority/issuance-issued@1" },
+);
+export const IssuanceRefusedSchema = object({ ...issuanceBase(), code: decisionCode(), current: Type.Optional(issuanceFacts()) }, "heniochos/authority/issuance-refused@1");
+const grantIssuedBase = () => ({
+  store: scope(),
+  grant: id("grant"),
+  holder: id("run"),
+  kind: literals(CAPABILITY_KINDS),
+  selected: contentRef(),
+  scopeDigest: digest(),
+  key: issuanceKey(),
+  carve: object({ ask: id("grant") }),
+  version: ordinal(),
+  grantSetDigest: digest(),
+});
+export const GrantIssuedSchema = Type.Union(
+  [
+    object({ ...grantIssuedBase(), scopeKind: Type.Literal("run") }),
+    object({ ...grantIssuedBase(), scopeKind: Type.Literal("standing"), pattern: contentRef(), toolIdentity: toolIdentity(), expiresAt: instant() }),
+  ],
+  { $id: "heniochos/authority/grant-issued@1" },
+);
+const useBase = () => ({ key: issuanceKey(), effect: ordinal(), operation: operationRef(), request: requestCommitment() });
+export const UseRefusedSchema = Type.Union(
+  [
+    object({ stage: Type.Literal("pre-use"), ...useBase(), reason: literals(PRE_USE_REFUSALS) }),
+    object({ stage: Type.Literal("C"), ...useBase(), attempt: ordinal(), reason: Type.Union([decisionCode(), literals(STANDING_IMPORT_REFUSALS)]) }),
+  ],
+  { $id: "heniochos/authority/use-refused@1" },
+);
+/** T58's bodies, registered after T57's. */
+export const issuanceSources = { IssuancePending: IssuancePendingSchema, IssuanceIssued: IssuanceIssuedSchema, IssuanceRefused: IssuanceRefusedSchema, GrantIssued: GrantIssuedSchema, UseRefused: UseRefusedSchema } as const;

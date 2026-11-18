@@ -9374,3 +9374,251 @@ export type ApprovalResolved = {
 
 /** Schema `heniochos/approval-continuation/submission-refusal@1`. */
 export type SubmissionRefusal = "answer-binding-mismatch" | "ineligible-answerer" | "malformed-submission" | "operation-conflict" | "stale-submission";
+
+/** Schema `heniochos/authority/issuance-pending@1`. */
+export type IssuancePending = {
+  readonly effect: Ordinal;
+  readonly key: {
+    readonly ordinal: 1;
+    readonly approval: string & {
+      readonly identityKind: "approval";
+    };
+    readonly answer: string & {
+      readonly identityKind: "answer";
+    };
+  };
+  readonly selection: {
+    readonly kind: "once" | "run";
+    readonly selected: ContentRef;
+  } | {
+    readonly pattern: ContentRef;
+    readonly kind: "standing";
+    readonly expiresAt: string;
+    readonly toolIdentity: {
+      readonly implDigest?: `sha256:${string}`;
+      readonly version: string;
+      readonly tool: string & {
+        readonly identityKind: "tool";
+      };
+    } | {
+      readonly tool: string & {
+        readonly identityKind: "tool";
+      };
+      readonly implDigest: `sha256:${string}`;
+    };
+    readonly selected: ContentRef;
+  };
+  readonly resolution: RecordRef;
+  readonly originalDeadline: string;
+  readonly selectionDigest: `sha256:${string}`;
+};
+
+/** Schema `heniochos/authority/issuance-issued@1`. */
+export type IssuanceIssued = {
+  readonly effect: Ordinal;
+  readonly key: {
+    readonly ordinal: 1;
+    readonly approval: string & {
+      readonly identityKind: "approval";
+    };
+    readonly answer: string & {
+      readonly identityKind: "answer";
+    };
+  };
+  readonly current: {
+    readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
+    readonly enforcement: `sha256:${string}`;
+    readonly evaluatedAt: string;
+    readonly grantSetDigest: `sha256:${string}`;
+    readonly fidelity: `sha256:${string}`;
+    readonly floorDigest: `sha256:${string}`;
+    readonly grantSetVersion: Ordinal;
+  };
+  readonly authorization: {
+    readonly id: string & {
+      readonly identityKind: "authorization";
+    };
+    readonly expiresAt: string;
+    readonly singleUse: boolean;
+  };
+  readonly grants: readonly (string & {
+    readonly identityKind: "grant";
+  })[];
+  readonly originalDeadline: string;
+  readonly scopeKind: "run" | "standing";
+  readonly selectionDigest: `sha256:${string}`;
+  readonly seal: {
+    readonly destination: `sha256:${string}`;
+    readonly policy: `sha256:${string}`;
+    readonly argsDigest: `hmac-sha256:${string}`;
+    readonly selection: `sha256:${string}`;
+  };
+} | {
+  readonly effect: Ordinal;
+  readonly key: {
+    readonly ordinal: 1;
+    readonly approval: string & {
+      readonly identityKind: "approval";
+    };
+    readonly answer: string & {
+      readonly identityKind: "answer";
+    };
+  };
+  readonly current: {
+    readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
+    readonly enforcement: `sha256:${string}`;
+    readonly evaluatedAt: string;
+    readonly grantSetDigest: `sha256:${string}`;
+    readonly fidelity: `sha256:${string}`;
+    readonly floorDigest: `sha256:${string}`;
+    readonly grantSetVersion: Ordinal;
+  };
+  readonly authorization: {
+    readonly id: string & {
+      readonly identityKind: "authorization";
+    };
+    readonly expiresAt: string;
+    readonly singleUse: boolean;
+  };
+  readonly originalDeadline: string;
+  readonly scopeKind: "once";
+  readonly selectionDigest: `sha256:${string}`;
+  readonly seal: {
+    readonly destination: `sha256:${string}`;
+    readonly policy: `sha256:${string}`;
+    readonly argsDigest: `hmac-sha256:${string}`;
+    readonly selection: `sha256:${string}`;
+  };
+};
+
+/** Schema `heniochos/authority/issuance-refused@1`. */
+export type IssuanceRefused = {
+  readonly current?: {
+    readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
+    readonly enforcement: `sha256:${string}`;
+    readonly evaluatedAt: string;
+    readonly grantSetDigest: `sha256:${string}`;
+    readonly fidelity: `sha256:${string}`;
+    readonly floorDigest: `sha256:${string}`;
+    readonly grantSetVersion: Ordinal;
+  };
+  readonly effect: Ordinal;
+  readonly code: string;
+  readonly key: {
+    readonly ordinal: 1;
+    readonly approval: string & {
+      readonly identityKind: "approval";
+    };
+    readonly answer: string & {
+      readonly identityKind: "answer";
+    };
+  };
+  readonly selectionDigest: `sha256:${string}`;
+};
+
+/** Schema `heniochos/authority/grant-issued@1`. */
+export type GrantIssued = {
+  readonly pattern: ContentRef;
+  readonly store: StoreScope;
+  readonly kind: "browser" | "budget.extend" | "code.exec" | "exec" | "fs.read" | "fs.write" | "mcp.call" | "model.call" | "net.connect" | "net.fetch" | "net.search" | "principal.ask" | "sandbox.weaken" | "secret.use" | "spawn" | "state.write";
+  readonly version: Ordinal;
+  readonly key: {
+    readonly ordinal: 1;
+    readonly approval: string & {
+      readonly identityKind: "approval";
+    };
+    readonly answer: string & {
+      readonly identityKind: "answer";
+    };
+  };
+  readonly holder: string & {
+    readonly identityKind: "run";
+  };
+  readonly expiresAt: string;
+  readonly grant: string & {
+    readonly identityKind: "grant";
+  };
+  readonly carve: {
+    readonly ask: string & {
+      readonly identityKind: "grant";
+    };
+  };
+  readonly grantSetDigest: `sha256:${string}`;
+  readonly toolIdentity: {
+    readonly implDigest?: `sha256:${string}`;
+    readonly version: string;
+    readonly tool: string & {
+      readonly identityKind: "tool";
+    };
+  } | {
+    readonly tool: string & {
+      readonly identityKind: "tool";
+    };
+    readonly implDigest: `sha256:${string}`;
+  };
+  readonly scopeKind: "standing";
+  readonly selected: ContentRef;
+  readonly scopeDigest: `sha256:${string}`;
+} | {
+  readonly store: StoreScope;
+  readonly kind: "browser" | "budget.extend" | "code.exec" | "exec" | "fs.read" | "fs.write" | "mcp.call" | "model.call" | "net.connect" | "net.fetch" | "net.search" | "principal.ask" | "sandbox.weaken" | "secret.use" | "spawn" | "state.write";
+  readonly version: Ordinal;
+  readonly key: {
+    readonly ordinal: 1;
+    readonly approval: string & {
+      readonly identityKind: "approval";
+    };
+    readonly answer: string & {
+      readonly identityKind: "answer";
+    };
+  };
+  readonly holder: string & {
+    readonly identityKind: "run";
+  };
+  readonly grant: string & {
+    readonly identityKind: "grant";
+  };
+  readonly carve: {
+    readonly ask: string & {
+      readonly identityKind: "grant";
+    };
+  };
+  readonly grantSetDigest: `sha256:${string}`;
+  readonly scopeKind: "run";
+  readonly selected: ContentRef;
+  readonly scopeDigest: `sha256:${string}`;
+};
+
+/** Schema `heniochos/authority/use-refused@1`. */
+export type UseRefused = {
+  readonly effect: Ordinal;
+  readonly request: RequestCommitment;
+  readonly reason: "binding-mismatch" | "issuance-not-found" | "issuance-not-visible" | "issuance-pending" | "issuance-refused" | "unsupported-revision";
+  readonly key: {
+    readonly ordinal: 1;
+    readonly approval: string & {
+      readonly identityKind: "approval";
+    };
+    readonly answer: string & {
+      readonly identityKind: "answer";
+    };
+  };
+  readonly operation: OperationRef;
+  readonly stage: "pre-use";
+} | {
+  readonly effect: Ordinal;
+  readonly request: RequestCommitment;
+  readonly reason: string;
+  readonly key: {
+    readonly ordinal: 1;
+    readonly approval: string & {
+      readonly identityKind: "approval";
+    };
+    readonly answer: string & {
+      readonly identityKind: "answer";
+    };
+  };
+  readonly attempt: Ordinal;
+  readonly operation: OperationRef;
+  readonly stage: "C";
+};

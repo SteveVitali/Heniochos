@@ -37,6 +37,8 @@ const DECLARED = new Set([
   "ReconstructedCallInput", "ReconstructedCallBuilder",
   // T49's probe vocabularies: unions over the literal lists the probe report's source spells (ADR-188).
   "ProbeDimension", "Prerequisite", "CustodyTarget",
+  // T58's scope transaction seam and its group, refusal and stream-target types, declared over sourced records (ADR-209).
+  "ScopeJournal", "ScopeGroup", "ScopeRefusal", "StreamAt",
 ]);
 
 const effect = { run: runRef, ordinal: 2 };

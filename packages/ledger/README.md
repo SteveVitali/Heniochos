@@ -105,6 +105,10 @@ fence is never optional.
   usage cursor with an `accounting` delta. A stream of another scope is refused, and so is a store
   without `multiStreamAtomicCommit`. A recovery stream takes facts only once its subject is
   terminal, bound to that exact terminal event.
+- **The scope journal.** `scopeJournal(ledger, context)` is `contracts`' `ScopeJournal` seam over
+  `transact`: `commit(groups)`, a stream's `head` and `read`. A part with no `ledger` edge takes it
+  injected, as `authority`'s approval stages do to commit and read a run's authority control stream.
+  Each kind still commits only on a stream its registry entry allows (`stream_not_allowed`).
 
 ## Runs and commit groups
 

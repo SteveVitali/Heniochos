@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.27.1",
+  "version": "0.27.2",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -87,7 +87,12 @@
     "heniochos/authority/approval-requested@1": "05abe04ef7645729",
     "heniochos/authority/approval-resolved@1": "759e0f9b567a9637",
     "heniochos/authority/decision-recorded@1": "d3a3139daeed65da",
+    "heniochos/authority/grant-issued@1": "5b0268a7585d3e82",
     "heniochos/authority/grant-revoked@1": "3d595b5d50c70f0c",
+    "heniochos/authority/issuance-issued@1": "ce72a9d16c525c61",
+    "heniochos/authority/issuance-pending@1": "5516344906d75326",
+    "heniochos/authority/issuance-refused@1": "744abdc6aa4a87c2",
+    "heniochos/authority/use-refused@1": "03bd9ac2f608baf7",
     "heniochos/authorization@1": "4bb1c68cd7e095aa",
     "heniochos/behavior-change@1": "88f673ec088fd47f",
     "heniochos/budget-account-opened@1": "b548ba93e26e3445",
@@ -3484,6 +3489,42 @@
       "unsandboxed-command",
       "weaker-mode"
     ],
+    "heniochos/authority/grant-issued@1#/anyOf/0/properties/kind": [
+      "browser",
+      "budget.extend",
+      "code.exec",
+      "exec",
+      "fs.read",
+      "fs.write",
+      "mcp.call",
+      "model.call",
+      "net.connect",
+      "net.fetch",
+      "net.search",
+      "principal.ask",
+      "sandbox.weaken",
+      "secret.use",
+      "spawn",
+      "state.write"
+    ],
+    "heniochos/authority/grant-issued@1#/anyOf/1/properties/kind": [
+      "browser",
+      "budget.extend",
+      "code.exec",
+      "exec",
+      "fs.read",
+      "fs.write",
+      "mcp.call",
+      "model.call",
+      "net.connect",
+      "net.fetch",
+      "net.search",
+      "principal.ask",
+      "sandbox.weaken",
+      "secret.use",
+      "spawn",
+      "state.write"
+    ],
     "heniochos/authority/grant-revoked@1#/properties/cause": [
       "exhausted",
       "expired",
@@ -3491,6 +3532,89 @@
       "parent_revoked",
       "participant_fidelity",
       "self-narrowing"
+    ],
+    "heniochos/authority/issuance-issued@1#/anyOf/0/properties/current/properties/basis": [
+      "approval",
+      "budget-exhausted",
+      "deadline",
+      "default-ask",
+      "default-deny",
+      "fidelity",
+      "floor",
+      "forbid",
+      "grant",
+      "monitor-fault",
+      "no-approver",
+      "no-requirement",
+      "revalidated",
+      "revalidation-failed",
+      "unknown-kind"
+    ],
+    "heniochos/authority/issuance-issued@1#/anyOf/1/properties/current/properties/basis": [
+      "approval",
+      "budget-exhausted",
+      "deadline",
+      "default-ask",
+      "default-deny",
+      "fidelity",
+      "floor",
+      "forbid",
+      "grant",
+      "monitor-fault",
+      "no-approver",
+      "no-requirement",
+      "revalidated",
+      "revalidation-failed",
+      "unknown-kind"
+    ],
+    "heniochos/authority/issuance-issued@1#/anyOf/1/properties/scopeKind": [
+      "run",
+      "standing"
+    ],
+    "heniochos/authority/issuance-pending@1#/properties/resolution/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/authority/issuance-pending@1#/properties/selection/anyOf/0/properties/kind": [
+      "once",
+      "run"
+    ],
+    "heniochos/authority/issuance-refused@1#/properties/current/properties/basis": [
+      "approval",
+      "budget-exhausted",
+      "deadline",
+      "default-ask",
+      "default-deny",
+      "fidelity",
+      "floor",
+      "forbid",
+      "grant",
+      "monitor-fault",
+      "no-approver",
+      "no-requirement",
+      "revalidated",
+      "revalidation-failed",
+      "unknown-kind"
+    ],
+    "heniochos/authority/use-refused@1#/anyOf/0/properties/reason": [
+      "binding-mismatch",
+      "issuance-not-found",
+      "issuance-not-visible",
+      "issuance-pending",
+      "issuance-refused",
+      "unsupported-revision"
+    ],
+    "heniochos/authority/use-refused@1#/anyOf/1/properties/reason/anyOf/1": [
+      "standing-import-invalid",
+      "standing-import-unavailable"
     ],
     "heniochos/authorization@1#/properties/decision/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
@@ -9297,20 +9421,30 @@
     "authority.approval.resolved": [
       1
     ],
-    "authority.authorization.use_refused": "unknown",
+    "authority.authorization.use_refused": [
+      1
+    ],
     "authority.decision.recorded": [
       1
     ],
-    "authority.grant.issued": "unknown",
+    "authority.grant.issued": [
+      1
+    ],
     "authority.grant.revoked": [
       1
     ],
     "authority.grants.bound": [
       1
     ],
-    "authority.issuance.issued": "unknown",
-    "authority.issuance.pending": "unknown",
-    "authority.issuance.refused": "unknown",
+    "authority.issuance.issued": [
+      1
+    ],
+    "authority.issuance.pending": [
+      1
+    ],
+    "authority.issuance.refused": [
+      1
+    ],
     "budget.account.opened": [
       1
     ],

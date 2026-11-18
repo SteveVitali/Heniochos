@@ -16,8 +16,9 @@ import { type ContentRef, type Digest, type RecordRef, type Refusal, type Result
 import type { Authorization, AuthorizationGuard, Decision, DecisionContext, DecisionPoint, DecisionRecorded, ProposedEffect } from "@heniochos/contracts/authority";
 import type { DecisionDrafts, EventDraft } from "@heniochos/contracts/run";
 import { approvalBinding, checkPreview } from "./approval.js";
-import { type DecideFacts, type DecideInput, type DecisionOutcome, decideEffect, monitorFault, normalizeRequirements } from "./decide.js";
+import { type DecideFacts, type DecideInput, type DecisionOutcome, type OfferedScope, decideEffect, monitorFault, normalizeRequirements } from "./decide.js";
 import type { GrantSetView } from "./grants.js";
+import type { ApprovalClass } from "./policy.js";
 import { AUTHORITY_EVENT_SCHEMAS, approvalRequestedDraft } from "./kinds.js";
 import { MONITOR_VERSION_PARTS, type MonitorVersionParts, monitorVersionDigest } from "./monitor.js";
 import type { WeakeningRefused } from "./presence.js";
@@ -42,11 +43,34 @@ export interface DecisionPointDeps {
   /** The current decision context a re-validation decides under (a fresh recorded clock and generations); without it a re-validation fails. */
   readonly current?: (effect: ProposedEffect) => DecisionContext;
 }
+/**
+ * An approved ask as stages B and C re-decide it (SD-118; T58; ADR-209): its approval, class, binding,
+ * deadline and offered scopes as the request recorded them, the scope its answer selected, and for a
+ * `run` or `standing` answer the minted grants a current permit must rest on.
+ */
+export interface ApprovedAsk {
+  readonly id: string;
+  readonly class: ApprovalClass;
+  readonly binding: Digest;
+  readonly deadline: string;
+  readonly offeredScopes: readonly OfferedScope[];
+  readonly scopeKind: OfferedScope;
+  readonly grants?: readonly string[];
+}
 /** One run's decision point, the guard its enforcement points check with, and the gate's drafts builder, over one minted record. */
 export interface AuthorityDecisions {
   readonly point: DecisionPoint;
   readonly guard: AuthorizationGuard;
   readonly drafts: DecisionDrafts;
+  /**
+   * The current decision for an approved effect, after approval and at dispatch (REQ-SEC-219, -613;
+   * S3 §4.7 rule 3; T58): `decide` re-run against the current grants, floor, forbids, budget and
+   * fidelity. A deny wins. A `once` approval covers the same ask (the same approval id, at no higher
+   * class); a `run` or `standing` one needs a permit resting on every grant it minted, so a revoked
+   * minted grant denies even while the carved ask still matches. A covered decision is a permit,
+   * basis `revalidated`, whose authorization is single-use for `once` and whose record names the approval.
+   */
+  readonly approved: (effect: ProposedEffect, context: DecisionContext, ask: ApprovedAsk) => Decision;
 }
 /** What a decision was made over, kept for its record. */
 interface Made {
@@ -56,6 +80,7 @@ interface Made {
   readonly view: { readonly version: number; readonly digest: Digest; readonly floor: Digest };
   readonly advisory?: DecideFacts["advisory"];
   readonly ask?: { readonly id: string; readonly binding: Digest; readonly deadline: string };
+  readonly approved?: ApprovedAsk;
 }
 
 const KIND = "authority.decision.recorded";
@@ -120,6 +145,7 @@ function bodyOf(m: Made): DecisionRecorded {
     consumed: [...o.consumed],
     ruleIds: [...o.ruleIds],
     ...(o.approval && m.ask ? { approval: { id: m.ask.id, class: o.approval.class, binding: m.ask.binding, deadline: m.ask.deadline, offeredScopes: [...o.approval.offeredScopes] } } : {}),
+    ...(m.approved ? { approval: { id: m.approved.id, class: m.approved.class, binding: m.approved.binding, deadline: m.approved.deadline, offeredScopes: [...m.approved.offeredScopes] } } : {}),
     ...(o.code ? { code: o.code } : {}),
     ...(m.advisory ? { advisory: { risk: m.advisory.risk, source: m.advisory.source } } : {}),
     integrity: o.integrity,
@@ -134,7 +160,7 @@ export function createDecisionPoint(config: DecisionPointConfig, deps: DecisionP
   const positive = (n: unknown) => Number.isSafeInteger(n) && (n as number) > 0;
   if (!positive(config?.approvalDeadlineMs) || !positive(config?.permitTtlMs)) return err(refusal("config_invalid", "the approval deadline and the permit's validity are positive whole milliseconds", ["config"]));
   if (typeof deps?.grants !== "function" || typeof deps.bound?.hash !== "string") return err(refusal("config_invalid", "the decision point takes the run's grant-set view and its committed bound record", ["deps"]));
-  const minted = new Map<string, { readonly auth: Authorization; readonly text: string; used: boolean }>();
+  const minted = new Map<string, { readonly auth: Authorization; readonly text: string; used: boolean; readonly approved?: ApprovedAsk }>();
   const made = new WeakMap<Decision, Made>();
 
   /** Decides over the current grant set; a fault in the view or the facts is a recorded monitor fault, never a throw. */
@@ -151,17 +177,17 @@ export function createDecisionPoint(config: DecisionPointConfig, deps: DecisionP
     }
   }
   /** The Decision for an outcome: a minted authorization, an ask's id, binding and deadline, or a typed deny. */
-  function emit(effect: ProposedEffect, context: DecisionContext, at: ReturnType<typeof outcomeOf>): Decision {
+  function emit(effect: ProposedEffect, context: DecisionContext, at: ReturnType<typeof outcomeOf>, approved?: ApprovedAsk): Decision {
     let o = at.outcome;
     let decision: Decision;
     let ask: Made["ask"];
     try {
       if (o.verdict === "permit") {
         const auth = freeze({ scope: context.run.scope, decision: deps.bound, effect: effect.effect, args: effect.argsDigest, requirements: o.requirementDigest, generation: context.generation, expiresAt: later(context.evaluatedAt, config.permitTtlMs), singleUse: o.singleUse }) as unknown as Authorization;
-        minted.set(keyOf(effect.effect) as string, { auth, text: canon(auth) as string, used: false });
+        minted.set(keyOf(effect.effect) as string, { auth, text: canon(auth) as string, used: false, ...(approved ? { approved } : {}) });
         decision = { verdict: "permit", authorization: auth } as Decision;
       } else if (o.verdict === "ask") {
-        const id = `ap-${sure({ run: context.run, effect: effect.effect.ordinal, requirements: o.requirementDigest, args: effect.argsDigest }).slice(7, 39)}`;
+        const id = askId(effect, context, o.requirementDigest);
         const deadline = later(context.evaluatedAt, config.approvalDeadlineMs);
         const cls = o.approval?.class ?? "principal";
         // SD-117: one digest over every field REQ-SEC-610 binds, as the approval request records them.
@@ -176,7 +202,7 @@ export function createDecisionPoint(config: DecisionPointConfig, deps: DecisionP
       decision = { verdict: "deny", reason: { code: "monitor_fault", schema: { ...AUTHORITY_EVENT_SCHEMAS[KIND] } }, record: deps.bound } as Decision;
     }
     freeze(decision);
-    made.set(decision, { outcome: o, effect, context, view: at.view, ...(at.facts.advisory ? { advisory: at.facts.advisory } : {}), ...(ask ? { ask } : {}) });
+    made.set(decision, { outcome: o, effect, context, view: at.view, ...(at.facts.advisory ? { advisory: at.facts.advisory } : {}), ...(ask ? { ask } : {}), ...(approved ? { approved } : {}) });
     return decision;
   }
   /** Pure: the authorization is the minted one for its effect, and binds exactly this effect, its digests and these generations. */
@@ -188,6 +214,21 @@ export function createDecisionPoint(config: DecisionPointConfig, deps: DecisionP
     } catch {
       return false;
     }
+  };
+  /** The ask's id `emit` gives this effect, so an approval is matched to the ask it answered. */
+  const askId = (effect: ProposedEffect, context: DecisionContext, requirements: Digest) => `ap-${sure({ run: context.run, effect: effect.effect.ordinal, requirements, args: effect.argsDigest }).slice(7, 39)}`;
+  const RANK = { routine: 0, principal: 1, "human-interactive": 2 } as const;
+  /** Whether a current outcome is still covered by an approval (SD-118): `once` the same ask or a permit; `run` and `standing` a permit on every minted grant. */
+  const covers = (o: DecisionOutcome, a: ApprovedAsk, effect: ProposedEffect, context: DecisionContext): boolean => {
+    if (o.verdict === "deny") return false;
+    if (a.scopeKind !== "once") return o.verdict === "permit" && (a.grants ?? []).length > 0 && (a.grants ?? []).every((g) => o.grantIds.includes(g));
+    return o.verdict === "permit" || (askId(effect, context, o.requirementDigest) === a.id && RANK[o.approval?.class ?? "human-interactive"] <= RANK[a.class]);
+  };
+  const failed = (o: DecisionOutcome): DecisionOutcome => ({ verdict: "deny", basis: "revalidation-failed", code: "revalidation_failed", effectClass: o.effectClass, kinds: o.kinds, requirementDigest: o.requirementDigest, grantIds: [], consumed: [], ruleIds: [], singleUse: false, integrity: o.integrity, inputDigest: o.inputDigest });
+  /** A covered outcome as the permit it is: `revalidated`, single-use for a `once` approval. */
+  const covered = (o: DecisionOutcome, a: ApprovedAsk | undefined): DecisionOutcome => {
+    const { approval: _ask, ...rest } = o;
+    return { ...rest, verdict: "permit", basis: "revalidated", singleUse: o.singleUse || a?.scopeKind === "once" };
   };
   const deny = (code: string): Decision => freeze({ verdict: "deny", reason: { code, schema: { ...AUTHORITY_EVENT_SCHEMAS[KIND] } }, record: deps.bound }) as Decision;
   const point: DecisionPoint = {
@@ -207,11 +248,12 @@ export function createDecisionPoint(config: DecisionPointConfig, deps: DecisionP
       if (!context) return deny("revalidation_failed");
       const now = outcomeOf(effect, context);
       const o = now.outcome;
-      const outcome: DecisionOutcome =
-        verify(ref, { effect, generation: ref?.generation }) && o.verdict === "permit"
-          ? { ...o, basis: "revalidated" }
-          : { verdict: "deny", basis: "revalidation-failed", code: "revalidation_failed", effectClass: o.effectClass, kinds: o.kinds, requirementDigest: o.requirementDigest, grantIds: [], consumed: [], ruleIds: [], singleUse: false, integrity: o.integrity, inputDigest: o.inputDigest };
-      return emit(effect, context, { ...now, outcome });
+      // An authorization minted for an approved effect is re-validated by the approval's own coverage (T58).
+      const held = minted.get(keyOf(ref?.effect) as string);
+      const a = held && canon(ref) === held.text ? held.approved : undefined;
+      const fine = verify(ref, { effect, generation: ref?.generation }) && (a ? covers(o, a, effect, context) : o.verdict === "permit");
+      const outcome: DecisionOutcome = !fine ? failed(o) : a ? covered(o, a) : { ...o, basis: "revalidated" };
+      return emit(effect, context, { ...now, outcome }, a);
     },
     verify,
   };
@@ -245,5 +287,10 @@ export function createDecisionPoint(config: DecisionPointConfig, deps: DecisionP
     const approval = m.outcome.approval as NonNullable<DecisionOutcome["approval"]>;
     return [record, approvalRequestedDraft({ approval: m.ask.id, effect: effect.effect, approvalClass: approval.class, deadline: m.ask.deadline, preview: effect.preview, requirements, requirementDigest: o.requirementDigest, argsDigest: effect.argsDigest, offeredScopes: [...approval.offeredScopes] } as never, effect.effect.ordinal)];
   };
-  return ok({ point, guard: { use }, drafts });
+  const approved: AuthorityDecisions["approved"] = (effect, context, a) => {
+    const now = outcomeOf(effect, context);
+    const o = now.outcome;
+    return emit(effect, context, { ...now, outcome: covers(o, a, effect, context) ? covered(o, a) : o.verdict === "deny" ? o : failed(o) }, a);
+  };
+  return ok({ point, guard: { use }, drafts, approved });
 }

@@ -28,6 +28,7 @@ export { MEMORY_JOURNAL_LIMITS, type MemoryStoreConfig, type MemoryStoreDeps, cr
 export { HEADER_KINDS, HEADER_SCHEMAS, TERMINAL_KINDS, headerGroup, headerOrderBreak } from "./header.js";
 export { AppendFailed, EFFECT_CAPABLE_RUN, type LedgerConfig, type LedgerDeps, type LedgerStreamReader, type LedgerWriter, type MigrationRefusal, type MigrationReport, type OpenRun, type RunLedger, type StreamGroup, type TransactError, type Wake, type WriterContext, createLedger, fencingKey } from "./ledger.js";
 export { type ActionStep, checkActionBoundaries, traceActions } from "./boundaries.js";
+export { scopeJournal } from "./journal.js";
 export { type FixtureTime, type OpenStore, STORE_CASES, type StoreCase, type StoreCaseResult, type StoreCheck, fixtureTime, ledgerConformance } from "./conformance.js";
 export { DEFAULT_LEASE_MS, type HeldLease, LEASE_SCHEMAS, type LeaseHost, type LeaseTimers, type ProcessProbe, holdLease, holderDead, opaqueHost, systemTimers } from "./lease.js";
 export { CHAIN_FIELDS, type ChainAnchor, type ChainBreak, type ChainRecord, type ChainReport, chainHash, chainRecord, verifyChain } from "./chain.js";

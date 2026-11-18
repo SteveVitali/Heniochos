@@ -1717,6 +1717,13 @@
       ],
       "doc": "15e32cc8de40e9e7"
     },
+    "scopeJournal": {
+      "kind": "function",
+      "signature": [
+        "function scopeJournal(ledger: RunLedger, context: WriterContext): ScopeJournal;"
+      ],
+      "doc": "1afb308653979b37"
+    },
     "scopeOf": {
       "kind": "const",
       "signature": [
