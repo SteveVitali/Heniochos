@@ -39,3 +39,9 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-031](ADR-031-build-secret-scan-and-provided-record-rule.md) | The build secret scan and the provided: yes/no record rule | T4 | Accepted |
 | [ADR-032](ADR-032-confidentiality-sweep-and-its-invocation.md) | The build's confidentiality sweep replaces the interim tools, and how a build worktree invokes it | T4 | Accepted |
 | [ADR-033](ADR-033-location-only-overlap-scan.md) | The location-only overlap scan against the withheld corpus | T4 | Accepted |
+| [ADR-034](ADR-034-ledger-event-envelope-and-reserved-attributes.md) | The ledger-event envelope and its reserved attributes | T5 | Accepted |
+| [ADR-035](ADR-035-typed-outcomes-run-outcomes-and-outcome-1.md) | Typed outcomes, run outcomes and outcome@1 | T5 | Accepted |
+| [ADR-036](ADR-036-contract-registry-and-exact-entry-admission.md) | The generated contract registry and exact-entry admission | T5 | Accepted |
+| [ADR-037](ADR-037-kindspec-and-the-generated-kind-table.md) | The KindSpec shape and the generated kind table | T5 | Accepted |
+| [ADR-038](ADR-038-glossary-as-data-and-the-banned-forms-lint.md) | The glossary as data and the banned-forms lint | T5 | Accepted |
+| [ADR-039](ADR-039-glossary-lint-target-set.md) | The glossary lint's target set | T5 | Accepted |

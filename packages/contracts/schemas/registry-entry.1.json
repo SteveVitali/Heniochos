@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/registry-entry@1",
+  "type": "object",
+  "required": [
+    "name",
+    "registry",
+    "sources"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "registry": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "action"
+        },
+        {
+          "type": "string",
+          "const": "method"
+        },
+        {
+          "type": "string",
+          "const": "feature"
+        }
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[^\\s:]+:[1-9][0-9]*$"
+      },
+      "minItems": 1
+    }
+  },
+  "additionalProperties": false
+}

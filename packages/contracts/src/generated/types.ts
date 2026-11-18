@@ -1495,3 +1495,1453 @@ export type BeliefClaim = {
 
 /** Schema `heniochos/improvement/promotion-claim@1`. */
 export type PromotionClaim = "improve" | "fix" | "cost" | "neutral" | "removal";
+
+/** Schema `heniochos/reserved-attributes@1`. */
+export type ReservedAttributes = {
+  readonly resource: "unknown" | "not-applicable" | {
+    readonly quantities: {
+      readonly [x: string]: {
+        readonly state: "known";
+        readonly value: string;
+        readonly basis: "measured" | "reported" | "derived" | "estimated";
+        readonly evidence: readonly {
+          readonly stream: {
+            readonly kind: "run";
+            readonly ref: {
+              readonly scope: {
+                readonly deployment: string & {
+                  readonly identityKind: "deployment";
+                };
+                readonly tenant: string & {
+                  readonly identityKind: "tenant";
+                };
+                readonly store: string & {
+                  readonly identityKind: "store";
+                };
+                readonly storeEpoch: number;
+              };
+              readonly run: string & {
+                readonly identityKind: "run";
+              };
+            };
+          } | {
+            readonly kind: "control";
+            readonly ref: {
+              readonly scope: {
+                readonly deployment: string & {
+                  readonly identityKind: "deployment";
+                };
+                readonly tenant: string & {
+                  readonly identityKind: "tenant";
+                };
+                readonly store: string & {
+                  readonly identityKind: "store";
+                };
+                readonly storeEpoch: number;
+              };
+              readonly partition: string & {
+                readonly identityKind: "principal";
+              };
+              readonly domain: "operations" | "authority" | "custody" | "accounting" | "scheduler" | "coordination" | "fleet" | "distribution" | "identity" | "trace";
+              readonly stream: string & {
+                readonly identityKind: "control";
+              };
+            };
+          } | {
+            readonly kind: "recovery";
+            readonly ref: {
+              readonly scope: {
+                readonly deployment: string & {
+                  readonly identityKind: "deployment";
+                };
+                readonly tenant: string & {
+                  readonly identityKind: "tenant";
+                };
+                readonly store: string & {
+                  readonly identityKind: "store";
+                };
+                readonly storeEpoch: number;
+              };
+              readonly stream: string & {
+                readonly identityKind: "recovery";
+              };
+              readonly subject: {
+                readonly scope: {
+                  readonly deployment: string & {
+                    readonly identityKind: "deployment";
+                  };
+                  readonly tenant: string & {
+                    readonly identityKind: "tenant";
+                  };
+                  readonly store: string & {
+                    readonly identityKind: "store";
+                  };
+                  readonly storeEpoch: number;
+                };
+                readonly run: string & {
+                  readonly identityKind: "run";
+                };
+              };
+              readonly terminal: {
+                readonly run: {
+                  readonly scope: {
+                    readonly deployment: string & {
+                      readonly identityKind: "deployment";
+                    };
+                    readonly tenant: string & {
+                      readonly identityKind: "tenant";
+                    };
+                    readonly store: string & {
+                      readonly identityKind: "store";
+                    };
+                    readonly storeEpoch: number;
+                  };
+                  readonly run: string & {
+                    readonly identityKind: "run";
+                  };
+                };
+                readonly seq: number & {
+                  readonly positiveEventSeq: true;
+                };
+                readonly hash: `sha256:${string}`;
+              };
+            };
+          };
+          readonly seq: number & {
+            readonly positiveEventSeq: true;
+          };
+          readonly hash: `sha256:${string}`;
+        }[];
+      } | {
+        readonly reason: "not_reported" | "not_captured" | "scope_gap";
+        readonly state: "missing";
+        readonly evidence: readonly {
+          readonly stream: {
+            readonly kind: "run";
+            readonly ref: {
+              readonly scope: {
+                readonly deployment: string & {
+                  readonly identityKind: "deployment";
+                };
+                readonly tenant: string & {
+                  readonly identityKind: "tenant";
+                };
+                readonly store: string & {
+                  readonly identityKind: "store";
+                };
+                readonly storeEpoch: number;
+              };
+              readonly run: string & {
+                readonly identityKind: "run";
+              };
+            };
+          } | {
+            readonly kind: "control";
+            readonly ref: {
+              readonly scope: {
+                readonly deployment: string & {
+                  readonly identityKind: "deployment";
+                };
+                readonly tenant: string & {
+                  readonly identityKind: "tenant";
+                };
+                readonly store: string & {
+                  readonly identityKind: "store";
+                };
+                readonly storeEpoch: number;
+              };
+              readonly partition: string & {
+                readonly identityKind: "principal";
+              };
+              readonly domain: "operations" | "authority" | "custody" | "accounting" | "scheduler" | "coordination" | "fleet" | "distribution" | "identity" | "trace";
+              readonly stream: string & {
+                readonly identityKind: "control";
+              };
+            };
+          } | {
+            readonly kind: "recovery";
+            readonly ref: {
+              readonly scope: {
+                readonly deployment: string & {
+                  readonly identityKind: "deployment";
+                };
+                readonly tenant: string & {
+                  readonly identityKind: "tenant";
+                };
+                readonly store: string & {
+                  readonly identityKind: "store";
+                };
+                readonly storeEpoch: number;
+              };
+              readonly stream: string & {
+                readonly identityKind: "recovery";
+              };
+              readonly subject: {
+                readonly scope: {
+                  readonly deployment: string & {
+                    readonly identityKind: "deployment";
+                  };
+                  readonly tenant: string & {
+                    readonly identityKind: "tenant";
+                  };
+                  readonly store: string & {
+                    readonly identityKind: "store";
+                  };
+                  readonly storeEpoch: number;
+                };
+                readonly run: string & {
+                  readonly identityKind: "run";
+                };
+              };
+              readonly terminal: {
+                readonly run: {
+                  readonly scope: {
+                    readonly deployment: string & {
+                      readonly identityKind: "deployment";
+                    };
+                    readonly tenant: string & {
+                      readonly identityKind: "tenant";
+                    };
+                    readonly store: string & {
+                      readonly identityKind: "store";
+                    };
+                    readonly storeEpoch: number;
+                  };
+                  readonly run: string & {
+                    readonly identityKind: "run";
+                  };
+                };
+                readonly seq: number & {
+                  readonly positiveEventSeq: true;
+                };
+                readonly hash: `sha256:${string}`;
+              };
+            };
+          };
+          readonly seq: number & {
+            readonly positiveEventSeq: true;
+          };
+          readonly hash: `sha256:${string}`;
+        }[];
+      } | {
+        readonly reason: "suspect_zero" | "inconsistent" | "aborted" | "unresolved" | "unsupported";
+        readonly state: "unknown";
+        readonly evidence: readonly {
+          readonly stream: {
+            readonly kind: "run";
+            readonly ref: {
+              readonly scope: {
+                readonly deployment: string & {
+                  readonly identityKind: "deployment";
+                };
+                readonly tenant: string & {
+                  readonly identityKind: "tenant";
+                };
+                readonly store: string & {
+                  readonly identityKind: "store";
+                };
+                readonly storeEpoch: number;
+              };
+              readonly run: string & {
+                readonly identityKind: "run";
+              };
+            };
+          } | {
+            readonly kind: "control";
+            readonly ref: {
+              readonly scope: {
+                readonly deployment: string & {
+                  readonly identityKind: "deployment";
+                };
+                readonly tenant: string & {
+                  readonly identityKind: "tenant";
+                };
+                readonly store: string & {
+                  readonly identityKind: "store";
+                };
+                readonly storeEpoch: number;
+              };
+              readonly partition: string & {
+                readonly identityKind: "principal";
+              };
+              readonly domain: "operations" | "authority" | "custody" | "accounting" | "scheduler" | "coordination" | "fleet" | "distribution" | "identity" | "trace";
+              readonly stream: string & {
+                readonly identityKind: "control";
+              };
+            };
+          } | {
+            readonly kind: "recovery";
+            readonly ref: {
+              readonly scope: {
+                readonly deployment: string & {
+                  readonly identityKind: "deployment";
+                };
+                readonly tenant: string & {
+                  readonly identityKind: "tenant";
+                };
+                readonly store: string & {
+                  readonly identityKind: "store";
+                };
+                readonly storeEpoch: number;
+              };
+              readonly stream: string & {
+                readonly identityKind: "recovery";
+              };
+              readonly subject: {
+                readonly scope: {
+                  readonly deployment: string & {
+                    readonly identityKind: "deployment";
+                  };
+                  readonly tenant: string & {
+                    readonly identityKind: "tenant";
+                  };
+                  readonly store: string & {
+                    readonly identityKind: "store";
+                  };
+                  readonly storeEpoch: number;
+                };
+                readonly run: string & {
+                  readonly identityKind: "run";
+                };
+              };
+              readonly terminal: {
+                readonly run: {
+                  readonly scope: {
+                    readonly deployment: string & {
+                      readonly identityKind: "deployment";
+                    };
+                    readonly tenant: string & {
+                      readonly identityKind: "tenant";
+                    };
+                    readonly store: string & {
+                      readonly identityKind: "store";
+                    };
+                    readonly storeEpoch: number;
+                  };
+                  readonly run: string & {
+                    readonly identityKind: "run";
+                  };
+                };
+                readonly seq: number & {
+                  readonly positiveEventSeq: true;
+                };
+                readonly hash: `sha256:${string}`;
+              };
+            };
+          };
+          readonly seq: number & {
+            readonly positiveEventSeq: true;
+          };
+          readonly hash: `sha256:${string}`;
+        }[];
+      };
+    };
+  };
+  readonly provenance: "unknown" | "not-applicable" | {
+    readonly sources: readonly {
+      readonly stream: {
+        readonly kind: "run";
+        readonly ref: {
+          readonly scope: {
+            readonly deployment: string & {
+              readonly identityKind: "deployment";
+            };
+            readonly tenant: string & {
+              readonly identityKind: "tenant";
+            };
+            readonly store: string & {
+              readonly identityKind: "store";
+            };
+            readonly storeEpoch: number;
+          };
+          readonly run: string & {
+            readonly identityKind: "run";
+          };
+        };
+      } | {
+        readonly kind: "control";
+        readonly ref: {
+          readonly scope: {
+            readonly deployment: string & {
+              readonly identityKind: "deployment";
+            };
+            readonly tenant: string & {
+              readonly identityKind: "tenant";
+            };
+            readonly store: string & {
+              readonly identityKind: "store";
+            };
+            readonly storeEpoch: number;
+          };
+          readonly partition: string & {
+            readonly identityKind: "principal";
+          };
+          readonly domain: "operations" | "authority" | "custody" | "accounting" | "scheduler" | "coordination" | "fleet" | "distribution" | "identity" | "trace";
+          readonly stream: string & {
+            readonly identityKind: "control";
+          };
+        };
+      } | {
+        readonly kind: "recovery";
+        readonly ref: {
+          readonly scope: {
+            readonly deployment: string & {
+              readonly identityKind: "deployment";
+            };
+            readonly tenant: string & {
+              readonly identityKind: "tenant";
+            };
+            readonly store: string & {
+              readonly identityKind: "store";
+            };
+            readonly storeEpoch: number;
+          };
+          readonly stream: string & {
+            readonly identityKind: "recovery";
+          };
+          readonly subject: {
+            readonly scope: {
+              readonly deployment: string & {
+                readonly identityKind: "deployment";
+              };
+              readonly tenant: string & {
+                readonly identityKind: "tenant";
+              };
+              readonly store: string & {
+                readonly identityKind: "store";
+              };
+              readonly storeEpoch: number;
+            };
+            readonly run: string & {
+              readonly identityKind: "run";
+            };
+          };
+          readonly terminal: {
+            readonly run: {
+              readonly scope: {
+                readonly deployment: string & {
+                  readonly identityKind: "deployment";
+                };
+                readonly tenant: string & {
+                  readonly identityKind: "tenant";
+                };
+                readonly store: string & {
+                  readonly identityKind: "store";
+                };
+                readonly storeEpoch: number;
+              };
+              readonly run: string & {
+                readonly identityKind: "run";
+              };
+            };
+            readonly seq: number & {
+              readonly positiveEventSeq: true;
+            };
+            readonly hash: `sha256:${string}`;
+          };
+        };
+      };
+      readonly seq: number & {
+        readonly positiveEventSeq: true;
+      };
+      readonly hash: `sha256:${string}`;
+    }[];
+  };
+  readonly profile: "unknown" | "not-applicable" | {
+    readonly ref: {
+      readonly digest: `sha256:${string}`;
+      readonly schema: {
+        readonly id: string;
+        readonly digest: `sha256:${string}`;
+      };
+    };
+  };
+};
+
+/** Schema `heniochos/event-envelope@1`. */
+export type EventEnvelope = {
+  readonly kind: string;
+  readonly schema: {
+    readonly id: string;
+    readonly digest: `sha256:${string}`;
+  };
+  readonly at: string;
+  readonly stream: {
+    readonly kind: "run";
+    readonly ref: {
+      readonly scope: {
+        readonly deployment: string & {
+          readonly identityKind: "deployment";
+        };
+        readonly tenant: string & {
+          readonly identityKind: "tenant";
+        };
+        readonly store: string & {
+          readonly identityKind: "store";
+        };
+        readonly storeEpoch: number;
+      };
+      readonly run: string & {
+        readonly identityKind: "run";
+      };
+    };
+  } | {
+    readonly kind: "control";
+    readonly ref: {
+      readonly scope: {
+        readonly deployment: string & {
+          readonly identityKind: "deployment";
+        };
+        readonly tenant: string & {
+          readonly identityKind: "tenant";
+        };
+        readonly store: string & {
+          readonly identityKind: "store";
+        };
+        readonly storeEpoch: number;
+      };
+      readonly partition: string & {
+        readonly identityKind: "principal";
+      };
+      readonly domain: "operations" | "authority" | "custody" | "accounting" | "scheduler" | "coordination" | "fleet" | "distribution" | "identity" | "trace";
+      readonly stream: string & {
+        readonly identityKind: "control";
+      };
+    };
+  } | {
+    readonly kind: "recovery";
+    readonly ref: {
+      readonly scope: {
+        readonly deployment: string & {
+          readonly identityKind: "deployment";
+        };
+        readonly tenant: string & {
+          readonly identityKind: "tenant";
+        };
+        readonly store: string & {
+          readonly identityKind: "store";
+        };
+        readonly storeEpoch: number;
+      };
+      readonly stream: string & {
+        readonly identityKind: "recovery";
+      };
+      readonly subject: {
+        readonly scope: {
+          readonly deployment: string & {
+            readonly identityKind: "deployment";
+          };
+          readonly tenant: string & {
+            readonly identityKind: "tenant";
+          };
+          readonly store: string & {
+            readonly identityKind: "store";
+          };
+          readonly storeEpoch: number;
+        };
+        readonly run: string & {
+          readonly identityKind: "run";
+        };
+      };
+      readonly terminal: {
+        readonly run: {
+          readonly scope: {
+            readonly deployment: string & {
+              readonly identityKind: "deployment";
+            };
+            readonly tenant: string & {
+              readonly identityKind: "tenant";
+            };
+            readonly store: string & {
+              readonly identityKind: "store";
+            };
+            readonly storeEpoch: number;
+          };
+          readonly run: string & {
+            readonly identityKind: "run";
+          };
+        };
+        readonly seq: number & {
+          readonly positiveEventSeq: true;
+        };
+        readonly hash: `sha256:${string}`;
+      };
+    };
+  };
+  readonly seq: number & {
+    readonly positiveEventSeq: true;
+  };
+  readonly hash: `sha256:${string}`;
+  readonly previous: `sha256:${string}`;
+  readonly commit: string & {
+    readonly identityKind: "commit";
+  };
+  readonly producer: string & {
+    readonly identityKind: "part-instance";
+  };
+  readonly causes: readonly {
+    readonly stream: {
+      readonly kind: "run";
+      readonly ref: {
+        readonly scope: {
+          readonly deployment: string & {
+            readonly identityKind: "deployment";
+          };
+          readonly tenant: string & {
+            readonly identityKind: "tenant";
+          };
+          readonly store: string & {
+            readonly identityKind: "store";
+          };
+          readonly storeEpoch: number;
+        };
+        readonly run: string & {
+          readonly identityKind: "run";
+        };
+      };
+    } | {
+      readonly kind: "control";
+      readonly ref: {
+        readonly scope: {
+          readonly deployment: string & {
+            readonly identityKind: "deployment";
+          };
+          readonly tenant: string & {
+            readonly identityKind: "tenant";
+          };
+          readonly store: string & {
+            readonly identityKind: "store";
+          };
+          readonly storeEpoch: number;
+        };
+        readonly partition: string & {
+          readonly identityKind: "principal";
+        };
+        readonly domain: "operations" | "authority" | "custody" | "accounting" | "scheduler" | "coordination" | "fleet" | "distribution" | "identity" | "trace";
+        readonly stream: string & {
+          readonly identityKind: "control";
+        };
+      };
+    } | {
+      readonly kind: "recovery";
+      readonly ref: {
+        readonly scope: {
+          readonly deployment: string & {
+            readonly identityKind: "deployment";
+          };
+          readonly tenant: string & {
+            readonly identityKind: "tenant";
+          };
+          readonly store: string & {
+            readonly identityKind: "store";
+          };
+          readonly storeEpoch: number;
+        };
+        readonly stream: string & {
+          readonly identityKind: "recovery";
+        };
+        readonly subject: {
+          readonly scope: {
+            readonly deployment: string & {
+              readonly identityKind: "deployment";
+            };
+            readonly tenant: string & {
+              readonly identityKind: "tenant";
+            };
+            readonly store: string & {
+              readonly identityKind: "store";
+            };
+            readonly storeEpoch: number;
+          };
+          readonly run: string & {
+            readonly identityKind: "run";
+          };
+        };
+        readonly terminal: {
+          readonly run: {
+            readonly scope: {
+              readonly deployment: string & {
+                readonly identityKind: "deployment";
+              };
+              readonly tenant: string & {
+                readonly identityKind: "tenant";
+              };
+              readonly store: string & {
+                readonly identityKind: "store";
+              };
+              readonly storeEpoch: number;
+            };
+            readonly run: string & {
+              readonly identityKind: "run";
+            };
+          };
+          readonly seq: number & {
+            readonly positiveEventSeq: true;
+          };
+          readonly hash: `sha256:${string}`;
+        };
+      };
+    };
+    readonly seq: number & {
+      readonly positiveEventSeq: true;
+    };
+    readonly hash: `sha256:${string}`;
+  }[];
+  readonly attrs: {
+    readonly resource: "unknown" | "not-applicable" | {
+      readonly quantities: {
+        readonly [x: string]: {
+          readonly state: "known";
+          readonly value: string;
+          readonly basis: "measured" | "reported" | "derived" | "estimated";
+          readonly evidence: readonly {
+            readonly stream: {
+              readonly kind: "run";
+              readonly ref: {
+                readonly scope: {
+                  readonly deployment: string & {
+                    readonly identityKind: "deployment";
+                  };
+                  readonly tenant: string & {
+                    readonly identityKind: "tenant";
+                  };
+                  readonly store: string & {
+                    readonly identityKind: "store";
+                  };
+                  readonly storeEpoch: number;
+                };
+                readonly run: string & {
+                  readonly identityKind: "run";
+                };
+              };
+            } | {
+              readonly kind: "control";
+              readonly ref: {
+                readonly scope: {
+                  readonly deployment: string & {
+                    readonly identityKind: "deployment";
+                  };
+                  readonly tenant: string & {
+                    readonly identityKind: "tenant";
+                  };
+                  readonly store: string & {
+                    readonly identityKind: "store";
+                  };
+                  readonly storeEpoch: number;
+                };
+                readonly partition: string & {
+                  readonly identityKind: "principal";
+                };
+                readonly domain: "operations" | "authority" | "custody" | "accounting" | "scheduler" | "coordination" | "fleet" | "distribution" | "identity" | "trace";
+                readonly stream: string & {
+                  readonly identityKind: "control";
+                };
+              };
+            } | {
+              readonly kind: "recovery";
+              readonly ref: {
+                readonly scope: {
+                  readonly deployment: string & {
+                    readonly identityKind: "deployment";
+                  };
+                  readonly tenant: string & {
+                    readonly identityKind: "tenant";
+                  };
+                  readonly store: string & {
+                    readonly identityKind: "store";
+                  };
+                  readonly storeEpoch: number;
+                };
+                readonly stream: string & {
+                  readonly identityKind: "recovery";
+                };
+                readonly subject: {
+                  readonly scope: {
+                    readonly deployment: string & {
+                      readonly identityKind: "deployment";
+                    };
+                    readonly tenant: string & {
+                      readonly identityKind: "tenant";
+                    };
+                    readonly store: string & {
+                      readonly identityKind: "store";
+                    };
+                    readonly storeEpoch: number;
+                  };
+                  readonly run: string & {
+                    readonly identityKind: "run";
+                  };
+                };
+                readonly terminal: {
+                  readonly run: {
+                    readonly scope: {
+                      readonly deployment: string & {
+                        readonly identityKind: "deployment";
+                      };
+                      readonly tenant: string & {
+                        readonly identityKind: "tenant";
+                      };
+                      readonly store: string & {
+                        readonly identityKind: "store";
+                      };
+                      readonly storeEpoch: number;
+                    };
+                    readonly run: string & {
+                      readonly identityKind: "run";
+                    };
+                  };
+                  readonly seq: number & {
+                    readonly positiveEventSeq: true;
+                  };
+                  readonly hash: `sha256:${string}`;
+                };
+              };
+            };
+            readonly seq: number & {
+              readonly positiveEventSeq: true;
+            };
+            readonly hash: `sha256:${string}`;
+          }[];
+        } | {
+          readonly reason: "not_reported" | "not_captured" | "scope_gap";
+          readonly state: "missing";
+          readonly evidence: readonly {
+            readonly stream: {
+              readonly kind: "run";
+              readonly ref: {
+                readonly scope: {
+                  readonly deployment: string & {
+                    readonly identityKind: "deployment";
+                  };
+                  readonly tenant: string & {
+                    readonly identityKind: "tenant";
+                  };
+                  readonly store: string & {
+                    readonly identityKind: "store";
+                  };
+                  readonly storeEpoch: number;
+                };
+                readonly run: string & {
+                  readonly identityKind: "run";
+                };
+              };
+            } | {
+              readonly kind: "control";
+              readonly ref: {
+                readonly scope: {
+                  readonly deployment: string & {
+                    readonly identityKind: "deployment";
+                  };
+                  readonly tenant: string & {
+                    readonly identityKind: "tenant";
+                  };
+                  readonly store: string & {
+                    readonly identityKind: "store";
+                  };
+                  readonly storeEpoch: number;
+                };
+                readonly partition: string & {
+                  readonly identityKind: "principal";
+                };
+                readonly domain: "operations" | "authority" | "custody" | "accounting" | "scheduler" | "coordination" | "fleet" | "distribution" | "identity" | "trace";
+                readonly stream: string & {
+                  readonly identityKind: "control";
+                };
+              };
+            } | {
+              readonly kind: "recovery";
+              readonly ref: {
+                readonly scope: {
+                  readonly deployment: string & {
+                    readonly identityKind: "deployment";
+                  };
+                  readonly tenant: string & {
+                    readonly identityKind: "tenant";
+                  };
+                  readonly store: string & {
+                    readonly identityKind: "store";
+                  };
+                  readonly storeEpoch: number;
+                };
+                readonly stream: string & {
+                  readonly identityKind: "recovery";
+                };
+                readonly subject: {
+                  readonly scope: {
+                    readonly deployment: string & {
+                      readonly identityKind: "deployment";
+                    };
+                    readonly tenant: string & {
+                      readonly identityKind: "tenant";
+                    };
+                    readonly store: string & {
+                      readonly identityKind: "store";
+                    };
+                    readonly storeEpoch: number;
+                  };
+                  readonly run: string & {
+                    readonly identityKind: "run";
+                  };
+                };
+                readonly terminal: {
+                  readonly run: {
+                    readonly scope: {
+                      readonly deployment: string & {
+                        readonly identityKind: "deployment";
+                      };
+                      readonly tenant: string & {
+                        readonly identityKind: "tenant";
+                      };
+                      readonly store: string & {
+                        readonly identityKind: "store";
+                      };
+                      readonly storeEpoch: number;
+                    };
+                    readonly run: string & {
+                      readonly identityKind: "run";
+                    };
+                  };
+                  readonly seq: number & {
+                    readonly positiveEventSeq: true;
+                  };
+                  readonly hash: `sha256:${string}`;
+                };
+              };
+            };
+            readonly seq: number & {
+              readonly positiveEventSeq: true;
+            };
+            readonly hash: `sha256:${string}`;
+          }[];
+        } | {
+          readonly reason: "suspect_zero" | "inconsistent" | "aborted" | "unresolved" | "unsupported";
+          readonly state: "unknown";
+          readonly evidence: readonly {
+            readonly stream: {
+              readonly kind: "run";
+              readonly ref: {
+                readonly scope: {
+                  readonly deployment: string & {
+                    readonly identityKind: "deployment";
+                  };
+                  readonly tenant: string & {
+                    readonly identityKind: "tenant";
+                  };
+                  readonly store: string & {
+                    readonly identityKind: "store";
+                  };
+                  readonly storeEpoch: number;
+                };
+                readonly run: string & {
+                  readonly identityKind: "run";
+                };
+              };
+            } | {
+              readonly kind: "control";
+              readonly ref: {
+                readonly scope: {
+                  readonly deployment: string & {
+                    readonly identityKind: "deployment";
+                  };
+                  readonly tenant: string & {
+                    readonly identityKind: "tenant";
+                  };
+                  readonly store: string & {
+                    readonly identityKind: "store";
+                  };
+                  readonly storeEpoch: number;
+                };
+                readonly partition: string & {
+                  readonly identityKind: "principal";
+                };
+                readonly domain: "operations" | "authority" | "custody" | "accounting" | "scheduler" | "coordination" | "fleet" | "distribution" | "identity" | "trace";
+                readonly stream: string & {
+                  readonly identityKind: "control";
+                };
+              };
+            } | {
+              readonly kind: "recovery";
+              readonly ref: {
+                readonly scope: {
+                  readonly deployment: string & {
+                    readonly identityKind: "deployment";
+                  };
+                  readonly tenant: string & {
+                    readonly identityKind: "tenant";
+                  };
+                  readonly store: string & {
+                    readonly identityKind: "store";
+                  };
+                  readonly storeEpoch: number;
+                };
+                readonly stream: string & {
+                  readonly identityKind: "recovery";
+                };
+                readonly subject: {
+                  readonly scope: {
+                    readonly deployment: string & {
+                      readonly identityKind: "deployment";
+                    };
+                    readonly tenant: string & {
+                      readonly identityKind: "tenant";
+                    };
+                    readonly store: string & {
+                      readonly identityKind: "store";
+                    };
+                    readonly storeEpoch: number;
+                  };
+                  readonly run: string & {
+                    readonly identityKind: "run";
+                  };
+                };
+                readonly terminal: {
+                  readonly run: {
+                    readonly scope: {
+                      readonly deployment: string & {
+                        readonly identityKind: "deployment";
+                      };
+                      readonly tenant: string & {
+                        readonly identityKind: "tenant";
+                      };
+                      readonly store: string & {
+                        readonly identityKind: "store";
+                      };
+                      readonly storeEpoch: number;
+                    };
+                    readonly run: string & {
+                      readonly identityKind: "run";
+                    };
+                  };
+                  readonly seq: number & {
+                    readonly positiveEventSeq: true;
+                  };
+                  readonly hash: `sha256:${string}`;
+                };
+              };
+            };
+            readonly seq: number & {
+              readonly positiveEventSeq: true;
+            };
+            readonly hash: `sha256:${string}`;
+          }[];
+        };
+      };
+    };
+    readonly provenance: "unknown" | "not-applicable" | {
+      readonly sources: readonly {
+        readonly stream: {
+          readonly kind: "run";
+          readonly ref: {
+            readonly scope: {
+              readonly deployment: string & {
+                readonly identityKind: "deployment";
+              };
+              readonly tenant: string & {
+                readonly identityKind: "tenant";
+              };
+              readonly store: string & {
+                readonly identityKind: "store";
+              };
+              readonly storeEpoch: number;
+            };
+            readonly run: string & {
+              readonly identityKind: "run";
+            };
+          };
+        } | {
+          readonly kind: "control";
+          readonly ref: {
+            readonly scope: {
+              readonly deployment: string & {
+                readonly identityKind: "deployment";
+              };
+              readonly tenant: string & {
+                readonly identityKind: "tenant";
+              };
+              readonly store: string & {
+                readonly identityKind: "store";
+              };
+              readonly storeEpoch: number;
+            };
+            readonly partition: string & {
+              readonly identityKind: "principal";
+            };
+            readonly domain: "operations" | "authority" | "custody" | "accounting" | "scheduler" | "coordination" | "fleet" | "distribution" | "identity" | "trace";
+            readonly stream: string & {
+              readonly identityKind: "control";
+            };
+          };
+        } | {
+          readonly kind: "recovery";
+          readonly ref: {
+            readonly scope: {
+              readonly deployment: string & {
+                readonly identityKind: "deployment";
+              };
+              readonly tenant: string & {
+                readonly identityKind: "tenant";
+              };
+              readonly store: string & {
+                readonly identityKind: "store";
+              };
+              readonly storeEpoch: number;
+            };
+            readonly stream: string & {
+              readonly identityKind: "recovery";
+            };
+            readonly subject: {
+              readonly scope: {
+                readonly deployment: string & {
+                  readonly identityKind: "deployment";
+                };
+                readonly tenant: string & {
+                  readonly identityKind: "tenant";
+                };
+                readonly store: string & {
+                  readonly identityKind: "store";
+                };
+                readonly storeEpoch: number;
+              };
+              readonly run: string & {
+                readonly identityKind: "run";
+              };
+            };
+            readonly terminal: {
+              readonly run: {
+                readonly scope: {
+                  readonly deployment: string & {
+                    readonly identityKind: "deployment";
+                  };
+                  readonly tenant: string & {
+                    readonly identityKind: "tenant";
+                  };
+                  readonly store: string & {
+                    readonly identityKind: "store";
+                  };
+                  readonly storeEpoch: number;
+                };
+                readonly run: string & {
+                  readonly identityKind: "run";
+                };
+              };
+              readonly seq: number & {
+                readonly positiveEventSeq: true;
+              };
+              readonly hash: `sha256:${string}`;
+            };
+          };
+        };
+        readonly seq: number & {
+          readonly positiveEventSeq: true;
+        };
+        readonly hash: `sha256:${string}`;
+      }[];
+    };
+    readonly profile: "unknown" | "not-applicable" | {
+      readonly ref: {
+        readonly digest: `sha256:${string}`;
+        readonly schema: {
+          readonly id: string;
+          readonly digest: `sha256:${string}`;
+        };
+      };
+    };
+  };
+  readonly payload: {};
+};
+
+/** Schema `heniochos/run-outcome@1`. */
+export type RunOutcome = "refused" | "failed" | "completed" | "cancelled" | "budget_exhausted";
+
+/** Schema `heniochos/reason@1`. */
+export type Reason = {
+  readonly detailsRef?: {
+    readonly digest: `hmac-sha256:${string}`;
+    readonly origin: {
+      readonly deployment: string & {
+        readonly identityKind: "deployment";
+      };
+      readonly tenant: string & {
+        readonly identityKind: "tenant";
+      };
+      readonly store: string & {
+        readonly identityKind: "store";
+      };
+      readonly storeEpoch: number;
+    };
+    readonly erasureScope: string & {
+      readonly identityKind: "erasure-scope";
+    };
+    readonly epoch: number;
+    readonly digestDomain: "keyed-content@1";
+    readonly byteLength: number;
+  };
+  readonly code: string;
+  readonly schema: {
+    readonly id: string;
+    readonly digest: `sha256:${string}`;
+  };
+};
+
+/** Schema `heniochos/outcome@1`. */
+export type OutcomeRecord = {
+  readonly kind: "scored";
+  readonly evidence: readonly {
+    readonly stream: {
+      readonly kind: "run";
+      readonly ref: {
+        readonly scope: {
+          readonly deployment: string & {
+            readonly identityKind: "deployment";
+          };
+          readonly tenant: string & {
+            readonly identityKind: "tenant";
+          };
+          readonly store: string & {
+            readonly identityKind: "store";
+          };
+          readonly storeEpoch: number;
+        };
+        readonly run: string & {
+          readonly identityKind: "run";
+        };
+      };
+    } | {
+      readonly kind: "control";
+      readonly ref: {
+        readonly scope: {
+          readonly deployment: string & {
+            readonly identityKind: "deployment";
+          };
+          readonly tenant: string & {
+            readonly identityKind: "tenant";
+          };
+          readonly store: string & {
+            readonly identityKind: "store";
+          };
+          readonly storeEpoch: number;
+        };
+        readonly partition: string & {
+          readonly identityKind: "principal";
+        };
+        readonly domain: "operations" | "authority" | "custody" | "accounting" | "scheduler" | "coordination" | "fleet" | "distribution" | "identity" | "trace";
+        readonly stream: string & {
+          readonly identityKind: "control";
+        };
+      };
+    } | {
+      readonly kind: "recovery";
+      readonly ref: {
+        readonly scope: {
+          readonly deployment: string & {
+            readonly identityKind: "deployment";
+          };
+          readonly tenant: string & {
+            readonly identityKind: "tenant";
+          };
+          readonly store: string & {
+            readonly identityKind: "store";
+          };
+          readonly storeEpoch: number;
+        };
+        readonly stream: string & {
+          readonly identityKind: "recovery";
+        };
+        readonly subject: {
+          readonly scope: {
+            readonly deployment: string & {
+              readonly identityKind: "deployment";
+            };
+            readonly tenant: string & {
+              readonly identityKind: "tenant";
+            };
+            readonly store: string & {
+              readonly identityKind: "store";
+            };
+            readonly storeEpoch: number;
+          };
+          readonly run: string & {
+            readonly identityKind: "run";
+          };
+        };
+        readonly terminal: {
+          readonly run: {
+            readonly scope: {
+              readonly deployment: string & {
+                readonly identityKind: "deployment";
+              };
+              readonly tenant: string & {
+                readonly identityKind: "tenant";
+              };
+              readonly store: string & {
+                readonly identityKind: "store";
+              };
+              readonly storeEpoch: number;
+            };
+            readonly run: string & {
+              readonly identityKind: "run";
+            };
+          };
+          readonly seq: number & {
+            readonly positiveEventSeq: true;
+          };
+          readonly hash: `sha256:${string}`;
+        };
+      };
+    };
+    readonly seq: number & {
+      readonly positiveEventSeq: true;
+    };
+    readonly hash: `sha256:${string}`;
+  }[];
+  readonly target: {
+    readonly digest: `sha256:${string}`;
+    readonly schema: {
+      readonly id: string;
+      readonly digest: `sha256:${string}`;
+    };
+  };
+  readonly scale: {
+    readonly digest: `sha256:${string}`;
+    readonly schema: {
+      readonly id: string;
+      readonly digest: `sha256:${string}`;
+    };
+  };
+  readonly raw: {};
+} | {
+  readonly kind: "not-scorable";
+  readonly reason: {
+    readonly detailsRef?: {
+      readonly digest: `hmac-sha256:${string}`;
+      readonly origin: {
+        readonly deployment: string & {
+          readonly identityKind: "deployment";
+        };
+        readonly tenant: string & {
+          readonly identityKind: "tenant";
+        };
+        readonly store: string & {
+          readonly identityKind: "store";
+        };
+        readonly storeEpoch: number;
+      };
+      readonly erasureScope: string & {
+        readonly identityKind: "erasure-scope";
+      };
+      readonly epoch: number;
+      readonly digestDomain: "keyed-content@1";
+      readonly byteLength: number;
+    };
+    readonly code: string;
+    readonly schema: {
+      readonly id: string;
+      readonly digest: `sha256:${string}`;
+    };
+  };
+  readonly cause: "unknown" | "task" | "policy" | "instrument" | "infrastructure";
+  readonly target: {
+    readonly digest: `sha256:${string}`;
+    readonly schema: {
+      readonly id: string;
+      readonly digest: `sha256:${string}`;
+    };
+  };
+} | {
+  readonly kind: "errored";
+  readonly reason: {
+    readonly detailsRef?: {
+      readonly digest: `hmac-sha256:${string}`;
+      readonly origin: {
+        readonly deployment: string & {
+          readonly identityKind: "deployment";
+        };
+        readonly tenant: string & {
+          readonly identityKind: "tenant";
+        };
+        readonly store: string & {
+          readonly identityKind: "store";
+        };
+        readonly storeEpoch: number;
+      };
+      readonly erasureScope: string & {
+        readonly identityKind: "erasure-scope";
+      };
+      readonly epoch: number;
+      readonly digestDomain: "keyed-content@1";
+      readonly byteLength: number;
+    };
+    readonly code: string;
+    readonly schema: {
+      readonly id: string;
+      readonly digest: `sha256:${string}`;
+    };
+  };
+  readonly cause: "unknown" | "instrument" | "infrastructure";
+  readonly target: {
+    readonly digest: `sha256:${string}`;
+    readonly schema: {
+      readonly id: string;
+      readonly digest: `sha256:${string}`;
+    };
+  };
+};
+
+/** Schema `heniochos/kind-spec@1`. */
+export type KindSpec = {
+  readonly kind: string;
+  readonly sources: readonly string[];
+  readonly prefix: string;
+  readonly owner: string;
+  readonly category: "durable-event" | "ephemeral-delta" | "durability-discriminated" | "historical-projection";
+  readonly durability: "unknown" | "durable" | "ephemeral";
+  readonly streams: "unknown" | readonly ("run" | "control" | "recovery")[];
+  readonly status: string;
+  readonly versions: "unknown" | readonly number[];
+  readonly retention: "debug" | "unknown" | "replay" | "audit" | "eval" | "none";
+  readonly contentSlots: "unknown" | readonly string[];
+  readonly maxBodyBytes: number | "unknown";
+  readonly tier: "unknown" | "C0" | "C1" | "C2" | "C3";
+  readonly intent: boolean | "unknown";
+};
+
+/** Schema `heniochos/kind-migration@1`. */
+export type KindMigration = {
+  readonly sources: readonly string[];
+  readonly spelling: string;
+  readonly classification: "payload-path" | "legacy-shorthand" | "legacy-alias" | "rejected-event" | "principal-action" | "unregistered-display-term" | "public-method";
+  readonly mapping: string;
+};
+
+/** Schema `heniochos/value-entry@1`. */
+export type ValueEntry = {
+  readonly domain: string;
+  readonly value: string;
+  readonly sources: readonly string[];
+  readonly role: "reason" | "value" | "action";
+  readonly qualifier: string;
+  readonly source: string;
+};
+
+/** Schema `heniochos/registry-entry@1`. */
+export type RegistryEntry = {
+  readonly name: string;
+  readonly sources: readonly string[];
+  readonly registry: "action" | "method" | "feature";
+};
+
+/** Schema `heniochos/glossary-term@1`. */
+export type GlossaryTerm = {
+  readonly sources: readonly string[];
+  readonly owner: string;
+  readonly term: string;
+  readonly definition: string;
+};
+
+/** Schema `heniochos/glossary-form@1`. */
+export type GlossaryForm = {
+  readonly rule: string;
+  readonly sources: readonly string[];
+  readonly form: string;
+  readonly useInstead: string;
+};

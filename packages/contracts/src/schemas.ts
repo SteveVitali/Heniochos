@@ -8,8 +8,11 @@
  */
 import { Type } from "typebox";
 import { identifierPatterns } from "./identifiers.js";
+import { envelopeSources } from "./sources/envelope.js";
 import { identitySources, object } from "./sources/identity.js";
+import { outcomeSources } from "./sources/outcomes.js";
 import { JsonValueSchema, pairSources } from "./sources/pairs.js";
+import { registrySources } from "./sources/registry.js";
 
 const Path = Type.Array(Type.Union([Type.String(), Type.Integer({ minimum: 0 })]));
 const ErrorCode = Type.Unsafe<`${string}/${string}`>(Type.String({ pattern: identifierPatterns.errorCode }));
@@ -60,6 +63,9 @@ export const schemaSources = {
   CredentialPatternSet: CredentialPatternSetSchema,
   ...identitySources,
   ...pairSources,
+  ...envelopeSources,
+  ...outcomeSources,
+  ...registrySources,
 } as const;
 
 /** Sources whose public type stays declared by hand because it is recursive (`JsonValue`, in json.ts), bound by a type test. */

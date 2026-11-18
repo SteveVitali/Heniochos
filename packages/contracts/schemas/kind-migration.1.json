@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/kind-migration@1",
+  "type": "object",
+  "required": [
+    "spelling",
+    "classification",
+    "mapping",
+    "sources"
+  ],
+  "properties": {
+    "spelling": {
+      "type": "string",
+      "minLength": 1
+    },
+    "classification": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "payload-path"
+        },
+        {
+          "type": "string",
+          "const": "legacy-shorthand"
+        },
+        {
+          "type": "string",
+          "const": "legacy-alias"
+        },
+        {
+          "type": "string",
+          "const": "rejected-event"
+        },
+        {
+          "type": "string",
+          "const": "principal-action"
+        },
+        {
+          "type": "string",
+          "const": "unregistered-display-term"
+        },
+        {
+          "type": "string",
+          "const": "public-method"
+        }
+      ]
+    },
+    "mapping": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[^\\s:]+:[1-9][0-9]*$"
+      },
+      "minItems": 1
+    }
+  },
+  "additionalProperties": false
+}

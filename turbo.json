@@ -28,7 +28,15 @@
         "packages/*/src/**",
         "packages/*/schemas/**",
         "packages/*/test/fixtures/**",
-        "docs/2_canonical_spec_artifacts/package-graph.csv"
+        "docs/2_canonical_spec_artifacts/package-graph.csv",
+        "docs/2_canonical_spec_artifacts/reserved-values-amendment-1.csv",
+        "docs/2_canonical_spec_artifacts/o4r1-lint-baseline.csv",
+        "docs/2_canonical_spec.md",
+        "docs/design/A3_ontology_seed.md",
+        "docs/design/X1_artifacts/event-registry.csv",
+        "docs/design/X1_artifacts/reserved-values.csv",
+        "docs/design/X1_artifacts/vocabulary-migrations.csv",
+        "docs/design/X1r1_artifacts/canonical-event-registry.csv"
       ]
     }
   }

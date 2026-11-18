@@ -54,6 +54,22 @@ export {
 } from "./credentials.js";
 export { type AppendTarget, type Id, type ScopedId, type StorageConnection } from "./identity.js";
 export { type ContractsSubpath, contractsSubpaths, seamTypeHomes } from "./subpaths.js";
+export { RESERVED_ATTRIBUTES, reserveAttributes } from "./envelope.js";
+export { OUTCOME_KINDS, type OutcomeTally, RUN_OUTCOMES, isRunOutcome, tallyOutcomes } from "./outcomes.js";
+export {
+  admitAction,
+  admitFeature,
+  admitKind,
+  admitMethod,
+  admitReason,
+  admitValue,
+  checkKindName,
+  kindMigrations,
+  kindTable,
+  registryEntries,
+  valueEntries,
+} from "./registry.js";
+export { type GlossaryMode, glossary, glossaryModes } from "./glossary.js";
 export type {
   AuthSession,
   BeliefClaim,
@@ -65,26 +81,36 @@ export type {
   Conversation,
   CredentialPatternSet,
   Digest,
+  EventEnvelope,
   EventRef,
   EventSeq,
   EvidenceOutcome,
   ExperimentCell,
+  GlossaryForm,
+  GlossaryTerm,
   Head,
   ImmutableRef,
   Instant,
+  KindMigration,
+  KindSpec,
   MutationOutcome,
   OpenSubject,
   Ordinal,
   OriginBytes,
   OriginEvent,
+  OutcomeRecord,
   PromotionClaim,
   Quantity,
   ReadOnlyIndex,
+  Reason,
   RecordRef,
   RecoveryRef,
+  RegistryEntry,
   RequestCommitment,
+  ReservedAttributes,
   RunClass,
   RunIdentity,
+  RunOutcome,
   RunRef,
   SchemaRef,
   Step,
@@ -93,5 +119,6 @@ export type {
   TerminalSubject,
   Trial,
   Turn,
+  ValueEntry,
   WriterFence,
 } from "./generated/types.js";

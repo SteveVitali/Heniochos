@@ -24,4 +24,7 @@ export default [
   { id: "arch-1504.term-list-digest", requirements: ["REQ-ARCH-1504"], decisions: ["SD-007", "SD-008"], module: "../sweeps/term-digest.mjs", export: "termDigestCheck" },
   { id: "scope-104.overlap-scan", requirements: ["REQ-SCOPE-104"], module: "../sweeps/overlap.mjs", export: "overlapCheck" },
   { id: "scope-107.secret-scan", requirements: ["REQ-SCOPE-107"], decisions: ["SD-009", "SD-175"], module: "../sweeps/secrets.mjs", export: "secretScanCheck" },
+  // T5: the registry drift gate (REQ-ARCH-121's own leg is LV-01) and the glossary lint.
+  { id: "arch-121.registry-drift", requirements: [], decisions: ["SD-029", "SD-030", "SD-177"], module: "../registry/generate.mjs", export: "registryDriftCheck" },
+  { id: "arch-109.glossary-lint", requirements: ["REQ-ARCH-109", "REQ-POS-521"], decisions: ["SD-030"], module: "../glossary/lint.mjs", export: "glossaryLintCheck" },
 ];

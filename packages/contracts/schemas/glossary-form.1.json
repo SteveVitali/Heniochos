@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/glossary-form@1",
+  "type": "object",
+  "required": [
+    "form",
+    "rule",
+    "useInstead",
+    "sources"
+  ],
+  "properties": {
+    "form": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rule": {
+      "type": "string",
+      "minLength": 1
+    },
+    "useInstead": {
+      "type": "string"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[^\\s:]+:[1-9][0-9]*$"
+      },
+      "minItems": 1
+    }
+  },
+  "additionalProperties": false
+}
