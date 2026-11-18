@@ -2810,6 +2810,10 @@ export type AdmissionState = "admitted" | "held" | "proposed" | "quarantined" | 
 
 /** Schema `heniochos/admission@1`. */
 export type AdmittedSubject = {
+  readonly tcb?: {
+    readonly keys: "in-memory-reachable";
+    readonly inProcess: true;
+  };
   readonly scope: StoreScope;
   readonly subject: {
     readonly kind: "executable";
@@ -2834,6 +2838,10 @@ export type AdmittedSubject = {
 export type AdmissionSelection = {
   readonly kind: "new-selection";
   readonly subject: {
+    readonly tcb?: {
+      readonly keys: "in-memory-reachable";
+      readonly inProcess: true;
+    };
     readonly scope: StoreScope;
     readonly subject: {
       readonly kind: "executable";
@@ -2856,6 +2864,10 @@ export type AdmissionSelection = {
 } | {
   readonly kind: "pinned-resume";
   readonly subject: {
+    readonly tcb?: {
+      readonly keys: "in-memory-reachable";
+      readonly inProcess: true;
+    };
     readonly scope: StoreScope;
     readonly subject: {
       readonly kind: "executable";

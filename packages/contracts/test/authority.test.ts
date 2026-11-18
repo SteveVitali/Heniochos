@@ -23,9 +23,9 @@ import type {
   TrustWrapper,
   VerificationEvidence,
 } from "../src/authority/index.js";
-import { CANDIDATE_CAPABILITIES, CAPABILITY_KINDS, DECISION_BASES, WEAKER_MODES } from "../src/authority/index.js";
+import { CANDIDATE_CAPABILITIES, CAPABILITY_KINDS, DECISION_BASES, TRUST_REFUSAL_CODES, WEAKER_MODES } from "../src/authority/index.js";
 import type { ExecRequest } from "../src/compute/index.js";
-import { check, seamTypeHomes, valueEntries } from "../src/index.js";
+import { check, isIdentifier, seamTypeHomes, valueEntries } from "../src/index.js";
 import { schemaSources } from "../src/schemas.js";
 import {
   AdmissionSelectionSchema,
@@ -225,6 +225,16 @@ describe("the trust evaluator and admission subjects (AC5; REQ-ARCH-207, -208; p
       expect(select("new-selection", state), state).toBe(false);
       expect(select("pinned-resume", state), state).toBe(false);
     }
+  });
+
+  it("an in-process admission carries S6's tcb statement, and the four placement refusals are spelled as REQ-SEC-301 reserves them (T22; ADR-108)", () => {
+    const executable = { kind: "executable", closure: immutableRef, installedTree: H("4"), transport: H("5") };
+    const admitted = { scope, admission: "adm-1", subject: executable, evidence: immutableRef, policy: immutableRef, state: "admitted" };
+    expect(valid(AdmittedSubjectSchema, { ...admitted, tcb: { inProcess: true, keys: "in-memory-reachable" } })).toBe(true);
+    for (const tcb of [{ inProcess: false, keys: "in-memory-reachable" }, { inProcess: true }, { inProcess: true, keys: "none" }]) expect(valid(AdmittedSubjectSchema, { ...admitted, tcb }), JSON.stringify(tcb)).toBe(false);
+    expect(valid(AdmissionSelectionSchema, { kind: "new-selection", subject: { ...admitted, tcb: { inProcess: true, keys: "in-memory-reachable" } } })).toBe(true);
+    expect([...TRUST_REFUSAL_CODES]).toEqual(["trust/not_admitted", "trust/digest_mismatch", "trust/revoked", "trust/scope"]);
+    for (const code of TRUST_REFUSAL_CODES) expect(isIdentifier("errorCode", code), code).toBe(true);
   });
 
   it("import evidence is never current local authority", () => {

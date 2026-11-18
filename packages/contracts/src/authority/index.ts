@@ -43,6 +43,7 @@ export {
   DECISION_BASES,
   FLOW_INTEGRITY,
   GRANT_SET_VOCABULARIES,
+  TRUST_REFUSAL_CODES,
   WEAKER_MODES,
 } from "./vocabulary.js";
 export type {

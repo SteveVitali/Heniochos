@@ -1,0 +1,220 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/compose",
+  "entry": ".",
+  "exports": {
+    "C0_PLACEMENTS": {
+      "kind": "const",
+      "signature": [
+        "const C0_PLACEMENTS: readonly [",
+        "    \"in-process\",",
+        "    \"sandboxed-exec\"",
+        "];"
+      ],
+      "doc": "e160446e04e7c959"
+    },
+    "COMPOSE_ISSUE_CODES": {
+      "kind": "const",
+      "signature": [
+        "const COMPOSE_ISSUE_CODES: readonly [",
+        "    \"slot_key_bare\",",
+        "    \"slot_unknown\",",
+        "    \"slot_major_mismatch\",",
+        "    \"slot_ambiguous\",",
+        "    \"slot_not_declared\",",
+        "    \"slot_cardinality\",",
+        "    \"slot_unfilled\",",
+        "    \"observer_alters_control_flow\",",
+        "    \"observer_blocks\",",
+        "    \"run_seam_slotted\",",
+        "    \"run_seam_removed\",",
+        "    \"run_seam_wrapped\",",
+        "    \"run_seam_reordered\",",
+        "    \"ordering_cycle\",",
+        "    \"requires_missing\",",
+        "    \"duplicate_instance\",",
+        "    \"replace_slot_mismatch\",",
+        "    \"exclude_unknown\",",
+        "    \"exclude_non_removable\",",
+        "    \"knob_undeclared\",",
+        "    \"config_not_json\",",
+        "    \"bindings_not_json\",",
+        "    \"recursion_only_bound\",",
+        "    \"placement_unknown\",",
+        "    \"placement_unavailable\",",
+        "    \"model_authored_in_process\",",
+        "    \"model_authored_same_run\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CodePlan": {
+      "kind": "interface",
+      "signature": [
+        "interface CodePlan {",
+        "    readonly components: readonly PlanComponent[];",
+        "    readonly overlays?: readonly PlanOverlay[];",
+        "    readonly bindings: ResolvedPlan[\"bindings\"];",
+        "    readonly hosted?: ResolvedPlan[\"hosted\"];",
+        "    readonly beside?: {",
+        "        readonly priceTable?: Digest;",
+        "        readonly capabilities?: Digest;",
+        "    };",
+        "    readonly description?: string;",
+        "    readonly annotations?: JsonObject;",
+        "}"
+      ],
+      "doc": "f2474d4774bb0c85"
+    },
+    "ComponentKind": {
+      "kind": "type",
+      "signature": [
+        "type ComponentKind = ComponentDeclaration[\"kind\"];"
+      ],
+      "doc": "49b389d751807fcb"
+    },
+    "ComponentOrigin": {
+      "kind": "type",
+      "signature": [
+        "type ComponentOrigin = {",
+        "    readonly kind: \"application\";",
+        "} | {",
+        "    readonly kind: \"model-authored\";",
+        "    readonly run: RunRef;",
+        "};"
+      ],
+      "doc": "8940da792d83d847"
+    },
+    "ComposeIssueCode": {
+      "kind": "type",
+      "signature": [
+        "type ComposeIssueCode = (typeof COMPOSE_ISSUE_CODES)[number] | (typeof TRUST_REFUSAL_CODES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "InstanceIdInput": {
+      "kind": "interface",
+      "signature": [
+        "interface InstanceIdInput {",
+        "    readonly kind: ComponentDeclaration[\"kind\"];",
+        "    readonly implDigest?: Digest;",
+        "    readonly slot: SlotKey;",
+        "    readonly configDigest: Digest;",
+        "    readonly ordinal: number;",
+        "}"
+      ],
+      "doc": "78dd1a1a478c37f3"
+    },
+    "PlacementAdmission": {
+      "kind": "interface",
+      "signature": [
+        "interface PlacementAdmission {",
+        "    readonly instance: string;",
+        "    readonly admission: AdmittedSubject[\"admission\"];",
+        "}"
+      ],
+      "doc": "e1ec6aa51b683190"
+    },
+    "PlanComponent": {
+      "kind": "interface",
+      "signature": [
+        "interface PlanComponent {",
+        "    readonly declaration: ComponentDeclaration;",
+        "    readonly implDigest?: Digest;",
+        "    readonly name?: string;",
+        "    readonly slot?: SlotKey;",
+        "    readonly config?: JsonObject;",
+        "    readonly placement?: ComponentPlacement;",
+        "    readonly origin?: ComponentOrigin;",
+        "}"
+      ],
+      "doc": "de982968f09f46ce"
+    },
+    "PlanOverlay": {
+      "kind": "interface",
+      "signature": [
+        "interface PlanOverlay {",
+        "    readonly components?: readonly PlanComponent[];",
+        "    readonly exclude?: readonly string[];",
+        "    readonly description?: string;",
+        "}"
+      ],
+      "doc": "5ebc5a6070347789"
+    },
+    "PlanResolution": {
+      "kind": "interface",
+      "signature": [
+        "interface PlanResolution {",
+        "    readonly plan: ResolvedPlan;",
+        "    readonly planDigest: Digest;",
+        "    readonly binding: Omit<PlanBinding, \"plan\">;",
+        "    readonly creation: readonly string[];",
+        "    readonly admissions: readonly PlacementAdmission[];",
+        "}"
+      ],
+      "doc": "2e1f71c7bd27d632"
+    },
+    "ResolveContext": {
+      "kind": "interface",
+      "signature": [
+        "interface ResolveContext {",
+        "    readonly run: RunRef;",
+        "    readonly firstParty?: readonly Digest[];",
+        "    readonly admissions?: Readonly<Record<ComponentKind, AdmittedSubject>>;",
+        "    readonly resume?: boolean;",
+        "}"
+      ],
+      "doc": "78b8ff6bf7d153a8"
+    },
+    "componentInstanceId": {
+      "kind": "function",
+      "signature": [
+        "function componentInstanceId(input: InstanceIdInput): Result<Digest, Refusal>;"
+      ],
+      "doc": "a58e6728ddf181e9"
+    },
+    "configDigest": {
+      "kind": "const",
+      "signature": [
+        "const configDigest: (knobs: JsonObject) => Result<Digest, Refusal>;"
+      ],
+      "doc": "d2f58213b757f47b"
+    },
+    "namesRunSeam": {
+      "kind": "function",
+      "signature": [
+        "function namesRunSeam(ref: string): boolean;"
+      ],
+      "doc": "b1f381f08d34a516"
+    },
+    "planDigest": {
+      "kind": "const",
+      "signature": [
+        "const planDigest: (plan: ResolvedPlan) => Result<Digest, Refusal>;"
+      ],
+      "doc": "3d636ae33ea5dd66"
+    },
+    "resolveKnobs": {
+      "kind": "function",
+      "signature": [
+        "function resolveKnobs(declaration: ComponentDeclaration, config?: JsonObject): JsonObject;"
+      ],
+      "doc": "5c167ba98fc7d101"
+    },
+    "resolvePlan": {
+      "kind": "function",
+      "signature": [
+        "function resolvePlan(source: CodePlan, context: ResolveContext): Result<PlanResolution, readonly Issue[]>;"
+      ],
+      "doc": "33b6c30303fe7ce5"
+    },
+    "toPlan": {
+      "kind": "function",
+      "signature": [
+        "function toPlan(source: CodePlan): Result<PlanResolution, readonly Issue[]>;"
+      ],
+      "doc": "62774b452dbf2d52"
+    }
+  },
+  "internal": {}
+}

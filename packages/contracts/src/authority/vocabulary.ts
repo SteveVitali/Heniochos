@@ -56,6 +56,15 @@ export const APPROVAL_CLASSES = ["routine", "principal", "human-interactive"] as
 /** X1 §4.1: an admission's lifecycle. `held` is operational state, never a trust verdict. */
 export const ADMISSION_STATES = ["proposed", "held", "admitted", "superseded", "revoked", "quarantined"] as const;
 
+/**
+ * The placement refusals REQ-SEC-301 reserves (SD-051; ADR-108; S6 §3.6 `TrustIssue`), spelled
+ * exactly: no admission that covers the placement, an installed digest that differs from the
+ * admitted one, a revoked or quarantined admission, and an admission whose scope does not cover the
+ * run. `compose` returns them as compile issues and never moves a placement instead. A later trust
+ * code joins this list when its owner lands.
+ */
+export const TRUST_REFUSAL_CODES = ["trust/not_admitted", "trust/digest_mismatch", "trust/revoked", "trust/scope"] as const;
+
 /** The approval family's schema and negotiated feature, exactly as adopted (spec §0.1 item 1). */
 export const APPROVAL_REVISION = "heniochos/approval-continuation@4";
 export const APPROVAL_FEATURE = "approvals/continuation@4";

@@ -1,0 +1,37 @@
+{
+  "name": "@heniochos/compose",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The composer: resolves a code-built plan into a canonical, identified resolved plan, with slots, ordering, plan identity and placement by trust.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "api",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@heniochos/contracts": "^0.7.0"
+  },
+  "devDependencies": {
+    "@heniochos/contracts": "workspace:*",
+    "@heniochos/testkit": "workspace:*"
+  }
+}

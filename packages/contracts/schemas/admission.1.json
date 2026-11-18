@@ -265,6 +265,24 @@
           "const": "quarantined"
         }
       ]
+    },
+    "tcb": {
+      "type": "object",
+      "required": [
+        "inProcess",
+        "keys"
+      ],
+      "properties": {
+        "inProcess": {
+          "type": "boolean",
+          "const": true
+        },
+        "keys": {
+          "type": "string",
+          "const": "in-memory-reachable"
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false
