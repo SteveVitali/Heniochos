@@ -70,4 +70,13 @@ export default [
   { id: "plat-213.install-execution", requirements: ["REQ-PLAT-213", "REQ-DX-513", "REQ-SEC-308"], decisions: ["SD-013", "SD-174"], module: "../admission/supply-checks.mjs", export: "installExecutionCheck" },
   { id: "plat-213.install-hooks", requirements: ["REQ-PLAT-213", "REQ-DX-513"], decisions: ["SD-013"], module: "../admission/supply-checks.mjs", export: "installHooksCheck" },
   { id: "plat-214.pm-isolation", requirements: ["REQ-PLAT-214"], decisions: ["SD-013"], module: "../admission/supply-checks.mjs", export: "pmIsolationCheck" },
+  // T16: licence classification, notices and the copied-source ledger (SD-014), and the project
+  // licence and package convention (SD-015), over the composed build's packed artifacts (ADR-090 to
+  // ADR-092). The closure check is not-run while a build-only artifact awaits a scoped licence review.
+  { id: "arch-1110.licence-admission", requirements: ["REQ-ARCH-1110", "REQ-PLAT-200", "REQ-PLAT-201", "REQ-PLAT-202"], decisions: ["SD-014"], module: "../admission/licence-checks.mjs", export: "licenceAdmissionCheck" },
+  { id: "plat-203.notices", requirements: ["REQ-PLAT-203"], decisions: ["SD-014"], module: "../admission/licence-checks.mjs", export: "noticesCheck" },
+  { id: "plat-204.copied-source", requirements: ["REQ-PLAT-204"], decisions: ["SD-014"], module: "../admission/licence-checks.mjs", export: "copiedSourceCheck" },
+  { id: "pos-100.incumbent-code", requirements: ["REQ-POS-100"], decisions: ["SD-015"], module: "../admission/licence-checks.mjs", export: "incumbentCodeCheck" },
+  { id: "pos-101.one-licence", requirements: ["REQ-POS-101"], decisions: ["SD-015"], module: "../admission/licence-checks.mjs", export: "oneLicenceCheck" },
+  { id: "plat-600.project-licence", requirements: ["REQ-PLAT-600"], decisions: ["SD-015"], module: "../admission/licence-checks.mjs", export: "projectLicenceCheck" },
 ];

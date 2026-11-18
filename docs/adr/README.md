@@ -95,3 +95,8 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-087](ADR-087-install-execution-policy-refusal-only-at-c0.md) | The install-execution policy, refusal-only at C0 (SD-013) | T15 | Accepted |
 | [ADR-088](ADR-088-package-manager-isolation.md) | Package-manager isolation from user and global configuration | T15 | Accepted |
 | [ADR-089](ADR-089-release-group-dependency-rules-engineered.md) | The release-group dependency rules, engineered | T15 | Accepted |
+| [ADR-090](ADR-090-licence-classification-records-and-the-classifier.md) | Licence classification records and the classifier (SD-014) | T16 | Accepted |
+| [ADR-091](ADR-091-notice-binding-and-the-copied-source-ledger.md) | Notice binding per packed artifact and the copied-source ledger (SD-014) | T16 | Accepted |
+| [ADR-092](ADR-092-the-apache-2-0-project-licence-and-the-package-licence-convention.md) | The Apache-2.0 project licence and the package licence convention (SD-015) | T16 | Accepted |
+| [ADR-093](ADR-093-contribution-intake-with-dco-deferred-to-the-release-gate.md) | Contribution intake, with DCO sign-off deferred to the first public release gate (SD-016; Amendment 1, A-05) | T16 | Accepted |
+| [ADR-094](ADR-094-release-group-governance-artifacts-by-role-engineered.md) | The release-group governance artifacts, by role and engineered | T16 | Accepted |

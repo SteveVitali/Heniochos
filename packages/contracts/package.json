@@ -47,7 +47,9 @@
   },
   "files": [
     "dist",
-    "api"
+    "api",
+    "LICENSE",
+    "NOTICE"
   ],
   "engines": {
     "node": ">=24.15.0"

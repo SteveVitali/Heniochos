@@ -1,0 +1,39 @@
+{
+  "schema": "heniochos/supply-chain/copied-source-ledger@1",
+  "entries": [
+    {
+      "id": "standard-schema-interfaces",
+      "upstream": {
+        "repository": "https://github.com/standard-schema/standard-schema",
+        "commit": null,
+        "artifact": {
+          "name": "@standard-schema/spec",
+          "version": "1.1.0",
+          "integrity": "sha512:976685cb98c02e19e21b91e0aab0fa8d72e2feb516acabea37fa89c7aca826c80a85b95577e8aaa94e110976af9bf8cf8adc83a394c2bca327a632a73ab8b2d3"
+        },
+        "path": "dist/index.d.ts"
+      },
+      "grant": "MIT",
+      "review": null,
+      "notices": [
+        {
+          "path": "dist/standard-schema.d.ts",
+          "sha256": "a05dda062bdcd22e5191c817775e39dab31e0a29a875e45e8536496609d03d2b"
+        }
+      ],
+      "modifications": "One leading block comment was added that names the source and carries the upstream MIT notice in full; the declarations are unchanged, and a type-level test holds them equal to the upstream package (ADR-021).",
+      "destination": {
+        "package": "@heniochos/contracts",
+        "files": [
+          {
+            "path": "packages/contracts/src/standard-schema.ts",
+            "sha256": "01f5b6a3825c47f752940130ab9532d53af63898e89f77eb1011de39a9fadfb4"
+          }
+        ],
+        "shipped": [
+          "dist/standard-schema.d.ts"
+        ]
+      }
+    }
+  ]
+}
