@@ -1,0 +1,8 @@
+# Omnigent blob identity: P8 pin efabd5cb2894 (shared clone) vs tag v0.21.0 commit 2f636330cc6e vs HEAD 386bfaf7a4a4 (contents API .sha; captures OMb-<n>-r1/-r2, 2026-11-10T20:28Z)
+path	pin_efabd5cb2894	tag_v0.21.0_2f636330cc6e	head_386bfaf7a4a4
+omnigent/inner/sandbox.py	58fbeefdf2f4	ab2d12829b73	5c818280333b
+omnigent/server/DBSPEC.md	38bb2bf54585	38bb2bf54585	38bb2bf54585
+omnigent/runner/app.py	13d2919ec220	3c93d75d2b13	13e138c4dc16
+omnigent/runtime/session_stream.py	a669f80122f1	408297bb53f5	aec3fa6d1764
+docs/AGENT_YAML_SPEC.md	05fcc4730c0e	ad417507949b	186ac2a600e5
+omnigent/server/app.py	918ca9d27fe3	bb653bfb145f	2ed3cb8ff9f2

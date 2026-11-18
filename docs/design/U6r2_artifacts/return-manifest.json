@@ -1,0 +1,33 @@
+{
+  "recorded_at": "2026-11-02T01:51:11Z",
+  "status": "frozen unaccepted; fresh independent review pending",
+  "files": {
+    "docs/design/U6r2_public_case_coverage.md": "08c2529af5c03edcd515aa6de441b08fd8d2ab2a62dc82c5b9ba41524c9e298f",
+    "docs/design/U6r2_artifacts/actual-source-reads.csv": "1be011224e0165bdfbf1a14b6cf7ada0f78e2a0866c8089cd684b823e0ce4aa1",
+    "docs/design/U6r2_artifacts/census-summary.json": "03734738bab656d2b886fe595b2389ce5e9ecb9bc7af1c4489c16eb0086ffa58",
+    "docs/design/U6r2_artifacts/check-repair.py": "0968ad80474af1ad6f60bd6f6422e3434e5be2e620c3165deb893a147af14f8a",
+    "docs/design/U6r2_artifacts/coverage-check.json": "c424629c9cd80dcd19c88afb8f3ff72209dc8838e5d764333ef3105073ed498f",
+    "docs/design/U6r2_artifacts/coverage.csv": "87bb41e2935a9142ace2d71ab4b4cab2b8f61abaf97910bbfd49296d66cf0aca",
+    "docs/design/U6r2_artifacts/delta-from-original128.csv": "938b6c3fc90d9369abeb9cd052cadbbd83cf0d3899e4ef51cf29b3e03f945dc2",
+    "docs/design/U6r2_artifacts/delta.csv": "56d9c255ef0f69992b323e051af4e048dfb4de9e8e6941f6731f30ccf2f8e58a",
+    "docs/design/U6r2_artifacts/findings.csv": "257265b2f7331de177dabf0c6bccadae6e92d35188c4296c67e4470a21393846",
+    "docs/design/U6r2_artifacts/frozen-ancestors.json": "78eb0761d0f33d87846da1f8a0b53dbe48337f8a57b07f9b994e6a2eebe702d9",
+    "docs/design/U6r2_artifacts/grouping-audit.md": "58a32cd87cbb4bd1c32c2ed1e2ed051159ddc6ffa1dd4791c2fd35364d2e914a",
+    "docs/design/U6r2_artifacts/observation-obligations.csv": "73217741e917402f038d9917344817da3e9a77253d2bc6b9062963ee0bce9392",
+    "docs/design/U6r2_artifacts/preserved-observations.csv": "96dde1e786e4cbaf39a3168dcbb4ee7a4e2147c0ce3e1680b71108424b06e55d",
+    "docs/design/U6r2_artifacts/preserved-parent-observations.csv": "3b2fe53861e091c73aa686b71ec3d7f0ba493aa61343b801841a514656ac5a47",
+    "docs/design/U6r2_artifacts/public-cases.csv": "4a63da87e01c095449e264be861c6840f4140ab461a376cc409d108d4bd13011",
+    "docs/design/U6r2_artifacts/recipe-identities.csv": "eb8be82bcd49deff71c31ad9cca12933c2af337a9e9d1efe2d3c3e0272396327",
+    "docs/design/U6r2_artifacts/resource-log.csv": "6f7fb07eaf4cbb0b449d1f27c08281f48d242a0bc06ba0efa70750ad1b508e30",
+    "docs/design/U6r2_artifacts/source-read-map.csv": "b4c952c522d04aa2f5237614bd46607f3028a7dd818452843eb768ec55bb2ccd",
+    "docs/design/U6r2_artifacts/source-responsibilities.csv": "24f51bd8f7fead1680257431a1d6115d2ba79a7beb3a44882c42fc4e33245da9",
+    "docs/design/U6r2_artifacts/sources.csv": "54394430b1ef9990945bd7270522dacf212465b1da345a6aefcf6be2428defa7",
+    "docs/design/U6r2_artifacts/validation.md": "cbfeace5908cfc3cc30cb9991eec6a2671a8c17e0a54b2884fc8a89fe8eac606"
+  },
+  "ancestor_files": 32,
+  "product_evidence": "not-run",
+  "review_history": {
+    "U6": "7 PASS / 1 PARTIAL / 1 FAIL",
+    "U6r1": "8 PASS / 0 PARTIAL / 1 FAIL"
+  }
+}

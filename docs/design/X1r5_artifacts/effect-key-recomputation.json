@@ -1,0 +1,29 @@
+[
+  {
+    "before": "sha256:3d1448236407a91309ed45312b42d51e9527c24b4dc7686c47611a582675090c",
+    "input": {
+      "runId": "01b8dac5-b400-7000-8000-000000000001",
+      "effect": 1
+    },
+    "after": "sha256:baf082fdf3be64019098f94b0cf9afda3dcad0757832fb3378835beaebfa97da",
+    "source": "docs/design/R3_effect_transaction_model.md:638–649"
+  },
+  {
+    "before": "sha256:a2531256532195738ee17347e5247bbefbeda2327b0fa9fef607b952c321770e",
+    "input": {
+      "runId": "01b8dac5-b400-7000-8000-000000000001",
+      "effect": 2
+    },
+    "after": "sha256:f0337e136d72262cc0525b2a26b55c9774de2bddcce46c14961ae194a6919214",
+    "source": "docs/design/R3_effect_transaction_model.md:638–649"
+  },
+  {
+    "before": "sha256:c85b9cb675b7dae9e90c2dc1d577f622352ed5eed8e4744fe32b4eb943f23557",
+    "input": {
+      "runId": "01b8dac5-b400-7000-8000-000000000002",
+      "effect": 1
+    },
+    "after": "sha256:9dbf2729a9d0569eabbdb1ead59d257dd1a3844c63fe8a50f6c797346dd59ae9",
+    "source": "docs/design/R3_effect_transaction_model.md:638–649"
+  }
+]

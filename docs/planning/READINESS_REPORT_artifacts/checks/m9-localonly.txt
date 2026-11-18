@@ -1,0 +1,17 @@
+# m9-localonly — 2026-11-11T01:38:02Z
+findings with a prior-program evidence class: 55; with prior-program as the only class: 15
+  SOLO A1:186 ### F4 — The prior-program honesty ceiling is confirmed, with two nuances
+  SOLO A1:201 ### F5 — The 2026-08 study is pinned, public and self-declared stale
+  SOLO A1:212 ### F6 — Prior meta-plan programs are located but still moving
+  SOLO A1:331 ### F13 — The landscape's load-bearing claims are registered with owners
+  SOLO A2:389 ### F11 — Prior programs validate the two protocol mechanisms A2 adopts
+  SOLO A4:63 ### F2 — The hermetic zero-dependency contract was the proximate cause of the fixture ceil
+  SOLO A4:80 ### F3 — The research program forbade spikes, so measurement-dependent decisions were made
+  SOLO A4:93 ### F4 — Core (C0) was too large to go live in one round
+  SOLO A4:110 ### F5 — Three independent prior programs show the same failure: machinery is built and un
+  SOLO A4:132 ### F6 — Spec mass created a coherence tax: the blocker/major review findings were interna
+  SOLO A4:149 ### F7 — What worked: honesty discipline, one schema source, one boundary with several bin
+  SOLO A4:330 ### F14 — Rhēma: verify surfaces live by walking them, refuse silent degradation, and admi
+  SOLO A4:352 ### F15 — Episteme: coverage from the operator's own asks, must-answer questions, citation
+  SOLO A4:369 ### F16 — Eleutheria and Enargeia: synthesis loses source locators and promised appendices
+  SOLO A4:504 ### F24 — Theses and working hypotheses touched by A4

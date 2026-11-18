@@ -1,0 +1,1 @@
+{"sizes":[65536,262144,1048576,4194304],"reps":5,"warmups":1,"groups":100,"eventsPerGroup":12,"graceMs":60000,"maxRuntimeMs":1200000}

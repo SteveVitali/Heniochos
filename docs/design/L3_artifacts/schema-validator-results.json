@@ -1,0 +1,438 @@
+{
+  "stamp": "2026-10-26T18:09:21Z",
+  "runtime": "v25.2.1",
+  "results": [
+    {
+      "mode": "jit",
+      "FunctionCalls": 7,
+      "rows": [
+        {
+          "id": "ordinary",
+          "good": true,
+          "bad": false,
+          "sentinel": 0,
+          "FunctionCalls": 2,
+          "accelerated": true,
+          "generatedChars": 255,
+          "timesMs": [
+            0.00012541499999997542,
+            0.00018437500000004548,
+            0.00007374999999996135,
+            0.00007374999999996135,
+            0.00007333000000002699
+          ],
+          "pass": true
+        },
+        {
+          "id": "code-property",
+          "good": true,
+          "bad": false,
+          "sentinel": 0,
+          "FunctionCalls": 1,
+          "accelerated": true,
+          "generatedChars": 318,
+          "timesMs": [
+            0.00010687500000003069,
+            0.00011208499999995069,
+            0.00007979000000005953,
+            0.00009541499999997427,
+            0.00008770999999995865
+          ],
+          "pass": true
+        },
+        {
+          "id": "code-pattern",
+          "good": true,
+          "bad": false,
+          "sentinel": 0,
+          "FunctionCalls": 1,
+          "accelerated": true,
+          "generatedChars": 128,
+          "timesMs": [
+            0.00005416999999994232,
+            0.00007979500000004691,
+            0.000051670000000001435,
+            0.00005375000000000796,
+            0.00005083499999997798
+          ],
+          "pass": true
+        },
+        {
+          "id": "code-pattern-property",
+          "good": true,
+          "bad": false,
+          "sentinel": 0,
+          "FunctionCalls": 1,
+          "accelerated": true,
+          "generatedChars": 361,
+          "timesMs": [
+            0.00029062499999994886,
+            0.0003554199999999241,
+            0.0002966649999999049,
+            0.00022146000000006439,
+            0.00015124999999997614
+          ],
+          "pass": true
+        },
+        {
+          "id": "prototype-key",
+          "good": true,
+          "bad": false,
+          "sentinel": 0,
+          "FunctionCalls": 1,
+          "accelerated": true,
+          "generatedChars": 249,
+          "timesMs": [
+            0.00007999999999995566,
+            0.0001324999999999932,
+            0.00008000000000009777,
+            0.00007791499999996177,
+            0.00008104499999987524
+          ],
+          "pass": true
+        },
+        {
+          "id": "local-ref",
+          "good": true,
+          "bad": false,
+          "sentinel": 0,
+          "FunctionCalls": 1,
+          "accelerated": true,
+          "generatedChars": 144,
+          "timesMs": [
+            0.00003728999999992766,
+            0.00008104000000002997,
+            0.00004750000000001364,
+            0.000041874999999862436,
+            0.000037914999999912876
+          ],
+          "pass": true
+        }
+      ]
+    },
+    {
+      "mode": "fallback",
+      "FunctionCalls": 1,
+      "rows": [
+        {
+          "id": "ordinary",
+          "good": true,
+          "bad": false,
+          "sentinel": 0,
+          "FunctionCalls": 1,
+          "accelerated": false,
+          "generatedChars": 255,
+          "timesMs": [
+            0.0032504149999999753,
+            0.00410375000000002,
+            0.002823125000000033,
+            0.0020139600000000256,
+            0.00209833500000002
+          ],
+          "pass": true
+        },
+        {
+          "id": "code-property",
+          "good": true,
+          "bad": false,
+          "sentinel": 0,
+          "FunctionCalls": 0,
+          "accelerated": false,
+          "generatedChars": 318,
+          "timesMs": [
+            0.0020816650000000437,
+            0.002029375000000044,
+            0.0020210450000000433,
+            0.002085210000000046,
+            0.004782080000000093
+          ],
+          "pass": true
+        },
+        {
+          "id": "code-pattern",
+          "good": true,
+          "bad": false,
+          "sentinel": 0,
+          "FunctionCalls": 0,
+          "accelerated": false,
+          "generatedChars": 128,
+          "timesMs": [
+            0.0008614599999999939,
+            0.0008739549999999952,
+            0.0008108350000000542,
+            0.0007925000000000182,
+            0.000780835000000053
+          ],
+          "pass": true
+        },
+        {
+          "id": "code-pattern-property",
+          "good": true,
+          "bad": false,
+          "sentinel": 0,
+          "FunctionCalls": 0,
+          "accelerated": false,
+          "generatedChars": 361,
+          "timesMs": [
+            0.0025110400000001223,
+            0.002553750000000008,
+            0.002441249999999968,
+            0.0021366700000000093,
+            0.002208749999999924
+          ],
+          "pass": true
+        },
+        {
+          "id": "prototype-key",
+          "good": true,
+          "bad": false,
+          "sentinel": 0,
+          "FunctionCalls": 0,
+          "accelerated": false,
+          "generatedChars": 249,
+          "timesMs": [
+            0.002467915000000005,
+            0.0020243749999998783,
+            0.0018439600000000667,
+            0.001605624999999975,
+            0.0016418750000001126
+          ],
+          "pass": true
+        },
+        {
+          "id": "local-ref",
+          "good": true,
+          "bad": false,
+          "sentinel": 0,
+          "FunctionCalls": 0,
+          "accelerated": false,
+          "generatedChars": 144,
+          "timesMs": [
+            0.006749999999999971,
+            0.006010419999999925,
+            0.0087337500000001,
+            0.006069999999999993,
+            0.005218750000000085
+          ],
+          "pass": true
+        }
+      ]
+    },
+    {
+      "mode": "direct",
+      "FunctionCalls": 0,
+      "rows": [
+        {
+          "id": "ordinary",
+          "good": true,
+          "bad": false,
+          "sentinel": 0,
+          "FunctionCalls": 0,
+          "accelerated": false,
+          "generatedChars": 0,
+          "timesMs": [
+            0.004127289999999988,
+            0.003941459999999992,
+            0.002790414999999982,
+            0.0025064599999999617,
+            0.002397500000000008
+          ],
+          "pass": true
+        },
+        {
+          "id": "code-property",
+          "good": true,
+          "bad": false,
+          "sentinel": 0,
+          "FunctionCalls": 0,
+          "accelerated": false,
+          "generatedChars": 0,
+          "timesMs": [
+            0.004018329999999963,
+            0.0021458349999999627,
+            0.002101040000000012,
+            0.002110415000000003,
+            0.002407084999999967
+          ],
+          "pass": true
+        },
+        {
+          "id": "code-pattern",
+          "good": true,
+          "bad": false,
+          "sentinel": 0,
+          "FunctionCalls": 0,
+          "accelerated": false,
+          "generatedChars": 0,
+          "timesMs": [
+            0.001212914999999981,
+            0.0011952099999999889,
+            0.0011264599999999802,
+            0.0010110449999999815,
+            0.001042084999999986
+          ],
+          "pass": true
+        },
+        {
+          "id": "code-pattern-property",
+          "good": true,
+          "bad": false,
+          "sentinel": 0,
+          "FunctionCalls": 0,
+          "accelerated": false,
+          "generatedChars": 0,
+          "timesMs": [
+            0.004518330000000006,
+            0.002499584999999911,
+            0.002224375000000123,
+            0.0021993750000000034,
+            0.001966664999999921
+          ],
+          "pass": true
+        },
+        {
+          "id": "prototype-key",
+          "good": true,
+          "bad": false,
+          "sentinel": 0,
+          "FunctionCalls": 0,
+          "accelerated": false,
+          "generatedChars": 0,
+          "timesMs": [
+            0.0020158349999999815,
+            0.0020102100000001146,
+            0.001818749999999909,
+            0.0017262499999999648,
+            0.0015647900000000448
+          ],
+          "pass": true
+        },
+        {
+          "id": "local-ref",
+          "good": true,
+          "bad": false,
+          "sentinel": 0,
+          "FunctionCalls": 0,
+          "accelerated": false,
+          "generatedChars": 0,
+          "timesMs": [
+            0.006271250000000066,
+            0.005674999999999954,
+            0.006222920000000016,
+            0.005538125000000065,
+            0.009838124999999991
+          ],
+          "pass": true
+        }
+      ]
+    },
+    {
+      "mode": "direct-deny-codegen",
+      "FunctionCalls": 0,
+      "rows": [
+        {
+          "id": "ordinary",
+          "good": true,
+          "bad": false,
+          "sentinel": 0,
+          "FunctionCalls": 0,
+          "accelerated": false,
+          "generatedChars": 0,
+          "timesMs": [
+            0.007042085,
+            0.0037806249999999863,
+            0.0028856249999999763,
+            0.002731875000000059,
+            0.002542710000000028
+          ],
+          "pass": true
+        },
+        {
+          "id": "code-property",
+          "good": true,
+          "bad": false,
+          "sentinel": 0,
+          "FunctionCalls": 0,
+          "accelerated": false,
+          "generatedChars": 0,
+          "timesMs": [
+            0.003685000000000045,
+            0.001984999999999957,
+            0.0020843749999999517,
+            0.0019762499999999507,
+            0.0024054149999999906
+          ],
+          "pass": true
+        },
+        {
+          "id": "code-pattern",
+          "good": true,
+          "bad": false,
+          "sentinel": 0,
+          "FunctionCalls": 0,
+          "accelerated": false,
+          "generatedChars": 0,
+          "timesMs": [
+            0.0012304149999999936,
+            0.0012331250000000439,
+            0.0011562499999999431,
+            0.0011710399999999765,
+            0.0009554149999999595
+          ],
+          "pass": true
+        },
+        {
+          "id": "code-pattern-property",
+          "good": true,
+          "bad": false,
+          "sentinel": 0,
+          "FunctionCalls": 0,
+          "accelerated": false,
+          "generatedChars": 0,
+          "timesMs": [
+            0.004481250000000045,
+            0.0025037499999999114,
+            0.0022885399999999835,
+            0.002200835000000012,
+            0.0023291650000000176
+          ],
+          "pass": true
+        },
+        {
+          "id": "prototype-key",
+          "good": true,
+          "bad": false,
+          "sentinel": 0,
+          "FunctionCalls": 0,
+          "accelerated": false,
+          "generatedChars": 0,
+          "timesMs": [
+            0.0021243749999999297,
+            0.0021354150000000515,
+            0.0019331250000000466,
+            0.0017893750000000353,
+            0.0017789600000000406
+          ],
+          "pass": true
+        },
+        {
+          "id": "local-ref",
+          "good": true,
+          "bad": false,
+          "sentinel": 0,
+          "FunctionCalls": 0,
+          "accelerated": false,
+          "generatedChars": 0,
+          "timesMs": [
+            0.007014580000000024,
+            0.007975415000000083,
+            0.004936459999999983,
+            0.004576455000000123,
+            0.006724375000000009
+          ],
+          "pass": true
+        }
+      ]
+    }
+  ]
+}

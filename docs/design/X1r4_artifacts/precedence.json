@@ -1,0 +1,95 @@
+{
+  "recorded_at": "2026-11-02T09:01:33Z",
+  "canonical_family": "heniochos/approval-continuation@4",
+  "feature": "approvals/continuation@4",
+  "unchanged_effective_sources": [
+    {
+      "path": "docs/design/X1r3_artifacts/approval-contract.md",
+      "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/migration-overlay.md",
+      "sha256": "d63b634edc278edc533fab9744afe26c46f75b462fad646eb9e6ad25a4b0e76d"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/approval-event-overlays.csv",
+      "sha256": "dbf79dbd1c115d8570e438f5e77d0570fb2dc74164be3d6d8df7e4076bce7611"
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/approval-event-overlays.json",
+      "sha256": "105792953d1d954072bddcc36affffc908f5edb4b5a9b225e99e6605c33f577a"
+    }
+  ],
+  "override": "X1r4 source-derived v4 body supersedes v3 only through exact canonical provenance/amendment, ten event bodies, two new qualified refusal values and MR26r4. Retained source-owned bodies remain exact; repaired finite witnesses supersede failed completeness claims. No ancestor bytes changed.",
+  "failed_initial_verdicts": {
+    "X1": "4/0/5",
+    "X1r1": "4/0/5",
+    "X1r2": "6/0/3",
+    "X1r3": "7/0/2"
+  },
+  "acceptance_order": [
+    "X1r4",
+    "qualified X1r3",
+    "qualified X1r2",
+    "qualified X1r1",
+    "qualified X1"
+  ],
+  "preserved_counts": {
+    "historical_findings_audit": 341,
+    "historical_observations_audit": 78,
+    "questions": 47,
+    "material_corrections": 38,
+    "requirements": 32,
+    "event_identities": 550,
+    "qualified_values": 1554,
+    "original_migrations": 36,
+    "first_repair_migrations": 29,
+    "later_migrations": [
+      "MR26r2",
+      "MR26r3"
+    ],
+    "responsibility_rows": 314,
+    "public_identities": 199,
+    "public_cases": 37,
+    "public_mappings": 284,
+    "theses": 10,
+    "unexecuted_crash_expectations": 37
+  },
+  "effective_canonical": {
+    "path": "docs/design/X1r4_artifacts/approval-contract.md",
+    "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb"
+  },
+  "overlays": {
+    "event_body_overlays": 10,
+    "new_event_identities": 0,
+    "new_qualified_values": 2,
+    "effective_qualified_value_count": 1556,
+    "new_migration": "MR26r4"
+  },
+  "effective_artifacts": [
+    {
+      "path": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb"
+    },
+    {
+      "path": "docs/design/X1r4_artifacts/standing-import-amendment.md",
+      "sha256": "885e07f1fa8eee588975116f97578d114e3f9446c567d3690f95131f1f415d21"
+    },
+    {
+      "path": "docs/design/X1r4_artifacts/canonical-provenance.json",
+      "sha256": "89b7f7f0ede1c641b16c69031b16819f4910f67138dbd103f4a4172740cc1f3d"
+    },
+    {
+      "path": "docs/design/X1r4_artifacts/approval-event-overlays.csv",
+      "sha256": "05e603d959151f275f2cea13694ef46d6edd20cc19235110fa9eb704a069f793"
+    },
+    {
+      "path": "docs/design/X1r4_artifacts/qualified-value-overlays.csv",
+      "sha256": "fb696d34340f63aef768fc234911f854a3c5233f12e2309a44e80d843b3c0968"
+    },
+    {
+      "path": "docs/design/X1r4_artifacts/migration-overlay.md",
+      "sha256": "205736e38311e07c0b8a2e063215e611ab22e57ad8e21d7f79ddb5d6d5688acd"
+    }
+  ]
+}

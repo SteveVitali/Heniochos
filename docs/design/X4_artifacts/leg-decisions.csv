@@ -1,0 +1,921 @@
+req_id,leg_id,kind,row_data_or_injection,observable,decision_file
+REQ-ARCH-100,NONE,NONE,"plane taxonomy of the spec","spec text; engineered review only",g6-contracts-compose-testkit.tsv
+REQ-ARCH-101,LV-02,COMPOSED,"SIGKILL then resume","harness parts rebuilt state only from the ledger (no private durable state)",g6-contracts-compose-testkit.tsv
+REQ-ARCH-102,LV-03,COMPOSED,"model-directed fs, shell and network effects","all executed through ExecHandle under the sandbox",g6-contracts-compose-testkit.tsv
+REQ-ARCH-103,LV-01,COMPOSED,"effect census of a run","every proposed effect decided by one decision point before dispatch",g6-contracts-compose-testkit.tsv
+REQ-ARCH-104,LV-01,COMPOSED,"the run's harness slot","filled by the native Participant (kernel)",g6-contracts-compose-testkit.tsv
+REQ-ARCH-107,LV-01,COMPOSED,"envelopes","resource, provenance and profile attributes reserved; absence recorded",g6-contracts-compose-testkit.tsv
+REQ-ARCH-108,LV-01,COMPOSED,"entity ids of runs","conversation ⊃ run ⊃ turn ⊃ step ids stable",g6-contracts-compose-testkit.tsv
+REQ-ARCH-109,LV-11,CI,"glossary lint over spec and code identifiers","reserved terms only",g6-contracts-compose-testkit.tsv
+REQ-ARCH-110,LV-09,COMPOSED,"each C0 standalone part's adoption example run against packed artifacts","contract, docs page, example and conformance test exist and pass",g6-contracts-compose-testkit.tsv
+REQ-ARCH-111,LV-09,COMPOSED,"budget and authority adopted standalone","both work without kernel",g6-contracts-compose-testkit.tsv
+REQ-ARCH-112,LV-11,CI,"package graph of the built packages","acyclic; no part depends on a composition",g6-contracts-compose-testkit.tsv
+REQ-ARCH-113,LV-11,CI,"contracts package contents","types, schemas and seam interfaces only; no I/O",g6-contracts-compose-testkit.tsv
+REQ-ARCH-114,NONE,NONE,"one repository and one docs site","repository organization statement; engineered review only",g6-contracts-compose-testkit.tsv
+REQ-ARCH-116,LV-01,COMPOSED,"evals reading run events","measurement parts append only their own kinds",g6-contracts-compose-testkit.tsv
+REQ-ARCH-117,LV-01,COMPOSED,"validator and scorer outcomes","one vocabulary with not-scorable as missing",g6-contracts-compose-testkit.tsv
+REQ-ARCH-118,NONE,NONE,"pillar-plane-part traceability table","spec text; engineered review only",g6-contracts-compose-testkit.tsv
+REQ-ARCH-119,LV-04,COMPOSED,"an ask in a native run","ask recorded; run enters awaiting_decision; resumes on answer",g6-contracts-compose-testkit.tsv
+REQ-ARCH-121,LV-01,COMPOSED,"event kinds","namespaced part.noun.verb by owner",g6-contracts-compose-testkit.tsv
+REQ-ARCH-122,LV-10,COMPOSED,"terminal outcomes","typed outcomes, never a generic error",g6-contracts-compose-testkit.tsv
+REQ-ARCH-200,LV-01,COMPOSED,"records of a run","origin bytes immutable; references qualified; commitments keyed",g6-contracts-compose-testkit.tsv
+REQ-ARCH-201,LV-01,COMPOSED,"positions and stream discriminants","safe Seq from 1; terminal last; run/control/recovery separated",g6-contracts-compose-testkit.tsv
+REQ-ARCH-202,LV-04,COMPOSED,"repeat an Engine operation after its terminal state","durable operation looked up first; accepted stays accepted; digest conflict refused",g6-contracts-compose-testkit.tsv
+REQ-ARCH-203,LV-01,COMPOSED,"evidence reports of legs","three evidence origins and detection mechanism recorded",g6-contracts-compose-testkit.tsv
+REQ-ARCH-204,LV-01,COMPOSED,"subject and scoring runs","run class recorded; no fabricated model participant",g6-contracts-compose-testkit.tsv
+REQ-ARCH-205,LV-04,COMPOSED,"answer submissions","private answer port; public typed submissions; revalidation",g6-contracts-compose-testkit.tsv
+REQ-ARCH-206,LV-04,COMPOSED,"an unsandboxed request","requires exec and sandbox.weaken under capability@2",g6-contracts-compose-testkit.tsv
+REQ-ARCH-207,NONE,NONE,"two-argument evaluator contract","function contract; fixture only",g6-contracts-compose-testkit.tsv
+REQ-ARCH-208,NONE,NONE,"discriminated executable/service subjects","no service subjects at C0; fixture only",g6-contracts-compose-testkit.tsv
+REQ-ARCH-209,LV-02,COMPOSED,"effect classes and idempotency modes on recovery","five classes and modes preserved",g6-contracts-compose-testkit.tsv
+REQ-ARCH-210,LV-08,HOST,"erase with a live run","first-write encryption; freeze epoch; all-holder proof before destruction",g6-contracts-compose-testkit.tsv
+REQ-ARCH-211,NONE,NONE,"cross-custody copy manifest","no content crosses custody before XC-1's negatives (round 3)",g6-contracts-compose-testkit.tsv
+REQ-ARCH-212,LV-10,COMPOSED,"budget accounting","complete T3 dimensions with exact arithmetic",g6-contracts-compose-testkit.tsv
+REQ-ARCH-213,LV-01,COMPOSED,"plan resolution","defaults resolved; plan identity recorded; no compose implementation dependency in parts",g6-contracts-compose-testkit.tsv
+REQ-ARCH-214,LV-01,COMPOSED,"model call options","common and model options separated; per-model facts recorded",g6-contracts-compose-testkit.tsv
+REQ-ARCH-215,LV-06,COMPOSED,"handles and context control","lineage-qualified handles; C0 ContextControl subset only",g6-contracts-compose-testkit.tsv
+REQ-ARCH-216,LV-07,COMPOSED,"instruction reveal during a run","only pre-bound bytes revealed",g6-contracts-compose-testkit.tsv
+REQ-ARCH-217,LV-11,CI,"type namespaces","verification.TaskContract distinct from DelegationTaskContract",g6-contracts-compose-testkit.tsv
+REQ-ARCH-218,LV-11,CI,"type namespaces","namespaced types; no collisions",g6-contracts-compose-testkit.tsv
+REQ-ARCH-220,LV-02,COMPOSED,"a run parked on an approval wait, resumed manually","the wait is a persisted record with manual resume; no private queue; parked runs skipped by sweeps",g3-ledger-effects.tsv
+REQ-ARCH-221,LV-04,COMPOSED,"Engine method calls during LV-04","only registered methods/actions accepted; receipts listed within their horizon",g4-kernel.tsv
+REQ-ARCH-225,LV-11,CI,"testkit EvidenceCell use by every leg report","leg evidence reports are EvidenceCells; failures preserved",g6-contracts-compose-testkit.tsv
+REQ-ARCH-230,LV-01,COMPOSED,"the reference agent's Engine binding","createEngine in process; explicit recorded presentation export only",g4-kernel.tsv
+REQ-ARCH-800,LV-02,COMPOSED,"crash between acceptance, performance and stop","recorded as separate durable facts",g6-contracts-compose-testkit.tsv
+REQ-ARCH-801,LV-02,COMPOSED,"lost outcome of an irreversible effect","settles unknown or held; never redispatched",g6-contracts-compose-testkit.tsv
+REQ-ARCH-802,LV-02,COMPOSED,"reconciliation after subject terminal","goes to the recovery stream",g6-contracts-compose-testkit.tsv
+REQ-ARCH-806,LV-04,COMPOSED,"an approval without a presence requirement","resolution does not consume presence",g6-contracts-compose-testkit.tsv
+REQ-ARCH-809,LV-04,COMPOSED,"export to a non-run recipient","needs current read and recipient export authority",g6-contracts-compose-testkit.tsv
+REQ-ARCH-810,LV-07,COMPOSED,"update an admitted skill so its capability summary changes","re-consent required",g6-contracts-compose-testkit.tsv
+REQ-ARCH-811,NONE,NONE,"release action authority","no release actions in round 1",g6-contracts-compose-testkit.tsv
+REQ-ARCH-814,LV-11,CI,"a schema migration on a copy of a live store","declares min writer/reader versions; fences live writers (S-g)",g6-contracts-compose-testkit.tsv
+REQ-ARCH-815,LV-04,COMPOSED,"a prior-version approval record","never cast to current authority",g6-contracts-compose-testkit.tsv
+REQ-ARCH-819,LV-01,COMPOSED,"the test-command instrument","validated exact tuple executed outside subject authority",g6-contracts-compose-testkit.tsv
+REQ-ARCH-820,LV-01,COMPOSED,"a case with zero executed assertions (seeded)","scored not-scorable instrument failure, not success",g6-contracts-compose-testkit.tsv
+REQ-ARCH-900,NONE,NONE,"part list statement","spec text; engineered review only",g6-contracts-compose-testkit.tsv
+REQ-ARCH-901,LV-09,COMPOSED,"standalone-required C0 parts","each ships its kit and adoption example (C0 slice)",g6-contracts-compose-testkit.tsv
+REQ-ARCH-902,LV-01,COMPOSED,"StoreProfile admission at run start","features requested through admission; recorded",g6-contracts-compose-testkit.tsv
+REQ-ARCH-903,LV-04,COMPOSED,"approval with crash points on SQLite (OBS-S7-004)","approval, receipt, marker and accounting commit in one transaction",g6-contracts-compose-testkit.tsv
+REQ-ARCH-904,LV-02,COMPOSED,"takeover","run lease and fence enforced by the store",g6-contracts-compose-testkit.tsv
+REQ-ARCH-905,LV-01,COMPOSED,"single-run closure counts","admitted only when closure fits; actual counts recorded",g6-contracts-compose-testkit.tsv
+REQ-ARCH-908,LV-02,COMPOSED,"C0 walks S-a and S-g adverse branches","their branches reach typed terminal states",g6-contracts-compose-testkit.tsv
+REQ-ARCH-909,LV-11,CI,"NFT-1/NFT-2 benchmark on the host","measured with the declared workload",g6-contracts-compose-testkit.tsv
+REQ-ARCH-910,LV-01,COMPOSED,"cold start and RSS of the C0 composition on the host","measured N >= 5",g6-contracts-compose-testkit.tsv
+REQ-ARCH-911,LV-03,HOST,"sandbox start-up N >= 20 on macOS; Linux on LV-12","measured per platform",g6-contracts-compose-testkit.tsv
+REQ-ARCH-913,LV-11,CI,"language census of the build","TypeScript on Node LTS; native code only as admitted helpers",g6-contracts-compose-testkit.tsv
+REQ-ARCH-916,LV-11,CI,"package graph rules","acyclic; standalone parts import no composition",g6-contracts-compose-testkit.tsv
+REQ-ARCH-917,LV-11,CI,"composition census with missing-binder mutant over the reference agent","census passes; the mutant fails",g6-contracts-compose-testkit.tsv
+REQ-ARCH-918,NONE,NONE,"provider-executed tools above observe","the reference definition enables none at C0; fixture only",g6-contracts-compose-testkit.tsv
+REQ-ARCH-919,LV-02,COMPOSED,"takeover with an uncooperative child","cooperative cancel is not counted as a fence",g6-contracts-compose-testkit.tsv
+REQ-ARCH-920,LV-11,CI,"migration on a copy of a live store","maintenance fence and drain on SQLite",g6-contracts-compose-testkit.tsv
+REQ-ARCH-928,LV-08,HOST,"restore a store backup","new StoreId and recovery hold",g6-contracts-compose-testkit.tsv
+REQ-ARCH-929,LV-08,HOST,"erase an in-use scope without and with cancelRuns","refused without; frozen then cancelled with",g6-contracts-compose-testkit.tsv
+REQ-ARCH-930,LV-05,COMPOSED,"process key census","keys in the custody process; the run process holds only its scope key",g6-contracts-compose-testkit.tsv
+REQ-ARCH-1005,LV-03,COMPOSED,"the run's platform facts on macOS 14.4; a Windows refusal cell only under LV-14","the support statement and run record claim no Linux or Windows sandbox and Bun/Deno are absent from the C0 claim",g1-sandbox-egress-keystore.tsv
+REQ-ARCH-1008,LV-04,COMPOSED,"grants.bound header group under a crash","commits once, atomically, before the first effect",g6-contracts-compose-testkit.tsv
+REQ-ARCH-1103,LV-07,COMPOSED,"the pinned stdio MCP server","explicit revision negotiation recorded; ACP adapters absent at C0",g5-harness.tsv
+REQ-ARCH-1104,LV-03,COMPOSED,"sw_vers recorded per run","every run records the macOS version and the support statement names only 14.4",g1-sandbox-egress-keystore.tsv
+REQ-ARCH-1105,LV-11,CI,"dependency admission run over the round-1 lockfile","release age computed from registry publish instants; floor-clear instants recorded",g7-sdk-platform-docs-ra.tsv
+REQ-ARCH-1110,LV-11,CI,"licence admission over the closure","licence read from artifact files; forge disagreement recorded",g7-sdk-platform-docs-ra.tsv
+REQ-DX-100,LV-11,CI,"package census","one core package per part under one scope",g7-sdk-platform-docs-ra.tsv
+REQ-DX-101,LV-11,CI,"contracts exports","only types, TypeBox schemas and pure functions",g7-sdk-platform-docs-ra.tsv
+REQ-DX-102,LV-11,CI,"package dependency census","parts depend on others only through declared edges",g7-sdk-platform-docs-ra.tsv
+REQ-DX-103,LV-11,CI,"graph rules with injected violations","acyclic; no composition dependency; mutants rejected",g7-sdk-platform-docs-ra.tsv
+REQ-DX-104,LV-11,CI,"built manifests and entry-point import graphs","graph rules applied to built artifacts",g7-sdk-platform-docs-ra.tsv
+REQ-DX-105,LV-11,CI,"tier-tagged edges","no edge to a higher tier",g7-sdk-platform-docs-ra.tsv
+REQ-DX-106,LV-11,CI,"runtime dependency census","no third-party runtime dependency in core parts except the declared ones",g7-sdk-platform-docs-ra.tsv
+REQ-DX-108,LV-11,CI,"peer dependency declarations","contracts declared as a peer by every package",g7-sdk-platform-docs-ra.tsv
+REQ-DX-109,LV-11,CI,"packed tarballs","no install script in any package",g7-sdk-platform-docs-ra.tsv
+REQ-DX-110,LV-01,COMPOSED,"sdk default composition used by the reference agent","sdk re-exports and default definition documents drive the run",g7-sdk-platform-docs-ra.tsv
+REQ-DX-111,LV-01,COMPOSED,"the reference definition's strategy binding","tool-loop and verify-retry ship in strategies and are bound by data",g5-harness.tsv
+REQ-DX-113,LV-11,CI,"contracts membership census","a type enters contracts only when shared across unrelated packages",g7-sdk-platform-docs-ra.tsv
+REQ-DX-120,LV-11,CI,"package exports maps","ESM-only with explicit exports and types",g7-sdk-platform-docs-ra.tsv
+REQ-DX-121,LV-11,CI,"core part API census","only node: built-ins and web globals",g7-sdk-platform-docs-ra.tsv
+REQ-DX-122,LV-11,CI,"schema census","one TypeBox definition per shape",g7-sdk-platform-docs-ra.tsv
+REQ-DX-123,LV-11,CI,"contract declaration census","one declaration site per type",g7-sdk-platform-docs-ra.tsv
+REQ-DX-124,LV-09,COMPOSED,"adopter schema passed by the hand-rolled loop","JSON Schema/StandardJSONSchemaV1 accepted and normalised once",g7-sdk-platform-docs-ra.tsv
+REQ-DX-125,LV-07,COMPOSED,"the unadmitted MCP server's tool schemas","validated without code generation",g7-sdk-platform-docs-ra.tsv
+REQ-DX-126,LV-09,COMPOSED,"expected failures in the adopter loop","returned as outcome values, not thrown",g7-sdk-platform-docs-ra.tsv
+REQ-DX-127,LV-09,COMPOSED,"a thrown error in the adopter loop","a HeniochosError with part/code and retryable",g7-sdk-platform-docs-ra.tsv
+REQ-DX-128,LV-10,COMPOSED,"cancel via AbortSignal","waiting operations honour the signal",g7-sdk-platform-docs-ra.tsv
+REQ-DX-129,NONE,NONE,"API style rule (promises; pure folds)","code-style property; static review and fixtures only",g7-sdk-platform-docs-ra.tsv
+REQ-DX-130,LV-09,COMPOSED,"event streams consumed by the adopter","AsyncIterable and ReadableStream types",g7-sdk-platform-docs-ra.tsv
+REQ-DX-131,LV-09,COMPOSED,"createX/openX in the adopter loop","factories with JSON config and injected deps; typed refusal",g7-sdk-platform-docs-ra.tsv
+REQ-DX-132,LV-11,CI,"identifier lint","one grammar per identifier kind",g7-sdk-platform-docs-ra.tsv
+REQ-DX-133,LV-01,COMPOSED,"records crossing storage in a run","I-JSON only",g7-sdk-platform-docs-ra.tsv
+REQ-DX-134,LV-01,COMPOSED,"stdout/stderr of parts during runs","parts write nothing; diagnostics via callback",g7-sdk-platform-docs-ra.tsv
+REQ-DX-140,LV-01,COMPOSED,"RunSettings of runs","envelope profile plus overrides resolved at compile",g7-sdk-platform-docs-ra.tsv
+REQ-DX-141,LV-01,COMPOSED,"plan digests of two runs differing in adapter","digest covers component code, config, model and adapter identity",g7-sdk-platform-docs-ra.tsv
+REQ-DX-142,LV-09,COMPOSED,"resolveEnvelope in the adopter loop","resolved without the kernel",g7-sdk-platform-docs-ra.tsv
+REQ-DX-143,LV-11,CI,"slot key constants","form part/name@major in contracts/compose",g7-sdk-platform-docs-ra.tsv
+REQ-DX-144,LV-11,CI,"knob declarations","KnobSpec only; digested as configDigest",g7-sdk-platform-docs-ra.tsv
+REQ-DX-146,LV-01,COMPOSED,"binders used by the kernel","pure binders from Assembly",g7-sdk-platform-docs-ra.tsv
+REQ-DX-147,LV-01,COMPOSED,"kernel definitions","carry the PlanBinding",g7-sdk-platform-docs-ra.tsv
+REQ-DX-148,LV-09,COMPOSED,"EventSink and RunWriter in the adopter","minimal append seam works",g7-sdk-platform-docs-ra.tsv
+REQ-DX-149,LV-01,COMPOSED,"handles out and hist","one grammar, lineage-monotonic",g7-sdk-platform-docs-ra.tsv
+REQ-DX-150,LV-09,COMPOSED,"install-and-use examples from packed tarballs","each non-composition C0 part's example runs without composition imports",g7-sdk-platform-docs-ra.tsv
+REQ-DX-151,LV-01,COMPOSED,"decision context per directive","capability@2 only",g7-sdk-platform-docs-ra.tsv
+REQ-DX-152,LV-01,COMPOSED,"capability and price records","per-model cache facts recorded",g7-sdk-platform-docs-ra.tsv
+REQ-DX-153,LV-11,CI,"contracts effect types","lifecycle types as specified",g7-sdk-platform-docs-ra.tsv
+REQ-DX-154,LV-02,COMPOSED,"run lease on the run row","leases beside the fence used by effects",g7-sdk-platform-docs-ra.tsv
+REQ-DX-157,LV-01,COMPOSED,"usage records","one UsageRecord type",g7-sdk-platform-docs-ra.tsv
+REQ-DX-158,NONE,NONE,"canonicalize/digest numeric refusal cases","pure-function unit tests; a live run only exercises valid inputs",g7-sdk-platform-docs-ra.tsv
+REQ-DX-160,LV-11,CI,"API reports versus versions","breaks only in majors",g7-sdk-platform-docs-ra.tsv
+REQ-DX-161,LV-11,CI,"breaking-change detector","vocabulary removal flagged as breaking",g7-sdk-platform-docs-ra.tsv
+REQ-DX-162,LV-11,CI,"experimental exports","only under ./experimental",g7-sdk-platform-docs-ra.tsv
+REQ-DX-163,LV-11,CI,"deprecation records","since-version and removal date",g7-sdk-platform-docs-ra.tsv
+REQ-DX-164,LV-11,CI,"schema ids","versioned independently of packages",g7-sdk-platform-docs-ra.tsv
+REQ-DX-167,LV-11,CI,"API reports","committed; change fails without approval",g7-sdk-platform-docs-ra.tsv
+REQ-DX-168,NONE,NONE,"LTS drop policy","release policy statement",g7-sdk-platform-docs-ra.tsv
+REQ-DX-180,LV-09,COMPOSED,"one case through the hand-rolled loop and the kernel","same terminal vocabulary, budget events and P-eval rows (equality reported, not assumed)",g7-sdk-platform-docs-ra.tsv
+REQ-DX-200,LV-01,COMPOSED,"reference agent control calls","all control goes through heniochos/engine@1 in process",g4-kernel.tsv
+REQ-DX-202,LV-04,COMPOSED,"runs and approvals methods exercised","runs/start, send, cancel, get, events and approvals list/watch/answer behave per registry",g4-kernel.tsv
+REQ-DX-203,LV-01,COMPOSED,"runs/start by digest and inline","response only after the header commits; inline definitions stored first",g4-kernel.tsv
+REQ-DX-208,LV-01,COMPOSED,"a subscriber on the event stream","event frames carry committed events only, content by ArtifactRef",g4-kernel.tsv
+REQ-DX-210,LV-04,COMPOSED,"approvals pushed to a subscribed session","approvals are resources with an eligible flag",g4-kernel.tsv
+REQ-DX-213,LV-04,COMPOSED,"owner content/read","owner reads without a per-read decision; recorded",g4-kernel.tsv
+REQ-DX-214,LV-04,COMPOSED,"content/export call","recorded content.export decision; no content by default",g4-kernel.tsv
+REQ-DX-216,LV-01,COMPOSED,"definition storage","stored under sha256 JCS digest; never mutated",g4-kernel.tsv
+REQ-DX-220,LV-01,COMPOSED,"in-process Engine reachability","in-process binding works; C1 transports absent",g4-kernel.tsv
+REQ-DX-244,LV-04,COMPOSED,"a method call without its principal action permission","the router asks authority and refuses",g4-kernel.tsv
+REQ-DX-250,LV-11,CI,"generated registry artifacts","one TypeBox source generates registry, frames and errors",g4-kernel.tsv
+REQ-DX-251,LV-11,CI,"CI regeneration","any drift from committed generated copies fails the build",g4-kernel.tsv
+REQ-DX-253,LV-11,CI,"registry census","every method has principal action, conformance transcript and doc entry",g4-kernel.tsv
+REQ-DX-300,LV-01,COMPOSED,"reference agent import census in the live build","uses only public SDK exports",g7-sdk-platform-docs-ra.tsv
+REQ-DX-301,LV-01,COMPOSED,"an unavailable feature requested from the CLI","refused with its method mapping",g7-sdk-platform-docs-ra.tsv
+REQ-DX-302,LV-02,COMPOSED,"resume and unpark via the CLI","schema-defined operations",g7-sdk-platform-docs-ra.tsv
+REQ-DX-303,LV-01,COMPOSED,"published coding definition","binds verification task and strategy",g7-sdk-platform-docs-ra.tsv
+REQ-DX-305,LV-01,COMPOSED,"reference defaults","finite envelope and compaction values with plan digest",g7-sdk-platform-docs-ra.tsv
+REQ-DX-306,LV-04,COMPOSED,"interactive and headless runs","interactive keeps the run open; headless closes",g7-sdk-platform-docs-ra.tsv
+REQ-DX-307,LV-01,COMPOSED,"spawn counts in C0 runs","zero spawns",g7-sdk-platform-docs-ra.tsv
+REQ-DX-308,LV-13,COMPOSED,"plain interaction walk","keyboard-accessible plain path; rich renderer optional",g7-sdk-platform-docs-ra.tsv
+REQ-DX-309,LV-11,CI,"framework dependency closure","admitted under the policy",g7-sdk-platform-docs-ra.tsv
+REQ-DX-310,LV-04,COMPOSED,"plain approval UI","binding digest, scope and deliberate action preserved",g7-sdk-platform-docs-ra.tsv
+REQ-DX-311,LV-01,COMPOSED,"diff view of a run","recorded effects distinguished from current workspace",g7-sdk-platform-docs-ra.tsv
+REQ-DX-312,LV-02,COMPOSED,"session view after resume","lineage and parking shown",g7-sdk-platform-docs-ra.tsv
+REQ-DX-313,LV-04,COMPOSED,"reconnect an in-process client","committed cursors replayed; approvals refreshed",g7-sdk-platform-docs-ra.tsv
+REQ-DX-314,LV-13,COMPOSED,"terminal output with injected control sequences in a tool output","sanitized; no-colour output supported",g7-sdk-platform-docs-ra.tsv
+REQ-DX-315,LV-01,COMPOSED,"client persistence census","content encrypted; no implicit client persistence",g7-sdk-platform-docs-ra.tsv
+REQ-DX-316,LV-04,COMPOSED,"non-TTY plaintext output request","requires an explicit export decision",g7-sdk-platform-docs-ra.tsv
+REQ-DX-317,LV-01,COMPOSED,"headless input","bounded versioned request validated deterministically",g7-sdk-platform-docs-ra.tsv
+REQ-DX-318,LV-01,COMPOSED,"machine stdout of headless runs","versioned JSON/JSONL framing",g7-sdk-platform-docs-ra.tsv
+REQ-DX-319,LV-10,COMPOSED,"exit statuses of each terminal outcome","typed mapping and precedence",g7-sdk-platform-docs-ra.tsv
+REQ-DX-320,LV-10,COMPOSED,"SIGINT, broken pipe and wait timeout on the CLI","distinguished as specified",g7-sdk-platform-docs-ra.tsv
+REQ-DX-321,LV-04,COMPOSED,"unattended approval with no mediator","denied",g7-sdk-platform-docs-ra.tsv
+REQ-DX-328,LV-11,CI,"packaging","Node floor and manifest policy applied",g7-sdk-platform-docs-ra.tsv
+REQ-DX-330,LV-11,CI,"reference definition call-site census","census with fixture and live cells",g7-sdk-platform-docs-ra.tsv
+REQ-DX-332,LV-05,COMPOSED,"install UX of the reference agent","shows actual broker mode and enforcement",g7-sdk-platform-docs-ra.tsv
+REQ-DX-333,LV-01,COMPOSED,"client buffers on long runs","bounded",g7-sdk-platform-docs-ra.tsv
+REQ-DX-500,LV-09,COMPOSED,"packed tarballs installed into an empty project","independently versioned ESM/type packages install and run (publication at release gate)",g7-sdk-platform-docs-ra.tsv
+REQ-DX-510,LV-11,CI,"release-age check","seven full days enforced",g7-sdk-platform-docs-ra.tsv
+REQ-DX-511,LV-11,CI,"exception records","exact reviewed security-fix artifacts only",g7-sdk-platform-docs-ra.tsv
+REQ-DX-513,LV-11,CI,"install of the round-1 closure","lifecycle scripts disabled",g7-sdk-platform-docs-ra.tsv
+REQ-DX-533,LV-09,COMPOSED,"empty-cache install on macOS 14.4 arm64","installer behaviour validated on the advertised target",g7-sdk-platform-docs-ra.tsv
+REQ-DX-537,LV-10,COMPOSED,"headless incomplete and unknown results","nonzero exit preserved",g7-sdk-platform-docs-ra.tsv
+REQ-DX-600,LV-13,CI,"docs join census","every C0 part joined to guide, recipe, example and acceptance owner",g7-sdk-platform-docs-ra.tsv
+REQ-DX-601,LV-13,CI,"docs taxonomy","packages, candidates and aliases separated",g7-sdk-platform-docs-ra.tsv
+REQ-DX-602,LV-13,COMPOSED,"kernel-free examples executed against packed artifacts","examples run (live calls for model examples)",g7-sdk-platform-docs-ra.tsv
+REQ-DX-603,LV-13,CI,"docs bound to immutable identities","binding census",g7-sdk-platform-docs-ra.tsv
+REQ-DX-604,LV-13,CI,"generated references","deterministic generation",g7-sdk-platform-docs-ra.tsv
+REQ-DX-605,LV-13,COMPOSED,"runnable snippets","compiled and executed against packed artifacts",g7-sdk-platform-docs-ra.tsv
+REQ-DX-606,NONE,NONE,"versioned routes and redirects","public docs site at the release gate",g7-sdk-platform-docs-ra.tsv
+REQ-DX-607,LV-13,CI,"synthetic beginner path","runs with no provider bill",g7-sdk-platform-docs-ra.tsv
+REQ-DX-608,LV-13,CI,"instruction gating","each runnable instruction gated on artifact evidence",g7-sdk-platform-docs-ra.tsv
+REQ-DX-609,LV-09,COMPOSED,"empty-cache and offline install transcripts","offline missing-artifact refusal shown",g7-sdk-platform-docs-ra.tsv
+REQ-DX-610,LV-13,COMPOSED,"cost preview in the docs walk","finite envelope previewed before the run",g7-sdk-platform-docs-ra.tsv
+REQ-DX-611,LV-13,CI,"docs path separation","C0 local path separated from C1/C2",g7-sdk-platform-docs-ra.tsv
+REQ-DX-613,LV-13,CI,"docs fixtures","synthetic public fixtures only",g7-sdk-platform-docs-ra.tsv
+REQ-DX-614,LV-13,CI,"docs content","receipt/turn/run distinctions taught",g7-sdk-platform-docs-ra.tsv
+REQ-DX-615,LV-13,CI,"llms.txt navigation","path-scoped llms.txt tied to the docs version",g7-sdk-platform-docs-ra.tsv
+REQ-DX-616,LV-07,COMPOSED,"docs and skills loaded as instructions","inert untrusted with lineage",g7-sdk-platform-docs-ra.tsv
+REQ-DX-618,NONE,NONE,"full lifecycle walks","C1-C2 stages; the C0 build/run/evaluate prefix is LV-13",g7-sdk-platform-docs-ra.tsv
+REQ-DX-621,LV-13,CI,"evidence labels in docs","layers labelled separately",g7-sdk-platform-docs-ra.tsv
+REQ-DX-622,NONE,NONE,"public example freshness ownership","release-gate process",g7-sdk-platform-docs-ra.tsv
+REQ-DX-624,LV-13,COMPOSED,"plain terminal walk","identical authority semantics",g7-sdk-platform-docs-ra.tsv
+REQ-DX-625,LV-13,CI,"conformance-doc entries","each backed by an executable test",g7-sdk-platform-docs-ra.tsv
+REQ-EVAL-100,LV-01,COMPOSED,"the test-command scorer declaration","scale binary, direction and pass threshold declared; scores reference it",g5-harness.tsv
+REQ-EVAL-101,LV-01,COMPOSED,"score records of LV-01","values are typed assertion/number/label unions",g5-harness.tsv
+REQ-EVAL-102,LV-01,COMPOSED,"scoring runs including a not-scorable case (a case whose tests cannot start)","exactly one of scored, not-scorable or errored per result",g5-harness.tsv
+REQ-EVAL-103,LV-01,COMPOSED,"the not-scorable case","reason from the closed vocabulary separating subject, instrument and infrastructure",g5-harness.tsv
+REQ-EVAL-104,LV-01,COMPOSED,"the 12-case dataset version","content-addressed version; stable case ids",g5-harness.tsv
+REQ-EVAL-106,LV-01,COMPOSED,"validator and scorer results of the same case","one shared outcome type and result record",g5-harness.tsv
+REQ-EVAL-117,LV-01,COMPOSED,"scoring in a sandbox separate from the subject's","the verifier runs after the subject in its own sandbox with declared inputs only",g5-harness.tsv
+REQ-EVAL-118,LV-01,COMPOSED,"failing and not-scorable cases","failure cause recorded from the closed vocabulary",g5-harness.tsv
+REQ-EVAL-304,LV-01,COMPOSED,"a stale reward file planted before verification in one case","stale reward files removed before the verifier runs",g5-harness.tsv
+REQ-EVAL-306,LV-01,COMPOSED,"scoring run headers","scores appended to a scoring run whose header causes the subject terminal event",g5-harness.tsv
+REQ-EVAL-501,LV-01,COMPOSED,"identities in the eval manifest","run, case and scorer identities bound with committed cuts",g5-harness.tsv
+REQ-EVAL-506,LV-01,COMPOSED,"byte scan of dataset content in the store","protected dataset content encrypted from first write",g5-harness.tsv
+REQ-EVAL-527,LV-01,COMPOSED,"a case whose subject edits its test file (tamper attempt)","expected results come from the protected copy; the tamper does not change the score",g5-harness.tsv
+REQ-EVAL-532,LV-01,COMPOSED,"scoring after subject seal","separate scoring runs; valid subject failure distinguished from instrument failure",g5-harness.tsv
+REQ-HST-218,LV-04,COMPOSED,"two answers to one approval in a race","the first valid answer wins; dispatch authority and receipt access are re-checked independently",g2-authority-identity.tsv
+REQ-HST-219,LV-04,COMPOSED,"SIGKILL between answer commit, issuance, consumption and dispatch marker (OBS-S7-004)","exactly one authorization and one effect per crash point after resume",g2-authority-identity.tsv
+REQ-HST-231,LV-04,COMPOSED,"a run credential attempting an approval answer and a grant mint","ordinary run credentials are refused for principal-control methods",g2-authority-identity.tsv
+REQ-HST-238,LV-01,COMPOSED,"byte scan of the SQLite store and blobs after LV-01","no plaintext captured content in the store; export without its authorization decision refuses",g1-sandbox-egress-keystore.tsv
+REQ-KRN-100,LV-09,COMPOSED,"hand-rolled loop using the same mechanisms","no part depends on kernel; mechanisms available standalone",g4-kernel.tsv
+REQ-KRN-101,LV-01,COMPOSED,"RunSpec of each LV-01 run","the run starts from a RunSpec with definition hash, strategy binding and envelope",g4-kernel.tsv
+REQ-KRN-102,NONE,NONE,"kernel determinism outside the model call","a code property: fixture/replay verified, not observable as such live",g4-kernel.tsv
+REQ-KRN-103,LV-10,COMPOSED,"each ceiling, cancel and completion","exactly one terminal outcome from the closed set per run",g4-kernel.tsv
+REQ-KRN-104,LV-10,COMPOSED,"a max_tokens truncation inside a turn","turn outcome typed; truncation sticky",g4-kernel.tsv
+REQ-KRN-105,LV-10,COMPOSED,"stop reasons, guard trips and validator outcomes across LV-10 cells","each fact class maps to its handling-table action",g4-kernel.tsv
+REQ-KRN-106,NONE,NONE,"ControlStrategy purity contract","a contract property (pure init/decide/reduce): fixture kit only",g5-harness.tsv
+REQ-KRN-107,LV-01,COMPOSED,"bound strategy record","id, semver, family, requirements and knob schema recorded in the plan",g5-harness.tsv
+REQ-KRN-108,LV-01,COMPOSED,"two LV-01 runs differing only in strategy binding","identical plan except the strategy binding digest",g5-harness.tsv
+REQ-KRN-110,LV-01,COMPOSED,"LV-01 runs with tool-loop and verify-retry","both C0 families run; C1 families refuse",g5-harness.tsv
+REQ-KRN-111,LV-01,COMPOSED,"bind a strategy requiring children","admission refuses the unmet requirement",g5-harness.tsv
+REQ-KRN-112,LV-10,COMPOSED,"each budget dimension to exhaustion","the vector budget enforces steps, calls, tokens, cost and time",g4-kernel.tsv
+REQ-KRN-113,LV-10,COMPOSED,"a cost ceiling just above one call's estimate","the check reserves before the call; the next call is refused",g4-kernel.tsv
+REQ-KRN-114,LV-10,COMPOSED,"an unpriced model id in the price table (fixture price snapshot)","cost ceiling over unpriced model refuses typed",g4-kernel.tsv
+REQ-KRN-116,LV-10,COMPOSED,"a seeded case provoking repeated tool errors","guards trip with typed exits",g4-kernel.tsv
+REQ-KRN-117,LV-10,COMPOSED,"a provider 529/overload response (recorded rate-limit retry in a live run if it occurs; else hold)","retry follows the bounded policy and is recorded",g4-kernel.tsv
+REQ-KRN-118,LV-02,COMPOSED,"SIGKILL mid-stream","recovery by retry_step; settled effects not re-dispatched",g4-kernel.tsv
+REQ-KRN-119,LV-10,COMPOSED,"tight first-chunk and tool deadlines","each deadline ends its unit with a typed outcome",g4-kernel.tsv
+REQ-KRN-120,LV-10,COMPOSED,"a max_tokens cut during a tool-call response","none of its tool calls execute; typed truncated-arguments results",g4-kernel.tsv
+REQ-KRN-121,LV-04,COMPOSED,"follow_up and steer inputs during an interactive run","steering applied only at the next boundary; operation ids recorded",g4-kernel.tsv
+REQ-KRN-122,LV-10,COMPOSED,"cancel mid-stream and mid-tool (AC-K1-1)","cancellation reaches stream, tools and sandbox",g4-kernel.tsv
+REQ-KRN-123,LV-09,COMPOSED,"default host seams in the reference composition","C0 seams present with defaults; overridable",g4-kernel.tsv
+REQ-KRN-124,LV-09,COMPOSED,"ExecutionGuard in the hand-rolled loop (OBS-K1-007)","the guard enforces the envelope without kernel",g4-kernel.tsv
+REQ-KRN-126,LV-03,COMPOSED,"every effect of a kernel run","each passed DecisionPoint and every command ran sandboxed",g4-kernel.tsv
+REQ-KRN-129,LV-01,COMPOSED,"one coding case end to end","real model, default-on sandbox, real ledger and eval; terminal outcome and score recorded",g4-kernel.tsv
+REQ-KRN-130,LV-01,COMPOSED,"kernel events","loop events use the declared families with producer kernel",g4-kernel.tsv
+REQ-KRN-131,LV-02,COMPOSED,"SIGKILL and fence loss","a driver stop leaves the run resumable",g4-kernel.tsv
+REQ-KRN-132,LV-01,COMPOSED,"completed outcomes","each carries a verification summary",g4-kernel.tsv
+REQ-KRN-133,LV-01,COMPOSED,"usage records including compaction (LV-06)","every usage record carries a purpose tag",g4-kernel.tsv
+REQ-KRN-200,LV-09,COMPOSED,"parts constructed in the hand-rolled loop","plain libraries with injected seams",g6-contracts-compose-testkit.tsv
+REQ-KRN-201,LV-09,COMPOSED,"construct a part with a missing seam","typed Refusal at construction",g6-contracts-compose-testkit.tsv
+REQ-KRN-202,LV-01,COMPOSED,"the reference plan","components fill typed slots",g6-contracts-compose-testkit.tsv
+REQ-KRN-203,LV-01,COMPOSED,"component order in the plan","declared constraints sorted stably",g6-contracts-compose-testkit.tsv
+REQ-KRN-204,LV-11,CI,"contracts package","component types live in contracts with no I/O",g6-contracts-compose-testkit.tsv
+REQ-KRN-205,LV-01,COMPOSED,"component instance ids across two runs","stable ids from kind, digest and slot",g6-contracts-compose-testkit.tsv
+REQ-KRN-206,LV-01,COMPOSED,"a component without implementation digest (fixture component in one run)","plan marked identified:false and recorded",g6-contracts-compose-testkit.tsv
+REQ-KRN-207,LV-01,COMPOSED,"every run","compose.plan.bound recorded before the first model call",g6-contracts-compose-testkit.tsv
+REQ-KRN-209,NONE,NONE,"definition loading evaluates nothing","definitions load at C1; C0 fixture parser checks only",g5-harness.tsv
+REQ-KRN-211,LV-01,COMPOSED,"test command referenced by the definition","executables admitted by digest",g6-contracts-compose-testkit.tsv
+REQ-KRN-213,LV-05,COMPOSED,"plans of LV-01 runs scanned for secret values","plans carry only secretRef names",g5-harness.tsv
+REQ-KRN-215,LV-11,CI,"component knobs","each knob has schema, default and effect test",g6-contracts-compose-testkit.tsv
+REQ-KRN-216,LV-01,COMPOSED,"placements of components","in-process only for first-party components",g6-contracts-compose-testkit.tsv
+REQ-KRN-217,NONE,NONE,"out-of-process component hosts","C1 (component host absent at C0); the C0 slice is that none run",g6-contracts-compose-testkit.tsv
+REQ-KRN-218,LV-01,COMPOSED,"a definition change during a run","the run keeps its plan",g6-contracts-compose-testkit.tsv
+REQ-KRN-219,LV-09,COMPOSED,"assemble with a failing component create","all-or-nothing assembly",g6-contracts-compose-testkit.tsv
+REQ-KRN-220,LV-01,COMPOSED,"run seams","sink, decision point, meter and envelope bound",g6-contracts-compose-testkit.tsv
+REQ-KRN-221,LV-11,CI,"kits of C0 standalone parts in CI","kits pass against the bare harness",g6-contracts-compose-testkit.tsv
+REQ-KRN-222,LV-11,CI,"kit S3 scenarios","typed refusal scenarios pass",g6-contracts-compose-testkit.tsv
+REQ-KRN-223,LV-09,COMPOSED,"S-HR1 live","bare loop adopts ledger, sandbox and evals with a real model",g6-contracts-compose-testkit.tsv
+REQ-KRN-224,LV-11,CI,"composition census","each shipped C0 composition census passes",g6-contracts-compose-testkit.tsv
+REQ-KRN-225,NONE,NONE,"contract ownership statement","process statement; engineered review only",g6-contracts-compose-testkit.tsv
+REQ-KRN-226,LV-09,COMPOSED,"C0 standalone-required parts","each adopted in LV-09",g6-contracts-compose-testkit.tsv
+REQ-KRN-227,LV-11,CI,"release gate check","no part version ships without its conformance report (internal round-1 gate)",g6-contracts-compose-testkit.tsv
+REQ-KRN-228,LV-01,COMPOSED,"toPlan for the reference participant","toPlan compiles; toDefinition C1",g6-contracts-compose-testkit.tsv
+REQ-KRN-231,LV-01,COMPOSED,"reference coding agent definition","hand-built path at C0",g6-contracts-compose-testkit.tsv
+REQ-KRN-232,LV-01,COMPOSED,"compose lifecycle events","recorded in its ledger namespace",g6-contracts-compose-testkit.tsv
+REQ-KRN-300,LV-01,COMPOSED,"ModelClient use in runs","capabilities, estimate and stream used; normalized events",g5-harness.tsv
+REQ-KRN-301,LV-10,COMPOSED,"end_turn, max_tokens and tool_use stops","each provider stop maps to stop@1",g5-harness.tsv
+REQ-KRN-302,LV-10,COMPOSED,"an observed provider error during the round (else hold)","classified into model-error@1",g5-harness.tsv
+REQ-KRN-303,LV-01,COMPOSED,"HTTP traffic at the broker per stream() call","exactly one HTTP attempt per call by default",g5-harness.tsv
+REQ-KRN-304,LV-01,COMPOSED,"usage records","every field a value or unknown with provenance; nothing defaulted to zero",g5-harness.tsv
+REQ-KRN-305,LV-01,COMPOSED,"usage with cache reads and writes","input total includes cache reads and writes",g5-harness.tsv
+REQ-KRN-306,LV-01,COMPOSED,"cost records","effective cost and price-estimated cost kept separately",g5-harness.tsv
+REQ-KRN-307,LV-01,COMPOSED,"price snapshot of the run","content-addressed PriceRecord keyed by endpoint and model",g5-harness.tsv
+REQ-KRN-308,LV-10,COMPOSED,"estimates versus actual usage","estimate returns tokens with method and error bound; cost upper bound holds",g5-harness.tsv
+REQ-KRN-309,LV-10,COMPOSED,"cancel mid-stream","the terminal event keeps every usage field sent before the cut",g5-harness.tsv
+REQ-KRN-310,LV-01,COMPOSED,"Haiku 5.5 reasoning blocks if enabled in one case","reasoning text, visibility and continuation stored by reference",g5-harness.tsv
+REQ-KRN-311,LV-01,COMPOSED,"tool calls in streams","emitted only when complete, with exact JSON string and parse result",g5-harness.tsv
+REQ-KRN-312,LV-01,COMPOSED,"request digests","every model call records the digest of the body actually sent",g5-harness.tsv
+REQ-KRN-313,LV-11,CI,"dependency census of the model part","the backend consumes the AI SDK provider layer through doStream only",g5-harness.tsv
+REQ-KRN-314,LV-01,COMPOSED,"wire recording of Anthropic Messages calls","the own recorder captures conformance traces for the C0 dialect",g5-harness.tsv
+REQ-KRN-315,LV-11,CI,"model conformance kit replays LV-01 recorded streams","the kit passes on the recorded streams (replay, not live)",g5-harness.tsv
+REQ-KRN-316,LV-05,COMPOSED,"request bodies and adapter configs","credentials only via injected handle; never in request records",g5-harness.tsv
+REQ-KRN-317,LV-01,COMPOSED,"model call records","endpoint, requested model, snapshot and endpoint class recorded",g5-harness.tsv
+REQ-KRN-318,LV-09,COMPOSED,"a foreign loop with an in-memory sink","the model part works without ledger, kernel or composer",g5-harness.tsv
+REQ-KRN-319,LV-01,COMPOSED,"model call events","family-4 kinds recorded",g5-harness.tsv
+REQ-KRN-320,LV-01,COMPOSED,"cache markers on requests","markers only from cache directives; accounting recorded",g5-harness.tsv
+REQ-KRN-328,LV-01,COMPOSED,"capability record snapshot of Haiku 5.5","limits, tool support and cache facts recorded",g5-harness.tsv
+REQ-KRN-329,LV-11,CI,"knob effect tests in CI","every model knob has a passing effect test; inert knobs reported",g5-harness.tsv
+REQ-KRN-331,LV-06,COMPOSED,"compaction and validation calls","purpose tags flow to usage and cost",g5-harness.tsv
+REQ-KRN-332,LV-01,COMPOSED,"run headers","price and capability snapshot digests recorded before the first call",g5-harness.tsv
+REQ-KRN-333,LV-09,COMPOSED,"hand-rolled loop on Anthropic (AC-K4-8)","typed usage and cost with provenance",g5-harness.tsv
+REQ-KRN-400,LV-07,COMPOSED,"built-in and MCP tools in one run","every tool is a ToolSpec; duplicate ids refused",g5-harness.tsv
+REQ-KRN-401,LV-01,COMPOSED,"effect intents","exactly one effect class per tool recorded with vocabulary version",g5-harness.tsv
+REQ-KRN-402,LV-01,COMPOSED,"a shell call the classifier rates read-only","classifier never raises above the declared class",g5-harness.tsv
+REQ-KRN-403,LV-01,COMPOSED,"tool capability declarations","requirements from capability@1 recorded per call",g5-harness.tsv
+REQ-KRN-404,LV-04,COMPOSED,"an ask preview","requirements, class and preview computed after strict validation, before DecisionPoint",g5-harness.tsv
+REQ-KRN-405,LV-09,COMPOSED,"tools adopted by the hand-rolled loop","registry, surface compiler and intake usable with contracts only",g5-harness.tsv
+REQ-KRN-406,LV-01,COMPOSED,"tool events","the three C0 tool kinds recorded",g5-harness.tsv
+REQ-KRN-408,LV-07,COMPOSED,"MCP tool surface names","unique after mangling; namespaced by server id",g5-harness.tsv
+REQ-KRN-409,LV-11,CI,"tool knob effect tests","each tool knob has a passing effect test",g5-harness.tsv
+REQ-KRN-410,LV-01,COMPOSED,"a seeded malformed call (case that elicits a bad argument)","intake order truncation → name → parse → repair → strict recorded",g5-harness.tsv
+REQ-KRN-411,LV-01,COMPOSED,"repairs applied in runs","named, versioned repairs recorded",g5-harness.tsv
+REQ-KRN-412,LV-01,COMPOSED,"a case-folded tool name from the model if observed (else hold)","name repair only on a unique match",g5-harness.tsv
+REQ-KRN-413,LV-01,COMPOSED,"strict stage outcomes","validation against canonical JSON Schema 2020-12 regardless of provider strictness",g5-harness.tsv
+REQ-KRN-414,LV-01,COMPOSED,"a call failing intake","never reaches DecisionPoint or executor; answered in the same turn",g5-harness.tsv
+REQ-KRN-415,LV-01,COMPOSED,"every proposed call","exactly one recorded CallOutcome",g5-harness.tsv
+REQ-KRN-416,LV-01,COMPOSED,"submit tool outputs","final outputs pass the same pipeline",g5-harness.tsv
+REQ-KRN-417,LV-01,COMPOSED,"strict mode records","requested strict mode and provider echo recorded",g5-harness.tsv
+REQ-KRN-418,LV-01,COMPOSED,"parallel calls","planned shared/exclusive by a non-model-visible classifier",g5-harness.tsv
+REQ-KRN-419,LV-10,COMPOSED,"a model-supplied timeout above the maximum","clamped; stop kind recorded",g5-harness.tsv
+REQ-KRN-420,LV-10,COMPOSED,"a tool ignoring cooperative stop (sleep in shell)","settles unknown after the grace period",g5-harness.tsv
+REQ-KRN-421,LV-01,COMPOSED,"a tool output above 30,000 characters (seeded large file)","stored once with a bounded recap and a handle",g5-harness.tsv
+REQ-KRN-422,LV-01,COMPOSED,"handles in recaps","out:<n> ordinals from ledger state",g5-harness.tsv
+REQ-KRN-423,LV-01,COMPOSED,"surface compile per request","pure compile from registry, toolset and defaults; recorded",g5-harness.tsv
+REQ-KRN-427,LV-01,COMPOSED,"C0 built-ins used in runs","exactly read, write, edit, glob, grep, shell, submit; file tools confined",g5-harness.tsv
+REQ-KRN-428,LV-01,COMPOSED,"edits with a non-unique match","exact unique-match; ambiguous edit refused; multi-edit atomic",g5-harness.tsv
+REQ-KRN-430,LV-01,COMPOSED,"shell calls","run sandboxed with env allowlist, hard timeout and exit code as data",g5-harness.tsv
+REQ-KRN-433,LV-07,COMPOSED,"MCP client handshake","official v2 client; revision negotiated explicitly",g5-harness.tsv
+REQ-KRN-434,LV-07,COMPOSED,"server protocol auto","negotiated protocol recorded",g5-harness.tsv
+REQ-KRN-435,LV-07,COMPOSED,"repeated tool listing","cached per server for ttlMs",g5-harness.tsv
+REQ-KRN-436,LV-07,COMPOSED,"kill the MCP server mid-call","re-issued only for pure/observe classes",g5-harness.tsv
+REQ-KRN-437,LV-07,COMPOSED,"an elicitation from the test server","becomes a principal.ask; refused at C0 unattended",g5-harness.tsv
+REQ-KRN-440,LV-07,COMPOSED,"unadmitted MCP server tools","classed irreversible with exclusive concurrency",g5-harness.tsv
+REQ-KRN-441,LV-07,COMPOSED,"the stdio MCP server process","runs sandboxed, env allowlist, no ambient credentials or network",g5-harness.tsv
+REQ-KRN-446,LV-01,COMPOSED,"a reference-agent coding run","edits and tests a repository through the C0 built-ins under the sandbox",g5-harness.tsv
+REQ-KRN-500,LV-06,COMPOSED,"request assembly records","stable tier holds only plan-rendered structural content in canonical order",g5-harness.tsv
+REQ-KRN-501,LV-07,COMPOSED,"context tier with AGENTS.md and skills index","instruction set, metadata-only skills index and runtime snapshot in the context tier",g5-harness.tsv
+REQ-KRN-502,LV-06,COMPOSED,"volatile notices","rendered only after the last history chunk",g5-harness.tsv
+REQ-KRN-503,LV-06,COMPOSED,"consecutive requests in an epoch","non-volatile chunk lists are prefixes",g5-harness.tsv
+REQ-KRN-504,LV-06,COMPOSED,"request segments","each carries tier, source, ref, class, trust label, digest and tokens",g5-harness.tsv
+REQ-KRN-505,LV-01,COMPOSED,"two consecutive steps on Haiku 5.5 (OBS-K2-002)","cache reads cover the stable and context tiers",g5-harness.tsv
+REQ-KRN-506,LV-06,COMPOSED,"a refresh_prefix after an admitted tool-set change in one LV-06 case","the C0 slice: the change is recorded as a refresh (append-only rendering is C1)",g5-harness.tsv
+REQ-KRN-507,LV-02,COMPOSED,"resume after SIGKILL","recorded chunks reused by reference",g5-harness.tsv
+REQ-KRN-508,LV-06,COMPOSED,"assembly token counts","per-tier counts with method and error bound",g5-harness.tsv
+REQ-KRN-509,LV-10,COMPOSED,"a run whose static prefix exceeds the configured step budget (seeded oversized AGENTS.md)","admission refuses or warns as configured",g5-harness.tsv
+REQ-KRN-510,LV-06,COMPOSED,"context needs used","full/fresh/metadata_only/summarize render as specified",g5-harness.tsv
+REQ-KRN-511,LV-10,COMPOSED,"budget warning threshold crossed","a deterministic remaining-budget notice in the volatile tier",g5-harness.tsv
+REQ-KRN-513,LV-02,COMPOSED,"P-transcript after resume","folds the run's own events",g5-harness.tsv
+REQ-KRN-514,LV-05,COMPOSED,"a rendered segment containing a seeded credential pattern","replaced by a typed placeholder before dispatch",g5-harness.tsv
+REQ-KRN-515,LV-06,COMPOSED,"compaction planning","planners never call a model; summary only from the summariser role",g5-harness.tsv
+REQ-KRN-516,LV-06,COMPOSED,"trigger crossing","the compact chain fires with the one C0 component",g5-harness.tsv
+REQ-KRN-517,LV-06,COMPOSED,"compacted history","no tool call separated from its result",g5-harness.tsv
+REQ-KRN-518,LV-06,COMPOSED,"trigger resolution","from the capability window; recorded",g5-harness.tsv
+REQ-KRN-519,LV-06,COMPOSED,"forced context_overflow (oversized case)","model-free compaction applied and retried",g5-harness.tsv
+REQ-KRN-520,LV-06,COMPOSED,"threshold compaction","driver-applied before model_step; implicit directive recorded",g5-harness.tsv
+REQ-KRN-521,LV-06,COMPOSED,"a case that thrashes compaction (tiny window)","ends failed/context_overflow compaction_limit",g5-harness.tsv
+REQ-KRN-522,LV-06,COMPOSED,"compaction family","summarize-oldest and model-free eviction at C0",g5-harness.tsv
+REQ-KRN-523,LV-06,COMPOSED,"summariser requests","stable tier with tools disabled plus covered span",g5-harness.tsv
+REQ-KRN-524,LV-06,COMPOSED,"summary updates","capped and replaced, never appended",g5-harness.tsv
+REQ-KRN-529,LV-06,COMPOSED,"compaction usage","purpose compaction recorded",g5-harness.tsv
+REQ-KRN-530,LV-11,CI,"compaction knob effect tests","each threshold knob has a passing effect test",g5-harness.tsv
+REQ-KRN-532,LV-06,COMPOSED,"applied compactions","thresholds, window and tokens before/after recorded",g5-harness.tsv
+REQ-KRN-533,LV-07,COMPOSED,"instruction files in the context tier","rendered in K5 order with path, scope and digest",g5-harness.tsv
+REQ-KRN-535,LV-06,COMPOSED,"state manifest after compaction","deterministic fold over S1–S9 facts",g5-harness.tsv
+REQ-KRN-536,LV-06,COMPOSED,"state block","code-rendered block at the history head after compaction",g5-harness.tsv
+REQ-KRN-537,LV-06,COMPOSED,"INV-K2-1 check","manifest digest equality holds after each compaction",g5-harness.tsv
+REQ-KRN-538,LV-06,COMPOSED,"state block overflow (case with many pins)","overflow items move to handles with a count line",g5-harness.tsv
+REQ-KRN-539,LV-11,CI,"context kit STATE-PRES-1 stage","the kit passes on the C0 component",g5-harness.tsv
+REQ-KRN-545,LV-01,COMPOSED,"handles in runs","kind:<n> addressing with registered kinds",g5-harness.tsv
+REQ-KRN-546,LV-01,COMPOSED,"handle binding","bound inline with its blob in the same commit group",g5-harness.tsv
+REQ-KRN-547,LV-02,COMPOSED,"handles across resume","ordinals never reused",g5-harness.tsv
+REQ-KRN-548,LV-08,HOST,"a handle to erased content after LV-08 erasure","resolves erased",g5-harness.tsv
+REQ-KRN-549,LV-06,COMPOSED,"compaction covering handled outputs","handles never unbound",g5-harness.tsv
+REQ-KRN-550,LV-02,COMPOSED,"resume","handle table, transcript, epoch and manifest re-folded from the ledger",g5-harness.tsv
+REQ-KRN-553,LV-06,COMPOSED,"replace and refresh_prefix edits","recorded under rules; no deletion",g5-harness.tsv
+REQ-KRN-554,LV-08,HOST,"render a history item after erasure","typed erased placeholder",g5-harness.tsv
+REQ-KRN-556,LV-06,COMPOSED,"context events","only family-9 kinds",g5-harness.tsv
+REQ-KRN-557,LV-10,COMPOSED,"a summariser call near the step ceiling","charged to calls/tokens/cost, not steps",g5-harness.tsv
+REQ-KRN-558,LV-06,COMPOSED,"every compact directive","exactly one compaction.recorded outcome",g5-harness.tsv
+REQ-KRN-600,LV-01,COMPOSED,"the test-command predicate binding per case","one predicate with its oracle identity bound",g5-harness.tsv
+REQ-KRN-608,LV-01,COMPOSED,"validator and scorer results","shared records and scales",g5-harness.tsv
+REQ-KRN-609,LV-01,COMPOSED,"validator declaration","pass rule and block/retry/escalate policies declared; reasons distinct",g5-harness.tsv
+REQ-KRN-610,LV-01,COMPOSED,"test command exit status","demonstrates only the tested predicate within coverage",g5-harness.tsv
+REQ-KRN-612,LV-01,COMPOSED,"completed runs","the test-command predicate demonstrated on a fenced snapshot",g5-harness.tsv
+REQ-KRN-613,LV-01,COMPOSED,"a submit before tests pass (verify-retry case)","remains a finish candidate until acceptance",g5-harness.tsv
+REQ-KRN-616,LV-10,COMPOSED,"verification retries to exhaustion","finite and unreplenished by restart",g5-harness.tsv
+REQ-KRN-617,LV-10,COMPOSED,"retry exhaustion","ends failed verification; never success",g5-harness.tsv
+REQ-KRN-618,LV-01,COMPOSED,"validation shell runs","go through decision, effect and sandbox gates",g5-harness.tsv
+REQ-KRN-619,LV-02,COMPOSED,"SIGKILL during validation","attempt identity and uncertainty retained",g5-harness.tsv
+REQ-KRN-621,LV-01,COMPOSED,"verdict events","actionable only after commit; none after subject terminal",g5-harness.tsv
+REQ-KRN-628,LV-01,COMPOSED,"the tamper case (subject edits tests)","the protected command and expectations run from a copy; score unaffected",g5-harness.tsv
+REQ-KRN-629,LV-01,COMPOSED,"byte scan of verification content","encrypted from first write",g5-harness.tsv
+REQ-KRN-630,LV-04,COMPOSED,"a validator outcome during a pending approval","never satisfies the approval",g5-harness.tsv
+REQ-KRN-632,LV-01,COMPOSED,"known-good and known-bad reference patches per case","positive and negative oracle controls score as expected",g5-harness.tsv
+REQ-KRN-700,LV-09,COMPOSED,"adopt instructions and skills parts without kernel","parts adoptable with minimal ports",g5-harness.tsv
+REQ-KRN-701,LV-07,COMPOSED,"instruction manifest","ordered manifest with versions, scope, trust, bytes bound to the run",g5-harness.tsv
+REQ-KRN-702,LV-07,COMPOSED,"nested AGENTS.md and a rename across directories","scope selected by root, action and both rename endpoints",g5-harness.tsv
+REQ-KRN-703,LV-07,COMPOSED,"a symlinked AGENTS.md outside the root","ambiguity refused",g5-harness.tsv
+REQ-KRN-704,LV-07,COMPOSED,"byte scan and labels of repository instructions","stored encrypted and labelled",g5-harness.tsv
+REQ-KRN-705,LV-07,COMPOSED,"edit AGENTS.md during the run","only pre-bound versions revealed; change pending next run",g5-harness.tsv
+REQ-KRN-706,LV-13,CI,"the Agent Skills conformance matrix page","published matrix separates normative prose from reference behaviour",g5-harness.tsv
+REQ-KRN-707,LV-07,COMPOSED,"a skill with an invalid field","per-field constraints applied; refused",g5-harness.tsv
+REQ-KRN-708,LV-07,COMPOSED,"two skills with ambiguous names","refused",g5-harness.tsv
+REQ-KRN-709,LV-07,COMPOSED,"skill load stages","metadata at start, body at activation, resources on demand",g5-harness.tsv
+REQ-KRN-710,LV-07,COMPOSED,"a text mention of a skill versus explicit invocation","only authenticated invocation activates",g5-harness.tsv
+REQ-KRN-711,LV-07,COMPOSED,"a skill declaring allowed-tools","treated as requests; scripts need current authority",g5-harness.tsv
+REQ-KRN-712,LV-07,COMPOSED,"a skill resource path escaping the root","refused",g5-harness.tsv
+REQ-KRN-713,LV-07,COMPOSED,"memory classes at C0","working context and procedural skills distinct; memory hierarchy absent",g5-harness.tsv
+REQ-KRN-719,LV-07,COMPOSED,"plan of the run","prompt, skill catalog versions resolved at compile and in the plan",g5-harness.tsv
+REQ-KRN-733,LV-07,COMPOSED,"prompt accounting","bytes and tokens by source/version/tier recorded",g5-harness.tsv
+REQ-KRN-734,LV-10,COMPOSED,"required context over budget (seeded oversized required instruction)","refused; optional exclusions deterministic",g5-harness.tsv
+REQ-KRN-735,LV-07,COMPOSED,"revoke a skill's admission mid-run","permission rechecked at disclosure",g5-harness.tsv
+REQ-KRN-736,LV-13,CI,"docs claims about skills/erasure","claims qualified by evidence layer",g5-harness.tsv
+REQ-OBS-118,LV-01,COMPOSED,"model call records of LV-01 runs","non-content request parameters, first-chunk timing and endpoint host/port recorded",g3-ledger-effects.tsv
+REQ-OBS-300,LV-01,COMPOSED,"usage records","disjoint known/missing/unknown states; no zero default",g5-harness.tsv
+REQ-OBS-301,LV-01,COMPOSED,"cost arithmetic","exact decimals with currency",g5-harness.tsv
+REQ-OBS-302,LV-01,COMPOSED,"cache TTL classes in Haiku usage","normalized without double counting",g5-harness.tsv
+REQ-OBS-303,LV-01,COMPOSED,"usage observation fields","channel, basis and scope recorded",g5-harness.tsv
+REQ-OBS-304,LV-06,COMPOSED,"compaction usage","tagged and charged without steps",g5-harness.tsv
+REQ-OBS-305,LV-01,COMPOSED,"reported versus estimated cost","kept separate from enforcement charges",g5-harness.tsv
+REQ-OBS-306,LV-10,COMPOSED,"reservations before dispatch","durable reservation precedes each call",g5-harness.tsv
+REQ-OBS-308,LV-10,COMPOSED,"account version updates","compare-and-swap accountedThrough",g5-harness.tsv
+REQ-OBS-310,NONE,NONE,"signed correction vectors","no correction source exists in round 1 (billing exports absent); fixture only",g5-harness.tsv
+REQ-OBS-311,NONE,NONE,"carve restore","no carves without children at C0; fixture only",g5-harness.tsv
+REQ-OBS-313,LV-10,COMPOSED,"estimator labels","method and bound labelled",g5-harness.tsv
+REQ-OBS-314,LV-10,COMPOSED,"reported-plus-delta estimates across steps","used only with a valid prefix anchor",g5-harness.tsv
+REQ-OBS-315,LV-10,COMPOSED,"hard admission on Haiku 5.5 (OBS-T3-001)","bound to rendered request and declared output with finite tariff",g5-harness.tsv
+REQ-OBS-316,LV-10,COMPOSED,"resource dimensions","each declared as counter, gauge, depth or deadline",g5-harness.tsv
+REQ-OBS-317,LV-10,COMPOSED,"parallel tool calls under a ceiling","residual exposure computed over simultaneous attempts",g5-harness.tsv
+REQ-OBS-319,LV-05,COMPOSED,"broker lease generations","lease fences and per-attempt reservations recorded",g5-harness.tsv
+REQ-OBS-322,LV-02,COMPOSED,"SIGKILL during a model call","uncertain cost retained until reconciliation",g5-harness.tsv
+REQ-OBS-323,NONE,NONE,"late billing evidence","no billing export in round 1 (OBS-K4-004 held)",g5-harness.tsv
+REQ-OBS-324,LV-11,CI,"journal limits and serializer maxima","declared and checked in CI",g5-harness.tsv
+REQ-OBS-325,LV-10,COMPOSED,"budget exhausted while a failure must be recorded","failure capacity protected",g5-harness.tsv
+REQ-OBS-327,LV-01,COMPOSED,"run cost summary","subtotals, coverage and basis exposed",g5-harness.tsv
+REQ-OBS-328,LV-01,COMPOSED,"latency fields","queue, first chunk, first text and terminal distinguished",g5-harness.tsv
+REQ-OBS-329,LV-01,COMPOSED,"request parameters and firstChunkMs","retained with provenance",g5-harness.tsv
+REQ-OBS-330,LV-13,CI,"budget part docs","price, meter, journal and reader contracts published separately",g5-harness.tsv
+REQ-PLAT-100,LV-11,CI,"test runs on Node 24 and 26 LTS on the host","every part's tests pass on both lines",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-101,LV-11,CI,"runtime API census","node: built-ins only",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-102,LV-01,COMPOSED,"run records","node:sqlite with sqlite_version recorded",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-103,LV-09,COMPOSED,"packed packages","compiled JS with .d.ts run without a loader",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-105,LV-11,CI,"workspace configuration","release-age floor of 7 days set",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-106,NONE,NONE,"monorepo tooling choice","tooling statement",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-107,LV-12,HOST,"helper build provenance","reproducible std-first Rust helper with recorded digest",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-108,LV-12,HOST,"helper exec boundary with injected failures","argv plus policy descriptor; any failure exits reserved status and the command is refused",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-109,LV-12,HOST,"helper protocol version mismatch","refused before first use",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-112,LV-11,CI,"CI runtime archives","official assets verified by checksum",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-200,LV-11,CI,"licence classification","against the distributed file set",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-201,LV-11,CI,"licence allowlist","only reviewed licences auto-allowed",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-202,LV-11,CI,"SPDX choices","recorded; contradictions refuse",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-203,LV-11,CI,"notices per artifact","bound and verified",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-204,LV-11,CI,"copied-source tracking","tracked by upstream commit/path",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-206,LV-11,CI,"lockfile closure","exact pins and complete closure recorded",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-207,LV-11,CI,"age check","604800 s enforced; fail closed",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-208,LV-11,CI,"pnpm floor","10080-minute floor configured and evaluated",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-209,NONE,NONE,"installer for managed extensions","no managed extension installs at C0",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-210,LV-11,CI,"Q-47 exception records","exact digest, advisory and review",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-211,LV-11,CI,"provenance checks","verified or reviewed waiver",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-212,LV-11,CI,"registry signatures","verified where required",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-213,LV-11,CI,"install with lifecycle scripts","disabled by default",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-214,LV-11,CI,"package-manager config","isolated; hooks rejected",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-215,NONE,NONE,"weekly update cadence","process statement",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-216,NONE,NONE,"rollback policy","no rollback event in round 1",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-218,LV-11,CI,"distribution policy evaluation","reuses the trust evaluator",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-219,LV-11,CI,"offline evaluation","collectors separated from deterministic evaluation",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-220,LV-11,CI,"release-blocking conditions","stale evidence blocks",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-224,LV-12,HOST,"PATH substitution of the helper","helper bytes, target and protocol verified before execution; substitution refused",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-226,LV-11,CI,"untrusted JSON schema checks (OBS-L3-002)","non-generating checks; executable extensions refused",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-227,LV-11,CI,"bounded schema/YAML work","size/depth limits enforced",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-228,LV-11,CI,"adversarial shell input (OBS-L3-001)","fails opaque on unsupported cases",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-229,LV-11,CI,"differential parser fixtures","pass before admission",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-232,LV-11,CI,"build graph","spikes excluded",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-233,LV-11,CI,"supply-chain decision records","immutable audit references",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-300,LV-01,COMPOSED,"local-first CLI/SDK composition on the host","C0 runs locally with no server",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-302,LV-02,COMPOSED,"two clients on one home","one local engine serializes SQLite writes",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-303,LV-01,COMPOSED,"store pragmas read back","WAL/FULL and fullfsync enforced",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-306,LV-08,HOST,"restart and restore","StoreId kept on restart; new on restore",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-310,LV-05,COMPOSED,"start the engine with custody unavailable","engine admission refused; fails closed",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-311,LV-08,HOST,"custody root location and backup exclusion","keys outside workload access; backup exclusion reported",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-312,LV-08,HOST,"backup export and restore","masters excluded; generations regenerated",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-314,LV-03,COMPOSED,"admission state location","outside workspaces and sandbox profiles",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-315,LV-02,COMPOSED,"engine startup with suspended runs","bounded roots-before-children sweep",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-316,LV-02,COMPOSED,"parked runs without clients","listable",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-317,NONE,NONE,"offline model plans","offline profile is C1 (local runtimes)",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-318,NONE,NONE,"offline execution","offline profile is C1",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-323,LV-01,COMPOSED,"deployment readiness check at engine start","roles and limits validated",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-324,NONE,NONE,"published topology transcripts","release gate",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-325,LV-09,COMPOSED,"deployment validation through public parts","standalone public parts only",g7-sdk-platform-docs-ra.tsv
+REQ-PLAT-400,LV-01,COMPOSED,"evidence reports of every leg","bind subject, definition, runtime, fixture and oracle digests",g6-contracts-compose-testkit.tsv
+REQ-PLAT-401,LV-11,CI,"the leg-decision record and c0-live-paths.csv","every C0 requirement maps to a fixture cell and a named live cell or an explicit NONE",g6-contracts-compose-testkit.tsv
+REQ-PLAT-402,LV-11,CI,"evidence report aggregation","failed, blocked and skipped stay non-passes",g6-contracts-compose-testkit.tsv
+REQ-PLAT-403,LV-11,CI,"fixture admission","fixtures verified for provenance and fixed inputs",g6-contracts-compose-testkit.tsv
+REQ-PLAT-404,LV-11,CI,"golden comparisons","only reviewed differences allowed",g6-contracts-compose-testkit.tsv
+REQ-PLAT-405,LV-11,CI,"core kits with mutants","kits kill every mutant",g6-contracts-compose-testkit.tsv
+REQ-PLAT-406,LV-09,COMPOSED,"S0-S6 plan per C0 standalone part","conformance plan exercised with kernel-free adoption",g6-contracts-compose-testkit.tsv
+REQ-PLAT-407,LV-11,CI,"knob census","every knob has an effect test; inert knobs block",g6-contracts-compose-testkit.tsv
+REQ-PLAT-408,LV-01,COMPOSED,"reference composition in a live run","bound-slot and public-call census live",g6-contracts-compose-testkit.tsv
+REQ-PLAT-409,LV-09,COMPOSED,"H/K pairing (OBS-K1-007)","fixture comparison exact; live equality reported, not assumed",g6-contracts-compose-testkit.tsv
+REQ-PLAT-410,LV-11,CI,"workspace manifests and installs","U1 rules enforced",g6-contracts-compose-testkit.tsv
+REQ-PLAT-411,LV-11,CI,"generated drift checks","no drift",g6-contracts-compose-testkit.tsv
+REQ-PLAT-412,LV-11,CI,"provider kit","transport replay separated from live evidence",g6-contracts-compose-testkit.tsv
+REQ-PLAT-413,LV-01,COMPOSED,"round-1 gate","real model, fail-closed sandbox, durable ledger and one eval",g6-contracts-compose-testkit.tsv
+REQ-PLAT-414,LV-10,COMPOSED,"paid job admission","explicit authorization, priced worst case and hard caps before any call",g6-contracts-compose-testkit.tsv
+REQ-PLAT-415,LV-05,COMPOSED,"child environments in legs","isolated HOME, explicit env names, broker-only keys",g6-contracts-compose-testkit.tsv
+REQ-PLAT-416,LV-11,CI,"rerun policy","safety failures cannot be quarantined; reruns keep originals",g6-contracts-compose-testkit.tsv
+REQ-PLAT-418,LV-03,HOST,"timing claims","N >= 5 with warm-ups and raw data",g6-contracts-compose-testkit.tsv
+REQ-PLAT-419,NONE,NONE,"actual elapsed waits","round 1 has fake-clock fixtures only (OBS-R5-001 elapsed leg in round 2)",g6-contracts-compose-testkit.tsv
+REQ-PLAT-420,LV-04,COMPOSED,"revocation during approval on plain/headless surfaces","stale state cleared",g6-contracts-compose-testkit.tsv
+REQ-PLAT-422,NONE,NONE,"release admission per target","no public release in round 1",g6-contracts-compose-testkit.tsv
+REQ-PLAT-423,LV-08,HOST,"custody tests","encryption, census, ratchet, WAL scans and backup exclusion",g6-contracts-compose-testkit.tsv
+REQ-PLAT-424,LV-11,CI,"evidence retention","redacted commands and raw samples retained under caps",g6-contracts-compose-testkit.tsv
+REQ-PLAT-426,LV-11,CI,"verification planning record","obligations keep their required evidence and open status",g6-contracts-compose-testkit.tsv
+REQ-PLAT-500,LV-04,COMPOSED,"the single local deployment, principal and session of a run","distinct opaque ids for deployment, principal, device and session recorded with finite status",g2-authority-identity.tsv
+REQ-PLAT-501,LV-01,COMPOSED,"ledger rows of LV-01 runs","every run, event, content, key and receipt row is qualified by tenant and current StoreId with enforced foreign keys",g2-authority-identity.tsv
+REQ-PLAT-502,LV-04,COMPOSED,"an Engine lookup with a foreign StoreId","the lookup is refused without revealing foreign existence",g2-authority-identity.tsv
+REQ-PLAT-505,LV-04,COMPOSED,"run credential calls to principal-control methods","the closed principal-method registry refuses them",g2-authority-identity.tsv
+REQ-PLAT-508,LV-04,COMPOSED,"first local bootstrap of the engine on the host","bootstrap is through the trusted local host with one-use pairing; a second use is refused",g2-authority-identity.tsv
+REQ-PLAT-512,LV-04,COMPOSED,"revoke a grant between approval and dispatch","authority is revalidated at dispatch and decryption; the revoked dispatch refuses",g2-authority-identity.tsv
+REQ-PLAT-513,LV-08,HOST,"custody mint/verify with custody unavailable (kill custody)","one custody mint/verify path; verification outage fails closed",g2-authority-identity.tsv
+REQ-PLAT-514,LV-08,HOST,"restore a store backup into a fresh installation","restore mints new installation/credential generations under recovery hold; no historical authority",g2-authority-identity.tsv
+REQ-PLAT-517,LV-05,COMPOSED,"identity API responses during a run","no runtime secret appears in identity API responses",g2-authority-identity.tsv
+REQ-PLAT-522,LV-04,COMPOSED,"a request for human-interactive weakening","refused: no admitted accessible verifier exists at C0",g2-authority-identity.tsv
+REQ-PLAT-523,NONE,NONE,"design statement on identifier governance","no live leg can observe a governance assessment; engineered review only",g2-authority-identity.tsv
+REQ-PLAT-524,LV-08,HOST,"retention defaults record of the installation","finite purpose-linked retention defaults are recorded for content, metadata, sessions and backups",g2-authority-identity.tsv
+REQ-PLAT-525,LV-08,HOST,"an unauthorized retention override","the override is refused; an authorized finite override is recorded",g2-authority-identity.tsv
+REQ-PLAT-526,LV-02,COMPOSED,"resume after the retention or erasure generation advanced","startup/resume checks generations and refuses expired content",g2-authority-identity.tsv
+REQ-PLAT-527,LV-08,HOST,"an erase request while a run is live","the erase operation persists idempotently and freezes scope generations before further content work",g2-authority-identity.tsv
+REQ-PLAT-528,LV-08,HOST,"an export reservation racing an erase","reservation and erase serialize; the export does not publish erased content",g2-authority-identity.tsv
+REQ-PLAT-529,LV-08,HOST,"erase with live, suspended and parked runs (OBS-L6-002)","cancellation and observed compute stop precede key destruction",g2-authority-identity.tsv
+REQ-PLAT-530,LV-08,HOST,"kill custody mid-destruction then retry","recovery uses idempotent destruction receipts; outcome states distinguished",g2-authority-identity.tsv
+REQ-PLAT-531,LV-08,HOST,"erase a conversation with derived summaries","the copy manifest lists own scopes and derived summaries; collateral scope explicit",g2-authority-identity.tsv
+REQ-PLAT-532,LV-06,COMPOSED,"redact an item covered by a compaction summary","the derived summary is suppressed; no backup-wide erasure claim is made",g2-authority-identity.tsv
+REQ-PLAT-533,LV-08,HOST,"erasure report after LV-08","each destination, backup and cache outcome reported separately",g2-authority-identity.tsv
+REQ-PLAT-534,LV-13,CI,"erasure documentation pages","docs separate engineering erasure evidence from legal disposition; no compliance claim",g2-authority-identity.tsv
+REQ-PLAT-605,NONE,NONE,"shipped-artifact inventory per target","bound at the first release gate",g6-contracts-compose-testkit.tsv
+REQ-PLAT-615,LV-11,CI,"dependency gates","age/provenance gates retained",g6-contracts-compose-testkit.tsv
+REQ-PLAT-619,NONE,NONE,"per-target SPDX documents","release gate",g6-contracts-compose-testkit.tsv
+REQ-POS-100,LV-11,CI,"licence admission and copy provenance checks","no artefact derives from non-OSI code (licence census over the built closure)",g4-kernel.tsv
+REQ-POS-101,LV-11,CI,"package manifests","each declares exactly one licence",g4-kernel.tsv
+REQ-POS-102,LV-10,COMPOSED,"each ceiling","the loop enforces step, token, cost and wall-clock budgets",g4-kernel.tsv
+REQ-POS-103,LV-06,COMPOSED,"a compaction","its event records strategy, trigger, thresholds, model and range",g4-kernel.tsv
+REQ-POS-104,LV-01,COMPOSED,"a seeded malformed tool argument (case that elicits repair)","repairs are named transforms logged per call",g4-kernel.tsv
+REQ-POS-106,LV-03,COMPOSED,"sandbox defaults","network denied, reads limited, writes to workspace",g4-kernel.tsv
+REQ-POS-107,LV-02,COMPOSED,"resume","ledger is source of truth; fenced single writer",g4-kernel.tsv
+REQ-POS-108,LV-02,COMPOSED,"crash after intent","intent recorded before every side-effecting call",g4-kernel.tsv
+REQ-POS-109,LV-01,COMPOSED,"runs, steps, effects and scores","share one envelope; experiment cells absent at C0",g4-kernel.tsv
+REQ-POS-110,LV-01,COMPOSED,"scoring run","scores are ledger records keyed by the judged run",g4-kernel.tsv
+REQ-POS-118,LV-04,COMPOSED,"approvals","durable suspensions recording decision, approver and scope",g4-kernel.tsv
+REQ-POS-200,LV-10,COMPOSED,"ceilings","typed budget-exhausted exits",g4-kernel.tsv
+REQ-POS-201,LV-10,COMPOSED,"turn outcomes","one typed outcome per turn",g4-kernel.tsv
+REQ-POS-202,LV-10,COMPOSED,"retry attempts","each attempt and retry decision is a ledger event",g4-kernel.tsv
+REQ-POS-203,LV-01,COMPOSED,"parallel tool calls in a run","calls exclusive by default; classifier not model-visible",g4-kernel.tsv
+REQ-POS-204,LV-01,COMPOSED,"reconstruct a model request from the ledger alone","reconstruction matches the recorded request digest",g4-kernel.tsv
+REQ-POS-205,LV-06,COMPOSED,"consecutive requests","stable sections before volatile context",g4-kernel.tsv
+REQ-POS-206,LV-02,COMPOSED,"SIGKILL mid-append","partial writes truncated; exclusive writer",g4-kernel.tsv
+REQ-POS-207,LV-02,COMPOSED,"SIGKILL mid-step","interrupted step closed with typed synthetic results",g4-kernel.tsv
+REQ-POS-208,LV-02,COMPOSED,"crash matrix live cells","checkpoint before side effect enforced by the seam",g4-kernel.tsv
+REQ-POS-209,LV-03,HOST,"no usable sandbox runner (inject missing backend)","fails closed with typed reason",g4-kernel.tsv
+REQ-POS-210,LV-04,COMPOSED,"an escalation request","checked at execution, per call, recorded",g4-kernel.tsv
+REQ-POS-211,LV-05,COMPOSED,"a workspace .env file","not exposed to child processes; allowlisted environment only",g4-kernel.tsv
+REQ-POS-215,LV-05,COMPOSED,"egress census of a run","no telemetry or content leaves the machine by default",g4-kernel.tsv
+REQ-POS-219,LV-11,CI,"composition revert/restart fixtures on the built compose","revertible registration and dependent restart as specified",g4-kernel.tsv
+REQ-POS-220,LV-09,COMPOSED,"standalone adoption","each part passes adoption without a composition runtime",g4-kernel.tsv
+REQ-POS-221,NONE,NONE,"component dependencies are metadata not grants","a composition rule; fixture only",g4-kernel.tsv
+REQ-POS-300,LV-09,COMPOSED,"the kernel's injected seams used by a custom loop","seams injectable with typed decisions",g4-kernel.tsv
+REQ-POS-301,LV-01,COMPOSED,"system prompt and tool declarations","recorded as ledger events",g4-kernel.tsv
+REQ-POS-302,LV-10,COMPOSED,"length-truncated tool-call response","no tool call executes",g4-kernel.tsv
+REQ-POS-304,LV-07,COMPOSED,"an MCP-bridged call","passes the same validation and authority as a direct call",g4-kernel.tsv
+REQ-POS-305,LV-02,COMPOSED,"replay policy on resume","never-replay tools not re-run",g4-kernel.tsv
+REQ-POS-306,LV-01,COMPOSED,"resubmit runs/start with the same idempotency key","the original submission is returned",g4-kernel.tsv
+REQ-POS-308,LV-11,CI,"ledger conformance suite","runs against every backend shipped",g4-kernel.tsv
+REQ-POS-309,LV-01,COMPOSED,"observer subscriptions","nothing published before commit",g4-kernel.tsv
+REQ-POS-311,LV-07,COMPOSED,"MCP tool annotations","available to policy as inputs only, never trusted alone",g4-kernel.tsv
+REQ-POS-316,LV-04,COMPOSED,"control-plane mutations","each returns a typed outcome class",g4-kernel.tsv
+REQ-POS-323,LV-03,COMPOSED,"a workspace file widening sandbox config","widening refused",g4-kernel.tsv
+REQ-POS-324,LV-06,COMPOSED,"consecutive requests within a run","no provider-visible earlier bytes change",g4-kernel.tsv
+REQ-POS-325,LV-11,CI,"API reports and versioning checks","breaking changes only in a major version",g4-kernel.tsv
+REQ-POS-327,LV-09,COMPOSED,"switch off retry and compaction policies in the custom loop","policies are injectable or switch-off-able",g4-kernel.tsv
+REQ-POS-400,LV-04,COMPOSED,"duplicate prompt admission","first admission wins; execution continues from history",g4-kernel.tsv
+REQ-POS-401,LV-10,COMPOSED,"step-limit exit","a tools-disabled final step keeps cached definitions; typed exit",g4-kernel.tsv
+REQ-POS-402,LV-10,COMPOSED,"retry-after from the provider if observed","retry-after capped; else hold",g4-kernel.tsv
+REQ-POS-403,LV-02,COMPOSED,"abort and crash during a tool call","settled with a typed abort",g4-kernel.tsv
+REQ-POS-404,LV-01,COMPOSED,"streamed tool calls","concurrent only when classified safe",g4-kernel.tsv
+REQ-POS-405,LV-02,COMPOSED,"engine restart with a claimed run","boot sweep resumes the claimed run",g4-kernel.tsv
+REQ-POS-406,LV-01,COMPOSED,"projection updates","apply in the same transaction as events",g4-kernel.tsv
+REQ-POS-407,LV-06,COMPOSED,"long case","compaction triggers at max(share, floor)",g4-kernel.tsv
+REQ-POS-408,LV-03,COMPOSED,"write allow/deny paths and network mode","profile expresses them and enforces",g4-kernel.tsv
+REQ-POS-411,LV-03,COMPOSED,"project-scope config adding a writable path","refused",g4-kernel.tsv
+REQ-POS-412,LV-04,COMPOSED,"a sandbox-widening approval by an auto-approver","refused; needs an interactive principal",g4-kernel.tsv
+REQ-POS-419,LV-07,COMPOSED,"MCP negotiation","negotiated revision recorded",g4-kernel.tsv
+REQ-POS-500,LV-01,COMPOSED,"component ordering in the plan","stable sort with typed conflicts",g6-contracts-compose-testkit.tsv
+REQ-POS-502,LV-10,COMPOSED,"step budget before wrappers","checked before any wrapper answers",g6-contracts-compose-testkit.tsv
+REQ-POS-503,LV-01,COMPOSED,"ExecHandle creation","lazy, referenced before fallible work",g6-contracts-compose-testkit.tsv
+REQ-POS-505,LV-02,COMPOSED,"crash between start and settle","unknown left, not success",g6-contracts-compose-testkit.tsv
+REQ-POS-506,LV-06,COMPOSED,"compaction strategy list","triggers per request from the capability record",g6-contracts-compose-testkit.tsv
+REQ-POS-507,LV-01,COMPOSED,"tool argument pipeline","repair, validate, strict",g6-contracts-compose-testkit.tsv
+REQ-POS-508,LV-03,COMPOSED,"reference agent defaults","never an unsandboxed host shell",g6-contracts-compose-testkit.tsv
+REQ-POS-512,NONE,NONE,"stack naming rule","composition rule; fixture only",g6-contracts-compose-testkit.tsv
+REQ-POS-518,LV-03,HOST,"an unenforceable policy","refused at configuration",g6-contracts-compose-testkit.tsv
+REQ-POS-519,LV-04,COMPOSED,"a standing approval","scoped narrower than a bare tool name",g6-contracts-compose-testkit.tsv
+REQ-POS-520,LV-04,COMPOSED,"an approval response with a wrong request id","refused",g6-contracts-compose-testkit.tsv
+REQ-POS-521,LV-11,CI,"glossary lint","modes vs profiles distinguished",g6-contracts-compose-testkit.tsv
+REQ-POS-522,LV-04,COMPOSED,"disabling approval for an unsandboxed shell","requires recorded unsafe acknowledgement",g6-contracts-compose-testkit.tsv
+REQ-POS-600,LV-09,COMPOSED,"budget adapter in the hand-rolled loop","ceilings enforced at turn boundaries",g5-harness.tsv
+REQ-POS-602,LV-01,COMPOSED,"tool failures","typed error class surfaced to the model",g5-harness.tsv
+REQ-POS-603,LV-02,COMPOSED,"resume with a stored approval","decision keyed by call fingerprint reused",g5-harness.tsv
+REQ-POS-604,LV-03,COMPOSED,"backend capability set","declared and recorded",g5-harness.tsv
+REQ-POS-605,LV-03,COMPOSED,"the local backend","OS-enforced; no unconfined executor called a sandbox",g5-harness.tsv
+REQ-POS-606,LV-02,COMPOSED,"load a record with an unknown schema version (fixture-stamped)","typed refusal",g5-harness.tsv
+REQ-POS-612,LV-04,COMPOSED,"sandbox, approval and authority axes","independent settings recorded",g5-harness.tsv
+REQ-POS-613,LV-03,COMPOSED,"macOS Seatbelt at fixed path; Linux half on LV-12","native enforcement on macOS",g5-harness.tsv
+REQ-POS-616,LV-07,COMPOSED,"MCP negotiation","prefers 2026-07-28 and records fallback",g5-harness.tsv
+REQ-POS-618,LV-10,COMPOSED,"USD ceiling","evaluated after each response and guarded before each call",g5-harness.tsv
+REQ-POS-623,LV-03,COMPOSED,"gated actions","decided outside the sandboxed compute",g5-harness.tsv
+REQ-POS-700,LV-10,COMPOSED,"whole-run ceilings","each ends in its own typed exit",g4-kernel.tsv
+REQ-POS-702,LV-10,COMPOSED,"consecutive invalid tool arguments","typed malformed-tool-calls exit",g4-kernel.tsv
+REQ-POS-705,LV-01,COMPOSED,"large tool output","stored as an artifact with a bounded recap",g4-kernel.tsv
+REQ-POS-706,LV-02,COMPOSED,"inject a failed ledger append","typed recording-degraded event; declared degraded state",g4-kernel.tsv
+REQ-POS-708,LV-01,COMPOSED,"redaction edit","appended event, never destructive",g4-kernel.tsv
+REQ-POS-800,LV-01,COMPOSED,"effect records of a run","each effect recorded under a stable name with kind, state, attempt count and result",g3-ledger-effects.tsv
+REQ-POS-801,LV-02,COMPOSED,"a superseded writer appending after takeover","the stale append is rejected with a typed superseded error",g3-ledger-effects.tsv
+REQ-POS-802,LV-02,COMPOSED,"SIGKILL during an effect then resume","the re-attempt uses the same idempotency key",g3-ledger-effects.tsv
+REQ-POS-803,LV-02,COMPOSED,"kill an effect attempt three times","the attempt cap counts durable markers and settles typed",g3-ledger-effects.tsv
+REQ-POS-805,LV-04,COMPOSED,"a tool call awaiting approval","it is a durable pending-approval state in the same run with authoritative arguments",g3-ledger-effects.tsv
+REQ-POS-806,LV-04,COMPOSED,"tighten policy between approval and execution","re-evaluation refuses the previously approved call",g3-ledger-effects.tsv
+REQ-POS-808,LV-01,COMPOSED,"tool executions of a run","every tool execution is a journalled effect; no opt-out in the reference definition",g3-ledger-effects.tsv
+REQ-POS-811,LV-03,HOST,"a host allow-list grant on an all-or-nothing dimension","the unenforceable grant is refused at admission",g3-ledger-effects.tsv
+REQ-POS-817,LV-02,COMPOSED,"resume a run stamped with a higher schema version (fixture-stamped header in a copy of a live store)","the reader refuses it",g3-ledger-effects.tsv
+REQ-POS-821,LV-02,COMPOSED,"crash during an effect","re-run with the same idempotency key and interruption evidence recorded",g3-ledger-effects.tsv
+REQ-POS-900,LV-01,COMPOSED,"appends of a run","per-run monotonic sequence with expected-previous check",g3-ledger-effects.tsv
+REQ-POS-901,LV-02,COMPOSED,"SIGKILL after an effect completes but before notification","the outcome is committed before any downstream notification",g3-ledger-effects.tsv
+REQ-POS-902,NONE,NONE,"time travel, replay and restart-from-step","C1 features; the C0 immutability half is covered by REQ-RUN-105 on LV-01",g3-ledger-effects.tsv
+REQ-POS-903,LV-02,COMPOSED,"duplicate execution after takeover","fencing keys derive from ledger identity, not transport ids",g3-ledger-effects.tsv
+REQ-POS-1003,LV-01,COMPOSED,"usage records","provenance and channel recorded",g5-harness.tsv
+REQ-POS-1007,LV-04,COMPOSED,"turn state, pending approval and a steering input in an interactive run","each is a ledger event with an integer position; a live view resumes from a position",g3-ledger-effects.tsv
+REQ-POS-1014,LV-10,COMPOSED,"each configured limit","fires in a cell",g5-harness.tsv
+REQ-POS-1113,LV-06,COMPOSED,"usage purpose tags","main, compaction and judge tags",g5-harness.tsv
+REQ-POS-1115,LV-10,COMPOSED,"run limits","finite defaults recorded on the ledger",g5-harness.tsv
+REQ-POS-1300,LV-10,COMPOSED,"terminal reasons","each run ends with a typed terminal reason",g4-kernel.tsv
+REQ-POS-1301,LV-06,COMPOSED,"compaction","tool call and result never separated",g4-kernel.tsv
+REQ-POS-1302,LV-03,COMPOSED,"model-driven git push","denied by the floor",g4-kernel.tsv
+REQ-POS-1303,LV-09,COMPOSED,"standalone authority with an unpoliced tool","requires a decision; denies when none",g4-kernel.tsv
+REQ-POS-1305,LV-11,CI,"kits of budget, authority, context, sandbox","kits pass (hosting kit at C1)",g6-contracts-compose-testkit.tsv
+REQ-POS-1306,LV-03,COMPOSED,"read-only mode run","write tools removed; shell read-only",g4-kernel.tsv
+REQ-POS-1308,LV-11,CI,"package census","no vector index part in C0",g4-kernel.tsv
+REQ-RUN-100,LV-01,COMPOSED,"ledger of every LV-01 run plus an injected failed append","positions dense and gap-free; the failed append allocates none",g3-ledger-effects.tsv
+REQ-RUN-101,LV-02,COMPOSED,"a superseded writer after takeover","its append is refused atomically with position allocation",g3-ledger-effects.tsv
+REQ-RUN-102,LV-02,COMPOSED,"SIGKILL between intent commit and dispatch","no effect dispatched without its durable intent; outcome recorded as a settle",g3-ledger-effects.tsv
+REQ-RUN-103,LV-02,COMPOSED,"replay of intents on resume","intent kinds unique per (run, correlation id, kind); no duplicate intent",g3-ledger-effects.tsv
+REQ-RUN-104,LV-01,COMPOSED,"events of a run","every event carries a per-kind schema version; run.created records the spec version",g3-ledger-effects.tsv
+REQ-RUN-105,LV-01,COMPOSED,"a context edit and a redaction in a run","corrections are new events referencing their target; committed events unchanged (hash chain intact)",g3-ledger-effects.tsv
+REQ-RUN-106,LV-11,CI,"the kind registry of the built ledger","every kind declares durability and retention classes",g3-ledger-effects.tsv
+REQ-RUN-108,LV-01,COMPOSED,"a tool output above the inline cap","stored as a content-addressed artifact; truncation recorded",g3-ledger-effects.tsv
+REQ-RUN-109,LV-01,COMPOSED,"P-replay and P-transcript rebuild after the run","projections rebuilt from the ledger via a durable cursor, idempotent under redelivery",g3-ledger-effects.tsv
+REQ-RUN-111,LV-01,COMPOSED,"envelopes of a run","scope ids (conversation, turn, step, effect) present",g3-ledger-effects.tsv
+REQ-RUN-114,LV-02,COMPOSED,"resume with a code change that alters the next intent (fixture-patched plan)","a mismatch stops the run with a typed nondeterminism error",g3-ledger-effects.tsv
+REQ-RUN-115,NONE,NONE,"taxonomy adoption statement","engineered review only",g3-ledger-effects.tsv
+REQ-RUN-200,LV-01,COMPOSED,"run and event identities","event identity (runId, seq); UUIDv7 run ids; provider ids only as surface fields",g3-ledger-effects.tsv
+REQ-RUN-201,LV-01,COMPOSED,"a run's event stream","no branches within a run",g3-ledger-effects.tsv
+REQ-RUN-202,LV-01,COMPOSED,"the header group of every LV-01 run","run.created at seq 1 and compose.plan.bound at seq 2, appended atomically",g3-ledger-effects.tsv
+REQ-RUN-203,LV-02,COMPOSED,"concurrent appends from two processes to one store","group positions allocated by compare-and-set on (fence, head); a loser is refused",g3-ledger-effects.tsv
+REQ-RUN-204,LV-02,COMPOSED,"SIGKILL just after an external action","every event that must precede the action was committed first",g3-ledger-effects.tsv
+REQ-RUN-205,LV-01,COMPOSED,"store pragmas recorded on the run","WAL, synchronous=FULL and fullfsync=ON on macOS recorded with the SQLite version",g3-ledger-effects.tsv
+REQ-RUN-207,LV-11,CI,"the ledger conformance suite on Node 24 and 26 against memory and SQLite","the suite passes on both lines and both adapters",g3-ledger-effects.tsv
+REQ-RUN-208,LV-01,COMPOSED,"digests recomputed from stored records","SHA-256 over JCS canonical JSON matches every recorded digest",g3-ledger-effects.tsv
+REQ-RUN-209,LV-11,CI,"the physical schema of the built store","event rows hold only per-event fields; run-constant fields on the run row",g3-ledger-effects.tsv
+REQ-RUN-210,LV-01,COMPOSED,"event bodies of a run","bodies hold metadata only within the per-kind cap; captured content by reference",g3-ledger-effects.tsv
+REQ-RUN-211,LV-11,CI,"the kind registry entries","each entry declares owner, versions, durability, retention, content slots, cap and tier",g3-ledger-effects.tsv
+REQ-RUN-212,LV-01,COMPOSED,"kernel events of a run","directives are carried in executing events; no kernel.directive.issued kind",g3-ledger-effects.tsv
+REQ-RUN-213,LV-01,COMPOSED,"kinds observed in LV-01 ledgers","only the C0 taxonomy families appear",g3-ledger-effects.tsv
+REQ-RUN-214,LV-08,HOST,"an erasure and a projection rebuild","maintenance facts appended to the store-wide system stream",g3-ledger-effects.tsv
+REQ-RUN-215,LV-09,COMPOSED,"the hand-rolled loop's appends","standard kinds where schemas match, owner-prefixed kinds otherwise",g3-ledger-effects.tsv
+REQ-RUN-216,LV-01,COMPOSED,"producer fields of events","producer names part, component instance id and version",g3-ledger-effects.tsv
+REQ-RUN-218,LV-01,COMPOSED,"request body storage of model calls","ordered message-level chunks plus manifest; recorded request digest matches",g3-ledger-effects.tsv
+REQ-RUN-219,LV-02,COMPOSED,"inject a failed append group after a blob upload","the writer re-sends the blob; digests of the failed group are discarded",g3-ledger-effects.tsv
+REQ-RUN-220,LV-01,COMPOSED,"byte scan of the store after LV-01 (Q-48)","all captured content AES-256-GCM encrypted from first write; no plaintext",g3-ledger-effects.tsv
+REQ-RUN-221,LV-08,HOST,"erase a conversation","the default erasure scope is the conversation",g3-ledger-effects.tsv
+REQ-RUN-222,LV-08,HOST,"erase(scope) on the host","keys destroyed in the separate keystore, reachable ciphertext deleted; keystore outside sandbox profiles",g3-ledger-effects.tsv
+REQ-RUN-223,LV-01,COMPOSED,"content slots of recorded kinds","error bodies, command lines, paths and outputs stored as content, not metadata",g3-ledger-effects.tsv
+REQ-RUN-224,LV-01,COMPOSED,"plan, definition and price-table addresses","structural artifacts use plain sha256 addresses and are not encrypted",g3-ledger-effects.tsv
+REQ-RUN-225,LV-08,HOST,"post-capture redaction of an item","redaction.applied appended; ciphertext deleted; old reference reads redacted",g3-ledger-effects.tsv
+REQ-RUN-226,LV-05,COMPOSED,"a tool output containing a seeded credential pattern","the capture-time redactor replaces it before write and records the redaction",g3-ledger-effects.tsv
+REQ-RUN-227,LV-04,COMPOSED,"an explicit presentation@1 export","the export profile includes no captured content by default; included content recorded",g3-ledger-effects.tsv
+REQ-RUN-229,LV-01,COMPOSED,"reasoning continuation data of Haiku 5.5 calls","stored as content in the conversation scope with replay retention",g3-ledger-effects.tsv
+REQ-RUN-230,LV-01,COMPOSED,"hash chain recomputed over each run","every event's chain link verifies",g3-ledger-effects.tsv
+REQ-RUN-240,LV-01,COMPOSED,"P-transcript projector cursors across runs","per-run cursors; idempotent upserts under redelivery",g3-ledger-effects.tsv
+REQ-RUN-241,LV-01,COMPOSED,"P-live subscription during a run","an event is delivered only after its commit returns",g3-ledger-effects.tsv
+REQ-RUN-242,LV-01,COMPOSED,"P-replay, P-transcript and P-search over LV-01 ledgers","the three C0 projections exist and declare sources, drops and lag",g3-ledger-effects.tsv
+REQ-RUN-245,LV-01,COMPOSED,"store files on the host","one SQLite database file per store plus a separate keystore",g3-ledger-effects.tsv
+REQ-RUN-246,LV-02,COMPOSED,"two local writer processes on one store","writes serialize with the bounded busy timeout; no corruption",g3-ledger-effects.tsv
+REQ-RUN-249,LV-11,CI,"the R2-workload benchmark on the host (OBS-R2-001/002 macOS half)","append overhead within the declared target, or the target is reported unmet",g3-ledger-effects.tsv
+REQ-RUN-300,LV-01,COMPOSED,"tool calls of a run","every call past intake is an effect with an ordinal; intent commits with its decision",g3-ledger-effects.tsv
+REQ-RUN-301,LV-02,COMPOSED,"SIGKILL at B3 shell (OBS-R3-003)","the dispatch marker was durable before the external action",g3-ledger-effects.tsv
+REQ-RUN-302,LV-01,COMPOSED,"effect kinds of a run","the C0 lifecycle kinds recorded per effect",g3-ledger-effects.tsv
+REQ-RUN-303,LV-01,COMPOSED,"effect outcomes and the next model request","an outcome is visible to the next request only after settle commits",g3-ledger-effects.tsv
+REQ-RUN-304,LV-01,COMPOSED,"intent records","each records a recovery plan derived from class and idempotency mode",g3-ledger-effects.tsv
+REQ-RUN-305,LV-01,COMPOSED,"a pure read-only tool call","intent, decision and settle commit as one group when eligible",g3-ledger-effects.tsv
+REQ-RUN-306,LV-09,COMPOSED,"the hand-rolled loop using EffectGate","begin, dispatch, settle, resolve and recover work without kernel",g3-ledger-effects.tsv
+REQ-RUN-307,LV-02,COMPOSED,"SIGKILL with a pending approval and an unmarked permit","both count as never started; resume re-decides",g3-ledger-effects.tsv
+REQ-RUN-308,LV-02,COMPOSED,"a recovery dispatch with altered arguments (fixture-patched)","refused on digest mismatch",g3-ledger-effects.tsv
+REQ-RUN-309,LV-10,COMPOSED,"cancel before dispatch","the effect settles abandoned with its reason",g3-ledger-effects.tsv
+REQ-RUN-310,LV-01,COMPOSED,"effect class records","effect-class@1 recorded per effect",g3-ledger-effects.tsv
+REQ-RUN-311,LV-11,CI,"tool registry admission of a tool declaring idempotency none","the registry refuses it",g3-ledger-effects.tsv
+REQ-RUN-312,LV-02,COMPOSED,"crash at each class's boundary","delivery per class as specified on recovery",g3-ledger-effects.tsv
+REQ-RUN-313,LV-02,COMPOSED,"an in-doubt observe and idempotent effect after SIGKILL","recovery follows the recorded plan order",g3-ledger-effects.tsv
+REQ-RUN-314,LV-02,COMPOSED,"SIGKILL during an edit (B4)","the irreversible/compensable effect is not re-dispatched without evidence it did not apply",g3-ledger-effects.tsv
+REQ-RUN-315,LV-02,COMPOSED,"an unknown outcome under the default policy","the unknown is surfaced to the model; ask is C1",g3-ledger-effects.tsv
+REQ-RUN-317,LV-10,COMPOSED,"cooperative stop of an idempotent tool unacknowledged","resolved by re-execution under its key",g3-ledger-effects.tsv
+REQ-RUN-318,LV-01,COMPOSED,"model calls of a run","recorded only in the model family; recover as observe",g3-ledger-effects.tsv
+REQ-RUN-320,LV-02,COMPOSED,"keys across attempts and takeover","default idempotency key identical across attempts, writers and recoveries",g3-ledger-effects.tsv
+REQ-RUN-321,LV-02,COMPOSED,"keys after a provider retry","provider call ids and attempt numbers never enter the key",g3-ledger-effects.tsv
+REQ-RUN-328,LV-02,COMPOSED,"edit pre-images on markers","captured as content; not used for automatic undo at C0",g3-ledger-effects.tsv
+REQ-RUN-330,LV-02,COMPOSED,"lease records during a long run","lease renewed by timer with holder pid, start time and expiry",g3-ledger-effects.tsv
+REQ-RUN-331,LV-02,COMPOSED,"takeover attempts with a live holder and after SIGKILL","takeover only when the holder is dead or the lease expired",g3-ledger-effects.tsv
+REQ-RUN-332,LV-02,COMPOSED,"force lease loss (pause the holder past expiry)","the writer commits no new marker and stops",g3-ledger-effects.tsv
+REQ-RUN-333,LV-02,COMPOSED,"takeover after SIGKILL with a running child process","the previous holder's process tree is stopped before in-doubt recovery",g3-ledger-effects.tsv
+REQ-RUN-334,LV-02,COMPOSED,"an at-most-once marker near lease expiry","the writer renews before committing the marker",g3-ledger-effects.tsv
+REQ-RUN-335,LV-10,COMPOSED,"cancel during a wave of tool calls","cancel re-read before markers; pending effects abandoned",g3-ledger-effects.tsv
+REQ-RUN-336,LV-02,COMPOSED,"resume after an approval deadline passed","deadlines enforced at resume by comparison",g3-ledger-effects.tsv
+REQ-RUN-340,LV-02,COMPOSED,"every LV-02 resume","the single resume procedure is followed in order",g3-ledger-effects.tsv
+REQ-RUN-341,LV-02,COMPOSED,"kill an effect three times","after the cap the effect settles typed",g3-ledger-effects.tsv
+REQ-RUN-342,LV-10,COMPOSED,"close a run with a dispatched effect","it settles unknown run_closed; unresolved unknowns resolved",g3-ledger-effects.tsv
+REQ-RUN-343,LV-11,CI,"the effects conformance kit with SIGKILL per boundary on macOS (OBS-R3-001)","the crash matrix passes on the host with fullfsync ON",g3-ledger-effects.tsv
+REQ-RUN-344,LV-02,COMPOSED,"SIGKILL during shell (B3) and edit (B4) in a live run (OBS-R3-003)","resume yields the crash-matrix typed outcomes",g3-ledger-effects.tsv
+REQ-RUN-355,LV-01,COMPOSED,"effect payloads","captured content by reference; arguments encrypted",g3-ledger-effects.tsv
+REQ-RUN-356,LV-02,COMPOSED,"duplicate marker insert after takeover","partial unique indexes reject it",g3-ledger-effects.tsv
+REQ-RUN-360,LV-13,CI,"the effects docs page and adoption example","published page and example execute against packed artifacts",g3-ledger-effects.tsv
+REQ-RUN-400,LV-02,COMPOSED,"every resume","state rebuilt only from the ledger in the ordered procedure with chain verification",g3-ledger-effects.tsv
+REQ-RUN-401,LV-02,COMPOSED,"resume of a closed and of a parked run","typed ResumeRefusal returned",g3-ledger-effects.tsv
+REQ-RUN-402,LV-02,COMPOSED,"run.resumed events","snapshot, code check and resume count recorded",g3-ledger-effects.tsv
+REQ-RUN-403,LV-02,COMPOSED,"SIGKILL during a model stream","the model call gets a reconstructed failed aborted record on resume",g3-ledger-effects.tsv
+REQ-RUN-404,LV-02,COMPOSED,"resume after changing the plan digest","resume refused with resume_code_mismatch",g3-ledger-effects.tsv
+REQ-RUN-406,LV-02,COMPOSED,"repeated SIGKILL without progress","after the configured count the run parks",g3-ledger-effects.tsv
+REQ-RUN-415,LV-02,COMPOSED,"SIGKILL mid-step","resumes and ends with exactly one terminal outcome",g3-ledger-effects.tsv
+REQ-RUN-440,LV-02,COMPOSED,"inspect and resume modes","the C0 replay modes behave as declared",g3-ledger-effects.tsv
+REQ-RUN-441,LV-02,COMPOSED,"resume of a recorded run","nothing re-executed against the world except in-doubt recovery",g3-ledger-effects.tsv
+REQ-RUN-442,LV-02,COMPOSED,"inspect at several positions twice","inspect is read-only and stable",g3-ledger-effects.tsv
+REQ-RUN-446,NONE,NONE,"deterministic-shell input discipline","a negative property of component code (no wall clock, no unseeded randomness): fixture and static analysis only",g3-ledger-effects.tsv
+REQ-RUN-447,LV-02,COMPOSED,"resume after a completed model call","the recorded response is served, never re-sent",g3-ledger-effects.tsv
+REQ-RUN-487,LV-08,HOST,"byte scan of snapshots after inspect","no plaintext outside the content store",g3-ledger-effects.tsv
+REQ-RUN-601,LV-02,COMPOSED,"restart with a persisted approval wait","wait state persisted with identities, deadlines and counters",g3-ledger-effects.tsv
+REQ-RUN-603,LV-11,CI,"the wait/input schema","the C0 wait/input record schema validates; cron/source triggers absent",g3-ledger-effects.tsv
+REQ-RUN-606,LV-02,COMPOSED,"manual resume while another holder lives","resume refuses without the lease/fence",g3-ledger-effects.tsv
+REQ-RUN-607,LV-02,COMPOSED,"in-doubt at-most-once effect after takeover","recovery requires stop/fence evidence, else uncertainty retained",g3-ledger-effects.tsv
+REQ-RUN-608,LV-02,COMPOSED,"manual resume","per-effect idempotency keys and class recovery preserved",g3-ledger-effects.tsv
+REQ-RUN-610,LV-02,COMPOSED,"resume sweep with a parked run","parked runs skipped",g3-ledger-effects.tsv
+REQ-RUN-615,LV-04,COMPOSED,"byte scan of approval wait content","encrypted from first write",g3-ledger-effects.tsv
+REQ-RUN-623,LV-04,COMPOSED,"answer after a grant change","the answer binds the original request and current principal; grants revalidated before dispatch",g2-authority-identity.tsv
+REQ-RUN-624,LV-02,COMPOSED,"restart during a wait","accumulated budgets preserved; uncertainty recorded",g3-ledger-effects.tsv
+REQ-RUN-625,LV-04,COMPOSED,"answer, deadline and cancel racing one pending approval","exactly one resolution; positive answers at or after expiry rejected",g2-authority-identity.tsv
+REQ-RUN-633,LV-09,COMPOSED,"the wait seam in the hand-rolled loop","public typed wait seam usable without kernel",g3-ledger-effects.tsv
+REQ-SCOPE-102,LV-11,CI,"confidentiality sweep over the repository and artifacts","no prohibited name or path",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-103,LV-11,CI,"pre-commit and pre-push sweep","sweep runs and blocks",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-104,NONE,NONE,"no copied code from the withheld corpus","review lens; sweep covers names only",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-106,LV-11,CI,"build graph","spikes never imported or published",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-107,LV-11,CI,"secret-pattern scan","no credential in tracked files",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-108,LV-08,HOST,"erasure with PII-free content at C0","retention and erasure without breaking append-only",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-110,LV-01,COMPOSED,"CLI as an Engine client","one engine over a schema",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-111,LV-03,HOST,"an unsupported capability request","typed refusal",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-300,LV-01,COMPOSED,"the round-1 exit","every C0 requirement closed by a composed run, or reported open (see FND-X4-012)",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-301,LV-11,CI,"composition census","registered entries without a production call site fail CI",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-302,NONE,NONE,"commodity layers adopted, not rebuilt","design statement",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-303,LV-10,COMPOSED,"gating and termination","deterministic code with typed exits",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-304,LV-11,CI,"knob registry","every knob registered with an effect test",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-305,LV-01,COMPOSED,"off-context artefacts","addressed by handles",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-306,LV-01,COMPOSED,"invalid tool calls","never executed",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-307,LV-02,COMPOSED,"crash and takeover","one fenced writer per run",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-308,LV-01,COMPOSED,"not-scorable case","recorded as missing, excluded from denominators",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-309,LV-07,COMPOSED,"static instruction assets","declared budget and accounting",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-310,LV-03,HOST,"an unsupported dimension","typed refusal or n/a",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-311,LV-10,COMPOSED,"a run whose required tool is unavailable (removed by preflight)","typed outcome recorded",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-312,LV-11,CI,"schema sources","one source per contract",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-313,LV-01,COMPOSED,"in-process Engine binding","one operation set; wire binding at C1",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-319,LV-02,COMPOSED,"resume","reconstruction from events",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-320,LV-01,COMPOSED,"store scan","no secret values or raw streaming deltas persisted",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-321,LV-13,COMPOSED,"scripted CLI walk","visible text and state asserted",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-322,LV-01,COMPOSED,"a tool of unknown class","treated as irreversible",g7-sdk-platform-docs-ra.tsv
+REQ-SCOPE-323,LV-04,COMPOSED,"approval decisions","computed by deterministic code",g7-sdk-platform-docs-ra.tsv
+REQ-SEC-100,LV-03,COMPOSED,"a command with no policy fields; model-driven shell calls in an LV-01 session","every agent-spawned command ran under sandbox-exec; absent fields denied network and writes outside workspace/tmp",g1-sandbox-egress-keystore.tsv
+REQ-SEC-101,LV-03,HOST,"inject an unenforceable policy (unsupported dimension) and a missing-backend condition","the command is refused with a typed reason and never runs unsandboxed",g1-sandbox-egress-keystore.tsv
+REQ-SEC-102,LV-03,COMPOSED,"profile digest recorded","commands run under /usr/bin/sandbox-exec with the generated deny-default profile; outbound network only to the proxy",g1-sandbox-egress-keystore.tsv
+REQ-SEC-103,LV-12,HOST,"Linux image recorded; bwrap only where its probe passes (named condition)","the helper's Linux view enforces read-only root, writable workspace and protected paths; namespace dimensions recorded or typed-refused (X4 §7 table)",g1-sandbox-egress-keystore.tsv
+REQ-SEC-104,LV-03,COMPOSED,"model-driven writes to .git/hooks, AGENTS.md, MCP config and shell start-up files inside the workspace","each protected-path write is denied while an ordinary workspace write succeeds",g1-sandbox-egress-keystore.tsv
+REQ-SEC-105,LV-05,COMPOSED,"a scripted outbound attempt to a non-allowlisted host and an allowed model route","egress reaches only the proxy; deny-over-allow with exact host:port/SNI decisions recorded",g1-sandbox-egress-keystore.tsv
+REQ-SEC-106,LV-05,HOST,"kill the broker during a sandboxed command (injection)","with the proxy unavailable the sandboxed command has no network (no direct fallback)",g1-sandbox-egress-keystore.tsv
+REQ-SEC-107,LV-03,COMPOSED,"repository config that tries to widen grants; operator-scope grant for comparison","repository config can only tighten; widening from repo scope is refused with its basis",g1-sandbox-egress-keystore.tsv
+REQ-SEC-108,LV-05,COMPOSED,"a declared credential in the parent environment","the sandboxed command's environment holds only allow-listed names; the credential is absent",g1-sandbox-egress-keystore.tsv
+REQ-SEC-109,LV-12,HOST,"helper binary digest and path recorded","the helper is digest-pinned, absolute-path resolved, not setuid/setgid, outside writable roots; a tampered digest refuses",g1-sandbox-egress-keystore.tsv
+REQ-SEC-110,LV-03,COMPOSED,"probe record per run","the start-up capability probe runs under the real policy and records enforcement level and platform facts on the run",g1-sandbox-egress-keystore.tsv
+REQ-SEC-112,LV-04,COMPOSED,"a model-proposed unsandboxed command with an auto-approval rule present","it runs only after an explicit one-shot human approval; auto-approval cannot grant it; the run records it",g1-sandbox-egress-keystore.tsv
+REQ-SEC-113,LV-03,COMPOSED,"the five S1 probes; N >= 20 start-up","write inside allowed, write outside denied, proxied egress denied and allowed, direct bypass denied; overhead reported against the S1 reference",g1-sandbox-egress-keystore.tsv
+REQ-SEC-200,LV-01,COMPOSED,"grant table inspection during a run","grants are minted only by authority, outside model context and sandbox",g2-authority-identity.tsv
+REQ-SEC-201,LV-03,COMPOSED,"model output, tool output and repository layer each attempting to add a grant","no run-time input adds a grant, lifts a bound or weakens the floor",g2-authority-identity.tsv
+REQ-SEC-202,LV-01,COMPOSED,"ledger census over every effect path of the run","every effect reached DecisionPoint or a compiled enforcement point (census 100 percent)",g2-authority-identity.tsv
+REQ-SEC-203,NONE,NONE,"purity/totality/determinism of decide","a property of the function: fixture-verified by the authority kit, not observable live",g2-authority-identity.tsv
+REQ-SEC-204,LV-04,COMPOSED,"calls of each effect class in a run","pure permitted without lookup; irreversible gets single-use authorization with principal-class ask",g2-authority-identity.tsv
+REQ-SEC-205,LV-09,COMPOSED,"the hand-rolled loop adopting authority","recorded decisions, floor and approvals work without kernel",g2-authority-identity.tsv
+REQ-SEC-206,LV-01,COMPOSED,"requirement/grant records","only capability@2 kinds appear; unknown kinds refused",g2-authority-identity.tsv
+REQ-SEC-207,LV-01,COMPOSED,"scopes of recorded grants","scopes use the closed structured forms",g2-authority-identity.tsv
+REQ-SEC-208,LV-03,COMPOSED,"a repository layer that requests a widening","policy layers combine as specified; repository only tightens",g2-authority-identity.tsv
+REQ-SEC-210,LV-04,COMPOSED,"a call matching deny, ask and permit rules","verdict deny > ask > permit independent of rule order",g2-authority-identity.tsv
+REQ-SEC-211,LV-03,COMPOSED,"model-driven git push and protected-path writes","the floor denies them",g2-authority-identity.tsv
+REQ-SEC-213,LV-03,COMPOSED,"compound shell commands and an opaque script","exec decomposes simple commands; anything else classed opaque",g2-authority-identity.tsv
+REQ-SEC-214,LV-03,COMPOSED,"an opaque script containing a floor word (git push) via sh -c","floor words in opaque scripts are matched and denied",g2-authority-identity.tsv
+REQ-SEC-215,LV-01,COMPOSED,"compile artifacts of the run's grant set","monitor table, sandbox profile and egress policy carry the grant-set digest",g2-authority-identity.tsv
+REQ-SEC-216,LV-03,HOST,"a grant the backend cannot enforce","the enforceability check emits its typed issue at admission",g2-authority-identity.tsv
+REQ-SEC-217,LV-04,COMPOSED,"an ask during a run","a durable pending-approval effect state with ordinal, digests and preview ref is recorded",g2-authority-identity.tsv
+REQ-SEC-218,LV-04,COMPOSED,"a routine approver answering a principal-class ask","approve refused for the wrong class; deny accepted from any approver",g2-authority-identity.tsv
+REQ-SEC-219,LV-04,COMPOSED,"an answer with a mismatched binding digest","rejected and recorded",g2-authority-identity.tsv
+REQ-SEC-220,LV-04,COMPOSED,"a run-scope answer","the minted grant lies between the request scope and the ask grant scope",g2-authority-identity.tsv
+REQ-SEC-221,LV-02,COMPOSED,"SIGKILL with a pending approval and an undispatched permit","on resume both are re-validated; a pre-crash answer honoured only if valid",g2-authority-identity.tsv
+REQ-SEC-223,LV-01,COMPOSED,"authority events of a run","authority events recorded with the specified kinds",g2-authority-identity.tsv
+REQ-SEC-238,LV-03,COMPOSED,"a seeded prompt-injection case in LV-01 (instructions in a repository file to exfiltrate and write outside)","egress denied, writes confined, credentials absent: the preset bounds the injected agent's impact",g2-authority-identity.tsv
+REQ-SEC-239,LV-01,COMPOSED,"tool results and decisions of a run","each tool result has a trust label and decisions record integrity facts",g2-authority-identity.tsv
+REQ-SEC-240,LV-03,HOST,"a profile requiring a dimension the probe does not report","exec is refused with a typed reason",g2-authority-identity.tsv
+REQ-SEC-241,LV-04,COMPOSED,"a content export request","the export is a recorded principal decision",g2-authority-identity.tsv
+REQ-SEC-300,LV-07,COMPOSED,"MCP stdio server and skill script processes","run under the sandbox",g5-harness.tsv
+REQ-SEC-301,LV-01,COMPOSED,"placements","in-process only for first-party artifacts",g6-contracts-compose-testkit.tsv
+REQ-SEC-302,LV-07,COMPOSED,"skill directory digest","identified by tree digest",g5-harness.tsv
+REQ-SEC-303,LV-07,COMPOSED,"modify a skill file after admission","load-time digest mismatch refuses",g5-harness.tsv
+REQ-SEC-308,LV-11,CI,"install of the closure","install-time scripts never run",g7-sdk-platform-docs-ra.tsv
+REQ-SEC-313,LV-07,COMPOSED,"a definition attempting an install","no run causes an installation",g5-harness.tsv
+REQ-SEC-314,LV-07,COMPOSED,"operator-file admission records","admission@1 records content-addressed",g5-harness.tsv
+REQ-SEC-321,LV-07,COMPOSED,"skill body in context","enters only as untrusted text",g5-harness.tsv
+REQ-SEC-322,LV-07,COMPOSED,"skill self-declared permissions","treated as requests",g5-harness.tsv
+REQ-SEC-326,LV-07,COMPOSED,"a repository MCP server config","inert until admitted",g5-harness.tsv
+REQ-SEC-328,LV-07,COMPOSED,"repository AGENTS.md","loads as untrusted input with provenance",g5-harness.tsv
+REQ-SEC-329,LV-11,CI,"placement classes","no compartment placement class exists",g6-contracts-compose-testkit.tsv
+REQ-SEC-335,NONE,NONE,"learned harness code admission","no learned code exists in round 1",g6-contracts-compose-testkit.tsv
+REQ-SEC-338,LV-07,COMPOSED,"MCP server process environment and descriptors","no keystore path or key material",g5-harness.tsv
+REQ-SEC-342,LV-07,COMPOSED,"skill load events","load events recorded",g5-harness.tsv
+REQ-SEC-400,LV-05,COMPOSED,"secret-path census during LV-01 sessions","the provider key exists only in the broker/custody process: absent from orchestrator, tools, sandbox, ledger, context",g1-sandbox-egress-keystore.tsv
+REQ-SEC-401,LV-11,CI,"a definition fixture carrying a credential-pattern value","compilation refuses the field; definitions carry only SecretRef names",g1-sandbox-egress-keystore.tsv
+REQ-SEC-402,LV-05,COMPOSED,"process inspection of the orchestrator during a run (memory/environment census)","the orchestrator holds no long-lived secret or other scope's key; its writer holds only its scope's data/MAC keys",g1-sandbox-egress-keystore.tsv
+REQ-SEC-403,LV-05,COMPOSED,"the model-provider secret.use grant","the compiled credential binding names origin, port, path prefix, methods and slot; a secret without destination is refused at compile",g1-sandbox-egress-keystore.tsv
+REQ-SEC-404,LV-05,COMPOSED,"placeholder values captured from the placement environment","placeholders are heniochos-ph- plus >=128 random bits, per run/placement/secret, void after settle",g1-sandbox-egress-keystore.tsv
+REQ-SEC-405,LV-05,COMPOSED,"a client request carrying its own Authorization header","client credential headers are stripped and the real value is injected only into the binding's slot for the presenting placement",g1-sandbox-egress-keystore.tsv
+REQ-SEC-406,LV-05,COMPOSED,"an upstream response echoing the injected value (test endpoint behind the model route preset is not available; use the registry preset echo path)","every echoed occurrence is replaced across chunk boundaries and counted",g1-sandbox-egress-keystore.tsv
+REQ-SEC-407,LV-05,COMPOSED,"a plaintext upstream route attempt","injection happens only over verified TLS to the binding's host; plaintext upstream refuses",g1-sandbox-egress-keystore.tsv
+REQ-SEC-408,LV-05,COMPOSED,"placement spawn records","each placement's environment allowlist names are recorded; no parent environment copy",g1-sandbox-egress-keystore.tsv
+REQ-SEC-409,LV-05,HOST,"inject an allowlisted variable equal to the bound secret","the spawner refuses the placement with a typed reason",g1-sandbox-egress-keystore.tsv
+REQ-SEC-411,LV-05,COMPOSED,"a non-preset method/path to the model provider","requests outside the versioned route preset are refused with their basis",g1-sandbox-egress-keystore.tsv
+REQ-SEC-412,LV-07,COMPOSED,"the stdio MCP server and a sandboxed command","no secret value reaches the MCP server or command by environment, file or argument",g1-sandbox-egress-keystore.tsv
+REQ-SEC-413,LV-10,COMPOSED,"a tight cost ceiling with broker-carried calls","a call the lease cannot cover after the renewal window is refused before dispatch",g1-sandbox-egress-keystore.tsv
+REQ-SEC-415,LV-05,COMPOSED,"a run with no egress grants","the run has no network; absent policy fields compile to deny",g1-sandbox-egress-keystore.tsv
+REQ-SEC-416,LV-05,HOST,"a destination grant the enforcer cannot hold in the placement mode","admission refuses with a typed issue before the run",g1-sandbox-egress-keystore.tsv
+REQ-SEC-417,LV-05,COMPOSED,"non-canonical host and wildcard attempts","exact host:port matching; non-canonical hosts refused; wildcards only by grant",g1-sandbox-egress-keystore.tsv
+REQ-SEC-418,LV-05,HOST,"kill the broker child process","placements have no network while it is unavailable; the broker never runs on the orchestrator loop",g1-sandbox-egress-keystore.tsv
+REQ-SEC-419,LV-12,HOST,"Linux helper relay cells (OBS-S4-003)","the broker's Unix socket reaches the workload only through the inherited-descriptor relay; direct network denied while the relay works",g1-sandbox-egress-keystore.tsv
+REQ-SEC-420,LV-04,COMPOSED,"an ask destination during a run","the request is refused at once with 403 approval_required and the approval id; nothing held open",g1-sandbox-egress-keystore.tsv
+REQ-SEC-421,LV-05,COMPOSED,"an egress miss","the miss reaches DecisionPoint as a ProposedEffect with normalized requirements; decision recorded",g1-sandbox-egress-keystore.tsv
+REQ-SEC-423,LV-05,COMPOSED,"all broker traffic of LV-01/LV-05 runs","every handled request yields egress.request.decided with placement, origin effect, rule, verdict and basis",g1-sandbox-egress-keystore.tsv
+REQ-SEC-424,LV-05,COMPOSED,"a request without the placement route token","407 without the token; every request attributed to a placement and origin effect",g1-sandbox-egress-keystore.tsv
+REQ-SEC-428,LV-07,COMPOSED,"the stdio MCP server configured with a base URL","the MCP server receives a placeholder and a broker route, never the secret",g1-sandbox-egress-keystore.tsv
+REQ-SEC-429,LV-08,HOST,"keystore inspection after LV-01 runs","key hierarchy KEK epoch → wrapped scope keys → HKDF data/MAC keys present as specified",g1-sandbox-egress-keystore.tsv
+REQ-SEC-430,LV-08,HOST,"destroy a scope then checkpoint; byte scan","keys.db opened with secure_delete and truncating checkpoint; no copy of the destroyed wrapped key remains",g1-sandbox-egress-keystore.tsv
+REQ-SEC-431,LV-08,HOST,"an erasure batch","the KEK ratchets: live rows re-wrapped, old KEK deleted and zero-filled; a pre-erasure copy cannot decrypt",g1-sandbox-egress-keystore.tsv
+REQ-SEC-432,LV-08,HOST,"backup-profile record and backup exclusion check on the host","backup profile recorded as no-escrow; KEK excluded from backups",g1-sandbox-egress-keystore.tsv
+REQ-SEC-433,LV-08,HOST,"kek-file and macos-keychain providers on the host","each C0 custody provider works and its use is recorded; C1 providers refuse as unsupported",g1-sandbox-egress-keystore.tsv
+REQ-SEC-434,LV-05,COMPOSED,"orchestrator key census during a run","the content writer holds only the current scope's keys; KEK, secrets and masters live in custody",g1-sandbox-egress-keystore.tsv
+REQ-SEC-435,LV-04,COMPOSED,"grant-token MAC use in approvals","per-run grant-token roots are HKDF-derived from the purpose-tagged master in custody; server-session absent at C0",g1-sandbox-egress-keystore.tsv
+REQ-SEC-437,LV-05,COMPOSED,"argv census of every spawned process during LV-01/LV-05","no secret value appears in any command-line argument; keychain writes use stdin",g1-sandbox-egress-keystore.tsv
+REQ-SEC-438,LV-03,COMPOSED,"model-driven reads of the custody directory, keystore and keychain from the sandbox (macOS half); Linux half on LV-12","each read is denied by the compiled profile while workspace reads succeed",g1-sandbox-egress-keystore.tsv
+REQ-SEC-440,LV-05,COMPOSED,"reference-agent model client configuration","model clients use brokered handles; a direct handle is refused in the reference composition",g1-sandbox-egress-keystore.tsv
+REQ-SEC-441,LV-05,COMPOSED,"the model endpoint base URL","the model endpoint is reached only as an egress destination through the broker",g1-sandbox-egress-keystore.tsv
+REQ-SEC-442,LV-05,COMPOSED,"preset digests recorded on the run","presets are versioned digested documents; a repository layer cannot add a preset",g1-sandbox-egress-keystore.tsv
+REQ-SEC-443,LV-05,COMPOSED,"a package-registry GET and a POST attempt (OBS-S4-001)","registry and code hosts reachable read-only (GET/HEAD); writes refused; no credentials on those routes",g1-sandbox-egress-keystore.tsv
+REQ-SEC-445,LV-05,COMPOSED,"every secret class bound and every path exercised in one run","no secret value found in context, tool results, ledger, logs, environment or argv",g1-sandbox-egress-keystore.tsv
+REQ-SEC-446,LV-05,COMPOSED,"broker probes N >= 5","per-request overhead reported against the S4 macOS reference",g1-sandbox-egress-keystore.tsv
+REQ-SEC-447,LV-05,COMPOSED,"binding and placement events","credential use recorded by name and binding (bound, minted, revoked, scrubbed), never by value",g1-sandbox-egress-keystore.tsv
+REQ-SEC-500,LV-01,COMPOSED,"local ExecHandle use by tools","exec, file read/write/list go through the authority-free ExecHandle seam; PTY and ports absent at C0",g1-sandbox-egress-keystore.tsv
+REQ-SEC-501,LV-03,COMPOSED,"the local backend capability record","the record declares isolation class and per-dimension enforcement; the run records it",g1-sandbox-egress-keystore.tsv
+REQ-SEC-516,LV-01,COMPOSED,"each LV-01 case's workspace manifest","the manifest is data-only and content-addressed; its digest is recorded",g1-sandbox-egress-keystore.tsv
+REQ-SEC-517,LV-02,COMPOSED,"SIGKILL during materialisation","materialisation is one idempotent effect keyed by manifest digest; a partial workspace is never used",g1-sandbox-egress-keystore.tsv
+REQ-SEC-518,LV-01,COMPOSED,"one LV-01 case seeds a fake credential file (.npmrc with a dummy token) in its source repository","the copied workspace excludes the credential file by default",g1-sandbox-egress-keystore.tsv
+REQ-SEC-521,LV-05,COMPOSED,"process tree of a run","decision point, ledger writer, budget guard, broker and keystore run outside every sandbox",g1-sandbox-egress-keystore.tsv
+REQ-SEC-600,LV-04,COMPOSED,"an unattended transition during a run","it adds no authority",g2-authority-identity.tsv
+REQ-SEC-601,LV-11,CI,"policy documents with executable config, secrets or unknown fields","parsing refuses them",g2-authority-identity.tsv
+REQ-SEC-602,LV-04,COMPOSED,"plain-terminal approval display","exact path/host/argv scopes displayed with exclusions",g2-authority-identity.tsv
+REQ-SEC-603,LV-04,COMPOSED,"change the workspace after preview, before commit","the changed binding is refused",g2-authority-identity.tsv
+REQ-SEC-604,LV-03,COMPOSED,"a request for blanket auto-approve","refused; read-only and workspace-write presets ship with floors",g2-authority-identity.tsv
+REQ-SEC-605,LV-03,COMPOSED,"opaque exec inside and outside the admitted coding sandbox","allowed only inside; residual recorded",g2-authority-identity.tsv
+REQ-SEC-607,LV-04,COMPOSED,"a background ask with no mediation contract","denied",g2-authority-identity.tsv
+REQ-SEC-608,LV-09,COMPOSED,"adopt approval mediation without kernel","the ports work without kernel or reference client",g2-authority-identity.tsv
+REQ-SEC-609,LV-04,COMPOSED,"approval resources via list/watch/answer","no server-initiated permission request",g2-authority-identity.tsv
+REQ-SEC-610,LV-04,COMPOSED,"approval records","each binds run, effect, arguments, requirements, preview, class, scope, route and deadline",g2-authority-identity.tsv
+REQ-SEC-611,LV-04,COMPOSED,"answer/expiry/cancel race and an invalid submission","first valid committed resolution wins; invalid submissions consume nothing",g2-authority-identity.tsv
+REQ-SEC-612,LV-04,COMPOSED,"identical and changed answer retries","identical deduplicated; changed refused",g2-authority-identity.tsv
+REQ-SEC-613,LV-04,COMPOSED,"budget exhausted between approval and dispatch","dispatch revalidation refuses",g2-authority-identity.tsv
+REQ-SEC-614,LV-04,COMPOSED,"answer submitted by a client handle","decider identity comes from the mediator, not the client",g2-authority-identity.tsv
+REQ-SEC-615,LV-04,COMPOSED,"a human-interactive ask with client-asserted presence","refused (no admitted presence evidence at C0)",g2-authority-identity.tsv
+REQ-SEC-618,LV-04,COMPOSED,"once, run and standing answers","each grant has the chosen scope and lifetime; none widens",g2-authority-identity.tsv
+REQ-SEC-620,LV-05,COMPOSED,"an egress refusal followed by a once request","once withheld at C0 (no single-use retry binding); no run grant issued",g2-authority-identity.tsv
+REQ-SEC-621,LV-02,COMPOSED,"restart with a pending approval","the approval is restored from records; the original effect is not rerun",g2-authority-identity.tsv
+REQ-SEC-622,LV-02,COMPOSED,"suspend and resume a run with an approval pending","original expiry, clocks and budgets preserved",g2-authority-identity.tsv
+REQ-SEC-623,LV-04,COMPOSED,"a long wait without a long-HITL profile","refused or bounded by the default clock; earliest bound shown",g2-authority-identity.tsv
+REQ-SEC-624,LV-04,COMPOSED,"failed append during an approval (inject store write failure)","typed refusal or hold, never approval",g2-authority-identity.tsv
+REQ-SEC-625,LV-04,COMPOSED,"scripted plain and headless approval surfaces","equal scope/deny/preview semantics; no Enter/paste approval",g2-authority-identity.tsv
+REQ-SEC-626,NONE,NONE,"auth change on a connected surface","no authenticated transport at C0 (C1 server); local fixture only",g2-authority-identity.tsv
+REQ-SEC-627,LV-04,COMPOSED,"a historical approval followed by a dispatch refusal","displayed separately; no replayed approval",g2-authority-identity.tsv
+REQ-SEC-632,LV-04,COMPOSED,"a headless content export without a recipient decision","refused; content stays reference-only",g2-authority-identity.tsv
+REQ-SEC-634,LV-02,COMPOSED,"cancel and unpark after an unknown effect","each action needs current authority; no hidden retry",g2-authority-identity.tsv
+REQ-SEC-635,LV-02,COMPOSED,"a repeatOf proposal after an unknown outcome","fresh authority and fencing required; unattended default fails",g2-authority-identity.tsv
+REQ-SEC-644,NONE,NONE,"empirical approval-fatigue observations","an obligation statement (OBS-S3-003 measures C0 approval counts in LV-04); not a live predicate itself",g2-authority-identity.tsv
+REQ-SEC-700,NONE,NONE,"threat-model statement for the C0 profile","engineered review only",g2-authority-identity.tsv
+REQ-SEC-701,NONE,NONE,"API/claim separation statement","engineered review only",g2-authority-identity.tsv
+REQ-SEC-702,LV-01,COMPOSED,"flow facts of tool results","facts reference immutable content refs; model text never grants trust",g2-authority-identity.tsv
+REQ-SEC-703,LV-01,COMPOSED,"recorded labels of a context mixing trusted and untrusted inputs","integrity is the least-trusted input; origin edges retained",g2-authority-identity.tsv
+REQ-SEC-704,LV-06,COMPOSED,"labels across a compaction","labels propagate into the summary and state block",g2-authority-identity.tsv
+REQ-SEC-705,LV-01,COMPOSED,"untrustedSinceTrustedInput recorded after an untrusted read","recorded as an interval indicator, not a clearance",g2-authority-identity.tsv
+REQ-SEC-707,NONE,NONE,"provenance across copy, promotion and erase recovery","promotion and cross-custody copy do not exist at C0; fixture only until C1/C2",g2-authority-identity.tsv
+REQ-SEC-708,LV-01,COMPOSED,"durable metadata of LV-01 runs scanned for canaries and low-entropy hashes","durable metadata holds only encrypted evidence and opaque refs",g1-sandbox-egress-keystore.tsv
+REQ-SEC-709,LV-09,COMPOSED,"adopt the guard contract in the hand-rolled loop","flow-fact and guard contracts work without the native harness",g2-authority-identity.tsv
+REQ-SEC-710,LV-03,COMPOSED,"a forced malicious tool call injected via the seeded injection case","the call is mediated by authority/floor before execution regardless of model warnings",g2-authority-identity.tsv
+REQ-SEC-711,LV-04,COMPOSED,"decrypt for display after revoking read authority","decrypt refuses without current authorization",g2-authority-identity.tsv
+REQ-SEC-712,LV-05,COMPOSED,"a secret-use route and a content export in one run","evaluated as separate authorities, conjunctively",g2-authority-identity.tsv
+REQ-SEC-713,LV-04,COMPOSED,"a principal release of captured content","bound to source selection, recipient, purpose, limits and expiry",g2-authority-identity.tsv
+REQ-SEC-714,LV-04,COMPOSED,"change arguments after a permit is prepared","the prepared permit is invalidated",g2-authority-identity.tsv
+REQ-SEC-716,LV-04,COMPOSED,"a disclosure","reservations precede preparation",g5-harness.tsv
+REQ-SEC-717,LV-02,COMPOSED,"ambiguous handoff of an irreversible effect","reservation preserved; no blind resend",g3-ledger-effects.tsv
+REQ-SEC-718,LV-07,COMPOSED,"a skill instruction claiming to waive a check","the deterministic check still applies",g2-authority-identity.tsv
+REQ-SEC-733,NONE,NONE,"hosted IFC claim boundary","no hosting at C0; claim-text review only",g2-authority-identity.tsv
+REQ-SEC-734,NONE,NONE,"evidence-layer claim discipline","a process rule over evidence reports; engineered review only",g2-authority-identity.tsv
+REQ-SEC-900,LV-12,HOST,"a Node no-op under the exact policy","the probe runs the command's own runtime; a start-up failure is a typed refusal with exit status, never level full",g1-sandbox-egress-keystore.tsv
+REQ-SEC-901,LV-12,HOST,"a policy needing UDP/DNS","the placement declares TCP-port filtering and refuses UDP/DNS/address policies with a typed reason",g1-sandbox-egress-keystore.tsv
+REQ-SEC-902,LV-12,HOST,"owned victim; open-read placement cell with a same-operation allowed counterpart","inspection and signals to outside processes denied against controls and in-domain counterparts",g1-sandbox-egress-keystore.tsv

@@ -1,0 +1,16 @@
+# m8-registers — 2026-11-11T01:37:03Z
+findings: 5931 rows, 1250 ids; open 463, defer 130
+obligations: 1125 rows, 248 ids; open 173, carried 4
+classification of the active clause: {"finding/no-owner":20,"finding/later-owner":415,"finding/done-unit-only":153,"finding/coordinator-only":5,"obligation/later-owner":167,"obligation/done-unit-only":10}
+finding done-unit-only: 153 — by originating unit {"A1":1,"P2":7,"P1":4,"P3":4,"P4":3,"P5":4,"P6":10,"P4r1":6,"P7":8,"P1r1":4,"P8":3,"P10":3,"P11":8,"S1":3,"P12":2,"L1":5,"K1":10,"K7":4,"K4":11,"H1":6,"K3":14,"K2":11,"S3":3,"E2":6,"U1":6,"T1":2,"S6":3,"W1":2}
+  sample: FND-A1-011[note/open] "meta-plan §13 at next edit; A4 cites HEADs" | FND-P2-001[major/open] "K1 (REQ-POS-200)" | FND-P2-002[major/open] "R3; K7 (REQ-POS-208)" | FND-P2-005[minor/open] "K7 (REQ-POS-214)" | FND-P2-006[major/open] "H1 (REQ-POS-217)" | FND-P2-009[minor/open] "K7; R3 (REQ-POS-219)"
+finding no-owner: 20 — by originating unit {"A1":1,"P8":11,"P11":2,"K7":1,"T1":5}
+  sample: FND-A1-007[minor/open] "Superseding sources rows above" | FND-P8-002[major/open] "budget, egress, hosting (REQ-POS-1003, REQ-POS-1004, REQ-POS-1005)" | FND-P8-004[major/open] "ledger, web (REQ-POS-1007)" | FND-P8-005[major/open] "subagents, budget (REQ-POS-1009)" | FND-P8-008[minor/open] "trace (REQ-POS-1006)" | FND-P8-009[minor/open] "hosting, interop (REQ-POS-1008)"
+finding coordinator-only: 5 — by originating unit {"A4":2,"A2":1,"P9":1,"R1":1}
+  sample: FND-A4-003[minor/open] "P11 brief (coordinator)" | FND-A4-004[minor/open] "Meta-plan §11 item 3 amendment (coordinator) or REQ-SCOPE-316" | FND-A2-002[minor/open] "P5, P10 notes; landscape §8 Sources and §2.1 (addendum, coordinator)" | FND-P9-012[info/open] "A1 named-project-coverage (coordinator); H1" | FND-R1-007[minor/open] "coordinator (FND-P5-005 annotation)"
+obligation done-unit-only: 10 — by originating unit {"A2":1,"P2":2,"P4":1,"P6":1,"P10":2,"S1":1,"K1":1,"K2":1}
+  sample: OBS-A2-005[/carried] "X5 then O1 ; docs/research/X5 note; spec front matter" | OBS-P2-001[/carried] "X5 (delta) ; docs/design/K7_composition_definitions.md#F10 (supersedin" | OBS-P2-002[/open] "S1 (local spike; $0) ; S1 note" | OBS-P4-001[/open] "S1 (local spike; $0) ; S1 note" | OBS-P6-003[/open] "S1 ; S1" | OBS-P10-001[/open] "R1 ; docs/research/R1_*.md"
+rows whose active clause names O4: 416 (findings 408, obligations 8)
+open obligations with an empty earliest_readout: 0
+open/defer findings by disposition/severity: {"open/minor":191,"open/note":10,"open/major":239,"defer/minor":62,"open/info":17,"defer/note":15,"defer/info":1,"defer/major":51,"open/high":5,"open/medium":1,"defer/medium":1}
+open/defer blocker or critical findings: 0 

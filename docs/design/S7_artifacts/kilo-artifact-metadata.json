@@ -1,0 +1,14 @@
+{
+  "retrievedAt": "2026-10-26T20:32:32Z",
+  "url": "https://registry.npmjs.org/%40kilocode%2Fcli-darwin-arm64",
+  "package": "@kilocode/cli-darwin-arm64",
+  "version": "7.8.15",
+  "published": "2026-10-19T23:43:32.837Z",
+  "shasum": "ffe5704a499b2af1837ace0ceb40b28a1c915849",
+  "tarball": "https://registry.npmjs.org/@kilocode/cli-darwin-arm64/-/cli-darwin-arm64-7.8.15.tgz",
+  "unpackedSize": 276542535,
+  "fileCount": 409,
+  "eligibilityAt": "2026-10-26T23:43:32.837Z",
+  "ageSeconds": 593339,
+  "downloaded": false
+}

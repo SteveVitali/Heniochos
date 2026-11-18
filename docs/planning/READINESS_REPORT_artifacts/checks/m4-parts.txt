@@ -1,0 +1,42 @@
+# m4-parts — 2026-11-11T00:38:04Z
+contracts	foundation	4.1 `contracts`	line 1082	SA:yes(70 ch, example-like)	contract-anchor-lines:16	req-rows:103	**Standalone adoption.**
+compose	foundation	4.2 `compose`	line 1226	SA:yes(127 ch, example-like)	contract-anchor-lines:6	req-rows:56	**Standalone adoption.**
+documents	standalone-required	4.3 `documents`	line 1314	SA:yes(192 ch, no example cue)	contract-anchor-lines:0	req-rows:2	**Standalone adoption.**
+testkit	tooling	4.4 `testkit`	line 1334	SA:yes(346 ch, no example cue)	contract-anchor-lines:11	req-rows:34	**Standalone adoption (O3; FND-O2-026).**
+ledger	standalone-required	5.1 `ledger`	line 1406	SA:yes(98 ch, example-like)	contract-anchor-lines:1	req-rows:73	**Standalone adoption.**
+effects	standalone-required	5.2 `effects`	line 1507	SA:yes(171 ch, example-like)	contract-anchor-lines:7	req-rows:128	**Standalone adoption.**
+budget	standalone-required	5.3 `budget`	line 1670	SA:yes(105 ch, no example cue)	contract-anchor-lines:10	req-rows:56	**Standalone adoption.**
+scheduler	standalone-proposed	5.4 `scheduler`	line 1761	SA:yes(344 ch, example-like)	contract-anchor-lines:5	req-rows:28	**Standalone adoption (O3; FND-O2-026).**
+engine-adapters	extension	5.5 `engine-adapters`	line 1816	SA:yes(401 ch, example-like)	contract-anchor-lines:1	req-rows:23	**Standalone adoption (O3; FND-O2-026).**
+model	standalone-required	6.1 `model`	line 1870	SA:yes(125 ch, example-like)	contract-anchor-lines:1	req-rows:30	**Standalone adoption.**
+profiles	standalone-proposed	6.2 `profiles`	line 1923	SA:yes(291 ch, no example cue)	contract-anchor-lines:5	req-rows:26	**Standalone adoption.**
+sandbox	standalone-required	7.1 `sandbox`	line 1974	SA:yes(92 ch, example-like)	contract-anchor-lines:1	req-rows:58	**Standalone adoption.**
+egress	standalone-proposed	7.2 `egress`	line 2091	SA:yes(307 ch, no example cue)	contract-anchor-lines:1	req-rows:39	**Standalone adoption.**
+authority	standalone-required	8.1 `authority`	line 2165	SA:yes(125 ch, example-like)	contract-anchor-lines:6	req-rows:114	**Standalone adoption.**
+keystore	standalone-required	8.2 `keystore`	line 2320	SA:yes(119 ch, no example cue)	contract-anchor-lines:0	req-rows:13	**Standalone adoption.**
+trust	standalone-proposed	8.3 `trust`	line 2381	SA:yes(269 ch, no example cue)	contract-anchor-lines:2	req-rows:30	**Standalone adoption (O3; FND-O2-026).**
+ifc	standalone-proposed	8.4 `ifc`	line 2436	SA:yes(258 ch, no example cue)	contract-anchor-lines:5	req-rows:12	**Standalone adoption (O3; FND-O2-026).**
+identity	standalone-proposed	8.5 `identity`	line 2475	SA:yes(405 ch, no example cue)	contract-anchor-lines:3	req-rows:35	**Standalone adoption (O3; FND-O2-026).**
+context	standalone-proposed	9.1 `context`	line 2552	SA:yes(265 ch, no example cue)	contract-anchor-lines:3	req-rows:60	**Standalone adoption (O3; FND-O2-026).**
+tools	standalone-proposed	9.3 `tools`	line 2728	SA:yes(447 ch, no example cue)	contract-anchor-lines:5	req-rows:55	**Standalone adoption (O3; FND-O2-026).**
+instructions	standalone-proposed	9.2 `instructions`	line 2639	SA:yes(281 ch, no example cue)	contract-anchor-lines:2	req-rows:64	**Standalone adoption (O3; FND-O2-026).**
+verify	standalone-proposed	9.4 `verify`	line 2815	SA:yes(278 ch, no example cue)	contract-anchor-lines:4	req-rows:33	**Standalone adoption (O3; FND-O2-026).**
+strategies	standalone-required	9.5 `strategies`	line 2873	SA:yes(97 ch, example-like)	contract-anchor-lines:0	req-rows:6	**Standalone adoption.**
+kernel	composition, optional	9.6 `kernel`	line 2895	SA:yes(266 ch, no example cue)	contract-anchor-lines:1	req-rows:150	**Standalone adoption (O3; FND-O2-026).**
+hosting	standalone-required	9.7 `hosting`	line 3088	SA:yes(119 ch, no example cue)	contract-anchor-lines:6	req-rows:122	**Standalone adoption.**
+subagents	standalone-proposed	10.1 `subagents`	line 3252	SA:yes(363 ch, example-like)	contract-anchor-lines:6	req-rows:45	**Standalone adoption (O3; FND-O2-026).**
+workflows	standalone-proposed	10.2 `workflows`	line 3324	SA:yes(279 ch, no example cue)	contract-anchor-lines:3	req-rows:54	**Standalone adoption (O3; FND-O2-026).**
+fleet	standalone-proposed	10.3 `fleet`	line 3402	SA:yes(353 ch, no example cue)	contract-anchor-lines:5	req-rows:39	**Standalone adoption (O3; FND-O2-026).**
+shared-state	standalone-proposed	10.4 `shared-state`	line 3463	SA:yes(351 ch, no example cue)	contract-anchor-lines:6	req-rows:36	**Standalone adoption (O3; FND-O2-026).**
+trace	standalone-required	11.1 `trace`	line 3529	SA:yes(87 ch, no example cue)	contract-anchor-lines:3	req-rows:45	**Standalone adoption.**
+evals	standalone-required	11.2 `evals`	line 3622	SA:yes(74 ch, no example cue)	contract-anchor-lines:8	req-rows:56	**Standalone adoption.**
+experiments	standalone-required	11.3 `experiments`	line 3710	SA:yes(72 ch, no example cue)	contract-anchor-lines:8	req-rows:87	**Standalone adoption.**
+improve	standalone-proposed	11.4 `improve`	line 3828	SA:yes(279 ch, no example cue)	contract-anchor-lines:12	req-rows:99	**Standalone adoption (O3; FND-O2-026).**
+interop	standalone-proposed	11.5 `interop`	line 3961	SA:yes(272 ch, example-like)	contract-anchor-lines:5	req-rows:30	**Standalone adoption (O3; FND-O2-026).**
+reference-agent	composition	12.1 `reference-agent`	line 4022	SA:yes(277 ch, no example cue)	contract-anchor-lines:7	req-rows:36	**Standalone adoption (O3; FND-O2-026).**
+server	composition	12.2 `server`	line 4089	SA:yes(324 ch, no example cue)	contract-anchor-lines:2	req-rows:39	**Standalone adoption (O3; FND-O2-026).**
+web	composition	12.3 `web`	line 4153	SA:yes(278 ch, no example cue)	contract-anchor-lines:5	req-rows:67	**Standalone adoption (O3; FND-O2-026).**
+expose	composition	12.4 `expose`	line 4248	SA:yes(285 ch, no example cue)	contract-anchor-lines:3	req-rows:49	**Standalone adoption (O3; FND-O2-026).**
+distribution	tooling	12.5 `distribution`	line 4327	SA:yes(334 ch, no example cue)	contract-anchor-lines:5	req-rows:37	**Standalone adoption (O3; FND-O2-026).**
+sdk	composition	12.6 `sdk`	line 4391	SA:yes(274 ch, no example cue)	contract-anchor-lines:6	req-rows:57	**Standalone adoption (O3; FND-O2-026).**
+parts: 40; parts lacking a section or a Standalone adoption paragraph: 0

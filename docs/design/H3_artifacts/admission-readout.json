@@ -1,0 +1,36 @@
+{
+  "recordedAt": "2026-10-26T22:38:17Z",
+  "status": "archive verified/extracted; corrected restrictive version gate aborted SIGABRT with no output; no daemon result",
+  "host": "macOS-14.4-arm64-arm-64bit-Mach-O",
+  "architecture": "arm64",
+  "preDownloadAvailableKiB": 23548004,
+  "commands": [
+    "python3 spikes/H3-qwen-admission/admit.py download --coordinator-reviewed",
+    "python3 spikes/H3-qwen-admission/admit.py extract --coordinator-reviewed"
+  ],
+  "runsEach": 1,
+  "entryObservations": [
+    "cli-entry.js --version reads packaged version in-process",
+    "serve fast path imports cli.js in-process",
+    "cli.js selects dynamic ./chunks/fast-path-O7RLSE5R.js for serve; import-time closure and omitted optional helper requirements remain unexecuted"
+  ],
+  "requiredDependencies": {},
+  "entryHashes": {
+    "package.json": "1f2051a318ae5254114ca8e9f7bc46360834e751e2086f336b661d0ee2ef3c48",
+    "cli-entry.js": "3c53a220bdf124e8ef9fd28cd3465c761a2a466deb6dc6a97272d0a6d1121f59",
+    "cli.js": "e30c4d57f153ec57cea9332273007cfb964e6bc2335dc1f3b5ddfcf359a5b970",
+    "chunks/fast-path-O7RLSE5R.js": "080890b36b114393dbced2279a15aaceb60a10dfaceb1f3c7c8a1e3a08a0e97d"
+  },
+  "bootGate": {
+    "path": "spikes/H3-qwen-admission/boot-gate.py",
+    "sha256": "906158c34ae49da1c6012b5b72a8a728780a0f1320a6bb9d7a5a91a5daa17c1b",
+    "status": "original gate executed once and failed; subsequent diagnostic and corrected receipts retained"
+  },
+  "STOP-PAID": "present; no provider execution",
+  "readoutUpdatedAt": "2026-10-26T22:48:04Z",
+  "bootReceipts": [
+    "boot-failure.json",
+    "boot-diagnostic-failure.json",
+    "boot-supervised-receipt.json"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "schema": "heniochos/x1r3-overlay-index@1",
+  "approval_schema": "heniochos/approval-continuation@3",
+  "required_feature": "approvals/continuation@3",
+  "canonical_type_body": "docs/design/X1r3_artifacts/approval-contract.md",
+  "event_overlays": "docs/design/X1r3_artifacts/approval-event-overlays.json",
+  "migration": "docs/design/X1r3_artifacts/migration-overlay.md",
+  "migration_id": "MR26r3",
+  "precedence": [
+    "X1r3 sole v3 canonical approval body and exact MR26r3 migration/public result rules",
+    "X1r3 exact affected clause qualifications only",
+    "X1r2 passing source audit and all unchanged current qualifications remain frozen",
+    "X1r1 complete registry/value/migration and other contracts subject to earlier qualifications",
+    "X1 original frozen requirements and history"
+  ],
+  "additional_event_identities": 0,
+  "overlaid_event_bodies": 9,
+  "additional_migration_overlays": 1,
+  "history_counts": {
+    "event_identities": 550,
+    "source_qualified_values": 1554,
+    "original_migrations": 36,
+    "first_repair_migrations": 29,
+    "second_repair_overlays": 1,
+    "requirements": 32,
+    "responsibility_rows": 314,
+    "public_identities": 199,
+    "public_cases": 37,
+    "public_mappings": 284,
+    "theses": 10
+  },
+  "coordinator_only": [
+    "post-parent-findings",
+    "post-parent-observations",
+    "post-first-repair-findings",
+    "post-second-repair-findings"
+  ],
+  "changed_row_index": "docs/design/X1r3_artifacts/changed-row-index.json",
+  "affected_clauses": "docs/design/X1r3_artifacts/affected-clauses.json",
+  "manifest": "docs/design/X1r3_artifacts/final-manifest.json",
+  "acceptance": "Unaccepted; coordinator independently reviews repair then qualifies X1r2, X1r1 and X1. Historical three failed verdicts stay unchanged."
+}

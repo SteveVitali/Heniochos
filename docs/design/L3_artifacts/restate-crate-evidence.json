@@ -1,0 +1,10 @@
+{
+  "retrievedAt": "2026-10-26T18:25:54Z",
+  "url": "https://crates.io/api/v1/crates/restate-sdk-shared-core/8.1.0",
+  "crate": "restate-sdk-shared-core",
+  "version": "8.1.0",
+  "published": "2026-10-20T17:55:53.384924Z",
+  "checksum": "508098a994e131960dfa3ba4306a50605fdc1cc281875dfef28926c5b88c3b9b",
+  "localSha256": "508098a994e131960dfa3ba4306a50605fdc1cc281875dfef28926c5b88c3b9b",
+  "matches": true
+}

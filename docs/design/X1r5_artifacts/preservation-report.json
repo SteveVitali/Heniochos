@@ -1,0 +1,15 @@
+{
+  "recorded_at": "2026-11-02T09:58:13Z",
+  "baseline_sha256": "36adc00420f149138058c7417ff166a499535bb5de8b449740ab411b10a7a994",
+  "paths": 433,
+  "counts": {
+    "X1": 37,
+    "X1r1": 110,
+    "X1r2": 148,
+    "X1r3": 54,
+    "X1r4": 84
+  },
+  "all_original_bytes_equal": true,
+  "verbatim_manifest_copies": 5,
+  "limits": "Hash equality preserves history, including mistakes; no ancestor script executed. Rechecked again during final freeze."
+}

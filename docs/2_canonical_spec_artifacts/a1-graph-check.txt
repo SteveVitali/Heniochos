@@ -1,0 +1,53 @@
+# Amendment 1 graph and tier-DAG check (2026-11-12T01:45:20Z)
+# Script: python3 -I -B docs/planning/work/DECOMP/amend-spec/graph_check.py (repository root); O4r1's rules, re-implemented.
+
+## base (before Amendment 1): graph docs/planning/work/DECOMP/amend-spec/base-package-graph.csv (3af339234c371a57baf2c8fed6082bbaaccfa72234240f58355317864383fdab); spec docs/planning/work/DECOMP/amend-spec/base-spec.md
+packages 57; by tier {"C0": 25, "C1": 27, "C2": 5}; by kind {"core": 40, "extension": 1, "satellite": 16}
+package edges 111; problems 0
+package graph: Kahn order covers 57 of 57 => ACYCLIC; tier-monotone (no edge to a later tier): True
+C0 packages (25): contracts, compose, testkit, ledger, effects, budget, model, model-aisdk, sandbox, sandbox-local, egress, authority, context, tools, tools-mcp, instructions, verify, strategies, kernel, evals, reference-agent, sdk, documents-yaml, keystore, sandbox-linux
+part-level edges: package graph 72; hand-kept seam list 69; in both 39
+tier DAG [package-graph edges, package-tier floor]: nodes 95, edges 195, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+tier DAG [package-graph edges, full edge set]: nodes 95, edges 196, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+tier DAG [union with the seam list, package-tier floor]: nodes 95, edges 264, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+tier DAG [union with the seam list, full edge set]: nodes 95, edges 265, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+
+## amended (Amendment 1): graph docs/2_canonical_spec_artifacts/package-graph.csv (2213cb9f56df4170fc2b850e1be52f28f3a3f4dc0c237b4d58801cae62cf474b); spec docs/2_canonical_spec.md
+packages 58; by tier {"C0": 26, "C1": 27, "C2": 5}; by kind {"core": 41, "extension": 1, "satellite": 16}
+package edges 113; problems 0
+package graph: Kahn order covers 58 of 58 => ACYCLIC; tier-monotone (no edge to a later tier): True
+C0 packages (26): contracts, compose, testkit, ledger, effects, budget, model, model-aisdk, sandbox, sandbox-local, egress, authority, context, tools, tools-mcp, instructions, verify, strategies, kernel, evals, reference-agent, sdk, documents-yaml, keystore, sandbox-linux, deployment
+part-level edges: package graph 74; hand-kept seam list 69; in both 39
+tier DAG [package-graph edges, package-tier floor]: nodes 95, edges 200, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+tier DAG [package-graph edges, full edge set]: nodes 95, edges 201, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+tier DAG [union with the seam list, package-tier floor]: nodes 95, edges 269, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+tier DAG [union with the seam list, full edge set]: nodes 95, edges 270, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+
+new row: deployment part platform tier C0 kind core class standalone deps contracts; importers: sdk; imports kernel: False
+
+graph-check: PASS; failures 0
+
+## Corroboration: O4r1's kept script on the amended graph and spec
+# $ node docs/planning/work/O4r1/gen/graph-check.mjs docs/2_canonical_spec_artifacts/package-graph.csv docs/2_canonical_spec.md
+# O4r1 graph check (O4r1's script on the amended graph, corroboration) — 2026-11-12T01:45:21Z — graph docs/2_canonical_spec_artifacts/package-graph.csv; spec docs/2_canonical_spec.md
+packages 58; by tier {"C0":26,"C1":27,"C2":5}; by kind {"core":41,"satellite":16,"extension":1}
+package edges 113; problems 0
+package graph: Kahn order covers 58 of 58 => ACYCLIC
+satellites (16): ledger-postgres, model-aisdk, model-gemini, sandbox-local, sandbox-<backend>, authority-cedar, tools-mcp, tools-mcp-serve, tools-codemode, hosting-claude, hosting-codex, hosting-acp, documents-yaml, sandbox-linux, trace-otel, engine-client
+C0 packages (26): contracts, compose, testkit, ledger, effects, budget, model, model-aisdk, sandbox, sandbox-local, egress, authority, context, tools, tools-mcp, instructions, verify, strategies, kernel, evals, reference-agent, sdk, documents-yaml, keystore, sandbox-linux, deployment
+§2.2 parts 40; parts whose first §2.2 slice differs from their first package tier: 1
+  identity: §2.2 first slice C0, first package C1 (declared at §3.2 and §8.5: C0 rows implemented in authority, keystore and ledger)
+parts whose requirements start before their first package tier: 1
+  identity: requirements from C0, first package C1
+  Appendix A rows owned by fleet: {"C1":38,"C2":1}; package tiers fleet@C1
+  Appendix A rows owned by shared-state: {"C1":30,"C2":6}; package tiers shared-state@C1
+  Appendix A rows owned by scheduler: {"C2":17,"C1":11}; package tiers scheduler@C1
+  Appendix A rows owned by trace: {"C1":45}; package tiers trace@C1, trace-otel@C1
+  Appendix A rows owned by server: {"C1":38,"C2":1}; package tiers server@C1, engine-client@C1
+part-level edges: package graph 74; hand-kept seam list 69; in both 39; hand-kept only 30; package-graph only 35
+tier DAG [O3 hand-kept seam edges]: nodes 95, edges 207, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+tier DAG [package-graph edges, package-tier floor (O4's reading)]: nodes 95, edges 200, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+tier DAG [package-graph edges, full edge set (every slice; @Cn qualifiers honoured)]: nodes 95, edges 201, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+tier DAG [union, package-tier floor]: nodes 95, edges 269, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+tier DAG [union, full edge set]: nodes 95, edges 270, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+full minus floor (package-graph edge set): 1 edges, the lower slices the floor drops

@@ -1,0 +1,23 @@
+// THROWAWAY: no model prompts, no credential input, network denied by sandbox-exec.
+import fs from 'node:fs';import path from 'node:path';import {spawn,execFileSync} from 'node:child_process';
+const root=path.dirname(new URL(import.meta.url).pathname),out=path.join(root,'out');fs.mkdirSync(out,{recursive:true});
+const stamp=()=>execFileSync('/bin/date',['-u','+%FT%TZ'],{encoding:'utf8'}).trim();
+const rows=[];
+const cases=[['claude-v1','@agentclientprotocol/claude-agent-acp',1,false],['claude-off-v2','@agentclientprotocol/claude-agent-acp',2,false],['claude-on-v2','@agentclientprotocol/claude-agent-acp',2,true],['codex-v1','@agentclientprotocol/codex-acp',1,false]];
+for(const [name,pkg,version,v2]of cases.filter(c=>!process.argv[2]||c[0]===process.argv[2])){
+ const dir=path.join(out,name);fs.mkdirSync(path.join(dir,'home'),{recursive:true});fs.mkdirSync(path.join(dir,'workspace'),{recursive:true});fs.mkdirSync(path.join(dir,'home','codex'),{recursive:true});
+ const profile=`(version 1)(allow default)(deny network*)(deny file-write* (require-not (subpath "${dir}")))(deny file-read-data (require-all (subpath "/Users/stevenvitali") (require-not (subpath "${root}"))))`;
+ fs.writeFileSync(path.join(dir,'profile.sb'),profile);
+ const env={PATH:'/usr/bin:/bin:/opt/homebrew/bin',HOME:path.join(dir,'home'),TMPDIR:dir,XDG_CONFIG_HOME:path.join(dir,'home'),CODEX_HOME:path.join(dir,'home','codex'),CLAUDE_CONFIG_DIR:path.join(dir,'home','claude'),NO_COLOR:'1',...(v2?{CLAUDE_AGENT_ACP_EXPERIMENTAL_V2:'1'}:{})};
+ const child=spawn('/usr/bin/sandbox-exec',['-f',path.join(dir,'profile.sb'),process.execPath,path.join(root,'node_modules',pkg,'dist/index.js')],{cwd:path.join(dir,'workspace'),env,detached:true,stdio:['pipe','pipe','pipe']});
+ let stdout='',stderr='',bytes=0,next=1;const waiting=new Map();const events=[];let exited=false;
+ const kill=()=>{try{process.kill(-child.pid,'SIGKILL')}catch{}};const watchdog=setTimeout(kill,45000);
+ child.on('exit',(code,signal)=>{exited=true;events.push({exit:{code,signal}});for(const [,p]of waiting)p.resolve({error:{code:'process_exit',message:'process exited'}});waiting.clear()});
+ child.stderr.on('data',b=>{bytes+=b.length;if(bytes>262144)kill();else stderr+=b.toString()});
+ child.stdout.on('data',b=>{bytes+=b.length;if(bytes>262144){kill();return}stdout+=b;let n;while((n=stdout.indexOf('\n'))>=0){const line=stdout.slice(0,n);stdout=stdout.slice(n+1);try{const msg=JSON.parse(line);if(msg.id&&waiting.has(msg.id)){const p=waiting.get(msg.id);waiting.delete(msg.id);p.resolve(msg)}else{events.push(msg);if(msg.id&&msg.method)child.stdin.write(JSON.stringify({jsonrpc:'2.0',id:msg.id,error:{code:-32601,message:'Client method unavailable in no-model probe'}})+'\n')}}catch{events.push({nonJson:line.slice(0,1000)})}}});
+ const request=(method,params)=>new Promise(resolve=>{if(exited)return resolve({error:{code:'process_exit'}});const id=next++;const timer=setTimeout(()=>{waiting.delete(id);resolve({error:{code:'probe_timeout'}})},12000);waiting.set(id,{resolve:m=>{clearTimeout(timer);resolve(m)}});child.stdin.write(JSON.stringify({jsonrpc:'2.0',id,method,params})+'\n')});
+ const init=await request('initialize',version===2?{protocolVersion:2,info:{name:'heniochos-h2-probe',version:'0.0.0'},capabilities:{}}:{protocolVersion:1,clientInfo:{name:'heniochos-h2-probe',version:'0.0.0'},clientCapabilities:{}});
+ const entry={name,stamp:stamp(),requestedVersion:version,init,calls:[],events,stderr:''};
+ if(init.result){const p={cwd:path.join(dir,'workspace'),mcpServers:[]};const created=await request('session/new',p);entry.calls.push({method:'session/new',result:created});if(created.result?.sessionId){const sessionId=created.result.sessionId;const c=init.result.agentCapabilities;const cc=c?.sessionCapabilities;for(const method of [c?.loadSession?'session/load':null,(cc?.resume||init.result.protocolVersion===2)?'session/resume':null,(cc?.fork||init.result.capabilities?.session?.fork)?'session/fork':null].filter(Boolean)){const before=events.length;const result=await request(method,{...p,sessionId});entry.calls.push({method,result,eventsDuring:events.slice(before)});}}}
+ kill();clearTimeout(watchdog);await new Promise(r=>setTimeout(r,100));entry.stderr=stderr.slice(0,8000);rows.push(entry);fs.writeFileSync(path.join(out,process.argv[2]?'results-'+process.argv[2]+'.json':'results.json'),JSON.stringify({startedAt:rows[0].stamp,modelPromptsSent:0,credentialNamesPassed:[],rows},null,2)+'\n');console.log(name,JSON.stringify({revision:entry.init.result?.protocolVersion,error:entry.init.error,calls:entry.calls.map(x=>({method:x.method,success:!!x.result.result,error:x.result.error,sessionId:x.result.result?.sessionId}))}));
+}

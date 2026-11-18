@@ -1,0 +1,1 @@
+{"name":"@spike/h3-qwen-admission","version":"0.0.0","private":true,"description":"THROWAWAY prepared no-model admission only; not executed","dependencies":{"@qwen-code/qwen-code":"0.25.3"}}

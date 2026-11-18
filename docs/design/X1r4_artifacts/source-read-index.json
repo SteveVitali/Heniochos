@@ -1,0 +1,420 @@
+{
+  "recorded_at": "2026-11-02T09:01:33Z",
+  "sources": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "59fb339b93e25eabb8801cd847fb59251b57ae330327626f1cf037a9f2d1ca30",
+      "actual_read_ranges_or_selector": "full",
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/research/CONVENTIONS.md",
+      "sha256": "7463afcabde8488842fac611c8062720dd79a30568eacdfd4d397307edb9ee5e",
+      "actual_read_ranges_or_selector": "full",
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/planning/briefs/X1r4.md",
+      "sha256": "b32363383b3f58395e9839758e6409ae13a2e440f3a0e36efabf05ec58a2d170",
+      "actual_read_ranges_or_selector": "full",
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate.",
+      "historical_snapshot": "Initial brief read before coordinator scope amendment; current brief has superseded hash below. Original read assertion retained; no claim old bytes are current."
+    },
+    {
+      "path": "docs/planning/work/X1r4/dispatch-prompt.md",
+      "sha256": "705341f77e4b07fff251950870fb0d8e9dbba5f37c05e1f3cd11e2fbf50bea6e",
+      "actual_read_ranges_or_selector": "full",
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/design/X1r3_approval_binding_repair.md",
+      "sha256": "2808d8d2acf5b4c9ca563686525c2f216b6a86c7d917298dd1536b11fe5fb189",
+      "actual_read_ranges_or_selector": "full including proposal blocks",
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/README.md",
+      "sha256": "74d0e877a7a8ec2936cafc4cc1fc4a5ffb3115df1b67d5b2adbafcf2d2d07ad8",
+      "actual_read_ranges_or_selector": "full",
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/approval-contract.md",
+      "sha256": "bd8af3422fc8ed60430a1385ed1accfb4c2d6adac5075fc49b38b06ae2818284",
+      "actual_read_ranges_or_selector": "full1\u2013435",
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/migration-overlay.md",
+      "sha256": "d63b634edc278edc533fab9744afe26c46f75b462fad646eb9e6ad25a4b0e76d",
+      "actual_read_ranges_or_selector": "full",
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/design/R3_effect_transaction_model.md",
+      "sha256": "723fd43d51e41bebd6bf3f69721340b77a23721ecc8a2a2ad93431974cdb432c",
+      "actual_read_ranges_or_selector": [
+        [
+          356,
+          510
+        ],
+        [
+          600,
+          615
+        ],
+        [
+          911,
+          927
+        ]
+      ],
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/design/S3_authority_capabilities.md",
+      "sha256": "ff5526f62581b6038b6cbd545736da2f0ab10b334f17fe2d7915f2b54aa04fb3",
+      "actual_read_ranges_or_selector": [
+        [
+          207,
+          222
+        ],
+        [
+          568,
+          712
+        ],
+        [
+          876,
+          1006
+        ],
+        [
+          1063,
+          1079
+        ],
+        [
+          1477,
+          1488
+        ]
+      ],
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/design/S7_approvals_policy.md",
+      "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+      "actual_read_ranges_or_selector": [
+        [
+          291,
+          417
+        ]
+      ],
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/design/L6_identity_auth.md",
+      "sha256": "a49352398f9702142af3a5fd9250b873fabd8f7046701a0b3c0131f35b1f58a6",
+      "actual_read_ranges_or_selector": [
+        [
+          153,
+          219
+        ],
+        [
+          334,
+          411
+        ]
+      ],
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/design/K3_tools_aci.md",
+      "sha256": "cd358c65992f08f20fadf6314cc0c946e3dc80dc13eadd5e76c8e033f46073c2",
+      "actual_read_ranges_or_selector": [
+        [
+          846,
+          895
+        ],
+        [
+          1365,
+          1413
+        ]
+      ],
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/design/U4_server_api.md",
+      "sha256": "b49e01dbcfb6701bf412f03ec412d4d1c58eaf9a66499472f223095a4c6b3263",
+      "actual_read_ranges_or_selector": [
+        [
+          303,
+          315
+        ],
+        [
+          343,
+          351
+        ],
+        [
+          417,
+          448
+        ],
+        [
+          487,
+          496
+        ]
+      ],
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/design/X1_ontology_convergence.md",
+      "sha256": "87ee0313f681b37236d4f780e2362690fce32945889f2d9edb74e68570f32da9",
+      "actual_read_ranges_or_selector": [
+        [
+          24,
+          107
+        ],
+        [
+          125,
+          171
+        ]
+      ],
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/design/R2_ledger_design.md",
+      "sha256": "89c293b1547d9ed85ee735eecc7507bea7bf9552cdfa3c466c853d8cadc2200e",
+      "actual_read_ranges_or_selector": [
+        [
+          369,
+          400
+        ]
+      ],
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/design/X1r1_artifacts/event-body-contracts.md",
+      "sha256": "962109a00bbc5bd62b1409d3a8c0be38c58882eef359d003308e03129bb13ec8",
+      "actual_read_ranges_or_selector": [
+        [
+          3796,
+          3808
+        ],
+        [
+          6013,
+          6049
+        ],
+        [
+          6070,
+          6087
+        ]
+      ],
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/record-witnesses.json",
+      "sha256": "c0aaccc577b1e8d5338e029be57e9338ff07e84a81997d85e43e656ca7a61b6a",
+      "actual_read_ranges_or_selector": "All40graphs through lossless673object dedup projection; every unique object read in bounded ranges; repeated subtrees structurally deduplicated, no unseen body accepted as read",
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/approval-event-overlays.csv",
+      "sha256": "dbf79dbd1c115d8570e438f5e77d0570fb2dc74164be3d6d8df7e4076bce7611",
+      "actual_read_ranges_or_selector": "all9rows",
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/approval-event-overlays.json",
+      "sha256": "105792953d1d954072bddcc36affffc908f5edb4b5a9b225e99e6605c33f577a",
+      "actual_read_ranges_or_selector": "all9rows mechanically mirror-compared with read CSV",
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/source-read-index.json",
+      "sha256": "83f0174b2cc5136ae9ad447859e0dcfeae351284dcb507ad9df12186debde422",
+      "actual_read_ranges_or_selector": "all30paths/read selectors/hashes through bounded projection; historical read logs only",
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/changed-row-index.json",
+      "sha256": "c10766e6347c4f0a57e40b6669e967e0800270de85ba56a8896ea259612db7da",
+      "actual_read_ranges_or_selector": "all4datasets changed IDs/counts; unchanged IDs mechanically preserved; full metadata projected",
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/findings.csv",
+      "sha256": "cd887326983451f14086b925b0bd35ba68c48aa78aa8738378c3d98edc5d9ad2",
+      "actual_read_ranges_or_selector": "all3full rows in primary proposal block",
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/planning/reviews/2026-11-02_X1_acceptance_convergence_failure.md",
+      "sha256": "9a879b91316dc464924594d41c42df3361c74f94850b081d09c585d31eadaf24",
+      "actual_read_ranges_or_selector": "full; bounded rereads recovered initial output truncation",
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/planning/reviews/2026-11-02_X1r1_acceptance_consistency_failure.md",
+      "sha256": "ff1c7274998ba41fbaa23465d8ee9fe46974c4c7f7e874b93093b4e22ce1ea4f",
+      "actual_read_ranges_or_selector": "full; bounded rereads recovered initial output truncation",
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/planning/reviews/2026-11-02_X1r2_acceptance_contract_failure.md",
+      "sha256": "fafd4deb41f1b0c8d04b45433152ac50bcdeb51e646f100330b83faef2807953",
+      "actual_read_ranges_or_selector": "full; bounded rereads recovered initial output truncation",
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/planning/reviews/2026-11-02_X1r3_acceptance_witness_failure.md",
+      "sha256": "603f2a93b2b590516b25eee2d05536c027337fec1355fdcccbac2dd686c6d8bb",
+      "actual_read_ranges_or_selector": "full; bounded rereads recovered initial output truncation",
+      "retrieved_start": "2026-11-02T08:13:11Z",
+      "retrieved_end": "2026-11-02T08:26:08Z",
+      "scope": "Actual local source/fixture reads only; no external/runtime revalidation. Mechanical preservation remains separate."
+    },
+    {
+      "path": "docs/planning/briefs/X1r4.md",
+      "sha256": "f4e141f37102eba2b36303e6731ade777b8113430dadebf0640f947bd00af8b8",
+      "actual_read_ranges_or_selector": "complete refreshed brief; full reread at08:47\u201308:52window",
+      "retrieved_start": "2026-11-02T08:28:27Z",
+      "retrieved_end": "2026-11-02T08:51:27Z",
+      "scope": "Actual bounded local source read; historical full audit preserved separately, no blanket re-audit."
+    },
+    {
+      "path": "docs/planning/work/X1r4/coordinator-scope-amendment.md",
+      "sha256": "1614154f3ac00c16c3db2791cefb2e96c5835eef6f94ba957e9c2a8e3e2c1bba",
+      "actual_read_ranges_or_selector": "full; authorized holder/import scope read at08:28\u201308:29and complete reread08:32\u201308:34",
+      "retrieved_start": "2026-11-02T08:28:27Z",
+      "retrieved_end": "2026-11-02T08:51:27Z",
+      "scope": "Actual bounded local source read; historical full audit preserved separately, no blanket re-audit."
+    },
+    {
+      "path": "docs/design/S3_authority_capabilities.md",
+      "sha256": "ff5526f62581b6038b6cbd545736da2f0ab10b334f17fe2d7915f2b54aa04fb3",
+      "actual_read_ranges_or_selector": "additional actual reads514\u2013548and568\u2013712, plus207\u2013245/431\u2013515; actual holder/reimport ranges retained in earlier entry",
+      "retrieved_start": "2026-11-02T08:28:27Z",
+      "retrieved_end": "2026-11-02T08:51:27Z",
+      "scope": "Actual bounded local source read; historical full audit preserved separately, no blanket re-audit."
+    },
+    {
+      "path": "docs/design/X1_ontology_convergence.md",
+      "sha256": "87ee0313f681b37236d4f780e2362690fce32945889f2d9edb74e68570f32da9",
+      "actual_read_ranges_or_selector": "additional complete24\u2013107and125\u2013171reread; declared leaf source shapes",
+      "retrieved_start": "2026-11-02T08:28:27Z",
+      "retrieved_end": "2026-11-02T08:51:27Z",
+      "scope": "Actual bounded local source read; historical full audit preserved separately, no blanket re-audit."
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/affected-clauses.json",
+      "sha256": "62bc261def528347b3a80564dacd455b9d735421524b376beaeb1a143cac39a0",
+      "actual_read_ranges_or_selector": "all11id/kind/qualification/source_anchors/resolution/remaining_owner/evidence_boundary fields projected completely; nested original rows mechanically preserved without new compound source audit",
+      "retrieved_start": "2026-11-02T08:28:27Z",
+      "retrieved_end": "2026-11-02T08:51:27Z",
+      "scope": "Actual bounded local source read; historical full audit preserved separately, no blanket re-audit."
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/post-parent-findings.csv",
+      "sha256": "743685e65a086720d53a2b8e4be3e2d21f5060e212c1aaa2cc70824afd6b682f",
+      "actual_read_ranges_or_selector": "8changed rows claim/status/current qualification tail read; complete original row prefixes mechanically preserved",
+      "retrieved_start": "2026-11-02T08:28:27Z",
+      "retrieved_end": "2026-11-02T08:51:27Z",
+      "scope": "Actual bounded local source read; historical full audit preserved separately, no blanket re-audit."
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/post-first-repair-findings.csv",
+      "sha256": "fecd4826b0a4a3f0401ba83eed43c41dc4770a9a55da608ece464b461bed3808",
+      "actual_read_ranges_or_selector": "3changed rows claim/status/current qualification tail read; complete original row prefixes mechanically preserved",
+      "retrieved_start": "2026-11-02T08:28:27Z",
+      "retrieved_end": "2026-11-02T08:51:27Z",
+      "scope": "Actual bounded local source read; historical full audit preserved separately, no blanket re-audit."
+    },
+    {
+      "path": "docs/design/X1r3_artifacts/post-second-repair-findings.csv",
+      "sha256": "fb84b8e936174fcc8624476faddb8cc7af86dfec87e7eb4ac80411aa6e8a2ece",
+      "actual_read_ranges_or_selector": "2changed rows claim/status/current qualification tail read; complete original row prefixes mechanically preserved",
+      "retrieved_start": "2026-11-02T08:28:27Z",
+      "retrieved_end": "2026-11-02T08:51:27Z",
+      "scope": "Actual bounded local source read; historical full audit preserved separately, no blanket re-audit."
+    },
+    {
+      "path": "docs/design/X1_ontology_convergence.md",
+      "sha256": "87ee0313f681b37236d4f780e2362690fce32945889f2d9edb74e68570f32da9",
+      "actual_read_ranges_or_selector": "complete172\u2013225read following peer; GenerationTuple concrete seven-field base175\u2013177 and independent domains211\u2013213",
+      "retrieved_start": "2026-11-02T08:55:00Z",
+      "retrieved_end": "2026-11-02T09:01:33Z",
+      "scope": "Bounded actual local reread/locator; no external/runtime evidence."
+    },
+    {
+      "path": "docs/design/S7_approvals_policy.md",
+      "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+      "actual_read_ranges_or_selector": "complete291\u2013345reread for previsibility tuple313 and offered-pattern315",
+      "retrieved_start": "2026-11-02T08:55:00Z",
+      "retrieved_end": "2026-11-02T09:01:33Z",
+      "scope": "Bounded actual local reread/locator; no external/runtime evidence."
+    },
+    {
+      "path": "docs/design/X1r1_artifacts/event-body-contracts.md",
+      "sha256": "962109a00bbc5bd62b1409d3a8c0be38c58882eef359d003308e03129bb13ec8",
+      "actual_read_ranges_or_selector": "grants.bound3891\u20133910previous read; input_required6013\u20136028reread",
+      "retrieved_start": "2026-11-02T08:55:00Z",
+      "retrieved_end": "2026-11-02T09:01:33Z",
+      "scope": "Bounded actual local reread/locator; no external/runtime evidence."
+    },
+    {
+      "path": "docs/design/K1_loop_control_envelope.md",
+      "sha256": "5a15e6f2f49e5efcf753740a848ec3590b8544e2ae99b6af7f319d6696330029",
+      "actual_read_ranges_or_selector": "locator-only rg for DirectiveRef/interface Directive/type Directive; no exact DirectiveRef declaration found; no K1 full source-body audit claimed",
+      "retrieved_start": "2026-11-02T08:55:00Z",
+      "retrieved_end": "2026-11-02T09:01:33Z",
+      "scope": "Bounded actual local reread/locator; no external/runtime evidence."
+    }
+  ],
+  "historical_audit_scope": "Passing341/78/47audit,38material corrections and all prior qualified history preserved; never claimed fresh full semantic audit."
+}

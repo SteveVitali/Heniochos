@@ -1,0 +1,21 @@
+{
+  "approvedAt": "2026-10-26T22:46:00Z",
+  "script": "spikes/H3-qwen-admission/boot-supervised.py",
+  "sha256": "b7cd02358040e75a3d9abeccb74430d126d82b170fae59b9376187e75664d219",
+  "command": "python3 spikes/H3-qwen-admission/boot-supervised.py --coordinator-reviewed",
+  "maximumScriptRuns": 1,
+  "scope": [
+    "version",
+    "serve --help only if version succeeds"
+  ],
+  "controls": "read-only HOME/workspace; network denied; process-fork denied; exact Node exec; wall15s/CPU10s/output1048577bytes per condition; regular-file writes denied; V8 old heap256MiB not total RSS quota",
+  "notAuthorized": [
+    "daemon listener",
+    "H2 child binaries",
+    "provider calls",
+    "writable fallback",
+    "dependency fetch"
+  ],
+  "STOP-PAID": "remains",
+  "reason": "One supervision-corrected bounded version/help probe; retained evidence before wait/signal, no sandbox widening; prior failures preserved"
+}

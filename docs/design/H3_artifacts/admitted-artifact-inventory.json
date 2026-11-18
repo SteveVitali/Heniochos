@@ -1,0 +1,55 @@
+{
+  "capturedAt": "2026-10-26T22:10:48Z",
+  "method": "Read-only pathlib existence and exact package.json reads; git rev-parse HEAD; no runtime launched",
+  "hostConstraint": "Coordinator reported 5.0 GiB free at 22:08Z; no installs/downloads authorized",
+  "stopPaid": true,
+  "qwen": {
+    "clone": "~/heniochos-audits/QwenLM__qwen-code",
+    "sha": "82bd240ad0d31fd1d3a83dd803625118019ba35d",
+    "sourceManifestVersion": "0.25.3",
+    "node_modules": false,
+    "dist": false,
+    "bundle": false,
+    "packages_cli_dist": false,
+    "releaseRuntimeAdmitted": false
+  },
+  "h1": {
+    "manifest": "spikes/H1-participant-runs/package.json",
+    "installedTreePresent": false,
+    "retainedReadout": "docs/design/H1_artifacts/spike-participant-runs.md"
+  },
+  "h2": {
+    "root": "spikes/H2-acp-probes/node_modules",
+    "access": "read-only",
+    "installedPackages": [
+      {
+        "name": "@agentclientprotocol/claude-agent-acp",
+        "version": "0.91.0",
+        "manifestSha256": "803275d9118adbcf6516b49b2cf9e5b8432883ca477aec12b1efdba21229b223"
+      },
+      {
+        "name": "@agentclientprotocol/codex-acp",
+        "version": "2.2.2",
+        "manifestSha256": "517931a5786327ec60e877a992b7872f2d6a1c6d588e60834ff1a794d1b9f6c5"
+      },
+      {
+        "name": "@agentclientprotocol/sdk",
+        "version": "1.8.0",
+        "manifestSha256": "d0ca7b22952d56cf7642b575de711d2e45bd27fed3f347051b2aa353c3959fa5"
+      },
+      {
+        "name": "@anthropic-ai/claude-agent-sdk",
+        "version": "0.3.301",
+        "manifestSha256": "78ac8f8708081485005016f2b0aae8ff0f7845ee25478ad2e58b8645a92f7b5a"
+      },
+      {
+        "name": "@openai/codex",
+        "version": "0.163.0",
+        "manifestSha256": "691468e75b276e5a824cbf8ad180f072307dcf01178d403405af6f11d6b5ce14"
+      }
+    ]
+  },
+  "newPackagesInstalled": 0,
+  "newParticipantRuns": 0,
+  "newPaidCalls": 0
+}

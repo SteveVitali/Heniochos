@@ -1,0 +1,319 @@
+{
+ "unit": "X3",
+ "frozen_at": "2026-11-02T20:23:50Z",
+ "note": "docs/design/X3_architecture_and_g2_readout.md",
+ "excludes": "this manifest (docs/design/X3_artifacts/final-manifest.json); its SHA-256 is reported separately",
+ "file_count": 62,
+ "files": [
+  {
+   "path": "docs/design/X3_architecture_and_g2_readout.md",
+   "bytes": 2397678,
+   "sha256": "bf10987d4f1d1b5ef3843bf6cd8c14e3ae3635ad9d0702d797ea9cb6a4091670"
+  },
+  {
+   "path": "docs/design/X3_artifacts/README.md",
+   "bytes": 1278,
+   "sha256": "cc663234500a2d96718c07a2c80ad3f84424860dbee29139542e9a928cd7c4a5"
+  },
+  {
+   "path": "docs/design/X3_artifacts/findings.csv",
+   "bytes": 7518,
+   "sha256": "1bf6390154b80ce1a7a21514711cdffb8afb1288a4c9e56ae4720c1bec7c7d0f"
+  },
+  {
+   "path": "docs/design/X3_artifacts/observation-obligations.csv",
+   "bytes": 1584,
+   "sha256": "d134526dbbce99255f083d2412cbafd21830c62f7e8946ddeeb5f8d9ba9a7e7c"
+  },
+  {
+   "path": "docs/design/X3_artifacts/preservation-report.json",
+   "bytes": 1039,
+   "sha256": "519362a088a0df14c9a31b327a7fb356308c605b803a682790117efe9fa99b4a"
+  },
+  {
+   "path": "docs/design/X3_artifacts/resource-log.csv",
+   "bytes": 664,
+   "sha256": "f61d51c64c55ca81a062f00ea8f3e2a5cb86633952cf054ee599ebca4343a030"
+  },
+  {
+   "path": "docs/design/X3_artifacts/routed-dispositions.csv",
+   "bytes": 128231,
+   "sha256": "e6bebcafa02ce6fa6d7d6e2dff2c4423206c86669ba820f3224b01dc28d8d7e5"
+  },
+  {
+   "path": "docs/design/X3_artifacts/source-read-index.json",
+   "bytes": 9497,
+   "sha256": "1944f2d18116af29e23b4a2c3a16b233ae0d7f2610659a763d8eb1607240482d"
+  },
+  {
+   "path": "docs/design/X3_artifacts/sources.csv",
+   "bytes": 12939,
+   "sha256": "cdea8c0f7bfa4df6d9415e67afea5620f8922fffa413909adcde25d64a916277"
+  },
+  {
+   "path": "docs/planning/work/X3/STOP-PAID",
+   "bytes": 54,
+   "sha256": "763128478899176fd8b1602300362fc40f8075e3de1981865c817e7cee158422"
+  },
+  {
+   "path": "docs/planning/work/X3/addressed-open-questions.md",
+   "bytes": 34349,
+   "sha256": "fafcebec711e3e7a8684a994d18eda85b7b07bf5a344d2ee531a9edd3330069c"
+  },
+  {
+   "path": "docs/planning/work/X3/brief-snapshot.md",
+   "bytes": 4846,
+   "sha256": "81f88ea634764b8f8fd7ca7fbb3feaa4d09125729974a4de88150de6a6f03938"
+  },
+  {
+   "path": "docs/planning/work/X3/dispatch-prompt.md",
+   "bytes": 25894,
+   "sha256": "bb50f01d38de57221a03b5d3b41df83b750ae1ede7d66f800c8bd72b13c1b969"
+  },
+  {
+   "path": "docs/planning/work/X3/findings-at-dispatch.json",
+   "bytes": 1527054,
+   "sha256": "e95d60544771706fe4da364958753b0c1b4e68d5288c540e7d261c811b919ce9"
+  },
+  {
+   "path": "docs/planning/work/X3/gen/assemble.mjs",
+   "bytes": 16646,
+   "sha256": "25a273a1adcbe734d71701157610ea89d6dc720a0060e4c97f679e30021fc150"
+  },
+  {
+   "path": "docs/planning/work/X3/gen/build.mjs",
+   "bytes": 11028,
+   "sha256": "689f0db97262639ba8ace7b7389769630f4aa37eb3ed6bac99b6a5d036d86d67"
+  },
+  {
+   "path": "docs/planning/work/X3/gen/disp-g01.json",
+   "bytes": 9200,
+   "sha256": "8ad6ab305a4f998af53618fa7bd741fb61c6eb677bee552148fece68320dc8de"
+  },
+  {
+   "path": "docs/planning/work/X3/gen/disp-g02.json",
+   "bytes": 7543,
+   "sha256": "e60696a38ca3f8b0b9a7f559a1bb0b4637ba7c749d712b51451f432e421b8f9b"
+  },
+  {
+   "path": "docs/planning/work/X3/gen/disp-g03.json",
+   "bytes": 9668,
+   "sha256": "2f3e7d9a926ce2173731f3b8f24fa8dd8a3d946070bb939f087b6c2fba4c3e7e"
+  },
+  {
+   "path": "docs/planning/work/X3/gen/disp-g04.json",
+   "bytes": 7817,
+   "sha256": "3388b073534654c26886347344f0f12bb60d505df40605a2d90bbd566dbfc08c"
+  },
+  {
+   "path": "docs/planning/work/X3/gen/disp-g05.json",
+   "bytes": 10811,
+   "sha256": "b46703fbe8d6275b7f84c204dd2de5af2df676db769aaf491c5945dca65c765d"
+  },
+  {
+   "path": "docs/planning/work/X3/gen/disp-g06.json",
+   "bytes": 11000,
+   "sha256": "489d0d381afcb0378fa5cc83bd67882ce14cd361c24eb1a541249c7c0ea32ece"
+  },
+  {
+   "path": "docs/planning/work/X3/gen/disp-g07.json",
+   "bytes": 9546,
+   "sha256": "b693c21bc2fbcb75648aca580d1e422766c4426be5282cfdddf21c2479f0992e"
+  },
+  {
+   "path": "docs/planning/work/X3/gen/disp-g08.json",
+   "bytes": 10972,
+   "sha256": "3360284fb3d8d5378abec028e1f98c61ef95ee808e7a48680abd63bcf69f8119"
+  },
+  {
+   "path": "docs/planning/work/X3/gen/disp-g09.json",
+   "bytes": 10853,
+   "sha256": "3d701e358608ffe720b0692c14210198828a0669ae1548f6d4bd8b8963ebca34"
+  },
+  {
+   "path": "docs/planning/work/X3/gen/disp-g10.json",
+   "bytes": 8796,
+   "sha256": "810392a0c4c7cbd2c34979abad7035f5266c62a2bae49a7c5b2f8cdec20f3f73"
+  },
+  {
+   "path": "docs/planning/work/X3/gen/inventory.mjs",
+   "bytes": 2042,
+   "sha256": "743b5360036362de57a5c6e05f8e50923875b95a2faa3a597e3cb9675e2bc9c8"
+  },
+  {
+   "path": "docs/planning/work/X3/gen/obs-map.json",
+   "bytes": 18298,
+   "sha256": "5e1255098e7435723672120c4b927e1763c8717a35064fe810d0f33dfa07a627"
+  },
+  {
+   "path": "docs/planning/work/X3/gen/out/csv-findings-superseding.txt",
+   "bytes": 1871963,
+   "sha256": "3a656ec52816f3d8f597d54ec03537bbcea07eff6357bbd607d791acdaee012d"
+  },
+  {
+   "path": "docs/planning/work/X3/gen/out/csv-obs-superseding.txt",
+   "bytes": 261220,
+   "sha256": "1c28ca9880d092f72f4a9cf1b8c59499c063ac5701b5b2b0f009233d0536c3c2"
+  },
+  {
+   "path": "docs/planning/work/X3/gen/out/routed-table.md",
+   "bytes": 54341,
+   "sha256": "1159fa382b1f9ec22b338afdf9dfbde9e39a7173f70a9b17cc2c7aeb7973f7c6"
+  },
+  {
+   "path": "docs/planning/work/X3/gen/view.mjs",
+   "bytes": 807,
+   "sha256": "2e18c135712f57be861a914ec1032e9494f63b362ec4c87776c8884bbe192220"
+  },
+  {
+   "path": "docs/planning/work/X3/gen/x3-snippets.json",
+   "bytes": 114339,
+   "sha256": "18896a3c011d560dad083d2fe8475e7401971a8d1da16ddced8a6b936972dcae"
+  },
+  {
+   "path": "docs/planning/work/X3/observation-obligations-at-dispatch.json",
+   "bytes": 227501,
+   "sha256": "4faf786b14d0779c05ccc66ebba6b08921fa72bf447f28c9108bc43e0e009fc8"
+  },
+  {
+   "path": "docs/planning/work/X3/peer-launch.txt",
+   "bytes": 801,
+   "sha256": "b0dd7b896ca46aacc577edc6fd62c9c8840265bd0f51ffacdae55a03b4331d32"
+  },
+  {
+   "path": "docs/planning/work/X3/peer-prompt.md",
+   "bytes": 10757,
+   "sha256": "78cedfdad40c1c2b4065f31dc6eefafeb4ec1f6980899415eb9cba51b23fa3f8"
+  },
+  {
+   "path": "docs/planning/work/X3/peer-report.md",
+   "bytes": 33048,
+   "sha256": "ceae19a2beee555945c808017e62862c6a8d6a89b876e4fcde3836bc284a9589"
+  },
+  {
+   "path": "docs/planning/work/X3/peer-request.md",
+   "bytes": 7830,
+   "sha256": "24f181da4595a5b8b35d1a896e264ed4d06f43e437ef6b3f89ec8730a7c25328"
+  },
+  {
+   "path": "docs/planning/work/X3/peer-runtime.json",
+   "bytes": 1127,
+   "sha256": "c5e5221528f8c9803b5b4e2840a49967ff55bf4a4bfdcc87c95b595779692e0a"
+  },
+  {
+   "path": "docs/planning/work/X3/progress.md",
+   "bytes": 8059,
+   "sha256": "68ab592e9690d027b7392df39623df02e35ed0bfdfe5446d7a1c196d8eaad699"
+  },
+  {
+   "path": "docs/planning/work/X3/routed-at-dispatch.txt",
+   "bytes": 643520,
+   "sha256": "e90611ae3239cf513bf75dcfa2a80f2a389573f2982d8e3271aca642bff726e5"
+  },
+  {
+   "path": "docs/planning/work/X3/routed-inventory.csv",
+   "bytes": 109316,
+   "sha256": "74c76f0814ae08f226750eacea4094f96944e54966d8d783f42a0a06e74f9304"
+  },
+  {
+   "path": "docs/planning/work/X3/sections/00-header.md",
+   "bytes": 1121,
+   "sha256": "73bd6c1bdcda67e18da50a964bc0877d9afed7b724a8e1ff401d72dd8123cd78"
+  },
+  {
+   "path": "docs/planning/work/X3/sections/01-scope.md",
+   "bytes": 5260,
+   "sha256": "ec5cfd2ee258800941b39db1e46d4fe2d91f5b757593fdc1a043302853915392"
+  },
+  {
+   "path": "docs/planning/work/X3/sections/02-part-map.md",
+   "bytes": 11315,
+   "sha256": "8e9f259b1c57079599afbdb50a638c1a995c9d9028b4d5aa05db2f7ac1fd2ea6"
+  },
+  {
+   "path": "docs/planning/work/X3/sections/03-package-graph.md",
+   "bytes": 6410,
+   "sha256": "a8245fbf425f734f53fa8cdf42d6a69e4ce964e1acc775a4cd7a9d1c83d89ccc"
+  },
+  {
+   "path": "docs/planning/work/X3/sections/04-flows.md",
+   "bytes": 9517,
+   "sha256": "a9edf75185dfe0a7ed6cdf36532a4a2abb5d47a3320896516078ab980a0fe47c"
+  },
+  {
+   "path": "docs/planning/work/X3/sections/05-owned-parts.md",
+   "bytes": 18600,
+   "sha256": "a215cc926b712d5bd5b5836495390276eea5eb9e8e89865dd2531e557f1a79c9"
+  },
+  {
+   "path": "docs/planning/work/X3/sections/06-adr-register.md",
+   "bytes": 29273,
+   "sha256": "46047d293b798448e5d0009e31eb3e7104aef28decc1e755405062f403e7e2fa"
+  },
+  {
+   "path": "docs/planning/work/X3/sections/07-contradictions.md",
+   "bytes": 11022,
+   "sha256": "a65dd20470fdb2fdb2eb90c3868f9d749ad6efd14168fa597e9e6202fd79ef09"
+  },
+  {
+   "path": "docs/planning/work/X3/sections/08-walks.md",
+   "bytes": 7950,
+   "sha256": "93f74bba6fc1f7529df1a04dfde03d2b09323907c50cc777ea7758a3ebbb2f26"
+  },
+  {
+   "path": "docs/planning/work/X3/sections/09-nft.md",
+   "bytes": 8011,
+   "sha256": "0599dee91d64c500606c5c975f7f3430070ff3d181465f19213f3f84139aa84b"
+  },
+  {
+   "path": "docs/planning/work/X3/sections/10-hypotheses.md",
+   "bytes": 5171,
+   "sha256": "29fc09494e231f279ac040782516e16d49784cdd84b55dcc765a3b9dd0011272"
+  },
+  {
+   "path": "docs/planning/work/X3/sections/11-obs-manifest.md",
+   "bytes": 4094,
+   "sha256": "b4494793d5bf09ef02cb157ffa4e0f449c99c7146af696c03a2d887a82b5daae"
+  },
+  {
+   "path": "docs/planning/work/X3/sections/12-routed-intro.md",
+   "bytes": 1542,
+   "sha256": "7b815c36a4b1130b34b682e985a36bcf36117f8344733eec62299b3fdb112d5c"
+  },
+  {
+   "path": "docs/planning/work/X3/sections/13-questions.md",
+   "bytes": 9485,
+   "sha256": "6806ab56f4df76420621c5960ff7d63c5cb3202dc109c54d75bcb860d742fe18"
+  },
+  {
+   "path": "docs/planning/work/X3/sections/14-findings.md",
+   "bytes": 14884,
+   "sha256": "1c5bea85eb7491c60d1a55dab90d4ee59d8e968c4a036bce83ab624512c2b1e8"
+  },
+  {
+   "path": "docs/planning/work/X3/sections/15-g2-readout.md",
+   "bytes": 18968,
+   "sha256": "e33e51c421da8ae09e3b1ef6085ec6ccd7c332e24aee09da7cbd37ba5ed948b1"
+  },
+  {
+   "path": "docs/planning/work/X3/sections/16-resources.md",
+   "bytes": 1357,
+   "sha256": "10baa794566caad4913cdd6fa826516eb4cff930aa1094792577e2a93e736dd6"
+  },
+  {
+   "path": "docs/planning/work/X3/sections/16b-peer-dispositions.md",
+   "bytes": 8429,
+   "sha256": "ca9ace408afce4ec31a0979fe36413003d60bc261f2ccaa02bed83540977a478"
+  },
+  {
+   "path": "docs/planning/work/X3/sections/17-closing.md",
+   "bytes": 15066,
+   "sha256": "7a163e96217dd54675b293d2c0e2cf284343d9ff802986ce9410ad5fbe16751a"
+  },
+  {
+   "path": "docs/planning/work/X3/source-read-log.md",
+   "bytes": 10697,
+   "sha256": "fa2a8e6b40d222055bbe0f8fa914af984aef88a29891fb526b04580ccebbf16d"
+  }
+ ]
+}

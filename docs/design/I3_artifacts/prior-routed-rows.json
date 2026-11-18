@@ -1,0 +1,54 @@
+{
+  "findings": {
+    "FND-P2-010": {
+      "finding_id": "FND-P2-010",
+      "unit_id": "P2",
+      "severity": "minor",
+      "claim_or_contract": "Cordis HMR has no rollback when a swapped plugin fails to start; Heniochos swap must keep the previous version serving",
+      "disposition": "open",
+      "rationale": "F26",
+      "landing": "K7; I3 (REQ-POS-219)",
+      "evidence": "docs/research/P2_deepseek_harness_cordis.md#F26"
+    },
+    "FND-P5-002": {
+      "finding_id": "FND-P5-002",
+      "unit_id": "P5",
+      "severity": "major",
+      "claim_or_contract": "Deep Agents harness profiles (provider/model registry over prompts, tool descriptions, tools, middleware, GP subagent) exist in JS and Python but carry no provenance, eval link or expiry",
+      "disposition": "open",
+      "rationale": "Market has H5 profiles without assumption debt; the debt record is the differentiator (F15)",
+      "landing": "K4/I3 profiles design; REQ-POS-513, REQ-POS-514",
+      "evidence": "docs/research/P5_batteries_harness_libraries.md#F15"
+    },
+    "FND-K4-016": {
+      "finding_id": "FND-K4-016",
+      "unit_id": "K4",
+      "severity": "major",
+      "claim_or_contract": "Market harness profiles are registries without provenance (Deep Agents) or substring matching (opencode); Heniochos separates capability facts from rules and requires a debt record per rule",
+      "disposition": "open",
+      "rationale": "T5 differentiator; schema specified; value untested",
+      "landing": "K4 \u00a74; REQ-KRN-324..328; I3; OBS-K4-008",
+      "evidence": "docs/design/K4_model_plane.md#F16"
+    },
+    "FND-E5-008": {
+      "finding_id": "FND-E5-008",
+      "unit_id": "E5",
+      "severity": "major",
+      "claim_or_contract": "Regression evidence fixed-horizon promotion and harm-only canary halts keep distinct eligibility contracts and inherited contamination restrictions",
+      "disposition": "open",
+      "rationale": "Proposed design contribution; F8; section6; not execution evidence; E4 preserves exact confirmatory suite and holdout query; fixed-horizon promotion distinct from harm-only canary; taints persist; no monitor execution; I2 sections5.5/7 retain separate fixture development S4 and harm-only monitoring eligibility with inherited taints; I3/X3/O1 remain.",
+      "landing": "E4; I2; I3; X3; O1; E4 contribution at docs/design/E4_bundles_integrity.md sections 3.2/3.4/4.3; remaining I2; I3; X3; O1; I2 contribution at docs/design/I2_optimizers_learning.md sections5.5/7; remaining I3 profile policy X3 integration O1 synthesis",
+      "evidence": "docs/design/E5_production_dataset_loop.md F8; section6; docs/design/E4_bundles_integrity.md section6.1; docs/design/E4_artifacts/source-readout.md; docs/design/I2_optimizers_learning.md section8"
+    }
+  },
+  "observation": {
+    "obligation_id": "OBS-K4-008",
+    "question": "Can one profile rule be retired by its removal test on a live model without regressing the declared metric, and does the debt record make the decision auditable?",
+    "owner": "E2 at a C2 build round (with I3, which owns the debt record)",
+    "earliest_readout": "First C2 improvement cycle",
+    "required_evidence": "experiment record with paired arms, replicates and the retired rule's debt record before and after",
+    "blocks": "Thesis T5 verdict; REQ-KRN-325",
+    "landing": "Superseding row at E2 (2026-10-23): design in docs/design/E2_experiment_engine.md \u00a78 (removal-test purpose; non-inferiority at margin 0.10: n=85 cases x K=3, 510 trials, about USD 9; at margin 0.05: n=340, 2,040 trials, about USD 36); nothing run",
+    "status": "open"
+  }
+}

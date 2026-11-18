@@ -1,0 +1,8 @@
+ol_id,proposed_status,spec_anchor,reason
+OL-050,de-scoped,docs/2_canonical_spec.md#s1-5,"the six landscape non-goals (training, low-code builder, RAG index, SaaS, editor, reimplementing engines) stand as non-goals of spec 1 with REQ-POS-1403's re-check triggers (§1.5); de-scoped by operator ruling Q-69 (2026-11-11; FND-O4-008), as the trace's status vocabulary requires"
+OL-104,de-scoped,docs/2_canonical_spec.md#s1-5,"non-goal: model training or fine-tuning; learning loops change prompts, memory, skills or harness code, not weights (§1.5); de-scoped by operator ruling Q-69 (2026-11-11; FND-O4-008)"
+OL-106,de-scoped,docs/2_canonical_spec.md#s1-5,"non-goal for spec 1: a low-code visual builder; definitions stay declarative documents (§1.5; Q-13; G1-6); de-scoped by operator ruling Q-69 (2026-11-11; FND-O4-008)"
+OL-107,de-scoped,docs/2_canonical_spec.md#s1-5,"non-goal: an enterprise search or RAG index; retrieval systems integrate as tools or context (§1.5); de-scoped by operator ruling Q-69 (2026-11-11; FND-O4-008)"
+OL-108,de-scoped,docs/2_canonical_spec.md#s1-5,"non-goal for spec 1: hosted SaaS; Heniochos is local-first and self-hostable (§1.5; Q-5); de-scoped by operator ruling Q-69 (2026-11-11; FND-O4-008)"
+OL-109,de-scoped,docs/2_canonical_spec.md#s1-5,"non-goal: a new editor; editors are reached through ACP (§1.5); de-scoped by operator ruling Q-69 (2026-11-11; FND-O4-008)"
+OL-110,de-scoped,docs/2_canonical_spec.md#s1-5,"non-goal: reimplementing durable engines, analytical stores or microVMs; Heniochos owns the contracts and the ledger and adapts engines (§1.5; ADR-07); de-scoped by operator ruling Q-69 (2026-11-11; FND-O4-008)"

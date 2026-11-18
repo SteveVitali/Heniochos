@@ -1,0 +1,287 @@
+Browser tab: 1, Title: "Trademark search", URL: "https://tmsearch.uspto.gov/search/search-results".
+0 AXWebArea Trademark search, URL: tmsearch.uspto.gov/search/search-results
+	1 container
+		2 container global-header
+			3 container Official government website
+				4 image U.S. flag
+				5 text An official website of the United States government
+				6 button (collapsed) Here’s how you know keyboard_arrow_down, Secondary Actions: Expand
+					7 text Here’s how you know 
+					8 text keyboard_arrow_down
+			9 container
+				10 link Description: United States Patent and Trademark Office, Help: United States Patent and Trademark Office - An Agency of the Department of Commerce, Value: uspto.gov/
+				11 pop up button (collapsed) Description: Patents, Secondary Actions: Expand
+					12 text Patents 
+				13 pop up button (collapsed) Description: Trademarks, Secondary Actions: Expand
+					14 text Trademarks 
+				15 pop up button (collapsed) Description: Fees and payment, Secondary Actions: Expand
+					16 text Fees and payment 
+				17 pop up button (collapsed) Description: Contact Us, Secondary Actions: Expand
+					18 text Contact Us 
+				19 link Description: MyUSPTO, Value: my.uspto.gov/
+				20 button Sign in
+					21 text Sign in
+			22 link Description: Trademark search, Value: tmsearch.uspto.gov/#
+			23 container header sub navigation
+				24 container breadcrumb
+					25 content list
+						85 link Description: Home, Value: tmsearch.uspto.gov/search
+						86 container
+							495 text >  Search results
+				27 button Help
+		88 container
+			89 container Description: Choose the new search experience, ID: experienceLabel
+				90 text Try 
+				91 link Description: our new beta feature , Value: uspto.gov/trademarks/search/trademark-search-system-updates
+				92 text to see more info when you open results
+			93 switch (settable, boolean) Description: Toggle new search experience, Value: 1, ID: experience
+			94 container Description: Choose the new search experience, ID: experienceLabel
+				95 text  On
+		28 container
+			29 combo box (collapsed) Description: Search refinment, Value: Wordmark, ID: mat-select-0, Secondary Actions: Expand
+				30 container
+					31 text Wordmark
+			32 combo box (collapsed, settable) Description: Search trademarks, Value: Heniochus, ID: searchbar, Secondary Actions: Expand
+			96 text clear
+			33 button search
+				34 text search
+		297 container sidebarAccordion
+			298 heading Status filter, Value: 2, ID: headingStatusFilter
+				299 button (expanded) Status filter, Secondary Actions: Collapse
+			300 container Description: Status filter, ID: collapseStatusFilter
+				301 content list
+					302 container
+						303 checkbox (settable, integer) Description: Live, Value: 1, ID: statusLive
+						304 text Live A live trademark filing is active
+						305 container Live count
+							306 text 0
+					307 content list
+						308 container
+							309 checkbox (settable, integer) Description: Registered, Value: 1, ID: statusRegistered
+							310 text Registered A trademark is registered when it has received approval from the USPTO
+						311 container
+							312 checkbox (settable, integer) Description: Pending, Value: 1, ID: statusPending
+							313 text Pending A trademark is pending when its application for trademark protection is in review with the USPTO
+					314 container
+						315 checkbox (settable, integer) Description: Dead, Value: 1, ID: statusDead
+						316 text Dead A trademark filing dies when it becomes abandoned, cancelled, or expired
+						317 container Dead count
+							318 text 0
+					319 content list
+						320 container
+							321 checkbox (settable, integer) Description: Cancelled, Value: 1, ID: statusCancelled
+							322 text Cancelled A trademark is cancelled when the owner fails to submit renewal documents required by the USPTO
+						323 container
+							324 checkbox (settable, integer) Description: Abandoned, Value: 1, ID: statusAbandoned
+							325 text Abandoned A trademark is abandoned if it’s no longer used for the advertising and sale of goods or services
+			326 heading Class filter, Value: 2, ID: headingClassFilter
+				327 button (expanded) Class filter, Secondary Actions: Collapse
+			328 container Description: Class filter, ID: collapseClassFilter
+				329 container
+					330 checkbox (settable, integer) Description: Coordinated, Value: 1, ID: coordinatedClasses
+					331 text Coordinated
+				332 container
+					333 checkbox (settable, integer) Description: Chemicals(001), Value: 0, ID: internationalClass001
+					334 text 001
+				335 container
+					336 checkbox (settable, integer) Description: Paints(002), Value: 0, ID: internationalClass002
+					337 text 002
+				338 container
+					339 checkbox (settable, integer) Description: Cosmetics and cleaning preparations(003), Value: 0, ID: internationalClass003
+					340 text 003
+				341 container
+					342 checkbox (settable, integer) Description: Lubricants and fuels(004), Value: 0, ID: internationalClass004
+					343 text 004
+				344 container
+					345 checkbox (settable, integer) Description: Pharmaceuticals(005), Value: 0, ID: internationalClass005
+					346 text 005
+				347 container
+					348 checkbox (settable, integer) Description: Metal goods(006), Value: 0, ID: internationalClass006
+					349 text 006
+				350 container
+					351 checkbox (settable, integer) Description: Machinery(007), Value: 0, ID: internationalClass007
+					352 text 007
+				353 container
+					354 checkbox (settable, integer) Description: Hand tools(008), Value: 0, ID: internationalClass008
+					355 text 008
+				356 container
+					357 checkbox (settable, integer) Description: Electrical and scientific apparatus(009), Value: 0, ID: internationalClass009
+					358 text 009
+				359 container
+					360 checkbox (settable, integer) Description: Medical apparatus(010), Value: 0, ID: internationalClass010
+					361 text 010
+				362 container
+					363 checkbox (settable, integer) Description: Environmental control apparatus(011), Value: 0, ID: internationalClass011
+					364 text 011
+				365 container
+					366 checkbox (settable, integer) Description: Vehicles(012), Value: 0, ID: internationalClass012
+					367 text 012
+				368 container
+					369 checkbox (settable, integer) Description: Firearms(013), Value: 0, ID: internationalClass013
+					370 text 013
+				371 container
+					372 checkbox (settable, integer) Description: Jewelry(014), Value: 0, ID: internationalClass014
+					373 text 014
+				374 container
+					375 checkbox (settable, integer) Description: Musical instruments(015), Value: 0, ID: internationalClass015
+					376 text 015
+				377 container
+					378 checkbox (settable, integer) Description: Paper goods and printed matter(016), Value: 0, ID: internationalClass016
+					379 text 016
+				380 container
+					381 checkbox (settable, integer) Description: Rubber goods(017), Value: 0, ID: internationalClass017
+					382 text 017
+				383 container
+					384 checkbox (settable, integer) Description: Leather goods(018), Value: 0, ID: internationalClass018
+					385 text 018
+				386 container
+					387 checkbox (settable, integer) Description: Non-metallic building materials(019), Value: 0, ID: internationalClass019
+					388 text 019
+				389 container
+					390 checkbox (settable, integer) Description: Furniture and articles not otherwise classified(020), Value: 0, ID: internationalClass020
+					391 text 020
+				392 container
+					393 checkbox (settable, integer) Description: Housewares and glass(021), Value: 0, ID: internationalClass021
+					394 text 021
+				395 container
+					396 checkbox (settable, integer) Description: Cordage and fibers(022), Value: 0, ID: internationalClass022
+					397 text 022
+				398 container
+					399 checkbox (settable, integer) Description: Yarns and threads(023), Value: 0, ID: internationalClass023
+					400 text 023
+				401 container
+					402 checkbox (settable, integer) Description: Fabrics(024), Value: 0, ID: internationalClass024
+					403 text 024
+				404 container
+					405 checkbox (settable, integer) Description: Clothing(025), Value: 0, ID: internationalClass025
+					406 text 025
+				407 container
+					408 checkbox (settable, integer) Description: Fancy goods(026), Value: 0, ID: internationalClass026
+					409 text 026
+				410 container
+					411 checkbox (settable, integer) Description: Floor coverings(027), Value: 0, ID: internationalClass027
+					412 text 027
+				413 container
+					414 checkbox (settable, integer) Description: Toys and sporting goods(028), Value: 0, ID: internationalClass028
+					415 text 028
+				416 container
+					417 checkbox (settable, integer) Description: Meats and processed foods(029), Value: 0, ID: internationalClass029
+					418 text 029
+				419 container
+					420 checkbox (settable, integer) Description: Staple foods(030), Value: 0, ID: internationalClass030
+					421 text 030
+				422 container
+					423 checkbox (settable, integer) Description: Natural agricultural products(031), Value: 0, ID: internationalClass031
+					424 text 031
+				425 container
+					426 checkbox (settable, integer) Description: Light beverages(032), Value: 0, ID: internationalClass032
+					427 text 032
+				428 container
+					429 checkbox (settable, integer) Description: Wines and spirits(033), Value: 0, ID: internationalClass033
+					430 text 033
+				431 container
+					432 checkbox (settable, integer) Description: Smokers' articles(034), Value: 0, ID: internationalClass034
+					433 text 034
+				434 container
+					435 checkbox (settable, integer) Description: Advertising and business(035), Value: 0, ID: internationalClass035
+					436 text 035
+				437 container
+					438 checkbox (settable, integer) Description: Insurance and financial(036), Value: 0, ID: internationalClass036
+					439 text 036
+				440 container
+					441 checkbox (settable, integer) Description: Building construction and repair(037), Value: 0, ID: internationalClass037
+					442 text 037
+				443 container
+					444 checkbox (settable, integer) Description: Telecommunication(038), Value: 0, ID: internationalClass038
+					445 text 038
+				446 container
+					447 checkbox (settable, integer) Description: Transportation and storage(039), Value: 0, ID: internationalClass039
+					448 text 039
+				449 container
+					450 checkbox (settable, integer) Description: Treatment of materials(040), Value: 0, ID: internationalClass040
+					451 text 040
+				452 container
+					453 checkbox (settable, integer) Description: Education and entertainment(041), Value: 0, ID: internationalClass041
+					454 text 041
+				455 container
+					456 checkbox (settable, integer) Description: Computer and scientific(042), Value: 0, ID: internationalClass042
+					457 text 042
+				458 container
+					459 checkbox (settable, integer) Description: Hotels and restaurants(043), Value: 0, ID: internationalClass043
+					460 text 043
+				461 container
+					462 checkbox (settable, integer) Description: Medical, beauty and agricultural(044), Value: 0, ID: internationalClass044
+					463 text 044
+				464 container
+					465 checkbox (settable, integer) Description: Personal and legal(045), Value: 0, ID: internationalClass045
+					466 text 045
+				467 container
+					468 checkbox (settable, integer) Description: Certification mark for goods(A), Value: 0, ID: internationalClassA
+					469 text A
+				470 container
+					471 checkbox (settable, integer) Description: Certification mark for services(B), Value: 0, ID: internationalClassB
+					472 text B
+				473 container
+					474 checkbox (settable, integer) Description: Collective membership(200), Value: 0, ID: internationalClass200
+					475 text 200
+			476 heading Sort, Value: 2, ID: headingSort
+				477 button (collapsed) Sort, Secondary Actions: Expand
+			478 heading Configure, Value: 2, ID: headingConfigure
+				479 button (expanded) Configure, Secondary Actions: Collapse
+			480 container Description: Configure, ID: collapseConfigure
+				481 content list
+					482 container
+						483 checkbox (settable, integer) Description: Show image, Value: 1, ID: showImage
+						484 text Show image
+					485 button Reset
+		486 container
+			487 button View grid
+			488 button View list
+			489 button View compact list
+			490 container
+				491 combo box (collapsed) Export, ID: mat-select-3, Secondary Actions: Expand
+					492 container
+						493 text Export
+		494 text No results found
+		43 container modern-footer
+			44 container modern-footer-top
+				45 container
+					46 text Receive updates from the USPTO
+					47 text Enter your email to subscribe or update your preferences
+					48 container
+						49 text field (settable) Enter your email to subscribe or update your preferences
+						50 button Subscribe
+				51 container
+					52 link Description: About the USPTO, Value: uspto.gov/about-us
+					496 text  • 
+					54 link Description: Search for patents, Value: uspto.gov/patents/search
+					497 text  • 
+					56 link Description: Search for trademarks, Value: uspto.gov/trademarks/search
+					57 link Description: US Department of Commerce, Value: commerce.gov/
+					58 link Description: Accessibility, Value: uspto.gov/using-usptogov/accessibility-uspto-website
+					59 link Description: Privacy Policy, Value: uspto.gov/privacy-policy
+					60 link Description: Terms of Use, Value: uspto.gov/terms-use-uspto-websites
+					61 link Description: Financial and Performance Data, Value: uspto.gov/about-us/financial-and-performance
+					62 link Description: Freedom of Information Act, Value: uspto.gov/learning-and-resources/ip-policy/electronic-freedom-information-act-e-foia
+					63 link Description: Inspector General, Value: oig.doc.gov/Pages/U.S.-Patent-and-Trademark-Office.aspx
+					64 link Description: NoFEAR Act, Value: uspto.gov/about-us/organizational-offices/office-equal-employment-opportunity-and-diversity/nofear-act
+					65 link Description: USA.gov, Value: usa.gov/
+			66 container modern-footer-bottom
+				67 link Value: uspto.gov/, Description: United States Patent and Trademark Office - An Agency of the Department of Commerce USPTO - United States Patent and Trademark Office
+				68 container
+					69 text Follow us
+					70 link Description: Facebook USPTO Facebook page, Value: facebook.com/uspto.gov
+					71 link Description: Instagram USPTO Instagram page, Value: instagram.com/uspto
+					72 link Description: Linkedin USPTO Linkedin page, Value: linkedin.com/company/uspto
+					73 link Description: X USPTO X page, Value: twitter.com/uspto
+					74 link Description: Youtube USPTO Youtube page, Value: youtube.com/user/USPTOvideo
+		75 button Virtual Assistant avatar Need help? Ask the USPTO Virtual Assistant!, ID: chatButtonDesktop
+			76 container
+				77 image Virtual Assistant avatar
+				78 container
+					79 text Need help? Ask the
+					80 text USPTO  Virtual Assistant!
+		83 button Feedback, ID: QSIFeedbackButton-btn
+			84 text Feedback
+
+The focused UI element is 33 button search

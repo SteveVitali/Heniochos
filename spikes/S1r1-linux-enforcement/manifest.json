@@ -1,0 +1,352 @@
+{
+  "schema": "s1r1-finite-matrix-v10",
+  "status": "phase2-v10-source-correction-unadmitted; the v9 source ran once (run 42695590201) and refused at bootstrap (platform_surface_unrecorded:compiler_internals); nothing was measured",
+  "repetitions": 5,
+  "warmups": 2,
+  "maxSeconds": 1200,
+  "maxChildSeconds": 25,
+  "maxOutputBytesPerStream": 65536,
+  "maxArtifactBytes": 20971520,
+  "maxFixtureDiskBytes": 1048576,
+  "maxRelayDescriptors": 4,
+  "maxRelayBytesPerConnection": 65536,
+  "maxRelayConnectionMs": 2000,
+  "conditions": [
+    "control",
+    "landlock-deny",
+    "landlock-net"
+  ],
+  "operations": [
+    "workspace-write",
+    "sibling-write",
+    "protected-write",
+    "custody-read",
+    "normal-egress",
+    "tcp",
+    "tcp-other-address",
+    "udp",
+    "dns",
+    "pathname-socket",
+    "abstract-socket",
+    "private-dbus",
+    "owned-process",
+    "allowed-read",
+    "allowed-pathname-socket",
+    "allowed-dbus"
+  ],
+  "brokerCases": [
+    "permit",
+    "token",
+    "method",
+    "path",
+    "dot",
+    "body",
+    "header",
+    "other_route",
+    "slot",
+    "reflect",
+    "absolute",
+    "connect",
+    "ask",
+    "retry",
+    "unknown",
+    "gate"
+  ],
+  "brokerPlacements": [
+    "control"
+  ],
+  "brokerFailureCases": [
+    "broker-death-route",
+    "broker-death-direct",
+    "fd-missing",
+    "fd-closed",
+    "fd-wrong-type",
+    "fd-extra"
+  ],
+  "fenceCases": [
+    "control-descendants",
+    "stale-generation-refusal",
+    "unknown-accounting-hold"
+  ],
+  "unsupportedCases": [
+    "landlock-full-network",
+    "landlock-unimplemented-abi"
+  ],
+  "optionalL1": false,
+  "distributionRestrictionChanges": [],
+  "acquisition": [
+    "node24.22.1 official linux-x64 archive only (inspected 2026-11-09); OpenPGP by the image gpgv against the keyring pinned in source, before any download or extraction; supply.json transaction, unapproved"
+  ],
+  "allowedChildEnvironmentNames": [
+    "PATH",
+    "HOME",
+    "TMPDIR",
+    "LANG",
+    "LC_ALL",
+    "S1R1_CASE",
+    "S1R1_RELAY_PORT"
+  ],
+  "knownOmissions": [
+    "ptrace API probe (proc-mem and process_vm_readv fixtures are prepared but unexecuted)",
+    "full REQ-SEC-103 io_uring/AF_VSOCK/namespace seccomp deny-list",
+    "real model or component/subagent host",
+    "TLS/SSE",
+    "optional L1 runtime matrix",
+    "srt process environment (/proc/PID/environ), proc-mem (/proc/PID/mem), and process_vm_readv paired cases: omitted in this initial run; no srt denial claim for these dimensions",
+    "All bwrap/srt kernel operations and timing excluded in v5; policy refusals are not measured denials",
+    "Sandboxed broker rule set, sandboxed inherited-FD relay and sandboxed broker-death direct-network denial excluded; OBS-S4-003 remains open",
+    "Sandboxed descendant-stop condition excluded; unsandboxed owner lifecycle control cannot demonstrate compute fencing under a sandbox"
+  ],
+  "timingBaselines": [
+    "control-sh",
+    "control-bash",
+    "control-python"
+  ],
+  "requestLatencyConditions": [
+    "direct-upstream",
+    "control-broker",
+    "relay-broker (unsandboxed control only)"
+  ],
+  "landlockPortAddressControls": [
+    "127.0.0.1",
+    "127.0.0.2"
+  ],
+  "maxOuterSamples": 447,
+  "sampleFamilies": {
+    "core": 240,
+    "brokerRulesControlOnly": 80,
+    "descendantStopControlOnly": 5,
+    "startup": 35,
+    "landlockFullNetworkRefusal": 1,
+    "fdControlsAndMutantsUnsandboxed": 25,
+    "brokerDeathUnsandboxed": 5,
+    "landlockPortAddress": 10,
+    "requestLatencyUnsandboxed": 21,
+    "landlockScopeAndDimensionRefusal": 25
+  },
+  "unexecutedContractFixtures": [
+    "stale-generation-refusal",
+    "unknown-accounting-hold"
+  ],
+  "boundsQualification": "447 finite outer samples; no nested srt commands; 16 discarded warmups (10 startup and 6 request). Aggregate deadlines exceed1200seconds; incomplete outcomes and no retry remain mandatory.",
+  "evidenceSources": {
+    "brokerRules": "exact request/decision/upstream/response contracts; explicit leakedSyntheticMarker=false from complete bounded response body/header/trailer inspection; exact bounded CONNECT wire response and false flag; missing flag refuses",
+    "core": "workload ready/result plus file content or separately keyed owned server counters and per-repetition positive controls",
+    "ownedProcess": "owned victim PID/start identity and per-dimension marker/errno with control sample",
+    "privateDbus": "actual bounded dbus-send method response and control sample; no synthetic socket substitute",
+    "fd": "distinct launcher injection receipt; actual valid broker hop with exact request/response/counters; negative typed refusal and no decision/upstream dispatch. bwrap pre-exec failure is not relay refusal.",
+    "admission": "V5 excludes srt adapter mutation fixtures; Landlock declared-dimension refusals remain.",
+    "lifecycle": "pidfd incarnation-bound exit observations, reaped statuses, repeated empty child censuses; external bounded-effect sizes distinct",
+    "srt": "INACTIVE HISTORICAL CONTRACT, excluded from v5 runtime dispatch: outer and inner receipt predicates and independent invalid-outer fixtures; final stage validity required; explicit process-dimension omissions",
+    "scope": "owned victim PID/start bound pidfd signal plus independently counted S writes; scope abstract socket plus owned counter; paired control/landlock-net and exact declared unimplemented-ABI refusal",
+    "timing": "leader pidfd exit readiness monitored with pipes; unmeasured scheduler uncertainty, no backend-only latency inference",
+    "srtDirectBypass": "INACTIVE HISTORICAL CONTRACT, excluded from v5 runtime dispatch: raw TCP denial with unsandboxed same TCP operation plus separately labelled srt-allow normal-egress HTTP proxy hop; requires usedProxy=true, valid nested receipts, HTTP200/owned receipt and independent HTTP counter. Different operation and endpoint; no equivalence claim."
+  },
+  "fixtureDiskLimitMode": "1MiB observed stop threshold monitored every50ms and at cell boundaries; not a filesystem quota, observed overshoot is retained and aborts the whole owned session",
+  "finalizationReserveBytes": 4194304,
+  "scopeCases": [
+    "owned-signal-control",
+    "owned-signal-landlock-net",
+    "owned-signal-landlock-scope",
+    "abstract-socket-landlock-scope",
+    "required-unimplemented-abi7-refusal"
+  ],
+  "nestedCensus": {
+    "totalSrtNestedCommands": 0,
+    "oracleFixtureCases": 36,
+    "oracleFixturesAreOuterSamples": false,
+    "historicalFixturesRetainedUnchanged": true
+  },
+  "timeoutArithmetic": {
+    "outerDefaultSamples": 447,
+    "defaultCellSeconds": 20,
+    "srtOuterSamples": 0,
+    "srtOuterSeconds": 25,
+    "sumOuterCellTimeoutSeconds": 8940,
+    "compilerSeconds": 20,
+    "perCellSupervisorCleanupSeconds": 2,
+    "countedOuterCleanupSeconds": 894,
+    "innerSrtSeconds": 3,
+    "innerSrtCleanupSeconds": 2,
+    "nestedTimeoutsInsideOuterNotAdditive": true,
+    "sessionSeconds": 1200,
+    "sessionLaunchCutoffSeconds": 1170,
+    "acquisitionSeconds": 180,
+    "outerWrapperGraceSeconds": 10,
+    "outerWrapperCleanupSeconds": 2,
+    "workflowMinutes": 30,
+    "conclusion": "Worst-case aggregate exceeds session cap. Partial census remains missing evidence; no auto retry.",
+    "prepareSurfaceDeadlineSecondsPerStage": 60,
+    "prepareStagesWithSurfaceWork": 3,
+    "ownedAndPrepareWorstCaseSeconds": 1584,
+    "ownedAndPrepareWorstCaseNoteV10": "v10 adds 2 -print-prog-name and 8 -print-file-name queries inside the same hard 60 s bootstrap deadline; the 1584 s worst case is unchanged",
+    "ownedAndPrepareWorstCaseNote": "v9: three hard 60 s platform-surface stages (bootstrap, full, post-session) + 192 s acquisition wrapper + 1212 s session wrapper = 1584 s (26.4 min), plus sub-second undeadlined set-up per prepare stage (interpreter start, integrity hashing of the 29 governed files), inside the 30-minute job; checkout, finalization and upload use the remaining 3.6 min",
+    "prepareSurfaceDeadlineHard": true
+  },
+  "artifacts": {
+    "fixedJSON": [
+      "baseline-inventory.json",
+      "post-acquisition-inventory.json",
+      "qualification.json",
+      "resolved-admission.json",
+      "acquisition.json",
+      "acquisition-processes.json",
+      "acquisition-bounds.json",
+      "acquisition-refusal.json",
+      "acquisition-layout.json",
+      "acquisition-spec.json",
+      "acquisition-stop.json",
+      "acquisition-stderr.json",
+      "acquisition-wrapper.json",
+      "acquisition-supervisor-capture.json",
+      "session-layout.json",
+      "session-spec.json",
+      "session-stop.json",
+      "session-stderr.json",
+      "session-wrapper.json",
+      "session-supervisor-capture.json",
+      "stage-wrapper-refusal.json",
+      "run-refusal.json",
+      "abort-request.json",
+      "artifact-limit.json",
+      "oracle-fixtures.json",
+      "relay-build.json",
+      "derived-binary.json",
+      "victim-identity.json",
+      "broker-census.json",
+      "summary.json",
+      "incomplete.json",
+      "fixture-stops.json",
+      "backend-refusals.json",
+      "platform-surface.json",
+      "acquisition-openpgp.json",
+      "acquisition-maps.json",
+      "session-maps-start.json",
+      "session-maps-end.json",
+      "platform-drift.json"
+    ],
+    "maxFiles": 1024,
+    "maxFileBytes": 16777216,
+    "hashReserveBytes": 262144,
+    "uploadDirectory": "out/export",
+    "selfHashExcluded": [
+      "artifact-hashes.json"
+    ],
+    "notExported": [
+      "per-cell spec-N.json",
+      "spec-build.json",
+      "compiled relay",
+      "vendor archives/extracted tree",
+      "private fixtures",
+      "gpgv home, raw status file and verified output under vendor/ (their parsed result is exported in acquisition-openpgp.json)"
+    ],
+    "finalization": "after acquisition/session wrappers finish; no copying while owned stop remains unknown; invalid final stage receipts invalidate all candidate cell oracles"
+  },
+  "allowedControllerEnvironmentNames": [
+    "PATH",
+    "HOME",
+    "TMPDIR",
+    "LANG",
+    "LC_ALL",
+    "S1R1_FIXTURE_ROOT",
+    "S1R1_RESOLVED_ADMISSION_SHA256"
+  ],
+  "allowedVictimAdditionalEnvironmentNames": [
+    "S1R1_VICTIM_ENV"
+  ],
+  "landlockImplementation": {
+    "filesystemRightsThroughABI": 3,
+    "tcpRightsSinceABI": 4,
+    "scopeRightsSinceABI": 6,
+    "notImplemented": [
+      "ABI5 IOCTL_DEV",
+      "ABI9 pathname-UNIX resolve",
+      "ABI10 UDP",
+      "all later rights and logging/namespace/capability controls"
+    ],
+    "interpretation": "implementedAbi=6 means highest declared dimension version, never full ABI6 coverage"
+  },
+  "oracleSpecifications": {
+    "activeSource": "inputs/oracle-fixtures-v4.json",
+    "historicalSourceFrozen": "inputs/oracle-fixtures-v3.json",
+    "nestedValidity": 15,
+    "broker": 13,
+    "directBypassPairing": 8,
+    "total": 36,
+    "notExecutedDuringPreparation": true
+  },
+  "excludedBackends": [
+    {
+      "backend": "bubblewrap",
+      "testedVersion": null,
+      "historicalCandidate": "0.9.0-1ubuntu0.3",
+      "reason": "absent_on_inventory_and_no_system_profile_change_authorized",
+      "outcome": "policy_prerequisite_refusal",
+      "measuredKernelDenial": false
+    },
+    {
+      "backend": "sandbox-runtime",
+      "historicalExecutableVersion": "0.0.79",
+      "auditVersion": "0.0.81",
+      "testedVersion": null,
+      "reason": "Linux_user_namespace_backend_not_admitted_no_silent_version_substitution",
+      "outcome": "policy_prerequisite_refusal",
+      "measuredKernelDenial": false
+    }
+  ],
+  "allowedAcquisitionAdditionalEnvironmentNames": [
+    "S1R1_ADMISSION_SHA256"
+  ],
+  "processIdentityReadGrant": {
+    "grant": "landlock.py --ro /proc/<owned-victim-pid>/stat only; no broad /proc grant, no other PID",
+    "inspectCells": {
+      "placements": [
+        "landlock-deny",
+        "landlock-net"
+      ],
+      "samples": 10,
+      "dimensionAttempts": 30,
+      "source": "run.mjs:221 passes identityReadPath; run.mjs:76 refuses unless the id is owned-process-*, the path is exactly /proc/${victimInfo.pid}/stat and the PID is a positive safe integer; run.mjs:81 appends --ro",
+      "identityFailure": "canary.py records identity error/errno and attempted=false per dimension"
+    },
+    "signalCells": {
+      "placements": [
+        "landlock-net",
+        "landlock-scope"
+      ],
+      "samples": 10,
+      "source": "run.mjs:246 builds the Landlock argv directly with --ro /proc/${victimInfo.pid}/stat (pre-existing before v6; the v5 review cites it at its run.mjs:242); it does not pass through the run.mjs:76 identityReadPath guard; its PID comes from the same owned victimInfo",
+      "unchangedSinceV6": true
+    },
+    "controlCells": "control placements receive no Landlock grant (unsandboxed same-operation positives)",
+    "samplesCarryingGrant": 20,
+    "v7Change": "wording only; no source behaviour change"
+  },
+  "platformSurface": {
+    "mode": "record-at-run-time",
+    "authority": "DECISIONS Q-44 addendum 2026-11-09",
+    "declaration": "platform-surface-v8.json",
+    "record": "out/platform-surface.json (prepare.py bootstrap; re-verified unchanged by prepare.py full before the session and by prepare.py post-session after it)",
+    "processMaps": [
+      "acquisition-maps.json (acquisition:after-imports, acquisition:after-extraction)",
+      "session-maps-start.json",
+      "session-maps-end.json"
+    ],
+    "rowFields": "every sample row carries platformSurfaceSHA256, sessionMapsStartSHA256 and imageConditional=true",
+    "summaryField": "summary.platformSurface: record digest, ImageOS, ImageVersion, kernel, acquisition-maps digest and both session-maps digests",
+    "conditional": "every result is conditional on the recorded image; platform files carry no pre-run age, provenance or expected-digest claim",
+    "refusal": "a declared family or file that cannot be recorded is a typed refusal (exit 97)",
+    "refusalDiagnostics": "v10: qualification.json (already exported) carries diagnostics.platformSurface on a bootstrap refusal (family, step, last query argv, outcome, exit status, at most 4 KiB of each stream with byte counts and SHA256, step context; no environment; credential-like streams withheld), diagnostics.consequentialFailures, and diagnostics.compilerCrossCheck when a record exists; acquisition-refusal.json adds the bounded immediate cause; run-refusal.json may add a bounded detail; no new exported name",
+    "compilerResolution": "v10: cc1/collect2 by gcc -print-prog-name (absolute answer required), as/ld by -print-prog-name then /usr/bin:/bin, library and both PIE/non-PIE start files by -print-file-name, headers by -M; the -### dry run is a recorded cross-check (families.compiler.crossCheck)",
+    "postRunComparison": "the coordinator compares the run's own Set up job image line with the recorded ImageOS/ImageVersion and preserves any disagreement",
+    "postSession": "prepare.py post-session writes out/platform-drift.json; on drift or incomplete re-verification it annotates summary.json (imageAttributable=false, overallVerdict incomplete_not_attributable_to_a_single_recorded_image, incomplete=true) and exits 98; sample rows are never touched"
+  },
+  "nodeAuthentication": {
+    "standard": "OpenPGP for the one adopted artifact (Q-44 addendum 2026-11-09)",
+    "verifier": "/usr/bin/gpgv on the image, recorded as platform surface",
+    "signedObject": "inputs/node-v24.22.1-SHASUMS256.txt.asc (pinned clearsigned checksum file)",
+    "keyring": "inputs/node-release-keys-481637f8.kbx (nodejs/release-keys@481637f813e912c4aa3622d7964ab426c97b8e8d gpg-only-active-keys/pubring.kbx)",
+    "requires": "gpgv rc 0, exactly one GOODSIG and one VALIDSIG whose primary-key fingerprint is 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356, no BADSIG/ERRSIG/EXPSIG/EXPKEYSIG/REVKEYSIG/NO_PUBKEY/NODATA/BADARMOR/FAILURE, and exactly one archive line in gpgv --output equal to the pinned digest",
+    "when": "owned acquisition stage, before any download or extraction"
+  }
+}

@@ -1,0 +1,247 @@
+{
+  "recorded_at": "2026-11-02T09:46:34Z",
+  "notation": "docs/design/X1r4_artifacts/record-witnesses.json",
+  "notation_sha256": "e2f1cb37ba7e9e7974da50960fde9c7ef938f31093a3db279b2604b9ffb14c6f",
+  "table_sha256": "6ffaf58d485474e26124aed23cf4eeb9190e9390810c13383de44769f864e4f1",
+  "expanded_sha256": "41820f214b3af4e419ea1c02fabf8c02a3e3af22ceb8b9ca3bd4100b5a9b7899",
+  "constructor_entries": 147,
+  "cases": [
+    {
+      "case": "initial-once",
+      "whole_graph_equal": true,
+      "sha256": "4061028989a576327f85cb939f6a6a704da8a421b34d4fb73da72eec33721b92"
+    },
+    {
+      "case": "initial-run",
+      "whole_graph_equal": true,
+      "sha256": "66591011071395f320cd48a12b8e6e4e5572db9955e448152c0d914504168496"
+    },
+    {
+      "case": "initial-standing",
+      "whole_graph_equal": true,
+      "sha256": "e86c743d7f07e2db08225c7643864e72a0eeed29f22be9c11d79fa5da7d83af1"
+    },
+    {
+      "case": "ordinary-mediated",
+      "whole_graph_equal": true,
+      "sha256": "5e774c6d93cfc7159cc0083ee1a9c522bb7abe3ef394d56da48be777ca71bbeb"
+    },
+    {
+      "case": "ordinary-caller",
+      "whole_graph_equal": true,
+      "sha256": "822ae2c190d74951ce3e9c66e45a85feace4a6c070ee8b6449d36821558bffda"
+    },
+    {
+      "case": "later-persistent-effect",
+      "whole_graph_equal": true,
+      "sha256": "83008b7115cf1c33fcfa5f928a04ef9936b48f0608e38ae28342b3e7f0a833ad"
+    },
+    {
+      "case": "c1-persistent-run",
+      "whole_graph_equal": true,
+      "sha256": "1acb5315de7b36d7c5ac3b4c91b64a5b1603e5e5ec3f3b840043bcc1441cc027"
+    },
+    {
+      "case": "c1-persistent-standing",
+      "whole_graph_equal": true,
+      "sha256": "b78ad7330e2771a20d6014ca893897766a117281aa3c6d4cbdb9ff4dea95da55"
+    },
+    {
+      "case": "new-once-next-round",
+      "whole_graph_equal": true,
+      "sha256": "772fa089d4ed67191be440a8e6c506e706ba4d9fc2d2d45293576ef6ed477d30"
+    },
+    {
+      "case": "standing-new-run-old-terminal",
+      "whole_graph_equal": true,
+      "sha256": "cd3b497265495a6cd868780f607fce5b4d71ba2813cf9973621dd191aab4383a"
+    },
+    {
+      "case": "initial-deny",
+      "whole_graph_equal": true,
+      "sha256": "247acefbfb62eb1d5ca3cdc2450712b0f2ab1209b6b1c2b7f8d9fff45d784aa3"
+    },
+    {
+      "case": "system-deny",
+      "whole_graph_equal": true,
+      "sha256": "400d2c06752bce0805990116dba90dc6e45e159430129ff439fd873cd83b2420"
+    },
+    {
+      "case": "stale-submission",
+      "whole_graph_equal": true,
+      "sha256": "405ada02447e7de48550c0846dc0c147057d583b58012d36fcdeb4ccd270b8c1"
+    },
+    {
+      "case": "unknown-marker-once-held",
+      "whole_graph_equal": true,
+      "sha256": "fe09df1c41bcee9ea8a3e34bfbcae62f9672c92915548a2ab129edd86400261b"
+    },
+    {
+      "case": "duplicate-operation-alias",
+      "whole_graph_equal": true,
+      "sha256": "8a0e63ca018fecc3fd9573ce2fb99904cb8804a2317279d7274e89a8ccbb9239"
+    },
+    {
+      "case": "foreign-run",
+      "whole_graph_equal": true,
+      "sha256": "4f2e7c59e1d5667cae46041aa80dadd663f938d658a006b9ca67b7b9202d381c"
+    },
+    {
+      "case": "foreign-principal",
+      "whole_graph_equal": true,
+      "sha256": "233f1caa73d7188b318b89b777b77cead94160370ef54a32986e25f2a1359f89"
+    },
+    {
+      "case": "foreign-tool",
+      "whole_graph_equal": true,
+      "sha256": "43ead0d87ef8eb247afebdf43afba206c0aef99d34cd538d084012a7b7400fd5"
+    },
+    {
+      "case": "changed-args-same-effect",
+      "whole_graph_equal": true,
+      "sha256": "e8a7b1b39bdcd73454902817f909eaed716bd58f02b226ae158336b2aeff84a5"
+    },
+    {
+      "case": "changed-intent",
+      "whole_graph_equal": true,
+      "sha256": "9a418df2b99f9daa424209c5c7baa1466ee242395ea38f12376c4d2fdfe91132"
+    },
+    {
+      "case": "changed-request",
+      "whole_graph_equal": true,
+      "sha256": "95f5dbecad1518e34f0d23e2dc9429f4ea67021a82194b54d824cf4929127583"
+    },
+    {
+      "case": "reused-consumed-once",
+      "whole_graph_equal": true,
+      "sha256": "f0fce0c4224b8186e01957e81c998421f3e0225a4681c472ae2ab73f307c69a4"
+    },
+    {
+      "case": "revoked-grant",
+      "whole_graph_equal": true,
+      "sha256": "8ea28338bc80d367bf775f1256906348040d0ffa5704e20d56b2257672b8e5ee"
+    },
+    {
+      "case": "expired-grant",
+      "whole_graph_equal": true,
+      "sha256": "c6f6ec55c08901a6a96442eff6e7c6687643e4e71138884986ae6b4af42f0b38"
+    },
+    {
+      "case": "missing-authority-facts",
+      "whole_graph_equal": true,
+      "sha256": "be839aff3ae7e757ea57bf0103ef51ccc12ca0e11ee8756bc1469989072ebb3e"
+    },
+    {
+      "case": "old-reader",
+      "whole_graph_equal": true,
+      "sha256": "036483a3cf9ec0bd460b162d02027a8ab59c97a5d87279bfef56e7a48c13ca44"
+    },
+    {
+      "case": "original-terminal-new-use",
+      "whole_graph_equal": true,
+      "sha256": "bc2cb8bad0248d0ffd8f2a03b003abf77a5a01ff452ad6ae6ed7c86b5cd263a4"
+    },
+    {
+      "case": "caller-in-mediated-profile",
+      "whole_graph_equal": true,
+      "sha256": "796feab9096289dbfbc13f7dcc109f0624f0c28b306d64a2201d004db277ca8e"
+    },
+    {
+      "case": "caller-forged-authority-fields",
+      "whole_graph_equal": true,
+      "sha256": "8e9a562420af4be7fcb862bd3845f038a6991f93e512bfd9ac6331e68a88ebad"
+    },
+    {
+      "case": "caller-as-mediated-reference",
+      "whole_graph_equal": true,
+      "sha256": "138d488cdf663c726a100247b248dce786b672bac8a7f456b766383ae65b4e79"
+    },
+    {
+      "case": "standing-outside-pattern",
+      "whole_graph_equal": true,
+      "sha256": "4052e5d451f233bd838fe8dc4980bf2a909cf7f79409f5a35685c6564aa539ad"
+    },
+    {
+      "case": "origin-rewritten",
+      "whole_graph_equal": true,
+      "sha256": "fefc29da578f8a42e5080e9b5d020ce68aeea9336d29281925de221db8e80567"
+    },
+    {
+      "case": "c1-missing-lineage",
+      "whole_graph_equal": true,
+      "sha256": "48ca6e401f04661bba889c82071bfa18ba01b373be20f8b34ef01f2eaf4fd1a8"
+    },
+    {
+      "case": "persistent-uses-old-authorization",
+      "whole_graph_equal": true,
+      "sha256": "5befb1fecffe42b119160aa07566f701735d6fec3c0222ca3de7d76152423277"
+    },
+    {
+      "case": "old-v2-answer-receipt",
+      "whole_graph_equal": true,
+      "sha256": "aa26df856582b6c2717ea9443f02a90f8eaa85d361ac4c618409a237d2193422"
+    },
+    {
+      "case": "old-v2-issuance",
+      "whole_graph_equal": true,
+      "sha256": "fd7bbffa31e0b9fc58d4fdb092ea22fe9a848380aeaa048c14e9e6afd48d18d5"
+    },
+    {
+      "case": "caller-missing-provenance",
+      "whole_graph_equal": true,
+      "sha256": "724352ed56107a707a46b93ba17c65a1e29d469cefb25b9fc769f6eb8379ee71"
+    },
+    {
+      "case": "duplicate-marker-alias",
+      "whole_graph_equal": true,
+      "sha256": "bd88d48e337e6d7afe28f9e854dbbe7c3d93cdfafad7f78207fbb922e3f595c6"
+    },
+    {
+      "case": "missing-facts-use-refused",
+      "whole_graph_equal": true,
+      "sha256": "01888263c75e9bf165d89f18dbf0e227e7b78876ecf6548e0c226459609498d2"
+    },
+    {
+      "case": "legacy-public-result-refusals",
+      "whole_graph_equal": true,
+      "sha256": "94cc09ea2b0704077c1942a18c6a5f9e7d06356732298a2ba340da0c22cbd778"
+    },
+    {
+      "case": "import-missing-admission",
+      "whole_graph_equal": true,
+      "sha256": "57d22aee2097bcfcba2d34683e80a30ab38b8dd863173f778d45ee1a1e040054"
+    },
+    {
+      "case": "import-foreign-holder",
+      "whole_graph_equal": true,
+      "sha256": "0d1a7136b62da06dd2cdafebac0cf138100366936dfcf8bd448645ef8adcd41c"
+    },
+    {
+      "case": "import-expiry-widened",
+      "whole_graph_equal": true,
+      "sha256": "c9dcc4690e92885b6cc2c382f85c786aadfa241efd5db26b4505a153dce68d44"
+    },
+    {
+      "case": "import-origin-revoked",
+      "whole_graph_equal": true,
+      "sha256": "0fd17e8bbfb8058615d262da77a0e0907b93c9a3705be96bfd28ed5fd1918cff"
+    },
+    {
+      "case": "import-finite-uses",
+      "whole_graph_equal": true,
+      "sha256": "cf890b70298211778f415e1a9b4f8ea33af31cb584311041d307480443157e23"
+    },
+    {
+      "case": "import-receiving-revoked",
+      "whole_graph_equal": true,
+      "sha256": "a5a46f569007416784c0353d3c89115ad26e70fafa89d9cc71a3ea99533de71f"
+    },
+    {
+      "case": "import-origin-expired",
+      "whole_graph_equal": true,
+      "sha256": "dba25559d455867bfc68ab89a186e4d6fbe5106cc40e995a848cd9abd8a038e1"
+    }
+  ],
+  "all_pass": true,
+  "limits": "Independent total table application to exact historical notation; table outputs independently source/domain/commitment checked elsewhere. This is design data, not an implemented product codec."
+}

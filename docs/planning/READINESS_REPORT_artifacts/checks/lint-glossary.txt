@@ -1,0 +1,22 @@
+# lint-glossary — 2026-11-11T01:37:24Z — 2333 requirement sentences scanned
+STRICT arm (use cell): 12 rows {"C1":8,"C2":4} — REQ-RUN-468, REQ-POS-111, REQ-HST-325, REQ-EVAL-317, REQ-EVAL-215, REQ-EVAL-219, REQ-EVAL-220, REQ-EVAL-222, REQ-EVAL-417, REQ-EVAL-422, REQ-IMP-107, REQ-IMP-127
+STRICT artefact (spelling): 13 rows {"C2":6,"C0":6,"C1":1} — REQ-ARCH-822, REQ-KRN-545, REQ-DX-251, REQ-POS-100, REQ-POS-1008, REQ-IMP-101, REQ-IMP-118, REQ-IMP-120, REQ-IMP-127, REQ-IMP-131, REQ-SCOPE-102, REQ-SCOPE-305, …
+STRICT meta-harness (landscape only): 1 rows {"C1":1} — REQ-POS-1310
+STRICT trace store (own design): 1 rows {"spec":1} — REQ-POS-1403
+STRICT control/execution plane: 5 rows {"C1":5} — REQ-SEC-506, REQ-SEC-523, REQ-SEC-528, REQ-POS-417, REQ-DX-326
+STRICT HIR / comparison plane / object-instrument level: 0 rows {}
+STRICT thread (citing only): 2 rows {"C2":1,"C1":1} — REQ-POS-516, REQ-POS-318
+STRICT total: 34 rule hits in 33 distinct requirement rows (meta-harness and trace-store hits are allowed uses and are included in this raw total)
+NON-ROW arm (use cell): 4 lines — L893, L911, L2186, L3630
+NON-ROW artefact (spelling): 3 lines — L2557, L3845, L4672
+NON-ROW meta-harness (landscape only): 0 lines
+NON-ROW trace store (own design): 0 lines
+NON-ROW control/execution plane: 4 lines — L351, L3259, L3405, L4866
+NON-ROW HIR / comparison plane / object-instrument level: 0 lines
+NON-ROW thread (citing only): 0 lines
+SCOPE: requirement sentences (all rows) plus non-row lines of §0–§16 for the strict rules; A3 §7.2/§7.4 rules not mechanized: turn (model call), step (durable unit), capability (non-authority), workflow, eval harness, orchestration, task, profile, planning ledger, unqualified T/H ids, Lab, notation.
+CANDIDATE bare envelope: 41 rows {"spec":2,"C0":18,"C1":18,"C2":3} — REQ-ARCH-1208, REQ-ARCH-1305, REQ-ARCH-909, REQ-ARCH-807, REQ-ARCH-808, REQ-KRN-222, REQ-KRN-208, REQ-POS-1407, REQ-RUN-111, REQ-RUN-115, REQ-RUN-209, REQ-RUN-216, …
+CANDIDATE bare session: 49 rows {"C0":15,"C1":33,"C2":1} — REQ-ARCH-204, REQ-RUN-333, REQ-RUN-430, REQ-RUN-484, REQ-POS-1014, REQ-SEC-104, REQ-SEC-517, REQ-SEC-503, REQ-SEC-511, REQ-SEC-527, REQ-SEC-528, REQ-SEC-615, …
+CANDIDATE bare agent: 37 rows {"spec":2,"C0":7,"C1":23,"C2":5} — REQ-POS-1403, REQ-POS-1406, REQ-KRN-233, REQ-RUN-415, REQ-SEC-104, REQ-SEC-440, REQ-SEC-238, REQ-POS-1102, REQ-POS-1109, REQ-POS-1106, REQ-KRN-446, REQ-KRN-601, …
+CANDIDATE bare runtime: 55 rows {"C0":31,"C1":17,"C2":6,"C3":1} — REQ-KRN-222, REQ-ARCH-225, REQ-PLAT-400, REQ-PLAT-412, REQ-KRN-323, REQ-ARCH-1205, REQ-SEC-900, REQ-SEC-531, REQ-SEC-441, REQ-POS-1302, REQ-SEC-644, REQ-PLAT-517, …
+CANDIDATE bare manifest: 37 rows {"C0":19,"C1":15,"C2":3} — REQ-ARCH-211, REQ-KRN-203, REQ-KRN-204, REQ-PLAT-413, REQ-RUN-218, REQ-RUN-423, REQ-RUN-448, REQ-SEC-517, REQ-SEC-514, REQ-SEC-520, REQ-ARCH-1206, REQ-PLAT-503, …

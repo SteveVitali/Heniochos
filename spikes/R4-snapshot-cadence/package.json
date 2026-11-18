@@ -1,0 +1,11 @@
+{
+  "name": "@spike/r4-snapshot-cadence",
+  "version": "0.0.0",
+  "private": true,
+  "description": "THROWAWAY R4 spike (OBS-R1-004): resume time and snapshot storage for full replay versus snapshot cadences K in {10, 50, 1000} on node:sqlite. No dependencies.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=24" },
+  "scripts": { "run": "node --no-warnings run.mjs" },
+  "dependencies": {}
+}

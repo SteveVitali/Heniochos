@@ -1,0 +1,383 @@
+{
+  "unit": "X1r5",
+  "frozen_at": "2026-11-02T10:02:56Z",
+  "scope": "Primary + every own artifact + every own WIP file; manifest self excluded. No writes or frozen-script execution after this manifest.",
+  "count": 73,
+  "counts": {
+    "primary": 1,
+    "artifacts": 46,
+    "wip": 26
+  },
+  "ancestor_paths_preserved": 433,
+  "primary": "docs/design/X1r5_identifier_domain_conformance.md",
+  "primary_sha256": "d273d0edfebf1af8a0ae0bb4f0dd32be7e7e522b4251a37c376899c59cc5b5a5",
+  "peer_targets_sha256": "2c3b8b36c7c1c2cc6a5bea0794a4d45732384383dd548696f07cb1d7e626ebcc",
+  "peer_report_sha256": "4875a0a02ca20d65c8ed7c76f3576116ee61031740ea53f2d9997d7349d742da",
+  "files": [
+    {
+      "path": "docs/design/X1r5_artifacts/README.md",
+      "bytes": 3207,
+      "sha256": "d5308e8581eff682444b0e04fb923f9e97276231aeae895ca53faf40fa49d166"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/affected-qualifications.json",
+      "bytes": 144966,
+      "sha256": "f066fd56e3c6a1ea4793c429e59c7afd45c6c51d6361dc57c1cc47d9f0a8d0dc"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/all-graph-projection.jsonl",
+      "bytes": 165968,
+      "sha256": "278a95a0066ed8bc9fbbaf7a4a8884775957c55ec79d5a27c57938347dd5d021"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/ancestor-baseline.json",
+      "bytes": 79941,
+      "sha256": "36adc00420f149138058c7417ff166a499535bb5de8b449740ab411b10a7a994"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/ancestor-manifests/X1-final-manifest.json",
+      "bytes": 7100,
+      "sha256": "56f9664f6247afcf5096ddf1178b5036c2d9656711d51326fe251b131ce4ebe6"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/ancestor-manifests/X1r1-final-manifest.json",
+      "bytes": 20602,
+      "sha256": "fd1d35a671f7e5dbe02d8b5a3742b30ce665545b00fdbff31dc21003ff2d36d4"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/ancestor-manifests/X1r2-final-manifest.json",
+      "bytes": 27180,
+      "sha256": "797d7b029f5a5d54b939623a8c4400167b8cf11d942f5dde626c3fa8487b307e"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/ancestor-manifests/X1r3-final-manifest.json",
+      "bytes": 10818,
+      "sha256": "2502b76023738d61e92d89434ade8293462582c41cd9670e97025f4fe07bbe6d"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/ancestor-manifests/X1r4-final-manifest.json",
+      "bytes": 17592,
+      "sha256": "1b80470a3ac656a5da09b42ee986838191a77de7c505cc7490a5355683f3b098"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/changed-row-index.csv",
+      "bytes": 25131,
+      "sha256": "6406397b6716166cc5db93ca88ac34f99ab0d5c88bcbcc6969ce9fc719daadcf"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/changed-row-index.json",
+      "bytes": 124909,
+      "sha256": "e7e8df72c7022ee7898f7faf0d327829ca9e34f58d30b546c0ccb9edebd4afd1"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/coverage-map.json",
+      "bytes": 33791,
+      "sha256": "acf00db66f3ba853dab5be9c67945e5bf0e8be1484e925f2d4064e865264d8d7"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/effect-key-recomputation.json",
+      "bytes": 1053,
+      "sha256": "8165b9af0da648ec370f447b88cd212e0e45010cdbc18ce7a52287145a0d46f1"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/expanded-witnesses.json",
+      "bytes": 21339304,
+      "sha256": "41820f214b3af4e419ea1c02fabf8c02a3e3af22ceb8b9ca3bd4100b5a9b7899"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/expansion-check-report.json",
+      "bytes": 8486,
+      "sha256": "4c642866184fdffca5193782857394d403d73d28821a8dca13be0def88ddf964"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/findings.csv",
+      "bytes": 1759,
+      "sha256": "70711c509a877e711cbd48587f6c016f799a0c88534fe6be220c1decc087b481"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/finite-check-report.json",
+      "bytes": 119874,
+      "sha256": "983c16f4b56e2b6c892b36db1a15c9e8b34e9b919e4343d1746034f734fd1941"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/fixture-constructor-expansion.json",
+      "bytes": 291664,
+      "sha256": "6ffaf58d485474e26124aed23cf4eeb9190e9390810c13383de44769f864e4f1"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/freeze-check-report.json",
+      "bytes": 921,
+      "sha256": "a037feaa7c8e6e315b5380ca29d3f41df728612ba3860be19f4d1480d6f8ecc8"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/hygiene-report.json",
+      "bytes": 2863,
+      "sha256": "8ef084498029b6c04704d43a3c30b7d50f75b30cd970e99159a05e40c88fbcef"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/negative-derivations.json",
+      "bytes": 144440,
+      "sha256": "99568135cae63e73ad1c2247145c39d812362c53a2135f6fe6ef70ab54d08d04"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/observation-obligations.csv",
+      "bytes": 87,
+      "sha256": "a88b6b6324db743ec221d84a4d8adc0d3d680aac321dcf7332c61ca30369d3ad"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/package-check-report.json",
+      "bytes": 9737,
+      "sha256": "6ed24fef434509c3f0d673f56a2f8f9bbbbc8a6f69d7419132467ecf7cd1a030"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/pattern-check-report.json",
+      "bytes": 11025,
+      "sha256": "3e7b4c72854d3f9136542c10b970bec5c61346820d9d105b8b3f722d73fc06c3"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/positive-graph-projection.jsonl",
+      "bytes": 107563,
+      "sha256": "c1d4c3d63a532fc9c3f9d59d9f9798a29c4090cd82a5f5e4a4f1bbe169f8cf45"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/post-first-repair-findings.csv",
+      "bytes": 23418,
+      "sha256": "8ba527cfbddc2af20006b374475e4087b57dda2252a11ed5dc384cd057f72896"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/post-first-repair-findings.json",
+      "bytes": 24179,
+      "sha256": "bb6c2e1383b655120d91a1cd7d6943d033f7b146c151197b9df2dbd316773ac3"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/post-fourth-repair-findings.csv",
+      "bytes": 8499,
+      "sha256": "cf10b02cbfb69de356c0ee3f37192325d122805ad24e7c6e4280100130f49869"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/post-fourth-repair-findings.json",
+      "bytes": 8920,
+      "sha256": "1407f9c61af29166f268402fbe339426fb803b4bb1fcf8f5950e8d4fdbf8e1e5"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/post-parent-findings.csv",
+      "bytes": 1260399,
+      "sha256": "5387e31cd609f85b13a5a6e6ba20273139a413fb2154a5bb704916eb2906fc40"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/post-parent-findings.json",
+      "bytes": 1317930,
+      "sha256": "5b29b69127747056affad20358f8ff9c33c99d4b51015e4332d128fa93e6234c"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/post-parent-observations.csv",
+      "bytes": 215280,
+      "sha256": "b8cd0df2f9863ce09a91959f41eee0d26762327e293c3b031f0304eba5855c7e"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/post-parent-observations.json",
+      "bytes": 228386,
+      "sha256": "12db94c415c288d1761ebdcc19f03c63a787cb245f26e046dc9a40e02302875f"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/post-second-repair-findings.csv",
+      "bytes": 16113,
+      "sha256": "64f54987d983dbb90501737198a432e13f4c6fc3ef435ff6650f9fb00b8f2e11"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/post-second-repair-findings.json",
+      "bytes": 16538,
+      "sha256": "4f47a87bea64bcb321a258103d98f9b05f824497b6c09c630cd903bb207e1661"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/post-third-repair-findings.csv",
+      "bytes": 14498,
+      "sha256": "0bc980fd9274f011100b6bf6efdf4670e0093159b65d0486d1be23907ae7977f"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/post-third-repair-findings.json",
+      "bytes": 14919,
+      "sha256": "07e2442a776dfa526d7caca36ff689a2097a0e5911f233e4d324f0474505f4d8"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/precedence.json",
+      "bytes": 3304,
+      "sha256": "28433c0cd4437be353aa68854af3c350760111568ca31a480f0f8b311e6f96ac"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/preservation-report.json",
+      "bytes": 450,
+      "sha256": "265569e5d929080e6821f93f9393deee1f1e34e35b2d1d796312bda4704d848f"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/resource-log.csv",
+      "bytes": 901,
+      "sha256": "0db9ca7fab41bf9e08520b3c293d9ee835b3219c8ed559107c369aa36592f8e3"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/scalar-domain-checks.json",
+      "bytes": 553849,
+      "sha256": "c6667b94660c8b8620a4d2d4e7670ff0eb0f1aabbc3cfb4f4de7f190596afe42"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/scalar-domain-inventory.md",
+      "bytes": 10042,
+      "sha256": "66fa3732180f54da6626c546a3b476de2a23a1019fb5093fe9ff8510a2822374"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/source-body-projections.json",
+      "bytes": 127603,
+      "sha256": "5badbdd85f962e0c4bf6928c86c5507bc05477df137b4e17b7217b69bf6ea0ba"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/source-read-index.json",
+      "bytes": 16803,
+      "sha256": "dfa6b5ed3f22b4350194f66fb54aaad2344f1bb56d740edf478cb1415f1814a3"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/sources.csv",
+      "bytes": 3914,
+      "sha256": "04ca104bf8d6caffbabf479e96f498b47f35e7ac30e321fe73d889551584813d"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/witness-change-map.json",
+      "bytes": 10991172,
+      "sha256": "8996bdb6dc0c8c5f34460f2e56ab722e9dd65b2b20160a5e72326c9c9c6a84d9"
+    },
+    {
+      "path": "docs/design/X1r5_identifier_domain_conformance.md",
+      "bytes": 28836,
+      "sha256": "d273d0edfebf1af8a0ae0bb4f0dd32be7e7e522b4251a37c376899c59cc5b5a5"
+    },
+    {
+      "path": "docs/planning/work/X1r5/STOP-PAID",
+      "bytes": 54,
+      "sha256": "196b2467315c20a313e8ee38e326a4d66fd88f4d0fc22e8d63819a3af6d68e8d"
+    },
+    {
+      "path": "docs/planning/work/X1r5/check-expansion.py",
+      "bytes": 2813,
+      "sha256": "21aba2c4678ed2ccd5239135e4da45984d07b610a5afe86215fd28d6791233d1"
+    },
+    {
+      "path": "docs/planning/work/X1r5/check-finite.py",
+      "bytes": 21280,
+      "sha256": "7a5eb719bbd9176d185ce24f025cd1124021ed74e797a5b7aa4229a2c9bc6351"
+    },
+    {
+      "path": "docs/planning/work/X1r5/check-package.py",
+      "bytes": 8153,
+      "sha256": "8044ec0a09bc767888a8204f1ac31ee4066e20c8f190b147541d6df6692e9271"
+    },
+    {
+      "path": "docs/planning/work/X1r5/check-patterns.py",
+      "bytes": 1714,
+      "sha256": "17ec910567d8016ebda4cf8a9b86049cd09cbc61b4b946d390ad02037afc75a9"
+    },
+    {
+      "path": "docs/planning/work/X1r5/dispatch-prompt.md",
+      "bytes": 11576,
+      "sha256": "bf523923a690354d6201d63a6597d49632e33270555518d85cf076ac5482fb87"
+    },
+    {
+      "path": "docs/planning/work/X1r5/findings-at-dispatch.json",
+      "bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "docs/planning/work/X1r5/freeze.py",
+      "bytes": 4624,
+      "sha256": "85aea6334b87d232bb537423caf8ded8f589168648fddd81ba27aae41c9e07ca"
+    },
+    {
+      "path": "docs/planning/work/X1r5/native-runtime.json",
+      "bytes": 268,
+      "sha256": "688c68018631506b178c1afd16f97a09e1d1cde3be99109584958b5b0b2f7f4f"
+    },
+    {
+      "path": "docs/planning/work/X1r5/observation-obligations-at-dispatch.json",
+      "bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "docs/planning/work/X1r5/package.py",
+      "bytes": 11711,
+      "sha256": "5aaf60ae83f7f07412b2f080b0a69f79ef0e4e7c29f275e2a4de19c0bdc2bd8d"
+    },
+    {
+      "path": "docs/planning/work/X1r5/peer-final-disposition.json",
+      "bytes": 671,
+      "sha256": "893189f90652bc1a864042c577ba6df5507d1f4cd508f3fcb205897335dd8c36"
+    },
+    {
+      "path": "docs/planning/work/X1r5/peer-final-launch-message.txt",
+      "bytes": 495,
+      "sha256": "ddf931b00893327d2901aba80622aaa9d61bf4f78f18660a4bcee5f4a70f6969"
+    },
+    {
+      "path": "docs/planning/work/X1r5/peer-final-report.txt",
+      "bytes": 3342,
+      "sha256": "4875a0a02ca20d65c8ed7c76f3576116ee61031740ea53f2d9997d7349d742da"
+    },
+    {
+      "path": "docs/planning/work/X1r5/peer-followups.txt",
+      "bytes": 827,
+      "sha256": "79e388d5e16843a57a84f3e5a9bc0efa6a7aa5ca00f10a547200aa0a4eaea371"
+    },
+    {
+      "path": "docs/planning/work/X1r5/peer-interim-reports.txt",
+      "bytes": 5638,
+      "sha256": "6c6a0765025d254697a911d52c06b658ce7ea0c14a8f89ce8c586f576e061e10"
+    },
+    {
+      "path": "docs/planning/work/X1r5/peer-launch-message.txt",
+      "bytes": 885,
+      "sha256": "b987101e2d0a636df41fea976f76c11eb1880ba47c5fa9e37c34950a5c00c12a"
+    },
+    {
+      "path": "docs/planning/work/X1r5/peer-prompt-1.txt",
+      "bytes": 4662,
+      "sha256": "5a09dd0c7b98eaea487b1886f1f1cc054e5d89ccd1b3bf123d77986787d5ebda"
+    },
+    {
+      "path": "docs/planning/work/X1r5/peer-prompt-final.txt",
+      "bytes": 2457,
+      "sha256": "63cbb3e661e7af07fa25c6bb343fee96f6fb4b1282b596eb5b0fbd4c446cfe38"
+    },
+    {
+      "path": "docs/planning/work/X1r5/peer-runtime.json",
+      "bytes": 287,
+      "sha256": "76356f2fc85259d403828228f2b5e1a4e6ea148117c3b5af558a9f99b6e9823f"
+    },
+    {
+      "path": "docs/planning/work/X1r5/peer-targets-1.json",
+      "bytes": 3723,
+      "sha256": "69f93042241c387765e807a0a9ee2106a343ec30620e5b368bdfe27d16704efd"
+    },
+    {
+      "path": "docs/planning/work/X1r5/peer-targets-final.json",
+      "bytes": 16734,
+      "sha256": "2c3b8b36c7c1c2cc6a5bea0794a4d45732384383dd548696f07cb1d7e626ebcc"
+    },
+    {
+      "path": "docs/planning/work/X1r5/primary-body.md",
+      "bytes": 22059,
+      "sha256": "514fa4c1074710e67e27d255570cb4ecb067675723bbe62ab4c2457d85873df2"
+    },
+    {
+      "path": "docs/planning/work/X1r5/progress.md",
+      "bytes": 2223,
+      "sha256": "0d14939592e81ac7a897b3364703333b106a2eaf5a7d03c7e61ecdc895a185f9"
+    },
+    {
+      "path": "docs/planning/work/X1r5/repair-run-summary.json",
+      "bytes": 998,
+      "sha256": "0187c56d598274cc4600025e001517465e9734a7cc5c90cb4c6ce1b80acc3e0a"
+    },
+    {
+      "path": "docs/planning/work/X1r5/repair.py",
+      "bytes": 10791,
+      "sha256": "fb9a20b937bbabb33b6dfa71d2587e50492e353e254c45c66f904a5fbf45c6a1"
+    }
+  ]
+}

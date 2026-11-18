@@ -1,0 +1,299 @@
+{
+  "unit": "Amendment 1: the operator-approved spec amendments of the round-1 decomposition (A-01 to A-18, plus the coordinator's A-19 from the operator's Amendment 1 confirmations), written into the canonical spec, with the 2026-11-11 addendum (review qualifications a, e) and the 2026-11-12 erratum (contract reviews)",
+  "stamp": "2026-11-12T01:45:20Z",
+  "repository_head": "52426f1 (the erratum's base; the first version was built at 213f6c5)",
+  "base": {
+    "spec_sha256": "778aeb29d5bc3da29f19dc82ef2b729029a5a2edb463cf0d8b2b2490062ee972",
+    "package_graph_sha256": "3af339234c371a57baf2c8fed6082bbaaccfa72234240f58355317864383fdab"
+  },
+  "result": {
+    "spec_sha256": "134431b262833d70ee108ea6a8931792b4c15e53ccd96f0d32c1a9aab8228bfa",
+    "package_graph_sha256": "2213cb9f56df4170fc2b850e1be52f28f3a3f4dc0c237b4d58801cae62cf474b",
+    "record_sha256": "fb7e767145b58bd316b1e928eb19fa2e58fc4b9495e14545e7a77c2a055cce5c"
+  },
+  "counts": {
+    "ids": 2333,
+    "c0": 953,
+    "c0_paths": {
+      "COMPOSED": 631,
+      "HOST": 90,
+      "CI": 169,
+      "NONE": 63
+    },
+    "record_entries": 114,
+    "spine_split": "118/44/5/11",
+    "packages": 58
+  },
+  "checks": "**Result:** 17 of 17 checks pass.",
+  "inputs": [
+    {
+      "path": "docs/planning/work/DECOMP/amend-spec-prompt.md",
+      "sha256": "20e76f014d0c99090c1a20b444e3d0eb5f26cbcd589f057daa5e64b3fa9ee5c6",
+      "bytes": 8473
+    },
+    {
+      "path": "docs/planning/work/DECOMP/plan/amendments.md",
+      "sha256": "c65cbf57b6ed9c0984a929a0496ae52821d90459dc930884d36214d431ccde71",
+      "bytes": 13263
+    },
+    {
+      "path": "docs/planning/work/DECOMP/operator-answers.md",
+      "sha256": "0ef7cec2a0067623fbabea1e30bc4a8022823fac1ae227ee789c47bc66e2c6a0",
+      "bytes": 9643
+    },
+    {
+      "path": "docs/planning/work/DECOMP/amend-spec/base-leg-amendments-r1.csv",
+      "sha256": "5368fffce286ff26f6deb706fa85f25c2a29f2f7597e7f378ba604768ef0fcfb",
+      "bytes": 100676
+    },
+    {
+      "path": "docs/planning/work/DECOMP/amend-review-verbatim.md",
+      "sha256": "2754fcf3ac2b236ee11a4e5d338c72419f4d7aca9ffe95122f1f2ab98295d960",
+      "bytes": 9598
+    },
+    {
+      "path": "docs/planning/work/DECOMP/contract-review-A-verbatim.md",
+      "sha256": "0ac47d1854283bd16eb098336fc569e0da13ebf0f25b8d7018f8530c2113952e",
+      "bytes": 9585
+    },
+    {
+      "path": "docs/planning/work/DECOMP/contract-review-B-verbatim.md",
+      "sha256": "4cb8c6c20241278db82ddf7694150fd0820e6818b1642edf3ffe597bc9e49fc8",
+      "bytes": 13985
+    },
+    {
+      "path": "docs/planning/work/DECOMP/contract-review-C-verbatim.md",
+      "sha256": "5b0596ddfdc8e1d1c3f9ca629f2ff2c45abc5347250241de0dbc2831ae2486ae",
+      "bytes": 9415
+    },
+    {
+      "path": "docs/design/K7_composition_definitions.md",
+      "sha256": "9775e277371fc917a263708840be53ab2aa0ede14e04199b363a96476d814b13",
+      "bytes": 174725
+    },
+    {
+      "path": "docs/design/K1_loop_control_envelope.md",
+      "sha256": "5a15e6f2f49e5efcf753740a848ec3590b8544e2ae99b6af7f319d6696330029",
+      "bytes": 168791
+    },
+    {
+      "path": "docs/2_canonical_spec_artifacts/a1-operator-answers.md",
+      "sha256": "0ef7cec2a0067623fbabea1e30bc4a8022823fac1ae227ee789c47bc66e2c6a0",
+      "bytes": 9643
+    },
+    {
+      "path": "docs/research/P9_learning_loop_harnesses.md",
+      "sha256": "99d3489d1054b478c01ab7bab37b564fca81246f1a99b559b3a3c99215f51fd2",
+      "bytes": 141053
+    },
+    {
+      "path": "docs/planning/work/DECOMP/amend-legs/summary.md",
+      "sha256": "f5910f5fc4d4480c008eba3ff89487f28f548089c7dd5838492c01c3bfeff4d8",
+      "bytes": 13679
+    },
+    {
+      "path": "docs/planning/work/DECOMP/amend-legs-return.md",
+      "sha256": "210b4f7a9face92b4c30c00fe79c12ab50c06ae592c734d679942e7a6cec47ea",
+      "bytes": 2912
+    },
+    {
+      "path": "docs/planning/work/DECOMP/amend-legs/decisions.csv",
+      "sha256": "826a7d09752c3abbbfb8e95f836ccbd9aa03b8d7edf0897d326f584c1d01b74a",
+      "bytes": 20540
+    },
+    {
+      "path": "docs/planning/work/DECOMP/amend-spec/base-spec.md",
+      "sha256": "778aeb29d5bc3da29f19dc82ef2b729029a5a2edb463cf0d8b2b2490062ee972",
+      "bytes": 1919457
+    },
+    {
+      "path": "docs/planning/work/DECOMP/amend-spec/base-package-graph.csv",
+      "sha256": "3af339234c371a57baf2c8fed6082bbaaccfa72234240f58355317864383fdab",
+      "bytes": 9255
+    },
+    {
+      "path": "docs/2_canonical_spec_artifacts/o5-ratification-record.md",
+      "sha256": "332e74b7b7e59a1ea39349de739adfc771074c37aecb12d0b00dc1929374b439",
+      "bytes": 18548
+    },
+    {
+      "path": "docs/2_canonical_spec_artifacts/census-supplement-o3.csv",
+      "sha256": "f18a19ca5ae9ef3a843e369199b6e37b01b5150160b14288a94d79dc1bab803b",
+      "bytes": 1703
+    },
+    {
+      "path": "docs/2_canonical_spec_artifacts/c0-paths-o3.txt",
+      "sha256": "210949725aa71dbfd2455837bc3fb9e53d105fcfa46b4b3c92e14b13fa614118",
+      "bytes": 490
+    },
+    {
+      "path": "docs/design/X1_artifacts/reserved-values.csv",
+      "sha256": "1f55c26173dbf39d68df0fb451a558647a01754e689aabe2ec769fd34aec39c2",
+      "bytes": 44972
+    },
+    {
+      "path": "docs/design/X1_artifacts/public-surface-joins.csv",
+      "sha256": "51520cf04babf99dd00487f4daa8d68b4124f9ccd08bf5c5d1933620050cff05",
+      "bytes": 197939
+    },
+    {
+      "path": "docs/design/X1r1_artifacts/contextual-value-domains.csv",
+      "sha256": "f65d1df4c1ff423307e366ccdb32916a8e7aff82266462e3a0a6468616dfa1f3",
+      "bytes": 20270
+    },
+    {
+      "path": "docs/design/K6_verification_fabric.md",
+      "sha256": "268e3cf49e315805cb638e9411a85555d8f642d98d2187f5d83ef03841a29d60",
+      "bytes": 95304
+    },
+    {
+      "path": "docs/design/E3_benchmark_interop.md",
+      "sha256": "a368250f40d39a98c09d071be21daa883a56bdb99638c6bc61bd2fa769b7fee3",
+      "bytes": 155993
+    },
+    {
+      "path": "docs/design/U2_reference_agent_cli.md",
+      "sha256": "aae4609d2b218396796bd7564c69e5f3c44c6e94e57d9274c25608685465c168",
+      "bytes": 122798
+    },
+    {
+      "path": "docs/design/S3_authority_capabilities.md",
+      "sha256": "ff5526f62581b6038b6cbd545736da2f0ab10b334f17fe2d7915f2b54aa04fb3",
+      "bytes": 206562
+    },
+    {
+      "path": "docs/design/X4r1_artifacts/leg-corrections.csv",
+      "sha256": "f2051d2f416147bd5789cbe6626fee17ae84d96698d6793c89ffc9e96442b345",
+      "bytes": 20378
+    },
+    {
+      "path": "docs/design/X4r1_artifacts/spend-reconciliation.csv",
+      "sha256": "5c923c235131909c61c9f017b3bfaa465092b1ad03327037d564200a8f30b0f8",
+      "bytes": 1646
+    },
+    {
+      "path": "docs/design/X4r1_artifacts/gate-scope-summary.txt",
+      "sha256": "2f96915876cebeff5d56f531b5ce6f6daba722e47963c0756619c606b8b0eb9b",
+      "bytes": 2338
+    },
+    {
+      "path": "docs/design/X4_artifacts/round1-spend.csv",
+      "sha256": "d11a7d21f2c00573cca6b610e78a5e85af035e20a159fcaa4096a4fc59ce4b40",
+      "bytes": 2543
+    },
+    {
+      "path": "docs/planning/work/O3/gen/dag-o3.mjs",
+      "sha256": "568c184eb17f7ae6615a01adb394fdf84c36b89ae7a29a8662a6f943bd09f793",
+      "bytes": 5482
+    },
+    {
+      "path": "docs/planning/work/O4r1/gen/graph-check.mjs",
+      "sha256": "4569d9d7aecd0578da1329983919f47b4a64a9a2ff3bb8ab00ca265d28e6fb7b",
+      "bytes": 9832
+    }
+  ],
+  "outputs": [
+    {
+      "path": "docs/2_canonical_spec.md",
+      "sha256": "134431b262833d70ee108ea6a8931792b4c15e53ccd96f0d32c1a9aab8228bfa",
+      "bytes": 1943752
+    },
+    {
+      "path": "docs/2_canonical_spec_artifacts/package-graph.csv",
+      "sha256": "2213cb9f56df4170fc2b850e1be52f28f3a3f4dc0c237b4d58801cae62cf474b",
+      "bytes": 9807
+    },
+    {
+      "path": "docs/2_canonical_spec_artifacts/leg-amendments-r1.csv",
+      "sha256": "ea53258f062e17046c25e2322b9809c5c0a8cbc070ee27fa66acc22048e7fe15",
+      "bytes": 103945
+    },
+    {
+      "path": "docs/2_canonical_spec_artifacts/reserved-values-amendment-1.csv",
+      "sha256": "0fbce784d16c6a1542430a7baef1cdc41f645f4aeeddb9898709e2f57a99dc6b",
+      "bytes": 7157
+    },
+    {
+      "path": "docs/2_canonical_spec_artifacts/a1-census-supplement.csv",
+      "sha256": "c563f32aa2ec64253e8057260282785735753b2bdc32ea4b9ab655a2672b7498",
+      "bytes": 830
+    },
+    {
+      "path": "docs/2_canonical_spec_artifacts/a1-amendment-record.md",
+      "sha256": "fb7e767145b58bd316b1e928eb19fa2e58fc4b9495e14545e7a77c2a055cce5c",
+      "bytes": 217768
+    },
+    {
+      "path": "docs/2_canonical_spec_artifacts/a1-scope.txt",
+      "sha256": "0dfe4b26929ca9cb7b35e05f002174ea90448c443e3dc2573f5af80a192ff3d7",
+      "bytes": 15566
+    },
+    {
+      "path": "docs/2_canonical_spec_artifacts/a1-checks.txt",
+      "sha256": "54f875471f979771d397fd982faecd5a3dfce0b2b3d1641b8f31b9aea4197f94",
+      "bytes": 6475
+    },
+    {
+      "path": "docs/2_canonical_spec_artifacts/a1-graph-check.txt",
+      "sha256": "6786b91984d5003c77f3ca28cae8067a1fef5698387061086311b98f6191d5d2",
+      "bytes": 6076
+    },
+    {
+      "path": "docs/2_canonical_spec_artifacts/a1-c0-paths.txt",
+      "sha256": "037f4d6e28d10736f084cc4dc8938a5bd8eb953cda7aa9a1570d75ab960ff4be",
+      "bytes": 581
+    }
+  ],
+  "scripts": [
+    {
+      "path": "docs/planning/work/DECOMP/amend-spec/lib.py",
+      "sha256": "62a4c858e3c7cc0969c0b119d4f1522916f4b43570159f91864d13012e0d9f48",
+      "bytes": 3871
+    },
+    {
+      "path": "docs/planning/work/DECOMP/amend-spec/edits.py",
+      "sha256": "0c274c73c590b8cd16a13c93d942bdeca78f46528425e054e0a1bac458b8dde8",
+      "bytes": 58077
+    },
+    {
+      "path": "docs/planning/work/DECOMP/amend-spec/build.py",
+      "sha256": "08ff687dd52fd92e530b4a1e14cf825fd9994d5c300613e7a905743f7a08147c",
+      "bytes": 22239
+    },
+    {
+      "path": "docs/planning/work/DECOMP/amend-spec/check_replay.py",
+      "sha256": "d09d888855e57c3f90cf5a2f57f0ebde3024b7e77a688eb98133022459d8f0e5",
+      "bytes": 2558
+    },
+    {
+      "path": "docs/planning/work/DECOMP/amend-spec/scope.py",
+      "sha256": "302909dc208d73e66ffb22b90b9b360047a5decee5aa21f1b1e95a828359455d",
+      "bytes": 5186
+    },
+    {
+      "path": "docs/planning/work/DECOMP/amend-spec/graph_check.py",
+      "sha256": "30d18cc8f858ec12a91ad2beae69c45587a78e103b327356e9fb1caa6069be6c",
+      "bytes": 8063
+    },
+    {
+      "path": "docs/planning/work/DECOMP/amend-spec/checks.py",
+      "sha256": "006b77022cd5fa7d35ad42e71567cc9f0927665094670a6c3bce1facd856eefb",
+      "bytes": 19133
+    },
+    {
+      "path": "docs/planning/work/DECOMP/amend-spec/manifest.py",
+      "sha256": "1bd8808c350b6ffe44bfc1dea3842960045252e123b52c70d7737ed74350a36f",
+      "bytes": 5284
+    }
+  ],
+  "excluded": [
+    "docs/2_canonical_spec_artifacts/a1-final-manifest.json (this file)",
+    "docs/planning/work/DECOMP/amend-spec/progress.md (the live resume log)",
+    "docs/planning/work/DECOMP/amend-spec/STOP-PAID (the coordinator's marker)"
+  ],
+  "commands": [
+    "A1_STAMP=<stamp> python3 -I -B docs/planning/work/DECOMP/amend-spec/build.py",
+    "A1_STAMP=<stamp> python3 -I -B docs/planning/work/DECOMP/amend-spec/checks.py > docs/2_canonical_spec_artifacts/a1-checks.txt (runs check_replay.py, scope.py > a1-scope.txt, graph_check.py and O4r1's graph-check.mjs > a1-graph-check.txt)",
+    "A1_STAMP=<stamp> python3 -I -B docs/planning/work/DECOMP/amend-spec/manifest.py"
+  ]
+}

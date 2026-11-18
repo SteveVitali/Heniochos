@@ -174,7 +174,7 @@ Every consequential design decision triangulates at least two of these:
 
 Notes use the finding format in CONVENTIONS.md.
 - **Claim status:** `VERIFIED | PARTIALLY VERIFIED | UNVERIFIED | CONTRADICTED | INACCESSIBLE`.
-- **Evidence class:** `inspected-code | specification | official-docs | vendor-claim | paper | measured-spike | operator-statement | prior-program`.
+- **Evidence class:** `inspected-code | specification | official-docs | vendor-claim | paper | measured-spike | local-measurement | operator-statement | prior-program | derivation | secondary` (the last three classes are defined in CONVENTIONS §2, Q-28).
 
 Two rules:
 - *Mechanism* evidence (a failure mode exists; a design is implementable) may justify a design. *Performance* evidence from a single unreplicated source may not justify a C0 commitment; it is tagged `provisional`.
@@ -188,7 +188,7 @@ Every note records the strongest **counter-evidence** it found, with the same ca
 - Cite claims as `owner/repo@sha:path#Lx-Ly`.
 - Use the vertical-slice method: loop, context/compaction, tools/ACI, permissions/sandbox, persistence/events, extension surface, observability/eval hooks, multi-agent, protocols.
 - Time-box each slice. An unexamined slice is marked `n/a(reason)`, never silently skipped.
-- Closed-source products (Claude Code, Docker `sbx`, Cursor) are `docs-only`.
+- Closed-source products (Claude Code, Docker `sbx`, Cursor) are `docs-only`. Third-party reports of their internals are admissible as `paper` evidence, with corroboration required when a C0 requirement or ADR rests on them (Q-27).
 - Refresh the 2026-08 dossiers rather than re-auditing from scratch where they apply.
 
 ### 6.4 Spike protocol and budget (Q-17)
@@ -292,12 +292,12 @@ Cross-system scenarios are walked in X2 (S-a … S-l in units.json): crash with 
 ### 9.1 Roles
 
 - **Coordinator:** a single session that owns the ledger, the registers, units.json, OUTLINE_TRACE, DECISIONS and REQ allocation.
-- **Workers:** fresh contexts that each execute exactly one unit under `synthesize-spec mode=run`. A worker may fan out read-only subagents inside its unit. It writes only its note, its `_artifacts/` sibling and its WIP path, and returns proposed register entries in the note.
+- **Workers:** fresh contexts that each execute exactly one unit under `synthesize-spec mode=run`. A worker may fan out read-only subagents inside its unit as it sees fit (Q-18 addendum). It writes only its note, its `_artifacts/` sibling, its WIP path and, for a spike unit, its own spike tree, and it returns proposed register entries in the note.
 
 ### 9.2 Coordinator loop (per wave or sub-wave)
 
 1. **Orient.** Run `node docs/planning/tools/plan.mjs check` and `check-build-memory.sh . --planning docs/research-ledger.md`. Fix any finding before advancing.
-2. **Select** the dispatch set from `plan.mjs ready`. Cap concurrency at about 6–8 workers, so acceptance review keeps pace.
+2. **Select** the dispatch set from `plan.mjs ready`. At most 2 workers are live at a time (Q-18 addendum, 2026-10-20, set after a host out-of-memory crash), and acceptance spot-checks run in a freed slot.
 3. **Allocate and dispatch.** For each unit: append a `dispatch.csv` row (agent id, start, WIP path, REQ family and a 100-id range). Persist `plan.mjs brief <ID> > docs/planning/briefs/<ID>.md`. Then, in one coordinator write: set the dispatched rows to `in-progress`, set `projectStatus: IN_PROGRESS` and point `nextUnit` at the lowest-id ready unit, stamp `updatedAt` with `date -u`, and append one change-log line.
 4. **Launch** the workers in parallel with their persisted briefs, not the full unit catalogue or all predecessor notes.
 5. **Accept** each returned note, one at a time:
@@ -379,6 +379,7 @@ O4 passes only when all of the following hold:
 8. No load-bearing contradiction or unresolved `accept`/`adapt` finding remains. Evidence locators resolve.
 9. **Confidentiality:** `grep -rinf local-only-docs/confidentiality-terms.txt` over every tracked file prints nothing (the term list is gitignored), and no load-bearing claim rests solely on `local-only-docs/`.
 10. Engineering, fixture, live and public evidence are distinguished. No adoption or performance claim is presented as established.
+11. **Blind coverage check (Q-28).** A fresh context builds a coverage matrix from the brief, OUTLINE_TRACE and units.json alone, without reading the notes. It is reconciled against the notes' Question coverage tables and their What I did not examine dispositions. Every mismatch is dispositioned.
 
 O5 presents the packet for ratification (Q-23). Answers that open new work start a new round before canonical status.
 

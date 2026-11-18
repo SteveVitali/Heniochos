@@ -1,0 +1,19 @@
+{
+ "repo": "oven-sh/bun",
+ "canonical": "oven-sh/bun",
+ "source": "A2 manifest",
+ "pin": "4a5e6eb04adc56e1896458a07e5e6dcfdc9f331a",
+ "pin_date": "2026-10-20T20:34:54Z",
+ "deltas": "RELEASE bun-v1.4.3->bun-v1.4.4; AHEAD 142",
+ "fetched_at": "2026-11-10T14:54:31Z",
+ "mode": "releases",
+ "releases": [
+  {
+   "body": "To install Bun v1.4.4\n```bash\ncurl -fsSL https://bun.com/install | bash\n# or you can use npm\n# npm install -g bun\n```\n\nWindows:\n```bash\npowershell -c \"irm bun.com/install.ps1|iex\"\n```\n\nTo upgrade to Bun v1.4.4:\n```bash\nbun upgrade\n```\n\n### [Read Bun v1.4.4's release notes on Bun's blog](https://bun.com/blog/bun-v1.4.4)\n\n### Thanks to 39 contributors!\n\n- [@0xh3x](https://github.com/0xh3x)\n- [@1cedsoda](https://github.com/1cedsoda)\n- [@alex-mextner](https://github.com/alex-mextner)\n- [@alii](https://github.com/alii)\n- [@Artoria2e5](https://github.com/Artoria2e5)\n- [@bompus](https://github.com/bompus)\n- [@C0casio45](https://github.com/C0casio45)\n- [@cirospaciari](https://github.com/cirospaciari)\n- [@davidhevn](https://github.com/davidhevn)\n- [@deepshekhardas](https://github.com/deepshekhardas)\n- [@Dex4Sure](https://github.com/Dex4Sure)\n- [@dylan-conway](https://github.com/dylan-conway)\n- [@EffortlessSteven](https://github.com/EffortlessSteven)\n- [@eriklangille](https://github.com/eriklangille)\n- [@filipesarturi](https://github.com/filipesarturi)\n- [@fredluz](https://github.com/fredluz)\n- [@gerardp](https://github.com/gerardp)\n- [@gohryt](https://github.com/gohryt)\n- [@himself65](https://github.com/himself65)\n- [@hughescr](https://github.com/hughescr)\n- [@Jarred-Sumner](https://github.com/Jarred-Sumner)\n- [@jdjkelly](https://github.com/jdjkelly)\n- [@jecquas](https://github.com/jecquas)\n- [@jobansd](https://github.com/jobansd)\n- [@kernoeb](https://github.com/kernoeb)\n- [@KilianB](https://github.com/KilianB)\n- [@MarshallOfSound](https://github.com/MarshallOfSound)\n- [@Neekoras](https://github.com/Neekoras)\n- [@nikeee](https://github.com/nikeee)\n- [@nikelborm](https://github.com/nikelborm)\n- [@ousamabenyounes](https://github.com/ousamabenyounes)\n- [@pjb3](https://github.com/pjb3)\n- [@RajeshKumar11](https://github.com/RajeshKumar11)\n- [@ralyodio](https://github.com/ralyodio)\n- [@robobun](https://github.com/robobun)\n- [@RubenPari](https://github.com/RubenPari)\n- [@sosukesuzuki](https://github.com/sosukesuzuki)\n- [@steipete](https://github.com/steipete)\n- [@SyMind](https://github.com/SyMind)\n",
+   "pre": false,
+   "published": "2026-10-22T10:11:32Z",
+   "tag": "bun-v1.4.4"
+  }
+ ],
+ "commits": []
+}

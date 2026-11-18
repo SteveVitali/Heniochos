@@ -1,0 +1,96 @@
+# O4r1 checks (generated from the frozen outputs; refreeze stamp 2026-11-11T09:50:44Z, after the correction before acceptance)
+# Scripts are kept in docs/planning/work/O4r1/gen/ and run from the repository root. Nothing here prints a digest or prefix of a local-only file.
+
+## Replay of o4r1-revision-record.md onto the bases (gen/check-replay.mjs)
+docs/2_canonical_spec.md: replay EQUAL (0bc8bee0e99b66b96c7e74c163a41f8ec77222a7cb03102b2239118aed071f7b)
+docs/2_canonical_spec_artifacts/package-graph.csv: replay EQUAL (3af339234c371a57baf2c8fed6082bbaaccfa72234240f58355317864383fdab)
+entries parsed 89; declared 89; PASS
+
+## Scope check, independent of the replay: base against result, word by word per entry (gen/scope.mjs)
+# O4r1 scope check — entries parsed 89 (declared 89); spec entries 83; checked 88
+spec word diff: removed 103 and added 3175 words, every one assigned to an entry within its stated scope unless listed below
+FND-O2-066 landing: §3.4.1 items 6; LV-04 OBS-S3-003 item present; opening sentence intact; Appendix E row names "§3.4.1 LV-04 item": yes
+PASS
+## Negative test: the same check pointed at the first freeze's spec (WIP first-freeze-spec.md), grouped
+FND-O2-066 landing: §3.4.1 items 5; LV-04 OBS-S3-003 item MISSING; opening sentence CORRUPTED; Appendix E row names "§3.4.1 LV-04 item": yes
+FAIL 40
+   1   §3.4.1 has no LV-04 OBS-S3-003 item for FND-O2-066
+   1   §3.4.1's opening sentence is not intact
+  35   R072 L-line-911: removes '…', beyond its scope 
+   1   added word '…' near base offset … lies in no entry
+   2   removed word '…' at base offset … lies in no entry
+
+## Package graph and tier DAG (gen/graph-check.mjs; full output in o4r1-graph-check.txt)
+# O4r1 graph check revised — 2026-11-11T09:51:22Z — graph docs/2_canonical_spec_artifacts/package-graph.csv; spec docs/2_canonical_spec.md
+packages 57; by tier {"C0":25,"C1":27,"C2":5}; by kind {"core":40,"satellite":16,"extension":1}
+package edges 111; problems 0
+package graph: Kahn order covers 57 of 57 => ACYCLIC
+satellites (16): ledger-postgres, model-aisdk, model-gemini, sandbox-local, sandbox-<backend>, authority-cedar, tools-mcp, tools-mcp-serve, tools-codemode, hosting-claude, hosting-codex, hosting-acp, documents-yaml, sandbox-linux, trace-otel, engine-client
+C0 packages (25): contracts, compose, testkit, ledger, effects, budget, model, model-aisdk, sandbox, sandbox-local, egress, authority, context, tools, tools-mcp, instructions, verify, strategies, kernel, evals, reference-agent, sdk, documents-yaml, keystore, sandbox-linux
+§2.2 parts 40; parts whose first §2.2 slice differs from their first package tier: 1
+  identity: §2.2 first slice C0, first package C1 (declared at §3.2 and §8.5: C0 rows implemented in authority, keystore and ledger)
+parts whose requirements start before their first package tier: 1
+  identity: requirements from C0, first package C1
+part-level edges: package graph 72; hand-kept seam list 69; in both 39; hand-kept only 30; package-graph only 33
+tier DAG [O3 hand-kept seam edges]: nodes 95, edges 207, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+tier DAG [package-graph edges, package-tier floor (O4's reading)]: nodes 95, edges 195, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+tier DAG [package-graph edges, full edge set (every slice; @Cn qualifiers honoured)]: nodes 95, edges 196, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+tier DAG [union, package-tier floor]: nodes 95, edges 264, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+tier DAG [union, full edge set]: nodes 95, edges 265, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependencies with no admissible slice 0
+full minus floor (package-graph edge set): 1 edges, the lower slices the floor drops
+
+## Glossary lint, REQ-ARCH-109 strict forms (gen/lint.mjs, baseline o4r1-lint-baseline.csv)
+requirement-row hits 7 in 7 rows; non-row line hits 5; allowed 2; baselined 10; OPEN 0
+## Glossary lint on the base spec, for comparison
+requirement-row hits 34 in 33 rows; non-row line hits 11; allowed 2; baselined 0; OPEN 43 — REQ-RUN-468 arm; REQ-POS-111 arm; REQ-HST-325 arm; REQ-EVAL-317 arm; REQ-EVAL-215 arm; REQ-EVAL-219 arm; REQ
+
+## Contradiction-ruling sweep (gen/sweep.mjs on base and revised; gen/sweep-combine.mjs)
+base: checks 85; holds 80; residue 5; rulings 70
+revised: checks 85; holds 85; residue 0; rulings 70
+
+## Counts against Appendix A (gen/counts.mjs)
+# O4r1 counts — 2026-11-11T09:51:22Z — Appendix A 2333 rows; body 2333 rows; tiers {"C0":953,"C1":1043,"C2":270,"spec":40,"C3":27}
+per-section count lines 46; mismatches 0
+§0.2 family table mismatches 0
+reserved-id table blocks 87; mismatches 0; Appendix A ids in no listed block 0
+OK   §3.9 round 2 = C1
+OK   §3.9 round 3 = C2
+OK   §3.9 round 4 = C3
+OK   R-01 = C0
+OK   §3.1 table C1/C2
+OK   §0.2 nine repair notes incl. P12r1
+OK   ids 2,333 and C0 953
+total problems 0
+
+## Id resolution (gen/ids.mjs)
+# O4r1 ids — 2026-11-11T09:51:23Z — REQ citations 6520; unresolved 0; CR/SR citations 681 over 48 CR and 22 SR rows; unresolved 0
+
+## Relative links (gen/links.mjs): the spec alone, then the spec with the O4r1 markdown outputs
+# O4r1 links — 2026-11-11T09:51:23Z — files 1; relative links 4372; external skipped 0; broken 0
+# O4r1 links — 2026-11-11T09:51:23Z — files 4; relative links 4391; external skipped 0; broken 0
+
+## check-citations.mjs on the spec (protocol.allow=never, gc.auto=0)
+check-citations: 0 unique citation(s), 0 failure(s)
+exit 0
+
+## Register proposals: own prefix check (gen/prefix.mjs, against the register last rows at HEAD)
+prefix-check: superseding 198, new 0, violations 0; fields changed {"findings.csv:disposition":188,"findings.csv:rationale":188,"findings.csv:landing":188,"findings.csv:evidence":188,"observation-obligations.csv:owner":10,"observation-obligations.csv:landing":10,"observation-obligations.csv:status":3}
+
+## Simulated merge under O4's strict rule (gen/regsim.mjs; O4 done; later owners O5, O6, a build round or the operator)
+before: findings 1265 ids, obligations 248 ids; open/defer/carried classified 783: {"finding/no-owner":20,"finding/done-unit-only":154,"finding/later-owner":429,"finding/coordinator-only":5,"obligation/later-owner":164,"obligation/done-unit-only":11}
+before: rows without a real later owner and time: 190 — (list: WIP stale-now.tsv)
+before: of which name O4r1 (this unit) as their only active owner: 1
+after: findings 1265 ids, obligations 248 ids; open/defer/carried classified 597: {"finding/later-owner":423,"obligation/later-owner":173,"obligation/done-unit-only":1}
+after: rows without a real later owner and time: 1 — OBS-007[done-unit-only]
+after: of which name O4r1 (this unit) as their only active owner: 0
+
+## csvcheck.mjs and landcheck.mjs with unit O4r1 (landcheck is vacuous: O4r1 proposes no new finding or obligation id)
+findings.csv: 188 rows; superseding 188 [ids omitted]; new 0
+observation-obligations.csv: 10 rows; superseding 10 [ids omitted]; new 0
+resource-log.csv: 1 rows; superseding 0 [ids omitted]; new 1
+csvcheck exit 0
+landcheck: 0 row(s) name done units (references in parentheses can be fine; landings that assign work must not)
+
+## Location-only digest-prefix check over every file O4r1 wrote (gen/digest-loc.mjs)
+digest-loc: 78 local-only reference prefixes held in memory (not printed); 71 files O4r1 wrote scanned; hits 0
+term-list digest 8-hex prefix in tracked files (location only): 4 — docs/planning/DECISIONS.md:199, docs/planning/registers/observation-obligations.csv:25, docs/research/A1_artifacts/local-input-hashes.txt:41, docs/research/A1_inputs_and_obligations.md:81

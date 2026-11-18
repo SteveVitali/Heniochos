@@ -1,0 +1,12 @@
+strands-agents/harness-sdk
+truefoundry/trueforge
+earendil-works/gondolin
+BitMiracle-AI/Dormice
+stablyai/orca
+can1357/oh-my-pi
+zai-org/ZCode
+onecli/onecli
+continuedev/continue
+FailproofAI/failproofai
+superradcompany/microsandbox
+mksglu/context-mode

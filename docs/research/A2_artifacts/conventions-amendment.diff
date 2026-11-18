@@ -1,0 +1,180 @@
+diff --git a/docs/research/CONVENTIONS.md b/docs/research/CONVENTIONS.md
+index 57373cd..5bccda2 100644
+--- a/docs/research/CONVENTIONS.md
++++ b/docs/research/CONVENTIONS.md
+@@ -99,5 +99,175 @@ Diagrams use Mermaid; wireframes use ASCII.
+ 5. Workers write only their note, its `_artifacts/` and their WIP path. Shared state belongs to the coordinator.
+ 6. Prefer primary sources (code, specifications, official docs) over third-party summaries. Third-party comparisons are discovery aids only.
+ 
++## 8. Code-audit protocol (A2)
++
++### 8.1 Pins and clones
++
++- **Manifest.** Wave-1 pins live in `docs/research/A2_artifacts/repo-pins.csv` (one row per repo and role). It is frozen with the A2 note. A later pin is a superseding `sources.csv` row (`SRC-<UNIT>-nnn`, `pin_or_version` = `owner/repo@<40-hex>`, reason in `limitations`).
++- **Statuses.**
++  - `code-audit`: vertical-slice audit at the pin (§8.3).
++  - `screen`: README and docs-level reading at the pin, plus targeted code reads.
++  - `docs-only`: closed source (§8.6).
++  - `spec-pin`: a standard pinned at a release-tag commit or, when there are no tags, at a commit (§10).
++  - `version-pin`: a runtime pinned by release tag, chosen by the owning unit.
++  - `baseline-2026-08`: a 2026-08 study pin, used for refresh deltas only (§8.5).
++  - `moved`: archived; the code lives elsewhere.
++  - `discovery-lead`: metadata only; the suggested owner decides.
++- **One pin per repo per wave.** Every note that cites a repo cites the manifest SHA, so citations from different notes describe the same tree.
++- **Pin choice.** Code pins are the default-branch HEAD at the probe instant; the latest release at that instant is recorded beside it. Spec pins use the release-tag commit. Per-package monorepo tags are not pins. A claim about *shipped* behaviour checks the cited lines at the release tag (`git show <tag>:<path>`) or says `unreleased at pin`.
++- **Re-pin** only when the pin is unreachable, or when a release during the audit changes an audited slice. Record both SHAs in the Pins line and propose a superseding `sources.csv` row. Never move a shared clone.
++- **Clones** live outside this repo under `$HENIOCHOS_AUDIT_ROOT` (default `~/heniochos-audits/<owner>__<repo>`): one shared partial clone per repo, detached at the pin.
++  - Create and verify them with `bash docs/research/A2_artifacts/tools/clone-pins.sh [--unit <ID>]`. The script refuses a root inside the repo, never re-pins, and only fetches the commit object for `baseline-2026-08` rows.
++  - Shared clones are read-only. Builds and test runs use a per-unit worktree: `git -C <clone> worktree add ~/heniochos-audits/_worktrees/<UNIT>/<owner>__<repo> <sha>`.
++  - Never `git pull` a pinned clone. Pre-existing local clones at 2026-08 study pins are provenance, not audit clones; leave them untouched.
++- **Pins line.** The note header lists every `owner/repo@<40-hex>` with its clone path, every spec revision, and every package as `name@version` with its registry digest in hex (`dist.shasum`). Base64 integrity strings can trip the repository's text sweeps.
++
++### 8.2 Citation forms
++
++| Source | Form | Evidence class |
++|---|---|---|
++| Code or tests at a pin | `owner/repo@<12-hex>:path#Lx-Ly` | inspected-code |
++| Docs inside a pinned repo (README, `docs/`, CHANGELOG) | same form, marked "docs at pin" | official-docs |
++| Published package artifact (types, constants) | `npm:<name>@<version>:<path in tarball>#Lx-Ly`, digest in Pins | inspected-code |
++| Specification at a tag or commit | `owner/repo@<12-hex> (tag <t>):path#Lx-Ly`, or the versioned spec URL | specification |
++| Web page | the URL actually fetched, its Retrieved stamp, and any version or date the page shows | official-docs, specification or vendor-claim |
++| Forge metadata (HEAD, tags, releases, archived flag, reported licence) | the `gh api` path or `git ls-remote` URL, with its stamp | official-docs |
++
++- **Format.** Short SHAs are 12 hex characters. A range covers the lines that carry the claim; split ranges wider than about 40 lines. The permalink is mechanical: `https://github.com/<owner>/<repo>/blob/<sha>/<path>#Lx-Ly`.
++- **Precedence.** When sources disagree, tests outrank implementation, implementation outranks in-repo docs, and in-repo docs outrank website docs and release posts. Record the disagreement as `CONTRADICTED`, citing both sides.
++- **Check.** Only lines actually read are cited. Before submitting, run `node docs/research/A2_artifacts/tools/check-citations.mjs <note>`; it must report no `FAIL`. It checks resolution only: repo pinned, SHA a known pin, path present, range inside the file. Spot-checkers still read the lines (RESUME.md).
++
++### 8.3 Vertical slices and what each records
++
++| Slice | Questions | Minimum record |
++|---|---|---|
++| loop | Who drives a turn? Stop, retry and cancellation conditions; typed exits; step and token budgets; parallel tool calls; where the stochastic step sits inside deterministic control | entry point; termination and error paths; budget enforcement point |
++| context/compaction | Prompt assembly order (stable → volatile); cache breakpoints; compaction trigger, algorithm and what survives; instruction files (AGENTS.md); prompt-size guards | assembly function; trigger threshold; preserved-state list |
++| tools/ACI | Tool schema and validation (validate → repair → strict); edit strategy; output truncation; handles for large off-context results; MCP client and negotiated revision | registry and validation path; edit algorithm; truncation limits; MCP version string |
++| permissions/sandbox | Authority model and defaults; approval flow; OS enforcement (filesystem, network, process) versus in-process rules; what an approved shell command can reach; secret handling | default mode; mechanism per OS; network default; bypass paths |
++| persistence/events | Run/session record format and store; ordering; resume, fork and replay; idempotency; checkpoint-before-side-effect; schema versioning | record types; storage format and path; resume semantics |
++| extension surface | Plugins, hooks, skills, packages; lifecycle; isolation; install-time code execution, signing and provenance | hook list; loader; trust model |
++| observability/eval hooks | Tracing and OTel GenAI usage; usage and cost fields; scorer or eval integration; replay for evals; knobs with no observable effect | exporter; usage fields; semconv revision; eval entry point |
++| multi-agent | Subagents (context-isolated or not), handoffs, background work, fan-out budgets, coordination | spawn path; isolation; budget propagation |
++| protocols | MCP, ACP, A2A, AG-UI, app-server or HTTP APIs, AGENTS.md and Agent Skills support; roles played; versions negotiated at the pin | handshake version strings; roles; fallback behaviour |
++
++Each audit renders one slice table per project:
++
++`| slice | status | verdict (one line) | key citations | defaults | Heniochos part · steal / avoid / integrate | minutes |`
++
++- **Status** is `examined`, `partial(timebox: <what was not read>)` or `n/a(<reason>)`.
++- **Dossier header.** It also records the licence boundary, the latest release against the pin, and whether anything was built or run. Static reading is the default.
++
++### 8.4 Time-boxing
++
++- Orientation per project: at most 30 minutes (layout, entry points, package graph, licence boundary, release against pin).
++- Each slice: at most 30 minutes of wall-clock time or about 25 file reads, whichever comes first. On overrun, stop, mark the slice `partial(timebox: …)` and list what was not read.
++- Each project: at most 5 hours. Where the dispatch allows read-only fan-out, use one subagent per project. The worker re-reads at least 3 subagent citations per project before using them.
++- Actual minutes go in the slice table, and the unit logs one `elapsed_minutes` resource-log row.
++
++### 8.5 Refresh deltas and discovery
++
++- **Refresh.** Where a 2026-08 study dossier exists (opencode, goose, OpenHands app and SDK, pi, mini-swe-agent, cline):
++  - Re-verify every dossier claim the audit relies on at the new pin, tag it CONFIRMS or CORRECTS, and cite both SHAs (manifest rows `baseline-2026-08`).
++  - Study claims are stale by default. Cite the study at its public pin (`SteveVitali/coding-agent-harness-study@098da71c8dbd`), never at `local-only-docs/`.
++- **Discovery (OL-013).** Each P audit spends at most 30 minutes listing adjacent projects missing from the catalogue, preferring inspectable open source. It returns a *Discovered projects* table for P12: repo@sha, reported licence, one-line role with its source, suggested owner. Self-descriptions are `vendor-claim`.
++
++### 8.6 Docs-only and licence boundaries
++
++- **Docs-only.** For closed-source products, cite official docs, public repository files (changelogs, examples, plugin manifests), published type declarations and documented CLI help.
++  - Never de-obfuscate bundled code, and never infer internals beyond the documentation.
++  - A circulated or leaked source snapshot is inadmissible. This holds when a third-party paper relied on one: such claims are reported as the paper's, never adopted.
++- **Licence boundary.** Where the forge reports `NOASSERTION` or no licence, the audit reads the licence files at the pin and records the boundary (for example `ee/` directories or source-available terms). The spec copies nothing from code outside an OSI licence.
++
++## 9. Spike protocol (A2, Q-17)
++
++### 9.1 Layout and throwaway guarantee
++
++```
++spikes/<UNIT>-<slug>/
++  README.md      throwaway banner, owning unit, question, budget, credential names, run command
++  package.json   "private": true, name "@spike/<unit>-<slug>", exact-pinned deps, not a workspace member
++  <lockfile>     kept for reproducibility
++  run.mjs        single entry point; secrets only from process.env; writes raw output to out/
++  inputs/        small fixed inputs (no secrets, no proprietary material)
++  out/           raw outputs (gitignored, as are node_modules/ and .venv/)
++```
++
++The README template is `docs/research/A2_artifacts/spike-readme-template.md`. The guarantee has five parts:
++1. Nothing outside the spike tree imports, requires, builds or copies code from `spikes/`. This becomes a CI check once product code exists (L3, L7).
++2. Spikes are never workspace members or build dependencies.
++3. Notes cite measurement sheets, never spike code, for results. Spike paths appear only as "how to reproduce".
++4. Deleting `spikes/<UNIT>-<slug>/` loses nothing that a note depends on.
++5. Spike trees contain no secrets and no proprietary material.
++
++The owning worker writes only its own spike tree, besides its note, `_artifacts/` and WIP path. At acceptance the coordinator decides whether to commit the tree so measurements stay reproducible. Spike trees may be deleted after O6.
++
++### 9.2 Measurement sheet
++
++Copy `docs/research/A2_artifacts/spike-sheet-template.md` to `<UNIT>_artifacts/spike-<slug>.md` and fill every field. The template covers §5's fields plus claim type, a budget pre-flight, a knob-effect check and a hygiene block.
++- Local timing claims: N ≥ 5 per condition, with warm-up runs discarded and counted.
++- Paid model or participant cells: N ≥ 3 where the allocation allows. Otherwise the cell is labelled `single-sample (provisional)` and cannot justify a C0 commitment (meta-plan §6.2).
++- `not-scorable` outcomes are missing data. They are counted separately, never as failures.
++- A parameter with no observable effect is reported as *inert*, not as a result.
++
++### 9.3 Secrets
++
++- **Storage.** Credentials live only in the gitignored repo-root `.env`. Their names are listed in `.env.example`. Load them with `node --env-file=.env …`.
++- **Never print or log values.** That means no `cat .env`, `env`, `printenv`, `set -x` or verbose HTTP logging, and never a secret passed as a command-line argument.
++- **Child processes** receive an explicit environment allowlist, never the whole environment. Remote sandboxes receive no credentials unless the leg tests credential mediation.
++- **Raw captures** are redacted before anything leaves `out/`. Strip `Authorization`, `x-api-key`, `api-key` and `cookie` headers, drop environment dumps, and reduce SDK error objects to message and status.
++- **Sweep.** Before submitting, run `node --env-file=.env docs/research/A2_artifacts/tools/secrets-sweep.mjs`. Its default scope is every tracked or committable file. It prints only file names and variable or pattern names, and must report no hits.
++- **Leaks.** If a secret reaches a tracked or committable file, the worker stops and reports it. The operator rotates the key; history rewriting is not the remedy.
++- **Registers** record `provided: yes/no` only.
++
++### 9.4 Budget pre-flight and cost logging
++
++- **Dispatch is the budget check.** At dispatch the coordinator runs `node docs/research/A2_artifacts/tools/budget-status.mjs`, which must exit 0. It confirms that logged spend plus allocations stay within the cap and that the reserve stays at or above the floor. A paid leg within the unit's remaining allocation is then pre-approved.
++- **Pre-flight.** Before each paid leg, the sheet records the provider and model, the maximum calls or trials, token caps, list prices (URL and Retrieved stamp) and the worst-case cost. The leg runs only if `budget-status.mjs --plan <UNIT>=<worst case>` exits 0. Otherwise the worker stops and proposes a reserve draw.
++- **Hard caps in code:** `max_tokens`, maximum calls or turns, a wall-clock timeout, and a running cost meter that aborts at the worst-case figure.
++- **Model tiers.** Replicates use the cheapest tier that completes the task. Each arm gets at most one mid-tier cell unless the pre-flight shows headroom. Frontier tiers need coordinator approval.
++- **Participants** (hosted harnesses) authenticate with API keys from `.env` only, never with a personal subscription login, which is unmetered and may imply a plan.
++- **Logging.** Each paid batch becomes one proposed resource-log row:
++  - `actual` when the provider reports cost;
++  - `estimate` (tokens × list price, citing the price page) when only usage is reported;
++  - blank amount with `not-measured` when neither is known, never 0.
++  - Free-tier or prepaid-credit use is logged as `estimate` at list price with the note `free-tier credit; cash 0`, and counts against the unit allocation (the conservative reading of Q-17).
++  - Running out of credits is a stop, not a purchase.
++- **Approvals.** Above the cap, or for any new account, paid plan or purchase, stop and ask the operator (Q-17).
++
++### 9.5 Allocation of the Q-17 cap
++
++| Bucket | USD | Use |
++|---|---|---|
++| K4 | 10 | Model adapter probes across three providers (tiny prompts) |
++| S2 | 15 | Remote sandbox lifecycle on the existing E2B account; a second backend needs a new account and therefore operator approval |
++| H1 | 25 | Headless Claude Code and Codex participant runs on toy tasks |
++| E3 | 40 | 1–3 Harbor tasks, hosted participant against a minimal TS agent, local Docker |
++| Reserve | 60 | Unallocated; setup and verification spend is charged here; floor $40 |
++| **Total** | **150** | |
++
++S1, L1, R2 and T1 are local-only ($0).
++- **Reserve draws.** The coordinator may approve draws while the reserve stays at or above $40. Typical uses are an independent re-run of a measurement that feeds a C0 commitment, an overrun, or a later unit's spike. A draw that would take the reserve below $40 goes to the operator.
++
++## 10. Standards pins and landscape delta (A2)
++
++- **Pins.** Protocol and standard revisions are pinned in `docs/research/A2_artifacts/standards-pins.csv`. Each row gives the revision, status at pin, locator at a tag or commit, SDK signal, negotiation rule, re-check triggers and owner units. A note that relies on a protocol cites the pinned revision and locator, and states whether the shipped SDKs it depends on implement that revision.
++- **Negotiation rule for the spec.** Every protocol adapter declares:
++  - a preferred revision;
++  - the older revisions it accepts;
++  - how it detects the peer's revision;
++  - its typed refusal when there is no overlap.
++
++  It records the negotiated revision in the run ledger. Draft or prerelease revisions sit behind explicit negotiation and a feature flag.
++- **Re-check triggers.**
++  - *Scheduled:* when a design unit that owns a protocol starts (K3, K5, K7, H1, H2, T1, U3, U4, W4); X5 after wave 3; O1 immediately before drafting.
++  - *Event-driven:* a new tag or release in a pinned spec repo, a draft-schema commit, an SDK changing its supported-version list, or a repo that is renamed, archived or relicensed. An announced acquisition also triggers one.
++- **Delta procedure.**
++  1. Run `node docs/research/A2_artifacts/tools/delta-check.mjs --standards`. It reports renames, archival, licence changes, latest release and commits since each pin, and adds protocol-specific probes. Compare its output with the dated baseline in `docs/research/A2_artifacts/standards-baseline.txt`.
++  2. Fetch the changelog of anything that moved.
++  3. Disposition every delta as `no impact`, `addendum to <note>` or `new finding` (findings.csv).
++  4. X5 records the full delta. O1 records the stamp, the delta count and the dispositions in the spec front matter.
++
+ ## Change log
+ - 2026-10-20 — created with the meta-plan v0.1 (extends the build-memory research-CONVENTIONS template: evidence class, counter-evidence, pins, spike sheets, proposed register entries, confidentiality).
++- <date -u +%F at application> — A2 amendment applied: §8 code-audit protocol, §9 spike protocol and Q-17 allocation, §10 standards pins and landscape delta (source: docs/research/A2_evidence_audit_spike_protocols.md and docs/research/A2_artifacts/).

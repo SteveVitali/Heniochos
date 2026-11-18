@@ -1,0 +1,14 @@
+item,runs,expected_usd,ceiling_usd,note
+parent model lines (LV-01..LV-13 + RERUN),484,22.48,145.20,round1-spend.csv (frozen); unchanged
+X4r1 added composed cells,48,2.23,14.40,gate-scope-summary.txt; 12 cells of N = 3; spine-serving cells at both gates plus one re-run
+A model subtotal,532,24.71,159.60,unconditional share of option A
+"LV-12 runner (conditional on X4-Q3 A, B or C)",,0.27,0.54,GitHub runner list price per minute; expected = half the timeout
+LV-14 runner (conditional on X4-Q3 C),,0.07,0.15,GitHub runner list price per minute; expected = half the timeout
+X4-Q3 option B live-model Linux cell (conditional on X4-Q3 B),5,0.23,1.50,"X4r1 bound: one cell at N = 5; inside the X4-Q2 model budget, not a separate fund"
+A upper bound (every conditional line summed),537,25.28,161.79,"an upper bound: X4-Q3 B and C are alternatives, so not every line is reachable together"
+A reachable maximum under X4-Q3 A,532,24.98,160.14,model share plus LV-12 runner
+A reachable maximum under X4-Q3 B,537,25.21,161.64,model share plus LV-12 runner plus the Linux live-model cell
+A reachable maximum under X4-Q3 C,532,25.05,160.29,model share plus LV-12 and LV-14 runners
+A under X4-Q3 D,532,24.71,159.60,model share only
+"B (not offered as worded by the parent): L7 inventory, both targets",54,13.50,20.00,"L7 §6.2: 54 x USD 0.25 model + USD 6.50 runner/storage = USD 20.00; its Linux half (27 live-model trials, one job of up to 150 minutes) exceeds X4-Q3 B (5 runs in 30-minute jobs) and would need a wider runner scope"
+"B as offered: L7 inventory, macOS only",27,6.75,10.00,L7 §6.2 per-OS reservation USD 6.75 model + USD 3.25 runner/storage

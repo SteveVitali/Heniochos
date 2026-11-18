@@ -1,0 +1,28 @@
+examples: 33 rows covering 33 of 33 non-composition parts; compositions imported: 0
+packages: 51 (core 38, satellite 12); edges: 99
+A3 parts: 37; covered: 37; parts added by U1: documents, strategies
+C0: 21 packages, 43 edges, depth 4
+  layer 0: contracts
+  layer 1: authority budget compose context effects evals instructions ledger model sandbox strategies testkit tools verify
+  layer 2: kernel model-aisdk sandbox-local tools-mcp
+  layer 3: sdk
+  layer 4: reference-agent
+C1: 44 packages, 90 edges, depth 4
+  layer 0: contracts
+  layer 1: budget context documents effects egress evals experiments expose hosting identity instructions interop ledger model sandbox strategies subagents testkit tools trace trust verify web workflows
+  layer 2: authority compose hosting-acp hosting-claude hosting-codex kernel ledger-postgres model-aisdk model-gemini profiles sandbox-<backend> sandbox-local tools-codemode tools-mcp tools-mcp-serve
+  layer 3: authority-cedar sdk
+  layer 4: reference-agent server
+C2: 49 packages, 97 edges, depth 4
+  layer 0: contracts
+  layer 1: budget context documents effects egress evals experiments expose hosting identity ifc improve instructions interop ledger model sandbox scheduler strategies subagents testkit tools trace trust verify web workflows
+  layer 2: authority compose distribution engine-<name> hosting-acp hosting-claude hosting-codex kernel ledger-postgres model-aisdk model-gemini profiles sandbox-<backend> sandbox-local tools-codemode tools-mcp tools-mcp-serve
+  layer 3: authority-cedar sdk
+  layer 4: reference-agent server
+C3: 51 packages, 99 edges, depth 4
+  layer 0: contracts
+  layer 1: budget context documents effects egress evals experiments expose fleet hosting identity ifc improve instructions interop ledger model sandbox scheduler shared-state strategies subagents testkit tools trace trust verify web workflows
+  layer 2: authority compose distribution engine-<name> hosting-acp hosting-claude hosting-codex kernel ledger-postgres model-aisdk model-gemini profiles sandbox-<backend> sandbox-local tools-codemode tools-mcp tools-mcp-serve
+  layer 3: authority-cedar sdk
+  layer 4: reference-agent server
+PASS: acyclic at every tier; rules R0-R8 and R9 hold

@@ -1,0 +1,18 @@
+{
+ "repo": "inngest/inngest-js",
+ "canonical": "inngest/inngest-js",
+ "source": "register pin",
+ "pin": "5b7f23d695c7459edbbae9d570edd75e343f9b4b",
+ "pin_date": "2026-11-02T20:58:45Z",
+ "deltas": "LICENCE ?->GPL-3.0; RELEASE ?->@inngest/ci@0.7.1; AHEAD 1",
+ "fetched_at": "2026-11-10T14:57:56Z",
+ "mode": "compare-commits",
+ "releases": [],
+ "commits": [
+  {
+   "date": "2026-11-10T03:33:49Z",
+   "msg": "feat:  add instance id env var and checkpointing header (#1878)",
+   "sha": "addf9cb0130d"
+  }
+ ]
+}

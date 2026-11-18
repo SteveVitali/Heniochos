@@ -1,0 +1,7 @@
+repo	source	pin_date	sha256	bytes	n_releases	n_commits	coverage
+vercel/ai	A2 manifest	2026-10-20T19:49:38Z	afa5a2e0c3d14289d950dd2fd726f067f109f3668d489948ff2f5ebdaec18abe	722656	1907	0	releases pages 1-30 at 100 per page (NR-021, NR-023); oldest after the pin 2026-10-21T13:29:53Z, so the window to the pin is complete
+vercel/ai	register pin	2026-10-30T15:32:39Z	20e976eabc282f071a9a98ad06c7dca6b8f8f6d11446006f06a2cede9963d2e9	395500	958	0	subset of the A2-row release set after the register pin date
+openai/codex	A2 manifest	2026-10-20T20:27:32Z	573f778e011d6624ce67bdd6205bc85439d382d7e7807f1f3898ab83cc91a995	214294	40	945	releases at 20 per page (NR-024; 100 per page timed out at the API, NR-022) plus all commits since the pin by paginated list (945 of 943 compared ahead)
+cline/cline	A2 manifest	2026-08-05T00:34:44Z	1850fb39bc258b1ddaa892e2a65399fe74e348470c3ab0a310452202ae9a9f2e	297498	121	0	paginated releases (121)
+trycua/cua	register pin	2026-10-20T21:08:15Z	c7d00a1d2416fd0243eb82dcb5156754309772e6915d90b127a2eaa6aa3e39b1	273284	121	0	paginated releases (121)
+agentclientprotocol/registry	register pin	2026-10-26T19:21:21Z	c679765d1e5853188f068ec0a7eba19923991af52102835e5819933b70a8a3b4	27865	176	0	paginated releases (176)

@@ -1,0 +1,3 @@
+unit_id,category,amount,currency,measure_kind,source,recorded_at
+S5r1,elapsed_minutes,11.43,,actual,Worker wall clock from first heartbeat 2026-10-27T01:21:09Z through final routing/check record 2026-10-27T01:32:35Z; document/source reads and routing checks only,2026-10-27T01:32:35Z
+S5r1,inference_usd,,USD,not-measured,Worker session inference unmetered; blank is unknown; zero external paid model calls and no paid runtime experiment; STOP-PAID retained,2026-10-27T01:32:35Z

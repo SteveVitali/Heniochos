@@ -1,0 +1,550 @@
+{
+  "recorded_at": "2026-11-05T15:28:46Z",
+  "evidenceClass": "official-docs",
+  "scope": "TLS-fetched Ubuntu metadata; no archive/binary acquisition",
+  "authenticatedArchiveProvenance": false,
+  "signatureGap": "gpg, gpgv, sq and rnp not found on existing PATH. No independently authenticated Ubuntu archive public-key identity or reviewed existing OpenPGP verifier was established. No tool installation or external keyring mutation; TLS and matching hashes are not OpenPGP authentication.",
+  "indices": [
+    {
+      "index": "noble",
+      "compressedSHA256": "2a6a199e1031a5c279cb346646d594993f35b1c03dd4a82aaa0323980dd92451",
+      "compressedBytes": 1401160,
+      "inReleaseSHA256": "cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0",
+      "hashChainMatches": true,
+      "openPGPVerified": false
+    },
+    {
+      "index": "noble-updates",
+      "compressedSHA256": "62e7ae4b685beeb76a521200b1464b29e2ac583c0ef22200af5ab7cc9b747f5f",
+      "compressedBytes": 1408396,
+      "inReleaseSHA256": "88bf21cb25b30aeeb1cd90a1a93b72b9bc494f629561ca04d6e1516dd0c87a3c",
+      "hashChainMatches": true,
+      "openPGPVerified": false
+    },
+    {
+      "index": "snapshot",
+      "compressedSHA256": "3824a8ecc305d40cab19ae214c14eec9ed2b2846c0384badeb333b153efc5e55",
+      "compressedBytes": 1400448,
+      "inReleaseSHA256": "c053de67f316159b441e167f3f29b3f00751b71409dc1537bb90cb86d58b2024",
+      "hashChainMatches": true,
+      "openPGPVerified": false
+    }
+  ],
+  "packages": [
+    {
+      "name": "bash",
+      "version": "5.2.21-2ubuntu4",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/207707672",
+        "at": "2024-04-08T17:01:45.816601+00:00",
+        "status": "Published",
+        "pocket": "Release"
+      },
+      "index": "noble",
+      "archiveFilename": "pool/main/b/bash/bash_5.2.21-2ubuntu4_amd64.deb",
+      "archiveSHA256": "73de311a21e094e29ac01527d2b52226cc87fde0a5b57032902251b426d92c66",
+      "archiveBytes": 794086,
+      "declaredDepends": "base-files (>= 2.1.12), debianutils (>= 5.6-0.1)",
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "binutils",
+      "version": "2.42-4ubuntu2.10",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/240772909",
+        "at": "2026-03-20T20:56:32.324124+00:00",
+        "status": "Published",
+        "pocket": "Updates"
+      },
+      "index": "noble-updates",
+      "archiveFilename": "pool/main/b/binutils/binutils_2.42-4ubuntu2.10_amd64.deb",
+      "archiveSHA256": "b3b5a84181a38fd191820b2cdcc1a3eeb1cd6333ad472f2092f96e81047e9c74",
+      "archiveBytes": 18154,
+      "declaredDepends": "binutils-common (= 2.42-4ubuntu2.10), libbinutils (= 2.42-4ubuntu2.10), binutils-x86-64-linux-gnu (= 2.42-4ubuntu2.10)",
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "binutils-x86-64-linux-gnu",
+      "version": "2.42-4ubuntu2.10",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/240774274",
+        "at": "2026-03-20T20:56:32.324124+00:00",
+        "status": "Published",
+        "pocket": "Updates"
+      },
+      "index": "noble-updates",
+      "archiveFilename": "pool/main/b/binutils/binutils-x86-64-linux-gnu_2.42-4ubuntu2.10_amd64.deb",
+      "archiveSHA256": "1e510a15f30208d39edcd840e48f26a77bbca7c417805eeccb1e3f7de198ef29",
+      "archiveBytes": 2462744,
+      "declaredDepends": "binutils-common (= 2.42-4ubuntu2.10), libbinutils (= 2.42-4ubuntu2.10), libc6 (>= 2.38), libctf-nobfd0 (>= 2.36), libctf0 (>= 2.36), libgcc-s1 (>= 4.2), libgprofng0 (>= 2.41), libjansson4 (>= 2.14), libsframe1 (>= 2.41), libstdc++6 (>= 13.1), libzstd1 (>= 1.5.5), zlib1g (>= 1:1.1.4)",
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "coreutils",
+      "version": "9.4-3ubuntu6.3",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/248993011",
+        "at": "2026-08-31T14:05:04.734778+00:00",
+        "status": "Published",
+        "pocket": "Updates"
+      },
+      "index": "noble-updates",
+      "archiveFilename": "pool/main/c/coreutils/coreutils_9.4-3ubuntu6.3_amd64.deb",
+      "archiveSHA256": "e1e9a17892be0cc83b7cea747edf331ffeb6d6c010b4db296e60d888e8e9274c",
+      "archiveBytes": 1413428,
+      "declaredDepends": null,
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "cpp-13",
+      "version": "13.3.0-6ubuntu2~24.04.1",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/239203275",
+        "at": "2026-02-19T02:24:27.641233+00:00",
+        "status": "Published",
+        "pocket": "Updates"
+      },
+      "index": "noble-updates",
+      "archiveFilename": "pool/main/g/gcc-13/cpp-13_13.3.0-6ubuntu2~24.04.1_amd64.deb",
+      "archiveSHA256": "c7535331fbb183c802c3bf4b6b210872dcc12d0421b3212b3c4b940f2c59ed3a",
+      "archiveBytes": 1042,
+      "declaredDepends": "gcc-13-base (= 13.3.0-6ubuntu2~24.04.1), cpp-13-x86-64-linux-gnu (= 13.3.0-6ubuntu2~24.04.1)",
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "dash",
+      "version": "0.5.12-6ubuntu5",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/207265008",
+        "at": "2024-04-02T13:07:08.215361+00:00",
+        "status": "Published",
+        "pocket": "Release"
+      },
+      "index": "noble",
+      "archiveFilename": "pool/main/d/dash/dash_0.5.12-6ubuntu5_amd64.deb",
+      "archiveSHA256": "e97728d8deaa51300255f0572bbd68b9549e0894a184c056dc420fc4e0ba0781",
+      "archiveBytes": 89836,
+      "declaredDepends": "debianutils (>= 5.6-0.1), dpkg (>= 1.19.1)",
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "dbus",
+      "version": "1.14.10-4ubuntu4.1",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/213776132",
+        "at": "2024-08-25T07:33:56.396740+00:00",
+        "status": "Published",
+        "pocket": "Updates"
+      },
+      "index": "noble-updates",
+      "archiveFilename": "pool/main/d/dbus/dbus_1.14.10-4ubuntu4.1_amd64.deb",
+      "archiveSHA256": "0d59be1393d5b01552edbf16c7b9357c473bf625aa47365ce2e8eef6da1dd2e1",
+      "archiveBytes": 24300,
+      "declaredDepends": "dbus-bin (= 1.14.10-4ubuntu4.1), dbus-daemon (= 1.14.10-4ubuntu4.1), dbus-system-bus-common (>= 1.14.10-4ubuntu4.1), libc6 (>= 2.34), libdbus-1-3 (= 1.14.10-4ubuntu4.1), libexpat1 (>= 2.1~beta3), libsystemd0",
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "dbus-bin",
+      "version": "1.14.10-4ubuntu4.1",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/213776153",
+        "at": "2024-08-25T07:33:56.396740+00:00",
+        "status": "Published",
+        "pocket": "Updates"
+      },
+      "index": "noble-updates",
+      "archiveFilename": "pool/main/d/dbus/dbus-bin_1.14.10-4ubuntu4.1_amd64.deb",
+      "archiveSHA256": "0d2c7e425967039594ea099f6128231769e1ed2cc2f6fd7d895fea135c9e1964",
+      "archiveBytes": 39310,
+      "declaredDepends": "libc6 (>= 2.38), libdbus-1-3 (= 1.14.10-4ubuntu4.1)",
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "dbus-daemon",
+      "version": "1.14.10-4ubuntu4.1",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/213776167",
+        "at": "2024-08-25T07:33:56.396740+00:00",
+        "status": "Published",
+        "pocket": "Updates"
+      },
+      "index": "noble-updates",
+      "archiveFilename": "pool/main/d/dbus/dbus-daemon_1.14.10-4ubuntu4.1_amd64.deb",
+      "archiveSHA256": "785ad36aafc8912300e44a1cea438e28ea36fb94c631f5849408aea85d2ab2bf",
+      "archiveBytes": 118148,
+      "declaredDepends": "dbus-bin (= 1.14.10-4ubuntu4.1), dbus-session-bus-common (>= 1.14.10-4ubuntu4.1), libapparmor1 (>= 2.8.94), libaudit1 (>= 1:2.2.1), libc6 (>= 2.34), libcap-ng0 (>= 0.7.9), libdbus-1-3 (= 1.14.10-4ubuntu4.1), libexpat1 (>= 2.1~beta3), libselinux1 (>= 3.1~), libsystemd0",
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "dpkg",
+      "version": "1.22.6ubuntu6.6",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/243578940",
+        "at": "2026-05-07T14:41:47.729144+00:00",
+        "status": "Published",
+        "pocket": "Updates"
+      },
+      "index": "noble-updates",
+      "archiveFilename": "pool/main/d/dpkg/dpkg_1.22.6ubuntu6.6_amd64.deb",
+      "archiveSHA256": "ceb6aa4da59fbcb8a3b0549b4280c60b7d849b519859797c8668bdfbe378fb3b",
+      "archiveBytes": 1282284,
+      "declaredDepends": "tar (>= 1.28-1)",
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "gcc",
+      "version": "4:13.2.0-7ubuntu1",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/204078314",
+        "at": "2024-02-01T13:35:09.009199+00:00",
+        "status": "Published",
+        "pocket": "Release"
+      },
+      "index": "noble",
+      "archiveFilename": "pool/main/g/gcc-defaults/gcc_13.2.0-7ubuntu1_amd64.deb",
+      "archiveSHA256": "0e0bb8b25153ed1c44ab92bc219eed469fcb5820c5c0bc6454b2fd366a33d3ee",
+      "archiveBytes": 5018,
+      "declaredDepends": "cpp (= 4:13.2.0-7ubuntu1), cpp-x86-64-linux-gnu (= 4:13.2.0-7ubuntu1), gcc-13 (>= 13.2.0-11~), gcc-x86-64-linux-gnu (= 4:13.2.0-7ubuntu1)",
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "gcc-13",
+      "version": "13.3.0-6ubuntu2~24.04.1",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/239203355",
+        "at": "2026-02-19T02:24:27.641233+00:00",
+        "status": "Published",
+        "pocket": "Updates"
+      },
+      "index": "noble-updates",
+      "archiveFilename": "pool/main/g/gcc-13/gcc-13_13.3.0-6ubuntu2~24.04.1_amd64.deb",
+      "archiveSHA256": "7438ff160b020a74970672189ecae25d0ca650de6d7f543f12a3134192cffbd9",
+      "archiveBytes": 494262,
+      "declaredDepends": "gcc-13-x86-64-linux-gnu (= 13.3.0-6ubuntu2~24.04.1), gcc-13-base (= 13.3.0-6ubuntu2~24.04.1), cpp-13 (= 13.3.0-6ubuntu2~24.04.1), binutils (>= 2.39)",
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "gcc-13-base",
+      "version": "13.3.0-6ubuntu2~24.04.1",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/239203366",
+        "at": "2026-02-19T02:24:27.641233+00:00",
+        "status": "Published",
+        "pocket": "Updates"
+      },
+      "index": "noble-updates",
+      "archiveFilename": "pool/main/g/gcc-13/gcc-13-base_13.3.0-6ubuntu2~24.04.1_amd64.deb",
+      "archiveSHA256": "e859aca26585bb91113a451f1e66bc0e5283cb08797d679aacc1d936ae6dff8e",
+      "archiveBytes": 51616,
+      "declaredDepends": null,
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "libc6",
+      "version": "2.39-0ubuntu8.9",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/249449958",
+        "at": "2026-09-10T14:51:16.014275+00:00",
+        "status": "Published",
+        "pocket": "Updates"
+      },
+      "index": "noble-updates",
+      "archiveFilename": "pool/main/g/glibc/libc6_2.39-0ubuntu8.9_amd64.deb",
+      "archiveSHA256": "ff5557d99b51f761c4b7c92368b9cc45565eda17df9bf9eb4b134d09825008be",
+      "archiveBytes": 3264314,
+      "declaredDepends": "libgcc-s1",
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "libc6-dev",
+      "version": "2.39-0ubuntu8.9",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/249449960",
+        "at": "2026-09-10T14:51:16.014275+00:00",
+        "status": "Published",
+        "pocket": "Updates"
+      },
+      "index": "noble-updates",
+      "archiveFilename": "pool/main/g/glibc/libc6-dev_2.39-0ubuntu8.9_amd64.deb",
+      "archiveSHA256": "e13d5fcc1b2a86f75bca8e0026a8e39f24fe97ca86e92be79991f8697eb1306f",
+      "archiveBytes": 2125612,
+      "declaredDepends": "libc6 (= 2.39-0ubuntu8.9), libc-dev-bin (= 2.39-0ubuntu8.9), linux-libc-dev, libcrypt-dev, rpcsvc-proto",
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "libcap2",
+      "version": "1:2.66-5ubuntu2.4",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/242193450",
+        "at": "2026-04-21T18:25:14.883998+00:00",
+        "status": "Published",
+        "pocket": "Updates"
+      },
+      "index": "noble-updates",
+      "archiveFilename": "pool/main/libc/libcap2/libcap2_2.66-5ubuntu2.4_amd64.deb",
+      "archiveSHA256": "23c627c77c66552a658e62852f244f4946dc543898e0ec5428d5dc6bffde2d6a",
+      "archiveBytes": 30500,
+      "declaredDepends": "libc6 (>= 2.38)",
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "libdbus-1-3",
+      "version": "1.14.10-4ubuntu4.1",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/213776230",
+        "at": "2024-08-25T07:33:56.396740+00:00",
+        "status": "Published",
+        "pocket": "Updates"
+      },
+      "index": "noble-updates",
+      "archiveFilename": "pool/main/d/dbus/libdbus-1-3_1.14.10-4ubuntu4.1_amd64.deb",
+      "archiveSHA256": "5d630480f04b4b442300ce847a3fa705ea4d14d80ba6de91f99b51a4e4953b08",
+      "archiveBytes": 209734,
+      "declaredDepends": "libc6 (>= 2.38), libsystemd0",
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "libgcc-13-dev",
+      "version": "13.3.0-6ubuntu2~24.04.1",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/239203772",
+        "at": "2026-02-19T02:24:27.641233+00:00",
+        "status": "Published",
+        "pocket": "Updates"
+      },
+      "index": "noble-updates",
+      "archiveFilename": "pool/main/g/gcc-13/libgcc-13-dev_13.3.0-6ubuntu2~24.04.1_amd64.deb",
+      "archiveSHA256": "cd689db2691edaa10f37329307292796bb599e722e0505c79e14caaa1fe9a93a",
+      "archiveBytes": 2680642,
+      "declaredDepends": "gcc-13-base (= 13.3.0-6ubuntu2~24.04.1), libgcc-s1 (>= 13.3.0-6ubuntu2~24.04.1), libgomp1 (>= 13.3.0-6ubuntu2~24.04.1), libitm1 (>= 13.3.0-6ubuntu2~24.04.1), libatomic1 (>= 13.3.0-6ubuntu2~24.04.1), libasan8 (>= 13.3.0-6ubuntu2~24.04.1), liblsan0 (>= 13.3.0-6ubuntu2~24.04.1), libtsan2 (>= 13.3.0-6ubuntu2~24.04.1), libubsan1 (>= 13.3.0-6ubuntu2~24.04.1), libhwasan0 (>= 13.3.0-6ubuntu2~24.04.1), libquadmath0 (>= 13.3.0-6ubuntu2~24.04.1)",
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "libgcc-s1",
+      "version": "14.2.0-4ubuntu2~24.04.1",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/239214838",
+        "at": "2026-02-19T11:18:54.579440+00:00",
+        "status": "Published",
+        "pocket": "Updates"
+      },
+      "index": "noble-updates",
+      "archiveFilename": "pool/main/g/gcc-14/libgcc-s1_14.2.0-4ubuntu2~24.04.1_amd64.deb",
+      "archiveSHA256": "aa7fadbe33b78bcf99885318040601c550c208929565b179891d9a3cc2aa68cd",
+      "archiveBytes": 78392,
+      "declaredDepends": "gcc-14-base (= 14.2.0-4ubuntu2~24.04.1), libc6 (>= 2.35)",
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "libpcre2-8-0",
+      "version": "10.42-4ubuntu2.1",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/220376234",
+        "at": "2025-01-31T01:57:17.787284+00:00",
+        "status": "Superseded",
+        "pocket": "Updates"
+      },
+      "index": "snapshot",
+      "archiveFilename": "pool/main/p/pcre2/libpcre2-8-0_10.42-4ubuntu2.1_amd64.deb",
+      "archiveSHA256": "110a797a57673d3ee497a141cf988199258058c57525799c63194d81822529a0",
+      "archiveBytes": 226662,
+      "declaredDepends": "libc6 (>= 2.34)",
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "libpython3.12-stdlib",
+      "version": "3.12.3-1ubuntu0.17",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/249442661",
+        "at": "2026-09-10T12:29:16.614464+00:00",
+        "status": "Published",
+        "pocket": "Updates"
+      },
+      "index": "noble-updates",
+      "archiveFilename": "pool/main/p/python3.12/libpython3.12-stdlib_3.12.3-1ubuntu0.17_amd64.deb",
+      "archiveSHA256": "45d3f530ba1f9d6e879ad46b92046fabab13fe50a82450e4f65557a3bbad1489",
+      "archiveBytes": 2070530,
+      "declaredDepends": "libpython3.12-minimal (= 3.12.3-1ubuntu0.17), media-types | mime-support, netbase, tzdata, libbz2-1.0, libc6 (>= 2.38), libcrypt1 (>= 1:4.1.0), libdb5.3t64, libffi8 (>= 3.4), liblzma5 (>= 5.1.1alpha+20120614), libncursesw6 (>= 6.1), libreadline8t64 (>= 7.0~beta), libsqlite3-0 (>= 3.36.0), libtinfo6 (>= 6)",
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "libselinux1",
+      "version": "3.5-2ubuntu2.1",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/220332483",
+        "at": "2025-01-30T02:07:16.034286+00:00",
+        "status": "Published",
+        "pocket": "Updates"
+      },
+      "index": "noble-updates",
+      "archiveFilename": "pool/main/libs/libselinux/libselinux1_3.5-2ubuntu2.1_amd64.deb",
+      "archiveSHA256": "6abaa6c26f46ef17764c4a753e0e84de1cdadde5634fd2987621fdc617988d19",
+      "archiveBytes": 79660,
+      "declaredDepends": "libc6 (>= 2.38), libpcre2-8-0 (>= 10.22)",
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "libssl3t64",
+      "version": "3.0.13-0ubuntu3.16",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/250499590",
+        "at": "2026-09-29T19:40:00.638493+00:00",
+        "status": "Published",
+        "pocket": "Updates"
+      },
+      "index": "noble-updates",
+      "archiveFilename": "pool/main/o/openssl/libssl3t64_3.0.13-0ubuntu3.16_amd64.deb",
+      "archiveSHA256": "219f43b1cd836a4da550938db5fda93160d269d39a4edcf1f1ce698a470db797",
+      "archiveBytes": 1945300,
+      "declaredDepends": "libc6 (>= 2.38)",
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "libwrap0",
+      "version": "7.6.q-33",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/207621125",
+        "at": "2024-04-07T04:38:07.521901+00:00",
+        "status": "Published",
+        "pocket": "Release"
+      },
+      "index": "noble",
+      "archiveFilename": "pool/main/t/tcp-wrappers/libwrap0_7.6.q-33_amd64.deb",
+      "archiveSHA256": "36118b862539868408ee056411d6e470068d14c46e5296b29bfb744770f5d2ce",
+      "archiveBytes": 47874,
+      "declaredDepends": "libc6 (>= 2.33)",
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "linux-libc-dev",
+      "version": "6.8.0-147.147",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/251254668",
+        "at": "2026-10-12T22:28:25.944017+00:00",
+        "status": "Published",
+        "pocket": "Updates"
+      },
+      "index": "noble-updates",
+      "archiveFilename": "pool/main/l/linux/linux-libc-dev_6.8.0-147.147_amd64.deb",
+      "archiveSHA256": "fec8e4a308c03cd98dace67370a8d5a8031c36741796065c9f6e3f9548ab0cd2",
+      "archiveBytes": 1595188,
+      "declaredDepends": null,
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "python3-minimal",
+      "version": "3.12.3-0ubuntu2.1",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/234793742",
+        "at": "2025-11-12T19:11:58.211718+00:00",
+        "status": "Published",
+        "pocket": "Updates"
+      },
+      "index": "noble-updates",
+      "archiveFilename": "pool/main/p/python3-defaults/python3-minimal_3.12.3-0ubuntu2.1_amd64.deb",
+      "archiveSHA256": "9ba5dd55cdcf6121c147dc5cb87403169b5933e3a56da0de57774f2ce819cf06",
+      "archiveBytes": 27442,
+      "declaredDepends": "dpkg (>= 1.13.20)",
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    },
+    {
+      "name": "python3.12-minimal",
+      "version": "3.12.3-1ubuntu0.17",
+      "architecture": "amd64",
+      "publication": {
+        "url": "https://api.launchpad.net/1.0/ubuntu/+archive/primary/+binarypub/249442665",
+        "at": "2026-09-10T12:29:16.614464+00:00",
+        "status": "Published",
+        "pocket": "Updates"
+      },
+      "index": "noble-updates",
+      "archiveFilename": "pool/main/p/python3.12/python3.12-minimal_3.12.3-1ubuntu0.17_amd64.deb",
+      "archiveSHA256": "d452689b9660845345a4c3e05e4ad82c082d5474e04031b7aa47f1a6d5610a6e",
+      "archiveBytes": 2334634,
+      "declaredDepends": "libpython3.12-minimal (= 3.12.3-1ubuntu0.17), libexpat1 (>= 2.6.0), zlib1g (>= 1:1.2.0)",
+      "metadataQualifiedOnly": true,
+      "archiveSignatureVerified": false,
+      "installedMemberCorrespondence": false
+    }
+  ],
+  "allObservedExactVersionsMatched": true,
+  "installedExecutionClosureQualified": false
+}

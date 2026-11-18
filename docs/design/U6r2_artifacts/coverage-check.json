@@ -1,0 +1,20 @@
+{
+  "measured_at": "2026-11-02T01:49:31Z",
+  "status": "PASS",
+  "ancestors_verified": 32,
+  "source_hashes_verified": 69,
+  "sources_reread": 12,
+  "original_rows": 128,
+  "first_repair_rows": 190,
+  "corrected_rows": 199,
+  "added": 9,
+  "changed": 7,
+  "unchanged": 183,
+  "parts": 40,
+  "packages_added": 0,
+  "responsibility_rows": 284,
+  "case_rows": 37,
+  "observations_preserved_open": 12,
+  "product_evidence": "not-run",
+  "limits": "Structural checks only; independent semantic review and all runtime evidence outstanding"
+}

@@ -1,0 +1,88 @@
+# T95 — Reference agent entry and flows
+
+- **Sequence:** 96 of 148 · **Phase:** 1a · measurement+surfaces · **Kind:** ticket
+- **base_branch:** current checkout
+- **Depends on:** T94
+- **Run:** `implement-spec spec=docs/tickets/096_T95__reference-agent-entry-and-flows.md`
+- **Gate status:** none
+- **Live stage:** offline-only
+- **Production mutations:** none
+- **Size budget:** 1150 changed lines excl. generated/fixtures
+
+## Goal
+
+Build the `reference-agent` composition's entry and flows on public `sdk` exports and the schema-defined Engine session only: `createReferenceEngine` and its command tree, the flow-to-method call map with a typed feature-unavailable refusal, the resume and unpark flows, the session and diff views, the install summary showing the actual broker mode and enforcement, packaging under the Node floor and custody policy, and framework release admission. Under OQ-21 the reference agent reads the operator and user policy files and passes `policy@1` data to `createAuthority`, through T94's policy-file reader (SD-200). It owns SD-166, which T96 and T110 consume.
+
+## Load (read these — do not re-read others)
+
+- **Spec rows** (`docs/2_canonical_spec.md` at SHA256 `134431b2…8bfa`): each id's body row and its section's part table (tier, layer, path and status columns), plus its Appendix A index row for the hook:
+  - [§12.1](../2_canonical_spec.md#s12-1): [REQ-DX-300](../2_canonical_spec.md#req-req-dx-300), [REQ-DX-301](../2_canonical_spec.md#req-req-dx-301), [REQ-DX-302](../2_canonical_spec.md#req-req-dx-302), [REQ-DX-309](../2_canonical_spec.md#req-req-dx-309), [REQ-DX-311](../2_canonical_spec.md#req-req-dx-311), [REQ-DX-312](../2_canonical_spec.md#req-req-dx-312), [REQ-DX-328](../2_canonical_spec.md#req-req-dx-328), [REQ-DX-332](../2_canonical_spec.md#req-req-dx-332)
+- **Spec sections:** [§12.1](../2_canonical_spec.md#s12-1) section text above its table (the `reference-agent` composition, its C0 flows and surfaces); [§3.7](../2_canonical_spec.md#s3-7) (the C0 support statement the install summary shows).
+- **Amendment record:** `docs/2_canonical_spec_artifacts/a1-amendment-record.md` entries R44b and R44a (A-19, REQ-DX-332's hosted-writes clause moved to a later slice) and R14b, R14a, R15b and R15a (A-07, REQ-DX-301 and -311 re-placed as HOST rows).
+- **Leg amendment:** `docs/2_canonical_spec_artifacts/leg-amendments-r1.csv`, the LV-01 row for HOST-01q and the LV-02 row for INJ-02i (spec [§3.4.2](../2_canonical_spec.md#s3-4-2)).
+- **Design-note anchors the rows cite** (re-confirm at build time; no product code exists yet):
+  - U2:722, :723, :724, :731, :733, :734, :750, :754 (`docs/design/U2_reference_agent_cli.md`)
+- **Manifest:** `00_MANIFEST.md § Cross-cutting invariants` and `§ Operating rules`.
+- **Earlier tickets:** T94 (SD-164: the `sdk` surface and `LiveCoreComposition`; SD-200: the policy-file reader of the compositions); T93 (SD-165: the default coding definition); T77 (SD-141: the Engine registry, methods and receipts); T41 (SD-073: the Resumer, park and unpark); T42 (SD-074: wait records); T38 (SD-070: replay and inspect); T46 (SD-091: the support statement); T85 (SD-017: the deployment supervisor and home layout); T30 (SD-106: `policy@1`); T31 (SD-110: local principals); T2 (SD-150, SD-151: signals and streams).
+
+## In scope — deliverables
+
+1. **Entry and command tree (SD-166).** `createReferenceEngine` and the command tree over stable public `sdk` exports and the schema-defined Engine session, with no private import. (REQ-DX-300)
+2. **Call map and refusal.** Every user flow mapped to a public method or capability; a flow whose method or capability is unavailable at C0 refused with a typed feature-unavailable reason and no private fallback. (REQ-DX-301)
+3. **Resume and unpark.** Resume and unpark as schema-defined operations with their in-process or wire tier, authority, idempotency and recovery semantics declared before the flow ships, over T41's Resumer; diff, fork and idle activation declared the same way where C0 has them, and refused where it does not. C0 slice. (REQ-DX-302)
+4. **Session and diff views.** The session view exposing run and turn lineage, world binding, parking and holds and immutable terminal outcomes, without implying filesystem rollback; the C0 diff view built from `runs.events` and `content.read`, distinguishing recorded effects from the current workspace, exposing completeness and base identity, and never editing, reverting or committing. (REQ-DX-311, REQ-DX-312)
+5. **Install summary.** Install and clone UX showing the actual broker mode and sandbox enforcement from T46's support statement; C0 slice (A-19 moves the hosted-writes clause to C1). (REQ-DX-332)
+6. **Packaging and release admission.** Packaging under the accepted Node floor, manifest, helper and custody policy, with no first-run download and no unenforced fallback (PTY and SEA are C1); framework release admission that covers the target's whole dependency closure, exactly, under the accepted policy, together with the supported terminal matrix. (REQ-DX-328, REQ-DX-309)
+7. **Policy files (OQ-21; SD-200).** The reference agent reads the operator and user policy files through T94's policy-file reader (SD-200), which parses them through the injected seam and passes `policy@1` data to `createAuthority`; this ticket builds no reader of its own. (REQ-DX-300)
+
+## Out of scope
+
+- `sdk`, `LiveCoreComposition`, the sidecar entry point and the policy-file reader (SD-200): T94. The default definition data: T93. The headless and CI client: T96. The plain interactive surface, approval UI and the reference-agent docs page: T110 (1b).
+- The Resumer, waits and Engine methods themselves: T41, T42, T77, T79. The support statement content: T46.
+- Later slices: REQ-DX-332's hosted-writes clause (C1, A-19); fork and idle activation flows and REQ-DX-302's and -312's C1 and C2 slices; PTY and SEA packaging (REQ-DX-328's C1 slice); REQ-DX-301's C1 slice (hand-off §5.1).
+- Publishing a package: never in round 1 (REQ-ARCH-1210).
+- The live closures: LV-01 (T101 at GATE-LIVE-0; T121 at GATE-LIVE-1); LV-02 (T103; T121); LV-05 (T104; T121); LV-11 (T106; T121).
+
+## Acceptance criteria
+
+- [ ] AC1 — An import scan of `reference-agent` finds only public `sdk` exports and the Engine session schema; a mutant importing a part's internal path fails T8's graph gate; `createReferenceEngine` builds the command tree from the published component list. (REQ-DX-300) *(deterministic · layer: fixture-verified)*
+- [ ] AC2 — The call map lists every user flow with its public method or capability; requesting a C1 flow (for example fork) returns the typed feature-unavailable refusal naming its mapping, and a trace of the call shows no fallback path. (REQ-DX-301) *(deterministic · layer: fixture-verified)*
+- [ ] AC3 — Resume and unpark each carry a schema declaring tier, authority, idempotency and recovery semantics, and a flow without a complete declaration does not register; an unpark repeated with the same operation id is applied once; resume of a parked run returns the Resumer's typed refusal and appends nothing. (REQ-DX-302) *(deterministic · layer: fixture-verified)*
+- [ ] AC4 — The session view over a fixture store shows lineage, world binding, parking and holds and the terminal outcome, and no view text or action implies a filesystem rollback; the diff view over a workspace changed outside the run separates recorded effects from the current workspace and shows completeness and base identity, and the workspace and store are byte-identical before and after it. (REQ-DX-311, REQ-DX-312) *(deterministic · layer: fixture-verified)*
+- [ ] AC5 — The install summary prints the broker mode and the enforcement level the composition actually established (a fixture with a degraded backend shows the degraded value, never the configured one). (REQ-DX-332) *(deterministic · layer: fixture-verified)*
+- [ ] AC6 — The packed artifact declares the Node floor and the manifest, helper and custody policy; first run makes no network download (an egress-denied fixture install runs); an unenforceable sandbox yields the typed refusal, never an unsandboxed fallback; release admission over the exact dependency closure passes for the accepted set and refuses a closure with one unadmitted package or an unsupported terminal entry. (REQ-DX-328, REQ-DX-309) *(deterministic · layer: fixture-verified)*
+- [ ] AC7 — Policy files reach `createAuthority` as `policy@1` data through T94's reader (SD-200), imported from `sdk`, with T30's layer precedence; a malformed file is refused with a typed reason; an import scan finds no second policy-file reader in `reference-agent`. (REQ-DX-300) *(deterministic · layer: fixture-verified)*
+- [ ] AC8 — Leg closures, a record of the owed legs (closed only by the leg tickets' evidence): REQ-DX-300 on LV-01 (T101 at GATE-LIVE-0; T121 at GATE-LIVE-1); the HOST rows REQ-DX-301 and -311 on LV-01 under their Amendment 1 condition HOST-01q, bound by T100 to the LV-01 gate run under SR-03 (T101 at GATE-LIVE-0; T121 at GATE-LIVE-1); REQ-DX-302 on LV-02 under its Amendment 1 condition INJ-02i (T103 at GATE-LIVE-0; T121 at GATE-LIVE-1); REQ-DX-312 on LV-02 (T103; T121); REQ-DX-332 on LV-05, its C0 slice (T104 at GATE-LIVE-0; T121 at GATE-LIVE-1); the CI rows REQ-DX-309 and -328 on LV-11 over the composed build's artifacts (T106 at GATE-LIVE-0; T121 at GATE-LIVE-1). The PR and the `BUILD_INDEX.md` row record each row's closing leg and leg ticket, and, where the leg runs later (every leg named here does), a `DEFERRALS.md` row is opened at close. *(agentic · layer: engineered)*
+- [ ] AC9 — ADRs: SD-166 (`createReferenceEngine`, the command tree, call map, feature-unavailable refusal, session and diff views); the C0 diff view from `runs.events` and `content.read` with no `runs.diff` (gap MAP-MS G1); and the OQ-21 answer for the reference agent, over T94's reader (SD-200). *(agentic · layer: engineered)*
+- [ ] verification green; every new behaviour has a test that fails if it is removed; requirement ids stamped in the PR; anything not automatically verifiable is a `DEFERRALS.md` row with its compensating control; ADRs written for every deviation and owned decision; `BUILD_INDEX.md` row and `LEDGER.md` advanced; operating clauses met — dates from the clock, PR checks read and recorded, AC layers stated, no living-record pins, protected records only appended, gate words verbatim, harness in the run-ledger header. *(agentic — the universal phase-gate AC)*
+
+## Requirement IDs to satisfy and stamp in the PR
+
+REQ-DX-300
+REQ-DX-301
+REQ-DX-302
+REQ-DX-309
+REQ-DX-311
+REQ-DX-312
+REQ-DX-328
+REQ-DX-332
+
+## Cross-cutting invariants
+
+From `docs/tickets/00_MANIFEST.md § Cross-cutting invariants`, by name: **library of parts** (the reference agent is an optional composition on public exports only), **enforced safety by default** (no unenforced fallback; fail-closed), **one ledger identity** (views are projections; terminal outcomes immutable), **live-first acceptance**, **out of scope** (no publication), **precedence and the settled-wording table**; and the **public-API conventions** (T2) and **graph rules** (T8).
+
+## Operating clauses
+
+- Cited from `docs/tickets/00_MANIFEST.md § Operating rules`; the gap table has one row per clause.
+
+## Notes
+
+- **Shared decisions owned** (each recorded in an ADR): SD-166 createReferenceEngine, command tree, call map, feature-unavailable refusal, session and diff views.
+- **Shared decisions consumed:** SD-001, SD-004 (T1); SD-146, SD-147, SD-148, SD-150, SD-151 (T2); SD-024, SD-026 (T3); SD-015 (T16); SD-106 (T30); SD-110 (T31); SD-070 (T38); SD-073 (T41); SD-074 (T42); SD-091 (T46); SD-141 (T77); SD-017 (T85); SD-165 (T93); SD-164, SD-200 (T94).
+- **Anchors to re-confirm at build time:** U2:722–724, :731, :733, :734, :750, :754 (the row anchors).
+- **Kit:** none of its own; the reference-agent docs page is T110's (MAP-MS MS-12).
+- **Open questions and gaps:**
+  - Gap MAP-MS G1 (class 2): the C0 diff view is built from C0 methods only (AC4, AC9).
+  - OQ-21 (answered A, no amendment): the reference agent reads the policy files through T94's reader (SD-200; AC7, AC9).
+  - OQ-02 (answered Mixed; A-07): HOST-01q re-places REQ-DX-301 and -311 as HOST rows; INJ-02i defines REQ-DX-302's LV-02 condition (AC8).
+  - A-19 (Amendment 1 confirmations): REQ-DX-332's hosted-writes clause is a later slice, so its C0 slice stays on its LV-05 cell and GATE-LIVE-0 keeps all 118 spine rows (spec §3.4.2). The row is scored on that cell, not recorded unscorable.

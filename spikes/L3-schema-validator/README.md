@@ -1,0 +1,3 @@
+# THROWAWAY — L3 untrusted schema validation
+
+Owning unit: L3. This fixture is never imported by product code and is not a workspace member. Question: OBS-U1-002, compiler generation versus an interpreter path over crafted schemas. Local-only budget USD 0; no credentials. Exact typebox 1.3.37 is older than seven days; no scripts run. The package was unpacked after SHA-1 and SHA-256 verification. Reproduce with `npm ci --ignore-scripts`, then `node run.mjs`; optionally run the direct path under `--disallow-code-generation-from-strings` as the runner does. `out/` is ignored. Results and source excerpts are retained in docs/design/L3_artifacts/spike-schema-validator.md, so deleting this tree loses no evidence.

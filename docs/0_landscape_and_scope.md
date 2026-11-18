@@ -2,6 +2,8 @@
 
 Version 0.2 · 2026-10-20 · Pre-meta-plan landscape and scope survey. It is not the meta-plan ([1_meta_plan.md](1_meta_plan.md)), not the research ledger, and not the spec.
 
+**Addenda.** Dated corrections from accepted notes are appended under [Addenda](#addenda) at the end. Each supersedes only the text and cells it names; the original text stays in place.
+
 **v0.1 → v0.2 delta.**
 - *Additional research:*
   - the July 2026 eleven-harness source study (no production harness imports an agent framework; ACP's third role, harness hosting);
@@ -380,3 +382,106 @@ Superseded by the research and design meta-plan, [1_meta_plan.md](1_meta_plan.md
 - Stagehand — https://github.com/browserbase/stagehand · verifiers — https://github.com/PrimeIntellect-ai/verifiers · OpenEnv/TRL — https://huggingface.co/docs/trl/main/en/openenv
 - Bun → Anthropic — https://bun.com/blog/bun-joins-anthropic · LLM gateways — https://builderai.tools/blog/llm-gateway-comparison-litellm-portkey-bifrost
 - Harness lists used for discovery (third-party, indicative) — https://vibeshipped.io/harnesses · https://whatruns.dev/harnesses/ · https://ghdaru.github.io/harness_engineering/en/comparative.html
+
+## Addenda
+
+### Addendum 2026-10-20 — Mastra corrections from P1 (Q-29)
+
+Operator ruling Q-29 (2026-10-20). Source: [P1 note](research/P1_mastra_voltagent.md) F7 and F19 (both PASS in the coordinator's independent spot-check, FND-P1-010) and F18 (VERIFIED in the note; the first-option permission default), at `mastra-ai/mastra@bb9afad45846`. Tracked as FND-P1-002.
+
+- **§1 finding 4, Mastra bullet.** Corrected to: *agents + workflows + memory + evals + observability + Studio. Mastra now ships a coding-agent product (Mastra Code) and hosts third-party harnesses as sub-agents through ACP, Claude Agent SDK, Cursor and OpenAI Agents adapters (the ACP client picks the first permission option by default). Its local sandbox ships seatbelt and bubblewrap backends that are opt-in, with isolation `none` by default. Still no harness-as-experimental-factor.*
+- **§4 overlap matrix, Mastra row.** Three cells change; the others stand.
+
+  | Cell | Was | Now |
+  |---|---|---|
+  | Coding-agent product | ○ | ◐ (Mastra Code) |
+  | Sandbox (enforced) | ◐ (workspaces) | ◐ (opt-in seatbelt/bwrap; default none) |
+  | Host foreign harnesses | ○ | ◐ (ACP, Claude Agent SDK, Cursor, OpenAI Agents as sub-agents) |
+
+- **Consequence for positioning.** Heniochos's differentiation against Mastra on T2 and T4 rests on default-on enforcement and governed hosting (same sandbox, policy and ledger for hosted participants), not on Mastra lacking those capabilities. P12 carries this into the G1 readout.
+
+### Addendum 2026-10-20 — pi and OpenClaw corrections from P3 (Q-31)
+
+Operator ruling Q-31 (2026-10-20). Source: [P3 note](research/P3_pi_openclaw.md) F9, F10 and F17 (all spot-checked: F9 and F10 PASS; F17 PARTIAL on a namespace detail, headline confirmed; FND-P3-015), at `earendil-works/pi@22dc6c26f3c5` and `openclaw/openclaw@0f46faecf63c`. Tracked as FND-P3-001 to FND-P3-003.
+
+- **§2 row pi.** "Embedded by OpenClaw" is superseded: OpenClaw internalized (forked) pi's runtime in release 2026.5.22 and keeps only `pi-tui` as a pi dependency. "Authored refusal to own MCP" is superseded for MCP only: pi now ships its own MCP client (`pi-mcp`, latest revision `2025-11-25`). The refusal to own permissions stands.
+- **§2 row OpenClaw.** "built on the pi SDK" is superseded: OpenClaw runs a private fork of the pi runtime (since 2026.5.22), with its own harness registry.
+- **§4 overlap matrix, pi row.** Durable execution changes from ○ to ◐ (the experimental `pi-durable` package). The other cells stand.
+
+### Addendum 2026-10-20 — Kilo CLI and opencode corrections from P4 (Q-31)
+
+Operator ruling Q-31 (2026-10-20). Source: [P4 note](research/P4_opencode_kilo_qwen_gemini.md) F9, F14 and F16 (F14 and F16 PASS in the spot-check, FND-P4-012; F9 VERIFIED in the note, not spot-checked), at `Kilo-Org/kilocode@5cc65d1212b0` and `anomalyco/opencode@d898c048ae85`. Tracked as FND-P4-002 and FND-P4-003.
+
+- **§2 row Kilo CLI.** "OS-sandboxed auto mode (workspace-only writes, read-only `.git`, optional network deny)" is superseded: the sandbox is off by default and is a separate switch from auto mode. When on, it confines writes and network but not reads, also allows writes to Kilo's own data roots, and has no Windows backend. Auto mode cannot approve a sandbox escape.
+- **§2 row opencode.** At the V2 pin (a ground-up rewrite; GitHub's "latest release" is still the V1 line), LSP feedback after edits is a TODO and the edit cascade has 3 stages, not the fuzzy multi-replacer cascade of the V1 line.
+
+### Addendum 2026-10-21 — OpenHands Canvas, Helix licence and Deep Agents corrections from P5 and P8 (Q-36)
+
+Operator ruling Q-36 (2026-10-21). Sources: [P8 note](research/P8_meta_harnesses.md) F27 and F13 (VERIFIED in the note, not spot-checked) with F21 (PASS in the coordinator's independent spot-check; FND-P8-018 corrects only a baseline line range), at `OpenHands/OpenHands@975441627b2c`, `OpenHands/software-agent-sdk@0996c33916c2` and `helixml/helix@3757f381499f`; [P5 note](research/P5_batteries_harness_libraries.md) F14 (spot-checked; its PARTIAL concerns an omitted middleware, FND-P5-010, not the todo default) at `langchain-ai/deepagentsjs@3f2460333e24` (release 1.15.1 plus one dependency-only commit). The empty default base prompt is VERIFIED in the P5 note and was not spot-checked. Tracked as FND-P8-015, FND-P8-007 and FND-P5-006.
+
+- **§1 finding 4, OpenHands bullet, and §2.1 row OpenHands (SDK + Canvas).** "Hosting rival harnesses" and "Canvas hosts rival harnesses (mid-2026)" are superseded: the OpenHands SDK's `ACPAgent`, behind the Agent Server, runs rival harnesses (Claude Code, Codex, Gemini CLI and others) as whole engines. Agent Canvas is the console that configures it; it runs no agent and provides no sandbox. Wherever the survey names Agent Canvas as a host or meta-harness (§1 finding 5, the §2 L5 row, §3.1 "Harnesses as participants", §5.1 framing C), read "the OpenHands Agent Server and SDK, configured from Canvas".
+- **§2.1 row Helix, licence cell.** "licence 'Other' (commercial; language unverified)" is superseded: everything outside `for-mac/` is under the Helix Subscription Service Agreement, which reserves all rights and forbids modification or derivative works, distribution, and use to build a competing product or service; `for-mac/` is proprietary. Helix is source-available, not open source. Under Q-34 it is a positioning reference (compete, possibly host), never an integration dependency.
+- **§2 layer table, L3 row, for Deep Agents.** The layer's "planning/todos" battery is not a Deep Agents default: in Deep Agents JS the todo-list (planning) middleware has been opt-in since 1.12.0 (except through the Codex profile), and the default base prompt is empty. The §2.1 LangChain / LangGraph / Deep Agents row stands.
+
+### Addendum 2026-10-21 — orchestration-platform and checkpoint corrections from P10 and R1 (Q-37)
+
+Operator ruling Q-37 (2026-10-21). Sources: [P10 note](research/P10_orchestration_platform_screen.md) F19, F20, F26, F29, F30 and §3.1, §4.6, §7.1, at `run-llama/llama_index@619d74664e84`, `inkeep/agents@54b65a0acee9`, `botpress/adk@4b914e8eae1c` and `microsoft/agent-framework@08851e69d722`, plus fetched docs and forge metadata (SRC-P10-020 to SRC-P10-032); [R1 note](research/R1_ledger_prior_art.md) F9 (SRC-R1-005). The coordinator's independent spot-checks passed F20, F26, F29, F30, the §3.1, §4.6 and §7.1 statements (FND-P10-012) and R1 F9 (FND-R1-014). F19 and the Botpress no-source detail are VERIFIED in the note and were not spot-checked. Tracked as FND-P10-007 and FND-R1-002.
+
+- **§2.1 row LlamaIndex.** "Agent 'inbox', triggers" is superseded: these are directions in a February 2026 essay ("farther away"), not shipped features. The company's focus has moved to document parsing (LlamaParse), and the open-source Workflows engine is a separate package (F19 not spot-checked; F20 passed). An agent inbox is not a shipped open-source primitive anywhere in the P10 screen (LangChain's Agent Inbox repository is archived).
+- **§2.1 row Inkeep Agents, licence cell.** "Other" is superseded: Elastic License 2.0 plus supplemental terms that forbid using the software as an "Agent Builder" for third parties. Inkeep is not open source; treat it as a positioning reference.
+- **§2.1 row Botpress, licence cell.** "TS · MIT (platform hosted)" is superseded: the ADK repository carries README and examples but no source and no licence at the pin (not spot-checked); only the integrations and devtools repository is MIT. ADK 2.0 is tied to Botpress Cloud.
+- **§2 layer table, L6 row ("AutoGen/AG2").** AutoGen's README says it is archived and no longer maintained, pointing to MAF (the forge flag still reads not archived). AG2 is a separate project with a new hub-based architecture.
+- **§2 layer table, L7 row.** Flowise is archived (forge flag and README).
+- **§2.1 row Microsoft Agent Framework.** "No TypeScript" stands; Go is now a sibling language in a separate repository, alongside .NET and Python.
+- **§4 overlap matrix.** Agno is missing: its AgentOS runs Claude and Codex harnesses as services beside native agents, with documented fidelity limits (vendor docs only). P12's verified overlap matrix carries it.
+- **§3.2, gap-7 counter-evidence bullet.** "LangGraph's `DeltaChannel` claims up to 100× less checkpoint storage" is superseded: LangChain's own post reports 5.3 GB to 129 MB at 200 turns, a 41× reduction. The ratio grows with run length, and that 41× figure is the one published.
+
+### Addendum 2026-10-21 — qualifications from P11's full read of the eleven-system study (Q-39)
+
+Operator ruling Q-39 (2026-10-21). Source: [P11 note](research/P11_eleven_system_study.md) F2, F5, F7 and F10, from the full text of arXiv 2609.00006v1 (fetched 2026-10-21T18:24:07Z). The coordinator's independent spot-check passed F2 and F7 and F5's counts (F5's only PARTIAL concerns a merged registry list, FND-P11-023). F10 is VERIFIED in the note and was not spot-checked. Tracked as FND-P11-005, FND-P11-007 and FND-P11-010. These qualify wording; none changes direction.
+
+- **§3.1, study bullet "Agent Skills lead MCP in adoption (9/11 vs 8/11)".** The counts are the paper's, but the lead is a one-system margin resting on Pi. The robust finding is convergence: SKILL.md bundles, the `.agents/skills/` path and deferred loading.
+- **§3.1, study bullet "behavioural policy migrated from prompt prose into configuration".** Real in direction, thin in evidence: two vendors, and the paper's flagship configuration flag is already retired in its own July snapshot. What is well supported is that prompt-level rules thin out as configuration grows.
+- **§3.1 (Harnesses as participants), "six of eleven systems ship ACP".** The paper counts Gemini CLI inconsistently, so read the figure as approximate. ACP's hosting role itself is confirmed in at least three independent hosts.
+- **§3.2, gap 3 ("No product ships them").** Narrowed: pattern-based blocking of injected context exists at paper level (Hermes); capability- or IFC-based blocking (CaMeL- or Fides-style) is still unshipped.
+
+### Addendum 2026-10-21 — positioning corrections from P12 (Q-45)
+
+Operator ruling Q-45 (2026-10-21). Source: [P12 note](research/P12_positioning_and_g1_readout.md) F2, F8, F12, F13 and F19, which cite wave-1 notes, read with the coordinator's spot-check erratum FND-P12-020. Items (b)–(e) passed the spot-check; item (a) uses the corrected wording. Tracked as FND-P12-019. Operator ruling Q-21 (G1, same day) adopts the conjunction framing this addendum supports.
+
+- **(a) §1 finding 5, §3.1 "Harnesses as participants" and §5.2 item 5.** The list of hosts is incomplete: besides Omnigent, Helix, OpenHands (through its SDK), Zed, DeepSeek Harness, Cloudflare and goose, Qwen Code, Letta Code, MAF, the Vercel AI SDK and Mastra also host third-party harnesses (P12 F2). Almost none routes the hosted harness's permissions through its own authority. Hosting differentiates only when it is governed: same sandbox, policy and ledger, with declared fidelity.
+- **(b) §3.2 gap 1 ("Only Codex ships it by default").** Default-on OS isolation is not Codex-only: Zed's terminal tool is sandboxed by default at its probe pin (unreleased at pin; P12 F8). Gap 1 still holds for harnesses as a whole.
+- **(c) §4 overlap matrix.** Superseded by P12 §5's verified matrix, which cites wave-1 notes for every cell. Read Omnigent's "host foreign harnesses" cell there as ◐ (FND-P12-020).
+- **(d) §4, closing sentence ("either not TS or put the measurement plane in closed SaaS").** Fails for Mastra, which is TypeScript with an open measurement plane (P12 F12). The bottom-row claim stands only as the conjunction of the four legs.
+- **(e) §5.2 item 4 ("TypeScript lacks an open, complete option").** True only for the conjunction: TypeScript now has open options for single legs (P12 F13).
+
+## Addendum 2026-10-26 — Bun licence scope
+
+Recorded 2026-10-26T18:53:22Z by the coordinator from accepted prior-program evidence: `docs/research/L1_ts_runtime_toolchain.md` F21 and `docs/design/L3_dependency_policy.md` F8/§3/§5. The §1 finding 6 phrase “Bun stays MIT-licensed” describes Bun’s own code, not the complete distributed runtime. The inspected release also contains separately licensed components, including LGPL JavaScriptCore/WebKit and tinycc; a distributed Bun-compiled artifact needs an exact bundled inventory and a scoped obligations review. The deployment design selects optional Node SEA and declines a Bun-compiled first-party artifact; that decision does not waive third-party runtime notices for Node or settle legal interpretation for any later Bun distribution. L4 retains distribution compliance and L7 retains target inventory verification. This records the landscape correction requested by FND-L1-021 without changing the original survey.
+
+## Addendum 2026-11-10 — OpenCode 2.0 and a §3.3 wording restatement (Q-62)
+
+Operator ruling Q-62 (2026-11-10; recorded 2026-11-10T22:44:56Z). Tracked as FND-A4-002 and FND-A1-010 (with FND-O2-122). The original text above is kept.
+
+- **§2 row opencode (FND-A4-002).** "OpenCode 2.0 has a Workerd SDK" understates the 2.0 change. According to the vendor's 2.0 announcement and release pages, fetched 2026-10-20 ([A4 note](research/A4_prior_program_lessons.md) F9), 2.0:
+  - replaces the server API outright;
+  - breaks 1.0 plugins;
+  - ships the CLI's own code as an embeddable `@opencode/sdk`;
+  - promotes TUI plugins to stable;
+  - opts every MCP server into code mode by default.
+
+  The 1.x line continues separately. This is vendor-page evidence only: the 2.x behaviour has not been re-read in code.
+- **§3.3, three lessons (FND-A1-010, FND-O2-122).** The bounded-loop, delivery and evaluation lessons are restated here in neutral wording, consistent with the spec's REQ-SCOPE-308 and §5.2:
+  - Keep model calls inside the narrowest bounded loop. Scheduling, admission, gating and acceptance stay deterministic code with typed exits.
+  - Long-running agents fail mostly at delivery. Fence leases, heartbeat on a timer, key each effect for idempotency, checkpoint before each side effect, and re-check cancellation at every wave.
+  - Evaluation records "not scorable" as missing data, not as failure. No promotion or rollback rests on a single sample. Use concurrent incumbent and candidate cells on the same items, a declared replicate count, a paired or stratified test, holdout checks, and a verdict set that includes an inconclusive outcome (REQ-EVAL-227).
+
+  The superseded wording remains in this file's text and history. Its lines (172, 176 and 177) join the A1 line-41 item for the publication-time purge decision (Q-60, Q-62).
+
+## Addendum 2026-11-11 — new homes of two archived source repositories (Q-73)
+
+Operator ruling Q-73 (2026-11-11; recorded 2026-11-11T13:20:34Z). Tracked as FND-A2-002. The original text above is kept.
+
+- **§8 Sources, "Pydantic AI Harness".** The standalone repository `pydantic/pydantic-ai-harness` is archived (A2 PIN-012, status `moved`). The harness now lives inside `pydantic/pydantic-ai`, as the `pydantic-ai-harness` package in `src/pydantic_ai_harness/`. P5 read it there, at `pydantic/pydantic-ai@1935d2890277` ([P5 note](research/P5_batteries_harness_libraries.md) lines 8 and 31).
+- **AWS Strands TS (§2 row and §8 Sources).** The TypeScript SDK repository `strands-agents/sdk-typescript` is archived (A2 PIN-039). Its code moved to `strands-agents/harness-sdk` (A2 PIN-040), which P10 screened ([P10 note](research/P10_orchestration_platform_screen.md) line 11).
+- **LlamaIndex TS.** Already corrected by the Q-37 addendum: `run-llama/LlamaIndexTS` is archived and deprecated (A2 PIN-035).

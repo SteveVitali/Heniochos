@@ -1,0 +1,120 @@
+# O5 checks — 2026-11-11T15:50:30Z
+# Repository HEAD ae9d75c; every command below was run from the repository root.
+
+## Replay (parses the record; byte-for-byte onto the base copy)
+$ node docs/planning/work/O5/gen/check-replay.mjs
+# at 2026-11-11T15:50:30Z
+replay: 14 entries parsed from the record; base verified; result equals docs/2_canonical_spec.md byte for byte; spec SHA256 778aeb29d5bc3da29f19dc82ef2b729029a5a2edb463cf0d8b2b2490062ee972
+# exit 0
+
+## Scope (independent Myers line and word diff; full output in o5-scope.txt)
+$ node docs/planning/work/O5/gen/scope.mjs --out docs/2_canonical_spec_artifacts/o5-scope.txt
+# at 2026-11-11T15:50:30Z
+# O5 scope diff — 2026-11-11T15:50:30Z
+# Independent of the record: Myers diff of the base copy (docs/planning/work/O5/base-spec.md, SHA256 verified equal to the dispatch base) against docs/2_canonical_spec.md (SHA256 778aeb29d5bc3da29f19dc82ef2b729029a5a2edb463cf0d8b2b2490062ee972), by line and then by word inside each hunk.
+# Part A locations come from the base's headings: Status line 3; before "Synthesized from" line 7; end of §0 (after §0.4 at 274, before §1 at 306); Appendix B.4 lines 7516–7572; §16.2 lines 4916–4937.
+base lines 9368, result lines 9402; hunks 14; by location {"front matter Status":1,"front matter O5 delta":1,"§0.5 new subsection (end of §0)":1,"§16.2 after the table":1,"Appendix B.4":10}
+OK   base line 3 | front matter Status | lines -1 +1 | words -0 +24 | - **Status:** canonical, ratified by the operator on 2026-11-11 (Q-23), with Q-63 to Q-74 
+OK   base line 7 | front matter O5 delta | lines -0 +1 | words -0 +69 | - **O5 ratification delta, one sentence (2026-11-11):** The operator ratified this specifi
+OK   base line 306 | §0.5 new subsection (end of §0) | lines -0 +21 | words -0 +751 | ### 0.5 Ratification rulings (O5)
+OK   base line 4938 | §16.2 after the table | lines -0 +2 | words -0 +6 | Confirmed final at O5 (Q-68, 2026-11-11).
+OK   base line 7528 | Appendix B.4 | lines -0 +1 | words -0 +6 |   - *Ruled:* Q-63 (A) on 2026-11-11.
+OK   base line 7538 | Appendix B.4 | lines -0 +1 | words -0 +6 |   - *Ruled:* Q-64 (A) on 2026-11-11.
+OK   base line 7545 | Appendix B.4 | lines -0 +1 | words -0 +6 |   - *Ruled:* Q-65 (B) on 2026-11-11.
+OK   base line 7553 | Appendix B.4 | lines -0 +1 | words -0 +6 |   - *Ruled:* Q-67 (A) on 2026-11-11.
+OK   base line 7560 | Appendix B.4 | lines -0 +1 | words -0 +6 |   - *Ruled:* Q-66 (A) on 2026-11-11.
+OK   base line 7561 | Appendix B.4 | lines -0 +1 | words -0 +5 |   - *Noted at O5* (2026-11-11).
+OK   base line 7562 | Appendix B.4 | lines -0 +1 | words -0 +5 |   - *Noted at O5* (2026-11-11).
+OK   base line 7563 | Appendix B.4 | lines -0 +1 | words -0 +23 |   - *Noted at O5* (2026-11-11). *Ruled:* Q-74 (A) on 2026-11-11 for the publication-time p
+OK   base line 7564 | Appendix B.4 | lines -0 +1 | words -0 +23 |   - *Ruled:* Q-23 (A) on 2026-11-11; the final confirmation of Q-1 to Q-15 is ruled by Q-6
+OK   base line 7572 | Appendix B.4 | lines -0 +1 | words -0 +45 |   - *Ruled:* Q-74 (A) on 2026-11-11 for OBS-L4-002, OBS-L4-003 and OBS-L6-003: carried ope
+requirement rows (body and Appendix A): base 4666, result 4666, identical and in the same order
+deleted words in all hunks: 0
+scope: PASS (0 problem(s))
+# exit 0
+
+## Requirement ids, tiers, relative links and O5-appended references
+$ node docs/planning/work/O5/gen/counts.mjs
+# at 2026-11-11T15:50:30Z
+ids: base Appendix A 2333, body 2333; result Appendix A 2333, body 2333; body = Appendix A set: true; tiers unchanged: true; result tiers {"C0":953,"C1":1043,"C2":270,"spec":40,"C3":27}
+links docs/2_canonical_spec.md: 4400 relative, 0 broken
+links docs/2_canonical_spec_artifacts/o5-ratification-record.md: 8 relative, 0 broken
+links docs/2_canonical_spec_artifacts/o5-register-proposals.md: 0 relative, 0 broken
+plain path#anchor references in the text O5 appended: 12 distinct, 0 unresolved
+counts: PASS
+# exit 0
+
+## check-citations on the spec, the record and the proposals (git protocol.allow=never, gc.auto=0: no network)
+$ env GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=protocol.allow GIT_CONFIG_VALUE_0=never GIT_CONFIG_KEY_1=gc.auto GIT_CONFIG_VALUE_1=0 node docs/planning/tools/check-citations.mjs docs/2_canonical_spec.md docs/2_canonical_spec_artifacts/o5-ratification-record.md docs/2_canonical_spec_artifacts/o5-register-proposals.md
+# at 2026-11-11T15:50:30Z
+check-citations: 0 unique citation(s), 0 failure(s)
+# exit 0
+
+## Own prefix and routing check against the current register last rows
+$ node docs/planning/work/O5/gen/prefix.mjs
+# at 2026-11-11T15:50:30Z
+prefix-check: superseding 217, new 0, violations 0; fields changed {"findings.csv:disposition":8,"findings.csv:rationale":8,"findings.csv:landing":210,"findings.csv:evidence":8,"observation-obligations.csv:owner":4,"observation-obligations.csv:landing":7,"observation-obligations.csv:status":1}; transitions {"open→accept":7,"open→open":158,"defer→accept":1,"defer→defer":50,"open→satisfied":1}
+done-unit tokens inside live active clauses (references, not owners): FND-O4-005: A3
+# exit 0
+
+## Strict stale-row rule with O5 counted as done: registers at HEAD, before the merge
+$ node docs/planning/work/O5/gen/regsim.mjs
+# at 2026-11-11T15:50:31Z
+# regsim (O5 counted as done) — 2026-11-11T15:50:31Z — registers at HEAD; done units 93
+findings 1265 ids, obligations 248 ids; open/defer/carried classified 597: {"finding/later-owner":418,"finding/done-unit-only":4,"finding/coordinator-only":1,"obligation/later-owner":173,"obligation/done-unit-only":1}
+stale rows (no real later owner and time in the active clause): 6 — FND-A4-005[done-unit-only] FND-X3r1-002[done-unit-only] FND-O4-008[done-unit-only] FND-O4-012[coordinator-only] FND-O4-013[done-unit-only] OBS-007[done-unit-only]
+stricter variant ("operator" alone names no owner): 14 — FND-A4-005[done-unit-only] FND-A2-002[done-unit-only] FND-R2-023[no-owner] FND-E2-011[done-unit-only] FND-X3r1-002[done-unit-only] FND-O1-007[done-unit-only] FND-O4-008[done-unit-only] FND-O4-011[done-unit-only] FND-O4-012[coordinator-only] FND-O4-013[done-unit-only] FND-O4-015[coordinator-only] OBS-004[done-unit-only] OBS-007[done-unit-only] OBS-L4-002[done-unit-only]
+open/defer/carried rows whose active clause still names O5: 208 — FND-A4-005 FND-A3-002 FND-A2-002 FND-P3-006 FND-R1-008 FND-P10-009 FND-P11-002 FND-P11-016 FND-S1-007 FND-S1-008 FND-P12-012 FND-P12-018 FND-E1-004 FND-E1-006 FND-L1-006 FND-L1-015 FND-L1-019 FND-K1-013 FND-K4-019 FND-K4-021 FND-R2-002 FND-R2-003 FND-R2-005 FND-R2-007 FND-R2-008 FND-R2-012 FND-R2-013 FND-R2-016 FND-S3-006 FND-S3-009 FND-S3-010 FND-S3-011 FND-S3-012 FND-S3-016 FND-R3-002 FND-R3-004 FND-R3-007 FND-R3-015 FND-R3-016 FND-R3-018 FND-E2-003 FND-E2-013 FND-T1-009 FND-U4-006 FND-U4-008 FND-U4-009 FND-S6-012 FND-S6-016 FND-S6-019 FND-S6-022 FND-W1-001 FND-W1-002 FND-W1-008 FND-W1-010 FND-W1-012 FND-W1-013 FND-W1-015 FND-W1-018 FND-S4-001 FND-S4-002 FND-S4-003 FND-S4-004 FND-S4-007 FND-S4-009 FND-S4-011 FND-S4-012 FND-S4-013 FND-S4-014 FND-S4-015 FND-S4-016 FND-S4-017 FND-S4-019 FND-S4-020 FND-S4-023 FND-S4-024 FND-R4-001 FND-R4-003 FND-R4-004 FND-R4-009 FND-R4-010 FND-R4-011 FND-R4-014 FND-R4-017 FND-S2-001 FND-S2-002 FND-S2-004 FND-S2-005 FND-S2-006 FND-S2-009 FND-S2-012 FND-S2-015 FND-S2-016 FND-I1-002 FND-I1-005 FND-I1-007 FND-I1-008 FND-I1-009 FND-I1-010 FND-I1-011 FND-I1-014 FND-I1-015 FND-R6-001 FND-R6-002 FND-R6-003 FND-R6-004 FND-R6-014 FND-R6-018 FND-E3-001 FND-E3-005 FND-E3-008 FND-L5-001 FND-L5-002 FND-L3-002 FND-L3-003 FND-L3-004 FND-L3-008 FND-L3-009 FND-U2-005 FND-R5-001 FND-R5-002 FND-R5-004 FND-R5-005 FND-W2-002 FND-S7-004 FND-S7-005 FND-S7-007 FND-S7-009 FND-S7-011 FND-L7-008 FND-L6-001 FND-L6-003 FND-L6-007 FND-L6-009 FND-L6-010 FND-U3-013 FND-L4-002 FND-L4-003 FND-L4-004 FND-L4-005 FND-L4-008 FND-E5-004 FND-E5-005 FND-K6-004 FND-K6-005 FND-E4-010 FND-S5-001 FND-S5-002 FND-S5-004 FND-S5-006 FND-K5-005 FND-K5-007 FND-L2-001 FND-L2-002 FND-L2-003 FND-L2-004 FND-L2-005 FND-L2-006 FND-L2-007 FND-L2-008 FND-I3-001 FND-I3-002 FND-I3-004 FND-I3-005 FND-W4-001 FND-W4-002 FND-W4-003 FND-W4-005 FND-W4-007 FND-W4-009 FND-W3-001 FND-W3-003 FND-X1-004 FND-X2-008 FND-X2-011 FND-X3r1-002 FND-X3r1-003 FND-X3r1-008 FND-X3r1-010 FND-X3-001 FND-X3-002 FND-X3-008 FND-X3-009 FND-X3-010 FND-X5-002 FND-X5-012 FND-X5-018 FND-S1r1-007 FND-X4-004 FND-X4r1-001 FND-X4r1-002 FND-X4r1-003 FND-X4r1-005 FND-X4r1-006 FND-O1-007 FND-O1-011 FND-O4-008 FND-O4-011 FND-O4-012 FND-O4-013 FND-O4-014 FND-O4-015 OBS-002 OBS-004 OBS-S7-004 OBS-L6-003 OBS-L4-001 OBS-L4-002 OBS-L4-003
+# exit 0
+
+## Strict stale-row rule with O5 counted as done: simulated merge of the proposals
+$ node docs/planning/work/O5/gen/regsim.mjs docs/2_canonical_spec_artifacts/o5-register-proposals.md
+# at 2026-11-11T15:50:31Z
+# regsim (O5 counted as done) — 2026-11-11T15:50:32Z — registers at HEAD + docs/2_canonical_spec_artifacts/o5-register-proposals.md (findings +210, obligations +7); done units 93
+findings 1265 ids, obligations 248 ids; open/defer/carried classified 588: {"finding/later-owner":415,"obligation/later-owner":172,"obligation/done-unit-only":1}
+stale rows (no real later owner and time in the active clause): 1 — OBS-007[done-unit-only]
+stricter variant ("operator" alone names no owner): 3 — FND-R2-023[no-owner] FND-E2-011[done-unit-only] OBS-007[done-unit-only]
+open/defer/carried rows whose active clause still names O5: 0
+# exit 0
+
+## csvcheck (coordinator tool), unit O5
+$ node docs/planning/tools/coordinator/csvcheck.mjs docs/2_canonical_spec_artifacts/o5-register-proposals.md O5
+# at 2026-11-11T15:50:32Z
+findings.csv: 210 rows; superseding 210 [FND-A4-005 FND-A3-002 FND-A2-002 FND-P3-006 FND-R1-008 FND-P10-009 FND-P11-002 FND-P11-016 FND-S1-007 FND-S1-008 FND-P12-012 FND-P12-018 FND-E1-004 FND-E1-006 FND-L1-006 FND-L1-015 FND-L1-019 FND-K1-013 FND-K4-019 FND-K4-021 FND-R2-002 FND-R2-003 FND-R2-005 FND-R2-007 FND-R2-008 FND-R2-012 FND-R2-013 FND-R2-016 FND-S3-006 FND-S3-009 FND-S3-010 FND-S3-011 FND-S3-012 FND-S3-016 FND-R3-002 FND-R3-004 FND-R3-007 FND-R3-015 FND-R3-016 FND-R3-018 FND-R3-020 FND-E2-003 FND-E2-013 FND-T1-009 FND-U4-006 FND-U4-008 FND-U4-009 FND-S6-012 FND-S6-016 FND-S6-019 FND-S6-022 FND-W1-001 FND-W1-002 FND-W1-008 FND-W1-010 FND-W1-012 FND-W1-013 FND-W1-015 FND-W1-018 FND-S4-001 FND-S4-002 FND-S4-003 FND-S4-004 FND-S4-007 FND-S4-009 FND-S4-011 FND-S4-012 FND-S4-013 FND-S4-014 FND-S4-015 FND-S4-016 FND-S4-017 FND-S4-019 FND-S4-020 FND-S4-023 FND-S4-024 FND-R4-001 FND-R4-003 FND-R4-004 FND-R4-009 FND-R4-010 FND-R4-011 FND-R4-014 FND-R4-017 FND-R4-020 FND-S2-001 FND-S2-002 FND-S2-004 FND-S2-005 FND-S2-006 FND-S2-009 FND-S2-010 FND-S2-012 FND-S2-015 FND-S2-016 FND-I1-002 FND-I1-005 FND-I1-007 FND-I1-008 FND-I1-009 FND-I1-010 FND-I1-011 FND-I1-014 FND-I1-015 FND-R6-001 FND-R6-002 FND-R6-003 FND-R6-004 FND-R6-014 FND-R6-018 FND-E3-001 FND-E3-005 FND-E3-008 FND-L5-001 FND-L5-002 FND-L3-002 FND-L3-003 FND-L3-004 FND-L3-007 FND-L3-008 FND-L3-009 FND-U2-005 FND-U2-010 FND-R5-001 FND-R5-002 FND-R5-004 FND-R5-005 FND-R5-007 FND-W2-002 FND-S7-004 FND-S7-005 FND-S7-007 FND-S7-009 FND-S7-011 FND-L7-008 FND-L6-001 FND-L6-003 FND-L6-007 FND-L6-009 FND-L6-010 FND-U3-013 FND-L4-002 FND-L4-003 FND-L4-004 FND-L4-005 FND-L4-008 FND-E5-004 FND-E5-005 FND-K6-004 FND-K6-005 FND-E4-010 FND-S5-001 FND-S5-002 FND-S5-004 FND-S5-006 FND-K5-005 FND-K5-007 FND-L2-001 FND-L2-002 FND-L2-003 FND-L2-004 FND-L2-005 FND-L2-006 FND-L2-007 FND-L2-008 FND-I3-001 FND-I3-002 FND-I3-004 FND-I3-005 FND-W4-001 FND-W4-002 FND-W4-003 FND-W4-005 FND-W4-007 FND-W4-009 FND-W3-001 FND-W3-003 FND-U6r2-002 FND-U6r1-002 FND-X1-004 FND-X2-008 FND-X2-011 FND-X3r1-002 FND-X3r1-003 FND-X3r1-008 FND-X3r1-010 FND-X3-001 FND-X3-002 FND-X3-008 FND-X3-009 FND-X3-010 FND-X5-002 FND-X5-012 FND-X5-018 FND-S1r1-007 FND-X4-004 FND-X4r1-001 FND-X4r1-002 FND-X4r1-003 FND-X4r1-005 FND-X4r1-006 FND-O1-007 FND-O1-011 FND-O4-005 FND-O4-008 FND-O4-011 FND-O4-012 FND-O4-013 FND-O4-014 FND-O4-015]; new 0
+observation-obligations.csv: 7 rows; superseding 7 [OBS-002 OBS-004 OBS-L6-003 OBS-L4-002 OBS-L4-003 OBS-S7-004 OBS-L4-001]; new 0
+# exit 0
+
+## landcheck (coordinator tool), unit O5
+$ node docs/planning/tools/coordinator/landcheck.mjs docs/2_canonical_spec_artifacts/o5-register-proposals.md O5
+# at 2026-11-11T15:50:33Z
+landcheck: 0 row(s) name done units (references in parentheses can be fine; landings that assign work must not)
+# exit 0
+
+## Digest prefixes (location only) in every O5-written file
+$ node docs/planning/work/O5/gen/digest-loc.mjs
+# at 2026-11-11T15:50:33Z
+digest-loc: 78 local-only digest prefixes (8 hex, held in memory) searched in 42 O5-written files; hits 0
+# exit 0
+
+## Term grep over the O5 outputs and WIP files (file names only; no output means no match)
+$ /usr/bin/grep -ilf local-only-docs/confidentiality-terms.txt <the files listed in docs/planning/work/O5/tmp/o5-files.txt>
+# at 2026-11-11T15:50:33Z
+files searched 40; files with a match 0
+
+## Confidentiality sweep (full surface; locations only)
+$ bash docs/planning/tools/confidentiality-sweep.sh
+# at 2026-11-11T15:50:37Z
+clean (50 terms; contents, paths, commit messages, refs)
+# exit 0
+
+## Secrets sweep (names only)
+$ node --env-file=.env docs/planning/tools/secrets-sweep.mjs
+# at 2026-11-11T15:52:50Z
+secrets-sweep: 2069 file(s), 4 env value(s) checked, 0 hit(s)
+# exit 0
+
+## Notes
+- csvcheck lists every superseding id; it reports no defect and no new id. landcheck checks only new rows of the unit, and O5 adds none, so its 0 is vacuous; prefix.mjs checks the routing of every live row instead (no active clause names O5, the coordinator or only a done unit; the one done-unit token, A3 in FND-O4-005, is a reference to A3 §7.2).
+- The stale-row rule is O4's (READINESS_REPORT §8) with O5 counted as done: O5 and the settled Q-23 no longer count as owners, and O6, a named build round or live gate, or the first public release gate do. O4's rule also counts 'the operator'; under a stricter reading in which 'operator' alone names no owner or time, FND-R2-023 and FND-E2-011 would also lack a later owner. Neither is in the routed set (neither names O5), so O5 writes no row for them; they are reported for the coordinator.
+- OBS-007 is the recorded exception: Q-71 closed it as moot, and no superseding row is written (its prior row carries a digest prefix that a prefix-keeping row would copy).
+- The record's links to o5-checks.txt and o5-final-manifest.json resolve because both files exist when this runs (the manifest is rewritten last).

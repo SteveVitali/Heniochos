@@ -1,0 +1,3992 @@
+{
+  "scope": "Exact positive source bodies projected from revised expanded graphs under immutable qualification context; no source schema revision.",
+  "projections": [
+    {
+      "case": "initial-once",
+      "pointer": "/records/control:1/body",
+      "type": "authority.approval.requested",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "approvalId": "approval-a",
+        "effect": 1,
+        "approvalClass": "principal",
+        "deadline": "2030-01-01T01:00:00Z",
+        "previewRef": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:f102eb38e23f61e52a87198a509a1b8929736907c937e8480e82108e4aab9103",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 217
+        },
+        "requirementDigest": "sha256:6e1b7790cddc27f11ec72bd406a343209246f38ad1b87f18d787d8c6d1cfe956",
+        "argsDigest": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+        "offeredScopes": [
+          "once",
+          "run",
+          "standing"
+        ]
+      }
+    },
+    {
+      "case": "initial-run",
+      "pointer": "/records/control:1/body",
+      "type": "authority.approval.requested",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "approvalId": "approval-a",
+        "effect": 1,
+        "approvalClass": "principal",
+        "deadline": "2030-01-01T01:00:00Z",
+        "previewRef": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:f102eb38e23f61e52a87198a509a1b8929736907c937e8480e82108e4aab9103",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 217
+        },
+        "requirementDigest": "sha256:6e1b7790cddc27f11ec72bd406a343209246f38ad1b87f18d787d8c6d1cfe956",
+        "argsDigest": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+        "offeredScopes": [
+          "once",
+          "run",
+          "standing"
+        ]
+      }
+    },
+    {
+      "case": "initial-run",
+      "pointer": "/records/control:15/body/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "initial-run",
+      "pointer": "/records/control:13/body/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "initial-run",
+      "pointer": "/records/control:13/body/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "initial-run",
+      "pointer": "/records/r1:19/body/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "initial-run",
+      "pointer": "/records/r1:20/body/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "initial-run",
+      "pointer": "/calls/0/result/receipt/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "initial-standing",
+      "pointer": "/records/control:1/body",
+      "type": "authority.approval.requested",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "approvalId": "approval-a",
+        "effect": 1,
+        "approvalClass": "principal",
+        "deadline": "2030-01-01T01:00:00Z",
+        "previewRef": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:f102eb38e23f61e52a87198a509a1b8929736907c937e8480e82108e4aab9103",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 217
+        },
+        "requirementDigest": "sha256:6e1b7790cddc27f11ec72bd406a343209246f38ad1b87f18d787d8c6d1cfe956",
+        "argsDigest": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+        "offeredScopes": [
+          "once",
+          "run",
+          "standing"
+        ]
+      }
+    },
+    {
+      "case": "initial-standing",
+      "pointer": "/records/control:15/body/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "initial-standing",
+      "pointer": "/records/control:13/body/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "initial-standing",
+      "pointer": "/records/control:13/body/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "initial-standing",
+      "pointer": "/records/r1:19/body/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "initial-standing",
+      "pointer": "/records/r1:20/body/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "initial-standing",
+      "pointer": "/calls/0/result/receipt/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "later-persistent-effect",
+      "pointer": "/records/control:1/body",
+      "type": "authority.approval.requested",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "approvalId": "approval-a",
+        "effect": 1,
+        "approvalClass": "principal",
+        "deadline": "2030-01-01T01:00:00Z",
+        "previewRef": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:f102eb38e23f61e52a87198a509a1b8929736907c937e8480e82108e4aab9103",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 217
+        },
+        "requirementDigest": "sha256:6e1b7790cddc27f11ec72bd406a343209246f38ad1b87f18d787d8c6d1cfe956",
+        "argsDigest": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+        "offeredScopes": [
+          "once",
+          "run",
+          "standing"
+        ]
+      }
+    },
+    {
+      "case": "later-persistent-effect",
+      "pointer": "/records/control:15/body/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "later-persistent-effect",
+      "pointer": "/records/control:13/body/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "later-persistent-effect",
+      "pointer": "/records/control:13/body/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "later-persistent-effect",
+      "pointer": "/records/r1:19/body/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "later-persistent-effect",
+      "pointer": "/records/r1:20/body/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "later-persistent-effect",
+      "pointer": "/records/r1:29/body/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "later-persistent-effect",
+      "pointer": "/records/r1:30/body/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "later-persistent-effect",
+      "pointer": "/calls/0/result/receipt/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "later-persistent-effect",
+      "pointer": "/calls/1/result/receipt/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "c1-persistent-run",
+      "pointer": "/records/control:1/body",
+      "type": "authority.approval.requested",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "approvalId": "approval-a",
+        "effect": 1,
+        "approvalClass": "principal",
+        "deadline": "2030-01-01T01:00:00Z",
+        "previewRef": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:f102eb38e23f61e52a87198a509a1b8929736907c937e8480e82108e4aab9103",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 217
+        },
+        "requirementDigest": "sha256:6e1b7790cddc27f11ec72bd406a343209246f38ad1b87f18d787d8c6d1cfe956",
+        "argsDigest": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+        "offeredScopes": [
+          "once",
+          "run",
+          "standing"
+        ]
+      }
+    },
+    {
+      "case": "c1-persistent-run",
+      "pointer": "/records/control:15/body/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "c1-persistent-run",
+      "pointer": "/records/control:13/body/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "c1-persistent-run",
+      "pointer": "/records/control:13/body/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "c1-persistent-run",
+      "pointer": "/records/r1:19/body/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "c1-persistent-run",
+      "pointer": "/records/r1:20/body/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "c1-persistent-run",
+      "pointer": "/records/r1:29/body/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "c1-persistent-run",
+      "pointer": "/records/r1:30/body/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "c1-persistent-run",
+      "pointer": "/calls/0/result/receipt/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "c1-persistent-run",
+      "pointer": "/calls/1/result/receipt/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "c1-persistent-standing",
+      "pointer": "/records/control:1/body",
+      "type": "authority.approval.requested",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "approvalId": "approval-a",
+        "effect": 1,
+        "approvalClass": "principal",
+        "deadline": "2030-01-01T01:00:00Z",
+        "previewRef": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:f102eb38e23f61e52a87198a509a1b8929736907c937e8480e82108e4aab9103",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 217
+        },
+        "requirementDigest": "sha256:6e1b7790cddc27f11ec72bd406a343209246f38ad1b87f18d787d8c6d1cfe956",
+        "argsDigest": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+        "offeredScopes": [
+          "once",
+          "run",
+          "standing"
+        ]
+      }
+    },
+    {
+      "case": "c1-persistent-standing",
+      "pointer": "/records/control:15/body/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "c1-persistent-standing",
+      "pointer": "/records/control:13/body/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "c1-persistent-standing",
+      "pointer": "/records/control:13/body/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "c1-persistent-standing",
+      "pointer": "/records/r1:19/body/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "c1-persistent-standing",
+      "pointer": "/records/r1:20/body/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "c1-persistent-standing",
+      "pointer": "/records/r1:29/body/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "c1-persistent-standing",
+      "pointer": "/records/r1:30/body/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "c1-persistent-standing",
+      "pointer": "/calls/0/result/receipt/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "c1-persistent-standing",
+      "pointer": "/calls/1/result/receipt/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "new-once-next-round",
+      "pointer": "/records/control:1/body",
+      "type": "authority.approval.requested",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "approvalId": "approval-a",
+        "effect": 1,
+        "approvalClass": "principal",
+        "deadline": "2030-01-01T01:00:00Z",
+        "previewRef": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:f102eb38e23f61e52a87198a509a1b8929736907c937e8480e82108e4aab9103",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 217
+        },
+        "requirementDigest": "sha256:6e1b7790cddc27f11ec72bd406a343209246f38ad1b87f18d787d8c6d1cfe956",
+        "argsDigest": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+        "offeredScopes": [
+          "once",
+          "run",
+          "standing"
+        ]
+      }
+    },
+    {
+      "case": "new-once-next-round",
+      "pointer": "/records/control:31/body",
+      "type": "authority.approval.requested",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "approvalId": "approval-b",
+        "effect": 1,
+        "approvalClass": "principal",
+        "deadline": "2030-01-01T01:00:00Z",
+        "previewRef": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:f102eb38e23f61e52a87198a509a1b8929736907c937e8480e82108e4aab9103",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 217
+        },
+        "requirementDigest": "sha256:6e1b7790cddc27f11ec72bd406a343209246f38ad1b87f18d787d8c6d1cfe956",
+        "argsDigest": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+        "offeredScopes": [
+          "once",
+          "run",
+          "standing"
+        ]
+      }
+    },
+    {
+      "case": "standing-new-run-old-terminal",
+      "pointer": "/records/control:1/body",
+      "type": "authority.approval.requested",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "approvalId": "approval-a",
+        "effect": 1,
+        "approvalClass": "principal",
+        "deadline": "2030-01-01T01:00:00Z",
+        "previewRef": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:f102eb38e23f61e52a87198a509a1b8929736907c937e8480e82108e4aab9103",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 217
+        },
+        "requirementDigest": "sha256:6e1b7790cddc27f11ec72bd406a343209246f38ad1b87f18d787d8c6d1cfe956",
+        "argsDigest": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+        "offeredScopes": [
+          "once",
+          "run",
+          "standing"
+        ]
+      }
+    },
+    {
+      "case": "standing-new-run-old-terminal",
+      "pointer": "/records/control:15/body/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "standing-new-run-old-terminal",
+      "pointer": "/records/control:13/body/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "standing-new-run-old-terminal",
+      "pointer": "/records/control:13/body/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "standing-new-run-old-terminal",
+      "pointer": "/records/r1:19/body/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "standing-new-run-old-terminal",
+      "pointer": "/records/r1:20/body/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "standing-new-run-old-terminal",
+      "pointer": "/records/r2:33/body/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "standing-new-run-old-terminal",
+      "pointer": "/records/r2:33/body/authority/grantBinding/binding/importedGrant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "imported-standing-r2",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "user",
+        "origin": "user-policy",
+        "holder": "01b8dac5-b400-7000-8000-000000000002",
+        "provenance": {
+          "policyDigest": "sha256:823412d1eacb67956220e532959f0104603057c88704863ca38e7cd188fda812"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "standing-new-run-old-terminal",
+      "pointer": "/records/r2:34/body/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "standing-new-run-old-terminal",
+      "pointer": "/records/r2:34/body/authority/grantBinding/binding/importedGrant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "imported-standing-r2",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "user",
+        "origin": "user-policy",
+        "holder": "01b8dac5-b400-7000-8000-000000000002",
+        "provenance": {
+          "policyDigest": "sha256:823412d1eacb67956220e532959f0104603057c88704863ca38e7cd188fda812"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "standing-new-run-old-terminal",
+      "pointer": "/records/r2:1/body/standingImports/0/importedGrant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "imported-standing-r2",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "user",
+        "origin": "user-policy",
+        "holder": "01b8dac5-b400-7000-8000-000000000002",
+        "provenance": {
+          "policyDigest": "sha256:823412d1eacb67956220e532959f0104603057c88704863ca38e7cd188fda812"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "standing-new-run-old-terminal",
+      "pointer": "/calls/0/result/receipt/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "standing-new-run-old-terminal",
+      "pointer": "/calls/1/result/receipt/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "standing-new-run-old-terminal",
+      "pointer": "/calls/1/result/receipt/authority/grantBinding/binding/importedGrant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "imported-standing-r2",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "user",
+        "origin": "user-policy",
+        "holder": "01b8dac5-b400-7000-8000-000000000002",
+        "provenance": {
+          "policyDigest": "sha256:823412d1eacb67956220e532959f0104603057c88704863ca38e7cd188fda812"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "initial-deny",
+      "pointer": "/records/control:1/body",
+      "type": "authority.approval.requested",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "approvalId": "deny-1",
+        "effect": 1,
+        "approvalClass": "principal",
+        "deadline": "2030-01-01T01:00:00Z",
+        "previewRef": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:f102eb38e23f61e52a87198a509a1b8929736907c937e8480e82108e4aab9103",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 217
+        },
+        "requirementDigest": "sha256:6e1b7790cddc27f11ec72bd406a343209246f38ad1b87f18d787d8c6d1cfe956",
+        "argsDigest": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+        "offeredScopes": [
+          "once"
+        ]
+      }
+    },
+    {
+      "case": "system-deny",
+      "pointer": "/records/control:1/body",
+      "type": "authority.approval.requested",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "approvalId": "deny-1",
+        "effect": 1,
+        "approvalClass": "principal",
+        "deadline": "2030-01-01T01:00:00Z",
+        "previewRef": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:f102eb38e23f61e52a87198a509a1b8929736907c937e8480e82108e4aab9103",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 217
+        },
+        "requirementDigest": "sha256:6e1b7790cddc27f11ec72bd406a343209246f38ad1b87f18d787d8c6d1cfe956",
+        "argsDigest": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+        "offeredScopes": [
+          "once"
+        ]
+      }
+    },
+    {
+      "case": "stale-submission",
+      "pointer": "/records/control:1/body",
+      "type": "authority.approval.requested",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "approvalId": "pending-1",
+        "effect": 1,
+        "approvalClass": "principal",
+        "deadline": "2030-01-01T01:00:00Z",
+        "previewRef": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:f102eb38e23f61e52a87198a509a1b8929736907c937e8480e82108e4aab9103",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 217
+        },
+        "requirementDigest": "sha256:6e1b7790cddc27f11ec72bd406a343209246f38ad1b87f18d787d8c6d1cfe956",
+        "argsDigest": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+        "offeredScopes": [
+          "once"
+        ]
+      }
+    },
+    {
+      "case": "unknown-marker-once-held",
+      "pointer": "/records/control:1/body",
+      "type": "authority.approval.requested",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "approvalId": "approval-a",
+        "effect": 1,
+        "approvalClass": "principal",
+        "deadline": "2030-01-01T01:00:00Z",
+        "previewRef": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:f102eb38e23f61e52a87198a509a1b8929736907c937e8480e82108e4aab9103",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 217
+        },
+        "requirementDigest": "sha256:6e1b7790cddc27f11ec72bd406a343209246f38ad1b87f18d787d8c6d1cfe956",
+        "argsDigest": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+        "offeredScopes": [
+          "once",
+          "run",
+          "standing"
+        ]
+      }
+    },
+    {
+      "case": "duplicate-operation-alias",
+      "pointer": "/records/control:1/body",
+      "type": "authority.approval.requested",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "approvalId": "approval-a",
+        "effect": 1,
+        "approvalClass": "principal",
+        "deadline": "2030-01-01T01:00:00Z",
+        "previewRef": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:f102eb38e23f61e52a87198a509a1b8929736907c937e8480e82108e4aab9103",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 217
+        },
+        "requirementDigest": "sha256:6e1b7790cddc27f11ec72bd406a343209246f38ad1b87f18d787d8c6d1cfe956",
+        "argsDigest": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+        "offeredScopes": [
+          "once",
+          "run",
+          "standing"
+        ]
+      }
+    },
+    {
+      "case": "duplicate-operation-alias",
+      "pointer": "/records/control:15/body/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "duplicate-operation-alias",
+      "pointer": "/records/control:13/body/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "duplicate-operation-alias",
+      "pointer": "/records/control:13/body/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "duplicate-operation-alias",
+      "pointer": "/records/r1:19/body/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "duplicate-operation-alias",
+      "pointer": "/records/r1:20/body/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "duplicate-operation-alias",
+      "pointer": "/calls/0/result/receipt/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "duplicate-operation-alias",
+      "pointer": "/calls/1/result/receipt/authority/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "missing-facts-use-refused",
+      "pointer": "/records/control:1/body",
+      "type": "authority.approval.requested",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "approvalId": "approval-a",
+        "effect": 1,
+        "approvalClass": "principal",
+        "deadline": "2030-01-01T01:00:00Z",
+        "previewRef": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:f102eb38e23f61e52a87198a509a1b8929736907c937e8480e82108e4aab9103",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 217
+        },
+        "requirementDigest": "sha256:6e1b7790cddc27f11ec72bd406a343209246f38ad1b87f18d787d8c6d1cfe956",
+        "argsDigest": "hmac-sha256:f913ab56a01fa8eae7aba55dc6699b125e40499e5992d29daca33d45ed591513",
+        "offeredScopes": [
+          "once",
+          "run",
+          "standing"
+        ]
+      }
+    },
+    {
+      "case": "missing-facts-use-refused",
+      "pointer": "/records/control:15/body/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "missing-facts-use-refused",
+      "pointer": "/records/control:13/body/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "missing-facts-use-refused",
+      "pointer": "/records/control:13/body/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "missing-facts-use-refused",
+      "pointer": "/records/r1:19/body/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "missing-facts-use-refused",
+      "pointer": "/records/control:30/body/receipt/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    },
+    {
+      "case": "missing-facts-use-refused",
+      "pointer": "/calls/0/result/receipt/issued/grant",
+      "type": "SourceGrant",
+      "qualification_context": {
+        "deployment": "d1",
+        "tenant": "t1",
+        "store": "01b8dac5-b400-7000-8000-000000000004",
+        "storeEpoch": 1
+      },
+      "source_body": {
+        "id": "persistent-a",
+        "kind": "fs.read",
+        "scope": {
+          "origin": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "01b8dac5-b400-7000-8000-000000000004",
+            "storeEpoch": 1
+          },
+          "erasureScope": "erasure-r1",
+          "epoch": 1,
+          "digest": "hmac-sha256:260a5f101c37d08374f3acad3e6f0d83c75effc1c05c4c7e86c120e5975ddc3a",
+          "digestDomain": "keyed-content@1",
+          "byteLength": 32
+        },
+        "mode": "permit",
+        "issuer": "authority",
+        "origin": "approval",
+        "holder": "01b8dac5-b400-7000-8000-000000000001",
+        "provenance": {
+          "decision": {
+            "stream": {
+              "kind": "control",
+              "ref": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "01b8dac5-b400-7000-8000-000000000004",
+                  "storeEpoch": 1
+                },
+                "partition": "p1",
+                "domain": "authority",
+                "stream": "control"
+              }
+            },
+            "seq": 14,
+            "hash": "sha256:bea630fda2a1c18713109d15f665eb734e8596e37e98254b6a904dff8917926c"
+          },
+          "approvalId": "approval-a"
+        },
+        "expiresAt": "2030-01-01T01:00:00Z"
+      }
+    }
+  ]
+}

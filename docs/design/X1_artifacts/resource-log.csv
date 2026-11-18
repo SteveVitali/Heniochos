@@ -1,0 +1,6 @@
+unit_id,category,amount,currency,measure_kind,source,recorded_at
+X1,paid_model_calls,0,calls,actual,No provider/model trial or hosted service calls executed,2026-11-02T02:52:54Z
+X1,paid_experiment_usd,0,USD,actual,Source-only convergence; no acquisition installations Docker or paid runtime legs,2026-11-02T02:52:54Z
+X1,inference_usd,,USD,not-measured,Native X1 worker inference billing unavailable; not zero,2026-11-02T02:52:54Z
+X1,inference_usd,,USD,not-measured,One read-only native helper contracts_check UUID01a199ff-5b46-7700-99d3-81f479cba4d8 Astra/xhigh; counted once; billing unavailable,2026-11-02T02:52:54Z
+X1,elapsed_minutes,,minutes,not-measured,Active effort unmetered; date-u source-read heartbeats are wall-clock observations only,2026-11-02T02:52:54Z

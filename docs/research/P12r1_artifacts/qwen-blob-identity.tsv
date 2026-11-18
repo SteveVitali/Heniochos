@@ -1,0 +1,6 @@
+# Qwen Code blob identity: P4r1 pin 82bd240ad0d3 (shared clone) vs tag v0.27.2 commit f42fe0f32511 vs HEAD 5a98d0ea45c7 (contents API .sha; captures QWb-<n>-r1/-r2, 2026-11-10T20:31Z)
+path	pin_82bd240ad0d3	tag_v0.27.2_f42fe0f32511	head_5a98d0ea45c7
+packages/cli/src/serve/session-agents/adapters/claude-cli.ts	8029d58cdc95	8029d58cdc95	8029d58cdc95
+packages/cli/src/serve/session-agents/adapters/codex-app-server.ts	57ff212591d2	57ff212591d2	57ff212591d2
+packages/cli/src/serve/session-agents/adapters/agent-process.ts	28241a74a2bc	28241a74a2bc	28241a74a2bc
+packages/cli/src/serve/session-agents/adapters/index.ts	e41b91ee5eaa	e41b91ee5eaa	e41b91ee5eaa

@@ -1,0 +1,96 @@
+# A2 recovery repo list (requested names; redirects are detected by the probe)
+# P1
+mastra-ai/mastra
+VoltAgent/voltagent
+# P2
+deepseek-ai/deepseek-harness
+cordiverse/cordis
+# P3
+earendil-works/pi
+badlogic/pi-mono
+openclaw/openclaw
+# P4
+anomalyco/opencode
+sst/opencode
+Kilo-Org/kilocode
+QwenLM/qwen-code
+google-gemini/gemini-cli
+# P5
+pydantic/pydantic-ai
+pydantic/pydantic-ai-harness
+langchain-ai/deepagentsjs
+langchain-ai/deepagents
+microsoft/agent-framework
+# P6
+openai/openai-agents-js
+openai/codex
+anthropics/claude-agent-sdk-typescript
+anthropics/claude-code
+# P7
+cloudflare/agents
+vercel/ai
+vercel/workflow
+# P8
+omnigent-ai/omnigent
+helixml/helix
+OpenHands/software-agent-sdk
+OpenHands/OpenHands
+openai/symphony
+# P9
+NousResearch/hermes-agent
+letta-ai/letta-code
+aaif-goose/goose
+block/goose
+# P10 screen
+langchain-ai/langgraph
+langchain-ai/langgraphjs
+crewAIInc/crewAI
+run-llama/llama_index
+run-llama/LlamaIndexTS
+deepset-ai/haystack
+google/adk-js
+google/adk-python
+strands-agents/sdk-typescript
+inkeep/agents
+langgenius/dify
+botpress/botpress
+botpress/adk
+onyx-dot-app/onyx
+typesense/typesense
+# P11 refresh targets and study
+cline/cline
+SWE-agent/mini-swe-agent
+SteveVitali/coding-agent-harness-study
+# R1
+temporalio/temporal
+temporalio/sdk-typescript
+restatedev/restate
+restatedev/sdk-typescript
+dbos-inc/dbos-transact-ts
+langfuse/langfuse
+# S1
+anthropics/sandbox-runtime
+containers/bubblewrap
+# E1
+promptfoo/promptfoo
+UKGovernmentBEIS/inspect_ai
+braintrustdata/autoevals
+harbor-framework/harbor
+PrimeIntellect-ai/verifiers
+meta-pytorch/OpenEnv
+# L1
+nodejs/node
+oven-sh/bun
+denoland/deno
+# Standards
+modelcontextprotocol/modelcontextprotocol
+modelcontextprotocol/typescript-sdk
+agentclientprotocol/agent-client-protocol
+a2aproject/A2A
+ag-ui-protocol/ag-ui
+open-telemetry/semantic-conventions-genai
+open-telemetry/semantic-conventions
+agentskills/agentskills
+agentsmd/agents.md
+oracle/agent-spec
+google/A2UI

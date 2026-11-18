@@ -1,0 +1,39 @@
+Browser tab: 3, Title: "Global Brand Database", URL: "https://branddb.wipo.int/en/similarname/results?sort=score%20desc&start=0&rows=30&asStructure=%7B%22_id%22:%2294bd%22,%22boolean%22:%22AND%22,%22bricks%22:%5B%7B%22_id%22:%2294be%22,%22key%22:%22brandName%22,%22value%22:%22Heniochos%22,%22strategy%22:%22Simple%22%7D%5D%7D&_=1793056238622&fg=_void_".
+1 AXWebArea Global Brand Database, URL: branddb.wipo.int/en/similarname/results?sort=score%20desc&start=0&rows=30&asStructure=%7B%22_id%22:%2294bd%22,%22boolean%22:%22AND%22,%22bricks%22:%5B%7B%22_id%22:%2294be%22,%22key%22:%22brandName%22,%22value%22:%22Heniochos%22,%22strategy%22:%22Simple%22%7D%5D%7D&_=1793056238622&fg=_void_
+	2 container
+		3 link Description: WIPO, Value: wipo.int/portal/en/
+		4 container
+			5 text Help
+			6 image
+		7 container
+			8 text English
+			9 image
+		10 text IP Portal login
+		11 container Collapse navigation
+			12 text Collapse navigation
+			13 image
+		71 container
+			72 content list
+				73 link Description: BRAND NAME, Value: branddb.wipo.int/en/similarname
+				74 link Description: BRAND LOGO, Value: branddb.wipo.int/en/similarlogo
+				75 link Description: ADVANCED SEARCH, Value: branddb.wipo.int/en/advancedsearch
+				76 link Description: EXPLORE, Value: branddb.wipo.int/en/explore/visu
+				77 link Description: ↗VIENNA ASSISTANT, Value: branddb.wipo.int/en/vienna
+				78 link Description: ↗G&S EXPLORER, Value: branddb.wipo.int/en/gs
+				79 link Description: REPORTS, Value: branddb.wipo.int/en/reports
+		80 content list
+			81 container
+				82 text Brand name :  contains the word  'Heniochos'
+		83 button Edit your search
+			84 text Edit your search
+		85 button TMview
+			86 text TMview
+		87 text No results found!
+		88 content list
+			89 container
+				90 text Results view
+				91 text Statistics view
+				92 text 
+		70 container Processing
+
+The focused UI element is 1 AXWebArea Global Brand Database, URL: branddb.wipo.int/en/similarname/results?sort=score%20desc&start=0&rows=30&asStructure=%7B%22_id%22:%2294bd%22,%22boolean%22:%22AND%22,%22bricks%22:%5B%7B%22_id%22:%2294be%22,%22key%22:%22brandName%22,%22value%22:%22Heniochos%22,%22strategy%22:%22Simple%22%7D%5D%7D&_=1793056238622&fg=_void_

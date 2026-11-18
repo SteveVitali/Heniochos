@@ -1,0 +1,86 @@
+# T96 — Headless and CI client
+
+- **Sequence:** 97 of 148 · **Phase:** 1a · measurement+surfaces · **Kind:** ticket
+- **base_branch:** current checkout
+- **Depends on:** T95
+- **Run:** `implement-spec spec=docs/tickets/097_T96__headless-and-ci-client.md`
+- **Gate status:** none
+- **Live stage:** offline-only
+- **Production mutations:** none
+- **Size budget:** 1200 changed lines excl. generated/fixtures
+
+## Goal
+
+Build the reference agent's headless and CI client: one bounded, versioned request (or UTF-8 prompt) in, validated deterministically; `heniochos/cli-request@1` and `heniochos/cli-output@1` with versioned JSON and JSONL framing out; the typed exit-code table and its precedence; signal, broken-pipe and wait-timeout handling that tells cancellation, detach and resumable suspension apart; unattended approvals denied; the `presentation@1` gate before any non-TTY plaintext; bounded buffers that stay correct under slow consumers; and no client persistence of captured content.
+
+## Load (read these — do not re-read others)
+
+- **Spec rows** (`docs/2_canonical_spec.md` at SHA256 `134431b2…8bfa`): each id's body row and its section's part table (tier, layer, path and status columns), plus its Appendix A index row for the hook:
+  - [§12.1](../2_canonical_spec.md#s12-1): [REQ-DX-315](../2_canonical_spec.md#req-req-dx-315), [REQ-DX-316](../2_canonical_spec.md#req-req-dx-316), [REQ-DX-317](../2_canonical_spec.md#req-req-dx-317), [REQ-DX-318](../2_canonical_spec.md#req-req-dx-318), [REQ-DX-319](../2_canonical_spec.md#req-req-dx-319), [REQ-DX-320](../2_canonical_spec.md#req-req-dx-320), [REQ-DX-321](../2_canonical_spec.md#req-req-dx-321), [REQ-DX-333](../2_canonical_spec.md#req-req-dx-333), [REQ-DX-537](../2_canonical_spec.md#req-req-dx-537)
+- **Spec sections:** [§12.1](../2_canonical_spec.md#s12-1) section text above its table (the reference agent and its C0 slice); [§3.4.2](../2_canonical_spec.md#s3-4-2) and `docs/2_canonical_spec_artifacts/leg-amendments-r1.csv` rows INJ-10i and INJ-01r (the conditions AC8 names).
+- **Design-note anchors the rows cite** (re-confirm at build time; no product code exists yet):
+  - U2:737, :738, :739, :740, :741, :742, :743, :755 (`docs/design/U2_reference_agent_cli.md`)
+  - U5:698 (`docs/design/U5_distribution.md`)
+  - U2-C, the headless and CI client, its framing and failure contract: U2:372–467 (`docs/design/U2_reference_agent_cli.md`)
+- **Manifest:** `00_MANIFEST.md § Cross-cutting invariants` and `§ Operating rules`.
+- **Earlier tickets:** T11 (SD-035, SD-181: `DecisionPoint`, the approval-continuation schema and the content-release decision type); T62 (SD-119: `ApprovalMediator` and `ApprovalView`); T70 (SD-121: the content export decision); T71 (SD-071: the export profile); T93 (SD-165: the default coding definition); T94 (SD-164: the `sdk` surface and `LiveCoreComposition`); T95 (SD-166: `createReferenceEngine`, the command tree and call map).
+
+## In scope — deliverables
+
+1. **Input (SD-167).** One bounded `heniochos/cli-request@1` request or UTF-8 prompt, validated deterministically, with no terminal interaction and no grant derived from the prompt. (REQ-DX-317)
+2. **Output framing (SD-167).** `heniochos/cli-output@1` on machine stdout in U2 §5's versioned JSON and JSONL framing, receipts, events, provisional deltas, authorized content and the final result kept apart; client buffers, frames, attachment counts and presentation caches bounded, with committed-fact and replay correctness kept under a slow consumer. (REQ-DX-318, REQ-DX-333)
+3. **Exit codes and incomplete results (SD-167).** The typed exit mapping and precedence of U2 §5, keeping failure cause, verification and usage provenance, with incomplete or unknown output always unsuccessful and preserved as a nonzero result. (REQ-DX-319, REQ-DX-537)
+4. **Signals, pipes and waits (SD-167).** The one signal and action dispatcher telling cancellation, detach and resumable suspension apart on a signal, a broken pipe or an expired wait, with bounded draining and no invented settlement. (REQ-DX-320)
+5. **Approvals and presentation (SD-167).** Unattended approvals denied when no eligible external mediator exists, rendered through T62's `ApprovalView` (gap MAP-AUTH R12), and a long wait declaring compatible clock, budget and scheduling authority across its bounds; non-TTY plaintext released only after an eligible `presentation@1` or export decision is committed, metadata only until then. (REQ-DX-321, REQ-DX-316)
+6. **No client persistence.** Captured content kept encrypted from its first write, and no draft, transcript or debug payload persisted by the client implicitly. (REQ-DX-315)
+
+## Out of scope
+
+- `createReferenceEngine`, the command tree and the reference flows: T95. The `sdk` composition: T94. The default definition: T93.
+- The approval stages and mediator: T57, T58, T62. The export decision: T70. The engine's methods and frames: T79.
+- The basic plain interactive client: T110 (1b).
+- Later slices: hosted governance results (REQ-DX-537's C1 slice), and the C1 and C2 slices of REQ-DX-320, -321 and -333 (hand-off §5.1).
+- The live closures: LV-01 (T101 at GATE-LIVE-0; T121 at GATE-LIVE-1), LV-10 (T105; T121), LV-04 (T115, 1b).
+
+## Acceptance criteria
+
+- [ ] AC1 — A request over its bound, an unknown version and malformed input are each refused with the same typed result on every run; the client reads no terminal input; a prompt asking for a grant changes no authority. (REQ-DX-317) *(deterministic · layer: fixture-verified)*
+- [ ] AC2 — Machine stdout of a fixture run validates against `heniochos/cli-output@1`, and each of the five output classes appears only in its own frame kind; with a consumer that stops reading, buffers, frames, attachment counts and caches stay at their bounds, and on resume the replayed facts equal the committed ones. (REQ-DX-318, REQ-DX-333) *(deterministic · layer: fixture-verified)*
+- [ ] AC3 — A table-driven test maps each terminal outcome to its exit code under U2 §5's precedence, carrying failure cause, verification and usage provenance; an incomplete or unknown result exits nonzero and is preserved in the output and in the released examples. (REQ-DX-319, REQ-DX-537) *(deterministic · layer: fixture-verified)*
+- [ ] AC4 — SIGINT, SIGTERM, a broken stdout pipe and an expired `--wait-ms` each yield the distinct cancellation, detach or resumable-suspension result, drain within the bound and settle nothing the run did not settle; a resumable run resumes through the CLI. (REQ-DX-320) *(deterministic · layer: fixture-verified)*
+- [ ] AC5 — In an unattended run with no eligible mediator, an approval-requiring call is denied; a long wait without compatible clock, budget and scheduling authority is refused; non-TTY plaintext is withheld (metadata only) until a committed eligible decision exists, then released. (REQ-DX-321, REQ-DX-316) *(deterministic · layer: fixture-verified)*
+- [ ] AC6 — A byte scan of the client's working and temporary paths after a run finds no captured content, draft, transcript or debug payload; content reaching the client is encrypted until an authorized release. (REQ-DX-315) *(deterministic · layer: fixture-verified)*
+- [ ] AC7 — Leg closures, a record of the owed legs (closed only by the leg tickets' evidence): REQ-DX-315, -317, -318 and -333 on LV-01 (T101 at GATE-LIVE-0; T121 at GATE-LIVE-1); REQ-DX-319, -320 and -537 on LV-10 (T105; T121); REQ-DX-321 on LV-04 (T115, 1b); the HOST row REQ-DX-316 on LV-04's HOST-04a at GATE-LIVE-1 only (T115, 1b), bound to the composed run's build and stores (SR-03). The PR and the `BUILD_INDEX.md` row record each row's closing leg and leg ticket, and, where the leg runs later (every leg named here does), a `DEFERRALS.md` row is opened at close. *(agentic · layer: engineered)*
+- [ ] AC8 — Amendment 1 conditions ([§3.4.2](../2_canonical_spec.md#s3-4-2)): REQ-DX-320 on LV-10 by INJ-10i (an expired `--wait-ms` and a broken stdout pipe in the cancel condition's runs, each resumed through the CLI); REQ-DX-333 on LV-01 by INJ-01r (a slow subscriber past its bounded queue that reconnects from its cursor). AC2 and AC4 cover the same branches at fixture layer. The live condition itself is owed to T101, T105 and T121 and recorded by this contract's leg-closure record AC. (REQ-DX-320, -333) *(deterministic · layer: fixture-verified)*
+- [ ] AC9 — ADR: SD-167. *(agentic · layer: engineered)*
+- [ ] verification green; every new behaviour has a test that fails if it is removed; requirement ids stamped in the PR; anything not automatically verifiable is a `DEFERRALS.md` row with its compensating control; ADRs written for every deviation and owned decision; `BUILD_INDEX.md` row and `LEDGER.md` advanced; operating clauses met — dates from the clock, PR checks read and recorded, AC layers stated, no living-record pins, protected records only appended, gate words verbatim, harness in the run-ledger header. *(agentic — the universal phase-gate AC)*
+
+## Requirement IDs to satisfy and stamp in the PR
+
+REQ-DX-315
+REQ-DX-316
+REQ-DX-317
+REQ-DX-318
+REQ-DX-319
+REQ-DX-320
+REQ-DX-321
+REQ-DX-333
+REQ-DX-537
+
+## Cross-cutting invariants
+
+From `docs/tickets/00_MANIFEST.md § Cross-cutting invariants`, by name: **library of parts** (the client reaches parts only through the engine), **enforced safety by default** (encryption from the first write; explicit release before plaintext; unattended deny), **one ledger identity** (no invented settlement; an unknown is typed), **live-first acceptance**, **reserved strings** (`cli-request@1`, `cli-output@1`, `presentation@1`), **precedence and the settled-wording table**; and the **public-API conventions** (T2) and **graph rules** (T8).
+
+## Operating clauses
+
+- Cited from `docs/tickets/00_MANIFEST.md § Operating rules`; the gap table has one row per clause.
+
+## Notes
+
+- **Shared decisions owned** (each recorded in an ADR): SD-167 CLI request/output schemas, JSONL frames, exit table, signal dispatcher, presentation@1 gate.
+- **Shared decisions consumed:** SD-001, SD-004 (T1); SD-146, SD-147, SD-148 (T2); SD-024, SD-026 (T3); SD-035, SD-181 (T11); SD-015 (T16); SD-119 (T62); SD-121 (T70); SD-071 (T71); SD-165 (T93); SD-164 (T94); SD-166 (T95).
+- **Anchors to re-confirm at build time:** U2:737–743, :755 (the row anchors); U2:372–467; U5:698.
+- **Kit:** none of its own; the reference agent's docs page is T110's (1b).
+- **Open questions and gaps:**
+  - Gap MAP-AUTH R12 (class 2): T62 owns the `ApprovalView` contract; this ticket renders it (deliverable 5).
+  - OQ-02 (answered, Mixed): Amendment 1 defines INJ-10i and INJ-01r for this ticket's residual rows (AC8); nothing here is withheld.

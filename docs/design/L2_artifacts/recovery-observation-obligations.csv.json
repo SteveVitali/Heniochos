@@ -1,0 +1,32 @@
+[
+  {
+    "obligation_id": "OBS-K4-003",
+    "question": "Does the Gemini dialect (thought signatures, usage fields, stop reasons) map into the closed vocabularies without loss through the AI SDK Google provider?",
+    "owner": "X4 (C1 plan) with L2",
+    "earliest_readout": "C1 planning",
+    "required_evidence": "fixture recording plus a live leg at the cheapest tier",
+    "blocks": "Gemini dialect support (C1)",
+    "landing": "K4 note \u00a73.8; re-owned at K2 acceptance 2026-10-22 from \"K4 follow-up\" to \"X4 (C1 plan) with L2\", because no K4 follow-up unit exists",
+    "status": "open"
+  },
+  {
+    "obligation_id": "OBS-I2-001",
+    "question": "Can an admitted proposer implementation and its Python bridge preserve the no-exec role and immutable data-only output contract under adversarial callbacks crashes and revocation?",
+    "owner": "X3 with X4",
+    "earliest_readout": "Before C2 execution support or any full Flex claim",
+    "required_evidence": "Independent raw effect and broker receipts for exec/store-write/leak attempts; exact implementation and transport closure; idempotent attempt/charge/query replay; observed stop and revocation behavior",
+    "blocks": "REQ-IMP-201; REQ-IMP-205; REQ-IMP-208",
+    "landing": "X3 bridge and boundary conformance; X4 required fixture/live evidence",
+    "status": "open"
+  },
+  {
+    "obligation_id": "OBS-L3-004",
+    "question": "Does the shared evaluator and signed manifest enforce the distribution policy for all closures and delivery paths?",
+    "owner": "X4 (execution and scheduling); X1 (contract convergence)",
+    "earliest_readout": "Before first release and any alternate installer support",
+    "required_evidence": "Young/missing-time direct/transitive/optional/build/config/late-wheel fixtures; unchanged provenance and exact exception tests; offline determinism; real pack/SBOM/signature/relay tamper cases; empty-cache target matrix; pnpm required until alternative conformance",
+    "blocks": "REQ-PLAT-206 to REQ-PLAT-224; release acceptance",
+    "landing": "L7; L4 release signing; L7 verification design \u00a74.3 FX-SUPPLY; \u00a75.1; \u00a76.1 (FX-SUPPLY); execution/convergence L4; X1; X4; original evidence remains outstanding; Coordinator closure routing 2026-10-26T21:15:19Z: verification design accepted; prior owner L7 with L4 retained as history, with remaining roles in owner column. No required evidence or original readout gate changed; no observation satisfied.; docs/research/L4_licence_governance_naming.md \u00a77.2 and \u00a7\u00a72-4 preserve full evidence/readout/blocks; no satisfaction from research; Prior owner and proposed routing retained as history: X4 (execution and scheduling); L4 (scoped part/readout coordination); X1 (contract convergence); L4 scoped legal/release policy proposed in this note; remaining X4 execution and scheduling; X1 contract convergence; Coordinator 2026-10-26T23:50:59Z: licence/release policy contribution accepted; no closed-unit work assignment; original execution evidence and gates remain open",
+    "status": "open"
+  }
+]

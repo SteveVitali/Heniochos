@@ -1,0 +1,2425 @@
+[
+  {
+    "path": "docs/design/A3_ontology_seed.md",
+    "sha256": "4877903d6be73e6ee7382708e238341f36d85d41ea5bb70dd06797bf728a9143",
+    "ranges": [
+      [
+        64,
+        80
+      ],
+      [
+        417,
+        448
+      ],
+      [
+        600,
+        628
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:04:51Z",
+      "2026-11-02T06:19:59Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/E2_experiment_engine.md",
+    "sha256": "d23938349ed03c98a51dd48a74c4030195289194f4eb649738589262017b8c64",
+    "ranges": [
+      [
+        183,
+        183
+      ],
+      [
+        299,
+        341
+      ],
+      [
+        539,
+        549
+      ],
+      [
+        614,
+        674
+      ],
+      [
+        804,
+        824
+      ],
+      [
+        998,
+        998
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:04:51Z",
+      "2026-11-02T06:19:59Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/E3_benchmark_interop.md",
+    "sha256": "a368250f40d39a98c09d071be21daa883a56bdb99638c6bc61bd2fa769b7fee3",
+    "ranges": [
+      [
+        69,
+        78
+      ],
+      [
+        223,
+        232
+      ],
+      [
+        432,
+        493
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:04:51Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/E4_bundles_integrity.md",
+    "sha256": "537579e73f37717aae91fa8d335bbe90a1885cc39590876f4710c1f05c44d68b",
+    "ranges": [
+      [
+        128,
+        248
+      ],
+      [
+        298,
+        314
+      ],
+      [
+        316,
+        334
+      ],
+      [
+        427,
+        439
+      ],
+      [
+        459,
+        461
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:04:51Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/E5_production_dataset_loop.md",
+    "sha256": "7fda0d78953d5b144e32c41e47e118f993406f10021a86110427132a39a711cb",
+    "ranges": [
+      [
+        117,
+        163
+      ],
+      [
+        180,
+        272
+      ],
+      [
+        279,
+        416
+      ],
+      [
+        420,
+        428
+      ],
+      [
+        509,
+        514
+      ],
+      [
+        568,
+        576
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:04:51Z",
+      "2026-11-02T06:19:59Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/H1_participant_abi.md",
+    "sha256": "7b0800487013d5d1b37025cdf151e4c00d27cc73aa5dead0b6216f3bde8657c6",
+    "ranges": [
+      [
+        244,
+        252
+      ],
+      [
+        358,
+        358
+      ],
+      [
+        683,
+        701
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:04:51Z",
+      "2026-11-02T06:19:59Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/H2_being_hosted.md",
+    "sha256": "53ca63703d514c34f39d55c63abbe8255e1a02d918a599e3460ec71a062b00f3",
+    "ranges": [
+      [
+        35,
+        44
+      ],
+      [
+        79,
+        99
+      ],
+      [
+        101,
+        110
+      ],
+      [
+        134,
+        143
+      ],
+      [
+        164,
+        254
+      ],
+      [
+        258,
+        268
+      ],
+      [
+        270,
+        284
+      ],
+      [
+        287,
+        300
+      ],
+      [
+        365,
+        397
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:04:51Z",
+      "2026-11-02T06:19:59Z",
+      "2026-11-02T06:21:34Z",
+      "2026-11-02T06:33:10Z",
+      "2026-11-02T06:35:35Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/H3_participant_governance.md",
+    "sha256": "363e6132f264045b431244ea7cabc2973b4a2730534911ffebd3eeacad11a28c",
+    "ranges": [
+      [
+        78,
+        87
+      ],
+      [
+        89,
+        98
+      ],
+      [
+        122,
+        139
+      ],
+      [
+        154,
+        251
+      ],
+      [
+        329,
+        355
+      ],
+      [
+        358,
+        360
+      ],
+      [
+        366,
+        401
+      ],
+      [
+        403,
+        450
+      ],
+      [
+        454,
+        462
+      ],
+      [
+        464,
+        464
+      ],
+      [
+        466,
+        485
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:04:51Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/I1_promotion_pipeline.md",
+    "sha256": "d367bd0e137dd7ee2f34f637661a2416f8c7860a53341fab41a529634460c1c8",
+    "ranges": [
+      [
+        198,
+        210
+      ],
+      [
+        258,
+        307
+      ],
+      [
+        392,
+        436
+      ],
+      [
+        445,
+        459
+      ],
+      [
+        471,
+        498
+      ],
+      [
+        500,
+        562
+      ],
+      [
+        565,
+        595
+      ],
+      [
+        658,
+        660
+      ],
+      [
+        664,
+        702
+      ],
+      [
+        737,
+        806
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:04:51Z",
+      "2026-11-02T06:19:59Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/I2_optimizers_learning.md",
+    "sha256": "a6e4a87c197c723566f551b857bf8cb354a5fc5860ceb6f5e0beb8cddeaf77c3",
+    "ranges": [
+      [
+        89,
+        180
+      ],
+      [
+        195,
+        245
+      ],
+      [
+        440,
+        440
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:04:51Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/I3_profiles_assumption_debt.md",
+    "sha256": "b51d95314583afdaea5ac120bb65546092bdb229d0d290ce94138c4e7d87eba3",
+    "ranges": [
+      [
+        79,
+        138
+      ],
+      [
+        154,
+        246
+      ],
+      [
+        248,
+        302
+      ],
+      [
+        325,
+        352
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:04:51Z",
+      "2026-11-02T06:19:59Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/K1_loop_control_envelope.md",
+    "sha256": "5a15e6f2f49e5efcf753740a848ec3590b8544e2ae99b6af7f319d6696330029",
+    "ranges": [
+      [
+        57,
+        69
+      ],
+      [
+        230,
+        238
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:04:51Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/K2_context_compaction.md",
+    "sha256": "c4560412622a2062832835b395f87e0647c920188f6a69ee70386acd63221195",
+    "ranges": [
+      [
+        50,
+        53
+      ],
+      [
+        244,
+        246
+      ],
+      [
+        303,
+        312
+      ],
+      [
+        725,
+        725
+      ],
+      [
+        735,
+        762
+      ],
+      [
+        809,
+        809
+      ],
+      [
+        918,
+        931
+      ],
+      [
+        1054,
+        1155
+      ],
+      [
+        1167,
+        1180
+      ],
+      [
+        1209,
+        1233
+      ],
+      [
+        1338,
+        1344
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:04:51Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/K3_tools_aci.md",
+    "sha256": "cd358c65992f08f20fadf6314cc0c946e3dc80dc13eadd5e76c8e033f46073c2",
+    "ranges": [
+      [
+        144,
+        161
+      ],
+      [
+        300,
+        322
+      ],
+      [
+        552,
+        570
+      ],
+      [
+        809,
+        830
+      ],
+      [
+        922,
+        939
+      ],
+      [
+        995,
+        1003
+      ],
+      [
+        1260,
+        1274
+      ],
+      [
+        1365,
+        1413
+      ],
+      [
+        1483,
+        1515
+      ],
+      [
+        1569,
+        1574
+      ],
+      [
+        1610,
+        1619
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T05:54:05Z",
+      "2026-11-02T06:04:51Z",
+      "2026-11-02T06:19:59Z",
+      "2026-11-02T06:38:36Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/K4_model_plane.md",
+    "sha256": "e3cb1d76fde79c24c20719d068f0b0dcf1b49c60a0447fc3231cfc268092a5b5",
+    "ranges": [
+      [
+        115,
+        123
+      ],
+      [
+        179,
+        187
+      ],
+      [
+        350,
+        418
+      ],
+      [
+        425,
+        429
+      ],
+      [
+        465,
+        504
+      ],
+      [
+        537,
+        557
+      ],
+      [
+        837,
+        846
+      ],
+      [
+        850,
+        865
+      ],
+      [
+        873,
+        886
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:04:51Z",
+      "2026-11-02T06:19:59Z",
+      "2026-11-02T06:38:36Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/K5_instructions_skills_memory.md",
+    "sha256": "2564fcf9a7b804bb504fd0fc9180c0defca78fabebd04b1ed5b0718c14d9b124",
+    "ranges": [
+      [
+        130,
+        180
+      ],
+      [
+        200,
+        257
+      ],
+      [
+        286,
+        374
+      ],
+      [
+        470,
+        489
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:04:51Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/K6_verification_fabric.md",
+    "sha256": "268e3cf49e315805cb638e9411a85555d8f642d98d2187f5d83ef03841a29d60",
+    "ranges": [
+      [
+        101,
+        125
+      ],
+      [
+        147,
+        161
+      ],
+      [
+        208,
+        343
+      ],
+      [
+        345,
+        375
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:04:51Z",
+      "2026-11-02T06:19:59Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/K7_composition_definitions.md",
+    "sha256": "9775e277371fc917a263708840be53ab2aa0ede14e04199b363a96476d814b13",
+    "ranges": [
+      [
+        404,
+        460
+      ],
+      [
+        479,
+        504
+      ],
+      [
+        600,
+        635
+      ],
+      [
+        980,
+        1005
+      ],
+      [
+        1007,
+        1022
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:04:51Z",
+      "2026-11-02T06:08:37Z",
+      "2026-11-02T06:19:59Z",
+      "2026-11-02T06:38:36Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/L2_python_interop.md",
+    "sha256": "b48a5146641f8746b7b008c17b7ea77298f5290765b9b60f6c72268cdbbc4a5e",
+    "ranges": [
+      [
+        113,
+        164
+      ],
+      [
+        168,
+        267
+      ],
+      [
+        271,
+        277
+      ],
+      [
+        286,
+        355
+      ],
+      [
+        386,
+        434
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:08:37Z",
+      "2026-11-02T06:19:59Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/L3_dependency_policy.md",
+    "sha256": "0d5ba83b0409e6e45c246b52f3a4e66c707146e5a6cedca3e0902374e56a2d1b",
+    "ranges": [
+      [
+        96,
+        105
+      ],
+      [
+        109,
+        118
+      ],
+      [
+        122,
+        130
+      ],
+      [
+        135,
+        143
+      ],
+      [
+        148,
+        156
+      ],
+      [
+        172,
+        230
+      ],
+      [
+        254,
+        260
+      ],
+      [
+        280,
+        296
+      ],
+      [
+        308,
+        368
+      ],
+      [
+        374,
+        379
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:08:37Z",
+      "2026-11-02T06:38:36Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/L5_deployment_topologies.md",
+    "sha256": "4556e98a9654100005194634cd483883c5c1ee80b0740601a41223ad5416961b",
+    "ranges": [
+      [
+        202,
+        216
+      ],
+      [
+        224,
+        239
+      ],
+      [
+        241,
+        317
+      ],
+      [
+        325,
+        354
+      ],
+      [
+        356,
+        356
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:08:37Z",
+      "2026-11-02T06:19:59Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/L6_identity_auth.md",
+    "sha256": "a49352398f9702142af3a5fd9250b873fabd8f7046701a0b3c0131f35b1f58a6",
+    "ranges": [
+      [
+        120,
+        129
+      ],
+      [
+        153,
+        206
+      ],
+      [
+        208,
+        239
+      ],
+      [
+        269,
+        283
+      ],
+      [
+        299,
+        318
+      ],
+      [
+        320,
+        330
+      ],
+      [
+        334,
+        386
+      ],
+      [
+        388,
+        411
+      ],
+      [
+        469,
+        523
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:08:37Z",
+      "2026-11-02T06:19:59Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/L7_test_strategy_ci.md",
+    "sha256": "97ab87e388321a324d336659bdb37415615d6be3f42d6035eaf2b10b6c0d572f",
+    "ranges": [
+      [
+        70,
+        70
+      ],
+      [
+        85,
+        230
+      ],
+      [
+        244,
+        251
+      ],
+      [
+        255,
+        285
+      ],
+      [
+        319,
+        345
+      ],
+      [
+        374,
+        409
+      ],
+      [
+        477,
+        477
+      ],
+      [
+        505,
+        505
+      ],
+      [
+        526,
+        534
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:08:37Z",
+      "2026-11-02T06:19:59Z",
+      "2026-11-02T06:21:34Z",
+      "2026-11-02T06:31:42Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/R2_ledger_design.md",
+    "sha256": "89c293b1547d9ed85ee735eecc7507bea7bf9552cdfa3c466c853d8cadc2200e",
+    "ranges": [
+      [
+        368,
+        455
+      ],
+      [
+        480,
+        503
+      ],
+      [
+        511,
+        525
+      ],
+      [
+        618,
+        622
+      ],
+      [
+        628,
+        679
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:08:37Z",
+      "2026-11-02T06:19:59Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/R3_effect_transaction_model.md",
+    "sha256": "723fd43d51e41bebd6bf3f69721340b77a23721ecc8a2a2ad93431974cdb432c",
+    "ranges": [
+      [
+        251,
+        270
+      ],
+      [
+        356,
+        384
+      ],
+      [
+        405,
+        450
+      ],
+      [
+        594,
+        665
+      ],
+      [
+        745,
+        770
+      ],
+      [
+        911,
+        927
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T05:54:05Z",
+      "2026-11-02T06:08:37Z",
+      "2026-11-02T06:19:59Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/R4_recovery_fork_replay.md",
+    "sha256": "fb69822081a91472323691f8215951614ed59b57eda1d2f9401249ca0bee2e64",
+    "ranges": [
+      [
+        119,
+        128
+      ],
+      [
+        218,
+        226
+      ],
+      [
+        261,
+        325
+      ],
+      [
+        360,
+        364
+      ],
+      [
+        384,
+        390
+      ],
+      [
+        488,
+        511
+      ],
+      [
+        513,
+        538
+      ],
+      [
+        573,
+        587
+      ],
+      [
+        636,
+        668
+      ],
+      [
+        670,
+        724
+      ],
+      [
+        726,
+        737
+      ],
+      [
+        768,
+        775
+      ],
+      [
+        851,
+        873
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:08:37Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/R5_scheduling_triggers.md",
+    "sha256": "f41706ea17b06528dbc4aee9b12cb8c06af46ce0079f164e04a169dfa13be95c",
+    "ranges": [
+      [
+        72,
+        81
+      ],
+      [
+        208,
+        236
+      ],
+      [
+        324,
+        354
+      ],
+      [
+        356,
+        373
+      ],
+      [
+        445,
+        476
+      ],
+      [
+        511,
+        525
+      ],
+      [
+        571,
+        594
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:08:37Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/S2_remote_sandbox_manifest.md",
+    "sha256": "eec2cc3b6e055309f4ff25edaf5d6c7ad9b509ae64a6108ad3af7cb298c7c94f",
+    "ranges": [
+      [
+        95,
+        104
+      ],
+      [
+        190,
+        203
+      ],
+      [
+        385,
+        397
+      ],
+      [
+        443,
+        459
+      ],
+      [
+        461,
+        506
+      ],
+      [
+        577,
+        581
+      ],
+      [
+        670,
+        701
+      ],
+      [
+        704,
+        721
+      ],
+      [
+        819,
+        831
+      ],
+      [
+        833,
+        844
+      ],
+      [
+        848,
+        853
+      ],
+      [
+        855,
+        862
+      ],
+      [
+        864,
+        869
+      ],
+      [
+        885,
+        905
+      ],
+      [
+        915,
+        924
+      ],
+      [
+        1082,
+        1089
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:08:37Z",
+      "2026-11-02T06:19:59Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/S3_authority_capabilities.md",
+    "sha256": "ff5526f62581b6038b6cbd545736da2f0ab10b334f17fe2d7915f2b54aa04fb3",
+    "ranges": [
+      [
+        87,
+        98
+      ],
+      [
+        478,
+        509
+      ],
+      [
+        583,
+        620
+      ],
+      [
+        680,
+        690
+      ],
+      [
+        786,
+        792
+      ],
+      [
+        805,
+        846
+      ],
+      [
+        875,
+        884
+      ],
+      [
+        940,
+        993
+      ],
+      [
+        1024,
+        1027
+      ],
+      [
+        1255,
+        1276
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T05:52:55Z",
+      "2026-11-02T06:08:37Z",
+      "2026-11-02T06:14:34Z",
+      "2026-11-02T06:19:59Z",
+      "2026-11-02T06:21:34Z",
+      "2026-11-02T06:38:36Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/S4_credentials_egress.md",
+    "sha256": "f2777f45ae39c44239aaf5ccd071fa6d31897099f4ef2ccb0a5ecb6662b8d486",
+    "ranges": [
+      [
+        169,
+        179
+      ],
+      [
+        343,
+        349
+      ],
+      [
+        353,
+        365
+      ],
+      [
+        428,
+        453
+      ],
+      [
+        463,
+        476
+      ],
+      [
+        485,
+        498
+      ],
+      [
+        606,
+        641
+      ],
+      [
+        662,
+        674
+      ],
+      [
+        690,
+        736
+      ],
+      [
+        747,
+        763
+      ],
+      [
+        768,
+        792
+      ],
+      [
+        841,
+        850
+      ],
+      [
+        910,
+        932
+      ],
+      [
+        960,
+        971
+      ],
+      [
+        996,
+        1007
+      ],
+      [
+        1068,
+        1110
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:14:34Z",
+      "2026-11-02T06:21:34Z",
+      "2026-11-02T06:38:36Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/S5_injection_ifc.md",
+    "sha256": "9ad12288cac1f114ff41f692baa45ca71f41ffed72db8dd8545f8ce0fbed3c27",
+    "ranges": [
+      [
+        89,
+        163
+      ],
+      [
+        186,
+        265
+      ],
+      [
+        321,
+        386
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:14:34Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/S5r1_routing_repair.md",
+    "sha256": "b6e11b4eb3a92d8c3915e299df3dffd1cef3d1ec3dc689d52cbd44e3999ff3e1",
+    "ranges": [
+      [
+        1,
+        150
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:14:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/S6_supply_chain_trust.md",
+    "sha256": "dd6e36cb107cc787d99183d4a39d08c4288fb071fe469094d5644e8f9ec72eb0",
+    "ranges": [
+      [
+        369,
+        427
+      ],
+      [
+        429,
+        435
+      ],
+      [
+        493,
+        493
+      ],
+      [
+        507,
+        516
+      ],
+      [
+        518,
+        523
+      ],
+      [
+        525,
+        529
+      ],
+      [
+        549,
+        604
+      ],
+      [
+        707,
+        733
+      ],
+      [
+        737,
+        737
+      ],
+      [
+        787,
+        812
+      ],
+      [
+        848,
+        852
+      ],
+      [
+        861,
+        871
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:14:34Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/S7_approvals_policy.md",
+    "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+    "ranges": [
+      [
+        186,
+        360
+      ],
+      [
+        362,
+        376
+      ],
+      [
+        401,
+        451
+      ],
+      [
+        465,
+        490
+      ],
+      [
+        494,
+        504
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:14:34Z",
+      "2026-11-02T06:19:59Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/T1_otel_mapping.md",
+    "sha256": "2f1997c97750760ec24474e954ade5cba347003f7bc9f8aa8f7c19da144693e3",
+    "ranges": [
+      [
+        190,
+        202
+      ],
+      [
+        243,
+        256
+      ],
+      [
+        295,
+        309
+      ],
+      [
+        311,
+        329
+      ],
+      [
+        331,
+        339
+      ],
+      [
+        359,
+        370
+      ],
+      [
+        406,
+        464
+      ],
+      [
+        483,
+        518
+      ],
+      [
+        547,
+        565
+      ],
+      [
+        576,
+        588
+      ],
+      [
+        623,
+        631
+      ],
+      [
+        696,
+        705
+      ],
+      [
+        724,
+        749
+      ],
+      [
+        751,
+        754
+      ],
+      [
+        758,
+        770
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:14:34Z",
+      "2026-11-02T06:15:23Z",
+      "2026-11-02T06:19:59Z",
+      "2026-11-02T06:20:14Z",
+      "2026-11-02T06:21:34Z",
+      "2026-11-02T06:33:10Z",
+      "2026-11-02T06:35:35Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/T2_trace_viewer.md",
+    "sha256": "34d8b9cd746a6a9aa9c5e41ff5528d3a09a943f6628166107e5cfcb57d6e2d48",
+    "ranges": [
+      [
+        138,
+        168
+      ],
+      [
+        233,
+        258
+      ],
+      [
+        260,
+        293
+      ],
+      [
+        319,
+        367
+      ],
+      [
+        449,
+        470
+      ],
+      [
+        472,
+        501
+      ],
+      [
+        503,
+        544
+      ],
+      [
+        556,
+        579
+      ],
+      [
+        581,
+        609
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:15:23Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/T3_accounting_budgets.md",
+    "sha256": "bbddc23c610639441f145312799a9302636491b68e1fe2d8f1f9085153e13128",
+    "ranges": [
+      [
+        119,
+        193
+      ],
+      [
+        195,
+        216
+      ],
+      [
+        220,
+        271
+      ],
+      [
+        287,
+        335
+      ],
+      [
+        337,
+        351
+      ],
+      [
+        415,
+        425
+      ],
+      [
+        430,
+        446
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:15:23Z",
+      "2026-11-02T06:20:14Z",
+      "2026-11-02T06:38:36Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/U1_sdk_packages.md",
+    "sha256": "814717aa79bed293c0a161ec2f719afb13bbb599ae28df0be03cfda901da3652",
+    "ranges": [
+      [
+        200,
+        228
+      ],
+      [
+        312,
+        330
+      ],
+      [
+        332,
+        365
+      ],
+      [
+        399,
+        407
+      ],
+      [
+        491,
+        491
+      ],
+      [
+        519,
+        521
+      ],
+      [
+        584,
+        707
+      ],
+      [
+        715,
+        800
+      ],
+      [
+        854,
+        885
+      ],
+      [
+        899,
+        906
+      ],
+      [
+        1226,
+        1239
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:15:23Z",
+      "2026-11-02T06:20:14Z",
+      "2026-11-02T06:21:34Z",
+      "2026-11-02T06:33:10Z",
+      "2026-11-02T06:35:35Z",
+      "2026-11-02T06:38:36Z",
+      "2026-11-02T06:41:11Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/U2_reference_agent_cli.md",
+    "sha256": "aae4609d2b218396796bd7564c69e5f3c44c6e94e57d9274c25608685465c168",
+    "ranges": [
+      [
+        95,
+        115
+      ],
+      [
+        158,
+        181
+      ],
+      [
+        183,
+        224
+      ],
+      [
+        336,
+        370
+      ],
+      [
+        407,
+        466
+      ],
+      [
+        538,
+        552
+      ],
+      [
+        600,
+        631
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:15:23Z",
+      "2026-11-02T06:15:52Z",
+      "2026-11-02T06:20:14Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/U3_web_app.md",
+    "sha256": "ce06d430a964af1a50fece01605539bf1fac85cd16ca5c2b137c14d39f21834c",
+    "ranges": [
+      [
+        40,
+        51
+      ],
+      [
+        76,
+        85
+      ],
+      [
+        122,
+        149
+      ],
+      [
+        151,
+        173
+      ],
+      [
+        278,
+        286
+      ],
+      [
+        321,
+        387
+      ],
+      [
+        406,
+        418
+      ],
+      [
+        436,
+        477
+      ],
+      [
+        479,
+        509
+      ],
+      [
+        515,
+        575
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:15:52Z",
+      "2026-11-02T06:20:14Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/U4_server_api.md",
+    "sha256": "b49e01dbcfb6701bf412f03ec412d4d1c58eaf9a66499472f223095a4c6b3263",
+    "ranges": [
+      [
+        82,
+        90
+      ],
+      [
+        303,
+        316
+      ],
+      [
+        318,
+        323
+      ],
+      [
+        343,
+        351
+      ],
+      [
+        417,
+        452
+      ],
+      [
+        463,
+        481
+      ],
+      [
+        487,
+        496
+      ],
+      [
+        608,
+        640
+      ],
+      [
+        655,
+        690
+      ],
+      [
+        785,
+        810
+      ],
+      [
+        847,
+        847
+      ],
+      [
+        948,
+        949
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:15:52Z",
+      "2026-11-02T06:20:14Z",
+      "2026-11-02T06:21:34Z",
+      "2026-11-02T06:28:10Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/U5_distribution.md",
+    "sha256": "81d58435de6102221c38e8322fe5fec29d285f9d48c2b0bf92b98a60f45d6b18",
+    "ranges": [
+      [
+        22,
+        116
+      ],
+      [
+        151,
+        172
+      ],
+      [
+        180,
+        192
+      ],
+      [
+        247,
+        259
+      ],
+      [
+        275,
+        314
+      ],
+      [
+        322,
+        337
+      ],
+      [
+        388,
+        411
+      ],
+      [
+        430,
+        439
+      ],
+      [
+        474,
+        517
+      ],
+      [
+        540,
+        596
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:15:52Z",
+      "2026-11-02T06:21:34Z",
+      "2026-11-02T06:38:36Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/U6_docs_onboarding.md",
+    "sha256": "89f5bce055c13d0cdb16e0975f5bc946e3cb9501a7a12dd0843bb9274d30df02",
+    "ranges": [
+      [
+        82,
+        194
+      ],
+      [
+        205,
+        250
+      ],
+      [
+        335,
+        392
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:15:52Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/U6r1_coverage_repair.md",
+    "sha256": "82d417d5b4112a54a5459cae2277943496647255b19ad879ebde27e9f34aaa21",
+    "ranges": [
+      [
+        21,
+        40
+      ],
+      [
+        43,
+        51
+      ],
+      [
+        65,
+        96
+      ],
+      [
+        98,
+        146
+      ],
+      [
+        172,
+        206
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:15:52Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/U6r2_artifacts/census-summary.json",
+    "sha256": "03734738bab656d2b886fe595b2389ce5e9ecb9bc7af1c4489c16eb0086ffa58",
+    "ranges": [
+      [
+        1,
+        18
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/U6r2_artifacts/public-cases.csv",
+    "sha256": "4a63da87e01c095449e264be861c6840f4140ab461a376cc409d108d4bd13011",
+    "ranges": [
+      [
+        1,
+        37
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/U6r2_artifacts/source-responsibilities.csv",
+    "sha256": "24f51bd8f7fead1680257431a1d6115d2ba79a7beb3a44882c42fc4e33245da9",
+    "ranges": [
+      [
+        1,
+        284
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/U6r2_public_case_coverage.md",
+    "sha256": "08c2529af5c03edcd515aa6de441b08fd8d2ab2a62dc82c5b9ba41524c9e298f",
+    "ranges": [
+      [
+        15,
+        17
+      ],
+      [
+        43,
+        191
+      ],
+      [
+        193,
+        248
+      ],
+      [
+        254,
+        257
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:15:52Z",
+      "2026-11-02T06:16:26Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/W1_subagents.md",
+    "sha256": "c90bc4bf73edf717e7301f05616c9496e440ab38e59f7b0a4da81dad63eb76cd",
+    "ranges": [
+      [
+        150,
+        155
+      ],
+      [
+        157,
+        170
+      ],
+      [
+        184,
+        195
+      ],
+      [
+        220,
+        232
+      ],
+      [
+        324,
+        335
+      ],
+      [
+        365,
+        366
+      ],
+      [
+        430,
+        458
+      ],
+      [
+        530,
+        537
+      ],
+      [
+        543,
+        565
+      ],
+      [
+        672,
+        682
+      ],
+      [
+        766,
+        828
+      ],
+      [
+        851,
+        865
+      ],
+      [
+        911,
+        911
+      ],
+      [
+        1020,
+        1020
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:16:26Z",
+      "2026-11-02T06:20:14Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/W2_workflows_graphs.md",
+    "sha256": "6cb74ed7d0782e8df4f5a56fed92b7547458c07ba09906b4cb0c6956f5f15172",
+    "ranges": [
+      [
+        123,
+        180
+      ],
+      [
+        231,
+        314
+      ],
+      [
+        403,
+        416
+      ],
+      [
+        418,
+        451
+      ],
+      [
+        471,
+        522
+      ],
+      [
+        556,
+        575
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:16:26Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/W3_fleets.md",
+    "sha256": "4d35fd5669d03d6ba98a5e5ffceed17e4e26228ca65b17546c8a0ce38119e9f3",
+    "ranges": [
+      [
+        15,
+        15
+      ],
+      [
+        195,
+        234
+      ],
+      [
+        280,
+        348
+      ],
+      [
+        354,
+        354
+      ],
+      [
+        659,
+        659
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:16:26Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/W4_artifacts/source-and-delta-readout.md",
+    "sha256": "8e305f8a2a3e83b0a6d0c9dccefe34a940755c6746403dd68943260f06ca3965",
+    "ranges": [
+      [
+        22,
+        38
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:16:26Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/W4_multi_agent_coordination.md",
+    "sha256": "50325650af36549c1c61c9f8b4ba31ecbf4261e377ed14d25bece2626126bb59",
+    "ranges": [
+      [
+        109,
+        193
+      ],
+      [
+        215,
+        241
+      ],
+      [
+        270,
+        303
+      ],
+      [
+        307,
+        345
+      ],
+      [
+        370,
+        420
+      ],
+      [
+        426,
+        465
+      ],
+      [
+        487,
+        489
+      ],
+      [
+        495,
+        537
+      ],
+      [
+        564,
+        566
+      ],
+      [
+        588,
+        598
+      ],
+      [
+        600,
+        613
+      ],
+      [
+        616,
+        630
+      ],
+      [
+        647,
+        657
+      ],
+      [
+        681,
+        700
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:16:26Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/X1_ontology_convergence.md",
+    "sha256": "87ee0313f681b37236d4f780e2362690fce32945889f2d9edb74e68570f32da9",
+    "ranges": [
+      [
+        683,
+        688
+      ],
+      [
+        778,
+        789
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:28:10Z",
+      "2026-11-02T06:38:36Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/design/X1r1_convergence_repair.md",
+    "sha256": "d61727ea01564115c6fcdc54bb24a009634f07f3edf36882be979bffe9f71c88",
+    "ranges": [
+      [
+        351,
+        389
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:28:10Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/planning/DECISIONS.md",
+    "sha256": "d109d6d0707f097397fb181ddb61d8f869e00ed90a39a8663022876d517134b5",
+    "ranges": [
+      [
+        313,
+        322
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/planning/registers/findings.csv",
+    "sha256": "58ca5b3434683c65fcdf4511a3f801bd0de7e421a6beb510e66fd27982330c19",
+    "ranges": [
+      [
+        669,
+        670
+      ],
+      [
+        1688,
+        1688
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:16:26Z",
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/planning/registers/sources.csv",
+    "sha256": "a9114e0a31b8afe7187f56e95f22056d7d3cc3624d0cf53b721bb6c3d038355c",
+    "ranges": [
+      [
+        1050,
+        1050
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:21:34Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/planning/reviews/2026-10-27_I2_acceptance_qualification.md",
+    "sha256": "a7b040ebc7e939654f643c91a479571cb79074bca2981a2e75ba770393ccbea9",
+    "ranges": [
+      [
+        5,
+        17
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:16:26Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/planning/reviews/2026-11-02_U6r1_acceptance_qualification.md",
+    "sha256": "d532b7a316be0fa3e6df43047da54458dcd053d57a6125dd24b97a5013c8d217",
+    "ranges": [
+      [
+        1,
+        13
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:16:26Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/research/E1_eval_primitives.md",
+    "sha256": "b1cfd06cede1c7312825dfd09c9b847ef72c49507ee998cb6757c81ed7cba44f",
+    "ranges": [
+      [
+        557,
+        570
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:16:26Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/research/L1_ts_runtime_toolchain.md",
+    "sha256": "dd74f125beba7d84357379a0e014db41880ce08a7a6c30b629ae30c165b8bb68",
+    "ranges": [
+      [
+        389,
+        405
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:16:26Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/research/L4_licence_governance_naming.md",
+    "sha256": "6769651382fcd3341dec61dabe3245ee75c6914e4e5664a1c32b3aaf729deafe",
+    "ranges": [
+      [
+        48,
+        57
+      ],
+      [
+        59,
+        68
+      ],
+      [
+        70,
+        79
+      ],
+      [
+        147,
+        189
+      ],
+      [
+        191,
+        283
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:16:26Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/research/P1r1_mastra_evented_persistence.md",
+    "sha256": "9485000c222940fe24c3a04e4531dd5e4fc0fe96bb3b633d1f1994bb25bbaa5f",
+    "ranges": [
+      [
+        31,
+        37
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:20:14Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/research/P4r1_gemini_kilo_completion.md",
+    "sha256": "b540f3ac55dedd9f15f5faad4fde931c6460636191079e656c96af6b9231eaba",
+    "ranges": [
+      [
+        68,
+        82
+      ],
+      [
+        383,
+        398
+      ],
+      [
+        622,
+        630
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:20:14Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  },
+  {
+    "path": "docs/research/R6_durable_engine_adapters.md",
+    "sha256": "d818d7fe8828c7edf9d27d6651f0b3e46ac43d4a196dd7f7678e876adda1dcbd",
+    "ranges": [
+      [
+        341,
+        351
+      ],
+      [
+        642,
+        660
+      ],
+      [
+        785,
+        800
+      ],
+      [
+        814,
+        846
+      ],
+      [
+        888,
+        908
+      ]
+    ],
+    "actual_read_stamps": [
+      "2026-11-02T06:16:26Z"
+    ],
+    "evidence_class": "derivation",
+    "scope": "Actual local source-body read; no fresh external audit or execution."
+  }
+]

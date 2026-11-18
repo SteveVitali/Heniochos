@@ -1,0 +1,27 @@
+{
+  "qualified": false,
+  "actualInstalledVersion": null,
+  "sourceBuildRecipe": "git-core PPA identified by pinned runner-image install-git.sh; historical image conflict unresolved",
+  "hashChainMatches": true,
+  "signatureVerified": false,
+  "entries": [
+    {
+      "Package": "git",
+      "Version": "1:2.56.0-0ppa1~ubuntu24.04.2",
+      "Filename": "pool/main/g/git/git_2.56.0-0ppa1~ubuntu24.04.2_amd64.deb",
+      "SHA256": "8681013502ef3b3ab4131c94e43ca89dd133934d0f5dc143cd456a7896b0ba81",
+      "Size": "7773244",
+      "Depends": "libc6 (>= 2.38), libcurl3t64-gnutls (>= 8.3.0), libexpat1 (>= 2.0.1), libpcre2-8-0 (>= 10.34), zlib1g (>= 1:1.2.2), perl, liberror-perl, git-man (>> 1:2.56.0), git-man (<< 1:2.56.0-.)",
+      "Pre-Depends": null
+    },
+    {
+      "Package": "git-man",
+      "Version": "1:2.56.0-0ppa1~ubuntu24.04.2",
+      "Filename": "pool/main/g/git/git-man_2.56.0-0ppa1~ubuntu24.04.2_all.deb",
+      "SHA256": "cb822902516208cb4b8475732c4c25ab0413adef1149c31c82d8b9e1f301047a",
+      "Size": "2396568",
+      "Depends": null,
+      "Pre-Depends": null
+    }
+  ]
+}

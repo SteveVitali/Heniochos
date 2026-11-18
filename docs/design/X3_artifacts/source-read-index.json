@@ -1,0 +1,271 @@
+{
+ "generated_at": "2026-11-02T20:20:49Z",
+ "note": "docs/design/X3_architecture_and_g2_readout.md",
+ "read_log": "docs/planning/work/X3/source-read-log.md",
+ "sources": [
+  {
+   "id": "SRC-X3-001",
+   "path": "docs/research/CONVENTIONS.md",
+   "ranges": "1-300",
+   "first_read": "2026-11-02T19:05:47Z",
+   "sha256": "7463afcabde8488842fac611c8062720dd79a30568eacdfd4d397307edb9ee5e",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3-002",
+   "path": "docs/planning/DECISIONS.md",
+   "ranges": "1-125,300-493",
+   "first_read": "2026-11-02T19:07:33Z",
+   "sha256": "df194848ace0d7271de5628392514004bb5d26c827609738ca172eabbc7cfdb7",
+   "evidence_class": "operator-statement"
+  },
+  {
+   "id": "SRC-X3-003",
+   "path": "docs/1_meta_plan.md",
+   "ranges": "81-290",
+   "first_read": "2026-11-02T19:07:33Z",
+   "sha256": "c227653629e89715a7f6c7cc15bf0159ccc1b26c5bad301b25789c32de6a0056",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3-004",
+   "path": "docs/planning/reviews/2026-11-02_X1r5_acceptance.md",
+   "ranges": "1-45",
+   "first_read": "2026-11-02T19:07:33Z",
+   "sha256": "7f2048204e1c29cdb5730f702a219f1980682dfa4995ef3f82cacf9b14196eb8",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3-005",
+   "path": "docs/planning/reviews/2026-11-02_X2_acceptance.md",
+   "ranges": "1-264",
+   "first_read": "2026-11-02T19:07:33Z",
+   "sha256": "aeb15a7d0547f95101d88ea7d1f26e7370ddec6643e0ba5e0c6bb001c4dfd759",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3-006",
+   "path": "docs/design/X1_ontology_convergence.md",
+   "ranges": "1-479,584-791",
+   "first_read": "2026-11-02T19:09:31Z",
+   "sha256": "87ee0313f681b37236d4f780e2362690fce32945889f2d9edb74e68570f32da9",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3-007",
+   "path": "docs/design/X1_artifacts/ownership-map.csv",
+   "ranges": "all rows (selected columns)",
+   "first_read": "2026-11-02T19:09:31Z",
+   "sha256": "e8229b956226514333a48d9499c30ee548a980b1e7c3839bb31d02baa490aa69",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3-008",
+   "path": "docs/design/X1_artifacts/event-registry.csv",
+   "ranges": "header and column scan of 444 rows",
+   "first_read": "2026-11-02T19:13:30Z",
+   "sha256": "b04fe30d31183e63cec42ff344a4cf4fa05e3663f7f0fb653600f6e721ea61a7",
+   "evidence_class": "local-measurement"
+  },
+  {
+   "id": "SRC-X3-009",
+   "path": "docs/design/X1r4_artifacts/approval-contract.md",
+   "ranges": "1-60,300-384,420-511",
+   "first_read": "2026-11-02T19:11:03Z",
+   "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3-010",
+   "path": "docs/design/X1r5_identifier_domain_conformance.md",
+   "ranges": "1-20",
+   "first_read": "2026-11-02T19:11:03Z",
+   "sha256": "d273d0edfebf1af8a0ae0bb4f0dd32be7e7e522b4251a37c376899c59cc5b5a5",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3-011",
+   "path": "docs/design/X2_scenario_walks.md",
+   "ranges": "145,192,246,293,350,411,461,510,555,605,656,704 (gap records),708-810,884",
+   "first_read": "2026-11-02T19:11:03Z",
+   "sha256": "d641c8b869e0ce438509008ab572a23ae9aa93710ece47addea95c136cd901c0",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3-012",
+   "path": "docs/research/P12_positioning_and_g1_readout.md",
+   "ranges": "252-268,329-361",
+   "first_read": "2026-11-02T19:11:03Z",
+   "sha256": "a4c7d382bd4cbaa43e1cce66636d2483c2b0f5c9df5c487daf8200307d18e58c",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3-013",
+   "path": "docs/research/S1r1_linux_enforcement.md",
+   "ranges": "1-22",
+   "first_read": "2026-11-02T19:11:03Z",
+   "sha256": "80d8b17eaeb1e3ad2af8b0b77528b4ca4836dcd161c2cd81975cf78b9bd3b7fb",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3-014",
+   "path": "docs/design/R2_artifacts/spike-ledger-store-bench.md",
+   "ranges": "1-69,249-385,503-542",
+   "first_read": "2026-11-02T19:11:03Z",
+   "sha256": "0f404c8d7dc3a0f2d9bcf1efef8981bbd48acb5af16f5106284ec348c5ad1a0c",
+   "evidence_class": "measured-spike"
+  },
+  {
+   "id": "SRC-X3-015",
+   "path": "docs/research/L1_artifacts/spike-runtime-toolchain.md",
+   "ranges": "14-27,87-226",
+   "first_read": "2026-11-02T19:11:03Z",
+   "sha256": "fef96d6f4e4735b1dd5f813f535eedafe034df0333eacaf674b93f42a044661d",
+   "evidence_class": "measured-spike"
+  },
+  {
+   "id": "SRC-X3-016",
+   "path": "docs/research/S1_artifacts/spike-os-enforcement.md",
+   "ranges": "17-28,216-271",
+   "first_read": "2026-11-02T19:11:03Z",
+   "sha256": "6e44133ea399005385f8596820ee1465bdd64b80ef2b7cc2a29ea97040be973a",
+   "evidence_class": "measured-spike"
+  },
+  {
+   "id": "SRC-X3-017",
+   "path": "docs/design/S2_artifacts/spike-e2b-lifecycle.md",
+   "ranges": "69-183",
+   "first_read": "2026-11-02T19:11:03Z",
+   "sha256": "e1a9ae03cc6acee7bbf673b01f26e27ae543fc8030994419bde0434d6afc7040",
+   "evidence_class": "measured-spike"
+  },
+  {
+   "id": "SRC-X3-018",
+   "path": "docs/design/K1_loop_control_envelope.md",
+   "ranges": "440-456",
+   "first_read": "2026-11-02T19:11:03Z",
+   "sha256": "5a15e6f2f49e5efcf753740a848ec3590b8544e2ae99b6af7f319d6696330029",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3-019",
+   "path": "docs/design/L5_deployment_topologies.md",
+   "ranges": "403 (grep line)",
+   "first_read": "2026-11-02T19:11:03Z",
+   "sha256": "4556e98a9654100005194634cd483883c5c1ee80b0740601a41223ad5416961b",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3-020",
+   "path": "docs/design/L2_python_interop.md",
+   "ranges": "281,507 (grep lines)",
+   "first_read": "2026-11-02T19:11:03Z",
+   "sha256": "b48a5146641f8746b7b008c17b7ea77298f5290765b9b60f6c72268cdbbc4a5e",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3-021",
+   "path": "docs/design/W3_fleets.md",
+   "ranges": "352 (grep line)",
+   "first_read": "2026-11-02T19:11:03Z",
+   "sha256": "4d35fd5669d03d6ba98a5e5ffceed17e4e26228ca65b17546c8a0ce38119e9f3",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3-022",
+   "path": "docs/design/R2_ledger_design.md",
+   "ranges": "70,110-122,186,330,949,1006,1071-1072",
+   "first_read": "2026-11-02T19:14:48Z",
+   "sha256": "89c293b1547d9ed85ee735eecc7507bea7bf9552cdfa3c466c853d8cadc2200e",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3-023",
+   "path": "docs/planning/reviews/2026-10-27_I2_acceptance_qualification.md",
+   "ranges": "1-17",
+   "first_read": "2026-11-02T19:27:16Z",
+   "sha256": "a7b040ebc7e939654f643c91a479571cb79074bca2981a2e75ba770393ccbea9",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3-024",
+   "path": "docs/planning/reviews/2026-11-01_W3_acceptance_qualification.md",
+   "ranges": "1-14",
+   "first_read": "2026-11-02T19:27:16Z",
+   "sha256": "56c2ce8189285ed171fe37eb21333f7ead614bce778ae5d45ea1613f3a068470",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3-025",
+   "path": "docs/planning/reviews/2026-11-02_U6r2_acceptance_review.md",
+   "ranges": "1-25",
+   "first_read": "2026-11-02T19:27:16Z",
+   "sha256": "1609e5fcc2423d84c4685f4493a74fc72efd5dceb8e71bb2d92d0354a1bf54bc",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3-026",
+   "path": "docs/design/I1_promotion_pipeline.md",
+   "ranges": "164,207,234,445-473,658-666,684-700,726,754-762,1036",
+   "first_read": "2026-11-02T19:27:16Z",
+   "sha256": "d367bd0e137dd7ee2f34f637661a2416f8c7860a53341fab41a529634460c1c8",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3-027",
+   "path": "docs/design/L7_test_strategy_ci.md",
+   "ranges": "186-189",
+   "first_read": "2026-11-02T20:12:00Z",
+   "sha256": "97ab87e388321a324d336659bdb37415615d6be3f42d6035eaf2b10b6c0d572f",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3-028",
+   "path": "docs/design/H1_participant_abi.md",
+   "ranges": "183-191",
+   "first_read": "2026-11-02T20:12:00Z",
+   "sha256": "7b0800487013d5d1b37025cdf151e4c00d27cc73aa5dead0b6216f3bde8657c6",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3-029",
+   "path": "docs/planning/work/X3/peer-report.md",
+   "ranges": "1-365",
+   "first_read": "2026-11-02T20:08:08Z",
+   "sha256": "ceae19a2beee555945c808017e62862c6a8d6a89b876e4fcde3836bc284a9589",
+   "evidence_class": "derivation"
+  },
+  {
+   "id": "SRC-X3-030",
+   "path": "docs/planning/work/X3/routed-at-dispatch.txt",
+   "ranges": "mechanical inventory; bounded group views",
+   "first_read": "2026-11-02T19:07:33Z",
+   "sha256": "e90611ae3239cf513bf75dcfa2a80f2a389573f2982d8e3271aca642bff726e5",
+   "evidence_class": "local-measurement"
+  },
+  {
+   "id": "SRC-X3-031",
+   "path": "docs/planning/work/X3/findings-at-dispatch.json",
+   "ranges": "all 484 rows via generator; claims and X3 snippets viewed per group",
+   "first_read": "2026-11-02T19:07:33Z",
+   "sha256": "e95d60544771706fe4da364958753b0c1b4e68d5288c540e7d261c811b919ce9",
+   "evidence_class": "local-measurement"
+  },
+  {
+   "id": "SRC-X3-032",
+   "path": "docs/planning/work/X3/observation-obligations-at-dispatch.json",
+   "ranges": "all 97 rows via generator and bounded views",
+   "first_read": "2026-11-02T19:07:33Z",
+   "sha256": "4faf786b14d0779c05ccc66ebba6b08921fa72bf447f28c9108bc43e0e009fc8",
+   "evidence_class": "local-measurement"
+  },
+  {
+   "id": "SRC-X3-033",
+   "path": "docs/planning/work/X3/addressed-open-questions.md",
+   "ranges": "1-352",
+   "first_read": "2026-11-02T19:16:30Z",
+   "sha256": "fafcebec711e3e7a8684a994d18eda85b7b07bf5a344d2ee531a9edd3330069c",
+   "evidence_class": "derivation"
+  }
+ ]
+}

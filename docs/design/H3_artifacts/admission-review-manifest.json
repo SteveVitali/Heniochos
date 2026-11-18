@@ -1,0 +1,31 @@
+{
+  "recordedAt": "2026-10-26T22:27:23Z",
+  "status": "original reviewed identities; download/extract subsequently executed once; boot scripts separately reviewed",
+  "sha256": {
+    "spikes/H3-qwen-admission/admit.py": "7e4ab58bae6f31296e48a3cec9b9e09c6c089f98d0cdd58deb8cf8a0a19f68e3",
+    "spikes/H3-qwen-admission/package.json": "e379274151d5c066d3feee0c67c447b74963bf05a66e64a3822b3cbf72ceff2c",
+    "spikes/H3-qwen-admission/README.md": "b303335e8af9fcb757425b5d0c9b42a56698302a45f7a603c12bed80fa19795f",
+    "docs/design/H3_artifacts/qwen-registry-metadata.json": "8a4edd67a22319382e154eba6d79bb229d60d27a4311478432b0610ddbd84ade",
+    "docs/design/H3_artifacts/qwen-0.25.3-manifest-metadata.json": "a32bb3b46a7afc8137696a13f753798ba36478550183ddb3da0817502dcaf3b5"
+  },
+  "verification": "Python ast.parse only; no module evaluation",
+  "existingChildExecutables": [
+    {
+      "path": "spikes/H2-acp-probes/node_modules/@anthropic-ai/claude-agent-sdk-darwin-arm64/claude",
+      "bytes": 250541840,
+      "sha256": "1f04c69e1c24e4d0a716a863af0aad8fc64d49a499334c29701f073700276b99",
+      "use": "future explicitly approved read-only phase; not invoked"
+    },
+    {
+      "path": "spikes/H2-acp-probes/node_modules/@openai/codex/node_modules/@openai/codex-darwin-arm64/vendor/aarch64-apple-darwin/bin/codex",
+      "bytes": 249952688,
+      "sha256": "8813367285524ac798dd96d1b071aea30d58708c7226fd236cd275cf1cfdee31",
+      "use": "future explicitly approved read-only phase; not invoked"
+    }
+  ],
+  "childInventoryAt": "2026-10-26T22:28:27Z",
+  "revisedAt": "2026-10-26T22:33:39Z",
+  "startupApproval": "not approved; staging cap is not runtime quota; child census unmeasured",
+  "currentReadout": "admission-readout.json; boot-failure.json; boot-diagnostic-failure.json",
+  "updatedAt": "2026-10-26T22:44:55Z"
+}

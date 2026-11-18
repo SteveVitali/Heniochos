@@ -1,0 +1,1777 @@
+{
+  "recorded_at": "2026-11-02T09:02:01Z",
+  "result": "PASS",
+  "checks": [
+    {
+      "check": "all349ancestorbytes",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "check": "verbatim-X1-manifest",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "verbatim-X1r1-manifest",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "verbatim-X1r2-manifest",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "verbatim-X1r3-manifest",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "post-parent-findings-headers",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "post-parent-findings-count",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "post-parent-findings-mirror",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S3-006-finding_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S3-006-unit_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S3-006-severity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S3-006-claim_or_contract",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S3-006-disposition",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S3-006-rationale",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S3-006-landing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S3-006-evidence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S3-006-fullprimary",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-R3-020-finding_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-R3-020-unit_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-R3-020-severity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-R3-020-claim_or_contract",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-R3-020-disposition",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-R3-020-rationale",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-R3-020-landing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-R3-020-evidence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-R3-020-fullprimary",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-U4-006-finding_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-U4-006-unit_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-U4-006-severity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-U4-006-claim_or_contract",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-U4-006-disposition",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-U4-006-rationale",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-U4-006-landing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-U4-006-evidence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-U4-006-fullprimary",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-U4-016-finding_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-U4-016-unit_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-U4-016-severity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-U4-016-claim_or_contract",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-U4-016-disposition",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-U4-016-rationale",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-U4-016-landing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-U4-016-evidence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-U4-016-fullprimary",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S7-005-finding_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S7-005-unit_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S7-005-severity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S7-005-claim_or_contract",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S7-005-disposition",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S7-005-rationale",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S7-005-landing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S7-005-evidence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S7-005-fullprimary",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S7-014-finding_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S7-014-unit_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S7-014-severity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S7-014-claim_or_contract",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S7-014-disposition",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S7-014-rationale",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S7-014-landing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S7-014-evidence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-S7-014-fullprimary",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1-001-finding_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1-001-unit_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1-001-severity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1-001-claim_or_contract",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1-001-disposition",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1-001-rationale",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1-001-landing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1-001-evidence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1-001-fullprimary",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1-003-finding_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1-003-unit_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1-003-severity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1-003-claim_or_contract",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1-003-disposition",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1-003-rationale",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1-003-landing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1-003-evidence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1-003-fullprimary",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "post-parent-findings-exactchanged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "post-parent-observations-headers",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "post-parent-observations-count",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "post-parent-observations-mirror",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "OBS-S7-004-obligation_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "OBS-S7-004-question",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "OBS-S7-004-owner",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "OBS-S7-004-earliest_readout",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "OBS-S7-004-required_evidence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "OBS-S7-004-blocks",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "OBS-S7-004-landing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "OBS-S7-004-status",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "OBS-S7-004-fullprimary",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "post-parent-observations-exactchanged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "post-first-repair-findings-headers",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "post-first-repair-findings-count",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "post-first-repair-findings-mirror",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-001-finding_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-001-unit_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-001-severity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-001-claim_or_contract",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-001-disposition",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-001-rationale",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-001-landing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-001-evidence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-001-fullprimary",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-002-finding_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-002-unit_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-002-severity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-002-claim_or_contract",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-002-disposition",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-002-rationale",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-002-landing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-002-evidence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-002-fullprimary",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-004-finding_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-004-unit_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-004-severity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-004-claim_or_contract",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-004-disposition",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-004-rationale",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-004-landing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-004-evidence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r1-004-fullprimary",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "post-first-repair-findings-exactchanged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "post-second-repair-findings-headers",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "post-second-repair-findings-count",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "post-second-repair-findings-mirror",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r2-002-finding_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r2-002-unit_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r2-002-severity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r2-002-claim_or_contract",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r2-002-disposition",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r2-002-rationale",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r2-002-landing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r2-002-evidence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r2-002-fullprimary",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r2-003-finding_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r2-003-unit_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r2-003-severity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r2-003-claim_or_contract",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r2-003-disposition",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r2-003-rationale",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r2-003-landing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r2-003-evidence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r2-003-fullprimary",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "post-second-repair-findings-exactchanged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "post-third-repair-findings-headers",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "post-third-repair-findings-count",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "post-third-repair-findings-mirror",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-001-finding_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-001-unit_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-001-severity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-001-claim_or_contract",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-001-disposition",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-001-rationale",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-001-landing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-001-evidence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-001-fullprimary",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-002-finding_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-002-unit_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-002-severity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-002-claim_or_contract",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-002-disposition",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-002-rationale",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-002-landing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-002-evidence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-002-fullprimary",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-003-finding_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-003-unit_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-003-severity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-003-claim_or_contract",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-003-disposition",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-003-rationale",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-003-landing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-003-evidence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r3-003-fullprimary",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "post-third-repair-findings-exactchanged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "17changed417unchanged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sources-registerheader",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sources-primaryblock",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "SRC-X1r4-001-owned",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "SRC-X1r4-001-hash",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "SRC-X1r4-002-owned",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "SRC-X1r4-002-hash",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "SRC-X1r4-003-owned",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "SRC-X1r4-003-hash",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "SRC-X1r4-004-owned",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "SRC-X1r4-004-hash",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "SRC-X1r4-005-owned",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "SRC-X1r4-005-hash",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "SRC-X1r4-006-owned",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "SRC-X1r4-006-hash",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "SRC-X1r4-007-owned",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "SRC-X1r4-007-hash",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "SRC-X1r4-008-owned",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "SRC-X1r4-008-hash",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "SRC-X1r4-009-owned",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "SRC-X1r4-009-hash",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "SRC-X1r4-010-owned",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "SRC-X1r4-010-hash",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sources-singleline",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sources-singleline",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sources-singleline",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sources-singleline",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sources-singleline",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sources-singleline",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sources-singleline",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sources-singleline",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sources-singleline",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sources-singleline",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "findings-registerheader",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "findings-primaryblock",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r4-001-open-owned",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r4-001-landing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r4-002-open-owned",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r4-002-landing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r4-003-open-owned",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "FND-X1r4-003-landing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "findings-singleline",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "findings-singleline",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "findings-singleline",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "observation-obligations-registerheader",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "observation-obligations-primaryblock",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "resource-log-registerheader",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "resource-log-primaryblock",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "resource-log-singleline",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "resource-log-singleline",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "resource-log-singleline",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "resource-log-singleline",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "resource-log-singleline",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "approval-event-overlays-mirror",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "approval-event-overlays-count",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "qualified-value-overlays-mirror",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "qualified-value-overlays-count",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:AGENTS.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/research/CONVENTIONS.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/planning/work/X1r4/dispatch-prompt.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/X1r3_approval_binding_repair.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/X1r3_artifacts/README.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/X1r3_artifacts/approval-contract.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/X1r3_artifacts/migration-overlay.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/R3_effect_transaction_model.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/S3_authority_capabilities.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/S7_approvals_policy.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/L6_identity_auth.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/K3_tools_aci.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/U4_server_api.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/X1_ontology_convergence.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/R2_ledger_design.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/X1r1_artifacts/event-body-contracts.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/X1r3_artifacts/record-witnesses.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/X1r3_artifacts/approval-event-overlays.csv",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/X1r3_artifacts/approval-event-overlays.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/X1r3_artifacts/source-read-index.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/X1r3_artifacts/changed-row-index.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/X1r3_artifacts/findings.csv",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/planning/reviews/2026-11-02_X1_acceptance_convergence_failure.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/planning/reviews/2026-11-02_X1r1_acceptance_consistency_failure.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/planning/reviews/2026-11-02_X1r2_acceptance_contract_failure.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/planning/reviews/2026-11-02_X1r3_acceptance_witness_failure.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/planning/briefs/X1r4.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/planning/work/X1r4/coordinator-scope-amendment.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/S3_authority_capabilities.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/X1_ontology_convergence.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/X1r3_artifacts/affected-clauses.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/X1r3_artifacts/post-parent-findings.csv",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/X1r3_artifacts/post-first-repair-findings.csv",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/X1r3_artifacts/post-second-repair-findings.csv",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/X1_ontology_convergence.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/S7_approvals_policy.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/X1r1_artifacts/event-body-contracts.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "source-read-hash:docs/design/K1_loop_control_envelope.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:effects.effect.intended",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:authority.approval.requested",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:effects.effect.input_required",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:effects.effect.settled",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:authority.decision.recorded",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:authority.approval.resolved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:authority.issuance.pending",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:authority.issuance.issued",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:authority.grant.issued",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:effects.effect.dispatched",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:authority.authorization.use_refused",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:support.answer-receipt",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:support.use-receipt",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:support.domain-input-receipt",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:support.terminal-state",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:EffectBinding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:IssuanceKey",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:Selection",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:WinningApproval",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:OnceAuthorization",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:GrantAuthorization",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:AtomicGrantCarve",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:CurrentDispatchAuthorization",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:UseKey",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:UseCommand",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:ApprovalUse",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:OrdinaryUse",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:AnswerCallResult",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:ConsumeResult",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:ScopedLookup",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:ContinueResult",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:RunGrant/StandingGrant",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:QualifiedSourceGrant",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:authority.grants.bound",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:StandingGrantBinding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:StandingImportBinding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:StandingCurrentGuard",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:GrantAdmissionOutcome",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:V4UseRefusal",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:S7 linked immutable pending fixture",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:RecordEnvelope \u2014 deliberately not instantiated",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "inventory-owner-hash:GenerationTuple",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "primary-link:X1r4_artifacts/source-read-index.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "primary-link:X1r4_artifacts/approval-contract.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "primary-link:X1r4_artifacts/canonical-provenance.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "primary-link:X1r4_artifacts/standing-import-amendment.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "primary-link:X1r4_artifacts/precedence.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "primary-link:../planning/work/X1r4/coordinator-scope-amendment.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "primary-link:X1r4_artifacts/source-record-inventory.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "primary-link:X1r4_artifacts/expanded-source-check-report.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "primary-link:X1r4_artifacts/witness-check-report.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "primary-link:X1r4_artifacts/source-record-inventory.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "primary-link:X1r4_artifacts/expanded-witnesses.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "primary-link:X1r4_artifacts/fixture-constructor-expansion.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "primary-link:X1r4_artifacts/source-body-projections.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "primary-link:X1r4_artifacts/approval-contract.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "primary-link:X1r4_artifacts/migration-overlay.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "primary-link:X1r4_artifacts/ancestor-union.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "primary-link:X1r4_artifacts/changed-row-index.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "primary-link:X1r4_artifacts/coverage-map.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "primary-link:X1r4_artifacts/coverage-map.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "primary-link:X1r4_artifacts/negative-derivations.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "primary-link:X1r4_artifacts/witness-change-map.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "primary-link:X1r4_artifacts/changed-row-index.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "primary-link:X1r4_artifacts/affected-clauses.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "witness-check-report.json-pass",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "witness-check-report.json-bound:docs/design/X1r4_artifacts/record-witnesses.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "witness-check-report.json-bound:docs/design/X1r4_artifacts/source-record-inventory.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "witness-check-report.json-bound:/Users/stevenvitali/Heniochos/docs/planning/work/X1r4/check-witnesses.py",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "expanded-source-check-report.json-pass",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "expanded-source-check-report.json-bound:docs/design/X1r4_artifacts/expanded-witnesses.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "expanded-source-check-report.json-bound:docs/design/X1r4_artifacts/fixture-constructor-expansion.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "expanded-source-check-report.json-bound:docs/design/X1r4_artifacts/source-record-inventory.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "precedence:docs/design/X1r4_artifacts/approval-contract.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "precedence:docs/design/X1r4_artifacts/standing-import-amendment.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "precedence:docs/design/X1r4_artifacts/canonical-provenance.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "precedence:docs/design/X1r4_artifacts/approval-event-overlays.csv",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "precedence:docs/design/X1r4_artifacts/qualified-value-overlays.csv",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "precedence:docs/design/X1r4_artifacts/migration-overlay.md",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "canonical-provenance",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "commands": [
+    "python3 docs/planning/work/X1r4/validate-package.py",
+    "node docs/planning/tools/check-citations.mjs docs/design/X1r4_witness_source_conformance.md",
+    "node docs/planning/tools/coordinator/csvcheck.mjs docs/design/X1r4_witness_source_conformance.md X1r4"
+  ],
+  "limits": "Local citation tool has0external code citations; this independent checker resolves local paths/hashes and owner/source/CSV/landing/prefix consistency, not semantic completeness. Hygiene results stored separately. No .env read or credential-value sweep; only patterns authorized in worker."
+}

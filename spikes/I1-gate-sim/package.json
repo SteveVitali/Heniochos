@@ -1,0 +1,9 @@
+{
+  "name": "@spike/i1-gate-sim",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "THROWAWAY I1 spike: model-free simulation of false-promotion and missed-improvement rates of promotion gates. No dependencies.",
+  "scripts": { "start": "node run.mjs --reps 2000" },
+  "dependencies": {}
+}

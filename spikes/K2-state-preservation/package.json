@@ -1,0 +1,9 @@
+{
+  "name": "@spike/k2-state-preservation",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Throwaway K2 spike: model-free state-preservation fixture for compaction (no dependencies)",
+  "scripts": { "start": "node run.mjs --reps 5" },
+  "engines": { "node": ">=22" }
+}

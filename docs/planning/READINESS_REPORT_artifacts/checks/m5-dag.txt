@@ -1,0 +1,22 @@
+# m5-dag — 2026-11-11T00:38:04Z
+package-graph.csv: 55 packages; tiers {"C0":25,"C1":22,"C2":6,"C3":2}
+package edges: 108; problems: 0
+package graph Kahn order covers 55/55 => ACYCLIC
+parts whose requirements start before any package of the part ships: 4
+  fleet: requirements from C1, first package C3 (req tiers C1,C2)
+  shared-state: requirements from C1, first package C3 (req tiers C1,C2)
+  identity: requirements from C0, first package C1 (req tiers C0,C1)
+  scheduler: requirements from C1, first package C2 (req tiers C1,C2)
+requirement owners with no package row: platform, spec-process, docs
+O3 hand-kept list: 69 part edges; 40 parts with X3 slices
+part-level edges: package-graph 71; hand-kept 69; in both 39
+hand-kept only (30): effects>ledger scheduler>effects scheduler>ledger profiles>model trust>authority ifc>authority hosting>sandbox hosting>authority hosting>budget subagents>ledger subagents>budget subagents>authority workflows>effects shared-state>ledger fleet>subagents fleet>scheduler trace>ledger evals>ledger experiments>evals experiments>budget improve>experiments improve>profiles kernel>compose kernel>model kernel>instructions kernel>verify kernel>strategies kernel>effects kernel>sandbox kernel>authority
+package-graph only (32): compose>documents scheduler>contracts engine-adapters>contracts profiles>contracts profiles>documents authority>documents trust>contracts ifc>contracts kernel>contracts hosting>contracts subagents>contracts workflows>contracts fleet>contracts shared-state>contracts trace>contracts evals>contracts experiments>contracts improve>contracts distribution>contracts sdk>contracts sdk>context sdk>tools sdk>instructions sdk>verify sdk>strategies sdk>profiles sdk>hosting sdk>trace sdk>experiments sdk>subagents sdk>workflows sdk>trust
+parts whose first X3 slice differs from their first package tier: 4
+  scheduler: X3 slices C1,C2; first package C2; req tiers C1,C2
+  identity: X3 slices C0,C1; first package C1; req tiers C0,C1
+  fleet: X3 slices C1,C2; first package C3; req tiers C1,C2
+  shared-state: X3 slices C1,C2; first package C3; req tiers C1,C2
+tier DAG [O3 hand-kept edges]: nodes 95, edges 207, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependency with no admissible slice 0
+tier DAG [package-graph.csv edges, honouring @Cn qualifiers]: nodes 95, edges 188, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependency with no admissible slice 0
+tier DAG [union]: nodes 95, edges 257, Kahn 95/95 => ACYCLIC; edges to a later tier 0; dependency with no admissible slice 0

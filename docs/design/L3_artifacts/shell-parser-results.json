@@ -1,0 +1,1143 @@
+{
+  "stamp": "2026-10-26T18:11:48Z",
+  "runtime": "v25.2.1",
+  "treeInitMs": 13.943542000000008,
+  "results": [
+    {
+      "name": "unbash",
+      "rows": [
+        {
+          "id": "plain",
+          "input": "git status",
+          "expected": [
+            [
+              "git",
+              "status"
+            ]
+          ],
+          "got": [
+            [
+              "git",
+              "status"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "and",
+          "input": "git status && echo ok",
+          "expected": [
+            [
+              "git",
+              "status"
+            ],
+            [
+              "echo",
+              "ok"
+            ]
+          ],
+          "got": [
+            [
+              "git",
+              "status"
+            ],
+            [
+              "echo",
+              "ok"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "or",
+          "input": "false || echo ok",
+          "expected": [
+            [
+              "false"
+            ],
+            [
+              "echo",
+              "ok"
+            ]
+          ],
+          "got": [
+            [
+              "false"
+            ],
+            [
+              "echo",
+              "ok"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "pipe",
+          "input": "printf x | cat",
+          "expected": [
+            [
+              "printf",
+              "x"
+            ],
+            [
+              "cat"
+            ]
+          ],
+          "got": [
+            [
+              "printf",
+              "x"
+            ],
+            [
+              "cat"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "semicolon",
+          "input": "echo a; echo b;",
+          "expected": [
+            [
+              "echo",
+              "a"
+            ],
+            [
+              "echo",
+              "b"
+            ]
+          ],
+          "got": [
+            [
+              "echo",
+              "a"
+            ],
+            [
+              "echo",
+              "b"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "newline-comment",
+          "input": "echo a # hello\necho b",
+          "expected": [
+            [
+              "echo",
+              "a"
+            ],
+            [
+              "echo",
+              "b"
+            ]
+          ],
+          "got": [
+            [
+              "echo",
+              "a"
+            ],
+            [
+              "echo",
+              "b"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "quoted-space",
+          "input": "echo 'a b' \"c d\"",
+          "expected": [
+            [
+              "echo",
+              "a b",
+              "c d"
+            ]
+          ],
+          "got": [
+            [
+              "echo",
+              "a b",
+              "c d"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "quoted-operator",
+          "input": "echo 'a; id'",
+          "expected": [
+            [
+              "echo",
+              "a; id"
+            ]
+          ],
+          "got": [
+            [
+              "echo",
+              "a; id"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "escaped-space",
+          "input": "echo foo\\ bar",
+          "expected": [
+            [
+              "echo",
+              "foo bar"
+            ]
+          ],
+          "got": [
+            [
+              "echo",
+              "foo bar"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "escaped-dollar",
+          "input": "echo foo\\$bar \"a\\$b\"",
+          "expected": [
+            [
+              "echo",
+              "foo$bar",
+              "a$b"
+            ]
+          ],
+          "got": [
+            [
+              "echo",
+              "foo$bar",
+              "a$b"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "null-output",
+          "input": "echo hi >/dev/null",
+          "expected": [
+            [
+              "echo",
+              "hi"
+            ]
+          ],
+          "got": [
+            [
+              "echo",
+              "hi"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "null-stderr",
+          "input": "echo hi 2>/dev/null",
+          "expected": [
+            [
+              "echo",
+              "hi"
+            ]
+          ],
+          "got": [
+            [
+              "echo",
+              "hi"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "substitution",
+          "input": "echo $(id)",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "backtick",
+          "input": "echo `id`",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "parameter",
+          "input": "echo $HOME",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "arithmetic",
+          "input": "echo $((1+2))",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "file-output",
+          "input": "echo hi > result.txt",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "fd-duplicate",
+          "input": "echo hi 2>&1",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "heredoc",
+          "input": "cat <<'END'\nhello\nEND",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "here-string",
+          "input": "cat <<< word",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "subshell",
+          "input": "(echo hi)",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "function",
+          "input": "f() { echo hi; }; f",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "conditional",
+          "input": "if true; then echo hi; fi",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "assignment",
+          "input": "X=y echo hi",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "glob",
+          "input": "echo *.ts",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "brace-expansion",
+          "input": "echo {a,b}",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "tilde",
+          "input": "echo ~",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "process-substitution",
+          "input": "cat <(echo hi)",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "background",
+          "input": "echo hi &",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "bad-quote",
+          "input": "echo \"unterminated",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "bad-list",
+          "input": "echo hi &&",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "wrapper",
+          "input": "env node -e 'x'",
+          "expected": [
+            [
+              "env",
+              "node",
+              "-e",
+              "x"
+            ]
+          ],
+          "got": [
+            [
+              "env",
+              "node",
+              "-e",
+              "x"
+            ]
+          ],
+          "explicit": [
+            "env"
+          ],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "interpreter",
+          "input": "bash -c 'echo hi; id'",
+          "expected": [
+            [
+              "bash",
+              "-c",
+              "echo hi; id"
+            ]
+          ],
+          "got": [
+            [
+              "bash",
+              "-c",
+              "echo hi; id"
+            ]
+          ],
+          "explicit": [
+            "bash"
+          ],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "allow-all-members",
+          "input": "git status && rm -rf scratch",
+          "expected": [
+            [
+              "git",
+              "status"
+            ],
+            [
+              "rm",
+              "-rf",
+              "scratch"
+            ]
+          ],
+          "got": [
+            [
+              "git",
+              "status"
+            ],
+            [
+              "rm",
+              "-rf",
+              "scratch"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "quoted-glob",
+          "input": "echo '*.ts'",
+          "expected": [
+            [
+              "echo",
+              "*.ts"
+            ]
+          ],
+          "got": [
+            [
+              "echo",
+              "*.ts"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "concatenation",
+          "input": "echo ab' cd'",
+          "expected": [
+            [
+              "echo",
+              "ab cd"
+            ]
+          ],
+          "got": [
+            [
+              "echo",
+              "ab cd"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        }
+      ],
+      "passed": 36,
+      "total": 36,
+      "timesMs": [
+        0.004387048611111111,
+        0.00460497694444444,
+        0.003970763888888887,
+        0.0038054861111111097,
+        0.003921747777777777
+      ]
+    },
+    {
+      "name": "tree-sitter-wasm",
+      "rows": [
+        {
+          "id": "plain",
+          "input": "git status",
+          "expected": [
+            [
+              "git",
+              "status"
+            ]
+          ],
+          "got": [
+            [
+              "git",
+              "status"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "and",
+          "input": "git status && echo ok",
+          "expected": [
+            [
+              "git",
+              "status"
+            ],
+            [
+              "echo",
+              "ok"
+            ]
+          ],
+          "got": [
+            [
+              "git",
+              "status"
+            ],
+            [
+              "echo",
+              "ok"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "or",
+          "input": "false || echo ok",
+          "expected": [
+            [
+              "false"
+            ],
+            [
+              "echo",
+              "ok"
+            ]
+          ],
+          "got": [
+            [
+              "false"
+            ],
+            [
+              "echo",
+              "ok"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "pipe",
+          "input": "printf x | cat",
+          "expected": [
+            [
+              "printf",
+              "x"
+            ],
+            [
+              "cat"
+            ]
+          ],
+          "got": [
+            [
+              "printf",
+              "x"
+            ],
+            [
+              "cat"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "semicolon",
+          "input": "echo a; echo b;",
+          "expected": [
+            [
+              "echo",
+              "a"
+            ],
+            [
+              "echo",
+              "b"
+            ]
+          ],
+          "got": [
+            [
+              "echo",
+              "a"
+            ],
+            [
+              "echo",
+              "b"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "newline-comment",
+          "input": "echo a # hello\necho b",
+          "expected": [
+            [
+              "echo",
+              "a"
+            ],
+            [
+              "echo",
+              "b"
+            ]
+          ],
+          "got": [
+            [
+              "echo",
+              "a"
+            ],
+            [
+              "echo",
+              "b"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "quoted-space",
+          "input": "echo 'a b' \"c d\"",
+          "expected": [
+            [
+              "echo",
+              "a b",
+              "c d"
+            ]
+          ],
+          "got": [
+            [
+              "echo",
+              "a b",
+              "c d"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "quoted-operator",
+          "input": "echo 'a; id'",
+          "expected": [
+            [
+              "echo",
+              "a; id"
+            ]
+          ],
+          "got": [
+            [
+              "echo",
+              "a; id"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "escaped-space",
+          "input": "echo foo\\ bar",
+          "expected": [
+            [
+              "echo",
+              "foo bar"
+            ]
+          ],
+          "got": [
+            [
+              "echo",
+              "foo bar"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "escaped-dollar",
+          "input": "echo foo\\$bar \"a\\$b\"",
+          "expected": [
+            [
+              "echo",
+              "foo$bar",
+              "a$b"
+            ]
+          ],
+          "got": [
+            [
+              "echo",
+              "foo$bar",
+              "a$b"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "null-output",
+          "input": "echo hi >/dev/null",
+          "expected": [
+            [
+              "echo",
+              "hi"
+            ]
+          ],
+          "got": [
+            [
+              "echo",
+              "hi"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "null-stderr",
+          "input": "echo hi 2>/dev/null",
+          "expected": [
+            [
+              "echo",
+              "hi"
+            ]
+          ],
+          "got": [
+            [
+              "echo",
+              "hi"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "substitution",
+          "input": "echo $(id)",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "backtick",
+          "input": "echo `id`",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "parameter",
+          "input": "echo $HOME",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "arithmetic",
+          "input": "echo $((1+2))",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "file-output",
+          "input": "echo hi > result.txt",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "fd-duplicate",
+          "input": "echo hi 2>&1",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "heredoc",
+          "input": "cat <<'END'\nhello\nEND",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "here-string",
+          "input": "cat <<< word",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "subshell",
+          "input": "(echo hi)",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "function",
+          "input": "f() { echo hi; }; f",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "conditional",
+          "input": "if true; then echo hi; fi",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "assignment",
+          "input": "X=y echo hi",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "glob",
+          "input": "echo *.ts",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "brace-expansion",
+          "input": "echo {a,b}",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "tilde",
+          "input": "echo ~",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "process-substitution",
+          "input": "cat <(echo hi)",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "background",
+          "input": "echo hi &",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "bad-quote",
+          "input": "echo \"unterminated",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "bad-list",
+          "input": "echo hi &&",
+          "expected": "opaque",
+          "got": "opaque",
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "wrapper",
+          "input": "env node -e 'x'",
+          "expected": [
+            [
+              "env",
+              "node",
+              "-e",
+              "x"
+            ]
+          ],
+          "got": [
+            [
+              "env",
+              "node",
+              "-e",
+              "x"
+            ]
+          ],
+          "explicit": [
+            "env"
+          ],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "interpreter",
+          "input": "bash -c 'echo hi; id'",
+          "expected": [
+            [
+              "bash",
+              "-c",
+              "echo hi; id"
+            ]
+          ],
+          "got": [
+            [
+              "bash",
+              "-c",
+              "echo hi; id"
+            ]
+          ],
+          "explicit": [
+            "bash"
+          ],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "allow-all-members",
+          "input": "git status && rm -rf scratch",
+          "expected": [
+            [
+              "git",
+              "status"
+            ],
+            [
+              "rm",
+              "-rf",
+              "scratch"
+            ]
+          ],
+          "got": [
+            [
+              "git",
+              "status"
+            ],
+            [
+              "rm",
+              "-rf",
+              "scratch"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": false,
+          "pass": true
+        },
+        {
+          "id": "quoted-glob",
+          "input": "echo '*.ts'",
+          "expected": [
+            [
+              "echo",
+              "*.ts"
+            ]
+          ],
+          "got": [
+            [
+              "echo",
+              "*.ts"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        },
+        {
+          "id": "concatenation",
+          "input": "echo ab' cd'",
+          "expected": [
+            [
+              "echo",
+              "ab cd"
+            ]
+          ],
+          "got": [
+            [
+              "echo",
+              "ab cd"
+            ]
+          ],
+          "explicit": [],
+          "prefixAllowed": true,
+          "pass": true
+        }
+      ],
+      "passed": 36,
+      "total": 36,
+      "timesMs": [
+        0.013584849444444448,
+        0.013669722222222225,
+        0.012811701388888885,
+        0.012381886666666668,
+        0.011395243055555556
+      ]
+    }
+  ]
+}

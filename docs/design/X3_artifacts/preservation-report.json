@@ -1,0 +1,32 @@
+{
+ "generated_at": "2026-11-02T20:20:49Z",
+ "command": "node docs/planning/work/X3/gen/build.mjs 2026-11-02T20:20:49Z",
+ "findings": 484,
+ "observations": 97,
+ "checks": [],
+ "fail": 0,
+ "ok": true,
+ "checks_run_by_class": {
+  "no disposition": 484,
+  "claim": 484,
+  "prefix rationale": 484,
+  "prefix landing": 581,
+  "prefix evidence": 484,
+  "disposition": 484,
+  "unit/sev": 484,
+  "owner tokens": 484,
+  "no obs": 97,
+  "status": 97,
+  "unchanged question": 97,
+  "unchanged earliest_readout": 97,
+  "unchanged required_evidence": 97,
+  "unchanged blocks": 97,
+  "owner still": 97,
+  "obs owner": 97
+ },
+ "pending_clause_rows": {
+  "findings": 246,
+  "observations": 47
+ },
+ "summary": "findings 484 (claims verbatim, rationale/landing/evidence exact prefixes vs at-dispatch JSON and current register last rows, dispositions unchanged open/defer, appended owners only unaccepted units); observations 97 (status open, question/readout/evidence/blocks unchanged, landing exact prefix, X3 removed from owner, owners unaccepted only)"
+}

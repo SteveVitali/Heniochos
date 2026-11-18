@@ -1,0 +1,29 @@
+ID,Lesson (generic),Evidence,Implication,Owning unit(s),REQ
+L-01,"**Live-first.** Round 1 exercises a real model, sandbox, ledger and eval. Programs verified only on fixtures plateau","F1, F2, F3, F5 (HarnessHarness, Episteme, Rhēma)",No C0 requirement closes on fixture evidence alone,"X4, L7, O4",300
+L-02,**Built ≠ wired ≠ deployed.** Per-ticket acceptance passes while composition is missing,F5 (three programs),Composition census in CI; composed reference path in the live smoke leg,"L7, K7, U2",301
+L-03,"**Adopt, don't rebuild, commodity layers.** A zero-dependency rule blocks live paths",F2; Round-4 re-charter admits TLS,"Curated mature dependencies for TLS/HTTP, crypto, validation, provider SDKs","L3, K4, S1",302
+L-04,**Small first round.** C0 sized for one decompose round; research-grade tiers at contract level,"F4, F6; Rhēma validation-first (F14)",Size bound and contract-only C3/C4,"X4, O1",315
+L-05,**Measure during research.** Decisions with measurable criteria need spikes,F3,Keep Q-17 spikes; unmeasured criteria stay `provisional`,"A2, L1, X3",— (process; CONFIRMS meta-plan §6.1)
+L-06,"**Gates must gate.** Blanket acceptance, ""document-and-proceed"" or ""carry"" let rounds close without live evidence","F1 (HarnessHarness gates by blanket acceptance; Round 4 bans ""carry""), F15 context (Episteme G1–G6 not met → proceed, ledger §1)",C0 live legs are non-waivable except by an explicit recorded operator ruling,"O4, X4",316
+L-07,"**Deterministic outer loops**, with the model innermost and bounded",F17,Typed exits; budgets; deterministic gating and acceptance,"K1, W2",303
+L-08,"**Delivery semantics**: fencing, timer heartbeats, lost-lease stop, idempotency keys, intent before effect, re-sampled cancellation","F18; P-03, P-04",Effect and recovery contracts,"R3, R4, W1, R5",307
+L-09,"**Eval correctness**: missing ≠ 0; no single-sample verdicts; concurrent arms, replicates, paired tests, INCONCLUSIVE, holdout",F19; P-11,Experiment statistics and promotion rules,"E2, E4, I1",308
+L-10,"**No inert knobs**: every knob has a reader, an effect test and provenance",F20,Live-field registry; factor refusal,"K7, E2, I3, K4",304
+L-11,"**Explicit off-context handles**: model-visible, durable, resume-safe",F21,Handle format plus durable artefact store,"K2, K3, R2",305
+L-12,**ACI typing**: validate → repair → strict; never dispatch invalid calls,F22,Tool validation pipeline,K3,306
+L-13,"**Prompt budgets**: token budgets, progressive disclosure, sensors over rules, caps consistent with prompt size",F23,Prompt-asset budgets enforced by test,"K2, K5, I3, T3",309
+L-14,"**Typed refusal**: `n/a{reason}`, never a fabricated result or zero",F7; P-06,Refusal and `n/a` vocabulary across parts and metrics,"K7, E1, H3, T1",310
+L-15,**No silent degradation**: preflight required tools; reserve a verification budget floor; zero coverage is not success,F14 (Rhēma ADR-015),Run-outcome rules and budget allocation in fan-out,"K1, K6, T3, W1",311
+L-16,**One schema source**; drift fails CI; one spelling per closed sum,"F6, F7; P-01",Schema-first contracts,"U1, L7",312
+L-17,"**One engine boundary, several bindings, one conformance suite**",F7; P-02,"In-process, stdio and HTTP bindings share operations","K7, U1, U4, H2",313
+L-18,**Declared participant classes**; capability declared/probed/unknown; mediation stamps,P-07,Hosted-participant contract,"H1, H3",314
+L-19,**Durability is reconstruction**: replay substitutes recorded outputs,P-03,Replay contract never promises re-execution determinism,"R2, R4",319
+L-20,"**Selective persistence**: secrets, streaming deltas and large payloads excluded or addressed",P-03,Declared persistence policy,"R2, S4",320
+L-21,**Unknown ⇒ irreversible**; deterministic authority; model risk self-assessment is advisory only,P-05; study Q10 (`12-final-synthesis.md#L35`),Authority and approval contracts,"S3, S7, R3","322, 323"
+L-22,"**Walk the surface** (visible, actionable state, not status codes)","F5, F14 (ADR-016)",Journey-level acceptance for user surfaces,"U2, U3, L7",321
+L-23,"**Guard against synthesis loss**: source locators, appendices, executability walk",F16,O1/O4 mechanical checks,"O1, O4",317
+L-24,"**Must-answer questions and citation-and-substance audits**, plus `What I did not examine`",F15,Process amendment proposed to the coordinator,"coordinator, O2",— (process)
+L-25,"**Critiques and summaries are leads, not evidence**",F14 (Rhēma round 2),CONFIRMS CONVENTIONS rule 6,all,—
+L-26,"**Worker context economy**: briefs cite ids and anchors, not whole files",HarnessHarness Round-4 re-charter (`00_MANIFEST.md#L795-L798`: whole-file reads of ledgers forbidden in contracts); Episteme context measurements per row (F15),Keep persisted briefs anchor-based (already done by `plan.mjs brief`),coordinator,— (process)
+L-27,**Golden conformance corpora** let independent implementations prove compatibility,F7; P-10,Golden ledger fixtures and conformance suites at interop edges,"L7, R2, H1, L2",318
+L-28,**Declare model-conditioned behaviour** with assumption-debt records,P-09; study §3,"Profile rules carry hypothesis, evidence, owner, expiry, removal test","I3, K4",— (covered by T5/I3)

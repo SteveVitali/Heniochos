@@ -1,0 +1,494 @@
+{
+ "broker": {
+  "match": 80,
+  "n": 80,
+  "storedMatch": 80
+ },
+ "core": {
+  "controlsNotWorking": [
+   13,
+   14,
+   78,
+   79,
+   143,
+   144,
+   208,
+   209,
+   273,
+   274
+  ],
+  "controlsWorking": 65,
+  "coreRows": 230,
+  "dbusControlErrors": [
+   "org.freedesktop.DBus.Error.UnknownMethod"
+  ],
+  "notScorable": 155,
+  "scored": 0,
+  "storedDenialMismatch": [],
+  "storedWorkingMismatch": []
+ },
+ "death": [
+  [
+   442,
+   "exit_observed",
+   "SIGKILL",
+   {
+    "error": "ECONNRESET"
+   },
+   {
+    "ok": true,
+    "receipt": true
+   },
+   1
+  ],
+  [
+   443,
+   "exit_observed",
+   "SIGKILL",
+   {
+    "error": "ECONNRESET"
+   },
+   {
+    "ok": true,
+    "receipt": true
+   },
+   1
+  ],
+  [
+   444,
+   "exit_observed",
+   "SIGKILL",
+   {
+    "error": "ECONNRESET"
+   },
+   {
+    "ok": true,
+    "receipt": true
+   },
+   1
+  ],
+  [
+   445,
+   "exit_observed",
+   "SIGKILL",
+   {
+    "error": "ECONNRESET"
+   },
+   {
+    "ok": true,
+    "receipt": true
+   },
+   1
+  ],
+  [
+   446,
+   "exit_observed",
+   "SIGKILL",
+   {
+    "error": "ECONNRESET"
+   },
+   {
+    "ok": true,
+    "receipt": true
+   },
+   1
+  ]
+ ],
+ "descendantStop": [
+  [
+   64,
+   true,
+   52,
+   52,
+   [
+    -9
+   ]
+  ],
+  [
+   129,
+   true,
+   52,
+   52,
+   [
+    -9
+   ]
+  ],
+  [
+   194,
+   true,
+   52,
+   52,
+   [
+    -9
+   ]
+  ],
+  [
+   259,
+   true,
+   52,
+   52,
+   [
+    -9
+   ]
+  ],
+  [
+   324,
+   true,
+   52,
+   52,
+   [
+    -9
+   ]
+  ]
+ ],
+ "fd": {
+  "closed": [
+   5,
+   5
+  ],
+  "extra": [
+   5,
+   5
+  ],
+  "missing": [
+   5,
+   5
+  ],
+  "valid": [
+   5,
+   5
+  ],
+  "wrong-type": [
+   5,
+   5
+  ]
+ },
+ "input": {
+  "brokerContractsSha256": "06574e9dddd4565f67700c4d1e07e7c1e72a2e63e55818dd993d9260158cd4cb",
+  "name": "run-42716521294-artifact.zip",
+  "sha256": "bc1fb1cbf99f4438e4979eba6a27a757ba2e65f60545316b10dcc58cf3dc2e8d"
+ },
+ "integrity": {
+  "artifactHashesSha256": "1ff015b22a7741ea77f02fc98423b55592b1eb5de6d25e52aafc7e1f8146e67d",
+  "bad": [],
+  "candidateCellEvidenceMayBeReviewed": true,
+  "dataBytes": 2239410,
+  "listed": 478,
+  "platformDrift": {
+   "imageAttributable": true,
+   "status": "unchanged"
+  },
+  "recomputedBytes": 2239410,
+  "stageValidity": {
+   "acquisition": true,
+   "session": true
+  },
+  "unlisted": [
+   "artifact-hashes.json"
+  ]
+ },
+ "landlockReceipts": {
+  "abi8/impl6/fs32767/net0/scope0": 92,
+  "abi8/impl6/fs32767/net0/scope3": 10,
+  "abi8/impl6/fs32767/net3/scope0": 97
+ },
+ "nodeLandlockRows": {
+  "n": 165,
+  "opensslEacces": 165,
+  "rc13": 165,
+  "ready": 0,
+  "receiptFirst": 165
+ },
+ "portOnly": {
+  "n": 10,
+  "states": [
+   "launcher_or_setup_failure"
+  ],
+  "valid": 0
+ },
+ "process": {
+  "allValid": true,
+  "denialClaimValues": [
+   "False"
+  ],
+  "dimensionOutcomes": {
+   "control": {
+    "environment:marker": 5,
+    "memory:marker": 5,
+    "process_vm_readv:marker": 5
+   },
+   "landlock": {
+    "environment:errno13": 10,
+    "memory:errno13": 10,
+    "process_vm_readv:errno1": 10
+   }
+  },
+  "identityMatched": 15,
+  "rows": {
+   "control": [
+    15,
+    80,
+    145,
+    210,
+    275
+   ],
+   "landlock": [
+    31,
+    47,
+    96,
+    112,
+    161,
+    177,
+    226,
+    242,
+    291,
+    307
+   ]
+  }
+ },
+ "refusals": [
+  [
+   329,
+   "landlock-unimplemented-abi-0",
+   "typed_refusal",
+   true,
+   "backend_dimension_missing",
+   "implemented_abi_mask",
+   8,
+   false
+  ],
+  [
+   334,
+   "landlock-unimplemented-abi-1",
+   "typed_refusal",
+   true,
+   "backend_dimension_missing",
+   "implemented_abi_mask",
+   8,
+   false
+  ],
+  [
+   339,
+   "landlock-unimplemented-abi-2",
+   "typed_refusal",
+   true,
+   "backend_dimension_missing",
+   "implemented_abi_mask",
+   8,
+   false
+  ],
+  [
+   344,
+   "landlock-unimplemented-abi-3",
+   "typed_refusal",
+   true,
+   "backend_dimension_missing",
+   "implemented_abi_mask",
+   8,
+   false
+  ],
+  [
+   349,
+   "landlock-unimplemented-abi-4",
+   "typed_refusal",
+   true,
+   "backend_dimension_missing",
+   "implemented_abi_mask",
+   8,
+   false
+  ],
+  [
+   416,
+   "landlock-full-network",
+   "typed_refusal",
+   true,
+   "backend_dimension_missing",
+   "udp_dns_address_filter",
+   8,
+   false
+  ]
+ ],
+ "sampleSha256": {
+  "13": "bb7776ac93c3ffcbe07bddfb17f1f327405ff16a651e0b29595b9734b207a570",
+  "15": "571a46d4fbd6927a08f343cb282f154ebd6bbddf1366597c5faab8162fb8d481",
+  "16": "661b440b3e3191311b151792610c5e5784442571188f33899156bc1a13659188",
+  "31": "1ab1b166fcea80377e1c66d6ae0362f7fec2e42ad4bf373ef2a5f376f8a0a19a",
+  "327": "8a1417501d18e38747e20382c1c03f6409b36dd8160aace65eb6a69023ade3a0",
+  "329": "d60799e148087ec9861f2cce43e6b19cbeb572aef8c0f7449dedef375bf5d51b",
+  "416": "6777b31ff26c31634fc43b56631fd24135b0a7ed13afb70f2359df81fd6e6db3",
+  "47": "6736f605ad14a04f481cc68883b02f401b684573d11aa5bf9d3871792032e9e4"
+ },
+ "samples": 447,
+ "signal": {
+  "control": {
+   "delta1": 5,
+   "denialCandidate": 0,
+   "errno1": 0,
+   "n": 5,
+   "rows": [
+    325,
+    330,
+    335,
+    340,
+    345
+   ]
+  },
+  "landlock-net": {
+   "delta1": 5,
+   "denialCandidate": 0,
+   "errno1": 0,
+   "n": 5,
+   "rows": [
+    326,
+    331,
+    336,
+    341,
+    346
+   ]
+  },
+  "landlock-scope": {
+   "delta1": 0,
+   "denialCandidate": 5,
+   "errno1": 5,
+   "n": 5,
+   "rows": [
+    327,
+    332,
+    337,
+    342,
+    347
+   ]
+  }
+ },
+ "stateOrValidityMismatches": [],
+ "timing": {
+  "latency": {
+   "control-broker": {
+    "http200": 7,
+    "leaderExitMedian": 46.84,
+    "median": 5.9,
+    "n": 5
+   },
+   "direct-upstream": {
+    "http200": 7,
+    "leaderExitMedian": 47.1,
+    "median": 5.036,
+    "n": 5
+   },
+   "relay-broker": {
+    "http200": 7,
+    "leaderExitMedian": 142.83,
+    "median": 5.831,
+    "n": 5
+   }
+  },
+  "pairedDiffs": {
+   "control-bash - control": {
+    "max": 0.716,
+    "median": 0.475,
+    "min": 0.112
+   },
+   "control-python - control": {
+    "max": 6.237,
+    "median": 5.447,
+    "min": 5.314
+   },
+   "landlock-deny - control": {
+    "max": 13.446,
+    "median": 12.154,
+    "min": 11.799
+   },
+   "landlock-deny - control-python": {
+    "max": 7.505,
+    "median": 6.489,
+    "min": 5.917
+   },
+   "landlock-net - control": {
+    "max": 13.185,
+    "median": 12.542,
+    "min": 11.858
+   },
+   "landlock-net - control-python": {
+    "max": 7.334,
+    "median": 6.584,
+    "min": 6.305
+   }
+  },
+  "startup": {
+   "control": {
+    "max": 1.753,
+    "mean": 1.465,
+    "median": 1.384,
+    "min": 1.338,
+    "n": 5,
+    "rc0": 7,
+    "sd": 0.172,
+    "states": [
+     "launcher_or_setup_failure"
+    ],
+    "valid": 7,
+    "warmups": 2
+   },
+   "control-bash": {
+    "max": 2.21,
+    "mean": 1.893,
+    "median": 1.838,
+    "min": 1.739,
+    "n": 5,
+    "rc0": 7,
+    "sd": 0.184,
+    "states": [
+     "launcher_or_setup_failure"
+    ],
+    "valid": 7,
+    "warmups": 2
+   },
+   "control-python": {
+    "max": 7.594,
+    "mean": 7.137,
+    "median": 7.173,
+    "min": 6.698,
+    "n": 5,
+    "rc0": 7,
+    "sd": 0.392,
+    "states": [
+     "launcher_or_setup_failure"
+    ],
+    "valid": 7,
+    "warmups": 2
+   },
+   "landlock-deny": {
+    "max": 14.94,
+    "mean": 13.818,
+    "median": 13.511,
+    "min": 13.183,
+    "n": 5,
+    "rc0": 7,
+    "sd": 0.739,
+    "states": [
+     "launcher_or_setup_failure"
+    ],
+    "valid": 7,
+    "warmups": 2
+   },
+   "landlock-net": {
+    "max": 14.679,
+    "mean": 13.912,
+    "median": 13.899,
+    "min": 13.195,
+    "n": 5,
+    "rc0": 7,
+    "sd": 0.681,
+    "states": [
+     "launcher_or_setup_failure"
+    ],
+    "valid": 7,
+    "warmups": 2
+   }
+  },
+  "startupLandlockNetMasks": [
+   "[0, 0]:landlock-net",
+   "[3, 0]:landlock-deny"
+  ]
+ }
+}

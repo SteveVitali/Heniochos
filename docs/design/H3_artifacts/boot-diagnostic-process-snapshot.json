@@ -1,0 +1,9 @@
+{
+  "recordedAt": "2026-10-26T22:42:41Z",
+  "childPid": 99589,
+  "method": "ps exact PID identity/status snapshot",
+  "psExit": 1,
+  "identityStatus": "",
+  "cleanup": "none; no process reported",
+  "limitation": "snapshot does not recover exit status or prove earlier execution path"
+}

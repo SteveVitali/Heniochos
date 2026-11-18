@@ -1,0 +1,116 @@
+ol_id,proposed_status,spec_anchor,reason
+OL-001,discharged,docs/2_canonical_spec.md#s1-3,"positioning against every named harness by leg, with closest incumbents and falsification checks (§1.3); verdicts per named project in P12 §7 (OL-060)"
+OL-002,discharged,docs/2_canonical_spec.md#s1-3,"overlap with orchestration and app frameworks in the conjunction verdict (§1.3, §1.4); per-framework stances in P12 §7.2 (OL-061)"
+OL-003,discharged,docs/2_canonical_spec.md#s1,"what to build, why, where it fits and what it overlaps: §1.1–§1.5"
+OL-004,discharged,docs/2_canonical_spec.md#s2-2,"one repository of 40 independently adoptable parts on one data model (§1.1, §2.2)"
+OL-005,discharged,docs/2_canonical_spec.md#s9,"general-purpose agent harness: §9 (kernel, context, tools, instructions, verify, strategies) and §12.1"
+OL-006,discharged,docs/2_canonical_spec.md#s11-1,"observability and tracing: §11.1 trace, §5.3 accounting, §12.3 viewer"
+OL-007,discharged,docs/2_canonical_spec.md#s11-2,evaluation and experimentation: §11.2–§11.4
+OL-008,discharged,docs/2_canonical_spec.md#s7-1,"sandboxing: §7.1 sandbox (local, Linux helper, remote), §7.2 egress, §8 authority"
+OL-009,discharged,docs/2_canonical_spec.md#s5,"durable execution: §5 (ledger, effects, scheduler, engine adapters)"
+OL-010,discharged,docs/2_canonical_spec.md#s10,multi-agent orchestration: §10
+OL-011,discharged,docs/2_canonical_spec.md#s1-5,whatever else a complete ecosystem needs: the 40-part map (§2.2) and the OL-128 screening (§1.5)
+OL-012,discharged,docs/2_canonical_spec.md#s13-1,single implementation language by evidence: TypeScript on Node LTS with exec-boundary helpers (§13.1; ADR-02)
+OL-013,process,docs/2_canonical_spec.md#s15-1,"discovered-project register maintained by P-units, P12 and X5 (FND-X5-011); the spec carries the stance (§15.1); no build obligation"
+OL-014,process,docs/2_canonical_spec.md#appx-c,"prior internal research used for context by A4 and the program; generic lessons only, enforced by the confidentiality invariant (§13.5)"
+OL-015,process,docs/2_canonical_spec.md#s13-5,never cite the proprietary prior project: binding invariant stated in §13.5 and audited mechanically at O4 (term sweep)
+OL-016,process,docs/2_canonical_spec.md#s0-1,the research and synthesis ledger is the program's mechanics (meta-plan §9; ledger); this spec is its output
+OL-017,discharged,docs/2_canonical_spec.md#s3,"shaped for decompose-spec: tier and round per requirement (Appendix A), the round-1 manifest shape and fallback (§3.2), req_id_pattern (§0.2)"
+OL-018,process,docs/2_canonical_spec.md#appx-c,prior meta-plan → spec programs informed the method (A4); no build obligation
+OL-019,process,docs/2_canonical_spec.md#appx-b4,operator decisions raised interactively with options and recommendations; open rows in B.4
+OL-020,process,docs/2_canonical_spec.md#s0-1,the brief is a paraphrase; no verbatim operator text (Q-16); O4 audits
+OL-021,process,docs/2_canonical_spec.md#appx-b,Q-17 research spend cap; build-round budgets are separate operator rulings (Q-57)
+OL-022,process,docs/2_canonical_spec.md#appx-b,parallel-wave dispatch with one coordinator (Q-18)
+OL-023,discharged,docs/2_canonical_spec.md#s3,full-vision tiered spec with a live-verified round 1: §3 (subject to O1-Q1 for the 53 non-observable rows)
+OL-024,discharged,docs/2_canonical_spec.md#s2-3,"library of independently adoptable parts, kernel and reference agent optional: §2.3, §2.4"
+OL-025,discharged,docs/2_canonical_spec.md#s16,Q-1 to Q-15 tested and ready for final confirmation at O5: §16.2
+OL-030,discharged,docs/2_canonical_spec.md#s5,"one logical ledger serving durability, tracing, audit, replay and evals, in projection form: §2.6, §5.1, §16.1 T1"
+OL-031,discharged,docs/2_canonical_spec.md#s7-1,"enforced default-on safety with acceptable UX: §7.1 (Q-41), §8.1 approvals; Linux pending LV-12"
+OL-032,discharged,docs/2_canonical_spec.md#s11-3,"harness configuration as an experimental factor: §11.3 (pilots at C1, confirmatory at C2)"
+OL-033,discharged,docs/2_canonical_spec.md#s9-7,"hosted black-box participants under shared sandbox, policy, ledger and evals with declared fidelity: §9.7"
+OL-034,discharged,docs/2_canonical_spec.md#s6-2,per-model profiles with assumption-debt records: §6.2
+OL-035,discharged,docs/2_canonical_spec.md#s9-4,verification as a runtime primitive: §9.4
+OL-036,discharged,docs/2_canonical_spec.md#s2-3,each part adoptable by a hand-rolled harness without the kernel: §2.3 (LV-09)
+OL-037,discharged,docs/2_canonical_spec.md#s1-3,"integration on one data model as a defensible position, stated as the conjunction with falsification checks: §1.3; T8 weakened (§16.1)"
+OL-040,discharged,docs/2_canonical_spec.md#s7-1,default-on OS-enforced local isolation: §7.1
+OL-041,discharged,docs/2_canonical_spec.md#s9-4,"mechanical requirement-demonstrated verification: §9.4, §3.4 LV-01"
+OL-042,discharged,docs/2_canonical_spec.md#s8-4,"blocking prompt-injection defence staged: bounded impact at C0, closed-flow admission at C2 with no engine selected (§8.4)"
+OL-043,discharged,docs/2_canonical_spec.md#s9-1,"compaction preserving task-critical state: §9.1 (state block, handles, LV-06; S-d experiment)"
+OL-044,discharged,docs/2_canonical_spec.md#s9-7,"cross-harness comparability: §9.7, §11.3 cell identity; governance at C2"
+OL-045,discharged,docs/2_canonical_spec.md#s11-4,"statistically sound governed self-improvement: §11.3, §11.4"
+OL-046,discharged,docs/2_canonical_spec.md#s2-7,"one record of a run across durability, trace, eval and experiment: §2.7"
+OL-050,discharged,docs/2_canonical_spec.md#s1-5,non-goals confirmed: §1.5
+OL-051,discharged,docs/2_canonical_spec.md#s1-4,own/adapt/integrate per layer: §1.4
+OL-052,discharged,docs/2_canonical_spec.md#s15,principal risks with mitigations: §15.2 risk register
+OL-053,discharged,docs/2_canonical_spec.md#s15-1,"protocol support with version negotiation: §15.1, ADR-14, §9.3, §9.7, §12.3, §12.4, §11.1"
+OL-054,discharged,docs/2_canonical_spec.md#s2-1,runtime/harness seam first-class: §2.1
+OL-055,discharged,docs/2_canonical_spec.md#s3-3,"prior-program lessons applied without attribution: live-first spine (§3.3), deterministic outer loops (§9), delivery semantics (§5.2), eval correctness (§11.2–§11.3), inert knobs (§4.2), off-context handles (§9.1), ACI typing (§9.3), prompt inflation (§9.2), adopt-not-rebuild (§1.4); the 'small first round' lesson is NOT met: round 1 is one decompose round but not small (T10 weakened, Q-56, O1-Q4), with the two-round split recorded as fallback (§3.2)"
+OL-060,discharged,docs/2_canonical_spec.md#s1-3,"every brief-named harness has an owning audit and a verdict (P12 §7.1, P12 F15); positioning in §1.3"
+OL-061,discharged,docs/2_canonical_spec.md#s1-3,"every brief-named framework has a stance (P12 §7.2, F15); §1.3–§1.4"
+OL-062,discharged,docs/2_canonical_spec.md#s15-1,"discovered-project register with dispositions (P12 §8, refreshed by X5 §7)"
+OL-063,discharged,docs/2_canonical_spec.md#s2-2,"all parts in one repository, independently packaged: §2.2, §2.4"
+OL-064,discharged,docs/2_canonical_spec.md#s14,lifecycle end to end shown by scenario walks and examples: §14.1 (REQ-DX-618 at the release gate)
+OL-065,discharged,docs/2_canonical_spec.md#s11-1,"ledger-derived spans, OTel export and a local viewer: §11.1, §12.3"
+OL-066,discharged,docs/2_canonical_spec.md#s5-3,"cost, latency, token accounting, budgets and live monitoring: §5.3, §11.1"
+OL-067,discharged,docs/2_canonical_spec.md#s11-2,"datasets, scorers, benchmark import, integrity, production-to-dataset: §11.2, §11.4"
+OL-068,discharged,docs/2_canonical_spec.md#s11-3,"factorial experiments, statistics and governed promotion: §11.3, §11.4"
+OL-069,process,docs/2_canonical_spec.md#appx-c,"HarnessHarness used for context; concepts ported only on evidence (A4; Q-7, §16.2)"
+OL-070,process,docs/2_canonical_spec.md#appx-c,"the coding-agent-harness study treated as stale and refreshed (P11, A4)"
+OL-071,process,docs/2_canonical_spec.md#s13-5,proprietary platform documents used only for context; generic lessons with public or derivation support; confidentiality invariant
+OL-072,process,docs/2_canonical_spec.md#s13-5,"Heniochos is separate from the proprietary prior project: confidentiality invariant (§13.5), audited at O4"
+OL-073,discharged,docs/2_canonical_spec.md#s13-5,"the confidentiality invariant binds the build (tickets, code, tests, fixtures, commits, branches, PR bodies): §13.5, REQ-SCOPE-104"
+OL-074,process,docs/2_canonical_spec.md#appx-c,two-pass pre-planning happened before the program (A1)
+OL-075,discharged,docs/2_canonical_spec.md#s15-1,load-bearing landscape claims re-verified (A1 register; P12 §7.4; X5 §8; O1 delta)
+OL-076,discharged,docs/2_canonical_spec.md#s0-1,"what, why, evidence, composition, standalone adoption, tier and round and verification per requirement: §0.1, §§4–13 part tables, Appendix A"
+OL-077,process,docs/2_canonical_spec.md#appx-b4,"gate readouts asked bounded questions (P12 §10, X3r1 §4, X4r1 §3); O5 presents the remaining rows"
+OL-078,process,docs/2_canonical_spec.md#appx-b,operator wording recorded as selected option text or paraphrase (Q-16); O4/O5 audit
+OL-079,discharged,docs/2_canonical_spec.md#s13-2,spikes are throwaway and excluded from the build: §13.2 (REQ-PLAT-232)
+OL-080,discharged,docs/2_canonical_spec.md#s13-5,credentials never enter tracked files or logs: §13.5; secrets sweep
+OL-081,discharged,docs/2_canonical_spec.md#s16,Q-1 tested; ready for O5 (§16.2)
+OL-082,discharged,docs/2_canonical_spec.md#s16,Q-2 tested; ready for O5 (§16.2)
+OL-083,discharged,docs/2_canonical_spec.md#s16,Q-3 tested; ready for O5 (§16.2)
+OL-084,discharged,docs/2_canonical_spec.md#s16,Q-4 tested; ready for O5 (§16.2)
+OL-085,discharged,docs/2_canonical_spec.md#s16,Q-5 tested; ready for O5 (§16.2)
+OL-086,discharged,docs/2_canonical_spec.md#s16,Q-6 tested; ready for O5 (§16.2)
+OL-087,discharged,docs/2_canonical_spec.md#s16,Q-7 tested; ready for O5 (§16.2)
+OL-088,discharged,docs/2_canonical_spec.md#s16,Q-8 tested; ready for O5 (§16.2)
+OL-089,discharged,docs/2_canonical_spec.md#s16,Q-9 tested; ready for O5 (§16.2)
+OL-090,discharged,docs/2_canonical_spec.md#s16,Q-10 tested; ready for O5 (§16.2)
+OL-091,discharged,docs/2_canonical_spec.md#s16,Q-11 tested; ready for O5 (§16.2)
+OL-092,discharged,docs/2_canonical_spec.md#s16,Q-12 tested; ready for O5 (§16.2)
+OL-093,discharged,docs/2_canonical_spec.md#s16,Q-13 tested; ready for O5 (§16.2)
+OL-094,discharged,docs/2_canonical_spec.md#s16,Q-14 tested; ready for O5 (§16.2)
+OL-095,discharged,docs/2_canonical_spec.md#s16,Q-15 tested at namespace depth; trademark review open with O5 (OBS-L4-002)
+OL-096,discharged,docs/2_canonical_spec.md#s9-3,MCP 2026-07-28 client with explicit negotiation and the Tasks poller: §9.3
+OL-097,discharged,docs/2_canonical_spec.md#s12-4,MCP server exposing Heniochos capabilities: §12.4
+OL-098,discharged,docs/2_canonical_spec.md#s9-7,"ACP client role for hosting (v1 preferred, v2 draft-gated): §9.7"
+OL-099,discharged,docs/2_canonical_spec.md#s12-4,ACP agent role and ACP Registry distribution: §12.4
+OL-100,discharged,docs/2_canonical_spec.md#s10-4,A2A interoperation as an ordinary facade: §10.4
+OL-101,discharged,docs/2_canonical_spec.md#s12-3,"AG-UI 1.0 optional presentation profile, A2UI disabled until a renderer is admitted: §12.3"
+OL-102,discharged,docs/2_canonical_spec.md#s9-2,AGENTS.md and Agent Skills conformance per field: §9.2
+OL-103,discharged,docs/2_canonical_spec.md#s11-1,OTel GenAI export pinned to a semconv revision by commit and schema URL: §11.1
+OL-104,discharged,docs/2_canonical_spec.md#s1-5,non-goal: model training or fine-tuning (§1.5)
+OL-105,discharged,docs/2_canonical_spec.md#s11-5,"RL-rollout export in a benchmark-compatible format through interop (§1.5, §11.5)"
+OL-106,discharged,docs/2_canonical_spec.md#s1-5,"non-goal for spec 1: visual builder; definitions are declarative (§1.5, §4.3)"
+OL-107,discharged,docs/2_canonical_spec.md#s1-5,non-goal: enterprise search/RAG index (§1.5)
+OL-108,discharged,docs/2_canonical_spec.md#s1-5,"non-goal for spec 1: hosted SaaS (§1.5, §13.4)"
+OL-109,discharged,docs/2_canonical_spec.md#s1-5,"non-goal: a new editor; editors reached through ACP (§1.5, §12.4)"
+OL-110,discharged,docs/2_canonical_spec.md#s1-5,"non-goal: reimplementing engines, analytical stores or microVMs (§1.5, §5.5)"
+OL-111,discharged,docs/2_canonical_spec.md#s9,"deterministic outer loops with typed exits: §9 preamble, §10.2, §10.3"
+OL-112,discharged,docs/2_canonical_spec.md#s5-2,delivery semantics: §5.2
+OL-113,discharged,docs/2_canonical_spec.md#s11-3,"evaluation correctness: §11.2, §11.3"
+OL-114,discharged,docs/2_canonical_spec.md#s4-2,"every declared knob has an effect test: §4.2, §13.5"
+OL-115,discharged,docs/2_canonical_spec.md#s9-1,"durable, resume-safe off-context handles: §9.1"
+OL-116,discharged,docs/2_canonical_spec.md#s9-3,typed ACI validation order: §9.3
+OL-117,discharged,docs/2_canonical_spec.md#s9-2,prompt and instruction inflation bounded: §9.2
+OL-118,discharged,docs/2_canonical_spec.md#s2-5,typed refusal over silent degradation: §2.5
+OL-119,discharged,docs/2_canonical_spec.md#s2-5,"durable before visible: §2.5, §2.7"
+OL-120,discharged,docs/2_canonical_spec.md#s4-1,one schema source per contract with generated artefacts and drift failing the build: §4.1
+OL-121,discharged,docs/2_canonical_spec.md#s16,"T9 marked weakened (supported for systems layers, weakened for OS enforcement): §16.1"
+OL-122,discharged,docs/2_canonical_spec.md#s16,T10 marked weakened: §16.1
+OL-123,discharged,docs/2_canonical_spec.md#s12,"one engine behind every surface: §12 preamble, ADR-13"
+OL-124,discharged,docs/2_canonical_spec.md#s11-5,"Python ecosystems and native sandbox helpers: §11.5, §7.1, §13.1"
+OL-125,discharged,docs/2_canonical_spec.md#s5-1,"data governance of captured content compatible with an append-only ledger: §5.1, §2.6, §8.2"
+OL-126,discharged,docs/2_canonical_spec.md#s6-1,"local and self-hosted model runtimes: §6.1, §13.4"
+OL-127,discharged,docs/2_canonical_spec.md#s9-2,"existing harness setups importable, inert until admitted: §9.2"
+OL-128,discharged,docs/2_canonical_spec.md#s1-5,remaining ecosystem pieces screened: §1.5

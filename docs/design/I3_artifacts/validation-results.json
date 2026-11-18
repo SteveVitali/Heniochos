@@ -1,0 +1,113 @@
+{
+  "recordedAt": "2026-11-01T20:53:38Z",
+  "scope": "Source/design document validation only; no runtime or statistical experiment",
+  "results": [
+    {
+      "check": "document invariants",
+      "command": [
+        "python3",
+        "docs/design/I3_artifacts/check-design.py"
+      ],
+      "startedAt": "2026-11-01T20:53:26Z",
+      "finishedAt": "2026-11-01T20:53:26Z",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "passed": true,
+      "output": "PASS 149 document assertions; scope: Document shape/arithmetic/preservation/routing only; no product fixture or runtime claim"
+    },
+    {
+      "check": "citation resolution",
+      "command": [
+        "node",
+        "docs/planning/tools/check-citations.mjs",
+        "docs/design/I3_profiles_assumption_debt.md"
+      ],
+      "startedAt": "2026-11-01T20:53:26Z",
+      "finishedAt": "2026-11-01T20:53:26Z",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "passed": true,
+      "output": "check-citations: 0 unique citation(s), 0 failure(s)"
+    },
+    {
+      "check": "proposed CSV",
+      "command": [
+        "node",
+        "docs/planning/tools/coordinator/csvcheck.mjs",
+        "docs/design/I3_profiles_assumption_debt.md",
+        "I3"
+      ],
+      "startedAt": "2026-11-01T20:53:26Z",
+      "finishedAt": "2026-11-01T20:53:26Z",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "passed": true,
+      "output": "sources.csv: 13 rows; superseding 0 []; new 13\nfindings.csv: 9 rows; superseding 4 [FND-P2-010 FND-P5-002 FND-K4-016 FND-E5-008]; new 5\nobservation-obligations.csv: 1 rows; superseding 1 [OBS-K4-008]; new 0\nresource-log.csv: 4 rows; superseding 4 [I3 I3 I3 I3]; new 0"
+    },
+    {
+      "check": "new downstream landings",
+      "command": [
+        "node",
+        "docs/planning/tools/coordinator/landcheck.mjs",
+        "docs/design/I3_profiles_assumption_debt.md",
+        "I3"
+      ],
+      "startedAt": "2026-11-01T20:53:26Z",
+      "finishedAt": "2026-11-01T20:53:26Z",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "passed": true,
+      "output": "landcheck: 0 row(s) name done units (references in parentheses can be fine; landings that assign work must not)"
+    },
+    {
+      "check": "own-path term grep",
+      "command": [
+        "grep",
+        "-r",
+        "-n",
+        "-i",
+        "-f",
+        "local-only-docs/confidentiality-terms.txt",
+        "--exclude-dir=node_modules",
+        "--exclude-dir=out",
+        "--exclude-dir=.venv",
+        "docs/design/I3_profiles_assumption_debt.md",
+        "docs/design/I3_artifacts",
+        "docs/planning/work/I3"
+      ],
+      "startedAt": "2026-11-01T20:53:26Z",
+      "finishedAt": "2026-11-01T20:53:27Z",
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "passed": true,
+      "output": ""
+    },
+    {
+      "check": "full confidentiality sweep",
+      "command": [
+        "bash",
+        "docs/planning/tools/confidentiality-sweep.sh"
+      ],
+      "startedAt": "2026-11-01T20:53:27Z",
+      "finishedAt": "2026-11-01T20:53:38Z",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "passed": true,
+      "output": "clean (50 terms; contents, paths, commit messages, refs)"
+    },
+    {
+      "check": "secret sweep",
+      "command": [
+        "node",
+        "--env-file=.env",
+        "docs/planning/tools/secrets-sweep.mjs"
+      ],
+      "startedAt": "2026-11-01T20:53:38Z",
+      "finishedAt": "2026-11-01T20:53:38Z",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "passed": true,
+      "output": "secrets-sweep: 646 file(s), 4 env value(s) checked, 0 hit(s)"
+    }
+  ]
+}

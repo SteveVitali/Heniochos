@@ -1,0 +1,530 @@
+{
+  "retainedAt": "2026-10-26T21:23:37Z",
+  "host": {
+    "os": "macOS 14.4 (23E214)",
+    "arch": "arm64",
+    "node": "25.2.1",
+    "npm": "11.21.0",
+    "python": "3.14.8"
+  },
+  "providerCalls": 0,
+  "modelPromptsSent": 0,
+  "authenticationRequestsSent": 0,
+  "credentialNamesPassed": [],
+  "sha256": {
+    "package.json": "3ad50387944871aabdedbf83d26d600131a7b7fcc83a45b3da46dbdab460ae11",
+    "package-lock.json": "412d0304abbd7122453408555386383d98fa3f42fa1e21d56b885ef0ef7ecb38",
+    "run.mjs": "f57b41bec3447a29c943d32bb253d20097bc8930d35e8f4b14809573ee28c26b",
+    "sandbox-check.mjs": "bf139d46ac75ca245b53fffe6be597217af74a89ec1cc8efeff231a315d14e42",
+    "out/results.json": "90b3689588c12d15ed141f6fabb79636cd7957598f6d8bea82cb0642ce062781",
+    "out/results-codex-v1.json": "28bfd30acd72f33dd702e716d55396ca4c46f0d7ab81503f92bb92d58a820374",
+    "out/results-claude-on-v2.json": "5de001a4842b518b78a3e2aa3807f519d2007a68a0e49bf47c2b801b6b7957ca"
+  },
+  "sandboxDiagnostic": {
+    "recordedAt": "2026-10-26T21:17:10Z",
+    "status": 0,
+    "diagnostics": {
+      "outsideRead": "EPERM",
+      "outsideWrite": "EPERM",
+      "insideWrite": "allowed",
+      "network": "EPERM"
+    },
+    "profile": "(version 1)(allow default)(deny network*)(deny file-write* (require-not (subpath \"/Users/stevenvitali/Heniochos/spikes/H2-acp-probes/out/claude-on-v2\")))(deny file-read-data (require-all (subpath \"/Users/stevenvitali\") (require-not (subpath \"/Users/stevenvitali/Heniochos/spikes/H2-acp-probes\"))))"
+  },
+  "conditions": [
+    {
+      "condition": "claude-v1",
+      "recordedAt": "2026-10-26T21:06:13Z",
+      "requestedVersion": 1,
+      "initialize": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "protocolVersion": 1,
+          "agentCapabilities": {
+            "_meta": {
+              "claudeCode": {
+                "promptQueueing": true
+              },
+              "authStatus": {}
+            },
+            "promptCapabilities": {
+              "image": true,
+              "embeddedContext": true
+            },
+            "mcpCapabilities": {
+              "http": true,
+              "sse": true
+            },
+            "auth": {
+              "logout": {}
+            },
+            "providers": {},
+            "loadSession": true,
+            "sessionCapabilities": {
+              "additionalDirectories": {},
+              "close": {},
+              "delete": {},
+              "fork": {},
+              "list": {},
+              "resume": {}
+            }
+          },
+          "agentInfo": {
+            "name": "@agentclientprotocol/claude-agent-acp",
+            "title": "Claude Agent",
+            "version": "0.91.0"
+          },
+          "authMethods": [],
+          "_meta": {
+            "steering": {
+              "supported": true
+            }
+          }
+        }
+      },
+      "calls": [
+        {
+          "method": "session/new",
+          "success": true,
+          "resultKeys": [
+            "configOptions",
+            "modes",
+            "sessionId"
+          ],
+          "error": null,
+          "eventsDuring": []
+        },
+        {
+          "method": "session/load",
+          "success": true,
+          "resultKeys": [
+            "configOptions",
+            "modes",
+            "sessionId"
+          ],
+          "error": null,
+          "eventsDuring": [
+            {
+              "method": "session/update",
+              "updateKind": "available_commands_update",
+              "state": null,
+              "exit": null
+            }
+          ]
+        },
+        {
+          "method": "session/resume",
+          "success": true,
+          "resultKeys": [
+            "configOptions",
+            "modes",
+            "sessionId"
+          ],
+          "error": null,
+          "eventsDuring": [
+            {
+              "method": "session/update",
+              "updateKind": "available_commands_update",
+              "state": null,
+              "exit": null
+            }
+          ]
+        },
+        {
+          "method": "session/fork",
+          "success": false,
+          "resultKeys": [],
+          "error": {
+            "code": -32603,
+            "message": "Internal error",
+            "details": "Session aec4286d-8cec-4271-a96b-cc93016a601e not found in project directory for [spike]/out/claude-v1/workspace"
+          },
+          "eventsDuring": [
+            {
+              "method": "session/update",
+              "updateKind": "available_commands_update",
+              "state": null,
+              "exit": null
+            }
+          ]
+        }
+      ],
+      "allEventKinds": [
+        {
+          "method": "_auth/status_update",
+          "updateKind": null,
+          "state": null,
+          "exit": null
+        },
+        {
+          "method": "session/update",
+          "updateKind": "available_commands_update",
+          "state": null,
+          "exit": null
+        },
+        {
+          "method": "session/update",
+          "updateKind": "available_commands_update",
+          "state": null,
+          "exit": null
+        },
+        {
+          "method": "session/update",
+          "updateKind": "available_commands_update",
+          "state": null,
+          "exit": null
+        },
+        {
+          "method": null,
+          "updateKind": null,
+          "state": null,
+          "exit": {
+            "code": null,
+            "signal": "SIGKILL"
+          }
+        }
+      ],
+      "stderrBytes": 1560
+    },
+    {
+      "condition": "claude-off-v2",
+      "recordedAt": "2026-10-26T21:06:14Z",
+      "requestedVersion": 2,
+      "initialize": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "protocolVersion": 1,
+          "agentCapabilities": {
+            "_meta": {
+              "claudeCode": {
+                "promptQueueing": true
+              },
+              "authStatus": {}
+            },
+            "promptCapabilities": {
+              "image": true,
+              "embeddedContext": true
+            },
+            "mcpCapabilities": {
+              "http": true,
+              "sse": true
+            },
+            "auth": {
+              "logout": {}
+            },
+            "providers": {},
+            "loadSession": true,
+            "sessionCapabilities": {
+              "additionalDirectories": {},
+              "close": {},
+              "delete": {},
+              "fork": {},
+              "list": {},
+              "resume": {}
+            }
+          },
+          "agentInfo": {
+            "name": "@agentclientprotocol/claude-agent-acp",
+            "title": "Claude Agent",
+            "version": "0.91.0"
+          },
+          "authMethods": [],
+          "_meta": {
+            "steering": {
+              "supported": true
+            }
+          }
+        }
+      },
+      "calls": [
+        {
+          "method": "session/new",
+          "success": true,
+          "resultKeys": [
+            "configOptions",
+            "modes",
+            "sessionId"
+          ],
+          "error": null,
+          "eventsDuring": []
+        },
+        {
+          "method": "session/load",
+          "success": true,
+          "resultKeys": [
+            "configOptions",
+            "modes",
+            "sessionId"
+          ],
+          "error": null,
+          "eventsDuring": [
+            {
+              "method": "session/update",
+              "updateKind": "available_commands_update",
+              "state": null,
+              "exit": null
+            }
+          ]
+        },
+        {
+          "method": "session/resume",
+          "success": true,
+          "resultKeys": [
+            "configOptions",
+            "modes",
+            "sessionId"
+          ],
+          "error": null,
+          "eventsDuring": [
+            {
+              "method": "session/update",
+              "updateKind": "available_commands_update",
+              "state": null,
+              "exit": null
+            }
+          ]
+        },
+        {
+          "method": "session/fork",
+          "success": false,
+          "resultKeys": [],
+          "error": {
+            "code": -32603,
+            "message": "Internal error",
+            "details": "Session 093c8df7-ed7b-421e-ad7e-cdf914078afd not found in project directory for [spike]/out/claude-off-v2/workspace"
+          },
+          "eventsDuring": [
+            {
+              "method": "session/update",
+              "updateKind": "available_commands_update",
+              "state": null,
+              "exit": null
+            }
+          ]
+        }
+      ],
+      "allEventKinds": [
+        {
+          "method": "_auth/status_update",
+          "updateKind": null,
+          "state": null,
+          "exit": null
+        },
+        {
+          "method": "session/update",
+          "updateKind": "available_commands_update",
+          "state": null,
+          "exit": null
+        },
+        {
+          "method": "session/update",
+          "updateKind": "available_commands_update",
+          "state": null,
+          "exit": null
+        },
+        {
+          "method": "session/update",
+          "updateKind": "available_commands_update",
+          "state": null,
+          "exit": null
+        },
+        {
+          "method": null,
+          "updateKind": null,
+          "state": null,
+          "exit": {
+            "code": null,
+            "signal": "SIGKILL"
+          }
+        }
+      ],
+      "stderrBytes": 1560
+    },
+    {
+      "condition": "claude-on-v2",
+      "recordedAt": "2026-10-26T21:16:53Z",
+      "requestedVersion": 2,
+      "initialize": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "protocolVersion": 2,
+          "info": {
+            "name": "@agentclientprotocol/claude-agent-acp",
+            "title": "Claude Agent",
+            "version": "0.91.0"
+          },
+          "capabilities": {
+            "session": {
+              "prompt": {
+                "image": {},
+                "embeddedContext": {}
+              },
+              "mcp": {
+                "stdio": {},
+                "http": {}
+              },
+              "delete": {},
+              "additionalDirectories": {},
+              "fork": {}
+            },
+            "providers": {},
+            "_meta": {
+              "claudeCode": {
+                "promptQueueing": true
+              },
+              "authStatus": {}
+            }
+          },
+          "authMethods": []
+        }
+      },
+      "calls": [
+        {
+          "method": "session/new",
+          "success": true,
+          "resultKeys": [
+            "availableCommands",
+            "configOptions",
+            "sessionId"
+          ],
+          "error": null,
+          "eventsDuring": []
+        },
+        {
+          "method": "session/resume",
+          "success": true,
+          "resultKeys": [
+            "availableCommands",
+            "configOptions"
+          ],
+          "error": null,
+          "eventsDuring": []
+        },
+        {
+          "method": "session/fork",
+          "success": false,
+          "resultKeys": [],
+          "error": {
+            "code": -32603,
+            "message": "Internal error",
+            "details": "Session 4d1b167f-e7dd-4e57-a8d7-4f36d002ef45 not found in project directory for [spike]/out/claude-on-v2/workspace"
+          },
+          "eventsDuring": []
+        }
+      ],
+      "allEventKinds": [
+        {
+          "method": "_auth/status_update",
+          "updateKind": null,
+          "state": null,
+          "exit": null
+        },
+        {
+          "method": null,
+          "updateKind": null,
+          "state": null,
+          "exit": {
+            "code": null,
+            "signal": "SIGKILL"
+          }
+        }
+      ],
+      "stderrBytes": 1012
+    },
+    {
+      "condition": "codex-v1",
+      "recordedAt": "2026-10-26T21:06:24Z",
+      "requestedVersion": 1,
+      "initialize": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "protocolVersion": 1,
+          "agentInfo": {
+            "name": "@agentclientprotocol/codex-acp",
+            "title": "Codex",
+            "version": "2.2.2"
+          },
+          "agentCapabilities": {
+            "auth": {
+              "logout": {}
+            },
+            "providers": {},
+            "loadSession": true,
+            "promptCapabilities": {
+              "embeddedContext": true,
+              "image": true
+            },
+            "sessionCapabilities": {
+              "resume": {},
+              "list": {},
+              "close": {},
+              "delete": {},
+              "fork": {},
+              "additionalDirectories": {},
+              "subagents": {}
+            },
+            "mcpCapabilities": {
+              "acp": false,
+              "http": true,
+              "sse": false
+            },
+            "_meta": {
+              "authStatus": {}
+            }
+          },
+          "authMethods": [
+            {
+              "id": "api-key",
+              "name": "API Key",
+              "description": "Use an API key to authenticate",
+              "_meta": {
+                "api-key": {
+                  "provider": "openai"
+                }
+              }
+            },
+            {
+              "id": "chat-gpt",
+              "name": "ChatGPT",
+              "description": "Use ChatGPT to authenticate"
+            }
+          ],
+          "_meta": {
+            "steering": {
+              "supported": true
+            }
+          }
+        }
+      },
+      "calls": [
+        {
+          "method": "session/new",
+          "success": false,
+          "resultKeys": [],
+          "error": {
+            "code": -32000,
+            "message": "Authentication required",
+            "details": ""
+          },
+          "eventsDuring": []
+        }
+      ],
+      "allEventKinds": [
+        {
+          "method": null,
+          "updateKind": null,
+          "state": null,
+          "exit": {
+            "code": null,
+            "signal": "SIGKILL"
+          }
+        }
+      ],
+      "stderrBytes": 0
+    }
+  ]
+}

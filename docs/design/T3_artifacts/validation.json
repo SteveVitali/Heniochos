@@ -1,0 +1,19 @@
+{
+  "recorded_at": "2026-10-26T21:53:04Z",
+  "syntax": "pass",
+  "citation_failures": 0,
+  "code_form_citations": 0,
+  "csvcheck": "pass",
+  "landcheck_done_owner_hits": 0,
+  "inherited_findings_verbatim": 37,
+  "inherited_observations_gates_preserved": 12,
+  "requirements": "REQ-OBS-300\u2013332 (33 unique)",
+  "duplicate_headings": 0,
+  "retained_request_integrity": "54/54 pass",
+  "confidentiality": "clean",
+  "secrets_hits": 0,
+  "own_path_terms": "no output",
+  "approved_instrument_sha256": "9b37ec7a1931ab99fe981672b80a53b3d039a3a7779daf7fae25da555a99d769",
+  "stop_paid": "present",
+  "acceptance": "coordinator pending"
+}

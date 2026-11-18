@@ -1,0 +1,70 @@
+{
+  "original_review": "7 PASS / 1 PARTIAL / 1 FAIL",
+  "files": [
+    {
+      "path": "docs/design/U6_docs_onboarding.md",
+      "expected_sha256": "89f5bce055c13d0cdb16e0975f5bc946e3cb9501a7a12dd0843bb9274d30df02",
+      "actual_sha256": "89f5bce055c13d0cdb16e0975f5bc946e3cb9501a7a12dd0843bb9274d30df02"
+    },
+    {
+      "path": "docs/design/U6_artifacts/census-summary.json",
+      "expected_sha256": "b719afe9225f38140d4db8fbe1cb53d29ff4e7ebd5dc7d611c20825c75facdcb",
+      "actual_sha256": "b719afe9225f38140d4db8fbe1cb53d29ff4e7ebd5dc7d611c20825c75facdcb"
+    },
+    {
+      "path": "docs/design/U6_artifacts/coverage-check.json",
+      "expected_sha256": "024634120f185b0e6cd34783e8bdd09a44ff6558ca20ee4cdee23899920e4abe",
+      "actual_sha256": "024634120f185b0e6cd34783e8bdd09a44ff6558ca20ee4cdee23899920e4abe"
+    },
+    {
+      "path": "docs/design/U6_artifacts/coverage.csv",
+      "expected_sha256": "1880f3b17dd7aa87e0eaf343aab3d7f263ad4e46b8572f6ef89b978aea3b61c6",
+      "actual_sha256": "1880f3b17dd7aa87e0eaf343aab3d7f263ad4e46b8572f6ef89b978aea3b61c6"
+    },
+    {
+      "path": "docs/design/U6_artifacts/findings.csv",
+      "expected_sha256": "d9cd8614644bd04f44fe58d434959881539924463eadd4c14d30b0c221406f07",
+      "actual_sha256": "d9cd8614644bd04f44fe58d434959881539924463eadd4c14d30b0c221406f07"
+    },
+    {
+      "path": "docs/design/U6_artifacts/observation-obligations.csv",
+      "expected_sha256": "3b2fe53861e091c73aa686b71ec3d7f0ba493aa61343b801841a514656ac5a47",
+      "actual_sha256": "3b2fe53861e091c73aa686b71ec3d7f0ba493aa61343b801841a514656ac5a47"
+    },
+    {
+      "path": "docs/design/U6_artifacts/resource-log.csv",
+      "expected_sha256": "d4bc0ba45e8a973a74b59b5e36c38201d829371b43a6811ee85a5031a15fbb07",
+      "actual_sha256": "d4bc0ba45e8a973a74b59b5e36c38201d829371b43a6811ee85a5031a15fbb07"
+    },
+    {
+      "path": "docs/design/U6_artifacts/return-manifest.json",
+      "expected_sha256": "4b1da9d2bc576a38d888ac042281bd4dec612725eb4b7dfeb65a2045c632e69e",
+      "actual_sha256": "4b1da9d2bc576a38d888ac042281bd4dec612725eb4b7dfeb65a2045c632e69e"
+    },
+    {
+      "path": "docs/design/U6_artifacts/routing-at-freeze.json",
+      "expected_sha256": "25bce5bd675558b304b0419cf9a88ad8a90a871b0bf53a96acfc966b5e773af7",
+      "actual_sha256": "25bce5bd675558b304b0419cf9a88ad8a90a871b0bf53a96acfc966b5e773af7"
+    },
+    {
+      "path": "docs/design/U6_artifacts/source-read-map.csv",
+      "expected_sha256": "ca1e9ecfee55aa3b44297d9d805b20340d27602dedb49953127f286807a4805f",
+      "actual_sha256": "ca1e9ecfee55aa3b44297d9d805b20340d27602dedb49953127f286807a4805f"
+    },
+    {
+      "path": "docs/design/U6_artifacts/sources.csv",
+      "expected_sha256": "c1703dc7a82b80e1d6d0530eff5df1b6b7c40b6e74b14f1c01cc3fcc48d5e980",
+      "actual_sha256": "c1703dc7a82b80e1d6d0530eff5df1b6b7c40b6e74b14f1c01cc3fcc48d5e980"
+    },
+    {
+      "path": "docs/design/U6_artifacts/validation.md",
+      "expected_sha256": "8fe624b37f8592d8dfa698ff6019c7c4be5a0238cccff763c69233ad6efd234d",
+      "actual_sha256": "8fe624b37f8592d8dfa698ff6019c7c4be5a0238cccff763c69233ad6efd234d"
+    },
+    {
+      "path": "docs/design/U6_artifacts/web-sources.json",
+      "expected_sha256": "80e1003f36ead290de08ed6ed63e9ce4f4e3d07741b91051735f846e9d279188",
+      "actual_sha256": "80e1003f36ead290de08ed6ed63e9ce4f4e3d07741b91051735f846e9d279188"
+    }
+  ]
+}

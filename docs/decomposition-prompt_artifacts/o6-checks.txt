@@ -1,0 +1,100 @@
+# O6 checks — 2026-11-11T18:16:57Z
+HEAD d820b0bef24ac01c17f9a62a7ad0f80d228af27d; spec sha256 778aeb29d5bc3da29f19dc82ef2b729029a5a2edb463cf0d8b2b2490062ee972
+
+## skill identity (no digest printed)
+agent-skills HEAD equals the commit A1 records: true; commit date 2026-10-14T17:13:26-04:00; skills/ tree clean: true
+skills/decompose-spec/SKILL.md: 328 lines; byte-identical to the digest A1 records: true
+skills/decompose-spec/README.md: 152 lines; byte-identical to the digest A1 records: false
+skills/build-memory/SKILL.md: 199 lines; byte-identical to the digest A1 records: true
+skills/build-memory/layout.md: 711 lines; byte-identical to the digest A1 records: true
+skills/build-memory/scripts/check-build-memory.sh: 1257 lines; byte-identical to the digest A1 records: true
+skills/orchestrate-build/SKILL.md: 412 lines; byte-identical to the digest A1 records: true
+skills/implement-spec/SKILL.md: 561 lines; byte-identical to the digest A1 records: true
+skills/synthesize-spec/modes/ratify.md: 39 lines; byte-identical to the digest A1 records: true
+exit=0
+
+## req_id_pattern
+spec docs/2_canonical_spec.md sha256 778aeb29d5bc3da29f19dc82ef2b729029a5a2edb463cf0d8b2b2490062ee972 (matches the pin)
+pattern REQ-[A-Z]+-[0-9]+; Appendix A rows 2333, distinct ids 2333
+(1) Appendix A ids not matching ^REQ-[A-Z]+-[0-9]+$: 0
+(2) literal matches over the spec: 2333 distinct; not in Appendix A 0; Appendix A ids never matched 0
+(3) matches followed by a word character or "-<digit>" (a longer token the pattern would truncate): 0
+(4) validator spec_req_ids expansion: 2524 ids; Appendix A ids missing 0; extra (not requirements) 191
+    extras by family: {"REQ-ARCH":191}
+    spec lines carrying a range or continuation token: 26; first 25: 132, 4965, 5146, 5147, 5148, 5149, 5150, 7597, 8023, 8025, 8031, 8032, 8046, 8124, 8156, 8162, 8284, 9106, 9163, 9165, 9168, 9169, 9179, 9204, 9223
+    sample extras: REQ-ARCH-1404 REQ-ARCH-1405 REQ-ARCH-1406 REQ-ARCH-1407 REQ-ARCH-1408 REQ-ARCH-1409 REQ-ARCH-1410 REQ-ARCH-1411 REQ-ARCH-1412 REQ-ARCH-1413 REQ-ARCH-1414 REQ-ARCH-1415
+    every extra lies in the reserved blocks REQ-ARCH-1400–1499 (O1) or REQ-ARCH-1500–1599 (O3), whose range tokens the validator expands: true
+verdict: PASS — the pattern matches all 2333 ids and, as a literal matcher, nothing else; the validator's expanded set adds 191 reserved or range-end ids that are not requirements
+exit=0
+
+## prompt self-check (inputs, links, ids)
+skill inputs (9): spec, build_name, dispatch_target, granularity, mode, tail, sequence_prefix, ledger, tickets_dir
+run line: spec=docs/2_canonical_spec.md build_name=heniochos-spec1 dispatch_target=subagent granularity=balanced mode=seed tail=full sequence_prefix=true ledger=true tickets_dir=docs/tickets
+req_id_pattern: verdict: PASS — the pattern matches all 2333 ids and, as a literal matcher, nothing else; the validator's expanded set adds 191 reserved or range-end ids that are not requirements
+links checked: 102 (spec anchors 41)
+Q ids cited: 37; missing in DECISIONS: 0 ; Q22 items: 4, missing 0
+REQ ids cited: 69 literal (unresolved 0 ), 35 shorthand (unresolved 0 )
+FND ids unresolved: 0 ; OBS ids unresolved: 0 
+SR/CR ids unresolved: 0 ; LV ids unresolved: 0 
+result: PASS
+exit=0
+
+## proposals: coverage, prefix rule, active-clause hygiene
+rows: findings 415, obligations 169; routed 584; missing 0; OBS-007 present false
+value changes: {"open->accept":28,"defer->accept":1}; fields appended: {"rationale":29,"landing":584,"evidence":29,"owner":169}
+violations: 0
+exit=0
+
+## simulated merge over every register row (O6 counted done)
+# simulate-merge (O6 counted as done; 94 program units, all done) — 2026-11-11T18:17:03Z
+before the merge (registers at HEAD): findings 1265 ids, obligations 248 ids; live rows 588: {"finding/done-unit-only":91,"finding/later-owner":322,"finding/operator-without-time":2,"obligation/later-owner":165,"obligation/done-unit-only":7,"obligation/coordinator-only":1}
+  stale (strict: no real later owner and time): 101
+  stale (literal O4 reading, "operator" alone counts): 99
+after the merge (+ proposals): findings 1265 ids, obligations 248 ids; proposals findings +415, obligations +169; live rows 559: {"finding/later-owner":386,"obligation/later-owner":172,"obligation/done-unit-only":1}
+  stale (strict: no real later owner and time): 1 — OBS-007[done-unit-only]
+  stale (literal O4 reading, "operator" alone counts): 1 — OBS-007[done-unit-only]
+result: PASS — the only stale row after the merge is OBS-007, the recorded no-row exception (Q-71)
+live rows by earliest owner after the merge (excluding OBS-007): {"build round 1":232,"build round 2":246,"build round 3":53,"build round 4":4,"decompose-spec's mapping (seed mode, before round 1)":2,"each round's release-fact reads (from build round 1)":12,"first public release gate":9}
+live rows whose active clause still names a program-unit token (as a reference beside a real owner): 0
+exit=0
+
+## csvcheck O6
+findings.csv: 415 rows; superseding 415 [FND-A1-012 FND-A4-001 FND-A3-002 FND-P2-007 FND-P2-010 FND-P2-014 FND-P3-006 FND-P3-010 FND-P3-014 FND-P4-007 FND-P5-007 FND-P2-016 FND-P3-016 FND-P5-012 FND-P6-016 FND-P4r1-007 FND-P7-008 FND-P9-007 FND-P9-008 FND-P8-006 FND-R1-006 FND-R1-008 FND-P10-009 FND-P11-002 FND-P11-003 FND-P11-014 FND-P11-016 FND-P11-020 FND-S1-002 FND-S1-004 FND-S1-007 FND-S1-008 FND-S1-010 FND-S1-012 FND-P12-002 FND-P12-007 FND-P12-011 FND-P12-012 FND-P12-018 FND-E1-004 FND-E1-006 FND-L1-006 FND-L1-015 FND-L1-018 FND-L1-019 FND-L1-020 FND-L1-022 FND-K1-001 FND-K1-006 FND-K1-013 FND-K7-003 FND-K7-009 FND-K7-014 FND-K7-019 FND-K4-004 FND-K4-005 FND-K4-006 FND-K4-014 FND-K4-019 FND-K4-021 FND-R2-002 FND-R2-003 FND-R2-004 FND-R2-005 FND-R2-007 FND-R2-008 FND-R2-010 FND-R2-012 FND-R2-013 FND-R2-016 FND-H1-001 FND-H1-002 FND-H1-003 FND-H1-005 FND-H1-006 FND-H1-009 FND-H1-012 FND-H1-013 FND-H1-016 FND-H1-017 FND-H1-019 FND-H1-020 FND-H1-022 FND-H1-023 FND-H1-024 FND-H1-025 FND-K3-012 FND-K3-013 FND-K3-024 FND-K2-009 FND-K2-015 FND-K2-016 FND-K2-023 FND-S3-005 FND-S3-006 FND-S3-009 FND-S3-010 FND-S3-011 FND-S3-012 FND-S3-013 FND-S3-015 FND-S3-016 FND-S3-017 FND-S3-021 FND-R3-002 FND-R3-004 FND-R3-007 FND-R3-011 FND-R3-012 FND-R3-013 FND-R3-014 FND-R3-015 FND-R3-016 FND-R3-018 FND-R3-020 FND-E2-003 FND-E2-013 FND-E2-014 FND-U1-010 FND-T1-001 FND-T1-002 FND-T1-007 FND-T1-009 FND-T1-010 FND-T1-013 FND-T1-014 FND-T1-015 FND-T1-017 FND-U4-001 FND-U4-006 FND-U4-007 FND-U4-008 FND-U4-009 FND-S6-004 FND-S6-006 FND-S6-008 FND-S6-010 FND-S6-012 FND-S6-013 FND-S6-016 FND-S6-019 FND-S6-022 FND-S6-023 FND-W1-001 FND-W1-002 FND-W1-003 FND-W1-008 FND-W1-010 FND-W1-012 FND-W1-013 FND-W1-015 FND-W1-018 FND-W1-019 FND-S4-001 FND-S4-002 FND-S4-003 FND-S4-004 FND-S4-006 FND-S4-007 FND-S4-008 FND-S4-009 FND-S4-011 FND-S4-012 FND-S4-013 FND-S4-014 FND-S4-015 FND-S4-016 FND-S4-017 FND-S4-019 FND-S4-020 FND-S4-023 FND-S4-024 FND-R4-001 FND-R4-002 FND-R4-003 FND-R4-004 FND-R4-006 FND-R4-007 FND-R4-009 FND-R4-010 FND-R4-011 FND-R4-012 FND-R4-013 FND-R4-014 FND-R4-016 FND-R4-017 FND-R4-018 FND-R4-020 FND-R4-022 FND-S2-001 FND-S2-002 FND-S2-003 FND-S2-004 FND-S2-005 FND-S2-006 FND-S2-007 FND-S2-009 FND-S2-010 FND-S2-011 FND-S2-012 FND-S2-015 FND-S2-016 FND-I1-001 FND-I1-002 FND-I1-005 FND-I1-007 FND-I1-008 FND-I1-009 FND-I1-010 FND-I1-011 FND-I1-012 FND-I1-014 FND-I1-015 FND-R6-001 FND-R6-002 FND-R6-003 FND-R6-004 FND-R6-006 FND-R6-012 FND-R6-014 FND-R6-015 FND-R6-018 FND-E3-001 FND-E3-002 FND-E3-005 FND-E3-007 FND-E3-008 FND-E3-014 FND-L5-001 FND-L5-002 FND-L5-003 FND-L3-002 FND-L3-003 FND-L3-004 FND-L3-005 FND-L3-007 FND-L3-008 FND-L3-009 FND-L3-010 FND-U2-002 FND-U2-004 FND-U2-005 FND-U2-006 FND-U2-007 FND-U2-010 FND-R5-001 FND-R5-002 FND-R5-004 FND-R5-005 FND-R5-007 FND-W2-001 FND-W2-002 FND-W2-003 FND-W2-005 FND-T2-003 FND-T2-005 FND-S7-002 FND-S7-004 FND-S7-005 FND-S7-007 FND-S7-009 FND-S7-010 FND-S7-011 FND-S7-012 FND-L7-002 FND-L7-003 FND-L7-006 FND-L7-008 FND-H2-001 FND-H2-003 FND-H2-005 FND-H2-006 FND-H2-008 FND-H2-009 FND-H2-010 FND-H2-013 FND-T3-003 FND-T3-005 FND-L6-001 FND-L6-003 FND-L6-004 FND-L6-005 FND-L6-007 FND-L6-008 FND-L6-009 FND-L6-010 FND-L6-012 FND-H3-002 FND-H3-006 FND-H3-007 FND-H3-011 FND-U3-001 FND-U3-003 FND-U3-004 FND-U3-007 FND-U3-010 FND-U3-013 FND-L4-002 FND-L4-003 FND-L4-004 FND-L4-005 FND-L4-008 FND-U5-002 FND-U5-003 FND-E5-004 FND-E5-005 FND-E5-007 FND-K6-001 FND-K6-002 FND-K6-003 FND-K6-004 FND-K6-005 FND-K6-006 FND-K6-008 FND-E4-010 FND-E4-011 FND-S5-001 FND-S5-002 FND-S5-004 FND-S5-006 FND-S5-007 FND-I2-003 FND-K5-001 FND-K5-002 FND-K5-005 FND-K5-006 FND-K5-007 FND-K5-008 FND-K5-009 FND-L2-001 FND-L2-002 FND-L2-003 FND-L2-004 FND-L2-005 FND-L2-006 FND-L2-007 FND-L2-008 FND-I3-001 FND-I3-002 FND-I3-004 FND-I3-005 FND-W4-001 FND-W4-002 FND-W4-003 FND-W4-005 FND-W4-007 FND-W4-008 FND-W4-009 FND-W3-001 FND-W3-002 FND-W3-003 FND-U6r2-002 FND-U6r1-002 FND-U6-002 FND-U6-003 FND-U6-004 FND-X1-004 FND-X2-003 FND-X2-006 FND-X2-007 FND-X2-008 FND-X2-010 FND-X2-011 FND-X2-012 FND-X2-013 FND-X3r1-001 FND-X3r1-002 FND-X3r1-003 FND-X3r1-005 FND-X3r1-006 FND-X3r1-007 FND-X3r1-008 FND-X3r1-009 FND-X3r1-010 FND-X3-001 FND-X3-002 FND-X3-003 FND-X3-007 FND-X3-008 FND-X3-009 FND-X3-010 FND-X3-011 FND-X5-001 FND-X5-002 FND-X5-004 FND-X5-006 FND-X5-012 FND-X5-014 FND-X5-016 FND-X5-017 FND-X5-018 FND-S1r1-001 FND-S1r1-002 FND-S1r1-003 FND-S1r1-004 FND-S1r1-005 FND-S1r1-007 FND-X4-001 FND-X4-004 FND-X4-006 FND-X4-007 FND-X4-008 FND-X4-011 FND-X4r1-001 FND-X4r1-002 FND-X4r1-003 FND-X4r1-004 FND-X4r1-005 FND-X4r1-006 FND-O1-011 FND-O4-005 FND-O4-006 FND-O4-014 FND-R2-023 FND-E2-011]; new 0
+observation-obligations.csv: 168 rows; superseding 168 [OBS-002 OBS-003 OBS-A2-002 OBS-A2-003 OBS-A2-004 OBS-P2-001 OBS-P2-002 OBS-P4-001 OBS-P6-003 OBS-P4r1-002 OBS-P4r1-003 OBS-P4r1-004 OBS-P8-002 OBS-P10-001 OBS-P10-004 OBS-P11-002 OBS-S1-001 OBS-S1-003 OBS-P12-004 OBS-L1-001 OBS-L1-002 OBS-K1-001 OBS-K1-002 OBS-K1-004 OBS-K1-007 OBS-K7-002 OBS-K7-003 OBS-K7-004 OBS-K4-001 OBS-K4-002 OBS-K4-003 OBS-K4-004 OBS-K4-005 OBS-K4-006 OBS-K4-007 OBS-K4-008 OBS-R2-001 OBS-R2-002 OBS-R2-004 OBS-R2-005 OBS-H1-001 OBS-H1-002 OBS-H1-003 OBS-H1-004 OBS-H1-005 OBS-K3-001 OBS-K3-002 OBS-K3-003 OBS-K3-004 OBS-K2-001 OBS-K2-002 OBS-K2-003 OBS-K2-005 OBS-S3-001 OBS-S3-003 OBS-R3-001 OBS-R3-003 OBS-R3-005 OBS-E2-002 OBS-E2-003 OBS-U1-001 OBS-T1-001 OBS-T1-002 OBS-T1-003 OBS-U4-001 OBS-U4-002 OBS-S6-001 OBS-S6-002 OBS-W1-001 OBS-W1-002 OBS-W1-003 OBS-S4-001 OBS-S4-002 OBS-S4-003 OBS-S4-004 OBS-R4-001 OBS-R4-002 OBS-R4-003 OBS-S2-001 OBS-S2-002 OBS-S2-003 OBS-S2-004 OBS-S2-005 OBS-I1-001 OBS-I1-002 OBS-I1-003 OBS-R6-001 OBS-R6-002 OBS-E3-001 OBS-E3-002 OBS-L3-001 OBS-L3-002 OBS-L3-003 OBS-L3-004 OBS-U2-001 OBS-U2-002 OBS-U2-003 OBS-U2-004 OBS-R5-001 OBS-R5-002 OBS-R5-003 OBS-W2-001 OBS-W2-002 OBS-T2-001 OBS-T2-002 OBS-T2-003 OBS-S7-002 OBS-S7-003 OBS-S7-004 OBS-H2-001 OBS-H2-002 OBS-H2-003 OBS-T3-001 OBS-T3-002 OBS-L6-001 OBS-L6-002 OBS-L6-003 OBS-H3-001 OBS-H3-002 OBS-L4-001 OBS-L4-002 OBS-L4-003 OBS-U5-001 OBS-U5-002 OBS-U5-003 OBS-E5-001 OBS-E5-002 OBS-K6-001 OBS-K6-002 OBS-E4-001 OBS-E4-002 OBS-S5-001 OBS-S5-002 OBS-S5-003 OBS-I2-001 OBS-I2-002 OBS-K5-001 OBS-K5-002 OBS-K5-003 OBS-K5-004 OBS-K5-005 OBS-L2-001 OBS-L2-002 OBS-W4-001 OBS-W4-002 OBS-W4-003 OBS-W3-001 OBS-W3-002 OBS-U6-001 OBS-U6-002 OBS-U6-003 OBS-U6-004 OBS-X2-001 OBS-X3-001 OBS-X3-002 OBS-X5-001 OBS-S1r1-001 OBS-X4-001 OBS-X4-002 OBS-X4-003 OBS-X4-004 OBS-X4r1-001 OBS-P12r1-001 OBS-P12r1-002 OBS-P12r1-003 OBS-E2-001 OBS-K1-005 OBS-K4-009]; new 0
+resource-log.csv: 1 rows; superseding 0 []; new 1
+exit=0
+
+## landcheck O6
+landcheck: 0 row(s) name done units (references in parentheses can be fine; landings that assign work must not)
+exit=0
+
+## regcheck
+sources.csv: 1495 rows, 0 bad
+findings.csv: 6758 rows, 0 bad
+observation-obligations.csv: 1149 rows, 0 bad
+resource-log.csv: 398 rows, 0 bad
+dispatch.csv: 119 rows, 0 bad
+exit=0
+
+## check-citations on the prompt
+check-citations: 0 unique citation(s), 0 failure(s)
+exit=0
+
+## plan check
+plan check: 94 units, 94 ledger rows, 74 Q rows, 115 OL ids, spike allocation 91 USD — 0 violation(s), 0 warning(s)
+exit=0
+
+## digest-prefix check (location only)
+digest-loc: hex runs by length in the local-only sections {"40":10,"64":71} (every length checked through its first 8 hex, which any full digest or longer prefix contains); 78 local-only digest prefixes (8 hex, held in memory) searched in 39 O6-written files; hits 0
+exit=0
+
+## term grep over the prompt, its artifacts and the O6 WIP (file names only; nothing printed means clean)
+exit=1 (1 = no match)
+
+## confidentiality sweep (full surface; term count masked)
+clean (N terms; contents, paths, commit messages, refs)
+exit=0
+
+## secrets sweep
+secrets-sweep: 2076 file(s), 4 env value(s) checked, 0 hit(s)
+exit=0

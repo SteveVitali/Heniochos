@@ -1,0 +1,362 @@
+[
+  {
+    "history_index": 1,
+    "original_row": {
+      "spelling": "authority.approval.resolved.decider.session",
+      "classification": "payload-path",
+      "canonical_mapping": "field path under its registered event, not another event kind",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 2,
+    "original_row": {
+      "spelling": "compose.plan.bound.bindings",
+      "classification": "payload-path",
+      "canonical_mapping": "field path under its registered event, not another event kind",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 3,
+    "original_row": {
+      "spelling": "effects.effect.compensated",
+      "classification": "legacy-shorthand",
+      "canonical_mapping": "compensation is a new governed effect linked by effects.effect.resolved; not silent rollback",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 4,
+    "original_row": {
+      "spelling": "effects.effect.decided",
+      "classification": "legacy-shorthand",
+      "canonical_mapping": "authority.decision.recorded is sole decision fact; link it from effect",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 5,
+    "original_row": {
+      "spelling": "effects.effect.settled.spill",
+      "classification": "payload-path",
+      "canonical_mapping": "field path under its registered event, not another event kind",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 6,
+    "original_row": {
+      "spelling": "effects.effect.unknown",
+      "classification": "legacy-shorthand",
+      "canonical_mapping": "effects.effect.settled with unknown outcome; never a second settle",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 7,
+    "original_row": {
+      "spelling": "evals.case.bound",
+      "classification": "legacy-shorthand",
+      "canonical_mapping": "qualified case revision in trial/subject correlate and evals.environment.bound; retain legacy origin, no new duplicate binding event",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 8,
+    "original_row": {
+      "spelling": "experiments.trial.ended",
+      "classification": "legacy-shorthand",
+      "canonical_mapping": "linked subject/scoring terminals and E2 block settlement; no fabricated scoring completion",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 9,
+    "original_row": {
+      "spelling": "experiments.trial.started",
+      "classification": "legacy-shorthand",
+      "canonical_mapping": "E2 block dispatch plus linked subject header; trial start is derived, not a second authoritative lifecycle",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 10,
+    "original_row": {
+      "spelling": "improve.standing.issue",
+      "classification": "principal-action",
+      "canonical_mapping": "method/action; event improve.standing.issued",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 11,
+    "original_row": {
+      "spelling": "improve.standing.revoke",
+      "classification": "principal-action",
+      "canonical_mapping": "method/action; event improve.standing.revoked",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 12,
+    "original_row": {
+      "spelling": "kernel.directive.issued",
+      "classification": "rejected-event",
+      "canonical_mapping": "directive rides exactly one executing event; R2 §8.2",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 13,
+    "original_row": {
+      "spelling": "kernel.participant.switched",
+      "classification": "legacy-alias",
+      "canonical_mapping": "kernel.persona.switched only when participant binding is unchanged; otherwise new admitted run",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 14,
+    "original_row": {
+      "spelling": "ledger.artifact.stored",
+      "classification": "rejected-event",
+      "canonical_mapping": "owning event references artifact; R2 §8.1",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 15,
+    "original_row": {
+      "spelling": "ledger.erasure.applied.fanout",
+      "classification": "payload-path",
+      "canonical_mapping": "field path under its registered event, not another event kind",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 16,
+    "original_row": {
+      "spelling": "ledger.input.received.via",
+      "classification": "payload-path",
+      "canonical_mapping": "field path under its registered event, not another event kind",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 17,
+    "original_row": {
+      "spelling": "ledger.input.received.via.revision",
+      "classification": "payload-path",
+      "canonical_mapping": "field path under its registered event, not another event kind",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 18,
+    "original_row": {
+      "spelling": "ledger.position.sealed",
+      "classification": "rejected-event",
+      "canonical_mapping": "CAS allocates committed position; no abandoned sequence slot; R2 §8.1",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 19,
+    "original_row": {
+      "spelling": "ledger.run.created.origin",
+      "classification": "payload-path",
+      "canonical_mapping": "field path under its registered event, not another event kind",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 20,
+    "original_row": {
+      "spelling": "ledger.run.created.origin.protocol",
+      "classification": "payload-path",
+      "canonical_mapping": "field path under its registered event, not another event kind",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 21,
+    "original_row": {
+      "spelling": "ledger.run.created.parent",
+      "classification": "payload-path",
+      "canonical_mapping": "field path under its registered event, not another event kind",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 22,
+    "original_row": {
+      "spelling": "ledger.run.ended",
+      "classification": "unregistered-display-term",
+      "canonical_mapping": "terminal family completed/failed/cancelled/budget_exhausted/refused; not a wire kind",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 23,
+    "original_row": {
+      "spelling": "ledger.run.forked",
+      "classification": "legacy-shorthand",
+      "canonical_mapping": "fork binding belongs on new ledger.run.created; R4 §4.9",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 24,
+    "original_row": {
+      "spelling": "ledger.run.resumed.code.report",
+      "classification": "payload-path",
+      "canonical_mapping": "field path under its registered event, not another event kind",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 25,
+    "original_row": {
+      "spelling": "model.call.completed.stop",
+      "classification": "payload-path",
+      "canonical_mapping": "field path under its registered event, not another event kind",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 26,
+    "original_row": {
+      "spelling": "model.call.requested.assembly",
+      "classification": "payload-path",
+      "canonical_mapping": "field path under its registered event, not another event kind",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 27,
+    "original_row": {
+      "spelling": "model.call.requested.endpoint",
+      "classification": "payload-path",
+      "canonical_mapping": "field path under its registered event, not another event kind",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 28,
+    "original_row": {
+      "spelling": "model.call.requested.params",
+      "classification": "payload-path",
+      "canonical_mapping": "field path under its registered event, not another event kind",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 29,
+    "original_row": {
+      "spelling": "model.call.requested.request.digest",
+      "classification": "payload-path",
+      "canonical_mapping": "field path under its registered event, not another event kind",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 30,
+    "original_row": {
+      "spelling": "server.session.opened.negotiated",
+      "classification": "payload-path",
+      "canonical_mapping": "field path under its registered event, not another event kind",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 31,
+    "original_row": {
+      "spelling": "subagents.child.bound.limits",
+      "classification": "payload-path",
+      "canonical_mapping": "field path under its registered event, not another event kind",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 32,
+    "original_row": {
+      "spelling": "subagents.child.bound.placement",
+      "classification": "payload-path",
+      "canonical_mapping": "field path under its registered event, not another event kind",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 33,
+    "original_row": {
+      "spelling": "trace.export.recorded.by",
+      "classification": "payload-path",
+      "canonical_mapping": "field path under its registered event, not another event kind",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 34,
+    "original_row": {
+      "spelling": "workflows.inputs.answer",
+      "classification": "public-method",
+      "canonical_mapping": "domain input answer operation; event is workflows.input.answered",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 35,
+    "original_row": {
+      "spelling": "workflows.node.completed",
+      "classification": "legacy-shorthand",
+      "canonical_mapping": "observed versus adopted remain separate; legacy display may project only exact proved stage",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  },
+  {
+    "history_index": 36,
+    "original_row": {
+      "spelling": "workflows.node.started",
+      "classification": "legacy-shorthand",
+      "canonical_mapping": "workflows.node.planned plus actual effect/child start; do not fabricate start from plan",
+      "resolution_anchor": "docs/design/X1_ontology_convergence.md#x1-vocabulary"
+    },
+    "preservation": "Exact historical mapping retained; stricter source-qualified repair takes precedence where explicitly stated."
+  }
+]

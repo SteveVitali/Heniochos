@@ -1,0 +1,187 @@
+{
+  "schema": "s1r1-platform-surface-v8",
+  "mode": "record-at-run-time",
+  "authority": "DECISIONS Q-44 addendum 2026-11-09: provider-preinstalled hosted-runner components form a declared platform surface for this spike only; the run records the image identity and each selected platform file at run time",
+  "noPreRunClaim": "platform files carry no pre-run age, provenance or expected-digest claim; nothing here is compared with an expected value",
+  "conditional": "every result of this run is conditional on the image identity and platform files recorded in out/platform-surface.json; no claim extends to another image",
+  "postRunComparison": "after the run the coordinator compares the run's own Set up job image line with the recorded ImageOS/ImageVersion and preserves any disagreement",
+  "recordedBy": "prepare.py bootstrap stage (surface.record); re-verified unchanged by prepare.py full (before the session) and prepare.py post-session (after the session, before finalization); owned-stage process maps by acquire.py and run.mjs",
+  "imageIdentity": {
+    "environment": [
+      "S1R1_IMAGE_OS",
+      "S1R1_IMAGE_VERSION"
+    ],
+    "files": [
+      "/etc/os-release"
+    ],
+    "kernel": "os.uname release, version and machine"
+  },
+  "families": {
+    "python": {
+      "executables": [
+        "/usr/bin/python3"
+      ],
+      "stdlibModules": [
+        "copy",
+        "ctypes",
+        "datetime",
+        "encodings.idna",
+        "fcntl",
+        "hashlib",
+        "importlib.util",
+        "json",
+        "lzma",
+        "pathlib",
+        "platform",
+        "re",
+        "resource",
+        "select",
+        "selectors",
+        "shlex",
+        "shutil",
+        "signal",
+        "socket",
+        "stat",
+        "stringprep",
+        "struct",
+        "subprocess",
+        "tempfile",
+        "time",
+        "unicodedata",
+        "urllib.parse",
+        "urllib.request",
+        "zlib"
+      ],
+      "record": "the interpreter, the file and cached bytecode of every loaded module after importing the union of stdlib modules imported by the governed Python files, and every regular file mapped by the recording interpreter (/proc/self/maps); every Python stage and child uses the same /usr/bin/python3 -I -S -B",
+      "lazyImportNote": "encodings.idna, stringprep and unicodedata are loaded lazily by the acquisition HTTPS GET (ssl.SSLContext._encode_hostname and socket.getaddrinfo IDNA encoding); they are imported here so the record includes them (v9 synthetic test: no other lazy load on the selected paths)"
+    },
+    "compiler": {
+      "executables": [
+        "/usr/bin/gcc"
+      ],
+      "source": "inputs/relay.c",
+      "flags": [
+        "-std=c11",
+        "-O2",
+        "-Wall",
+        "-Wextra"
+      ],
+      "internalPrograms": [
+        "cc1",
+        "collect2"
+      ],
+      "linkerPrograms": [
+        "as",
+        "ld"
+      ],
+      "libraryFiles": [
+        "libgcc.a",
+        "libgcc_s.so",
+        "libc.so",
+        "libc_nonshared.a"
+      ],
+      "startFiles": [
+        "Scrt1.o",
+        "crt1.o",
+        "crti.o",
+        "crtbeginS.o",
+        "crtbegin.o",
+        "crtendS.o",
+        "crtend.o",
+        "crtn.o"
+      ],
+      "dryRunExpectedPrograms": [
+        "cc1",
+        "as",
+        "collect2"
+      ],
+      "record": "v10 primary (format-independent): gcc -print-prog-name for cc1/collect2 (absolute answer required; never looked up on PATH) and for as/ld (bare name resolved on /usr/bin:/bin), gcc -print-file-name for the library files and for both the PIE and non-PIE start files, and every header from gcc <flags> -M inputs/relay.c. Cross-check only: gcc <flags> -### (commands printed, not run) parsed in both documented quoting forms; its programs, start files and -plugin are recorded too, and every disagreement is recorded in families.compiler.crossCheck, never hidden",
+      "v10Evidence": "run 42695590201 refused at compiler_internals because the v9 parser kept only lines starting with ' \"'; GCC 13.3.0 invoke.texi 2017-2020 and gcc.cc 3309-3334 print an argument unquoted when it holds only alphanumerics or ./-_ , as the inventory-observed cc1/collect2 paths do; start-file names from the Ubuntu noble libc6-dev and libgcc-13-dev file lists"
+    },
+    "git": {
+      "executables": [
+        "/usr/bin/git"
+      ],
+      "execPathPrograms": [
+        "git-remote-https"
+      ],
+      "record": "the Git that checkout used in its platform phase, plus its HTTPS helper from git --exec-path; a git copy in the exec-path directory is recorded when present (absence recorded, not refused)",
+      "execPathOptionalPrograms": [
+        "git"
+      ]
+    },
+    "dbus": {
+      "executables": [
+        "/usr/bin/dbus-daemon",
+        "/usr/bin/dbus-send"
+      ]
+    },
+    "shells": {
+      "executables": [
+        "/bin/bash",
+        "/bin/sh",
+        "/bin/true",
+        "/usr/bin/env"
+      ]
+    },
+    "gpgv": {
+      "executables": [
+        "/usr/bin/gpgv"
+      ],
+      "record": "the image's gpgv that verifies the pinned Node signed checksum file before extraction"
+    },
+    "loaderAndLibraries": {
+      "files": [
+        "/lib64/ld-linux-x86-64.so.2",
+        "/usr/bin/ldd"
+      ],
+      "record": "the loader, plus the /usr/bin/ldd closure of every recorded ELF executable or shared object (loader trace; the target is not run); owned-stage process maps add what is actually mapped"
+    },
+    "runnerRuntime": {
+      "workerExecutableName": "Runner.Worker",
+      "maxAncestors": 16,
+      "rootRelativeFiles": [
+        "externals/node24/bin/node"
+      ],
+      "record": "the nearest ancestor process whose /proc/<pid>/exe is Runner.Worker, that executable, <root>/externals/node24/bin/node (root = executable's parent's parent; actions/runner v2.338.2 HostContext.cs and NodeScriptActionHandler.cs:129) and every regular file the worker maps; Runner.Listener and its mapped files when it is found among the worker's ancestors",
+      "listenerExecutableName": "Runner.Listener",
+      "listenerLimit": "Runner.Listener was not found among the worker's ancestors; its ancestry is not established by observed or inspected evidence, so absence is recorded, not refused"
+    },
+    "actionRuntime": {
+      "workspaceEnvironment": "S1R1_RUNNER_WORKSPACE",
+      "actionsDirectory": "_actions",
+      "bundles": [
+        {
+          "action": "actions/checkout",
+          "ref": "3d3c42e5aac5ba805825da76410c181273ba90b1"
+        },
+        {
+          "action": "actions/upload-artifact",
+          "ref": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+        }
+      ],
+      "record": "every regular file of each pinned bundle at <work>/_actions/<owner>/<repo>/<ref> (actions/runner v2.338.2 ActionManager.cs:1193), symlinks recorded without following, as observed after checkout"
+    }
+  },
+  "processMaps": {
+    "points": [
+      "acquisition:after-imports",
+      "acquisition:after-extraction",
+      "session:start",
+      "session:end"
+    ],
+    "record": "path, resolved path, bytes and SHA256 of every mapped regular file, classified adopted (under vendor/) or platform; /dev, memfd and SysV mappings are listed, not hashed; a deleted regular-file mapping is unrecorded"
+  },
+  "bounds": {
+    "deadlineSeconds": 60,
+    "maxFiles": 6000,
+    "maxFileBytes": 268435456,
+    "maxTotalBytes": 1610612736,
+    "maxBundleEntries": 4096,
+    "maxRecordBytes": 4194304,
+    "deadlineNote": "hard: every hashing step checks it and every subprocess query gets at most the remaining budget; applies separately to each prepare stage (bootstrap, full, post-session) and to each owned-stage maps snapshot"
+  },
+  "revision": "v10 (file name kept; admission providerBaseline names it)",
+  "refusalDiagnostics": "v10: an Unrecorded refusal in the bootstrap record exports qualification.json diagnostics.platformSurface: the family and step, the last query's argv, outcome and exit status, at most 4 KiB of each of stdout and stderr (whole, or first 1 KiB and last 3 KiB) with full byte counts and SHA256, and step context (for example the walked ancestry); no environment is captured, and a stream with a credential-like pattern is withheld",
+  "postSessionVerification": "prepare.py post-session re-hashes every recorded file within the hard deadline; a changed file is drift evidence (out/platform-drift.json) and summary.json then states the results are not attributable to a single recorded image (incomplete, exit 98); measurement rows are never deleted; a deadline overrun is reported as reverification_incomplete, never as a change"
+}

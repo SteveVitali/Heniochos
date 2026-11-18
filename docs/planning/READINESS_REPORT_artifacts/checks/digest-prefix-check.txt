@@ -1,0 +1,4 @@
+digest-prefix-check: 117 reference values held in memory (not printed); 94 files scanned; hits 0
+  named record docs/planning/DECISIONS.md:199 carries a 16-hex token: yes
+  named record docs/research/A1_inputs_and_obligations.md:81 carries a 16-hex token: yes
+  named record docs/planning/registers/observation-obligations.csv:25 carries a 16-hex token: yes

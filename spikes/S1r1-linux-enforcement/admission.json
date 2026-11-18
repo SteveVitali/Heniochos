@@ -1,0 +1,486 @@
+{
+  "schema": "s1r1-admission-v10",
+  "authorized": false,
+  "branch": "refs/heads/codex/spike-s1r1-linux-r2",
+  "consumedBranches": [
+    "refs/heads/codex/spike-s1r1-linux (run 42695590201, 2026-11-09: typed bootstrap refusal platform_surface_unrecorded:compiler_internals, nothing measured; never re-created or pushed again; DECISIONS Q-44 addendum 2026-11-09 'correct and re-ask')"
+  ],
+  "imageIdentity": "record-at-run-time",
+  "expectedArchitecture": "x86_64",
+  "nodeVersion": "v24.22.1",
+  "maxAttempts": 1,
+  "maxSeconds": 1200,
+  "maxArtifactBytes": 20971520,
+  "executables": {
+    "node": {
+      "artifact": "node",
+      "relativePath": "node/bin/node",
+      "version": "24.22.1",
+      "sha256": "e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb",
+      "sha256Status": "BOUND: bin/node member of the pinned archive read in memory on 2026-11-09 (content-review-v8/node-inspection-v8.json); 126,879,696 bytes",
+      "memberBytes": 126879696,
+      "elf": {
+        "class": "ELFCLASS64",
+        "machine": "EM_X86_64",
+        "type": "ET_EXEC",
+        "interpreter": "/lib64/ld-linux-x86-64.so.2",
+        "needed": [
+          "libdl.so.2",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libpthread.so.0",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "maxGlibcVersionNeeded": "GLIBC_2.28",
+        "evidence": "metadata only; the needed libraries are platform surface recorded at run time (session maps)"
+      }
+    },
+    "python": {
+      "path": "/usr/bin/python3",
+      "class": "platform-surface",
+      "record": "run time: out/platform-surface.json; no expected digest, age or provenance claim",
+      "inventoryObservedSha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
+      "inventoryObservedResolvedPath": "/usr/bin/python3.12",
+      "observationSource": "provider-observed-v5.json"
+    },
+    "compiler": {
+      "path": "/usr/bin/gcc",
+      "class": "platform-surface",
+      "record": "run time: out/platform-surface.json; no expected digest, age or provenance claim",
+      "inventoryObservedSha256": "1b99826121ae6682a634e5efe09bd3e3df58ce58e0b28f849114ab5b89139c26",
+      "inventoryObservedResolvedPath": "/usr/bin/x86_64-linux-gnu-gcc-13",
+      "observationSource": "provider-observed-v5.json"
+    },
+    "dbusDaemon": {
+      "path": "/usr/bin/dbus-daemon",
+      "class": "platform-surface",
+      "record": "run time: out/platform-surface.json; no expected digest, age or provenance claim",
+      "inventoryObservedSha256": "8c479f1fcddfd6693c736ce541da0955f6752834bdeeef4b928e27f5e974c247",
+      "inventoryObservedResolvedPath": "/usr/bin/dbus-daemon",
+      "observationSource": "provider-observed-v5.json"
+    },
+    "dbusSend": {
+      "path": "/usr/bin/dbus-send",
+      "class": "platform-surface",
+      "record": "run time: out/platform-surface.json; no expected digest, age or provenance claim",
+      "inventoryObservedSha256": "ae37b272dad147c4f47e55db7595bc2892867fe5f86b11349e9ab6caf71e3ffd",
+      "inventoryObservedResolvedPath": "/usr/bin/dbus-send",
+      "observationSource": "provider-observed-v5.json"
+    },
+    "bash": {
+      "path": "/bin/bash",
+      "class": "platform-surface",
+      "record": "run time: out/platform-surface.json; no expected digest, age or provenance claim",
+      "inventoryObservedSha256": "bc5945feb8bd26203ebfafea5ce1878bb2e32cb8fb50ab7ae395cfb1e1aaaef1",
+      "inventoryObservedResolvedPath": "/usr/bin/bash",
+      "observationSource": "provider-observed-v5.json"
+    },
+    "sh": {
+      "path": "/bin/sh",
+      "class": "platform-surface",
+      "record": "run time: out/platform-surface.json; no expected digest, age or provenance claim",
+      "inventoryObservedSha256": "86d31f6fb799e91fa21bad341484564510ca287703a16e9e46c53338776f4f42",
+      "inventoryObservedResolvedPath": "/usr/bin/dash",
+      "observationSource": "provider-observed-v5.json"
+    },
+    "true": {
+      "path": "/bin/true",
+      "class": "platform-surface",
+      "record": "run time: out/platform-surface.json; no expected digest, age or provenance claim",
+      "inventoryObservedSha256": "8a63c98320173f79e263115e10cefc170155e47d1fd4b5a70e4429d2699cae28",
+      "inventoryObservedResolvedPath": "/usr/bin/true",
+      "observationSource": "provider-observed-v5.json"
+    },
+    "gpgv": {
+      "path": "/usr/bin/gpgv",
+      "class": "platform-surface",
+      "record": "run time: out/platform-surface.json; no expected digest, age or provenance claim",
+      "inventoryObservedSha256": null,
+      "inventoryObservedResolvedPath": null,
+      "observationSource": "not observed by the inventory; noble apt Depends gpgv (official metadata, v6/v7 captures); absence is the typed refusal gpgv_unavailable"
+    }
+  },
+  "historicalInventoryLibraries": [
+    {
+      "name": "libapparmor.so.1",
+      "path": "/lib/x86_64-linux-gnu/libapparmor.so.1",
+      "sha256": "13b9bc655101674701a7c0b0b8a87f31d2f698c054ed34933d5141398c8b92ff",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/libapparmor.so.1.17.2",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    },
+    {
+      "name": "libaudit.so.1",
+      "path": "/lib/x86_64-linux-gnu/libaudit.so.1",
+      "sha256": "36b5b7a7f0cb3ef3bddd3501f5c3fce38f200b20804993c0a249171ba7881d17",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/libaudit.so.1.0.0",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    },
+    {
+      "name": "libbfd-2.42-system.so",
+      "path": "/lib/x86_64-linux-gnu/libbfd-2.42-system.so",
+      "sha256": "11f084bc6ff5fc64e91c0b6422040fab1245419e7ff29560a95c1176ce1b9ff4",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/libbfd-2.42-system.so",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    },
+    {
+      "name": "libbz2.so.1.0",
+      "path": "/lib/x86_64-linux-gnu/libbz2.so.1.0",
+      "sha256": "cc08c9f50a8009ffd6391e0116a100369b11ca9238fa52392c019e6645b122a1",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/libbz2.so.1.0.4",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    },
+    {
+      "name": "libc.so.6",
+      "path": "/lib/x86_64-linux-gnu/libc.so.6",
+      "sha256": "3a15d66867d83762c7f2f1e37359cb8f6c5743edb369c65285cb0b1c4f7498bf",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    },
+    {
+      "name": "libcap-ng.so.0",
+      "path": "/lib/x86_64-linux-gnu/libcap-ng.so.0",
+      "sha256": "25349c22956c7af94f46e728d7e4c1eba57d0e4a0517f72781fb495d541eeef3",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/libcap-ng.so.0.0.0",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    },
+    {
+      "name": "libcap.so.2",
+      "path": "/lib/x86_64-linux-gnu/libcap.so.2",
+      "sha256": "6ac6abc86ac891c6e13486470e26f1d939f47fda9e6b5d5508a7f5ec881adc84",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/libcap.so.2.66",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    },
+    {
+      "name": "libctf.so.0",
+      "path": "/lib/x86_64-linux-gnu/libctf.so.0",
+      "sha256": "25c8f765c259d05b59a3dc3634d711912a7f5ce9be8a28ace081507b925b3ad1",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/libctf.so.0.0.0",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    },
+    {
+      "name": "libdbus-1.so.3",
+      "path": "/lib/x86_64-linux-gnu/libdbus-1.so.3",
+      "sha256": "a6ae7b4ef48562b40d7b9ba8efd2e49f6528b7cc6364bea382dcee4b473b5413",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/libdbus-1.so.3.32.4",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    },
+    {
+      "name": "libexpat.so.1",
+      "path": "/lib/x86_64-linux-gnu/libexpat.so.1",
+      "sha256": "286682ecbc5e59a638963b1a4e6351e65eb32fcf4bdcb9cb7569b6a61fe06a8d",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/libexpat.so.1.9.1",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    },
+    {
+      "name": "libgcrypt.so.20",
+      "path": "/lib/x86_64-linux-gnu/libgcrypt.so.20",
+      "sha256": "6ad6d7007ee1ad8319eb18ba9a512cf09dda49396a303774c68b47477020bad4",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/libgcrypt.so.20.4.3",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    },
+    {
+      "name": "libgpg-error.so.0",
+      "path": "/lib/x86_64-linux-gnu/libgpg-error.so.0",
+      "sha256": "6cb18a007bfcb623029f4528a36b46578fea7dc34c2b505b8e6e0d99e6348cd1",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/libgpg-error.so.0.34.0",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    },
+    {
+      "name": "libjansson.so.4",
+      "path": "/lib/x86_64-linux-gnu/libjansson.so.4",
+      "sha256": "c49935a4b3ac599064281b1f257576087806d0dad7ec46f353bd983b052c5e26",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/libjansson.so.4.14.0",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    },
+    {
+      "name": "liblz4.so.1",
+      "path": "/lib/x86_64-linux-gnu/liblz4.so.1",
+      "sha256": "40bffd0a098387368b16b992abd5f7cf43c0fa2f05cabe5a6d483719554adfda",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/liblz4.so.1.9.4",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    },
+    {
+      "name": "liblzma.so.5",
+      "path": "/lib/x86_64-linux-gnu/liblzma.so.5",
+      "sha256": "26b37d25f7ca2a2d348de8ecabacda12e921cd933b21fa069a179760db77219d",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/liblzma.so.5.4.5",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    },
+    {
+      "name": "libm.so.6",
+      "path": "/lib/x86_64-linux-gnu/libm.so.6",
+      "sha256": "fce00b6f25f459cf4ae0b7fae4257909a1a8a86f9149e7c029a5d617baf1ccd0",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/libm.so.6",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    },
+    {
+      "name": "libmd.so.0",
+      "path": "/lib/x86_64-linux-gnu/libmd.so.0",
+      "sha256": "423e18586b6ea740f4465afd64f7a9a4cb7264ed979c8e7256f9085af5345fef",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/libmd.so.0.1.0",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    },
+    {
+      "name": "libpcre2-8.so.0",
+      "path": "/lib/x86_64-linux-gnu/libpcre2-8.so.0",
+      "sha256": "e00576d71d81d3ba0cfa4903c835a44a8723aac96f72f79ff75200b4cff9071b",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/libpcre2-8.so.0.11.2",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    },
+    {
+      "name": "libselinux.so.1",
+      "path": "/lib/x86_64-linux-gnu/libselinux.so.1",
+      "sha256": "0ec0843463f90e227b0e138e1f379774f50b5514bd7f5dbd4c8a87aca0aa6670",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/libselinux.so.1",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    },
+    {
+      "name": "libsframe.so.1",
+      "path": "/lib/x86_64-linux-gnu/libsframe.so.1",
+      "sha256": "1693a2dbd77c909d279ae34aa9b5d8d08d97f116f8d0ed724063df11151b3c69",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/libsframe.so.1.0.0",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    },
+    {
+      "name": "libsystemd.so.0",
+      "path": "/lib/x86_64-linux-gnu/libsystemd.so.0",
+      "sha256": "b10be60fc80ea6910df1b253658e638bd29f3d1aeeb3798006fc66972366cb94",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/libsystemd.so.0.38.0",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    },
+    {
+      "name": "libtinfo.so.6",
+      "path": "/lib/x86_64-linux-gnu/libtinfo.so.6",
+      "sha256": "e6089d7bb95eee5b545f3770dd69095b0bca47d26701cad145af429561d16306",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/libtinfo.so.6.4",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    },
+    {
+      "name": "libz.so.1",
+      "path": "/lib/x86_64-linux-gnu/libz.so.1",
+      "sha256": "f61677c7bdb7c2aa2a243ea781bfd16afcb361cede7b4ef76127a9d8eb9a5242",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/libz.so.1.3",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    },
+    {
+      "name": "libzstd.so.1",
+      "path": "/lib/x86_64-linux-gnu/libzstd.so.1",
+      "sha256": "0a2128bc10841fb29e76d08d945864dfb0b6a66da5df6df5d8299197439e54bb",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/libzstd.so.1.5.5",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    },
+    {
+      "name": "ld-linux-x86-64.so.2",
+      "path": "/lib64/ld-linux-x86-64.so.2",
+      "sha256": "c20a2dc8917c755f02b94049356320fe1f62ac7d9f8994731f807d9df39302da",
+      "observedResolvedPath": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+      "version": "OBSERVED_VERSION_UNQUALIFIED",
+      "publishedAt": null,
+      "source": "provider-observed-v5.json; package correspondence/age unresolved",
+      "provenanceReviewed": false
+    }
+  ],
+  "packages": [
+    {
+      "name": "node",
+      "version": "24.22.1",
+      "artifactDigest": "6c172a9ab6718f7b801fb5a7bd486af2ee5e32758086a04b84fcce2aa77095e6"
+    }
+  ],
+  "sourceHashes": {
+    ".gitignore": "585bddb71cda4af34d5b3d55d998c75eb4a87df11da89db90f3ba4060e6828a3",
+    "README.md": "84fa8e77fdca694fbc650f18aada91bded88a961668aac938a3a585db384509c",
+    "acquire.py": "6fad9b927ec6a8e7c4ebb092c72604e81a2817976751fe58e4f9deaa7e548fee",
+    "finalize.py": "40220817bf1a348d4865e2778cbf93908ae4df1ff9468f14dc3786c9a7b805d2",
+    "inputs/broker-contracts.json": "06574e9dddd4565f67700c4d1e07e7c1e72a2e63e55818dd993d9260158cd4cb",
+    "inputs/broker.mjs": "3808848ade6abc1d8db408be02d0a47641ae32f84ed5be32f592b81267c906c0",
+    "inputs/canary.py": "5df175c2d2ee9aef8c18759669f0ed47e0eb5651299854a30f03fed5becf07fc",
+    "inputs/landlock.py": "46bb0caa8ee03391cb79e980c554d71ddfc4b50d2dbe0866932322443a05931f",
+    "inputs/node-release-keys-481637f8.kbx": "140f2ad5260fd62773b6243ce8e1d3009645d558f121b8262c55e383dc285932",
+    "inputs/node-v24.22.1-SHASUMS256.txt.asc": "458c81e98060760ddadc152cd6d2a06e1d5b8cc8018863758e9f64fe72abc809",
+    "inputs/oracle-fixtures-v3.json": "52cb3a7cf5d4a2844ea9d771ad68cadcdd39a213a2e181a7ecf512b9dd453ae2",
+    "inputs/oracle-fixtures-v4.json": "18a2fcc192a5cdfcd2a61dde5303cde919c682664c88ce8c278311fbd65264ae",
+    "inputs/oracles.mjs": "fe7f1b2eee04238aaaabea52580eb35ca861c80fa3b2bfe7b43cbcb65bc5d9fd",
+    "inputs/relay.c": "8ac8c5ab79cbead67669120ca8e68cd3231550024760c6c66f4c0f94f4ca7d59",
+    "inputs/srt-worker.mjs": "2552605794bf59332cfe4260a241d594267b186f8da0679f87dad99f93e3a996",
+    "inputs/supervise.py": "0f5e66fbcda728187e11f82251248072e211e0d4d7a3f5ebdddba73339fa590c",
+    "inputs/workload.mjs": "9f7bd3a1b66206e45ca96dc0f8156abb574303bda1530db0e66c19e7933f0402",
+    "integrity.py": "233ba2308d9c4c5a6df656d4489cf279e1a8e219cecd7db5e3564c15d724d1dd",
+    "inventory.py": "88ddefda30802eb7c6c736d9f6213300be9c011b90dd097ca3bd7cf91f69dae3",
+    "manifest.json": "63a9139adab688d55b5c28f3597111d63bb40e01112d474e28512326f2bfb0d6",
+    "package.json": "8fc692b382474373f6eb10857f2aa713da69118352b92086b348758fb9367a0d",
+    "platform-surface-v8.json": "b9a5378653fd5d88e702fda5eb4b8b0612960f8c150f6f85072a7f95ed4658a2",
+    "prepare.py": "204321f9d5379ca1af76b2e8261f842937a31f961db0f39c850c4be30c2c13a1",
+    "provider-baseline-v6.json": "2872e76479a28e5c9cd4a507be0ec13eb0b3cd7c8ceb0bae2e1c70c89089a38a",
+    "provider-observed-v5.json": "cd75dd27709d9bdb3421893fc5ad24b8e7bd339b7a534534fc86ff682c004208",
+    "run.mjs": "bf153daf8f837c26e138921a37dd4707b0d5af4a7db01ce276df75552488fc04",
+    "session.py": "22000e145a256326c773798010e87ef1f0880d78345c976b4efc1dfdaca71c35",
+    "supply.json": "4dee32b16d69badfacd228e33da084d4eb91f98ee1edfa6252d75cb3dc1263bf",
+    "surface.py": "67c6111b85ad6aaac433512b138a1ffae9d0760a5aff6b9eaf68357a662610f2"
+  },
+  "unresolved": [
+    "coordinator independent final source review and operator exact-workflow push approval",
+    "exact source C and workflow W identities pending coordinator commits"
+  ],
+  "commitBinding": "workflow-only commit W checks out reviewed exact source commit C; both recorded",
+  "profile": "landlock-only-v6",
+  "providerIdentityResolved": false,
+  "observedImageConflict": {
+    "artifactImageVersion": "20261026.354.1",
+    "setupLogImageVersion": "20261025.353.1",
+    "runnerVersion": "2.338.2",
+    "resolution": null
+  },
+  "excludedBackends": [
+    {
+      "backend": "bubblewrap",
+      "testedVersion": null,
+      "historicalCandidate": "0.9.0-1ubuntu0.3",
+      "reason": "absent_on_inventory_and_no_system_profile_change_authorized",
+      "outcome": "policy_prerequisite_refusal",
+      "measuredKernelDenial": false
+    },
+    {
+      "backend": "sandbox-runtime",
+      "historicalExecutableVersion": "0.0.79",
+      "auditVersion": "0.0.81",
+      "testedVersion": null,
+      "reason": "Linux_user_namespace_backend_not_admitted_no_silent_version_substitution",
+      "outcome": "policy_prerequisite_refusal",
+      "measuredKernelDenial": false
+    }
+  ],
+  "providerBaseline": {
+    "mode": "record-at-run-time",
+    "declaration": "platform-surface-v8.json",
+    "record": "out/platform-surface.json"
+  },
+  "historicalInventoryLibrariesNote": "v7 inventory-observed values kept as history only; v8 reads no per-library expectation. Libraries are platform surface recorded at run time (ldd closure and process maps).",
+  "resolvedInV8": [
+    {
+      "entry": "provider setup image vs captured ImageVersion conflict unresolved",
+      "basis": "ruling: image identity recorded at run time; the historical setup/env conflict is preserved in observedImageConflict and compared post-run by the coordinator"
+    },
+    {
+      "entry": "authenticated installed-byte correspondence and exact provider path/library/header/stdlib/module closure",
+      "basis": "ruling: provider-preinstalled closure is a declared platform surface recorded at run time; no installed-byte correspondence is claimed"
+    },
+    {
+      "entry": "selected Node archive format compatibility and native executable/library correspondence unread; no archive acquisition authorized",
+      "basis": "inspection: archive format read (GNU headers, GNU long names, three skipped symlinks), parser narrowed accordingly, bin/node digest bound, ELF metadata recorded"
+    },
+    {
+      "entry": "full action bundle and provider Node24 patch/runtime qualification",
+      "basis": "ruling and coordinator disposition: T5 action bundle and runner runtime become recorded platform surface"
+    },
+    {
+      "entry": "Ubuntu InRelease signature verification and independently authenticated signing-key trust anchor not established",
+      "basis": "ruling: no Ubuntu package is adopted, so Ubuntu authentication is moot; Node is authenticated by OpenPGP at run time (nodeAuthentication)"
+    },
+    {
+      "entry": "PCRE2 observed 10.42-4ubuntu2.1 security applicability unresolved; security successor 10.42-4ubuntu2.2 below seven-day floor; no exception or upgrade approved",
+      "basis": "coordinator disposition: T6 is a disclosed platform-surface advisory with scoped applicability (platformDispositions); no adoption, upgrade, Q-47 exception or safety claim"
+    },
+    {
+      "entry": "future baseline exact environment/component evidence and archive/member correspondence remain unqualified; digest mechanism does not waive authority",
+      "basis": "ruling and inspection: the pre-run baseline is replaced by run-time recording; the bin/node member digest is bound; integrity still grants no authority"
+    },
+    {
+      "entry": "xz stream/block filter flags (dictionary size) of the real Node archive unobserved; v7 acquisition refuses any dictionary above 64 MiB or any filter chain other than one LZMA2 before decoding",
+      "basis": "inspection: one stream, one Block, one LZMA2 filter, 64 MiB dictionary; accepted by the v7 pre-scan"
+    },
+    {
+      "entry": "hosted image rotates weekly (ubuntu24/20261101.360 replaced 20261026.354; cached Node 24.22.1 became 24.22.2); no pre-run receipt can describe the image that will run; operator ruling on platform-surface qualification pending",
+      "basis": "ruling: record and bind at run time; results conditional on the recorded image"
+    }
+  ],
+  "unresolvedNote": "The two remaining entries are release items, not technical blockers; while any entry remains, prepare.py, acquire.py, session.py and run.mjs keep refusing (fail closed).",
+  "nodeAuthentication": {
+    "standard": "OpenPGP (DECISIONS Q-44 addendum 2026-11-09)",
+    "T2": "Node is authenticated by OpenPGP on the runner; the Ubuntu side is moot because no Ubuntu package is adopted",
+    "verifier": "image /usr/bin/gpgv, recorded as platform surface; missing is the typed refusal gpgv_unavailable",
+    "signedFile": "inputs/node-v24.22.1-SHASUMS256.txt.asc",
+    "keyring": "inputs/node-release-keys-481637f8.kbx",
+    "primaryFingerprint": "5BE8A3F6C8A5C01D106C0AD820B1A390B168D356",
+    "when": "owned acquisition stage, before any download or extraction (acquire.openpgp_verify)",
+    "preRunEvidence": "none verified on the Mac (no verifier, none installed); keyring and signature metadata parsed and left-16 quick checks matched (content-review-v8/openpgp-metadata-v8.json)"
+  },
+  "platformDispositions": {
+    "T5": "recorded platform surface: the checkout and upload-artifact bundles at their pinned SHAs and the runner worker with its node24 runtime are recorded at run time (coordinator disposition under the Q-44 addendum 2026-11-09)",
+    "T6": "disclosed platform-surface advisory: PCRE2 10.42-4ubuntu2.1 on the image; scoped applicability recorded (only dbus-daemon links it, behind a disabled SELinux path; checkout passes Git no grep pattern; PARTIALLY VERIFIED); no adoption, no upgrade, no Q-47 exception and no safety claim (coordinator disposition)"
+  }
+}

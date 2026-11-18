@@ -1,0 +1,92 @@
+[
+  {
+    "name": "authority.approval.resolved",
+    "schema": "heniochos/approval-continuation@3",
+    "required_feature": "approvals/continuation@3",
+    "body_type": "ResolutionBody",
+    "canonical_body": "docs/design/X1r3_artifacts/approval-contract.md",
+    "producer_stream": "trusted mediator/authority; authority control journal",
+    "commit_transition": "A: pending to approved+pending issuance, or final denied; no unconditional final dispatch decision; v3 J1 immutable origin/J2 current/J3 once/J4 persistent apply where relevant.",
+    "history": "Exact X1r2 body overlay remains frozen; v3 overlay adds no event identity."
+  },
+  {
+    "name": "authority.issuance.pending",
+    "schema": "heniochos/approval-continuation@3",
+    "required_feature": "approvals/continuation@3",
+    "body_type": "PendingIssuance",
+    "canonical_body": "docs/design/X1r3_artifacts/approval-contract.md",
+    "producer_stream": "authority journal",
+    "commit_transition": "A with positive winner/answer receipt/presence consumption; no authorization yet; v3 J1 immutable origin/J2 current/J3 once/J4 persistent apply where relevant.",
+    "history": "Exact X1r2 body overlay remains frozen; v3 overlay adds no event identity."
+  },
+  {
+    "name": "authority.issuance.issued",
+    "schema": "heniochos/approval-continuation@3",
+    "required_feature": "approvals/continuation@3",
+    "body_type": "Issued",
+    "canonical_body": "docs/design/X1r3_artifacts/approval-contract.md",
+    "producer_stream": "authority issuer; control journal",
+    "commit_transition": "B: once authorization or run/standing grant+carve+authorization+decision+immutable result; v3 J1 immutable origin/J2 current/J3 once/J4 persistent apply where relevant.",
+    "history": "Exact X1r2 body overlay remains frozen; v3 overlay adds no event identity."
+  },
+  {
+    "name": "authority.issuance.refused",
+    "schema": "heniochos/approval-continuation@3",
+    "required_feature": "approvals/continuation@3",
+    "body_type": "IssuanceRefusal",
+    "canonical_body": "docs/design/X1r3_artifacts/approval-contract.md",
+    "producer_stream": "authority issuer/recovery; control journal",
+    "commit_transition": "B: pending to immutable refusal; no grant or use; v3 J1 immutable origin/J2 current/J3 once/J4 persistent apply where relevant.",
+    "history": "Exact X1r2 body overlay remains frozen; v3 overlay adds no event identity."
+  },
+  {
+    "name": "authority.authorization.use_refused",
+    "schema": "heniochos/approval-continuation@3",
+    "required_feature": "approvals/continuation@3",
+    "body_type": "UseRefusalBody",
+    "canonical_body": "docs/design/X1r3_artifacts/approval-contract.md",
+    "producer_stream": "authority/effect gate; surviving control journal",
+    "commit_transition": "pre-use bounded failure audit, or C refusal+actual use receipt; no dispatch marker; v3 J1 immutable origin/J2 current/J3 once/J4 persistent apply where relevant.",
+    "history": "Exact X1r2 body overlay remains frozen; v3 overlay adds no event identity."
+  },
+  {
+    "name": "authority.decision.recorded",
+    "schema": "heniochos/approval-continuation@3",
+    "required_feature": "approvals/continuation@3",
+    "body_type": "DecisionBody",
+    "canonical_body": "docs/design/X1r3_artifacts/approval-contract.md",
+    "producer_stream": "EnforcedDecisionBody: authority/control or atomic run group. CallerDecisionBody: effects gate from actual bound caller port, owning run stream; no authority-service producer.",
+    "commit_transition": "Enforced: original initial/A/B/C/recovery groups with J1\u2013J4. Caller: CG-1 intended+caller decision, denied settlement for deny; permitted CG-2 references caller permit with no fabricated authority facts. Initial ask for a new effect shares intent/request CG-1; a new C1 approval ask uses a distinct continuation-admission group after committed input lineage without reappending the old intent. Persistent dispatch authorization IDs are new; once retains and consumes its exact original entitlement ID with actual current C guards.",
+    "history": "Exact X1r2 body overlay remains frozen; v3 overlay adds no event identity."
+  },
+  {
+    "name": "authority.grant.issued",
+    "schema": "heniochos/approval-continuation@3",
+    "required_feature": "approvals/continuation@3",
+    "body_type": "GrantIssuedBody",
+    "canonical_body": "docs/design/X1r3_artifacts/approval-contract.md",
+    "producer_stream": "authority; control journal",
+    "commit_transition": "approval run/standing only in B's grant/carve/result group; nonapproval source issuance remains its own source group before use; v3 J1 immutable origin/J2 current/J3 once/J4 persistent apply where relevant.",
+    "history": "Exact X1r2 body overlay remains frozen; v3 overlay adds no event identity."
+  },
+  {
+    "name": "effects.effect.dispatched",
+    "schema": "heniochos/approval-continuation@3",
+    "required_feature": "approvals/continuation@3",
+    "body_type": "DispatchBody",
+    "canonical_body": "docs/design/X1r3_artifacts/approval-contract.md",
+    "producer_stream": "Effect gate; current target run or separately admitted recovery stream.",
+    "commit_transition": "Approval C: J2 current enforced permit/use receipt/marker with J3 once consumption or J4 persistent containment. Ordinary-mediated: current enforced permit. Ordinary-caller: CG-2 references real CG-1 caller permit; no approval/authority receipt invented.",
+    "history": "Exact X1r2 body overlay remains frozen; v3 overlay adds no event identity."
+  },
+  {
+    "name": "approval.presence.consumed",
+    "schema": "heniochos/approval-continuation@3",
+    "required_feature": "approvals/continuation@3",
+    "body_type": "PresenceConsumedBody",
+    "canonical_body": "docs/design/X1r3_artifacts/approval-contract.md",
+    "producer_stream": "identity presence verifier with authority journal; control",
+    "commit_transition": "A's actual valid submission consumes one nonce, never B/C; unchanged verifier obligation; v3 J1 immutable origin/J2 current/J3 once/J4 persistent apply where relevant.",
+    "history": "Exact X1r2 body overlay remains frozen; v3 overlay adds no event identity."
+  }
+]

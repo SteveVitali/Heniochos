@@ -1,0 +1,28 @@
+# T121 — GATE-LIVE-1 exit run and round-1 exit report
+
+- **Sequence:** 129 of 148 · **Phase:** 1b · legs · **Kind:** skeleton
+- **base_branch:** current checkout
+- **Depends on:** T107, GATE-G1, T115, T116, T117, T119
+- **Gate status:** none
+- **Live stage:** operator-gated: GATE-LIVE-1 share, G1 halves 132 runs (LV-01 36, LV-02 32, LV-03 5, LV-05 20, LV-10 39; USD 6.12 / 39.60; CELL-02c's and CELL-10b's GATE-LIVE-0 runs are in the 90-run share, spec 3.8); no RERUN (assigned to GATE-LIVE-0), so a re-run here returns to the operator (HUMAN-H7)
+- **Size budget:** 900 changed lines excl. generated/fixtures (the plan's value; the extend round re-checks it)
+
+> Skeleton only — the body is written after **GATE-G1**. Do not implement this file until
+> then; it carries no run line. The round-1b `decompose-spec mode=extend` run writes the body
+> after the operator dispositions GATE-G1's readout (pre-authorized under OQ-18).
+
+## Scope (one line)
+G1 halves of LV-01, -02, -03, -05, -08, -10 and -11 on the final build, and the RoundOneExit per-requirement report (F-7 record) with the NONE listing; reads LV-12/LV-14 evidence if present (they never block exit)
+
+## Spec §§
+- [§3.3](../2_canonical_spec.md#s3-3) — The spine and the two live gates (SR-02)
+- [§3.4](../2_canonical_spec.md#s3-4) — Live legs (X4 §5.1 as corrected by X4r1 §4)
+- [§3.4.1](../2_canonical_spec.md#s3-4-1) — O3 amendments to the adopted leg tables
+- [§3.8](../2_canonical_spec.md#s3-8) — Round-1 budget (Q-57; outside the Q-17 research cap)
+- [§13.7](../2_canonical_spec.md#s13-7) — Build-process and program requirements
+- [§3.4.2](../2_canonical_spec.md#s3-4-2) — OQ-02 amendments to the leg tables (added by Amendment 1; it adopts [`leg-amendments-r1.csv`](../2_canonical_spec_artifacts/leg-amendments-r1.csv) by reference beside §3.4.1). As the 2026-11-12 erratum amends it, the exit report records §3.4.2's ten exit-decided rows and REQ-SEC-435's LV-04 MAC cell (OQ-10; T115) as decided at round-1 exit (a per-leg waiver or a hold), never passed
+- Leg tables: LV-01, [`live-legs.csv`](../design/X4_artifacts/live-legs.csv) line 2; LV-02, [`live-legs.csv`](../design/X4_artifacts/live-legs.csv) line 3; LV-03, [`live-legs.csv`](../design/X4_artifacts/live-legs.csv) line 4; LV-05, [`live-legs.csv`](../design/X4_artifacts/live-legs.csv) line 6; LV-08, [`live-legs.csv`](../design/X4_artifacts/live-legs.csv) line 9; LV-10, [`live-legs.csv`](../design/X4_artifacts/live-legs.csv) line 11; LV-11, [`live-legs.csv`](../design/X4_artifacts/live-legs.csv) line 12, adopted by reference (§0.1 item 4)
+
+## REQ coverage
+1 id, exactly as `req-index.csv` indexes it to T121 (role in brackets):
+- [REQ-SCOPE-300](../2_canonical_spec.md#req-req-scope-300) [impl]

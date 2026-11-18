@@ -1,0 +1,8 @@
+{
+  "name": "@spike/w1-fork-cache",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "THROWAWAY spike for W1 (OBS-P4-002): provider prompt-cache reads for fork versus fresh child first calls. No dependencies (node: built-ins and fetch only).",
+  "dependencies": {}
+}

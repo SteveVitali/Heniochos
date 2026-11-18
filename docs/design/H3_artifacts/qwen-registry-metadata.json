@@ -1,0 +1,312 @@
+{
+  "url": "https://registry.npmjs.org/@qwen-code%2Fqwen-code",
+  "retrievedAt": "2026-10-26T22:22:00Z",
+  "distTags": {
+    "jobbench": "0.20.2-jobbench-no-todo-write.0",
+    "gdpval-vl-agent": "0.20.2-gdpval-vl-agent.1",
+    "headless-image-routing": "0.20.2-headless-image-routing.1",
+    "gdpval-vl-bridge": "0.20.2-gdpval-vl-bridge.3",
+    "gdpval-vl-request-route": "0.20.2-gdpval-vl-request-route.1",
+    "gdpval-vl-tool": "0.20.2-gdpval-vl-tool.1",
+    "simplify-system-prompt": "0.21.1-simplify-system-prompt.0",
+    "dev": "0.23.5-dev.codemode-responses.20260915.f024b37689",
+    "notes-compaction-test": "0.24.1-test.notes-compaction.1",
+    "preview": "0.26.2-preview.0",
+    "latest": "0.26.1",
+    "nightly": "0.26.1-nightly.20261025.8e28d5380c"
+  },
+  "versions": [
+    {
+      "version": "0.26.1",
+      "published": "2026-10-24T15:52:45.694Z",
+      "dist": {
+        "shasum": "8cc9023bc4c085b35345351e77dea413ead9284e",
+        "unpackedSize": 152751572,
+        "fileCount": 1372,
+        "tarball": "https://registry.npmjs.org/@qwen-code/qwen-code/-/qwen-code-0.26.1.tgz"
+      },
+      "dependencies": {},
+      "optionalDependencies": {
+        "sharp": "0.35.4",
+        "@lydell/node-pty": "1.2.0-beta.10",
+        "@oven/bun-linux-x64": "1.3.14",
+        "@teddyzhu/clipboard": "0.0.5",
+        "@oven/bun-darwin-x64": "1.3.14",
+        "@oven/bun-linux-aarch64": "1.3.14",
+        "@oven/bun-darwin-aarch64": "1.3.14",
+        "@qwen-code/audio-capture": "0.26.1",
+        "@lydell/node-pty-linux-x64": "1.2.0-beta.10",
+        "@lydell/node-pty-win32-x64": "1.2.0-beta.10",
+        "@lydell/node-pty-darwin-x64": "1.2.0-beta.10",
+        "@lydell/node-pty-linux-arm64": "1.2.0-beta.10",
+        "@lydell/node-pty-win32-arm64": "1.2.0-beta.10",
+        "@lydell/node-pty-darwin-arm64": "1.2.0-beta.10",
+        "@teddyzhu/clipboard-darwin-x64": "0.0.5",
+        "@teddyzhu/clipboard-darwin-arm64": "0.0.5",
+        "@teddyzhu/clipboard-linux-x64-gnu": "0.0.5",
+        "@teddyzhu/clipboard-win32-x64-msvc": "0.0.5",
+        "@teddyzhu/clipboard-linux-arm64-gnu": "0.0.5",
+        "@teddyzhu/clipboard-win32-arm64-msvc": "0.0.5"
+      },
+      "bin": {
+        "qwen": "cli-entry.js"
+      },
+      "engines": {
+        "node": ">=22.0.0"
+      },
+      "gitHead": "b475278c4a300acebe6cfc990a9e1b1d18819bfc"
+    },
+    {
+      "version": "0.26.0",
+      "published": "2026-10-21T23:25:58.355Z",
+      "dist": {
+        "shasum": "637eb60389f651650d555c51444053574dfa9592",
+        "unpackedSize": 124749218,
+        "fileCount": 1333,
+        "tarball": "https://registry.npmjs.org/@qwen-code/qwen-code/-/qwen-code-0.26.0.tgz"
+      },
+      "dependencies": {},
+      "optionalDependencies": {
+        "sharp": "0.35.4",
+        "@lydell/node-pty": "1.2.0-beta.10",
+        "@teddyzhu/clipboard": "0.0.5",
+        "@qwen-code/audio-capture": "0.26.0",
+        "@lydell/node-pty-linux-x64": "1.2.0-beta.10",
+        "@lydell/node-pty-win32-x64": "1.2.0-beta.10",
+        "@lydell/node-pty-darwin-x64": "1.2.0-beta.10",
+        "@lydell/node-pty-linux-arm64": "1.2.0-beta.10",
+        "@lydell/node-pty-win32-arm64": "1.2.0-beta.10",
+        "@lydell/node-pty-darwin-arm64": "1.2.0-beta.10",
+        "@teddyzhu/clipboard-darwin-x64": "0.0.5",
+        "@teddyzhu/clipboard-darwin-arm64": "0.0.5",
+        "@teddyzhu/clipboard-linux-x64-gnu": "0.0.5",
+        "@teddyzhu/clipboard-win32-x64-msvc": "0.0.5",
+        "@teddyzhu/clipboard-linux-arm64-gnu": "0.0.5",
+        "@teddyzhu/clipboard-win32-arm64-msvc": "0.0.5"
+      },
+      "bin": {
+        "qwen": "cli-entry.js"
+      },
+      "engines": {
+        "node": ">=22.0.0"
+      },
+      "gitHead": "ac97ce7a70d9b2ea5d62b357e3d9b0851423afc9"
+    },
+    {
+      "version": "0.25.3",
+      "published": "2026-10-19T06:14:11.135Z",
+      "dist": {
+        "shasum": "77c5db396d69f0849f66c96c003e5f0e52c82d64",
+        "unpackedSize": 135789515,
+        "fileCount": 1434,
+        "tarball": "https://registry.npmjs.org/@qwen-code/qwen-code/-/qwen-code-0.25.3.tgz"
+      },
+      "dependencies": {},
+      "optionalDependencies": {
+        "sharp": "0.35.4",
+        "@lydell/node-pty": "1.2.0-beta.10",
+        "@teddyzhu/clipboard": "0.0.5",
+        "@qwen-code/audio-capture": "0.25.3",
+        "@lydell/node-pty-linux-x64": "1.2.0-beta.10",
+        "@lydell/node-pty-win32-x64": "1.2.0-beta.10",
+        "@lydell/node-pty-darwin-x64": "1.2.0-beta.10",
+        "@lydell/node-pty-linux-arm64": "1.2.0-beta.10",
+        "@lydell/node-pty-win32-arm64": "1.2.0-beta.10",
+        "@lydell/node-pty-darwin-arm64": "1.2.0-beta.10",
+        "@teddyzhu/clipboard-darwin-x64": "0.0.5",
+        "@teddyzhu/clipboard-darwin-arm64": "0.0.5",
+        "@teddyzhu/clipboard-linux-x64-gnu": "0.0.5",
+        "@teddyzhu/clipboard-win32-x64-msvc": "0.0.5",
+        "@teddyzhu/clipboard-linux-arm64-gnu": "0.0.5",
+        "@teddyzhu/clipboard-win32-arm64-msvc": "0.0.5"
+      },
+      "bin": {
+        "qwen": "cli-entry.js"
+      },
+      "engines": {
+        "node": ">=22.0.0"
+      },
+      "gitHead": null
+    },
+    {
+      "version": "0.25.2",
+      "published": "2026-10-15T15:46:50.127Z",
+      "dist": {
+        "shasum": "8a391f83d9ab4db18b2bde024ad67afd890b40cc",
+        "unpackedSize": 142504046,
+        "fileCount": 1700,
+        "tarball": "https://registry.npmjs.org/@qwen-code/qwen-code/-/qwen-code-0.25.2.tgz"
+      },
+      "dependencies": {},
+      "optionalDependencies": {
+        "sharp": "0.35.4",
+        "@lydell/node-pty": "1.2.0-beta.10",
+        "@teddyzhu/clipboard": "0.0.5",
+        "@qwen-code/audio-capture": "0.25.2",
+        "@lydell/node-pty-linux-x64": "1.2.0-beta.10",
+        "@lydell/node-pty-win32-x64": "1.2.0-beta.10",
+        "@lydell/node-pty-darwin-x64": "1.2.0-beta.10",
+        "@lydell/node-pty-linux-arm64": "1.2.0-beta.10",
+        "@lydell/node-pty-win32-arm64": "1.2.0-beta.10",
+        "@lydell/node-pty-darwin-arm64": "1.2.0-beta.10",
+        "@teddyzhu/clipboard-darwin-x64": "0.0.5",
+        "@teddyzhu/clipboard-darwin-arm64": "0.0.5",
+        "@teddyzhu/clipboard-linux-x64-gnu": "0.0.5",
+        "@teddyzhu/clipboard-win32-x64-msvc": "0.0.5",
+        "@teddyzhu/clipboard-linux-arm64-gnu": "0.0.5",
+        "@teddyzhu/clipboard-win32-arm64-msvc": "0.0.5"
+      },
+      "bin": {
+        "qwen": "cli-entry.js"
+      },
+      "engines": {
+        "node": ">=22.0.0"
+      },
+      "gitHead": null
+    },
+    {
+      "version": "0.25.1",
+      "published": "2026-10-11T10:29:32.140Z",
+      "dist": {
+        "shasum": "5eb56cf0240abde4d7ac55cad83005883e43dcbb",
+        "unpackedSize": 118602898,
+        "fileCount": 1375,
+        "tarball": "https://registry.npmjs.org/@qwen-code/qwen-code/-/qwen-code-0.25.1.tgz"
+      },
+      "dependencies": {},
+      "optionalDependencies": {
+        "sharp": "0.35.4",
+        "@lydell/node-pty": "1.2.0-beta.10",
+        "@teddyzhu/clipboard": "0.0.5",
+        "@qwen-code/audio-capture": "0.25.1",
+        "@lydell/node-pty-linux-x64": "1.2.0-beta.10",
+        "@lydell/node-pty-win32-x64": "1.2.0-beta.10",
+        "@lydell/node-pty-darwin-x64": "1.2.0-beta.10",
+        "@lydell/node-pty-linux-arm64": "1.2.0-beta.10",
+        "@lydell/node-pty-win32-arm64": "1.2.0-beta.10",
+        "@lydell/node-pty-darwin-arm64": "1.2.0-beta.10",
+        "@teddyzhu/clipboard-darwin-x64": "0.0.5",
+        "@teddyzhu/clipboard-darwin-arm64": "0.0.5",
+        "@teddyzhu/clipboard-linux-x64-gnu": "0.0.5",
+        "@teddyzhu/clipboard-win32-x64-msvc": "0.0.5",
+        "@teddyzhu/clipboard-linux-arm64-gnu": "0.0.5",
+        "@teddyzhu/clipboard-win32-arm64-msvc": "0.0.5"
+      },
+      "bin": {
+        "qwen": "cli-entry.js"
+      },
+      "engines": {
+        "node": ">=22.0.0"
+      },
+      "gitHead": null
+    },
+    {
+      "version": "0.25.0",
+      "published": "2026-10-05T09:55:55.980Z",
+      "dist": {
+        "shasum": "759806b6028175c794afabe10713e2f05f1026cd",
+        "unpackedSize": 116286799,
+        "fileCount": 1358,
+        "tarball": "https://registry.npmjs.org/@qwen-code/qwen-code/-/qwen-code-0.25.0.tgz"
+      },
+      "dependencies": {},
+      "optionalDependencies": {
+        "sharp": "0.35.4",
+        "@lydell/node-pty": "1.2.0-beta.10",
+        "@teddyzhu/clipboard": "0.0.5",
+        "@qwen-code/audio-capture": "0.25.0",
+        "@lydell/node-pty-linux-x64": "1.2.0-beta.10",
+        "@lydell/node-pty-win32-x64": "1.2.0-beta.10",
+        "@lydell/node-pty-darwin-x64": "1.2.0-beta.10",
+        "@lydell/node-pty-linux-arm64": "1.2.0-beta.10",
+        "@lydell/node-pty-win32-arm64": "1.2.0-beta.10",
+        "@lydell/node-pty-darwin-arm64": "1.2.0-beta.10",
+        "@teddyzhu/clipboard-darwin-x64": "0.0.5",
+        "@teddyzhu/clipboard-darwin-arm64": "0.0.5",
+        "@teddyzhu/clipboard-linux-x64-gnu": "0.0.5",
+        "@teddyzhu/clipboard-win32-x64-msvc": "0.0.5",
+        "@teddyzhu/clipboard-linux-arm64-gnu": "0.0.5",
+        "@teddyzhu/clipboard-win32-arm64-msvc": "0.0.5"
+      },
+      "bin": {
+        "qwen": "cli-entry.js"
+      },
+      "engines": {
+        "node": ">=22.0.0"
+      },
+      "gitHead": null
+    },
+    {
+      "version": "0.24.7",
+      "published": "2026-09-29T14:23:39.669Z",
+      "dist": {
+        "shasum": "4069abba916a257afab21dedca17d4fe7919c217",
+        "unpackedSize": 109140236,
+        "fileCount": 1327,
+        "tarball": "https://registry.npmjs.org/@qwen-code/qwen-code/-/qwen-code-0.24.7.tgz"
+      },
+      "dependencies": {},
+      "optionalDependencies": {
+        "sharp": "0.35.4",
+        "@lydell/node-pty": "1.2.0-beta.10",
+        "@teddyzhu/clipboard": "0.0.5",
+        "@qwen-code/audio-capture": "0.24.7",
+        "@lydell/node-pty-linux-x64": "1.2.0-beta.10",
+        "@lydell/node-pty-win32-x64": "1.2.0-beta.10",
+        "@lydell/node-pty-darwin-x64": "1.2.0-beta.10",
+        "@lydell/node-pty-linux-arm64": "1.2.0-beta.10",
+        "@lydell/node-pty-win32-arm64": "1.2.0-beta.10",
+        "@lydell/node-pty-darwin-arm64": "1.2.0-beta.10",
+        "@teddyzhu/clipboard-darwin-x64": "0.0.5",
+        "@teddyzhu/clipboard-darwin-arm64": "0.0.5",
+        "@teddyzhu/clipboard-linux-x64-gnu": "0.0.5",
+        "@teddyzhu/clipboard-win32-x64-msvc": "0.0.5",
+        "@teddyzhu/clipboard-linux-arm64-gnu": "0.0.5",
+        "@teddyzhu/clipboard-win32-arm64-msvc": "0.0.5"
+      },
+      "bin": {
+        "qwen": "cli-entry.js"
+      },
+      "engines": {
+        "node": ">=22.0.0"
+      },
+      "gitHead": null
+    },
+    {
+      "version": "0.24.6",
+      "published": "2026-09-26T00:57:41.243Z",
+      "dist": {
+        "shasum": "39568c78af703d4e04d382d03c374884dfc7912b",
+        "unpackedSize": 108167512,
+        "fileCount": 1302,
+        "tarball": "https://registry.npmjs.org/@qwen-code/qwen-code/-/qwen-code-0.24.6.tgz"
+      },
+      "dependencies": {},
+      "optionalDependencies": {
+        "sharp": "0.35.4",
+        "@lydell/node-pty": "1.2.0-beta.10",
+        "@teddyzhu/clipboard": "0.0.5",
+        "@qwen-code/audio-capture": "0.24.6",
+        "@lydell/node-pty-linux-x64": "1.2.0-beta.10",
+        "@lydell/node-pty-win32-x64": "1.2.0-beta.10",
+        "@lydell/node-pty-darwin-x64": "1.2.0-beta.10",
+        "@lydell/node-pty-linux-arm64": "1.2.0-beta.10",
+        "@lydell/node-pty-win32-arm64": "1.2.0-beta.10",
+        "@lydell/node-pty-darwin-arm64": "1.2.0-beta.10",
+        "@teddyzhu/clipboard-darwin-x64": "0.0.5",
+        "@teddyzhu/clipboard-darwin-arm64": "0.0.5",
+        "@teddyzhu/clipboard-linux-x64-gnu": "0.0.5",
+        "@teddyzhu/clipboard-win32-x64-msvc": "0.0.5",
+        "@teddyzhu/clipboard-linux-arm64-gnu": "0.0.5",
+        "@teddyzhu/clipboard-win32-arm64-msvc": "0.0.5"
+      },
+      "bin": {
+        "qwen": "cli-entry.js"
+      },
+      "engines": {
+        "node": ">=22.0.0"
+      },
+      "gitHead": null
+    }
+  ]
+}

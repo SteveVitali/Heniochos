@@ -1,0 +1,22 @@
+{
+  "seed": 20261026,
+  "stepsList": [500, 2000, 4000],
+  "cadences": [10, 50, 1000],
+  "shapes": ["bounded", "full"],
+  "toolCallsPerStep": { "0": 0.05, "1": 0.75, "2": 0.15, "3": 0.05 },
+  "toolOutputMix": [[0.7, 200, 3000], [0.2, 3000, 16384], [0.1, 16384, 65536]],
+  "assistantTextBytes": [150, 1500],
+  "toolArgsBytes": [80, 2500],
+  "spillAboveBytes": 16384,
+  "compactionAtContextBytes": 480000,
+  "compactionSummaryBytes": 24000,
+  "structuralPrefixBytes": 28000,
+  "taskInputBytes": 1500,
+  "reasoningProb": 0.6,
+  "tools": ["shell", "edit", "read", "grep"],
+  "classes": { "shell": "irreversible", "edit": "idempotent", "read": "observe", "grep": "observe" },
+  "resumeTargetMsP50": 50,
+  "resumeTargetMsMax": 100,
+  "warmups": 2,
+  "reps": 7
+}

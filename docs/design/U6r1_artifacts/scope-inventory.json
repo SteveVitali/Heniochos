@@ -1,0 +1,284 @@
+{
+  "snapshot_at": "2026-11-02T01:21:44Z",
+  "navigation_recorded_at": "2026-11-02T00:50:23Z",
+  "navigation_sha256": "a515f5dcac0c6d17bbffd6a3f901076b9bc97cb45a6dfdec751a9de07e0b309e",
+  "scope": "Finite dispatch-time accepted notes; headings are navigation only",
+  "notes": [
+    {
+      "unit": "A1",
+      "path": "docs/research/A1_inputs_and_obligations.md"
+    },
+    {
+      "unit": "A2",
+      "path": "docs/research/A2_evidence_audit_spike_protocols.md"
+    },
+    {
+      "unit": "A3",
+      "path": "docs/design/A3_ontology_seed.md"
+    },
+    {
+      "unit": "A4",
+      "path": "docs/research/A4_prior_program_lessons.md"
+    },
+    {
+      "unit": "P1",
+      "path": "docs/research/P1_mastra_voltagent.md"
+    },
+    {
+      "unit": "P1r1",
+      "path": "docs/research/P1r1_mastra_evented_persistence.md"
+    },
+    {
+      "unit": "P2",
+      "path": "docs/research/P2_deepseek_harness_cordis.md"
+    },
+    {
+      "unit": "P3",
+      "path": "docs/research/P3_pi_openclaw.md"
+    },
+    {
+      "unit": "P4",
+      "path": "docs/research/P4_opencode_kilo_qwen_gemini.md"
+    },
+    {
+      "unit": "P4r1",
+      "path": "docs/research/P4r1_gemini_kilo_completion.md"
+    },
+    {
+      "unit": "P5",
+      "path": "docs/research/P5_batteries_harness_libraries.md"
+    },
+    {
+      "unit": "P6",
+      "path": "docs/research/P6_vendor_harness_sdks.md"
+    },
+    {
+      "unit": "P7",
+      "path": "docs/research/P7_ts_durable_runtimes.md"
+    },
+    {
+      "unit": "P8",
+      "path": "docs/research/P8_meta_harnesses.md"
+    },
+    {
+      "unit": "P9",
+      "path": "docs/research/P9_learning_loop_harnesses.md"
+    },
+    {
+      "unit": "P10",
+      "path": "docs/research/P10_orchestration_platform_screen.md"
+    },
+    {
+      "unit": "P11",
+      "path": "docs/research/P11_eleven_system_study.md"
+    },
+    {
+      "unit": "P12",
+      "path": "docs/research/P12_positioning_and_g1_readout.md"
+    },
+    {
+      "unit": "K1",
+      "path": "docs/design/K1_loop_control_envelope.md"
+    },
+    {
+      "unit": "K2",
+      "path": "docs/design/K2_context_compaction.md"
+    },
+    {
+      "unit": "K3",
+      "path": "docs/design/K3_tools_aci.md"
+    },
+    {
+      "unit": "K4",
+      "path": "docs/design/K4_model_plane.md"
+    },
+    {
+      "unit": "K5",
+      "path": "docs/design/K5_instructions_skills_memory.md"
+    },
+    {
+      "unit": "K6",
+      "path": "docs/design/K6_verification_fabric.md"
+    },
+    {
+      "unit": "K7",
+      "path": "docs/design/K7_composition_definitions.md"
+    },
+    {
+      "unit": "R1",
+      "path": "docs/research/R1_ledger_prior_art.md"
+    },
+    {
+      "unit": "R2",
+      "path": "docs/design/R2_ledger_design.md"
+    },
+    {
+      "unit": "R3",
+      "path": "docs/design/R3_effect_transaction_model.md"
+    },
+    {
+      "unit": "R4",
+      "path": "docs/design/R4_recovery_fork_replay.md"
+    },
+    {
+      "unit": "R5",
+      "path": "docs/design/R5_scheduling_triggers.md"
+    },
+    {
+      "unit": "R6",
+      "path": "docs/research/R6_durable_engine_adapters.md"
+    },
+    {
+      "unit": "S1",
+      "path": "docs/research/S1_local_sandbox.md"
+    },
+    {
+      "unit": "S2",
+      "path": "docs/design/S2_remote_sandbox_manifest.md"
+    },
+    {
+      "unit": "S3",
+      "path": "docs/design/S3_authority_capabilities.md"
+    },
+    {
+      "unit": "S4",
+      "path": "docs/design/S4_credentials_egress.md"
+    },
+    {
+      "unit": "S5",
+      "path": "docs/design/S5_injection_ifc.md"
+    },
+    {
+      "unit": "S5r1",
+      "path": "docs/design/S5r1_routing_repair.md"
+    },
+    {
+      "unit": "S6",
+      "path": "docs/design/S6_supply_chain_trust.md"
+    },
+    {
+      "unit": "S7",
+      "path": "docs/design/S7_approvals_policy.md"
+    },
+    {
+      "unit": "W1",
+      "path": "docs/design/W1_subagents.md"
+    },
+    {
+      "unit": "W2",
+      "path": "docs/design/W2_workflows_graphs.md"
+    },
+    {
+      "unit": "W3",
+      "path": "docs/design/W3_fleets.md"
+    },
+    {
+      "unit": "W4",
+      "path": "docs/design/W4_multi_agent_coordination.md"
+    },
+    {
+      "unit": "H1",
+      "path": "docs/design/H1_participant_abi.md"
+    },
+    {
+      "unit": "H2",
+      "path": "docs/design/H2_being_hosted.md"
+    },
+    {
+      "unit": "H3",
+      "path": "docs/design/H3_participant_governance.md"
+    },
+    {
+      "unit": "T1",
+      "path": "docs/design/T1_otel_mapping.md"
+    },
+    {
+      "unit": "T2",
+      "path": "docs/design/T2_trace_viewer.md"
+    },
+    {
+      "unit": "T3",
+      "path": "docs/design/T3_accounting_budgets.md"
+    },
+    {
+      "unit": "E1",
+      "path": "docs/research/E1_eval_primitives.md"
+    },
+    {
+      "unit": "E2",
+      "path": "docs/design/E2_experiment_engine.md"
+    },
+    {
+      "unit": "E3",
+      "path": "docs/design/E3_benchmark_interop.md"
+    },
+    {
+      "unit": "E4",
+      "path": "docs/design/E4_bundles_integrity.md"
+    },
+    {
+      "unit": "E5",
+      "path": "docs/design/E5_production_dataset_loop.md"
+    },
+    {
+      "unit": "I1",
+      "path": "docs/design/I1_promotion_pipeline.md"
+    },
+    {
+      "unit": "I2",
+      "path": "docs/design/I2_optimizers_learning.md"
+    },
+    {
+      "unit": "I3",
+      "path": "docs/design/I3_profiles_assumption_debt.md"
+    },
+    {
+      "unit": "U1",
+      "path": "docs/design/U1_sdk_packages.md"
+    },
+    {
+      "unit": "U2",
+      "path": "docs/design/U2_reference_agent_cli.md"
+    },
+    {
+      "unit": "U3",
+      "path": "docs/design/U3_web_app.md"
+    },
+    {
+      "unit": "U4",
+      "path": "docs/design/U4_server_api.md"
+    },
+    {
+      "unit": "U5",
+      "path": "docs/design/U5_distribution.md"
+    },
+    {
+      "unit": "L1",
+      "path": "docs/research/L1_ts_runtime_toolchain.md"
+    },
+    {
+      "unit": "L2",
+      "path": "docs/design/L2_python_interop.md"
+    },
+    {
+      "unit": "L3",
+      "path": "docs/design/L3_dependency_policy.md"
+    },
+    {
+      "unit": "L4",
+      "path": "docs/research/L4_licence_governance_naming.md"
+    },
+    {
+      "unit": "L5",
+      "path": "docs/design/L5_deployment_topologies.md"
+    },
+    {
+      "unit": "L6",
+      "path": "docs/design/L6_identity_auth.md"
+    },
+    {
+      "unit": "L7",
+      "path": "docs/design/L7_test_strategy_ci.md"
+    }
+  ]
+}

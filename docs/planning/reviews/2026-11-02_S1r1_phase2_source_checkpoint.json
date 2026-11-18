@@ -1,0 +1,62 @@
+{
+  "recorded_at": "2026-11-02T01:48:12Z",
+  "reviewer": "01a199e9-5690-7260-b435-11052ed9af28",
+  "runtime_verified": true,
+  "tally": {
+    "PASS": 1,
+    "PARTIAL": 3,
+    "FAIL": 5
+  },
+  "scope": "incremental phase2 source preparation only; not unit acceptance; no execution authorization",
+  "passing_groups": [
+    6
+  ],
+  "partial_groups": [
+    1,
+    7,
+    9
+  ],
+  "failed_groups": [
+    2,
+    3,
+    4,
+    5,
+    8
+  ],
+  "checkpoint": {
+    "recorded_at": "2026-11-02T01:32:39Z",
+    "status": "PHASE2_INCREMENTAL_SOURCE_CHECKPOINT_NOT_READY",
+    "authorized": false,
+    "unitStatus": "in_progress",
+    "finiteOuterSamples": 763,
+    "runSeconds": 1200,
+    "files": {
+      "spikes/S1r1-linux-enforcement/acquire.py": "ec16862a5597305c9be980c5b9536ff4639ec43c1cbc240f5264a68ad1e7fd11",
+      "spikes/S1r1-linux-enforcement/prepare.py": "b56a6c8ed3f219f2afdde85169136aa3b08f8a4c110a7795786b53fe51e495ad",
+      "spikes/S1r1-linux-enforcement/session.py": "9885f45ac78eb532e4d3a5bef21ee99e4f43d1868babfd1edb16794aa07abee3",
+      "spikes/S1r1-linux-enforcement/run.mjs": "f0a5e08cdebc8597045fa60bbbb497911671cd46e3ebc6ab0518a1bccd53f713",
+      "spikes/S1r1-linux-enforcement/inputs/supervise.py": "e837b535c5cbc784e48c32b5df457455c015c2f9f9f965ae2a40a4f4397546e8",
+      "spikes/S1r1-linux-enforcement/inputs/srt-worker.mjs": "90077150474783bf96c0ce3828bd4430bae2a70a4ef9461b73b53391ed79076e",
+      "spikes/S1r1-linux-enforcement/inputs/broker.mjs": "e5dfc233a29b34f1d2b75a74425e6b059a9495ae2d3101259b7630db8041b300",
+      "spikes/S1r1-linux-enforcement/inputs/workload.mjs": "d4bc7f5ada88d90a8654dfeb042803ca2f58732bc92979ddab658e3a271ea38c",
+      "spikes/S1r1-linux-enforcement/inputs/relay.c": "8ac8c5ab79cbead67669120ca8e68cd3231550024760c6c66f4c0f94f4ca7d59",
+      "spikes/S1r1-linux-enforcement/manifest.json": "dd82bc501d9d2b0dee6b8a198e983398900daa3ee87beafc6f2de5e52706bd52",
+      "spikes/S1r1-linux-enforcement/supply.json": "b3c4721bba660e101706ec50fe25abe5ca5e854df2e5b979a32f0fe95e7b6985",
+      "spikes/S1r1-linux-enforcement/admission.json": "718d14bd8d9a7ec14e4b67e9246434de67ba8ebf43b753bd5b4e881053644d30",
+      "docs/planning/work/S1r1/measurement-workflow.draft.yml": "9ecbdf818616858b71efd368efdc45d7071746b4e2527c4fdfbf22860561b3c5"
+    },
+    "frozenPhase1": {
+      "source": "88ddefda30802eb7c6c736d9f6213300be9c011b90dd097ca3bd7cf91f69dae3",
+      "workflow": "aed953742d28ff734a08a534fb01d29fdba185139f6a292d28a6a649ffacddb5"
+    },
+    "execution": "none",
+    "requiredNext": [
+      "actual provider inventory and authenticated closure",
+      "candidate security/release-note decision",
+      "fresh independent full phase2 code/workflow review",
+      "separate exact-source/workflow operator approval"
+    ]
+  },
+  "no_execution": true,
+  "gates_false": true
+}

@@ -1,0 +1,1693 @@
+[
+  {
+    "id": "FND-S3-006",
+    "kind": "findings-resolution",
+    "original_row": {
+      "id": "FND-S3-006",
+      "kind": "findings-resolution",
+      "original_row": {
+        "finding_id": "FND-S3-006",
+        "original_row": {
+          "finding_id": "FND-S3-006",
+          "original_resolution": "{\"finding_id\": \"FND-S3-006\", \"incoming_row\": \"{\\\"finding_id\\\": \\\"FND-S3-006\\\", \\\"unit_id\\\": \\\"S3\\\", \\\"severity\\\": \\\"major\\\", \\\"claim_or_contract\\\": \\\"Approvals: durable pending effect states bound to approval id and digests, three approval classes naming admissible approver kinds, re-validation before dispatch and on resume, deadlines as typed denies, automated reviewers as approvers outside the monitor; reconciles FND-K1-017's authority half\\\", \\\"disposition\\\": \\\"open\\\", \\\"rationale\\\": \\\"Classes, channels, arbitration, presence and clocks specified; schema/long-profile gaps explicit. X1/X3 answer handle, reviewer mode, clocks and presence representation; L6 verifier. Superseding S7 proposal; no future observation claimed satisfied.; L6 contribution: Fresh bound presence candidate and current revalidation; no platform admitted from design alone (\u00a7\u00a74.2/5.2). Original evidence qualifications retained; design is not execution.; U3 scoped design: \u00a74.2 exact class/binding/deadline/route/receipt and separate dispatch; presence gated; X1/X3 atomic issuance and verifier schemas; X4 actual accessible verifier\\\", \\\"landing\\\": \\\"S3; S7 (channels, deadlines, presence attestation, UX); R3 (REQ-SEC-217 to REQ-SEC-221); S7 part at docs/design/S7_approvals_policy.md \u00a74; remaining: X1/X3 answer handle, reviewer mode, clocks and presence representation; L6 verifier.; L6 design at docs/design/L6_identity_auth.md \u00a7\u00a74.2/5.2; remaining: X1/X3 approval schema; X4/U3 actual accessible verifier; U3 part at docs/design/U3_web_app.md \u00a78.1 and cited anchors; remaining: X1/X3 atomic issuance and verifier schemas; X4 actual accessible verifier\\\", \\\"evidence\\\": \\\"docs/design/S3_authority_capabilities.md#f6; docs/design/S7_approvals_policy.md \u00a74; docs/design/L6_identity_auth.md \u00a7\u00a74.2/5.2; docs/design/U3_web_app.md \u00a78.1\\\"}\", \"source_anchor\": \"docs/design/S3_authority_capabilities.md#f6; docs/design/S7_approvals_policy.md \u00a74; docs/design/L6_identity_auth.md \u00a7\u00a74.2/5.2; docs/design/U3_web_app.md \u00a78.1\", \"resolution_anchor\": \"docs/design/X1_ontology_convergence.md#x1-ruling-10\", \"x1_resolution\": \"Preserve five classes, natural/key/precondition modes, awaiting_input and compensation absenceSafe; observed holder generation descendants key release proof; never deadline-as-stop. This is X1 contract convergence only; the original source finding/evidence qualifications are retained, with no fresh external implementation claim.\", \"disposition\": \"open\", \"remaining_owner\": \"X3 integration and any stated architecture choice; X4 original execution gates where applicable; X5 original refresh duties where named; O1 synthesis; all incoming co-owner landings preserved\", \"requirement\": \"REQ-ARCH-209\"}",
+          "original_claim": "Approvals: durable pending effect states bound to approval id and digests, three approval classes naming admissible approver kinds, re-validation before dispatch and on resume, deadlines as typed denies, automated reviewers as approvers outside the monitor; reconciles FND-K1-017's authority half",
+          "corrected_source_anchors": "docs/design/S3_authority_capabilities.md:940-991; docs/design/S7_approvals_policy.md:309-317",
+          "corrected_resolution_anchor": "docs/design/X1r1_artifacts/semantic-resolutions.md#fnd-s3-006",
+          "source_specific_contribution": "Exact effect/args/requirements/grant version joins durable winning answer to recoverable unique issuance and guarded dispatch; generic effect lifecycle is only one slice.",
+          "scope_disposition": "engineered-contract-contribution-only",
+          "disposition": "open",
+          "remaining_owner": "X3 \u2014 bind this exact source contract in the concrete architecture for FND-S3-006; X4 \u2014 supply the original independent fixture/live/public evidence, without design-to-observation conversion for FND-S3-006",
+          "corrected_requirements": "REQ-ARCH-205;REQ-ARCH-202",
+          "requirement_argument": "[{\"requirement\": \"REQ-ARCH-205\", \"exact_preserved_ruling\": \"docs/design/X1_ontology_convergence.md#x1-ruling-06\", \"linked_clause\": \"Keep private answer port; public typed submissions; separate residency and eligibility; current revalidation after answer; once retry consumes exact origin entitlement\", \"source_application\": \"Exact effect/args/requirements/grant version joins durable winning answer to recoverable unique issuance and guarded dispatch;\", \"boundary\": \"Only this shared clause is joined; the full source contribution remains separately stated and every unexecuted observation stays open.\"}, {\"requirement\": \"REQ-ARCH-202\", \"exact_preserved_ruling\": \"docs/design/X1_ontology_convergence.md#x1-ruling-03\", \"linked_clause\": \"Lookup durable operation before mutable terminal state; accepted stays accepted; request digest conflict refuses; current disclosure separate; absent is not definitive\", \"source_application\": \"Exact effect/args/requirements/grant version joins durable winning answer to recoverable unique issuance and guarded dispatch;\", \"boundary\": \"Only this shared clause is joined; the full source contribution remains separately stated and every unexecuted observation stays open.\"}]",
+          "semantic_delta": "Supersedes the earlier completion implication and requirement/anchor assignment to the extent inconsistent with this exact argument; original resolution retained verbatim. No runtime observation supplied."
+        },
+        "original_row_sha256": "2451bdff548cd5135c3f8738668e94fcf7f360a0d6a64cb9aa1eeef4b111f233",
+        "source_specific_contribution": "Exact effect/args/requirements/grant version joins durable winning answer to recoverable unique issuance and guarded dispatch; generic effect lifecycle is only one slice.",
+        "corrected_source_anchors": "docs/design/S3_authority_capabilities.md:940-991; docs/design/S7_approvals_policy.md:309-317; docs/design/H2_being_hosted.md:202",
+        "source_records": [
+          {
+            "path": "docs/design/S3_authority_capabilities.md",
+            "ranges": [
+              [
+                940,
+                991
+              ]
+            ],
+            "sha256": "ff5526f62581b6038b6cbd545736da2f0ab10b334f17fe2d7915f2b54aa04fb3",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/S7_approvals_policy.md",
+            "ranges": [
+              [
+                309,
+                317
+              ]
+            ],
+            "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/H2_being_hosted.md",
+            "ranges": [
+              [
+                202,
+                202
+              ]
+            ],
+            "sha256": "53ca63703d514c34f39d55c63abbe8255e1a02d918a599e3460ec71a062b00f3",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          }
+        ],
+        "audit_disposition": "corrected",
+        "change_class": "provenance_or_scope_qualification_only",
+        "audit_correction": "Add durable answer-to-issuance continuation duty. Exact unique issuance schema is repair construction, not already complete accepted API.",
+        "requirement_arguments": [
+          {
+            "requirement": "REQ-ARCH-205",
+            "preserved_ruling": "docs/design/X1_ontology_convergence.md#x1-ruling-06",
+            "joined_clause": "Keep private answer port; public typed submissions; separate residency and eligibility; current revalidation after answer; once retry consumes exact origin entitlement",
+            "source_specific_argument": "Exact effect/args/requirements/grant version joins durable winning answer to recoverable unique issuance and guarded dispatch;",
+            "full_contribution": "Exact effect/args/requirements/grant version joins durable winning answer to recoverable unique issuance and guarded dispatch; generic effect lifecycle is only one slice.",
+            "source_records": [
+              {
+                "path": "docs/design/S3_authority_capabilities.md",
+                "ranges": [
+                  [
+                    940,
+                    991
+                  ]
+                ],
+                "sha256": "ff5526f62581b6038b6cbd545736da2f0ab10b334f17fe2d7915f2b54aa04fb3",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/S7_approvals_policy.md",
+                "ranges": [
+                  [
+                    309,
+                    317
+                  ]
+                ],
+                "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/H2_being_hosted.md",
+                "ranges": [
+                  [
+                    202,
+                    202
+                  ]
+                ],
+                "sha256": "53ca63703d514c34f39d55c63abbe8255e1a02d918a599e3460ec71a062b00f3",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              }
+            ],
+            "support_boundary": "Only the named source-specific clause is joined; the entire broader requirement is not claimed discharged. Exact original duties and evidence qualifications remain active."
+          },
+          {
+            "requirement": "REQ-ARCH-202",
+            "preserved_ruling": "docs/design/X1_ontology_convergence.md#x1-ruling-03",
+            "joined_clause": "Lookup durable operation before mutable terminal state; accepted stays accepted; request digest conflict refuses; current disclosure separate; absent is not definitive",
+            "source_specific_argument": "Exact effect/args/requirements/grant version joins durable winning answer to recoverable unique issuance and guarded dispatch;",
+            "full_contribution": "Exact effect/args/requirements/grant version joins durable winning answer to recoverable unique issuance and guarded dispatch; generic effect lifecycle is only one slice.",
+            "source_records": [
+              {
+                "path": "docs/design/S3_authority_capabilities.md",
+                "ranges": [
+                  [
+                    940,
+                    991
+                  ]
+                ],
+                "sha256": "ff5526f62581b6038b6cbd545736da2f0ab10b334f17fe2d7915f2b54aa04fb3",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/S7_approvals_policy.md",
+                "ranges": [
+                  [
+                    309,
+                    317
+                  ]
+                ],
+                "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/H2_being_hosted.md",
+                "ranges": [
+                  [
+                    202,
+                    202
+                  ]
+                ],
+                "sha256": "53ca63703d514c34f39d55c63abbe8255e1a02d918a599e3460ec71a062b00f3",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              }
+            ],
+            "support_boundary": "Only the named source-specific clause is joined; the entire broader requirement is not claimed discharged. Exact original duties and evidence qualifications remain active."
+          }
+        ],
+        "remaining_owner": "X3 \u2014 bind this exact source contract in the concrete architecture for FND-S3-006; X4 \u2014 supply the original independent fixture/live/public evidence, without design-to-observation conversion for FND-S3-006",
+        "preserved_owner_history": "Original row and recursively preserved original_resolution/incoming landing remain immutable; every still-unfinished downstream duty there remains active. No new task is assigned to an accepted unit.",
+        "resolution_anchor": "docs/design/X1r2_artifacts/semantic-resolutions.md#fnd-s3-006",
+        "evidence_boundary": "Worker source-body derivation, not fresh external verification or runtime/public evidence; helper is a locator only.",
+        "audited_at": "2026-11-02T06:39:07Z",
+        "disposition": "open"
+      },
+      "qualification": "X1r3 qualifies only approval binding: J1 preserves immutable winner/issued originTarget and complete fixed selection; J2 binds the independently current command/decision/receipt/marker; J3 once remains exact and spent; J4 run/standing use requires actual current grant and per-use authority with exact scope/run/principal/tool/pattern/expiry checks. A later effect or admitted C1 round never rewrites B. Standing in a new admitted live run cannot reopen its original terminal subject. X1r3 qualifies only the decision-event boundary: v3 DecisionBody has distinct enforced and closed caller-declared variants; effects-only provenance is honest and no monitor/grant/session authority is fabricated. Host-admitted mediated mode rejects caller permits and cannot be downgraded by input tags. Public results, nine event bodies and MR26r3 agree; prior-version approval records remain historical inspection and cannot inhabit v3 success.",
+      "source_anchors": "docs/design/S3_authority_capabilities.md:886\u2013906;940\u20131006; docs/design/S7_approvals_policy.md:291\u2013382; docs/design/R3_effect_transaction_model.md:356\u2013383;398\u2013510;913\u2013927; docs/design/K3_tools_aci.md:1365\u20131413; docs/design/U4_server_api.md:303\u2013315;343\u2013351; docs/design/L6_identity_auth.md:153\u2013216",
+      "resolution": "docs/design/X1r3_approval_binding_repair.md#f1; docs/design/X1r3_approval_binding_repair.md#f2; docs/design/X1r3_artifacts/approval-contract.md; docs/design/X1r3_artifacts/migration-overlay.md",
+      "remaining_owner": "X3 current schema and public integration; X4 original independent fixtures/runtime/target/public evidence; O1 synthesis. All unfinished X2/X3/X4/X5/O1/O4/O5 duties previously named remain active; no work assigned to accepted sources.",
+      "evidence_boundary": "Fresh bounded read of changed approval/caller clause only; no new audit of unchanged compound clauses; engineered derivation, not runtime evidence."
+    },
+    "qualification": "X1r4 qualifies only source-body/standing-holder convergence: v4 preserves immutable original B grant/policy and binds a distinct source-conforming receiving-run held grant through durable admission; current C serializes both original-policy and receiving-grant revocation/expiry, actual current grant-set revision and all inherited guards. Run remains same-run; unsupported finite-use import refuses; no widening, once renewal or terminal-subject resurrection. Known declared leaves expand/project explicitly under source ownership; no invented fixture codec is normative.",
+    "source_anchors": "docs/design/S3_authority_capabilities.md:594\u2013603,684,898,1074,1484; docs/design/S7_approvals_policy.md:350\u2013357; docs/design/X1_ontology_convergence.md:24\u201394,128\u2013149",
+    "resolution": "docs/design/X1r4_witness_source_conformance.md#f2; docs/design/X1r4_artifacts/approval-contract.md; docs/design/X1r4_artifacts/migration-overlay.md",
+    "remaining_owner": "X3 exact v4 schema/codec/header/current-policy integration; X4 original independent source-body, import/revocation/expiry/concurrency/crash/target/public evidence; O1 synthesis. Every prior unfinished co-owner duty remains active; no accepted source is assigned new work.",
+    "evidence_boundary": "Fresh bounded source-derived holder/known-leaf and version/coverage qualification only. Complete predecessor row preserved; unrelated compound clauses not re-audited."
+  },
+  {
+    "id": "FND-R3-020",
+    "kind": "findings-resolution",
+    "original_row": {
+      "id": "FND-R3-020",
+      "kind": "findings-resolution",
+      "original_row": {
+        "finding_id": "FND-R3-020",
+        "original_row": {
+          "finding_id": "FND-R3-020",
+          "original_resolution": "{\"finding_id\": \"FND-R3-020\", \"incoming_row\": \"{\\\"finding_id\\\": \\\"FND-R3-020\\\", \\\"unit_id\\\": \\\"R3\\\", \\\"severity\\\": \\\"major\\\", \\\"claim_or_contract\\\": \\\"Cross-note conflicts between the effect transaction model and the authority model (accepted while R3 ran, unread by it): (a) R3 re-dispatches an in-doubt at-most-once effect (Xp, Cp) as attempt n+1 after a 'not applied' probe (\u00a74.2 step 4, \u00a76.3 B2/B3), while S3 makes an irreversible authorization single-use and never re-executed after dispatched (S3 \u00a74.5, as the tool-system \u00a73.4 also says), so attempt n+1 needs a fresh decision or an explicit authority exception for probe-evidenced re-dispatch; (b) R3 gives a compensation its own decision at recovery time (\u00a74.5), while S3 checks the compensation together with the original call and decides the call as irreversible when the compensation is not permitted, so R3's recorded RecoveryPlan must follow the class as decided (possibly downgraded) or the compensable rows would run an unauthorised compensation; (c) S3 requires revalidation on every observe or idempotent re-execution with deny{revalidation-failed} on failure, while R3 re-checks only the permitted-with-no-marker row and defines no outcome for a failed revalidation of an in-doubt or B8 re-execution. They agree on pure recompute, a single dispatch after recheck for a permit with no marker, approvals lasting until their deadline and unknown classes treated as irreversible\\\", \\\"disposition\\\": \\\"defer\\\", \\\"rationale\\\": \\\"No automatic irreversible redispatch; current authorization needed; compensation respects original downgrade and revocation. X3 transaction/authority convergence; X1 shared fields. Superseding S7 proposal; no future observation claimed satisfied.\\\", \\\"landing\\\": \\\"X3 (architecture convergence), with S7 (approval and decision defaults) and U1 (contracts); S7 part at docs/design/S7_approvals_policy.md \u00a75.4; remaining: X3 transaction/authority convergence; X1 shared fields.\\\", \\\"evidence\\\": \\\"coordinator cross-note check at R3 acceptance 2026-10-23 (fresh read-only context aba3cf64, Q-38); docs/design/S7_approvals_policy.md \u00a75.4\\\"}\", \"source_anchor\": \"coordinator cross-note check at R3 acceptance 2026-10-23 (fresh read-only context aba3cf64, Q-38); docs/design/S7_approvals_policy.md \u00a75.4\", \"resolution_anchor\": \"docs/design/X1_ontology_convergence.md#x1-ruling-10\", \"x1_resolution\": \"Preserve five classes, natural/key/precondition modes, awaiting_input and compensation absenceSafe; observed holder generation descendants key release proof; never deadline-as-stop. This is X1 contract convergence only; the original source finding/evidence qualifications are retained, with no fresh external implementation claim.\", \"disposition\": \"defer\", \"remaining_owner\": \"X3 integration and any stated architecture choice; X4 original execution gates where applicable; X5 original refresh duties where named; O1 synthesis; all incoming co-owner landings preserved\", \"requirement\": \"REQ-ARCH-209\"}",
+          "original_claim": "Cross-note conflicts between the effect transaction model and the authority model (accepted while R3 ran, unread by it): (a) R3 re-dispatches an in-doubt at-most-once effect (Xp, Cp) as attempt n+1 after a 'not applied' probe (\u00a74.2 step 4, \u00a76.3 B2/B3), while S3 makes an irreversible authorization single-use and never re-executed after dispatched (S3 \u00a74.5, as the tool-system \u00a73.4 also says), so attempt n+1 needs a fresh decision or an explicit authority exception for probe-evidenced re-dispatch; (b) R3 gives a compensation its own decision at recovery time (\u00a74.5), while S3 checks the compensation together with the original call and decides the call as irreversible when the compensation is not permitted, so R3's recorded RecoveryPlan must follow the class as decided (possibly downgraded) or the compensable rows would run an unauthorised compensation; (c) S3 requires revalidation on every observe or idempotent re-execution with deny{revalidation-failed} on failure, while R3 re-checks only the permitted-with-no-marker row and defines no outcome for a failed revalidation of an in-doubt or B8 re-execution. They agree on pure recompute, a single dispatch after recheck for a permit with no marker, approvals lasting until their deadline and unknown classes treated as irreversible",
+          "corrected_source_anchors": "docs/design/S3_authority_capabilities.md:940-991",
+          "corrected_resolution_anchor": "docs/design/X1r1_artifacts/semantic-resolutions.md#fnd-r3-020",
+          "source_specific_contribution": "Redispatch and compensation require fresh exact authorization/current grants and separately consumed once-use; consumed approval cannot be reused merely because recovery is pending.",
+          "scope_disposition": "engineered-contract-contribution-only",
+          "disposition": "defer",
+          "remaining_owner": "X3 \u2014 bind this exact source contract in the concrete architecture for FND-R3-020",
+          "corrected_requirements": "REQ-ARCH-209;REQ-ARCH-205",
+          "requirement_argument": "[{\"requirement\": \"REQ-ARCH-209\", \"exact_preserved_ruling\": \"docs/design/X1_ontology_convergence.md#x1-ruling-10\", \"linked_clause\": \"Preserve five classes, natural/key/precondition modes, awaiting_input and compensation absenceSafe; observed holder generation descendants key release proof; never deadline-as-stop\", \"source_application\": \"Redispatch and compensation require fresh exact authorization/current grants and separately consumed once-use;\", \"boundary\": \"Only this shared clause is joined; the full source contribution remains separately stated and every unexecuted observation stays open.\"}, {\"requirement\": \"REQ-ARCH-205\", \"exact_preserved_ruling\": \"docs/design/X1_ontology_convergence.md#x1-ruling-06\", \"linked_clause\": \"Keep private answer port; public typed submissions; separate residency and eligibility; current revalidation after answer; once retry consumes exact origin entitlement\", \"source_application\": \"Redispatch and compensation require fresh exact authorization/current grants and separately consumed once-use;\", \"boundary\": \"Only this shared clause is joined; the full source contribution remains separately stated and every unexecuted observation stays open.\"}]",
+          "semantic_delta": "Supersedes the earlier completion implication and requirement/anchor assignment to the extent inconsistent with this exact argument; original resolution retained verbatim. No runtime observation supplied."
+        },
+        "original_row_sha256": "4017d210f579cea7b8cd892aa2409c82dfcd5bcc5cd8b06c42d94e32b55fe1b2",
+        "source_specific_contribution": "Redispatch and compensation require fresh exact authorization/current grants and separately consumed once-use; consumed approval cannot be reused merely because recovery is pending.",
+        "corrected_source_anchors": "docs/design/S3_authority_capabilities.md:940-991; docs/design/S7_approvals_policy.md:350-356",
+        "source_records": [
+          {
+            "path": "docs/design/S3_authority_capabilities.md",
+            "ranges": [
+              [
+                940,
+                991
+              ]
+            ],
+            "sha256": "ff5526f62581b6038b6cbd545736da2f0ab10b334f17fe2d7915f2b54aa04fb3",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/S7_approvals_policy.md",
+            "ranges": [
+              [
+                350,
+                356
+              ]
+            ],
+            "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          }
+        ],
+        "audit_disposition": "corrected",
+        "change_class": "source_anchor_or_explication_only",
+        "audit_correction": "Add exact origin-bound once retry entitlement/atomic consumption; unknown use never replenishes. Preserve separately current compensation decision and cautious recovery class.",
+        "requirement_arguments": [
+          {
+            "requirement": "REQ-ARCH-209",
+            "preserved_ruling": "docs/design/X1_ontology_convergence.md#x1-ruling-10",
+            "joined_clause": "Preserve five classes, natural/key/precondition modes, awaiting_input and compensation absenceSafe; observed holder generation descendants key release proof; never deadline-as-stop",
+            "source_specific_argument": "Redispatch and compensation require fresh exact authorization/current grants and separately consumed once-use;",
+            "full_contribution": "Redispatch and compensation require fresh exact authorization/current grants and separately consumed once-use; consumed approval cannot be reused merely because recovery is pending.",
+            "source_records": [
+              {
+                "path": "docs/design/S3_authority_capabilities.md",
+                "ranges": [
+                  [
+                    940,
+                    991
+                  ]
+                ],
+                "sha256": "ff5526f62581b6038b6cbd545736da2f0ab10b334f17fe2d7915f2b54aa04fb3",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/S7_approvals_policy.md",
+                "ranges": [
+                  [
+                    350,
+                    356
+                  ]
+                ],
+                "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              }
+            ],
+            "support_boundary": "Only the named source-specific clause is joined; the entire broader requirement is not claimed discharged. Exact original duties and evidence qualifications remain active."
+          },
+          {
+            "requirement": "REQ-ARCH-205",
+            "preserved_ruling": "docs/design/X1_ontology_convergence.md#x1-ruling-06",
+            "joined_clause": "Keep private answer port; public typed submissions; separate residency and eligibility; current revalidation after answer; once retry consumes exact origin entitlement",
+            "source_specific_argument": "Redispatch and compensation require fresh exact authorization/current grants and separately consumed once-use;",
+            "full_contribution": "Redispatch and compensation require fresh exact authorization/current grants and separately consumed once-use; consumed approval cannot be reused merely because recovery is pending.",
+            "source_records": [
+              {
+                "path": "docs/design/S3_authority_capabilities.md",
+                "ranges": [
+                  [
+                    940,
+                    991
+                  ]
+                ],
+                "sha256": "ff5526f62581b6038b6cbd545736da2f0ab10b334f17fe2d7915f2b54aa04fb3",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/S7_approvals_policy.md",
+                "ranges": [
+                  [
+                    350,
+                    356
+                  ]
+                ],
+                "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              }
+            ],
+            "support_boundary": "Only the named source-specific clause is joined; the entire broader requirement is not claimed discharged. Exact original duties and evidence qualifications remain active."
+          }
+        ],
+        "remaining_owner": "X3 \u2014 bind this exact source contract in the concrete architecture for FND-R3-020",
+        "preserved_owner_history": "Original row and recursively preserved original_resolution/incoming landing remain immutable; every still-unfinished downstream duty there remains active. No new task is assigned to an accepted unit.",
+        "resolution_anchor": "docs/design/X1r2_artifacts/semantic-resolutions.md#fnd-r3-020",
+        "evidence_boundary": "Worker source-body derivation, not fresh external verification or runtime/public evidence; helper is a locator only.",
+        "audited_at": "2026-11-02T06:39:07Z",
+        "disposition": "defer"
+      },
+      "qualification": "X1r3 qualifies only approval binding: J1 preserves immutable winner/issued originTarget and complete fixed selection; J2 binds the independently current command/decision/receipt/marker; J3 once remains exact and spent; J4 run/standing use requires actual current grant and per-use authority with exact scope/run/principal/tool/pattern/expiry checks. A later effect or admitted C1 round never rewrites B. Standing in a new admitted live run cannot reopen its original terminal subject.",
+      "source_anchors": "docs/design/S3_authority_capabilities.md:886\u2013906;940\u20131006; docs/design/S7_approvals_policy.md:291\u2013382; docs/design/R3_effect_transaction_model.md:356\u2013383;398\u2013510;913\u2013927; docs/design/K3_tools_aci.md:1365\u20131413; docs/design/U4_server_api.md:303\u2013315;343\u2013351; docs/design/L6_identity_auth.md:153\u2013216",
+      "resolution": "docs/design/X1r3_approval_binding_repair.md#f1; docs/design/X1r3_approval_binding_repair.md#f2; docs/design/X1r3_artifacts/approval-contract.md; docs/design/X1r3_artifacts/migration-overlay.md",
+      "remaining_owner": "X3 current schema and public integration; X4 original independent fixtures/runtime/target/public evidence; O1 synthesis. All unfinished X2/X3/X4/X5/O1/O4/O5 duties previously named remain active; no work assigned to accepted sources.",
+      "evidence_boundary": "Fresh bounded read of changed approval/caller clause only; no new audit of unchanged compound clauses; engineered derivation, not runtime evidence."
+    },
+    "qualification": "X1r4 qualifies only source-body/standing-holder convergence: v4 preserves immutable original B grant/policy and binds a distinct source-conforming receiving-run held grant through durable admission; current C serializes both original-policy and receiving-grant revocation/expiry, actual current grant-set revision and all inherited guards. Run remains same-run; unsupported finite-use import refuses; no widening, once renewal or terminal-subject resurrection. Known declared leaves expand/project explicitly under source ownership; no invented fixture codec is normative. Only the prior added standing-use qualification changes; original recovery conflicts retain their exact prior disposition.",
+    "source_anchors": "docs/design/S3_authority_capabilities.md:594\u2013603,684,898,1074,1484; docs/design/S7_approvals_policy.md:350\u2013357; docs/design/X1_ontology_convergence.md:24\u201394,128\u2013149",
+    "resolution": "docs/design/X1r4_witness_source_conformance.md#f2; docs/design/X1r4_artifacts/approval-contract.md; docs/design/X1r4_artifacts/migration-overlay.md",
+    "remaining_owner": "X3 exact v4 schema/codec/header/current-policy integration; X4 original independent source-body, import/revocation/expiry/concurrency/crash/target/public evidence; O1 synthesis. Every prior unfinished co-owner duty remains active; no accepted source is assigned new work.",
+    "evidence_boundary": "Fresh bounded source-derived holder/known-leaf and version/coverage qualification only. Complete predecessor row preserved; unrelated compound clauses not re-audited."
+  },
+  {
+    "id": "FND-U4-006",
+    "kind": "findings-resolution",
+    "original_row": {
+      "id": "FND-U4-006",
+      "kind": "findings-resolution",
+      "original_row": {
+        "finding_id": "FND-U4-006",
+        "original_row": {
+          "finding_id": "FND-U4-006",
+          "original_resolution": "{\"finding_id\": \"FND-U4-006\", \"incoming_row\": \"{\\\"finding_id\\\": \\\"FND-U4-006\\\", \\\"unit_id\\\": \\\"U4\\\", \\\"severity\\\": \\\"major\\\", \\\"claim_or_contract\\\": \\\"Approvals are durable resources listed and pushed to every subscribed session and answered by approvals/answer with S3's bindingDigest (first valid answer wins); never server-initiated JSON-RPC requests\\\", \\\"disposition\\\": \\\"defer\\\", \\\"rationale\\\": \\\"Durable resources, no server RPC request, first-valid serialized answer and current receipt. U3/H2 remaining surface implementations; X1 seam. Superseding S7 proposal; no future observation claimed satisfied.; H2 2026-10-26T21:31:42Z: Durable resources translated to transient ACP request; Engine remains resource API; design contribution only, remaining named responsibilities retained; U3 scoped design: \u00a7\u00a73.2/4.2: durable listed/watched approvals; competing answer receipt and trusted review; no server request as authority; X1/X3 schema and issuance convergence; X4 races\\\", \\\"landing\\\": \\\"S7 (mediation policies); U3; H2; U2; REQ-DX-210 to REQ-DX-212; U2 part at docs/design/U2_reference_agent_cli.md \u00a7\u00a74/6; S7 part at docs/design/S7_approvals_policy.md \u00a74.1\u20134.2; remaining: U3/H2 remaining surface implementations; X1 seam.; H2 part at docs/design/H2_being_hosted.md \u00a73.3; remaining: X1; X3; U3; X4; U3 part at docs/design/U3_web_app.md \u00a78.1 and cited anchors; remaining: X1/X3 schema and issuance convergence; X4 races\\\", \\\"evidence\\\": \\\"docs/design/U4_server_api.md \u00a73.3 and \u00a75.5; docs/design/U2_reference_agent_cli.md \u00a79; docs/design/S7_approvals_policy.md \u00a74.1\u20134.2; docs/design/H2_being_hosted.md \u00a73.3; docs/design/U3_web_app.md \u00a78.1\\\"}\", \"source_anchor\": \"docs/design/U4_server_api.md \u00a73.3 and \u00a75.5; docs/design/U2_reference_agent_cli.md \u00a79; docs/design/S7_approvals_policy.md \u00a74.1\u20134.2; docs/design/H2_being_hosted.md \u00a73.3; docs/design/U3_web_app.md \u00a78.1\", \"resolution_anchor\": \"docs/design/X1_ontology_convergence.md#x1-ruling-06\", \"x1_resolution\": \"Keep private answer port; public typed submissions; separate residency and eligibility; current revalidation after answer; once retry consumes exact origin entitlement. This is X1 contract convergence only; the original source finding/evidence qualifications are retained, with no fresh external implementation claim.\", \"disposition\": \"defer\", \"remaining_owner\": \"X3 integration and any stated architecture choice; X4 original execution gates where applicable; X5 original refresh duties where named; O1 synthesis; all incoming co-owner landings preserved\", \"requirement\": \"REQ-ARCH-205\"}",
+          "original_claim": "Approvals are durable resources listed and pushed to every subscribed session and answered by approvals/answer with S3's bindingDigest (first valid answer wins); never server-initiated JSON-RPC requests",
+          "corrected_source_anchors": "docs/design/S7_approvals_policy.md:309-317",
+          "corrected_resolution_anchor": "docs/design/X1r1_artifacts/semantic-resolutions.md#fnd-u4-006",
+          "source_specific_contribution": "Public approval answer uses exact binding/first-valid receipt and durable issuance continuation; later expiry/revoke affects use, never erases accepted answer.",
+          "scope_disposition": "engineered-contract-contribution-only",
+          "disposition": "defer",
+          "remaining_owner": "X3 \u2014 bind this exact source contract in the concrete architecture for FND-U4-006; X4 \u2014 supply the original independent fixture/live/public evidence, without design-to-observation conversion for FND-U4-006",
+          "corrected_requirements": "REQ-ARCH-205;REQ-ARCH-202",
+          "requirement_argument": "[{\"requirement\": \"REQ-ARCH-205\", \"exact_preserved_ruling\": \"docs/design/X1_ontology_convergence.md#x1-ruling-06\", \"linked_clause\": \"Keep private answer port; public typed submissions; separate residency and eligibility; current revalidation after answer; once retry consumes exact origin entitlement\", \"source_application\": \"Public approval answer uses exact binding/first-valid receipt and durable issuance continuation;\", \"boundary\": \"Only this shared clause is joined; the full source contribution remains separately stated and every unexecuted observation stays open.\"}, {\"requirement\": \"REQ-ARCH-202\", \"exact_preserved_ruling\": \"docs/design/X1_ontology_convergence.md#x1-ruling-03\", \"linked_clause\": \"Lookup durable operation before mutable terminal state; accepted stays accepted; request digest conflict refuses; current disclosure separate; absent is not definitive\", \"source_application\": \"Public approval answer uses exact binding/first-valid receipt and durable issuance continuation;\", \"boundary\": \"Only this shared clause is joined; the full source contribution remains separately stated and every unexecuted observation stays open.\"}]",
+          "semantic_delta": "Supersedes the earlier completion implication and requirement/anchor assignment to the extent inconsistent with this exact argument; original resolution retained verbatim. No runtime observation supplied."
+        },
+        "original_row_sha256": "24f67b5f44bb300060a966c4b5b8cd57afb8ed76180fedcc5f4ff7562a49b2be",
+        "source_specific_contribution": "Public approval answer uses exact binding/first-valid receipt and durable issuance continuation; later expiry/revoke affects use, never erases accepted answer.",
+        "corrected_source_anchors": "docs/design/S7_approvals_policy.md:309-317; docs/design/H2_being_hosted.md:198-202",
+        "source_records": [
+          {
+            "path": "docs/design/S7_approvals_policy.md",
+            "ranges": [
+              [
+                309,
+                317
+              ]
+            ],
+            "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/H2_being_hosted.md",
+            "ranges": [
+              [
+                198,
+                202
+              ]
+            ],
+            "sha256": "53ca63703d514c34f39d55c63abbe8255e1a02d918a599e3460ec71a062b00f3",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          }
+        ],
+        "audit_disposition": "corrected",
+        "change_class": "provenance_or_scope_qualification_only",
+        "audit_correction": "Add exact answer-to-issuance continuation obligation; transaction is X1r2 engineered construction.",
+        "requirement_arguments": [
+          {
+            "requirement": "REQ-ARCH-205",
+            "preserved_ruling": "docs/design/X1_ontology_convergence.md#x1-ruling-06",
+            "joined_clause": "Keep private answer port; public typed submissions; separate residency and eligibility; current revalidation after answer; once retry consumes exact origin entitlement",
+            "source_specific_argument": "Public approval answer uses exact binding/first-valid receipt and durable issuance continuation;",
+            "full_contribution": "Public approval answer uses exact binding/first-valid receipt and durable issuance continuation; later expiry/revoke affects use, never erases accepted answer.",
+            "source_records": [
+              {
+                "path": "docs/design/S7_approvals_policy.md",
+                "ranges": [
+                  [
+                    309,
+                    317
+                  ]
+                ],
+                "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/H2_being_hosted.md",
+                "ranges": [
+                  [
+                    198,
+                    202
+                  ]
+                ],
+                "sha256": "53ca63703d514c34f39d55c63abbe8255e1a02d918a599e3460ec71a062b00f3",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              }
+            ],
+            "support_boundary": "Only the named source-specific clause is joined; the entire broader requirement is not claimed discharged. Exact original duties and evidence qualifications remain active."
+          },
+          {
+            "requirement": "REQ-ARCH-202",
+            "preserved_ruling": "docs/design/X1_ontology_convergence.md#x1-ruling-03",
+            "joined_clause": "Lookup durable operation before mutable terminal state; accepted stays accepted; request digest conflict refuses; current disclosure separate; absent is not definitive",
+            "source_specific_argument": "Public approval answer uses exact binding/first-valid receipt and durable issuance continuation;",
+            "full_contribution": "Public approval answer uses exact binding/first-valid receipt and durable issuance continuation; later expiry/revoke affects use, never erases accepted answer.",
+            "source_records": [
+              {
+                "path": "docs/design/S7_approvals_policy.md",
+                "ranges": [
+                  [
+                    309,
+                    317
+                  ]
+                ],
+                "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/H2_being_hosted.md",
+                "ranges": [
+                  [
+                    198,
+                    202
+                  ]
+                ],
+                "sha256": "53ca63703d514c34f39d55c63abbe8255e1a02d918a599e3460ec71a062b00f3",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              }
+            ],
+            "support_boundary": "Only the named source-specific clause is joined; the entire broader requirement is not claimed discharged. Exact original duties and evidence qualifications remain active."
+          }
+        ],
+        "remaining_owner": "X3 \u2014 bind this exact source contract in the concrete architecture for FND-U4-006; X4 \u2014 supply the original independent fixture/live/public evidence, without design-to-observation conversion for FND-U4-006",
+        "preserved_owner_history": "Original row and recursively preserved original_resolution/incoming landing remain immutable; every still-unfinished downstream duty there remains active. No new task is assigned to an accepted unit.",
+        "resolution_anchor": "docs/design/X1r2_artifacts/semantic-resolutions.md#fnd-u4-006",
+        "evidence_boundary": "Worker source-body derivation, not fresh external verification or runtime/public evidence; helper is a locator only.",
+        "audited_at": "2026-11-02T06:39:07Z",
+        "disposition": "defer"
+      },
+      "qualification": "X1r3 qualifies only approval binding: J1 preserves immutable winner/issued originTarget and complete fixed selection; J2 binds the independently current command/decision/receipt/marker; J3 once remains exact and spent; J4 run/standing use requires actual current grant and per-use authority with exact scope/run/principal/tool/pattern/expiry checks. A later effect or admitted C1 round never rewrites B. Standing in a new admitted live run cannot reopen its original terminal subject.",
+      "source_anchors": "docs/design/S3_authority_capabilities.md:886\u2013906;940\u20131006; docs/design/S7_approvals_policy.md:291\u2013382; docs/design/R3_effect_transaction_model.md:356\u2013383;398\u2013510;913\u2013927; docs/design/K3_tools_aci.md:1365\u20131413; docs/design/U4_server_api.md:303\u2013315;343\u2013351; docs/design/L6_identity_auth.md:153\u2013216",
+      "resolution": "docs/design/X1r3_approval_binding_repair.md#f1; docs/design/X1r3_approval_binding_repair.md#f2; docs/design/X1r3_artifacts/approval-contract.md; docs/design/X1r3_artifacts/migration-overlay.md",
+      "remaining_owner": "X3 current schema and public integration; X4 original independent fixtures/runtime/target/public evidence; O1 synthesis. All unfinished X2/X3/X4/X5/O1/O4/O5 duties previously named remain active; no work assigned to accepted sources.",
+      "evidence_boundary": "Fresh bounded read of changed approval/caller clause only; no new audit of unchanged compound clauses; engineered derivation, not runtime evidence."
+    },
+    "qualification": "X1r4 complete v4 canonical/public results use Revision4; all prior approval revisions remain historical/source-aware inspection and cannot inhabit v4 success. Ten existing event-body overlays add zero identities; two explicit new qualified refusal refinements append to1554 historical values for1556 effective. MR26r4 appends after36+29+MR26r2+MR26r3; no old bytes rewritten.",
+    "source_anchors": "docs/design/S3_authority_capabilities.md:594\u2013603,684,898,1074,1484; docs/design/S7_approvals_policy.md:350\u2013357; docs/design/X1_ontology_convergence.md:24\u201394,128\u2013149",
+    "resolution": "docs/design/X1r4_witness_source_conformance.md#f2; docs/design/X1r4_artifacts/approval-contract.md; docs/design/X1r4_artifacts/migration-overlay.md",
+    "remaining_owner": "X3 exact v4 schema/codec/header/current-policy integration; X4 original independent source-body, import/revocation/expiry/concurrency/crash/target/public evidence; O1 synthesis. Every prior unfinished co-owner duty remains active; no accepted source is assigned new work.",
+    "evidence_boundary": "Fresh bounded source-derived holder/known-leaf and version/coverage qualification only. Complete predecessor row preserved; unrelated compound clauses not re-audited."
+  },
+  {
+    "id": "FND-U4-016",
+    "kind": "findings-resolution",
+    "original_row": {
+      "id": "FND-U4-016",
+      "kind": "findings-resolution",
+      "original_row": {
+        "finding_id": "FND-U4-016",
+        "original_row": {
+          "finding_id": "FND-U4-016",
+          "original_resolution": "{\"finding_id\": \"FND-U4-016\", \"incoming_row\": \"{\\\"finding_id\\\": \\\"FND-U4-016\\\", \\\"unit_id\\\": \\\"U4\\\", \\\"severity\\\": \\\"minor\\\", \\\"claim_or_contract\\\": \\\"Cross-note: U4's approval rules (the first valid answer resolves, later answers get already_resolved, a binding-digest mismatch rejects only that answer, and the engine forwards answers to DecisionPoint.answer) follow the authority note's \u00a74.7 item 2 and REQ-SEC-219, while the same note's \u00a74.11 state diagram makes a binding mismatch a pending-to-denied transition, \u00a74.9 says only the approval channel holds the answer handle, and no rule covers several answers\\\", \\\"disposition\\\": \\\"open\\\", \\\"rationale\\\": \\\"Bad binding rejects submission only; trusted mediator owns answer handle behind public Engine endpoint. X1 canonical seam/vocabulary. Superseding S7 proposal; no future observation claimed satisfied.\\\", \\\"landing\\\": \\\"S7 (approval mediation, modes and multi-answer rule); X1 (answer-handle seam and vocabulary); S7 part at docs/design/S7_approvals_policy.md F5; \u00a74.1\u20134.2; remaining: X1 canonical seam/vocabulary.\\\", \\\"evidence\\\": \\\"docs/design/S3_authority_capabilities.md \u00a74.7, \u00a74.9, \u00a74.11; docs/design/U4_server_api.md \u00a75.5; FND-U4-015; docs/design/S7_approvals_policy.md F5; \u00a74.1\u20134.2\\\"}\", \"source_anchor\": \"docs/design/S3_authority_capabilities.md \u00a74.7, \u00a74.9, \u00a74.11; docs/design/U4_server_api.md \u00a75.5; FND-U4-015; docs/design/S7_approvals_policy.md F5; \u00a74.1\u20134.2\", \"resolution_anchor\": \"docs/design/X1_ontology_convergence.md#x1-ruling-16\", \"x1_resolution\": \"Lineage-qualified handles; encrypted labels; exact item+epoch/head; ContextControl C0 subset/C1 extension; rewind-only complete effect receipt and principal-input removal. This is X1 contract convergence only; the original source finding/evidence qualifications are retained, with no fresh external implementation claim.\", \"disposition\": \"open\", \"remaining_owner\": \"X3 integration and any stated architecture choice; X4 original execution gates where applicable; X5 original refresh duties where named; O1 synthesis; all incoming co-owner landings preserved\", \"requirement\": \"REQ-ARCH-215\"}",
+          "original_claim": "Cross-note: U4's approval rules (the first valid answer resolves, later answers get already_resolved, a binding-digest mismatch rejects only that answer, and the engine forwards answers to DecisionPoint.answer) follow the authority note's \u00a74.7 item 2 and REQ-SEC-219, while the same note's \u00a74.11 state diagram makes a binding mismatch a pending-to-denied transition, \u00a74.9 says only the approval channel holds the answer handle, and no rule covers several answers",
+          "corrected_source_anchors": "docs/design/S7_approvals_policy.md:309-317",
+          "corrected_resolution_anchor": "docs/design/X1r1_artifacts/semantic-resolutions.md#fnd-u4-016",
+          "source_specific_contribution": "Approval concurrency uses first valid committed answer and same-ID receipt semantics plus unique recoverable issuance; context editing is unrelated.",
+          "scope_disposition": "engineered-contract-contribution-only",
+          "disposition": "open",
+          "remaining_owner": "O1 \u2014 integrate the corrected source contract in the canonical specification for FND-U4-016",
+          "corrected_requirements": "REQ-ARCH-205;REQ-ARCH-202",
+          "requirement_argument": "[{\"requirement\": \"REQ-ARCH-205\", \"exact_preserved_ruling\": \"docs/design/X1_ontology_convergence.md#x1-ruling-06\", \"linked_clause\": \"Keep private answer port; public typed submissions; separate residency and eligibility; current revalidation after answer; once retry consumes exact origin entitlement\", \"source_application\": \"Approval concurrency uses first valid committed answer and same-ID receipt semantics plus unique recoverable issuance;\", \"boundary\": \"Only this shared clause is joined; the full source contribution remains separately stated and every unexecuted observation stays open.\"}, {\"requirement\": \"REQ-ARCH-202\", \"exact_preserved_ruling\": \"docs/design/X1_ontology_convergence.md#x1-ruling-03\", \"linked_clause\": \"Lookup durable operation before mutable terminal state; accepted stays accepted; request digest conflict refuses; current disclosure separate; absent is not definitive\", \"source_application\": \"Approval concurrency uses first valid committed answer and same-ID receipt semantics plus unique recoverable issuance;\", \"boundary\": \"Only this shared clause is joined; the full source contribution remains separately stated and every unexecuted observation stays open.\"}]",
+          "semantic_delta": "Supersedes the earlier completion implication and requirement/anchor assignment to the extent inconsistent with this exact argument; original resolution retained verbatim. No runtime observation supplied."
+        },
+        "original_row_sha256": "9a67228e1955c086de19846beaec78b062ea570c0cee92eb469abddfa7ed5e00",
+        "source_specific_contribution": "Approval concurrency uses first valid committed answer and same-ID receipt semantics plus unique recoverable issuance; context editing is unrelated.",
+        "corrected_source_anchors": "docs/design/S7_approvals_policy.md:309-317; docs/design/H2_being_hosted.md:202",
+        "source_records": [
+          {
+            "path": "docs/design/S7_approvals_policy.md",
+            "ranges": [
+              [
+                309,
+                317
+              ]
+            ],
+            "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/H2_being_hosted.md",
+            "ranges": [
+              [
+                202,
+                202
+              ]
+            ],
+            "sha256": "53ca63703d514c34f39d55c63abbe8255e1a02d918a599e3460ec71a062b00f3",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          }
+        ],
+        "audit_disposition": "corrected",
+        "change_class": "provenance_or_scope_qualification_only",
+        "audit_correction": "Add exact durable issuance recovery obligation; repair schema not source implementation.",
+        "requirement_arguments": [
+          {
+            "requirement": "REQ-ARCH-205",
+            "preserved_ruling": "docs/design/X1_ontology_convergence.md#x1-ruling-06",
+            "joined_clause": "Keep private answer port; public typed submissions; separate residency and eligibility; current revalidation after answer; once retry consumes exact origin entitlement",
+            "source_specific_argument": "Approval concurrency uses first valid committed answer and same-ID receipt semantics plus unique recoverable issuance;",
+            "full_contribution": "Approval concurrency uses first valid committed answer and same-ID receipt semantics plus unique recoverable issuance; context editing is unrelated.",
+            "source_records": [
+              {
+                "path": "docs/design/S7_approvals_policy.md",
+                "ranges": [
+                  [
+                    309,
+                    317
+                  ]
+                ],
+                "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/H2_being_hosted.md",
+                "ranges": [
+                  [
+                    202,
+                    202
+                  ]
+                ],
+                "sha256": "53ca63703d514c34f39d55c63abbe8255e1a02d918a599e3460ec71a062b00f3",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              }
+            ],
+            "support_boundary": "Only the named source-specific clause is joined; the entire broader requirement is not claimed discharged. Exact original duties and evidence qualifications remain active."
+          },
+          {
+            "requirement": "REQ-ARCH-202",
+            "preserved_ruling": "docs/design/X1_ontology_convergence.md#x1-ruling-03",
+            "joined_clause": "Lookup durable operation before mutable terminal state; accepted stays accepted; request digest conflict refuses; current disclosure separate; absent is not definitive",
+            "source_specific_argument": "Approval concurrency uses first valid committed answer and same-ID receipt semantics plus unique recoverable issuance;",
+            "full_contribution": "Approval concurrency uses first valid committed answer and same-ID receipt semantics plus unique recoverable issuance; context editing is unrelated.",
+            "source_records": [
+              {
+                "path": "docs/design/S7_approvals_policy.md",
+                "ranges": [
+                  [
+                    309,
+                    317
+                  ]
+                ],
+                "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/H2_being_hosted.md",
+                "ranges": [
+                  [
+                    202,
+                    202
+                  ]
+                ],
+                "sha256": "53ca63703d514c34f39d55c63abbe8255e1a02d918a599e3460ec71a062b00f3",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              }
+            ],
+            "support_boundary": "Only the named source-specific clause is joined; the entire broader requirement is not claimed discharged. Exact original duties and evidence qualifications remain active."
+          }
+        ],
+        "remaining_owner": "O1 \u2014 integrate the corrected source contract in the canonical specification for FND-U4-016",
+        "preserved_owner_history": "Original row and recursively preserved original_resolution/incoming landing remain immutable; every still-unfinished downstream duty there remains active. No new task is assigned to an accepted unit.",
+        "resolution_anchor": "docs/design/X1r2_artifacts/semantic-resolutions.md#fnd-u4-016",
+        "evidence_boundary": "Worker source-body derivation, not fresh external verification or runtime/public evidence; helper is a locator only.",
+        "audited_at": "2026-11-02T06:39:07Z",
+        "disposition": "open"
+      },
+      "qualification": "X1r3 qualifies only approval binding: J1 preserves immutable winner/issued originTarget and complete fixed selection; J2 binds the independently current command/decision/receipt/marker; J3 once remains exact and spent; J4 run/standing use requires actual current grant and per-use authority with exact scope/run/principal/tool/pattern/expiry checks. A later effect or admitted C1 round never rewrites B. Standing in a new admitted live run cannot reopen its original terminal subject.",
+      "source_anchors": "docs/design/S3_authority_capabilities.md:886\u2013906;940\u20131006; docs/design/S7_approvals_policy.md:291\u2013382; docs/design/R3_effect_transaction_model.md:356\u2013383;398\u2013510;913\u2013927; docs/design/K3_tools_aci.md:1365\u20131413; docs/design/U4_server_api.md:303\u2013315;343\u2013351; docs/design/L6_identity_auth.md:153\u2013216",
+      "resolution": "docs/design/X1r3_approval_binding_repair.md#f1; docs/design/X1r3_approval_binding_repair.md#f2; docs/design/X1r3_artifacts/approval-contract.md; docs/design/X1r3_artifacts/migration-overlay.md",
+      "remaining_owner": "X3 current schema and public integration; X4 original independent fixtures/runtime/target/public evidence; O1 synthesis. All unfinished X2/X3/X4/X5/O1/O4/O5 duties previously named remain active; no work assigned to accepted sources.",
+      "evidence_boundary": "Fresh bounded read of changed approval/caller clause only; no new audit of unchanged compound clauses; engineered derivation, not runtime evidence."
+    },
+    "qualification": "X1r4 complete v4 canonical/public results use Revision4; all prior approval revisions remain historical/source-aware inspection and cannot inhabit v4 success. Ten existing event-body overlays add zero identities; two explicit new qualified refusal refinements append to1554 historical values for1556 effective. MR26r4 appends after36+29+MR26r2+MR26r3; no old bytes rewritten.",
+    "source_anchors": "docs/design/S3_authority_capabilities.md:594\u2013603,684,898,1074,1484; docs/design/S7_approvals_policy.md:350\u2013357; docs/design/X1_ontology_convergence.md:24\u201394,128\u2013149",
+    "resolution": "docs/design/X1r4_witness_source_conformance.md#f2; docs/design/X1r4_artifacts/approval-contract.md; docs/design/X1r4_artifacts/migration-overlay.md",
+    "remaining_owner": "X3 exact v4 schema/codec/header/current-policy integration; X4 original independent source-body, import/revocation/expiry/concurrency/crash/target/public evidence; O1 synthesis. Every prior unfinished co-owner duty remains active; no accepted source is assigned new work.",
+    "evidence_boundary": "Fresh bounded source-derived holder/known-leaf and version/coverage qualification only. Complete predecessor row preserved; unrelated compound clauses not re-audited."
+  },
+  {
+    "id": "FND-S7-005",
+    "kind": "findings-resolution",
+    "original_row": {
+      "id": "FND-S7-005",
+      "kind": "findings-resolution",
+      "original_row": {
+        "finding_id": "FND-S7-005",
+        "original_row": {
+          "finding_id": "FND-S7-005",
+          "original_resolution": "{\"finding_id\": \"FND-S7-005\", \"incoming_row\": \"{\\\"finding_id\\\": \\\"FND-S7-005\\\", \\\"unit_id\\\": \\\"S7\\\", \\\"severity\\\": \\\"major\\\", \\\"claim_or_contract\\\": \\\"First valid committed answer resolves a durable approval; malformed stale or ineligible submissions do not consume it and current authority is checked again at dispatch\\\", \\\"disposition\\\": \\\"open\\\", \\\"rationale\\\": \\\"F5 and \u00a74.1\u20134.2 resolve mediation semantics; answer-handle/public schema still converge\\\", \\\"landing\\\": \\\"X1 answer-handle and receipt schema; X3 dispatch transaction\\\", \\\"evidence\\\": \\\"docs/design/S7_approvals_policy.md#f5\\\"}\", \"source_anchor\": \"docs/design/S7_approvals_policy.md#f5\", \"resolution_anchor\": \"docs/design/X1_ontology_convergence.md#x1-ruling-06\", \"x1_resolution\": \"Keep private answer port; public typed submissions; separate residency and eligibility; current revalidation after answer; once retry consumes exact origin entitlement. This is X1 contract convergence only; the original source finding/evidence qualifications are retained, with no fresh external implementation claim.\", \"disposition\": \"open\", \"remaining_owner\": \"X3 integration and any stated architecture choice; X4 original execution gates where applicable; X5 original refresh duties where named; O1 synthesis; all incoming co-owner landings preserved\", \"requirement\": \"REQ-ARCH-205\"}",
+          "original_claim": "First valid committed answer resolves a durable approval; malformed stale or ineligible submissions do not consume it and current authority is checked again at dispatch",
+          "corrected_source_anchors": "docs/design/S7_approvals_policy.md:311-317; docs/design/S3_authority_capabilities.md:981-991",
+          "corrected_resolution_anchor": "docs/design/X1r1_artifacts/semantic-resolutions.md#fnd-s7-005",
+          "source_specific_contribution": "Only first valid current eligible answer wins; answer receipt atomically creates one recoverable issuance identity, and current dispatch revalidation remains mandatory. Invalid submissions leave pending.",
+          "scope_disposition": "engineered-contract-contribution-only",
+          "disposition": "open",
+          "remaining_owner": "X3 \u2014 bind this exact source contract in the concrete architecture for FND-S7-005",
+          "corrected_requirements": "REQ-ARCH-205;REQ-ARCH-202",
+          "requirement_argument": "[{\"requirement\": \"REQ-ARCH-205\", \"exact_preserved_ruling\": \"docs/design/X1_ontology_convergence.md#x1-ruling-06\", \"linked_clause\": \"Keep private answer port; public typed submissions; separate residency and eligibility; current revalidation after answer; once retry consumes exact origin entitlement\", \"source_application\": \"Only first valid current eligible answer wins;\", \"boundary\": \"Only this shared clause is joined; the full source contribution remains separately stated and every unexecuted observation stays open.\"}, {\"requirement\": \"REQ-ARCH-202\", \"exact_preserved_ruling\": \"docs/design/X1_ontology_convergence.md#x1-ruling-03\", \"linked_clause\": \"Lookup durable operation before mutable terminal state; accepted stays accepted; request digest conflict refuses; current disclosure separate; absent is not definitive\", \"source_application\": \"answer receipt atomically creates one recoverable issuance identity, and current dispatch revalidation remains mandatory.\", \"boundary\": \"Only this shared clause is joined; the full source contribution remains separately stated and every unexecuted observation stays open.\"}]",
+          "semantic_delta": "Supersedes the earlier completion implication and requirement/anchor assignment to the extent inconsistent with this exact argument; original resolution retained verbatim. No runtime observation supplied."
+        },
+        "original_row_sha256": "5a17401cdeffc658539196f56ca832bd4333dc8966e6b8c4f7055aa7c2c72563",
+        "source_specific_contribution": "Only first valid current eligible answer wins; answer receipt atomically creates one recoverable issuance identity, and current dispatch revalidation remains mandatory. Invalid submissions leave pending.",
+        "corrected_source_anchors": "docs/design/S7_approvals_policy.md:311-317; docs/design/S3_authority_capabilities.md:981-991; docs/design/L7_test_strategy_ci.md:505-505; docs/design/U3_web_app.md:369-371",
+        "source_records": [
+          {
+            "path": "docs/design/S7_approvals_policy.md",
+            "ranges": [
+              [
+                311,
+                317
+              ]
+            ],
+            "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/S3_authority_capabilities.md",
+            "ranges": [
+              [
+                981,
+                991
+              ]
+            ],
+            "sha256": "ff5526f62581b6038b6cbd545736da2f0ab10b334f17fe2d7915f2b54aa04fb3",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/L7_test_strategy_ci.md",
+            "ranges": [
+              [
+                505,
+                505
+              ]
+            ],
+            "sha256": "97ab87e388321a324d336659bdb37415615d6be3f42d6035eaf2b10b6c0d572f",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/U3_web_app.md",
+            "ranges": [
+              [
+                369,
+                371
+              ]
+            ],
+            "sha256": "ce06d430a964af1a50fece01605539bf1fac85cd16ca5c2b137c14d39f21834c",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          }
+        ],
+        "audit_disposition": "corrected",
+        "change_class": "source_anchor_argument_or_provenance",
+        "audit_correction": "Add accepted transaction qualification; exact answer/receipt/obligation/grant atomic records remain repair-engineered schema choices with X3/X4 gates.",
+        "requirement_arguments": [
+          {
+            "requirement": "REQ-ARCH-205",
+            "preserved_ruling": "docs/design/X1_ontology_convergence.md#x1-ruling-06",
+            "joined_clause": "Keep private answer port; public typed submissions; separate residency and eligibility; current revalidation after answer; once retry consumes exact origin entitlement",
+            "source_specific_argument": "ARCH-205 first current eligible winner plus current dispatch; ARCH-202 durable issuance continuation keyed to winner. S7/S3 winner text alone does not establish the newly precise issuance identity.",
+            "full_contribution": "Only first valid current eligible answer wins; answer receipt atomically creates one recoverable issuance identity, and current dispatch revalidation remains mandatory. Invalid submissions leave pending.",
+            "source_records": [
+              {
+                "path": "docs/design/S7_approvals_policy.md",
+                "ranges": [
+                  [
+                    311,
+                    317
+                  ]
+                ],
+                "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/S3_authority_capabilities.md",
+                "ranges": [
+                  [
+                    981,
+                    991
+                  ]
+                ],
+                "sha256": "ff5526f62581b6038b6cbd545736da2f0ab10b334f17fe2d7915f2b54aa04fb3",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/L7_test_strategy_ci.md",
+                "ranges": [
+                  [
+                    505,
+                    505
+                  ]
+                ],
+                "sha256": "97ab87e388321a324d336659bdb37415615d6be3f42d6035eaf2b10b6c0d572f",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/U3_web_app.md",
+                "ranges": [
+                  [
+                    369,
+                    371
+                  ]
+                ],
+                "sha256": "ce06d430a964af1a50fece01605539bf1fac85cd16ca5c2b137c14d39f21834c",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              }
+            ],
+            "support_boundary": "Only the named source-specific clause is joined; the entire broader requirement is not claimed discharged. Exact original duties and evidence qualifications remain active."
+          },
+          {
+            "requirement": "REQ-ARCH-202",
+            "preserved_ruling": "docs/design/X1_ontology_convergence.md#x1-ruling-03",
+            "joined_clause": "Lookup durable operation before mutable terminal state; accepted stays accepted; request digest conflict refuses; current disclosure separate; absent is not definitive",
+            "source_specific_argument": "ARCH-205 first current eligible winner plus current dispatch; ARCH-202 durable issuance continuation keyed to winner. S7/S3 winner text alone does not establish the newly precise issuance identity.",
+            "full_contribution": "Only first valid current eligible answer wins; answer receipt atomically creates one recoverable issuance identity, and current dispatch revalidation remains mandatory. Invalid submissions leave pending.",
+            "source_records": [
+              {
+                "path": "docs/design/S7_approvals_policy.md",
+                "ranges": [
+                  [
+                    311,
+                    317
+                  ]
+                ],
+                "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/S3_authority_capabilities.md",
+                "ranges": [
+                  [
+                    981,
+                    991
+                  ]
+                ],
+                "sha256": "ff5526f62581b6038b6cbd545736da2f0ab10b334f17fe2d7915f2b54aa04fb3",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/L7_test_strategy_ci.md",
+                "ranges": [
+                  [
+                    505,
+                    505
+                  ]
+                ],
+                "sha256": "97ab87e388321a324d336659bdb37415615d6be3f42d6035eaf2b10b6c0d572f",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/U3_web_app.md",
+                "ranges": [
+                  [
+                    369,
+                    371
+                  ]
+                ],
+                "sha256": "ce06d430a964af1a50fece01605539bf1fac85cd16ca5c2b137c14d39f21834c",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              }
+            ],
+            "support_boundary": "Only the named source-specific clause is joined; the entire broader requirement is not claimed discharged. Exact original duties and evidence qualifications remain active."
+          }
+        ],
+        "remaining_owner": "X3 \u2014 bind this exact source contract in the concrete architecture for FND-S7-005 X1r2 explicit retained/restored duty: X3 qualified winner/issuance/use join, X4 all crash/revoke/race boundaries, O1.",
+        "preserved_owner_history": "Original row and recursively preserved original_resolution/incoming landing remain immutable; every still-unfinished downstream duty there remains active. No new task is assigned to an accepted unit.",
+        "resolution_anchor": "docs/design/X1r2_artifacts/semantic-resolutions.md#fnd-s7-005",
+        "evidence_boundary": "Worker source-body derivation, not fresh external verification or runtime/public evidence; helper is a locator only.",
+        "audited_at": "2026-11-02T06:39:07Z",
+        "disposition": "open"
+      },
+      "qualification": "X1r3 qualifies only approval binding: J1 preserves immutable winner/issued originTarget and complete fixed selection; J2 binds the independently current command/decision/receipt/marker; J3 once remains exact and spent; J4 run/standing use requires actual current grant and per-use authority with exact scope/run/principal/tool/pattern/expiry checks. A later effect or admitted C1 round never rewrites B. Standing in a new admitted live run cannot reopen its original terminal subject.",
+      "source_anchors": "docs/design/S3_authority_capabilities.md:886\u2013906;940\u20131006; docs/design/S7_approvals_policy.md:291\u2013382; docs/design/R3_effect_transaction_model.md:356\u2013383;398\u2013510;913\u2013927; docs/design/K3_tools_aci.md:1365\u20131413; docs/design/U4_server_api.md:303\u2013315;343\u2013351; docs/design/L6_identity_auth.md:153\u2013216",
+      "resolution": "docs/design/X1r3_approval_binding_repair.md#f1; docs/design/X1r3_approval_binding_repair.md#f2; docs/design/X1r3_artifacts/approval-contract.md; docs/design/X1r3_artifacts/migration-overlay.md",
+      "remaining_owner": "X3 current schema and public integration; X4 original independent fixtures/runtime/target/public evidence; O1 synthesis. All unfinished X2/X3/X4/X5/O1/O4/O5 duties previously named remain active; no work assigned to accepted sources.",
+      "evidence_boundary": "Fresh bounded read of changed approval/caller clause only; no new audit of unchanged compound clauses; engineered derivation, not runtime evidence."
+    },
+    "qualification": "X1r4 qualifies only source-body/standing-holder convergence: v4 preserves immutable original B grant/policy and binds a distinct source-conforming receiving-run held grant through durable admission; current C serializes both original-policy and receiving-grant revocation/expiry, actual current grant-set revision and all inherited guards. Run remains same-run; unsupported finite-use import refuses; no widening, once renewal or terminal-subject resurrection. Known declared leaves expand/project explicitly under source ownership; no invented fixture codec is normative.",
+    "source_anchors": "docs/design/S3_authority_capabilities.md:594\u2013603,684,898,1074,1484; docs/design/S7_approvals_policy.md:350\u2013357; docs/design/X1_ontology_convergence.md:24\u201394,128\u2013149",
+    "resolution": "docs/design/X1r4_witness_source_conformance.md#f2; docs/design/X1r4_artifacts/approval-contract.md; docs/design/X1r4_artifacts/migration-overlay.md",
+    "remaining_owner": "X3 exact v4 schema/codec/header/current-policy integration; X4 original independent source-body, import/revocation/expiry/concurrency/crash/target/public evidence; O1 synthesis. Every prior unfinished co-owner duty remains active; no accepted source is assigned new work.",
+    "evidence_boundary": "Fresh bounded source-derived holder/known-leaf and version/coverage qualification only. Complete predecessor row preserved; unrelated compound clauses not re-audited."
+  },
+  {
+    "id": "FND-S7-014",
+    "kind": "findings-resolution",
+    "original_row": {
+      "id": "FND-S7-014",
+      "kind": "findings-resolution",
+      "original_row": {
+        "finding_id": "FND-S7-014",
+        "original_row": {
+          "finding_id": "FND-S7-014",
+          "original_resolution": "{\"finding_id\": \"FND-S7-014\", \"incoming_row\": \"{\\\"finding_id\\\": \\\"FND-S7-014\\\", \\\"unit_id\\\": \\\"S7\\\", \\\"severity\\\": \\\"major\\\", \\\"claim_or_contract\\\": \\\"Approval answer and receipt commit followed by authorization issuance needs an atomic transition or an idempotent durable continuation keyed to the winning approval; crashes must neither lose nor duplicate authority\\\", \\\"disposition\\\": \\\"defer\\\", \\\"rationale\\\": \\\"Independent review item4: approval note section4.2 describes issuance after answer commit while authority section4.10 groups resolution optional grant issuance and final decision atomically. Require unique issuance identity and recovery through issuance/consumption or final revocation/refusal; AC-S7-B2 must cover before/after issuance and marker commit. Unsupported transition remains unavailable\\\", \\\"landing\\\": \\\"X1 public answer/receipt/authorization schema; X3 transaction and recovery convergence; X4 execution of OBS-S7-004\\\", \\\"evidence\\\": \\\"docs/design/S7_approvals_policy.md section4.2 and AC-S7-B2; docs/design/S3_authority_capabilities.md section4.10; docs/design/R3_effect_transaction_model.md section3.3\\\"}\", \"source_anchor\": \"docs/design/S7_approvals_policy.md section4.2 and AC-S7-B2; docs/design/S3_authority_capabilities.md section4.10; docs/design/R3_effect_transaction_model.md section3.3\", \"resolution_anchor\": \"docs/design/X1_ontology_convergence.md#x1-ruling-03\", \"x1_resolution\": \"Lookup durable operation before mutable terminal state; accepted stays accepted; request digest conflict refuses; current disclosure separate; absent is not definitive. This is X1 contract convergence only; the original source finding/evidence qualifications are retained, with no fresh external implementation claim.\", \"disposition\": \"defer\", \"remaining_owner\": \"X3 integration and any stated architecture choice; X4 original execution gates where applicable; X5 original refresh duties where named; O1 synthesis; all incoming co-owner landings preserved\", \"requirement\": \"REQ-ARCH-202\"}",
+          "original_claim": "Approval answer and receipt commit followed by authorization issuance needs an atomic transition or an idempotent durable continuation keyed to the winning approval; crashes must neither lose nor duplicate authority",
+          "corrected_source_anchors": "docs/design/S7_approvals_policy.md:311-317; docs/design/S3_authority_capabilities.md:940-991",
+          "corrected_resolution_anchor": "docs/design/X1r1_artifacts/semantic-resolutions.md#fnd-s7-014",
+          "source_specific_contribution": "Repair supplies unique qualified winner/issuance key, atomic answer+receipt+obligation, atomic grant/result and guarded once-use marker; crash/competing answer/revoke/expiry/unknown-send outcomes are explicit.",
+          "scope_disposition": "engineered-contract-contribution-only",
+          "disposition": "defer",
+          "remaining_owner": "X3 \u2014 bind this exact source contract in the concrete architecture for FND-S7-014; X4 \u2014 supply the original independent fixture/live/public evidence, without design-to-observation conversion for FND-S7-014",
+          "corrected_requirements": "REQ-ARCH-202;REQ-ARCH-205",
+          "requirement_argument": "[{\"requirement\": \"REQ-ARCH-202\", \"exact_preserved_ruling\": \"docs/design/X1_ontology_convergence.md#x1-ruling-03\", \"linked_clause\": \"Lookup durable operation before mutable terminal state; accepted stays accepted; request digest conflict refuses; current disclosure separate; absent is not definitive\", \"source_application\": \"Repair supplies unique qualified winner/issuance key, atomic answer+receipt+obligation, atomic grant/result and guarded once-use marker;\", \"boundary\": \"Only this shared clause is joined; the full source contribution remains separately stated and every unexecuted observation stays open.\"}, {\"requirement\": \"REQ-ARCH-205\", \"exact_preserved_ruling\": \"docs/design/X1_ontology_convergence.md#x1-ruling-06\", \"linked_clause\": \"Keep private answer port; public typed submissions; separate residency and eligibility; current revalidation after answer; once retry consumes exact origin entitlement\", \"source_application\": \"Repair supplies unique qualified winner/issuance key, atomic answer+receipt+obligation, atomic grant/result and guarded once-use marker;\", \"boundary\": \"Only this shared clause is joined; the full source contribution remains separately stated and every unexecuted observation stays open.\"}]",
+          "semantic_delta": "Supersedes the earlier completion implication and requirement/anchor assignment to the extent inconsistent with this exact argument; original resolution retained verbatim. No runtime observation supplied."
+        },
+        "original_row_sha256": "39ab17ff3ecb8c6befa98b7c8b166d196485dc987432c8fbd717193b79a683db",
+        "source_specific_contribution": "Repair supplies unique qualified winner/issuance key, atomic answer+receipt+obligation, atomic grant/result and guarded once-use marker; crash/competing answer/revoke/expiry/unknown-send outcomes are explicit.",
+        "corrected_source_anchors": "docs/design/S7_approvals_policy.md:311-317; docs/design/S3_authority_capabilities.md:940-991; docs/design/L7_test_strategy_ci.md:505-505; docs/design/U3_web_app.md:369-371",
+        "source_records": [
+          {
+            "path": "docs/design/S7_approvals_policy.md",
+            "ranges": [
+              [
+                311,
+                317
+              ]
+            ],
+            "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/S3_authority_capabilities.md",
+            "ranges": [
+              [
+                940,
+                991
+              ]
+            ],
+            "sha256": "ff5526f62581b6038b6cbd545736da2f0ab10b334f17fe2d7915f2b54aa04fb3",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/L7_test_strategy_ci.md",
+            "ranges": [
+              [
+                505,
+                505
+              ]
+            ],
+            "sha256": "97ab87e388321a324d336659bdb37415615d6be3f42d6035eaf2b10b6c0d572f",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/U3_web_app.md",
+            "ranges": [
+              [
+                369,
+                371
+              ]
+            ],
+            "sha256": "ce06d430a964af1a50fece01605539bf1fac85cd16ca5c2b137c14d39f21834c",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          }
+        ],
+        "audit_disposition": "corrected",
+        "change_class": "source_anchor_argument_or_provenance",
+        "audit_correction": "Add direct accepted issuance qualification; distinguish new schema design from S3/S7 already-existing source text. Preserve revoke/expiry/unknown-use alternatives and original OBS-S7-004.",
+        "requirement_arguments": [
+          {
+            "requirement": "REQ-ARCH-202",
+            "preserved_ruling": "docs/design/X1_ontology_convergence.md#x1-ruling-03",
+            "joined_clause": "Lookup durable operation before mutable terminal state; accepted stays accepted; request digest conflict refuses; current disclosure separate; absent is not definitive",
+            "source_specific_argument": "ARCH-202/205 repair supplies atomic/idempotent answer\u2192issuance\u2192once-use recovery. Accepted transaction duty is direct; exact new qualified keys/obligation/result records are explicit proposed implementation contract.",
+            "full_contribution": "Repair supplies unique qualified winner/issuance key, atomic answer+receipt+obligation, atomic grant/result and guarded once-use marker; crash/competing answer/revoke/expiry/unknown-send outcomes are explicit.",
+            "source_records": [
+              {
+                "path": "docs/design/S7_approvals_policy.md",
+                "ranges": [
+                  [
+                    311,
+                    317
+                  ]
+                ],
+                "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/S3_authority_capabilities.md",
+                "ranges": [
+                  [
+                    940,
+                    991
+                  ]
+                ],
+                "sha256": "ff5526f62581b6038b6cbd545736da2f0ab10b334f17fe2d7915f2b54aa04fb3",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/L7_test_strategy_ci.md",
+                "ranges": [
+                  [
+                    505,
+                    505
+                  ]
+                ],
+                "sha256": "97ab87e388321a324d336659bdb37415615d6be3f42d6035eaf2b10b6c0d572f",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/U3_web_app.md",
+                "ranges": [
+                  [
+                    369,
+                    371
+                  ]
+                ],
+                "sha256": "ce06d430a964af1a50fece01605539bf1fac85cd16ca5c2b137c14d39f21834c",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              }
+            ],
+            "support_boundary": "Only the named source-specific clause is joined; the entire broader requirement is not claimed discharged. Exact original duties and evidence qualifications remain active."
+          },
+          {
+            "requirement": "REQ-ARCH-205",
+            "preserved_ruling": "docs/design/X1_ontology_convergence.md#x1-ruling-06",
+            "joined_clause": "Keep private answer port; public typed submissions; separate residency and eligibility; current revalidation after answer; once retry consumes exact origin entitlement",
+            "source_specific_argument": "ARCH-202/205 repair supplies atomic/idempotent answer\u2192issuance\u2192once-use recovery. Accepted transaction duty is direct; exact new qualified keys/obligation/result records are explicit proposed implementation contract.",
+            "full_contribution": "Repair supplies unique qualified winner/issuance key, atomic answer+receipt+obligation, atomic grant/result and guarded once-use marker; crash/competing answer/revoke/expiry/unknown-send outcomes are explicit.",
+            "source_records": [
+              {
+                "path": "docs/design/S7_approvals_policy.md",
+                "ranges": [
+                  [
+                    311,
+                    317
+                  ]
+                ],
+                "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/S3_authority_capabilities.md",
+                "ranges": [
+                  [
+                    940,
+                    991
+                  ]
+                ],
+                "sha256": "ff5526f62581b6038b6cbd545736da2f0ab10b334f17fe2d7915f2b54aa04fb3",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/L7_test_strategy_ci.md",
+                "ranges": [
+                  [
+                    505,
+                    505
+                  ]
+                ],
+                "sha256": "97ab87e388321a324d336659bdb37415615d6be3f42d6035eaf2b10b6c0d572f",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/U3_web_app.md",
+                "ranges": [
+                  [
+                    369,
+                    371
+                  ]
+                ],
+                "sha256": "ce06d430a964af1a50fece01605539bf1fac85cd16ca5c2b137c14d39f21834c",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              }
+            ],
+            "support_boundary": "Only the named source-specific clause is joined; the entire broader requirement is not claimed discharged. Exact original duties and evidence qualifications remain active."
+          }
+        ],
+        "remaining_owner": "X3 \u2014 bind this exact source contract in the concrete architecture for FND-S7-014; X4 \u2014 supply the original independent fixture/live/public evidence, without design-to-observation conversion for FND-S7-014 X1r2 explicit retained/restored duty: X3 exact transaction/winner/use join, X4 original full crash matrix, O1.",
+        "preserved_owner_history": "Original row and recursively preserved original_resolution/incoming landing remain immutable; every still-unfinished downstream duty there remains active. No new task is assigned to an accepted unit.",
+        "resolution_anchor": "docs/design/X1r2_artifacts/semantic-resolutions.md#fnd-s7-014",
+        "evidence_boundary": "Worker source-body derivation, not fresh external verification or runtime/public evidence; helper is a locator only.",
+        "audited_at": "2026-11-02T06:39:07Z",
+        "disposition": "defer"
+      },
+      "qualification": "X1r3 qualifies only approval binding: J1 preserves immutable winner/issued originTarget and complete fixed selection; J2 binds the independently current command/decision/receipt/marker; J3 once remains exact and spent; J4 run/standing use requires actual current grant and per-use authority with exact scope/run/principal/tool/pattern/expiry checks. A later effect or admitted C1 round never rewrites B. Standing in a new admitted live run cannot reopen its original terminal subject. X1r3 qualifies only the decision-event boundary: v3 DecisionBody has distinct enforced and closed caller-declared variants; effects-only provenance is honest and no monitor/grant/session authority is fabricated. Host-admitted mediated mode rejects caller permits and cannot be downgraded by input tags. Public results, nine event bodies and MR26r3 agree; prior-version approval records remain historical inspection and cannot inhabit v3 success.",
+      "source_anchors": "docs/design/S3_authority_capabilities.md:886\u2013906;940\u20131006; docs/design/S7_approvals_policy.md:291\u2013382; docs/design/R3_effect_transaction_model.md:356\u2013383;398\u2013510;913\u2013927; docs/design/K3_tools_aci.md:1365\u20131413; docs/design/U4_server_api.md:303\u2013315;343\u2013351; docs/design/L6_identity_auth.md:153\u2013216",
+      "resolution": "docs/design/X1r3_approval_binding_repair.md#f1; docs/design/X1r3_approval_binding_repair.md#f2; docs/design/X1r3_artifacts/approval-contract.md; docs/design/X1r3_artifacts/migration-overlay.md",
+      "remaining_owner": "X3 current schema and public integration; X4 original independent fixtures/runtime/target/public evidence; O1 synthesis. All unfinished X2/X3/X4/X5/O1/O4/O5 duties previously named remain active; no work assigned to accepted sources.",
+      "evidence_boundary": "Fresh bounded read of changed approval/caller clause only; no new audit of unchanged compound clauses; engineered derivation, not runtime evidence."
+    },
+    "qualification": "X1r4 qualifies only source-body/standing-holder convergence: v4 preserves immutable original B grant/policy and binds a distinct source-conforming receiving-run held grant through durable admission; current C serializes both original-policy and receiving-grant revocation/expiry, actual current grant-set revision and all inherited guards. Run remains same-run; unsupported finite-use import refuses; no widening, once renewal or terminal-subject resurrection. Known declared leaves expand/project explicitly under source ownership; no invented fixture codec is normative.",
+    "source_anchors": "docs/design/S3_authority_capabilities.md:594\u2013603,684,898,1074,1484; docs/design/S7_approvals_policy.md:350\u2013357; docs/design/X1_ontology_convergence.md:24\u201394,128\u2013149",
+    "resolution": "docs/design/X1r4_witness_source_conformance.md#f2; docs/design/X1r4_artifacts/approval-contract.md; docs/design/X1r4_artifacts/migration-overlay.md",
+    "remaining_owner": "X3 exact v4 schema/codec/header/current-policy integration; X4 original independent source-body, import/revocation/expiry/concurrency/crash/target/public evidence; O1 synthesis. Every prior unfinished co-owner duty remains active; no accepted source is assigned new work.",
+    "evidence_boundary": "Fresh bounded source-derived holder/known-leaf and version/coverage qualification only. Complete predecessor row preserved; unrelated compound clauses not re-audited."
+  },
+  {
+    "id": "OBS-S7-004",
+    "kind": "observations-resolution",
+    "original_row": {
+      "id": "OBS-S7-004",
+      "kind": "observations-resolution",
+      "original_row": {
+        "obligation_id": "OBS-S7-004",
+        "original_row": {
+          "obligation_id": "OBS-S7-004",
+          "original_resolution": "{\"obligation_id\": \"OBS-S7-004\", \"incoming_row\": \"{\\\"obligation_id\\\": \\\"OBS-S7-004\\\", \\\"question\\\": \\\"Does a winning approval survive crashes through answer receipt authorization issuance consumption and dispatch without losing or duplicating authority?\\\", \\\"owner\\\": \\\"X3 with X1 (contract) and X4 (execution)\\\", \\\"earliest_readout\\\": \\\"Before approval answer-to-authorization transition is admitted for C0\\\", \\\"required_evidence\\\": \\\"Atomic answer receipt and authorization issuance or durable idempotent continuation keyed to winning approval; crashes before/after answer commit issuance consumption and dispatch marker; duplicate operation replay; current revocation/refusal; exactly one eligible authorization and no duplicate effect; unsupported transition refuses\\\", \\\"blocks\\\": \\\"FND-S7-014; AC-S7-B2; REQ-SEC-611 to REQ-SEC-614\\\", \\\"landing\\\": \\\"docs/design/S7_approvals_policy.md section4.2 and AC-S7-B2; acceptance transaction qualification\\\", \\\"status\\\": \\\"open\\\"}\", \"status\": \"open\", \"resolution_anchor\": \"docs/design/X1_ontology_convergence.md#x1-ruling-03\", \"x1_contribution\": \"Lookup durable operation before mutable terminal state; accepted stays accepted; request digest conflict refuses; current disclosure separate; absent is not definitive. Required observation not executed; original evidence/readout/blocks unchanged.\", \"remaining_owner\": \"X3; X4\", \"evidence_supplied\": \"engineered contract only; no required product observation supplied\"}",
+          "original_proposed_row": "{\"obligation_id\": \"OBS-S7-004\", \"question\": \"Does a winning approval survive crashes through answer receipt authorization issuance consumption and dispatch without losing or duplicating authority?\", \"owner\": \"X3; X4\", \"earliest_readout\": \"Before approval answer-to-authorization transition is admitted for C0\", \"required_evidence\": \"Atomic answer receipt and authorization issuance or durable idempotent continuation keyed to winning approval; crashes before/after answer commit issuance consumption and dispatch marker; duplicate operation replay; current revocation/refusal; exactly one eligible authorization and no duplicate effect; unsupported transition refuses\", \"blocks\": \"FND-S7-014; AC-S7-B2; REQ-SEC-611 to REQ-SEC-614\", \"landing\": \"docs/design/S7_approvals_policy.md section4.2 and AC-S7-B2; acceptance transaction qualification; historical owner at X1 dispatch: X3 with X1 (contract) and X4 (execution); X1 schema contribution complete; observation remains open at docs/design/X1_ontology_convergence.md#x1-ruling-03\", \"status\": \"open\"}",
+          "corrected_contribution": "Durable boundaryA winner/receipt/issuance obligation, boundaryB unique grant/decision/ask-except revision, and boundaryC current once-consume/marker join specify every crash/retry cell; required implementation oracle is not supplied.",
+          "corrected_source_anchors": "docs/design/S3_authority_capabilities.md:940-991; docs/design/S7_approvals_policy.md:309-317",
+          "resolution_anchor": "docs/design/X1r1_artifacts/semantic-resolutions.md#obs-s7-004",
+          "requirement": "REQ-ARCH-202;REQ-ARCH-205",
+          "requirement_argument": "[{\"requirement\": \"REQ-ARCH-202\", \"exact_preserved_ruling\": \"docs/design/X1_ontology_convergence.md#x1-ruling-03\", \"linked_clause\": \"Lookup durable operation before mutable terminal state; accepted stays accepted; request digest conflict refuses; current disclosure separate; absent is not definitive\", \"source_application\": \"Durable boundaryA winner/receipt/issuance obligation, boundaryB unique grant/decision/ask-except revision, and boundaryC current once-consume/marker join specify every crash/retry cell;\", \"boundary\": \"Only this shared clause is joined; the full source contribution remains separately stated and every unexecuted observation stays open.\"}, {\"requirement\": \"REQ-ARCH-205\", \"exact_preserved_ruling\": \"docs/design/X1_ontology_convergence.md#x1-ruling-06\", \"linked_clause\": \"Keep private answer port; public typed submissions; separate residency and eligibility; current revalidation after answer; once retry consumes exact origin entitlement\", \"source_application\": \"Durable boundaryA winner/receipt/issuance obligation, boundaryB unique grant/decision/ask-except revision, and boundaryC current once-consume/marker join specify every crash/retry cell;\", \"boundary\": \"Only this shared clause is joined; the full source contribution remains separately stated and every unexecuted observation stays open.\"}]",
+          "status": "open",
+          "remaining_owner": "X3; X4 \u2014 exact open evidence for OBS-S7-004: Atomic answer receipt and authorization issuance or durable idempotent continuation keyed to winning approval; crashes before/after answer commit issuance consumption and dispatch marker; duplicate operation replay; current revocation/refusal; exactly one eligible authorization and no duplicate effect; unsupported transition refuses",
+          "evidence_supplied": "none; exact required observation remains open",
+          "semantic_delta": "Supersedes prior generic completion/ruling link; no performance, live, fixture or public observation inferred from a type or schema."
+        },
+        "original_row_sha256": "e4df1a40b013d3575a986b3e87bc11204a2bf2acef2e44a0e3ce37783ea34584",
+        "corrected_contribution": "The sole effective approval-contract.md defines A: actual winning answer/receipt, presence consumption when required and pending issuance; B: immutable exact once authorization without grant/carve, or exact run/standing grant and atomic ask carve; C: current authority/use receipt and dispatch marker with actual once consumption in the same boundary. Persistent grants use fresh per-use authorization and retain applicable actual source-grant consumption. This is the proposed X1r2 versioned integration of the source atomic-or-durable-continuation rule, not an observed runtime. Every original crash/retry/current-authority/unsupported-transition fixture remains required.",
+        "corrected_source_anchors": "docs/design/S3_authority_capabilities.md:940-991; docs/design/S7_approvals_policy.md:309-317; docs/design/S7_approvals_policy.md:350-356; docs/design/H2_being_hosted.md:198-202; docs/design/U3_web_app.md:368-369",
+        "source_records": [
+          {
+            "path": "docs/design/S3_authority_capabilities.md",
+            "ranges": [
+              [
+                940,
+                991
+              ]
+            ],
+            "sha256": "ff5526f62581b6038b6cbd545736da2f0ab10b334f17fe2d7915f2b54aa04fb3",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/S7_approvals_policy.md",
+            "ranges": [
+              [
+                309,
+                317
+              ]
+            ],
+            "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/S7_approvals_policy.md",
+            "ranges": [
+              [
+                350,
+                356
+              ]
+            ],
+            "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/H2_being_hosted.md",
+            "ranges": [
+              [
+                198,
+                202
+              ]
+            ],
+            "sha256": "53ca63703d514c34f39d55c63abbe8255e1a02d918a599e3460ec71a062b00f3",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/U3_web_app.md",
+            "ranges": [
+              [
+                368,
+                369
+              ]
+            ],
+            "sha256": "ce06d430a964af1a50fece01605539bf1fac85cd16ca5c2b137c14d39f21834c",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          }
+        ],
+        "audit_disposition": "corrected",
+        "change_class": "contract_or_owner_duty_delta",
+        "audit_correction": "Label A/B/C as the integration repair and discriminate once from run/standing issuance: only once consumes a single-use entitlement; every dispatch still performs current checks.",
+        "requirement_arguments": [
+          {
+            "requirement": "REQ-ARCH-202",
+            "preserved_ruling": "docs/design/X1_ontology_convergence.md#x1-ruling-03",
+            "joined_clause": "Lookup durable operation before mutable terminal state; accepted stays accepted; request digest conflict refuses; current disclosure separate; absent is not definitive",
+            "source_specific_argument": "The original winning answer/receipt and durable idempotent issuance continuation reconcile by stable operation/approval identity; the proposed A/B/C ordering is the receipt repair, not observed runtime behavior.",
+            "full_contribution": "The sole effective approval-contract.md defines A: actual winning answer/receipt, presence consumption when required and pending issuance; B: immutable exact once authorization without grant/carve, or exact run/standing grant and atomic ask carve; C: current authority/use receipt and dispatch marker with actual once consumption in the same boundary. Persistent grants use fresh per-use authorization and retain applicable actual source-grant consumption. This is the proposed X1r2 versioned integration of the source atomic-or-durable-continuation rule, not an observed runtime. Every original crash/retry/current-authority/unsupported-transition fixture remains required.",
+            "source_records": [
+              {
+                "path": "docs/design/S3_authority_capabilities.md",
+                "ranges": [
+                  [
+                    940,
+                    991
+                  ]
+                ],
+                "sha256": "ff5526f62581b6038b6cbd545736da2f0ab10b334f17fe2d7915f2b54aa04fb3",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/S7_approvals_policy.md",
+                "ranges": [
+                  [
+                    309,
+                    317
+                  ]
+                ],
+                "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/S7_approvals_policy.md",
+                "ranges": [
+                  [
+                    350,
+                    356
+                  ]
+                ],
+                "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/H2_being_hosted.md",
+                "ranges": [
+                  [
+                    198,
+                    202
+                  ]
+                ],
+                "sha256": "53ca63703d514c34f39d55c63abbe8255e1a02d918a599e3460ec71a062b00f3",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/U3_web_app.md",
+                "ranges": [
+                  [
+                    368,
+                    369
+                  ]
+                ],
+                "sha256": "ce06d430a964af1a50fece01605539bf1fac85cd16ca5c2b137c14d39f21834c",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              }
+            ],
+            "support_boundary": "Design/source contribution only. The exact original required_evidence, readout, blocks, owner and status remain unchanged; no unexecuted observation is satisfied."
+          },
+          {
+            "requirement": "REQ-ARCH-205",
+            "preserved_ruling": "docs/design/X1_ontology_convergence.md#x1-ruling-06",
+            "joined_clause": "Keep private answer port; public typed submissions; separate residency and eligibility; current revalidation after answer; once retry consumes exact origin entitlement",
+            "source_specific_argument": "Issuance preserves the offered once/run/standing scope; only once has single-use origin entitlement, and current revalidation guards every dispatch.",
+            "full_contribution": "The sole effective approval-contract.md defines A: actual winning answer/receipt, presence consumption when required and pending issuance; B: immutable exact once authorization without grant/carve, or exact run/standing grant and atomic ask carve; C: current authority/use receipt and dispatch marker with actual once consumption in the same boundary. Persistent grants use fresh per-use authorization and retain applicable actual source-grant consumption. This is the proposed X1r2 versioned integration of the source atomic-or-durable-continuation rule, not an observed runtime. Every original crash/retry/current-authority/unsupported-transition fixture remains required.",
+            "source_records": [
+              {
+                "path": "docs/design/S3_authority_capabilities.md",
+                "ranges": [
+                  [
+                    940,
+                    991
+                  ]
+                ],
+                "sha256": "ff5526f62581b6038b6cbd545736da2f0ab10b334f17fe2d7915f2b54aa04fb3",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/S7_approvals_policy.md",
+                "ranges": [
+                  [
+                    309,
+                    317
+                  ]
+                ],
+                "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/S7_approvals_policy.md",
+                "ranges": [
+                  [
+                    350,
+                    356
+                  ]
+                ],
+                "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/H2_being_hosted.md",
+                "ranges": [
+                  [
+                    198,
+                    202
+                  ]
+                ],
+                "sha256": "53ca63703d514c34f39d55c63abbe8255e1a02d918a599e3460ec71a062b00f3",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              },
+              {
+                "path": "docs/design/U3_web_app.md",
+                "ranges": [
+                  [
+                    368,
+                    369
+                  ]
+                ],
+                "sha256": "ce06d430a964af1a50fece01605539bf1fac85cd16ca5c2b137c14d39f21834c",
+                "evidence_class": "derivation",
+                "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+              }
+            ],
+            "support_boundary": "Design/source contribution only. The exact original required_evidence, readout, blocks, owner and status remain unchanged; no unexecuted observation is satisfied."
+          }
+        ],
+        "remaining_owner": "X3; X4 \u2014 exact open evidence for OBS-S7-004: Atomic answer receipt and authorization issuance or durable idempotent continuation keyed to winning approval; crashes before/after answer commit issuance consumption and dispatch marker; duplicate operation replay; current revocation/refusal; exactly one eligible authorization and no duplicate effect; unsupported transition refuses X1r2 retained duty: X3 must represent and implement the selected scope-discriminated contract and admitted atomic construction; X4 must execute the full original issuance/consumption/marker crash matrix. Unsupported transitions remain disabled; no alternate scope semantics are left undecided.",
+        "preserved_owner_history": "Exact original obligation and all original evidence/readout/blocks/duties remain immutable and active unless the original bounded source-only A3 closure applies.",
+        "resolution_anchor": "docs/design/X1r2_artifacts/semantic-resolutions.md#obs-s7-004",
+        "evidence_boundary": "Worker source-body derivation only; the previous bounded source mapping is historical evidence, not a fresh all314-source semantic rerun.",
+        "audited_at": "2026-11-02T06:39:07Z",
+        "status": "open"
+      },
+      "qualification": "X1r3 qualifies only approval binding: J1 preserves immutable winner/issued originTarget and complete fixed selection; J2 binds the independently current command/decision/receipt/marker; J3 once remains exact and spent; J4 run/standing use requires actual current grant and per-use authority with exact scope/run/principal/tool/pattern/expiry checks. A later effect or admitted C1 round never rewrites B. Standing in a new admitted live run cannot reopen its original terminal subject. X1r3 qualifies only the decision-event boundary: v3 DecisionBody has distinct enforced and closed caller-declared variants; effects-only provenance is honest and no monitor/grant/session authority is fabricated. Host-admitted mediated mode rejects caller permits and cannot be downgraded by input tags. Public results, nine event bodies and MR26r3 agree; prior-version approval records remain historical inspection and cannot inhabit v3 success.",
+      "source_anchors": "docs/design/S3_authority_capabilities.md:886\u2013906;940\u20131006; docs/design/S7_approvals_policy.md:291\u2013382; docs/design/R3_effect_transaction_model.md:356\u2013383;398\u2013510;913\u2013927; docs/design/K3_tools_aci.md:1365\u20131413; docs/design/U4_server_api.md:303\u2013315;343\u2013351; docs/design/L6_identity_auth.md:153\u2013216",
+      "resolution": "docs/design/X1r3_approval_binding_repair.md#f1; docs/design/X1r3_approval_binding_repair.md#f2; docs/design/X1r3_artifacts/approval-contract.md; docs/design/X1r3_artifacts/migration-overlay.md",
+      "remaining_owner": "X3 current schema and public integration; X4 original independent fixtures/runtime/target/public evidence; O1 synthesis. All unfinished X2/X3/X4/X5/O1/O4/O5 duties previously named remain active; no work assigned to accepted sources.",
+      "evidence_boundary": "Fresh bounded read of changed approval/caller clause only; no new audit of unchanged compound clauses; engineered derivation, not runtime evidence."
+    },
+    "qualification": "X1r4 qualifies only source-body/standing-holder convergence: v4 preserves immutable original B grant/policy and binds a distinct source-conforming receiving-run held grant through durable admission; current C serializes both original-policy and receiving-grant revocation/expiry, actual current grant-set revision and all inherited guards. Run remains same-run; unsupported finite-use import refuses; no widening, once renewal or terminal-subject resurrection. Known declared leaves expand/project explicitly under source ownership; no invented fixture codec is normative. X1r3 initial7PASS/0PARTIAL/2FAIL stays history: groups1/2/4/6/7/8/9 passed their bounded core checks, groups3/5 failed retained witness bodies. X1r4 repairs full finite source-body fields/projections and declared joins for17positive/30negative design cases; this is engineered/local-measurement evidence only, not exhaustive schema/runtime/atomicity/authentication or public adoption proof. All37crash expectations remain unexecuted.",
+    "source_anchors": "docs/design/S3_authority_capabilities.md:594\u2013603,684,898,1074,1484; docs/design/S7_approvals_policy.md:350\u2013357; docs/design/X1_ontology_convergence.md:24\u201394,128\u2013149",
+    "resolution": "docs/design/X1r4_witness_source_conformance.md#f2; docs/design/X1r4_artifacts/approval-contract.md; docs/design/X1r4_artifacts/migration-overlay.md",
+    "remaining_owner": "X3 exact v4 schema/codec/header/current-policy integration; X4 original independent source-body, import/revocation/expiry/concurrency/crash/target/public evidence; O1 synthesis. Every prior unfinished co-owner duty remains active; no accepted source is assigned new work.",
+    "evidence_boundary": "Fresh bounded source-derived holder/known-leaf and version/coverage qualification only. Complete predecessor row preserved; unrelated compound clauses not re-audited."
+  },
+  {
+    "id": "QG-06",
+    "kind": "question-resolutions",
+    "original_row": {
+      "id": "QG-06",
+      "kind": "question-resolutions",
+      "original_row": {
+        "question_group_id": "QG-06",
+        "original_row": {
+          "question_group_id": "QG-06",
+          "original_resolution": "{\"question_group_id\": \"QG-06\", \"source\": \"docs/design/R3_effect_transaction_model.md\", \"original_group\": \"7. **X1 (with U1 for the schema): reconcile K3's vocabulary with R3's** (\u00a78.1):\\n   - the creation record of a task-backed call (`tools.task.status{working}` \u2192 `effects.effect.accepted`);\\n   - precondition digests on the marker rather than the intent;\\n   - the `EffectSpec` additions (`probe`; `compensation.from: 'key' | 'snapshot'`; `absenceSafe`);\\n   - the two registry rules;\\n   - `abandoned` in the outcome union;\\n   - the REQ-KRN-439 refinement for keyed `idempotent` calls.\", \"answer\": \"Task acceptance effects.effect.accepted; preconditions on dispatch marker; natural/key/precondition idempotency; probe and preimage/result/key/snapshot compensation; absenceSafe only compensator property; never-dispatched abandoned; await-input distinct.\", \"resolution_anchor\": \"docs/design/X1_ontology_convergence.md#x1-ruling-10\", \"additional_sections\": \"\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv\", \"remaining_owner\": \"X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis\"}",
+          "original_group": "7. **X1 (with U1 for the schema): reconcile K3's vocabulary with R3's** (\u00a78.1):\n   - the creation record of a task-backed call (`tools.task.status{working}` \u2192 `effects.effect.accepted`);\n   - precondition digests on the marker rather than the intent;\n   - the `EffectSpec` additions (`probe`; `compensation.from: 'key' | 'snapshot'`; `absenceSafe`);\n   - the two registry rules;\n   - `abandoned` in the outcome union;\n   - the REQ-KRN-439 refinement for keyed `idempotent` calls.",
+          "corrected_answer": "Task acceptance effects.effect.accepted; preconditions on dispatch marker; natural/key/precondition idempotency; probe and preimage/result/key/snapshot compensation; absenceSafe only compensator property; never-dispatched abandoned; await-input distinct. Preserve every original subquestion and its exact source duty; this is the proposed source-contract answer only. The canonical inventory gives distinct source-qualified fields/events, and unsupported public capabilities remain absent/refused until the named architecture and evidence gates pass.",
+          "source_anchors": "docs/design/H3_participant_governance.md:329-355; docs/design/R4_recovery_fork_replay.md:636-668; docs/design/S2_remote_sandbox_manifest.md:915-924; docs/design/H3_participant_governance.md:345-355; docs/design/S3_authority_capabilities.md:940-991",
+          "resolution_anchor": "docs/design/X1r1_artifacts/semantic-resolutions.md#qg-06",
+          "remaining_owner": "X3 binds task acceptance/input-required and frozen marker preconditions to EffectGate/Tool dispatch schemas. X4 verifies keyed/natural/precondition retries and compensation-only absenceSafe cases. O1 preserves abandoned and outcome distinctions.",
+          "semantic_delta": "Original answer retained as history; corrected answer has no implied implementation, observation or accepted-owner reassignment."
+        },
+        "original_row_sha256": "a3cdde138bde3e0699c5dbf53a0e9ba2ed0c3eb150149579ee00ce847bb3454f",
+        "corrected_answer": "Task acceptance effects.effect.accepted; preconditions on dispatch marker; natural/key/precondition idempotency; probe and preimage/result/key/snapshot compensation; absenceSafe only compensator property; never-dispatched abandoned; await-input distinct. Preserve every original subquestion and its exact source duty; this is the proposed source-contract answer only. The canonical inventory gives distinct source-qualified fields/events, and unsupported public capabilities remain absent/refused until the named architecture and evidence gates pass. An automatic compensation tool must itself be idempotent, and idempotent plus idempotency:none is refused. A forgotten remote task for a keyed idempotent call may re-execute under the same key under the admitted recovery protocol; it is not generically settled unknown. Same-attempt C1 input continuation uses the explicit round/lineage refinement in approval-contract.md, without renewing a once entitlement.",
+        "source_anchors": "docs/design/H3_participant_governance.md:329-355; docs/design/R4_recovery_fork_replay.md:636-668; docs/design/S2_remote_sandbox_manifest.md:915-924; docs/design/S3_authority_capabilities.md:940-991; docs/design/R3_effect_transaction_model.md:360-384,405-427,911-927",
+        "source_records": [
+          {
+            "path": "docs/design/H3_participant_governance.md",
+            "ranges": [
+              [
+                329,
+                355
+              ]
+            ],
+            "sha256": "363e6132f264045b431244ea7cabc2973b4a2730534911ffebd3eeacad11a28c",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/R4_recovery_fork_replay.md",
+            "ranges": [
+              [
+                636,
+                668
+              ]
+            ],
+            "sha256": "fb69822081a91472323691f8215951614ed59b57eda1d2f9401249ca0bee2e64",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/S2_remote_sandbox_manifest.md",
+            "ranges": [
+              [
+                915,
+                924
+              ]
+            ],
+            "sha256": "eec2cc3b6e055309f4ff25edaf5d6c7ad9b509ae64a6108ad3af7cb298c7c94f",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/S3_authority_capabilities.md",
+            "ranges": [
+              [
+                940,
+                991
+              ]
+            ],
+            "sha256": "ff5526f62581b6038b6cbd545736da2f0ab10b334f17fe2d7915f2b54aa04fb3",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/R3_effect_transaction_model.md",
+            "ranges": [
+              [
+                360,
+                384
+              ],
+              [
+                405,
+                427
+              ],
+              [
+                911,
+                927
+              ]
+            ],
+            "sha256": "723fd43d51e41bebd6bf3f69721340b77a23721ecc8a2a2ad93431974cdb432c",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          }
+        ],
+        "audit_disposition": "corrected",
+        "change_class": "contract_or_owner_duty_delta",
+        "audit_correction": "Add direct R3. RESTORE automatic compensator must itself be idempotent925, alongside idempotent+none refusal. RESTORE forgotten keyed-idempotent task same-key reexecute927 rather than genericunknown. Preserve markerpreconditions/accepted/inputrequired sameattempt/neverdispatched abandoned/absenceSafe compensator-only.",
+        "requirement_arguments": [],
+        "remaining_owner": "X3 binds task acceptance/input-required and frozen marker preconditions to EffectGate/Tool dispatch schemas. X4 verifies keyed/natural/precondition retries and compensation-only absenceSafe cases. O1 preserves abandoned and outcome distinctions. X1r2 explicit retained/restored duty: X3dispatch;X4fixtures;O1.",
+        "preserved_owner_history": "Original row and recursively preserved original_resolution/incoming landing remain immutable; every still-unfinished downstream duty there remains active. No new task is assigned to an accepted unit.",
+        "resolution_anchor": "docs/design/X1r2_artifacts/semantic-resolutions.md#qg-06",
+        "evidence_boundary": "Worker source-body derivation, not fresh external verification or runtime/public evidence; helper is a locator only.",
+        "audited_at": "2026-11-02T06:39:07Z"
+      },
+      "qualification": "X1r3 qualifies only approval binding: J1 preserves immutable winner/issued originTarget and complete fixed selection; J2 binds the independently current command/decision/receipt/marker; J3 once remains exact and spent; J4 run/standing use requires actual current grant and per-use authority with exact scope/run/principal/tool/pattern/expiry checks. A later effect or admitted C1 round never rewrites B. Standing in a new admitted live run cannot reopen its original terminal subject.",
+      "source_anchors": "docs/design/S3_authority_capabilities.md:886\u2013906;940\u20131006; docs/design/S7_approvals_policy.md:291\u2013382; docs/design/R3_effect_transaction_model.md:356\u2013383;398\u2013510;913\u2013927; docs/design/K3_tools_aci.md:1365\u20131413; docs/design/U4_server_api.md:303\u2013315;343\u2013351; docs/design/L6_identity_auth.md:153\u2013216",
+      "resolution": "docs/design/X1r3_approval_binding_repair.md#f1; docs/design/X1r3_approval_binding_repair.md#f2; docs/design/X1r3_artifacts/approval-contract.md; docs/design/X1r3_artifacts/migration-overlay.md",
+      "remaining_owner": "X3 current schema and public integration; X4 original independent fixtures/runtime/target/public evidence; O1 synthesis. All unfinished X2/X3/X4/X5/O1/O4/O5 duties previously named remain active; no work assigned to accepted sources.",
+      "evidence_boundary": "Fresh bounded read of changed approval/caller clause only; no new audit of unchanged compound clauses; engineered derivation, not runtime evidence."
+    },
+    "qualification": "X1r4 qualifies only source-body/standing-holder convergence: v4 preserves immutable original B grant/policy and binds a distinct source-conforming receiving-run held grant through durable admission; current C serializes both original-policy and receiving-grant revocation/expiry, actual current grant-set revision and all inherited guards. Run remains same-run; unsupported finite-use import refuses; no widening, once renewal or terminal-subject resurrection. Known declared leaves expand/project explicitly under source ownership; no invented fixture codec is normative.",
+    "source_anchors": "docs/design/S3_authority_capabilities.md:594\u2013603,684,898,1074,1484; docs/design/S7_approvals_policy.md:350\u2013357; docs/design/X1_ontology_convergence.md:24\u201394,128\u2013149",
+    "resolution": "docs/design/X1r4_witness_source_conformance.md#f2; docs/design/X1r4_artifacts/approval-contract.md; docs/design/X1r4_artifacts/migration-overlay.md",
+    "remaining_owner": "X3 exact v4 schema/codec/header/current-policy integration; X4 original independent source-body, import/revocation/expiry/concurrency/crash/target/public evidence; O1 synthesis. Every prior unfinished co-owner duty remains active; no accepted source is assigned new work.",
+    "evidence_boundary": "Fresh bounded source-derived holder/known-leaf and version/coverage qualification only. Complete predecessor row preserved; unrelated compound clauses not re-audited."
+  },
+  {
+    "id": "QG-16",
+    "kind": "question-resolutions",
+    "original_row": {
+      "id": "QG-16",
+      "kind": "question-resolutions",
+      "original_row": {
+        "question_group_id": "QG-16",
+        "original_row": {
+          "question_group_id": "QG-16",
+          "original_resolution": "{\"question_group_id\": \"QG-16\", \"source\": \"docs/design/S7_approvals_policy.md\", \"original_group\": \"1. **X1 with X3:** converge public mediator/answer-handle, preview binding, single-use egress continuation/origin link and atomic consumption, routine-reviewer eligibility, unpark/recovery/diff, input and principal-action schemas. \u00a74/\u00a75 specify desired behavior and typed unavailable fallback; no private API workaround.\\n\\n2. **X3 with X1:** settle active/suspended/step/no-progress/run clocks and uncertain crash intervals before long-HITL profile release; settle single-use irreversible redispatch and compensation decision/preauthorization reconciliation without reusing authority.\\n\\n3. **L6 with X1 and X4:** admit a concrete identity/presence verifier for supported platforms and accessible surfaces. Until then human-interactive weakening/provenance exception remains unavailable; session liveness alone is not presence proof.\\n\\n4. **H2/L6/X1:** accept recipient-specific content.export binding and separately delegated inspection session before advertising content inspection; ordinary run credentials remain refused.\\n\\n5. **X3/X1:** resolve canary authorization/trigger semantics and distinguish manual principal edits in event vocabulary. **X4** confirms C3 code-promotion tier and calibrates suggested standing/reviewer/pending limits.\", \"answer\": \"Privileged answer port/public operations; preview commitment, once egress entitlement, reviewer eligibility and presence; delegated recipient export; current canary decisions; clock/compensation choices bounded at X3.\", \"resolution_anchor\": \"docs/design/X1_ontology_convergence.md#x1-ruling-06\", \"additional_sections\": \"\u00a7\u00a72\u201311; cross-note-rulings.csv; event-registry.csv and reserved-values.csv\", \"remaining_owner\": \"X3 integration or explicitly bounded architecture selection; X4 original evidence; X5 named refresh; O1 synthesis\"}",
+          "original_group": "1. **X1 with X3:** converge public mediator/answer-handle, preview binding, single-use egress continuation/origin link and atomic consumption, routine-reviewer eligibility, unpark/recovery/diff, input and principal-action schemas. \u00a74/\u00a75 specify desired behavior and typed unavailable fallback; no private API workaround.\n\n2. **X3 with X1:** settle active/suspended/step/no-progress/run clocks and uncertain crash intervals before long-HITL profile release; settle single-use irreversible redispatch and compensation decision/preauthorization reconciliation without reusing authority.\n\n3. **L6 with X1 and X4:** admit a concrete identity/presence verifier for supported platforms and accessible surfaces. Until then human-interactive weakening/provenance exception remains unavailable; session liveness alone is not presence proof.\n\n4. **H2/L6/X1:** accept recipient-specific content.export binding and separately delegated inspection session before advertising content inspection; ordinary run credentials remain refused.\n\n5. **X3/X1:** resolve canary authorization/trigger semantics and distinguish manual principal edits in event vocabulary. **X4** confirms C3 code-promotion tier and calibrates suggested standing/reviewer/pending limits.",
+          "corrected_answer": "Privileged answer port/public operations; preview commitment, once egress entitlement, reviewer eligibility and presence; delegated recipient export; current canary decisions; clock/compensation choices bounded at X3. Repair section2 chooses durable idempotent continuation with exact winner/receipt/issuance identity, ask-except revision and once-consumption. Actor eligibility, fresh presence, issuance outcome and use/dispatch outcome remain separate. Missing transactional backend refuses. Signed provenance waiver remains distinct from floor exception.",
+          "source_anchors": "docs/design/I2_optimizers_learning.md:195-245; docs/design/I1_promotion_pipeline.md:737-771; docs/design/S7_approvals_policy.md:186-280; docs/design/S7_approvals_policy.md:311-317; docs/design/S3_authority_capabilities.md:940-991; docs/design/S7_approvals_policy.md:311-317; docs/design/S3_authority_capabilities.md:981-991; docs/design/S7_approvals_policy.md:336-348; docs/design/S7_approvals_policy.md:350-356; docs/design/S4_credentials_egress.md:1068-1108; docs/design/S7_approvals_policy.md:350-360; docs/design/L6_identity_auth.md:388-411; docs/design/S7_approvals_policy.md:362-376; docs/design/R5_scheduling_triggers.md:458-476; docs/design/S7_approvals_policy.md:401-417; docs/design/L6_identity_auth.md:334-370; docs/design/S7_approvals_policy.md:401-451; docs/design/T3_accounting_budgets.md:295-301",
+          "resolution_anchor": "docs/design/X1r1_artifacts/semantic-resolutions.md#qg-16",
+          "remaining_owner": "X3 chooses backend A/B/C atomic/continuation primitives, exact once retry entitlement, public mediator/input/export seams and clock policy. X4 admits a concrete accessible presence verifier and tests crashes/revoke/unknown use, then calibrates reviewer limits/C3 hypotheses. O1 preserves separately current canary/rollback authority; unavailable privileged actions stay disabled.",
+          "semantic_delta": "Original answer retained as history; corrected answer has no implied implementation, observation or accepted-owner reassignment."
+        },
+        "original_row_sha256": "8e476cfa5a8452bfaa57cbd9a12981ffb383d2ae3c41788826615fe777b6a024",
+        "corrected_answer": "Privileged answer port/public operations; preview commitment, once egress entitlement, reviewer eligibility and presence; delegated recipient export; current canary decisions; clock/compensation choices bounded at X3. Repair section2 chooses durable idempotent continuation with exact winner/receipt/issuance identity, ask-except revision and once-consumption. Actor eligibility, fresh presence, issuance outcome and use/dispatch outcome remain separate. Missing transactional backend refuses. Signed provenance waiver remains distinct from floor exception.",
+        "source_anchors": "docs/design/I2_optimizers_learning.md:195-245; docs/design/I1_promotion_pipeline.md:737-771; docs/design/S7_approvals_policy.md:186-309,311-317,336-348,350-360,362-376,401-451; docs/design/S3_authority_capabilities.md:940-991; docs/design/S4_credentials_egress.md:1068-1108; docs/design/L6_identity_auth.md:334-370,388-411; docs/design/R5_scheduling_triggers.md:458-476; docs/design/T3_accounting_budgets.md:295-301; docs/planning/reviews/2026-10-27_I2_acceptance_qualification.md:9-17",
+        "source_records": [
+          {
+            "path": "docs/design/I2_optimizers_learning.md",
+            "ranges": [
+              [
+                195,
+                245
+              ]
+            ],
+            "sha256": "a6e4a87c197c723566f551b857bf8cb354a5fc5860ceb6f5e0beb8cddeaf77c3",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/I1_promotion_pipeline.md",
+            "ranges": [
+              [
+                737,
+                771
+              ]
+            ],
+            "sha256": "d367bd0e137dd7ee2f34f637661a2416f8c7860a53341fab41a529634460c1c8",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/S7_approvals_policy.md",
+            "ranges": [
+              [
+                186,
+                309
+              ],
+              [
+                311,
+                317
+              ],
+              [
+                336,
+                348
+              ],
+              [
+                350,
+                360
+              ],
+              [
+                362,
+                376
+              ],
+              [
+                401,
+                451
+              ]
+            ],
+            "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/S3_authority_capabilities.md",
+            "ranges": [
+              [
+                940,
+                991
+              ]
+            ],
+            "sha256": "ff5526f62581b6038b6cbd545736da2f0ab10b334f17fe2d7915f2b54aa04fb3",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/S4_credentials_egress.md",
+            "ranges": [
+              [
+                1068,
+                1108
+              ]
+            ],
+            "sha256": "f2777f45ae39c44239aaf5ccd071fa6d31897099f4ef2ccb0a5ecb6662b8d486",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/L6_identity_auth.md",
+            "ranges": [
+              [
+                334,
+                370
+              ],
+              [
+                388,
+                411
+              ]
+            ],
+            "sha256": "a49352398f9702142af3a5fd9250b873fabd8f7046701a0b3c0131f35b1f58a6",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/R5_scheduling_triggers.md",
+            "ranges": [
+              [
+                458,
+                476
+              ]
+            ],
+            "sha256": "f41706ea17b06528dbc4aee9b12cb8c06af46ce0079f164e04a169dfa13be95c",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/design/T3_accounting_budgets.md",
+            "ranges": [
+              [
+                295,
+                301
+              ]
+            ],
+            "sha256": "bbddc23c610639441f145312799a9302636491b68e1fe2d8f1f9085153e13128",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          },
+          {
+            "path": "docs/planning/reviews/2026-10-27_I2_acceptance_qualification.md",
+            "ranges": [
+              [
+                9,
+                17
+              ]
+            ],
+            "sha256": "a7b040ebc7e939654f643c91a479571cb79074bca2981a2e75ba770393ccbea9",
+            "evidence_class": "derivation",
+            "worker_read_log": "docs/planning/work/X1r2/source-read-log.jsonl"
+          }
+        ],
+        "audit_disposition": "corrected",
+        "change_class": "source_anchor_or_explication_only",
+        "audit_correction": "Add actualMediator and controlling datedcanary/rollback. Exact winner/issuance/ask-except schema is repair; keep old S3 runmint conflict. Preserve every original input/unpark/recovery/diff/presence/export/clock/oncecompensation/trigger/manualedit/C3/calibration duty.",
+        "requirement_arguments": [],
+        "remaining_owner": "X3 chooses backend A/B/C atomic/continuation primitives, exact once retry entitlement, public mediator/input/export seams and clock policy. X4 admits a concrete accessible presence verifier and tests crashes/revoke/unknown use, then calibrates reviewer limits/C3 hypotheses. O1 preserves separately current canary/rollback authority; unavailable privileged actions stay disabled. X1r2 explicit retained/restored duty: X3transactions/clocks/methodtrigger;X4actualpresence/negative/limits;O1.",
+        "preserved_owner_history": "Original row and recursively preserved original_resolution/incoming landing remain immutable; every still-unfinished downstream duty there remains active. No new task is assigned to an accepted unit.",
+        "resolution_anchor": "docs/design/X1r2_artifacts/semantic-resolutions.md#qg-16",
+        "evidence_boundary": "Worker source-body derivation, not fresh external verification or runtime/public evidence; helper is a locator only.",
+        "audited_at": "2026-11-02T06:39:07Z"
+      },
+      "qualification": "X1r3 qualifies only approval binding: J1 preserves immutable winner/issued originTarget and complete fixed selection; J2 binds the independently current command/decision/receipt/marker; J3 once remains exact and spent; J4 run/standing use requires actual current grant and per-use authority with exact scope/run/principal/tool/pattern/expiry checks. A later effect or admitted C1 round never rewrites B. Standing in a new admitted live run cannot reopen its original terminal subject. X1r3 qualifies only the decision-event boundary: v3 DecisionBody has distinct enforced and closed caller-declared variants; effects-only provenance is honest and no monitor/grant/session authority is fabricated. Host-admitted mediated mode rejects caller permits and cannot be downgraded by input tags. Public results, nine event bodies and MR26r3 agree; prior-version approval records remain historical inspection and cannot inhabit v3 success.",
+      "source_anchors": "docs/design/S3_authority_capabilities.md:886\u2013906;940\u20131006; docs/design/S7_approvals_policy.md:291\u2013382; docs/design/R3_effect_transaction_model.md:356\u2013383;398\u2013510;913\u2013927; docs/design/K3_tools_aci.md:1365\u20131413; docs/design/U4_server_api.md:303\u2013315;343\u2013351; docs/design/L6_identity_auth.md:153\u2013216",
+      "resolution": "docs/design/X1r3_approval_binding_repair.md#f1; docs/design/X1r3_approval_binding_repair.md#f2; docs/design/X1r3_artifacts/approval-contract.md; docs/design/X1r3_artifacts/migration-overlay.md",
+      "remaining_owner": "X3 current schema and public integration; X4 original independent fixtures/runtime/target/public evidence; O1 synthesis. All unfinished X2/X3/X4/X5/O1/O4/O5 duties previously named remain active; no work assigned to accepted sources.",
+      "evidence_boundary": "Fresh bounded read of changed approval/caller clause only; no new audit of unchanged compound clauses; engineered derivation, not runtime evidence."
+    },
+    "qualification": "X1r4 qualifies only source-body/standing-holder convergence: v4 preserves immutable original B grant/policy and binds a distinct source-conforming receiving-run held grant through durable admission; current C serializes both original-policy and receiving-grant revocation/expiry, actual current grant-set revision and all inherited guards. Run remains same-run; unsupported finite-use import refuses; no widening, once renewal or terminal-subject resurrection. Known declared leaves expand/project explicitly under source ownership; no invented fixture codec is normative. X1r4 complete v4 canonical/public results use Revision4; all prior approval revisions remain historical/source-aware inspection and cannot inhabit v4 success. Ten existing event-body overlays add zero identities; two explicit new qualified refusal refinements append to1554 historical values for1556 effective. MR26r4 appends after36+29+MR26r2+MR26r3; no old bytes rewritten.",
+    "source_anchors": "docs/design/S3_authority_capabilities.md:594\u2013603,684,898,1074,1484; docs/design/S7_approvals_policy.md:350\u2013357; docs/design/X1_ontology_convergence.md:24\u201394,128\u2013149",
+    "resolution": "docs/design/X1r4_witness_source_conformance.md#f2; docs/design/X1r4_artifacts/approval-contract.md; docs/design/X1r4_artifacts/migration-overlay.md",
+    "remaining_owner": "X3 exact v4 schema/codec/header/current-policy integration; X4 original independent source-body, import/revocation/expiry/concurrency/crash/target/public evidence; O1 synthesis. Every prior unfinished co-owner duty remains active; no accepted source is assigned new work.",
+    "evidence_boundary": "Fresh bounded source-derived holder/known-leaf and version/coverage qualification only. Complete predecessor row preserved; unrelated compound clauses not re-audited."
+  },
+  {
+    "id": "XR-06",
+    "kind": "regression-overlay",
+    "original_row": {
+      "id": "XR-06",
+      "kind": "regression-overlay",
+      "original_row": {
+        "ruling_id": "XR-06",
+        "requirement": "REQ-ARCH-205",
+        "original_first_repair_row": {
+          "ruling_id": "XR-06",
+          "requirement": "REQ-ARCH-205",
+          "original_row": {
+            "ruling_id": "XR-06",
+            "topic": "Current answer and privileged mediator",
+            "source_a": "docs/design/S3_authority_capabilities.md:940\u2013993",
+            "meaning_a": "DecisionPoint answer and unattended mode",
+            "source_b": "docs/design/S7_approvals_policy.md:300\u2013360;401\u2013417",
+            "meaning_b": "public mediator routine reviewer presence and once retry",
+            "canonical_ruling": "Keep private answer port; public typed submissions; separate residency and eligibility; current revalidation after answer; once retry consumes exact origin entitlement",
+            "rationale": "Acceptance of an answer proves only the answer transaction; dispatch must use current arguments, grant generations and eligibility.",
+            "alternative": "Public DecisionPoint.answer or session-liveness-as-presence gives a surface authority it cannot establish.",
+            "compatibility": "New schema/feature revision where exhaustive old consumers would break; immutable source bytes and source qualifications retained. Public typed submission delegates to privileged mediator; current revalidation and once entitlement are separate records.",
+            "migration": "Public typed submission delegates to privileged mediator; current revalidation and once entitlement are separate records.",
+            "owner": "X3 integration; X4 execution/evidence; O1 ratification candidate",
+            "requirement": "REQ-ARCH-205",
+            "anchor": "x1-ruling-06",
+            "section": "4",
+            "linked_findings": "FND-U4-006;FND-W1-002;FND-W1-017;FND-S4-022;FND-R4-020;FND-S7-004;FND-S7-005;FND-S7-006;FND-S7-010;FND-L6-006;FND-U3-008",
+            "additional_sources": ""
+          },
+          "regression_argument": "Repair\u00a72 supersedes incomplete answer/issuance join and preserves actor eligibility versus fresh presence and current once-use.",
+          "resolution": "docs/design/X1r1_convergence_repair.md#preserved-contracts",
+          "evidence_layer": "engineered derivation and mechanical identity preservation only",
+          "downstream": "Actual scenario, architecture, execution, refresh and synthesis duties remain in exact semantic maps; O5/operator alone ratifies."
+        },
+        "effective_regression_argument": "The sole effective approval-continuation@2 contract separates A positive winner/receipt/presence/pending, B exact once authorization or persistent grant with atomic ask carve, and C current authorization/use/marker. Deny and pre-use refusal invent no grant or successful result. B result stays immutable; once consumption and marker are atomic. Egress once binds the original refusal/origin and one new retry; refused socket stays closed and unknown use never replenishes. Explicit fixed scope is contained in both original admitted offered/matched-ask ceiling and current ask revision. Missing feature or primitive refuses.",
+        "actual_source_anchors": "docs/design/S3_authority_capabilities.md:940\u2013993; docs/design/S7_approvals_policy.md:300\u2013360;401\u2013417; docs/design/S3_authority_capabilities.md:876\u20131006; docs/design/S7_approvals_policy.md:291\u2013382; docs/design/X1r2_artifacts/approval-contract.md",
+        "correction": "explicit argument qualification/correction",
+        "resolution_anchor": "docs/design/X1r2_artifacts/regression-overlay.md#xr-06",
+        "evidence_layer": "engineered source derivation; no runtime/public acceptance",
+        "downstream": "Actual scenario, architecture, execution, refresh and synthesis duties remain in exact semantic maps; O5/operator alone ratifies.",
+        "audited_at": "2026-11-02T06:38:36Z"
+      },
+      "qualification": "X1r3 qualifies only approval binding: J1 preserves immutable winner/issued originTarget and complete fixed selection; J2 binds the independently current command/decision/receipt/marker; J3 once remains exact and spent; J4 run/standing use requires actual current grant and per-use authority with exact scope/run/principal/tool/pattern/expiry checks. A later effect or admitted C1 round never rewrites B. Standing in a new admitted live run cannot reopen its original terminal subject. X1r3 qualifies only the decision-event boundary: v3 DecisionBody has distinct enforced and closed caller-declared variants; effects-only provenance is honest and no monitor/grant/session authority is fabricated. Host-admitted mediated mode rejects caller permits and cannot be downgraded by input tags. Public results, nine event bodies and MR26r3 agree; prior-version approval records remain historical inspection and cannot inhabit v3 success.",
+      "source_anchors": "docs/design/S3_authority_capabilities.md:886\u2013906;940\u20131006; docs/design/S7_approvals_policy.md:291\u2013382; docs/design/R3_effect_transaction_model.md:356\u2013383;398\u2013510;913\u2013927; docs/design/K3_tools_aci.md:1365\u20131413; docs/design/U4_server_api.md:303\u2013315;343\u2013351; docs/design/L6_identity_auth.md:153\u2013216",
+      "resolution": "docs/design/X1r3_approval_binding_repair.md#f1; docs/design/X1r3_approval_binding_repair.md#f2; docs/design/X1r3_artifacts/approval-contract.md; docs/design/X1r3_artifacts/migration-overlay.md",
+      "remaining_owner": "X3 current schema and public integration; X4 original independent fixtures/runtime/target/public evidence; O1 synthesis. All unfinished X2/X3/X4/X5/O1/O4/O5 duties previously named remain active; no work assigned to accepted sources.",
+      "evidence_boundary": "Fresh bounded read of changed approval/caller clause only; no new audit of unchanged compound clauses; engineered derivation, not runtime evidence."
+    },
+    "qualification": "X1r4 qualifies only source-body/standing-holder convergence: v4 preserves immutable original B grant/policy and binds a distinct source-conforming receiving-run held grant through durable admission; current C serializes both original-policy and receiving-grant revocation/expiry, actual current grant-set revision and all inherited guards. Run remains same-run; unsupported finite-use import refuses; no widening, once renewal or terminal-subject resurrection. Known declared leaves expand/project explicitly under source ownership; no invented fixture codec is normative. X1r4 complete v4 canonical/public results use Revision4; all prior approval revisions remain historical/source-aware inspection and cannot inhabit v4 success. Ten existing event-body overlays add zero identities; two explicit new qualified refusal refinements append to1554 historical values for1556 effective. MR26r4 appends after36+29+MR26r2+MR26r3; no old bytes rewritten.",
+    "source_anchors": "docs/design/S3_authority_capabilities.md:594\u2013603,684,898,1074,1484; docs/design/S7_approvals_policy.md:350\u2013357; docs/design/X1_ontology_convergence.md:24\u201394,128\u2013149",
+    "resolution": "docs/design/X1r4_witness_source_conformance.md#f2; docs/design/X1r4_artifacts/approval-contract.md; docs/design/X1r4_artifacts/migration-overlay.md",
+    "remaining_owner": "X3 exact v4 schema/codec/header/current-policy integration; X4 original independent source-body, import/revocation/expiry/concurrency/crash/target/public evidence; O1 synthesis. Every prior unfinished co-owner duty remains active; no accepted source is assigned new work.",
+    "evidence_boundary": "Fresh bounded source-derived holder/known-leaf and version/coverage qualification only. Complete predecessor row preserved; unrelated compound clauses not re-audited."
+  },
+  {
+    "id": "XR-10",
+    "kind": "regression-overlay",
+    "original_row": {
+      "id": "XR-10",
+      "kind": "regression-overlay",
+      "original_row": {
+        "ruling_id": "XR-10",
+        "requirement": "REQ-ARCH-209",
+        "original_first_repair_row": {
+          "ruling_id": "XR-10",
+          "requirement": "REQ-ARCH-209",
+          "original_row": {
+            "ruling_id": "XR-10",
+            "topic": "Effect lifecycle and observed stop",
+            "source_a": "docs/design/R3_effect_transaction_model.md:414\u2013450;594\u2013665;745\u2013770",
+            "meaning_a": "class delivery, abandoned never dispatched, scalar stop",
+            "source_b": "docs/design/S2_remote_sandbox_manifest.md:465\u2013506",
+            "meaning_b": "kill/pause and confirmed-count fence sketch",
+            "canonical_ruling": "Preserve five classes, natural/key/precondition modes, awaiting_input and compensation absenceSafe; observed holder generation descendants key release proof; never deadline-as-stop",
+            "rationale": "Kill/abort placement is a mechanism declaration; only observed scoped holder/target evidence establishes stop, and earlier external actions may remain unknown.",
+            "alternative": "Deadline expiry, kill acknowledgement or provider not-found cannot safely free budgets or permit a second effect.",
+            "compatibility": "New schema/feature revision where exhaustive old consumers would break; immutable source bytes and source qualifications retained. Keep stop mode for diagnostics; add observed proof and residuals; awaiting_input remains distinct; never-dispatched abandoned differs from unresolved recovery.",
+            "migration": "Keep stop mode for diagnostics; add observed proof and residuals; awaiting_input remains distinct; never-dispatched abandoned differs from unresolved recovery.",
+            "owner": "X3 integration; X4 execution/evidence; O1 ratification candidate",
+            "requirement": "REQ-ARCH-209",
+            "anchor": "x1-ruling-10",
+            "section": "5",
+            "linked_findings": "FND-K3-004;FND-S3-006;FND-R3-002;FND-R3-020;FND-R4-001;FND-R4-002;FND-R4-003;FND-R4-004;FND-R4-005;FND-R4-006;FND-R4-007;FND-R4-008;FND-R4-009;FND-R4-014;FND-R4-017;FND-R4-021;FND-R4-022;FND-S2-001;FND-S2-002;FND-S2-003;FND-S2-006;FND-S2-009;FND-S2-010;FND-S2-013;FND-S2-015;FND-R6-005;FND-R6-017;FND-R6-019;FND-R5-003;FND-T2-001",
+            "additional_sources": "docs/design/K3_tools_aci.md:922\u2013939; docs/design/T3_accounting_budgets.md:291\u2013310; docs/design/L5_deployment_topologies.md:285\u2013317"
+          },
+          "regression_argument": "Five effect classes, awaiting_input and compensation-only absenceSafe; cancellation/ack/deadline never equals scoped observed stop.",
+          "resolution": "docs/design/X1r1_convergence_repair.md#preserved-contracts",
+          "evidence_layer": "engineered derivation and mechanical identity preservation only",
+          "downstream": "Actual scenario, architecture, execution, refresh and synthesis duties remain in exact semantic maps; O5/operator alone ratifies."
+        },
+        "effective_regression_argument": "Preserve pure/observe/idempotent/compensable/irreversible, natural/key/precondition idempotency, awaiting_input, compensation-only absenceSafe, and current separately authorized recovery. Reconcile the actual source tension: R3 one marker per effect/attempt versus R3/K3 same-attempt next input round. V2 marker uniqueness is qualified effect/attempt/round, independent of command or issuance; C0 round0 unchanged; C1 requires exact prior marker/input-required/input receipt/request lineage and original bounds. Prior once authority stays spent; new round needs current authority or a new independent exact approval. Missing lineage remains unsupported. Cancellation/ack/local deadline is not observed scoped stop.",
+        "actual_source_anchors": "docs/design/R3_effect_transaction_model.md:414\u2013450;594\u2013665;745\u2013770; docs/design/S2_remote_sandbox_manifest.md:465\u2013506; docs/design/K3_tools_aci.md:922\u2013939; docs/design/T3_accounting_budgets.md:291\u2013310; docs/design/L5_deployment_topologies.md:285\u2013317; docs/design/R3_effect_transaction_model.md:356\u2013383; docs/design/R3_effect_transaction_model.md:398\u2013508; docs/design/R3_effect_transaction_model.md:913\u2013927; docs/design/K3_tools_aci.md:1365\u20131413; docs/design/R5_scheduling_triggers.md:72\u201380; docs/design/X1r2_artifacts/approval-contract.md",
+        "correction": "explicit argument qualification/correction",
+        "resolution_anchor": "docs/design/X1r2_artifacts/regression-overlay.md#xr-10",
+        "evidence_layer": "engineered source derivation; no runtime/public acceptance",
+        "downstream": "Actual scenario, architecture, execution, refresh and synthesis duties remain in exact semantic maps; O5/operator alone ratifies.",
+        "audited_at": "2026-11-02T06:38:36Z"
+      },
+      "qualification": "X1r3 qualifies only approval binding: J1 preserves immutable winner/issued originTarget and complete fixed selection; J2 binds the independently current command/decision/receipt/marker; J3 once remains exact and spent; J4 run/standing use requires actual current grant and per-use authority with exact scope/run/principal/tool/pattern/expiry checks. A later effect or admitted C1 round never rewrites B. Standing in a new admitted live run cannot reopen its original terminal subject.",
+      "source_anchors": "docs/design/S3_authority_capabilities.md:886\u2013906;940\u20131006; docs/design/S7_approvals_policy.md:291\u2013382; docs/design/R3_effect_transaction_model.md:356\u2013383;398\u2013510;913\u2013927; docs/design/K3_tools_aci.md:1365\u20131413; docs/design/U4_server_api.md:303\u2013315;343\u2013351; docs/design/L6_identity_auth.md:153\u2013216",
+      "resolution": "docs/design/X1r3_approval_binding_repair.md#f1; docs/design/X1r3_approval_binding_repair.md#f2; docs/design/X1r3_artifacts/approval-contract.md; docs/design/X1r3_artifacts/migration-overlay.md",
+      "remaining_owner": "X3 current schema and public integration; X4 original independent fixtures/runtime/target/public evidence; O1 synthesis. All unfinished X2/X3/X4/X5/O1/O4/O5 duties previously named remain active; no work assigned to accepted sources.",
+      "evidence_boundary": "Fresh bounded read of changed approval/caller clause only; no new audit of unchanged compound clauses; engineered derivation, not runtime evidence."
+    },
+    "qualification": "X1r4 qualifies only source-body/standing-holder convergence: v4 preserves immutable original B grant/policy and binds a distinct source-conforming receiving-run held grant through durable admission; current C serializes both original-policy and receiving-grant revocation/expiry, actual current grant-set revision and all inherited guards. Run remains same-run; unsupported finite-use import refuses; no widening, once renewal or terminal-subject resurrection. Known declared leaves expand/project explicitly under source ownership; no invented fixture codec is normative.",
+    "source_anchors": "docs/design/S3_authority_capabilities.md:594\u2013603,684,898,1074,1484; docs/design/S7_approvals_policy.md:350\u2013357; docs/design/X1_ontology_convergence.md:24\u201394,128\u2013149",
+    "resolution": "docs/design/X1r4_witness_source_conformance.md#f2; docs/design/X1r4_artifacts/approval-contract.md; docs/design/X1r4_artifacts/migration-overlay.md",
+    "remaining_owner": "X3 exact v4 schema/codec/header/current-policy integration; X4 original independent source-body, import/revocation/expiry/concurrency/crash/target/public evidence; O1 synthesis. Every prior unfinished co-owner duty remains active; no accepted source is assigned new work.",
+    "evidence_boundary": "Fresh bounded source-derived holder/known-leaf and version/coverage qualification only. Complete predecessor row preserved; unrelated compound clauses not re-audited."
+  }
+]

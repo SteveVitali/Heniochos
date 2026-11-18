@@ -1,0 +1,6 @@
+unit_id,category,amount,currency,measure_kind,source,recorded_at
+X1r3,paid_model_calls,0,calls,actual,No runtime provider/model calls executed; STOP-PAID retained,2026-11-02T07:45:45Z
+X1r3,paid_experiment_usd,0,USD,actual,Source/design repair only; no installs Docker providers or paid execution,2026-11-02T07:45:45Z
+X1r3,inference_usd,,USD,not-measured,Native worker 01a19b1c-d702-7cc3-b34d-254fe763b343 Astra/xhigh; one distinct context counted once; billing unavailable,2026-11-02T07:45:45Z
+X1r3,inference_usd,,USD,not-measured,Native bounded read-only peer 01a19b2d-4acc-7e81-b076-ab235579e83a /root/x1r3_binding_repair/consistency_peer Astra/xhigh; one distinct context including follow-up counted once; billing unavailable; coordinator acceptance reviewer separate,2026-11-02T07:45:45Z
+X1r3,elapsed_minutes,30.03,minutes,actual,Worker elapsed from first-read heartbeat to proposal-generation stamp; overlaps read-only peer,2026-11-02T07:45:45Z

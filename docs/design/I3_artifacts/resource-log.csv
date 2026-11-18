@@ -1,0 +1,5 @@
+unit_id,category,amount,currency,measure_kind,source,recorded_at
+I3,elapsed_minutes,10.48,,actual,Recovery active wall time from first date-u checkpoint 2026-11-01T20:43:52Z through final validation/handoff checkpoint 2026-11-01T20:54:21Z; interrupted predecessor duration and interruption excluded,2026-11-01T20:54:21Z
+I3,prior_worker_elapsed_minutes,,,not-measured,Predecessor heartbeats record reads but not its final stop; no fabricated total duration and no interruption counted,2026-11-01T20:54:21Z
+I3,inference_usd,,USD,not-measured,Recovery worker session inference unmetered; distinct from previously logged interrupted worker; no reported amount,2026-11-01T20:54:21Z
+I3,external_api_usd,0,USD,actual,Zero external model/runtime/paid calls in this source/design recovery; STOP-PAID retained,2026-11-01T20:54:21Z

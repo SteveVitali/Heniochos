@@ -1,0 +1,1 @@
+["_test-utils","astra","azure-ai-search","chroma","clickhouse","cloudflare-d1","cloudflare","convex","couchbase","dsql","duckdb","dynamodb","elasticsearch","lance","libsql","mongodb","mssql","mysql","opensearch","oracledb","oxlint.config.ts","pg","pinecone","qdrant","redis","s3vectors","spanner","turbopuffer","turso","upstash","valkey","vectorize","weaviate"]

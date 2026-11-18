@@ -1,0 +1,10 @@
+{
+  "checked_at": "2026-10-26T23:44:23Z",
+  "results": [
+    "43 distinct requirement bullets REQ-DX-500\u2013542; required closing headings unique; 49 unique headings",
+    "11 unique current pinned Registry URL citations resolved against fetched raw files with bounded ranges",
+    "13 incoming finding claims preserved; 6 original observation questions/evidence/readouts/blocks unchanged and open; latest full history prefixes preserved including shared FND-L7-009"
+  ],
+  "errors": [],
+  "source_files": 9
+}

@@ -1,0 +1,21 @@
+{
+  "approvedAt": "2026-10-26T22:41:37Z",
+  "script": "spikes/H3-qwen-admission/boot-diagnostic.py",
+  "sha256": "a9198d094383b4f9f3a9153efea3b0d754dbb908aacbd7ca4ba9f31ae4ba12f5",
+  "command": "python3 spikes/H3-qwen-admission/boot-diagnostic.py --coordinator-reviewed",
+  "maximumScriptRuns": 1,
+  "scope": [
+    "version",
+    "serve --help only if version succeeds"
+  ],
+  "controls": "read-only HOME/workspace; network denied; process-fork denied; exact Node exec; wall15s/CPU10s/output1048577bytes per condition; regular-file writes denied; V8 old heap256MiB not total RSS quota",
+  "notAuthorized": [
+    "daemon listener",
+    "H2 child binaries",
+    "provider calls",
+    "writable fallback",
+    "dependency fetch"
+  ],
+  "STOP-PAID": "remains",
+  "reason": "One diagnostic repetition of identical bounded version/help sandbox with stage and numeric errno; original failure retained"
+}

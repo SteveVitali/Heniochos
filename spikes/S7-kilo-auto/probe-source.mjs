@@ -1,0 +1,18 @@
+import {mkdirSync, writeFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {resolve} from 'node:path';
+const root=resolve('spikes/S7-kilo-auto');
+const workspace=resolve(root,'out/workspace'), home=resolve(root,'out/home');
+for(const p of [workspace,home,resolve(root,'out/tmp')]) mkdirSync(p,{recursive:true});
+const bun='/Users/stevenvitali/heniochos-audits/_tools/L1/bun-v1.4.3/bun-darwin-aarch64/bun';
+const source='/Users/stevenvitali/heniochos-audits/Kilo-Org__kilocode/packages/opencode/src/index.ts';
+const stamp=()=>spawnSync('/bin/date',['-u','+%FT%TZ'],{encoding:'utf8'}).stdout.trim();
+const started=stamp();
+const args=['--no-install','--no-env-file','--cwd',workspace,source,'--version'];
+const env={HOME:home,XDG_CONFIG_HOME:home+'/config',XDG_CACHE_HOME:home+'/cache',XDG_DATA_HOME:home+'/data',TMPDIR:root+'/out/tmp',PATH:'/usr/bin:/bin',TERM:'dumb',CI:'1',DO_NOT_TRACK:'1',DISABLE_TELEMETRY:'1'};
+const result=spawnSync(bun,args,{cwd:workspace,env,encoding:'utf8',timeout:15000,maxBuffer:1024*1024});
+writeFileSync(root+'/out/source.stdout',result.stdout??'');
+writeFileSync(root+'/out/source.stderr',result.stderr??'');
+const record={started,finished:stamp(),command:bun,args,envNames:Object.keys(env),status:result.status,signal:result.signal,errorCode:result.error?.code??null,stdout:result.stdout,stderr:result.stderr,providerRequests:0,toolCalls:0,behaviorTrials:0};
+writeFileSync(root+'/out/source-result.json',JSON.stringify(record,null,2)+'\n');
+console.log(JSON.stringify(record,null,2));

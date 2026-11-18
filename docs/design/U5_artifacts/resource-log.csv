@@ -1,0 +1,4 @@
+unit_id,category,amount,currency,measure_kind,source,recorded_at
+U5,elapsed_minutes,24.97,,actual,date-u first heartbeat to register finalization; read-only sources and design; no spike,2026-10-26T23:40:19Z
+U5,paid_calls_usd,0,USD,actual,"No paid provider/API call, purchase, installation or hosted probe; STOP-PAID retained",2026-10-26T23:40:19Z
+U5,inference_usd,,USD,not-measured,Codex worker session inference not metered by unit; unknown not zero,2026-10-26T23:40:19Z

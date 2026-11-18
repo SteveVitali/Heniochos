@@ -1,0 +1,33 @@
+[
+  {
+    "repo": "Portkey-AI/gateway",
+    "sha": "669825cbe89ee51569918b8f78a9db486fd69dd4",
+    "files": [
+      "LICENSE",
+      "README.md"
+    ],
+    "read_window_end": "2026-10-26T21:43:35Z",
+    "read_window_start": "2026-10-26T21:17:40Z"
+  },
+  {
+    "repo": "BerriAI/litellm",
+    "sha": "ccd783d907d8b8a88add48c35732371e8701febf",
+    "files": [
+      "LICENSE",
+      "enterprise/LICENSE.md",
+      "README.md"
+    ],
+    "read_window_end": "2026-10-26T21:43:35Z",
+    "read_window_start": "2026-10-26T21:17:40Z"
+  },
+  {
+    "repo": "agentgateway/agentgateway",
+    "sha": "3d6ba9be31f9301e7f84110c9baee7855da6c27a",
+    "files": [
+      "LICENSE",
+      "README.md"
+    ],
+    "read_window_end": "2026-10-26T21:43:35Z",
+    "read_window_start": "2026-10-26T21:17:40Z"
+  }
+]

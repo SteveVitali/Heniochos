@@ -1,0 +1,50 @@
+{
+  "schema": "heniochos/x1r2-overlay-index@1",
+  "precedence": [
+    "X1r2 canonical approval-contract.md for nine event bodies, public results and A/B/C grouping",
+    "X1r2 semantic-resolution overlays and regression overlays for explicitly corrected source arguments",
+    "X1r1 complete effective registry/inventories for all unchanged records",
+    "X1 original history and exact original rulings/requirements; qualified only by explicit overlays"
+  ],
+  "approval_schema": "heniochos/approval-continuation@2",
+  "required_feature": "approvals/continuation@2",
+  "canonical_type_body": "docs/design/X1r2_artifacts/approval-contract.md",
+  "event_overlays": "docs/design/X1r2_artifacts/approval-event-overlays.json",
+  "migration": "docs/design/X1r2_artifacts/migration-overlay.md",
+  "migration_id": "MR26r2",
+  "additional_event_identities": 0,
+  "overlaid_event_bodies": 9,
+  "additional_migrations": 1,
+  "history_counts": {
+    "event_identities": 550,
+    "qualified_value_records": 1554,
+    "original_migrations": 36,
+    "first_repair_migrations": 29,
+    "parent_requirements": 32,
+    "responsibility_crosswalk": 314,
+    "public_identities": 199,
+    "cases": 37,
+    "mappings": 284,
+    "theses": 10
+  },
+  "artifact_map": "docs/design/X1r2_artifacts/README.md",
+  "semantic_views": [
+    "findings-resolution",
+    "observations-resolution",
+    "question-resolutions"
+  ],
+  "semantic_index": "docs/design/X1r2_artifacts/source-audit.json",
+  "semantic_human_mirror": "docs/design/X1r2_artifacts/semantic-resolutions.md",
+  "material_deltas": "docs/design/X1r2_artifacts/material-deltas.json",
+  "regression": "docs/design/X1r2_artifacts/regression-overlay.json",
+  "coordinator_only": [
+    "post-parent-findings",
+    "post-parent-observations",
+    "post-first-repair-findings"
+  ],
+  "source_reads": "docs/design/X1r2_artifacts/source-read-index.json",
+  "preservation": "docs/design/X1r2_artifacts/preservation-report.json",
+  "validation": "docs/design/X1r2_artifacts/validation-report.json",
+  "manifest": "docs/design/X1r2_artifacts/final-manifest.json",
+  "acceptance": "pending independent coordinator review; both historical failures unchanged"
+}

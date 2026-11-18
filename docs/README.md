@@ -8,6 +8,7 @@ Each entry has a **mode** that governs how it may change. Editing a generated or
 | frozen | written once | immutable; corrections by dated addendum |
 | append-only | rows/entries are added | never removed or rewritten |
 | living | edited in place until frozen | direct edits by the coordinator |
+| historical | a record of what happened | corrected by a new entry, not an edit |
 
 | Entry | Mode | What it is |
 |---|---|---|
@@ -24,9 +25,12 @@ Each entry has a **mode** that governs how it may change. Editing a generated or
 | `planning/RESUME.md` | living | Coordinator/worker runbook |
 | `planning/registers/*.csv` | append-only | Sources, findings, dispatch, requirements, resources, observations, exclusions |
 | `planning/briefs/` | generated | Persisted worker briefs (`plan.mjs brief <ID>`) |
-| `planning/reviews/`, `planning/READINESS_REPORT.md` | frozen once accepted | O2 reviews; O4 readiness audit |
+| `planning/reviews/`, `planning/READINESS_REPORT.md` | frozen once accepted | O2 reviews; O4 readiness audit; the Q-33 completeness check of P1–P6; the round-1 decomposition review record (`2026-11-12_decomposition/`) |
 | `planning/work/` | gitignored | Worker WIP |
 | `2_canonical_spec.md` | living → canonical at O5 | The terminal deliverable (created by O1) |
 | `decomposition-prompt.md` | frozen | Hand-off to `decompose-spec` (created by O6) |
+| `adr/` | append-only | Build decision records; `adr/README.md` is **generated** (`build-memory adr-index`) |
+| `tickets/` | historical | The build's ticket contracts and `00_MANIFEST.md` (what was owed); `DEFERRALS.md` is append-only |
+| `build/` | historical | The build record: `LEDGER.md`, run ledgers, PR bodies, `BUILD_INDEX.md`, readouts; `logs/` is gitignored |
 
 Not versioned: `../local-only-docs/` (gitignored reference corpus; read for context only; never cited for the proprietary prior project).

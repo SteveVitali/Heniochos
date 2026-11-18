@@ -1,0 +1,449 @@
+{
+  "recorded_at": "2026-11-02T09:46:53Z",
+  "entries": [
+    {
+      "path": "docs/design/R2_ledger_design.md",
+      "sha256": "89c293b1547d9ed85ee735eecc7507bea7bf9552cdfa3c466c853d8cadc2200e",
+      "bytes": 177430,
+      "read_ranges": [
+        [
+          360,
+          400
+        ]
+      ],
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "actual bounded source-text read; truncated ranges recovered; ancestor script read as inert source only and never executed"
+    },
+    {
+      "path": "docs/design/S3_authority_capabilities.md",
+      "sha256": "ff5526f62581b6038b6cbd545736da2f0ab10b334f17fe2d7915f2b54aa04fb3",
+      "bytes": 206562,
+      "read_ranges": [
+        [
+          514,
+          548
+        ],
+        [
+          594,
+          712
+        ],
+        [
+          890,
+          906
+        ]
+      ],
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "actual bounded source-text read; truncated ranges recovered; ancestor script read as inert source only and never executed"
+    },
+    {
+      "path": "docs/design/R3_effect_transaction_model.md",
+      "sha256": "723fd43d51e41bebd6bf3f69721340b77a23721ecc8a2a2ad93431974cdb432c",
+      "bytes": 170834,
+      "read_ranges": [
+        [
+          391,
+          431
+        ],
+        [
+          482,
+          510
+        ],
+        [
+          594,
+          615
+        ],
+        [
+          638,
+          665
+        ]
+      ],
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "actual bounded source-text read; truncated ranges recovered; ancestor script read as inert source only and never executed"
+    },
+    {
+      "path": "docs/design/S7_approvals_policy.md",
+      "sha256": "520546a697a0754f98cf3a37ed7b6324a3132a2fd7e6f0fb41fe59b7260244be",
+      "bytes": 155886,
+      "read_ranges": [
+        [
+          291,
+          317
+        ],
+        [
+          350,
+          380
+        ]
+      ],
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "actual bounded source-text read; truncated ranges recovered; ancestor script read as inert source only and never executed"
+    },
+    {
+      "path": "docs/design/K3_tools_aci.md",
+      "sha256": "cd358c65992f08f20fadf6314cc0c946e3dc80dc13eadd5e76c8e033f46073c2",
+      "bytes": 236974,
+      "read_ranges": [
+        [
+          552,
+          585
+        ],
+        [
+          846,
+          895
+        ]
+      ],
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "actual bounded source-text read; truncated ranges recovered; ancestor script read as inert source only and never executed"
+    },
+    {
+      "path": "docs/design/L6_identity_auth.md",
+      "sha256": "a49352398f9702142af3a5fd9250b873fabd8f7046701a0b3c0131f35b1f58a6",
+      "bytes": 173589,
+      "read_ranges": [
+        [
+          153,
+          180
+        ]
+      ],
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "actual bounded source-text read; truncated ranges recovered; ancestor script read as inert source only and never executed"
+    },
+    {
+      "path": "docs/design/U4_server_api.md",
+      "sha256": "b49e01dbcfb6701bf412f03ec412d4d1c58eaf9a66499472f223095a4c6b3263",
+      "bytes": 165795,
+      "read_ranges": [
+        [
+          303,
+          355
+        ]
+      ],
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "actual bounded source-text read; truncated ranges recovered; ancestor script read as inert source only and never executed"
+    },
+    {
+      "path": "docs/design/X1_ontology_convergence.md",
+      "sha256": "87ee0313f681b37236d4f780e2362690fce32945889f2d9edb74e68570f32da9",
+      "bytes": 808891,
+      "read_ranges": [
+        [
+          24,
+          225
+        ]
+      ],
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "actual bounded source-text read; truncated ranges recovered; ancestor script read as inert source only and never executed"
+    },
+    {
+      "path": "docs/design/X1r4_witness_source_conformance.md",
+      "sha256": "15790bd558fa1a6dde0256bda3967f2cffbf24235c6e566744a4329fd2fcdb3f",
+      "bytes": 31118,
+      "read_ranges": [
+        [
+          1,
+          184
+        ]
+      ],
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "actual bounded source-text read; truncated ranges recovered; ancestor script read as inert source only and never executed"
+    },
+    {
+      "path": "docs/design/X1r4_artifacts/approval-contract.md",
+      "sha256": "8c6688bc5871c3d611dde5402125c71fc01af3dc926c03aab6e3011cf6e11edb",
+      "bytes": 61272,
+      "read_ranges": [
+        [
+          1,
+          511
+        ]
+      ],
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "actual bounded source-text read; truncated ranges recovered; ancestor script read as inert source only and never executed"
+    },
+    {
+      "path": "docs/design/X1r4_artifacts/standing-import-amendment.md",
+      "sha256": "885e07f1fa8eee588975116f97578d114e3f9446c567d3690f95131f1f415d21",
+      "bytes": 13098,
+      "read_ranges": [
+        [
+          1,
+          103
+        ]
+      ],
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "actual bounded source-text read; truncated ranges recovered; ancestor script read as inert source only and never executed"
+    },
+    {
+      "path": "docs/design/X1r4_artifacts/migration-overlay.md",
+      "sha256": "205736e38311e07c0b8a2e063215e611ab22e57ad8e21d7f79ddb5d6d5688acd",
+      "bytes": 2836,
+      "read_ranges": [
+        [
+          1,
+          10
+        ]
+      ],
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "actual bounded source-text read; truncated ranges recovered; ancestor script read as inert source only and never executed"
+    },
+    {
+      "path": "docs/design/X1r4_artifacts/README.md",
+      "sha256": "189c29321660cf6f36a4a0a438dc225891295b51231729af55fd18148ce0696f",
+      "bytes": 4412,
+      "read_ranges": [
+        [
+          1,
+          19
+        ]
+      ],
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "actual bounded source-text read; truncated ranges recovered; ancestor script read as inert source only and never executed"
+    },
+    {
+      "path": "docs/design/X1r4_artifacts/source-record-inventory.md",
+      "sha256": "87a0d52d2a19e048a231bea31b908edd7c60132165224fd0a058ca271da5dd53",
+      "bytes": 37613,
+      "read_ranges": [
+        [
+          1,
+          371
+        ]
+      ],
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "actual bounded source-text read; truncated ranges recovered; ancestor script read as inert source only and never executed"
+    },
+    {
+      "path": "docs/design/X1r4_artifacts/coverage-map.md",
+      "sha256": "bb1d383d8d6a759286a02637c8ba2c55d3f8e7356b3018b5454abb447113ef84",
+      "bytes": 4917,
+      "read_ranges": [
+        [
+          1,
+          64
+        ]
+      ],
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "actual bounded source-text read; truncated ranges recovered; ancestor script read as inert source only and never executed"
+    },
+    {
+      "path": "docs/planning/reviews/2026-11-02_X1r4_acceptance_identifier_failure.md",
+      "sha256": "3f07a496813792f5c6315e9432aaedaed3f2edba2e6a6681be987d54bc70ad7e",
+      "bytes": 14043,
+      "read_ranges": [
+        [
+          1,
+          66
+        ]
+      ],
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "actual bounded source-text read; truncated ranges recovered; ancestor script read as inert source only and never executed"
+    },
+    {
+      "path": "docs/planning/work/X1r4/expand-constructors.py",
+      "sha256": "80ed8e1989f5f7b304e62cf2ddf47ef10d63d24619b06b4b97d73cd949f5585c",
+      "bytes": 11289,
+      "read_ranges": [
+        [
+          1,
+          58
+        ]
+      ],
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "actual bounded source-text read; truncated ranges recovered; ancestor script read as inert source only and never executed"
+    },
+    {
+      "path": "docs/design/X1r4_artifacts/fixture-constructor-expansion.json",
+      "sha256": "2dd71fc61008028bcf861e10f1fe37b77c4e2c8c6598f28cbeefcb378d7474b7",
+      "bytes": 292877,
+      "read_ranges": "whole inert JSON/CSV parsed; complete47graph semantic read through own losslessDAG; complete constructor/content/projection tables inspected programmatically",
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "local-measurement plus explicitly bounded graph semantic review; unchanged historical audits not re-performed"
+    },
+    {
+      "path": "docs/design/X1r4_artifacts/expanded-witnesses.json",
+      "sha256": "2e8f792890620f0dbf83c424f02fc2ff48ef50a48cdab211d03e183a32b683c6",
+      "bytes": 19807650,
+      "read_ranges": "whole inert JSON/CSV parsed; complete47graph semantic read through own losslessDAG; complete constructor/content/projection tables inspected programmatically",
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "local-measurement plus explicitly bounded graph semantic review; unchanged historical audits not re-performed"
+    },
+    {
+      "path": "docs/design/X1r4_artifacts/record-witnesses.json",
+      "sha256": "e2f1cb37ba7e9e7974da50960fde9c7ef938f31093a3db279b2604b9ffb14c6f",
+      "bytes": 16520230,
+      "read_ranges": "whole inert JSON/CSV parsed; complete47graph semantic read through own losslessDAG; complete constructor/content/projection tables inspected programmatically",
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "local-measurement plus explicitly bounded graph semantic review; unchanged historical audits not re-performed"
+    },
+    {
+      "path": "docs/design/X1r4_artifacts/source-body-projections.json",
+      "sha256": "d1164c3f3586c899d7dadaebaa7eb838f788f57c190363d9d7d67d61085a51e6",
+      "bytes": 252569,
+      "read_ranges": "whole inert JSON/CSV parsed; complete47graph semantic read through own losslessDAG; complete constructor/content/projection tables inspected programmatically",
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "local-measurement plus explicitly bounded graph semantic review; unchanged historical audits not re-performed"
+    },
+    {
+      "path": "docs/design/X1r4_artifacts/negative-derivations.json",
+      "sha256": "e462c6c8a1e28a84bb732da932ff886dda78a2d0747b2a4ef6ac82f4ac8152d6",
+      "bytes": 111789,
+      "read_ranges": "whole inert JSON/CSV parsed; complete47graph semantic read through own losslessDAG; complete constructor/content/projection tables inspected programmatically",
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "local-measurement plus explicitly bounded graph semantic review; unchanged historical audits not re-performed"
+    },
+    {
+      "path": "docs/design/X1r4_artifacts/coverage-map.json",
+      "sha256": "4f95187c89f74c6e744ba7c32abf95bcc2b1c4eb74eab4b2a9f722ae88b6eac9",
+      "bytes": 26189,
+      "read_ranges": "whole inert JSON/CSV parsed; complete47graph semantic read through own losslessDAG; complete constructor/content/projection tables inspected programmatically",
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "local-measurement plus explicitly bounded graph semantic review; unchanged historical audits not re-performed"
+    },
+    {
+      "path": "docs/design/X1r4_artifacts/witness-change-map.json",
+      "sha256": "8f82290086d730b615edfb3b0115c1cac689379e50db2c3a3946fb63ccf1b5cb",
+      "bytes": 7720251,
+      "read_ranges": "whole inert JSON/CSV parsed; complete47graph semantic read through own losslessDAG; complete constructor/content/projection tables inspected programmatically",
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "local-measurement plus explicitly bounded graph semantic review; unchanged historical audits not re-performed"
+    },
+    {
+      "path": "docs/design/X1r4_artifacts/source-record-inventory.json",
+      "sha256": "d0f068a7de5e3e6b022f4cc82c57810308cdd404c4ee8e67df9d91d0a9fc9b39",
+      "bytes": 57876,
+      "read_ranges": "whole inert JSON/CSV parsed; complete47graph semantic read through own losslessDAG; complete constructor/content/projection tables inspected programmatically",
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "local-measurement plus explicitly bounded graph semantic review; unchanged historical audits not re-performed"
+    },
+    {
+      "path": "docs/design/X1r4_artifacts/precedence.json",
+      "sha256": "14c590f33b9dc43c86a4fc0b54552c539e7178a8d7cf5972e3247b1134254013",
+      "bytes": 3328,
+      "read_ranges": "whole inert JSON/CSV parsed; complete47graph semantic read through own losslessDAG; complete constructor/content/projection tables inspected programmatically",
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "local-measurement plus explicitly bounded graph semantic review; unchanged historical audits not re-performed"
+    },
+    {
+      "path": "docs/design/X1r4_artifacts/approval-event-overlays.csv",
+      "sha256": "05e603d959151f275f2cea13694ef46d6edd20cc19235110fa9eb704a069f793",
+      "bytes": 5649,
+      "read_ranges": "whole inert JSON/CSV parsed; complete47graph semantic read through own losslessDAG; complete constructor/content/projection tables inspected programmatically",
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "local-measurement plus explicitly bounded graph semantic review; unchanged historical audits not re-performed"
+    },
+    {
+      "path": "docs/design/X1r4_artifacts/approval-event-overlays.json",
+      "sha256": "370bda425641bc61abf0f2254e019c3e88ed5e1de5c97b15ef7646523775449d",
+      "bytes": 7376,
+      "read_ranges": "whole inert JSON/CSV parsed; complete47graph semantic read through own losslessDAG; complete constructor/content/projection tables inspected programmatically",
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "local-measurement plus explicitly bounded graph semantic review; unchanged historical audits not re-performed"
+    },
+    {
+      "path": "docs/design/X1r4_artifacts/qualified-value-overlays.csv",
+      "sha256": "fb696d34340f63aef768fc234911f854a3c5233f12e2309a44e80d843b3c0968",
+      "bytes": 473,
+      "read_ranges": "whole inert JSON/CSV parsed; complete47graph semantic read through own losslessDAG; complete constructor/content/projection tables inspected programmatically",
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "local-measurement plus explicitly bounded graph semantic review; unchanged historical audits not re-performed"
+    },
+    {
+      "path": "docs/design/X1r4_artifacts/qualified-value-overlays.json",
+      "sha256": "22dce98587e01ecaab40bad6a356113f98f6f110f64046d66a6e214bca35c833",
+      "bytes": 646,
+      "read_ranges": "whole inert JSON/CSV parsed; complete47graph semantic read through own losslessDAG; complete constructor/content/projection tables inspected programmatically",
+      "read_window": [
+        "2026-11-02T09:35:34Z",
+        "2026-11-02T09:46:53Z"
+      ],
+      "read_kind": "local-measurement plus explicitly bounded graph semantic review; unchanged historical audits not re-performed"
+    }
+  ],
+  "history_boundary": "Predecessor source-read indexes preserve historical audit provenance only; not claimed newly read. Actual scalar owner ranges above control this repair."
+}

@@ -1,0 +1,73 @@
+Browser tab: 3, Title: "Global Brand Database", URL: "https://branddb.wipo.int/en/similarname?sort=score%20desc&start=0&rows=30&asStructure=%7B%22boolean%22:%22AND%22,%22bricks%22:%5B%5D%7D&_=1793056238622".
+1 AXWebArea Global Brand Database, URL: branddb.wipo.int/en/similarname?sort=score%20desc&start=0&rows=30&asStructure=%7B%22boolean%22:%22AND%22,%22bricks%22:%5B%5D%7D&_=1793056238622
+	2 container
+		3 link Description: WIPO, Value: wipo.int/portal/en/
+		4 container
+			5 text Help
+			6 image
+		7 container
+			8 text English
+			9 image
+		10 text IP Portal login
+		11 container Collapse navigation
+			12 text Collapse navigation
+			13 image
+		14 container
+			15 heading Global Brand Database, Value: 1
+				16 text Global Brand Database
+			17 content list
+				18 link Description: BRAND NAME, Value: branddb.wipo.int/en/similarname
+				19 link Description: BRAND LOGO, Value: branddb.wipo.int/en/similarlogo
+				20 link Description: ADVANCED SEARCH, Value: branddb.wipo.int/en/advancedsearch
+				21 link Description: EXPLORE, Value: branddb.wipo.int/en/explore/visu
+				22 link Description: ↗VIENNA ASSISTANT, Value: branddb.wipo.int/en/vienna
+				23 link Description: ↗G&S EXPLORER, Value: branddb.wipo.int/en/gs
+				24 link Description: REPORTS, Value: branddb.wipo.int/en/reports
+			25 container humanAndSearch
+				26 text Searching Trademark applications, appellations of origin, emblems and international non-proprietary names. Covering 77,113,933 records from 89 data sources. 
+				27 link Description: Check our data coverage, Value: branddb.wipo.int/en/coverage
+				28 button (disabled) Search
+					29 text Search
+			30 container
+				31 container
+					32 text Brand name
+					33 text field (settable)
+				34 container Results will contain the entered term but can also include extra words or letters before and after the term. Example: If we search for "tree" we will get matches with "tree" but also "happy tree", "treehouses".
+					35 container
+						36 text Search strategy
+						37 pop up button (collapsed, settable) Value: Embedded (results contain entered term), Secondary Actions: Expand
+							38 menu
+								39 (selected) Value: Embedded (results contain entered term), Help: Results will contain the entered term but can also include extra words or letters before and after the term. Example: If we search for "tree" we will get matches with "tree" but also "happy tree", "treehouses".
+								40 Value: Match exact expression, Help: Results will include only the searched terms, in the exact order. Example: If we look for "flower" only brands with that exact spelling will appear. Under this strategy, search operators can be used to further control the matches.
+								41 Value: Fuzzy (results are spelled similarly to entered term), Help: Results will be orthographically close to searched terms, starting with the most orthographically similar. Example: Search for "wave" will provide "save", "rave", "pave".
+								42 Value: Phonetic (matches sound like entered term), Help: Results will sound similar to the entered term. Example: "coca-cola" will return "coco kola", "coco-colla", "koka-kola", "coco kala". The entered search term will not be included.
+								43 Value: Stemming (results share the same stem or root like the entered term), Help: Results will share the same morphological root (stem) as the entered term. Example: "wait" will provide "waiting", "waiter", "await".
+						44 text expand_more
+			45 container
+				46 container
+					47 text Owner name
+					48 text field (settable)
+				49 container
+					50 text Application / Registration Number
+					51 text field (settable)
+			52 container
+				53 container Office where the trademark application has been filed.
+					54 container
+						55 text IP office
+						56 text field (settable)
+				57 container The countries or regions where the trademark is protected or where protection is pending.
+					58 container
+						59 text Designation country
+						60 text field (settable)
+			61 container
+				62 container The Nice Classification is an international classification of goods and services applied to define the scope of protection of a trademark
+					63 container
+						64 text Nice classification
+						65 text field (settable)
+				66 container A list of terms characterizing the goods and services on which a trademark is intended to be used.
+					67 container
+						68 text Goods and services
+						69 text field (settable)
+		70 container Processing
+
+The focused UI element is 1 AXWebArea Global Brand Database, URL: branddb.wipo.int/en/similarname?sort=score%20desc&start=0&rows=30&asStructure=%7B%22boolean%22:%22AND%22,%22bricks%22:%5B%5D%7D&_=1793056238622

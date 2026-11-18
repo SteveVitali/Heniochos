@@ -4,84 +4,100 @@
 
 | id | title | wave | level | kind | owner | depends on | decisions | spike $ | status |
 |---|---|---|---|---|---|---|---|---|---|
-| A1 | Inventory inputs and atomize obligations | 0 | 0 | research | P | — | — | — | open |
-| A2 | Establish evidence, code-audit and spike protocols | 0 | 0 | research | A | — | — | — | open |
-| A3 | Seed the ontology, plane model and part map | 0 | 0 | design | A | — | — | — | open |
-| A4 | Recover lessons from prior programs | 0 | 0 | research | R | — | — | — | open |
-| P1 | Audit Mastra and VoltAgent (TS platform incumbents) | 1 | 1 | research | R | A2 | — | — | open |
-| P2 | Audit DeepSeek Harness and the Cordis runtime | 1 | 1 | research | R | A2 | — | — | open |
-| P3 | Audit pi and OpenClaw (embeddable TS loop and gateway) | 1 | 1 | research | R | A2 | — | — | open |
-| P4 | Audit opencode, Kilo CLI, Qwen Code and Gemini CLI (TS product harnesses) | 1 | 1 | research | R | A2 | — | — | open |
-| P5 | Audit batteries harness libraries: Pydantic AI Harness, Deep Agents (JS), MAF Harness | 1 | 1 | research | R | A2 | — | — | open |
-| P6 | Audit vendor harness SDKs: OpenAI Agents JS, Codex app-server/sandbox, Claude Agent SDK | 1 | 1 | research | R | A2 | — | — | open |
-| P7 | Audit TS durable runtimes: Cloudflare Agents/Think and Vercel AI SDK 6/Workflow | 1 | 1 | research | R | A2 | — | — | open |
-| P8 | Audit meta-harnesses: Omnigent, Helix, OpenHands Canvas, Symphony pattern | 1 | 1 | research | R | A2 | — | — | open |
-| P9 | Audit learning-loop harnesses: Hermes Agent, Letta Code, goose recipes | 1 | 1 | research | R | A2 | — | — | open |
-| P10 | Screen orchestration and app platforms | 1 | 1 | research | R | A2 | — | — | open |
-| P11 | Read the eleven-system source study in full and refresh the 2026-08 study | 1 | 1 | research | R | A2 | — | — | open |
-| P12 | Positioning synthesis, differentiation thesis and gate G1 readout | 2 | 2 | gate | P | 14 units | — | — | open |
-| K1 | Agent loop, control strategies and the execution envelope | 3 | 3 | design | A | A3, P3, P5, P6, P11, P12 | Q-21 | — | open |
-| K2 | Context assembly and the compaction family | 3 | 4 | design | A | A3, P3, P4, P5, K1 | — | — | open |
-| K3 | Tool system, ACI typing and per-model tool surfaces | 3 | 4 | design | A | A3, P4, P6, P11, K1 | — | — | open |
-| K4 | Model plane: adapter choice, harness profiles, caching and accounting | 3 | 2 | design | A | A2, A3, P3, P5, P7 | — | 10 | open |
-| K5 | Instructions, skills and memory | 3 | 4 | design | A | A3, P3, P9, K1 | — | — | open |
-| K6 | Verification fabric | 3 | 4 | design | A | A3, P4, P9, K1 | — | — | open |
-| K7 | Component contracts, composition and harness definitions (library of parts) | 3 | 3 | design | A | A3, P2, P3, P5, P8, P12 | Q-21 | — | open |
-| R1 | Run-ledger prior art and candidate event taxonomy | 1 | 1 | research | R | A2 | — | — | open |
-| R2 | Ledger design: schema, identity, storage tiers and projections | 3 | 4 | design | A | R1, A3, K1, L1 | — | 0 | open |
-| R3 | Effect and transaction model | 3 | 5 | design | A | R1, K3, A4 | — | — | open |
-| R4 | Recovery, fork, replay and determinism boundaries | 3 | 6 | design | A | R1, R3, K2 | — | — | open |
-| R5 | Scheduling, triggers and long-running agents | 3 | 2 | design | A | R1, P7, P8, P9 | — | — | open |
-| R6 | Durable-engine adapter evaluation | 3 | 6 | research | R | R1, R3, P7 | — | — | open |
-| S1 | Local OS sandbox survey and spike | 1 | 1 | research | R | A2 | — | 0 | open |
-| S2 | Remote sandbox backends and the workspace manifest | 3 | 2 | design | A | S1, P6, P8, A2 | — | 15 | open |
-| S3 | Authority model: capabilities and the reference monitor | 3 | 5 | design | A | A3, A4, S1, K3 | — | — | open |
-| S4 | Credential mediation, secrets and egress policy | 3 | 6 | design | A | S1, S3 | — | — | open |
-| S5 | Prompt-injection defense and information-flow control | 3 | 7 | design | A | S3, S4, K3 | — | — | open |
-| S6 | Extension supply-chain trust | 3 | 6 | design | A | S3, P3, P4, P9 | — | — | open |
-| S7 | Approval UX and policy authoring | 3 | 6 | design | D | S1, S3, P4, P6 | — | — | open |
-| W1 | Subagents as processes | 3 | 5 | design | A | K1, K2, P4, P5, P6 | — | — | open |
-| W2 | Workflows, graphs and deterministic envelopes | 3 | 6 | design | A | K1, P1, P7, P10, R3 | — | — | open |
-| W3 | Fleets, triggers and tracker-as-control-plane | 3 | 6 | design | A | W1, R5, P8 | — | — | open |
-| W4 | Multi-agent coordination and shared state | 3 | 7 | design | A | W1, W2 | — | — | open |
-| H1 | Participant ABI and adapters (Claude Agent SDK, Codex app-server, ACP v2) | 3 | 3 | design | A | P6, P8, R1, S1, P12 | Q-21 | 25 | open |
-| H2 | Being hosted: ACP agent, MCP server and editor integration | 3 | 4 | design | A | P4, P6, K1 | — | — | open |
-| H3 | Participant governance: sandboxing, policy and telemetry for black boxes | 3 | 6 | design | A | H1, S3, E2 | — | — | open |
-| T1 | Ledger → OTel GenAI mapping and export | 3 | 5 | design | A | R1, R2, A2 | — | 0 | open |
-| T2 | Local trace viewer, time travel and debugging UX | 3 | 7 | design | D | T1, R4, P1 | — | — | open |
-| T3 | Cost, latency, token accounting and budgets | 3 | 5 | design | A | K4, R2 | — | — | open |
-| E1 | Eval primitives survey | 1 | 1 | research | R | A2 | — | — | open |
-| E2 | Experiment engine and statistics | 3 | 4 | design | A | E1, K7, A4 | — | — | open |
-| E3 | Benchmark and environment interop | 3 | 2 | design | A | E1, L1, A2 | — | 40 | open |
-| E4 | Reproducible bundles and eval integrity | 3 | 5 | design | A | E2, R2, S1 | — | — | open |
-| E5 | Production-to-dataset loop | 3 | 6 | design | A | E1, E2, R2, T1 | — | — | open |
-| I1 | Governed promotion pipeline | 3 | 5 | design | A | E2, K7, A4 | — | — | open |
-| I2 | Optimizer plug-ins and learning loops | 3 | 6 | design | A | I1, P9, E1 | — | — | open |
-| I3 | Harness profiles and assumption-debt lifecycle | 3 | 6 | design | A | K4, I1 | — | — | open |
-| U1 | SDK API and package architecture (library of parts) | 3 | 4 | design | A | K7, A3, P1, P3, P5, L1 | Q-21 | — | open |
-| U2 | Reference agent: CLI/TUI, headless and ACP modes | 3 | 5 | design | D | K1, P3, P4, P6, U1 | Q-21 | — | open |
-| U3 | Local web app and UI protocol | 3 | 8 | design | D | T2, U4, P1 | — | — | open |
-| U4 | Server API and remote control plane | 3 | 5 | design | A | K1, R2, P6, P3 | — | — | open |
-| U5 | Plugin, package and skill distribution | 3 | 7 | design | A | K7, S6, P3 | — | — | open |
-| U6 | Documentation, examples and onboarding | 3 | 6 | design | P | U1, U2 | — | — | open |
-| L1 | TS runtime and toolchain spike | 1 | 1 | research | R | A2 | — | 0 | open |
-| L2 | Python and cross-language interop | 3 | 3 | design | A | E3, L1 | — | — | open |
-| L3 | Dependency, licence and supply-chain policy | 3 | 7 | design | A | A2, R6, S6 | — | — | open |
-| L4 | Licence, governance, releases, versioning and naming | 3 | 8 | research | P | P12, L3 | — | — | open |
-| L5 | Deployment topologies and packaging | 3 | 6 | design | A | L1, R2, S2, U4 | — | — | open |
-| L6 | Identity, tenancy and auth | 3 | 7 | design | A | L5, S4, U4 | — | — | open |
-| L7 | Test strategy and verification infrastructure | 3 | 5 | design | A | K7, R2, E3, L1, K4 | — | — | open |
-| X1 | Ontology and vocabulary convergence | 4 | 9 | convergence | A | 48 units | — | — | open |
-| X2 | Cross-system scenario walks | 4 | 10 | convergence | A | X1 | — | — | open |
-| X3 | Architecture convergence and gate G2 readout | 4 | 11 | gate | A | X1, X2, P12 | — | — | open |
-| X4 | Tier ladder and live-verified core plan | 4 | 12 | convergence | A | X3 | Q-22 | — | open |
-| X5 | Risk register and landscape delta refresh | 4 | 12 | convergence | R | X3 | Q-22 | — | open |
-| O1 | Synthesize the canonical spec draft | 5 | 13 | synthesis | S | 72 units | Q-21, Q-22 | — | open |
-| O2 | Independent fresh-context reviews | 5 | 14 | review | S | O1 | — | — | open |
-| O3 | Revise and disposition every finding | 5 | 15 | synthesis | S | O2 | — | — | open |
-| O4 | Readiness audit | 5 | 16 | review | S | O3 | — | — | open |
-| O5 | Operator ratification | 5 | 17 | gate | S | O4 | — | — | open |
-| O6 | Decomposition hand-off | 5 | 18 | synthesis | S | O5 | Q-23 | — | open |
+| A1 | Inventory inputs and atomize obligations | 0 | 0 | research | P | — | — | — | done |
+| A2 | Establish evidence, code-audit and spike protocols | 0 | 0 | research | A | — | — | — | done |
+| A3 | Seed the ontology, plane model and part map | 0 | 0 | design | A | — | — | — | done |
+| A4 | Recover lessons from prior programs | 0 | 0 | research | R | — | — | — | done |
+| P1 | Audit Mastra and VoltAgent (TS platform incumbents) | 1 | 1 | research | R | A2 | — | — | done |
+| P1r1 | Complete the P1 audit: Mastra evented-workflow persistence (Q-33) | 1 | 2 | research | R | P1 | Q-33 | — | done |
+| P2 | Audit DeepSeek Harness and the Cordis runtime | 1 | 1 | research | R | A2 | — | — | done |
+| P3 | Audit pi and OpenClaw (embeddable TS loop and gateway) | 1 | 1 | research | R | A2 | — | — | done |
+| P4 | Audit opencode, Kilo CLI, Qwen Code and Gemini CLI (TS product harnesses) | 1 | 1 | research | R | A2 | — | — | done |
+| P4r1 | Complete the P4 audit: Gemini CLI, Kilo CLI and Qwen Code hosting (Q-32, Q-33) | 1 | 2 | research | R | P4 | Q-32, Q-33 | — | done |
+| P5 | Audit batteries harness libraries: Pydantic AI Harness, Deep Agents (JS), MAF Harness | 1 | 1 | research | R | A2 | — | — | done |
+| P6 | Audit vendor harness SDKs: OpenAI Agents JS, Codex app-server/sandbox, Claude Agent SDK | 1 | 1 | research | R | A2 | — | — | done |
+| P7 | Audit TS durable runtimes: Cloudflare Agents/Think and Vercel AI SDK 6/Workflow | 1 | 1 | research | R | A2 | — | — | done |
+| P8 | Audit meta-harnesses: Omnigent, Helix, OpenHands Canvas, Symphony pattern | 1 | 1 | research | R | A2 | — | — | done |
+| P9 | Audit learning-loop harnesses: Hermes Agent, Letta Code, goose recipes | 1 | 1 | research | R | A2 | — | — | done |
+| P10 | Screen orchestration and app platforms | 1 | 1 | research | R | A2 | — | — | done |
+| P11 | Read the eleven-system source study in full and refresh the 2026-08 study | 1 | 1 | research | R | A2 | — | — | done |
+| P12 | Positioning synthesis, differentiation thesis and gate G1 readout | 2 | 3 | gate | P | 16 units | — | — | done |
+| K1 | Agent loop, control strategies and the execution envelope | 3 | 4 | design | A | A3, P3, P5, P6, P11, P12 | Q-21 | — | done |
+| K2 | Context assembly and the compaction family | 3 | 5 | design | A | A3, P3, P4, P5, K1 | — | — | done |
+| K3 | Tool system, ACI typing and per-model tool surfaces | 3 | 5 | design | A | A3, P4, P6, P11, K1 | — | — | done |
+| K4 | Model plane: adapter choice, harness profiles, caching and accounting | 3 | 2 | design | A | A2, A3, P3, P5, P7 | — | 10 | done |
+| K5 | Instructions, skills and memory | 3 | 5 | design | A | A3, P3, P9, K1 | — | — | done |
+| K6 | Verification fabric | 3 | 5 | design | A | A3, P4, P9, K1 | — | — | done |
+| K7 | Component contracts, composition and harness definitions (library of parts) | 3 | 4 | design | A | A3, P2, P3, P5, P8, P12 | Q-21 | — | done |
+| R1 | Run-ledger prior art and candidate event taxonomy | 1 | 1 | research | R | A2 | — | — | done |
+| R2 | Ledger design: schema, identity, storage tiers and projections | 3 | 5 | design | A | R1, A3, K1, L1 | — | 0 | done |
+| R3 | Effect and transaction model | 3 | 6 | design | A | R1, K3, A4 | — | — | done |
+| R4 | Recovery, fork, replay and determinism boundaries | 3 | 7 | design | A | R1, R3, K2 | — | — | done |
+| R5 | Scheduling, triggers and long-running agents | 3 | 2 | design | A | R1, P7, P8, P9 | — | — | done |
+| R6 | Durable-engine adapter evaluation | 3 | 7 | research | R | R1, R3, P7 | — | — | done |
+| S1 | Local OS sandbox survey and spike | 1 | 1 | research | R | A2 | — | 0 | done |
+| S1r1 | Complete the S1 spike on a real Linux kernel: enforcement, Landlock and overhead (Q-44) | 1 | 2 | research | R | S1 | Q-44 | 1 | done |
+| S2 | Remote sandbox backends and the workspace manifest | 3 | 2 | design | A | S1, P6, P8, A2 | — | 15 | done |
+| S3 | Authority model: capabilities and the reference monitor | 3 | 6 | design | A | A3, A4, S1, K3 | — | — | done |
+| S4 | Credential mediation, secrets and egress policy | 3 | 7 | design | A | S1, S3 | — | — | done |
+| S5 | Prompt-injection defense and information-flow control | 3 | 8 | design | A | S3, S4, K3 | — | — | done |
+| S6 | Extension supply-chain trust | 3 | 7 | design | A | S3, P3, P4, P9 | — | — | done |
+| S7 | Approval UX and policy authoring | 3 | 7 | design | D | S1, S3, P4, P6 | — | — | done |
+| W1 | Subagents as processes | 3 | 6 | design | A | K1, K2, P4, P5, P6 | — | — | done |
+| W2 | Workflows, graphs and deterministic envelopes | 3 | 7 | design | A | K1, P1, P7, P10, R3 | — | — | done |
+| W3 | Fleets, triggers and tracker-as-control-plane | 3 | 7 | design | A | W1, R5, P8 | — | — | done |
+| W4 | Multi-agent coordination and shared state | 3 | 8 | design | A | W1, W2 | — | — | done |
+| H1 | Participant ABI and adapters (Claude Agent SDK, Codex app-server, ACP v2) | 3 | 4 | design | A | P6, P8, R1, S1, P12 | Q-21 | 25 | done |
+| H2 | Being hosted: ACP agent, MCP server and editor integration | 3 | 5 | design | A | P4, P6, K1 | — | — | done |
+| H3 | Participant governance: sandboxing, policy and telemetry for black boxes | 3 | 7 | design | A | H1, S3, E2 | — | — | done |
+| T1 | Ledger → OTel GenAI mapping and export | 3 | 6 | design | A | R1, R2, A2 | — | 0 | done |
+| T2 | Local trace viewer, time travel and debugging UX | 3 | 8 | design | D | T1, R4, P1 | — | — | done |
+| T3 | Cost, latency, token accounting and budgets | 3 | 6 | design | A | K4, R2 | — | — | done |
+| E1 | Eval primitives survey | 1 | 1 | research | R | A2 | — | — | done |
+| E2 | Experiment engine and statistics | 3 | 5 | design | A | E1, K7, A4 | — | — | done |
+| E3 | Benchmark and environment interop | 3 | 2 | design | A | E1, L1, A2 | — | 40 | done |
+| E4 | Reproducible bundles and eval integrity | 3 | 6 | design | A | E2, R2, S1 | — | — | done |
+| E5 | Production-to-dataset loop | 3 | 7 | design | A | E1, E2, R2, T1 | — | — | done |
+| I1 | Governed promotion pipeline | 3 | 6 | design | A | E2, K7, A4 | — | — | done |
+| I2 | Optimizer plug-ins and learning loops | 3 | 7 | design | A | I1, P9, E1 | — | — | done |
+| I3 | Harness profiles and assumption-debt lifecycle | 3 | 7 | design | A | K4, I1 | — | — | done |
+| U1 | SDK API and package architecture (library of parts) | 3 | 5 | design | A | K7, A3, P1, P3, P5, L1 | Q-21 | — | done |
+| U2 | Reference agent: CLI/TUI, headless and ACP modes | 3 | 6 | design | D | K1, P3, P4, P6, U1 | Q-21 | — | done |
+| U3 | Local web app and UI protocol | 3 | 9 | design | D | T2, U4, P1 | — | — | done |
+| U4 | Server API and remote control plane | 3 | 6 | design | A | K1, R2, P6, P3 | — | — | done |
+| U5 | Plugin, package and skill distribution | 3 | 8 | design | A | K7, S6, P3 | — | — | done |
+| U6 | Documentation, examples and onboarding | 3 | 7 | design | P | U1, U2 | — | — | done |
+| L1 | TS runtime and toolchain spike | 1 | 1 | research | R | A2 | — | 0 | done |
+| L2 | Python and cross-language interop | 3 | 3 | design | A | E3, L1 | — | — | done |
+| L3 | Dependency, licence and supply-chain policy | 3 | 8 | design | A | A2, R6, S6 | — | — | done |
+| L4 | Licence, governance, releases, versioning and naming | 3 | 9 | research | P | P12, L3 | — | — | done |
+| L5 | Deployment topologies and packaging | 3 | 7 | design | A | L1, R2, S2, U4 | — | — | done |
+| L6 | Identity, tenancy and auth | 3 | 8 | design | A | L5, S4, U4 | — | — | done |
+| L7 | Test strategy and verification infrastructure | 3 | 6 | design | A | K7, R2, E3, L1, K4 | — | — | done |
+| X1 | Ontology and vocabulary convergence | 4 | 10 | convergence | A | 48 units | — | — | done |
+| X2 | Cross-system scenario walks | 4 | 11 | convergence | A | X1 | — | — | done |
+| X3 | Architecture convergence and gate G2 readout | 4 | 12 | gate | A | X1, X2, P12 | — | — | done |
+| X4 | Tier ladder and live-verified core plan | 4 | 13 | convergence | A | X3, S1r1 | Q-22 | — | done |
+| X5 | Risk register and landscape delta refresh | 4 | 13 | convergence | R | X3 | Q-22 | — | done |
+| O1 | Synthesize the canonical spec draft | 5 | 14 | synthesis | S | 72 units | Q-21, Q-22 | — | done |
+| O2 | Independent fresh-context reviews | 5 | 15 | review | S | O1 | — | — | done |
+| O3 | Revise and disposition every finding | 5 | 16 | synthesis | S | O2 | — | — | done |
+| O3r1 | Correct the four recorded O3 qualifications before the readiness audit | 5 | 17 | synthesis | S | O3 | Q-60 | — | done |
+| O4 | Readiness audit | 5 | 18 | review | S | O3, P12r1, O3r1 | — | — | done |
+| O4r1 | Repair the readiness blockers before ratification | 5 | 19 | synthesis | S | O4 | Q-60 | — | done |
+| O5 | Operator ratification | 5 | 20 | gate | S | O4, O4r1 | — | — | done |
+| O6 | Decomposition hand-off | 5 | 21 | synthesis | S | O5 | Q-23 | — | done |
+| S5r1 | Repair unfinished finding routing in the injection-defense return | 3 | 8 | review | A | S3, S4, K3 | — | — | done |
+| U6r1 | Repair documentation public-surface coverage and recipe identity | 3 | 7 | review | P | U1, U2, R5, E3 | — | — | done |
+| U6r2 | Complete documentation provider and context-edit coverage | 3 | 9 | review | P | K2, K3, T2, U1 | — | — | done |
+| X1r1 | Repair ontology resolution trace, approval issuance and release contracts | 4 | 10 | review | A | 48 units | — | — | done |
+| X1r2 | Align approval schemas and repair ontology source joins | 4 | 10 | review | A | 48 units | — | — | done |
+| X1r3 | Repair persistent approval bindings and caller decision event variants | 4 | 10 | review | A | 48 units | — | — | done |
+| X1r4 | Repair finite approval witnesses against retained source records | 4 | 10 | review | A | 48 units | — | — | done |
+| X1r5 | Repair source identifier domains in finite approval witnesses | 4 | 10 | review | A | 48 units | — | — | done |
+| X3r1 | Repair the architecture-gate readout against fixed rulings and complete convergence records | 4 | 12 | review | A | X1, X2, P12 | — | — | done |
+| X4r1 | Repair the tier-ladder operator readout, round-1 gate scope and stale claims | 4 | 13 | review | A | X3, S1r1 | Q-22 | — | done |
+| P12r1 | Complete the positioning reads at current pins before ratification (Q-59) | 5 | 15 | research | R | P12, O1 | Q-59 | — | done |
 
 ## A1 — Inventory inputs and atomize obligations
 
@@ -89,7 +105,7 @@
 - **Output:** `docs/research/A1_inputs_and_obligations.md` · **REQ family:** `REQ-SCOPE-n`
 - **Depends on:** —
 - **Required decisions:** —
-- **Outline obligations:** OL-011, OL-015, OL-016, OL-019, OL-020
+- **Outline obligations:** OL-011, OL-015, OL-016, OL-019, OL-020, OL-074, OL-075
 
 **Questions**
 - Which inputs exist (brief, landscape v0.2, decisions, local-only corpus: HarnessHarness docs 1-3/spec/ledger/ADRs, coding-agent-harness-study, prior meta-plan programs), what is each one's authority, and what is missing?
@@ -121,7 +137,7 @@
 - **Output:** `docs/research/A2_evidence_audit_spike_protocols.md` · **REQ family:** `REQ-SCOPE-n`
 - **Depends on:** —
 - **Required decisions:** —
-- **Outline obligations:** OL-013, OL-021, OL-053, OL-055
+- **Outline obligations:** OL-013, OL-021, OL-053, OL-055, OL-062, OL-079, OL-080, OL-096, OL-098, OL-101, OL-102, OL-103
 
 **Questions**
 - What is the vertical-slice code-audit protocol (slices, what each records, repo@SHA pinning, path:line citation form, time-boxing)?
@@ -181,7 +197,7 @@
 - **Output:** `docs/research/A4_prior_program_lessons.md` · **REQ family:** `REQ-SCOPE-n`
 - **Depends on:** —
 - **Required decisions:** —
-- **Outline obligations:** OL-014, OL-018, OL-025, OL-055
+- **Outline obligations:** OL-014, OL-018, OL-025, OL-055, OL-069, OL-070, OL-071, OL-072, OL-087
 
 **Questions**
 - What did HarnessHarness specify and build (kernel, hh-embed boundary, ledger, reference monitor, lab tier, participant ABI, cross-implementation replay), what worked, and why did it stay at fixture-verified?
@@ -213,7 +229,7 @@
 - **Output:** `docs/research/P1_mastra_voltagent.md` · **REQ family:** `REQ-POS-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-002, OL-013, OL-037
+- **Outline obligations:** OL-002, OL-013, OL-037, OL-061
 
 **Questions**
 - How does it implement each standard vertical slice, and what does that imply for Heniochos parts?
@@ -237,13 +253,40 @@
 - https://mastra.ai/docs/license
 - https://voltagent.dev/docs/overview/
 
+## P1r1 — Complete the P1 audit: Mastra evented-workflow persistence (Q-33)
+
+- **Stream / wave / level / kind / owner:** P / 1 / 2 / research / R
+- **Output:** `docs/research/P1r1_mastra_evented_persistence.md` · **REQ family:** `REQ-POS-n`
+- **Depends on:** P1
+- **Required decisions:** Q-33
+- **Outline obligations:** OL-002, OL-061
+
+**Questions**
+- Read Mastra's evented workflow engine (packages/core/src/workflows/evented/) at the A2 pin used by P1, and record the persistence/events slice to the CONVENTIONS §8.3 minimum record: record types, storage format and path, ordering, resume, fork and replay semantics, idempotency, checkpoint-before-side-effect.
+- Does Mastra keep an append-only run or workflow event log, and does any record share identity with traces, evals or experiments? State whether P1's durability overlap cell and FND-P1-001 are confirmed or corrected.
+- Do any P1 findings, proposed requirements or OL-061 stances change as a result?
+
+**Deliverables**
+- Completion dossier for Mastra persistence/events (actual minutes and file reads), superseding P1's persistence row by reference
+
+**Acceptance**
+- Pinned at the A2 SHA used by P1; each material claim cites path:line
+- The slice is examined to the §8.3 minimum record, or partial(timebox) only with the box spent (Q-33); otherwise partial(not read: …; deferred to <unit>)
+- Changes to P1 conclusions are stated as proposed findings (the P1 note is frozen)
+- Ends with a steal / avoid / integrate delta mapped to Heniochos parts (A3)
+
+**Starting sources**
+- https://github.com/mastra-ai/mastra
+- docs/research/P1_mastra_voltagent.md
+- docs/planning/reviews/Q33_completeness_check.md
+
 ## P2 — Audit DeepSeek Harness and the Cordis runtime
 
 - **Stream / wave / level / kind / owner:** P / 1 / 1 / research / R
 - **Output:** `docs/research/P2_deepseek_harness_cordis.md` · **REQ family:** `REQ-POS-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-001, OL-013, OL-036
+- **Outline obligations:** OL-001, OL-013, OL-036, OL-060
 
 **Questions**
 - How does it implement each standard vertical slice, and what does that imply for Heniochos parts?
@@ -271,7 +314,7 @@
 - **Output:** `docs/research/P3_pi_openclaw.md` · **REQ family:** `REQ-POS-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-001, OL-013, OL-036
+- **Outline obligations:** OL-001, OL-013, OL-036, OL-060
 
 **Questions**
 - How does it implement each standard vertical slice, and what does that imply for Heniochos parts?
@@ -301,7 +344,7 @@
 - **Output:** `docs/research/P4_opencode_kilo_qwen_gemini.md` · **REQ family:** `REQ-POS-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-001, OL-013
+- **Outline obligations:** OL-001, OL-013, OL-060
 
 **Questions**
 - How does it implement each standard vertical slice, and what does that imply for Heniochos parts?
@@ -325,13 +368,43 @@
 - https://geminicli.com/docs/core/subagents/
 - local-only-docs/coding-agent-harness-study/research/03-opencode.md
 
+## P4r1 — Complete the P4 audit: Gemini CLI, Kilo CLI and Qwen Code hosting (Q-32, Q-33)
+
+- **Stream / wave / level / kind / owner:** P / 1 / 2 / research / R
+- **Output:** `docs/research/P4r1_gemini_kilo_completion.md` · **REQ family:** `REQ-POS-n`
+- **Depends on:** P4
+- **Required decisions:** Q-32, Q-33
+- **Outline obligations:** OL-001, OL-060
+
+**Questions**
+- Audit Gemini CLI at the A2 pin across the slices P4 left partial or unread: loop and loop detection, edit and shell tools, persistence (chat recording, checkpointing, resume), hooks, and ACP session handling. Replace P4's n/a(timebox) persistence row.
+- Re-read Kilo CLI's inherited V1-line slices (loop, tools/ACI, persistence, extension surface, ACP and MCP protocols) at the A2 pin, and state where they differ from the opencode V2 pin and from the 2026-08 V1 dossier.
+- Close the positioning gaps found by the Q-33 completeness check (docs/planning/reviews/Q33_completeness_check.md): Kilo CLI's multi-agent slice (the VS Code Agent Manager: spawn path, isolation, budget propagation); Qwen Code's protocols and hosting surface (daemon event schema docs/developers/daemon/09-event-schema.md, qwen-serve-protocol.md, A2A handling in packages/cli/src/serve/routes/a2a.ts, managed-agent-server); and the Gemini CLI to Antigravity migration documentation, for the incumbent-direction reading.
+- Do any P4 findings, proposed requirements or OL-060 verdicts change as a result?
+
+**Deliverables**
+- Completion dossier with full slice tables for Gemini CLI and Kilo CLI (actual minutes and file reads per slice), plus the Qwen Code protocols/hosting row and the Antigravity migration reading, superseding P4's rows by reference
+
+**Acceptance**
+- Pinned at the A2 SHAs used by P4; each material claim cites path:line or a fetched doc URL
+- Every applicable slice is examined to the §8.3 minimum record, or partial(timebox) only with the box spent (Q-33), otherwise partial(not read: …; deferred to <unit>); n/a only for a slice that does not apply
+- Changes to P4 conclusions are stated as proposed findings (the P4 note is frozen)
+- Ends with an explicit steal / avoid / integrate delta mapped to Heniochos parts (A3)
+
+**Starting sources**
+- https://github.com/google-gemini/gemini-cli
+- https://github.com/Kilo-Org/kilocode
+- docs/research/P4_opencode_kilo_qwen_gemini.md
+- https://github.com/QwenLM/qwen-code
+- docs/planning/reviews/Q33_completeness_check.md
+
 ## P5 — Audit batteries harness libraries: Pydantic AI Harness, Deep Agents (JS), MAF Harness
 
 - **Stream / wave / level / kind / owner:** P / 1 / 1 / research / R
 - **Output:** `docs/research/P5_batteries_harness_libraries.md` · **REQ family:** `REQ-POS-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-001, OL-002, OL-013, OL-034, OL-036
+- **Outline obligations:** OL-001, OL-002, OL-013, OL-034, OL-036, OL-060, OL-061
 
 **Questions**
 - How does it implement each standard vertical slice, and what does that imply for Heniochos parts?
@@ -360,7 +433,7 @@
 - **Output:** `docs/research/P6_vendor_harness_sdks.md` · **REQ family:** `REQ-POS-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-001, OL-013, OL-033, OL-040
+- **Outline obligations:** OL-001, OL-013, OL-033, OL-040, OL-060
 
 **Questions**
 - How does it implement each standard vertical slice, and what does that imply for Heniochos parts?
@@ -418,7 +491,7 @@
 - **Output:** `docs/research/P8_meta_harnesses.md` · **REQ family:** `REQ-POS-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-001, OL-002, OL-013, OL-033
+- **Outline obligations:** OL-001, OL-002, OL-013, OL-033, OL-060, OL-061
 
 **Questions**
 - How does it implement each standard vertical slice, and what does that imply for Heniochos parts?
@@ -426,6 +499,7 @@
 - How do Helix fleets (desktop per agent, Zed+ACP inside, spec-task Kanban) and OpenHands Canvas hosting of rival harnesses work?
 - What does Symphony's tracker-as-control-plane pattern specify?
 - What fidelity can a black-box participant give (events, cost, permissions), and where does it break?
+- What does the Zed editor's native agent offer as a competing harness (distinct from Zed as an ACP editor host inside Helix), and is the verdict compete, integrate or host?
 
 **Deliverables**
 - Dossier with a participant-fidelity matrix (harness × observable signal)
@@ -447,7 +521,7 @@
 - **Output:** `docs/research/P9_learning_loop_harnesses.md` · **REQ family:** `REQ-POS-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-001, OL-013, OL-045
+- **Outline obligations:** OL-001, OL-013, OL-045, OL-060
 
 **Questions**
 - How does it implement each standard vertical slice, and what does that imply for Heniochos parts?
@@ -475,10 +549,10 @@
 - **Output:** `docs/research/P10_orchestration_platform_screen.md` · **REQ family:** `REQ-POS-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-002, OL-050
+- **Outline obligations:** OL-002, OL-050, OL-061, OL-106, OL-107
 
 **Questions**
-- For LangGraph, CrewAI, LlamaIndex, Haystack, MAF Workflows, Google ADK 2.0, Strands TS, Inkeep, Dify, Botpress ADK, Onyx and Typesense: what does each own, and does Heniochos compete, integrate or ignore?
+- For LangGraph, CrewAI, LlamaIndex, Haystack, MAF Workflows, Google ADK 2.0, Strands TS, Inkeep, Dify, Botpress ADK, Onyx, Typesense, DSPy, AutoGen/AG2, smolagents and Agno: what does each own, and does Heniochos compete, integrate or ignore?
 - Which ideas do these platforms validate or refute for Heniochos (graph runtimes, visual/code two-way sync, agent inbox, retrieval substrates)?
 - Do the proposed non-goals (low-code builder, RAG index, SaaS) survive this screen?
 
@@ -502,12 +576,13 @@
 - **Output:** `docs/research/P11_eleven_system_study.md` · **REQ family:** `REQ-POS-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-001, OL-013, OL-036
+- **Outline obligations:** OL-001, OL-013, OL-036, OL-060, OL-070
 
 **Questions**
 - What are the study's 13 cross-cutting observations, 29 design patterns, 18 recommendations and 90-line minimum-viable-harness scaffold?
 - What evidence does it give about framework aversion, deterministic retrieval, skills-vs-MCP adoption, ACP's hosting role and policy-to-configuration migration, and how strong is that evidence?
 - Which findings of our own 2026-08 study does it confirm, extend or contradict?
+- Refresh the 2026-08 dossiers for cline (including the landscape claim that its SDK auto-approves unlisted tools by default), mini-swe-agent, OpenHands app and SDK, and goose in its ACP-broker role: at the A2 pins, which study claims are confirmed, corrected or stale? Start from A4 §3.1 (stale-claim list).
 
 **Deliverables**
 - Structured digest (observations/patterns/recommendations → Heniochos implication)
@@ -516,18 +591,21 @@
 **Acceptance**
 - Full text read (HTML or PDF) or explicitly INACCESSIBLE
 - Each recommendation is dispositioned adopt / adapt / reject / not-applicable
+- cline, mini-swe-agent, OpenHands app+SDK and goose (broker role) each get a CONFIRMS / CORRECTS / STALE disposition citing both the 2026-08 baseline SHA and the A2 pin
 
 **Starting sources**
 - https://arxiv.org/html/2609.00006
 - local-only-docs/coding-agent-harness-study/research/12-final-synthesis.md
+- docs/research/A4_prior_program_lessons.md §3.1 (stale-claim list S-01–S-16)
+- docs/research/A2_artifacts/repo-pins.csv (P11 rows and baseline-2026-08 pins)
 
 ## P12 — Positioning synthesis, differentiation thesis and gate G1 readout
 
-- **Stream / wave / level / kind / owner:** P / 2 / 2 / gate / P
+- **Stream / wave / level / kind / owner:** P / 2 / 3 / gate / P
 - **Output:** `docs/research/P12_positioning_and_g1_readout.md` · **REQ family:** `REQ-POS-n`
-- **Depends on:** A1, A3, A4, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11
+- **Depends on:** A1, A3, A4, P1, P1r1, P2, P3, P4, P4r1, P5, P6, P7, P8, P9, P10, P11
 - **Required decisions:** —
-- **Outline obligations:** OL-001, OL-002, OL-003, OL-011, OL-025, OL-037, OL-050, OL-051
+- **Outline obligations:** OL-001, OL-002, OL-003, OL-011, OL-025, OL-037, OL-050, OL-051, OL-060, OL-061, OL-062, OL-075, OL-077, OL-081, OL-082, OL-084, OL-090, OL-092, OL-093, OL-104, OL-106, OL-108, OL-128
 
 **Questions**
 - Given wave-1 evidence, do the Q-1, Q-2, Q-4, Q-10, Q-12 and Q-13 hypotheses hold? What evidence would change them?
@@ -545,11 +623,11 @@
 
 ## K1 — Agent loop, control strategies and the execution envelope
 
-- **Stream / wave / level / kind / owner:** K / 3 / 3 / design / A
+- **Stream / wave / level / kind / owner:** K / 3 / 4 / design / A
 - **Output:** `docs/design/K1_loop_control_envelope.md` · **REQ family:** `REQ-KRN-n`
 - **Depends on:** A3, P3, P5, P6, P11, P12
 - **Required decisions:** Q-21
-- **Outline obligations:** OL-005, OL-054, OL-055
+- **Outline obligations:** OL-005, OL-054, OL-055, OL-111, OL-118
 
 **Questions**
 - What is the minimal kernel loop contract (inputs, event stream, termination, typed exits), and how does it stay optional under the library-of-parts decision?
@@ -567,11 +645,11 @@
 
 ## K2 — Context assembly and the compaction family
 
-- **Stream / wave / level / kind / owner:** K / 3 / 4 / design / A
+- **Stream / wave / level / kind / owner:** K / 3 / 5 / design / A
 - **Output:** `docs/design/K2_context_compaction.md` · **REQ family:** `REQ-KRN-n`
 - **Depends on:** A3, P3, P4, P5, K1
 - **Required decisions:** —
-- **Outline obligations:** OL-005, OL-043, OL-055
+- **Outline obligations:** OL-005, OL-043, OL-055, OL-115, OL-117
 
 **Questions**
 - How does provenance-aware context assembly work (stable → context → volatile tiers, prompt-cache layout, AGENTS.md/skills injection)?
@@ -588,11 +666,11 @@
 
 ## K3 — Tool system, ACI typing and per-model tool surfaces
 
-- **Stream / wave / level / kind / owner:** K / 3 / 4 / design / A
+- **Stream / wave / level / kind / owner:** K / 3 / 5 / design / A
 - **Output:** `docs/design/K3_tools_aci.md` · **REQ family:** `REQ-KRN-n`
 - **Depends on:** A3, P4, P6, P11, K1
 - **Required decisions:** —
-- **Outline obligations:** OL-005, OL-053, OL-055
+- **Outline obligations:** OL-005, OL-053, OL-055, OL-096, OL-116
 
 **Questions**
 - What does the tool registry hold (schema, cost/risk/permission/observability metadata, idempotency class)?
@@ -612,7 +690,7 @@
 - **Output:** `docs/design/K4_model_plane.md` · **REQ family:** `REQ-KRN-n`
 - **Depends on:** A2, A3, P3, P5, P7
 - **Required decisions:** —
-- **Outline obligations:** OL-005, OL-034, OL-055
+- **Outline obligations:** OL-005, OL-034, OL-055, OL-126
 - **Spike:** allowed · budget 10 USD · Tiny prompts only; three providers; record token and cost fields as returned.
 
 **Questions**
@@ -620,6 +698,7 @@
 - What are the normalized model event types and usage/cost records that the ledger and T3 consume?
 - How do per-model harness profiles work (prompt layout, tool surface, compaction policy, quirks), and how do they carry assumption-debt metadata (with I3)?
 - Where do optional gateways fit (Portkey, LiteLLM, agentgateway, OpenRouter)?
+- Which local or self-hosted model runtimes (for example Ollama, llama.cpp, vLLM) does the model plane support for local-first and offline use, and through which adapter path (OL-126)?
 
 **Deliverables**
 - Design note with an adapter decision (ADR-ready), event types and profile schema
@@ -631,11 +710,11 @@
 
 ## K5 — Instructions, skills and memory
 
-- **Stream / wave / level / kind / owner:** K / 3 / 4 / design / A
+- **Stream / wave / level / kind / owner:** K / 3 / 5 / design / A
 - **Output:** `docs/design/K5_instructions_skills_memory.md` · **REQ family:** `REQ-KRN-n`
 - **Depends on:** A3, P3, P9, K1
 - **Required decisions:** —
-- **Outline obligations:** OL-005, OL-053
+- **Outline obligations:** OL-005, OL-053, OL-102, OL-107, OL-117, OL-127
 
 **Questions**
 - What are the semantics of AGENTS.md (nesting, precedence) and Agent Skills (progressive disclosure, triggers, scripts), and how do they interoperate with Claude/Codex/pi conventions?
@@ -652,7 +731,7 @@
 
 ## K6 — Verification fabric
 
-- **Stream / wave / level / kind / owner:** K / 3 / 4 / design / A
+- **Stream / wave / level / kind / owner:** K / 3 / 5 / design / A
 - **Output:** `docs/design/K6_verification_fabric.md` · **REQ family:** `REQ-KRN-n`
 - **Depends on:** A3, P4, P9, K1
 - **Required decisions:** —
@@ -672,11 +751,11 @@
 
 ## K7 — Component contracts, composition and harness definitions (library of parts)
 
-- **Stream / wave / level / kind / owner:** K / 3 / 3 / design / A
+- **Stream / wave / level / kind / owner:** K / 3 / 4 / design / A
 - **Output:** `docs/design/K7_composition_definitions.md` · **REQ family:** `REQ-KRN-n`
 - **Depends on:** A3, P2, P3, P5, P8, P12
 - **Required decisions:** Q-21
-- **Outline obligations:** OL-004, OL-024, OL-032, OL-036
+- **Outline obligations:** OL-004, OL-024, OL-032, OL-036, OL-093, OL-106, OL-114
 
 **Questions**
 - How do parts compose: capabilities (Pydantic), plugins (Cordis), extensions (pi), middleware (MAF), or a combination? Which mechanism best supports standalone adoption and swap-for-measurement?
@@ -717,11 +796,11 @@
 
 ## R2 — Ledger design: schema, identity, storage tiers and projections
 
-- **Stream / wave / level / kind / owner:** R / 3 / 4 / design / A
+- **Stream / wave / level / kind / owner:** R / 3 / 5 / design / A
 - **Output:** `docs/design/R2_ledger_design.md` · **REQ family:** `REQ-RUN-n`
 - **Depends on:** R1, A3, K1, L1
 - **Required decisions:** —
-- **Outline obligations:** OL-009, OL-030, OL-046, OL-054
+- **Outline obligations:** OL-009, OL-030, OL-046, OL-054, OL-110, OL-119, OL-121, OL-125
 - **Spike:** allowed · budget 0 USD · Local-only benchmark; no paid calls.
 
 **Questions**
@@ -730,6 +809,7 @@
 - How do redaction, encryption at rest and schema evolution work?
 - Does the spike show acceptable append/read throughput and latency on the candidate runtimes (with L1)?
 - Is a tamper-evident audit property (e.g. hash-chained events, signed exports) required, and at which tier?
+- How are retention, erasure and PII in captured run content handled without breaking append-only integrity (for example content blobs keyed apart from envelopes and crypto-erased, with redaction before export), and at which tier (OL-125)?
 
 **Deliverables**
 - Design note with schema, storage-tier plan and projection model
@@ -741,11 +821,11 @@
 
 ## R3 — Effect and transaction model
 
-- **Stream / wave / level / kind / owner:** R / 3 / 5 / design / A
+- **Stream / wave / level / kind / owner:** R / 3 / 6 / design / A
 - **Output:** `docs/design/R3_effect_transaction_model.md` · **REQ family:** `REQ-RUN-n`
 - **Depends on:** R1, K3, A4
 - **Required decisions:** —
-- **Outline obligations:** OL-009, OL-055
+- **Outline obligations:** OL-009, OL-055, OL-112, OL-119
 
 **Questions**
 - How does the intent → prepared → commit → observed lifecycle apply to tool effects, and which effect classes exist (pure, idempotent, compensable, irreversible)?
@@ -760,11 +840,11 @@
 
 ## R4 — Recovery, fork, replay and determinism boundaries
 
-- **Stream / wave / level / kind / owner:** R / 3 / 6 / design / A
+- **Stream / wave / level / kind / owner:** R / 3 / 7 / design / A
 - **Output:** `docs/design/R4_recovery_fork_replay.md` · **REQ family:** `REQ-RUN-n`
 - **Depends on:** R1, R3, K2
 - **Required decisions:** —
-- **Outline obligations:** OL-009, OL-030
+- **Outline obligations:** OL-009, OL-030, OL-112, OL-115
 
 **Questions**
 - How do crash recovery and resume work from the ledger?
@@ -798,11 +878,11 @@
 
 ## R6 — Durable-engine adapter evaluation
 
-- **Stream / wave / level / kind / owner:** R / 3 / 6 / research / R
+- **Stream / wave / level / kind / owner:** R / 3 / 7 / research / R
 - **Output:** `docs/research/R6_durable_engine_adapters.md` · **REQ family:** `REQ-RUN-n`
 - **Depends on:** R1, R3, P7
 - **Required decisions:** —
-- **Outline obligations:** OL-009, OL-025
+- **Outline obligations:** OL-009, OL-025, OL-088, OL-110
 
 **Questions**
 - For Temporal, DBOS, Restate, Inngest, Vercel Workflow and Cloudflare: licence compatibility with Apache-2.0 embedding, embedding model, how our effect semantics map, and operational burden?
@@ -820,7 +900,7 @@
 - **Output:** `docs/research/S1_local_sandbox.md` · **REQ family:** `REQ-SEC-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-008, OL-031, OL-040, OL-025
+- **Outline obligations:** OL-008, OL-025, OL-031, OL-040, OL-083, OL-121, OL-124
 - **Spike:** allowed · budget 0 USD · Local only.
 
 **Questions**
@@ -842,13 +922,45 @@
 - https://learn.chatgpt.com/docs/sandboxing
 - https://kilo.ai/cli
 
+## S1r1 — Complete the S1 spike on a real Linux kernel: enforcement, Landlock and overhead (Q-44)
+
+- **Stream / wave / level / kind / owner:** S / 1 / 2 / research / R
+- **Output:** `docs/research/S1r1_linux_enforcement.md` · **REQ family:** `REQ-SEC-n`
+- **Depends on:** S1
+- **Required decisions:** Q-44
+- **Outline obligations:** OL-031, OL-040, OL-083, OL-121
+- **Spike:** allowed · budget 1 USD · GitHub Actions Linux runner minutes at list price (Q-26, Q-44); coordinator-approved reserve draw; no secrets; throwaway spike branch only.
+
+**Questions**
+- On a real Linux kernel (a throwaway GitHub Actions ubuntu runner for this private repo), do bubblewrap with unprivileged user namespaces and sandbox-runtime (the S1-pinned version) deny a write outside the workspace and network egress, with the allowed counterparts, and what do the distribution's user-namespace restrictions (for example AppArmor) require?
+- Which Landlock ABI does the kernel expose, and does a Landlock-only path (as in Qwen Code's runner or Codex's rejected path) enforce the same write and network denials?
+- What is the sandboxed start-up overhead on Linux (N >= 5 per condition, warm-ups discarded and counted), compared with the S1 macOS reference of about +10 ms median?
+- Do any S1 findings, the native-helper verdict for Linux, or REQ-SEC-103, REQ-SEC-110 and REQ-SEC-113 change as a result?
+- If it fits in the same runner session and within the spike budget, also run L1's Linux legs (start-up, node:sqlite and spawn, using spikes/L1-runtime-toolchain/run.mjs) and report them as the readout of OBS-L1-001; otherwise leave OBS-L1-001 to L7.
+
+**Deliverables**
+- Measurement sheet for the Linux leg (real kernel; versions, Landlock ABI, raw results, repetitions, cost at list price)
+- Completion note superseding S1's Linux cells by reference, with proposed findings for any change
+
+**Acceptance**
+- The spike runs on a real Linux kernel (not Docker Desktop) and records kernel, distribution, bubblewrap, sandbox-runtime and Landlock ABI versions
+- A denied write outside the workspace and a denied egress are demonstrated on Linux, or their failure is recorded with the reason
+- Runner minutes are logged at list price (Q-26) within the unit's spike budget; the workflow needs no secrets and runs only on a throwaway spike branch
+- Changes to S1 conclusions are stated as proposed findings (the S1 note is frozen)
+
+**Starting sources**
+- docs/research/S1_local_sandbox.md
+- docs/research/S1_artifacts/spike-os-enforcement.md
+- spikes/S1-os-enforcement/
+- https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-actions/about-billing-for-github-actions
+
 ## S2 — Remote sandbox backends and the workspace manifest
 
 - **Stream / wave / level / kind / owner:** S / 3 / 2 / design / A
 - **Output:** `docs/design/S2_remote_sandbox_manifest.md` · **REQ family:** `REQ-SEC-n`
 - **Depends on:** S1, P6, P8, A2
 - **Required decisions:** —
-- **Outline obligations:** OL-008, OL-031
+- **Outline obligations:** OL-008, OL-031, OL-110
 - **Spike:** allowed · budget 15 USD · Free tiers first; no paid plan purchase.
 
 **Questions**
@@ -865,7 +977,7 @@
 
 ## S3 — Authority model: capabilities and the reference monitor
 
-- **Stream / wave / level / kind / owner:** S / 3 / 5 / design / A
+- **Stream / wave / level / kind / owner:** S / 3 / 6 / design / A
 - **Output:** `docs/design/S3_authority_capabilities.md` · **REQ family:** `REQ-SEC-n`
 - **Depends on:** A3, A4, S1, K3
 - **Required decisions:** —
@@ -884,7 +996,7 @@
 
 ## S4 — Credential mediation, secrets and egress policy
 
-- **Stream / wave / level / kind / owner:** S / 3 / 6 / design / A
+- **Stream / wave / level / kind / owner:** S / 3 / 7 / design / A
 - **Output:** `docs/design/S4_credentials_egress.md` · **REQ family:** `REQ-SEC-n`
 - **Depends on:** S1, S3
 - **Required decisions:** —
@@ -902,11 +1014,11 @@
 
 ## S5 — Prompt-injection defense and information-flow control
 
-- **Stream / wave / level / kind / owner:** S / 3 / 7 / design / A
+- **Stream / wave / level / kind / owner:** S / 3 / 8 / design / A
 - **Output:** `docs/design/S5_injection_ifc.md` · **REQ family:** `REQ-SEC-n`
 - **Depends on:** S3, S4, K3
 - **Required decisions:** —
-- **Outline obligations:** OL-042, OL-031
+- **Outline obligations:** OL-031, OL-042
 
 **Questions**
 - What is the threat model (indirect injection via fetched content, tool output and repo files; exfiltration; tool misuse)?
@@ -921,7 +1033,7 @@
 
 ## S6 — Extension supply-chain trust
 
-- **Stream / wave / level / kind / owner:** S / 3 / 6 / design / A
+- **Stream / wave / level / kind / owner:** S / 3 / 7 / design / A
 - **Output:** `docs/design/S6_supply_chain_trust.md` · **REQ family:** `REQ-SEC-n`
 - **Depends on:** S3, P3, P4, P9
 - **Required decisions:** —
@@ -939,7 +1051,7 @@
 
 ## S7 — Approval UX and policy authoring
 
-- **Stream / wave / level / kind / owner:** S / 3 / 6 / design / D
+- **Stream / wave / level / kind / owner:** S / 3 / 7 / design / D
 - **Output:** `docs/design/S7_approvals_policy.md` · **REQ family:** `REQ-SEC-n`
 - **Depends on:** S1, S3, P4, P6
 - **Required decisions:** —
@@ -957,7 +1069,7 @@
 
 ## W1 — Subagents as processes
 
-- **Stream / wave / level / kind / owner:** W / 3 / 5 / design / A
+- **Stream / wave / level / kind / owner:** W / 3 / 6 / design / A
 - **Output:** `docs/design/W1_subagents.md` · **REQ family:** `REQ-ORC-n`
 - **Depends on:** K1, K2, P4, P5, P6
 - **Required decisions:** —
@@ -975,11 +1087,11 @@
 
 ## W2 — Workflows, graphs and deterministic envelopes
 
-- **Stream / wave / level / kind / owner:** W / 3 / 6 / design / A
+- **Stream / wave / level / kind / owner:** W / 3 / 7 / design / A
 - **Output:** `docs/design/W2_workflows_graphs.md` · **REQ family:** `REQ-ORC-n`
 - **Depends on:** K1, P1, P7, P10, R3
 - **Required decisions:** —
-- **Outline obligations:** OL-010, OL-055
+- **Outline obligations:** OL-010, OL-055, OL-111
 
 **Questions**
 - Which workflow model fits (typed step graphs, suspend/resume, branches/loops, human steps), informed by LangGraph, Mastra, ADK 2.0, MAF and Flows?
@@ -994,11 +1106,11 @@
 
 ## W3 — Fleets, triggers and tracker-as-control-plane
 
-- **Stream / wave / level / kind / owner:** W / 3 / 6 / design / A
+- **Stream / wave / level / kind / owner:** W / 3 / 7 / design / A
 - **Output:** `docs/design/W3_fleets.md` · **REQ family:** `REQ-ORC-n`
 - **Depends on:** W1, R5, P8
 - **Required decisions:** —
-- **Outline obligations:** OL-010
+- **Outline obligations:** OL-010, OL-111
 
 **Questions**
 - How do issue → workspace → PR fleets work (Symphony, Helix, Omnigent, cloud agents): admission, concurrency, cost windows, reconciliation?
@@ -1012,11 +1124,11 @@
 
 ## W4 — Multi-agent coordination and shared state
 
-- **Stream / wave / level / kind / owner:** W / 3 / 7 / design / A
+- **Stream / wave / level / kind / owner:** W / 3 / 8 / design / A
 - **Output:** `docs/design/W4_multi_agent_coordination.md` · **REQ family:** `REQ-ORC-n`
 - **Depends on:** W1, W2
 - **Required decisions:** —
-- **Outline obligations:** OL-010
+- **Outline obligations:** OL-010, OL-100
 
 **Questions**
 - How are shared-state ownership, merge/conflict resolution, belief reconciliation and failure containment handled across agents?
@@ -1030,11 +1142,11 @@
 
 ## H1 — Participant ABI and adapters (Claude Agent SDK, Codex app-server, ACP v2)
 
-- **Stream / wave / level / kind / owner:** H / 3 / 3 / design / A
+- **Stream / wave / level / kind / owner:** H / 3 / 4 / design / A
 - **Output:** `docs/design/H1_participant_abi.md` · **REQ family:** `REQ-HST-n`
 - **Depends on:** P6, P8, R1, S1, P12
 - **Required decisions:** Q-21
-- **Outline obligations:** OL-033, OL-044, OL-025
+- **Outline obligations:** OL-025, OL-033, OL-044, OL-090, OL-098
 - **Spike:** allowed · budget 25 USD · Toy task; cap each participant run; record usage as reported.
 
 **Questions**
@@ -1052,11 +1164,11 @@
 
 ## H2 — Being hosted: ACP agent, MCP server and editor integration
 
-- **Stream / wave / level / kind / owner:** H / 3 / 4 / design / A
+- **Stream / wave / level / kind / owner:** H / 3 / 5 / design / A
 - **Output:** `docs/design/H2_being_hosted.md` · **REQ family:** `REQ-HST-n`
 - **Depends on:** P4, P6, K1
 - **Required decisions:** —
-- **Outline obligations:** OL-053
+- **Outline obligations:** OL-053, OL-060, OL-097, OL-099, OL-100, OL-109, OL-123
 
 **Questions**
 - How does Heniochos act as an ACP v2 agent (session/resume, replay, plans, permissions) and get distributed via the ACP Registry (Zed, JetBrains)?
@@ -1070,11 +1182,11 @@
 
 ## H3 — Participant governance: sandboxing, policy and telemetry for black boxes
 
-- **Stream / wave / level / kind / owner:** H / 3 / 6 / design / A
+- **Stream / wave / level / kind / owner:** H / 3 / 7 / design / A
 - **Output:** `docs/design/H3_participant_governance.md` · **REQ family:** `REQ-HST-n`
 - **Depends on:** H1, S3, E2
 - **Required decisions:** —
-- **Outline obligations:** OL-033, OL-044
+- **Outline obligations:** OL-033, OL-044, OL-118
 
 **Questions**
 - Which policies are enforceable from outside a black-box harness (sandbox, egress, budget, time), and which are not?
@@ -1088,16 +1200,16 @@
 
 ## T1 — Ledger → OTel GenAI mapping and export
 
-- **Stream / wave / level / kind / owner:** T / 3 / 5 / design / A
+- **Stream / wave / level / kind / owner:** T / 3 / 6 / design / A
 - **Output:** `docs/design/T1_otel_mapping.md` · **REQ family:** `REQ-OBS-n`
 - **Depends on:** R1, R2, A2
 - **Required decisions:** —
-- **Outline obligations:** OL-006, OL-030, OL-053, OL-025
+- **Outline obligations:** OL-006, OL-025, OL-030, OL-053, OL-065, OL-089, OL-103, OL-125
 - **Spike:** allowed · budget 0 USD · Local Docker backends only.
 
 **Questions**
 - Which OTel GenAI conventions (invoke_agent, execute_tool, inference, retrieval, memory; content capture) map from ledger events, and where are the gaps?
-- How do redaction, sampling and content upload work? Does the Q-9 hypothesis hold?
+- How do redaction, sampling and content upload work, including retention and erasure of exported content and PII (OL-125)? Does the Q-9 hypothesis hold?
 - Does a local spike export cleanly into Langfuse and/or Phoenix?
 
 **Deliverables**
@@ -1110,11 +1222,11 @@
 
 ## T2 — Local trace viewer, time travel and debugging UX
 
-- **Stream / wave / level / kind / owner:** T / 3 / 7 / design / D
+- **Stream / wave / level / kind / owner:** T / 3 / 8 / design / D
 - **Output:** `docs/design/T2_trace_viewer.md` · **REQ family:** `REQ-OBS-n`
 - **Depends on:** T1, R4, P1
 - **Required decisions:** —
-- **Outline obligations:** OL-006
+- **Outline obligations:** OL-006, OL-065
 
 **Questions**
 - What do developers need from a local viewer (tree, timeline, diff two runs, fork/replay from a step, cost overlays), judged against Mastra Studio, VoltOps, Langfuse, Phoenix and LangSmith?
@@ -1128,11 +1240,11 @@
 
 ## T3 — Cost, latency, token accounting and budgets
 
-- **Stream / wave / level / kind / owner:** T / 3 / 5 / design / A
+- **Stream / wave / level / kind / owner:** T / 3 / 6 / design / A
 - **Output:** `docs/design/T3_accounting_budgets.md` · **REQ family:** `REQ-OBS-n`
 - **Depends on:** K4, R2
 - **Required decisions:** —
-- **Outline obligations:** OL-006
+- **Outline obligations:** OL-006, OL-066, OL-118
 
 **Questions**
 - What is the unified resource-economics model (tokens incl. cache classes, model calls, wall-clock, sandbox minutes, network, fan-out, approvals)?
@@ -1150,7 +1262,7 @@
 - **Output:** `docs/research/E1_eval_primitives.md` · **REQ family:** `REQ-EVAL-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-007
+- **Outline obligations:** OL-007, OL-067
 
 **Questions**
 - How do Mastra scorers, promptfoo, inspect_ai, Braintrust autoevals, pydantic-evals, LangSmith, Harbor verifiers and verifiers/OpenEnv define datasets, scorers (LLM-judge, code, classifier), oracles and live scoring?
@@ -1164,11 +1276,11 @@
 
 ## E2 — Experiment engine and statistics
 
-- **Stream / wave / level / kind / owner:** E / 3 / 4 / design / A
+- **Stream / wave / level / kind / owner:** E / 3 / 5 / design / A
 - **Output:** `docs/design/E2_experiment_engine.md` · **REQ family:** `REQ-EVAL-n`
 - **Depends on:** E1, K7, A4
 - **Required decisions:** —
-- **Outline obligations:** OL-007, OL-032, OL-044, OL-045, OL-055
+- **Outline obligations:** OL-007, OL-032, OL-044, OL-045, OL-055, OL-068, OL-113, OL-114
 
 **Questions**
 - How do factorial experiments over model × harness configuration × environment × budget × seed get specified, expanded, scheduled and budgeted?
@@ -1187,13 +1299,14 @@
 - **Output:** `docs/design/E3_benchmark_interop.md` · **REQ family:** `REQ-EVAL-n`
 - **Depends on:** E1, L1, A2
 - **Required decisions:** —
-- **Outline obligations:** OL-007, OL-044, OL-025
+- **Outline obligations:** OL-007, OL-025, OL-044, OL-060, OL-067, OL-083, OL-104, OL-105, OL-124
 - **Spike:** allowed · budget 40 USD · 1-3 tasks, low concurrency, local Docker preferred.
 
 **Questions**
 - How do Harbor/Terminal-Bench, SWE-bench, inspect tasks and verifiers/OpenEnv define tasks, trials and verifiers, and how does Heniochos import them and run them?
 - What is the Python interop pattern (subprocess, JSON-RPC, HTTP), and what does it imply for Q-3?
 - In a spike, what does running 1-3 Harbor tasks with a hosted participant and a minimal TS agent reveal?
+- Is mini-swe-agent viable as the null-hypothesis control arm (minimal agent; official SWE-bench output format), and how does it enter the comparison?
 
 **Deliverables**
 - Design note with an interop contract and RL-rollout export format
@@ -1201,14 +1314,15 @@
 
 **Acceptance**
 - Paid spike legs run only with Q-24 provided: yes; capped per A2 allocation
+- The mini-swe-agent control-arm verdict is explicit (adopt / adapt / reject, with the reason)
 
 ## E4 — Reproducible bundles and eval integrity
 
-- **Stream / wave / level / kind / owner:** E / 3 / 5 / design / A
+- **Stream / wave / level / kind / owner:** E / 3 / 6 / design / A
 - **Output:** `docs/design/E4_bundles_integrity.md` · **REQ family:** `REQ-EVAL-n`
 - **Depends on:** E2, R2, S1
 - **Required decisions:** —
-- **Outline obligations:** OL-007
+- **Outline obligations:** OL-007, OL-067
 
 **Questions**
 - What does a reproducible bundle contain (model snapshot, harness/component identities, profile, tools, skills, environment image, policies, budgets, grader, data, traces)?
@@ -1222,11 +1336,11 @@
 
 ## E5 — Production-to-dataset loop
 
-- **Stream / wave / level / kind / owner:** E / 3 / 6 / design / A
+- **Stream / wave / level / kind / owner:** E / 3 / 7 / design / A
 - **Output:** `docs/design/E5_production_dataset_loop.md` · **REQ family:** `REQ-EVAL-n`
 - **Depends on:** E1, E2, R2, T1
 - **Required decisions:** —
-- **Outline obligations:** OL-007, OL-030
+- **Outline obligations:** OL-007, OL-030, OL-067, OL-125
 
 **Questions**
 - How do traces become dataset items (curation, corrected outputs, labels), regression suites and CI gates?
@@ -1240,11 +1354,11 @@
 
 ## I1 — Governed promotion pipeline
 
-- **Stream / wave / level / kind / owner:** I / 3 / 5 / design / A
+- **Stream / wave / level / kind / owner:** I / 3 / 6 / design / A
 - **Output:** `docs/design/I1_promotion_pipeline.md` · **REQ family:** `REQ-IMP-n`
 - **Depends on:** E2, K7, A4
 - **Required decisions:** —
-- **Outline obligations:** OL-007, OL-045
+- **Outline obligations:** OL-007, OL-045, OL-068, OL-113
 
 **Questions**
 - What are the stages (proposal → failure hypothesis → counterexamples → matched-budget eval → holdout → security-invariant check → canary → rollout → retirement)?
@@ -1258,11 +1372,11 @@
 
 ## I2 — Optimizer plug-ins and learning loops
 
-- **Stream / wave / level / kind / owner:** I / 3 / 6 / design / A
+- **Stream / wave / level / kind / owner:** I / 3 / 7 / design / A
 - **Output:** `docs/design/I2_optimizers_learning.md` · **REQ family:** `REQ-IMP-n`
 - **Depends on:** I1, P9, E1
 - **Required decisions:** —
-- **Outline obligations:** OL-007, OL-045
+- **Outline obligations:** OL-007, OL-045, OL-061, OL-068, OL-124
 
 **Questions**
 - How do GEPA/DSPy Flex-style optimizers, Hermes/Letta self-improvement loops and meta-harness loops plug in as proposers?
@@ -1276,7 +1390,7 @@
 
 ## I3 — Harness profiles and assumption-debt lifecycle
 
-- **Stream / wave / level / kind / owner:** I / 3 / 6 / design / A
+- **Stream / wave / level / kind / owner:** I / 3 / 7 / design / A
 - **Output:** `docs/design/I3_profiles_assumption_debt.md` · **REQ family:** `REQ-IMP-n`
 - **Depends on:** K4, I1
 - **Required decisions:** —
@@ -1294,11 +1408,11 @@
 
 ## U1 — SDK API and package architecture (library of parts)
 
-- **Stream / wave / level / kind / owner:** U / 3 / 4 / design / A
+- **Stream / wave / level / kind / owner:** U / 3 / 5 / design / A
 - **Output:** `docs/design/U1_sdk_packages.md` · **REQ family:** `REQ-DX-n`
 - **Depends on:** K7, A3, P1, P3, P5, L1
 - **Required decisions:** Q-21
-- **Outline obligations:** OL-004, OL-024, OL-036
+- **Outline obligations:** OL-004, OL-024, OL-036, OL-063, OL-120
 
 **Questions**
 - What are the package boundaries and names, the dependency direction between parts, and the public API conventions (schemas: zod vs TypeBox vs other; errors; cancellation via AbortSignal; streams; Effect-TS or plain promises)?
@@ -1312,11 +1426,11 @@
 
 ## U2 — Reference agent: CLI/TUI, headless and ACP modes
 
-- **Stream / wave / level / kind / owner:** U / 3 / 5 / design / D
+- **Stream / wave / level / kind / owner:** U / 3 / 6 / design / D
 - **Output:** `docs/design/U2_reference_agent_cli.md` · **REQ family:** `REQ-DX-n`
 - **Depends on:** K1, P3, P4, P6, U1
 - **Required decisions:** Q-21
-- **Outline obligations:** OL-005, OL-012
+- **Outline obligations:** OL-005, OL-012, OL-084, OL-099, OL-123
 
 **Questions**
 - What should the reference agent's interactive UX, headless/CI contract and ACP mode look like, judged against Claude Code, Codex, opencode, pi and Kilo?
@@ -1330,11 +1444,11 @@
 
 ## U3 — Local web app and UI protocol
 
-- **Stream / wave / level / kind / owner:** U / 3 / 8 / design / D
+- **Stream / wave / level / kind / owner:** U / 3 / 9 / design / D
 - **Output:** `docs/design/U3_web_app.md` · **REQ family:** `REQ-DX-n`
 - **Depends on:** T2, U4, P1
 - **Required decisions:** —
-- **Outline obligations:** OL-006, OL-053
+- **Outline obligations:** OL-006, OL-053, OL-066, OL-101, OL-123
 
 **Questions**
 - Which surfaces does the local web app need (runs, traces, experiments, approvals, policies, participants)?
@@ -1348,11 +1462,11 @@
 
 ## U4 — Server API and remote control plane
 
-- **Stream / wave / level / kind / owner:** U / 3 / 5 / design / A
+- **Stream / wave / level / kind / owner:** U / 3 / 6 / design / A
 - **Output:** `docs/design/U4_server_api.md` · **REQ family:** `REQ-DX-n`
 - **Depends on:** K1, R2, P6, P3
 - **Required decisions:** —
-- **Outline obligations:** OL-053
+- **Outline obligations:** OL-053, OL-120, OL-123
 
 **Questions**
 - What does the self-host server API look like (JSON-RPC over stdio/WebSocket, HTTP+SSE), informed by the Codex app-server and the OpenClaw gateway?
@@ -1366,7 +1480,7 @@
 
 ## U5 — Plugin, package and skill distribution
 
-- **Stream / wave / level / kind / owner:** U / 3 / 7 / design / A
+- **Stream / wave / level / kind / owner:** U / 3 / 8 / design / A
 - **Output:** `docs/design/U5_distribution.md` · **REQ family:** `REQ-DX-n`
 - **Depends on:** K7, S6, P3
 - **Required decisions:** —
@@ -1384,11 +1498,11 @@
 
 ## U6 — Documentation, examples and onboarding
 
-- **Stream / wave / level / kind / owner:** U / 3 / 6 / design / P
+- **Stream / wave / level / kind / owner:** U / 3 / 7 / design / P
 - **Output:** `docs/design/U6_docs_onboarding.md` · **REQ family:** `REQ-DX-n`
 - **Depends on:** U1, U2
 - **Required decisions:** —
-- **Outline obligations:** OL-004
+- **Outline obligations:** OL-004, OL-064, OL-127
 
 **Questions**
 - What documentation strategy serves humans and agents (llms.txt, agent skills for using Heniochos, per-part guides, conformance tests as docs)?
@@ -1406,13 +1520,14 @@
 - **Output:** `docs/research/L1_ts_runtime_toolchain.md` · **REQ family:** `REQ-PLAT-n`
 - **Depends on:** A2
 - **Required decisions:** —
-- **Outline obligations:** OL-012, OL-025
+- **Outline obligations:** OL-012, OL-025, OL-063, OL-083, OL-121, OL-124
 - **Spike:** allowed · budget 0 USD · Local only.
 
 **Questions**
-- How do Node 25, Bun and Deno compare on startup, SQLite bindings, child processes/PTY, single-binary packaging (bun build --compile, Node SEA, deno compile), Windows support and ecosystem compatibility?
+- How do the current Node release lines (v26 Current and v24 LTS at the A2 probe; this host runs v25), Bun and Deno compare on startup, SQLite bindings, child processes/PTY, single-binary packaging (bun build --compile, Node SEA, deno compile), Windows support and ecosystem compatibility?
 - Which monorepo/build/test toolchain fits (pnpm + Turborepo vs Bun workspaces; Vitest vs bun test)?
 - If native helpers are needed (S1), which language (Rust/Go/Zig), and what process boundary?
+- What ownership and licence risk does Bun carry? The landscape reports an Anthropic acquisition (2025-12) with Bun staying MIT; verify this against the announcement and the LICENSE at a pin. Does it change the runtime recommendation?
 
 **Deliverables**
 - Spike note with a measurement sheet and a recommendation (ADR-ready)
@@ -1426,7 +1541,7 @@
 - **Output:** `docs/design/L2_python_interop.md` · **REQ family:** `REQ-PLAT-n`
 - **Depends on:** E3, L1
 - **Required decisions:** —
-- **Outline obligations:** OL-012, OL-025
+- **Outline obligations:** OL-012, OL-025, OL-083, OL-121, OL-124
 
 **Questions**
 - Which Python ecosystems must Heniochos interoperate with (Harbor, inspect, DSPy/GEPA, verifiers, OpenHands), and through what boundary?
@@ -1440,15 +1555,16 @@
 
 ## L3 — Dependency, licence and supply-chain policy
 
-- **Stream / wave / level / kind / owner:** L / 3 / 7 / design / A
+- **Stream / wave / level / kind / owner:** L / 3 / 8 / design / A
 - **Output:** `docs/design/L3_dependency_policy.md` · **REQ family:** `REQ-PLAT-n`
 - **Depends on:** A2, R6, S6
 - **Required decisions:** —
-- **Outline obligations:** OL-025
+- **Outline obligations:** OL-025, OL-086
 
 **Questions**
 - What licence allowlist applies for core vs optional adapters (Apache/MIT/BSD/ISC; treatment of BSL, SSPL, ELv2, proprietary CLIs)?
 - How are the 7-day release-age floor, lockfiles, provenance/SBOM and update policy enforced in CI (Q-6)?
+- Verify the primary LICENSE files at pins for the licences the landscape flags as unverified (LiteLLM, Portkey, Bifrost, Helix, Typesense, Zed, Open Agent Spec, AG-UI, verifiers/OpenEnv): where does each fall against the allowlist?
 
 **Deliverables**
 - Policy note ready to become CI checks
@@ -1458,16 +1574,17 @@
 
 ## L4 — Licence, governance, releases, versioning and naming
 
-- **Stream / wave / level / kind / owner:** L / 3 / 8 / research / P
+- **Stream / wave / level / kind / owner:** L / 3 / 9 / research / P
 - **Output:** `docs/research/L4_licence_governance_naming.md` · **REQ family:** `REQ-PLAT-n`
 - **Depends on:** P12, L3
 - **Required decisions:** —
-- **Outline obligations:** OL-025
+- **Outline obligations:** OL-025, OL-063, OL-091, OL-095
 
 **Questions**
 - Does Apache-2.0 hold (Q-11)? Which contribution model (DCO/CLA), security policy and governance apply?
 - How are per-package semver, release cadence and changesets handled?
 - Is 'Heniochos' clear on npm, GitHub and trademark searches (Q-15)?
+- Which bodies govern the standards Heniochos depends on? The landscape reports MCP, goose, AGENTS.md, A2A and agentgateway under the Agentic AI Foundation (Linux Foundation); verify this. Should Heniochos align with or join any of them?
 
 **Deliverables**
 - Program note with recommendations and a naming check
@@ -1477,11 +1594,11 @@
 
 ## L5 — Deployment topologies and packaging
 
-- **Stream / wave / level / kind / owner:** L / 3 / 6 / design / A
+- **Stream / wave / level / kind / owner:** L / 3 / 7 / design / A
 - **Output:** `docs/design/L5_deployment_topologies.md` · **REQ family:** `REQ-PLAT-n`
 - **Depends on:** L1, R2, S2, U4
 - **Required decisions:** —
-- **Outline obligations:** OL-025
+- **Outline obligations:** OL-025, OL-085, OL-108, OL-126
 
 **Questions**
 - Which topologies ship in spec 1 (local-first single binary, self-host team server), and which come later (cloud templates)? Does Q-5 hold?
@@ -1495,11 +1612,11 @@
 
 ## L6 — Identity, tenancy and auth
 
-- **Stream / wave / level / kind / owner:** L / 3 / 7 / design / A
+- **Stream / wave / level / kind / owner:** L / 3 / 8 / design / A
 - **Output:** `docs/design/L6_identity_auth.md` · **REQ family:** `REQ-PLAT-n`
 - **Depends on:** L5, S4, U4
 - **Required decisions:** —
-- **Outline obligations:** OL-025
+- **Outline obligations:** OL-025, OL-094, OL-125
 
 **Questions**
 - What identity model covers single-user and team-local use (tokens, device pairing, MCP OAuth) while leaving room for enterprise SSO/RBAC later (Q-14)?
@@ -1512,11 +1629,11 @@
 
 ## L7 — Test strategy and verification infrastructure
 
-- **Stream / wave / level / kind / owner:** L / 3 / 5 / design / A
+- **Stream / wave / level / kind / owner:** L / 3 / 6 / design / A
 - **Output:** `docs/design/L7_test_strategy_ci.md` · **REQ family:** `REQ-PLAT-n`
 - **Depends on:** K7, R2, E3, L1, K4
 - **Required decisions:** —
-- **Outline obligations:** OL-017, OL-023, OL-055
+- **Outline obligations:** OL-017, OL-023, OL-055, OL-073, OL-079, OL-080, OL-114, OL-120
 
 **Questions**
 - How is Heniochos itself verified at each acceptance layer (engineered → fixture-verified → live-executed → public): unit and property tests, per-part conformance suites (the standalone-adoption test from K7), golden ledger traces, and record/replay model fixtures?
@@ -1536,7 +1653,7 @@
 
 ## X1 — Ontology and vocabulary convergence
 
-- **Stream / wave / level / kind / owner:** X / 4 / 9 / convergence / A
+- **Stream / wave / level / kind / owner:** X / 4 / 10 / convergence / A
 - **Output:** `docs/design/X1_ontology_convergence.md` · **REQ family:** `REQ-ARCH-n`
 - **Depends on:** A3, K1, K2, K3, K4, K5, K6, K7, R2, R3, R4, R5, R6, S2, S3, S4, S5, S6, S7, W1, W2, W3, W4, H1, H2, H3, T1, T2, T3, E2, E3, E4, E5, I1, I2, I3, U1, U2, U3, U4, U5, U6, L2, L3, L4, L5, L6, L7
 - **Required decisions:** —
@@ -1553,11 +1670,11 @@
 
 ## X2 — Cross-system scenario walks
 
-- **Stream / wave / level / kind / owner:** X / 4 / 10 / convergence / A
+- **Stream / wave / level / kind / owner:** X / 4 / 11 / convergence / A
 - **Output:** `docs/design/X2_scenario_walks.md` · **REQ family:** `REQ-ARCH-n`
 - **Depends on:** X1
 - **Required decisions:** —
-- **Outline obligations:** OL-003, OL-046
+- **Outline obligations:** OL-003, OL-046, OL-064
 
 **Questions**
 - Walk each scenario across the parts and record contract gaps:
@@ -1571,11 +1688,11 @@
 
 ## X3 — Architecture convergence and gate G2 readout
 
-- **Stream / wave / level / kind / owner:** X / 4 / 11 / gate / A
+- **Stream / wave / level / kind / owner:** X / 4 / 12 / gate / A
 - **Output:** `docs/design/X3_architecture_and_g2_readout.md` · **REQ family:** `REQ-ARCH-n`
 - **Depends on:** X1, X2, P12
 - **Required decisions:** —
-- **Outline obligations:** OL-003, OL-004, OL-011, OL-012, OL-024, OL-030, OL-046, OL-051, OL-054
+- **Outline obligations:** OL-003, OL-004, OL-011, OL-012, OL-024, OL-030, OL-046, OL-051, OL-054, OL-064, OL-077, OL-083, OL-088, OL-089, OL-110, OL-121, OL-128
 
 **Questions**
 - What is the converged architecture (part map, contracts, package graph, data flows)? What rulings resolve the conflicts between notes?
@@ -1593,11 +1710,11 @@
 
 ## X4 — Tier ladder and live-verified core plan
 
-- **Stream / wave / level / kind / owner:** X / 4 / 12 / convergence / A
+- **Stream / wave / level / kind / owner:** X / 4 / 13 / convergence / A
 - **Output:** `docs/design/X4_tier_ladder_live_core.md` · **REQ family:** `REQ-ARCH-n`
-- **Depends on:** X3
+- **Depends on:** X3, S1r1
 - **Required decisions:** Q-22
-- **Outline obligations:** OL-017, OL-023, OL-050, OL-055
+- **Outline obligations:** OL-017, OL-023, OL-050, OL-055, OL-122
 
 **Questions**
 - How does every requirement family map to tiers C0 to C4 with an acyclic dependency DAG?
@@ -1613,11 +1730,11 @@
 
 ## X5 — Risk register and landscape delta refresh
 
-- **Stream / wave / level / kind / owner:** X / 4 / 12 / convergence / R
+- **Stream / wave / level / kind / owner:** X / 4 / 13 / convergence / R
 - **Output:** `docs/research/X5_risks_landscape_delta.md` · **REQ family:** `REQ-ARCH-n`
 - **Depends on:** X3
 - **Required decisions:** Q-22
-- **Outline obligations:** OL-037, OL-052, OL-053
+- **Outline obligations:** OL-037, OL-052, OL-053, OL-062, OL-075
 
 **Questions**
 - What changed in the landscape since wave 1 (releases, standards revisions, acquisitions), and does it alter positioning or contracts?
@@ -1631,11 +1748,11 @@
 
 ## O1 — Synthesize the canonical spec draft
 
-- **Stream / wave / level / kind / owner:** O / 5 / 13 / synthesis / S
+- **Stream / wave / level / kind / owner:** O / 5 / 14 / synthesis / S
 - **Output:** `docs/2_canonical_spec.md`
 - **Depends on:** A1, A2, A3, A4, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, K1, K2, K3, K4, K5, K6, K7, R1, R2, R3, R4, R5, R6, S1, S2, S3, S4, S5, S6, S7, W1, W2, W3, W4, H1, H2, H3, T1, T2, T3, E1, E2, E3, E4, E5, I1, I2, I3, U1, U2, U3, U4, U5, U6, L1, L2, L3, L4, L5, L6, L7, X1, X2, X3, X4, X5
 - **Required decisions:** Q-21, Q-22
-- **Outline obligations:** OL-016, OL-017, OL-023, OL-024
+- **Outline obligations:** OL-016, OL-017, OL-023, OL-024, OL-076
 
 **Questions**
 - Assemble docs/2_canonical_spec.md from accepted notes, decisions and validated exclusions, following synthesize-spec mode=synthesize and the readiness checklist in the meta-plan.
@@ -1649,11 +1766,11 @@
 
 ## O2 — Independent fresh-context reviews
 
-- **Stream / wave / level / kind / owner:** O / 5 / 14 / review / S
+- **Stream / wave / level / kind / owner:** O / 5 / 15 / review / S
 - **Output:** `docs/planning/reviews/O2_reviews.md`
 - **Depends on:** O1
 - **Required decisions:** —
-- **Outline obligations:** OL-016
+- **Outline obligations:** OL-016, OL-072
 
 **Questions**
 - Run lens reviews in fresh contexts (architecture coherence, security, DX/API, evaluation science, MVP realism/scope, competitive positioning, confidentiality) given the brief, the notes, the ledger and the draft, without the authoring history.
@@ -1666,7 +1783,7 @@
 
 ## O3 — Revise and disposition every finding
 
-- **Stream / wave / level / kind / owner:** O / 5 / 15 / synthesis / S
+- **Stream / wave / level / kind / owner:** O / 5 / 16 / synthesis / S
 - **Output:** `docs/2_canonical_spec.md`
 - **Depends on:** O2
 - **Required decisions:** —
@@ -1681,13 +1798,30 @@
 **Acceptance**
 - No accept/adapt finding remains unfolded
 
+## O3r1 — Correct the four recorded O3 qualifications before the readiness audit
+
+- **Stream / wave / level / kind / owner:** O / 5 / 17 / synthesis / S
+- **Output:** `docs/2_canonical_spec_artifacts/o3r1-revision-record.md`
+- **Depends on:** O3
+- **Required decisions:** Q-60
+- **Outline obligations:** OL-016
+
+**Questions**
+- What exact recorded revisions to the canonical spec settle the four qualifications of O3's acceptance (FND-O3-001), without changing anything else? They are: (a) REQ-ARCH-1504's widened local-only clause, narrowed to term lists as Q-60 rules, with its LV-11 check to match; (b) the sizing label, disclosing the spec-process rows that X4's own method counts, with both figure sets where the spec states them; (c) the broken Appendix E anchor to FND-O2-135; and (d) Appendix B.1 and section 0.3 listing Q-59 to Q-62.
+
+**Deliverables**
+- The canonical spec revised in place, with an O3r1 note in its Status and Delta; a revision record docs/2_canonical_spec_artifacts/o3r1-revision-record.md (locator, old text, new text, reason); requirement-map proposals for any requirement whose text changed; register proposals superseding FND-O3-001
+
+**Acceptance**
+- Each qualification is fixed at every locator that states it, by a recorded revision; REQ-ARCH-1504 and LV-11 agree with Q-60; every count the spec states still reconciles; no other text changes; citations, csvcheck, landcheck, the term grep and both sweeps pass
+
 ## O4 — Readiness audit
 
-- **Stream / wave / level / kind / owner:** O / 5 / 16 / review / S
+- **Stream / wave / level / kind / owner:** O / 5 / 18 / review / S
 - **Output:** `docs/planning/READINESS_REPORT.md`
-- **Depends on:** O3
+- **Depends on:** O3, P12r1, O3r1
 - **Required decisions:** —
-- **Outline obligations:** OL-015, OL-016, OL-017, OL-020, OL-021, OL-023
+- **Outline obligations:** OL-015, OL-016, OL-017, OL-020, OL-021, OL-022, OL-023, OL-072, OL-075, OL-076, OL-078, OL-080
 
 **Questions**
 - Audit the spec against the meta-plan §11 readiness checklist, including confidentiality and live-verified-core requirements.
@@ -1698,30 +1832,47 @@
 **Acceptance**
 - Every checklist item passes, or names a blocking finding
 
+## O4r1 — Repair the readiness blockers before ratification
+
+- **Stream / wave / level / kind / owner:** O / 5 / 19 / synthesis / S
+- **Output:** `docs/2_canonical_spec_artifacts/o4r1-revision-record.md`
+- **Depends on:** O4
+- **Required decisions:** Q-60
+- **Outline obligations:** OL-016
+
+**Questions**
+- What recorded spec corrections and register superseding rows clear O4's two blockers and the findings routed to the repair unit, so that checklist items 4, 5, 8 and 9 pass on re-run? These are: FND-O4-001, the register-closure sweep of the 188 stale rows; FND-O4-002, the three package-graph tier cells; FND-O4-003, -004, -005, -007, -009, -010 and -014; and a recorded full sweep of the contradiction rulings CR-01 to CR-48 and SR-01 to SR-22 across their affected contracts.
+
+**Deliverables**
+- The canonical spec and package-graph.csv revised in place by recorded revisions (o4r1-revision-record.md); o4r1-register-proposals.md superseding every stale row; o4r1-requirement-map-proposals.md; o4r1-outline-trace-proposals.csv (units column); a recorded contradiction-ruling sweep; graph and DAG check outputs
+
+**Acceptance**
+- A simulated merge leaves 0 open or deferred rows without a real later owner and time under O4's strict rule; package-graph tiers agree with CR-34, section 2.2 and section 3.9, and the graph and tier DAG are acyclic over all edge sets; every routed finding is fixed or honestly routed; the term grep, the location-only digest-prefix check and both sweeps are clean; a fresh acceptance review re-runs checklist items 4, 5, 8 and 9
+
 ## O5 — Operator ratification
 
-- **Stream / wave / level / kind / owner:** O / 5 / 17 / gate / S
+- **Stream / wave / level / kind / owner:** O / 5 / 20 / gate / S
 - **Output:** `docs/planning/DECISIONS.md`
-- **Depends on:** O4
+- **Depends on:** O4, O4r1
 - **Required decisions:** —
-- **Outline obligations:** OL-019, OL-025
+- **Outline obligations:** OL-019, OL-025, OL-077, OL-078, OL-081, OL-082, OL-083, OL-084, OL-085, OL-086, OL-087, OL-088, OL-089, OL-090, OL-091, OL-092, OL-093, OL-094, OL-095
 
 **Questions**
 - Present the reviewed packet, the remaining Q rows (including final confirmation of the Q-1 to Q-15 hypotheses) and deferred findings for operator ratification (Q-23).
 
 **Deliverables**
-- Recorded verbatim decisions; spec Status flipped to canonical
+- Decisions recorded per the DECISIONS.md convention (selected option text or paraphrase, Q-16); spec Status flipped to canonical
 
 **Acceptance**
 - No canonical status without the operator's answers
 
 ## O6 — Decomposition hand-off
 
-- **Stream / wave / level / kind / owner:** O / 5 / 18 / synthesis / S
+- **Stream / wave / level / kind / owner:** O / 5 / 21 / synthesis / S
 - **Output:** `docs/decomposition-prompt.md`
 - **Depends on:** O5
 - **Required decisions:** Q-23
-- **Outline obligations:** OL-017
+- **Outline obligations:** OL-017, OL-073, OL-079
 
 **Questions**
 - Write and verify docs/decomposition-prompt.md (exact decompose-spec invocation, binding constraints, req_id_pattern, invariants, tier/round structure, acceptance layers), then freeze the ledger.
@@ -1731,3 +1882,368 @@
 
 **Acceptance**
 - Reconciled against current skill defaults; the ledger is frozen only after O6 is accepted
+
+## S5r1 — Repair unfinished finding routing in the injection-defense return
+
+- **Stream / wave / level / kind / owner:** S / 3 / 8 / review / A
+- **Output:** `docs/design/S5r1_routing_repair.md` · **REQ family:** `REQ-SEC-n`
+- **Depends on:** S3, S4, K3
+- **Required decisions:** —
+- **Outline obligations:** OL-031, OL-042
+
+**Questions**
+- Which six proposed adapt rows in the frozen injection-defense return would hide unfinished work from rows.mjs, and what exact open/defer statuses and co-owner landings must remain?
+- Can append-only corrected rows preserve every original claim and the full submitted rationale, evidence and landing history while restoring dispatch visibility, including the foreign-configuration co-owner?
+- What bounded qualification must downstream statistical consumers retain for ordinary Wilson intervals versus clustered adaptive case outcomes?
+
+**Deliverables**
+- A repair addendum referencing the frozen return and failed review, six complete corrected register rows, and a reproducible read-only in-memory routing check with before/after evidence
+
+**Acceptance**
+- Preserve the frozen primary and all artifacts; no shared-state edits by the worker
+- All six statuses match their pre-return open/defer values; all original claims and every submitted history/landing string are retained; both other defer rows remain routed
+- Demonstrate expected rows.mjs-equivalent selection for every unresolved downstream landing after overlaying the original return then the six corrected rows, including the still-unaccepted foreign-configuration unit
+- Report no runtime defense evidence or completed observation; retain the original review tally and identify exactly the failed group repaired
+- All closing sections, pinned/local source references, evidence layers and register validation are complete; no new product requirement is needed for a register-only repair
+
+**Starting sources**
+- docs/design/S5_injection_ifc.md
+- docs/design/S5_artifacts/findings.csv
+- docs/planning/tools/coordinator/rows.mjs
+- docs/planning/reviews/2026-10-27_S5_acceptance_routing_failure.md
+- https://arxiv.org/html/2503.01747v3
+
+## U6r1 — Repair documentation public-surface coverage and recipe identity
+
+- **Stream / wave / level / kind / owner:** U / 3 / 7 / review / P
+- **Output:** `docs/design/U6r1_coverage_repair.md` · **REQ family:** `REQ-DX-n`
+- **Depends on:** U1, U2, R5, E3
+- **Required decisions:** —
+- **Outline obligations:** OL-004, OL-064, OL-127
+
+**Questions**
+- Which accepted independently adoptable public surfaces are missing or semantically undercovered by the frozen documentation census, beyond the known scheduling and rollout-export omissions?
+- What addressable guide, agent recipe, minimal public example, negative oracle and exact tier/target/owner cover each missing surface without inventing packages or runnable APIs?
+- How does an append-only corrected census and skill-name qualification repair the failed and partial groups while preserving the frozen parent and all unfinished evidence obligations?
+
+**Deliverables**
+- Repair addendum, exhaustive accepted-source responsibility-to-coverage map, corrected complete census and explicit original-to-corrected delta, consistent recipe identity example, reproducible read-only mechanical checks and frozen-parent manifest
+
+**Acceptance**
+- Frozen parent primary and artifacts remain byte-identical; initial7PASS1PARTIAL1FAIL remains in history
+- Cover distinct trigger admission, pending/native wake, C0 waits, durable goals/inbox/funding and rollout/export/training eligibility with exact source anchors, examples and negative oracles
+- Inspect accepted public-design responsibilities and disposition every relevant surface against concrete coverage; package or heading counts alone cannot prove completeness
+- Preserve all original census identities/history and explain changed rows; safe deterministic unique addresses; exact names equal intended skill directories; no new npm packages inferred
+- Retain C0 waits, C1 deadline service, C2 full scheduler and C1 ATIF/C2 full rollout; preserve original live obligations and no product execution evidence
+- Qualify original F8/A1/FND-U6-001 completeness implication without editing original proposals; any parent finding supersession occurs only after its original coordinator merge
+- Fresh independent review verifies repaired groups and recomputes full census/delta; all closing sections and register validation complete
+
+**Starting sources**
+- docs/design/U6_docs_onboarding.md
+- docs/design/U6_artifacts/coverage.csv
+- docs/planning/reviews/2026-11-02_U6_acceptance_coverage_failure.md
+- docs/design/R5_scheduling_triggers.md
+- docs/design/E3_benchmark_interop.md
+- https://agentskills.io/specification
+
+## U6r2 — Complete documentation provider and context-edit coverage
+
+- **Stream / wave / level / kind / owner:** U / 3 / 9 / review / P
+- **Output:** `docs/design/U6r2_public_case_coverage.md` · **REQ family:** `REQ-DX-n`
+- **Depends on:** K2, K3, T2, U1
+- **Required decisions:** —
+- **Outline obligations:** OL-004, OL-064, OL-127
+
+**Questions**
+- Which independently adoptable provider families and context-edit cases remain hidden behind generic tool, protocol, handle or recovery examples in the frozen repaired census?
+- What concrete standalone web and browser examples and refusal oracles cover the accepted C1/C2 contracts, with coding-family cases and justified grouping checked against the full source?
+- How can a further append-only census and qualification repair the failed semantic group while preserving both frozen returns, all original identities and all future evidence gates?
+
+**Deliverables**
+- Focused source-derived repair addendum; complete updated census and source-responsibility map with precise delta from the frozen190-row repair; full frozen-ancestor hash manifest; reproducible read-only checks and coordinator-only post-merge qualification instructions
+
+**Acceptance**
+- Both frozen returns and every artifact stay byte-identical and both original review tallies remain historical
+- Separate web fetch/search and browser-provider adoption have concrete positive examples and refusal oracles, exact source anchors, C1/C2 boundaries, current authority/egress/model budget and credential/output rules
+- Read the full accepted public tool-provider contracts and explicitly map every named provider family and relevant public case to concrete coverage or a justified grouping; a generic MCP or coding row is not sufficient for browser/web semantics
+- Concrete context-edit adoption covers replace and refresh_prefix at C0 plus rewind and omit at C1 with safe boundaries, immutable source, new epochs, retained handles, effects-still-applied receipt and current public action binding
+- Retain every prior surface/check identity and route, explain each changed field and added row, preserve exact recipe naming and zero inferred npm packages
+- All requirements and observation gates remain unchanged; zero new product requirements expected; unexecuted fixtures/live/public evidence stays unexecuted
+- Qualify unmerged parent proposals only through coordinator-only append-after-original-merge instructions preserving claims and all prior history
+- Fresh independent review verifies the repaired semantic group, full census/delta and ancestor hashes; all closing sections, citations, CSV, landing and hygiene checks pass
+
+**Starting sources**
+- docs/design/U6r1_coverage_repair.md
+- docs/design/U6r1_artifacts/coverage.csv
+- docs/design/K3_tools_aci.md
+- docs/design/U1_sdk_packages.md
+- docs/planning/reviews/2026-11-02_U6r1_acceptance_provider_failure.md
+- docs/design/K2_context_compaction.md
+- docs/design/T2_trace_viewer.md
+
+## X1r1 — Repair ontology resolution trace, approval issuance and release contracts
+
+- **Stream / wave / level / kind / owner:** X / 4 / 10 / review / A
+- **Output:** `docs/design/X1r1_convergence_repair.md` · **REQ family:** `REQ-ARCH-n`
+- **Depends on:** A3, K1, K2, K3, K4, K5, K6, K7, R2, R3, R4, R5, R6, S2, S3, S4, S5, S6, S7, W1, W2, W3, W4, H1, H2, H3, T1, T2, T3, E2, E3, E4, E5, I1, I2, I3, U1, U2, U3, U4, U5, U6, L2, L3, L4, L5, L6, L7
+- **Required decisions:** —
+- **Outline obligations:** OL-004, OL-054
+
+**Questions**
+- Which of the341 inherited finding resolutions,78 obligation mappings and47 question-group dispositions have an actual source-specific canonical contribution, and which require corrected anchors, explicit exclusions or retained downstream ownership?
+- What durable identity, transaction and idempotent continuation join a winning approval answer to bounded authorization issuance, consumption and final refusal or revocation?
+- What exact verification variants, typed floor exceptions and provenance waivers, release actions, tool/authority bindings and event contracts repair the compatibility and publication gaps?
+- Does a source-derived census of all accepted normative events and reserved strings reveal additional omissions or silent migrations, and how does an append-only corrected model preserve every frozen source and unresolved evidence gate?
+
+**Deliverables**
+- Append-only repair note with precise canonical schema/transition overlays; full corrected finding, observation and question-resolution maps with source-specific explanations and original-to-corrected delta; accepted-source event/reserved-value census with include/migrate/exclude dispositions; complete corrected inventories; frozen-parent manifest; read-only preservation checks; coordinator-only post-parent-merge qualification rows
+
+**Acceptance**
+- Frozen parent primary and every artifact remain byte-identical; original4PASS0PARTIAL5FAIL remains historical; no builder rewrites a frozen source
+- Semantically audit every341 inherited finding,78 obligation and47 question group against its exact contract and relevant source body; keyword matching or one generic ruling is not a resolution; use precise one-to-many anchors where needed and correct requirement links
+- Preserve every original claim, identity, rationale/evidence/landing prefix and required observation evidence; append explicit supersession qualifications; only independently supported bounded closures may change status; incomplete work remains actively routed
+- Specify unique winning-answer/issuance identity, atomic transaction or durable idempotent continuation, crash/retry/revocation/expiry/deny outcomes and one-use consumption, current authority and observed-effect limits; unsupported transition profiles fail closed
+- Preserve or explicitly version-map registry-signature, malware-feed, vulnerability-feed and floor-exception; distinguish typed release-age exceptions from provenance-absence waivers with exact subject, authority, scope and expiry bindings
+- Separate release publication and distribution-tag actions, permissions and admitted tool/workflow profile; bind artifacts, manifest and signer/root epochs; specify ambiguous-outcome reconciliation and refusal gates; retain architecture, execution and provider-refresh ownership
+- Include all seven accepted release events with canonical payload and stream ownership or exact sourced migration/exclusion; audit accepted normative event and reserved-string contracts for similar omissions; retain original444-event/193-value identities and explain all changes
+- Preserve all32 parent requirements,314 responsibility crosswalk rows,199 public identities,37 cases,284 mappings, bounded closures and all passing identity/effect/accounting/custody qualifications; no product execution, new package or architecture ratification inferred
+- Fresh independent review validates all five failed groups and checks regressions, full deltas, source hashes and preservation; required closing sections and citation/CSV/landing/hygiene checks pass
+
+**Starting sources**
+- docs/design/X1_ontology_convergence.md
+- docs/design/X1_artifacts/final-manifest.json
+- docs/planning/reviews/2026-11-02_X1_acceptance_convergence_failure.md
+- docs/design/S7_approvals_policy.md
+- docs/design/S3_authority_capabilities.md
+- docs/design/S6_supply_chain_trust.md
+- docs/research/L4_licence_governance_naming.md
+- docs/design/U5_distribution.md
+
+## X1r2 — Align approval schemas and repair ontology source joins
+
+- **Stream / wave / level / kind / owner:** X / 4 / 10 / review / A
+- **Output:** `docs/design/X1r2_schema_source_consistency.md` · **REQ family:** `REQ-ARCH-n`
+- **Depends on:** A3, K1, K2, K3, K4, K5, K6, K7, R2, R3, R4, R5, R6, S2, S3, S4, S5, S6, S7, W1, W2, W3, W4, H1, H2, H3, T1, T2, T3, E2, E3, E4, E5, I1, I2, I3, U1, U2, U3, U4, U5, U6, L2, L3, L4, L5, L6, L7
+- **Required decisions:** —
+- **Outline obligations:** OL-004, OL-054
+
+**Questions**
+- How do public approval results, answer receipts, issuance, authorization use, dispatch events and authority commit groups express one once/run/standing contract under the selected A/B/C continuation?
+- Which corrected semantic source joins or regression arguments remain unsupported or contradictory, and what exact source-derived overlays repair them without altering frozen history?
+- What explicit schema revision, migration and refusal/loss rules preserve old records without reconstructing missing authority, and how are all accepted contracts and unexecuted evidence gates retained?
+
+**Deliverables**
+- Append-only repair note; complete approval type/event/transaction and migration overlays; source-join audit with exact finding/question corrections; corrected regression arguments and mirrors; full ancestor manifests; coordinator-only latest post-parent qualification rows and explicit ancestor acceptance order; read-only preservation and consistency checks
+
+**Acceptance**
+- Both frozen returns, their artifacts and manifest-covered WIP files stay byte-identical; retain both original 4 PASS / 0 PARTIAL / 5 FAIL verdicts and all earlier failure history
+- Scope-discriminated once issuance/use requires its actual immutable authorization and qualified issuance key without a fabricated persistent grant or carve; run/standing requires atomic grant/except revision, exact scope and current authority
+- Align approval.resolved, issuance.issued, authorization.use_refused, effects.effect.dispatched and related authority.decision.recorded/grant.issued with A/B/C; approval-backed and ordinary dispatch variants remain distinct, with atomic once consumption/marker evidence and immutable issued history
+- Choose an explicit new schema/feature revision; public results, event registry bodies, transitions and MR26 replacement agree; old history remains readable and missing winning-answer/issuance/consumption evidence cannot authorize dispatch or be fabricated by migration
+- Audit actual source support for all 341 finding, 78 observation and 47 question correction entries; repair unsupported joins and missing source-specific clauses, including QG-05 type ownership and FND-K4-021 provider compaction handling; retain every unfinished downstream owner
+- Read and reconcile all 32 regression arguments and their mirrors with exact preserved rulings; XR-30 uses navigate/observe/extract/act, with no implicit click/type aliases or selector credential authority
+- Preserve all immutable claims, parent qualification prefixes, status/required-evidence fields, 32 requirements, 550 event identities, 1554 qualified value records, migration history, 314 responsibility rows, 199 public identities, 37 cases and 284 mappings; any added overlay is separately counted and sourced
+- Keep verification/release, identity, effects, accounting, custody and bounded closures intact; only the two previously supported bounded closures are eligible, no runtime/public/architecture evidence is inferred
+- Fresh independent nine-group review checks all five failed groups and passing-contract regressions; exact manifests, contract/citation/CSV/landing/hygiene checks pass; ordinary proposals contain only repair-owned rows and ancestor corrections are separate coordinator-only artifacts
+
+**Starting sources**
+- docs/design/X1r1_convergence_repair.md
+- docs/design/X1r1_artifacts/final-manifest.json
+- docs/planning/reviews/2026-11-02_X1r1_acceptance_consistency_failure.md
+- docs/design/X1_ontology_convergence.md
+- docs/design/X1_artifacts/final-manifest.json
+- docs/design/S3_authority_capabilities.md
+- docs/design/S7_approvals_policy.md
+- docs/design/R3_effect_transaction_model.md
+- docs/design/U1_sdk_packages.md
+- docs/design/K2_context_compaction.md
+- docs/design/U6r2_public_case_coverage.md
+
+## X1r3 — Repair persistent approval bindings and caller decision event variants
+
+- **Stream / wave / level / kind / owner:** X / 4 / 10 / review / A
+- **Output:** `docs/design/X1r3_approval_binding_repair.md` · **REQ family:** `REQ-ARCH-n`
+- **Depends on:** A3, K1, K2, K3, K4, K5, K6, K7, R2, R3, R4, R5, R6, S2, S3, S4, S5, S6, S7, W1, W2, W3, W4, H1, H2, H3, T1, T2, T3, E2, E3, E4, E5, I1, I2, I3, U1, U2, U3, U4, U5, U6, L2, L3, L4, L5, L6, L7
+- **Required decisions:** —
+- **Outline obligations:** OL-004, OL-054
+
+**Questions**
+- How do immutable approval issuance bindings and current use targets coexist for once, run and standing scope, including later requests and C1 input rounds, without rewriting history or weakening current authority?
+- How does the standalone ledger/effects adopter persist an honest caller-declared decision event without fabricated authority-service facts, and how do mediated consumers exclude that variant?
+- Which exact schema, event, migration and semantic/regression overlays repair the confirmed inconsistency while preserving all passing source audits, historical failures and remaining evidence gates?
+
+**Deliverables**
+- Append-only narrow repair note with one complete effective canonical approval/decision body, exact event and migration overlays, complete positive/negative record witnesses and bounded peer critique; all ancestor manifests; changed-row index and coordinator-only qualified ancestor copies; actual source-read and validation evidence
+
+**Acceptance**
+- All 295 frozen ancestor files including WIP and manifests remain byte-identical; retain original parent and first-repair 4 PASS / 0 PARTIAL / 5 FAIL verdicts and second-repair final independent verdict unchanged
+- Original winner and issuance target remain immutable; the selected current persistent-use contract has consistent type/equality/scope rules for later in-scope requests and C1 rounds; once remains bound to its exact effect, attempt and round and cannot be replenished
+- Run and standing uses retain current grants, current per-use authorization and exact scope/run/principal/tool/expiry constraints, original caps, canonical marker uniqueness, operation commitments and no resurrection of a terminal subject
+- Caller-declared authority.decision.recorded has an explicit complete source-consistent variant and producer/stream with no fabricated monitor, grant set, authority generations or authorization; mediated permit references exclude it and standalone effects preserve their unenforced boundary
+- One new effective schema/feature revision consistently controls public methods/results, decision/dispatch events, transitions and migration; old records preserve original evidence/loss and cannot gain authority through projection or an unsupported reader
+- Complete finite record witnesses exercise both failing triggers and all affected positive/negative branches with actual field/reference/equality constraints; finite representation checks and a read-only peer critique remain distinct from unexecuted product/backend/target evidence
+- Passing 341/78/47 semantic audit, 32 original requirements/rulings, 550 event identities, 1554 qualified values, migration history, 314 responsibility rows and 199/37/284 public coverage remain preserved; only exact affected contributions and arguments receive sourced append-only qualifications
+- Coordinator-only latest 345 parent findings, 78 parent observations, five first-repair and three second-repair findings preserve complete historical prefixes and immutable fields/status, with changed/unchanged IDs explicit; only the distinct identifier-convention and finite-crosswalk closures remain eligible; ordinary proposals are repair-owned
+- Fresh independent nine-group acceptance checks all failed groups and bounded direct-source regressions of passing groups; exact final manifests, mirrors, source/citation/CSV/landing/hygiene checks pass; no runtime, public adoption, Q22/Q23 or Linux workflow approval inferred
+
+**Starting sources**
+- docs/design/X1r2_schema_source_consistency.md
+- docs/design/X1r2_artifacts/final-manifest.json
+- docs/planning/reviews/2026-11-02_X1r2_acceptance_contract_failure.md
+- docs/design/X1r2_artifacts/approval-contract.md
+- docs/design/X1r2_artifacts/migration-overlay.md
+- docs/design/S3_authority_capabilities.md
+- docs/design/S7_approvals_policy.md
+- docs/design/R3_effect_transaction_model.md
+- docs/design/K3_tools_aci.md
+- docs/design/U4_server_api.md
+
+## X1r4 — Repair finite approval witnesses against retained source records
+
+- **Stream / wave / level / kind / owner:** X / 4 / 10 / review / A
+- **Output:** `docs/design/X1r4_witness_source_conformance.md` · **REQ family:** `REQ-ARCH-n`
+- **Depends on:** A3, K1, K2, K3, K4, K5, K6, K7, R2, R3, R4, R5, R6, S2, S3, S4, S5, S6, S7, W1, W2, W3, W4, H1, H2, H3, T1, T2, T3, E2, E3, E4, E5, I1, I2, I3, U1, U2, U3, U4, U5, U6, L2, L3, L4, L5, L6, L7
+- **Required decisions:** —
+- **Outline obligations:** OL-004, OL-054
+
+**Questions**
+- Which retained source-owned record bodies are instantiated by the finite approval witnesses, and how do complete field/reference constraints expose and repair the intent and approval-request mismatches?
+- How do complete positive and isolated negative witness records exercise the affected approval branches while preserving the coherent v3 origin/current-target and caller/enforced contracts?
+- How does standing reimport explicitly bind immutable original issuance/policy provenance to a source-conforming grant held by the receiving run, without making one immutable reference resolve two grant bodies?
+- How are every frozen predecessor, prior failed verdict, source qualification, finite-evidence limit and downstream gate preserved under the narrow witness correction?
+
+**Deliverables**
+- Append-only narrow repair note; complete retained-source record inventory with actual anchors and required fields; corrected finite positive/negative witness graphs and bounded validation evidence; one fresh read-only source-conformance peer; all ancestor manifests; explicit changed/unchanged index and coordinator-only latest qualification copies including third-repair findings; minimal explicit versioned holder/reimport contract and migration clarification if required by the retained source semantics
+
+**Acceptance**
+- All349frozen ancestor paths including WIP and four manifests remain byte-identical; retain original4/0/5, first-repair4/0/5, second-repair6/0/3 and actual final third-repair verdict as history; no predecessor proposals merge before qualified acceptance
+- Preserve all frozen v3 bytes and passing guarantees; explicitly version the narrow standing-holder/reimport clarification exposed by retained S3 source fields, separating original provenance from current receiving-run held grant and its authenticated durable bounded mapping; no silent reference rebinding, history rewrite, scope/expiry widening or unsupported action
+- Inventory every record kind used in the finite graphs against its complete effective source-owned body and envelope; intent tool.surfaceName and exact source approval-request fields are represented; source-owned fields cannot be renamed, omitted or replaced without an explicit supported overlay
+- Every positive graph satisfies its actual field/reference/phase/group/current-authority constraints; negative graphs derive from valid complete baselines and isolate their named rejection instead of passing a checker that ignores invalid baseline records
+- Enumerate which finite matrix branches have complete witness records versus prose-only or future execution coverage; do not claim absent consumed-presence, B-refusal or crash/conflict cases were executed; retain all37unexecuted historical crash expectations and add cases only where the declared repaired coverage requires them
+- Independently check complete request commitments, receipt lookup, canonical slots, exact once consumption, persistent current use, r2 receiving-run evidence, caller-only adoption, cross-variant refusal, chronology and source record identities; no real schema/backend/target/security proof inferred
+- Keep passing341/78/47source audit,32requirements/rulings,550event identities,1554qualified values,migration/public/responsibility counts and exact unfinished owner duties; only actual new semantic deltas receive bounded sourced qualifications
+- Provide separate latest345parent findings,78observations,5first-repair,3second-repair and3third-repair finding copies with exact historical prefixes/immutable fields/status and explicit changed IDs; no generic new reaudit of unchanged rows and no new closure beyond the two previously eligible bounded candidates; ordinary proposals repair-owned only
+- Fresh independent nine-group acceptance checks the actual failed witness-conformance groups and bounded passing-contract regressions; exact manifests/source hashes/mirrors/citation/CSV/landing/hygiene pass; acceptance order finalrepair then qualifiedthird/second/first/original, with no runtime/public/ratification/Linux workflow authority inferred
+
+**Starting sources**
+- docs/design/X1r3_approval_binding_repair.md
+- docs/design/X1r3_artifacts/final-manifest.json
+- docs/planning/reviews/2026-11-02_X1r3_acceptance_witness_failure.md
+- docs/design/X1r3_artifacts/approval-contract.md
+- docs/design/X1r3_artifacts/record-witnesses.json
+- docs/design/X1r3_artifacts/migration-overlay.md
+- docs/design/R3_effect_transaction_model.md
+- docs/design/S3_authority_capabilities.md
+- docs/design/S7_approvals_policy.md
+- docs/design/L6_identity_auth.md
+
+## X1r5 — Repair source identifier domains in finite approval witnesses
+
+- **Stream / wave / level / kind / owner:** X / 4 / 10 / review / A
+- **Output:** `docs/design/X1r5_identifier_domain_conformance.md` · **REQ family:** `REQ-ARCH-n`
+- **Depends on:** A3, K1, K2, K3, K4, K5, K6, K7, R2, R3, R4, R5, R6, S2, S3, S4, S5, S6, S7, W1, W2, W3, W4, H1, H2, H3, T1, T2, T3, E2, E3, E4, E5, I1, I2, I3, U1, U2, U3, U4, U5, U6, L2, L3, L4, L5, L6, L7
+- **Required decisions:** —
+- **Outline obligations:** OL-004, OL-054
+
+**Questions**
+- Which concrete scalar domains are inherited through the source types instantiated by the finite witnesses, and how are source RunId UUIDv7 constraints preserved under every qualified reference and source Grant.holder?
+- How does a complete explicit constructor expansion map readable fixture labels to source-valid values while preserving every immutable identity, content/request commitment, positive baseline and negative mutation?
+- How are the passing v4 contract, all frozen predecessors, failed verdicts, qualified histories and downstream evidence gates retained without a gratuitous schema revision or runtime claim?
+
+**Deliverables**
+- Append-only narrow identifier-domain repair note; actual transitive declared-scalar domain inventory and source anchors; source-conforming constructor expansions and derived witnesses/projections/commitments; independently checked positive/negative maps; one fresh read-only domain-conformance peer; all five ancestor manifests and coordinator-only latest437qualification rows with precise changed/unchanged index
+
+**Acceptance**
+- All433frozen ancestor paths including WIP and five manifests remain byte-identical; retain original4/0/5, first4/0/5, second6/0/3, third7/0/2 and fourth7/0/2 initial verdicts; no ancestor proposals merge before qualified acceptance
+- Keep the exact frozen v4 canonical contract and its ten event overlays/two value refinements/MR26r4 controlling; correcting finite illustrative identifiers does not authorize normative redesign or a v5 contract
+- Inventory every concrete scalar domain actually instantiated, following source aliases and retained encodings through effective source ownership. In particular R2:371 RunId is canonical lowercase UUIDv7, S3:601 Grant.holder is RunId, and X1:94 preserves existing runId encoding; labels are permitted only as explicit fixture notation with total source-valid expansion
+- Every positive expanded graph and retained-source projection has source-valid identifier values and exact scope/holder/reference joins. Recompute all affected captured-content and request commitments, immutable repeated bodies, grouping/current snapshot facts and aliases; preserve current-origin separation and the distinct standing receiving holder
+- Every negative derives from an actually valid expanded positive baseline; bind exact complete mutation sets and disclose compound failures. Preserve all47case identities and the original finite coverage limits; no broad new execution claim or needless case expansion. Include a bounded explicit invalid-RunId rejection case if needed to establish the formerly omitted domain check; any additional case is separately counted and does not imply runtime proof.
+- Fresh read-only source-domain peer independently follows actual source aliases/formats and every affected graph, not only a new regex or the worker checker. Preserve ordinary caller/current authority/S7 previsibility/generation/chronology/import bounds and all successful v4 guarantees
+- Provide latest345parent findings,78observations,5first-repair,3second-repair,3third-repair and3fourth-repair findings; all immutable fields/statuses and complete history prefixes remain. Only actual coverage/domain qualifications append; unchanged rows remain exact; ordinary proposals are repair-owned only
+- Preserve original32requirements,550event identities,1556effective qualified value records and all migration/public/responsibility counts, all37unexecuted crash expectations, two previously eligible bounded closure scopes and every unfinished co-owner duty; no new runtime/public/ratification/Linux-workflow authority
+- Final fresh independent nine-group acceptance checks actual failed source-domain claims and bounded passing regressions; exact own/ancestor/source hashes, mirrors, citation/CSV/landing/hygiene pass. Accept final repair before qualified fourth/third/second/first/original history
+
+**Starting sources**
+- docs/design/X1r4_witness_source_conformance.md
+- docs/design/X1r4_artifacts/final-manifest.json
+- docs/planning/reviews/2026-11-02_X1r4_acceptance_identifier_failure.md
+- docs/design/X1r4_artifacts/approval-contract.md
+- docs/design/X1r4_artifacts/source-record-inventory.json
+- docs/design/X1r4_artifacts/fixture-constructor-expansion.json
+- docs/design/X1r4_artifacts/expanded-witnesses.json
+- docs/design/X1r4_artifacts/source-body-projections.json
+- docs/design/R2_ledger_design.md
+- docs/design/S3_authority_capabilities.md
+- docs/design/X1_ontology_convergence.md
+
+## X3r1 — Repair the architecture-gate readout against fixed rulings and complete convergence records
+
+- **Stream / wave / level / kind / owner:** X / 4 / 12 / review / A
+- **Output:** `docs/design/X3r1_readout_repair.md` · **REQ family:** `REQ-ARCH-n`
+- **Depends on:** X1, X2, P12
+- **Required decisions:** —
+- **Outline obligations:** OL-003, OL-077
+
+**Questions**
+- Which options in each Q-22 decision contradict a fixed operator ruling when the ruling is read in full (in particular Q-42's C1 Windows-enforcement deliverable), and what corrected, bounded and mutually meaningful option sets with conditional recommendations replace them without pre-filling any answer?
+- Which parent register rows and statements still present a pending Q-22 choice as selected, and which cross-note conflicts surfaced by routed rows (FND-W1-018, FND-S4-024, FND-U4-016, FND-U1-007, FND-U1-015) are missing from the contradiction register or silently narrow an accepted contract?
+- What alternatives with sources, evidence class and refresh condition (or an explicit carried pointer to the owning note) does each ADR candidate need, and which half-rulings, label-only observation contributions, question-map compressions, stamps, citations, traces and statuses need precise qualification?
+
+**Deliverables**
+- Append-only repair note with a complete corrected G2 readout that supersedes the parent's section 15 (every option swept against every applicable fixed ruling in a mechanical option-by-ruling table), contradiction-register and ADR-register addenda, an exact precedence map over the frozen parent, coordinator-only append-after-parent-merge qualification rows for every corrected parent row and statement, one coordinator-mediated read-only peer, and a frozen manifest
+
+**Acceptance**
+- All 62 frozen parent paths and the parent manifest remain byte-identical; the parent's initial 5 PASS / 5 PARTIAL / 2 FAIL verdict is retained; no parent proposal merges before qualified acceptance
+- No corrected Q-22 option contradicts a fixed ruling read in full (Q-17, Q-19, Q-20, Q-21/G1, Q-35, Q-41 to Q-48, Q-51, the seven-day floor with the Q-47 exception, approval-contract line 483); any such move is labelled as requiring reopening and is not asked; nothing is pre-filled or inferred
+- Every corrected parent claim is carried by a qualification row that keeps the claim verbatim and every prior field as an exact prefix, keeps open or defer status, assigns no work to an accepted unit and satisfies no observation
+- Every execution, Linux-workflow, paid, Q-22 and Q-23 gate remains open; design synthesis is not presented as executed, fixture, live or public evidence
+
+**Starting sources**
+- docs/design/X3_architecture_and_g2_readout.md
+- docs/design/X3_artifacts/final-manifest.json
+- docs/planning/reviews/2026-11-02_X3_acceptance_readout_failure.md
+- docs/planning/DECISIONS.md
+- docs/design/X1_ontology_convergence.md
+- docs/design/X1r4_artifacts/approval-contract.md
+- docs/design/X2_scenario_walks.md
+
+## X4r1 — Repair the tier-ladder operator readout, round-1 gate scope and stale claims
+
+- **Stream / wave / level / kind / owner:** X / 4 / 13 / review / A
+- **Output:** `docs/design/X4r1_operator_readout_repair.md` · **REQ family:** `REQ-ARCH-n`
+- **Depends on:** X3, S1r1
+- **Required decisions:** Q-22
+- **Outline obligations:** OL-023, OL-122
+
+**Questions**
+- What corrected, bounded and mutually meaningful option sets, with conditional recommendations, cost bases, consequences, timeliness evidence and blocks, replace the parent's draft operator rows X4-Q1 to X4-Q4 without contradicting a fixed ruling or the parent's own safety rule and without pre-filling any answer? This covers X4-Q1 option B, whose claim that no fail-closed, custody or ceiling row leaves round 1 is false; X4-Q2's coverage, caps and concurrency against L7; and X4-Q3's approval scope, consequences and cost basis under Q-44.
+- Which C0 rows does the parent's GATE-LIVE-0 not close, and what corrected gate scope, leg data or honest reclassification replaces each? These include the spine rows on later legs, rows that need injections their leg never defines, composed rows whose predicate a run cannot observe, and fixture-patched hybrids.
+- Which parent statements, register rows and artifacts carry stale or contradicted claims, and what qualification rows correct them? These include FND-X4-002, -006 and -009; the LV-12 backend; the section 6 L7 claim; the K1 answer; the Linux helper ADR's process_vm_readv counterpart and its missing new-session and die-with-parent rows; the duty-parse residuals and fallback rows; the duplicated inference row; and the Retrieved windows.
+
+**Deliverables**
+- Append-only repair note containing: corrected operator rows X4-Q1 to X4-Q4 that supersede the parent's drafts, each option's membership claims mechanically checked; a corrected round-1 gate scope; an exact precedence map over the frozen parent; coordinator-only qualification rows for every corrected parent row and statement, appended after the parent merges; one coordinator-mediated read-only peer; and a frozen manifest
+
+**Acceptance**
+- All 81 frozen parent paths and the parent manifest remain byte-identical; the parent's 2 PASS / 5 PARTIAL / 1 FAIL acceptance verdict is retained; no parent proposal merges before qualified acceptance
+- No corrected operator option contradicts a fixed ruling read in full or the parent's safety rule, and every membership or coverage claim in an option is mechanically checked; nothing is pre-filled or inferred
+- Every corrected parent claim is carried by a qualification row that keeps the claim verbatim and every prior field as an exact prefix, keeps open or defer status, assigns no work to an accepted unit and satisfies no observation
+- Every execution, Linux runner, paid, build-budget and Q-23 gate remains open; planning is not presented as executed, fixture, live or public evidence
+
+## P12r1 — Complete the positioning reads at current pins before ratification (Q-59)
+
+- **Stream / wave / level / kind / owner:** P / 5 / 15 / research / R
+- **Output:** `docs/research/P12r1_positioning_reads.md` · **REQ family:** `REQ-POS-n`
+- **Depends on:** P12, O1
+- **Required decisions:** Q-59
+- **Outline obligations:** OL-001, OL-002, OL-060, OL-061
+
+**Questions**
+- What do read-only code and screen-depth reads at current pins and releases, by shell GET only, show for the eight open positioning and composition obligations (OBS-P12-002, OBS-P12-003, OBS-P1-002, OBS-P1r1-001, OBS-P5-003, OBS-P8-003, OBS-P10-005, OBS-K7-001), and which spec positioning claims (REQ-POS-117, -120, -900 to -903, -1400, -1402, the P10 section 6 stances and the F48 host verdict) are confirmed, corrected or left unverified?
+
+**Deliverables**
+- Completion note with the reads (pins, captures with SHA256, stamps), per-obligation dispositions, and proposed corrections to the spec's positioning claims for O3 or a dated pre-O4 revision
+
+**Acceptance**
+- Every named obligation is read and dispositioned (satisfied only with its required evidence) or recorded as inaccessible with a reason; every affected spec claim is confirmed, corrected or marked unverified; network only by shell gh api GET, curl GET, git ls-remote or npm view; no paid spend

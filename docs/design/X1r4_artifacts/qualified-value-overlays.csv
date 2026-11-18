@@ -1,0 +1,3 @@
+qualified_type,value,meaning,canonical_body,new_identity
+heniochos/approval-continuation@4.V4UseRefusal,standing-import-invalid,Inconsistent forbidden holder mapping or widened finite policy bounds,docs/design/X1r4_artifacts/approval-contract.md,qualified-value-only
+heniochos/approval-continuation@4.V4UseRefusal,standing-import-unavailable,Missing unsupported or unavailable durable import evidence,docs/design/X1r4_artifacts/approval-contract.md,qualified-value-only

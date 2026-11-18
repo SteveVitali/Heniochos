@@ -1,0 +1,33 @@
+{
+  "schema": "k6-design-fixture-manifest@1",
+  "measuredAt": "2026-10-27T00:10:45Z",
+  "source": "docs/design/K6_artifacts/coding-fixture.md",
+  "files": [
+    {
+      "file": "safe-sum.mjs",
+      "sha256": "3c4771fbf23b617306e4ec0d92db59915f27f0dc1bb080b6c3d5c069612b63f6",
+      "bytes": 127,
+      "executed": false
+    },
+    {
+      "file": "README.md",
+      "sha256": "08ad39274f654a60577dd603c8905d1e43901266bcaf31be824f1c8ebccf5aff",
+      "bytes": 216,
+      "executed": false
+    },
+    {
+      "file": "validator.mjs",
+      "sha256": "c5b76bf6935e73d85040aea3a5eecece5d92e13d74af841e73f8438d2a1489f8",
+      "bytes": 1996,
+      "executed": false
+    },
+    {
+      "file": "safe-sum-final.mjs",
+      "sha256": "5a11e8b83ff045934cd5924cc6a1aa76e3a83812f97487b930fdf9495fb26027",
+      "bytes": 491,
+      "executed": false
+    }
+  ],
+  "runtime": "not selected; future admitted runtime digest required",
+  "assurance": "byte identity only; no behavior executed"
+}

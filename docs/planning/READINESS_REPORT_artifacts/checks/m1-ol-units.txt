@@ -1,0 +1,12 @@
+# m1-ol-units — 2026-11-11T00:35:49Z
+OUTLINE_TRACE OL rows: 115
+status counts: {"discharged":99,"process":16}
+duplicate OL ids: none
+OL anchors unresolved: 0; rows with >1 anchor: 0
+OL ids with no unit in units.json: none
+Appendix F OL rows: 115 (lines 8247-8371)
+Appendix F id-set mismatches: 0
+Appendix F status disagreements: 0
+units: 93; non-O units: 86; not done: O4:in-progress, O5:open, O6:open; non-O problems: 0
+scope-exclusions rows: 0
+DECISIONS 'scope-exclusion:' bare lines: 0

@@ -1,0 +1,14 @@
+{
+  "name": "@spike/r2-ledger-store-bench",
+  "version": "0.0.0",
+  "private": true,
+  "description": "THROWAWAY R2 spike: ledger append and read throughput and latency on node:sqlite, Postgres 16 and a file arm. Not product code.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "scripts": {
+    "spike": "node run.mjs"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  }
+}

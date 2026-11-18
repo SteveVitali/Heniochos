@@ -1,0 +1,220 @@
+{
+ "schema": "x2/final-manifest@1",
+ "frozen_at": "2026-11-02T18:43:08Z",
+ "unit": "X2",
+ "allocation": "REQ-ARCH-800\u2026REQ-ARCH-899 (emitted 800\u2013824)",
+ "note": "Lists every own file (primary, artifacts, historical and recovery WIP including dispatch/brief snapshots, both source logs, peer request/prompt/launch/runtime/report and both runtime metadata files); excludes this manifest to avoid recursion.",
+ "file_count": 35,
+ "files": [
+  {
+   "path": "docs/design/X2_scenario_walks.md",
+   "bytes": 383747,
+   "sha256": "d641c8b869e0ce438509008ab572a23ae9aa93710ece47addea95c136cd901c0",
+   "role": "primary"
+  },
+  {
+   "path": "docs/design/X2_artifacts/README.md",
+   "bytes": 1096,
+   "sha256": "4ce953999015376a8f6e28712c12a9e57c24f3d3728cf7193dcef64c4bc5a9cc",
+   "role": "artifact"
+  },
+  {
+   "path": "docs/design/X2_artifacts/findings.csv",
+   "bytes": 182317,
+   "sha256": "f43a2ef08a1ed9c5d52b664fe29aa6002cc7ea3c4da496ba32f60faa618f53a3",
+   "role": "artifact"
+  },
+  {
+   "path": "docs/design/X2_artifacts/observation-obligations.csv",
+   "bytes": 8147,
+   "sha256": "bbf3a658683ab8e619e2e6482160b6f8329d209e0533533af7c3d960f1b4b7eb",
+   "role": "artifact"
+  },
+  {
+   "path": "docs/design/X2_artifacts/preservation-report.json",
+   "bytes": 13119,
+   "sha256": "b2d2f1a477370c21f13f727e2ddd5ba3546a9231779fdba45a7175e903053002",
+   "role": "artifact"
+  },
+  {
+   "path": "docs/design/X2_artifacts/resource-log.csv",
+   "bytes": 690,
+   "sha256": "5f854ce145a1e6d3454263b53e3a06f7a0c4dd5caa0fce726d613295fde244f4",
+   "role": "artifact"
+  },
+  {
+   "path": "docs/design/X2_artifacts/routed-inventory.csv",
+   "bytes": 6077,
+   "sha256": "98c750bddec42296f6319d793597693a02c159afd7c04d47bcde001ef8ea346e",
+   "role": "artifact"
+  },
+  {
+   "path": "docs/design/X2_artifacts/scenario-identities.json",
+   "bytes": 12376,
+   "sha256": "ae2741495dd1c006200694f315dc6369056063a58ba52489303f7206caf596b8",
+   "role": "artifact"
+  },
+  {
+   "path": "docs/design/X2_artifacts/source-read-index.json",
+   "bytes": 43331,
+   "sha256": "19e218d85368906ce8b8479b9c218fec378e88584f18be225686577ee05004d9",
+   "role": "artifact"
+  },
+  {
+   "path": "docs/design/X2_artifacts/sources.csv",
+   "bytes": 17569,
+   "sha256": "de5052b55b8042629e3d69d3ae32ce84d2e90f745e14ab874437db0d7b07ae08",
+   "role": "artifact"
+  },
+  {
+   "path": "docs/planning/work/X2/STOP-PAID",
+   "bytes": 54,
+   "sha256": "2584b87aad13bb9c8ce8138dd74b97fb23514f9ba8b608056c9c0920eaad0e49",
+   "role": "wip-historical-or-dispatch-input"
+  },
+  {
+   "path": "docs/planning/work/X2/addressed-open-questions.md",
+   "bytes": 1730,
+   "sha256": "84a59721d0f5e0a5cb61672fed1a5ddd5362f24d13c69ca411ddd972bc8d5029",
+   "role": "wip-historical-or-dispatch-input"
+  },
+  {
+   "path": "docs/planning/work/X2/brief-snapshot.md",
+   "bytes": 3408,
+   "sha256": "aec4a8c241e547a802b920dc3c1a5cf8c8e0c0fa8f14d2b5cbf4985b0e9fe967",
+   "role": "wip-historical-or-dispatch-input"
+  },
+  {
+   "path": "docs/planning/work/X2/dispatch-prompt.md",
+   "bytes": 28227,
+   "sha256": "e6bc7aa3766eb832c17f504bef645eacf56b422967c507eb8360bab50eed23dd",
+   "role": "wip-historical-or-dispatch-input"
+  },
+  {
+   "path": "docs/planning/work/X2/final-stamp.txt",
+   "bytes": 21,
+   "sha256": "802e5002912b8406820fe6cd5d7f26e6ff5b840fe71c5d3f6a70b2ef53449f19",
+   "role": "wip-recovery"
+  },
+  {
+   "path": "docs/planning/work/X2/findings-at-dispatch.json",
+   "bytes": 164096,
+   "sha256": "dae42f24ab2479a0655649bad8f7968966df06f340bc956d640fbd5bbe8daf7e",
+   "role": "wip-historical-or-dispatch-input"
+  },
+  {
+   "path": "docs/planning/work/X2/native-runtime.json",
+   "bytes": 253,
+   "sha256": "231f385e7ca4328ebe23ed1bab372c41f7721c4109b9d3c02f009e823d79643b",
+   "role": "wip-historical-or-dispatch-input"
+  },
+  {
+   "path": "docs/planning/work/X2/observation-obligations-at-dispatch.json",
+   "bytes": 6981,
+   "sha256": "ee56a8b70b7a7e10372a66527fcefbb01c3370e43b8ac565374b848c189ed141",
+   "role": "wip-historical-or-dispatch-input"
+  },
+  {
+   "path": "docs/planning/work/X2/peer-launch.txt",
+   "bytes": 748,
+   "sha256": "a442391d9247453f01200a26f8508e8e773ed24ee420044ce950e9f8a99c105e",
+   "role": "wip-recovery"
+  },
+  {
+   "path": "docs/planning/work/X2/peer-prompt.md",
+   "bytes": 11034,
+   "sha256": "04bfd19bcbad61bc0c957a64d516fe4e94bd3acd19534e4a69fcd5474323453b",
+   "role": "wip-recovery"
+  },
+  {
+   "path": "docs/planning/work/X2/peer-report.md",
+   "bytes": 21119,
+   "sha256": "3706e64f67ee3ce1fc53802d70a094c24cb071ff71bf47a3598885e7e2b0ff05",
+   "role": "wip-recovery"
+  },
+  {
+   "path": "docs/planning/work/X2/peer-request.md",
+   "bytes": 8361,
+   "sha256": "0a66972d7bfa11b221286e049e102a33a721ccf49f5efb59a26ed68da9fe15fd",
+   "role": "wip-recovery"
+  },
+  {
+   "path": "docs/planning/work/X2/peer-runtime.json",
+   "bytes": 1708,
+   "sha256": "998dfa9446038c5965377312b3554401a8ec281824ba180a45718ed513c05783",
+   "role": "wip-recovery"
+  },
+  {
+   "path": "docs/planning/work/X2/progress.md",
+   "bytes": 7347,
+   "sha256": "e0b59f3e62f19ca11cbfd403a2294dee172db88b14c910f51a105625c0295bb7",
+   "role": "wip-historical-or-dispatch-input"
+  },
+  {
+   "path": "docs/planning/work/X2/read-source.py",
+   "bytes": 1031,
+   "sha256": "bbc6d17ab03dc1c3ad19547f48d52c7701f25c0c716330b2f43e2c107e42fbdb",
+   "role": "wip-historical-or-dispatch-input"
+  },
+  {
+   "path": "docs/planning/work/X2/recovery-build-index.py",
+   "bytes": 3135,
+   "sha256": "cf76686ac08a9a339350b043b75f75c185b35977f5734a28b1cd2348ff1d7afd",
+   "role": "wip-recovery"
+  },
+  {
+   "path": "docs/planning/work/X2/recovery-build-proposals.py",
+   "bytes": 27332,
+   "sha256": "987fb14b448c888d1d71291dda286783f4872d3bd5168d00d1d173efd9e18526",
+   "role": "wip-recovery"
+  },
+  {
+   "path": "docs/planning/work/X2/recovery-cite-check.py",
+   "bytes": 2782,
+   "sha256": "94b60f93f48c6f8a4f58f76c09ec54d73563087ccf70eaab2b435620285ac339",
+   "role": "wip-recovery"
+  },
+  {
+   "path": "docs/planning/work/X2/recovery-phase2-edits.py",
+   "bytes": 17662,
+   "sha256": "1b39017ad640f9e90d4238da5ce7d674114377db98c3fcbff4a36bf2961983b3",
+   "role": "wip-recovery"
+  },
+  {
+   "path": "docs/planning/work/X2/recovery-progress.md",
+   "bytes": 18823,
+   "sha256": "93bace4f395464948e9b09c0e62694a52494fd273e196cab166faac6adbb281f",
+   "role": "wip-recovery"
+  },
+  {
+   "path": "docs/planning/work/X2/recovery-read-source.py",
+   "bytes": 1572,
+   "sha256": "ed0bd4f674d0d5b427e1a0577f5f48b50fb89666e58a14fdbeb168c53cbfcb6a",
+   "role": "wip-recovery"
+  },
+  {
+   "path": "docs/planning/work/X2/recovery-source-read-log.json",
+   "bytes": 25656,
+   "sha256": "b00c5445b151038d22c9789147f11a30673b838dd1f46d85bd386034106ad895",
+   "role": "wip-recovery"
+  },
+  {
+   "path": "docs/planning/work/X2/routed-at-dispatch.txt",
+   "bytes": 75161,
+   "sha256": "c3557fc905ccffc5e7cea35d2a01f353c1a950e37aa0924c8fc3671a20eb44ee",
+   "role": "wip-historical-or-dispatch-input"
+  },
+  {
+   "path": "docs/planning/work/X2/source-map-runtime.json",
+   "bytes": 264,
+   "sha256": "886d1d81f39e9de6ba889fc3b5a32f28ff866881542e0c6e30990adfbf4c5a0d",
+   "role": "wip-historical-or-dispatch-input"
+  },
+  {
+   "path": "docs/planning/work/X2/source-read-log.json",
+   "bytes": 15663,
+   "sha256": "291550e01d23dedfea6f9114ae3c18a443cd002a00242c7922ae62b5f1d60448",
+   "role": "wip-historical-or-dispatch-input"
+  }
+ ]
+}

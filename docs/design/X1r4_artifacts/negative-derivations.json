@@ -1,0 +1,3301 @@
+[
+  {
+    "id": "foreign-run",
+    "baseline": "initial-run",
+    "baseline_sha256": "ce03450751ae31e7ac2d224995a34a3a98ff0926776656d20db68b196a7ab1f0",
+    "named_constraint": "J4-run",
+    "actual_constraint_set": [
+      "J4-run"
+    ],
+    "mutations": [
+      {
+        "path": "/current/runAdmission/run/run",
+        "before": "r1",
+        "after": "foreign"
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "foreign-principal",
+    "baseline": "initial-standing",
+    "baseline_sha256": "9c37589ebb254f7b1a1c71031439c56ae211815b086bc636a3091dafd79e6c29",
+    "named_constraint": "J4-principal",
+    "actual_constraint_set": [
+      "CURRENT-principal",
+      "J4-principal"
+    ],
+    "mutations": [
+      {
+        "path": "/current/runAdmission/principal/principal",
+        "before": "p1",
+        "after": "p2"
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "foreign-tool",
+    "baseline": "initial-standing",
+    "baseline_sha256": "9c37589ebb254f7b1a1c71031439c56ae211815b086bc636a3091dafd79e6c29",
+    "named_constraint": "J4-tool",
+    "actual_constraint_set": [
+      "J4-tool"
+    ],
+    "mutations": [
+      {
+        "path": "/current/runAdmission/tool/version",
+        "before": "1.0.0",
+        "after": "2.0.0"
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "changed-args-same-effect",
+    "baseline": "initial-once",
+    "baseline_sha256": "659de052a5367f487fde92d286c193c1c6db581a9d57f118899a4e83e7b5659c",
+    "named_constraint": "J2-target",
+    "actual_constraint_set": [
+      "J2-target",
+      "J3-once"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r1:20/body/target/args/hex",
+        "before": "bc6227e1cbf3913d42baefe39e41fcc8902396b284700680275208a2de56a338",
+        "after": "d67e2e944994496c8d8ec76eed0cf9f09679448d584b532bebf941852a37f5ed"
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "changed-intent",
+    "baseline": "initial-run",
+    "baseline_sha256": "ce03450751ae31e7ac2d224995a34a3a98ff0926776656d20db68b196a7ab1f0",
+    "named_constraint": "J2-target",
+    "actual_constraint_set": [
+      "J2-target",
+      "REF-current",
+      "REF-resolve"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r1:20/body/authority/authorization/target/intent/seq",
+        "before": 1,
+        "after": 99
+      },
+      {
+        "path": "/records/r1:20/body/target/intent/seq",
+        "before": 1,
+        "after": 99
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "changed-request",
+    "baseline": "initial-run",
+    "baseline_sha256": "ce03450751ae31e7ac2d224995a34a3a98ff0926776656d20db68b196a7ab1f0",
+    "named_constraint": "OP-commitment",
+    "actual_constraint_set": [
+      "OP-alias",
+      "OP-commitment"
+    ],
+    "mutations": [
+      {
+        "path": "/calls/0/command/request/digest/hex",
+        "before": "36718bf2c5b4757d06ada9d638ae9f6342a563d62dc3c9b64a42d1e3cff5b29f",
+        "after": "27b41711ee88c7eca52c171792eb78380adb58a1685aeaf771ca858763ae1141"
+      },
+      {
+        "path": "/calls/0/command/request/payload/target/effect/ordinal",
+        "before": 1,
+        "after": 3
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "reused-consumed-once",
+    "baseline": "new-once-next-round",
+    "baseline_sha256": "af5aa23701111f8805a43994f0cdd68db0db070d8613a2b011b5faab091ac851",
+    "named_constraint": "ONCE-no-reuse",
+    "actual_constraint_set": [
+      "CHRONOLOGY-current",
+      "J1-origin",
+      "ONCE-no-reuse"
+    ],
+    "mutations": [
+      {
+        "path": "/calls/1/command/key/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/command/key/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/command/operation/request/digest/hex",
+        "before": "ba20e9cf5232eb642ddaebec4c5ac72957686113c7b4427cef6ec5a1a5fbcdcd",
+        "after": "635014857659b1f0a55432e96f8ab9b5c8483f8df48c04b7334756f5a49e9752"
+      },
+      {
+        "path": "/calls/1/command/operation/request/payload/key/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/command/operation/request/payload/key/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/command/operation/request/payload/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/command/operation/request/payload/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/command/request/digest/hex",
+        "before": "ba20e9cf5232eb642ddaebec4c5ac72957686113c7b4427cef6ec5a1a5fbcdcd",
+        "after": "635014857659b1f0a55432e96f8ab9b5c8483f8df48c04b7334756f5a49e9752"
+      },
+      {
+        "path": "/calls/1/command/request/payload/key/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/command/request/payload/key/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/command/request/payload/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/command/request/payload/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/command/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/command/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/authorization/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/authorization/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/authorization/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/authorization/id/id",
+        "before": "issued-b",
+        "after": "issued-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/authorization/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/authorization/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/consumption/authorization/id",
+        "before": "issued-b",
+        "after": "issued-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/consumption/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/consumption/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/authorization/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/authorization/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/authorization/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/authorization/id/id",
+        "before": "issued-b",
+        "after": "issued-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/authorization/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/authorization/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/key/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/key/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/winner/askEnvelope/matchedRevision/digest/hex",
+        "before": "504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40",
+        "after": "4cf7402a7140c072ef6d6725fae76381551ea848d5d207e1ec4e11be12450d92"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/winner/askEnvelope/matchedRevision/version",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/winner/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/winner/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/winner/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/winner/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/issued/winner/presence/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/authority/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/command/key/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/command/key/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/command/operation/request/digest/hex",
+        "before": "ba20e9cf5232eb642ddaebec4c5ac72957686113c7b4427cef6ec5a1a5fbcdcd",
+        "after": "635014857659b1f0a55432e96f8ab9b5c8483f8df48c04b7334756f5a49e9752"
+      },
+      {
+        "path": "/calls/1/result/receipt/command/operation/request/payload/key/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/command/operation/request/payload/key/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/command/operation/request/payload/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/command/operation/request/payload/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/command/request/digest/hex",
+        "before": "ba20e9cf5232eb642ddaebec4c5ac72957686113c7b4427cef6ec5a1a5fbcdcd",
+        "after": "635014857659b1f0a55432e96f8ab9b5c8483f8df48c04b7334756f5a49e9752"
+      },
+      {
+        "path": "/calls/1/result/receipt/command/request/payload/key/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/command/request/payload/key/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/command/request/payload/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/command/request/payload/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/command/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/command/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/calls/1/result/receipt/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/pendingBindings/control:31/askEnvelope/matchedRevision/digest/hex",
+        "before": "504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40",
+        "after": "4cf7402a7140c072ef6d6725fae76381551ea848d5d207e1ec4e11be12450d92"
+      },
+      {
+        "path": "/pendingBindings/control:31/askEnvelope/matchedRevision/version",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/pendingBindings/control:31/askEnvelopeDigest/hex",
+        "before": "db89d0f826883129bebd8c2009aa200ba4081d9d0bcfbbfbec217ae1010179ed",
+        "after": "bfd19c8d57152e9175bfa15ed175985fb55c5974173e8af4abd5086ac7ebbca3"
+      },
+      {
+        "path": "/records/control:40/body/winner/askEnvelope/matchedRevision/digest/hex",
+        "before": "504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40",
+        "after": "4cf7402a7140c072ef6d6725fae76381551ea848d5d207e1ec4e11be12450d92"
+      },
+      {
+        "path": "/records/control:40/body/winner/askEnvelope/matchedRevision/version",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:40/body/winner/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:40/body/winner/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:40/body/winner/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:40/body/winner/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:40/body/winner/presence/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:41/body/winner/askEnvelope/matchedRevision/digest/hex",
+        "before": "504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40",
+        "after": "4cf7402a7140c072ef6d6725fae76381551ea848d5d207e1ec4e11be12450d92"
+      },
+      {
+        "path": "/records/control:41/body/winner/askEnvelope/matchedRevision/version",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:41/body/winner/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:41/body/winner/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:41/body/winner/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:41/body/winner/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:41/body/winner/presence/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:42/body/receipt/winner/askEnvelope/matchedRevision/digest/hex",
+        "before": "504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40",
+        "after": "4cf7402a7140c072ef6d6725fae76381551ea848d5d207e1ec4e11be12450d92"
+      },
+      {
+        "path": "/records/control:42/body/receipt/winner/askEnvelope/matchedRevision/version",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:42/body/receipt/winner/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:42/body/receipt/winner/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:42/body/receipt/winner/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:42/body/receipt/winner/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:42/body/receipt/winner/presence/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:44/body/authorization/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:44/body/authorization/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:44/body/authorization/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:44/body/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:44/body/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:44/body/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:44/body/grantSet/digest/hex",
+        "before": "504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40",
+        "after": "4cf7402a7140c072ef6d6725fae76381551ea848d5d207e1ec4e11be12450d92"
+      },
+      {
+        "path": "/records/control:44/body/grantSet/version",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:45/body/authorization/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:45/body/authorization/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:45/body/authorization/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:45/body/winner/askEnvelope/matchedRevision/digest/hex",
+        "before": "504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40",
+        "after": "4cf7402a7140c072ef6d6725fae76381551ea848d5d207e1ec4e11be12450d92"
+      },
+      {
+        "path": "/records/control:45/body/winner/askEnvelope/matchedRevision/version",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:45/body/winner/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:45/body/winner/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:45/body/winner/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:45/body/winner/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/control:45/body/winner/presence/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:24/body/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:24/body/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:24/body/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:24/body/grantSet/digest/hex",
+        "before": "504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40",
+        "after": "4cf7402a7140c072ef6d6725fae76381551ea848d5d207e1ec4e11be12450d92"
+      },
+      {
+        "path": "/records/r1:24/body/grantSet/version",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:28/body/authorization/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:28/body/authorization/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:28/body/authorization/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:28/body/authorization/id/id",
+        "before": "issued-b",
+        "after": "issued-a"
+      },
+      {
+        "path": "/records/r1:28/body/authorization/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:28/body/authorization/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:28/body/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:28/body/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/authorization/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:29/body/authority/authorization/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:29/body/authority/authorization/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:29/body/authority/authorization/id/id",
+        "before": "issued-b",
+        "after": "issued-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/authorization/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/authorization/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/consumption/authorization/id",
+        "before": "issued-b",
+        "after": "issued-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/consumption/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/consumption/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/authorization/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/authorization/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/authorization/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/authorization/id/id",
+        "before": "issued-b",
+        "after": "issued-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/authorization/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/authorization/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/key/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/key/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/winner/askEnvelope/matchedRevision/digest/hex",
+        "before": "504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40",
+        "after": "4cf7402a7140c072ef6d6725fae76381551ea848d5d207e1ec4e11be12450d92"
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/winner/askEnvelope/matchedRevision/version",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/winner/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/winner/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/winner/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/winner/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:29/body/authority/issued/winner/presence/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:29/body/authority/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:29/body/authority/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:29/body/command/key/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:29/body/command/key/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:29/body/command/operation/request/digest/hex",
+        "before": "ba20e9cf5232eb642ddaebec4c5ac72957686113c7b4427cef6ec5a1a5fbcdcd",
+        "after": "635014857659b1f0a55432e96f8ab9b5c8483f8df48c04b7334756f5a49e9752"
+      },
+      {
+        "path": "/records/r1:29/body/command/operation/request/payload/key/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:29/body/command/operation/request/payload/key/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:29/body/command/operation/request/payload/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:29/body/command/operation/request/payload/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:29/body/command/request/digest/hex",
+        "before": "ba20e9cf5232eb642ddaebec4c5ac72957686113c7b4427cef6ec5a1a5fbcdcd",
+        "after": "635014857659b1f0a55432e96f8ab9b5c8483f8df48c04b7334756f5a49e9752"
+      },
+      {
+        "path": "/records/r1:29/body/command/request/payload/key/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:29/body/command/request/payload/key/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:29/body/command/request/payload/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:29/body/command/request/payload/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:29/body/command/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:29/body/command/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:29/body/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:29/body/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/authorization/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/authorization/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/authorization/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/authorization/id/id",
+        "before": "issued-b",
+        "after": "issued-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/authorization/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/authorization/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/consumption/authorization/id",
+        "before": "issued-b",
+        "after": "issued-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/consumption/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/consumption/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/authorization/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/authorization/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/authorization/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/authorization/id/id",
+        "before": "issued-b",
+        "after": "issued-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/authorization/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/authorization/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/key/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/key/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/winner/askEnvelope/matchedRevision/digest/hex",
+        "before": "504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40",
+        "after": "4cf7402a7140c072ef6d6725fae76381551ea848d5d207e1ec4e11be12450d92"
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/winner/askEnvelope/matchedRevision/version",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/winner/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/winner/generations/grants",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/winner/generations/principalPolicy",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/winner/generations/session",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/winner/presence/eligibility/sessionGeneration",
+        "before": 2,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/use/issuance/approval/id",
+        "before": "approval-b",
+        "after": "approval-a"
+      },
+      {
+        "path": "/records/r1:30/body/authority/use/issuance/winningAnswer/id",
+        "before": "answer-b",
+        "after": "answer-a"
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "revoked-grant",
+    "baseline": "initial-run",
+    "baseline_sha256": "ce03450751ae31e7ac2d224995a34a3a98ff0926776656d20db68b196a7ab1f0",
+    "named_constraint": "J4-revocation",
+    "actual_constraint_set": [
+      "J4-revocation"
+    ],
+    "mutations": [
+      {
+        "path": "/current/grantState/status",
+        "before": "active",
+        "after": "revoked"
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "expired-grant",
+    "baseline": "initial-standing",
+    "baseline_sha256": "9c37589ebb254f7b1a1c71031439c56ae211815b086bc636a3091dafd79e6c29",
+    "named_constraint": "J4-expiry",
+    "actual_constraint_set": [
+      "CURRENT-expiry",
+      "J4-expiry",
+      "STANDING-current"
+    ],
+    "mutations": [
+      {
+        "path": "/current/clock",
+        "before": "2030-01-01T00:01:00Z",
+        "after": "2030-01-02T00:00:00Z"
+      },
+      {
+        "path": "/records/r1:18/body/standingCurrent/heldGrant/checkedAt",
+        "before": "2030-01-01T00:01:00Z",
+        "after": "2030-01-02T00:00:00Z"
+      },
+      {
+        "path": "/records/r1:18/body/standingCurrent/originPolicy/checkedAt",
+        "before": "2030-01-01T00:01:00Z",
+        "after": "2030-01-02T00:00:00Z"
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "missing-authority-facts",
+    "baseline": "ordinary-mediated",
+    "baseline_sha256": "679bb012f454e2469cf7e69f068aa688ad340da695bd696689947b5d822f0bce",
+    "named_constraint": "ENFORCED-fields",
+    "actual_constraint_set": [
+      "ENFORCED-fields"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r1:18/body/monitorVersion",
+        "removed": {
+          "id": "fixture-monitor",
+          "version": "1.0.0"
+        }
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "old-reader",
+    "baseline": "initial-run",
+    "baseline_sha256": "ce03450751ae31e7ac2d224995a34a3a98ff0926776656d20db68b196a7ab1f0",
+    "named_constraint": "REV-negotiation",
+    "actual_constraint_set": [
+      "REV-negotiation"
+    ],
+    "mutations": [
+      {
+        "path": "/profile",
+        "before": "approvals/continuation@4",
+        "after": "approvals/continuation@2"
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "original-terminal-new-use",
+    "baseline": "initial-standing",
+    "baseline_sha256": "9c37589ebb254f7b1a1c71031439c56ae211815b086bc636a3091dafd79e6c29",
+    "named_constraint": "J4-terminal",
+    "actual_constraint_set": [
+      "J4-terminal"
+    ],
+    "mutations": [
+      {
+        "path": "/current/runAdmission/state",
+        "before": "running",
+        "after": "terminal"
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "caller-in-mediated-profile",
+    "baseline": "ordinary-caller",
+    "baseline_sha256": "e4f656d6d081c8a9e8232e7787cce7f6ef9e7d039324bd8a1ae9faa44d698bb0",
+    "named_constraint": "MODE-fixed",
+    "actual_constraint_set": [
+      "MODE-fixed"
+    ],
+    "mutations": [
+      {
+        "path": "/current/gateProfile/mode",
+        "before": "effects-only",
+        "after": "mediated"
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "caller-forged-authority-fields",
+    "baseline": "ordinary-caller",
+    "baseline_sha256": "e4f656d6d081c8a9e8232e7787cce7f6ef9e7d039324bd8a1ae9faa44d698bb0",
+    "named_constraint": "CALLER-closed",
+    "actual_constraint_set": [
+      "CALLER-closed"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r1:18/body/monitorVersion",
+        "added": {
+          "id": "fake",
+          "version": "0"
+        }
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "caller-as-mediated-reference",
+    "baseline": "ordinary-caller",
+    "baseline_sha256": "e4f656d6d081c8a9e8232e7787cce7f6ef9e7d039324bd8a1ae9faa44d698bb0",
+    "named_constraint": "REF-enforced",
+    "actual_constraint_set": [
+      "GROUP-C",
+      "MODE-fixed",
+      "REF-current",
+      "REF-enforced"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r1:20/body/authority/authorization",
+        "added": {
+          "purpose": "dispatch",
+          "id": {
+            "scope": {
+              "deployment": "d1",
+              "tenant": "t1",
+              "store": "s1",
+              "storeEpoch": 1
+            },
+            "kind": "authorization",
+            "id": "fake"
+          },
+          "target": {
+            "effect": {
+              "run": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "s1",
+                "storeEpoch": 1,
+                "run": "r1"
+              },
+              "ordinal": 1
+            },
+            "intent": {
+              "origin": {
+                "store": "s1",
+                "stream": "r1"
+              },
+              "seq": 1
+            },
+            "attempt": 1,
+            "args": {
+              "scope": "erasure-r1",
+              "hex": "bc6227e1cbf3913d42baefe39e41fcc8902396b284700680275208a2de56a338",
+              "algorithm": "fixture-keyed-digest"
+            },
+            "requirements": {
+              "scope": "erasure-r1",
+              "hex": "a0f3c499fd354e314a4e0a1cb414192c672eeb0b1c868eda3d7770d971beacd4",
+              "algorithm": "fixture-keyed-digest"
+            },
+            "requirementsRef": {
+              "store": "s1",
+              "scope": "erasure-r1",
+              "id": "req-r11",
+              "storage": "encrypted-from-first-write",
+              "custody": "keystore-1"
+            },
+            "effectClass": "observe",
+            "dispatchScope": {
+              "kind": "initial",
+              "round": 0
+            }
+          },
+          "generations": {
+            "storeEpoch": 1,
+            "session": 2,
+            "principalPolicy": 2,
+            "grants": 2,
+            "writer": 1,
+            "scopeFreeze": 1,
+            "placement": 1,
+            "source": 1
+          },
+          "grantSet": {
+            "run": {
+              "deployment": "d1",
+              "tenant": "t1",
+              "store": "s1",
+              "storeEpoch": 1,
+              "run": "r1"
+            },
+            "version": 2,
+            "digest": {
+              "scope": "erasure-r1",
+              "hex": "504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40",
+              "algorithm": "fixture-keyed-digest"
+            }
+          },
+          "extensions": [],
+          "expiresAt": "2030-01-01T01:00:00Z"
+        }
+      },
+      {
+        "path": "/records/r1:20/body/authority/enforcedAuthority",
+        "removed": false
+      },
+      {
+        "path": "/records/r1:20/body/authority/kind",
+        "before": "ordinary-caller-declared",
+        "after": "ordinary-mediated"
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "standing-outside-pattern",
+    "baseline": "initial-standing",
+    "baseline_sha256": "9c37589ebb254f7b1a1c71031439c56ae211815b086bc636a3091dafd79e6c29",
+    "named_constraint": "J4-pattern",
+    "actual_constraint_set": [
+      "J4-pattern",
+      "SOURCE-args-requirements"
+    ],
+    "mutations": [
+      {
+        "path": "/sourceAtoms/1/args/path",
+        "before": "/fixture/public/1",
+        "after": "/fixture/private/x"
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "origin-rewritten",
+    "baseline": "c1-persistent-run",
+    "baseline_sha256": "dc1424351235c5e23f945760424a01799808b5100a263c5bc41e28832118fb8e",
+    "named_constraint": "J1-origin",
+    "actual_constraint_set": [
+      "CHRONOLOGY-current",
+      "GRANT-joins",
+      "J1-origin",
+      "J2-target"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r1:30/body/authority/issued/originTarget/dispatchScope/continuationRequest",
+        "added": {
+          "scope": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "s1",
+            "storeEpoch": 1,
+            "principal": "p1"
+          },
+          "method": "jsonrpc-input",
+          "schema": "heniochos/approval-continuation@4",
+          "payload": {
+            "id": "rpc-2",
+            "inputReceipt": {
+              "origin": {
+                "store": "s1",
+                "stream": "r1"
+              },
+              "seq": 22
+            },
+            "requestState": {
+              "store": "s1",
+              "scope": "erasure-r1",
+              "id": "state-1",
+              "storage": "encrypted-from-first-write",
+              "custody": "keystore-1"
+            }
+          },
+          "digest": {
+            "scope": "erasure-r1",
+            "hex": "1ba14ced1bc259eba162cd9ba607d0f95910ab793c570d135b0eebdeee8a4121",
+            "algorithm": "fixture-public-commitment-sha256"
+          },
+          "verifiedBy": "fixture-host-1"
+        }
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/originTarget/dispatchScope/inputReceipt",
+        "added": {
+          "receipt": {
+            "origin": {
+              "store": "s1",
+              "stream": "r1"
+            },
+            "seq": 22
+          },
+          "inputRequest": {
+            "origin": {
+              "store": "s1",
+              "stream": "r1"
+            },
+            "seq": 21
+          },
+          "principal": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "principal": "p1"
+          },
+          "request": {
+            "scope": {
+              "deployment": "d1",
+              "tenant": "t1",
+              "store": "s1",
+              "storeEpoch": 1,
+              "principal": "p1"
+            },
+            "method": "domain-input",
+            "schema": "heniochos/approval-continuation@4",
+            "payload": {
+              "input": "public/b"
+            },
+            "digest": {
+              "scope": "erasure-r1",
+              "hex": "caafdd7d4696cc9f376c73c1a5754b366c40dee8768744817caa32fdec34362f",
+              "algorithm": "fixture-public-commitment-sha256"
+            },
+            "verifiedBy": "fixture-host-1"
+          },
+          "inputRef": {
+            "store": "s1",
+            "scope": "erasure-r1",
+            "id": "domain-input",
+            "storage": "encrypted-from-first-write",
+            "custody": "keystore-1"
+          },
+          "recordedAt": "2030-01-01T00:01:00Z"
+        }
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/originTarget/dispatchScope/inputRequired",
+        "added": {
+          "origin": {
+            "store": "s1",
+            "stream": "r1"
+          },
+          "seq": 21
+        }
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/originTarget/dispatchScope/kind",
+        "before": "initial",
+        "after": "continuation"
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/originTarget/dispatchScope/previousMarker",
+        "added": {
+          "origin": {
+            "store": "s1",
+            "stream": "r1"
+          },
+          "seq": 20
+        }
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/originTarget/dispatchScope/round",
+        "before": 0,
+        "after": 1
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/originTarget/requirements/hex",
+        "before": "a0f3c499fd354e314a4e0a1cb414192c672eeb0b1c868eda3d7770d971beacd4",
+        "after": "27dd7610802fdd628e648d1fc23dc6ed85bbac21b716e42b36d94fef31e7afb4"
+      },
+      {
+        "path": "/records/r1:30/body/authority/issued/originTarget/requirementsRef/id",
+        "before": "req-r11",
+        "after": "requirements-next"
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "c1-missing-lineage",
+    "baseline": "c1-persistent-run",
+    "baseline_sha256": "dc1424351235c5e23f945760424a01799808b5100a263c5bc41e28832118fb8e",
+    "named_constraint": "ROUND-lineage",
+    "actual_constraint_set": [
+      "J2-target",
+      "REF-current",
+      "ROUND-lineage"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r1:30/body/authority/authorization/target/dispatchScope/inputReceipt",
+        "removed": {
+          "receipt": {
+            "origin": {
+              "store": "s1",
+              "stream": "r1"
+            },
+            "seq": 22
+          },
+          "inputRequest": {
+            "origin": {
+              "store": "s1",
+              "stream": "r1"
+            },
+            "seq": 21
+          },
+          "principal": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "principal": "p1"
+          },
+          "request": {
+            "scope": {
+              "deployment": "d1",
+              "tenant": "t1",
+              "store": "s1",
+              "storeEpoch": 1,
+              "principal": "p1"
+            },
+            "method": "domain-input",
+            "schema": "heniochos/approval-continuation@4",
+            "payload": {
+              "input": "public/b"
+            },
+            "digest": {
+              "scope": "erasure-r1",
+              "hex": "caafdd7d4696cc9f376c73c1a5754b366c40dee8768744817caa32fdec34362f",
+              "algorithm": "fixture-public-commitment-sha256"
+            },
+            "verifiedBy": "fixture-host-1"
+          },
+          "inputRef": {
+            "store": "s1",
+            "scope": "erasure-r1",
+            "id": "domain-input",
+            "storage": "encrypted-from-first-write",
+            "custody": "keystore-1"
+          },
+          "recordedAt": "2030-01-01T00:01:00Z"
+        }
+      },
+      {
+        "path": "/records/r1:30/body/target/dispatchScope/inputReceipt",
+        "removed": {
+          "receipt": {
+            "origin": {
+              "store": "s1",
+              "stream": "r1"
+            },
+            "seq": 22
+          },
+          "inputRequest": {
+            "origin": {
+              "store": "s1",
+              "stream": "r1"
+            },
+            "seq": 21
+          },
+          "principal": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "principal": "p1"
+          },
+          "request": {
+            "scope": {
+              "deployment": "d1",
+              "tenant": "t1",
+              "store": "s1",
+              "storeEpoch": 1,
+              "principal": "p1"
+            },
+            "method": "domain-input",
+            "schema": "heniochos/approval-continuation@4",
+            "payload": {
+              "input": "public/b"
+            },
+            "digest": {
+              "scope": "erasure-r1",
+              "hex": "caafdd7d4696cc9f376c73c1a5754b366c40dee8768744817caa32fdec34362f",
+              "algorithm": "fixture-public-commitment-sha256"
+            },
+            "verifiedBy": "fixture-host-1"
+          },
+          "inputRef": {
+            "store": "s1",
+            "scope": "erasure-r1",
+            "id": "domain-input",
+            "storage": "encrypted-from-first-write",
+            "custody": "keystore-1"
+          },
+          "recordedAt": "2030-01-01T00:01:00Z"
+        }
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "persistent-uses-old-authorization",
+    "baseline": "initial-run",
+    "baseline_sha256": "ce03450751ae31e7ac2d224995a34a3a98ff0926776656d20db68b196a7ab1f0",
+    "named_constraint": "REF-current",
+    "actual_constraint_set": [
+      "CURRENT-facts",
+      "J2-target",
+      "REF-current"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r1:20/body/authority/authorization/generations",
+        "removed": {
+          "storeEpoch": 1,
+          "session": 2,
+          "principalPolicy": 2,
+          "grants": 2,
+          "writer": 1,
+          "scopeFreeze": 1,
+          "placement": 1,
+          "source": 1
+        }
+      },
+      {
+        "path": "/records/r1:20/body/authority/authorization/grant",
+        "added": {
+          "scope": {
+            "deployment": "d1",
+            "tenant": "t1",
+            "store": "s1",
+            "storeEpoch": 1
+          },
+          "kind": "grant",
+          "id": "persistent-a"
+        }
+      },
+      {
+        "path": "/records/r1:20/body/authority/authorization/id/id",
+        "before": "current-r1-0",
+        "after": "issued-a"
+      },
+      {
+        "path": "/records/r1:20/body/authority/authorization/issuance",
+        "added": {
+          "approval": {
+            "scope": {
+              "deployment": "d1",
+              "tenant": "t1",
+              "store": "s1",
+              "storeEpoch": 1
+            },
+            "kind": "approval",
+            "id": "approval-a"
+          },
+          "winningAnswer": {
+            "scope": {
+              "deployment": "d1",
+              "tenant": "t1",
+              "store": "s1",
+              "storeEpoch": 1
+            },
+            "kind": "answer",
+            "id": "answer-a"
+          },
+          "ordinal": 1
+        }
+      },
+      {
+        "path": "/records/r1:20/body/authority/authorization/kind",
+        "added": "run"
+      },
+      {
+        "path": "/records/r1:20/body/authority/authorization/originTarget",
+        "added": {
+          "effect": {
+            "run": {
+              "deployment": "d1",
+              "tenant": "t1",
+              "store": "s1",
+              "storeEpoch": 1,
+              "run": "r1"
+            },
+            "ordinal": 1
+          },
+          "intent": {
+            "origin": {
+              "store": "s1",
+              "stream": "r1"
+            },
+            "seq": 1
+          },
+          "attempt": 1,
+          "args": {
+            "scope": "erasure-r1",
+            "hex": "bc6227e1cbf3913d42baefe39e41fcc8902396b284700680275208a2de56a338",
+            "algorithm": "fixture-keyed-digest"
+          },
+          "requirements": {
+            "scope": "erasure-r1",
+            "hex": "a0f3c499fd354e314a4e0a1cb414192c672eeb0b1c868eda3d7770d971beacd4",
+            "algorithm": "fixture-keyed-digest"
+          },
+          "requirementsRef": {
+            "store": "s1",
+            "scope": "erasure-r1",
+            "id": "req-r11",
+            "storage": "encrypted-from-first-write",
+            "custody": "keystore-1"
+          },
+          "effectClass": "observe",
+          "dispatchScope": {
+            "kind": "initial",
+            "round": 0
+          }
+        }
+      },
+      {
+        "path": "/records/r1:20/body/authority/authorization/purpose",
+        "before": "dispatch",
+        "after": "issuance-result"
+      },
+      {
+        "path": "/records/r1:20/body/authority/authorization/result",
+        "added": {
+          "origin": {
+            "store": "s1",
+            "stream": "control"
+          },
+          "seq": 15
+        }
+      },
+      {
+        "path": "/records/r1:20/body/authority/authorization/scope",
+        "added": {
+          "kind": "fs.read",
+          "scopeRef": {
+            "store": "s1",
+            "scope": "erasure-r1",
+            "id": "scope-public",
+            "storage": "encrypted-from-first-write",
+            "custody": "keystore-1"
+          },
+          "normalization": "fixture-pathset@1"
+        }
+      },
+      {
+        "path": "/records/r1:20/body/authority/authorization/target",
+        "removed": {
+          "effect": {
+            "run": {
+              "deployment": "d1",
+              "tenant": "t1",
+              "store": "s1",
+              "storeEpoch": 1,
+              "run": "r1"
+            },
+            "ordinal": 1
+          },
+          "intent": {
+            "origin": {
+              "store": "s1",
+              "stream": "r1"
+            },
+            "seq": 1
+          },
+          "attempt": 1,
+          "args": {
+            "scope": "erasure-r1",
+            "hex": "bc6227e1cbf3913d42baefe39e41fcc8902396b284700680275208a2de56a338",
+            "algorithm": "fixture-keyed-digest"
+          },
+          "requirements": {
+            "scope": "erasure-r1",
+            "hex": "a0f3c499fd354e314a4e0a1cb414192c672eeb0b1c868eda3d7770d971beacd4",
+            "algorithm": "fixture-keyed-digest"
+          },
+          "requirementsRef": {
+            "store": "s1",
+            "scope": "erasure-r1",
+            "id": "req-r11",
+            "storage": "encrypted-from-first-write",
+            "custody": "keystore-1"
+          },
+          "effectClass": "observe",
+          "dispatchScope": {
+            "kind": "initial",
+            "round": 0
+          }
+        }
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "old-v2-answer-receipt",
+    "baseline": "initial-run",
+    "baseline_sha256": "ce03450751ae31e7ac2d224995a34a3a98ff0926776656d20db68b196a7ab1f0",
+    "named_constraint": "REV-native",
+    "actual_constraint_set": [
+      "REV-native"
+    ],
+    "mutations": [
+      {
+        "path": "/records/control:10/schema",
+        "before": "heniochos/approval-continuation@4",
+        "after": "heniochos/approval-continuation@2"
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "old-v2-issuance",
+    "baseline": "initial-run",
+    "baseline_sha256": "ce03450751ae31e7ac2d224995a34a3a98ff0926776656d20db68b196a7ab1f0",
+    "named_constraint": "REV-native",
+    "actual_constraint_set": [
+      "REV-native"
+    ],
+    "mutations": [
+      {
+        "path": "/records/control:15/schema",
+        "before": "heniochos/approval-continuation@4",
+        "after": "heniochos/approval-continuation@2"
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "caller-missing-provenance",
+    "baseline": "ordinary-caller",
+    "baseline_sha256": "e4f656d6d081c8a9e8232e7787cce7f6ef9e7d039324bd8a1ae9faa44d698bb0",
+    "named_constraint": "CALLER-closed",
+    "actual_constraint_set": [
+      "CALLER-closed"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r1:18/body/provenance/input",
+        "removed": {
+          "store": "s1",
+          "scope": "erasure-r1",
+          "id": "caller-decision-input",
+          "storage": "encrypted-from-first-write",
+          "custody": "keystore-1"
+        }
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "duplicate-marker-alias",
+    "baseline": "initial-run",
+    "baseline_sha256": "ce03450751ae31e7ac2d224995a34a3a98ff0926776656d20db68b196a7ab1f0",
+    "named_constraint": "SLOT-unique",
+    "actual_constraint_set": [
+      "GROUP-C",
+      "SLOT-unique"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r1:99",
+        "added": {
+          "ref": {
+            "origin": {
+              "store": "s1",
+              "stream": "r1"
+            },
+            "seq": 99
+          },
+          "schema": "heniochos/approval-continuation@4",
+          "kind": "effects.effect.dispatched",
+          "group": "C-r1-0",
+          "writer": {
+            "id": "writer-1",
+            "fence": 1
+          },
+          "producer": {
+            "kind": "effects",
+            "gate": {
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "s1",
+                "storeEpoch": 1
+              },
+              "kind": "effect-gate",
+              "id": "gate-1"
+            }
+          },
+          "body": {
+            "stage": "C",
+            "target": {
+              "effect": {
+                "run": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "s1",
+                  "storeEpoch": 1,
+                  "run": "r1"
+                },
+                "ordinal": 1
+              },
+              "intent": {
+                "origin": {
+                  "store": "s1",
+                  "stream": "r1"
+                },
+                "seq": 1
+              },
+              "attempt": 1,
+              "args": {
+                "scope": "erasure-r1",
+                "hex": "bc6227e1cbf3913d42baefe39e41fcc8902396b284700680275208a2de56a338",
+                "algorithm": "fixture-keyed-digest"
+              },
+              "requirements": {
+                "scope": "erasure-r1",
+                "hex": "a0f3c499fd354e314a4e0a1cb414192c672eeb0b1c868eda3d7770d971beacd4",
+                "algorithm": "fixture-keyed-digest"
+              },
+              "requirementsRef": {
+                "store": "s1",
+                "scope": "erasure-r1",
+                "id": "req-r11",
+                "storage": "encrypted-from-first-write",
+                "custody": "keystore-1"
+              },
+              "effectClass": "observe",
+              "dispatchScope": {
+                "kind": "initial",
+                "round": 0
+              }
+            },
+            "attempt": 1,
+            "fence": {
+              "run": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "s1",
+                "storeEpoch": 1,
+                "run": "r1"
+              },
+              "writer": "writer-1",
+              "generation": 1
+            },
+            "idempotencyKey": {
+              "effect": {
+                "run": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "s1",
+                  "storeEpoch": 1,
+                  "run": "r1"
+                },
+                "ordinal": 1
+              },
+              "attempt": 1,
+              "round": 0
+            },
+            "deadline": "2030-01-01T01:00:00Z",
+            "round": 0,
+            "preparation": {
+              "kind": "none"
+            },
+            "marker": {
+              "origin": {
+                "store": "s1",
+                "stream": "r1"
+              },
+              "seq": 99
+            },
+            "authority": {
+              "kind": "approval-run",
+              "use": {
+                "issuance": {
+                  "approval": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "s1",
+                      "storeEpoch": 1
+                    },
+                    "kind": "approval",
+                    "id": "approval-a"
+                  },
+                  "winningAnswer": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "s1",
+                      "storeEpoch": 1
+                    },
+                    "kind": "answer",
+                    "id": "answer-a"
+                  },
+                  "ordinal": 1
+                },
+                "effect": {
+                  "run": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "store": "s1",
+                    "storeEpoch": 1,
+                    "run": "r1"
+                  },
+                  "ordinal": 1
+                },
+                "intent": {
+                  "origin": {
+                    "store": "s1",
+                    "stream": "r1"
+                  },
+                  "seq": 1
+                },
+                "attempt": 1,
+                "round": 0
+              },
+              "issued": {
+                "stage": "B",
+                "result": "issued",
+                "key": {
+                  "approval": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "s1",
+                      "storeEpoch": 1
+                    },
+                    "kind": "approval",
+                    "id": "approval-a"
+                  },
+                  "winningAnswer": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "s1",
+                      "storeEpoch": 1
+                    },
+                    "kind": "answer",
+                    "id": "answer-a"
+                  },
+                  "ordinal": 1
+                },
+                "winner": {
+                  "approval": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "s1",
+                      "storeEpoch": 1
+                    },
+                    "kind": "approval",
+                    "id": "approval-a"
+                  },
+                  "answer": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "s1",
+                      "storeEpoch": 1
+                    },
+                    "kind": "answer",
+                    "id": "answer-a"
+                  },
+                  "operation": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "s1",
+                      "storeEpoch": 1,
+                      "principal": "p1"
+                    },
+                    "operationId": "answer-a",
+                    "request": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "s1",
+                        "storeEpoch": 1,
+                        "principal": "p1"
+                      },
+                      "method": "approvals/answer",
+                      "schema": "heniochos/approval-continuation@4",
+                      "payload": {
+                        "choice": "approve",
+                        "scope": "run",
+                        "approvalId": {
+                          "scope": {
+                            "deployment": "d1",
+                            "tenant": "t1",
+                            "store": "s1",
+                            "storeEpoch": 1
+                          },
+                          "kind": "approval",
+                          "id": "approval-a"
+                        },
+                        "bindingDigest": {
+                          "scope": "erasure-r1",
+                          "hex": "0e2481df82e67b0bd2dce462cc622675881094045dbb442fd1e16b24c57b6e5f",
+                          "algorithm": "fixture-keyed-digest"
+                        },
+                        "offeredPatternId": "offer-1"
+                      },
+                      "digest": {
+                        "scope": "erasure-r1",
+                        "hex": "4b95e287b5bf404ef90a0106ab650468a925f9ca6b477140024ac499a144c3df",
+                        "algorithm": "fixture-public-commitment-sha256"
+                      },
+                      "verifiedBy": "fixture-host-1"
+                    }
+                  },
+                  "request": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "s1",
+                      "storeEpoch": 1,
+                      "principal": "p1"
+                    },
+                    "method": "approvals/answer",
+                    "schema": "heniochos/approval-continuation@4",
+                    "payload": {
+                      "choice": "approve",
+                      "scope": "run",
+                      "approvalId": {
+                        "scope": {
+                          "deployment": "d1",
+                          "tenant": "t1",
+                          "store": "s1",
+                          "storeEpoch": 1
+                        },
+                        "kind": "approval",
+                        "id": "approval-a"
+                      },
+                      "bindingDigest": {
+                        "scope": "erasure-r1",
+                        "hex": "0e2481df82e67b0bd2dce462cc622675881094045dbb442fd1e16b24c57b6e5f",
+                        "algorithm": "fixture-keyed-digest"
+                      },
+                      "offeredPatternId": "offer-1"
+                    },
+                    "digest": {
+                      "scope": "erasure-r1",
+                      "hex": "4b95e287b5bf404ef90a0106ab650468a925f9ca6b477140024ac499a144c3df",
+                      "algorithm": "fixture-public-commitment-sha256"
+                    },
+                    "verifiedBy": "fixture-host-1"
+                  },
+                  "answerReceipt": {
+                    "origin": {
+                      "store": "s1",
+                      "stream": "control"
+                    },
+                    "seq": 10
+                  },
+                  "binding": {
+                    "scope": "erasure-r1",
+                    "hex": "0e2481df82e67b0bd2dce462cc622675881094045dbb442fd1e16b24c57b6e5f",
+                    "algorithm": "fixture-keyed-digest"
+                  },
+                  "originTarget": {
+                    "effect": {
+                      "run": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "s1",
+                        "storeEpoch": 1,
+                        "run": "r1"
+                      },
+                      "ordinal": 1
+                    },
+                    "intent": {
+                      "origin": {
+                        "store": "s1",
+                        "stream": "r1"
+                      },
+                      "seq": 1
+                    },
+                    "attempt": 1,
+                    "args": {
+                      "scope": "erasure-r1",
+                      "hex": "bc6227e1cbf3913d42baefe39e41fcc8902396b284700680275208a2de56a338",
+                      "algorithm": "fixture-keyed-digest"
+                    },
+                    "requirements": {
+                      "scope": "erasure-r1",
+                      "hex": "a0f3c499fd354e314a4e0a1cb414192c672eeb0b1c868eda3d7770d971beacd4",
+                      "algorithm": "fixture-keyed-digest"
+                    },
+                    "requirementsRef": {
+                      "store": "s1",
+                      "scope": "erasure-r1",
+                      "id": "req-r11",
+                      "storage": "encrypted-from-first-write",
+                      "custody": "keystore-1"
+                    },
+                    "effectClass": "observe",
+                    "dispatchScope": {
+                      "kind": "initial",
+                      "round": 0
+                    }
+                  },
+                  "preview": {
+                    "store": "s1",
+                    "scope": "erasure-r1",
+                    "id": "preview-a",
+                    "storage": "encrypted-from-first-write",
+                    "custody": "keystore-1"
+                  },
+                  "previewDigest": {
+                    "scope": "erasure-r1",
+                    "hex": "3b2f28094f11b764ae715bba3eab3fa3007b95656b41122dabd845c4615d488c",
+                    "algorithm": "fixture-keyed-digest"
+                  },
+                  "askEnvelope": {
+                    "approval": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "s1",
+                        "storeEpoch": 1
+                      },
+                      "kind": "approval",
+                      "id": "approval-a"
+                    },
+                    "offeredChoices": [
+                      "deny",
+                      "approve"
+                    ],
+                    "offeredScopes": [
+                      "once",
+                      "run",
+                      "standing"
+                    ],
+                    "normalizedRequirement": {
+                      "store": "s1",
+                      "scope": "erasure-r1",
+                      "id": "req-r11",
+                      "storage": "encrypted-from-first-write",
+                      "custody": "keystore-1"
+                    },
+                    "matchedAsk": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "s1",
+                        "storeEpoch": 1
+                      },
+                      "kind": "grant",
+                      "id": "ask-1"
+                    },
+                    "matchedRevision": {
+                      "run": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "s1",
+                        "storeEpoch": 1,
+                        "run": "r1"
+                      },
+                      "version": 1,
+                      "digest": {
+                        "scope": "erasure-r1",
+                        "hex": "4cf7402a7140c072ef6d6725fae76381551ea848d5d207e1ec4e11be12450d92",
+                        "algorithm": "fixture-keyed-digest"
+                      }
+                    },
+                    "ceiling": {
+                      "kind": "fs.read",
+                      "scopeRef": {
+                        "store": "s1",
+                        "scope": "erasure-r1",
+                        "id": "scope-public",
+                        "storage": "encrypted-from-first-write",
+                        "custody": "keystore-1"
+                      },
+                      "normalization": "fixture-pathset@1"
+                    },
+                    "principalRoute": "route-1",
+                    "approvalClass": "principal",
+                    "target": {
+                      "effect": {
+                        "run": {
+                          "deployment": "d1",
+                          "tenant": "t1",
+                          "store": "s1",
+                          "storeEpoch": 1,
+                          "run": "r1"
+                        },
+                        "ordinal": 1
+                      },
+                      "intent": {
+                        "origin": {
+                          "store": "s1",
+                          "stream": "r1"
+                        },
+                        "seq": 1
+                      },
+                      "attempt": 1,
+                      "args": {
+                        "scope": "erasure-r1",
+                        "hex": "bc6227e1cbf3913d42baefe39e41fcc8902396b284700680275208a2de56a338",
+                        "algorithm": "fixture-keyed-digest"
+                      },
+                      "requirements": {
+                        "scope": "erasure-r1",
+                        "hex": "a0f3c499fd354e314a4e0a1cb414192c672eeb0b1c868eda3d7770d971beacd4",
+                        "algorithm": "fixture-keyed-digest"
+                      },
+                      "requirementsRef": {
+                        "store": "s1",
+                        "scope": "erasure-r1",
+                        "id": "req-r11",
+                        "storage": "encrypted-from-first-write",
+                        "custody": "keystore-1"
+                      },
+                      "effectClass": "observe",
+                      "dispatchScope": {
+                        "kind": "initial",
+                        "round": 0
+                      }
+                    },
+                    "preview": {
+                      "store": "s1",
+                      "scope": "erasure-r1",
+                      "id": "preview-a",
+                      "storage": "encrypted-from-first-write",
+                      "custody": "keystore-1"
+                    },
+                    "deadline": "2030-01-01T01:00:00Z",
+                    "offeredPatterns": [
+                      {
+                        "id": "offer-1",
+                        "scope": {
+                          "kind": "fs.read",
+                          "scopeRef": {
+                            "store": "s1",
+                            "scope": "erasure-r1",
+                            "id": "scope-public",
+                            "storage": "encrypted-from-first-write",
+                            "custody": "keystore-1"
+                          },
+                          "normalization": "fixture-pathset@1"
+                        }
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "kind": "run",
+                    "run": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "s1",
+                      "storeEpoch": 1,
+                      "run": "r1"
+                    },
+                    "scope": {
+                      "kind": "fs.read",
+                      "scopeRef": {
+                        "store": "s1",
+                        "scope": "erasure-r1",
+                        "id": "scope-public",
+                        "storage": "encrypted-from-first-write",
+                        "custody": "keystore-1"
+                      },
+                      "normalization": "fixture-pathset@1"
+                    },
+                    "offeredPattern": {
+                      "id": "offer-1",
+                      "scope": {
+                        "kind": "fs.read",
+                        "scopeRef": {
+                          "store": "s1",
+                          "scope": "erasure-r1",
+                          "id": "scope-public",
+                          "storage": "encrypted-from-first-write",
+                          "custody": "keystore-1"
+                        },
+                        "normalization": "fixture-pathset@1"
+                      }
+                    }
+                  },
+                  "principal": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "principal": "p1"
+                  },
+                  "eligibility": {
+                    "class": "principal",
+                    "principal": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "principal": "p1"
+                    },
+                    "session": "session-1",
+                    "sessionGeneration": 1,
+                    "surface": "fixture-terminal",
+                    "route": "route-1",
+                    "outcome": "eligible"
+                  },
+                  "presence": {
+                    "kind": "not-required",
+                    "eligibility": {
+                      "class": "principal",
+                      "principal": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "principal": "p1"
+                      },
+                      "session": "session-1",
+                      "sessionGeneration": 1,
+                      "surface": "fixture-terminal",
+                      "route": "route-1",
+                      "outcome": "eligible"
+                    }
+                  },
+                  "policy": {
+                    "digest": {
+                      "scope": "erasure-r1",
+                      "hex": "823412d1eacb67956220e532959f0104603057c88704863ca38e7cd188fda812",
+                      "algorithm": "fixture-keyed-digest"
+                    }
+                  },
+                  "fidelity": {
+                    "digest": {
+                      "scope": "erasure-r1",
+                      "hex": "f611beab46437c769c2c4a665d0ab8fbe29827c1ec42cb173838b66863e0771c",
+                      "algorithm": "fixture-keyed-digest"
+                    },
+                    "enforcement": "mediated"
+                  },
+                  "generations": {
+                    "storeEpoch": 1,
+                    "session": 1,
+                    "principalPolicy": 1,
+                    "grants": 1,
+                    "writer": 1,
+                    "scopeFreeze": 1,
+                    "placement": 1,
+                    "source": 1
+                  },
+                  "deadline": "2030-01-01T01:00:00Z",
+                  "wonAt": "2030-01-01T00:00:00Z"
+                },
+                "answerReceipt": {
+                  "origin": {
+                    "store": "s1",
+                    "stream": "control"
+                  },
+                  "seq": 10
+                },
+                "resultRef": {
+                  "origin": {
+                    "store": "s1",
+                    "stream": "control"
+                  },
+                  "seq": 15
+                },
+                "issuanceDecision": {
+                  "origin": {
+                    "store": "s1",
+                    "stream": "control"
+                  },
+                  "seq": 14
+                },
+                "originTarget": {
+                  "effect": {
+                    "run": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "s1",
+                      "storeEpoch": 1,
+                      "run": "r1"
+                    },
+                    "ordinal": 1
+                  },
+                  "intent": {
+                    "origin": {
+                      "store": "s1",
+                      "stream": "r1"
+                    },
+                    "seq": 1
+                  },
+                  "attempt": 1,
+                  "args": {
+                    "scope": "erasure-r1",
+                    "hex": "bc6227e1cbf3913d42baefe39e41fcc8902396b284700680275208a2de56a338",
+                    "algorithm": "fixture-keyed-digest"
+                  },
+                  "requirements": {
+                    "scope": "erasure-r1",
+                    "hex": "a0f3c499fd354e314a4e0a1cb414192c672eeb0b1c868eda3d7770d971beacd4",
+                    "algorithm": "fixture-keyed-digest"
+                  },
+                  "requirementsRef": {
+                    "store": "s1",
+                    "scope": "erasure-r1",
+                    "id": "req-r11",
+                    "storage": "encrypted-from-first-write",
+                    "custody": "keystore-1"
+                  },
+                  "effectClass": "observe",
+                  "dispatchScope": {
+                    "kind": "initial",
+                    "round": 0
+                  }
+                },
+                "originalDeadline": "2030-01-01T01:00:00Z",
+                "scopeKind": "run",
+                "selection": {
+                  "kind": "run",
+                  "run": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "store": "s1",
+                    "storeEpoch": 1,
+                    "run": "r1"
+                  },
+                  "scope": {
+                    "kind": "fs.read",
+                    "scopeRef": {
+                      "store": "s1",
+                      "scope": "erasure-r1",
+                      "id": "scope-public",
+                      "storage": "encrypted-from-first-write",
+                      "custody": "keystore-1"
+                    },
+                    "normalization": "fixture-pathset@1"
+                  },
+                  "offeredPattern": {
+                    "id": "offer-1",
+                    "scope": {
+                      "kind": "fs.read",
+                      "scopeRef": {
+                        "store": "s1",
+                        "scope": "erasure-r1",
+                        "id": "scope-public",
+                        "storage": "encrypted-from-first-write",
+                        "custody": "keystore-1"
+                      },
+                      "normalization": "fixture-pathset@1"
+                    }
+                  }
+                },
+                "authorization": {
+                  "kind": "run",
+                  "id": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "s1",
+                      "storeEpoch": 1
+                    },
+                    "kind": "authorization",
+                    "id": "issued-a"
+                  },
+                  "issuance": {
+                    "approval": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "s1",
+                        "storeEpoch": 1
+                      },
+                      "kind": "approval",
+                      "id": "approval-a"
+                    },
+                    "winningAnswer": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "s1",
+                        "storeEpoch": 1
+                      },
+                      "kind": "answer",
+                      "id": "answer-a"
+                    },
+                    "ordinal": 1
+                  },
+                  "result": {
+                    "origin": {
+                      "store": "s1",
+                      "stream": "control"
+                    },
+                    "seq": 15
+                  },
+                  "scope": {
+                    "kind": "fs.read",
+                    "scopeRef": {
+                      "store": "s1",
+                      "scope": "erasure-r1",
+                      "id": "scope-public",
+                      "storage": "encrypted-from-first-write",
+                      "custody": "keystore-1"
+                    },
+                    "normalization": "fixture-pathset@1"
+                  },
+                  "extensions": [],
+                  "expiresAt": "2030-01-01T01:00:00Z",
+                  "purpose": "issuance-result",
+                  "grant": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "s1",
+                      "storeEpoch": 1
+                    },
+                    "kind": "grant",
+                    "id": "persistent-a"
+                  },
+                  "originTarget": {
+                    "effect": {
+                      "run": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "s1",
+                        "storeEpoch": 1,
+                        "run": "r1"
+                      },
+                      "ordinal": 1
+                    },
+                    "intent": {
+                      "origin": {
+                        "store": "s1",
+                        "stream": "r1"
+                      },
+                      "seq": 1
+                    },
+                    "attempt": 1,
+                    "args": {
+                      "scope": "erasure-r1",
+                      "hex": "bc6227e1cbf3913d42baefe39e41fcc8902396b284700680275208a2de56a338",
+                      "algorithm": "fixture-keyed-digest"
+                    },
+                    "requirements": {
+                      "scope": "erasure-r1",
+                      "hex": "a0f3c499fd354e314a4e0a1cb414192c672eeb0b1c868eda3d7770d971beacd4",
+                      "algorithm": "fixture-keyed-digest"
+                    },
+                    "requirementsRef": {
+                      "store": "s1",
+                      "scope": "erasure-r1",
+                      "id": "req-r11",
+                      "storage": "encrypted-from-first-write",
+                      "custody": "keystore-1"
+                    },
+                    "effectClass": "observe",
+                    "dispatchScope": {
+                      "kind": "initial",
+                      "round": 0
+                    }
+                  },
+                  "grantSet": {
+                    "run": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "s1",
+                      "storeEpoch": 1,
+                      "run": "r1"
+                    },
+                    "version": 2,
+                    "digest": {
+                      "scope": "erasure-r1",
+                      "hex": "504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40",
+                      "algorithm": "fixture-keyed-digest"
+                    }
+                  }
+                },
+                "grant": {
+                  "id": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "s1",
+                      "storeEpoch": 1
+                    },
+                    "kind": "grant",
+                    "id": "persistent-a"
+                  },
+                  "kind": "fs.read",
+                  "scope": {
+                    "kind": "fs.read",
+                    "scopeRef": {
+                      "store": "s1",
+                      "scope": "erasure-r1",
+                      "id": "scope-public",
+                      "storage": "encrypted-from-first-write",
+                      "custody": "keystore-1"
+                    },
+                    "normalization": "fixture-pathset@1"
+                  },
+                  "mode": "permit",
+                  "issuer": "authority",
+                  "origin": "approval",
+                  "provenance": {
+                    "decision": {
+                      "origin": {
+                        "store": "s1",
+                        "stream": "control"
+                      },
+                      "seq": 14
+                    },
+                    "approvalId": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "s1",
+                        "storeEpoch": 1
+                      },
+                      "kind": "approval",
+                      "id": "approval-a"
+                    }
+                  },
+                  "createdAt": "2030-01-01T00:00:00Z",
+                  "expiresAt": "2030-01-01T01:00:00Z",
+                  "revocationDomain": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "s1",
+                      "storeEpoch": 1
+                    },
+                    "kind": "revocation-domain",
+                    "id": "policy-1"
+                  },
+                  "issuance": {
+                    "approval": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "s1",
+                        "storeEpoch": 1
+                      },
+                      "kind": "approval",
+                      "id": "approval-a"
+                    },
+                    "winningAnswer": {
+                      "scope": {
+                        "deployment": "d1",
+                        "tenant": "t1",
+                        "store": "s1",
+                        "storeEpoch": 1
+                      },
+                      "kind": "answer",
+                      "id": "answer-a"
+                    },
+                    "ordinal": 1
+                  },
+                  "result": {
+                    "origin": {
+                      "store": "s1",
+                      "stream": "control"
+                    },
+                    "seq": 15
+                  },
+                  "derivation": {
+                    "kind": "root"
+                  },
+                  "scopeKind": "run",
+                  "run": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "store": "s1",
+                    "storeEpoch": 1,
+                    "run": "r1"
+                  },
+                  "holder": "r1"
+                },
+                "carve": {
+                  "matchedAsk": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "s1",
+                      "storeEpoch": 1
+                    },
+                    "kind": "grant",
+                    "id": "ask-1"
+                  },
+                  "matchedAskRevision": {
+                    "run": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "s1",
+                      "storeEpoch": 1,
+                      "run": "r1"
+                    },
+                    "version": 1,
+                    "digest": {
+                      "scope": "erasure-r1",
+                      "hex": "4cf7402a7140c072ef6d6725fae76381551ea848d5d207e1ec4e11be12450d92",
+                      "algorithm": "fixture-keyed-digest"
+                    }
+                  },
+                  "committedExceptRevision": {
+                    "run": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "s1",
+                      "storeEpoch": 1,
+                      "run": "r1"
+                    },
+                    "version": 2,
+                    "digest": {
+                      "scope": "erasure-r1",
+                      "hex": "504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40",
+                      "algorithm": "fixture-keyed-digest"
+                    }
+                  },
+                  "except": {
+                    "kind": "fs.read",
+                    "scopeRef": {
+                      "store": "s1",
+                      "scope": "erasure-r1",
+                      "id": "scope-public",
+                      "storage": "encrypted-from-first-write",
+                      "custody": "keystore-1"
+                    },
+                    "normalization": "fixture-pathset@1"
+                  },
+                  "mintedGrant": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "s1",
+                      "storeEpoch": 1
+                    },
+                    "kind": "grant",
+                    "id": "persistent-a"
+                  },
+                  "issuanceEvent": {
+                    "origin": {
+                      "store": "s1",
+                      "stream": "control"
+                    },
+                    "seq": 13
+                  }
+                }
+              },
+              "authorization": {
+                "purpose": "dispatch",
+                "id": {
+                  "scope": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "store": "s1",
+                    "storeEpoch": 1
+                  },
+                  "kind": "authorization",
+                  "id": "current-r1-0"
+                },
+                "target": {
+                  "effect": {
+                    "run": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "s1",
+                      "storeEpoch": 1,
+                      "run": "r1"
+                    },
+                    "ordinal": 1
+                  },
+                  "intent": {
+                    "origin": {
+                      "store": "s1",
+                      "stream": "r1"
+                    },
+                    "seq": 1
+                  },
+                  "attempt": 1,
+                  "args": {
+                    "scope": "erasure-r1",
+                    "hex": "bc6227e1cbf3913d42baefe39e41fcc8902396b284700680275208a2de56a338",
+                    "algorithm": "fixture-keyed-digest"
+                  },
+                  "requirements": {
+                    "scope": "erasure-r1",
+                    "hex": "a0f3c499fd354e314a4e0a1cb414192c672eeb0b1c868eda3d7770d971beacd4",
+                    "algorithm": "fixture-keyed-digest"
+                  },
+                  "requirementsRef": {
+                    "store": "s1",
+                    "scope": "erasure-r1",
+                    "id": "req-r11",
+                    "storage": "encrypted-from-first-write",
+                    "custody": "keystore-1"
+                  },
+                  "effectClass": "observe",
+                  "dispatchScope": {
+                    "kind": "initial",
+                    "round": 0
+                  }
+                },
+                "generations": {
+                  "storeEpoch": 1,
+                  "session": 2,
+                  "principalPolicy": 2,
+                  "grants": 2,
+                  "writer": 1,
+                  "scopeFreeze": 1,
+                  "placement": 1,
+                  "source": 1
+                },
+                "grantSet": {
+                  "run": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "store": "s1",
+                    "storeEpoch": 1,
+                    "run": "r1"
+                  },
+                  "version": 2,
+                  "digest": {
+                    "scope": "erasure-r1",
+                    "hex": "504d6344b1848c4f784bd3b7c4c705642a89f5097c747db1d72f350eb2b02a40",
+                    "algorithm": "fixture-keyed-digest"
+                  }
+                },
+                "extensions": [],
+                "expiresAt": "2030-01-01T01:00:00Z"
+              },
+              "currentDecision": {
+                "origin": {
+                  "store": "s1",
+                  "stream": "r1"
+                },
+                "seq": 18
+              },
+              "grant": {
+                "scope": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "s1",
+                  "storeEpoch": 1
+                },
+                "kind": "grant",
+                "id": "persistent-a"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "import-missing-admission",
+    "baseline": "standing-new-run-old-terminal",
+    "baseline_sha256": "1d289a1277df9e64d33946b285ac24d95eba50ee96fc1bab00fd7b7a74230bf3",
+    "named_constraint": "IMPORT-admission",
+    "actual_constraint_set": [
+      "IMPORT-admission"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r2:1",
+        "removed": {
+          "ref": {
+            "origin": {
+              "store": "s1",
+              "stream": "r2"
+            },
+            "seq": 1
+          },
+          "schema": "heniochos/approval-continuation@4",
+          "kind": "authority.grants.bound",
+          "group": "r2-admission",
+          "writer": {
+            "id": "writer-1",
+            "fence": 1
+          },
+          "producer": {
+            "kind": "authority",
+            "service": {
+              "scope": {
+                "deployment": "d1",
+                "tenant": "t1",
+                "store": "s1",
+                "storeEpoch": 1
+              },
+              "kind": "authority-service",
+              "id": "monitor-1"
+            }
+          },
+          "body": {
+            "grantSetDigest": {
+              "scope": "erasure-r1",
+              "hex": "c0963b48e6ff8fbcbb9bc193d1038e70560bb2471ae981fcb0a77f531fd657b2",
+              "algorithm": "fixture-public-commitment-sha256"
+            },
+            "version": 1,
+            "vocabularies": {
+              "capability": "heniochos/capability@2",
+              "policy": "heniochos/policy@1",
+              "floor": "heniochos/floor@1"
+            },
+            "floorDigest": {
+              "scope": "erasure-r1",
+              "hex": "a3e1f4935b0919b346c2caf4da18078a1ebaf6451eb7f7b5dc79c11629b6368c",
+              "algorithm": "fixture-keyed-digest"
+            },
+            "policyDigests": [
+              {
+                "scope": "erasure-r1",
+                "hex": "823412d1eacb67956220e532959f0104603057c88704863ca38e7cd188fda812",
+                "algorithm": "fixture-keyed-digest"
+              }
+            ],
+            "presets": [],
+            "admissionOutcomes": [
+              {
+                "request": {
+                  "kind": "fs.read",
+                  "scope": {
+                    "kind": "fs.read",
+                    "scopeRef": {
+                      "store": "s1",
+                      "scope": "erasure-r1",
+                      "id": "scope-public",
+                      "storage": "encrypted-from-first-write",
+                      "custody": "keystore-1"
+                    },
+                    "normalization": "fixture-pathset@1"
+                  },
+                  "required": true
+                },
+                "outcome": "granted-permit",
+                "grant": {
+                  "scope": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "store": "s1",
+                    "storeEpoch": 1
+                  },
+                  "kind": "grant",
+                  "id": "imported-standing-r2"
+                }
+              }
+            ],
+            "enforcement": {
+              "probe": {
+                "profile": "fixture-probe",
+                "status": "admitted"
+              },
+              "profileDigest": {
+                "scope": "erasure-r1",
+                "hex": "1900eab6c028483d7126599ee6f50de0d27907b5c65fa90524580b4b0f9852b0",
+                "algorithm": "fixture-keyed-digest"
+              },
+              "egressDigest": {
+                "scope": "erasure-r1",
+                "hex": "bbf9e0fd18bed7d2866678053025abf3803e2a7922d3a085680138673e975e19",
+                "algorithm": "fixture-public-commitment-sha256"
+              }
+            },
+            "mode": "interactive",
+            "standingImports": [
+              {
+                "originKey": {
+                  "approval": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "s1",
+                      "storeEpoch": 1
+                    },
+                    "kind": "approval",
+                    "id": "approval-a"
+                  },
+                  "winningAnswer": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "s1",
+                      "storeEpoch": 1
+                    },
+                    "kind": "answer",
+                    "id": "answer-a"
+                  },
+                  "ordinal": 1
+                },
+                "originResult": {
+                  "origin": {
+                    "store": "s1",
+                    "stream": "control"
+                  },
+                  "seq": 15
+                },
+                "originGrant": {
+                  "scope": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "store": "s1",
+                    "storeEpoch": 1
+                  },
+                  "kind": "grant",
+                  "id": "persistent-a"
+                },
+                "receivingRun": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "store": "s1",
+                  "storeEpoch": 1,
+                  "run": "r2"
+                },
+                "importedGrant": {
+                  "id": {
+                    "scope": {
+                      "deployment": "d1",
+                      "tenant": "t1",
+                      "store": "s1",
+                      "storeEpoch": 1
+                    },
+                    "kind": "grant",
+                    "id": "imported-standing-r2"
+                  },
+                  "kind": "fs.read",
+                  "scope": {
+                    "kind": "fs.read",
+                    "scopeRef": {
+                      "store": "s1",
+                      "scope": "erasure-r1",
+                      "id": "scope-public",
+                      "storage": "encrypted-from-first-write",
+                      "custody": "keystore-1"
+                    },
+                    "normalization": "fixture-pathset@1"
+                  },
+                  "mode": "permit",
+                  "expiresAt": "2030-01-01T01:00:00Z",
+                  "issuer": "user",
+                  "origin": "user-policy",
+                  "holder": "r2",
+                  "provenance": {
+                    "policyDigest": {
+                      "scope": "erasure-r1",
+                      "hex": "823412d1eacb67956220e532959f0104603057c88704863ca38e7cd188fda812",
+                      "algorithm": "fixture-keyed-digest"
+                    }
+                  }
+                },
+                "principal": {
+                  "deployment": "d1",
+                  "tenant": "t1",
+                  "principal": "p1"
+                },
+                "toolIdentity": {
+                  "id": "_fixture.catalog",
+                  "version": "1.0.0",
+                  "implementationDigest": {
+                    "scope": "erasure-r1",
+                    "hex": "dc0d766981c85d12f41dec89bf8cddb4a1629265e25265ec02189226b1deebdd",
+                    "algorithm": "fixture-keyed-digest"
+                  }
+                },
+                "pattern": {
+                  "ref": {
+                    "store": "s1",
+                    "scope": "erasure-r1",
+                    "id": "pattern-public",
+                    "storage": "encrypted-from-first-write",
+                    "custody": "keystore-1"
+                  },
+                  "normalization": "fixture-pathset@1"
+                },
+                "scope": {
+                  "kind": "fs.read",
+                  "scopeRef": {
+                    "store": "s1",
+                    "scope": "erasure-r1",
+                    "id": "scope-public",
+                    "storage": "encrypted-from-first-write",
+                    "custody": "keystore-1"
+                  },
+                  "normalization": "fixture-pathset@1"
+                },
+                "originalExpiresAt": "2030-01-01T01:00:00Z",
+                "admittedAt": "2030-01-01T00:01:00Z",
+                "policy": {
+                  "digest": {
+                    "scope": "erasure-r1",
+                    "hex": "823412d1eacb67956220e532959f0104603057c88704863ca38e7cd188fda812",
+                    "algorithm": "fixture-keyed-digest"
+                  }
+                },
+                "grantSet": {
+                  "run": {
+                    "deployment": "d1",
+                    "tenant": "t1",
+                    "store": "s1",
+                    "storeEpoch": 1,
+                    "run": "r2"
+                  },
+                  "version": 1,
+                  "digest": {
+                    "scope": "erasure-r1",
+                    "hex": "c0963b48e6ff8fbcbb9bc193d1038e70560bb2471ae981fcb0a77f531fd657b2",
+                    "algorithm": "fixture-public-commitment-sha256"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "import-foreign-holder",
+    "baseline": "standing-new-run-old-terminal",
+    "baseline_sha256": "1d289a1277df9e64d33946b285ac24d95eba50ee96fc1bab00fd7b7a74230bf3",
+    "named_constraint": "IMPORT-holder",
+    "actual_constraint_set": [
+      "IMPORT-admission",
+      "IMPORT-holder",
+      "J2-target"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r2:34/body/authority/grantBinding/binding/importedGrant/holder",
+        "before": "r2",
+        "after": "foreign"
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "import-expiry-widened",
+    "baseline": "standing-new-run-old-terminal",
+    "baseline_sha256": "1d289a1277df9e64d33946b285ac24d95eba50ee96fc1bab00fd7b7a74230bf3",
+    "named_constraint": "IMPORT-bounds",
+    "actual_constraint_set": [
+      "IMPORT-admission",
+      "IMPORT-bounds",
+      "J2-target"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r2:34/body/authority/grantBinding/binding/importedGrant/expiresAt",
+        "before": "2030-01-01T01:00:00Z",
+        "after": "2030-01-03T00:00:00Z"
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "import-origin-revoked",
+    "baseline": "standing-new-run-old-terminal",
+    "baseline_sha256": "1d289a1277df9e64d33946b285ac24d95eba50ee96fc1bab00fd7b7a74230bf3",
+    "named_constraint": "IMPORT-origin-current",
+    "actual_constraint_set": [
+      "IMPORT-origin-current",
+      "STANDING-current"
+    ],
+    "mutations": [
+      {
+        "path": "/current/originGrantState/status",
+        "before": "active",
+        "after": "revoked"
+      },
+      {
+        "path": "/records/r1:18/body/standingCurrent/originPolicy/status",
+        "before": "active",
+        "after": "revoked"
+      },
+      {
+        "path": "/records/r2:32/body/standingCurrent/originPolicy/status",
+        "before": "active",
+        "after": "revoked"
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "import-finite-uses",
+    "baseline": "standing-new-run-old-terminal",
+    "baseline_sha256": "1d289a1277df9e64d33946b285ac24d95eba50ee96fc1bab00fd7b7a74230bf3",
+    "named_constraint": "IMPORT-finite-uses",
+    "actual_constraint_set": [
+      "GRANT-joins",
+      "IMPORT-finite-uses",
+      "J1-origin",
+      "J2-target"
+    ],
+    "mutations": [
+      {
+        "path": "/records/r2:34/body/authority/issued/grant/uses",
+        "added": 1
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "import-receiving-revoked",
+    "baseline": "standing-new-run-old-terminal",
+    "baseline_sha256": "1d289a1277df9e64d33946b285ac24d95eba50ee96fc1bab00fd7b7a74230bf3",
+    "named_constraint": "J4-revocation",
+    "actual_constraint_set": [
+      "J4-revocation",
+      "STANDING-current"
+    ],
+    "mutations": [
+      {
+        "path": "/current/grantState/status",
+        "before": "active",
+        "after": "revoked"
+      },
+      {
+        "path": "/records/r1:18/body/standingCurrent/heldGrant/status",
+        "before": "active",
+        "after": "revoked"
+      },
+      {
+        "path": "/records/r2:32/body/standingCurrent/heldGrant/status",
+        "before": "active",
+        "after": "revoked"
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  },
+  {
+    "id": "import-origin-expired",
+    "baseline": "standing-new-run-old-terminal",
+    "baseline_sha256": "1d289a1277df9e64d33946b285ac24d95eba50ee96fc1bab00fd7b7a74230bf3",
+    "named_constraint": "IMPORT-origin-current",
+    "actual_constraint_set": [
+      "IMPORT-origin-current",
+      "STANDING-current"
+    ],
+    "mutations": [
+      {
+        "path": "/current/originGrantState/expiresAt",
+        "before": "2030-01-01T01:00:00Z",
+        "after": "2029-01-01T00:00:00Z"
+      },
+      {
+        "path": "/records/r1:18/body/standingCurrent/originPolicy/expiresAt",
+        "before": "2030-01-01T01:00:00Z",
+        "after": "2029-01-01T00:00:00Z"
+      },
+      {
+        "path": "/records/r2:32/body/standingCurrent/originPolicy/expiresAt",
+        "before": "2030-01-01T01:00:00Z",
+        "after": "2029-01-01T00:00:00Z"
+      }
+    ],
+    "isolation": "Exact complete baseline and all changed paths shown. Multiple consequences are disclosed; sole-fault isolation is not claimed when actual set has multiple constraints."
+  }
+]

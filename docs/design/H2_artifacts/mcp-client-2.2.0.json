@@ -1,0 +1,57 @@
+{
+  "name": "@modelcontextprotocol/client",
+  "version": "2.2.0",
+  "retrievedAt": "2026-10-26T21:25:20Z",
+  "tarball": "https://registry.npmjs.org/@modelcontextprotocol/client/-/client-2.2.0.tgz",
+  "shasum": "95ccc22cccf717d23263a69fb66bb3035b9da8a4",
+  "sha256": "0373c9045f222055e853451685a9ed1a1dacb36b9df84e4e67e5a93fed1b1448",
+  "matches": [
+    [
+      "package/dist/index.mjs",
+      1,
+      "import { $ as legacyProtocolVersions, A as isInitializeRequest, At as SdkError, B as DiscoverResultSchema, C as mcpNameSource, Ct as IdJagTokenExchangeResponseSchema, D as assertCompleteRequestPrompt, Dt as OAuthProtectedResourceMetadataSchema, E as scanXMcpHeaderDeclarations, Et as OAuthMetadataSch"
+    ],
+    [
+      "package/dist/index.mjs",
+      2554,
+      "const DEFAULT_VERSION_NEGOTIATION_MODE = \"legacy\";"
+    ],
+    [
+      "package/dist/index.mjs",
+      2561,
+      "\tconst mode = options?.mode ?? DEFAULT_VERSION_NEGOTIATION_MODE;"
+    ],
+    [
+      "package/dist/index.mjs",
+      2575,
+      "\t\tmodernVersions: explicitModern.length > 0 ? explicitModern : [...SUPPORTED_MODERN_PROTOCOL_VERSIONS],"
+    ],
+    [
+      "package/dist/index.mjs",
+      3461,
+      "\t\tconst version = (explicit && modernProtocolVersions(explicit).length > 0 ? modernProtocolVersions(explicit) : SUPPORTED_MODERN_PROTOCOL_VERSIONS).find((v) => discover.supportedVersions.includes(v));"
+    ],
+    [
+      "package/dist/src-xKF0PJN-.mjs",
+      474,
+      "const FIRST_MODERN_PROTOCOL_VERSION = \"2026-07-28\";"
+    ],
+    [
+      "package/dist/src-xKF0PJN-.mjs",
+      481,
+      "const SUPPORTED_MODERN_PROTOCOL_VERSIONS = [FIRST_MODERN_PROTOCOL_VERSION];"
+    ],
+    [
+      "package/dist/src-xKF0PJN-.mjs",
+      484,
+      "\treturn version >= FIRST_MODERN_PROTOCOL_VERSION;"
+    ],
+    [
+      "package/dist/src-xKF0PJN-.mjs",
+      7146,
+      "export { legacyProtocolVersions as $, isInitializeRequest as A, SdkError as At, DiscoverResultSchema as B, mcpNameSource as C, IdJagTokenExchangeResponseSchema as Ct, assertCompleteRequestPrompt as D, OAuthProtectedResourceMetadataSchema as Dt, scanXMcpHeaderDeclarations as E, OAuthMetadataSchema as"
+    ]
+  ],
+  "published": "2026-09-28T19:09:46.801Z",
+  "publicationMetadataRetrievedAt": "2026-10-26T21:26:50Z"
+}

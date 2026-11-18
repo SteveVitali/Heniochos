@@ -1,0 +1,1 @@
+In this repository, `node test.js` fails. Fix the bug in math.js with a minimal change, then run `node test.js` and confirm that it prints OK. Reply with one short sentence when done.

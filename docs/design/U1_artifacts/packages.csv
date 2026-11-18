@@ -1,0 +1,52 @@
+package,part,layer,kind,adoption_class,tier,deps,third_party_runtime,owner,notes
+contracts,contracts,Foundation,core,foundation,C0,,typebox,U1,"Types, TypeBox schemas, seam interfaces and pure contract functions (canonicalize, digest, idempotency key, type guards); no I/O; subpaths per plane (§4.2)"
+documents,documents,Foundation,core,foundation,C1,contracts,yaml,U1,"NEW part (proposed to X1): safe document loader shared by compose, authority and profiles (K7 §5.3 parse rules; S3 open question 14)"
+compose,compose,Foundation,core,foundation-standalone,C0,contracts;documents@C1,,K7,"Composer, compiler, plan digest; loader from C1; component-host protocol server under the compose/host subpath (C1)"
+testkit,testkit,Foundation,core,tooling-standalone,C0,contracts,,L7,"Bare loop, kit runner, in-memory seam fakes; a devDependency of every part"
+ledger,ledger,Run,core,standalone-required,C0,contracts,,R2,"Envelope validation, chain, kind registry, memory store; node:sqlite store behind the ledger/sqlite subpath (builtin only); run lease record (R3 §5.8)"
+ledger-postgres,ledger,Run,satellite,standalone-required,C1,ledger;contracts,pg,R2,"Server tier store (R2 §5.2)"
+effects,effects,Run,core,standalone-required,C0,contracts,,R3,"EffectGate over injected RunWriter, LedgerReader and RunLease seams"
+budget,budget,Run,core,standalone-required,C0,contracts,,T3,"Meter (T3) and ExecutionGuard (K1 semantics)"
+scheduler,scheduler,Run,core,standalone,C2,contracts,,R5,
+engine-<name>,engine-adapters,Run,extension,extension,C2,effects;contracts,engine SDK,R3,"One package per external durable engine (provisional owner R3, R6 evidence)"
+model,model,Model,core,standalone-required,C0,contracts,,K4,"ModelClient contract code, mapping tables, priceCall; wire backend behind the model/wire subpath (fetch only)"
+model-aisdk,model,Model,satellite,standalone-required,C0,model;contracts,@ai-sdk/anthropic;@ai-sdk/openai;@ai-sdk/openai-compatible;@openrouter/ai-sdk-provider,K4,"Default C0 backend (K4 §3.8)"
+model-gemini,model,Model,satellite,standalone-required,C1,model;contracts,@ai-sdk/google,K4,"K4 §3.8 C1 backend"
+profiles,profiles,Model,core,standalone,C1,contracts;documents,,K4,"HarnessProfile documents and rule-to-overlay compiler (I3 debt lifecycle)"
+sandbox,sandbox,Compute,core,standalone-required,C0,contracts,,S2,"ExecHandle contract code, policy compile, enforcement probe API (provisional owner S2)"
+sandbox-local,sandbox,Compute,satellite,standalone-required,C0,sandbox;contracts,platform helper binaries (optionalDependencies),S2,"Default-on local OS backend with the native helper (L1 REQ-PLAT-107 to -109)"
+sandbox-<backend>,sandbox,Compute,satellite,standalone-required,C1,sandbox;contracts,vendor SDK,S2,"One package per remote backend"
+egress,egress,Compute,core,standalone,C1,contracts,,S4,
+authority,authority,Authority,core,standalone-required,C0,contracts;documents@C1,,S3,"DecisionPoint, grants, approvals; policy documents through documents from C1"
+authority-cedar,authority,Authority,satellite,standalone-required,C1,authority;contracts,Cedar WebAssembly build (L3 decides),S3,"Optional C1 policy engine (S3 open question 7)"
+trust,trust,Authority,core,standalone,C1,contracts,,S6,
+ifc,ifc,Authority,core,standalone,C2,contracts,,S5,
+identity,identity,Authority,core,standalone,C1,contracts,,L6,
+context,context,Harness,core,standalone-first-tier,C0,contracts,,K2,"Components for context/assemble, context/compact, context/notice; fromAssembly binder"
+tools,tools,Harness,core,standalone-next-tier,C0,contracts,,K3,"Registry, argument pipeline, built-ins over ExecHandle; fromAssembly binder"
+tools-mcp,tools,Harness,satellite,standalone-next-tier,C0,tools;contracts,@modelcontextprotocol/client,K3,"MCP client provider (K3 C0)"
+tools-mcp-serve,tools,Harness,satellite,standalone-next-tier,C1,tools;contracts,@modelcontextprotocol/server,K3,"Generic stdio adapter that serves non-MCP tool packages as MCP (K3 §9.2)"
+tools-codemode,tools,Harness,satellite,standalone-next-tier,C1,tools;contracts,QuickJS WebAssembly isolate (L3 decides),K3,"Code mode (K3 §8)"
+instructions,instructions,Harness,core,standalone-next-tier,C0,contracts,,K5,
+verify,verify,Harness,core,standalone-next-tier,C0,contracts,,K6,
+strategies,strategies,Harness,core,standalone-next-tier,C0,contracts,,K1,"NEW part (proposed to X1): pure control strategies (tool-loop, verify-retry at C0); no strategy imports kernel (K1 §4.5)"
+kernel,kernel,Harness,core,composition,C0,contracts;budget;context;tools,,K1,"Loop driver; createKernel and createKernelFromAssembly (§5.4)"
+hosting,hosting,Harness,core,standalone-required,C1,contracts,,H1,"Adapter SPI, launch envelope, normalisation"
+hosting-claude,hosting,Harness,satellite,standalone-required,C1,hosting;contracts,optional peer @anthropic-ai/claude-agent-sdk (proprietary licence; L3 rules),H1,
+hosting-codex,hosting,Harness,satellite,standalone-required,C1,hosting;contracts,none (spawns the installed codex binary),H1,
+hosting-acp,hosting,Harness,satellite,standalone-required,C1,hosting;contracts,@agentclientprotocol/sdk,H1,
+subagents,subagents,Coordination,core,standalone,C1,contracts,,W1,
+workflows,workflows,Coordination,core,standalone,C1,contracts,,W2,
+fleet,fleet,Coordination,core,standalone,C3,contracts,,W3,
+shared-state,shared-state,Coordination,core,standalone,C3,contracts,,W4,
+trace,trace,Measurement,core,standalone-required,C1,contracts,,T1,"Ledger-to-OTel projection; any OTel SDK dependency goes to a satellite (T1 decides)"
+evals,evals,Measurement,core,standalone-required,C0,contracts,,E3,"Provisional owner E3"
+experiments,experiments,Measurement,core,standalone-required,C1,contracts,,E2,"Compiler, participant factory and stores injected as seams"
+improve,improve,Measurement,core,standalone,C2,contracts,,I1,
+interop,interop,Measurement,core,standalone,C1,contracts,,L2,
+reference-agent,reference-agent,Surfaces,core,composition,C0,sdk,TUI dependencies (U2),U2,"Built only on public entry points (Q-21 G1-3)"
+server,server,Surfaces,core,composition,C1,sdk,HTTP stack (U4),U4,
+web,web,Surfaces,core,composition,C1,contracts,front-end stack (U3),U3,"Talks to server over its API; imports wire types only"
+expose,expose,Surfaces,core,composition,C1,contracts,@agentclientprotocol/sdk;@modelcontextprotocol/server,H2,"Serves any Participant over ACP and MCP"
+distribution,distribution,Surfaces,core,tooling,C2,contracts;trust,,U5,
+sdk,sdk,Surfaces,core,composition,C0,contracts;compose;ledger;effects;budget;model;model-aisdk;sandbox;sandbox-local;authority;context;tools;tools-mcp;instructions;verify;strategies;kernel;evals;documents@C1;profiles@C1;hosting@C1;hosting-claude@C1;hosting-codex@C1;hosting-acp@C1;trace@C1;experiments@C1;subagents@C1;workflows@C1;egress@C1;trust@C1,,U1,"Re-exports plus default compositions as data (§5.6); adds no mechanism"

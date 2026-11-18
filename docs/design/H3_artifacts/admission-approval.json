@@ -1,0 +1,31 @@
+{
+  "approvedAt": "2026-10-26T22:35:48Z",
+  "script": "spikes/H3-qwen-admission/admit.py",
+  "sha256": "7e4ab58bae6f31296e48a3cec9b9e09c6c089f98d0cdd58deb8cf8a0a19f68e3",
+  "phases": [
+    "download",
+    "extract"
+  ],
+  "maximumRunsEach": 1,
+  "package": "@qwen-code/qwen-code@0.25.3",
+  "bounds": {
+    "downloadMiB": 180,
+    "extractionMiB": 200,
+    "fileCount": 2000,
+    "stagingMiB": 400
+  },
+  "conditions": [
+    "fresh disk check before execution",
+    "no redirects, optional dependencies, npm or install scripts",
+    "stop on failure, no automatic retry",
+    "retain receipts and artifact identity in committable evidence"
+  ],
+  "notAuthorized": [
+    "startup",
+    "daemon",
+    "child executable",
+    "provider call"
+  ],
+  "paidAuthority": false,
+  "STOP-PAID": "remains"
+}

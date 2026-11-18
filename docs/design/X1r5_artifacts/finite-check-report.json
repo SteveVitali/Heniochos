@@ -1,0 +1,4403 @@
+{
+  "recorded_at": "2026-11-02T09:58:05Z",
+  "inputs": [
+    {
+      "path": "docs/design/X1r5_artifacts/expanded-witnesses.json",
+      "sha256": "41820f214b3af4e419ea1c02fabf8c02a3e3af22ceb8b9ca3bd4100b5a9b7899"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/fixture-constructor-expansion.json",
+      "sha256": "6ffaf58d485474e26124aed23cf4eeb9190e9390810c13383de44769f864e4f1"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/source-body-projections.json",
+      "sha256": "5badbdd85f962e0c4bf6928c86c5507bc05477df137b4e17b7217b69bf6ea0ba"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/negative-derivations.json",
+      "sha256": "99568135cae63e73ad1c2247145c39d812362c53a2135f6fe6ef70ab54d08d04"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/all-graph-projection.jsonl",
+      "sha256": "278a95a0066ed8bc9fbbaf7a4a8884775957c55ec79d5a27c57938347dd5d021"
+    },
+    {
+      "path": "docs/design/X1r5_artifacts/effect-key-recomputation.json",
+      "sha256": "8165b9af0da648ec370f447b88cd212e0e45010cdbc18ce7a52287145a0d46f1"
+    }
+  ],
+  "limits": "Bounded independently written local data checks, not generated schema, authentication, dense journal, storage, concurrency, backend, target or public evidence. Observed constraint sets are complete for these checks, not a claim to enumerate every product validator failure. Historical constraint sets remain separately retained.",
+  "positive_count": 17,
+  "negative_count": 30,
+  "added_cases": 0,
+  "cases": [
+    {
+      "id": "initial-once",
+      "positive": true,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 2260,
+        "positive-safe-integer": 346,
+        "Digest": 256,
+        "RunId": 181,
+        "StoreId": 540,
+        "bounded-nonnegative-integer": 1042,
+        "ContentDigest": 208,
+        "ToolId": 4,
+        "SemVer": 4,
+        "Instant": 49,
+        "ApprovalScope-enum": 30,
+        "OperationId": 10,
+        "ApprovalChoice-enum": 18,
+        "boolean-or-literal": 9,
+        "captured-path-or-pattern": 8,
+        "JsonPointer": 2
+      },
+      "observed_constraint_set": [],
+      "violations": [],
+      "check_counts": {
+        "CONTENT-bound": 121,
+        "ENFORCED-fields": 3,
+        "GEN-domain": 19,
+        "ANSWER-body": 2,
+        "OP-commitment": 13,
+        "OP-binding": 10,
+        "J1-origin": 6,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 9,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "REF-resolve": 1,
+        "J2-target": 3,
+        "GROUP-C": 2,
+        "MODE-fixed": 1,
+        "REF-enforced": 1,
+        "REF-current": 1,
+        "J3-once": 1,
+        "J4-run": 1,
+        "J4-terminal": 1,
+        "SOURCE-args-requirements": 2,
+        "J4-pattern": 2,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 1,
+        "OP-alias": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "initial-run",
+      "positive": true,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 2898,
+        "positive-safe-integer": 338,
+        "Digest": 297,
+        "RunId": 212,
+        "StoreId": 685,
+        "bounded-nonnegative-integer": 1252,
+        "ContentDigest": 239,
+        "ToolId": 4,
+        "SemVer": 4,
+        "Instant": 70,
+        "ApprovalScope-enum": 36,
+        "OperationId": 12,
+        "ApprovalChoice-enum": 22,
+        "captured-path-or-pattern": 8,
+        "JsonPointer": 2
+      },
+      "observed_constraint_set": [],
+      "violations": [],
+      "check_counts": {
+        "CONTENT-bound": 152,
+        "ENFORCED-fields": 3,
+        "GEN-domain": 16,
+        "ANSWER-body": 2,
+        "OP-commitment": 15,
+        "OP-binding": 12,
+        "J1-origin": 7,
+        "GRANT-source": 6,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 10,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 1,
+        "J2-target": 3,
+        "GROUP-C": 2,
+        "MODE-fixed": 1,
+        "REF-enforced": 1,
+        "REF-current": 1,
+        "CURRENT-facts": 1,
+        "J4-run": 2,
+        "J4-terminal": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "SOURCE-args-requirements": 2,
+        "J4-pattern": 2,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 1,
+        "OP-alias": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "initial-standing",
+      "positive": true,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 3055,
+        "positive-safe-integer": 339,
+        "Digest": 320,
+        "RunId": 193,
+        "StoreId": 692,
+        "bounded-nonnegative-integer": 1310,
+        "ContentDigest": 260,
+        "ToolId": 25,
+        "SemVer": 25,
+        "Instant": 74,
+        "ApprovalScope-enum": 36,
+        "OperationId": 12,
+        "ApprovalChoice-enum": 22,
+        "boolean-or-literal": 6,
+        "captured-path-or-pattern": 8,
+        "JsonPointer": 2
+      },
+      "observed_constraint_set": [],
+      "violations": [],
+      "check_counts": {
+        "CONTENT-bound": 173,
+        "ENFORCED-fields": 3,
+        "GEN-domain": 17,
+        "ANSWER-body": 2,
+        "OP-commitment": 15,
+        "OP-binding": 12,
+        "J1-origin": 7,
+        "GRANT-source": 6,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 10,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 1,
+        "J2-target": 3,
+        "GROUP-C": 2,
+        "MODE-fixed": 1,
+        "REF-enforced": 1,
+        "REF-current": 1,
+        "CURRENT-facts": 1,
+        "STANDING-current": 2,
+        "J4-run": 1,
+        "J4-terminal": 1,
+        "J4-principal": 1,
+        "J4-tool": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "SOURCE-args-requirements": 2,
+        "J4-pattern": 2,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 1,
+        "OP-alias": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "ordinary-mediated",
+      "positive": true,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 202,
+        "positive-safe-integer": 38,
+        "Digest": 31,
+        "RunId": 27,
+        "StoreId": 46,
+        "bounded-nonnegative-integer": 101,
+        "ContentDigest": 14,
+        "ToolId": 3,
+        "SemVer": 3,
+        "Instant": 11,
+        "captured-path-or-pattern": 4,
+        "JsonPointer": 1
+      },
+      "observed_constraint_set": [],
+      "violations": [],
+      "check_counts": {
+        "CONTENT-bound": 7,
+        "ENFORCED-fields": 1,
+        "GEN-domain": 3,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 2,
+        "REF-resolve": 1,
+        "J2-target": 2,
+        "GROUP-C": 2,
+        "MODE-fixed": 1,
+        "REF-enforced": 1,
+        "REF-current": 1,
+        "J4-run": 1,
+        "J4-terminal": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "SOURCE-args-requirements": 1,
+        "J4-pattern": 1,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "ordinary-caller",
+      "positive": true,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 151,
+        "positive-safe-integer": 30,
+        "Digest": 19,
+        "RunId": 20,
+        "StoreId": 36,
+        "bounded-nonnegative-integer": 60,
+        "ContentDigest": 14,
+        "ToolId": 2,
+        "SemVer": 2,
+        "boolean-or-literal": 2,
+        "Instant": 6,
+        "NamespacedCallerId": 2,
+        "captured-path-or-pattern": 2,
+        "JsonPointer": 1
+      },
+      "observed_constraint_set": [],
+      "violations": [],
+      "check_counts": {
+        "CONTENT-bound": 8,
+        "CALLER-closed": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 2,
+        "REF-resolve": 1,
+        "J2-target": 2,
+        "GROUP-C": 1,
+        "MODE-fixed": 1,
+        "REF-current": 1,
+        "SOURCE-args-requirements": 1,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "later-persistent-effect",
+      "positive": true,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 4233,
+        "positive-safe-integer": 534,
+        "Digest": 442,
+        "RunId": 338,
+        "StoreId": 1031,
+        "bounded-nonnegative-integer": 1859,
+        "ContentDigest": 346,
+        "ToolId": 6,
+        "SemVer": 6,
+        "Instant": 98,
+        "ApprovalScope-enum": 45,
+        "OperationId": 18,
+        "ApprovalChoice-enum": 28,
+        "captured-path-or-pattern": 12,
+        "JsonPointer": 3
+      },
+      "observed_constraint_set": [],
+      "violations": [],
+      "check_counts": {
+        "CONTENT-bound": 216,
+        "ENFORCED-fields": 4,
+        "GEN-domain": 24,
+        "ANSWER-body": 2,
+        "OP-commitment": 24,
+        "OP-binding": 18,
+        "J1-origin": 11,
+        "GRANT-source": 9,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 2,
+        "SOURCE-effect-key": 2,
+        "REV-native": 13,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 2,
+        "J2-target": 5,
+        "GROUP-C": 4,
+        "MODE-fixed": 2,
+        "REF-enforced": 2,
+        "REF-current": 2,
+        "CURRENT-facts": 2,
+        "J4-run": 3,
+        "J4-terminal": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "SOURCE-args-requirements": 3,
+        "J4-pattern": 3,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 2,
+        "OP-alias": 2,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "c1-persistent-run",
+      "positive": true,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 5441,
+        "positive-safe-integer": 619,
+        "Digest": 590,
+        "RunId": 423,
+        "StoreId": 1314,
+        "bounded-nonnegative-integer": 2275,
+        "ContentDigest": 444,
+        "ToolId": 5,
+        "SemVer": 5,
+        "Instant": 115,
+        "ApprovalScope-enum": 45,
+        "OperationId": 18,
+        "ApprovalChoice-enum": 28,
+        "captured-path-or-pattern": 12,
+        "JsonPointer": 3
+      },
+      "observed_constraint_set": [],
+      "violations": [],
+      "check_counts": {
+        "CONTENT-bound": 249,
+        "ENFORCED-fields": 4,
+        "GEN-domain": 24,
+        "ANSWER-body": 2,
+        "OP-commitment": 57,
+        "OP-binding": 51,
+        "J1-origin": 11,
+        "GRANT-source": 9,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 14,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 2,
+        "J2-target": 5,
+        "GROUP-C": 4,
+        "MODE-fixed": 2,
+        "REF-enforced": 2,
+        "REF-current": 2,
+        "CURRENT-facts": 2,
+        "J4-run": 3,
+        "ROUND-lineage": 2,
+        "J4-terminal": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "SOURCE-args-requirements": 3,
+        "J4-pattern": 3,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 2,
+        "OP-alias": 2,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "c1-persistent-standing",
+      "positive": true,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 5680,
+        "positive-safe-integer": 621,
+        "Digest": 624,
+        "RunId": 397,
+        "StoreId": 1328,
+        "bounded-nonnegative-integer": 2367,
+        "ContentDigest": 474,
+        "ToolId": 35,
+        "SemVer": 35,
+        "Instant": 123,
+        "ApprovalScope-enum": 45,
+        "OperationId": 18,
+        "ApprovalChoice-enum": 28,
+        "boolean-or-literal": 9,
+        "captured-path-or-pattern": 12,
+        "JsonPointer": 3
+      },
+      "observed_constraint_set": [],
+      "violations": [],
+      "check_counts": {
+        "CONTENT-bound": 279,
+        "ENFORCED-fields": 4,
+        "GEN-domain": 26,
+        "ANSWER-body": 2,
+        "OP-commitment": 57,
+        "OP-binding": 51,
+        "J1-origin": 11,
+        "GRANT-source": 9,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 14,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 2,
+        "J2-target": 5,
+        "GROUP-C": 4,
+        "MODE-fixed": 2,
+        "REF-enforced": 2,
+        "REF-current": 2,
+        "CURRENT-facts": 2,
+        "STANDING-current": 4,
+        "ROUND-lineage": 2,
+        "J4-run": 1,
+        "J4-terminal": 1,
+        "J4-principal": 1,
+        "J4-tool": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "SOURCE-args-requirements": 3,
+        "J4-pattern": 3,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 2,
+        "OP-alias": 2,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "new-once-next-round",
+      "positive": true,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 8675,
+        "positive-safe-integer": 976,
+        "Digest": 1021,
+        "RunId": 647,
+        "StoreId": 2054,
+        "bounded-nonnegative-integer": 3509,
+        "ContentDigest": 758,
+        "ToolId": 6,
+        "SemVer": 6,
+        "Instant": 151,
+        "ApprovalScope-enum": 60,
+        "OperationId": 20,
+        "ApprovalChoice-enum": 36,
+        "boolean-or-literal": 18,
+        "captured-path-or-pattern": 16,
+        "JsonPointer": 4
+      },
+      "observed_constraint_set": [],
+      "violations": [],
+      "check_counts": {
+        "CONTENT-bound": 356,
+        "ENFORCED-fields": 6,
+        "GEN-domain": 38,
+        "ANSWER-body": 4,
+        "OP-commitment": 141,
+        "OP-binding": 135,
+        "J1-origin": 12,
+        "S7-envelope": 2,
+        "S7-previsibility": 2,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 19,
+        "SOURCE-requested": 2,
+        "S7-requested": 2,
+        "J1-selection": 2,
+        "S7-winner": 2,
+        "REF-resolve": 2,
+        "J2-target": 5,
+        "GROUP-C": 4,
+        "MODE-fixed": 2,
+        "REF-enforced": 2,
+        "REF-current": 2,
+        "J3-once": 2,
+        "ROUND-lineage": 2,
+        "J4-run": 1,
+        "J4-terminal": 1,
+        "SOURCE-args-requirements": 4,
+        "J4-pattern": 4,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 2,
+        "OP-alias": 2,
+        "REV-negotiation": 1,
+        "CHRONOLOGY-current": 1
+      }
+    },
+    {
+      "id": "standing-new-run-old-terminal",
+      "positive": true,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 4702,
+        "positive-safe-integer": 552,
+        "Digest": 507,
+        "RunId": 332,
+        "StoreId": 1101,
+        "bounded-nonnegative-integer": 2038,
+        "ContentDigest": 389,
+        "ToolId": 40,
+        "SemVer": 40,
+        "Instant": 119,
+        "ApprovalScope-enum": 45,
+        "OperationId": 18,
+        "ApprovalChoice-enum": 28,
+        "boolean-or-literal": 10,
+        "captured-path-or-pattern": 12,
+        "JsonPointer": 3
+      },
+      "observed_constraint_set": [],
+      "violations": [],
+      "check_counts": {
+        "CONTENT-bound": 259,
+        "ENFORCED-fields": 4,
+        "GEN-domain": 26,
+        "ANSWER-body": 2,
+        "OP-commitment": 24,
+        "OP-binding": 18,
+        "J1-origin": 11,
+        "GRANT-source": 13,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 2,
+        "SOURCE-effect-key": 2,
+        "REV-native": 15,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 2,
+        "J2-target": 5,
+        "GROUP-C": 4,
+        "MODE-fixed": 2,
+        "REF-enforced": 2,
+        "REF-current": 2,
+        "CURRENT-facts": 2,
+        "STANDING-current": 4,
+        "IMPORT-admission": 1,
+        "IMPORT-holder": 1,
+        "IMPORT-bounds": 1,
+        "IMPORT-finite-uses": 1,
+        "IMPORT-revision": 1,
+        "IMPORT-order": 1,
+        "J4-run": 1,
+        "J4-terminal": 1,
+        "J4-principal": 1,
+        "J4-tool": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "IMPORT-origin-current": 1,
+        "SOURCE-args-requirements": 3,
+        "J4-pattern": 3,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 2,
+        "OP-alias": 2,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "initial-deny",
+      "positive": true,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 445,
+        "positive-safe-integer": 52,
+        "Digest": 53,
+        "RunId": 25,
+        "StoreId": 83,
+        "bounded-nonnegative-integer": 147,
+        "ContentDigest": 29,
+        "ToolId": 3,
+        "SemVer": 3,
+        "Instant": 11,
+        "ApprovalScope-enum": 3,
+        "OperationId": 2,
+        "captured-path-or-pattern": 4,
+        "JsonPointer": 1,
+        "ApprovalChoice-enum": 4
+      },
+      "observed_constraint_set": [],
+      "violations": [],
+      "check_counts": {
+        "CONTENT-bound": 14,
+        "ENFORCED-fields": 2,
+        "GEN-domain": 2,
+        "ANSWER-body": 2,
+        "OP-commitment": 2,
+        "OP-binding": 2,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 4,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "SOURCE-args-requirements": 1,
+        "J4-pattern": 1,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "system-deny",
+      "positive": true,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 306,
+        "positive-safe-integer": 45,
+        "Digest": 41,
+        "RunId": 23,
+        "StoreId": 59,
+        "bounded-nonnegative-integer": 116,
+        "ContentDigest": 23,
+        "ToolId": 3,
+        "SemVer": 3,
+        "Instant": 11,
+        "ApprovalScope-enum": 3,
+        "captured-path-or-pattern": 4,
+        "JsonPointer": 1,
+        "ApprovalChoice-enum": 4
+      },
+      "observed_constraint_set": [],
+      "violations": [],
+      "check_counts": {
+        "CONTENT-bound": 13,
+        "ENFORCED-fields": 2,
+        "GEN-domain": 2,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 3,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "SOURCE-args-requirements": 1,
+        "J4-pattern": 1,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "stale-submission",
+      "positive": true,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 227,
+        "positive-safe-integer": 28,
+        "Digest": 32,
+        "RunId": 16,
+        "StoreId": 43,
+        "bounded-nonnegative-integer": 86,
+        "ContentDigest": 19,
+        "ToolId": 3,
+        "SemVer": 3,
+        "Instant": 11,
+        "ApprovalScope-enum": 3,
+        "captured-path-or-pattern": 4,
+        "JsonPointer": 1,
+        "OperationId": 3,
+        "ApprovalChoice-enum": 4
+      },
+      "observed_constraint_set": [],
+      "violations": [],
+      "check_counts": {
+        "CONTENT-bound": 11,
+        "ENFORCED-fields": 1,
+        "GEN-domain": 1,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 1,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "SOURCE-args-requirements": 1,
+        "J4-pattern": 1,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "unknown-marker-once-held",
+      "positive": true,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 2650,
+        "positive-safe-integer": 418,
+        "Digest": 301,
+        "RunId": 220,
+        "StoreId": 644,
+        "bounded-nonnegative-integer": 1228,
+        "ContentDigest": 242,
+        "ToolId": 4,
+        "SemVer": 4,
+        "Instant": 55,
+        "ApprovalScope-enum": 33,
+        "OperationId": 12,
+        "ApprovalChoice-enum": 20,
+        "boolean-or-literal": 11,
+        "captured-path-or-pattern": 8,
+        "JsonPointer": 2
+      },
+      "observed_constraint_set": [],
+      "violations": [],
+      "check_counts": {
+        "CONTENT-bound": 140,
+        "ENFORCED-fields": 3,
+        "GEN-domain": 22,
+        "ANSWER-body": 2,
+        "OP-commitment": 16,
+        "OP-binding": 12,
+        "J1-origin": 7,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 9,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "REF-resolve": 1,
+        "J2-target": 3,
+        "GROUP-C": 2,
+        "MODE-fixed": 1,
+        "REF-enforced": 1,
+        "REF-current": 1,
+        "J3-once": 1,
+        "J4-run": 1,
+        "J4-terminal": 1,
+        "SOURCE-args-requirements": 2,
+        "J4-pattern": 2,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 1,
+        "OP-alias": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "duplicate-operation-alias",
+      "positive": true,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 3427,
+        "positive-safe-integer": 420,
+        "Digest": 354,
+        "RunId": 266,
+        "StoreId": 831,
+        "bounded-nonnegative-integer": 1491,
+        "ContentDigest": 282,
+        "ToolId": 4,
+        "SemVer": 4,
+        "Instant": 78,
+        "ApprovalScope-enum": 39,
+        "OperationId": 16,
+        "ApprovalChoice-enum": 24,
+        "captured-path-or-pattern": 8,
+        "JsonPointer": 2
+      },
+      "observed_constraint_set": [],
+      "violations": [],
+      "check_counts": {
+        "CONTENT-bound": 175,
+        "ENFORCED-fields": 3,
+        "GEN-domain": 18,
+        "ANSWER-body": 2,
+        "OP-commitment": 21,
+        "OP-binding": 16,
+        "J1-origin": 8,
+        "GRANT-source": 7,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 10,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 1,
+        "J2-target": 3,
+        "GROUP-C": 2,
+        "MODE-fixed": 1,
+        "REF-enforced": 1,
+        "REF-current": 1,
+        "CURRENT-facts": 1,
+        "J4-run": 2,
+        "J4-terminal": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "SOURCE-args-requirements": 2,
+        "J4-pattern": 2,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 2,
+        "OP-alias": 2,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "foreign-run",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 2900,
+        "positive-safe-integer": 338,
+        "Digest": 297,
+        "RunId": 212,
+        "StoreId": 685,
+        "bounded-nonnegative-integer": 1252,
+        "ContentDigest": 239,
+        "ToolId": 4,
+        "SemVer": 4,
+        "Instant": 70,
+        "ApprovalScope-enum": 36,
+        "OperationId": 12,
+        "ApprovalChoice-enum": 22,
+        "captured-path-or-pattern": 8,
+        "JsonPointer": 2
+      },
+      "observed_constraint_set": [
+        "J4-run"
+      ],
+      "violations": [
+        {
+          "constraint": "J4-run",
+          "path": "/records/r1:20"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 152,
+        "ENFORCED-fields": 3,
+        "GEN-domain": 16,
+        "ANSWER-body": 2,
+        "OP-commitment": 15,
+        "OP-binding": 12,
+        "J1-origin": 7,
+        "GRANT-source": 6,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 10,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 1,
+        "J2-target": 3,
+        "GROUP-C": 2,
+        "MODE-fixed": 1,
+        "REF-enforced": 1,
+        "REF-current": 1,
+        "CURRENT-facts": 1,
+        "J4-run": 2,
+        "J4-terminal": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "SOURCE-args-requirements": 2,
+        "J4-pattern": 2,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 1,
+        "OP-alias": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "foreign-principal",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 3057,
+        "positive-safe-integer": 339,
+        "Digest": 320,
+        "RunId": 193,
+        "StoreId": 692,
+        "bounded-nonnegative-integer": 1310,
+        "ContentDigest": 260,
+        "ToolId": 25,
+        "SemVer": 25,
+        "Instant": 74,
+        "ApprovalScope-enum": 36,
+        "OperationId": 12,
+        "ApprovalChoice-enum": 22,
+        "boolean-or-literal": 6,
+        "captured-path-or-pattern": 8,
+        "JsonPointer": 2
+      },
+      "observed_constraint_set": [
+        "J4-principal"
+      ],
+      "violations": [
+        {
+          "constraint": "J4-principal",
+          "path": "/records/r1:20"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 173,
+        "ENFORCED-fields": 3,
+        "GEN-domain": 17,
+        "ANSWER-body": 2,
+        "OP-commitment": 15,
+        "OP-binding": 12,
+        "J1-origin": 7,
+        "GRANT-source": 6,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 10,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 1,
+        "J2-target": 3,
+        "GROUP-C": 2,
+        "MODE-fixed": 1,
+        "REF-enforced": 1,
+        "REF-current": 1,
+        "CURRENT-facts": 1,
+        "STANDING-current": 2,
+        "J4-run": 1,
+        "J4-terminal": 1,
+        "J4-principal": 1,
+        "J4-tool": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "SOURCE-args-requirements": 2,
+        "J4-pattern": 2,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 1,
+        "OP-alias": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "foreign-tool",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 3057,
+        "positive-safe-integer": 339,
+        "Digest": 320,
+        "RunId": 193,
+        "StoreId": 692,
+        "bounded-nonnegative-integer": 1310,
+        "ContentDigest": 260,
+        "ToolId": 25,
+        "SemVer": 25,
+        "Instant": 74,
+        "ApprovalScope-enum": 36,
+        "OperationId": 12,
+        "ApprovalChoice-enum": 22,
+        "boolean-or-literal": 6,
+        "captured-path-or-pattern": 8,
+        "JsonPointer": 2
+      },
+      "observed_constraint_set": [
+        "J4-tool"
+      ],
+      "violations": [
+        {
+          "constraint": "J4-tool",
+          "path": "/records/r1:20"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 173,
+        "ENFORCED-fields": 3,
+        "GEN-domain": 17,
+        "ANSWER-body": 2,
+        "OP-commitment": 15,
+        "OP-binding": 12,
+        "J1-origin": 7,
+        "GRANT-source": 6,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 10,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 1,
+        "J2-target": 3,
+        "GROUP-C": 2,
+        "MODE-fixed": 1,
+        "REF-enforced": 1,
+        "REF-current": 1,
+        "CURRENT-facts": 1,
+        "STANDING-current": 2,
+        "J4-run": 1,
+        "J4-terminal": 1,
+        "J4-principal": 1,
+        "J4-tool": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "SOURCE-args-requirements": 2,
+        "J4-pattern": 2,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 1,
+        "OP-alias": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "changed-args-same-effect",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 2262,
+        "positive-safe-integer": 346,
+        "Digest": 256,
+        "RunId": 181,
+        "StoreId": 540,
+        "bounded-nonnegative-integer": 1042,
+        "ContentDigest": 208,
+        "ToolId": 4,
+        "SemVer": 4,
+        "Instant": 49,
+        "ApprovalScope-enum": 30,
+        "OperationId": 10,
+        "ApprovalChoice-enum": 18,
+        "boolean-or-literal": 9,
+        "captured-path-or-pattern": 8,
+        "JsonPointer": 2
+      },
+      "observed_constraint_set": [
+        "J2-target",
+        "J3-once"
+      ],
+      "violations": [
+        {
+          "constraint": "J2-target",
+          "path": "/records/r1:20"
+        },
+        {
+          "constraint": "J3-once",
+          "path": "/records/r1:20"
+        },
+        {
+          "constraint": "J2-target",
+          "path": "/records/r1:20"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 121,
+        "ENFORCED-fields": 3,
+        "GEN-domain": 19,
+        "ANSWER-body": 2,
+        "OP-commitment": 13,
+        "OP-binding": 10,
+        "J1-origin": 6,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 9,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "REF-resolve": 1,
+        "J2-target": 3,
+        "GROUP-C": 2,
+        "MODE-fixed": 1,
+        "REF-enforced": 1,
+        "REF-current": 1,
+        "J3-once": 1,
+        "J4-run": 1,
+        "J4-terminal": 1,
+        "SOURCE-args-requirements": 2,
+        "J4-pattern": 2,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 1,
+        "OP-alias": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "changed-intent",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 2900,
+        "positive-safe-integer": 338,
+        "Digest": 297,
+        "RunId": 212,
+        "StoreId": 685,
+        "bounded-nonnegative-integer": 1252,
+        "ContentDigest": 239,
+        "ToolId": 4,
+        "SemVer": 4,
+        "Instant": 70,
+        "ApprovalScope-enum": 36,
+        "OperationId": 12,
+        "ApprovalChoice-enum": 22,
+        "captured-path-or-pattern": 8,
+        "JsonPointer": 2
+      },
+      "observed_constraint_set": [
+        "J2-target",
+        "REF-current"
+      ],
+      "violations": [
+        {
+          "constraint": "J2-target",
+          "path": "/records/r1:20"
+        },
+        {
+          "constraint": "REF-current",
+          "path": "/records/r1:20"
+        },
+        {
+          "constraint": "J2-target",
+          "path": "/records/r1:20"
+        },
+        {
+          "constraint": "J2-target",
+          "path": "/records/r1:20"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 152,
+        "ENFORCED-fields": 3,
+        "GEN-domain": 16,
+        "ANSWER-body": 2,
+        "OP-commitment": 15,
+        "OP-binding": 12,
+        "J1-origin": 7,
+        "GRANT-source": 6,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 10,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 1,
+        "J2-target": 3,
+        "GROUP-C": 2,
+        "MODE-fixed": 1,
+        "REF-enforced": 1,
+        "REF-current": 1,
+        "CURRENT-facts": 1,
+        "J4-run": 2,
+        "J4-terminal": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "SOURCE-args-requirements": 2,
+        "J4-pattern": 2,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 1,
+        "OP-alias": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "changed-request",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 2900,
+        "positive-safe-integer": 338,
+        "Digest": 297,
+        "RunId": 212,
+        "StoreId": 685,
+        "bounded-nonnegative-integer": 1252,
+        "ContentDigest": 239,
+        "ToolId": 4,
+        "SemVer": 4,
+        "Instant": 70,
+        "ApprovalScope-enum": 36,
+        "OperationId": 12,
+        "ApprovalChoice-enum": 22,
+        "captured-path-or-pattern": 8,
+        "JsonPointer": 2
+      },
+      "observed_constraint_set": [
+        "OP-alias",
+        "OP-commitment"
+      ],
+      "violations": [
+        {
+          "constraint": "OP-commitment",
+          "path": "/calls/0/command"
+        },
+        {
+          "constraint": "OP-alias",
+          "path": "/calls"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 152,
+        "ENFORCED-fields": 3,
+        "GEN-domain": 16,
+        "ANSWER-body": 2,
+        "OP-commitment": 15,
+        "OP-binding": 12,
+        "J1-origin": 7,
+        "GRANT-source": 6,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 10,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 1,
+        "J2-target": 3,
+        "GROUP-C": 2,
+        "MODE-fixed": 1,
+        "REF-enforced": 1,
+        "REF-current": 1,
+        "CURRENT-facts": 1,
+        "J4-run": 2,
+        "J4-terminal": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "SOURCE-args-requirements": 2,
+        "J4-pattern": 2,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 1,
+        "OP-alias": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "reused-consumed-once",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 8677,
+        "positive-safe-integer": 976,
+        "Digest": 1021,
+        "RunId": 647,
+        "StoreId": 2054,
+        "bounded-nonnegative-integer": 3509,
+        "ContentDigest": 758,
+        "ToolId": 6,
+        "SemVer": 6,
+        "Instant": 151,
+        "ApprovalScope-enum": 60,
+        "OperationId": 20,
+        "ApprovalChoice-enum": 36,
+        "boolean-or-literal": 18,
+        "captured-path-or-pattern": 16,
+        "JsonPointer": 4
+      },
+      "observed_constraint_set": [
+        "CHRONOLOGY-current",
+        "J1-origin",
+        "ONCE-no-reuse"
+      ],
+      "violations": [
+        {
+          "constraint": "J1-origin",
+          "path": "/records/r1:29/body/authority/issued"
+        },
+        {
+          "constraint": "J1-origin",
+          "path": "/records/r1:30/body/authority/issued"
+        },
+        {
+          "constraint": "J1-origin",
+          "path": "/calls/1/result/receipt/authority/issued"
+        },
+        {
+          "constraint": "J1-origin",
+          "path": "/records/r1:30"
+        },
+        {
+          "constraint": "ONCE-no-reuse",
+          "path": "/records"
+        },
+        {
+          "constraint": "CHRONOLOGY-current",
+          "path": "/records/control:45"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 356,
+        "ENFORCED-fields": 6,
+        "GEN-domain": 38,
+        "ANSWER-body": 4,
+        "OP-commitment": 141,
+        "OP-binding": 135,
+        "J1-origin": 12,
+        "S7-envelope": 2,
+        "S7-previsibility": 2,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 19,
+        "SOURCE-requested": 2,
+        "S7-requested": 2,
+        "J1-selection": 2,
+        "S7-winner": 2,
+        "REF-resolve": 2,
+        "J2-target": 5,
+        "GROUP-C": 4,
+        "MODE-fixed": 2,
+        "REF-enforced": 2,
+        "REF-current": 2,
+        "J3-once": 2,
+        "ROUND-lineage": 2,
+        "J4-run": 1,
+        "J4-terminal": 1,
+        "SOURCE-args-requirements": 4,
+        "J4-pattern": 4,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 2,
+        "OP-alias": 2,
+        "REV-negotiation": 1,
+        "CHRONOLOGY-current": 1
+      }
+    },
+    {
+      "id": "revoked-grant",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 2900,
+        "positive-safe-integer": 338,
+        "Digest": 297,
+        "RunId": 212,
+        "StoreId": 685,
+        "bounded-nonnegative-integer": 1252,
+        "ContentDigest": 239,
+        "ToolId": 4,
+        "SemVer": 4,
+        "Instant": 70,
+        "ApprovalScope-enum": 36,
+        "OperationId": 12,
+        "ApprovalChoice-enum": 22,
+        "captured-path-or-pattern": 8,
+        "JsonPointer": 2
+      },
+      "observed_constraint_set": [
+        "J4-revocation"
+      ],
+      "violations": [
+        {
+          "constraint": "J4-revocation",
+          "path": "/records/r1:20"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 152,
+        "ENFORCED-fields": 3,
+        "GEN-domain": 16,
+        "ANSWER-body": 2,
+        "OP-commitment": 15,
+        "OP-binding": 12,
+        "J1-origin": 7,
+        "GRANT-source": 6,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 10,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 1,
+        "J2-target": 3,
+        "GROUP-C": 2,
+        "MODE-fixed": 1,
+        "REF-enforced": 1,
+        "REF-current": 1,
+        "CURRENT-facts": 1,
+        "J4-run": 2,
+        "J4-terminal": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "SOURCE-args-requirements": 2,
+        "J4-pattern": 2,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 1,
+        "OP-alias": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "expired-grant",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 3057,
+        "positive-safe-integer": 339,
+        "Digest": 320,
+        "RunId": 193,
+        "StoreId": 692,
+        "bounded-nonnegative-integer": 1310,
+        "ContentDigest": 260,
+        "ToolId": 25,
+        "SemVer": 25,
+        "Instant": 74,
+        "ApprovalScope-enum": 36,
+        "OperationId": 12,
+        "ApprovalChoice-enum": 22,
+        "boolean-or-literal": 6,
+        "captured-path-or-pattern": 8,
+        "JsonPointer": 2
+      },
+      "observed_constraint_set": [
+        "J4-expiry",
+        "STANDING-current"
+      ],
+      "violations": [
+        {
+          "constraint": "STANDING-current",
+          "path": "/records/r1:20"
+        },
+        {
+          "constraint": "J4-expiry",
+          "path": "/records/r1:20"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 173,
+        "ENFORCED-fields": 3,
+        "GEN-domain": 17,
+        "ANSWER-body": 2,
+        "OP-commitment": 15,
+        "OP-binding": 12,
+        "J1-origin": 7,
+        "GRANT-source": 6,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 10,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 1,
+        "J2-target": 3,
+        "GROUP-C": 2,
+        "MODE-fixed": 1,
+        "REF-enforced": 1,
+        "REF-current": 1,
+        "CURRENT-facts": 1,
+        "STANDING-current": 2,
+        "J4-run": 1,
+        "J4-terminal": 1,
+        "J4-principal": 1,
+        "J4-tool": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "SOURCE-args-requirements": 2,
+        "J4-pattern": 2,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 1,
+        "OP-alias": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "missing-authority-facts",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 202,
+        "positive-safe-integer": 38,
+        "Digest": 31,
+        "RunId": 27,
+        "StoreId": 46,
+        "bounded-nonnegative-integer": 101,
+        "ContentDigest": 14,
+        "ToolId": 3,
+        "SemVer": 3,
+        "Instant": 11,
+        "captured-path-or-pattern": 4,
+        "JsonPointer": 1
+      },
+      "observed_constraint_set": [
+        "ENFORCED-fields"
+      ],
+      "violations": [
+        {
+          "constraint": "ENFORCED-fields",
+          "path": "/records/r1:18/body"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 7,
+        "ENFORCED-fields": 1,
+        "GEN-domain": 3,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 2,
+        "REF-resolve": 1,
+        "J2-target": 2,
+        "GROUP-C": 2,
+        "MODE-fixed": 1,
+        "REF-enforced": 1,
+        "REF-current": 1,
+        "J4-run": 1,
+        "J4-terminal": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "SOURCE-args-requirements": 1,
+        "J4-pattern": 1,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "old-reader",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 2900,
+        "positive-safe-integer": 338,
+        "Digest": 297,
+        "RunId": 212,
+        "StoreId": 685,
+        "bounded-nonnegative-integer": 1252,
+        "ContentDigest": 239,
+        "ToolId": 4,
+        "SemVer": 4,
+        "Instant": 70,
+        "ApprovalScope-enum": 36,
+        "OperationId": 12,
+        "ApprovalChoice-enum": 22,
+        "captured-path-or-pattern": 8,
+        "JsonPointer": 2
+      },
+      "observed_constraint_set": [
+        "REV-negotiation"
+      ],
+      "violations": [
+        {
+          "constraint": "REV-negotiation",
+          "path": "/profile"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 152,
+        "ENFORCED-fields": 3,
+        "GEN-domain": 16,
+        "ANSWER-body": 2,
+        "OP-commitment": 15,
+        "OP-binding": 12,
+        "J1-origin": 7,
+        "GRANT-source": 6,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 10,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 1,
+        "J2-target": 3,
+        "GROUP-C": 2,
+        "MODE-fixed": 1,
+        "REF-enforced": 1,
+        "REF-current": 1,
+        "CURRENT-facts": 1,
+        "J4-run": 2,
+        "J4-terminal": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "SOURCE-args-requirements": 2,
+        "J4-pattern": 2,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 1,
+        "OP-alias": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "original-terminal-new-use",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 3057,
+        "positive-safe-integer": 339,
+        "Digest": 320,
+        "RunId": 193,
+        "StoreId": 692,
+        "bounded-nonnegative-integer": 1310,
+        "ContentDigest": 260,
+        "ToolId": 25,
+        "SemVer": 25,
+        "Instant": 74,
+        "ApprovalScope-enum": 36,
+        "OperationId": 12,
+        "ApprovalChoice-enum": 22,
+        "boolean-or-literal": 6,
+        "captured-path-or-pattern": 8,
+        "JsonPointer": 2
+      },
+      "observed_constraint_set": [
+        "J4-terminal"
+      ],
+      "violations": [
+        {
+          "constraint": "J4-terminal",
+          "path": "/records/r1:20"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 173,
+        "ENFORCED-fields": 3,
+        "GEN-domain": 17,
+        "ANSWER-body": 2,
+        "OP-commitment": 15,
+        "OP-binding": 12,
+        "J1-origin": 7,
+        "GRANT-source": 6,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 10,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 1,
+        "J2-target": 3,
+        "GROUP-C": 2,
+        "MODE-fixed": 1,
+        "REF-enforced": 1,
+        "REF-current": 1,
+        "CURRENT-facts": 1,
+        "STANDING-current": 2,
+        "J4-run": 1,
+        "J4-terminal": 1,
+        "J4-principal": 1,
+        "J4-tool": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "SOURCE-args-requirements": 2,
+        "J4-pattern": 2,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 1,
+        "OP-alias": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "caller-in-mediated-profile",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 153,
+        "positive-safe-integer": 30,
+        "Digest": 19,
+        "RunId": 20,
+        "StoreId": 36,
+        "bounded-nonnegative-integer": 60,
+        "ContentDigest": 14,
+        "ToolId": 2,
+        "SemVer": 2,
+        "boolean-or-literal": 2,
+        "Instant": 6,
+        "NamespacedCallerId": 2,
+        "captured-path-or-pattern": 2,
+        "JsonPointer": 1
+      },
+      "observed_constraint_set": [
+        "MODE-fixed"
+      ],
+      "violations": [
+        {
+          "constraint": "MODE-fixed",
+          "path": "/records/r1:20"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 8,
+        "CALLER-closed": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 2,
+        "REF-resolve": 1,
+        "J2-target": 2,
+        "GROUP-C": 1,
+        "MODE-fixed": 1,
+        "REF-current": 1,
+        "SOURCE-args-requirements": 1,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "caller-forged-authority-fields",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 155,
+        "positive-safe-integer": 30,
+        "Digest": 19,
+        "RunId": 20,
+        "StoreId": 36,
+        "bounded-nonnegative-integer": 60,
+        "ContentDigest": 14,
+        "ToolId": 2,
+        "SemVer": 2,
+        "boolean-or-literal": 2,
+        "Instant": 6,
+        "NamespacedCallerId": 2,
+        "captured-path-or-pattern": 2,
+        "JsonPointer": 1
+      },
+      "observed_constraint_set": [
+        "CALLER-closed"
+      ],
+      "violations": [
+        {
+          "constraint": "CALLER-closed",
+          "path": "/records/r1:18/body"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 8,
+        "CALLER-closed": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 2,
+        "REF-resolve": 1,
+        "J2-target": 2,
+        "GROUP-C": 1,
+        "MODE-fixed": 1,
+        "REF-current": 1,
+        "SOURCE-args-requirements": 1,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "caller-as-mediated-reference",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 169,
+        "positive-safe-integer": 34,
+        "Digest": 22,
+        "RunId": 23,
+        "StoreId": 41,
+        "bounded-nonnegative-integer": 76,
+        "ContentDigest": 16,
+        "ToolId": 2,
+        "SemVer": 2,
+        "boolean-or-literal": 1,
+        "Instant": 7,
+        "NamespacedCallerId": 2,
+        "captured-path-or-pattern": 2,
+        "JsonPointer": 1
+      },
+      "observed_constraint_set": [
+        "GROUP-C",
+        "MODE-fixed",
+        "REF-current",
+        "REF-enforced"
+      ],
+      "violations": [
+        {
+          "constraint": "MODE-fixed",
+          "path": "/records/r1:20"
+        },
+        {
+          "constraint": "REF-enforced",
+          "path": "/records/r1:20"
+        },
+        {
+          "constraint": "REF-current",
+          "path": "/records/r1:20"
+        },
+        {
+          "constraint": "GROUP-C",
+          "path": "/records/r1:20"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 9,
+        "CALLER-closed": 1,
+        "GEN-domain": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 2,
+        "REF-resolve": 1,
+        "J2-target": 2,
+        "GROUP-C": 2,
+        "MODE-fixed": 1,
+        "REF-enforced": 1,
+        "REF-current": 1,
+        "SOURCE-args-requirements": 1,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "standing-outside-pattern",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 3057,
+        "positive-safe-integer": 339,
+        "Digest": 320,
+        "RunId": 193,
+        "StoreId": 692,
+        "bounded-nonnegative-integer": 1310,
+        "ContentDigest": 260,
+        "ToolId": 25,
+        "SemVer": 25,
+        "Instant": 74,
+        "ApprovalScope-enum": 36,
+        "OperationId": 12,
+        "ApprovalChoice-enum": 22,
+        "boolean-or-literal": 6,
+        "captured-path-or-pattern": 8,
+        "JsonPointer": 2
+      },
+      "observed_constraint_set": [
+        "J4-pattern",
+        "SOURCE-args-requirements"
+      ],
+      "violations": [
+        {
+          "constraint": "SOURCE-args-requirements",
+          "path": "/sourceAtoms"
+        },
+        {
+          "constraint": "J4-pattern",
+          "path": "/sourceAtoms"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 173,
+        "ENFORCED-fields": 3,
+        "GEN-domain": 17,
+        "ANSWER-body": 2,
+        "OP-commitment": 15,
+        "OP-binding": 12,
+        "J1-origin": 7,
+        "GRANT-source": 6,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 10,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 1,
+        "J2-target": 3,
+        "GROUP-C": 2,
+        "MODE-fixed": 1,
+        "REF-enforced": 1,
+        "REF-current": 1,
+        "CURRENT-facts": 1,
+        "STANDING-current": 2,
+        "J4-run": 1,
+        "J4-terminal": 1,
+        "J4-principal": 1,
+        "J4-tool": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "SOURCE-args-requirements": 2,
+        "J4-pattern": 2,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 1,
+        "OP-alias": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "origin-rewritten",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 5516,
+        "positive-safe-integer": 624,
+        "Digest": 599,
+        "RunId": 428,
+        "StoreId": 1331,
+        "bounded-nonnegative-integer": 2300,
+        "ContentDigest": 450,
+        "ToolId": 5,
+        "SemVer": 5,
+        "Instant": 116,
+        "ApprovalScope-enum": 45,
+        "OperationId": 18,
+        "ApprovalChoice-enum": 28,
+        "captured-path-or-pattern": 12,
+        "JsonPointer": 3
+      },
+      "observed_constraint_set": [
+        "J1-origin"
+      ],
+      "violations": [
+        {
+          "constraint": "J1-origin",
+          "path": "/records/r1:30/body/authority/issued"
+        },
+        {
+          "constraint": "J1-origin",
+          "path": "/records/r1:30"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 251,
+        "ENFORCED-fields": 4,
+        "GEN-domain": 24,
+        "ANSWER-body": 2,
+        "OP-commitment": 59,
+        "OP-binding": 53,
+        "J1-origin": 11,
+        "GRANT-source": 9,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 14,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 2,
+        "J2-target": 5,
+        "GROUP-C": 4,
+        "MODE-fixed": 2,
+        "REF-enforced": 2,
+        "REF-current": 2,
+        "CURRENT-facts": 2,
+        "J4-run": 3,
+        "ROUND-lineage": 2,
+        "J4-terminal": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "SOURCE-args-requirements": 3,
+        "J4-pattern": 3,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 2,
+        "OP-alias": 2,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "c1-missing-lineage",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 5369,
+        "positive-safe-integer": 615,
+        "Digest": 582,
+        "RunId": 419,
+        "StoreId": 1298,
+        "bounded-nonnegative-integer": 2251,
+        "ContentDigest": 438,
+        "ToolId": 5,
+        "SemVer": 5,
+        "Instant": 113,
+        "ApprovalScope-enum": 45,
+        "OperationId": 18,
+        "ApprovalChoice-enum": 28,
+        "captured-path-or-pattern": 12,
+        "JsonPointer": 3
+      },
+      "observed_constraint_set": [
+        "J2-target",
+        "REF-current",
+        "ROUND-lineage"
+      ],
+      "violations": [
+        {
+          "constraint": "J2-target",
+          "path": "/records/r1:30"
+        },
+        {
+          "constraint": "REF-current",
+          "path": "/records/r1:30"
+        },
+        {
+          "constraint": "ROUND-lineage",
+          "path": "/records/r1:30"
+        },
+        {
+          "constraint": "J2-target",
+          "path": "/records/r1:30"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 247,
+        "ENFORCED-fields": 4,
+        "GEN-domain": 24,
+        "ANSWER-body": 2,
+        "OP-commitment": 55,
+        "OP-binding": 49,
+        "J1-origin": 11,
+        "GRANT-source": 9,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 14,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 2,
+        "J2-target": 5,
+        "GROUP-C": 4,
+        "MODE-fixed": 2,
+        "REF-enforced": 2,
+        "REF-current": 2,
+        "CURRENT-facts": 2,
+        "J4-run": 3,
+        "ROUND-lineage": 1,
+        "J4-terminal": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "SOURCE-args-requirements": 3,
+        "J4-pattern": 3,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 2,
+        "OP-alias": 2,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "persistent-uses-old-authorization",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 2920,
+        "positive-safe-integer": 339,
+        "Digest": 298,
+        "RunId": 212,
+        "StoreId": 690,
+        "bounded-nonnegative-integer": 1252,
+        "ContentDigest": 240,
+        "ToolId": 4,
+        "SemVer": 4,
+        "Instant": 70,
+        "ApprovalScope-enum": 36,
+        "OperationId": 12,
+        "ApprovalChoice-enum": 22,
+        "captured-path-or-pattern": 8,
+        "JsonPointer": 2
+      },
+      "observed_constraint_set": [
+        "CURRENT-facts",
+        "REF-current"
+      ],
+      "violations": [
+        {
+          "constraint": "REF-current",
+          "path": "/records/r1:20"
+        },
+        {
+          "constraint": "CURRENT-facts",
+          "path": "/records/r1:20"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 153,
+        "ENFORCED-fields": 3,
+        "GEN-domain": 15,
+        "ANSWER-body": 2,
+        "OP-commitment": 15,
+        "OP-binding": 12,
+        "J1-origin": 7,
+        "GRANT-source": 6,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 10,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 1,
+        "J2-target": 3,
+        "GROUP-C": 2,
+        "MODE-fixed": 1,
+        "REF-enforced": 1,
+        "REF-current": 1,
+        "CURRENT-facts": 1,
+        "J4-run": 2,
+        "J4-terminal": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "SOURCE-args-requirements": 2,
+        "J4-pattern": 2,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 1,
+        "OP-alias": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "old-v2-answer-receipt",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 2900,
+        "positive-safe-integer": 338,
+        "Digest": 297,
+        "RunId": 212,
+        "StoreId": 685,
+        "bounded-nonnegative-integer": 1252,
+        "ContentDigest": 239,
+        "ToolId": 4,
+        "SemVer": 4,
+        "Instant": 70,
+        "ApprovalScope-enum": 36,
+        "OperationId": 12,
+        "ApprovalChoice-enum": 22,
+        "captured-path-or-pattern": 8,
+        "JsonPointer": 2
+      },
+      "observed_constraint_set": [
+        "REV-native"
+      ],
+      "violations": [
+        {
+          "constraint": "REV-native",
+          "path": "/records/control:10"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 152,
+        "ENFORCED-fields": 3,
+        "GEN-domain": 16,
+        "ANSWER-body": 2,
+        "OP-commitment": 15,
+        "OP-binding": 12,
+        "J1-origin": 7,
+        "GRANT-source": 6,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 10,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 1,
+        "J2-target": 3,
+        "GROUP-C": 2,
+        "MODE-fixed": 1,
+        "REF-enforced": 1,
+        "REF-current": 1,
+        "CURRENT-facts": 1,
+        "J4-run": 2,
+        "J4-terminal": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "SOURCE-args-requirements": 2,
+        "J4-pattern": 2,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 1,
+        "OP-alias": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "old-v2-issuance",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 2900,
+        "positive-safe-integer": 338,
+        "Digest": 297,
+        "RunId": 212,
+        "StoreId": 685,
+        "bounded-nonnegative-integer": 1252,
+        "ContentDigest": 239,
+        "ToolId": 4,
+        "SemVer": 4,
+        "Instant": 70,
+        "ApprovalScope-enum": 36,
+        "OperationId": 12,
+        "ApprovalChoice-enum": 22,
+        "captured-path-or-pattern": 8,
+        "JsonPointer": 2
+      },
+      "observed_constraint_set": [
+        "REV-native"
+      ],
+      "violations": [
+        {
+          "constraint": "REV-native",
+          "path": "/records/control:15"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 152,
+        "ENFORCED-fields": 3,
+        "GEN-domain": 16,
+        "ANSWER-body": 2,
+        "OP-commitment": 15,
+        "OP-binding": 12,
+        "J1-origin": 7,
+        "GRANT-source": 6,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 10,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 1,
+        "J2-target": 3,
+        "GROUP-C": 2,
+        "MODE-fixed": 1,
+        "REF-enforced": 1,
+        "REF-current": 1,
+        "CURRENT-facts": 1,
+        "J4-run": 2,
+        "J4-terminal": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "SOURCE-args-requirements": 2,
+        "J4-pattern": 2,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 1,
+        "OP-alias": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "caller-missing-provenance",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 149,
+        "positive-safe-integer": 30,
+        "Digest": 19,
+        "RunId": 20,
+        "StoreId": 35,
+        "bounded-nonnegative-integer": 57,
+        "ContentDigest": 13,
+        "ToolId": 2,
+        "SemVer": 2,
+        "boolean-or-literal": 2,
+        "Instant": 6,
+        "NamespacedCallerId": 2,
+        "captured-path-or-pattern": 2,
+        "JsonPointer": 1
+      },
+      "observed_constraint_set": [
+        "CALLER-closed"
+      ],
+      "violations": [
+        {
+          "constraint": "CALLER-closed",
+          "path": "/records/r1:18/body"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 7,
+        "CALLER-closed": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 2,
+        "REF-resolve": 1,
+        "J2-target": 2,
+        "GROUP-C": 1,
+        "MODE-fixed": 1,
+        "REF-current": 1,
+        "SOURCE-args-requirements": 1,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "duplicate-marker-alias",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 3235,
+        "positive-safe-integer": 380,
+        "Digest": 332,
+        "RunId": 240,
+        "StoreId": 767,
+        "bounded-nonnegative-integer": 1403,
+        "ContentDigest": 266,
+        "ToolId": 4,
+        "SemVer": 4,
+        "Instant": 79,
+        "ApprovalScope-enum": 39,
+        "OperationId": 13,
+        "ApprovalChoice-enum": 24,
+        "captured-path-or-pattern": 8,
+        "JsonPointer": 2
+      },
+      "observed_constraint_set": [
+        "SLOT-unique"
+      ],
+      "violations": [
+        {
+          "constraint": "SLOT-unique",
+          "path": "/records"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 170,
+        "ENFORCED-fields": 3,
+        "GEN-domain": 18,
+        "ANSWER-body": 2,
+        "OP-commitment": 16,
+        "OP-binding": 13,
+        "J1-origin": 9,
+        "GRANT-source": 7,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 11,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 2,
+        "J2-target": 5,
+        "GROUP-C": 4,
+        "MODE-fixed": 2,
+        "REF-enforced": 2,
+        "REF-current": 2,
+        "CURRENT-facts": 2,
+        "J4-run": 3,
+        "J4-terminal": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "SOURCE-args-requirements": 2,
+        "J4-pattern": 2,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 1,
+        "OP-alias": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "missing-facts-use-refused",
+      "positive": true,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 2836,
+        "positive-safe-integer": 312,
+        "Digest": 281,
+        "RunId": 189,
+        "StoreId": 658,
+        "bounded-nonnegative-integer": 1174,
+        "ContentDigest": 235,
+        "ToolId": 4,
+        "SemVer": 4,
+        "Instant": 64,
+        "ApprovalScope-enum": 36,
+        "OperationId": 13,
+        "ApprovalChoice-enum": 22,
+        "captured-path-or-pattern": 8,
+        "JsonPointer": 2
+      },
+      "observed_constraint_set": [],
+      "violations": [],
+      "check_counts": {
+        "CONTENT-bound": 149,
+        "ENFORCED-fields": 2,
+        "GEN-domain": 11,
+        "ANSWER-body": 2,
+        "OP-commitment": 17,
+        "OP-binding": 13,
+        "J1-origin": 6,
+        "GRANT-source": 6,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 1,
+        "SOURCE-effect-key": 1,
+        "REV-native": 9,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "SOURCE-args-requirements": 2,
+        "J4-pattern": 2,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 1,
+        "OP-alias": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "legacy-public-result-refusals",
+      "positive": true,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 394,
+        "positive-safe-integer": 49,
+        "Digest": 37,
+        "StoreId": 92,
+        "bounded-nonnegative-integer": 131,
+        "ContentDigest": 21,
+        "RunId": 28,
+        "OperationId": 13,
+        "Instant": 5,
+        "ToolId": 1,
+        "SemVer": 1,
+        "historical-bookkeeping": 1
+      },
+      "observed_constraint_set": [],
+      "violations": [],
+      "check_counts": {
+        "CONTENT-bound": 7,
+        "OP-commitment": 5,
+        "OP-binding": 4,
+        "REV-native": 1,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "import-missing-admission",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 4637,
+        "positive-safe-integer": 548,
+        "Digest": 496,
+        "RunId": 328,
+        "StoreId": 1087,
+        "bounded-nonnegative-integer": 2014,
+        "ContentDigest": 385,
+        "ToolId": 39,
+        "SemVer": 39,
+        "Instant": 116,
+        "ApprovalScope-enum": 45,
+        "OperationId": 18,
+        "ApprovalChoice-enum": 28,
+        "boolean-or-literal": 9,
+        "captured-path-or-pattern": 12,
+        "JsonPointer": 3
+      },
+      "observed_constraint_set": [
+        "IMPORT-admission"
+      ],
+      "violations": [
+        {
+          "constraint": "IMPORT-admission",
+          "path": "/records/r2:34"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 255,
+        "ENFORCED-fields": 4,
+        "GEN-domain": 26,
+        "ANSWER-body": 2,
+        "OP-commitment": 24,
+        "OP-binding": 18,
+        "J1-origin": 11,
+        "GRANT-source": 12,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 2,
+        "SOURCE-effect-key": 2,
+        "REV-native": 14,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 2,
+        "J2-target": 5,
+        "GROUP-C": 4,
+        "MODE-fixed": 2,
+        "REF-enforced": 2,
+        "REF-current": 2,
+        "CURRENT-facts": 2,
+        "STANDING-current": 4,
+        "IMPORT-admission": 1,
+        "IMPORT-holder": 1,
+        "IMPORT-bounds": 1,
+        "IMPORT-finite-uses": 1,
+        "IMPORT-revision": 1,
+        "J4-run": 1,
+        "J4-terminal": 1,
+        "J4-principal": 1,
+        "J4-tool": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "IMPORT-origin-current": 1,
+        "SOURCE-args-requirements": 3,
+        "J4-pattern": 3,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 2,
+        "OP-alias": 2,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "import-foreign-holder",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 4704,
+        "positive-safe-integer": 552,
+        "Digest": 507,
+        "RunId": 332,
+        "StoreId": 1101,
+        "bounded-nonnegative-integer": 2038,
+        "ContentDigest": 389,
+        "ToolId": 40,
+        "SemVer": 40,
+        "Instant": 119,
+        "ApprovalScope-enum": 45,
+        "OperationId": 18,
+        "ApprovalChoice-enum": 28,
+        "boolean-or-literal": 10,
+        "captured-path-or-pattern": 12,
+        "JsonPointer": 3
+      },
+      "observed_constraint_set": [
+        "IMPORT-admission",
+        "IMPORT-holder"
+      ],
+      "violations": [
+        {
+          "constraint": "IMPORT-admission",
+          "path": "/records/r2:34"
+        },
+        {
+          "constraint": "IMPORT-holder",
+          "path": "/records/r2:34"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 259,
+        "ENFORCED-fields": 4,
+        "GEN-domain": 26,
+        "ANSWER-body": 2,
+        "OP-commitment": 24,
+        "OP-binding": 18,
+        "J1-origin": 11,
+        "GRANT-source": 13,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 2,
+        "SOURCE-effect-key": 2,
+        "REV-native": 15,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 2,
+        "J2-target": 5,
+        "GROUP-C": 4,
+        "MODE-fixed": 2,
+        "REF-enforced": 2,
+        "REF-current": 2,
+        "CURRENT-facts": 2,
+        "STANDING-current": 4,
+        "IMPORT-admission": 1,
+        "IMPORT-holder": 1,
+        "IMPORT-bounds": 1,
+        "IMPORT-finite-uses": 1,
+        "IMPORT-revision": 1,
+        "IMPORT-order": 1,
+        "J4-run": 1,
+        "J4-terminal": 1,
+        "J4-principal": 1,
+        "J4-tool": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "IMPORT-origin-current": 1,
+        "SOURCE-args-requirements": 3,
+        "J4-pattern": 3,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 2,
+        "OP-alias": 2,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "import-expiry-widened",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 4704,
+        "positive-safe-integer": 552,
+        "Digest": 507,
+        "RunId": 332,
+        "StoreId": 1101,
+        "bounded-nonnegative-integer": 2038,
+        "ContentDigest": 389,
+        "ToolId": 40,
+        "SemVer": 40,
+        "Instant": 119,
+        "ApprovalScope-enum": 45,
+        "OperationId": 18,
+        "ApprovalChoice-enum": 28,
+        "boolean-or-literal": 10,
+        "captured-path-or-pattern": 12,
+        "JsonPointer": 3
+      },
+      "observed_constraint_set": [
+        "IMPORT-admission",
+        "IMPORT-bounds"
+      ],
+      "violations": [
+        {
+          "constraint": "IMPORT-admission",
+          "path": "/records/r2:34"
+        },
+        {
+          "constraint": "IMPORT-bounds",
+          "path": "/records/r2:34"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 259,
+        "ENFORCED-fields": 4,
+        "GEN-domain": 26,
+        "ANSWER-body": 2,
+        "OP-commitment": 24,
+        "OP-binding": 18,
+        "J1-origin": 11,
+        "GRANT-source": 13,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 2,
+        "SOURCE-effect-key": 2,
+        "REV-native": 15,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 2,
+        "J2-target": 5,
+        "GROUP-C": 4,
+        "MODE-fixed": 2,
+        "REF-enforced": 2,
+        "REF-current": 2,
+        "CURRENT-facts": 2,
+        "STANDING-current": 4,
+        "IMPORT-admission": 1,
+        "IMPORT-holder": 1,
+        "IMPORT-bounds": 1,
+        "IMPORT-finite-uses": 1,
+        "IMPORT-revision": 1,
+        "IMPORT-order": 1,
+        "J4-run": 1,
+        "J4-terminal": 1,
+        "J4-principal": 1,
+        "J4-tool": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "IMPORT-origin-current": 1,
+        "SOURCE-args-requirements": 3,
+        "J4-pattern": 3,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 2,
+        "OP-alias": 2,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "import-origin-revoked",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 4704,
+        "positive-safe-integer": 552,
+        "Digest": 507,
+        "RunId": 332,
+        "StoreId": 1101,
+        "bounded-nonnegative-integer": 2038,
+        "ContentDigest": 389,
+        "ToolId": 40,
+        "SemVer": 40,
+        "Instant": 119,
+        "ApprovalScope-enum": 45,
+        "OperationId": 18,
+        "ApprovalChoice-enum": 28,
+        "boolean-or-literal": 10,
+        "captured-path-or-pattern": 12,
+        "JsonPointer": 3
+      },
+      "observed_constraint_set": [
+        "IMPORT-origin-current",
+        "STANDING-current"
+      ],
+      "violations": [
+        {
+          "constraint": "STANDING-current",
+          "path": "/records/r1:20"
+        },
+        {
+          "constraint": "STANDING-current",
+          "path": "/records/r2:34"
+        },
+        {
+          "constraint": "IMPORT-origin-current",
+          "path": "/records/r2:34"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 259,
+        "ENFORCED-fields": 4,
+        "GEN-domain": 26,
+        "ANSWER-body": 2,
+        "OP-commitment": 24,
+        "OP-binding": 18,
+        "J1-origin": 11,
+        "GRANT-source": 13,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 2,
+        "SOURCE-effect-key": 2,
+        "REV-native": 15,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 2,
+        "J2-target": 5,
+        "GROUP-C": 4,
+        "MODE-fixed": 2,
+        "REF-enforced": 2,
+        "REF-current": 2,
+        "CURRENT-facts": 2,
+        "STANDING-current": 4,
+        "IMPORT-admission": 1,
+        "IMPORT-holder": 1,
+        "IMPORT-bounds": 1,
+        "IMPORT-finite-uses": 1,
+        "IMPORT-revision": 1,
+        "IMPORT-order": 1,
+        "J4-run": 1,
+        "J4-terminal": 1,
+        "J4-principal": 1,
+        "J4-tool": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "IMPORT-origin-current": 1,
+        "SOURCE-args-requirements": 3,
+        "J4-pattern": 3,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 2,
+        "OP-alias": 2,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "import-finite-uses",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 4704,
+        "positive-safe-integer": 552,
+        "Digest": 507,
+        "RunId": 332,
+        "StoreId": 1101,
+        "bounded-nonnegative-integer": 2039,
+        "ContentDigest": 389,
+        "ToolId": 40,
+        "SemVer": 40,
+        "Instant": 119,
+        "ApprovalScope-enum": 45,
+        "OperationId": 18,
+        "ApprovalChoice-enum": 28,
+        "boolean-or-literal": 10,
+        "captured-path-or-pattern": 12,
+        "JsonPointer": 3
+      },
+      "observed_constraint_set": [
+        "IMPORT-finite-uses",
+        "J1-origin"
+      ],
+      "violations": [
+        {
+          "constraint": "J1-origin",
+          "path": "/records/r2:34/body/authority/issued"
+        },
+        {
+          "constraint": "J1-origin",
+          "path": "/records/r2:34"
+        },
+        {
+          "constraint": "IMPORT-finite-uses",
+          "path": "/records/r2:34"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 259,
+        "ENFORCED-fields": 4,
+        "GEN-domain": 26,
+        "ANSWER-body": 2,
+        "OP-commitment": 24,
+        "OP-binding": 18,
+        "J1-origin": 11,
+        "GRANT-source": 13,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 2,
+        "SOURCE-effect-key": 2,
+        "REV-native": 15,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 2,
+        "J2-target": 5,
+        "GROUP-C": 4,
+        "MODE-fixed": 2,
+        "REF-enforced": 2,
+        "REF-current": 2,
+        "CURRENT-facts": 2,
+        "STANDING-current": 4,
+        "IMPORT-admission": 1,
+        "IMPORT-holder": 1,
+        "IMPORT-bounds": 1,
+        "IMPORT-finite-uses": 1,
+        "IMPORT-revision": 1,
+        "IMPORT-order": 1,
+        "J4-run": 1,
+        "J4-terminal": 1,
+        "J4-principal": 1,
+        "J4-tool": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "IMPORT-origin-current": 1,
+        "SOURCE-args-requirements": 3,
+        "J4-pattern": 3,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 2,
+        "OP-alias": 2,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "import-receiving-revoked",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 4704,
+        "positive-safe-integer": 552,
+        "Digest": 507,
+        "RunId": 332,
+        "StoreId": 1101,
+        "bounded-nonnegative-integer": 2038,
+        "ContentDigest": 389,
+        "ToolId": 40,
+        "SemVer": 40,
+        "Instant": 119,
+        "ApprovalScope-enum": 45,
+        "OperationId": 18,
+        "ApprovalChoice-enum": 28,
+        "boolean-or-literal": 10,
+        "captured-path-or-pattern": 12,
+        "JsonPointer": 3
+      },
+      "observed_constraint_set": [
+        "J4-revocation",
+        "STANDING-current"
+      ],
+      "violations": [
+        {
+          "constraint": "STANDING-current",
+          "path": "/records/r1:20"
+        },
+        {
+          "constraint": "STANDING-current",
+          "path": "/records/r2:34"
+        },
+        {
+          "constraint": "J4-revocation",
+          "path": "/records/r2:34"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 259,
+        "ENFORCED-fields": 4,
+        "GEN-domain": 26,
+        "ANSWER-body": 2,
+        "OP-commitment": 24,
+        "OP-binding": 18,
+        "J1-origin": 11,
+        "GRANT-source": 13,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 2,
+        "SOURCE-effect-key": 2,
+        "REV-native": 15,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 2,
+        "J2-target": 5,
+        "GROUP-C": 4,
+        "MODE-fixed": 2,
+        "REF-enforced": 2,
+        "REF-current": 2,
+        "CURRENT-facts": 2,
+        "STANDING-current": 4,
+        "IMPORT-admission": 1,
+        "IMPORT-holder": 1,
+        "IMPORT-bounds": 1,
+        "IMPORT-finite-uses": 1,
+        "IMPORT-revision": 1,
+        "IMPORT-order": 1,
+        "J4-run": 1,
+        "J4-terminal": 1,
+        "J4-principal": 1,
+        "J4-tool": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "IMPORT-origin-current": 1,
+        "SOURCE-args-requirements": 3,
+        "J4-pattern": 3,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 2,
+        "OP-alias": 2,
+        "REV-negotiation": 1
+      }
+    },
+    {
+      "id": "import-origin-expired",
+      "positive": false,
+      "scalar_errors": [],
+      "scalar_counts": {
+        "source-enum-or-opaque-or-bookkeeping": 4704,
+        "positive-safe-integer": 552,
+        "Digest": 507,
+        "RunId": 332,
+        "StoreId": 1101,
+        "bounded-nonnegative-integer": 2038,
+        "ContentDigest": 389,
+        "ToolId": 40,
+        "SemVer": 40,
+        "Instant": 119,
+        "ApprovalScope-enum": 45,
+        "OperationId": 18,
+        "ApprovalChoice-enum": 28,
+        "boolean-or-literal": 10,
+        "captured-path-or-pattern": 12,
+        "JsonPointer": 3
+      },
+      "observed_constraint_set": [
+        "IMPORT-origin-current",
+        "STANDING-current"
+      ],
+      "violations": [
+        {
+          "constraint": "STANDING-current",
+          "path": "/records/r1:20"
+        },
+        {
+          "constraint": "STANDING-current",
+          "path": "/records/r2:34"
+        },
+        {
+          "constraint": "IMPORT-origin-current",
+          "path": "/records/r2:34"
+        }
+      ],
+      "check_counts": {
+        "CONTENT-bound": 259,
+        "ENFORCED-fields": 4,
+        "GEN-domain": 26,
+        "ANSWER-body": 2,
+        "OP-commitment": 24,
+        "OP-binding": 18,
+        "J1-origin": 11,
+        "GRANT-source": 13,
+        "S7-envelope": 1,
+        "S7-previsibility": 1,
+        "SOURCE-tool": 2,
+        "SOURCE-effect-key": 2,
+        "REV-native": 15,
+        "SOURCE-requested": 1,
+        "S7-requested": 1,
+        "J1-selection": 1,
+        "S7-winner": 1,
+        "GRANT-joins": 1,
+        "REF-resolve": 2,
+        "J2-target": 5,
+        "GROUP-C": 4,
+        "MODE-fixed": 2,
+        "REF-enforced": 2,
+        "REF-current": 2,
+        "CURRENT-facts": 2,
+        "STANDING-current": 4,
+        "IMPORT-admission": 1,
+        "IMPORT-holder": 1,
+        "IMPORT-bounds": 1,
+        "IMPORT-finite-uses": 1,
+        "IMPORT-revision": 1,
+        "IMPORT-order": 1,
+        "J4-run": 1,
+        "J4-terminal": 1,
+        "J4-principal": 1,
+        "J4-tool": 1,
+        "J4-revocation": 1,
+        "J4-expiry": 1,
+        "IMPORT-origin-current": 1,
+        "SOURCE-args-requirements": 3,
+        "J4-pattern": 3,
+        "SLOT-unique": 1,
+        "ONCE-no-reuse": 1,
+        "RECEIPT-exact": 2,
+        "OP-alias": 2,
+        "REV-negotiation": 1
+      }
+    }
+  ],
+  "negative_baselines": [
+    {
+      "id": "foreign-run",
+      "baseline": "initial-run",
+      "mutations": 1,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "J4-run"
+      ],
+      "historical_constraint_set": [
+        "J4-run"
+      ]
+    },
+    {
+      "id": "foreign-principal",
+      "baseline": "initial-standing",
+      "mutations": 1,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "J4-principal"
+      ],
+      "historical_constraint_set": [
+        "CURRENT-principal",
+        "J4-principal"
+      ]
+    },
+    {
+      "id": "foreign-tool",
+      "baseline": "initial-standing",
+      "mutations": 1,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "J4-tool"
+      ],
+      "historical_constraint_set": [
+        "J4-tool"
+      ]
+    },
+    {
+      "id": "changed-args-same-effect",
+      "baseline": "initial-once",
+      "mutations": 1,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "J2-target",
+        "J3-once"
+      ],
+      "historical_constraint_set": [
+        "J2-target",
+        "J3-once"
+      ]
+    },
+    {
+      "id": "changed-intent",
+      "baseline": "initial-run",
+      "mutations": 4,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "J2-target",
+        "REF-current"
+      ],
+      "historical_constraint_set": [
+        "J2-target",
+        "REF-current",
+        "REF-resolve"
+      ]
+    },
+    {
+      "id": "changed-request",
+      "baseline": "initial-run",
+      "mutations": 3,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "OP-alias",
+        "OP-commitment"
+      ],
+      "historical_constraint_set": [
+        "OP-alias",
+        "OP-commitment"
+      ]
+    },
+    {
+      "id": "reused-consumed-once",
+      "baseline": "new-once-next-round",
+      "mutations": 167,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "CHRONOLOGY-current",
+        "J1-origin",
+        "ONCE-no-reuse"
+      ],
+      "historical_constraint_set": [
+        "CHRONOLOGY-current",
+        "J1-origin",
+        "ONCE-no-reuse"
+      ]
+    },
+    {
+      "id": "revoked-grant",
+      "baseline": "initial-run",
+      "mutations": 1,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "J4-revocation"
+      ],
+      "historical_constraint_set": [
+        "J4-revocation"
+      ]
+    },
+    {
+      "id": "expired-grant",
+      "baseline": "initial-standing",
+      "mutations": 3,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "J4-expiry",
+        "STANDING-current"
+      ],
+      "historical_constraint_set": [
+        "CURRENT-expiry",
+        "J4-expiry",
+        "STANDING-current"
+      ]
+    },
+    {
+      "id": "missing-authority-facts",
+      "baseline": "ordinary-mediated",
+      "mutations": 1,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "ENFORCED-fields"
+      ],
+      "historical_constraint_set": [
+        "ENFORCED-fields"
+      ]
+    },
+    {
+      "id": "old-reader",
+      "baseline": "initial-run",
+      "mutations": 1,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "REV-negotiation"
+      ],
+      "historical_constraint_set": [
+        "REV-negotiation"
+      ]
+    },
+    {
+      "id": "original-terminal-new-use",
+      "baseline": "initial-standing",
+      "mutations": 1,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "J4-terminal"
+      ],
+      "historical_constraint_set": [
+        "J4-terminal"
+      ]
+    },
+    {
+      "id": "caller-in-mediated-profile",
+      "baseline": "ordinary-caller",
+      "mutations": 1,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "MODE-fixed"
+      ],
+      "historical_constraint_set": [
+        "MODE-fixed"
+      ]
+    },
+    {
+      "id": "caller-forged-authority-fields",
+      "baseline": "ordinary-caller",
+      "mutations": 1,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "CALLER-closed"
+      ],
+      "historical_constraint_set": [
+        "CALLER-closed"
+      ]
+    },
+    {
+      "id": "caller-as-mediated-reference",
+      "baseline": "ordinary-caller",
+      "mutations": 3,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "GROUP-C",
+        "MODE-fixed",
+        "REF-current",
+        "REF-enforced"
+      ],
+      "historical_constraint_set": [
+        "GROUP-C",
+        "MODE-fixed",
+        "REF-current",
+        "REF-enforced"
+      ]
+    },
+    {
+      "id": "standing-outside-pattern",
+      "baseline": "initial-standing",
+      "mutations": 1,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "J4-pattern",
+        "SOURCE-args-requirements"
+      ],
+      "historical_constraint_set": [
+        "J4-pattern",
+        "SOURCE-args-requirements"
+      ]
+    },
+    {
+      "id": "origin-rewritten",
+      "baseline": "c1-persistent-run",
+      "mutations": 6,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "J1-origin"
+      ],
+      "historical_constraint_set": [
+        "CHRONOLOGY-current",
+        "GRANT-joins",
+        "J1-origin",
+        "J2-target"
+      ]
+    },
+    {
+      "id": "c1-missing-lineage",
+      "baseline": "c1-persistent-run",
+      "mutations": 2,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "J2-target",
+        "REF-current",
+        "ROUND-lineage"
+      ],
+      "historical_constraint_set": [
+        "J2-target",
+        "REF-current",
+        "ROUND-lineage"
+      ]
+    },
+    {
+      "id": "persistent-uses-old-authorization",
+      "baseline": "initial-run",
+      "mutations": 10,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "CURRENT-facts",
+        "REF-current"
+      ],
+      "historical_constraint_set": [
+        "CURRENT-facts",
+        "J2-target",
+        "REF-current"
+      ]
+    },
+    {
+      "id": "old-v2-answer-receipt",
+      "baseline": "initial-run",
+      "mutations": 1,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "REV-native"
+      ],
+      "historical_constraint_set": [
+        "REV-native"
+      ]
+    },
+    {
+      "id": "old-v2-issuance",
+      "baseline": "initial-run",
+      "mutations": 1,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "REV-native"
+      ],
+      "historical_constraint_set": [
+        "REV-native"
+      ]
+    },
+    {
+      "id": "caller-missing-provenance",
+      "baseline": "ordinary-caller",
+      "mutations": 1,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "CALLER-closed"
+      ],
+      "historical_constraint_set": [
+        "CALLER-closed"
+      ]
+    },
+    {
+      "id": "duplicate-marker-alias",
+      "baseline": "initial-run",
+      "mutations": 1,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "SLOT-unique"
+      ],
+      "historical_constraint_set": [
+        "GROUP-C",
+        "SLOT-unique"
+      ]
+    },
+    {
+      "id": "import-missing-admission",
+      "baseline": "standing-new-run-old-terminal",
+      "mutations": 1,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "IMPORT-admission"
+      ],
+      "historical_constraint_set": [
+        "IMPORT-admission"
+      ]
+    },
+    {
+      "id": "import-foreign-holder",
+      "baseline": "standing-new-run-old-terminal",
+      "mutations": 1,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "IMPORT-admission",
+        "IMPORT-holder"
+      ],
+      "historical_constraint_set": [
+        "IMPORT-admission",
+        "IMPORT-holder",
+        "J2-target"
+      ]
+    },
+    {
+      "id": "import-expiry-widened",
+      "baseline": "standing-new-run-old-terminal",
+      "mutations": 1,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "IMPORT-admission",
+        "IMPORT-bounds"
+      ],
+      "historical_constraint_set": [
+        "IMPORT-admission",
+        "IMPORT-bounds",
+        "J2-target"
+      ]
+    },
+    {
+      "id": "import-origin-revoked",
+      "baseline": "standing-new-run-old-terminal",
+      "mutations": 3,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "IMPORT-origin-current",
+        "STANDING-current"
+      ],
+      "historical_constraint_set": [
+        "IMPORT-origin-current",
+        "STANDING-current"
+      ]
+    },
+    {
+      "id": "import-finite-uses",
+      "baseline": "standing-new-run-old-terminal",
+      "mutations": 1,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "IMPORT-finite-uses",
+        "J1-origin"
+      ],
+      "historical_constraint_set": [
+        "GRANT-joins",
+        "IMPORT-finite-uses",
+        "J1-origin",
+        "J2-target"
+      ]
+    },
+    {
+      "id": "import-receiving-revoked",
+      "baseline": "standing-new-run-old-terminal",
+      "mutations": 3,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "J4-revocation",
+        "STANDING-current"
+      ],
+      "historical_constraint_set": [
+        "J4-revocation",
+        "STANDING-current"
+      ]
+    },
+    {
+      "id": "import-origin-expired",
+      "baseline": "standing-new-run-old-terminal",
+      "mutations": 3,
+      "exact_reconstruction": true,
+      "baseline_scalar_pass": true,
+      "baseline_bounded_semantics_pass": true,
+      "named_constraint_observed": true,
+      "observed_constraint_set": [
+        "IMPORT-origin-current",
+        "STANDING-current"
+      ],
+      "historical_constraint_set": [
+        "IMPORT-origin-current",
+        "STANDING-current"
+      ]
+    }
+  ],
+  "constructors": [
+    {
+      "type": "EventRef(run)",
+      "input_sha256": "d7b3e81cb57f2ddbca2411907ec54a48459289a86cb9fdc816201339759f856d",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "3d8eb183b104315e7cbc4b8511cdca363f0997a3bb8bfd6aa1b4581a9974418a",
+      "pass": true
+    },
+    {
+      "type": "ContentRef",
+      "input_sha256": "a424fec188cfb3c927c596cca818c674ea2a0c31b5ce913d6a8782119518119b",
+      "pass": true
+    },
+    {
+      "type": "ContentDigest",
+      "input_sha256": "7032624394a99aa0b2d495a7007c93f987de9148bba1db60af26215a44e133a1",
+      "pass": true
+    },
+    {
+      "type": "Digest",
+      "input_sha256": "3cd8230ec9731a01a3a2d1c387c4908fb001f96a05727e42101034300d996ce5",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "a1717ce3c7ab4736f669cb4b0d041f71879020271dc7a3b39a8c1a7d56449429",
+      "pass": true
+    },
+    {
+      "type": "EventRef(run)",
+      "input_sha256": "1ffd251d8b4ba2920be48ffaeb5bce3f087d663401d646b6012400cc7fa17189",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "2216005f4675b683c58a07000d052a1c34fa8f647845f6e0a1ac2419c17f71ff",
+      "pass": true
+    },
+    {
+      "type": "RunRef",
+      "input_sha256": "3dab14c06e187aeed05affe69cf4e76ca06fbcfa207893297aa032d96cf2ff44",
+      "pass": true
+    },
+    {
+      "type": "ContentRef",
+      "input_sha256": "dafa22448f91b0529696c0b5faf81edcd4ffcea9a5b6a063e7a03bcdb1204718",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "796831223b54aed1a4cfafb4966dc5e396472201b564ae85ac280a14bc39146b",
+      "pass": true
+    },
+    {
+      "type": "Digest",
+      "input_sha256": "231bf1dd26598499d4161995fd40e5a0b2290e31a026f81d2f0596dbe43ac941",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "05cf2a99a8033ddbed2928e46b99a2105b4e10f36c4f12547d85a0a48e9971d7",
+      "pass": true
+    },
+    {
+      "type": "RecordRef(control)",
+      "input_sha256": "f7dfebbf0820319a35fb8b447bc327050c5e94c2e8bef7d4b5c9450b7d32b5ae",
+      "pass": true
+    },
+    {
+      "type": "ContentRef",
+      "input_sha256": "ec639c49ad44241a300abf27319b9bf3ec2e6eab90bdf516173ae0339dfdfe27",
+      "pass": true
+    },
+    {
+      "type": "RecordRef(control)",
+      "input_sha256": "38b6fd5d73075b26abe2da1ceee8cb6129411cf98598a487ae988309e5ce909e",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "0978ca6bb6a933f3f473adb0ce3209b5454a535dd99dcb913aa52b9e1056e806",
+      "pass": true
+    },
+    {
+      "type": "OperationRef",
+      "input_sha256": "02d92bcfe5681b60bb3b950a095c0c751c35d30d1a7922420c5c87c877c587b0",
+      "pass": true
+    },
+    {
+      "type": "Digest",
+      "input_sha256": "94440e75d11eea1c826aa484f9e5254ac7325e54821790813ebf1c3a60a9b18b",
+      "pass": true
+    },
+    {
+      "type": "VerifiedRequestCommitment fixture expansion",
+      "input_sha256": "05efb069682c7492b9f918197320e342810101e797babdac5ff9116dfc40ee5d",
+      "pass": true
+    },
+    {
+      "type": "ContentDigest",
+      "input_sha256": "4baf79fe1ac77afe78f18aeda825294f6ae9cef914b97ca3c745a8b872e441d8",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "b08843e27e6499bb40c2d86ae30d7481107d1da4668883012f2cfe7bbf22aa82",
+      "pass": true
+    },
+    {
+      "type": "ContentRef",
+      "input_sha256": "6ed335559f518c5f37819fc7a70b12858e42bdd2787b0cc349f3a777e710db07",
+      "pass": true
+    },
+    {
+      "type": "CapturedSourceScope",
+      "input_sha256": "fbd23a4db3e777ae6c4fa56950fc7623d98e3b330026c1ffe42dd0c540925d9c",
+      "pass": true
+    },
+    {
+      "type": "ContentRef",
+      "input_sha256": "60977f5c01280555b790e519e0596b5faaf79b96fa79c90a900575ee86ec3616",
+      "pass": true
+    },
+    {
+      "type": "CapturedSourceScope",
+      "input_sha256": "f5e95d31fb56473b25f1e61d15feadd5fc7fb01ab2f685a0f0977e4dd2991997",
+      "pass": true
+    },
+    {
+      "type": "Digest",
+      "input_sha256": "4eee0d58d718b4efbecfc55b94a460739a5dff7dcde7df062fb9327644406711",
+      "pass": true
+    },
+    {
+      "type": "Digest",
+      "input_sha256": "d2274c5c526152dd643081590f859ed041f9ecac240d2b093371e1ba6ac8a3bd",
+      "pass": true
+    },
+    {
+      "type": "RecordRef(control)",
+      "input_sha256": "1e1e00e7de1076997b95edf1f9c750b200280a6036558ac445554c8fd19a9098",
+      "pass": true
+    },
+    {
+      "type": "RecordRef(control)",
+      "input_sha256": "9c13447665cb9e8a9243072071d80caee6271a7b4247c4353a4fefa67f9f41a6",
+      "pass": true
+    },
+    {
+      "type": "RecordRef(control)",
+      "input_sha256": "09c6d03574b8d5e5f867c5d547ab5d4b16a5cf9fe0ee37247e7434b8a4da72cc",
+      "pass": true
+    },
+    {
+      "type": "RecordRef(control)",
+      "input_sha256": "f82da8bd83f9b108b636acb222fae41ffafdb74ac38e65ebeb40bd9622da1ec8",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "8afa15e976563838f17a6285a1697db885b820d036e952b503f14e375dd6eb54",
+      "pass": true
+    },
+    {
+      "type": "EventRef(run)",
+      "input_sha256": "b8596a94a4830145ebd758a811a7529a586efbd08c82c54a3df2ca359dbff25f",
+      "pass": true
+    },
+    {
+      "type": "OperationRef",
+      "input_sha256": "4421e1f8d44d8ac9383647688555d677cd6130ff2413cfc1c4f24c36478bc087",
+      "pass": true
+    },
+    {
+      "type": "VerifiedRequestCommitment fixture expansion",
+      "input_sha256": "c3a71f63680a6a92dda04fc02d4cb3679bddf9e821ae41891b82cf7eb8cb9d6c",
+      "pass": true
+    },
+    {
+      "type": "EventRef(run)",
+      "input_sha256": "43513239e5e961eafb6ac61fa926fc80f3e7dbf1efbfea43667f132db78c3721",
+      "pass": true
+    },
+    {
+      "type": "EventRef(run)",
+      "input_sha256": "075d5b79b25d53a97c0f283ec6e185e2c93dc4730840e3b4360c0e1feb248951",
+      "pass": true
+    },
+    {
+      "type": "Digest",
+      "input_sha256": "0be2f8e778971e0e0c7d2aca0d329d3be0d339d67b6528f111f00b0c2cf37ce1",
+      "pass": true
+    },
+    {
+      "type": "Digest",
+      "input_sha256": "7614e866b833ad5221e9f2d84849c6c682f301e28488ca11e0f35bb39747079c",
+      "pass": true
+    },
+    {
+      "type": "Digest",
+      "input_sha256": "3da09a5c04c0c86c6dd364d0d0628204f2b98a05ee9b0018186eabe89ccb457b",
+      "pass": true
+    },
+    {
+      "type": "Digest",
+      "input_sha256": "1279ca9d4751b8d3b1513d8de1f69d7473b96cf5cabc6c0f8e9a8afeac025b31",
+      "pass": true
+    },
+    {
+      "type": "Digest(ask-envelope)",
+      "input_sha256": "462903d1fefae115f95b76e50a9f8c868494a30a427dcd6a0d8b516617c7f7b4",
+      "pass": true
+    },
+    {
+      "type": "OperationRef",
+      "input_sha256": "b152f13a59d6d60553225662e40527792c3c87c4fa1b4ab375ed0b18a5c02787",
+      "pass": true
+    },
+    {
+      "type": "VerifiedRequestCommitment fixture expansion",
+      "input_sha256": "e9c2d7c7b81c5b850d48a81b6defa087d49916aa606e5fdf73d4564ba5c03af0",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "0dbefb2a63d0166f8ba9f1356a4175030370c367b82114df0f62b881f7d7f5a9",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "ceb21061e07711d5bd4026e08b1e90b7d7e556ba65623497406b9232226f4273",
+      "pass": true
+    },
+    {
+      "type": "RecordRef(control)",
+      "input_sha256": "2ca4d46d15b27e4af94ba18086b0194f37599f9ebc2573ac46861e3934efbe17",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "d8fd97fb5e99184f90bb4c5fb1918aaa2c62e49b192c8f23ee26b7c891d67889",
+      "pass": true
+    },
+    {
+      "type": "OperationRef",
+      "input_sha256": "12db5eb3eb3b0b8415caa8919c74a1ad9b06294d8538afc0321eb0511335c197",
+      "pass": true
+    },
+    {
+      "type": "VerifiedRequestCommitment fixture expansion",
+      "input_sha256": "e10ca2886a2c156a1c8d93d0875a380b9603c3d8243724d535083b4f0aee89ac",
+      "pass": true
+    },
+    {
+      "type": "ContentRef",
+      "input_sha256": "3e4accff2e02bf0d30c103feab6c0e306f0ca6d48f496cf6fe430bcaa7a62951",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "61997b3ccdb2fca7df1694a49aea11ccbd837d6639f30ac361ddebd678baa236",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "75dcc482c69425316d40823159ee6331065cc992f09e19a81af815fe48ca8d7f",
+      "pass": true
+    },
+    {
+      "type": "ContentRef",
+      "input_sha256": "229b723b8e598f0dd172620a56eb4e768ca713aceb83ef094ab63ed6b6272034",
+      "pass": true
+    },
+    {
+      "type": "EventRef(run)",
+      "input_sha256": "d7d2ab9345b0ab85bfcad7dee821a5c15b778f6a9449f6a9c4d28fd2e5c02258",
+      "pass": true
+    },
+    {
+      "type": "ContentRef",
+      "input_sha256": "f24ecbf18b4e3910a0a702c2a7d1efaf7c07cb35be6a301cab9653b094fbaa4a",
+      "pass": true
+    },
+    {
+      "type": "ContentDigest",
+      "input_sha256": "5c5c6e95b1dbe4e822d17e545a111152fb1c462448d00bec1da124b598da7df8",
+      "pass": true
+    },
+    {
+      "type": "Digest",
+      "input_sha256": "cae5d848924a44f8c691fe8d3c2c3118d2a1d4ec12ded0af42a8d04a9ac70fef",
+      "pass": true
+    },
+    {
+      "type": "EventRef(run)",
+      "input_sha256": "c198a9e50aa61121faf78e6052ed830ba0ff6e2714aae8a6b576644904741434",
+      "pass": true
+    },
+    {
+      "type": "ContentRef",
+      "input_sha256": "93127a9135d48d582a09cd7c9dc0682241393dacb99d368c12caecc9fc88e1ea",
+      "pass": true
+    },
+    {
+      "type": "OperationRef",
+      "input_sha256": "b819d950ae32238a3d125c6f4c86ff4c9edcff8b112055ed23ef6898acb3980c",
+      "pass": true
+    },
+    {
+      "type": "VerifiedRequestCommitment fixture expansion",
+      "input_sha256": "709df742027509ff4662a9b7493cdb1a43452a4bc52e063f8d710b62b4ef8b8c",
+      "pass": true
+    },
+    {
+      "type": "EventRef(run)",
+      "input_sha256": "58a348f880eea8f8a7f42c858a6cc05f86e79187e65115d80881cec990d6951b",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "24dc58c4aef825e07aa4be5ad061fa7b3f16aeb5c5721f131be014fe190aa4b5",
+      "pass": true
+    },
+    {
+      "type": "EventRef(run)",
+      "input_sha256": "e8ddbb8c764085b87fc9f9c0db46db2426d47a4def9f8320cf83ba1ac40bad7e",
+      "pass": true
+    },
+    {
+      "type": "ContentRef",
+      "input_sha256": "99f77a647c515ad46f2758190ef0c032ecb13786bc729381613ebb4a1b414a18",
+      "pass": true
+    },
+    {
+      "type": "EventRef(run)",
+      "input_sha256": "365d6413c83e9fabe3649f47e823e26f3470318a2ffef1cba563bee2f8f5ed1e",
+      "pass": true
+    },
+    {
+      "type": "VerifiedRequestCommitment fixture expansion",
+      "input_sha256": "5d96a198876e25df89d8c6fcdb80466dc112989f1339cc4f137a506d2edb8036",
+      "pass": true
+    },
+    {
+      "type": "ContentRef",
+      "input_sha256": "8b1266ab71d47e2f205b05492e1437468a090cfd2411d9b0b89e98fb7126220f",
+      "pass": true
+    },
+    {
+      "type": "Digest",
+      "input_sha256": "23554772a4e6565d8aede3d76a8295ac72524b939cd5959743d37db5f76770a3",
+      "pass": true
+    },
+    {
+      "type": "ContentRef",
+      "input_sha256": "d7ff65adaef1fff436c9762c9b65f015625c160b090dc0eb13d3081ac26dc240",
+      "pass": true
+    },
+    {
+      "type": "ContentRef",
+      "input_sha256": "0e9dd3a16f9b2726485ba1cf51c5dcad93898226c7c294fc1a21aa5c31da429a",
+      "pass": true
+    },
+    {
+      "type": "VerifiedRequestCommitment fixture expansion",
+      "input_sha256": "fbafc91d868320e68348a75a69e726fcdbd72ccfe2c0bee391c3d301a8d87386",
+      "pass": true
+    },
+    {
+      "type": "OperationRef",
+      "input_sha256": "dc5332d18b7677249ea50ba24793f99f1f523ba125436781803c2afb57348ffe",
+      "pass": true
+    },
+    {
+      "type": "VerifiedRequestCommitment fixture expansion",
+      "input_sha256": "6195da555294513d7ad4c2e72016a5d52ddcded64c2538dd66ae2faedd5e33dc",
+      "pass": true
+    },
+    {
+      "type": "EventRef(run)",
+      "input_sha256": "7ae644fd3c036e37b10e331685541abb07954f95210281725a731abb0c44256e",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "f1d0f3e4f135fcd714180fc7440ebc935b188c5829cf6212ec97dee7359d8886",
+      "pass": true
+    },
+    {
+      "type": "RecordRef(control)",
+      "input_sha256": "147696fcd1b1baea3c6ee250f67a0612851eefc53c0bcd16f64f7571f7bd210a",
+      "pass": true
+    },
+    {
+      "type": "ContentRef",
+      "input_sha256": "73b1faa1acf9a2fce59b99ffdd91bf34822bcc1c1d7c76a1e2ccc08b5e4eb6e6",
+      "pass": true
+    },
+    {
+      "type": "RecordRef(control)",
+      "input_sha256": "9b4a95eb745ecba7895404d7f3e7e6e80bbd3e23b49a7fcca1d3723b7b962074",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "0f7d7fc8eb06af04185598cb7a5334082d419f820f780dd58854b64f17205b80",
+      "pass": true
+    },
+    {
+      "type": "OperationRef",
+      "input_sha256": "a7159dbfa169849235b7557a19d3ff850e526572bdc98f6af90ed0f8f658d27d",
+      "pass": true
+    },
+    {
+      "type": "Digest",
+      "input_sha256": "a330b2fbf823c5cd6a708832b53389e62b7b4dcc832cd71d45400fb8544da0fb",
+      "pass": true
+    },
+    {
+      "type": "VerifiedRequestCommitment fixture expansion",
+      "input_sha256": "dd6a4a5a49252ef773f7c7ae95deaebcf3d8308f7774822b542aa4379bb9285d",
+      "pass": true
+    },
+    {
+      "type": "ContentDigest",
+      "input_sha256": "205f3c62d60ed95ae6b8740e5828bc88356ae066b74c24b60f8f2ca5241e9694",
+      "pass": true
+    },
+    {
+      "type": "ContentRef",
+      "input_sha256": "d6205e7b45172bca33838f2f7a451fc3b1e756542fc1ccc60c15f048f250fa92",
+      "pass": true
+    },
+    {
+      "type": "CapturedSourceScope",
+      "input_sha256": "d90d651372fbe4b934be84b9f041c1fcec3c0e24a97f3c92c89b0ea32ac71c99",
+      "pass": true
+    },
+    {
+      "type": "RecordRef(control)",
+      "input_sha256": "0f3b60a1466f5dfb53bf09ed7fdc5a6ec54a77abf308d87ceff40137cc3f4cd4",
+      "pass": true
+    },
+    {
+      "type": "RecordRef(control)",
+      "input_sha256": "a6a7e56ba7df8087478a4bacce3a5ca7b4875da6c3c5c44e7f55a0e02744d5d4",
+      "pass": true
+    },
+    {
+      "type": "RecordRef(control)",
+      "input_sha256": "1a5dc57db258ecf8463b50320ae5f1df693507403196bfb4177efd5e1a939dd0",
+      "pass": true
+    },
+    {
+      "type": "RecordRef(control)",
+      "input_sha256": "1d61548e4f75372d66c700cdfd3bde444eba4505a4a3048e6951c6743bce4b00",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "9fadc0bfcb39bb6e005c074812f66a7ee96a89dffe97081cb574a7e35fe3634d",
+      "pass": true
+    },
+    {
+      "type": "OperationRef",
+      "input_sha256": "e18731325ca8f01db41f9e75e438308c5927c175349c3421459c8f69391d822f",
+      "pass": true
+    },
+    {
+      "type": "VerifiedRequestCommitment fixture expansion",
+      "input_sha256": "9c21c07134dd866be0c15b2ee01b90f24b3e9654ff04fb870a4a2c00e7d47ab7",
+      "pass": true
+    },
+    {
+      "type": "Digest(ask-envelope)",
+      "input_sha256": "7c1fc0223c3106bd09abd45ae783e9ff497bb295abe3deaf073de5fe999bc165",
+      "pass": true
+    },
+    {
+      "type": "EventRef(run)",
+      "input_sha256": "ff58cb77a74dfee0b59b72b73ff91b61d8622252d6082c5062c72370eed74267",
+      "pass": true
+    },
+    {
+      "type": "ContentDigest",
+      "input_sha256": "d6fa8308aaff87a608f8a6c3cc2ca4594459f1204d100aa8686b68f8bf246b6e",
+      "pass": true
+    },
+    {
+      "type": "EventRef(run)",
+      "input_sha256": "2de8bbf46a401f14c2fc1eed355f0c17f2cac1ef701a5731b3563bd55c6a4892",
+      "pass": true
+    },
+    {
+      "type": "RunRef",
+      "input_sha256": "da2247c4b2d5e45e26303f851c46dd6b1434c3e7f27ca4afd55f085e1a3fae42",
+      "pass": true
+    },
+    {
+      "type": "ContentRef",
+      "input_sha256": "eb23f7fd643030ab3cbf86a64e6f0ec5a4a73d1b7733d54e837a7a918064a902",
+      "pass": true
+    },
+    {
+      "type": "OperationRef",
+      "input_sha256": "56bde35d043dee08c8cb413cf79b7628389483abf91b0a52136cf57b121cb485",
+      "pass": true
+    },
+    {
+      "type": "VerifiedRequestCommitment fixture expansion",
+      "input_sha256": "98d51d480ef9ad26036976f593bc18f09deb8a361e0ce851b635b07503751490",
+      "pass": true
+    },
+    {
+      "type": "EventRef(run)",
+      "input_sha256": "0814059cd2c6f11ae08e6dfd2d92dc2bdfe57cd5334b3cf2e19c2194be0fc1f8",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "d62c6517ac317258d7e4c95f899472791efe7c2d50ccb90725d99511528050d3",
+      "pass": true
+    },
+    {
+      "type": "Digest",
+      "input_sha256": "0255d4c513cc14f566484d6f4e832a755bfd0c0e76da219d018d0d304ee4aa13",
+      "pass": true
+    },
+    {
+      "type": "EventRef(run)",
+      "input_sha256": "910484dfbd572f5cb2ec7b4fb40ca6ca5c0d130912578b66b66ca6256cf1e27b",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "61ac5459669b2ee3d6b8ee4d36f59a82d1bf3843dd9fed5cf4b08679dc910e3b",
+      "pass": true
+    },
+    {
+      "type": "EventRef(run)",
+      "input_sha256": "e4c751a2c3d5890b3ffa8a2e6ed30fdd2858259078a866c9123b8fee8c1f07af",
+      "pass": true
+    },
+    {
+      "type": "Digest",
+      "input_sha256": "549f47d34c45ae83f508e010b7bbd6a8e8b62dec5f5d93c6fcec41bc0e840a94",
+      "pass": true
+    },
+    {
+      "type": "EventRef(run)",
+      "input_sha256": "007c64fbdab7c7ffd41f904228ab98b3914912f9274089dde369b1b9cc9691dd",
+      "pass": true
+    },
+    {
+      "type": "Digest",
+      "input_sha256": "8bd4e04cc262cd9e5d6af6a6245f842756926e9f8e72a8a0603ec4d555d7153c",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "7304180952dddfdad2f4434195c37281c8382c614c57098b51d93c98a2ff3e8e",
+      "pass": true
+    },
+    {
+      "type": "ContentRef",
+      "input_sha256": "84f7c483b88b32a5c3df4a943861dad7aee5b8734b51218e480e18a0f2387228",
+      "pass": true
+    },
+    {
+      "type": "RecordRef(control)",
+      "input_sha256": "99002770cd79859119c09445c9c6131314f4482e4e36405a3eeae93a8f0ea5d4",
+      "pass": true
+    },
+    {
+      "type": "RecordRef(control)",
+      "input_sha256": "1ddea2f3375aaab3cb514d49b2759c56f4d98a426b750de28d5f3eb6bbc904c4",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "4d44282f0d855c00a3e5fb5413874c2ea373ba5f2d03f4fee2a29b34ff5989ea",
+      "pass": true
+    },
+    {
+      "type": "OperationRef",
+      "input_sha256": "60223d2fbe2c09c1742c293878c93142d70d73edb0a14544bbd2dec07272645b",
+      "pass": true
+    },
+    {
+      "type": "Digest",
+      "input_sha256": "731783167dc1108220752cc9db4da5a7aa2debbe5a119b1f461ed4a3a8311ad4",
+      "pass": true
+    },
+    {
+      "type": "VerifiedRequestCommitment fixture expansion",
+      "input_sha256": "73b87c5c6af92204fcf4a98211afec3e8faebb2fc174da4d3fee4a92d2ab0b70",
+      "pass": true
+    },
+    {
+      "type": "RecordRef(control)",
+      "input_sha256": "c16a135e94e02646812b38dc51bc169da3f199dd29ad35545d3aa1beba124e5b",
+      "pass": true
+    },
+    {
+      "type": "EventRef(run)",
+      "input_sha256": "a00bd039a148cc4c9d9ba90d60273477a009396a51ee47687de606d4e6457d68",
+      "pass": true
+    },
+    {
+      "type": "ContentDigest",
+      "input_sha256": "dd4bf5ae1e76b2ec6b7bf3bc2c32199f9218be16078d3d4fa00af6b71ec3d33e",
+      "pass": true
+    },
+    {
+      "type": "Digest(ask-envelope)",
+      "input_sha256": "796ef819a8df5cf5a1c2a318d941d04e9ee190eb3cb2265c0f9a806b964539ad",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "0e42970865f7b8a18470c1f01689c884ce2c0a0ffa2c6a1c3967b64a436d1f5a",
+      "pass": true
+    },
+    {
+      "type": "OperationRef",
+      "input_sha256": "e8e5bada31f06fbfbf16fbb4636a01ae51bb2cecd218b41e86def21332c7ca8f",
+      "pass": true
+    },
+    {
+      "type": "Digest",
+      "input_sha256": "a88dabdec6f44e503eab52706e8aa5d4753233d5b4bf010b60e12893dfe41538",
+      "pass": true
+    },
+    {
+      "type": "Digest",
+      "input_sha256": "5f534d86c95f192c47e48d6cc588f45e95592f9546e523113d0c2866385ecddd",
+      "pass": true
+    },
+    {
+      "type": "Digest(ask-envelope)",
+      "input_sha256": "396ecbfe4fd6bb054c70e1916ddcf65006a6f98902b76996ca7178766cc3d588",
+      "pass": true
+    },
+    {
+      "type": "OperationRef",
+      "input_sha256": "c6c6cf90dd4c4109bc4a36cd48ef14bc6fe1c42542467a242148d0d9cb1bfe79",
+      "pass": true
+    },
+    {
+      "type": "RunRef",
+      "input_sha256": "fff5d176cc1568fbe46ab004de2d89002265c6203646fc1b041c7f0aad45a8f5",
+      "pass": true
+    },
+    {
+      "type": "ContentDigest",
+      "input_sha256": "190c1045dc6396202cb82df4f58a2e9304e0ed293c86892eff9fc37864ff83b0",
+      "pass": true
+    },
+    {
+      "type": "EventRef(run)",
+      "input_sha256": "2377c3c6956523909fbff6b2f431825485d11b70383ea01b641754694cd064e0",
+      "pass": true
+    },
+    {
+      "type": "VerifiedRequestCommitment fixture expansion",
+      "input_sha256": "2918ef3f19ba9156ee009b3eddc3275223e9edc8196b414b31c72b118674a363",
+      "pass": true
+    },
+    {
+      "type": "Digest(ask-envelope)",
+      "input_sha256": "451dda8eca298e6ce5b0aed64dc20e95682943609e79c8befac552a9e6652da9",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "735f17a48ffa9808dfd12e2d582e34cb9bc47a104cc0bb1d1637b29cfc242363",
+      "pass": true
+    },
+    {
+      "type": "RecordRef(control)",
+      "input_sha256": "e20a6f2ccc37be3b3c3aa7458619c5c34500d3001e2cec450d8edfa37ffba982",
+      "pass": true
+    },
+    {
+      "type": "RecordRef(control)",
+      "input_sha256": "9d3fd9915f9831569780cbd605e9201989185e6fe62ddf37cc2718b0124d5a1a",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "0ff1ed473a59689e17d47644086a8e9d67e40ecdfaa3c2a67741665f5ffa6e72",
+      "pass": true
+    },
+    {
+      "type": "ScopedId",
+      "input_sha256": "9cb1b6dce5b9c46987cf90b5f5d2a245c920528961e271e091acedf6779dc42d",
+      "pass": true
+    },
+    {
+      "type": "OperationRef",
+      "input_sha256": "f6507ec886abc70b476b1af967bf704f84f310497d2a8e969d10b63bd25389fd",
+      "pass": true
+    },
+    {
+      "type": "VerifiedRequestCommitment fixture expansion",
+      "input_sha256": "c8fdd2b7c49b9b9c210c454feebccb52246eb062c4cb42aa3a4e2c6ac5b86f42",
+      "pass": true
+    },
+    {
+      "type": "OperationRef",
+      "input_sha256": "be7a4a925d9b8b0b077a5857dd87eac0ac87beef15b024beae66c224cd18b629",
+      "pass": true
+    },
+    {
+      "type": "Digest",
+      "input_sha256": "01c88b938ffaab5f7720db30de467d9ecc7f897870436b707254cdc8e60d1634",
+      "pass": true
+    },
+    {
+      "type": "VerifiedRequestCommitment fixture expansion",
+      "input_sha256": "cfdb3afd8b1dfd0756d67bb4bba28e6b2cd8b7e5d003652abdf33746827089c1",
+      "pass": true
+    },
+    {
+      "type": "RecordRef(control)",
+      "input_sha256": "d877650c1a9121ffb20551c44b06b6c0ae84ed96eb859ed27a5b9813362a0580",
+      "pass": true
+    },
+    {
+      "type": "ContentRef",
+      "input_sha256": "885b28c11679d65d5bcc04a3ec7e8afb45636fc14646823008c3e229a96e83b0",
+      "pass": true
+    }
+  ],
+  "source_projections": 80,
+  "dag_exact": 47,
+  "scalar_probe": {
+    "original_labels_rejected": true,
+    "revised_mapping_valid": true,
+    "scope": "Domain comparison against exact rejected predecessor scalar values; no added runtime case."
+  }
+}

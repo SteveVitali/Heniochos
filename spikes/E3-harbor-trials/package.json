@@ -1,0 +1,11 @@
+{
+  "name": "@spike/e3-harbor-trials",
+  "private": true,
+  "version": "0.0.0",
+  "description": "THROWAWAY spike for unit E3 (benchmark and environment interop). Not product code.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "smol-toml": "1.9.1"
+  }
+}

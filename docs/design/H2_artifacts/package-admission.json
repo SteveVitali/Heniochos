@@ -1,0 +1,877 @@
+[
+  {
+    "name": "@agentclientprotocol/claude-agent-acp",
+    "version": "0.91.0",
+    "published": "2026-10-15T12:25:22.910Z",
+    "ageDays": 11.362503530092592,
+    "shasum": "067a988f5e0057c98f42f38b92b455e5b2c7b2e0"
+  },
+  {
+    "name": "@anthropic-ai/claude-agent-sdk",
+    "version": "0.3.300",
+    "published": "2026-10-14T14:28:12.929Z",
+    "ageDays": 12.277202430555555,
+    "shasum": "dba226e363aa2ac9d5d34f6f52caaa67cf2bb069"
+  },
+  {
+    "name": "@anthropic-ai/claude-agent-sdk-darwin-arm64",
+    "version": "0.3.300",
+    "published": "2026-10-14T14:25:44.158Z",
+    "ageDays": 12.278923981481482,
+    "shasum": "2b0b7405665764d343b33639b4afca957bd837a1"
+  },
+  {
+    "name": "@agentclientprotocol/codex-acp",
+    "version": "2.2.2",
+    "published": "2026-10-10T03:31:09.867Z",
+    "ageDays": 16.733486458333335,
+    "shasum": "ae7e442c19c4d4784e177534d6407a4dc57188d6"
+  },
+  {
+    "name": "@openai/codex",
+    "version": "0.160.1",
+    "published": "2026-10-05T18:33:51.980Z",
+    "ageDays": 21.106614050925927,
+    "shasum": "5d87651c3366afbbee2093b3a65b05a3d0f2b7a8"
+  },
+  {
+    "name": "@agentclientprotocol/sdk",
+    "version": "1.8.0",
+    "published": "2026-10-09T16:43:27.316Z",
+    "ageDays": 17.183284444444446,
+    "shasum": "d2100dce542ddb741610b5f5b64a0a66c42e7923"
+  },
+  {
+    "name": "@anthropic-ai/claude-agent-sdk",
+    "version": "0.3.301",
+    "published": "2026-10-15T14:35:13.629Z",
+    "ageDays": 11.272333287037037,
+    "shasum": "10f6650c9d421d971f28dd681c0376bd63cb73bf"
+  },
+  {
+    "name": "@anthropic-ai/claude-agent-sdk-darwin-arm64",
+    "version": "0.3.301",
+    "published": "2026-10-15T14:32:46.856Z",
+    "ageDays": 11.274031759259259,
+    "shasum": "47b72990428b545e029b1a6f06e626cb315b27ff"
+  },
+  {
+    "name": "@anthropic-ai/sdk",
+    "version": "0.135.0",
+    "published": "2026-10-15T19:50:45.092Z",
+    "ageDays": 11.053218981481482,
+    "shasum": "0b4a0a1daabe725217d6b8ea2fe16425c66ab662"
+  },
+  {
+    "name": "@babel/runtime",
+    "version": "7.29.10",
+    "published": "2026-10-07T09:50:53.866Z",
+    "ageDays": 19.469784409722223,
+    "shasum": "fe9920782f7ee34029165ac6f272984917a1641b"
+  },
+  {
+    "name": "@hono/node-server",
+    "version": "2.1.5",
+    "published": "2026-10-13T08:25:17.433Z",
+    "ageDays": 13.529236666666666,
+    "shasum": "273db93e8bfb44ef361e55f3d00048013668aa09"
+  },
+  {
+    "name": "@modelcontextprotocol/sdk",
+    "version": "1.32.1",
+    "published": "2026-10-05T11:47:50.208Z",
+    "ageDays": 21.388579618055555,
+    "shasum": "853286b3240b6d8143f5f8e6d58af85c77d475ab"
+  },
+  {
+    "name": "@openai/codex",
+    "version": "0.163.0",
+    "published": "2026-10-15T21:37:11.083Z",
+    "ageDays": 10.979314432870371,
+    "shasum": "31d62f44cde7c24ac700178c99d3a84530a141f6"
+  },
+  {
+    "name": "@openai/codex",
+    "version": "0.160.1-darwin-arm64",
+    "published": "2026-10-05T18:39:16.824Z",
+    "ageDays": 21.102858587962963,
+    "shasum": "548f47329124a8aa8b07a300c6c19e7eda9e230f"
+  },
+  {
+    "name": "@openai/codex",
+    "version": "0.163.0-darwin-arm64",
+    "published": "2026-10-15T21:42:07.961Z",
+    "ageDays": 10.975877303240742,
+    "shasum": "dd8f8c797220d0370be0f9d4b6a9817afe2f7578"
+  },
+  {
+    "name": "@opentelemetry/api",
+    "version": "1.9.1",
+    "published": "2026-03-25T15:53:54.092Z",
+    "ageDays": 215.2177016087963,
+    "shasum": "c1b0346de336ba55af2d5a7970882037baedec05"
+  },
+  {
+    "name": "@stablelib/base64",
+    "version": "1.0.1",
+    "published": "2021-05-21T09:53:39.837Z",
+    "ageDays": 1984.467866099537,
+    "shasum": "bdfc1c6d3a62d7a3b7bbc65b6cce1bb4561641be"
+  },
+  {
+    "name": "accepts",
+    "version": "2.0.0",
+    "published": "2024-08-31T15:50:05.694Z",
+    "ageDays": 786.2203445023148,
+    "shasum": "bbcf4ba5075467f3f2131eab3cffc73c2f5d7895"
+  },
+  {
+    "name": "ajv",
+    "version": "8.20.0",
+    "published": "2026-04-24T15:22:16.529Z",
+    "ageDays": 185.23966395833332,
+    "shasum": "304b3636add88ba7d936760dd50ece006dea95f9"
+  },
+  {
+    "name": "ajv-formats",
+    "version": "3.0.1",
+    "published": "2024-03-30T11:30:26.728Z",
+    "ageDays": 940.4006567129629,
+    "shasum": "3d5dc762bca17679c3c2ea7e90ad6b7532309578"
+  },
+  {
+    "name": "body-parser",
+    "version": "2.3.0",
+    "published": "2026-06-15T10:46:12.880Z",
+    "ageDays": 133.4313779398148,
+    "shasum": "6d8662f4d8c336028b8ac9aa24251b0ca64ba437"
+  },
+  {
+    "name": "content-type",
+    "version": "2.1.0",
+    "published": "2026-08-13T20:32:58.206Z",
+    "ageDays": 74.02390887731481,
+    "shasum": "d9389c43c0a8cf6a355db464d21e07092a40493a"
+  },
+  {
+    "name": "bundle-name",
+    "version": "4.1.1",
+    "published": "2026-09-25T18:08:21.646Z",
+    "ageDays": 31.124331909722223,
+    "shasum": "d9ecc7a201aee8e2f5a717a081215c2e2a3827b0"
+  },
+  {
+    "name": "bytes",
+    "version": "3.1.2",
+    "published": "2022-01-28T05:02:37.661Z",
+    "ageDays": 1732.6699798726852,
+    "shasum": "8b0beeb98605adf1b128fa4386403c009e0221a5"
+  },
+  {
+    "name": "call-bind-apply-helpers",
+    "version": "1.0.2",
+    "published": "2025-02-12T19:24:56.950Z",
+    "ageDays": 621.0711455439815,
+    "shasum": "4b5428c222be985d79c3d82657479dbe0b59b2d6"
+  },
+  {
+    "name": "call-bound",
+    "version": "1.0.4",
+    "published": "2025-03-03T17:50:03.505Z",
+    "ageDays": 602.137041875,
+    "shasum": "238de935d2a2a692928c538c7ccfa91067fd062a"
+  },
+  {
+    "name": "content-disposition",
+    "version": "2.0.1",
+    "published": "2026-05-28T02:54:30.497Z",
+    "ageDays": 151.75895171296295,
+    "shasum": "88a75c7a52ef9c407c96035fe83a66939c2a4dc9"
+  },
+  {
+    "name": "content-type",
+    "version": "1.0.5",
+    "published": "2023-01-29T19:25:59.622Z",
+    "ageDays": 1366.0704202199074,
+    "shasum": "8b773162656d1d1086784c8f23a54ce6d73d7918"
+  },
+  {
+    "name": "cookie",
+    "version": "0.7.2",
+    "published": "2024-10-07T03:41:28.828Z",
+    "ageDays": 749.7263321296297,
+    "shasum": "556369c472a2ba910f2979891b526b3436237ed7"
+  },
+  {
+    "name": "cookie-signature",
+    "version": "1.2.2",
+    "published": "2024-10-29T19:39:47.642Z",
+    "ageDays": 727.0608367939815,
+    "shasum": "57c7fc3cc293acab9fec54d73e15690ebe4a1793"
+  },
+  {
+    "name": "cors",
+    "version": "2.8.6",
+    "published": "2026-01-22T14:41:30.223Z",
+    "ageDays": 277.26798315972223,
+    "shasum": "ff5dd69bd95e547503820d29aba4f8faf8dfec96"
+  },
+  {
+    "name": "cross-spawn",
+    "version": "7.0.6",
+    "published": "2024-11-18T13:59:52.129Z",
+    "ageDays": 707.2968963310185,
+    "shasum": "8a58fe78f00dcd70c370451759dfbfaf03e8ee9f"
+  },
+  {
+    "name": "debug",
+    "version": "4.4.3",
+    "published": "2025-09-13T17:25:19.732Z",
+    "ageDays": 408.1542157638889,
+    "shasum": "c6ae432d9bd9662582fce08709b038c58e9e3d6a"
+  },
+  {
+    "name": "default-browser",
+    "version": "5.5.1",
+    "published": "2026-08-16T19:49:09.001Z",
+    "ageDays": 71.05433987268519,
+    "shasum": "1790affc52680fbb11e17cab2752d69aa2a37d2c"
+  },
+  {
+    "name": "default-browser-id",
+    "version": "5.0.1",
+    "published": "2025-11-14T07:11:37.981Z",
+    "ageDays": 346.58039333333335,
+    "shasum": "f7a7ccb8f5104bf8e0f71ba3b1ccfa5eafdb21e8"
+  },
+  {
+    "name": "define-lazy-prop",
+    "version": "3.0.0",
+    "published": "2021-04-14T07:54:05.644Z",
+    "ageDays": 2021.5509065277777,
+    "shasum": "dbb19adfb746d7fc6d734a06b72f4a00d021255f"
+  },
+  {
+    "name": "depd",
+    "version": "2.0.0",
+    "published": "2018-10-26T17:52:55.936Z",
+    "ageDays": 2922.1350466203703,
+    "shasum": "b696163cc757560d09cf22cc8fad1571b79e76df"
+  },
+  {
+    "name": "diff",
+    "version": "9.0.0",
+    "published": "2026-04-13T12:39:24.498Z",
+    "ageDays": 196.35277167824074,
+    "shasum": "297c31cd7c280f13dfe335791ec2063bd4a73a6f"
+  },
+  {
+    "name": "dunder-proto",
+    "version": "1.0.1",
+    "published": "2024-12-17T02:12:47.047Z",
+    "ageDays": 678.787927337963,
+    "shasum": "d7ae667e1dc83482f8b70fd0f6eefc50da30f58a"
+  },
+  {
+    "name": "ee-first",
+    "version": "1.1.1",
+    "published": "2015-05-25T19:18:28.732Z",
+    "ageDays": 4172.075639247685,
+    "shasum": "590c61156b0ae2f4f0255732a158b266bc56b21d"
+  },
+  {
+    "name": "encodeurl",
+    "version": "2.0.0",
+    "published": "2024-03-29T00:03:42.135Z",
+    "ageDays": 941.8775678356482,
+    "shasum": "7b8ea898077d7e409d3ac45474ea38eaf0857a58"
+  },
+  {
+    "name": "es-define-property",
+    "version": "1.0.1",
+    "published": "2024-12-06T18:16:02.148Z",
+    "ageDays": 689.119002974537,
+    "shasum": "983eb2f9a6724e9303f61addf011c72e09e0b0fa"
+  },
+  {
+    "name": "es-errors",
+    "version": "1.3.0",
+    "published": "2024-02-05T08:05:51.479Z",
+    "ageDays": 994.5427375347223,
+    "shasum": "05f75a25dab98e4fb1dcd5e1472c0546d5057c8f"
+  },
+  {
+    "name": "es-object-atoms",
+    "version": "1.1.2",
+    "published": "2026-05-22T14:40:03.961Z",
+    "ageDays": 157.2689819097222,
+    "shasum": "a2d0b373205724dfa525d23b0c3e1b1ca582c99b"
+  },
+  {
+    "name": "escape-html",
+    "version": "1.0.3",
+    "published": "2015-09-01T04:47:22.713Z",
+    "ageDays": 4073.6805704282406,
+    "shasum": "0258eae4d3d0c0974de1c169188ef0051d1d1988"
+  },
+  {
+    "name": "etag",
+    "version": "1.8.1",
+    "published": "2017-09-13T02:43:44.422Z",
+    "ageDays": 3330.7664302662038,
+    "shasum": "41ae2eeb65efa62268aebfea83ac7d79299b0887"
+  },
+  {
+    "name": "eventsource",
+    "version": "3.0.7",
+    "published": "2025-05-09T10:32:51.243Z",
+    "ageDays": 535.4406569444444,
+    "shasum": "1157622e2f5377bb6aef2114372728ba0c156989"
+  },
+  {
+    "name": "eventsource-parser",
+    "version": "3.1.1",
+    "published": "2026-08-10T15:55:29.938Z",
+    "ageDays": 77.21659797453704,
+    "shasum": "b96cbb7dace4f3774f58a9e3b1ae9a4a524872e2"
+  },
+  {
+    "name": "express",
+    "version": "5.3.0",
+    "published": "2026-10-09T12:56:54.505Z",
+    "ageDays": 17.34061959490741,
+    "shasum": "ab72dace89c50c8417bd3f865dad0b4fd1ca1c73"
+  },
+  {
+    "name": "express-rate-limit",
+    "version": "8.7.1",
+    "published": "2026-10-06T02:04:46.635Z",
+    "ageDays": 20.793488136574073,
+    "shasum": "cb007e811c3173a1dfa79cdb6aacb943f56e62bc"
+  },
+  {
+    "name": "fast-deep-equal",
+    "version": "3.1.3",
+    "published": "2020-06-08T07:27:28.474Z",
+    "ageDays": 2331.5693933796297,
+    "shasum": "3a7d56b559d6cbc3eb512325244e619a65c6c525"
+  },
+  {
+    "name": "fast-sha256",
+    "version": "1.3.0",
+    "published": "2020-01-16T15:52:26.112Z",
+    "ageDays": 2475.218726377315,
+    "shasum": "7916ba2054eeb255982608cccd0f6660c79b7ae6"
+  },
+  {
+    "name": "fast-uri",
+    "version": "3.1.8",
+    "published": "2026-09-15T07:36:25.444Z",
+    "ageDays": 41.5631784837963,
+    "shasum": "f7db8d942e20eead3cfe93b0beeb4eb0169e938b"
+  },
+  {
+    "name": "finalhandler",
+    "version": "2.1.1",
+    "published": "2025-12-01T16:05:02.140Z",
+    "ageDays": 329.20997596064814,
+    "shasum": "a2c517a6559852bcdb06d1f8bd7f51b68fad8099"
+  },
+  {
+    "name": "forwarded",
+    "version": "0.2.0",
+    "published": "2021-05-31T23:23:02.495Z",
+    "ageDays": 1973.9058051388888,
+    "shasum": "2269936428aad4c15c7ebe9779a84bf0b2a81811"
+  },
+  {
+    "name": "fresh",
+    "version": "2.0.0",
+    "published": "2024-09-04T23:24:48.361Z",
+    "ageDays": 781.9045798611111,
+    "shasum": "8dd7df6a1b3a1b3a5cf186c05a5dd267622635a4"
+  },
+  {
+    "name": "function-bind",
+    "version": "1.1.2",
+    "published": "2023-10-12T19:08:19.687Z",
+    "ageDays": 1110.082689513889,
+    "shasum": "2c02d864d97f3ea6c8830c464cbd11ab6eab7a1c"
+  },
+  {
+    "name": "get-intrinsic",
+    "version": "1.3.0",
+    "published": "2025-02-22T20:54:20.619Z",
+    "ageDays": 611.0090676736111,
+    "shasum": "743f0e3b6964a93a5491ed1bffaae054d7f98d01"
+  },
+  {
+    "name": "get-proto",
+    "version": "1.0.1",
+    "published": "2025-01-02T20:08:02.949Z",
+    "ageDays": 662.0412165972223,
+    "shasum": "150b3f2743869ef3e851ec0c49d15b1d14d00ee1"
+  },
+  {
+    "name": "gopd",
+    "version": "1.2.0",
+    "published": "2024-12-04T16:21:52.727Z",
+    "ageDays": 691.1982793518519,
+    "shasum": "89f56b8217bdbc8802bd299df6d7f1081d7e51a1"
+  },
+  {
+    "name": "has-symbols",
+    "version": "1.1.0",
+    "published": "2024-12-02T16:34:17.679Z",
+    "ageDays": 693.1896575925925,
+    "shasum": "fc9c6a783a084951d0b971fe1018de813707a338"
+  },
+  {
+    "name": "hasown",
+    "version": "2.0.4",
+    "published": "2026-05-28T18:11:39.940Z",
+    "ageDays": 151.12203908564814,
+    "shasum": "8c62d8cb90beb2aad5d0a5b67581ad9854c3f003"
+  },
+  {
+    "name": "hono",
+    "version": "4.13.13",
+    "published": "2026-10-04T03:53:48.117Z",
+    "ageDays": 22.717779537037035,
+    "shasum": "8dd5459ce4aa44b3e297f0b350f86b0f6d4a79f0"
+  },
+  {
+    "name": "http-errors",
+    "version": "2.0.1",
+    "published": "2025-11-20T19:12:22.755Z",
+    "ageDays": 340.07987663194444,
+    "shasum": "36d2f65bc909c8790018dd36fb4d93da6caae06b"
+  },
+  {
+    "name": "iconv-lite",
+    "version": "0.7.3",
+    "published": "2026-07-03T17:53:11.119Z",
+    "ageDays": 115.13487270833333,
+    "shasum": "84ee12f963e7de50bc01a13e160a078b3b0f415f"
+  },
+  {
+    "name": "inherits",
+    "version": "2.0.4",
+    "published": "2019-06-19T20:18:52.465Z",
+    "ageDays": 2686.033699398148,
+    "shasum": "0fa2c64f932917c3433a0ded55363aae37416b7c"
+  },
+  {
+    "name": "ip-address",
+    "version": "10.7.4",
+    "published": "2026-10-11T19:34:42.622Z",
+    "ageDays": 15.064368981481481,
+    "shasum": "a5e493fabce725c5d4b8b8f4d2ebb9009fbcf2e8"
+  },
+  {
+    "name": "ipaddr.js",
+    "version": "1.9.1",
+    "published": "2019-07-17T02:28:19.618Z",
+    "ageDays": 2658.777135208333,
+    "shasum": "bff38543eeb8984825079ff3a2a8e6cbd46781b3"
+  },
+  {
+    "name": "is-docker",
+    "version": "3.0.0",
+    "published": "2021-08-31T23:02:35.148Z",
+    "ageDays": 1881.92001125,
+    "shasum": "90093aa3106277d8a77a5910dbae71747e15a200"
+  },
+  {
+    "name": "is-in-ssh",
+    "version": "1.0.0",
+    "published": "2025-11-12T15:31:49.173Z",
+    "ageDays": 348.2330430787037,
+    "shasum": "8eb73c1cabba77748d389588eeea132a63057622"
+  },
+  {
+    "name": "is-inside-container",
+    "version": "1.0.0",
+    "published": "2023-02-15T06:50:49.428Z",
+    "ageDays": 1349.594847986111,
+    "shasum": "e81fba699662eb31dbdaf26766a61d4814717ea4"
+  },
+  {
+    "name": "is-promise",
+    "version": "4.0.0",
+    "published": "2020-04-27T15:34:23.345Z",
+    "ageDays": 2373.2312610069444,
+    "shasum": "42ff9f84206c1991d26debf520dd5c01042dd2f3"
+  },
+  {
+    "name": "is-wsl",
+    "version": "3.1.1",
+    "published": "2026-02-15T08:45:04.136Z",
+    "ageDays": 253.51551111111112,
+    "shasum": "327897b26832a3eb117da6c27492d04ca132594f"
+  },
+  {
+    "name": "isexe",
+    "version": "2.0.0",
+    "published": "2017-03-23T00:53:16.356Z",
+    "ageDays": 3504.8431474074073,
+    "shasum": "e8fbf374dc556ff8947a10dcb0572d633f2cfa10"
+  },
+  {
+    "name": "jose",
+    "version": "6.2.12",
+    "published": "2026-09-05T09:17:12.608Z",
+    "ageDays": 51.49319107638889,
+    "shasum": "65663e146edd010b98ece83f81737d3aa95fd0d7"
+  },
+  {
+    "name": "json-schema-to-ts",
+    "version": "3.1.1",
+    "published": "2024-08-29T16:56:23.135Z",
+    "ageDays": 788.1743190972222,
+    "shasum": "81f3acaf5a34736492f6f5f51870ef9ece1ca853"
+  },
+  {
+    "name": "json-schema-traverse",
+    "version": "1.0.0",
+    "published": "2020-12-13T10:56:54.719Z",
+    "ageDays": 2143.4239533912037,
+    "shasum": "ae7bcb3656ab77a73ba5c49bf654f38e6b6860e2"
+  },
+  {
+    "name": "json-schema-typed",
+    "version": "8.0.2",
+    "published": "2025-11-17T20:30:24.942Z",
+    "ageDays": 343.0256869675926,
+    "shasum": "e98ee7b1899ff4a184534d1f167c288c66bbeff4"
+  },
+  {
+    "name": "math-intrinsics",
+    "version": "1.1.0",
+    "published": "2024-12-19T05:58:09.877Z",
+    "ageDays": 676.6314168402778,
+    "shasum": "a0dd74be81e2aa5c2f27e65ce283605ee4e2b7f9"
+  },
+  {
+    "name": "media-typer",
+    "version": "1.1.1",
+    "published": "2026-07-23T20:20:25.641Z",
+    "ageDays": 95.03262329861111,
+    "shasum": "6f035400dfe3ab9d5607bc77546ce30cc2f9c6b8"
+  },
+  {
+    "name": "merge-descriptors",
+    "version": "2.0.0",
+    "published": "2023-11-16T18:49:20.714Z",
+    "ageDays": 1075.0958763773149,
+    "shasum": "ea922f660635a2249ee565e0449f951e6b603808"
+  },
+  {
+    "name": "mime-db",
+    "version": "1.54.0",
+    "published": "2025-03-18T15:06:44.354Z",
+    "ageDays": 587.2504639699074,
+    "shasum": "cddb3ee4f9c64530dff640236661d42cb6a314f5"
+  },
+  {
+    "name": "mime-types",
+    "version": "3.0.2",
+    "published": "2025-11-20T11:12:29.693Z",
+    "ageDays": 340.41313362268517,
+    "shasum": "39002d4182575d5af036ffa118100f2524b2e2ab"
+  },
+  {
+    "name": "ms",
+    "version": "2.1.3",
+    "published": "2020-12-08T13:54:35.223Z",
+    "ageDays": 2148.3005695949073,
+    "shasum": "574c8138ce1d2b5861f0b44579dbadd60c6615b2"
+  },
+  {
+    "name": "negotiator",
+    "version": "1.1.0",
+    "published": "2026-08-20T16:45:05.235Z",
+    "ageDays": 67.18216665509259,
+    "shasum": "16e003d0db4ac24fd9df168edf871625deeae3df"
+  },
+  {
+    "name": "object-assign",
+    "version": "4.1.1",
+    "published": "2017-01-16T15:35:15.282Z",
+    "ageDays": 3570.2306603935185,
+    "shasum": "2109adc7965887cfc05cbbd442cac8bfbb360863"
+  },
+  {
+    "name": "object-inspect",
+    "version": "1.13.4",
+    "published": "2025-02-05T01:26:10.272Z",
+    "ageDays": 628.8203028125,
+    "shasum": "8375265e21bc20d0fa582c22e1b13485d6e00213"
+  },
+  {
+    "name": "on-finished",
+    "version": "2.4.1",
+    "published": "2022-02-22T16:10:48.714Z",
+    "ageDays": 1707.2059689699074,
+    "shasum": "58c8c44116e54845ad57f14ab10b03533184ac3f"
+  },
+  {
+    "name": "once",
+    "version": "1.4.0",
+    "published": "2016-09-06T21:11:09.367Z",
+    "ageDays": 3701.997396585648,
+    "shasum": "583b1aa775961d4b113ac17d9c50baef9dd76bd1"
+  },
+  {
+    "name": "open",
+    "version": "11.0.4",
+    "published": "2026-09-14T20:36:00.110Z",
+    "ageDays": 42.02180936342592,
+    "shasum": "10d20dfdb558c71e5149b2d789ad6995caf697ca"
+  },
+  {
+    "name": "parseurl",
+    "version": "1.3.3",
+    "published": "2019-04-16T04:16:26.547Z",
+    "ageDays": 2750.702059247685,
+    "shasum": "9da19e7bee8d12dff0513ed5b76957793bc2e8d4"
+  },
+  {
+    "name": "path-key",
+    "version": "3.1.1",
+    "published": "2019-11-22T16:47:18.153Z",
+    "ageDays": 2530.1806286805554,
+    "shasum": "581f6ade658cbba65a0d3380de7753295054f375"
+  },
+  {
+    "name": "path-to-regexp",
+    "version": "8.4.2",
+    "published": "2026-04-01T21:17:05.201Z",
+    "ageDays": 207.99327858796298,
+    "shasum": "795c420c4f7ca45c5b887366f622ee0c9852cccd"
+  },
+  {
+    "name": "pkce-challenge",
+    "version": "5.0.1",
+    "published": "2025-11-23T03:54:38.460Z",
+    "ageDays": 337.7171992939815,
+    "shasum": "3b4446865b17b1745e9ace2016a31f48ddf6230d"
+  },
+  {
+    "name": "powershell-utils",
+    "version": "0.2.1",
+    "published": "2026-08-29T12:58:14.937Z",
+    "ageDays": 58.339693645833336,
+    "shasum": "0853016f5b3c12d52b9571c8fe8059677d9ddbe2"
+  },
+  {
+    "name": "proxy-addr",
+    "version": "2.0.8",
+    "published": "2026-09-15T06:12:45.377Z",
+    "ageDays": 41.62128575231481,
+    "shasum": "624e760fd8ab06b1b8320c2f8506d4422cf8e932"
+  },
+  {
+    "name": "qs",
+    "version": "6.16.1",
+    "published": "2026-10-14T22:06:17.002Z",
+    "ageDays": 11.959114340277777,
+    "shasum": "0643e17993e551759c85078e1f0bc4b9fe908020"
+  },
+  {
+    "name": "range-parser",
+    "version": "1.3.0",
+    "published": "2026-06-25T20:55:41.875Z",
+    "ageDays": 123.00813182870371,
+    "shasum": "d7f19be812bb62721472b45d3be219ef09572b47"
+  },
+  {
+    "name": "raw-body",
+    "version": "3.0.2",
+    "published": "2025-11-21T20:47:27.523Z",
+    "ageDays": 339.01385372685183,
+    "shasum": "3e3ada5ae5568f9095d84376fd3a49b8fb000a51"
+  },
+  {
+    "name": "require-from-string",
+    "version": "2.0.2",
+    "published": "2018-04-09T09:49:47.301Z",
+    "ageDays": 3122.4705690972223,
+    "shasum": "89a7fdd938261267318eafe14f9c32e598c36909"
+  },
+  {
+    "name": "router",
+    "version": "2.2.0",
+    "published": "2025-03-27T00:38:18.615Z",
+    "ageDays": 578.8535407291666,
+    "shasum": "019be620b711c87641167cc79b99090f00b146ef"
+  },
+  {
+    "name": "run-applescript",
+    "version": "7.1.0",
+    "published": "2025-09-09T13:42:36.477Z",
+    "ageDays": 412.3088893287037,
+    "shasum": "2e9e54c4664ec3106c5b5630e249d3d6595c4911"
+  },
+  {
+    "name": "safer-buffer",
+    "version": "2.1.2",
+    "published": "2018-04-08T10:42:42.130Z",
+    "ageDays": 3123.4338238657406,
+    "shasum": "44fa161b0187b9549dd84bb91802f9bd8385cd6a"
+  },
+  {
+    "name": "send",
+    "version": "1.2.1",
+    "published": "2025-12-15T19:36:11.862Z",
+    "ageDays": 315.0633408796296,
+    "shasum": "9eab743b874f3550f40a26867bf286ad60d3f3ed"
+  },
+  {
+    "name": "serve-static",
+    "version": "2.2.1",
+    "published": "2025-12-15T19:17:31.514Z",
+    "ageDays": 315.0763078935185,
+    "shasum": "7f186a4a4e5f5b663ad7a4294ff1bf37cf0e98a9"
+  },
+  {
+    "name": "setprototypeof",
+    "version": "1.2.0",
+    "published": "2019-07-18T04:49:56.614Z",
+    "ageDays": 2657.6787950694443,
+    "shasum": "66c9a24a73f9fc28cbe66b09fed3d33dcaf1b424"
+  },
+  {
+    "name": "shebang-command",
+    "version": "2.0.0",
+    "published": "2019-09-06T14:53:25.901Z",
+    "ageDays": 2607.2597061574074,
+    "shasum": "ccd0af4f8835fbdc265b82461aaf0c36663f34ea"
+  },
+  {
+    "name": "shebang-regex",
+    "version": "3.0.0",
+    "published": "2019-04-27T10:46:19.256Z",
+    "ageDays": 2739.4313109375,
+    "shasum": "ae16f1644d873ecad843b0307b143362d4c42172"
+  },
+  {
+    "name": "side-channel",
+    "version": "1.1.1",
+    "published": "2026-06-08T20:34:47.001Z",
+    "ageDays": 140.0226563773148,
+    "shasum": "ea02c62e05dc4bea67d4442f0fb71ee192f8e0ab"
+  },
+  {
+    "name": "side-channel-list",
+    "version": "1.0.1",
+    "published": "2026-04-08T16:55:13.603Z",
+    "ageDays": 201.1751262962963,
+    "shasum": "c2e0b5a14a540aebee3bbc6c3f8666cc9b509127"
+  },
+  {
+    "name": "side-channel-map",
+    "version": "1.0.1",
+    "published": "2024-12-11T04:53:18.943Z",
+    "ageDays": 684.6764538888889,
+    "shasum": "d6bb6b37902c6fef5174e5f533fab4c732a26f42"
+  },
+  {
+    "name": "side-channel-weakmap",
+    "version": "1.0.2",
+    "published": "2024-12-11T05:39:11.495Z",
+    "ageDays": 684.6445957060185,
+    "shasum": "11dda19d5368e40ce9ec2bdc1fb0ecbc0790ecea"
+  },
+  {
+    "name": "standardwebhooks",
+    "version": "1.1.1",
+    "published": "2026-08-28T20:44:17.913Z",
+    "ageDays": 59.016049143518515,
+    "shasum": "25b98fa2bbe4edad7b42778135c923563e3d5e2f"
+  },
+  {
+    "name": "statuses",
+    "version": "2.0.2",
+    "published": "2025-06-06T19:56:01.385Z",
+    "ageDays": 507.0495737962963,
+    "shasum": "8f75eecef765b5e1cfcdc080da59409ed424e382"
+  },
+  {
+    "name": "toidentifier",
+    "version": "1.0.1",
+    "published": "2021-11-14T22:19:09.631Z",
+    "ageDays": 1806.9501728009259,
+    "shasum": "3be34321a88a820ed1bd80dfaa33e479fbb8dd35"
+  },
+  {
+    "name": "ts-algebra",
+    "version": "2.0.0",
+    "published": "2024-05-04T15:59:28.376Z",
+    "ageDays": 905.2138447569445,
+    "shasum": "4e3e0953878f26518fce7f6bb115064a65388b7a"
+  },
+  {
+    "name": "type-is",
+    "version": "2.1.0",
+    "published": "2026-05-13T15:30:24.508Z",
+    "ageDays": 166.23402840277777,
+    "shasum": "71d1a7053293582e16ac9f3ebaf1ab9aa49e5570"
+  },
+  {
+    "name": "unpipe",
+    "version": "1.0.0",
+    "published": "2015-06-14T20:30:19.934Z",
+    "ageDays": 4152.025748090277,
+    "shasum": "b2bf4ee8514aae6165b4817829d21b2ef49904ec"
+  },
+  {
+    "name": "vary",
+    "version": "1.1.2",
+    "published": "2017-09-24T01:47:11.325Z",
+    "ageDays": 3319.8057087268517,
+    "shasum": "2299f02c6ded30d4a5961b0b9f74524a18f634fc"
+  },
+  {
+    "name": "vscode-jsonrpc",
+    "version": "9.0.3",
+    "published": "2026-09-25T07:32:21.483Z",
+    "ageDays": 31.566007974537037,
+    "shasum": "98c7c2873de7824402ee5785851e33149bb4fd3a"
+  },
+  {
+    "name": "which",
+    "version": "2.0.2",
+    "published": "2019-11-18T22:26:15.325Z",
+    "ageDays": 2533.945246226852,
+    "shasum": "7c6a8dd0a636a0327e10b59c9286eee93f3f51b1"
+  },
+  {
+    "name": "wrappy",
+    "version": "1.0.2",
+    "published": "2016-05-17T23:30:52.415Z",
+    "ageDays": 3813.900372511574,
+    "shasum": "b5243d8f3ec1aa35f1364605bc0d1036e30ab69f"
+  },
+  {
+    "name": "wsl-utils",
+    "version": "1.0.1",
+    "published": "2026-09-30T04:38:28.398Z",
+    "ageDays": 26.68676152777778,
+    "shasum": "7caaa5a713e5ed1b625e7ee95e505c53c2e41c80"
+  },
+  {
+    "name": "zod",
+    "version": "4.6.7",
+    "published": "2026-10-12T16:29:37.778Z",
+    "ageDays": 14.192903761574074,
+    "shasum": "e806cf64a7f4e37635ce9f2f52c04c3766f75e5b"
+  },
+  {
+    "name": "zod-to-json-schema",
+    "version": "3.25.2",
+    "published": "2026-03-27T07:09:39.645Z",
+    "ageDays": 213.58177047453702,
+    "shasum": "3fa799a7badd554541472fb65843fdc460b2e5aa"
+  }
+]

@@ -1,0 +1,202 @@
+decision,owner,consumers,source
+"SD-001: Workspace layout: package template, <scope>/<part> naming, export maps, tsconfig base, JS and .d.ts build",T1,T2;T3;T4;T5;T6;T7;T8;T9;T10;T11;T12;T13;T14;T15;T16;T17;T18;T19;T20;T21;T22;T23;T24;T25;T26;T27;T28;T29;T30;T31;T32;T33;T34;T35;T36;T37;T38;T39;T40;T41;T42;T43;T44;T45;T46;T47;T48;T49;T50;T51;T52;T53;T54;T55;T56;T57;T58;T59;T60;T61;T62;T63;T64;T65;T66;T67;T68;T69;T70;T71;T72;T73;T74;T75;T76;T77;T78;T79;T80;T81;T82;T83;T84;T85;T86;T87;T88;T89;T90;T91;T92;T93;T94;T95;T96;T97;T98;T99;T100;T101;T102;T103;T104;T105;T106;T107;T108;T109;T110;T111;T112;T113;T114;T115;T116;T117;T118;T119;T120;T121,MAP-PLAT D1; consumers = every implementation ticket except those named in sd_data.py
+"SD-002: One LV-11 entry point, check registry and the check-result record bound to the composed build (artifact digests, store ids; sourceSha for LV-12)",T1,T4;T6;T8;T14;T15;T16;T17;T19;T27;T100;T106,MAP-PLAT D2 (record format re-owned to F-7; MAP-LEGS shared decision 1); review revision 4: record format back in PLAT-1 (D2 as the map wrote it)
+SD-003: Static import-graph and API scanner over core packages reading package-graph.csv,T1,T4;T8;T26,MAP-PLAT D3 (rules on top of it: GRAPH)
+"SD-004: Node-line test matrix (v24 floor, v26 reference)",T1,T2;T3;T5;T6;T7;T8;T9;T10;T11;T12;T13;T14;T15;T16;T17;T18;T19;T20;T21;T22;T23;T24;T25;T26;T27;T28;T29;T30;T31;T32;T33;T34;T35;T36;T37;T38;T39;T40;T41;T42;T43;T44;T45;T46;T47;T48;T49;T50;T51;T52;T53;T54;T55;T56;T57;T58;T59;T60;T61;T62;T63;T64;T65;T66;T67;T68;T69;T70;T71;T72;T73;T74;T75;T76;T77;T78;T79;T80;T81;T82;T83;T84;T85;T86;T87;T88;T89;T90;T91;T92;T93;T94;T95;T96;T97;T98;T99;T100;T101;T102;T103;T104;T105;T106;T107;T108;T109;T110;T111;T112;T113;T114;T115;T116;T117;T118;T119;T120;T121,MAP-PLAT D4; consumers = every implementation ticket except those named in sd_data.py
+"SD-005: Toolchain archive verification: official asset, published checksum, floor",T1,T108;T120,MAP-PLAT D5
+"SD-006: Pack-all to tarballs plus empty isolated cache, config and HOME install harness",T1,T16;T45;T112;T113;T114;T118;T119,MAP-PLAT D6; MAP-LEGS shared decision 5 (re-owned from LEG-9)
+"SD-007: Term-list loading contract (CONF_TERMS or default path, fail closed, never copy the list)",T4,T106,MAP-PLAT D7
+SD-008: REQ-ARCH-1504 exemption list by path and by line,T4,T106,"MAP-PLAT D8; location-only finding format moved into PLAT-1's record (review revision 1, SD-008 edge to PLAT-1)"
+SD-009: Build secret-scan wiring and the provided: yes/no record rule (patterns: F-1),T4,T100;T106,MAP-PLAT D9
+"SD-010: CandidateClosure, DependencyAdmission, SecurityFloorReview, DistributionEvidenceBundle schemas and supply_chain.* payloads",T14,T15;T16;T112,MAP-PLAT D10
+"SD-011: Bounded read-only collectors vs the offline wrapper over evaluate(evidence, policy) (evaluator contract: F-5)",T14,T15;T16;T112,MAP-PLAT D11
+SD-012: Q-47 floor-exception and provenance-absence decision records,T14,T15;T112,MAP-PLAT D12
+"SD-013: Install-execution policy: separately admitted steps, trust/install_script, the refusal-only C0 install step (OQ-15 #2)",T15,T80;T82;T108,MAP-PLAT D13
+"SD-014: LicenceSubject and LicenceDecision records, notice binding, copied-source ledger",T16,T45;T82;T112,MAP-PLAT D14
+"SD-015: Apache-2.0 LICENSE and NOTICE, package license field convention",T16,T17;T18;T19;T20;T21;T22;T23;T24;T25;T26;T27;T28;T29;T30;T31;T32;T33;T34;T35;T36;T37;T38;T39;T40;T41;T42;T43;T44;T45;T46;T47;T48;T49;T50;T51;T52;T53;T54;T55;T56;T57;T58;T59;T60;T61;T62;T63;T64;T65;T66;T67;T68;T69;T70;T71;T72;T73;T74;T75;T76;T77;T78;T79;T80;T81;T82;T83;T84;T85;T86;T87;T88;T89;T90;T91;T92;T93;T94;T95;T96;T97;T98;T99;T100;T101;T102;T103;T104;T105;T106;T107;T108;T109;T110;T111;T112;T113;T114;T115;T116;T117;T118;T119;T120;T121,MAP-PLAT D15; packages created before PLAT-5 receive the field when it lands (PLAT-5 obligation); consumers = every implementation ticket except those named in sd_data.py
+SD-016: DCO sign-off deferred to the release gate (OQ-17; HUMAN-H16),T16,T112,MAP-PLAT D16
+SD-017: C0 DeploymentSupervisor contract and home/data-root layout (subject to OQ-05),T85,T94;T95,MAP-PLAT D17
+SD-018: Tested-train manifest schema and changesets convention,T111,T112;T113;T118,"MAP-PLAT D18 (API-report format re-owned to MS-3); MAP-MS SD-27 (binding, now in LEG-9)"
+"SD-019: release-manifest@1, per-target SPDX 2.3, notices bundle, verification contract (unsigned at C0)",T112,T113,MAP-PLAT D19
+"SD-020: Docs source layout, per-part page template, evidence-label vocabulary, neutral confidentiality phrase",T113,T114;T119,MAP-PLAT D20 (part pages written earlier follow the hand-off kit rule and are re-checked by PLAT-9)
+"SD-021: Snippet extract, compile and execute harness on packed artifacts",T113,T114;T119,MAP-PLAT D21
+SD-022: Census join checker,T113,T114;T119,MAP-PLAT D22
+"SD-023: C0 walk structure (Path A synthetic, Path B live)",T114,T119,MAP-PLAT D23
+"SD-024: Schema-source and generation pattern: TypeBox source, generated JSON Schema, drift gate",T3,T4;T5;T6;T7;T8;T9;T10;T11;T12;T13;T14;T15;T16;T17;T18;T19;T20;T21;T22;T23;T24;T25;T26;T27;T28;T29;T30;T31;T32;T33;T34;T35;T36;T37;T38;T39;T40;T41;T42;T43;T44;T45;T46;T47;T48;T49;T50;T51;T52;T53;T54;T55;T56;T57;T58;T59;T60;T61;T62;T63;T64;T65;T66;T67;T68;T69;T70;T71;T72;T73;T74;T75;T76;T77;T78;T79;T80;T81;T82;T83;T84;T85;T86;T87;T88;T89;T90;T91;T92;T93;T94;T95;T96;T97;T98;T99;T100;T101;T102;T103;T104;T105;T106;T107;T108;T109;T110;T111;T112;T113;T114;T115;T116;T117;T118;T119;T120;T121,"MAP-F SD-1 = MAP-MS SD-13 (merged; REQ-DX-122 moved to F-1); MS-1 precedes F-1: its TypeBox definitions are generated when F-1 lands (F-1 obligation), and it uses no identity type; consumers = every implementation ticket except those named in sd_data.py"
+"SD-025: canonicalize, digest, keyedDigest with the 2^53 and non-finite refusal",T3,T17;T22;T23;T25;T28;T32;T35;T86,MAP-F SD-2 = MAP-MS SD-9 (merged; REQ-DX-158 moved to F-1); MAP-RUN XD-2
+"SD-026: Identity and ref types (Id, EventSeq, Ordinal, StoreScope, RunRef, Stream/Record/EventRef, Head, ContentRef base)",T3,T4;T5;T6;T7;T8;T9;T10;T11;T12;T13;T14;T15;T16;T17;T18;T19;T20;T21;T22;T23;T24;T25;T26;T27;T28;T29;T30;T31;T32;T33;T34;T35;T36;T37;T38;T39;T40;T41;T42;T43;T44;T45;T46;T47;T48;T49;T50;T51;T52;T53;T54;T55;T56;T57;T58;T59;T60;T61;T62;T63;T64;T65;T66;T67;T68;T69;T70;T71;T72;T73;T74;T75;T76;T77;T78;T79;T80;T81;T82;T83;T84;T85;T86;T87;T88;T89;T90;T91;T92;T93;T94;T95;T96;T97;T98;T99;T100;T101;T102;T103;T104;T105;T106;T107;T108;T109;T110;T111;T112;T113;T114;T115;T116;T117;T118;T119;T120;T121,"MAP-F SD-3; MS-1 precedes F-1: its TypeBox definitions are generated when F-1 lands (F-1 obligation), and it uses no identity type; consumers = every implementation ticket except those named in sd_data.py"
+"SD-027: Ledger-event envelope schema (reserved attributes; unknown, never zero)",T5,T21;T23;T35;T51,MAP-F SD-4
+"SD-028: Typed outcomes, the REQ-ARCH-122 run-outcome set (one owner; F-6b's run.terminal@1 consumes it) and outcome@1 with its not-scorable outcome value (reason domains: MS-5)",T5,T13;T19;T51;T86;T87;T91,MAP-F SD-5; MAP-MS SD-17 outcome part and flag 2 (one owner); coordinator ruling on contract review A-D1
+"SD-029: Contract registry and exact-entry admission (events, reasons, actions, features, methods)",T5,T21;T30;T77;T113,MAP-F SD-6
+SD-030: Glossary and banned-forms data and lint (target set ADR),T5,T106;T113,MAP-F SD-7
+SD-031: Run seam types incl. StoreProfile/JournalLimits and ClosureProfile with its evaluator,T9,T18;T23;T24;T37;T64,MAP-F SD-8
+"SD-032: Effect lifecycle types: effect classes and idempotency modes, EffectSpec, the pure idempotency-key derivation function, StopEvidence, OperationReceipt, ComputeFence",T9,T28;T37;T39;T46;T54;T61,MAP-F SD-9; MAP-RUN XD-7 (seam type); coordinator ruling on contract review A-D4
+"SD-033: Accounting and pricing types (declarations only): Value<T> (unknown, never zero), Quantity/Decimal/Money, UsageRecord/CostRecord, PriceRecord/PriceTable, CallEstimate, ModelCapabilities, the BudgetMeter seam type (implemented by RUN-6) (envelope: F-6b; arithmetic and fold: RUN-5)",T10,T13;T22;T34;T35;T36;T43;T44;T45;T51,"MAP-F SD-10; MAP-RUN XD-1; MAP-MC SD-2 types part; MAP-HAR SD-1 envelope part; review revision 2; coordinator ruling on contract review A-D2, A-D3"
+SD-034: ExecHandle and capability-record types,T10,T18;T46;T48;T69;T87,MAP-F SD-11
+"SD-035: DecisionPoint, capability@2 and approval-continuation@4 schemas",T11,T29;T37;T64;T96,MAP-F SD-12
+"SD-036: Content, erasure and Keystore port types",T11,T20;T32;T33,MAP-F SD-13
+SD-037: Admission-subject and evaluator types (admission@1),T11,T14;T22;T26;T80,"MAP-F SD-14; F-12 consumes the admission ids type here, not HAR-18 (review revision 1, SD-144)"
+SD-038: Label type and joins; untrustedSinceTrustedInput (types and pure joins in contracts),T13,T52;T53;T55;T66;T70;T84,MAP-AUTH SD-18 and R8 (re-owned to contracts to break the HAR/AUTH ordering loop; REQ-ARCH-113); moved from F-5 to F-6b with the flow types (review revision 9 re-size of F-5)
+"SD-039: Model seam types, with ModelError and ModelErrorClass@1 declared in contracts/model (K4:445-449; U1:347)",T12,T13;T35;T44;T51;T75,MAP-F SD-15; second confirmation defect 1: ModelErrorClass back in F-6; the envelope and RetryPolicy (F-6b) consume it
+"SD-040: Component model types (slots and keys, manifest ordering, KnobSpec, plan@1, RunSettings, Assembly, plan.bound payload)",T12,T22;T23;T26;T27;T52;T53;T54;T87;T88;T90;T94,MAP-F SD-16
+"SD-041: Participant, Scorer, Spawner and engine ports",T12,T51;T86,MAP-F SD-17
+"SD-042: Directive, ControlStrategy, StrategyBinding, Turn outcomes, the terminal reason enumeration and run.cause@1 (MS-5 consumes it); run.terminal@1 over F-2's REQ-ARCH-122 run-outcome set, which it does not redeclare",T13,T43;T51;T64;T65;T78;T86;T87;T88;T94,MAP-HAR SD-1 (re-owned to F contracts as the map recommends; breaks the RUN/HAR loop); review revision 1 (SD-128 into contracts); coordinator ruling on contract review A-D1 (only what F-2 does not declare) and C-D9
+"SD-043: Evidence vocabulary (EvidenceCell/Report, Outcome, NotRun, Mode, RedactedCommand, quarantine/flake) and the check-result record",T17,T19;T20;T98;T99;T100;T106;T121,MAP-F SD-18; MAP-PLAT D2 record; MAP-LEGS shared decision 1 (one owner)
+SD-044: Requirement-to-cell coverage join over the Appendix A ids,T17,T100;T121,MAP-F SD-19
+"SD-045: Isolation and graph rules R0-R9 against package-graph.csv, with the mutants and the example index R9",T8,T14;T15;T16;T19;T27;T94;T106,"MAP-F SD-20 = MAP-MS SD-11 and SD-12 (merged); review revision 1 (PLAT-2 consumes the PLAT-1 scanner, not R0-R9; argued)"
+"SD-046: Census: CensusRow, checkCensus, missing-binder mutant",T26,T90;T94,MAP-F SD-21
+SD-047: Bare loop and seam fakes,T18,T19;T21;T22;T26;T29;T32;T98,MAP-F SD-22
+"SD-048: StandaloneKit, ConformanceReport, stage runner, standalone-set declaration",T19,T27;T43;T45;T46;T50;T69;T72;T73;T74;T76;T81;T82;T85;T88;T89;T92;T97,MAP-F SD-23
+"SD-049: Fixture and oracle harnesses incl. the timing sample record (N >= 5, warm-ups apart)",T20,T72;T73;T97;T99;T100;T103,MAP-F SD-24 (NFT harness: RUN-11 and F-15 both consume)
+"SD-050: Plan identity: instance ids, plan-digest coverage, identified:false",T22,T23;T26;T78;T94,MAP-F SD-25
+SD-051: Placement and trust refusal codes,T22,T80;T82,MAP-F SD-26
+SD-052: Compose C0 events and plan artifact by digest (producer instance id),T26,T30;T51;T80,MAP-F SD-27 (header order itself: RUN-2)
+"SD-053: Knob declaration and validator, secretRef/data-only rules, YAML parse seam",T27,T53;T54;T81;T88;T94,MAP-F SD-28
+"SD-054: JobPlan admission, caps, reservations against the cap, per-gate release, STOP-PAID, isolated environment",T98,T100;T118,MAP-F SD-29; MAP-LEGS shared decision 4 job part (re-owned from LEG-0)
+"SD-055: Kind registry runtime: accept-list, durability, retention, content slots, body cap, intent key, _ rule, and KindSpec.owner enforcement at append",T21,T23;T24;T30;T33;T35;T37;T41;T42;T51;T52;T54;T71;T86,"MAP-RUN SD-1; XD-3 (F generates the table, RUN-1 loads it); review revision 8: KindSpec.owner enforcement single owner"
+SD-056: AppendError union,T21,T23;T24;T78,MAP-RUN SD-2
+SD-057: StoreScope and store-adapter interface; stream model; one-transaction multi-stream commit; StoreProfile refusal,T23,T24;T31;T33;T36;T37;T42;T50;T71,MAP-RUN SD-3
+SD-058: Header group order and the RunHeader shape,T23,T26;T49;T51;T94,MAP-RUN SD-4
+SD-059: Chain format sha256(prev || JCS(record)) and the verify report,T24,T25;T71;T72;T100,"MAP-RUN SD-5 (moves with REQ-RUN-230 at the named seam); moves with REQ-RUN-230 into RUN-3a (review revision 1, SD-060 edge to RUN-3)"
+SD-060: Suite harness ledgerConformance(adapter) and case registry,T23,T24;T33;T71;T72,MAP-RUN SD-6
+SD-061: Run row and RunLease; takeover rules; reason on ledger.run.resumed,T25,T37;T39;T41;T42;T51;T78,MAP-RUN SD-7
+"SD-062: ArtifactRef, ContentResult, ContentInput, content class, erasure-scope choice, blob format, hmac-sha256 digest",T33,T34;T37;T42;T44;T52;T69;T71,MAP-RUN SD-8
+SD-063: request-manifest@1: request digest is the manifest digest,T33,T41;T44,MAP-RUN SD-9
+SD-064: Redactor seam and loss-record shape,T33,T60;T71,MAP-RUN SD-10
+"SD-065: Canonical accounting semantics as pure functions in contracts (normalization, provenance fields, purpose domain, timing intervals), the exact Decimal/Money arithmetic and the unknown-propagating Value<T> fold; types in F-4b",T34,T35;T36;T43;T44;T45;T76;T86,MAP-RUN SD-11 (types in F-4; semantics as pure functions the model package may use); review revision 2: package stated (contracts); coordinator ruling on contract review A-D2
+"SD-066: BudgetMeter implementation of F-4b's seam (API changes go through F-4b's declaration), AccountingJournal capabilities, accounting control stream; ledger-backed journal placement (ADR)",T36,T39;T42;T43;T51;T59;T94,MAP-RUN SD-12; XD-4; coordinator ruling on contract review A-D3
+SD-067: REQ-RUN-320/-321 key input and exclusion rule over F-4's derivation function and class and mode types (no second derivation); RecoveryPlan,T28,T37;T39;T41;T54,"MAP-RUN SD-13; coordinator ruling on contract review A-D4, A-D6 (DispatchPermit is RUN-8's)"
+"SD-068: EffectGate API, CG-1/CG-2 shaping, DispatchPermit, dispatch refusals, effect-state fold, EffectOutcome",T37,T38;T39;T41;T46;T51;T58;T69;T73;T87,MAP-RUN SD-14
+"SD-069: Projection<Row>, cursors, assertRebuildEqualsIncremental, P-live semantics",T38,T41;T52;T71;T78;T92;T110,MAP-RUN SD-15
+SD-070: replay-mode@1 table and inspect semantics,T38,T41;T94;T95,MAP-RUN SD-16
+"SD-071: System-stream maintenance facts, erase and redact flow, the scope freeze/quiesce primitive (REQ-ARCH-929), export profile and loss report",T71,T72;T79;T83;T96,MAP-RUN SD-17; coordinator ruling on contract review C-D5
+"SD-072: RecoveryReport, (class x state) action table, stop-evidence requirement",T39,T40;T41;T73;T78,MAP-RUN SD-18
+"SD-073: Resumer API: options, refusals, report, CodeIdentity, park and unpark",T41,T42;T73;T78;T95,MAP-RUN SD-19
+"SD-074: Wait-record events, deadlines as instants, C0 trigger kinds",T42,T57;T78;T95,MAP-RUN SD-20
+"SD-075: ExecutionGuard API and guard rules (counters through the contracts LedgerReader seam), admission bound, broker-lease API",T43,T51;T59;T64;T94;T105;T118,MAP-RUN SD-21; MAP-HAR R-GUARD (one owner of the guard rules); MAP-LEGS shared decision 4 guard part
+"SD-076: Envelope profiles, resolveEnvelope and the default@1 values (effectiveEnvelope recording stays HAR-2)",T43,T64;T90;T94,"MAP-HAR SD-4 profile part, re-owned with REQ-DX-142 (MS-4 re-home: budget owns profiles)"
+SD-077: Crash-matrix harness and oracle,T73,T103;T106,MAP-RUN SD-22
+SD-078: C stage committed in the marker transaction (API on RUN-2 mechanism),T58,T63,MAP-RUN XD-8; MAP-AUTH SD-15
+SD-079: Writer of a reconstructed model.call.failed: the injected builder from model (KindSpec.owner enforcement: RUN-1),T41,T78,MAP-RUN XD-6 and G-2 (ADR in RUN-13; builder from MC-1)
+"SD-080: Effects and budget suites use ledger stores as devDependencies, not graph edges",T8,T43;T73;T106,MAP-RUN XD-5 and G-7
+SD-081: Anthropic dialect tables and the backend-neutral raw-facts input,T35,T44;T45,MAP-MC SD-1
+SD-082: priceCall and estimate (pure functions in model; record types in F-4b),T35,T43;T44;T45;T51;T64;T86,MAP-MC SD-2; review revision 2
+SD-083: Price-table and capability-snapshot digests,T35,T51;T94,"MAP-MC SD-3 (compose binds them through injected plan bindings, not an import)"
+SD-084: model.call.* payload builders,T35,T41;T51;T86,MAP-MC SD-4
+"SD-085: createModelClient, terminal-event invariant, AdapterIdentity, backend plug-in",T44,T45;T51;T76;T92;T94,MAP-MC SD-5
+SD-086: CredentialHandle union and the credential-mode field,T44,T51;T60;T94,MAP-MC SD-6
+SD-087: Declared-knob registry for providerOptions,T44,T45,MAP-MC SD-7
+SD-088: Recorded-exchange fixture format and injected-fetch replay,T44,T45;T98;T100,MAP-MC SD-8
+SD-089: Model kit harness,T45,T106,MAP-MC SD-9
+"SD-090: ExecHandle/SandboxProvider conventions, sandbox typed refusals, ProbeReport/capability record shapes",T46,T49;T55;T61;T64;T69;T87;T91;T97;T108;T109,MAP-MC SD-10
+SD-091: Support statement content (declared unverified tiers; Windows refusal) filling F-7's platformsClaimed,T46,T61;T95;T108;T109;T121,MAP-MC SD-11
+"SD-092: workspace-manifest@1 C0 slice, workspace.materialize effect, default exclusions",T48,T61;T92;T94,MAP-MC SD-12 (compose covers the manifest digest through an injected binding); review revision 9 split
+SD-093: Credential path lists credential-stores@1 and credential-files@1 as data,T46,T56;T61;T102,MAP-MC SD-13
+SD-094: Narrow-only layering for sandbox policy and manifests,T46,T47;T61,MAP-MC SD-14
+"SD-095: Spawn-environment implementation on macOS (allowlist, PlacementCredentials.env merge, guard hook)",T61,T82;T98;T108;T109,MAP-MC SD-15
+SD-096: macOS SBPL profile generator,T61,T97;T102,MAP-MC SD-16
+SD-097: Local process-group ComputeFence implementation with StopEvidence (MC-4 keeps only the seam or fake; RUN-12a's pointer names MC-5),T61,T83;T103;T108,MAP-MC SD-17 (RUN-12a consumes the F-4 seam with fakes); coordinator ruling on contract review B-11
+"SD-098: Helper exec-boundary protocol (versioned descriptor, reserved statuses, typed reasons)",T108,T109;T120,MAP-MC SD-18
+"SD-099: egress-policy@1, matcher, presets, egress.basis@1, EgressEnforcementReport",T47,T49;T55;T59;T60,MAP-MC SD-19
+SD-100: Broker process protocol and the EgressDecider adapter,T59,T60;T61;T97;T109,MAP-MC SD-20
+SD-101: FingerprintKey provisioning and the broker reflection scrub (matching: F-1),T60,T61;T97,MAP-MC SD-21 fingerprint part (pattern data: F-13)
+"SD-102: SecretName/SecretClass/SecretRef, CredentialBinding, placeholder format, route tokens (PlacementCredentials type: F-4b)",T60,T61;T82;T94;T97,MAP-MC SD-22
+SD-103: Secret-path census tooling,T97,T104,MAP-MC SD-23
+SD-104: contains over the closed scope forms; normal forms,T29,T30;T47;T49;T54;T55;T56;T58;T62;T70,MAP-AUTH SD-1 (MC-8 host semantics must agree)
+"SD-105: Exec decomposition grammar, literal extraction, interpreter list, parser version",T29,T30;T55;T69,MAP-AUTH SD-2
+"SD-106: policy@1 closed parse and layer precedence (policy files read by the compositions, OQ-21)",T30,T49;T56;T62;T94;T95,MAP-AUTH SD-3; gap G3
+SD-107: floor@1 contents and change rule,T30,T31;T49;T55;T56,MAP-AUTH SD-4
+SD-108: Grant table and GrantSetView,T30,T31;T49;T55;T58;T63,MAP-AUTH SD-5
+SD-109: Authority kind registry entries and body convention,T30,T49;T55;T57;T58,MAP-AUTH SD-6
+"SD-110: Local TenantRef, PrincipalRef, PrincipalSession, ScopedPrincipalPort, principal-method registry",T31,T57;T62;T70;T77;T83;T84;T94;T95,MAP-AUTH SD-7
+SD-111: No presence verifier at C0; human-interactive unavailable with a typed refusal,T31,T46;T55;T56;T57,MAP-AUTH SD-8
+"SD-112: createAuthority, admit, RunAuthority, AdmissionRefusal",T49,T64;T74;T94,MAP-AUTH SD-9
+"SD-113: CompiledAuthority: MonitorTable, per-placement SandboxProfile instances (shape: F-5), EgressPolicy, EnforceabilityIssue codes, protected and deny paths",T49,T55;T56;T59;T61,MAP-AUTH SD-10
+"SD-114: decide, Decision, branded Authorization and verify; basis vocabulary; offered scopes; monitorVersion",T55,T57;T58;T59;T63;T64;T70;T87,MAP-AUTH SD-11
+SD-115: Census: every dispatched effect and proxied connection traces to a permit,T55,T101;T104;T106,MAP-AUTH SD-12
+"SD-116: Preset data and the three-axes, mode and profile model",T56,T94,MAP-AUTH SD-13
+"SD-117: Approval record, bindingDigest, eligibility, AnswerCallResult, SubmissionRefusal spelling, operation dedupe",T57,T58;T59;T62;T63;T79,MAP-AUTH SD-14
+"SD-118: Selection and Issued, carve, revalidation set",T58,T63,MAP-AUTH SD-15
+"SD-119: ApprovalMediator, PolicyAuthoring and ApprovalView contracts",T62,T74;T79;T96;T110,MAP-AUTH SD-16; R12
+SD-120: revalidate implementation and resume-invalidated (seam: F-6b),T63,T78;T83,MAP-AUTH SD-17
+SD-121: Content export decision implementation and revalidation at decrypt and handoff (type: F-5),T70,T71;T79;T96,MAP-AUTH SD-19
+"SD-122: Keystore port host: custody child process, IPC, key hierarchy and AAD, custody report",T32,T33;T50;T52;T53;T60;T94,MAP-AUTH SD-20
+"SD-123: destroy, ratchet, destruction receipt; masters with mac and verify; extended ledger.erasure.applied fields",T50,T71;T83;T84,MAP-AUTH SD-22
+"SD-124: Erase-coordinator sequence (REQ-PLAT-527, -529: plan, freeze, a recorded cancel of parked runs before calling RUN-10's quiesce primitive, which covers live and suspended runs (REQ-ARCH-929), destroy, propagate, report), copy reservation and manifest, ErasureReceipt states, append-time generation guard",T83,T84,"MAP-AUTH SD-23 and R7; coordinator ruling on contract review C-D5 (the primitive moved to RUN-10); coordinator ruling on the contract confirmation reviews: parked cancellation is REQ-PLAT-529's (spec line 2564), not REQ-ARCH-929's (line 1215); a parked run moves on only by a recorded unpark or a cancel (REQ-RUN-406, line 1625)"
+SD-125: GovernancePolicy retention defaults and the gate implementation behind the F-6b resume-gate seam,T84,T107,MAP-AUTH SD-24
+SD-126: The exhaustive terminal-handling table over F-6b outcomes,T51,T64;T65;T78,MAP-HAR SD-2
+SD-127: kernel.* family-17 payloads; directive-in-payload rule; lifecycle via ledger producers,T51,T65;T77;T78,MAP-HAR SD-3
+SD-128: effectiveEnvelope recording and the ClosureProfile admission call site at C0,T64,T90;T94,MAP-HAR SD-4 recording part; MAP-F G-1
+SD-129: The default RetryPolicy (decideRetry) and charging of recovery attempts,T65,T78,MAP-HAR SD-5
+"SD-130: PrincipalInput (operationId, whenBusy) and the steering queue",T65,T77;T79,MAP-HAR SD-6
+SD-131: Context event payloads and epoch numbering,T52,T66;T75;T76,MAP-HAR SD-7
+"SD-132: Handle scheme, kind-to-owner registry, lineage-monotonic ordinals, handle-table states",T52,T66;T69;T75;T76,MAP-HAR SD-8
+SD-133: The context assembler implementation over F-6b's AssemblyRecord type,T66,T67;T75,MAP-HAR SD-9
+SD-134: Instruction-manifest and skills-index item type in contracts,T12,T22;T26;T53;T66;T81,MAP-HAR SD-10; review revision 1 (SD-136 edges to compose)
+"SD-135: ToolDefinition, effect-class and capability-requirement derivation, surface snapshot type, tools.* events",T54,T55;T66;T68;T69;T70;T82,MAP-HAR SD-11
+SD-136: Intake pipeline implementation of the CallOutcome mapping,T68,T69;T82;T87,MAP-HAR SD-12
+SD-137: Final-output pipeline implementation,T68,T69;T87,MAP-HAR SD-13
+SD-138: Concurrency classifier implementation,T68,T69;T82,MAP-HAR SD-14
+SD-139: Stop-kind derivation from placement (vocabulary in F-6b),T69,T82,MAP-HAR SD-15
+"SD-140: Validator records, pass rule and the verification summary",T87,T88;T89;T91,MAP-HAR SD-16
+"SD-141: Engine registry source, MethodSpec, principal-action extension, frames, errors, router, receipts",T77,T78;T79;T94;T95;T113,MAP-HAR SD-17
+"SD-142: admission@1, tree-digest computation, C0 trust.* emission (subject to OQ-08)",T80,T81;T82,MAP-HAR SD-18
+SD-143: State manifest fold and STATE-PRES-1 scenarios,T75,T76;T116,MAP-HAR SD-19; review revision 1 (SD-145 edge to HAR-13; re-owned to the earlier ticket)
+"SD-144: Compaction knobs, trigger and target resolution with provenance, dormant reporting",T75,T76,MAP-HAR SD-20
+SD-145: Kernel binder and kernel census entry,T90,T94,MAP-HAR SD-21
+"SD-146: HeniochosError: <part>/<code>, part, retryable, cause, brand, no captured content",T2,T3;T5;T6;T7;T8;T9;T10;T11;T12;T13;T14;T15;T16;T17;T18;T19;T20;T21;T22;T23;T24;T25;T26;T27;T28;T29;T30;T31;T32;T33;T34;T35;T36;T37;T38;T39;T40;T41;T42;T43;T44;T45;T46;T47;T48;T49;T50;T51;T52;T53;T54;T55;T56;T57;T58;T59;T60;T61;T62;T63;T64;T65;T66;T67;T68;T69;T70;T71;T72;T73;T74;T75;T76;T77;T78;T79;T80;T81;T82;T83;T84;T85;T86;T87;T88;T89;T90;T91;T92;T93;T94;T95;T96;T97;T98;T99;T100;T101;T102;T103;T104;T105;T106;T107;T108;T109;T110;T111;T112;T113;T114;T115;T116;T117;T118;T119;T120;T121,MAP-MS SD-1; review revision 1: MS-1 now precedes F-1; consumers = every implementation ticket except those named in sd_data.py
+"SD-147: RefusedError and the Refusal value shape {code, reason, path}; expected failures as outcome values",T2,T3;T5;T6;T7;T8;T9;T10;T11;T12;T13;T14;T15;T16;T17;T18;T19;T20;T21;T22;T23;T24;T25;T26;T27;T28;T29;T30;T31;T32;T33;T34;T35;T36;T37;T38;T39;T40;T41;T42;T43;T44;T45;T46;T47;T48;T49;T50;T51;T52;T53;T54;T55;T56;T57;T58;T59;T60;T61;T62;T63;T64;T65;T66;T67;T68;T69;T70;T71;T72;T73;T74;T75;T76;T77;T78;T79;T80;T81;T82;T83;T84;T85;T86;T87;T88;T89;T90;T91;T92;T93;T94;T95;T96;T97;T98;T99;T100;T101;T102;T103;T104;T105;T106;T107;T108;T109;T110;T111;T112;T113;T114;T115;T116;T117;T118;T119;T120;T121,"MAP-MS SD-2; MAP-F SD-5 Refusal part (one owner, MS-1 lands before F-2); review revision 1: MS-1 now precedes F-1; consumers = every implementation ticket except those named in sd_data.py"
+"SD-148: Factory convention createX/openX(config, deps); no env, file or registry reads; injected clock, ids, randomness",T2,T3;T5;T6;T7;T8;T9;T10;T11;T12;T13;T14;T15;T16;T17;T18;T19;T20;T21;T22;T23;T24;T25;T26;T27;T28;T29;T30;T31;T32;T33;T34;T35;T36;T37;T38;T39;T40;T41;T42;T43;T44;T45;T46;T47;T48;T49;T50;T51;T52;T53;T54;T55;T56;T57;T58;T59;T60;T61;T62;T63;T64;T65;T66;T67;T68;T69;T70;T71;T72;T73;T74;T75;T76;T77;T78;T79;T80;T81;T82;T83;T84;T85;T86;T87;T88;T89;T90;T91;T92;T93;T94;T95;T96;T97;T98;T99;T100;T101;T102;T103;T104;T105;T106;T107;T108;T109;T110;T111;T112;T113;T114;T115;T116;T117;T118;T119;T120;T121,MAP-MS SD-3; review revision 1: MS-1 now precedes F-1; consumers = every implementation ticket except those named in sd_data.py
+SD-149: Constructor check of the contracts major (contracts/version_mismatch),T2,T8;T19,MAP-MS SD-4
+SD-150: signal?: AbortSignal trailing option and the cancelled-variant rule,T2,T43;T44;T46;T51;T92;T95,MAP-MS SD-5
+SD-151: Streams: AsyncIterable with exactly one terminal event; ReadableStream bytes; close(),T2,T38;T44;T46;T77;T95,MAP-MS SD-6
+SD-152: Diagnostics callback and warn-once deprecation emitter,T2,T5;T6,MAP-MS SD-7
+SD-153: Identifier grammars and validators,T2,T3;T5;T6;T21;T22,MAP-MS SD-8
+SD-154: Adopter-schema normalisation and the one code-free validator engine for untrusted schemas (REQ-DX-125); F-1's bounded Check (REQ-PLAT-226) applies its bounds over it,T2,T3;T27;T54;T82;T86,MAP-MS SD-10; coordinator ruling on contract review A-D10 (the spec requires no second engine)
+"SD-155: API report format, version-bump and breaking-change classifier",T6,T106;T111;T113,MAP-MS SD-14; MAP-PLAT D18 API-report part (re-owned)
+"SD-156: Deprecation record fields, generated registry, lint",T6,T111,MAP-MS SD-15
+SD-157: Schema-id versioning independent of package versions; apiVersion retirement,T6,T26;T77,MAP-MS SD-16
+SD-158: Declaration census of contract names declared twice,T6,T9;T11;T12;T106,MAP-MS SD-13 census part
+"SD-159: Measurement records: scale declaration, ScoreValue, the source-qualified not-scorable reason domains (registered per OQ-07 #2), aggregate (run.cause@1: F-6b)",T86,T87;T91;T92,MAP-MS SD-17 (outcome@1 itself: F-2); coordinator ruling on contract review C-D9
+"SD-160: Dataset version: content-addressed, stable case id; benchmark-fixture format",T86,T92;T101,MAP-MS SD-18; MAP-LEGS shared decision 2 format part
+"SD-161: Scoring-run shape (runClass scoring, causes, scorer identity, verifier events)",T91,T92;T100,MAP-MS SD-19
+SD-162: Reward-file verifier contract and separate-sandbox placement; C0 scorer component (ADR),T91,T92;T101,MAP-MS SD-20 and G2
+"SD-163: local-task runner, trial identity, seal rule, C0 identity manifest",T92,T94;T98;T101,MAP-MS SD-21
+SD-164: sdk re-export surface and LiveCoreComposition assembly,T94,T95;T96;T97;T99;T100;T110;T111;T113,MAP-MS SD-22; MS-8 consumes MS-8b's definitions (confirmation revision 1)
+SD-165: Default coding definition and RunSettings; package that exports it (ADR),T93,T94;T95;T96;T100;T101;T110,MAP-MS SD-23 and G6; MAP-MS named seam split; confirmation revision 1: MS-8b lands before MS-8
+"SD-166: createReferenceEngine, command tree, call map, feature-unavailable refusal, session and diff views",T95,T96;T110,MAP-MS SD-24
+"SD-167: CLI request/output schemas, JSONL frames, exit table, signal dispatcher, presentation@1 gate",T96,T101;T105;T110,MAP-MS SD-25
+"SD-168: Plain view/action model, terminal sanitiser, approval-dialog rules",T110,T114;T115;T119,MAP-MS SD-26
+"SD-169: Evidence-report assembly per leg, bound to the composed build and stores (sourceSha and helper digest for LV-12)",T100,T101;T102;T103;T104;T105;T106;T107;T115;T116;T117;T118;T119;T120;T121,MAP-LEGS shared decision 1 assembly part (vocabulary: F-7)
+SD-170: Pre-registered GATE-LIVE-0 cases and the LV-01 case manifest the other legs reuse,T100,T101;T102;T103;T104;T105;T115;T118;T121,MAP-LEGS shared decision 2 manifest part; gap 9; review revision 6
+SD-171: Injection harness core composing the parts' public seams (no private hook),T100,T101;T102;T103;T104;T105;T115;T116;T117,MAP-LEGS shared decision 3; gap 6
+SD-172: Hosted-runner workflow conventions,T120,,MAP-LEGS shared decision 6; EXIT no longer consumes it: LV-12 and LV-14 never block exit (REQ-ARCH-1502 (2); review revision 7)
+SD-173: Location-only finding format inside the check-result record,T1,T4;T106,MAP-PLAT D8 format part (consumer PLAT-1 restored by re-owning the format to it)
+SD-174: Lifecycle scripts disabled in the workspace package-manager config,T1,T15;T108,MAP-PLAT D13 config part (consumer PLAT-1 restored by re-owning the config half)
+"SD-175: Credential-pattern set (versioned data in contracts), keyed-fingerprint matching and the fake-credential fixture convention",T3,T4;T27;T33;T46;T48;T49;T52;T60;T61;T69;T97;T100,MAP-MC SD-21 (one set); MAP-F G-2; MAP-PLAT D9 pattern part; MAP-RUN REQ-RUN-226; review revision 3
+SD-176: Spawn-environment contract and PlacementCredentials types,T10,T32;T60;T61;T82;T98;T108;T109,MAP-MC SD-15 and SD-22 type parts; review revision 1 (breaks the MC-5/MC-10 inversion)
+SD-177: KindSpec shape and the generated kind table,T5,T21;T23;T30;T35;T51,MAP-RUN XD-3; review revision 1 (SD-056 edge to the generator)
+"SD-178: CallOutcome closed set, rejection codes and guard-counter mapping (types)",T13,T43;T51;T64;T68;T69;T82;T87,"MAP-HAR SD-12 type part; review revision 1 (SD-138 into contracts; consumers HAR-1, HAR-2, RUN budget restored)"
+SD-179: AssemblyRecord and segment metadata types,T13,T44;T45;T51;T66;T67;T75;T86;T90,MAP-HAR SD-9 type part; review revision 1 (SD-135 edges to HAR-1 and model)
+"SD-180: Final-output, concurrency-classification and stop-kind types",T13,T65;T68;T69;T82,"MAP-HAR SD-13, -14, -15 type parts; review revision 1 (SD-139/-140/-141 edges to HAR-3)"
+SD-181: Content-release decision type (recipient-bound plaintext:true on an immutable selection),T11,T32;T70;T71;T79;T96,MAP-AUTH SD-19 type part; review revision 1 (SD-122 edge to AUTH-13)
+"SD-182: Custody+broker sidecar entry point composing the keystore custody module and the egress broker module (S4:314, :890; REQ-SEC-418)",T94,T97;T98;T100;T104,MAP-AUTH SD-21; MAP-MC G1; review revision 5
+SD-183: RoundOneExit record: per-requirement statuses and platformsClaimed,T17,T46;T100;T121,review revision 4
+SD-184: GATE-LIVE-0 per-requirement claim report over the coverage join,T100,T101;T102;T103;T104;T105;T106;T107,review revision 4
+SD-185: SR-03 binding of HOST and CI cells to the LV-01 gate run's build and stores,T100,T102;T103;T104;T106;T107;T121,review revision 3 and 6
+SD-186: Ledger invariant checker (invariant set defined from cited rows) and the byte scan,T72,T100;T101;T102;T103;T104;T105;T106;T107;T115;T116;T117;T121,MAP-LEGS gap 5; review revision 8; confirmation revision 8: moved out of LEG-0 into RUN-11
+SD-187: Public redelivery/reorder wrapper seam over projection feeds (INJ-01a; honours RUN-7's delivery table),T38,T100;T101,"review revision 8 (the review names T25, RUN-7; the wrapper wraps RUN-9 feeds)"
+"SD-188: Public ModelClient-wrapper seam for scripted tool calls, malformed calls and in-process scripted provider responses (G0-01t, INJ-10f; no 529: MC-9's fault hop)",T44,T100;T101;T105,review revision 8; coordinator ruling on contract review B-12
+SD-189: Public ExecHandle crash and timeout seam (INJ-01f; kill at a boundary),T46,T61;T100;T101;T103,review revision 8
+"SD-190: Public resolver-stub and upstream fault-hop seam, including INJ-10f's 529 with retry-after (INJ-05a, INJ-10f)",T59,T100;T104;T105,review revision 8; coordinator ruling on contract review B-12
+"SD-191: ExecutionEnvelopePolicy/BudgetVector with its RetryPolicy (and the decideRetry contract), one contracts declaration site (K1:706-721; U1:593); RetryPolicy.retryable consumes F-6's ModelErrorClass",T13,T22;T26;T35;T43;T44;T51;T64;T65;T78;T93,MAP-HAR SD-5 type part; confirmation revision 2 (co-located; consumers fixed); second confirmation defect 1: ModelErrorClass declared in F-6
+SD-192: PlanBinding type (contracts/run),T12,T23;T26;T51;T90,confirmation revision 3 (REQ-DX-147 clause)
+SD-193: Backend-neutral SandboxProfile shape (contracts),T11,T46;T48;T49;T56;T61,MAP-MC §4.4 and R6; confirmation revision 4
+"SD-194: revalidate seam type (re-dispatch, resume, compensation)",T13,T39;T40;T41;T63;T78,MAP-AUTH SD-17 seam part; confirmation revision 5
+SD-195: Start-up and resume-gate seam type (injected),T13,T41;T78;T84,MAP-AUTH SD-24 seam part; confirmation revision 6
+"SD-196: Marker-transaction hook for stage C (the C-fold hook, ADR-06)",T37,T58,MAP-AUTH SD-15 hook part; confirmation revision 7
+SD-197: Attempt-cap rule and durable attempt count (REQ-POS-803),T28,T40,coordinator ruling on contract review A-D5: RUN-12b settles on cap over the dispatch markers (REQ-RUN-341)
+"SD-198: Static-prefix x max-iterations consistency helper (REQ-SCOPE-309; REQ-KRN-509 as amended, A-09)",T53,T67,coordinator ruling on contract review B-13: one helper
+"SD-199: Long-HITL typed refusal value and the OQ-12 ADR (REQ-RUN-624, REQ-SEC-623)",T42,T56,coordinator ruling on contract review B-14
+SD-200: Policy-file reader of the compositions: reads the operator and user policy files and passes policy@1 data to createAuthority (OQ-21),T94,T95,coordinator ruling on contract review C-D8
+"SD-201: The compile-time credential refusal: the credential-pattern half of REQ-SEC-401 at `toPlan()` over T3's matcher (SD-175), with a hook through which the keyed-fingerprint half plugs in",T27,T60,coordinator ruling on the contract confirmation reviews (SD-201): MC-10 adds the keyed-fingerprint half through F-13's hook and builds no second pattern refusal; REQ-KRN-228 as amended by A-21

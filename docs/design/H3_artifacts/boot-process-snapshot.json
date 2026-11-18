@@ -1,0 +1,6 @@
+{
+  "recordedAt": "2026-10-26T22:40:48Z",
+  "method": "ps PID/PPID/PGID/UID/command snapshot filtered by absolute H3 spike path; only numeric identity retained",
+  "matchingProcesses": [],
+  "limitation": "snapshot cannot prove no earlier process or escaped descendant; no process cleaned up"
+}

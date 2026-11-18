@@ -1,0 +1,15 @@
+{
+  "name": "@spike/h1-participant-runs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "THROWAWAY H1 spike: drive Claude Agent SDK, Claude via ACP and Codex app-server headless in a sandbox on a toy task",
+  "type": "module",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@agentclientprotocol/claude-agent-acp": "0.91.0",
+    "@agentclientprotocol/codex-acp": "2.2.2",
+    "@agentclientprotocol/sdk": "1.8.0",
+    "@anthropic-ai/claude-agent-sdk": "0.3.301",
+    "@openai/codex": "0.163.0"
+  }
+}

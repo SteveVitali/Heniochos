@@ -1,0 +1,16 @@
+; S1 spike, allowed-network counterpart of seatbelt-deny.sb (throwaway).
+; identical filesystem rules; outbound network and the mach services DNS/TLS need.
+(version 1)
+(deny default)
+(import "system.sb")
+(allow process-exec)
+(allow process-fork)
+(allow file-read*)
+(allow file-write* (subpath (param "WS")) (literal "/dev/null"))
+(allow network*)
+(allow mach-lookup
+  (global-name "com.apple.dnssd.service")
+  (global-name "com.apple.SystemConfiguration.configd")
+  (global-name "com.apple.trustd.agent")
+  (global-name "com.apple.SecurityServer")
+  (global-name "com.apple.ocspd"))

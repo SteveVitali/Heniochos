@@ -1,0 +1,16 @@
+[
+  {
+    "qualified_type": "heniochos/approval-continuation@4.V4UseRefusal",
+    "value": "standing-import-invalid",
+    "meaning": "Inconsistent forbidden holder mapping or widened finite policy bounds",
+    "canonical_body": "docs/design/X1r4_artifacts/approval-contract.md",
+    "new_identity": "qualified-value-only"
+  },
+  {
+    "qualified_type": "heniochos/approval-continuation@4.V4UseRefusal",
+    "value": "standing-import-unavailable",
+    "meaning": "Missing unsupported or unavailable durable import evidence",
+    "canonical_body": "docs/design/X1r4_artifacts/approval-contract.md",
+    "new_identity": "qualified-value-only"
+  }
+]

@@ -1,0 +1,749 @@
+{
+  "schema": "s1r1-provider-observed-v5",
+  "recordedAt": "2026-11-05T15:19:14Z",
+  "authorized": false,
+  "qualification": "observed_only_not_admitted",
+  "inventory": {
+    "path": "docs/research/S1r1_artifacts/inventory-run-41803735747-v5.json",
+    "sha256": "3eaac7db82def11f05d6b855fa8394c8ae7b623560b87ed183fa51b93aaf1b03"
+  },
+  "setupLogSha256": "056a795ed2aba55146c064b3c4850f6b797091143651df29562de26c57e982e0",
+  "identityConflict": {
+    "capturedImageVersion": "20261026.354.1",
+    "setupLogVersion": "20261025.353.1",
+    "runnerVersion": "2.338.2",
+    "resolved": false
+  },
+  "kernel": "7.0.0-1017-azure",
+  "architecture": "x86_64",
+  "facts": {
+    "/etc/os-release": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.5 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo\n",
+    "/proc/sys/kernel/unprivileged_userns_clone": "1\n",
+    "/proc/sys/kernel/apparmor_restrict_unprivileged_userns": "1\n",
+    "/proc/sys/user/max_user_namespaces": "28076\n",
+    "/proc/sys/kernel/yama/ptrace_scope": "1\n",
+    "/sys/module/apparmor/parameters/enabled": "Y\n",
+    "/sys/kernel/security/lsm": "lockdown,capability,landlock,yama,apparmor,ima,evm"
+  },
+  "selfStatus": [
+    "Uid:\t1001\t1001\t1001\t1001",
+    "Gid:\t1001\t1001\t1001\t1001",
+    "CapInh:\t0000000000000000",
+    "CapPrm:\t0000000000000000",
+    "CapEff:\t0000000000000000",
+    "CapBnd:\t000001ffffffffff",
+    "CapAmb:\t0000000000000000",
+    "NoNewPrivs:\t0",
+    "Seccomp:\t0"
+  ],
+  "packages": [
+    {
+      "name": "bash",
+      "version": "5.2.21-2ubuntu4",
+      "architecture": "amd64"
+    },
+    {
+      "name": "binutils",
+      "version": "2.42-4ubuntu2.10",
+      "architecture": "amd64"
+    },
+    {
+      "name": "binutils-x86-64-linux-gnu",
+      "version": "2.42-4ubuntu2.10",
+      "architecture": "amd64"
+    },
+    {
+      "name": "coreutils",
+      "version": "9.4-3ubuntu6.3",
+      "architecture": "amd64"
+    },
+    {
+      "name": "cpp-13",
+      "version": "13.3.0-6ubuntu2~24.04.1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "dash",
+      "version": "0.5.12-6ubuntu5",
+      "architecture": "amd64"
+    },
+    {
+      "name": "dbus",
+      "version": "1.14.10-4ubuntu4.1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "dbus-bin",
+      "version": "1.14.10-4ubuntu4.1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "dbus-daemon",
+      "version": "1.14.10-4ubuntu4.1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "dpkg",
+      "version": "1.22.6ubuntu6.6",
+      "architecture": "amd64"
+    },
+    {
+      "name": "gcc",
+      "version": "4:13.2.0-7ubuntu1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "gcc-13",
+      "version": "13.3.0-6ubuntu2~24.04.1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "gcc-13-base:amd64",
+      "version": "13.3.0-6ubuntu2~24.04.1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libc6:amd64",
+      "version": "2.39-0ubuntu8.9",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libc6-dev:amd64",
+      "version": "2.39-0ubuntu8.9",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libcap2:amd64",
+      "version": "1:2.66-5ubuntu2.4",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libdbus-1-3:amd64",
+      "version": "1.14.10-4ubuntu4.1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libgcc-13-dev:amd64",
+      "version": "13.3.0-6ubuntu2~24.04.1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libgcc-s1:amd64",
+      "version": "14.2.0-4ubuntu2~24.04.1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libpcre2-8-0:amd64",
+      "version": "10.42-4ubuntu2.1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libpython3.12-stdlib:amd64",
+      "version": "3.12.3-1ubuntu0.17",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libselinux1:amd64",
+      "version": "3.5-2ubuntu2.1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libssl3t64:amd64",
+      "version": "3.0.13-0ubuntu3.16",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libwrap0:amd64",
+      "version": "7.6.q-33",
+      "architecture": "amd64"
+    },
+    {
+      "name": "linux-libc-dev:amd64",
+      "version": "6.8.0-147.147",
+      "architecture": "amd64"
+    },
+    {
+      "name": "python3-minimal",
+      "version": "3.12.3-0ubuntu2.1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "python3.12-minimal",
+      "version": "3.12.3-1ubuntu0.17",
+      "architecture": "amd64"
+    }
+  ],
+  "files": [
+    {
+      "path": "/usr/bin/python3",
+      "resolved": "/usr/bin/python3.12",
+      "bytes": 8020928,
+      "sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
+      "mode": "0o755"
+    },
+    {
+      "path": "/usr/bin/gcc",
+      "resolved": "/usr/bin/x86_64-linux-gnu-gcc-13",
+      "bytes": 1023032,
+      "sha256": "1b99826121ae6682a634e5efe09bd3e3df58ce58e0b28f849114ab5b89139c26",
+      "mode": "0o755"
+    },
+    {
+      "path": "/usr/bin/ld",
+      "resolved": "/usr/bin/x86_64-linux-gnu-ld.bfd",
+      "bytes": 1359128,
+      "sha256": "e9ceb054c12207970f2726dfc07e9a66b411602748628baf27399f02a9bbb31b",
+      "mode": "0o755"
+    },
+    {
+      "path": "/usr/bin/as",
+      "resolved": "/usr/bin/x86_64-linux-gnu-as",
+      "bytes": 745768,
+      "sha256": "21aff249b692b5c31a44007491f922dcb49f41323e362c57d2ada3f52eddb7f0",
+      "mode": "0o755"
+    },
+    {
+      "path": "/usr/bin/dpkg-deb",
+      "resolved": "/usr/bin/dpkg-deb",
+      "bytes": 146000,
+      "sha256": "fc9dde782ca8309b65ab92e61d13318bf463cd1aa71daa8967b87b81b48b63d2",
+      "mode": "0o755"
+    },
+    {
+      "path": "/usr/bin/dpkg-query",
+      "resolved": "/usr/bin/dpkg-query",
+      "bytes": 137792,
+      "sha256": "cc2a19017c37132e4ad46c1fbddea6472262d0a62a0b8585c383706c20005ea1",
+      "mode": "0o755"
+    },
+    {
+      "path": "/usr/bin/ldd",
+      "resolved": "/usr/bin/ldd",
+      "bytes": 5382,
+      "sha256": "752803b8baa217b821bd4566c4fbdaec50c01cb32d2796ec056d22d190d4290f",
+      "mode": "0o755"
+    },
+    {
+      "path": "/usr/bin/dbus-daemon",
+      "resolved": "/usr/bin/dbus-daemon",
+      "bytes": 236176,
+      "sha256": "8c479f1fcddfd6693c736ce541da0955f6752834bdeeef4b928e27f5e974c247",
+      "mode": "0o755"
+    },
+    {
+      "path": "/usr/bin/dbus-send",
+      "resolved": "/usr/bin/dbus-send",
+      "bytes": 31016,
+      "sha256": "ae37b272dad147c4f47e55db7595bc2892867fe5f86b11349e9ab6caf71e3ffd",
+      "mode": "0o755"
+    },
+    {
+      "path": "/usr/bin/bwrap",
+      "unavailable": 2
+    },
+    {
+      "path": "/usr/bin/socat",
+      "unavailable": 2
+    },
+    {
+      "path": "/usr/bin/rg",
+      "unavailable": 2
+    },
+    {
+      "path": "/bin/bash",
+      "resolved": "/usr/bin/bash",
+      "bytes": 1446024,
+      "sha256": "bc5945feb8bd26203ebfafea5ce1878bb2e32cb8fb50ab7ae395cfb1e1aaaef1",
+      "mode": "0o755"
+    },
+    {
+      "path": "/bin/sh",
+      "resolved": "/usr/bin/dash",
+      "bytes": 129784,
+      "sha256": "86d31f6fb799e91fa21bad341484564510ca287703a16e9e46c53338776f4f42",
+      "mode": "0o755"
+    },
+    {
+      "path": "/bin/true",
+      "resolved": "/usr/bin/true",
+      "bytes": 26936,
+      "sha256": "8a63c98320173f79e263115e10cefc170155e47d1fd4b5a70e4429d2699cae28",
+      "mode": "0o755"
+    }
+  ],
+  "libraries": [
+    {
+      "path": "/lib/x86_64-linux-gnu/libapparmor.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libapparmor.so.1.17.2",
+      "bytes": 84864,
+      "sha256": "13b9bc655101674701a7c0b0b8a87f31d2f698c054ed34933d5141398c8b92ff",
+      "mode": "0o644"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/libaudit.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libaudit.so.1.0.0",
+      "bytes": 133200,
+      "sha256": "36b5b7a7f0cb3ef3bddd3501f5c3fce38f200b20804993c0a249171ba7881d17",
+      "mode": "0o644"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/libbfd-2.42-system.so",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libbfd-2.42-system.so",
+      "bytes": 1479888,
+      "sha256": "11f084bc6ff5fc64e91c0b6422040fab1245419e7ff29560a95c1176ce1b9ff4",
+      "mode": "0o644"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/libbz2.so.1.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libbz2.so.1.0.4",
+      "bytes": 78944,
+      "sha256": "cc08c9f50a8009ffd6391e0116a100369b11ca9238fa52392c019e6645b122a1",
+      "mode": "0o644"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/libc.so.6",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+      "bytes": 2129424,
+      "sha256": "3a15d66867d83762c7f2f1e37359cb8f6c5743edb369c65285cb0b1c4f7498bf",
+      "mode": "0o755"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/libcap-ng.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libcap-ng.so.0.0.0",
+      "bytes": 26848,
+      "sha256": "25349c22956c7af94f46e728d7e4c1eba57d0e4a0517f72781fb495d541eeef3",
+      "mode": "0o644"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/libcap.so.2",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libcap.so.2.66",
+      "bytes": 51536,
+      "sha256": "6ac6abc86ac891c6e13486470e26f1d939f47fda9e6b5d5508a7f5ec881adc84",
+      "mode": "0o644"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/libctf.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libctf.so.0.0.0",
+      "bytes": 220384,
+      "sha256": "25c8f765c259d05b59a3dc3634d711912a7f5ce9be8a28ace081507b925b3ad1",
+      "mode": "0o644"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/libdbus-1.so.3",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libdbus-1.so.3.32.4",
+      "bytes": 317752,
+      "sha256": "a6ae7b4ef48562b40d7b9ba8efd2e49f6528b7cc6364bea382dcee4b473b5413",
+      "mode": "0o644"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/libexpat.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libexpat.so.1.9.1",
+      "bytes": 186624,
+      "sha256": "286682ecbc5e59a638963b1a4e6351e65eb32fcf4bdcb9cb7569b6a61fe06a8d",
+      "mode": "0o644"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/libgcrypt.so.20",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libgcrypt.so.20.4.3",
+      "bytes": 1345072,
+      "sha256": "6ad6d7007ee1ad8319eb18ba9a512cf09dda49396a303774c68b47477020bad4",
+      "mode": "0o644"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/libgpg-error.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libgpg-error.so.0.34.0",
+      "bytes": 149760,
+      "sha256": "6cb18a007bfcb623029f4528a36b46578fea7dc34c2b505b8e6e0d99e6348cd1",
+      "mode": "0o644"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/libjansson.so.4",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libjansson.so.4.14.0",
+      "bytes": 64008,
+      "sha256": "c49935a4b3ac599064281b1f257576087806d0dad7ec46f353bd983b052c5e26",
+      "mode": "0o644"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/liblz4.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/liblz4.so.1.9.4",
+      "bytes": 137440,
+      "sha256": "40bffd0a098387368b16b992abd5f7cf43c0fa2f05cabe5a6d483719554adfda",
+      "mode": "0o644"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/liblzma.so.5",
+      "resolved": "/usr/lib/x86_64-linux-gnu/liblzma.so.5.4.5",
+      "bytes": 202904,
+      "sha256": "26b37d25f7ca2a2d348de8ecabacda12e921cd933b21fa069a179760db77219d",
+      "mode": "0o644"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/libm.so.6",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libm.so.6",
+      "bytes": 952616,
+      "sha256": "fce00b6f25f459cf4ae0b7fae4257909a1a8a86f9149e7c029a5d617baf1ccd0",
+      "mode": "0o644"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/libmd.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libmd.so.0.1.0",
+      "bytes": 55536,
+      "sha256": "423e18586b6ea740f4465afd64f7a9a4cb7264ed979c8e7256f9085af5345fef",
+      "mode": "0o644"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/libpcre2-8.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libpcre2-8.so.0.11.2",
+      "bytes": 625344,
+      "sha256": "e00576d71d81d3ba0cfa4903c835a44a8723aac96f72f79ff75200b4cff9071b",
+      "mode": "0o644"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/libselinux.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libselinux.so.1",
+      "bytes": 174472,
+      "sha256": "0ec0843463f90e227b0e138e1f379774f50b5514bd7f5dbd4c8a87aca0aa6670",
+      "mode": "0o644"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/libsframe.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libsframe.so.1.0.0",
+      "bytes": 35168,
+      "sha256": "1693a2dbd77c909d279ae34aa9b5d8d08d97f116f8d0ed724063df11151b3c69",
+      "mode": "0o644"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/libsystemd.so.0",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libsystemd.so.0.38.0",
+      "bytes": 910592,
+      "sha256": "b10be60fc80ea6910df1b253658e638bd29f3d1aeeb3798006fc66972366cb94",
+      "mode": "0o644"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/libtinfo.so.6",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libtinfo.so.6.4",
+      "bytes": 208328,
+      "sha256": "e6089d7bb95eee5b545f3770dd69095b0bca47d26701cad145af429561d16306",
+      "mode": "0o644"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/libz.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libz.so.1.3",
+      "bytes": 113000,
+      "sha256": "f61677c7bdb7c2aa2a243ea781bfd16afcb361cede7b4ef76127a9d8eb9a5242",
+      "mode": "0o644"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/libzstd.so.1",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libzstd.so.1.5.5",
+      "bytes": 755864,
+      "sha256": "0a2128bc10841fb29e76d08d945864dfb0b6a66da5df6df5d8299197439e54bb",
+      "mode": "0o644"
+    },
+    {
+      "path": "/lib64/ld-linux-x86-64.so.2",
+      "resolved": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+      "bytes": 236616,
+      "sha256": "c20a2dc8917c755f02b94049356320fe1f62ac7d9f8994731f807d9df39302da",
+      "mode": "0o755"
+    }
+  ],
+  "compilerInternals": [
+    {
+      "path": "/usr/lib/gcc/x86_64-linux-gnu/13/crtbegin.o",
+      "resolved": "/usr/lib/gcc/x86_64-linux-gnu/13/crtbegin.o",
+      "bytes": 2448,
+      "sha256": "092c2546e5c1a04340a35db6ba04802f3bba1d82aeea2776b8493578595efdd2",
+      "mode": "0o644"
+    },
+    {
+      "path": "/usr/lib/gcc/x86_64-linux-gnu/13/crtend.o",
+      "resolved": "/usr/lib/gcc/x86_64-linux-gnu/13/crtend.o",
+      "bytes": 1168,
+      "sha256": "9c8b2caad195193301ef072895dc89bea1d23371d4c19accd821debe27773063",
+      "mode": "0o644"
+    },
+    {
+      "path": "/usr/lib/gcc/x86_64-linux-gnu/13/libgcc.a",
+      "resolved": "/usr/lib/gcc/x86_64-linux-gnu/13/libgcc.a",
+      "bytes": 3093656,
+      "sha256": "d9376c55f97863a4e5fbb6c6beca2591b319bf786f3a7ca56da8964c5662171f",
+      "mode": "0o644"
+    },
+    {
+      "path": "/usr/lib/gcc/x86_64-linux-gnu/13/libgcc_s.so",
+      "resolved": "/usr/lib/gcc/x86_64-linux-gnu/13/libgcc_s.so",
+      "bytes": 132,
+      "sha256": "69a56a9993b7729b29b274e65016031c81f2397f176ed5ad44d59bd50425e0bd",
+      "mode": "0o644"
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/crt1.o",
+      "resolved": "/usr/lib/x86_64-linux-gnu/crt1.o",
+      "bytes": 1792,
+      "sha256": "5cfb30db1d2c92a9a818f6c015ad7fcd6519afaa1b88148e831504fe6e299479",
+      "mode": "0o644"
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/crti.o",
+      "resolved": "/usr/lib/x86_64-linux-gnu/crti.o",
+      "bytes": 1192,
+      "sha256": "077ccb6c68db1794da3ee262c4a16a3c6f8e902845dd0829110ad4b7065e5aa3",
+      "mode": "0o644"
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/crtn.o",
+      "resolved": "/usr/lib/x86_64-linux-gnu/crtn.o",
+      "bytes": 760,
+      "sha256": "a2266079f95b84ccc2162ebbf279bcd78858a748aa1882e0bdb912316c76a58f",
+      "mode": "0o644"
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libc.so",
+      "resolved": "/usr/lib/x86_64-linux-gnu/libc.so",
+      "bytes": 283,
+      "sha256": "fe2a4ce2930fc6b3966aa987fae808375446c8d3823b8c21792e991aad9c75df",
+      "mode": "0o644"
+    }
+  ],
+  "headerAndCompilerPackageTrees": [
+    {
+      "package": "libc6-dev",
+      "state": "complete",
+      "selectedFileCount": 503,
+      "missingCount": 0,
+      "missing": [],
+      "provenance": "installed metadata only; authenticated package archive comparison remains required",
+      "installedManifestPath": "/var/lib/dpkg/info/libc6-dev:amd64.md5sums",
+      "installedManifestSha256": "9a3b7658e602fbcdb67de0a6104a5777110962bf6125b0cdd2809e85ede985c3",
+      "selectedContentTreeSha256": "bae9646d8b8a64854ebc23e0da662d0106d5f48097eb0385a8108d5c80c577b6"
+    },
+    {
+      "package": "linux-libc-dev",
+      "state": "complete",
+      "selectedFileCount": 988,
+      "missingCount": 0,
+      "missing": [],
+      "provenance": "installed metadata only; authenticated package archive comparison remains required",
+      "installedManifestPath": "/var/lib/dpkg/info/linux-libc-dev:amd64.md5sums",
+      "installedManifestSha256": "1b9b3ccd6ca69cd3825c602f31e2fd6364e674ebdd8bdc1706677431fab63996",
+      "selectedContentTreeSha256": "cbbed160702acc2e2412ae59fa6e15aabe58f19272a2d10599049096005d88c2"
+    },
+    {
+      "package": "libgcc-13-dev",
+      "state": "complete",
+      "selectedFileCount": 162,
+      "missingCount": 0,
+      "missing": [],
+      "provenance": "installed metadata only; authenticated package archive comparison remains required",
+      "installedManifestPath": "/var/lib/dpkg/info/libgcc-13-dev:amd64.md5sums",
+      "installedManifestSha256": "075aa5191a781b7928230e2781e3b1288119a28a40b57b96a035c21151889728",
+      "selectedContentTreeSha256": "2fb85c453ed1aae5ce6d925aa408d96c5c8371da30d52baa14148a6da8490edd"
+    },
+    {
+      "package": "gcc-13",
+      "state": "complete",
+      "selectedFileCount": 0,
+      "missingCount": 0,
+      "missing": [],
+      "provenance": "installed metadata only; authenticated package archive comparison remains required",
+      "installedManifestPath": "/var/lib/dpkg/info/gcc-13.md5sums",
+      "installedManifestSha256": "e82a7d67bb073e5eee9bea978d80c4c2a203f8c911be93c179091dfd0bf738dd",
+      "selectedContentTreeSha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "package": "cpp-13",
+      "state": "complete",
+      "selectedFileCount": 0,
+      "missingCount": 0,
+      "missing": [],
+      "provenance": "installed metadata only; authenticated package archive comparison remains required",
+      "installedManifestPath": "/var/lib/dpkg/info/cpp-13.md5sums",
+      "installedManifestSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "selectedContentTreeSha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "package": "binutils-x86-64-linux-gnu",
+      "state": "complete",
+      "selectedFileCount": 127,
+      "missingCount": 0,
+      "missing": [],
+      "provenance": "installed metadata only; authenticated package archive comparison remains required",
+      "installedManifestPath": "/var/lib/dpkg/info/binutils-x86-64-linux-gnu.md5sums",
+      "installedManifestSha256": "7b34f24544bbd1a30f1e8bc48007b257ceb7ddafc6b6f370b06fdf9a4dc02f86",
+      "selectedContentTreeSha256": "721009f115835ceaf1b8e32b296d78c683a109d6fd9f019a36b26bf5a2ba7bc2"
+    }
+  ],
+  "lddRoleInterpretation": [
+    {
+      "path": "/usr/bin/python3",
+      "rc": 0,
+      "stdout": "\tlinux-vdso.so.1 (0x00007ff96c6ee000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007ff96c5f3000)\n\tlibz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007ff96c5d7000)\n\tlibexpat.so.1 => /lib/x86_64-linux-gnu/libexpat.so.1 (0x00007ff96c5a9000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007ff96c200000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007ff96c6f0000)\n",
+      "stderr": "",
+      "interpretation": "dynamic_dependencies_observed_not_authenticated",
+      "state": "returned"
+    },
+    {
+      "path": "/usr/bin/gcc",
+      "rc": 0,
+      "stdout": "\tlinux-vdso.so.1 (0x00007fc6374db000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fc637200000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007fc6374dd000)\n",
+      "stderr": "",
+      "interpretation": "dynamic_dependencies_observed_not_authenticated",
+      "state": "returned"
+    },
+    {
+      "path": "/usr/bin/ld",
+      "rc": 0,
+      "stdout": "\tlinux-vdso.so.1 (0x00007f5f22a16000)\n\tlibbfd-2.42-system.so => /lib/x86_64-linux-gnu/libbfd-2.42-system.so (0x00007f5f2274e000)\n\tlibctf.so.0 => /lib/x86_64-linux-gnu/libctf.so.0 (0x00007f5f22718000)\n\tlibjansson.so.4 => /lib/x86_64-linux-gnu/libjansson.so.4 (0x00007f5f22707000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f5f22400000)\n\tlibz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007f5f226eb000)\n\tlibzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x00007f5f2262f000)\n\tlibsframe.so.1 => /lib/x86_64-linux-gnu/libsframe.so.1 (0x00007f5f22626000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f5f22a18000)\n",
+      "stderr": "",
+      "interpretation": "dynamic_dependencies_observed_not_authenticated",
+      "state": "returned"
+    },
+    {
+      "path": "/usr/bin/as",
+      "rc": 0,
+      "stdout": "\tlinux-vdso.so.1 (0x00007f25f668e000)\n\tlibbfd-2.42-system.so => /lib/x86_64-linux-gnu/libbfd-2.42-system.so (0x00007f25f6454000)\n\tlibz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007f25f6438000)\n\tlibzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x00007f25f637e000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f25f6000000)\n\tlibsframe.so.1 => /lib/x86_64-linux-gnu/libsframe.so.1 (0x00007f25f6375000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f25f6690000)\n",
+      "stderr": "",
+      "interpretation": "dynamic_dependencies_observed_not_authenticated",
+      "state": "returned"
+    },
+    {
+      "path": "/usr/bin/dpkg-deb",
+      "rc": 0,
+      "stdout": "\tlinux-vdso.so.1 (0x00007fd0f27ed000)\n\tlibz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007fd0f271a000)\n\tliblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x00007fd0f26e8000)\n\tlibzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x00007fd0f262e000)\n\tlibbz2.so.1.0 => /lib/x86_64-linux-gnu/libbz2.so.1.0 (0x00007fd0f261a000)\n\tlibmd.so.0 => /lib/x86_64-linux-gnu/libmd.so.0 (0x00007fd0f260b000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fd0f2200000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007fd0f27ef000)\n",
+      "stderr": "",
+      "interpretation": "dynamic_dependencies_observed_not_authenticated",
+      "state": "returned"
+    },
+    {
+      "path": "/usr/bin/dpkg-query",
+      "rc": 0,
+      "stdout": "\tlinux-vdso.so.1 (0x00007f90a42ed000)\n\tlibmd.so.0 => /lib/x86_64-linux-gnu/libmd.so.0 (0x00007f90a42cc000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f90a3c00000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f90a42ef000)\n",
+      "stderr": "",
+      "interpretation": "dynamic_dependencies_observed_not_authenticated",
+      "state": "returned"
+    },
+    {
+      "path": "/usr/bin/ldd",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "\tnot a dynamic executable\n",
+      "interpretation": "expected_non_dynamic_role_requires_exact_content_qualification_not_blanket_rc1_acceptance",
+      "state": "returned"
+    },
+    {
+      "path": "/usr/bin/dbus-daemon",
+      "rc": 0,
+      "stdout": "\tlinux-vdso.so.1 (0x00007f72fad87000)\n\tlibdbus-1.so.3 => /lib/x86_64-linux-gnu/libdbus-1.so.3 (0x00007f72faceb000)\n\tlibsystemd.so.0 => /lib/x86_64-linux-gnu/libsystemd.so.0 (0x00007f72fac0b000)\n\tlibexpat.so.1 => /lib/x86_64-linux-gnu/libexpat.so.1 (0x00007f72fabdd000)\n\tlibselinux.so.1 => /lib/x86_64-linux-gnu/libselinux.so.1 (0x00007f72fabb0000)\n\tlibaudit.so.1 => /lib/x86_64-linux-gnu/libaudit.so.1 (0x00007f72fab82000)\n\tlibcap-ng.so.0 => /lib/x86_64-linux-gnu/libcap-ng.so.0 (0x00007f72fab78000)\n\tlibapparmor.so.1 => /lib/x86_64-linux-gnu/libapparmor.so.1 (0x00007f72fab63000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f72fa800000)\n\tlibcap.so.2 => /lib/x86_64-linux-gnu/libcap.so.2 (0x00007f72fab56000)\n\tlibgcrypt.so.20 => /lib/x86_64-linux-gnu/libgcrypt.so.20 (0x00007f72fa6b7000)\n\tliblz4.so.1 => /lib/x86_64-linux-gnu/liblz4.so.1 (0x00007f72fab34000)\n\tliblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x00007f72fab00000)\n\tlibzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x00007f72faa46000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f72fad89000)\n\tlibpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x00007f72fa61d000)\n\tlibgpg-error.so.0 => /lib/x86_64-linux-gnu/libgpg-error.so.0 (0x00007f72faa21000)\n",
+      "stderr": "",
+      "interpretation": "dynamic_dependencies_observed_not_authenticated",
+      "state": "returned"
+    },
+    {
+      "path": "/usr/bin/dbus-send",
+      "rc": 0,
+      "stdout": "\tlinux-vdso.so.1 (0x00007ff3a1b9d000)\n\tlibdbus-1.so.3 => /lib/x86_64-linux-gnu/libdbus-1.so.3 (0x00007ff3a1b34000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007ff3a1800000)\n\tlibsystemd.so.0 => /lib/x86_64-linux-gnu/libsystemd.so.0 (0x00007ff3a1a54000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007ff3a1b9f000)\n\tlibcap.so.2 => /lib/x86_64-linux-gnu/libcap.so.2 (0x00007ff3a1a47000)\n\tlibgcrypt.so.20 => /lib/x86_64-linux-gnu/libgcrypt.so.20 (0x00007ff3a16b7000)\n\tliblz4.so.1 => /lib/x86_64-linux-gnu/liblz4.so.1 (0x00007ff3a1a23000)\n\tliblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x00007ff3a1685000)\n\tlibzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x00007ff3a15cb000)\n\tlibgpg-error.so.0 => /lib/x86_64-linux-gnu/libgpg-error.so.0 (0x00007ff3a15a6000)\n",
+      "stderr": "",
+      "interpretation": "dynamic_dependencies_observed_not_authenticated",
+      "state": "returned"
+    },
+    {
+      "path": "/bin/bash",
+      "rc": 0,
+      "stdout": "\tlinux-vdso.so.1 (0x00007fbd49763000)\n\tlibtinfo.so.6 => /lib/x86_64-linux-gnu/libtinfo.so.6 (0x00007fbd495b1000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fbd49200000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007fbd49765000)\n",
+      "stderr": "",
+      "interpretation": "dynamic_dependencies_observed_not_authenticated",
+      "state": "returned"
+    },
+    {
+      "path": "/bin/sh",
+      "rc": 0,
+      "stdout": "\tlinux-vdso.so.1 (0x00007fbbf48ec000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fbbf4600000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007fbbf48ee000)\n",
+      "stderr": "",
+      "interpretation": "dynamic_dependencies_observed_not_authenticated",
+      "state": "returned"
+    },
+    {
+      "path": "/bin/true",
+      "rc": 0,
+      "stdout": "\tlinux-vdso.so.1 (0x00007f0a3da28000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f0a3d600000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f0a3da2a000)\n",
+      "stderr": "",
+      "interpretation": "dynamic_dependencies_observed_not_authenticated",
+      "state": "returned"
+    },
+    {
+      "path": "/usr/lib/gcc/x86_64-linux-gnu/13/crtbegin.o",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "\tnot a dynamic executable\n",
+      "interpretation": "expected_non_dynamic_role_requires_exact_content_qualification_not_blanket_rc1_acceptance",
+      "state": "returned"
+    },
+    {
+      "path": "/usr/lib/gcc/x86_64-linux-gnu/13/crtend.o",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "\tnot a dynamic executable\n",
+      "interpretation": "expected_non_dynamic_role_requires_exact_content_qualification_not_blanket_rc1_acceptance",
+      "state": "returned"
+    },
+    {
+      "path": "/usr/lib/gcc/x86_64-linux-gnu/13/libgcc.a",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "\tnot a dynamic executable\n",
+      "interpretation": "expected_non_dynamic_role_requires_exact_content_qualification_not_blanket_rc1_acceptance",
+      "state": "returned"
+    },
+    {
+      "path": "/usr/lib/gcc/x86_64-linux-gnu/13/libgcc_s.so",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "\tnot a dynamic executable\n",
+      "interpretation": "expected_non_dynamic_role_requires_exact_content_qualification_not_blanket_rc1_acceptance",
+      "state": "returned"
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/crt1.o",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "\tnot a dynamic executable\n",
+      "interpretation": "expected_non_dynamic_role_requires_exact_content_qualification_not_blanket_rc1_acceptance",
+      "state": "returned"
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/crti.o",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "\tnot a dynamic executable\n",
+      "interpretation": "expected_non_dynamic_role_requires_exact_content_qualification_not_blanket_rc1_acceptance",
+      "state": "returned"
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/crtn.o",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "\tnot a dynamic executable\n",
+      "interpretation": "expected_non_dynamic_role_requires_exact_content_qualification_not_blanket_rc1_acceptance",
+      "state": "returned"
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libc.so",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "\tnot a dynamic executable\n",
+      "interpretation": "expected_non_dynamic_role_requires_exact_content_qualification_not_blanket_rc1_acceptance",
+      "state": "returned"
+    }
+  ],
+  "strictLddDisposition": "inventory.py remains frozen. Phase2 never repeats its all-files-ldd rule: admitted content hashes are checked directly. A future dynamic-object ldd check must require rc0; known relocatables/archives/linker scripts/shell script use separately verified content/owner roles, not arbitrary nonzero=denied or nonzero=allowed.",
+  "missingClosure": [
+    "Python stdlib file identities",
+    "Python ctypes/_ctypes/_ssl/_hashlib/_socket/_lzma/zlib extension identities and dependency owners",
+    "cc1 and collect2 bytes and their compiler package ownership (gcc-13/cpp-13 inventory tree selection counts are zero)",
+    "all observed library exact installed package ownership/version",
+    "authenticated package member to installed file correspondence",
+    "actions JS bundles and runner native Node binary correspondence",
+    "adopted Node binary and actual dynamic closure/archive layout"
+  ]
+}

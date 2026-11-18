@@ -1,0 +1,5 @@
+C0 round-1 path kinds recounted from Appendix A by docs/planning/work/DECOMP/amend-spec/build.py (2026-11-12T01:45:20Z), after Amendment 1
+total ids 2333; C0 953; kinds {"NONE":63,"COMPOSED":631,"CI":169,"HOST":90}; LV-12 rows 15; HOST+CI 259; HOST+CI bound to a composed run's build and stores 244
+before Amendment 1 (c0-paths-o3.txt): NONE 62, COMPOSED 647, CI 170, HOST 74
+moves: COMPOSED -> HOST 16 (OQ-02, leg-amendments-r1.csv, spec 3.4.2); CI -> NONE (release) 1, REQ-PLAT-601 (OQ-17); new ids none; tier moves none
+NONE groups: review 13, property 12, later 16, release 22

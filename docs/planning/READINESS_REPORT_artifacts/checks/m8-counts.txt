@@ -1,0 +1,6 @@
+# m8-counts — 2026-11-11T00:45:54Z
+Appendix A tiers {"C0":953,"C1":1043,"C2":270,"spec":40,"C3":27}
+per-section count lines matching their tables: 46; mismatched: 0
+reserved-id table: 86 blocks; mismatches 0; Appendix A ids in no listed block: 5 [REQ-ARCH-1500,REQ-ARCH-1501,REQ-ARCH-1502,REQ-ARCH-1503,REQ-ARCH-1504]
+dispatch allocation disagreements with the table: 0; O3 dispatch allocation rows: ARCH 1500-1599
+requirement-map last-row tiers {"C0":953,"C1":1043,"spec":40,"C2":270,"C3":27}

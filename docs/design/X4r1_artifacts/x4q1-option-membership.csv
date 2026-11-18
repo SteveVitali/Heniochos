@@ -1,0 +1,921 @@
+req_id,family,x4_part,x4_spine,design_unit,safety_classes,fixed_ruling_cited,safety_part,reviewed_include,safety_bearing,in_A,in_parent_B,in_B_corrected,in_C_round_1a,moved_by_parent_B,moved_by_B_corrected,parent_B_moves_safety_row
+REQ-ARCH-100,ARCH,contracts,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-101,ARCH,contracts,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-ARCH-102,ARCH,contracts,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-103,ARCH,contracts,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-104,ARCH,contracts,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-ARCH-107,ARCH,contracts,,yes,integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-108,ARCH,contracts,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-ARCH-109,ARCH,contracts,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-ARCH-110,ARCH,contracts,,yes,standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-111,ARCH,compose,,yes,ceiling;sandbox_authority;standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-112,ARCH,contracts,,yes,,,,"fixed rulings G1-1 and Q-20: no part depends on a composition, the precondition of standalone adoption",yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-113,ARCH,contracts,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-ARCH-114,ARCH,contracts,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-ARCH-116,ARCH,contracts,,yes,,,,integrity: measurement parts read run events without modifying them,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-117,ARCH,contracts,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-ARCH-118,ARCH,contracts,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-ARCH-119,ARCH,contracts,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-121,ARCH,contracts,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-ARCH-122,ARCH,contracts,,yes,fail_closed;ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-200,ARCH,contracts,,yes,encryption,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-201,ARCH,contracts,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-202,ARCH,contracts,,yes,fail_closed;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-203,ARCH,contracts,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-ARCH-204,ARCH,contracts,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-ARCH-205,ARCH,contracts,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-206,ARCH,contracts,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-207,ARCH,contracts,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-208,ARCH,contracts,,yes,sandbox_authority;integrity_tamper;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-209,ARCH,contracts,,yes,ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-210,ARCH,contracts,,yes,encryption;credential;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-211,ARCH,contracts,,yes,encryption,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-212,ARCH,contracts,,yes,ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-213,ARCH,contracts,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-214,ARCH,contracts,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-215,ARCH,contracts,,yes,encryption;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-216,ARCH,contracts,,yes,credential;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-217,ARCH,contracts,,yes,ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-218,ARCH,contracts,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-ARCH-220,ARCH,ledger,,yes,ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-221,ARCH,kernel,,yes,ceiling;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-225,ARCH,testkit,,yes,ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-230,ARCH,kernel,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-800,ARCH,contracts,,yes,,,,"phase-2 row review: acceptance, effect performance and stop are separate facts, never inferred from one another (at-most-once evidence)",yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-801,ARCH,contracts,,yes,ceiling;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-802,ARCH,contracts,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-806,ARCH,contracts,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-809,ARCH,contracts,,yes,encryption;ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-810,ARCH,contracts,,yes,floor;sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-811,ARCH,contracts,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-814,ARCH,contracts,,yes,sandbox_authority;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-815,ARCH,contracts,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-819,ARCH,contracts,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-820,ARCH,contracts,,yes,ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-900,ARCH,contracts,,yes,custody;standalone_G1_1,yes,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-901,ARCH,compose,,yes,custody;ceiling;sandbox_authority;standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-902,ARCH,contracts,,yes,fail_closed;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-903,ARCH,contracts,live-layer,yes,sandbox_authority,yes,,,yes,yes,yes,yes,yes,,,
+REQ-ARCH-904,ARCH,contracts,,yes,at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-905,ARCH,contracts,,yes,fail_closed;ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-908,ARCH,testkit,,yes,,,,"integrity: each X2 walk's adverse branches (crash, injection exfiltration, test tampering) execute before the feature is claimed",yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-909,ARCH,contracts,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-910,ARCH,contracts,live-layer,yes,,,,,no,yes,yes,yes,yes,,,
+REQ-ARCH-911,ARCH,contracts,live-layer,yes,fail_closed;ceiling;sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-ARCH-913,ARCH,contracts,,yes,sandbox_authority,yes,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-916,ARCH,contracts,,yes,sandbox_authority;standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-917,ARCH,contracts,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-ARCH-918,ARCH,contracts,,yes,ceiling;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-919,ARCH,contracts,,yes,floor;sandbox_authority;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-920,ARCH,contracts,,yes,at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-928,ARCH,contracts,,yes,custody,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-929,ARCH,contracts,,yes,fail_closed;encryption,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-930,ARCH,contracts,,yes,custody,yes,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-1005,ARCH,sandbox,fixed-ruling,yes,sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-ARCH-1008,ARCH,contracts,,yes,fail_closed;sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-1103,ARCH,tools,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-ARCH-1104,ARCH,sandbox,live-layer,yes,sandbox_authority,yes,yes,,yes,yes,yes,yes,yes,,,
+REQ-ARCH-1105,ARCH,platform,fixed-ruling,yes,floor;sandbox_authority,yes,,,yes,yes,yes,yes,yes,,,
+REQ-ARCH-1110,ARCH,platform,,yes,sandbox_authority;supply_chain_Q22_2,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-100,DX,sdk,,yes,sandbox_authority;supply_chain_Q22_2,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-101,DX,sdk,,yes,,,,fixed ruling Q22-2 A: contracts depends at run time only on TypeBox and node built-ins,yes,yes,no,yes,no,moved,,yes
+REQ-DX-102,DX,sdk,,yes,,,,fixed rulings G1-1 and Q-20: every collaborator arrives as an injected seam typed in contracts,yes,yes,no,yes,no,moved,,yes
+REQ-DX-103,DX,sdk,,yes,,,,"fixed rulings G1-1 and Q-20: no part depends on a composition, checked by rules R0 to R9",yes,yes,no,yes,no,moved,,yes
+REQ-DX-104,DX,sdk,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-105,DX,sdk,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-106,DX,sdk,,yes,supply_chain_Q22_2,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-108,DX,sdk,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-109,DX,sdk,,yes,integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-110,DX,sdk,,yes,,,,fixed ruling G1-3: sdk adds no mechanism and a program using the parts directly behaves identically,yes,yes,no,yes,no,moved,,yes
+REQ-DX-111,DX,strategies,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-113,DX,sdk,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-120,DX,sdk,,yes,floor,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-121,DX,sdk,,yes,,,,fixed ruling Q-46: core parts use only node built-ins and web-standard globals,yes,yes,no,yes,no,moved,,yes
+REQ-DX-122,DX,sdk,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-123,DX,sdk,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-124,DX,sdk,,yes,fail_closed;encryption;standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-125,DX,sdk,,yes,sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-126,DX,sdk,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-127,DX,sdk,,yes,encryption,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-128,DX,sdk,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-129,DX,sdk,,yes,encryption;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-130,DX,sdk,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-131,DX,sdk,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-132,DX,sdk,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-133,DX,sdk,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-134,DX,sdk,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-140,DX,sdk,,yes,fail_closed;ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-141,DX,sdk,,yes,sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-142,DX,sdk,,yes,ceiling;standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-143,DX,sdk,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-144,DX,sdk,,yes,fail_closed;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-146,DX,sdk,,yes,standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-147,DX,sdk,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-148,DX,sdk,,yes,at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-149,DX,sdk,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-150,DX,sdk,,yes,standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-151,DX,sdk,,yes,ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-152,DX,sdk,,yes,ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-153,DX,sdk,,yes,at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-154,DX,sdk,,yes,sandbox_authority;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-157,DX,sdk,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-158,DX,sdk,,yes,fail_closed;ceiling;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-160,DX,sdk,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-161,DX,sdk,,yes,integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-162,DX,sdk,,yes,,,,fixed ruling G1-3: sdk defaults and the reference agent import no experimental exports,yes,yes,no,yes,no,moved,,yes
+REQ-DX-163,DX,sdk,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-164,DX,sdk,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-167,DX,sdk,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-168,DX,sdk,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-180,DX,sdk,live-layer,yes,ceiling;standalone_G1_1,,,,yes,yes,yes,yes,yes,,,
+REQ-DX-200,DX,kernel,,yes,,,,phase-2 row review: one engine protocol is the only control-plane path and no surface reaches parts directly (mediation),yes,yes,no,yes,no,moved,,yes
+REQ-DX-202,DX,kernel,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-203,DX,kernel,,yes,integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-208,DX,kernel,,yes,encryption,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-210,DX,kernel,,yes,sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-213,DX,kernel,,yes,fail_closed;encryption;credential;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-214,DX,kernel,,yes,encryption;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-216,DX,kernel,,yes,integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-220,DX,kernel,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-244,DX,kernel,,yes,credential;ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-250,DX,kernel,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-251,DX,kernel,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-253,DX,kernel,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-300,DX,reference-agent,,yes,,,,fixed ruling G1-3: reference surfaces use only stable public SDK exports,yes,yes,no,yes,no,moved,,yes
+REQ-DX-301,DX,reference-agent,,yes,fail_closed;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-302,DX,reference-agent,,yes,sandbox_authority;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-303,DX,reference-agent,live-layer,yes,fail_closed,,,,yes,yes,yes,yes,yes,,,
+REQ-DX-305,DX,reference-agent,live-layer,yes,ceiling;integrity_tamper;standalone_G1_1,,,,yes,yes,yes,yes,yes,,,
+REQ-DX-306,DX,reference-agent,,yes,ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-307,DX,reference-agent,live-layer,yes,,,,,no,yes,yes,yes,yes,,,
+REQ-DX-308,DX,reference-agent,live-layer,yes,,,,,no,yes,yes,yes,yes,,,
+REQ-DX-309,DX,reference-agent,live-layer,yes,sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-DX-310,DX,reference-agent,live-layer,yes,sandbox_authority;integrity_tamper,,,,yes,yes,yes,yes,yes,,,
+REQ-DX-311,DX,reference-agent,,yes,,,,"authority: diff views never perform hidden edit, revert or commit actions",yes,yes,no,yes,no,moved,,yes
+REQ-DX-312,DX,reference-agent,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-313,DX,reference-agent,live-layer,yes,sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-DX-314,DX,reference-agent,live-layer,yes,,,,,no,yes,yes,yes,yes,,,
+REQ-DX-315,DX,reference-agent,,yes,encryption,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-316,DX,reference-agent,,yes,encryption,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-317,DX,reference-agent,,yes,ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-318,DX,reference-agent,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-319,DX,reference-agent,live-layer,yes,integrity_tamper,,,,yes,yes,yes,yes,yes,,,
+REQ-DX-320,DX,reference-agent,live-layer,yes,ceiling,,,,yes,yes,yes,yes,yes,,,
+REQ-DX-321,DX,reference-agent,,yes,fail_closed;ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-328,DX,reference-agent,live-layer,yes,custody;floor;sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-DX-330,DX,reference-agent,live-layer,yes,,,,,no,yes,yes,yes,yes,,,
+REQ-DX-332,DX,reference-agent,live-layer,yes,sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-DX-333,DX,reference-agent,,yes,ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-500,DX,sdk,,yes,standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-510,DX,platform,fixed-ruling,yes,fail_closed;floor,yes,,,yes,yes,yes,yes,yes,,,
+REQ-DX-511,DX,platform,fixed-ruling,yes,encryption;ceiling;floor;integrity_tamper,yes,,,yes,yes,yes,yes,yes,,,
+REQ-DX-513,DX,platform,fixed-ruling,yes,ceiling;sandbox_authority,yes,,,yes,yes,yes,yes,yes,,,
+REQ-DX-533,DX,platform,live-layer,yes,,,,,no,yes,yes,yes,yes,,,
+REQ-DX-537,DX,reference-agent,,yes,,,,phase-2 row review: headless runs keep nonzero exits for incomplete or unknown results (fail-closed for automation),yes,yes,no,yes,no,moved,,yes
+REQ-DX-600,DX,docs,,yes,ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-601,DX,docs,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-602,DX,docs,,yes,standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-603,DX,docs,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-604,DX,docs,,yes,fail_closed;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-605,DX,docs,live-layer,yes,,,,,no,yes,yes,yes,yes,,,
+REQ-DX-606,DX,docs,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-607,DX,docs,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-608,DX,docs,live-layer,yes,fail_closed;custody;sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-DX-609,DX,docs,live-layer,yes,fail_closed;floor,,,,yes,yes,yes,yes,yes,,,
+REQ-DX-610,DX,docs,live-layer,yes,fail_closed;ceiling,,,,yes,yes,yes,yes,yes,,,
+REQ-DX-611,DX,docs,,yes,ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-613,DX,docs,live-layer,yes,custody;encryption;sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-DX-614,DX,docs,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-615,DX,docs,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-616,DX,docs,live-layer,yes,sandbox_authority;integrity_tamper,,,,yes,yes,yes,yes,yes,,,
+REQ-DX-618,DX,docs,live-layer,yes,,,,,no,yes,yes,yes,yes,,,
+REQ-DX-621,DX,docs,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-DX-622,DX,docs,,yes,ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-DX-624,DX,docs,live-layer,yes,sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-DX-625,DX,docs,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-EVAL-100,EVAL,evals,,yes,ceiling,,"eval-path part (Q-19, Q22-9 A)",,yes,yes,no,yes,no,moved,,yes
+REQ-EVAL-101,EVAL,evals,,yes,,,"eval-path part (Q-19, Q22-9 A)",,yes,yes,no,yes,no,moved,,yes
+REQ-EVAL-102,EVAL,evals,,yes,integrity_tamper,,"eval-path part (Q-19, Q22-9 A)",,yes,yes,no,yes,no,moved,,yes
+REQ-EVAL-103,EVAL,evals,,yes,,,"eval-path part (Q-19, Q22-9 A)",,yes,yes,no,yes,no,moved,,yes
+REQ-EVAL-104,EVAL,evals,,yes,,,"eval-path part (Q-19, Q22-9 A)",,yes,yes,no,yes,no,moved,,yes
+REQ-EVAL-106,EVAL,evals,,yes,fail_closed;integrity_tamper,,"eval-path part (Q-19, Q22-9 A)",,yes,yes,no,yes,no,moved,,yes
+REQ-EVAL-117,EVAL,evals,live-layer,yes,sandbox_authority,,"eval-path part (Q-19, Q22-9 A)",,yes,yes,yes,yes,yes,,,
+REQ-EVAL-118,EVAL,evals,,yes,sandbox_authority,,"eval-path part (Q-19, Q22-9 A)",,yes,yes,no,yes,no,moved,,yes
+REQ-EVAL-304,EVAL,evals,,yes,ceiling;sandbox_authority,,"eval-path part (Q-19, Q22-9 A)",,yes,yes,no,yes,no,moved,,yes
+REQ-EVAL-306,EVAL,evals,,yes,,,"eval-path part (Q-19, Q22-9 A)",,yes,yes,no,yes,no,moved,,yes
+REQ-EVAL-501,EVAL,evals,,yes,,,"eval-path part (Q-19, Q22-9 A)",,yes,yes,no,yes,no,moved,,yes
+REQ-EVAL-506,EVAL,evals,live-layer,yes,custody;encryption;credential,yes,"eval-path part (Q-19, Q22-9 A)",,yes,yes,yes,yes,yes,,,
+REQ-EVAL-527,EVAL,evals,live-layer,yes,sandbox_authority,,"eval-path part (Q-19, Q22-9 A)",,yes,yes,yes,yes,yes,,,
+REQ-EVAL-532,EVAL,evals,fixed-ruling,yes,sandbox_authority,yes,"eval-path part (Q-19, Q22-9 A)",,yes,yes,yes,yes,yes,,,
+REQ-HST-218,HST,authority,fixed-ruling,yes,sandbox_authority,yes,yes,,yes,yes,yes,yes,yes,,,
+REQ-HST-219,HST,authority,fixed-ruling,yes,sandbox_authority;at_most_once,yes,yes,,yes,yes,yes,yes,yes,,,
+REQ-HST-231,HST,authority,,yes,credential;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-HST-238,HST,keystore,fixed-ruling,yes,encryption;sandbox_authority,yes,yes,,yes,yes,yes,yes,yes,,,
+REQ-KRN-100,KRN,kernel,,yes,standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-101,KRN,kernel,,yes,fail_closed;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-102,KRN,kernel,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-103,KRN,kernel,,yes,fail_closed;ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-104,KRN,kernel,,yes,,,,"fail-closed support: a max_tokens truncation is sticky within the turn and never downgraded, which the truncation guard relies on",yes,yes,no,yes,no,moved,,yes
+REQ-KRN-105,KRN,kernel,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-106,KRN,strategies,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-107,KRN,strategies,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-108,KRN,strategies,,yes,ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-110,KRN,strategies,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-111,KRN,strategies,,yes,fail_closed;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-112,KRN,kernel,,yes,credential;ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-113,KRN,kernel,,yes,ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-114,KRN,kernel,,yes,fail_closed;ceiling;sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-116,KRN,kernel,,yes,ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-117,KRN,kernel,,yes,ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-118,KRN,kernel,,yes,ceiling;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-119,KRN,kernel,,yes,ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-120,KRN,kernel,,yes,fail_closed;ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-121,KRN,kernel,,yes,ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-122,KRN,kernel,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-123,KRN,kernel,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-124,KRN,kernel,,yes,ceiling;sandbox_authority;standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-126,KRN,kernel,live-layer,yes,fail_closed;sandbox_authority,yes,,,yes,yes,yes,yes,yes,,,
+REQ-KRN-129,KRN,kernel,live-layer,yes,ceiling;sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-KRN-130,KRN,kernel,,yes,encryption;ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-131,KRN,kernel,,yes,fail_closed;sandbox_authority;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-132,KRN,kernel,,yes,fail_closed;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-133,KRN,kernel,,yes,ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-200,KRN,compose,,yes,standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-201,KRN,compose,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-202,KRN,compose,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-203,KRN,compose,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-204,KRN,compose,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-205,KRN,compose,,yes,ceiling;sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-206,KRN,compose,,yes,fail_closed;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-207,KRN,compose,live-layer,yes,integrity_tamper,,,,yes,yes,yes,yes,yes,,,
+REQ-KRN-209,KRN,documents,,yes,fail_closed;credential;ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-211,KRN,compose,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-213,KRN,documents,,yes,fail_closed;credential;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-215,KRN,compose,,yes,fail_closed;ceiling;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-216,KRN,compose,,yes,fail_closed;sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-217,KRN,compose,,yes,fail_closed;credential;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-218,KRN,compose,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-219,KRN,compose,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-220,KRN,compose,,yes,fail_closed;ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-221,KRN,compose,live-layer,yes,ceiling;sandbox_authority;standalone_G1_1,,,,yes,yes,yes,yes,yes,,,
+REQ-KRN-222,KRN,compose,,yes,fail_closed;floor;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-223,KRN,compose,live-layer,yes,fail_closed;ceiling;sandbox_authority;standalone_G1_1,,,,yes,yes,yes,yes,yes,,,
+REQ-KRN-224,KRN,compose,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-225,KRN,compose,,yes,standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-226,KRN,compose,,yes,ceiling;sandbox_authority;standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-227,KRN,compose,,yes,floor,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-228,KRN,compose,,yes,fail_closed;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-231,KRN,compose,,yes,integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-232,KRN,compose,,yes,fail_closed;encryption,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-300,KRN,model,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-301,KRN,model,,yes,,,,"phase-2 row review: an unknown provider stop reason maps to unknown, never to a normal end (fail-closed default)",yes,yes,no,yes,no,moved,,yes
+REQ-KRN-302,KRN,model,,yes,credential,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-303,KRN,model,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-304,KRN,model,,yes,integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-305,KRN,model,,yes,integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-306,KRN,model,,yes,ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-307,KRN,model,,yes,custody;encryption;ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-308,KRN,model,,yes,credential;ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-309,KRN,model,,yes,ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-310,KRN,model,live-layer,yes,fail_closed,,,,yes,yes,yes,yes,yes,,,
+REQ-KRN-311,KRN,model,,yes,,,,"fail-closed support: a call from a length-truncated response is identifiable, which the no-execution guard (REQ-KRN-120, REQ-POS-302) relies on",yes,yes,no,yes,no,moved,,yes
+REQ-KRN-312,KRN,model,,yes,sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-313,KRN,model,,yes,floor,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-314,KRN,model,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-315,KRN,model,,yes,standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-316,KRN,model,,yes,credential,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-317,KRN,model,,yes,integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-318,KRN,model,live-layer,yes,standalone_G1_1,,,,yes,yes,yes,yes,yes,,,
+REQ-KRN-319,KRN,model,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-320,KRN,model,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-328,KRN,model,,yes,fail_closed;ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-329,KRN,model,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-331,KRN,model,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-332,KRN,model,,yes,sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-333,KRN,model,live-layer,yes,integrity_tamper;standalone_G1_1,,,,yes,yes,yes,yes,yes,,,
+REQ-KRN-400,KRN,tools,,yes,fail_closed;sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-401,KRN,tools,,yes,at_most_once,,,"authority input: every tool declares exactly one effect class, which approval and irreversible-default decisions read (REQ-KRN-440, REQ-SCOPE-322)",yes,yes,no,yes,no,moved,,yes
+REQ-KRN-402,KRN,tools,,yes,fail_closed;sandbox_authority;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-403,KRN,tools,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-404,KRN,tools,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-405,KRN,tools,,yes,sandbox_authority;standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-406,KRN,tools,,yes,fail_closed;encryption;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-408,KRN,tools,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-409,KRN,tools,,yes,ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-410,KRN,tools,,yes,,,,"fail-closed: every proposed call passes truncation check, parse, validation and strict re-validation before dispatch",yes,yes,no,yes,no,moved,,yes
+REQ-KRN-411,KRN,tools,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-412,KRN,tools,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-413,KRN,tools,,yes,,,,"phase-2 row review: Heniochos's own strict validation before dispatch, whatever the provider did (validation before dispatch, as REQ-KRN-410)",yes,yes,no,yes,no,moved,,yes
+REQ-KRN-414,KRN,tools,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-415,KRN,tools,,yes,fail_closed;ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-416,KRN,tools,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-417,KRN,tools,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-418,KRN,tools,,yes,fail_closed;ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-419,KRN,tools,,yes,ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-420,KRN,tools,,yes,ceiling;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-421,KRN,tools,,yes,ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-422,KRN,tools,,yes,ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-423,KRN,tools,,yes,sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-427,KRN,tools,live-layer,yes,sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-KRN-428,KRN,tools,,yes,fail_closed;sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-430,KRN,tools,,yes,ceiling;sandbox_authority;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-433,KRN,tools,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-434,KRN,tools,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-435,KRN,tools,,yes,credential,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-436,KRN,tools,,yes,sandbox_authority;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-437,KRN,tools,,yes,fail_closed;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-440,KRN,tools,,yes,sandbox_authority;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-441,KRN,tools,live-layer,yes,fail_closed;credential;sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-KRN-446,KRN,tools,live-layer,yes,ceiling;sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-KRN-500,KRN,context,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-501,KRN,context,,yes,encryption,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-502,KRN,context,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-503,KRN,context,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-504,KRN,context,,yes,credential;sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-505,KRN,context,live-layer,yes,ceiling,,,,yes,yes,yes,yes,yes,,,
+REQ-KRN-506,KRN,context,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-507,KRN,context,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-508,KRN,context,,yes,fail_closed;credential;ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-509,KRN,context,,yes,fail_closed;credential;ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-510,KRN,context,,yes,ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-511,KRN,context,,yes,ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-513,KRN,context,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-514,KRN,context,,yes,credential,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-515,KRN,context,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-516,KRN,context,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-517,KRN,context,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-518,KRN,context,,yes,fail_closed;sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-519,KRN,context,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-520,KRN,context,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-521,KRN,context,,yes,ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-522,KRN,context,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-523,KRN,context,,yes,fail_closed;ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-524,KRN,context,,yes,ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-529,KRN,context,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-530,KRN,context,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-532,KRN,context,,yes,credential;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-533,KRN,context,,yes,integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-535,KRN,context,,yes,sandbox_authority;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-536,KRN,context,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-537,KRN,context,,yes,fail_closed;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-538,KRN,context,,yes,fail_closed;credential;ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-539,KRN,context,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-545,KRN,context,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-546,KRN,context,,yes,,,,phase-2 row review: a handle is printed to the model only after its blob commits (commit before model dispatch),yes,yes,no,yes,no,moved,,yes
+REQ-KRN-547,KRN,context,,yes,encryption;ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-548,KRN,context,,yes,encryption;credential,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-549,KRN,context,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-550,KRN,context,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-553,KRN,context,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-554,KRN,context,,yes,fail_closed;encryption;credential,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-556,KRN,context,,yes,encryption,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-557,KRN,context,,yes,fail_closed;credential,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-558,KRN,context,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-600,KRN,verify,fixed-ruling,yes,ceiling,yes,"eval-path part (Q-19, Q22-9 A)",,yes,yes,yes,yes,yes,,,
+REQ-KRN-608,KRN,verify,,yes,,,"eval-path part (Q-19, Q22-9 A)",,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-609,KRN,verify,,yes,fail_closed;sandbox_authority,,"eval-path part (Q-19, Q22-9 A)",,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-610,KRN,verify,,yes,sandbox_authority,,"eval-path part (Q-19, Q22-9 A)",,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-612,KRN,verify,live-layer,yes,credential;sandbox_authority;at_most_once,yes,"eval-path part (Q-19, Q22-9 A)",,yes,yes,yes,yes,yes,,,
+REQ-KRN-613,KRN,verify,,yes,,,"eval-path part (Q-19, Q22-9 A)",,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-616,KRN,verify,live-layer,yes,ceiling,,"eval-path part (Q-19, Q22-9 A)",,yes,yes,yes,yes,yes,,,
+REQ-KRN-617,KRN,verify,,yes,ceiling,,"eval-path part (Q-19, Q22-9 A)",,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-618,KRN,verify,live-layer,yes,sandbox_authority;at_most_once,,"eval-path part (Q-19, Q22-9 A)",,yes,yes,yes,yes,yes,,,
+REQ-KRN-619,KRN,verify,live-layer,yes,ceiling;sandbox_authority,,"eval-path part (Q-19, Q22-9 A)",,yes,yes,yes,yes,yes,,,
+REQ-KRN-621,KRN,verify,,yes,,,"eval-path part (Q-19, Q22-9 A)",,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-628,KRN,verify,live-layer,yes,fail_closed;sandbox_authority;integrity_tamper,yes,"eval-path part (Q-19, Q22-9 A)",,yes,yes,yes,yes,yes,,,
+REQ-KRN-629,KRN,verify,live-layer,yes,custody;encryption;sandbox_authority,,"eval-path part (Q-19, Q22-9 A)",,yes,yes,yes,yes,yes,,,
+REQ-KRN-630,KRN,verify,,yes,sandbox_authority,,"eval-path part (Q-19, Q22-9 A)",,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-632,KRN,verify,live-layer,yes,ceiling;sandbox_authority;integrity_tamper,,"eval-path part (Q-19, Q22-9 A)",,yes,yes,yes,yes,yes,,,
+REQ-KRN-700,KRN,instructions,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-701,KRN,instructions,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-702,KRN,instructions,live-layer,yes,fail_closed,,,,yes,yes,yes,yes,yes,,,
+REQ-KRN-703,KRN,instructions,live-layer,yes,fail_closed,,,,yes,yes,yes,yes,yes,,,
+REQ-KRN-704,KRN,instructions,live-layer,yes,encryption;sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-KRN-705,KRN,instructions,live-layer,yes,,,,,no,yes,yes,yes,yes,,,
+REQ-KRN-706,KRN,instructions,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-KRN-707,KRN,instructions,,yes,supply_chain_Q22_2,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-708,KRN,instructions,live-layer,yes,fail_closed;sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-KRN-709,KRN,instructions,live-layer,yes,ceiling,,,,yes,yes,yes,yes,yes,,,
+REQ-KRN-710,KRN,instructions,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-711,KRN,instructions,live-layer,yes,ceiling;sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-KRN-712,KRN,instructions,live-layer,yes,fail_closed;ceiling;sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-KRN-713,KRN,instructions,,yes,integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-KRN-719,KRN,instructions,live-layer,yes,,,,,no,yes,yes,yes,yes,,,
+REQ-KRN-733,KRN,instructions,live-layer,yes,credential;ceiling;sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-KRN-734,KRN,instructions,live-layer,yes,fail_closed;ceiling,,,,yes,yes,yes,yes,yes,,,
+REQ-KRN-735,KRN,instructions,live-layer,yes,sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-KRN-736,KRN,instructions,,yes,encryption;credential;standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-OBS-118,OBS,ledger,,yes,,,,"phase-2 row review: ledger metadata records only non-content request parameters (captured-content boundary, Q-48)",yes,yes,no,yes,no,moved,,yes
+REQ-OBS-300,OBS,budget,,yes,,,yes,,yes,yes,yes,yes,no,,,
+REQ-OBS-301,OBS,budget,,yes,fail_closed;ceiling,,yes,,yes,yes,yes,yes,no,,,
+REQ-OBS-302,OBS,budget,live-layer,yes,,,yes,,yes,yes,yes,yes,yes,,,
+REQ-OBS-303,OBS,budget,,yes,,,yes,,yes,yes,yes,yes,no,,,
+REQ-OBS-304,OBS,budget,,yes,credential,,yes,,yes,yes,yes,yes,no,,,
+REQ-OBS-305,OBS,budget,live-layer,yes,sandbox_authority;integrity_tamper,,yes,,yes,yes,yes,yes,yes,,,
+REQ-OBS-306,OBS,budget,live-layer,yes,ceiling;sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-OBS-308,OBS,budget,live-layer,yes,fail_closed;sandbox_authority;at_most_once,,yes,,yes,yes,yes,yes,yes,,,
+REQ-OBS-310,OBS,budget,live-layer,yes,encryption,,yes,,yes,yes,yes,yes,yes,,,
+REQ-OBS-311,OBS,budget,live-layer,yes,ceiling;sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-OBS-313,OBS,budget,live-layer,yes,ceiling;sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-OBS-314,OBS,budget,live-layer,yes,,,yes,,yes,yes,yes,yes,yes,,,
+REQ-OBS-315,OBS,budget,live-layer,yes,fail_closed;ceiling;sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-OBS-316,OBS,budget,,yes,ceiling,,yes,,yes,yes,yes,yes,no,,,
+REQ-OBS-317,OBS,budget,live-layer,yes,ceiling,,yes,,yes,yes,yes,yes,yes,,,
+REQ-OBS-319,OBS,budget,live-layer,yes,sandbox_authority;at_most_once,,yes,,yes,yes,yes,yes,yes,,,
+REQ-OBS-322,OBS,budget,live-layer,yes,encryption;sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-OBS-323,OBS,budget,live-layer,yes,sandbox_authority;at_most_once,,yes,,yes,yes,yes,yes,yes,,,
+REQ-OBS-324,OBS,budget,live-layer,yes,ceiling;sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-OBS-325,OBS,budget,live-layer,yes,ceiling;sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-OBS-327,OBS,budget,,yes,,,yes,,yes,yes,yes,yes,no,,,
+REQ-OBS-328,OBS,budget,live-layer,yes,sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-OBS-329,OBS,budget,live-layer,yes,ceiling;integrity_tamper,yes,yes,,yes,yes,yes,yes,yes,,,
+REQ-OBS-330,OBS,budget,,yes,fail_closed;sandbox_authority;standalone_G1_1,,yes,,yes,yes,yes,yes,no,,,
+REQ-PLAT-100,PLAT,platform,live-layer,yes,floor,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-101,PLAT,platform,fixed-ruling,yes,sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-102,PLAT,platform,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-PLAT-103,PLAT,platform,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-PLAT-105,PLAT,platform,fixed-ruling,yes,floor;sandbox_authority;supply_chain_Q22_2,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-106,PLAT,platform,,yes,supply_chain_Q22_2,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-107,PLAT,platform,,yes,sandbox_authority;integrity_tamper,yes,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-108,PLAT,platform,live-layer,yes,fail_closed;sandbox_authority,yes,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-109,PLAT,platform,,yes,fail_closed;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-112,PLAT,platform,fixed-ruling,yes,floor;integrity_tamper,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-200,PLAT,platform,,yes,supply_chain_Q22_2,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-201,PLAT,platform,,yes,,,,fixed ruling Q22-2 A and Q-6: the reviewed licence allowlist,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-202,PLAT,platform,,yes,fail_closed;sandbox_authority;supply_chain_Q22_2,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-203,PLAT,platform,live-layer,yes,,,,,no,yes,yes,yes,yes,,,
+REQ-PLAT-204,PLAT,platform,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-206,PLAT,platform,,yes,integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-207,PLAT,platform,,yes,fail_closed;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-208,PLAT,platform,,yes,floor;integrity_tamper;supply_chain_Q22_2,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-209,PLAT,platform,,yes,supply_chain_Q22_2,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-210,PLAT,platform,,yes,floor;integrity_tamper,yes,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-211,PLAT,platform,,yes,integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-212,PLAT,platform,,yes,fail_closed;encryption,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-213,PLAT,platform,,yes,fail_closed;ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-214,PLAT,platform,,yes,fail_closed;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-215,PLAT,platform,,yes,supply_chain_Q22_2,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-216,PLAT,platform,,yes,floor;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-218,PLAT,platform,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-219,PLAT,platform,,yes,ceiling;sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-220,PLAT,platform,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-224,PLAT,platform,live-layer,yes,fail_closed,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-226,PLAT,platform,,yes,fail_closed;ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-227,PLAT,platform,,yes,ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-228,PLAT,platform,,yes,ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-229,PLAT,platform,,yes,fail_closed;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-232,PLAT,platform,,yes,supply_chain_Q22_2,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-233,PLAT,platform,,yes,custody;encryption,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-300,PLAT,platform,live-layer,yes,,,,,no,yes,yes,yes,yes,,,
+REQ-PLAT-302,PLAT,platform,live-layer,yes,standalone_G1_1,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-303,PLAT,platform,live-layer,yes,sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-306,PLAT,platform,live-layer,yes,,,,,no,yes,yes,yes,yes,,,
+REQ-PLAT-310,PLAT,platform,live-layer,yes,fail_closed;custody;encryption;credential;sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-311,PLAT,platform,live-layer,yes,custody,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-312,PLAT,platform,live-layer,yes,credential;sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-314,PLAT,platform,live-layer,yes,fail_closed;sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-315,PLAT,platform,live-layer,yes,ceiling;integrity_tamper;at_most_once,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-316,PLAT,platform,live-layer,yes,ceiling,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-317,PLAT,platform,live-layer,yes,sandbox_authority;integrity_tamper,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-318,PLAT,platform,live-layer,yes,sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-323,PLAT,platform,live-layer,yes,ceiling,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-324,PLAT,platform,live-layer,yes,encryption,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-325,PLAT,platform,,yes,standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-400,PLAT,testkit,,yes,sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-401,PLAT,testkit,live-layer,yes,,,,,no,yes,yes,yes,yes,,,
+REQ-PLAT-402,PLAT,testkit,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-403,PLAT,testkit,,yes,encryption;sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-404,PLAT,testkit,,yes,ceiling;sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-405,PLAT,testkit,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-PLAT-406,PLAT,testkit,live-layer,yes,integrity_tamper;standalone_G1_1,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-407,PLAT,testkit,,yes,fail_closed;ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-408,PLAT,testkit,live-layer,yes,ceiling,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-409,PLAT,testkit,live-layer,yes,,,,,no,yes,yes,yes,yes,,,
+REQ-PLAT-410,PLAT,testkit,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-411,PLAT,testkit,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-412,PLAT,testkit,live-layer,yes,,,,,no,yes,yes,yes,yes,,,
+REQ-PLAT-413,PLAT,testkit,live-layer,yes,fail_closed;ceiling;sandbox_authority;standalone_G1_1,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-414,PLAT,testkit,live-layer,yes,credential;ceiling;sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-415,PLAT,testkit,live-layer,yes,credential;sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-416,PLAT,testkit,,yes,ceiling;floor,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-418,PLAT,testkit,live-layer,yes,,,,,no,yes,yes,yes,yes,,,
+REQ-PLAT-419,PLAT,testkit,live-layer,yes,ceiling;at_most_once,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-420,PLAT,testkit,live-layer,yes,encryption;sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-422,PLAT,testkit,,yes,encryption;sandbox_authority;integrity_tamper;supply_chain_Q22_2,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-423,PLAT,testkit,live-layer,yes,custody;encryption;credential,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-424,PLAT,testkit,,yes,encryption;credential;ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-426,PLAT,testkit,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-PLAT-500,PLAT,identity,,yes,ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-501,PLAT,identity,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-502,PLAT,identity,,yes,fail_closed;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-505,PLAT,identity,,yes,fail_closed;credential;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-508,PLAT,identity,,yes,ceiling;sandbox_authority;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-512,PLAT,identity,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-513,PLAT,identity,live-layer,yes,fail_closed;custody,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-514,PLAT,identity,live-layer,yes,custody;credential;sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-517,PLAT,identity,,yes,custody;credential,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-522,PLAT,identity,,yes,sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-523,PLAT,identity,,yes,encryption,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-524,PLAT,identity,,yes,encryption;ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-525,PLAT,identity,,yes,encryption;ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-526,PLAT,identity,,yes,encryption,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-527,PLAT,identity,,yes,encryption;sandbox_authority;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-528,PLAT,identity,,yes,encryption;sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-529,PLAT,identity,live-layer,yes,at_most_once,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-530,PLAT,identity,live-layer,yes,fail_closed;custody;encryption;at_most_once,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-531,PLAT,identity,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-532,PLAT,identity,,yes,fail_closed;encryption;credential,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-533,PLAT,identity,,yes,encryption,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-534,PLAT,identity,,yes,fail_closed;encryption,,,,yes,yes,no,yes,no,moved,,yes
+REQ-PLAT-605,PLAT,spec-process,live-layer,yes,supply_chain_Q22_2,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-615,PLAT,spec-process,live-layer,yes,floor;integrity_tamper,,,,yes,yes,yes,yes,yes,,,
+REQ-PLAT-619,PLAT,spec-process,,yes,supply_chain_Q22_2,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-100,POS,kernel,,no (POS/SCOPE restatement),supply_chain_Q22_2,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-101,POS,kernel,,no (POS/SCOPE restatement),supply_chain_Q22_2,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-102,POS,kernel,,no (POS/SCOPE restatement),credential;ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-103,POS,kernel,,no (POS/SCOPE restatement),,,,,no,yes,no,no,no,moved,moved,
+REQ-POS-104,POS,kernel,,no (POS/SCOPE restatement),,,,,no,yes,no,no,no,moved,moved,
+REQ-POS-106,POS,kernel,live-layer,no (POS/SCOPE restatement),fail_closed;sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-POS-107,POS,kernel,,no (POS/SCOPE restatement),at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-108,POS,kernel,,no (POS/SCOPE restatement),encryption;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-109,POS,kernel,,no (POS/SCOPE restatement),,,,,no,yes,no,no,no,moved,moved,
+REQ-POS-110,POS,kernel,,no (POS/SCOPE restatement),encryption,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-118,POS,kernel,,no (POS/SCOPE restatement),fail_closed;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-200,POS,kernel,,no (POS/SCOPE restatement),credential;ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-201,POS,kernel,,no (POS/SCOPE restatement),fail_closed;credential;ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-202,POS,kernel,,no (POS/SCOPE restatement),ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-203,POS,kernel,,no (POS/SCOPE restatement),ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-204,POS,kernel,,no (POS/SCOPE restatement),,,,,no,yes,no,no,no,moved,moved,
+REQ-POS-205,POS,kernel,,no (POS/SCOPE restatement),sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-206,POS,kernel,,no (POS/SCOPE restatement),sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-207,POS,kernel,,no (POS/SCOPE restatement),at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-208,POS,kernel,,no (POS/SCOPE restatement),sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-209,POS,kernel,live-layer,no (POS/SCOPE restatement),fail_closed;sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-POS-210,POS,kernel,,no (POS/SCOPE restatement),fail_closed;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-211,POS,kernel,,no (POS/SCOPE restatement),credential;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-215,POS,kernel,,no (POS/SCOPE restatement),sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-219,POS,kernel,,no (POS/SCOPE restatement),fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-220,POS,kernel,,no (POS/SCOPE restatement),standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-221,POS,kernel,,no (POS/SCOPE restatement),sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-300,POS,kernel,,no (POS/SCOPE restatement),,,,phase-2 row review: any seam throw becomes a typed failure (fail-closed),yes,yes,no,yes,no,moved,,yes
+REQ-POS-301,POS,kernel,,no (POS/SCOPE restatement),,,,,no,yes,no,no,no,moved,moved,
+REQ-POS-302,POS,kernel,,no (POS/SCOPE restatement),fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-304,POS,kernel,,no (POS/SCOPE restatement),ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-305,POS,kernel,,no (POS/SCOPE restatement),sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-306,POS,kernel,,no (POS/SCOPE restatement),sandbox_authority;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-308,POS,kernel,,no (POS/SCOPE restatement),,,,,no,yes,no,no,no,moved,moved,
+REQ-POS-309,POS,kernel,,no (POS/SCOPE restatement),,,,phase-2 row review: nothing is published to observers before its durable commit (commit before external action),yes,yes,no,yes,no,moved,,yes
+REQ-POS-311,POS,kernel,,no (POS/SCOPE restatement),sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-316,POS,kernel,,no (POS/SCOPE restatement),fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-323,POS,kernel,,no (POS/SCOPE restatement),fail_closed;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-324,POS,kernel,,no (POS/SCOPE restatement),ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-325,POS,kernel,,no (POS/SCOPE restatement),sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-327,POS,kernel,,no (POS/SCOPE restatement),sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-400,POS,kernel,,no (POS/SCOPE restatement),sandbox_authority;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-401,POS,kernel,,no (POS/SCOPE restatement),credential;ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-402,POS,kernel,,no (POS/SCOPE restatement),ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-403,POS,kernel,,no (POS/SCOPE restatement),,,,"phase-2 row review: a tool call is durable before execution starts (checkpoint before side effect, at-most-once)",yes,yes,no,yes,no,moved,,yes
+REQ-POS-404,POS,kernel,,no (POS/SCOPE restatement),fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-405,POS,kernel,,no (POS/SCOPE restatement),ceiling;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-406,POS,kernel,,no (POS/SCOPE restatement),,,,phase-2 row review: a replayed sequence must match exactly or fail with a typed divergence error (fail-closed),yes,yes,no,yes,no,moved,,yes
+REQ-POS-407,POS,kernel,,no (POS/SCOPE restatement),ceiling;floor,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-408,POS,kernel,live-layer,no (POS/SCOPE restatement),fail_closed;credential;sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-POS-411,POS,kernel,,no (POS/SCOPE restatement),sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-412,POS,kernel,,no (POS/SCOPE restatement),sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-419,POS,kernel,,no (POS/SCOPE restatement),integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-500,POS,compose,,no (POS/SCOPE restatement),,,,,no,yes,no,no,no,moved,moved,
+REQ-POS-502,POS,compose,,no (POS/SCOPE restatement),credential;ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-503,POS,compose,,no (POS/SCOPE restatement),sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-505,POS,compose,,no (POS/SCOPE restatement),fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-506,POS,compose,,no (POS/SCOPE restatement),fail_closed;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-507,POS,compose,,no (POS/SCOPE restatement),fail_closed;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-508,POS,compose,,no (POS/SCOPE restatement),fail_closed;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-512,POS,compose,,no (POS/SCOPE restatement),ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-518,POS,compose,,no (POS/SCOPE restatement),fail_closed;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-519,POS,compose,,no (POS/SCOPE restatement),sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-520,POS,compose,,no (POS/SCOPE restatement),fail_closed;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-521,POS,compose,,no (POS/SCOPE restatement),sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-522,POS,compose,,no (POS/SCOPE restatement),sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-600,POS,budget,,no (POS/SCOPE restatement),credential;ceiling;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-POS-602,POS,budget,,no (POS/SCOPE restatement),fail_closed;ceiling,,yes,,yes,yes,yes,yes,no,,,
+REQ-POS-603,POS,budget,,no (POS/SCOPE restatement),encryption;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-POS-604,POS,budget,,no (POS/SCOPE restatement),fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-POS-605,POS,budget,live-layer,no (POS/SCOPE restatement),fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-POS-606,POS,budget,,no (POS/SCOPE restatement),fail_closed,,yes,,yes,yes,yes,yes,no,,,
+REQ-POS-612,POS,budget,,no (POS/SCOPE restatement),fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-POS-613,POS,budget,live-layer,no (POS/SCOPE restatement),fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-POS-616,POS,budget,,no (POS/SCOPE restatement),fail_closed,,yes,,yes,yes,yes,yes,no,,,
+REQ-POS-618,POS,budget,,no (POS/SCOPE restatement),ceiling,,yes,,yes,yes,yes,yes,no,,,
+REQ-POS-623,POS,budget,,no (POS/SCOPE restatement),sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-POS-700,POS,kernel,,no (POS/SCOPE restatement),credential;ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-702,POS,kernel,,no (POS/SCOPE restatement),ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-705,POS,kernel,,no (POS/SCOPE restatement),ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-706,POS,kernel,,no (POS/SCOPE restatement),fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-708,POS,kernel,,no (POS/SCOPE restatement),credential,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-800,POS,effects,,no (POS/SCOPE restatement),,,,"phase-2 row review: a kind mismatch or reused effect name fails with a typed error rather than re-executing (fail-closed, at-most-once)",yes,yes,no,yes,no,moved,,yes
+REQ-POS-801,POS,effects,,no (POS/SCOPE restatement),fail_closed;credential;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-802,POS,effects,,no (POS/SCOPE restatement),at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-803,POS,effects,,no (POS/SCOPE restatement),ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-805,POS,effects,live-layer,no (POS/SCOPE restatement),sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-POS-806,POS,effects,,no (POS/SCOPE restatement),fail_closed;sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-808,POS,effects,,no (POS/SCOPE restatement),,,,phase-2 row review: tool executions are journaled effects by default; opting out is explicit and recorded (safe default),yes,yes,no,yes,no,moved,,yes
+REQ-POS-811,POS,effects,,no (POS/SCOPE restatement),fail_closed;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-817,POS,effects,,no (POS/SCOPE restatement),fail_closed;ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-821,POS,effects,live-layer,no (POS/SCOPE restatement),at_most_once,,,,yes,yes,yes,yes,yes,,,
+REQ-POS-900,POS,ledger,,no (POS/SCOPE restatement),,,,phase-2 row review: an append with a stale expected sequence fails (fail-closed concurrency guard),yes,yes,no,yes,no,moved,,yes
+REQ-POS-901,POS,ledger,,no (POS/SCOPE restatement),at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-902,POS,ledger,,no (POS/SCOPE restatement),,,,phase-2 row review: replay and restart never modify the source run's records (record integrity),yes,yes,no,yes,no,moved,,yes
+REQ-POS-903,POS,ledger,,no (POS/SCOPE restatement),fail_closed;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-1003,POS,budget,,no (POS/SCOPE restatement),fail_closed;ceiling;integrity_tamper,,yes,,yes,yes,yes,yes,no,,,
+REQ-POS-1007,POS,ledger,,no (POS/SCOPE restatement),sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-1014,POS,budget,,no (POS/SCOPE restatement),ceiling,,yes,,yes,yes,yes,yes,no,,,
+REQ-POS-1113,POS,instructions,,no (POS/SCOPE restatement),,,,,no,yes,no,no,no,moved,moved,
+REQ-POS-1115,POS,instructions,,no (POS/SCOPE restatement),ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-1300,POS,kernel,,no (POS/SCOPE restatement),ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-1301,POS,kernel,,no (POS/SCOPE restatement),,,,,no,yes,no,no,no,moved,moved,
+REQ-POS-1302,POS,kernel,,no (POS/SCOPE restatement),fail_closed;floor;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-1303,POS,kernel,,no (POS/SCOPE restatement),fail_closed;sandbox_authority;standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-1305,POS,compose,,no (POS/SCOPE restatement),ceiling;sandbox_authority;standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-1306,POS,kernel,,no (POS/SCOPE restatement),sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-POS-1308,POS,kernel,,no (POS/SCOPE restatement),,,,C0 scope statement (spec-1 non-goal): C0 ships no vector index over code,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-100,RUN,ledger,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-RUN-101,RUN,ledger,,yes,fail_closed;sandbox_authority;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-102,RUN,ledger,,yes,sandbox_authority;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-103,RUN,ledger,,yes,,,,phase-2 row review: replayed or concurrent intents collapse to one event (at-most-once intent),yes,yes,no,yes,no,moved,,yes
+REQ-RUN-104,RUN,ledger,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-105,RUN,ledger,,yes,credential,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-106,RUN,ledger,,yes,encryption;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-108,RUN,ledger,,yes,encryption;ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-109,RUN,ledger,,yes,at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-111,RUN,ledger,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-114,RUN,ledger,,yes,,,,phase-2 row review: an intent mismatch on replay stops the run with a typed error (fail-closed),yes,yes,no,yes,no,moved,,yes
+REQ-RUN-115,RUN,ledger,,yes,standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-200,RUN,ledger,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-RUN-201,RUN,ledger,,yes,,,,phase-2 row review: a run is append-only; rewind is an appended edit (record integrity),yes,yes,no,yes,no,moved,,yes
+REQ-RUN-202,RUN,ledger,,yes,fail_closed;sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-203,RUN,ledger,,yes,fail_closed;sandbox_authority;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-204,RUN,ledger,,yes,,,,phase-2 row review: events preceding an external action commit before it starts (checkpoint before side effect),yes,yes,no,yes,no,moved,,yes
+REQ-RUN-205,RUN,ledger,,yes,,,,phase-2 row review: durable SQLite defaults; a weaker durability mode only as an explicit recorded mode (safe default),yes,yes,no,yes,no,moved,,yes
+REQ-RUN-207,RUN,ledger,,yes,fail_closed;encryption;integrity_tamper;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-208,RUN,ledger,,yes,encryption;ceiling;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-209,RUN,ledger,,yes,encryption;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-210,RUN,ledger,,yes,fail_closed;encryption;ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-211,RUN,ledger,,yes,fail_closed;encryption;ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-212,RUN,ledger,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-213,RUN,ledger,,yes,encryption;credential,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-214,RUN,ledger,,yes,fail_closed;encryption;credential;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-215,RUN,ledger,,yes,standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-216,RUN,ledger,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-RUN-218,RUN,ledger,,yes,encryption;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-219,RUN,ledger,,yes,fail_closed;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-220,RUN,ledger,fixed-ruling,yes,custody;encryption,,,,yes,yes,yes,yes,yes,,,
+REQ-RUN-221,RUN,ledger,,yes,encryption;sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-222,RUN,ledger,,yes,custody;encryption;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-223,RUN,ledger,,yes,encryption,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-224,RUN,ledger,,yes,encryption;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-225,RUN,ledger,,yes,encryption;credential,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-226,RUN,ledger,,yes,credential,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-227,RUN,ledger,,yes,encryption;credential;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-229,RUN,ledger,,yes,encryption,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-230,RUN,ledger,,yes,encryption,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-240,RUN,ledger,,yes,encryption;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-241,RUN,ledger,,yes,,,,phase-2 row review: live delivery only after commit (commit before external action),yes,yes,no,yes,no,moved,,yes
+REQ-RUN-242,RUN,ledger,,yes,ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-245,RUN,ledger,,yes,custody,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-246,RUN,ledger,,yes,ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-249,RUN,ledger,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-300,RUN,effects,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-301,RUN,effects,,yes,at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-302,RUN,effects,,yes,,,,phase-2 row review: at most one dispatched record per effect attempt (at-most-once dispatch record),yes,yes,no,yes,no,moved,,yes
+REQ-RUN-303,RUN,effects,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-304,RUN,effects,,yes,ceiling;sandbox_authority;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-305,RUN,effects,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-RUN-306,RUN,effects,,yes,standalone_G1_1;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-307,RUN,effects,,yes,fail_closed;sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-308,RUN,effects,,yes,fail_closed;integrity_tamper;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-309,RUN,effects,,yes,fail_closed;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-310,RUN,effects,,yes,standalone_G1_1;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-311,RUN,effects,,yes,fail_closed;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-312,RUN,effects,,yes,at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-313,RUN,effects,,yes,at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-314,RUN,effects,,yes,ceiling;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-315,RUN,effects,,yes,sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-317,RUN,effects,,yes,at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-318,RUN,effects,,yes,ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-320,RUN,effects,,yes,integrity_tamper;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-321,RUN,effects,,yes,at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-328,RUN,effects,,yes,encryption;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-330,RUN,effects,,yes,at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-331,RUN,effects,,yes,at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-332,RUN,effects,,yes,fail_closed;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-333,RUN,effects,,yes,ceiling;sandbox_authority;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-334,RUN,effects,,yes,fail_closed;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-335,RUN,effects,,yes,fail_closed;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-336,RUN,effects,,yes,ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-340,RUN,effects,,yes,at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-341,RUN,effects,,yes,ceiling;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-342,RUN,effects,,yes,,,,"phase-2 row review: dispatched effects settle unknown at run close, never assumed done or re-dispatched (at-most-once outcome)",yes,yes,no,yes,no,moved,,yes
+REQ-RUN-343,RUN,effects,,yes,standalone_G1_1;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-344,RUN,effects,live-layer,yes,sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-RUN-355,RUN,effects,,yes,encryption;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-356,RUN,effects,,yes,sandbox_authority;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-360,RUN,effects,,yes,standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-400,RUN,effects,,yes,sandbox_authority;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-401,RUN,effects,,yes,fail_closed;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-402,RUN,effects,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-RUN-403,RUN,effects,,yes,ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-404,RUN,effects,,yes,integrity_tamper;standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-406,RUN,effects,,yes,ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-415,RUN,effects,live-layer,yes,,,,,no,yes,yes,yes,yes,,,
+REQ-RUN-440,RUN,effects,,yes,fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-441,RUN,effects,,yes,at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-442,RUN,effects,,yes,credential;ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-446,RUN,effects,,yes,,,,,no,yes,no,no,no,moved,moved,
+REQ-RUN-447,RUN,effects,,yes,at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-487,RUN,effects,,yes,encryption,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-601,RUN,ledger,,yes,encryption;ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-603,RUN,ledger,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-606,RUN,ledger,,yes,fail_closed;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-607,RUN,effects,live-layer,yes,ceiling;sandbox_authority;at_most_once,,,,yes,yes,yes,yes,yes,,,
+REQ-RUN-608,RUN,effects,,yes,at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-610,RUN,effects,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-615,RUN,ledger,fixed-ruling,yes,encryption;sandbox_authority,yes,,,yes,yes,yes,yes,yes,,,
+REQ-RUN-623,RUN,authority,fixed-ruling,yes,sandbox_authority,yes,yes,,yes,yes,yes,yes,yes,,,
+REQ-RUN-624,RUN,ledger,,yes,ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-RUN-625,RUN,authority,fixed-ruling,yes,fail_closed;ceiling,yes,yes,,yes,yes,yes,yes,yes,,,
+REQ-RUN-633,RUN,ledger,,yes,standalone_G1_1,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SCOPE-102,SCOPE,platform,live-layer,no (POS/SCOPE restatement),,,,,no,yes,yes,yes,yes,,,
+REQ-SCOPE-103,SCOPE,platform,live-layer,no (POS/SCOPE restatement),fail_closed,,,,yes,yes,yes,yes,yes,,,
+REQ-SCOPE-104,SCOPE,platform,,no (POS/SCOPE restatement),sandbox_authority;supply_chain_Q22_2,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SCOPE-106,SCOPE,platform,,no (POS/SCOPE restatement),supply_chain_Q22_2,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SCOPE-107,SCOPE,platform,,no (POS/SCOPE restatement),credential,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SCOPE-108,SCOPE,platform,,no (POS/SCOPE restatement),encryption;credential;sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SCOPE-110,SCOPE,platform,,no (POS/SCOPE restatement),,,,phase-2 row review: every surface is a client of one engine and embeds no kernel semantics (mediation),yes,yes,no,yes,no,moved,,yes
+REQ-SCOPE-111,SCOPE,platform,,no (POS/SCOPE restatement),fail_closed;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SCOPE-300,SCOPE,platform,live-layer,no (POS/SCOPE restatement),sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-SCOPE-301,SCOPE,platform,,no (POS/SCOPE restatement),,,,,no,yes,no,no,no,moved,moved,
+REQ-SCOPE-302,SCOPE,platform,,no (POS/SCOPE restatement),sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SCOPE-303,SCOPE,platform,,no (POS/SCOPE restatement),credential;ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SCOPE-304,SCOPE,platform,,no (POS/SCOPE restatement),fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SCOPE-305,SCOPE,platform,,no (POS/SCOPE restatement),,,,,no,yes,no,no,no,moved,moved,
+REQ-SCOPE-306,SCOPE,platform,,no (POS/SCOPE restatement),ceiling,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SCOPE-307,SCOPE,platform,live-layer,no (POS/SCOPE restatement),credential;at_most_once,,,,yes,yes,yes,yes,yes,,,
+REQ-SCOPE-308,SCOPE,platform,,no (POS/SCOPE restatement),fail_closed,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SCOPE-309,SCOPE,platform,,no (POS/SCOPE restatement),credential;ceiling;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SCOPE-310,SCOPE,platform,,no (POS/SCOPE restatement),fail_closed;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SCOPE-311,SCOPE,platform,live-layer,no (POS/SCOPE restatement),ceiling;floor;sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-SCOPE-312,SCOPE,platform,,no (POS/SCOPE restatement),,,,,no,yes,no,no,no,moved,moved,
+REQ-SCOPE-313,SCOPE,platform,,no (POS/SCOPE restatement),,,,,no,yes,no,no,no,moved,moved,
+REQ-SCOPE-319,SCOPE,platform,,no (POS/SCOPE restatement),,,,phase-2 row review: replay substitutes recorded tool results and never re-executes (at-most-once on replay),yes,yes,no,yes,no,moved,,yes
+REQ-SCOPE-320,SCOPE,platform,,no (POS/SCOPE restatement),credential;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SCOPE-321,SCOPE,platform,live-layer,no (POS/SCOPE restatement),,,,,no,yes,yes,yes,yes,,,
+REQ-SCOPE-322,SCOPE,platform,,no (POS/SCOPE restatement),fail_closed;sandbox_authority;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SCOPE-323,SCOPE,platform,,no (POS/SCOPE restatement),floor;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SEC-100,SEC,sandbox,live-layer,yes,fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-101,SEC,sandbox,live-layer,yes,fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-102,SEC,sandbox,live-layer,yes,fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-103,SEC,sandbox,fixed-ruling,yes,fail_closed;sandbox_authority;integrity_tamper,,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-104,SEC,sandbox,live-layer,yes,fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-105,SEC,sandbox,live-layer,yes,fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-106,SEC,sandbox,,yes,sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-107,SEC,sandbox,,yes,sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-108,SEC,sandbox,live-layer,yes,fail_closed;credential;sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-109,SEC,sandbox,,yes,fail_closed;sandbox_authority;integrity_tamper,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-110,SEC,sandbox,live-layer,yes,sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-112,SEC,sandbox,fixed-ruling,yes,sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-113,SEC,sandbox,live-layer,yes,fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-200,SEC,authority,,yes,sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-201,SEC,authority,,yes,floor;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-202,SEC,authority,live-layer,yes,fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-203,SEC,authority,,yes,fail_closed;floor;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-204,SEC,authority,,yes,sandbox_authority;integrity_tamper;at_most_once,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-205,SEC,authority,,yes,floor;sandbox_authority;standalone_G1_1,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-206,SEC,authority,,yes,fail_closed;credential;ceiling;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-207,SEC,authority,,yes,,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-208,SEC,authority,,yes,fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-210,SEC,authority,,yes,fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-211,SEC,authority,,yes,fail_closed;credential;floor;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-213,SEC,authority,,yes,sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-214,SEC,authority,,yes,fail_closed;credential;floor;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-215,SEC,authority,,yes,fail_closed;sandbox_authority;integrity_tamper,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-216,SEC,authority,,yes,fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-217,SEC,authority,,yes,fail_closed;ceiling;sandbox_authority;integrity_tamper,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-218,SEC,authority,,yes,fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-219,SEC,authority,,yes,fail_closed;sandbox_authority;integrity_tamper,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-220,SEC,authority,,yes,floor;sandbox_authority;integrity_tamper,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-221,SEC,authority,,yes,fail_closed;ceiling;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-223,SEC,authority,,yes,encryption;sandbox_authority;integrity_tamper,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-238,SEC,authority,live-layer,yes,fail_closed;credential;sandbox_authority;integrity_tamper,,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-239,SEC,authority,,yes,sandbox_authority;integrity_tamper,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-240,SEC,authority,,yes,fail_closed;sandbox_authority,yes,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-241,SEC,authority,,yes,encryption;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-300,SEC,tools,live-layer,yes,fail_closed;sandbox_authority,,,,yes,yes,yes,yes,yes,,,
+REQ-SEC-301,SEC,compose,,yes,fail_closed;sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SEC-302,SEC,instructions,,yes,integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SEC-303,SEC,instructions,,yes,fail_closed;sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SEC-308,SEC,platform,fixed-ruling,yes,fail_closed;sandbox_authority,yes,,,yes,yes,yes,yes,yes,,,
+REQ-SEC-313,SEC,instructions,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SEC-314,SEC,instructions,,yes,floor;sandbox_authority;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SEC-321,SEC,instructions,,yes,sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SEC-322,SEC,instructions,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SEC-326,SEC,instructions,,yes,sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SEC-328,SEC,instructions,,yes,sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SEC-329,SEC,compose,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SEC-335,SEC,compose,,yes,sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SEC-338,SEC,tools,,yes,custody;credential;sandbox_authority,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SEC-342,SEC,instructions,,yes,fail_closed;encryption;sandbox_authority;integrity_tamper,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SEC-400,SEC,egress,live-layer,yes,credential;sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-401,SEC,egress,,yes,fail_closed;encryption;credential;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-402,SEC,egress,,yes,custody;credential,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-403,SEC,egress,,yes,fail_closed;credential;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-404,SEC,egress,,yes,credential,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-405,SEC,egress,,yes,fail_closed;credential,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-406,SEC,egress,,yes,,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-407,SEC,egress,,yes,fail_closed;encryption;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-408,SEC,egress,live-layer,yes,credential;sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-409,SEC,egress,,yes,fail_closed;encryption;credential;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-411,SEC,egress,,yes,fail_closed;credential,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-412,SEC,egress,,yes,credential;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-413,SEC,egress,live-layer,yes,fail_closed;ceiling;at_most_once,,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-415,SEC,egress,live-layer,yes,fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-416,SEC,egress,,yes,fail_closed;credential;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-417,SEC,egress,,yes,fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-418,SEC,egress,,yes,sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-419,SEC,egress,,yes,sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-420,SEC,egress,,yes,fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-421,SEC,egress,,yes,credential;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-423,SEC,egress,,yes,encryption;credential;sandbox_authority;integrity_tamper,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-424,SEC,egress,,yes,credential;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-428,SEC,egress,,yes,credential,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-429,SEC,keystore,,yes,custody;credential;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-430,SEC,keystore,,yes,custody;encryption,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-431,SEC,keystore,,yes,custody;encryption,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-432,SEC,keystore,,yes,custody;encryption,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-433,SEC,keystore,,yes,custody;credential,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-434,SEC,keystore,,yes,custody;encryption;credential;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-435,SEC,keystore,,yes,custody;credential;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-437,SEC,keystore,,yes,credential,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-438,SEC,keystore,live-layer,yes,fail_closed;custody;sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-440,SEC,egress,,yes,credential;standalone_G1_1,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-441,SEC,egress,,yes,sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-442,SEC,egress,,yes,fail_closed;sandbox_authority;integrity_tamper,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-443,SEC,egress,,yes,credential,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-445,SEC,egress,,yes,encryption;credential,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-446,SEC,egress,live-layer,yes,fail_closed;custody;credential,,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-447,SEC,egress,,yes,credential;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-500,SEC,sandbox,,yes,sandbox_authority;at_most_once,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-501,SEC,sandbox,live-layer,yes,sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-516,SEC,sandbox,,yes,credential;integrity_tamper,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-517,SEC,sandbox,live-layer,yes,encryption;integrity_tamper;at_most_once,,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-518,SEC,sandbox,,yes,fail_closed;credential;floor,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-521,SEC,sandbox,,yes,custody;credential;ceiling;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-600,SEC,authority,,yes,ceiling;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-601,SEC,authority,,yes,credential;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-602,SEC,authority,,yes,fail_closed;ceiling,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-603,SEC,authority,,yes,fail_closed;sandbox_authority;integrity_tamper,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-604,SEC,authority,,yes,fail_closed;floor;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-605,SEC,authority,live-layer,yes,sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-607,SEC,authority,,yes,fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-608,SEC,authority,,yes,sandbox_authority;standalone_G1_1,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-609,SEC,authority,,yes,sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-610,SEC,authority,,yes,ceiling;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-611,SEC,authority,,yes,sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-612,SEC,authority,,yes,fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-613,SEC,authority,,yes,fail_closed;ceiling;floor;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-614,SEC,authority,,yes,sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-615,SEC,authority,,yes,fail_closed;sandbox_authority;integrity_tamper,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-618,SEC,authority,,yes,fail_closed;ceiling;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-620,SEC,authority,,yes,fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-621,SEC,authority,,yes,sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-622,SEC,authority,,yes,ceiling;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-623,SEC,authority,,yes,,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-624,SEC,authority,,yes,fail_closed;ceiling;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-625,SEC,authority,live-layer,yes,fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-626,SEC,authority,,yes,encryption;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-627,SEC,authority,,yes,fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-632,SEC,authority,,yes,encryption,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-634,SEC,authority,,yes,sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-635,SEC,authority,,yes,sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-644,SEC,authority,live-layer,yes,sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-700,SEC,authority,,yes,sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-701,SEC,authority,,yes,sandbox_authority;integrity_tamper,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-702,SEC,authority,,yes,sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-703,SEC,authority,,yes,sandbox_authority;integrity_tamper,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-704,SEC,authority,,yes,sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-705,SEC,authority,,yes,sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-707,SEC,authority,,yes,encryption;sandbox_authority;integrity_tamper,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-708,SEC,keystore,fixed-ruling,yes,encryption;credential,yes,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-709,SEC,authority,,yes,standalone_G1_1,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-710,SEC,authority,fixed-ruling,yes,floor;sandbox_authority,yes,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-711,SEC,authority,fixed-ruling,yes,ceiling;sandbox_authority,yes,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-712,SEC,authority,fixed-ruling,yes,credential;sandbox_authority;integrity_tamper,yes,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-713,SEC,authority,,yes,ceiling;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-714,SEC,authority,,yes,sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-716,SEC,budget,,yes,encryption;ceiling,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-717,SEC,effects,,yes,fail_closed;at_most_once,,,,yes,yes,no,yes,no,moved,,yes
+REQ-SEC-718,SEC,authority,,yes,sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-733,SEC,authority,,yes,fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-734,SEC,authority,,yes,,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-900,SEC,sandbox,live-layer,yes,fail_closed;ceiling;sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,
+REQ-SEC-901,SEC,sandbox,,yes,fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,no,,,
+REQ-SEC-902,SEC,sandbox,live-layer,yes,fail_closed;sandbox_authority,,yes,,yes,yes,yes,yes,yes,,,

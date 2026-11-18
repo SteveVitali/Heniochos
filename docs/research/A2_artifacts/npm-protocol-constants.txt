@@ -1,0 +1,33 @@
+# npm protocol-constant capture (A2 recovery), 2026-10-20T20:48:35Z
+# tarballs fetched with 'npm pack <pkg>@<ver>'; registry dist.integrity (sha512) matched a locally computed digest for all four;
+# digests recorded as hex (registry dist.shasum = sha1 of the tarball, re-computed locally) because base64 strings can trip text sweeps
+@modelcontextprotocol/sdk@1.32.1 shasum=853286b3240b6d8143f5f8e6d58af85c77d475ab local-sha1=853286b3240b6d8143f5f8e6d58af85c77d475ab match integrity-sha512=match
+@modelcontextprotocol/core@2.3.1 shasum=14e177b68558bb47b584dc1457617a2155c83e73 local-sha1=14e177b68558bb47b584dc1457617a2155c83e73 match integrity-sha512=match
+@agentclientprotocol/sdk@2.0.0 shasum=e3e30f0525f0b5c38e0b9f512fb964a5055bd55a local-sha1=e3e30f0525f0b5c38e0b9f512fb964a5055bd55a match integrity-sha512=match
+@ag-ui/core@1.0.3 shasum=dd7ae90a6850bbacf9964dfe86c1b118a5f97c82 local-sha1=dd7ae90a6850bbacf9964dfe86c1b118a5f97c82 match integrity-sha512=match
+--- @modelcontextprotocol/sdk@1.32.1 package/dist/esm/types.js#L2-L4
+export const LATEST_PROTOCOL_VERSION = '2025-11-25';
+export const DEFAULT_NEGOTIATED_PROTOCOL_VERSION = '2025-03-26';
+export const SUPPORTED_PROTOCOL_VERSIONS = [LATEST_PROTOCOL_VERSION, '2025-06-18', '2025-03-26', '2024-11-05', '2024-10-07'];
+--- @modelcontextprotocol/core@2.3.1 package/dist/auth-BNDyLTqp.mjs#L4-L12
+const LATEST_PROTOCOL_VERSION = "2025-11-25";
+const DEFAULT_NEGOTIATED_PROTOCOL_VERSION = "2025-03-26";
+const SUPPORTED_PROTOCOL_VERSIONS = [
+	LATEST_PROTOCOL_VERSION,
+	"2025-06-18",
+	"2025-03-26",
+	"2024-11-05",
+	"2024-10-07"
+];
+--- @modelcontextprotocol/core@2.3.1 package/dist/auth-BNDyLTqp.mjs#L357-L364
+* A request from the client asking the server to advertise its supported protocol
+* versions, capabilities, and other metadata (protocol revision 2026-07-28). Servers
+* MUST implement `server/discover`. Clients MAY call it but are not required to —
+* version negotiation can also happen inline via the per-request `_meta` envelope.
+*/
+const DiscoverRequestSchema = RequestSchema.extend({
+	method: z.literal("server/discover"),
+	params: BaseRequestParamsSchema.optional()
+--- @agentclientprotocol/sdk@2.0.0
+package/dist/v1/schema/index.js#L33: export const PROTOCOL_VERSION = 1;
+package/dist/v2/schema/index.js#L24: export const PROTOCOL_VERSION = 2;

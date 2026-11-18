@@ -1,0 +1,45 @@
+{
+  "recordedAt": "2026-10-26T22:46:46Z",
+  "mode": "read-only-import-help",
+  "scriptSha256": "b7cd02358040e75a3d9abeccb74430d126d82b170fae59b9376187e75664d219",
+  "entrySha256": "3c53a220bdf124e8ef9fd28cd3465c761a2a466deb6dc6a97272d0a6d1121f59",
+  "profileSha256": "b8cdc05bf18509411b664c819d7d5d995a061da68635d60070e3a0df53fdad3e",
+  "results": [
+    {
+      "args": [
+        "--version"
+      ],
+      "childPid": 1952,
+      "outputBytes": 0,
+      "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "outputComplete": true,
+      "diagnosticClasses": [],
+      "captureError": null,
+      "exactVersionOutput": false,
+      "helpMentionsServe": false,
+      "signalErrors": [],
+      "exhaustiveDescendantCensus": "not measured",
+      "exit": -6,
+      "reason": null,
+      "ownedChildExitEstablished": true,
+      "durationSeconds": 0.068
+    }
+  ],
+  "configuredControls": {
+    "runtimeRegularFileWrites": "denied",
+    "fileSizeRlimitBytes": 0,
+    "network": "deny-all",
+    "processFork": "deny",
+    "cpuSeconds": 10,
+    "wallSeconds": 15,
+    "outputCaptureBytes": 1048577,
+    "v8OldHeapMiB": 256
+  },
+  "limitations": [
+    "V8 old heap is not a hard total RSS quota",
+    "sandbox denials are configured; no separate platform sentinel proof in this phase",
+    "no exhaustive process census measured; no child CLI invocation configured",
+    "import/help success is not daemon listener or actual adapter evidence"
+  ],
+  "runtimeHomeWorkspaceFilesAfter": []
+}

@@ -1,0 +1,3 @@
+unit_id,category,amount,currency,measure_kind,source,recorded_at
+S5,elapsed_minutes,33.77,,actual,Worker wall clock from first heartbeat 2026-10-27T00:30:17Z through artifact generation 2026-10-27T01:04:03Z; static source reads and document drafting; no runtime/model experiment or install,2026-10-27T01:04:03Z
+S5,inference_usd,,USD,not-measured,Worker session inference not metered; blank is unknown never zero; zero external paid model calls and no paid spike; STOP-PAID retained,2026-10-27T01:04:03Z

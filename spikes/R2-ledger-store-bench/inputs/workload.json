@@ -1,0 +1,30 @@
+{
+  "seed": 20261022,
+  "steps": 200,
+  "bulkRuns": 9,
+  "systemPromptBytes": 12000,
+  "toolDeclBytes": 16000,
+  "taskInputBytes": 1500,
+  "planArtifactBytes": 6000,
+  "assistantTextBytes": [150, 1500],
+  "toolArgsBytes": [80, 2500],
+  "toolCallsPerStep": { "0": 0.05, "1": 0.75, "2": 0.15, "3": 0.05 },
+  "toolOutputMix": [[0.7, 200, 3000], [0.2, 3000, 16384], [0.1, 16384, 65536]],
+  "reasoning": { "prob": 0.6, "textBytes": [200, 1200], "continuationBytes": [960, 7000] },
+  "compactionAtContextBytes": 480000,
+  "compactionSummaryBytes": 24000,
+  "inlineCapBytes": 16384,
+  "effectiveEnvelope": {
+    "steps": { "limit": 400 },
+    "model_calls": { "limit": 600 },
+    "total_tokens": { "limit": 15000000 },
+    "cost_usd": { "limit": 2.0 },
+    "turn_wall_ms": { "limit": 3600000 },
+    "tool_calls": { "limit": 800 },
+    "sandbox_ms": { "limit": 1800000 },
+    "spawns": { "limit": 0 },
+    "recursion_depth": { "limit": 1 },
+    "run_wall_ms": "not-enforced",
+    "network_bytes": "not-enforced"
+  }
+}

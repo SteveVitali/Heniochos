@@ -1,0 +1,21 @@
+{
+  "frozen_at": "2026-11-02T10:02:56Z",
+  "all_checks_pass": true,
+  "ancestor_paths": 433,
+  "ancestor_bytes_unchanged": true,
+  "final_peer_target_files": 89,
+  "final_peer_targets_sha256": "2c3b8b36c7c1c2cc6a5bea0794a4d45732384383dd548696f07cb1d7e626ebcc",
+  "final_peer_report_sha256": "4875a0a02ca20d65c8ed7c76f3576116ee61031740ea53f2d9997d7349d742da",
+  "final_peer_blockers": 0,
+  "package_input_hashes_current": true,
+  "source_hashes_current": true,
+  "ordinary_csv_mirrors_exact": true,
+  "late_metadata_confidentiality_and_patterns": {
+    "files": 72,
+    "bytes": 37722673,
+    "no_size_limit": true,
+    "hits": 0,
+    "credential_values_read": 0
+  },
+  "limits": "Bounded local design evidence and peer review only; coordinator independent acceptance and credential-value sweep remain separate. This report, last heartbeat and manifest are generated from checked metadata without source-value changes."
+}

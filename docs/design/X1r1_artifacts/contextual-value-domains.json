@@ -1,0 +1,584 @@
+[
+  {
+    "domain_id": "E2:VerdictFlag",
+    "source_owner": "E2",
+    "source": "docs/design/E2_experiment_engine.md:647-648;1137",
+    "field_or_context": "VerdictFlag",
+    "exact_values": [
+      "detectableButBelowMargin",
+      "nonInferior",
+      "truncated",
+      "differential_missingness",
+      "excess_missingness",
+      "cell_drift",
+      "cache_imbalance",
+      "identity_declared",
+      "budget_unverified",
+      "interim",
+      "knob_effect_withdrawn",
+      "comparability_annotated",
+      "holdout_gap"
+    ],
+    "disposition": "explicit-versioned-repair",
+    "meaning": "REQ-EVAL-237 requires holdout_gap in addition to the twelve-value illustrated type; canonical revision includes all thirteen.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "S4:CustodyClass",
+    "source_owner": "S4",
+    "source": "docs/design/S4_credentials_egress.md:334-341;372-376",
+    "field_or_context": "CustodyClass",
+    "exact_values": [
+      "provider-key",
+      "service-token",
+      "oauth-token-set",
+      "run-capability",
+      "key-material",
+      "principal-credential"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Six custody classes; SecretRef/SecretClass grants name only the first four. Key material and principal credentials never enter run secret.use through broadening this union.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "E5:ContentAvailability",
+    "source_owner": "E5",
+    "source": "docs/design/E5_production_dataset_loop.md:259-272",
+    "field_or_context": "ContentAvailability",
+    "exact_values": [
+      "erased",
+      "expired",
+      "redacted",
+      "restricted",
+      "missing",
+      "corrupt"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Restriction is distinct from missing, redaction, denial and verified erasure; unavailable reads do not return successful empty bytes.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "H1:knob.approvalRouting",
+    "source_owner": "H1",
+    "source": "docs/design/H1_participant_abi.md:777-787",
+    "field_or_context": "knob.approvalRouting",
+    "exact_values": [
+      "decision-point",
+      "participant-native",
+      "observe-only"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Source-owned profile knob; each mode retains its exact effect-test/fidelity and support limitation. No capability follows from enum membership.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "H1:knob.isolation",
+    "source_owner": "H1",
+    "source": "docs/design/H1_participant_abi.md:777-787",
+    "field_or_context": "knob.isolation",
+    "exact_values": [
+      "heniochos-sandbox",
+      "unconfined"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Source-owned profile knob; each mode retains its exact effect-test/fidelity and support limitation. No capability follows from enum membership.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "H1:knob.participantSandbox",
+    "source_owner": "H1",
+    "source": "docs/design/H1_participant_abi.md:777-787",
+    "field_or_context": "knob.participantSandbox",
+    "exact_values": [
+      "delegated",
+      "nested",
+      "off"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Source-owned profile knob; each mode retains its exact effect-test/fidelity and support limitation. No capability follows from enum membership.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "H1:knob.settingsIsolation",
+    "source_owner": "H1",
+    "source": "docs/design/H1_participant_abi.md:777-787",
+    "field_or_context": "knob.settingsIsolation",
+    "exact_values": [
+      "strict",
+      "project-narrowing",
+      "inherit"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Source-owned profile knob; each mode retains its exact effect-test/fidelity and support limitation. No capability follows from enum membership.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "H1:knob.instructionDelivery",
+    "source_owner": "H1",
+    "source": "docs/design/H1_participant_abi.md:777-787",
+    "field_or_context": "knob.instructionDelivery",
+    "exact_values": [
+      "append-system",
+      "first-turn",
+      "workspace-file"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Source-owned profile knob; each mode retains its exact effect-test/fidelity and support limitation. No capability follows from enum membership.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "H1:knob.budgetChannel",
+    "source_owner": "H1",
+    "source": "docs/design/H1_participant_abi.md:777-787",
+    "field_or_context": "knob.budgetChannel",
+    "exact_values": [
+      "egress",
+      "participant",
+      "native"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Source-owned profile knob; each mode retains its exact effect-test/fidelity and support limitation. No capability follows from enum membership.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "H1:knob.nativeCeilings",
+    "source_owner": "H1",
+    "source": "docs/design/H1_participant_abi.md:777-787",
+    "field_or_context": "knob.nativeCeilings",
+    "exact_values": [
+      "on",
+      "off"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Source-owned profile knob; each mode retains its exact effect-test/fidelity and support limitation. No capability follows from enum membership.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "H1:knob.telemetry",
+    "source_owner": "H1",
+    "source": "docs/design/H1_participant_abi.md:777-787",
+    "field_or_context": "knob.telemetry",
+    "exact_values": [
+      "off",
+      "heniochos",
+      "vendor-default"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Source-owned profile knob; each mode retains its exact effect-test/fidelity and support limitation. No capability follows from enum membership.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "K3:family.edit.variant",
+    "source_owner": "K3",
+    "source": "docs/design/K3_tools_aci.md:1045-1063",
+    "field_or_context": "family.edit.variant",
+    "exact_values": [
+      "exact-unique",
+      "drift-tolerant-cascade",
+      "apply-patch"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Source-owned knob choice, separate from observed capability/unknown facts and actual tool admission.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "K3:strict",
+    "source_owner": "K3",
+    "source": "docs/design/K3_tools_aci.md:1045-1063",
+    "field_or_context": "strict",
+    "exact_values": [
+      "auto",
+      "off"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Source-owned knob choice, separate from observed capability/unknown facts and actual tool admission.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "K3:inputForm",
+    "source_owner": "K3",
+    "source": "docs/design/K3_tools_aci.md:1045-1063",
+    "field_or_context": "inputForm",
+    "exact_values": [
+      "json",
+      "text"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Source-owned knob choice, separate from observed capability/unknown facts and actual tool admission.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "K3:deferral.mode",
+    "source_owner": "K3",
+    "source": "docs/design/K3_tools_aci.md:1045-1063",
+    "field_or_context": "deferral.mode",
+    "exact_values": [
+      "off",
+      "native",
+      "client",
+      "auto"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Source-owned knob choice, separate from observed capability/unknown facts and actual tool admission.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "T1:destinationEraseResult",
+    "source_owner": "T1",
+    "source": "docs/design/T1_otel_mapping.md:722-732",
+    "field_or_context": "destinationEraseResult",
+    "exact_values": [
+      "deleted",
+      "unsupported",
+      "failed"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Destination adapter response with residuals/retry, never interchangeable with local verified key destruction.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "K2:compactionComponentFamily",
+    "source_owner": "K2",
+    "source": "docs/design/K2_context_compaction.md:713-725",
+    "field_or_context": "compactionComponentFamily",
+    "exact_values": [
+      "summarize-oldest",
+      "evict-to-handle",
+      "clear-tool-results",
+      "restructure",
+      "provider-native"
+    ],
+    "disposition": "extensible-component-catalogue",
+    "meaning": "Initial extensible component families. Background is a summarize-oldest mode; hosted compaction is observation; not a closed StrategyKind enum.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "P4:REQ-POS-413-mediation",
+    "source_owner": "P4",
+    "source": "docs/research/P4_opencode_kilo_qwen_gemini.md:1003-1011",
+    "field_or_context": "REQ-POS-413-mediation",
+    "exact_values": [
+      "first-responder",
+      "designated",
+      "quorum",
+      "local-only"
+    ],
+    "disposition": "explicit-later-contract-disposition",
+    "meaning": "Native proposed requirement, not foreign example: S7:283-306 selects designated default and first eligible valid committed answer; bounded eligible set/local-only C1; quorum aggregation explicitly deferred.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "P4:REQ-POS-416-child-termination",
+    "source_owner": "P4",
+    "source": "docs/research/P4_opencode_kilo_qwen_gemini.md:1003-1011",
+    "field_or_context": "REQ-POS-416-child-termination",
+    "exact_values": [
+      "goal",
+      "max-turns",
+      "timeout",
+      "aborted",
+      "error",
+      "no-completion"
+    ],
+    "disposition": "explicit-later-contract-disposition",
+    "meaning": "Native requirement intent projects to full K1 TerminalOutcome with exact cause; W1:627-650 maps missing completion to failed/strategy_gave_up or failed/malformed_output_limit, never successful summary.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "P4:REQ-POS-419-negotiation",
+    "source_owner": "P4",
+    "source": "docs/research/P4_opencode_kilo_qwen_gemini.md:1003-1011",
+    "field_or_context": "REQ-POS-419-negotiation",
+    "exact_values": [
+      "legacy",
+      "auto",
+      "2026-07-28"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Negotiation policy includes pinned revision choice; policy and actually negotiated protocol revision remain distinct.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "W1:child-result-validation",
+    "source_owner": "W1",
+    "source": "docs/design/W1_subagents.md:627-650",
+    "field_or_context": "child-result-validation",
+    "exact_values": [
+      "true",
+      "false"
+    ],
+    "disposition": "explicit-versioned-repair",
+    "meaning": "ChildResult.result.valid:true describes validated child output only. Parent join can reject that artifact with separate JoinValidation{valid:false,error}; it does not mutate immutable child success into unvalidated successful result.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "K7:testkit-stage",
+    "source_owner": "K7",
+    "source": "docs/design/K7_composition_definitions.md:1003-1013",
+    "field_or_context": "testkit-stage",
+    "exact_values": [
+      "S0",
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Static isolation/public API/bare loop/scenarios/knobs/foreign loop/live leg report stages, not run lifecycle states.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "I1:InvariantId",
+    "source_owner": "I1",
+    "source": "docs/design/I1_promotion_pipeline.md:664-703",
+    "field_or_context": "InvariantId",
+    "exact_values": [
+      "INV-1",
+      "INV-2",
+      "INV-3",
+      "INV-4",
+      "INV-5",
+      "INV-6",
+      "INV-7",
+      "INV-8",
+      "INV-9",
+      "INV-10",
+      "INV-11"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Finite invariant identifiers, not lifecycle or principal actions; preserve every row obligation and widening refusal.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "S3:fs.write.mode",
+    "source_owner": "S3",
+    "source": "docs/design/S3_authority_capabilities.md:478-510",
+    "field_or_context": "fs.write.mode",
+    "exact_values": [
+      "create",
+      "modify",
+      "delete"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Write scope mode; separate from permission mode permit/ask/forbid.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "S3:sandbox.weaken.mode",
+    "source_owner": "S3",
+    "source": "docs/design/S3_authority_capabilities.md:478-510",
+    "field_or_context": "sandbox.weaken.mode",
+    "exact_values": [
+      "none",
+      "network-direct",
+      "write-outside-roots",
+      "unix-socket",
+      "nested-weaker"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Exact weaker-mode vocabulary. S2 provider-only egress is an explicit additional profile with its own current principal review and custody limits; not silent alias for network-direct.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "S3:admissionOutcome",
+    "source_owner": "S3",
+    "source": "docs/design/S3_authority_capabilities.md:682-691",
+    "field_or_context": "admissionOutcome",
+    "exact_values": [
+      "granted-permit",
+      "granted-ask",
+      "dropped",
+      "refused"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Admission results, distinct from three-way trust evaluator results and approval answers.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "K6:NotScorableReason",
+    "source_owner": "K6",
+    "source": "docs/design/K6_verification_fabric.md:250-260",
+    "field_or_context": "NotScorableReason",
+    "exact_values": [
+      "unsupported",
+      "inconclusive",
+      "evidence_stale",
+      "evidence_missing",
+      "evidence_incomplete",
+      "evidence_tampered",
+      "content_erased",
+      "scope_mismatch",
+      "oracle_unavailable",
+      "verifier_timeout"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Exact reason/detail values beside full raw score+scale and causal eligibility; never numeric zero.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "S2:manifestRefusal",
+    "source_owner": "S2",
+    "source": "docs/design/S2_remote_sandbox_manifest.md:748-757",
+    "field_or_context": "manifestRefusal",
+    "exact_values": [
+      "manifest_invalid",
+      "secret_in_manifest",
+      "path_escape",
+      "entry_unreachable",
+      "route_unavailable",
+      "exclusion_conflict"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Source workspace/relay preparation refusal reasons; unavailable/tampered materials never trigger fallback.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "H3:GovernanceRefusal",
+    "source_owner": "H3",
+    "source": "docs/design/H3_participant_governance.md:180-195",
+    "field_or_context": "GovernanceRefusal",
+    "exact_values": [
+      "unsupported_requirement",
+      "evidence_scope_mismatch",
+      "protocol_profile_unsupported",
+      "unknown_bound",
+      "capacity_unavailable",
+      "configuration_uncontrolled"
+    ],
+    "disposition": "explicit-versioned-repair",
+    "meaning": "Canonical hosting/code aliases retain original _hosted_ spelling and per-rule evidence. unknown_bound refusal is distinct from bound_unknown annotation.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "W4:evidenceConflict",
+    "source_owner": "W4",
+    "source": "docs/design/W4_multi_agent_coordination.md:451-464",
+    "field_or_context": "evidenceConflict",
+    "exact_values": [
+      "contradictory_value",
+      "different_scope",
+      "incompatible_unit",
+      "stale_validity",
+      "source_disagreement",
+      "provenance_missing",
+      "confidence_incomparable",
+      "evidence_unavailable"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Conflict preserves both evidence identities and independent roots; no majority invented.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "W4:reviewConflict",
+    "source_owner": "W4",
+    "source": "docs/design/W4_multi_agent_coordination.md:521-539",
+    "field_or_context": "reviewConflict",
+    "exact_values": [
+      "stale_base",
+      "overlapping_paths",
+      "semantic_conflict",
+      "test_evidence_stale",
+      "policy_changed",
+      "scope_violation",
+      "publisher_unfenced",
+      "partial_publication",
+      "unknown_effect"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Publication/review conflict separate from evidence conflict; publication_unsupported is a capability refusal, not an observed failed publication.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "L2:BridgeFailure",
+    "source_owner": "L2",
+    "source": "docs/design/L2_python_interop.md:217-227",
+    "field_or_context": "BridgeFailure",
+    "exact_values": [
+      "unsupported_protocol",
+      "protocol_violation",
+      "truncated_frame",
+      "frame_too_large",
+      "output_limit",
+      "consumer_stalled"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Wire framing errors retain valid prefix and unknown descendants/effects; exact source enum/fields remain in declaration inventory.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "L2:OperationRefusal",
+    "source_owner": "L2",
+    "source": "docs/design/L2_python_interop.md:253-261",
+    "field_or_context": "OperationRefusal",
+    "exact_values": [
+      "operation_conflict",
+      "receipt_expired",
+      "dispatch_unknown"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Changed request conflicts; expired dedupe horizon refuses; ambiguous dispatch stays unknown. No fresh spawn from missing receipt.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "W3:publicationTrackerState",
+    "source_owner": "W3",
+    "source": "docs/design/W3_fleets.md:493-504",
+    "field_or_context": "publicationTrackerState",
+    "exact_values": [
+      "proposal_created_tracker_pending",
+      "awaiting_review",
+      "completed"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Proposal publication and tracker state are distinct; tracker closed/cancelled does not establish successful completion.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "K5:retrievalAbsence",
+    "source_owner": "K5",
+    "source": "docs/design/K5_instructions_skills_memory.md:341-347",
+    "field_or_context": "retrievalAbsence",
+    "exact_values": [
+      "disabled",
+      "not_selected",
+      "filtered_current_state",
+      "no_match"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Source snapshot/capability/current-state reasons; no invented empty successful evidence or silent newest version.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "R5:timeRulesRefusal",
+    "source_owner": "R5",
+    "source": "docs/design/R5_scheduling_triggers.md:195-202",
+    "field_or_context": "timeRulesRefusal",
+    "exact_values": [
+      "time_rules_unavailable"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Unavailable pinned time rules refuse scheduling rather than reinterpret local calendar time.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  },
+  {
+    "domain_id": "R3:effectFoldState",
+    "source_owner": "R3",
+    "source": "docs/design/R3_effect_transaction_model.md:362-372",
+    "field_or_context": "effectFoldState",
+    "exact_values": [
+      "intended",
+      "pending_approval",
+      "permitted",
+      "dispatched",
+      "accepted",
+      "awaiting_input",
+      "settled",
+      "resolved"
+    ],
+    "disposition": "retained-source-qualified-domain",
+    "meaning": "Unknown is an outcome after dispatch/settlement, not a synonym for in-doubt recovery. Domain input and approvals remain distinct.",
+    "unknown_behavior": "No global homonym or spelling merge. Unknown required value refuses the dependent operation/claim; retain source bytes/revision and explicit loss. Absence/unavailable never maps to successful empty data."
+  }
+]

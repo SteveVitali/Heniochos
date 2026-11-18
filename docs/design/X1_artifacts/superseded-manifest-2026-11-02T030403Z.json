@@ -1,0 +1,179 @@
+{
+  "schema": "heniochos/x1-frozen-artifacts@1",
+  "recorded_at": "2026-11-02T03:04:03Z",
+  "status": "worker-frozen; awaiting independent coordinator acceptance",
+  "primary": "docs/design/X1_ontology_convergence.md",
+  "files": [
+    {
+      "path": "docs/design/X1_ontology_convergence.md",
+      "bytes": 805940,
+      "sha256": "f7b1b10bd9ebdc408f329189e84c615fcdf47d9744b87fa520d12ea55b092336"
+    },
+    {
+      "path": "docs/design/X1_artifacts/README.md",
+      "bytes": 2756,
+      "sha256": "04a214bf27a86f273828f53aac86e8fa556ece7c43159df7959ad5e59e7f97c1"
+    },
+    {
+      "path": "docs/design/X1_artifacts/cross-note-rulings.csv",
+      "bytes": 41823,
+      "sha256": "66c63bee7a901605a6670530d9ebc25dd57764afc1967ce210d9ad3ab9b34c15"
+    },
+    {
+      "path": "docs/design/X1_artifacts/dispatch-inputs.json",
+      "bytes": 881471,
+      "sha256": "eae6caa9ecd55337cd6448c2a2bcc719506caa28c15f7dbc9b5936b33f1195bc"
+    },
+    {
+      "path": "docs/design/X1_artifacts/event-registry.csv",
+      "bytes": 208715,
+      "sha256": "55d6ec32c79a53b19fa8935d46a5e946adb1cdc957a1d11f1763159bbe86e729"
+    },
+    {
+      "path": "docs/design/X1_artifacts/findings-resolution.csv",
+      "bytes": 613151,
+      "sha256": "b001e1d7dca4e8f0f123ecc77c225f6b467eaf3cd5614e7bb86da6d9edd7f5a4"
+    },
+    {
+      "path": "docs/design/X1_artifacts/findings-resolution.json",
+      "bytes": 709545,
+      "sha256": "25421d514432628a0c114f98072355a8b3afb597c26ca9c4f6df834ffb42a266"
+    },
+    {
+      "path": "docs/design/X1_artifacts/findings.csv",
+      "bytes": 1937,
+      "sha256": "89f7dc138669d5ccd93191c775668881ba8e52937a5ade9f2d7429c765f37bab"
+    },
+    {
+      "path": "docs/design/X1_artifacts/frozen-source-manifest.json",
+      "bytes": 19102,
+      "sha256": "3d01e2c71ce268440942cd2464815efaca561888e7a9457e06f3aac6c2ddd0b0"
+    },
+    {
+      "path": "docs/design/X1_artifacts/helper-report.md",
+      "bytes": 3746,
+      "sha256": "0e1209d4d17ace93822315136a7f5e23b11c6c10c3ccc73fcfaf2c499069fff2"
+    },
+    {
+      "path": "docs/design/X1_artifacts/inventory-summary.json",
+      "bytes": 727,
+      "sha256": "624ba66e9d7a63677fa625b6d968f8be2d3f130fecd03445093ace441342c65f"
+    },
+    {
+      "path": "docs/design/X1_artifacts/observations-resolution.csv",
+      "bytes": 137718,
+      "sha256": "46c2e7b806b3a19f1a25a7cad8e9919168e1b21fbeb0fc1b5ca123b05e574d9f"
+    },
+    {
+      "path": "docs/design/X1_artifacts/observations-resolution.json",
+      "bytes": 157024,
+      "sha256": "ea3f88171e30ae550c15b6755249c57305bc07906444f33e04c14df2716bb019"
+    },
+    {
+      "path": "docs/design/X1_artifacts/ownership-map.csv",
+      "bytes": 13367,
+      "sha256": "e8229b956226514333a48d9499c30ee548a980b1e7c3839bb31d02baa490aa69"
+    },
+    {
+      "path": "docs/design/X1_artifacts/p-slice-crosswalk.csv",
+      "bytes": 227238,
+      "sha256": "a27d3030e21ea8c691dcfd1491ea132cb2b931be7589e8acb1218f523178c84c"
+    },
+    {
+      "path": "docs/design/X1_artifacts/preservation-check.json",
+      "bytes": 3617,
+      "sha256": "cc9637e3f1a03696fb21a2fd2062dc54fec88d2614ee85ceec5358728ae47e9d"
+    },
+    {
+      "path": "docs/design/X1_artifacts/preservation-check.py",
+      "bytes": 7614,
+      "sha256": "2f933eaf901aa64febf7a9880bee74473b044ad2e70e1527f851880d3103a4c8"
+    },
+    {
+      "path": "docs/design/X1_artifacts/public-case-joins.csv",
+      "bytes": 24736,
+      "sha256": "535c7dc3e03c661ea9ba16ed6b84c3b49d50990a8cab497ff1a313a65b32d219"
+    },
+    {
+      "path": "docs/design/X1_artifacts/public-surface-joins.csv",
+      "bytes": 197939,
+      "sha256": "51520cf04babf99dd00487f4daa8d68b4124f9ccd08bf5c5d1933620050cff05"
+    },
+    {
+      "path": "docs/design/X1_artifacts/qualification-manifest.json",
+      "bytes": 1399,
+      "sha256": "4ce036d3f620aff12be5574a178c1b4c2ce9b0d50f9b7cc971a47aac64a4f301"
+    },
+    {
+      "path": "docs/design/X1_artifacts/question-resolutions.csv",
+      "bytes": 48382,
+      "sha256": "94d0a9656ff84c4d1438e9593f53835ae331a4f4b21512b8b76c7bb4c98534df"
+    },
+    {
+      "path": "docs/design/X1_artifacts/question-resolutions.json",
+      "bytes": 58346,
+      "sha256": "a4777c557899019b73da8e5e07c24e68c33a0dcabf55aba30d48b0b23bfffa36"
+    },
+    {
+      "path": "docs/design/X1_artifacts/repeated-name-rulings.csv",
+      "bytes": 19014,
+      "sha256": "b683e193b1d59e86597bbf9feaefb04664b58844eedfcc229707cc65ea707dfd"
+    },
+    {
+      "path": "docs/design/X1_artifacts/reserved-values.csv",
+      "bytes": 44972,
+      "sha256": "1f55c26173dbf39d68df0fb451a558647a01754e689aabe2ec769fd34aec39c2"
+    },
+    {
+      "path": "docs/design/X1_artifacts/resource-log.csv",
+      "bytes": 774,
+      "sha256": "219c739b364e7cd413542c5a8d888e847b5d35a9ba5515f2649ce7cf614cbc91"
+    },
+    {
+      "path": "docs/design/X1_artifacts/responsibility-joins.csv",
+      "bytes": 118185,
+      "sha256": "a4d3148c7c278e3798d66ca5d920bfefbdd29c7212759dc612343bbc6bfd060f"
+    },
+    {
+      "path": "docs/design/X1_artifacts/routing-findings.csv",
+      "bytes": 550270,
+      "sha256": "5a12ef3fc8c21f37ae76cb8c117b89d142975f3ada8dc5f71676530e4afbed86"
+    },
+    {
+      "path": "docs/design/X1_artifacts/routing-observations.csv",
+      "bytes": 106525,
+      "sha256": "0174f3ecac3ffa41313ff7cb200f1db4047893b63517d2cd75f93e92eebdd38b"
+    },
+    {
+      "path": "docs/design/X1_artifacts/source-read-log.csv",
+      "bytes": 23555,
+      "sha256": "b5c3a3f943b4f5b09f48511cb74a461c8cff7f7d2956ebf36d034d99bd595519"
+    },
+    {
+      "path": "docs/design/X1_artifacts/sources.csv",
+      "bytes": 686,
+      "sha256": "ded1f98a2ab9ae9e5b5e1073e696db5641440a088948dee3c395d57743b291d7"
+    },
+    {
+      "path": "docs/design/X1_artifacts/validation-results.json",
+      "bytes": 11621,
+      "sha256": "d22c539e9bb97bb1ec4e399fcbb882e0073d28cb194fe5b0b590d0ea95907c85"
+    },
+    {
+      "path": "docs/design/X1_artifacts/validation.md",
+      "bytes": 3887,
+      "sha256": "21369d6b0878992d5cd16efeaabda22cfdebd84987af6861dddeb638d641b77b"
+    },
+    {
+      "path": "docs/design/X1_artifacts/vocabulary-migrations.csv",
+      "bytes": 6031,
+      "sha256": "fb09764d856587d675fb4d6dfb10df94c10233a11dc1a82a32aded726f62a227"
+    },
+    {
+      "path": "docs/design/X1_artifacts/vocabulary-summary.json",
+      "bytes": 228,
+      "sha256": "3b1af1e917eaf2759c779efb502bb46d9be94a28cc081e4a9e79202c9d27efcb"
+    }
+  ],
+  "self_hash": "excluded to avoid circular digest"
+}
