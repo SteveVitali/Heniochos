@@ -220,3 +220,6 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-212](ADR-212-sd-102-secret-refs-credential-bindings-placeholders-and-route-tokens.md) | SD-102 — secret refs, credential bindings, placeholders and route tokens | T60 | Accepted |
 | [ADR-213](ADR-213-sd-101-fingerprint-key-provisioning-and-the-broker-reflection-scrub.md) | SD-101 — FingerprintKey provisioning and the broker's reflection scrub | T60 | Accepted |
 | [ADR-214](ADR-214-one-load-tolerant-bound-for-tooling-whole-tree-checks-on-a-closed-list.md) | One load-tolerant bound for tooling's whole-tree checks, on a closed list held by a guard (amends ADR-197) | T60a | Accepted |
+| [ADR-215](ADR-215-the-macos-backend-as-the-sandbox-macos-subpath-and-its-spawn-environment.md) | The macOS backend is the `sandbox` package's `./macos` subpath, and its spawn environment (SD-095) | T61 | Accepted |
+| [ADR-216](ADR-216-the-macos-sbpl-profile-generator.md) | The macOS SBPL profile generator (SD-096) | T61 | Accepted |
+| [ADR-217](ADR-217-the-local-process-group-compute-fence.md) | The local process-group `ComputeFence` with `StopEvidence` (SD-097) | T61 | Accepted |

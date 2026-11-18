@@ -11,6 +11,7 @@ import { Type } from "typebox";
 import { authorization } from "./authority.js";
 import { PREREQUISITES } from "../compute/vocabulary.js";
 import { contentRef, digest, id, instant, literals, object, ordinal, runRef, safeUInt } from "./identity.js";
+import { HolderGenerationSchema } from "./run.js";
 
 const MAX = Number.MAX_SAFE_INTEGER;
 const label = () => Type.String({ minLength: 1, maxLength: 256 });
@@ -260,4 +261,33 @@ export const ProbeReportSchema = object(
 export const probeSources = {
   DimensionProbe: DimensionProbeSchema,
   ProbeReport: ProbeReportSchema,
+} as const;
+
+// ---- The local fence's record (SD-097; T61; S2 §4.8; REQ-DX-154) ----
+
+/** The most placements one fence record names: a plan's instance limit (`PLAN_INSTANCE_LIMIT`, T26), so one stop is one record. */
+const MAX_FENCED = 256;
+/**
+ * The `sandbox.fence.applied` body (S2:547; X1r1 canonical-event-registry.csv:4179, owner `sandbox`, run
+ * and recovery streams): one stop of a previous holder generation on a run's placements by the local
+ * process-group fence. It names the previous fence, the method, how many process groups it stopped,
+ * how many executions it could not account for, whether the stop is confirmed and how long it took.
+ * Ids and counts only, never a path, command or process id. A confirmed stop's `StopEvidence` cites
+ * this record as its proof.
+ */
+export const SandboxFenceAppliedBodySchema = object(
+  {
+    previous: HolderGenerationSchema,
+    placements: Type.Array(id("placement"), { minItems: 1, maxItems: MAX_FENCED }),
+    method: Type.Literal("process-group"),
+    stopped: safeUInt(),
+    unaccounted: safeUInt(),
+    confirmed: Type.Boolean(),
+    ms: safeUInt(),
+  },
+  "heniochos/sandbox-fence-applied@1",
+);
+/** The fence record, registered after every other source so that the printed member order of earlier types stays as it was. */
+export const fenceSources = {
+  SandboxFenceAppliedBody: SandboxFenceAppliedBodySchema,
 } as const;

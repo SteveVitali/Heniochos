@@ -9783,3 +9783,16 @@ export type SecretsReflectionScrubbedBody = {
   readonly count: number;
   readonly reflection: number;
 };
+
+/** Schema `heniochos/sandbox-fence-applied@1`. */
+export type SandboxFenceAppliedBody = {
+  readonly previous: HolderGeneration;
+  readonly method: "process-group";
+  readonly confirmed: boolean;
+  readonly placements: readonly (string & {
+    readonly identityKind: "placement";
+  })[];
+  readonly ms: number;
+  readonly stopped: number;
+  readonly unaccounted: number;
+};

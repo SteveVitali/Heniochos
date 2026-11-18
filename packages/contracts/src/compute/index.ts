@@ -6,7 +6,8 @@
  * the egress enforcer's per-mode enforcement report (SD-099; ADR-181) and the broker's four C0 record
  * bodies (SD-100; T59); and the secret broker's records and vocabularies (SD-101, SD-102; T60); and the workspace manifest
  * with its materialised record (SD-092; ADR-184, ADR-185); and the probe report with its dimension,
- * prerequisite and custody-target vocabularies (SD-090, SD-113; ADR-188).
+ * prerequisite and custody-target vocabularies (SD-090, SD-113; ADR-188); and the local fence's
+ * `sandbox.fence.applied` body (SD-097; T61).
  */
 import type { CallOptions } from "../cancellation.js";
 import type { FenceTarget, HolderGeneration, StopResult } from "../generated/types.js";
@@ -29,6 +30,7 @@ export type {
   PlacementCredentials,
   ProbeReport,
   SandboxCapabilities,
+  SandboxFenceAppliedBody,
   SecretRef,
   SecretsBindingsBoundBody,
   SecretsPlacementMintedBody,

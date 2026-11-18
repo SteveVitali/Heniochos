@@ -4,7 +4,7 @@
 // admission and the placement's reference on the loop's own run before it answers, creates the
 // placement only at the first command, and refuses a command outside the sandbox, acknowledged or not.
 // The backend here is a small adapter over the loop's emulated workspace (its record says `emulated`: no
-// host process exists to confine); a real adopter passes the macOS backend from `sandbox-local` instead.
+// host process exists to confine); a real adopter passes the macOS backend from `@heniochos/sandbox/macos` instead.
 // No kernel, composer or server is loaded.
 import type { Id, RunRef } from "@heniochos/contracts";
 import type { Authorization, SandboxProfile } from "@heniochos/contracts/authority";
