@@ -52,8 +52,11 @@ describe("no path runs a tool outside the journal (T37 AC2, REQ-POS-808 supersed
     const { createEffectGate } = await import("@heniochos/effects");
     const run = JSON.parse(read("packages/contracts/api/run.api.json")) as { exports: Record<string, { members?: Record<string, { signature?: string }> } & Record<string, unknown>> };
     const gate = JSON.stringify(run.exports["EffectGate"]);
-    // Only dispatch and run hand out a permit, and both commit the marker first (gate.test.ts).
-    expect(Object.keys(run.exports).filter((n) => JSON.stringify(run.exports[n]).includes("DispatchPermit") && !["EffectGate", "DispatchPermit"].includes(n))).toEqual([]);
+    // Only the gate hands out a permit: dispatch and run commit the marker first (gate.test.ts), and
+    // recover's caller actions only receive one as a parameter, after its marker (T39, recovery.test.ts).
+    const signature = (n: string) => (run.exports[n] as { signature?: string[] }).signature ?? [];
+    const handsOut = (n: string) => signature(n).some((l) => /DispatchPermit/u.test(l) && !/\(.*\bpermit: DispatchPermit[,)]/u.test(l));
+    expect(Object.keys(run.exports).filter((n) => JSON.stringify(run.exports[n]).includes("DispatchPermit") && !["EffectGate", "DispatchPermit"].includes(n)).filter(handsOut)).toEqual([]);
     expect(gate).toMatch(/dispatch/u);
     const optOut = /opt[-_ ]?out|unjournal|skip[-_ ]?journal|bypass|journal:\s*false|untracked/iu;
     for (const f of [...files("packages/effects/src"), "packages/contracts/src/run/effects.ts", "packages/contracts/src/sources/effects.ts", "packages/contracts/schemas/effect-proposal.1.json", "packages/contracts/schemas/effect-spec.1.json"]) expect(read(f), f).not.toMatch(optOut);

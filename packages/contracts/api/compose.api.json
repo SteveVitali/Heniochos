@@ -1268,6 +1268,17 @@
     "DriverStop": [
       "type DriverStop = \"crashed\" | \"evicted\" | \"host_shutdown\" | \"ledger_unavailable\" | \"superseded\";"
     ],
+    "EffectDelivery": [
+      "type EffectDelivery = {",
+      "    readonly recovery: RecoveryPlan;",
+      "    readonly class: \"compensable\" | \"idempotent\" | \"irreversible\" | \"observe\" | \"pure\";",
+      "    readonly key: `sha256:${string}`;",
+      "    readonly idempotency: \"key\" | \"natural\" | \"none\" | \"precondition\";",
+      "    readonly boundary: \"external\" | \"host\" | \"none\" | \"workspace\";",
+      "    readonly classVocabulary: \"heniochos/effect-class@1\";",
+      "    readonly argsDigest: `hmac-sha256:${string}`;",
+      "};"
+    ],
     "EffectGate": [
       "interface EffectGate {",
       "    begin(proposal: EffectProposal, context: DecisionContext, options?: CallOptions & {",
@@ -1277,9 +1288,26 @@
       "    settle(effect: number, outcome: EffectOutcome, options?: CallOptions): Promise<Result<EffectView, Refusal>>;",
       "    resolve(effect: number, resolution: EffectResolution, options?: CallOptions): Promise<Result<EffectView, Refusal>>;",
       "    run(proposal: EffectProposal, context: DecisionContext, exec: (permit: DispatchPermit) => Promise<EffectOutcome>, options?: CallOptions): Promise<Result<EffectView, Refusal>>;",
+      "    recover(request: RecoveryRequest, options?: CallOptions): Promise<Result<RecoveryReport, Refusal>>;",
       "    view(effect: number, options?: CallOptions): Promise<Result<EffectView, Refusal>>;",
       "    readonly stopped: Extract<DriverStop, \"superseded\" | \"ledger_unavailable\"> | undefined;",
       "}"
+    ],
+    "EffectIntendedBody": [
+      "type EffectIntendedBody = {",
+      "    readonly parent?: Ordinal;",
+      "    readonly repeatOf?: Ordinal;",
+      "    readonly tool: {",
+      "        readonly version: string;",
+      "        readonly id: string & {",
+      "            readonly identityKind: \"tool\";",
+      "        };",
+      "    };",
+      "    readonly args: ContentRef;",
+      "    readonly delivery: EffectDelivery;",
+      "    readonly timeoutMs: number;",
+      "    readonly correlationId: string;",
+      "};"
     ],
     "EffectOutcome": [
       "type EffectOutcome = {",
@@ -1676,6 +1704,15 @@
       "    readonly streamRecovery: \"continue_from_partial\" | \"retry_step\";",
       "};"
     ],
+    "FenceTarget": [
+      "type FenceTarget = {",
+      "    readonly run: RunRef;",
+      "    readonly placements: readonly (string & {",
+      "        readonly identityKind: \"placement\";",
+      "    })[];",
+      "    readonly deadline: string;",
+      "};"
+    ],
     "FileEntry": [
       "type FileEntry = {",
       "    readonly digest?: `sha256:${string}`;",
@@ -1742,6 +1779,12 @@
       "        readonly identityKind: \"reservation\";",
       "    };",
       "};"
+    ],
+    "HelperEffect": [
+      "interface HelperEffect<V> {",
+      "    readonly proposal: EffectProposal;",
+      "    run(permit: DispatchPermit, options?: CallOptions): Promise<V>;",
+      "}"
     ],
     "HolderGeneration": [
       "type HolderGeneration = {",
@@ -1810,6 +1853,16 @@
       "type LabeledRef = {",
       "    readonly content: ContentRef;",
       "    readonly label: ContentRef;",
+      "};"
+    ],
+    "LeaseHolder": [
+      "type LeaseHolder = {",
+      "    readonly instance: string & {",
+      "        readonly identityKind: \"holder\";",
+      "    };",
+      "    readonly host: string;",
+      "    readonly pid: number;",
+      "    readonly processStart: string;",
       "};"
     ],
     "MarkerHook": [
@@ -2173,6 +2226,22 @@
       "    })[];",
       "};"
     ],
+    "ProbeAction": [
+      "interface ProbeAction extends HelperEffect<{",
+      "    readonly outcome: EffectOutcome;",
+      "    readonly verdict: ProbeVerdict;",
+      "}> {",
+      "    readonly consistency: \"read-your-writes\" | \"eventual\";",
+      "}"
+    ],
+    "ProbeVerdict": [
+      "type ProbeVerdict = {",
+      "    readonly verdict: \"applied\";",
+      "    readonly outcome: EffectOutcome;",
+      "} | {",
+      "    readonly verdict: \"not_applied\" | \"indeterminate\";",
+      "};"
+    ],
     "ProducerRef": [
       "type ProducerRef = {",
       "    readonly version?: string;",
@@ -2187,6 +2256,7 @@
     ],
     "ProposedEffect": [
       "type ProposedEffect = {",
+      "    readonly repeatOf?: Ordinal;",
       "    readonly origin: \"egress\" | \"hosted\" | \"invoke\" | \"kernel\" | \"model\" | \"nested\";",
       "    readonly effect: EffectRef;",
       "    readonly args: ContentRef;",
@@ -2257,6 +2327,21 @@
       "    readonly hash: `sha256:${string}`;",
       "};"
     ],
+    "RecoveringEffect": [
+      "interface RecoveringEffect {",
+      "    readonly effect: number;",
+      "    readonly intent: EffectIntendedBody;",
+      "    readonly attempt: number;",
+      "}"
+    ],
+    "RecoveryActions": [
+      "interface RecoveryActions {",
+      "    propose(effect: RecoveringEffect): ProposedEffect;",
+      "    execute(effect: RecoveringEffect, permit: DispatchPermit, options?: CallOptions): Promise<EffectOutcome>;",
+      "    probe?(effect: RecoveringEffect): ProbeAction | undefined;",
+      "    compensation?(effect: RecoveringEffect): HelperEffect<EffectOutcome> | undefined;",
+      "}"
+    ],
     "RecoveryPlan": [
       "type RecoveryPlan = {",
       "    readonly fallback?: \"compensate\" | \"surface\";",
@@ -2275,6 +2360,65 @@
       "    readonly subject: RunRef;",
       "    readonly terminal: EventRef;",
       "};"
+    ],
+    "RecoveryReport": [
+      "type RecoveryReport = {",
+      "    readonly end?: {",
+      "        readonly kind: \"failed\";",
+      "        readonly reason: \"unresolved_effects\";",
+      "    };",
+      "    readonly run: RunRef;",
+      "    readonly steps: readonly (\"acquire\" | \"act\" | \"fence\" | \"fold\" | \"report\")[];",
+      "    readonly unknown: readonly {",
+      "        readonly refused?: string;",
+      "        readonly effect: Ordinal;",
+      "        readonly policy: \"ask\" | \"fail\" | \"surface\";",
+      "    }[];",
+      "    readonly held: readonly Ordinal[];",
+      "    readonly stop: {",
+      "        readonly kind: \"confirmed\";",
+      "        readonly evidence: StopEvidence;",
+      "    } | {",
+      "        readonly kind: \"unproven\";",
+      "        readonly reason: string;",
+      "    };",
+      "    readonly effects: readonly {",
+      "        readonly reason?: string;",
+      "        readonly class: \"compensable\" | \"idempotent\" | \"irreversible\" | \"observe\" | \"pure\";",
+      "        readonly effect: Ordinal;",
+      "        readonly state: \"abandoned\" | \"accepted\" | \"awaiting_input\" | \"dispatched\" | \"in_doubt\" | \"intended\" | \"pending_approval\" | \"permitted\" | \"resolved\" | \"settled\" | \"settled_denied\" | \"settled_unknown\" | \"unresolved\";",
+      "        readonly action: \"compensate\" | \"dispatch\" | \"leave_pending\" | \"none\" | \"probe\" | \"quarantine\" | \"recompute\" | \"reexecute\" | \"surface\";",
+      "        readonly key: `sha256:${string}`;",
+      "        readonly tool: string & {",
+      "            readonly identityKind: \"tool\";",
+      "        };",
+      "        readonly attempts: number;",
+      "        readonly found: \"abandoned\" | \"accepted\" | \"awaiting_input\" | \"dispatched\" | \"in_doubt\" | \"intended\" | \"pending_approval\" | \"permitted\" | \"resolved\" | \"settled\" | \"settled_denied\" | \"settled_unknown\" | \"unresolved\";",
+      "    }[];",
+      "    readonly takeover: {",
+      "        readonly reason: \"holder_dead\" | \"lease_expired\" | \"operator\" | \"released\";",
+      "        readonly fence: number;",
+      "        readonly previousFence: number;",
+      "    };",
+      "    readonly interrupted: readonly {",
+      "        readonly effect: Ordinal;",
+      "        readonly key: `sha256:${string}`;",
+      "        readonly tool: string & {",
+      "            readonly identityKind: \"tool\";",
+      "        };",
+      "        readonly attempt: Ordinal;",
+      "    }[];",
+      "    readonly successClosure: \"admissible\" | \"refused\";",
+      "};"
+    ],
+    "RecoveryRequest": [
+      "interface RecoveryRequest {",
+      "    readonly takeover: RunResumedBody;",
+      "    readonly placements: FenceTarget[\"placements\"];",
+      "    readonly context: DecisionContext;",
+      "    readonly actions: RecoveryActions;",
+      "    readonly receipt?: OperationReceipt;",
+      "}"
     ],
     "Refusal": [
       "type Refusal = {",
@@ -2408,6 +2552,18 @@
       "    };",
       "};"
     ],
+    "RunResumedBody": [
+      "type RunResumedBody = {",
+      "    readonly previous?: LeaseHolder;",
+      "    readonly operator?: string & {",
+      "        readonly identityKind: \"principal\";",
+      "    };",
+      "    readonly reason: \"holder_dead\" | \"lease_expired\" | \"operator\" | \"released\";",
+      "    readonly fence: number;",
+      "    readonly holder: LeaseHolder;",
+      "    readonly previousFence: number;",
+      "};"
+    ],
     "RunSpec": [
       "type RunSpec = {",
       "    readonly plan?: PlanBinding;",
@@ -2518,6 +2674,44 @@
       "    spawn(request: SpawnRequest, operation: OperationRef, options?: CommonCallOptions): Promise<RunHandle | Refusal>;",
       "    attach(child: RunRef, options?: CommonCallOptions): Promise<RunHandle | Refusal>;",
       "}"
+    ],
+    "StopEvidence": [
+      "type StopEvidence = {",
+      "    readonly subject: {",
+      "        readonly generation: number;",
+      "        readonly placement: string & {",
+      "            readonly identityKind: \"placement\";",
+      "        };",
+      "        readonly holder: string & {",
+      "            readonly identityKind: \"holder\";",
+      "        };",
+      "    };",
+      "    readonly mechanism: \"process-tree\" | \"provider-stop\" | \"target-expiry\" | \"target-generation\";",
+      "    readonly observedAt: string;",
+      "    readonly proof: readonly RecordRef[];",
+      "    readonly coveredDescendants: readonly (string & {",
+      "        readonly identityKind: \"holder\";",
+      "    })[];",
+      "    readonly keyHolders: readonly (string & {",
+      "        readonly identityKind: \"key-holder\";",
+      "    })[];",
+      "    readonly keyReleaseProof: readonly RecordRef[];",
+      "    readonly residual: readonly {",
+      "        readonly reason: Reason;",
+      "        readonly holder: string & {",
+      "            readonly identityKind: \"holder\";",
+      "        };",
+      "    }[];",
+      "    readonly externalEffects: readonly ({",
+      "        readonly effect: EffectRef;",
+      "        readonly state: \"settled\";",
+      "        readonly proof: readonly RecordRef[];",
+      "    } | {",
+      "        readonly effect: EffectRef;",
+      "        readonly state: \"unknown\";",
+      "        readonly proof: readonly RecordRef[];",
+      "    })[];",
+      "};"
     ],
     "StopReason": [
       "type StopReason = \"compaction\" | \"content_filter\" | \"context_window_exceeded\" | \"end_turn\" | \"error\" | \"max_tokens\" | \"paused\" | \"refusal\" | \"stop_sequence\" | \"tool_use\" | \"unknown\";"

@@ -172,6 +172,7 @@
         "    readonly foldMarkers?: boolean;",
         "    readonly maxAttempts?: number;",
         "    readonly onUnknown?: Partial<Record<\"none\" | \"workspace\" | \"host\" | \"external\", \"surface\" | \"ask\" | \"fail\">>;",
+        "    readonly fenceMs?: number;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -186,6 +187,9 @@
         "    readonly decide: DecisionPoint;",
         "    readonly decisionDrafts: DecisionDrafts;",
         "    readonly cancel?: AbortSignal;",
+        "    readonly fence?: ComputeFence;",
+        "    readonly revalidator?: Revalidator;",
+        "    readonly reservations?: ReservationHold;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -200,9 +204,12 @@
         "    readonly markers: {",
         "        readonly attempt: number;",
         "        readonly fence: number;",
+        "        readonly deadline?: string;",
+        "        readonly precondition?: EffectDispatchedBody[\"precondition\"];",
         "    }[];",
         "    settled?: EffectSettledBody;",
         "    resolved?: EffectResolvedBody;",
+        "    readonly refs: RecordRef[];",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -275,7 +282,9 @@
         "    \"outcome_invalid\",",
         "    \"effect_not_dispatched\",",
         "    \"effect_not_unknown\",",
-        "    \"executor_failed\"",
+        "    \"executor_failed\",",
+        "    \"revalidator_missing\",",
+        "    \"takeover_mismatch\"",
         "];"
       ],
       "doc": "f489c5652de5dacb"
@@ -319,6 +328,33 @@
       ],
       "doc": "504b013e6d1daaa8"
     },
+    "RECOVERY_TABLE": {
+      "kind": "const",
+      "signature": [
+        "const RECOVERY_TABLE: Readonly<Partial<Record<EffectState, Row>>>;"
+      ],
+      "doc": "5bd05c88643721fd"
+    },
+    "RecoveryAction": {
+      "kind": "type",
+      "signature": [
+        "type RecoveryAction = (typeof RECOVERY_ACTIONS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "StopState": {
+      "kind": "type",
+      "signature": [
+        "type StopState = {",
+        "    readonly kind: \"confirmed\";",
+        "    readonly evidence: StopEvidence;",
+        "} | {",
+        "    readonly kind: \"unproven\";",
+        "    readonly reason: string;",
+        "};"
+      ],
+      "doc": "a61da33a31bce988"
+    },
     "TOOL_ERROR_FAILURES": {
       "kind": "const",
       "signature": [
@@ -335,6 +371,13 @@
       ],
       "doc": "dbb997a6c70884bb",
       "async": true
+    },
+    "atMostOnce": {
+      "kind": "const",
+      "signature": [
+        "const atMostOnce: (c: EffectClass | string) => boolean;"
+      ],
+      "doc": "0dcf6769e3873074"
     },
     "attemptCount": {
       "kind": "function",
@@ -430,7 +473,7 @@
         "    readonly scope?: {",
         "        readonly effect?: number;",
         "    };",
-        "}): void;"
+        "} & Partial<Pick<EventEnvelope, \"stream\" | \"seq\" | \"hash\">>): void;"
       ],
       "doc": "67a3e996a859271f"
     },
@@ -471,6 +514,13 @@
       ],
       "doc": "721118dc598320ce"
     },
+    "needsStop": {
+      "kind": "const",
+      "signature": [
+        "const needsStop: (action: RecoveryAction, c: EffectClass) => boolean;"
+      ],
+      "doc": "f8a471026f554d59"
+    },
     "nextAttempt": {
       "kind": "function",
       "signature": [
@@ -487,6 +537,13 @@
         "}): Result<PlanPolicy, Refusal>;"
       ],
       "doc": "251b2bab2de4f408"
+    },
+    "recoveryAction": {
+      "kind": "function",
+      "signature": [
+        "function recoveryAction(state: EffectState, c: EffectClass, plan: Pick<RecoveryPlan, \"onDoubt\">): RecoveryAction;"
+      ],
+      "doc": "24f6bad7a4824966"
     },
     "resolvedDraft": {
       "kind": "function",
@@ -519,6 +576,13 @@
       ],
       "doc": "e79a34e3b947089d"
     },
+    "stopOf": {
+      "kind": "function",
+      "signature": [
+        "function stopOf(result: unknown, previous: HolderGeneration, placements: readonly string[]): StopState;"
+      ],
+      "doc": "343b0d0a97ea3be2"
+    },
     "viewOf": {
       "kind": "function",
       "signature": [
@@ -530,6 +594,12 @@
   "internal": {
     "Boundary": [
       "type Boundary = (typeof EFFECT_BOUNDARIES)[number];"
+    ],
+    "Doubt": [
+      "type Doubt = RecoveryPlan[\"onDoubt\"];"
+    ],
+    "Row": [
+      "type Row = RecoveryAction | Readonly<Record<Doubt, RecoveryAction>>;"
     ],
     "UnknownPolicy": [
       "type UnknownPolicy = RecoveryPlan[\"onUnknown\"];"

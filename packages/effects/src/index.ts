@@ -5,7 +5,9 @@
  * attempt cap over the durable attempt count; SD-067, SD-197; ADR-127, ADR-128), and the `EffectGate`
  * that records every tool call as a durable effect, with its drafts and the effect-state fold (T37;
  * SD-068, SD-196; ADR-153, ADR-154). It imports only `@heniochos/contracts` and takes the ledger
- * through the injected `RunWriter`, `LedgerReader` and `RunLease` seams. Recovery is T39's.
+ * through the injected `RunWriter`, `LedgerReader` and `RunLease` seams; and the in-doubt recovery the
+ * gate's `recover` runs, with its (class × state) action table and the stop-evidence requirement (T39;
+ * SD-072; ADR-159), over the injected `ComputeFence`, `Revalidator` and `ReservationHold` seams.
  */
 export { DELIVERY, type Delivery, EFFECT_CLASS_VOCABULARY, EFFECT_SPEC_REFUSALS, checkEffectSpec, classRank, effectiveClass, keyForwarding } from "./classes.js";
 export { DEFAULT_PLAN_POLICY, type PlanPolicy, derivePlan, mergePlans, planPolicy, resumePlan } from "./plan.js";
@@ -16,3 +18,4 @@ export { type EffectFailure, FAILURE_CLASSES, type FailureClass, TOOL_ERROR_FAIL
 export { DECISION_KIND, type EffectGateConfig, type EffectGateDeps, GATE_REFUSALS, createEffectGate } from "./gate.js";
 export { EFFECT_EVENT_SCHEMAS, intendedDraft, markerDraft, resolvedDraft, settledDraft } from "./drafts.js";
 export { APPROVAL_REQUESTED_KIND, type EffectRecord, type EffectTable, FOLD_KINDS, foldEvent, stateOf, viewOf } from "./fold.js";
+export { RECOVERY_TABLE, type RecoveryAction, type StopState, atMostOnce, needsStop, recoveryAction, stopOf } from "./recovery.js";

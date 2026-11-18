@@ -26,6 +26,17 @@ export const DOUBT_ACTIONS = ["recompute", "reexecute", "reexecute_keyed", "reex
 /** A run's `unknown` policy for one boundary: `surface` (the C0 default), `ask` (the principal attests; C1) or `fail`. */
 export const UNKNOWN_POLICIES = ["surface", "ask", "fail"] as const;
 
+// ---- In-doubt recovery (SD-072; ADR-159; R3 §6.2, REQ-RUN-340) ----
+
+/** The one resume procedure's steps, in their only order (REQ-RUN-340). */
+export const RECOVERY_STEPS = ["acquire", "fence", "fold", "act", "report"] as const;
+/**
+ * What recovery does with one effect, by its folded state and recorded plan (the (class × state)
+ * action table, C0 slice): `quarantine` is a probe, compensation or re-dispatch of an at-most-once
+ * effect withheld because no observed stop evidence was recorded (REQ-ARCH-919).
+ */
+export const RECOVERY_ACTIONS = ["none", "leave_pending", "dispatch", "recompute", "reexecute", "probe", "compensate", "surface", "quarantine"] as const;
+
 /** X1 §5's closed effect fold, with `awaiting_input`, `in_doubt` and `settled_unknown` kept distinct. */
 export const EFFECT_STATES = [
   "intended",

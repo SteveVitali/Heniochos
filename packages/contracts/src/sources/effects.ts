@@ -7,11 +7,11 @@
  * schema pipeline (ADR-023).
  */
 import { Type } from "typebox";
-import { MEDIATION_ORIGINS } from "../run/vocabulary.js";
+import { EFFECT_CLASSES, EFFECT_STATES, MEDIATION_ORIGINS, RECOVERY_ACTIONS, RECOVERY_STEPS, UNKNOWN_POLICIES } from "../run/vocabulary.js";
 import { ProposedEffectSchema } from "./authority.js";
 import { CallOutcomeSchema } from "./calls.js";
-import { contentRef, digest, id, instant, literals, object, ordinal, recordRef, safeUInt } from "./identity.js";
-import { EffectDeliverySchema, EffectSpecSchema, EffectStateSchema, RecoveryPlanSchema, effectRef } from "./run.js";
+import { contentRef, digest, id, instant, literals, object, ordinal, recordRef, runRef, safeUInt } from "./identity.js";
+import { EffectDeliverySchema, EffectSpecSchema, EffectStateSchema, RecoveryPlanSchema, effectRef, stopEvidence, takeoverReason } from "./run.js";
 
 const ORDINAL = "[1-9][0-9]{0,15}";
 /** The text form of an effect's ordinal, `e<n>`: the key of its intent, its settle and its resolve. */
@@ -118,6 +118,47 @@ export const EffectSettledBodySchema = object(
 /** `effects.effect.resolved` (CG-5): the one resolution of a settled `unknown`. */
 export const EffectResolvedBodySchema = object({ correlationId: effectSlot(), ...resolutionFields }, "heniochos/effect-resolved@1");
 
+/**
+ * What one in-doubt recovery did (SD-072; ADR-159; R3 §6.2; REQ-RUN-340), for the kernel (T41, T51)
+ * and the recovery tickets after it (T40, T73, T78): the steps in the order they ran; the takeover it
+ * followed; the compute fence's observed stop evidence, or why none was recorded (then no
+ * at-most-once effect is probed, compensated or re-dispatched); one row per effect, from its folded
+ * state through the action the table names to its state after; the interrupted effects with their
+ * attempt and stable key (REQ-POS-802); the effects left uncertain under their `unknown` policy, with
+ * the run's end when one is `fail`; the effects whose unknown-delivery reservation was held; and
+ * whether a success closure is admissible (never after an ambiguous handoff, REQ-SEC-717).
+ */
+const recoveryReport = ($id?: string) =>
+  object(
+  {
+    run: runRef(),
+    steps: Type.Array(literals(RECOVERY_STEPS), { maxItems: RECOVERY_STEPS.length }),
+    takeover: object({ fence: fence(), previousFence: fence(), reason: takeoverReason() }),
+    stop: Type.Union([object({ kind: Type.Literal("confirmed"), evidence: stopEvidence({ confirmed: true }) }), object({ kind: Type.Literal("unproven"), reason: code() })]),
+    effects: Type.Array(
+      object({
+        effect: ordinal(),
+        tool: id("tool"),
+        class: literals(EFFECT_CLASSES),
+        key: digest(),
+        found: literals(EFFECT_STATES),
+        action: literals(RECOVERY_ACTIONS),
+        state: literals(EFFECT_STATES),
+        attempts: safeUInt(),
+        reason: Type.Optional(code()),
+      }),
+    ),
+    interrupted: Type.Array(object({ effect: ordinal(), tool: id("tool"), attempt: ordinal(), key: digest() })),
+    unknown: Type.Array(object({ effect: ordinal(), policy: literals(UNKNOWN_POLICIES), refused: Type.Optional(code()) })),
+    held: Type.Array(ordinal()),
+    end: Type.Optional(object({ kind: Type.Literal("failed"), reason: Type.Literal("unresolved_effects") })),
+    successClosure: literals(["admissible", "refused"] as const),
+  },
+    $id,
+  );
+export interface TRecoveryReport extends ReturnType<typeof recoveryReport> {}
+export const RecoveryReportSchema: TRecoveryReport = recoveryReport("heniochos/recovery-report@1");
+
 export const effectSources = {
   EffectOutcome: EffectOutcomeSchema,
   EffectResolution: EffectResolutionSchema,
@@ -128,4 +169,5 @@ export const effectSources = {
   EffectDispatchedBody: EffectDispatchedBodySchema,
   EffectSettledBody: EffectSettledBodySchema,
   EffectResolvedBody: EffectResolvedBodySchema,
+  RecoveryReport: RecoveryReportSchema,
 } as const;

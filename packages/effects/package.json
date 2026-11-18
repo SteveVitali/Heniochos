@@ -1,6 +1,6 @@
 {
   "name": "@heniochos/effects",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "private": true,
   "description": "The effects part: the effect classes and the delivery table, the recovery plan recorded with every intent, the idempotency key rule and the durable attempt cap.",
   "license": "Apache-2.0",
@@ -32,7 +32,7 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@heniochos/contracts": "^0.19.0"
+    "@heniochos/contracts": "^0.20.0"
   },
   "devDependencies": {
     "@heniochos/contracts": "workspace:*",
