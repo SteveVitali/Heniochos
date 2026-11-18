@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/turbo/schema.json",
   "ui": "stream",
+  "cacheDir": ".turbo/cache",
   "globalDependencies": ["tsconfig.base.json"],
   "globalEnv": ["HENIOCHOS_NODE_VERSION"],
   "tasks": {
@@ -18,6 +19,7 @@
       "inputs": ["src/**", "test/**", "package.json", "tsconfig*.json"]
     },
     "//#test:tooling": {
+      "dependsOn": ["@heniochos/contracts#build"],
       "inputs": [
         "tooling/**",
         "package.json",

@@ -9,4 +9,6 @@ export default [
   { id: "plat-101.core-imports", requirements: ["REQ-PLAT-101"], module: "../scan/rules.mjs", export: "coreImportsCheck" },
   { id: "scope-106.spikes-excluded", requirements: ["REQ-SCOPE-106", "REQ-PLAT-232"], module: "../scan/rules.mjs", export: "spikesCheck" },
   { id: "plat-103.packed-artifacts", requirements: ["REQ-PLAT-103"], module: "../pack/harness.mjs", export: "packedArtifactsCheck" },
+  { id: "dx-108.contracts-peers", requirements: ["REQ-DX-108"], decisions: ["SD-149"], module: "../peers/contracts-major.mjs", export: "contractsPeersCheck" },
+  { id: "dx-132.identifiers", requirements: ["REQ-DX-132"], decisions: ["SD-153"], module: "../scan/identifiers.mjs", export: "identifiersCheck" },
 ];
