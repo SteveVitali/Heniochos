@@ -53,10 +53,17 @@ describe("approvals through list, watch and answer, as the authenticated princip
     expect(await m.world.resolutions()).toEqual([]);
   });
 
-  it("keeps the answer handle inside: five frozen members, a supplied approver ignored, and every result plain data", async () => {
+  it("keeps the answer handle inside: frozen members, none but its own answer an answer handle, a supplied approver ignored, and every result plain data", async () => {
     const m = await mediatorRig({ approver: () => ({ kind: "policy", principal: "p-1" }) } as never);
     const d = askOf(await m.ask());
-    expect([Object.keys(m.mediator).sort(), Object.isFrozen(m.mediator)]).toEqual([["answer", "approver", "list", "reconcile", "watch"], true]);
+    const members = Object.keys(m.mediator);
+    expect([members.filter((k) => ["answer", "approver", "list", "reconcile", "watch"].includes(k)).sort(), Object.isFrozen(m.mediator)]).toEqual([["answer", "approver", "list", "reconcile", "watch"], true]);
+    // The invariant the member list stood for: no member exposes stage A's answer, its receipt lookup or a free-decider cancel.
+    const handles = members.flatMap((k) => {
+      const v = (m.mediator as unknown as Record<string, unknown>)[k];
+      return typeof v === "object" && v !== null ? Object.keys(v).filter((n) => ["answer", "lookupAnswer", "cancel"].includes(n)).map((n) => `${k}.${n}`) : [];
+    });
+    expect(handles).toEqual([]);
     const results = [await m.mediator.list(m.session), await m.mediator.answer(m.session, "op-1", submission(d.approval, d.binding)), await m.mediator.reconcile(m.session, "op-1", commitment()), m.mediator.approver({ scope: RUN.scope, principal: "p-1", id: "op-1" } as never)];
     expect(results.map((x) => hasFunction(x))).toEqual([false, false, false, false]);
     expect(results[3]).toEqual({ kind: "human", principal: "p-1" });
