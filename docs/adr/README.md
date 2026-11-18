@@ -34,3 +34,8 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-026](ADR-026-identity-and-ref-types.md) | The identity, reference and entity types (C0 slice) | T3 | Accepted |
 | [ADR-027](ADR-027-credential-patterns-and-fake-credentials.md) | The credential-pattern set, keyed-fingerprint matching and the fake-credential convention | T3 | Accepted |
 | [ADR-028](ADR-028-pure-functions-under-the-contracts-row.md) | Pure contract functions under the contracts row of package-graph.csv | T3 | Accepted |
+| [ADR-029](ADR-029-term-list-loading-contract.md) | The term-list loading contract | T4 | Accepted |
+| [ADR-030](ADR-030-term-list-digest-check-and-exemptions.md) | The REQ-ARCH-1504 digest check and its exemption list | T4 | Accepted |
+| [ADR-031](ADR-031-build-secret-scan-and-provided-record-rule.md) | The build secret scan and the provided: yes/no record rule | T4 | Accepted |
+| [ADR-032](ADR-032-confidentiality-sweep-and-its-invocation.md) | The build's confidentiality sweep replaces the interim tools, and how a build worktree invokes it | T4 | Accepted |
+| [ADR-033](ADR-033-location-only-overlap-scan.md) | The location-only overlap scan against the withheld corpus | T4 | Accepted |

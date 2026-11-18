@@ -17,4 +17,11 @@ export default [
   { id: "arch-218.namespaced-pairs", requirements: ["REQ-ARCH-218"], decisions: ["SD-026"], module: "../schema/pipeline.mjs", export: "namespacedPairsCheck" },
   { id: "plat-226.bounded-check", requirements: ["REQ-PLAT-226"], module: "../schema/contract-functions.mjs", export: "boundedCheckCheck" },
   { id: "dx-158.canonical-vectors", requirements: ["REQ-DX-158"], decisions: ["SD-025"], module: "../schema/contract-functions.mjs", export: "canonicalVectorsCheck" },
+  // T4: these read operator-supplied inputs from the environment (CONF_TERMS, CONF_TERMS_FLOOR,
+  // CONF_CORPUS; SD-007, OQ-16 A) and fail closed without them; none is ever a hosted-CI job.
+  { id: "scope-103.confidentiality-sweep", requirements: ["REQ-SCOPE-103", "REQ-SCOPE-102"], decisions: ["SD-007"], module: "../sweeps/confidentiality.mjs", export: "confidentialitySweepCheck" },
+  { id: "scope-103.not-hosted", requirements: ["REQ-SCOPE-103"], module: "../sweeps/hosted-ci.mjs", export: "notHostedCheck" },
+  { id: "arch-1504.term-list-digest", requirements: ["REQ-ARCH-1504"], decisions: ["SD-007", "SD-008"], module: "../sweeps/term-digest.mjs", export: "termDigestCheck" },
+  { id: "scope-104.overlap-scan", requirements: ["REQ-SCOPE-104"], module: "../sweeps/overlap.mjs", export: "overlapCheck" },
+  { id: "scope-107.secret-scan", requirements: ["REQ-SCOPE-107"], decisions: ["SD-009", "SD-175"], module: "../sweeps/secrets.mjs", export: "secretScanCheck" },
 ];

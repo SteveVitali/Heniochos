@@ -1,10 +1,12 @@
-// Reads the entries of a gzipped tarball (an `npm pack` / `pnpm pack` artifact) in memory.
+// Reads the entries of a gzipped tarball (an `npm pack` / `pnpm pack` artifact), or of a tar buffer, in memory.
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 
 /** Every file entry as { name, body }; throws on a corrupt archive. */
-export function readTar(file) {
-  const buf = gunzipSync(readFileSync(file));
+export const readTar = (file) => parseTar(gunzipSync(readFileSync(file)));
+
+/** The entries of an uncompressed tar buffer, in memory. */
+export function parseTar(buf) {
   const entries = [];
   let longName = null;
   for (let off = 0; off + 512 <= buf.length;) {
@@ -12,6 +14,7 @@ export function readTar(file) {
     if (header.every((b) => b === 0)) break;
     const field = (start, len) => header.subarray(start, start + len).toString("utf8").replace(/\0.*$/s, "");
     const size = parseInt(field(124, 12).trim() || "0", 8);
+    if (!Number.isSafeInteger(size) || size < 0 || off + 512 + size > buf.length) throw new Error("corrupt tar entry");
     const type = field(156, 1);
     const body = buf.subarray(off + 512, off + 512 + size);
     if (type === "L") longName = body.toString("utf8").replace(/\0.*$/s, "");

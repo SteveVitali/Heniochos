@@ -15,6 +15,9 @@
     "toolchain:install": "node tooling/toolchain/install.mjs",
     "lock-times": "node tooling/release-age/record-lock-times.mjs",
     "lv11": "node tooling/lv11/run.mjs",
+    "sweep:confidentiality": "node tooling/sweeps/confidentiality.mjs",
+    "sweep:secrets": "node tooling/sweeps/secrets.mjs",
+    "sweep:overlap": "node tooling/sweeps/overlap.mjs",
     "schemas": "node tooling/bin/turbo.mjs run build && node tooling/schema/pipeline.mjs --write && node tooling/bin/turbo.mjs run build",
     "schemas:check": "node tooling/schema/pipeline.mjs"
   },
