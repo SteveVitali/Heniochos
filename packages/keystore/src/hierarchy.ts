@@ -74,6 +74,24 @@ export function deriveScopeKeys(scopeKey: Uint8Array, subject: string, epoch: nu
   return { dek: hkdf(scopeKey, salt, info(DOMAIN.data), KEY_BYTES), mac: hkdf(scopeKey, salt, info(DOMAIN.mac), KEY_BYTES) };
 }
 
+/**
+ * The MAC key a master derives (S4 §5.5): for `grant-token`, a run's `grant-token@1` root, salted by the
+ * run id with the master's generation in `info`; for `server-session`, the key of one session generation.
+ * Only custody calls it, and its caller zero-fills the key.
+ */
+export function macKey(master: Uint8Array, purpose: "grant-token" | "server-session", subject: string, generation: number): Buffer {
+  return purpose === "grant-token" ? hkdf(master, utf8(subject), utf8(`heniochos/grant-token@1/root/${generation}`), KEY_BYTES) : hkdf(master, new Uint8Array(0), utf8(`heniochos/server-session/${subject}`), KEY_BYTES);
+}
+/** HMAC-SHA-256 of `data` under the derived key, which is zero-filled before this returns. */
+export function macTag(master: Uint8Array, purpose: "grant-token" | "server-session", subject: string, generation: number, data: Uint8Array): Buffer {
+  const key = macKey(master, purpose, subject, generation);
+  try {
+    return createHmac("sha256", key).update(data).digest();
+  } finally {
+    zeroize(key);
+  }
+}
+
 /** The keyed content digest of `plaintext` under a scope's MAC key (REQ-RUN-208): never an unkeyed hash. */
 export const contentDigest = (mac: Uint8Array, plaintext: Uint8Array): ContentRef["digest"] => `hmac-sha256:${createHmac("sha256", mac).update(plaintext).digest("hex")}`;
 /** `sha256:` over raw bytes (REQ-RUN-208). */

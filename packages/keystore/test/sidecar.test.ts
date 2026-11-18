@@ -4,7 +4,7 @@
 // plaintext; no frame carries a stored secret and raw requests for the KEK, a secret or a master are
 // refused; a fixture run's keys.db, ledger store, events, export, log and workspace hold no KEK; a
 // command-line fixture takes a secret on stdin and no process's argv carries it; custody's loss or
-// silence fails closed. Teardown kills every child and removes every root.
+// silence fails closed, MAC verification included (T50 AC4). Teardown kills every child and removes every root.
 import { type ChildProcess, type Serializable, execFileSync, fork, spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -253,13 +253,17 @@ describe("custody's loss or silence fails closed", () => {
     const { child } = custodyChild();
     const ks = sidecar(r, child);
     const keys = await ks.scopeKeys({ scope: A, epoch: 0 });
-    if (keys.kind !== "released") throw new Error("not released");
+    const minted = await ks.mac.mint("grant-token", "run-1", text("grant"));
+    if (keys.kind !== "released" || minted.kind !== "minted") throw new Error("not released");
+    expect(await ks.mac.verify(minted.token, text("grant"))).toEqual({ kind: "verified" });
     child.kill("SIGKILL");
     await exited(child);
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect([keys.keys.dek.every((v) => v === 0), keys.keys.mac.every((v) => v === 0)]).toEqual([true, true]);
     expect(await ks.seal(A, 0, text("after"))).toMatchObject({ kind: "refused", code: "custody_unavailable" });
     expect(await ks.custody()).toMatchObject({ kind: "refused", code: "custody_unavailable" });
+    // T50 AC4 (REQ-PLAT-513): with custody unreachable, a token that verified before fails closed with a typed reason.
+    expect(await ks.mac.verify(minted.token, text("grant"))).toMatchObject({ kind: "refused", code: "custody_unavailable" });
     await ks.close();
   }, 30_000);
 

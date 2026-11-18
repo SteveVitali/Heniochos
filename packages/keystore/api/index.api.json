@@ -114,6 +114,14 @@
         "    readonly secrets: KeystoreSecrets;",
         "    custody(options?: CallOptions): Promise<CustodyReport | Refusal>;",
         "    checkBackupSet(set: BackupSet, options?: CallOptions): Promise<BackupExclusion | Refusal>;",
+        "    destroyKeys(freeze: ScopeFreeze, options?: CallOptions): Promise<DestructionReceipt | Refusal>;",
+        "    receipt(freeze: ScopeFreeze, options?: CallOptions): Promise<DestructionReceipt | Refusal>;",
+        "    ratchet(options?: CallOptions): Promise<({",
+        "        readonly kind: \"ratcheted\";",
+        "    } & RatchetEvidence) | Refusal>;",
+        "    destroy(freeze: ScopeFreeze, options?: DestroyOptions): Promise<DestroyResult>;",
+        "    readonly mac: KeystoreMac;",
+        "    readonly backup: KeystoreBackup;",
         "}"
       ],
       "doc": "557775efbb67b6a0"
@@ -148,6 +156,53 @@
         "}"
       ],
       "doc": "71ac2a0fe5704be3"
+    },
+    "DestroyOptions": {
+      "kind": "interface",
+      "signature": [
+        "interface DestroyOptions extends CallOptions {",
+        "    readonly evidence?: DestructionEvidence;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "DestructionEvidence": {
+      "kind": "interface",
+      "signature": [
+        "interface DestructionEvidence {",
+        "    readonly holders: KeyDestructionProof[\"holders\"];",
+        "    readonly rootExclusion: KeyDestructionProof[\"rootExclusion\"];",
+        "    record(receipt: DestructionReceipt): Promise<RecordRef | Refusal>;",
+        "}"
+      ],
+      "doc": "e9134ffb4ed40d5a"
+    },
+    "DestructionReceipt": {
+      "kind": "interface",
+      "signature": [
+        "interface DestructionReceipt {",
+        "    readonly kind: \"receipt\";",
+        "    readonly id: string;",
+        "    readonly scope: ErasureScopeRef;",
+        "    readonly epoch: number;",
+        "    readonly freeze: RecordRef;",
+        "    readonly status: ReceiptStatus;",
+        "    readonly holders: number;",
+        "    readonly key?: string;",
+        "    readonly kekEpoch?: number;",
+        "    readonly ratchet?: RatchetEvidence;",
+        "    readonly residuals: readonly ErasureResidual[];",
+        "    readonly digest: Digest;",
+        "}"
+      ],
+      "doc": "2721d172ed2e156a"
+    },
+    "ErasureResidual": {
+      "kind": "type",
+      "signature": [
+        "type ErasureResidual = \"ratchet-pending\" | \"ledger-backup-unverified\" | \"ledger-backup-violated\" | \"platform-exclusion-unobserved\" | \"wal-not-truncated\";"
+      ],
+      "doc": "f6257e4196ccbf09"
     },
     "FirstWriteEvidence": {
       "kind": "interface",
@@ -188,6 +243,25 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "KeystoreBackup": {
+      "kind": "interface",
+      "signature": [
+        "interface KeystoreBackup {",
+        "    readonly profile: \"no-escrow\";",
+        "    export(dest: string, options?: CallOptions): Promise<{",
+        "        readonly kind: \"exported\";",
+        "        readonly epoch: number;",
+        "        readonly masters: \"excluded\";",
+        "    } | Refusal>;",
+        "    restore(file: string, options?: CallOptions): Promise<{",
+        "        readonly kind: \"restored\";",
+        "        readonly epoch: number;",
+        "        readonly generation: number;",
+        "    } | Refusal>;",
+        "}"
+      ],
+      "doc": "fc46ee0cba90b49f"
+    },
     "KeystoreConfig": {
       "kind": "interface",
       "signature": [
@@ -213,6 +287,26 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "KeystoreMac": {
+      "kind": "interface",
+      "signature": [
+        "interface KeystoreMac {",
+        "    mint(purpose: MacPurpose, subject: string, data: Uint8Array, options?: CallOptions): Promise<{",
+        "        readonly kind: \"minted\";",
+        "        readonly token: MacToken;",
+        "    } | Refusal>;",
+        "    verify(token: MacToken, data: Uint8Array, options?: CallOptions): Promise<{",
+        "        readonly kind: \"verified\";",
+        "    } | Refusal>;",
+        "    rotate(purpose: MacPurpose, options?: CallOptions): Promise<{",
+        "        readonly kind: \"rotated\";",
+        "        readonly purpose: MacPurpose;",
+        "        readonly generation: number;",
+        "    } | Refusal>;",
+        "}"
+      ],
+      "doc": "fb0a1d5e8424b6e0"
+    },
     "KeystoreSecrets": {
       "kind": "interface",
       "signature": [
@@ -230,12 +324,78 @@
       ],
       "doc": "a5b8eca4a9b45db7"
     },
+    "MAC_PURPOSES": {
+      "kind": "const",
+      "signature": [
+        "const MAC_PURPOSES: readonly [",
+        "    \"grant-token\",",
+        "    \"server-session\"",
+        "];"
+      ],
+      "doc": "75995b003559ddd4"
+    },
+    "MAX_MAC_BYTES": {
+      "kind": "const",
+      "signature": [
+        "const MAX_MAC_BYTES = 65536;"
+      ],
+      "doc": "bbe56729391becb3"
+    },
     "MAX_SECRET_BYTES": {
       "kind": "const",
       "signature": [
         "const MAX_SECRET_BYTES = 16384;"
       ],
       "doc": "3686b734036245c4"
+    },
+    "MacPurpose": {
+      "kind": "type",
+      "signature": [
+        "type MacPurpose = (typeof MAC_PURPOSES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "MacToken": {
+      "kind": "interface",
+      "signature": [
+        "interface MacToken {",
+        "    readonly purpose: MacPurpose;",
+        "    readonly subject: string;",
+        "    readonly generation: number;",
+        "    readonly tag: Uint8Array;",
+        "}"
+      ],
+      "doc": "1f22a267da3a4301"
+    },
+    "RECEIPT_STATUSES": {
+      "kind": "const",
+      "signature": [
+        "const RECEIPT_STATUSES: readonly [",
+        "    \"blocked\",",
+        "    \"applied\",",
+        "    \"escrow-pending\",",
+        "    \"boundary-qualified\"",
+        "];"
+      ],
+      "doc": "ec219265d7483d14"
+    },
+    "RatchetEvidence": {
+      "kind": "interface",
+      "signature": [
+        "interface RatchetEvidence {",
+        "    readonly from: number;",
+        "    readonly to: number;",
+        "    readonly liveKeys: number;",
+        "}"
+      ],
+      "doc": "8d292b4663116017"
+    },
+    "ReceiptStatus": {
+      "kind": "type",
+      "signature": [
+        "type ReceiptStatus = (typeof RECEIPT_STATUSES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "SEALED_FORMAT": {
       "kind": "const",
@@ -288,6 +448,16 @@
         "function createKeystore(config: KeystoreConfig, deps?: KeystoreDeps): CustodyKeystore;"
       ],
       "doc": "7fa69f6be1120795"
+    },
+    "erasureAppliedBody": {
+      "kind": "function",
+      "signature": [
+        "function erasureAppliedBody(receipt: DestructionReceipt, record: {",
+        "    readonly reason: string;",
+        "    readonly by: string;",
+        "}): Result<ErasureAppliedBody, Refusal>;"
+      ],
+      "doc": "ac7512b0d3d473bb"
     },
     "firstWriteEvidence": {
       "kind": "function",

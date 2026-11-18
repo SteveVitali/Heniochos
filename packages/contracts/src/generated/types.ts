@@ -8575,3 +8575,27 @@ export type ProbeReport = {
     readonly proc: DimensionProbe;
   };
 };
+
+/** Schema `heniochos/ledger/erasure-applied@1`. */
+export type ErasureAppliedBody = {
+  readonly ratchet?: {
+    readonly from: number;
+    readonly to: number;
+    readonly liveKeys: number;
+  };
+  readonly scope: ErasureScopeRef;
+  readonly epoch: number;
+  readonly state: "applied" | "complete";
+  readonly reason: string;
+  readonly by: string & {
+    readonly identityKind: "principal";
+  };
+  readonly receipt: `sha256:${string}`;
+  readonly counts: {
+    readonly keys: number;
+  };
+  readonly escrowPending: boolean;
+  readonly kekEpoch: number;
+  readonly completion: "applied" | "boundary-qualified" | "complete" | "escrow-pending";
+  readonly residuals: readonly ("ledger-backup-unverified" | "ledger-backup-violated" | "platform-exclusion-unobserved" | "ratchet-pending" | "wal-not-truncated")[];
+};

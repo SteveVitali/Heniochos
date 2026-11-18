@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.26.0",
+  "version": "0.26.1",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -228,6 +228,7 @@
     "heniochos/lease-holder@1": "6cb5daf5b1e9222e",
     "heniochos/lease-request@1": "aeb191121c30b0f6",
     "heniochos/lease-status@1": "0069bff810acb593",
+    "heniochos/ledger/erasure-applied@1": "fc44e15aeec579f1",
     "heniochos/ledger/maintenance-fence-released@1": "b076f52641a04107",
     "heniochos/ledger/maintenance-fence-taken@1": "4bdecfc56a259527",
     "heniochos/ledger/migration-step-applied@1": "928ccf2aac16e9f8",
@@ -5860,6 +5861,23 @@
       "superseded",
       "unavailable"
     ],
+    "heniochos/ledger/erasure-applied@1#/properties/completion": [
+      "applied",
+      "boundary-qualified",
+      "complete",
+      "escrow-pending"
+    ],
+    "heniochos/ledger/erasure-applied@1#/properties/residuals/items": [
+      "ledger-backup-unverified",
+      "ledger-backup-violated",
+      "platform-exclusion-unobserved",
+      "ratchet-pending",
+      "wal-not-truncated"
+    ],
+    "heniochos/ledger/erasure-applied@1#/properties/state": [
+      "applied",
+      "complete"
+    ],
     "heniochos/ledger/maintenance-fence-released@1#/properties/outcome": [
       "completed",
       "drain_timeout",
@@ -8915,7 +8933,9 @@
     "keystore.master.rotated": "unknown",
     "keystore.restore.applied": "unknown",
     "keystore.scope.destroyed": "unknown",
-    "ledger.erasure.applied": "unknown",
+    "ledger.erasure.applied": [
+      1
+    ],
     "ledger.input.received": "unknown",
     "ledger.input.steered": "unknown",
     "ledger.maintenance.fence_released": [

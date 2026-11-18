@@ -194,3 +194,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-186](ADR-186-createauthority-admit-runauthority-and-grants-bound-in-the-header-group.md) | createAuthority, admit, RunAuthority and AdmissionRefusal, with authority.grants.bound in the header group | T49 | Accepted |
 | [ADR-187](ADR-187-compiledauthority-the-enforceability-check-and-the-custody-denials.md) | CompiledAuthority, the enforceability check and the custody denials | T49 | Accepted |
 | [ADR-188](ADR-188-the-probe-report-in-contracts-and-authoritys-cross-part-inputs.md) | The probe report in contracts, and how authority takes its other cross-part inputs | T49 | Accepted |
+| [ADR-189](ADR-189-destroy-the-kek-ratchet-and-the-destruction-receipt.md) | Destroy, the KEK ratchet and the destruction receipt | T50 | Accepted |
+| [ADR-190](ADR-190-mac-masters-backup-and-restore-and-the-oq-10-reading.md) | The MAC masters, backup and restore, and the OQ-10 reading | T50 | Accepted |
