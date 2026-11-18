@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/instruction/selected@1",
+  "type": "object",
+  "required": [
+    "set",
+    "action",
+    "targets",
+    "selected"
+  ],
+  "properties": {
+    "set": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "action": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "read"
+        },
+        {
+          "type": "string",
+          "const": "write"
+        },
+        {
+          "type": "string",
+          "const": "delete"
+        },
+        {
+          "type": "string",
+          "const": "rename"
+        },
+        {
+          "type": "string",
+          "const": "execute"
+        }
+      ]
+    },
+    "targets": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16
+    },
+    "selected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "rank",
+          "covers"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "covers": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 15
+            },
+            "maxItems": 16
+          }
+        },
+        "additionalProperties": false
+      },
+      "maxItems": 80
+    }
+  },
+  "additionalProperties": false
+}

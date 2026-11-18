@@ -113,7 +113,8 @@ export const ContextRewindReceiptSchema = object(
 );
 
 /** K5's `InstructionSource`, one item of the bound instruction manifest: paths, scope and text are captured content, never plaintext metadata. */
-export const InstructionItemSchema = object(
+export const instructionItem = ($id?: string) =>
+  object(
   {
     id: id("instruction-source"),
     version: immutableRef(),
@@ -127,8 +128,9 @@ export const InstructionItemSchema = object(
     precedence: object({ sourceRank: safeUInt(), depth: safeUInt(), ordinal: safeUInt() }),
     truncation: Type.Union([object({ state: Type.Literal("none"), originalBytes: safeUInt() }), object({ state: Type.Literal("excluded"), reason: reason(), originalBytes: safeUInt() })]),
   },
-  "heniochos/instruction-item@1",
+  $id,
 );
+export const InstructionItemSchema = instructionItem("heniochos/instruction-item@1");
 /** K5's `SkillVersion`, one entry of a run's pinned skills index: a qualified id, an immutable tree and what it asks for, never a grant. */
 export const SkillIndexItemSchema = object(
   {

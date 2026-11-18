@@ -1,0 +1,37 @@
+{
+  "name": "@heniochos/instructions",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The instructions part, its C0 core: the ordered instruction set bound into the source configuration and every run, scope selection by explicit root, action and every target with ambiguity refused, repository instructions kept as labelled, encrypted, untrusted content, pre-bound reveal with pending-next-run changes and immediate suppression, compile-time version bindings re-folded on resume, and prompt accounting with the static-prefix consistency check.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "api",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@heniochos/contracts": "^0.26.0"
+  },
+  "devDependencies": {
+    "@heniochos/contracts": "workspace:*",
+    "@heniochos/testkit": "workspace:*"
+  }
+}

@@ -203,3 +203,6 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-195](ADR-195-handle-scheme-kind-registry-ordinals-and-table-states.md) | The handle scheme, the kind-to-owner registry, lineage-monotonic ordinals and the handle-table states (SD-132) | T52 | Accepted |
 | [ADR-196](ADR-196-p-transcript-placeholders-and-the-rebuild-check-placement.md) | The P-transcript reducer, resume, the placeholder pass and where the rebuild check runs | T52 | Accepted |
 | [ADR-197](ADR-197-an-ample-default-test-timeout-for-every-package-suite.md) | An ample default test and hook timeout for every package suite, set by the turbo wrapper | T52 | Accepted |
+| [ADR-198](ADR-198-the-instruction-set-record-and-the-instruction-kinds-it-states.md) | The instruction set record, the five instruction kinds it states, and the source configuration | T53 | Accepted |
+| [ADR-199](ADR-199-scope-selection-trust-and-version-binding-over-injected-seams.md) | Scope selection, trust and version binding over injected seams | T53 | Accepted |
+| [ADR-200](ADR-200-sd-198-the-static-prefix-consistency-helper-and-prompt-budgets.md) | SD-198, the static-prefix consistency helper, and prompt accounting and budgets | T53 | Accepted |
