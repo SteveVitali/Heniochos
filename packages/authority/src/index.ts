@@ -40,6 +40,13 @@
  * expiry and cancellation over the run's record, refuse a bad submission with SR-08's
  * `SubmissionRefusal` and leave the approval pending, answer an operation's retry from its receipt, and
  * keep current dispatch authority (`revalidate`) apart from receipt re-access.
+ *
+ * T62's slice (SD-119; ADR-218): `PolicyAuthoring`, which shows each normalized scope exactly with its
+ * exclusions and deny-overrides and binds a preview to the policy, compiler, preset, workspace and
+ * fidelity digests, refusing a moved binding before commit; and `createApprovalMediator`, the one holder
+ * of a run's answer handle, which serves list, watch, answer and reconcile through the authenticated
+ * principal boundary and builds the `ApprovalView` every C0 surface renders. A record at another
+ * contract revision is never cast to current authority (`currentRevision`).
  */
 export { CAPABILITY_V1_KINDS, CAPABILITY_VOCABULARY, admitCapabilityKind, fromCapabilityV1, planAuthorityBinding } from "./vocabulary.js";
 export { type ArgvPattern, CONDITION_MEMBERS, CONTAINMENT_VERSION, type ExecCommands, SCOPE_REFUSALS, attenuate, commandsWithin, contains, normalizeCapability, normalizeCommands, prefixMatches } from "./scopes.js";
@@ -80,6 +87,7 @@ export {
   approvalRequestedDraft,
   approvalResolvedDraft,
   checkAuthorityBody,
+  currentRevision,
   grantRevokedDraft,
 } from "./kinds.js";
 export {
@@ -128,6 +136,8 @@ export {
   type SystemResolution,
   createApprovalStage,
 } from "./stage.js";
+export { PREVIEW_DIGESTS, type PolicyAuthoring, type PolicyAuthoringDeps, type PolicyPreview, type PolicyWrite, type PreviewBinding, createPolicyAuthoring, displayPolicy, displayScope } from "./authoring.js";
+export { type ApprovalMediator, type ApprovalMediatorDeps, createApprovalMediator } from "./mediator.js";
 export { type ApprovalContinuationStage, type ContinuationConfig, type ContinuationDeps, type UseDispatch, authorityJournal, createApprovalContinuation, standingGrants } from "./continuation.js";
 export { type CensusFinding, type CensusOptions, type ProxiedConnection, type RecomputeFinding, type RecordedDecision, census, recompute } from "./census.js";
 export {

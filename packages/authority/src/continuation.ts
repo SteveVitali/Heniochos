@@ -24,6 +24,7 @@
  */
 import { type AmbientDeps, type CallOptions, type Digest, type EventEnvelope, type ImmutableRef, type RecordRef, type Refusal, type Result, type RunRef, type StreamRef, ambient, canonicalize, digest, err, ok, refusal } from "@heniochos/contracts";
 import {
+  APPROVAL_REVISION,
   ISSUANCE_GRANT_LIMIT,
   type ApprovalContinuation,
   type ApprovalRequested,
@@ -47,7 +48,7 @@ import type { EventDraft, LedgerReader, MarkerHook, MarkerSlot, OperationRef, Sc
 import { type RunAuthority, tableOf } from "./admit.js";
 import { type ApprovalRoute, type Approver, eligibleAnswer } from "./approval.js";
 import { normalizeRequirements } from "./decide.js";
-import { AUTHORITY_EVENT_SCHEMAS, grantIssuedDraft, issuanceIssuedDraft, issuancePendingDraft, issuanceRefusedDraft, useRefusedDraft } from "./kinds.js";
+import { AUTHORITY_EVENT_SCHEMAS, currentRevision, grantIssuedDraft, issuanceIssuedDraft, issuancePendingDraft, issuanceRefusedDraft, useRefusedDraft } from "./kinds.js";
 import type { ApprovedAsk, AuthorityDecisions } from "./point.js";
 import { answerReceiptFrom } from "./stage.js";
 
@@ -156,6 +157,10 @@ export function createApprovalContinuation(config: ContinuationConfig, deps: Con
   const refusals = new Map<string, EventEnvelope>(); // use refusals, by operation
   const commands = new Map<string, UseCommand>(); // dispatched uses' commands, by effect and attempt (C0: the C group records no command)
   const opCommands = new Map<string, UseCommand>(); // the commands `consume` sent to the gate, by operation
+  // REQ-ARCH-815: approvals and issuance keys whose records are at another contract revision, never cast to current authority.
+  const priorApprovals = new Set<string>();
+  const priorKeys = new Set<string>();
+  const UNSUPPORTED = Object.freeze({ kind: "unsupported-revision", required: APPROVAL_REVISION } as const);
   let seen = 0;
   let jseen = 0;
   let tail: Promise<unknown> = Promise.resolve();
@@ -171,9 +176,15 @@ export function createApprovalContinuation(config: ContinuationConfig, deps: Con
   const v4Key = (k: IssuanceKey) => (isObject(k?.approval) && isObject(k?.winningAnswer) && k.ordinal === 1 && canon(k.approval.scope) === canon(run.scope) && canon(k.winningAnswer.scope) === canon(run.scope) ? keyText({ approval: k.approval.id, answer: k.winningAnswer.id }) : undefined);
   const opKey = (o: OperationRef) => canon({ scope: o?.scope, principal: o?.principal, id: o?.id }) as string;
   const slotKey = (effect: number, attempt: number) => `${effect}:${attempt}`;
+  const priorOf = (k: string | undefined) => k !== undefined && (priorKeys.has(k) || priorApprovals.has((JSON.parse(k) as { approval: string }).approval));
 
   function foldRun(e: EventEnvelope): void {
     const p = e.payload as Record<string, unknown> | null;
+    if (!currentRevision(e)) {
+      const id = isObject(p?.["approval"]) ? p["approval"]["id"] : p?.["approval"];
+      if (typeof id === "string") priorApprovals.add(id);
+      return;
+    }
     if (e.kind === INTENDED && e.scope.effect !== undefined) (intents.set(e.scope.effect, e), (firstIntent ??= e.seq));
     else if (e.kind === BOUND) bound.push(e);
     else if (e.kind === DISPATCHED && e.scope.effect !== undefined) markers.set(slotKey(e.scope.effect, p?.["attempt"] as number), e);
@@ -191,6 +202,7 @@ export function createApprovalContinuation(config: ContinuationConfig, deps: Con
     const p = e.payload as Record<string, unknown> | null;
     const k = isObject(p?.["key"]) ? keyText(p["key"] as { approval: string; answer: string }) : undefined;
     if (!k) return;
+    if (!currentRevision(e)) return void priorKeys.add(k);
     if (e.kind === PENDING && !results.has(k)) pendings.set(k, e);
     else if ((e.kind === ISSUED || e.kind === REFUSED) && !results.has(k)) results.set(k, { ...(pendings.has(k) ? { pending: pendings.get(k) as EventEnvelope } : {}), result: e });
     else if (e.kind === GRANT) {
@@ -290,6 +302,7 @@ export function createApprovalContinuation(config: ContinuationConfig, deps: Con
     const unavailable = (code: string): ContinueResult => ({ state: "unavailable", reason: why(code) }) as ContinueResult;
     if (!(await load(options))) return unavailable("ledger_unavailable");
     const k = v4Key(key);
+    if (priorOf(k)) return { state: "unsupported-revision", required: APPROVAL_REVISION };
     // B starts only from a committed approved answer: a wake signal or inbox message names none, and issues nothing (REQ-RUN-623).
     const found = k ? approvedOf(k) : undefined;
     if (!k || !found) return unavailable("issuance_not_found");
@@ -390,6 +403,7 @@ export function createApprovalContinuation(config: ContinuationConfig, deps: Con
   /** The pre-use checks of one command against its issuance (approval-contract.md:311). */
   function preUse(command: UseCommand): PreUse | undefined {
     const k = v4Key(command?.key);
+    if (priorOf(k)) return "unsupported-revision";
     if (!k || !approvedOf(k)) return "issuance-not-found";
     const r = results.get(k);
     if (!r) return "issuance-pending";
@@ -535,6 +549,7 @@ export function createApprovalContinuation(config: ContinuationConfig, deps: Con
       serial(async (): Promise<ScopedLookup<IssuanceView>> => {
         if (!(await load(options))) return { kind: "unavailable", reason: why("ledger_unavailable") } as ScopedLookup<IssuanceView>;
         const k = v4Key(key);
+        if (priorOf(k)) return UNSUPPORTED;
         const view = k ? viewOf(k) : undefined;
         if (view) return { kind: "visible", value: view };
         const head = await deps.journal.head(stream, options);
@@ -545,6 +560,7 @@ export function createApprovalContinuation(config: ContinuationConfig, deps: Con
     lookupUse: (use, options) =>
       serial(async (): Promise<ScopedLookup<CommittedUseReceipt>> => {
         if (!(await load(options))) return { kind: "unavailable", reason: why("ledger_unavailable", USE_REFUSED) } as ScopedLookup<CommittedUseReceipt>;
+        if (priorOf(v4Key(use?.issuance))) return UNSUPPORTED;
         const marker = markers.get(slotKey(use?.effect?.ordinal, use?.attempt));
         if (!marker) return { kind: "absent", proof: { schema: { ...AUTHORITY_EVENT_SCHEMAS[USE_REFUSED] }, digest: sure({ run, head: await deps.reader.head(run, options) }) } } as ScopedLookup<CommittedUseReceipt>;
         const command = commands.get(slotKey(use.effect.ordinal, use.attempt));

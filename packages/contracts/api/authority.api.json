@@ -28,6 +28,20 @@
       ],
       "doc": "051b52166a069c35"
     },
+    "APPROVAL_CONTROL_REASONS": {
+      "kind": "const",
+      "signature": [
+        "const APPROVAL_CONTROL_REASONS: readonly [",
+        "    \"already_resolved\",",
+        "    \"route_unavailable\",",
+        "    \"clock_uncertain\",",
+        "    \"enforcement_unavailable\",",
+        "    \"scope_unbound\",",
+        "    \"auth_changed\"",
+        "];"
+      ],
+      "doc": "a9623a2833ef126b"
+    },
     "APPROVAL_EVENT_BODIES": {
       "kind": "const",
       "signature": [
@@ -70,6 +84,29 @@
         "];"
       ],
       "doc": "c11d02fd87f42d20"
+    },
+    "APPROVAL_SURFACES": {
+      "kind": "const",
+      "signature": [
+        "const APPROVAL_SURFACES: readonly [",
+        "    \"rich\",",
+        "    \"plain\",",
+        "    \"headless\"",
+        "];"
+      ],
+      "doc": "63e7ae5d626c7688"
+    },
+    "APPROVAL_VIEW_STATES": {
+      "kind": "const",
+      "signature": [
+        "const APPROVAL_VIEW_STATES: readonly [",
+        "    \"pending\",",
+        "    \"approved\",",
+        "    \"denied\",",
+        "    \"system-denied\"",
+        "];"
+      ],
+      "doc": "e0a23dff90df5bd4"
     },
     "APPROVER_KINDS": {
       "kind": "const",
@@ -280,6 +317,41 @@
         "}"
       ],
       "doc": "81b8ec51e7877ed0"
+    },
+    "ApprovalHistoryItem": {
+      "kind": "type",
+      "signature": [
+        "type ApprovalHistoryItem = {",
+        "    readonly kind: \"answered\";",
+        "    readonly result: \"approved\" | \"denied\" | \"system-denied\";",
+        "    readonly decider: string;",
+        "    readonly record: RecordRef;",
+        "} | {",
+        "    readonly kind: \"issued\";",
+        "    readonly record: RecordRef;",
+        "} | {",
+        "    readonly kind: \"dispatch-refused\";",
+        "    readonly code: string;",
+        "    readonly record: RecordRef;",
+        "};"
+      ],
+      "doc": "8448081f67976668"
+    },
+    "ApprovalIntent": {
+      "kind": "type",
+      "signature": [
+        "type ApprovalIntent = {",
+        "    readonly kind: \"deny\";",
+        "    readonly approval: string;",
+        "    readonly binding: `sha256:${string}`;",
+        "} | {",
+        "    readonly kind: \"approve\";",
+        "    readonly approval: string;",
+        "    readonly binding: `sha256:${string}`;",
+        "    readonly scope: (typeof APPROVAL_SCOPES)[number];",
+        "};"
+      ],
+      "doc": "c9bfa1bf2ef77a10"
     },
     "ApprovalRequested": {
       "kind": "type",
@@ -504,6 +576,35 @@
         "} | StandingApprovalUse;"
       ],
       "doc": "e9028f8231ffc82b"
+    },
+    "ApprovalView": {
+      "kind": "interface",
+      "signature": [
+        "interface ApprovalView {",
+        "    readonly approval: string;",
+        "    readonly run: RunRef;",
+        "    readonly effect: number;",
+        "    readonly generation: number;",
+        "    readonly state: (typeof APPROVAL_VIEW_STATES)[number];",
+        "    readonly class: (typeof APPROVAL_CLASSES)[number];",
+        "    readonly deadline: string;",
+        "    readonly binding: `sha256:${string}`;",
+        "    readonly scope: readonly string[];",
+        "    readonly offered: readonly (typeof APPROVAL_SCOPES)[number][];",
+        "    readonly preview: {",
+        "        readonly ref: ContentRef;",
+        "        readonly complete: true;",
+        "        readonly text?: string;",
+        "    };",
+        "    readonly controls: {",
+        "        readonly deny: boolean;",
+        "        readonly approve: boolean;",
+        "        readonly reason?: (typeof APPROVAL_CONTROL_REASONS)[number];",
+        "    };",
+        "    readonly history: readonly ApprovalHistoryItem[];",
+        "}"
+      ],
+      "doc": "ad4571d7ba3aafd8"
     },
     "AtomicGrantCarve": {
       "kind": "type",
