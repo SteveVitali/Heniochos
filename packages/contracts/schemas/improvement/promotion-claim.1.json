@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/improvement/promotion-claim@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "improve"
+    },
+    {
+      "type": "string",
+      "const": "fix"
+    },
+    {
+      "type": "string",
+      "const": "cost"
+    },
+    {
+      "type": "string",
+      "const": "neutral"
+    },
+    {
+      "type": "string",
+      "const": "removal"
+    }
+  ]
+}

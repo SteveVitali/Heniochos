@@ -3,16 +3,12 @@
  * own (REQ-DX-126, U1 C4). `Issue` is one located problem found by validation or a check; its
  * message names the rule that failed, never the value that failed it (REQ-DX-127).
  */
+import type { Issue as GeneratedIssue } from "./generated/types.js";
+
 export type Result<T, E> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: E };
 
-export interface Issue {
-  /** A stable snake_case code for the rule that failed. */
-  readonly code: string;
-  /** Where in the checked value the rule failed: property names and array indexes. */
-  readonly path: readonly (string | number)[];
-  /** A content-free description of the rule. */
-  readonly message: string;
-}
+/** One located problem: a stable snake_case code, where it failed, and a content-free description. Derived from `heniochos/issue@1`. */
+export type Issue = GeneratedIssue;
 
 export const ok = <T>(value: T): Result<T, never> => ({ ok: true, value });
 

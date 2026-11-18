@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/content-digest@1",
+  "type": "string",
+  "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+}

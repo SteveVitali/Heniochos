@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/run-class@1",
+  "anyOf": [
+    {
+      "type": "object",
+      "required": [
+        "class",
+        "participant"
+      ],
+      "properties": {
+        "class": {
+          "type": "string",
+          "const": "subject"
+        },
+        "participant": {
+          "type": "object",
+          "required": [
+            "kind",
+            "plan"
+          ],
+          "properties": {
+            "kind": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "native"
+                },
+                {
+                  "type": "string",
+                  "const": "hosted"
+                }
+              ]
+            },
+            "plan": {
+              "type": "object",
+              "required": [
+                "schema",
+                "digest"
+              ],
+              "properties": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "digest"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+                    },
+                    "digest": {
+                      "type": "string",
+                      "pattern": "^sha256:[0-9a-f]{64}$"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "class",
+        "participant"
+      ],
+      "properties": {
+        "class": {
+          "type": "string",
+          "const": "scoring"
+        },
+        "participant": {
+          "type": "object",
+          "required": [
+            "kind",
+            "plan"
+          ],
+          "properties": {
+            "kind": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "native"
+                },
+                {
+                  "type": "string",
+                  "const": "hosted"
+                }
+              ]
+            },
+            "plan": {
+              "type": "object",
+              "required": [
+                "schema",
+                "digest"
+              ],
+              "properties": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "digest"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+                    },
+                    "digest": {
+                      "type": "string",
+                      "pattern": "^sha256:[0-9a-f]{64}$"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "class",
+        "controllerKind",
+        "participant"
+      ],
+      "properties": {
+        "class": {
+          "type": "string",
+          "const": "controller"
+        },
+        "controllerKind": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "experiment"
+            },
+            {
+              "type": "string",
+              "const": "promotion"
+            },
+            {
+              "type": "string",
+              "const": "curation"
+            },
+            {
+              "type": "string",
+              "const": "dataset"
+            },
+            {
+              "type": "string",
+              "const": "suite"
+            },
+            {
+              "type": "string",
+              "const": "import"
+            }
+          ]
+        },
+        "participant": {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "controller"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  ]
+}

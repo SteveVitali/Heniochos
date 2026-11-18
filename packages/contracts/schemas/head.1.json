@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/head@1",
+  "anyOf": [
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "seq",
+        "hash"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "empty"
+        },
+        "seq": {
+          "type": "number",
+          "const": 0
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "seq",
+        "hash"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "committed"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    }
+  ]
+}

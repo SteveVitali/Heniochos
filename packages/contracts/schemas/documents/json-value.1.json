@@ -1,0 +1,5 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/documents/json-value@1",
+  "description": "Any JSON value; a record crossing a boundary is also I-JSON (checkIJson)."
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/coordination/mutation-outcome@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "accepted"
+    },
+    {
+      "type": "string",
+      "const": "conflict"
+    },
+    {
+      "type": "string",
+      "const": "refused"
+    },
+    {
+      "type": "string",
+      "const": "unknown"
+    }
+  ]
+}

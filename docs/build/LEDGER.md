@@ -16,8 +16,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextTicket:      T3
-lastCompleted:   T2
+nextTicket:      T4
+lastCompleted:   T3
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
 pauseRequested:  false
 returnPass:      HUMAN-H1             # comma-separated ticket ids only
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/Heniochos-heniochos-spec1
 buildBranchBase: stevenvitali/heniochos-spec1
 pinnedBaseSha:   1ee692c49ccce03f8f766096aee49ff2664f5f79
-chainTip:        stevenvitali/heniochos-spec1-t2
+chainTip:        stevenvitali/heniochos-spec1-t3
 benchmarkSet:    NONE (no ticket carries a repeat-scored metric)
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/xhigh
-updatedAt:       2026-11-12T06:20:59Z
+updatedAt:       2026-11-12T08:08:06Z
 ```
 
 ## OPEN FINDINGS
@@ -74,3 +74,4 @@ updatedAt:       2026-11-12T06:20:59Z
 - 2026-11-12 — SETUP done — branch stevenvitali/heniochos-spec1 · PR none (local chain; rolls into #1) · base 1ee692c · worktree /Users/stevenvitali/Heniochos-heniochos-spec1 from the seed commit; autonomy=auto; dispatch subagent (Claude Code general-purpose, opus/xhigh, held and verified); docs-only baseline green; no benchmark set (no repeat-scored metric); HUMAN-H1 to RETURN PASS (blocks nothing) · **Verify:** check-build-memory exit 0 (plain and --planning); plan check 0 violations · **Deferrals:** none · **Deviations:** no per-ticket push or PR (operator: the founding PR #1 is reviewed at the end; program/wave-1 is fast-forwarded at ticket boundaries) · chainTip → stevenvitali/heniochos-spec1 · next → T1 · ci: none-declared (locally-green) · harness: claude-code/claude-opus-5-5/xhigh
 - 2026-11-12 — T1 done — branch stevenvitali/heniochos-spec1-t1 · PR local (rolls into #1) · base 7a3dd1b · pnpm workspace with Turborepo and Vitest; the committed release-age floor and lifecycle scripts off; the package template (compiled JS plus .d.ts); the Node v24/v26 matrix; the verified installer for Node v24, Node v26, pnpm and Rust inside the worktree (OQ-16 A as extended by the 2026-11-12T04:54:39Z ruling); the import and API scanner over package-graph.csv; the pack-all and empty-cache install harness; the LV-11 entry point, registry and location-only check-result record; ADR-001 to ADR-011 · **Verify:** tooling 49/49 and template 2/2 on v24.22.2 and v26.13.0; pnpm lv11 6/6; harness 4/4 cells; build and typecheck green; 28 of 29 targeted mutants killed, the survivor covered; both sweeps clean · **Deferrals:** opened D-T1-1, D-T1-2, D-T1-3; closed none · **Deviations:** size about 1,140 code and config lines plus about 570 test lines against 1,050 (no split, the coordinator's direction); TypeScript 6.0.3 over 7.0.2 (ADR-001) · chainTip → stevenvitali/heniochos-spec1-t1 · next → T2 · ci: none-declared (locally-green) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/xhigh
 - 2026-11-12 — T2 done — branch stevenvitali/heniochos-spec1-t2 · PR local (rolls into #1) · base 3f6206f · @heniochos/contracts (typebox 1.4.4 its only runtime dependency, no import effects) with the public-API conventions: the error family and Refusal, the factory rule, signal cancellation, stream and handle rules, the diagnostics callback and once-per-process deprecation emitter, one grammar per identifier kind, adopter-schema normalisation to 2020-12, the one code-free validator engine, the I-JSON check and the contracts major; LV-11 checks dx-108.contracts-peers and dx-132.identifiers; the D-T1-5 fix (turbo cacheDir in the worktree); ADR-012 to ADR-021 · **Verify:** contracts 157/157, tooling 79/79 and template 2/2 on v24.22.2 and v26.13.0; pnpm lv11 8/8; pack harness --online 4/4; every non-equivalent targeted mutant killed; both sweeps clean · **Deferrals:** opened D-T2-1 to D-T2-7; closed none (D-T1-5 is fixed and verified, but its DONE flip is held: history mode reads a same-day status date on that row as undated; for the coordinator) · **Deviations:** event kinds take two or more segments (ADR-020, the reserved registries); draft-07 schemas refused, not translated (ADR-021); no absolute deadline in CallOptions until Instant exists (ADR-017) · chainTip → stevenvitali/heniochos-spec1-t2 · next → T3 · ci: none-declared (locally-green) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/xhigh
+- 2026-11-12 — T3 done — branch stevenvitali/heniochos-spec1-t3 · PR local (rolls into #1) · base bfe9fe2 · contracts schema pipeline (one TypeBox source per shape, committed 2020-12 files and compiler-derived public types, T2's four included; drift gate; closed-sum spelling lint), the bounded non-generating check over the one engine, canonicalize/digest/keyedDigest (RFC 8785 over I-JSON, unsafe integers and non-finite numbers refused), the X1 identity, ref and entity types at C0 with run class and the REQ-ARCH-218 namespaced pairs, the credential-pattern set with keyed-fingerprint matching and the fake-credential convention, the contracts subpath list and boundary check; six LV-11 checks; ADR-022 to ADR-028 · **Verify:** contracts 191/191, tooling 101/101 and template 2/2 on v24.22.2 and v26.13.0; pnpm lv11 14/14; pack harness --online 4/4; golden vectors computed outside Node reproduced; 13/13 targeted mutants killed; both sweeps clean · **Deferrals:** opened D-T3-1, D-T3-2, D-T3-3; closed none · **Deviations:** none from the contract (RFC 8785's 1E30 sample member dropped as REQ-DX-158 refuses it, ADR-025; format is an annotation in check, ADR-024) · chainTip → stevenvitali/heniochos-spec1-t3 · next → T4 · ci: none-declared (locally-green) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/xhigh
