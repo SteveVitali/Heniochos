@@ -7894,6 +7894,13 @@ export type EffectOutcome = {
   readonly stop: "cooperative" | "hard";
   readonly acknowledged: boolean;
 } | {
+  readonly kind: "tool_error";
+  readonly reason: "crash_loop";
+  readonly tool: string & {
+    readonly identityKind: "tool";
+  };
+  readonly errorClass: "resource_limit";
+} | {
   readonly kind: "unknown";
   readonly reason: string;
   readonly tool: string & {

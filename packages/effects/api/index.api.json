@@ -125,7 +125,7 @@
         "    };",
         "    readonly \"effects.effect.settled\": {",
         "        readonly id: \"heniochos/effect-settled@1\";",
-        "        readonly digest: \"sha256:23c69299df6deec93a6c11583bcac39d3dfa864553f23866f6a36f915092006a\";",
+        "        readonly digest: \"sha256:fc7e6a2e498f87b08112cbbf9fcc6a4f9228971aa96f14d7713285cd7312c343\";",
         "    };",
         "    readonly \"effects.effect.resolved\": {",
         "        readonly id: \"heniochos/effect-resolved@1\";",
@@ -147,6 +147,16 @@
         "];"
       ],
       "doc": "f890c6a92e384645"
+    },
+    "EFFECT_WORDING": {
+      "kind": "const",
+      "signature": [
+        "const EFFECT_WORDING: Readonly<{",
+        "    readonly abandoned: \"not started\";",
+        "    readonly unknown: \"may or may not have run\";",
+        "}>;"
+      ],
+      "doc": "e9314b9467b06417"
     },
     "EffectFailure": {
       "kind": "type",
@@ -190,6 +200,7 @@
         "    readonly fence?: ComputeFence;",
         "    readonly revalidator?: Revalidator;",
         "    readonly reservations?: ReservationHold;",
+        "    readonly recovery?: EventSink;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -201,6 +212,7 @@
         "    readonly effect: number;",
         "    intent?: EffectIntendedBody;",
         "    approval: boolean;",
+        "    approvalDeadline?: string;",
         "    readonly markers: {",
         "        readonly attempt: number;",
         "        readonly fence: number;",
@@ -284,7 +296,12 @@
         "    \"effect_not_unknown\",",
         "    \"executor_failed\",",
         "    \"revalidator_missing\",",
-        "    \"takeover_mismatch\"",
+        "    \"takeover_mismatch\",",
+        "    \"subject_terminal\",",
+        "    \"terminal_invalid\",",
+        "    \"recovery_work_required\",",
+        "    \"effect_not_unresolved\",",
+        "    \"recovery_stream_missing\"",
         "];"
       ],
       "doc": "f489c5652de5dacb"
@@ -335,12 +352,61 @@
       ],
       "doc": "5bd05c88643721fd"
     },
+    "RECOVERY_WORK_REFUSALS": {
+      "kind": "const",
+      "signature": [
+        "const RECOVERY_WORK_REFUSALS: readonly [",
+        "    \"subject_open\",",
+        "    \"terminal_mismatch\",",
+        "    \"effect_unknown\",",
+        "    \"effect_not_unresolved\",",
+        "    \"work_undeclared\",",
+        "    \"recovery_work_not_separate\",",
+        "    \"evidence_invalid\",",
+        "    \"recovery_stream_missing\",",
+        "    \"append_refused\"",
+        "];"
+      ],
+      "doc": "1aa27fda44fa12ff"
+    },
     "RecoveryAction": {
       "kind": "type",
       "signature": [
         "type RecoveryAction = (typeof RECOVERY_ACTIONS)[number];"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "RecoveryWork": {
+      "kind": "interface",
+      "signature": [
+        "interface RecoveryWork extends RecoveryWorkRequest {",
+        "    readonly account: AccountRef;",
+        "}"
+      ],
+      "doc": "8b7e27e7d6c47ae4"
+    },
+    "RecoveryWorkDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface RecoveryWorkDeps {",
+        "    readonly reader: LedgerReader;",
+        "    readonly closure: Pick<ClosureProfile, \"protected\">;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "RecoveryWorkRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface RecoveryWorkRequest {",
+        "    readonly subject: RunRef;",
+        "    readonly terminal: EventRef;",
+        "    readonly effect: number;",
+        "    readonly work: \"probe\" | \"compensation\";",
+        "    readonly run: RunRef;",
+        "}"
+      ],
+      "doc": "b7fa96efbcdc2e75"
     },
     "StopState": {
       "kind": "type",
@@ -354,6 +420,13 @@
         "};"
       ],
       "doc": "a61da33a31bce988"
+    },
+    "TERMINAL_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const TERMINAL_KINDS: readonly string[];"
+      ],
+      "doc": "323458d2f764d4fa"
     },
     "TOOL_ERROR_FAILURES": {
       "kind": "const",
@@ -370,6 +443,14 @@
         "function admitAttempt(reader: LedgerReader, run: RunRef, effect: number, plan: Pick<RecoveryPlan, \"maxAttempts\">, options?: CallOptions): Promise<AttemptVerdict>;"
       ],
       "doc": "dbb997a6c70884bb",
+      "async": true
+    },
+    "admitRecoveryWork": {
+      "kind": "function",
+      "signature": [
+        "function admitRecoveryWork(request: RecoveryWorkRequest, deps: RecoveryWorkDeps, options?: CallOptions): Promise<Result<RecoveryWork, Refusal>>;"
+      ],
+      "doc": "afe20a942b9a01ef",
       "async": true
     },
     "atMostOnce": {
@@ -538,6 +619,16 @@
       ],
       "doc": "251b2bab2de4f408"
     },
+    "reconcileWork": {
+      "kind": "function",
+      "signature": [
+        "function reconcileWork(work: RecoveryWork, resolution: EffectResolution, deps: RecoveryWorkDeps & {",
+        "    readonly recovery?: EventSink;",
+        "}, options?: CallOptions): Promise<Result<void, Refusal>>;"
+      ],
+      "doc": "92a88cff3be8564d",
+      "async": true
+    },
     "recoveryAction": {
       "kind": "function",
       "signature": [
@@ -589,6 +680,13 @@
         "function viewOf(run: RunRef, r: EffectRecord, live: boolean): EffectView;"
       ],
       "doc": "330541ca485190cf"
+    },
+    "wordingOf": {
+      "kind": "function",
+      "signature": [
+        "function wordingOf(view: Pick<EffectView, \"state\">): (typeof EFFECT_WORDING)[keyof typeof EFFECT_WORDING] | undefined;"
+      ],
+      "doc": "e205559f91aa3c31"
     }
   },
   "internal": {

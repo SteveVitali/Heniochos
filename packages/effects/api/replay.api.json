@@ -149,6 +149,7 @@
       "    readonly effect: number;",
       "    intent?: EffectIntendedBody;",
       "    approval: boolean;",
+      "    approvalDeadline?: string;",
       "    readonly markers: {",
       "        readonly attempt: number;",
       "        readonly fence: number;",

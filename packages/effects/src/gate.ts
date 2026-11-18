@@ -19,6 +19,13 @@
  *   stop evidence is recorded, refolds, acts on each effect by ordinal per the action table, and
  *   reports. Every write goes through the writer under the lease, and an at-most-once effect's
  *   recovery records name the stop evidence as their causes.
+ * - The recovery guards (T40; ADR-160; R3 §4.3, §5.7, §6.1–§6.2): every new attempt presents the
+ *   recorded arguments and uses the first marker's precondition (REQ-RUN-308); an `idempotent` effect
+ *   whose cooperative stop went unacknowledged is re-executed by `run` (REQ-RUN-317); the durable cap
+ *   settles typed (REQ-RUN-341); a never-dispatched effect settles `abandoned` with its reason, and
+ *   `wave` re-reads cancellation before each wave of markers (REQ-RUN-309, -335); `close` writes the
+ *   closing group (REQ-RUN-342); and a terminal subject takes no new fact on its run stream, its
+ *   reconciliations going to its recovery stream (REQ-ARCH-802).
  */
 import { type AmbientDeps, type CallOptions, type Refusal, RefusedError, type Result, ambient, callSignal, check, err, ok, refusal, requireSeams, validateConfig } from "@heniochos/contracts";
 import type { RecordRef, RunResumedBody } from "@heniochos/contracts";
@@ -28,6 +35,7 @@ import type {
   DecisionDrafts,
   DispatchPermit,
   EffectGate,
+  EffectIntendedBody,
   EffectOutcome,
   EffectPreparation,
   EffectProposal,
@@ -35,6 +43,7 @@ import type {
   EffectTicket,
   EffectView,
   EventDraft,
+  EventSink,
   LedgerReader,
   ProbeVerdict,
   RecoveringEffect,
@@ -47,7 +56,7 @@ import type {
 import { admitAttempt } from "./attempts.js";
 import { effectDelivery } from "./delivery.js";
 import { intendedDraft, markerDraft, resolvedDraft, settledDraft } from "./drafts.js";
-import { APPROVAL_REQUESTED_KIND, type EffectRecord, type EffectTable, FOLD_KINDS, foldEvent, stateOf, viewOf } from "./fold.js";
+import { APPROVAL_REQUESTED_KIND, type EffectRecord, type EffectTable, FOLD_KINDS, TERMINAL_KINDS, foldEvent, stateOf, viewOf } from "./fold.js";
 import { planPolicy } from "./plan.js";
 import { type RecoveryAction, type StopState, atMostOnce, needsStop, recoveryAction, stopOf } from "./recovery.js";
 
@@ -61,7 +70,8 @@ export const GATE_REFUSALS = [
   "effect_unknown", "effect_settled", "effect_in_doubt", "attempt_in_flight", "recovery_required", "recheck_required", "digest_mismatch",
   "input_invalid", "authorization_mismatch", "recheck_denied", "cancelled", "lease_low", "attempt_cap_reached", "precondition_required",
   "hook_failed", "hook_refused", "hook_draft_invalid", "outcome_invalid", "effect_not_dispatched", "effect_not_unknown", "executor_failed",
-  "revalidator_missing", "takeover_mismatch",
+  "revalidator_missing", "takeover_mismatch", "subject_terminal", "terminal_invalid", "recovery_work_required",
+  "effect_not_unresolved", "recovery_stream_missing",
 ] as const;
 type GateRefusal = (typeof GATE_REFUSALS)[number];
 
@@ -87,7 +97,7 @@ export interface EffectGateDeps extends AmbientDeps {
   readonly decide: DecisionPoint;
   /** The authority side's drafts of each decision, committed in the decide group (ADR-103). */
   readonly decisionDrafts: DecisionDrafts;
-  /** The run's cancellation, re-checked before every marker (R3 §5.7). */
+  /** The run's cancellation, re-read after every wait before each wave of markers (R3 §5.7); the kernel aborts it when it records a cancel. */
   readonly cancel?: AbortSignal;
   /** Stops a previous holder generation's executions before recovery (REQ-RUN-333; T61 implements it); without it no stop is proven. */
   readonly fence?: ComputeFence;
@@ -95,6 +105,8 @@ export interface EffectGateDeps extends AmbientDeps {
   readonly revalidator?: Revalidator;
   /** Keeps each unknown-delivery reservation held after recovery (REQ-SEC-717); the composer binds the budget meter's hold. */
   readonly reservations?: ReservationHold;
+  /** The run's recovery stream, bound to its terminal event: once the run is terminal, its reconciliation facts go here only (REQ-ARCH-802). */
+  readonly recovery?: EventSink;
 }
 const CONFIG_SCHEMA = {
   type: "object",
@@ -113,7 +125,7 @@ const CONFIG_SCHEMA = {
 interface Live {
   readonly proposed: ProposedEffect;
   readonly ticket: EffectTicket;
-  readonly authorization?: Authorization;
+  authorization?: Authorization;
   attempt?: { readonly permit: DispatchPermit; readonly stop: AbortController; readonly kill: AbortController; handed: boolean };
 }
 /** A `pure` call running before its group commits (CG-6): flushed as CG-1 the moment any other effect is begun. */
@@ -123,10 +135,25 @@ interface PendingPure {
 }
 
 const no = (code: GateRefusal, reason: string): Result<never, Refusal> => err(refusal(code, reason));
-const AT_MOST_ONCE = ["compensable", "irreversible"];
 const iso = (ms: number) => new Date(ms).toISOString();
 type Row = RecoveryReport["effects"][number];
 const sameRun = (a: { readonly scope: object; readonly run: string }, b: { readonly scope: object; readonly run: string }) => a.run === b.run && JSON.stringify(a.scope) === JSON.stringify(b.scope);
+/**
+ * K3 §4.7 rule 3, on the settle side: a cooperative stop nobody acknowledged leaves an effect above
+ * `observe` possibly still running, so it settles `unknown`, never `timeout` (T69 detects the stop).
+ */
+const unacknowledged = (o: EffectOutcome | undefined) => o?.kind === "timeout" && o.stop === "cooperative" && o.acknowledged === false;
+const observed = (o: EffectOutcome, cls: string): EffectOutcome => (unacknowledged(o) && cls !== "pure" && cls !== "observe" ? ({ kind: "unknown", tool: o.tool, reason: "stop_unacknowledged" } as EffectOutcome) : o);
+/** A dispatch prepared up to its marker, before the wave re-reads cancellation; or the permit of a marker already folded into the decide group. */
+type Prepared =
+  | { readonly kind: "permit"; readonly permit: DispatchPermit }
+  | { readonly kind: "marker"; readonly effect: number; readonly cls: string; readonly tool: EffectOutcome["tool"]; readonly attempt: number; readonly deadline: number; readonly drafts: readonly EventDraft[]; readonly precondition?: EffectPreparation["precondition"] };
+/** One new attempt of an effect that already has one: the call as presented again, how it regains current authority, and its executor. */
+interface Retry {
+  readonly presented: ProposedEffect;
+  authorize(proposed: ProposedEffect): Promise<Decision | string>;
+  execute(permit: DispatchPermit): Promise<EffectOutcome>;
+}
 
 /** The gate over one run's writer, reader and lease, with its decision point. Refused `seam_missing` without any of the five seams. */
 export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps): EffectGate {
@@ -145,22 +172,33 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
   let next = 1;
   let stopped: EffectGate["stopped"];
   let ready: Promise<void> | undefined;
+  /** The run's terminal event, once committed or read: the run then takes no new fact (REQ-ARCH-802). */
+  let terminal: RecordRef | undefined;
 
-  // A lost lease is a hard stop (REQ-RUN-332): no new marker, in-flight permits aborted, then killed.
-  lease.onLost((why) => {
-    stopped ??= why === "superseded" ? "superseded" : "ledger_unavailable";
+  /** Asks every attempt this process still drives to stop, cooperatively and then hard after the grace period. */
+  function stopAttempts(code: string, why: string) {
     for (const l of live.values()) {
       const a = l.attempt;
       if (!a) continue;
-      a.stop.abort(refusal(stopped, "the run's lease was lost; this writer stops driving it"));
-      const t = setTimeout(() => a.kill.abort(refusal(stopped as string, "the attempt outlived the grace period after a lost lease")), c.graceMs ?? 2_000);
+      a.stop.abort(refusal(code, why));
+      const t = setTimeout(() => a.kill.abort(refusal(code, "the attempt outlived the grace period after its stop")), c.graceMs ?? 2_000);
       (t as { unref?: () => void }).unref?.();
     }
+  }
+  // A lost lease is a hard stop (REQ-RUN-332): no new marker, in-flight permits aborted, then killed.
+  lease.onLost((why) => {
+    stopped ??= why === "superseded" ? "superseded" : "ledger_unavailable";
+    stopAttempts(stopped, "the run's lease was lost; this writer stops driving it");
   });
   const halted = (): Result<never, Refusal> | undefined => (stopped ? no(stopped, "the gate stopped driving the run after its lease was lost; it appends nothing more") : undefined);
+  const ended = (): Result<never, Refusal> | undefined =>
+    terminal ? no("subject_terminal", "the run is terminal: it takes no new effect, attempt or settle, and a new probe or compensation runs only in a separately admitted recovery-work run") : undefined;
   const load = (options?: CallOptions) =>
     (ready ??= (async () => {
-      for await (const e of reader.events(run, { ...options, kinds: FOLD_KINDS })) foldEvent(table, e);
+      for await (const e of reader.events(run, { ...options, kinds: [...FOLD_KINDS, ...TERMINAL_KINDS] })) {
+        if (TERMINAL_KINDS.includes(e.kind)) terminal = { stream: e.stream, seq: e.seq, hash: e.hash } as RecordRef;
+        else foldEvent(table, e);
+      }
       next = Math.max(next, ...[...table.keys()].map((k) => k + 1));
     })());
   /** Commits one group through the writer, folding it on success; a refused append writes nothing. `causes` name the stop evidence a recovery write follows. */
@@ -202,6 +240,8 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     if (stop) return stop;
     callSignal(options)?.throwIfAborted();
     await load(options);
+    const end = ended();
+    if (end) return end;
     if (!sameRun(context.run, run)) return no("context_run_mismatch", "the decision context names another run than the gate's");
     const effect = next++;
     const delivery = effectDelivery({ runId: run.run, effect, argsDigest: proposal.args?.digest, spec: proposal.spec }, policy.ok ? policy.value : undefined);
@@ -255,17 +295,14 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     } catch {
       return no("decision_unavailable", "the decision point failed to re-evaluate the approved call");
     }
-    if (now.verdict === "permit") return ok(undefined);
+    if (now.verdict === "permit") return (l.authorization = rc.authorization), ok(undefined);
     const tool = r.intent?.tool.id as EffectOutcome["tool"];
     const settled = await commit([settledDraft(r.effect, { kind: "abandoned", tool, reason: "recheck_denied" }, "mediated")], options);
     return settled.ok ? no("recheck_denied", "current policy no longer permits the approved call (no matching rule denies)") : settled;
   }
 
-  async function dispatch(ticket: EffectTicket, p?: EffectPreparation, options?: CallOptions): Promise<Result<DispatchPermit, Refusal>> {
-    const stop = halted();
-    if (stop) return stop;
-    callSignal(options)?.throwIfAborted();
-    await load(options);
+  /** Everything `dispatch` checks before the wave's cancellation re-read, up to the marker and stage C's drafts; nothing is committed but a re-check's deny. */
+  async function prepare(ticket: EffectTicket, p: EffectPreparation | undefined, options?: CallOptions): Promise<Result<Prepared, Refusal>> {
     const effect = ticket?.effect?.ordinal;
     const r = table.get(effect);
     const l = live.get(effect);
@@ -273,7 +310,7 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     if (r.settled) return no("effect_settled", "an effect with a durable outcome is never dispatched again");
     if (l?.attempt) {
       if (l.attempt.handed || !l.ticket.folded) return no("attempt_in_flight", "the effect's attempt is already running");
-      return (l.attempt.handed = true), ok(l.attempt.permit);
+      return (l.attempt.handed = true), ok({ kind: "permit", permit: l.attempt.permit });
     }
     if (r.markers.length > 0) return no("effect_in_doubt", "the effect may have started under an earlier writer; only the recovery procedure dispatches it again");
     if (!l) return no("recovery_required", "an effect begun by an earlier writer is dispatched only through the recovery procedure, under current authority");
@@ -297,32 +334,83 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
       if (!h.value.every((d) => typeof d.kind === "string" && !d.kind.startsWith("effects."))) return no("hook_draft_invalid", "stage C commits its own records; the gate alone writes effects records");
       stageC = withEffect(h.value, effect);
     }
-    // After every wait: the run's cancellation, then the lease for an at-most-once effect (R3 §5.4, §5.7).
-    if (deps.cancel?.aborted) {
-      const settled = await commit([settledDraft(effect, { kind: "abandoned", tool: r.intent?.tool.id as EffectOutcome["tool"], reason: "cancelled" }, "mediated")], options);
-      return settled.ok ? no("cancelled", "the run was cancelled before this attempt's marker; the effect is abandoned") : settled;
-    }
-    if (AT_MOST_ONCE.includes(delivery?.class as string)) {
-      const status = await lease.assertDispatchable(Math.ceil(leaseMs / 3), options);
-      if (status.kind !== "held") return halted() ?? no("lease_low", "less than a third of the lease is left and it could not be renewed; an at-most-once effect is not dispatched");
-    }
-    const committed = await commit([marker, ...stageC], options);
-    if (!committed.ok) return committed;
-    const a = permitOf(effect, admitted.attempt, deadline, p?.precondition);
-    a.handed = true;
-    return ok(a.permit);
+    const tool = r.intent?.tool.id as EffectOutcome["tool"];
+    return ok({ kind: "marker", effect, cls: delivery?.class as string, tool, attempt: admitted.attempt, deadline, drafts: [marker, ...stageC], ...(p?.precondition ? { precondition: p.precondition } : {}) });
   }
 
-  async function settle(effect: number, outcome: EffectOutcome, options?: CallOptions, causes?: readonly RecordRef[]): Promise<Result<EffectView, Refusal>> {
+  /** CG-2 for one wave (REQ-RUN-335; R3 §5.7): prepare each entry, re-read the run's cancellation once after every wait, then one marker group or one abandon group. */
+  async function wave(entries: readonly { readonly ticket: EffectTicket; readonly preparation?: EffectPreparation }[], options?: CallOptions): Promise<Result<readonly Result<DispatchPermit, Refusal>[], Refusal>> {
+    const stop = halted();
+    if (stop) return stop;
+    callSignal(options)?.throwIfAborted();
+    await load(options);
+    const end = ended();
+    if (end) return end;
+    const out: Result<DispatchPermit, Refusal>[] = [];
+    const ready: { readonly index: number; readonly prep: Extract<Prepared, { kind: "marker" }> }[] = [];
+    const seen = new Set<number>();
+    for (const [index, e] of entries.entries()) {
+      const effect = e?.ticket?.effect?.ordinal;
+      if (seen.has(effect)) {
+        out[index] = no("attempt_in_flight", "an effect takes one attempt per wave");
+        continue;
+      }
+      seen.add(effect);
+      const p = await prepare(e?.ticket, e?.preparation, options);
+      if (!p.ok) out[index] = p;
+      else if (p.value.kind === "permit") out[index] = ok(p.value.permit);
+      else ready.push({ index, prep: p.value });
+    }
+    if (ready.length === 0) return ok(out);
+    // After every wait, the run's cancellation is re-read once for the wave: a pending cancel abandons all of it, with no marker.
+    if (deps.cancel?.aborted) {
+      const settled = await commit(ready.map(({ prep }) => settledDraft(prep.effect, { kind: "abandoned", tool: prep.tool, reason: "cancelled" }, "mediated")), options);
+      if (!settled.ok) return settled;
+      for (const { index } of ready) out[index] = no("cancelled", "the run was cancelled before this wave's markers; the effect is abandoned");
+      return ok(out);
+    }
+    // Then the lease, for the wave's at-most-once effects (R3 §5.4).
+    let go = ready;
+    if (ready.some(({ prep }) => atMostOnce(prep.cls)) && (await lease.assertDispatchable(Math.ceil(leaseMs / 3), options)).kind !== "held") {
+      const h = halted();
+      if (h) return h;
+      for (const { index, prep } of ready) if (atMostOnce(prep.cls)) out[index] = no("lease_low", "less than a third of the lease is left and it could not be renewed; an at-most-once effect is not dispatched");
+      go = ready.filter(({ prep }) => !atMostOnce(prep.cls));
+    }
+    if (go.length === 0) return ok(out);
+    const committed = await commit(go.flatMap(({ prep }) => prep.drafts), options);
+    for (const { index, prep } of go) {
+      if (!committed.ok) {
+        out[index] = committed;
+        continue;
+      }
+      const a = permitOf(prep.effect, prep.attempt, prep.deadline, prep.precondition);
+      a.handed = true;
+      out[index] = ok(a.permit);
+    }
+    return ok(out);
+  }
+  async function dispatch(ticket: EffectTicket, p?: EffectPreparation, options?: CallOptions): Promise<Result<DispatchPermit, Refusal>> {
+    const w = await wave([{ ticket, ...(p ? { preparation: p } : {}) }], options);
+    return w.ok ? (w.value[0] as Result<DispatchPermit, Refusal>) : w;
+  }
+
+  async function settle(effect: number, given: EffectOutcome, options?: CallOptions, causes?: readonly RecordRef[]): Promise<Result<EffectView, Refusal>> {
     const stop = halted();
     if (stop) return stop;
     await load(options);
+    const end = ended();
+    if (end) return end;
     const r = table.get(effect);
     if (!r?.intent) return no("effect_unknown", "no committed intent of this run has that ordinal");
     if (r.settled) return no("effect_settled", "an effect is settled once");
-    if (outcome?.tool !== r.intent.tool.id || outcome.kind === "denied") return no("outcome_invalid", "a settle names the effect's own tool; a deny settles only in its decide group");
+    if (given?.tool !== r.intent.tool.id || given.kind === "denied") return no("outcome_invalid", "a settle names the effect's own tool; a deny settles only in its decide group");
+    const outcome = observed(given, r.intent.delivery.class);
     const last = r.markers.at(-1);
     if (outcome.kind === "abandoned" ? last !== undefined : last === undefined) return no(last ? "outcome_invalid" : "effect_not_dispatched", "only a never-dispatched effect is abandoned, and only a dispatched one has an outcome");
+    // REQ-RUN-309: an approval expires only past its request's recorded deadline, and the run's end abandons an effect only in the closing group.
+    const expired = r.approvalDeadline !== undefined && Date.parse(r.approvalDeadline) <= clock.now();
+    if (outcome.kind === "abandoned" && (outcome.reason === "run_ended" || (outcome.reason === "approval_expired" && !expired))) return no("outcome_invalid", "an approval expires only past its recorded deadline, and only the closing group abandons an effect for the run's end");
     // A settle about an earlier writer's attempt is written by recovery: reconstructed, never mediated (REQ-RUN-355).
     const mediation = last && last.fence < writer.fence.fence ? "reconstructed" : "mediated";
     const committed = await commit([settledDraft(effect, outcome, mediation, last?.attempt)], options, causes);
@@ -338,19 +426,55 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     await load(options);
     const r = table.get(effect);
     if (!r?.intent) return no("effect_unknown", "no committed intent of this run has that ordinal");
+    if (terminal) return reconcile(r, resolution, options);
     if (r.settled?.outcome.kind !== "unknown" || r.resolved) return no("effect_not_unknown", "only a settled unknown is resolved, and once");
     const committed = await commit([resolvedDraft(effect, resolution)], options, causes);
     return committed.ok ? ok(view(r)) : committed;
   }
 
-  async function runEffect(proposal: EffectProposal, context: DecisionContext, exec: (permit: DispatchPermit) => Promise<EffectOutcome>, options?: CallOptions): Promise<Result<EffectView, Refusal>> {
-    const begun = await decideAndCommit(proposal, context, { ...options, immediate: true, deferPure: true });
+  /**
+   * REQ-ARCH-802: once the run is terminal, a late result or a principal's word about an effect it
+   * left uncertain is a reconciliation fact on its recovery stream, never on the run stream; anything
+   * that needs a new external action runs in a separately admitted recovery-work run (`admitRecoveryWork`).
+   */
+  async function reconcile(r: EffectRecord, resolution: EffectResolution, options?: CallOptions): Promise<Result<EffectView, Refusal>> {
+    if (resolution?.by !== "late_result" && resolution?.by !== "principal") return no("recovery_work_required", "after the subject is terminal, a probe, compensation or re-execution runs only in a separately admitted recovery-work run");
+    if (r.settled?.outcome.kind !== "unknown" || (r.resolved !== undefined && r.resolved.resolution !== "unresolved")) return no("effect_not_unresolved", "a reconciliation resolves an effect its run left unknown or unresolved");
+    if (!deps.recovery) return no("recovery_stream_missing", "a terminal subject's reconciliation facts go to its recovery stream, and the gate has none");
+    try {
+      await deps.recovery.append([resolvedDraft(r.effect, resolution)], options);
+    } catch (e) {
+      return no("append_refused", `the reconciliation wrote nothing: ${(e as { code?: string }).code ?? "append failed"}`);
+    }
+    return ok(view(r));
+  }
+
+  /** The live decision's re-check for a new attempt (REQ-POS-806): current policy must still permit the call. */
+  async function liveAuthority(l: Live, proposed: ProposedEffect, options?: CallOptions): Promise<Decision | string> {
+    if (!l.authorization) return "recheck_required";
+    try {
+      return await decide.revalidate(l.authorization, proposed, "dispatch", options);
+    } catch {
+      return "decision_unavailable";
+    }
+  }
+
+  type RunOptions = CallOptions & { readonly prepare?: (ticket: EffectTicket) => Promise<EffectPreparation> };
+  async function runEffect(proposal: EffectProposal, context: DecisionContext, exec: (permit: DispatchPermit) => Promise<EffectOutcome>, options?: RunOptions): Promise<Result<EffectView, Refusal>> {
+    // With a preparation, the marker follows it in its own commit and never folds into the decide group.
+    const begun = await decideAndCommit(proposal, context, { ...options, immediate: options?.prepare === undefined, deferPure: true });
     if (!begun.ok) return begun;
     const effect = begun.value.effect.ordinal;
     const p = pending.get(effect);
     if (begun.value.verdict !== "permit") return ok(view(table.get(effect) as EffectRecord));
     const held = live.get(effect)?.attempt;
-    const permit = p && held ? ((held.handed = true), ok(held.permit)) : await dispatch(begun.value, undefined, options);
+    let prepared: EffectPreparation | undefined;
+    try {
+      prepared = held ? undefined : await options?.prepare?.(begun.value);
+    } catch {
+      return no("executor_failed", "the preparation failed before any marker; nothing was dispatched");
+    }
+    const permit = p && held ? ((held.handed = true), ok(held.permit)) : await dispatch(begun.value, prepared, options);
     if (!permit.ok) return permit;
     let outcome: EffectOutcome;
     try {
@@ -371,7 +495,27 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
       return ok(view(table.get(effect) as EffectRecord));
     }
     if (p?.flushed && !(await p.flushed).ok) return no("append_refused", "the pure call's intent did not commit");
+    const r = table.get(effect) as EffectRecord;
+    if (unacknowledged(outcome) && r.intent?.delivery.class === "idempotent") return retryUnacknowledged(r, exec, options);
     return settle(effect, outcome, options);
+  }
+
+  /**
+   * REQ-RUN-317: an `idempotent` attempt whose cooperative stop went unacknowledged may still be
+   * running, so it is re-executed as attempt n+1 under its own key or the first marker's
+   * precondition, and the effect settles with that attempt's outcome; the doubt is never handed to
+   * the model. Without a new attempt (a cancel, a lost lease, a denied re-check, the cap) it settles
+   * `unknown` as K3 §4.7 rule 3 says, or typed on the cap, and recovery or the run's close takes it.
+   */
+  async function retryUnacknowledged(r: EffectRecord, exec: (permit: DispatchPermit) => Promise<EffectOutcome>, options?: CallOptions): Promise<Result<EffectView, Refusal>> {
+    const l = live.get(r.effect) as Live;
+    // The stopped attempt is told to stop hard before its re-execution starts.
+    l.attempt?.stop.abort(refusal("stop_unacknowledged", "the attempt did not acknowledge its cooperative stop; it is re-executed"));
+    l.attempt?.kill.abort(refusal("stop_unacknowledged", "the attempt did not acknowledge its cooperative stop; it is re-executed"));
+    delete l.attempt;
+    if (!halted()) await reattempt(r, "settle", [], { presented: l.proposed, authorize: (proposed) => liveAuthority(l, proposed, options), execute: exec }, options);
+    if (r.settled) return ok(view(r));
+    return settle(r.effect, { kind: "unknown", tool: r.intent?.tool.id, reason: "stop_unacknowledged" } as EffectOutcome, options);
   }
 
   // ---- In-doubt recovery (SD-072; ADR-159; R3 §6.2; REQ-RUN-340) ----
@@ -396,24 +540,28 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     return stop;
   }
 
-  /** One new attempt under current authority: revalidated, admitted by the durable count, its marker durable before the action. Returns why not, if it did not finish. */
-  async function reattempt(r: EffectRecord, subject: RecoveringEffect, purpose: "resume" | "redispatch", finish: "settle" | "resolve", causes: readonly RecordRef[], request: RecoveryRequest, options?: CallOptions): Promise<string | undefined> {
-    const intent = subject.intent;
+  /**
+   * One new attempt of an effect that already had one, or of a permitted effect on resume: the
+   * recorded arguments presented again (REQ-RUN-308), current authority, the run's cancellation,
+   * the durable cap (settled typed when reached, REQ-RUN-341), the first marker's precondition, and
+   * its marker durable before the action. Returns why not, if it did not finish.
+   */
+  async function reattempt(r: EffectRecord, finish: "settle" | "resolve", causes: readonly RecordRef[], retry: Retry, options?: CallOptions): Promise<string | undefined> {
+    const intent = r.intent as EffectIntendedBody;
     const { effect } = r;
     const ref = { run, ordinal: effect };
-    // Recovery keeps the recorded identity, arguments and class (R3 §3.10 rules 2–3).
-    const proposed = { ...request.actions.propose(subject), effect: ref, args: intent.args, argsDigest: intent.delivery.argsDigest, effectClass: intent.delivery.class } as ProposedEffect;
-    let decision: Decision;
-    try {
-      decision = await (deps.revalidator as Revalidator).revalidate({ purpose, effect: ref, recorded: { kind: "none" } } as RevalidationRequest, proposed, request.context, options);
-    } catch {
-      return "decision_unavailable";
-    }
+    // The attempt presents the intent's recorded arguments; any other digest is refused (R3 §4.3 rule 2).
+    if (retry.presented?.argsDigest !== intent.delivery.argsDigest || retry.presented.args?.digest !== intent.args.digest) return "digest_mismatch";
+    // Recovery keeps the recorded identity and class (R3 §3.10 rules 2–3).
+    const proposed = { ...retry.presented, effect: ref, effectClass: intent.delivery.class } as ProposedEffect;
+    const decision = await retry.authorize(proposed);
+    if (typeof decision === "string") return decision;
     if (decision.verdict !== "permit") return decision.verdict === "ask" ? "recheck_pending" : "recheck_denied";
     if (deps.cancel?.aborted) return "cancelled";
     const admitted = await admitAttempt(reader, run, effect, intent.delivery.recovery, options);
-    if (admitted.kind === "capped") return "attempt_cap_reached";
-    const precondition = r.markers.at(-1)?.precondition;
+    if (admitted.kind === "capped") return capped(r, causes, options);
+    // A precondition re-execution uses the precondition its first marker recorded, never one read now.
+    const precondition = r.markers[0]?.precondition;
     if (intent.delivery.class === "idempotent" && intent.delivery.idempotency === "precondition" && !precondition) return "precondition_required";
     if (atMostOnce(intent.delivery.class) && (await lease.assertDispatchable(Math.ceil(leaseMs / 3), options)).kind !== "held") return stopped ?? "lease_low";
     const deadline = clock.now() + intent.timeoutMs;
@@ -424,7 +572,7 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     a.handed = true;
     let outcome: EffectOutcome;
     try {
-      outcome = await request.actions.execute(subject, a.permit, options);
+      outcome = await retry.execute(a.permit);
     } catch {
       outcome = { kind: "unknown", tool: intent.tool.id, reason: "executor_failed" } as EffectOutcome;
     }
@@ -432,6 +580,31 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     delete (live.get(effect) as Live).attempt;
     return outcome.kind === "ok" ? code(await resolve(effect, { resolution: "applied", by: "reexecution" }, options, causes)) : "reexecution_failed";
   }
+  /**
+   * REQ-RUN-341 over T28's rule and durable count (SD-197): an effect cut off `maxAttempts` times
+   * settles typed instead of crashing again. A re-executable class settles
+   * `tool_error{resource_limit, crash_loop}`, an at-most-once one `unknown{crash_loop}`, and a settled
+   * `unknown` whose re-execution is capped resolves `unresolved`.
+   */
+  async function capped(r: EffectRecord, causes: readonly RecordRef[], options?: CallOptions): Promise<string> {
+    const intent = r.intent as EffectIntendedBody;
+    const tool = intent.tool.id;
+    const outcome = (atMostOnce(intent.delivery.class) ? { kind: "unknown", tool, reason: "crash_loop" } : { kind: "tool_error", tool, errorClass: "resource_limit", reason: "crash_loop" }) as EffectOutcome;
+    const written = r.settled ? await resolve(r.effect, { resolution: "unresolved", by: "reexecution" }, options, causes) : await settle(r.effect, outcome, options, causes);
+    return code(written) ?? "attempt_cap_reached";
+  }
+  /** A recovery attempt: the caller presents the call again, and the revalidate seam gives current authority for `purpose`. */
+  const recovering = (subject: RecoveringEffect, purpose: "resume" | "redispatch", request: RecoveryRequest, options?: CallOptions): Retry => ({
+    presented: request.actions.propose(subject),
+    async authorize(proposed) {
+      try {
+        return await (deps.revalidator as Revalidator).revalidate({ purpose, effect: proposed.effect, recorded: { kind: "none" } } as RevalidationRequest, proposed, request.context, options);
+      } catch {
+        return "decision_unavailable";
+      }
+    },
+    execute: (permit) => request.actions.execute(subject, permit, options),
+  });
   const code = (r: Result<unknown, Refusal>) => (r.ok ? undefined : r.error.code);
   const unknownOf = (r: EffectRecord): EffectOutcome => ({ kind: "unknown", tool: r.intent?.tool.id, reason: "in_doubt" }) as EffectOutcome;
 
@@ -464,9 +637,16 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
       if (!ran.ok || (verdict?.verdict === "not_applied" && helper.consistency !== "read-your-writes")) verdict = undefined;
     }
     if (verdict?.verdict === "applied") return r.settled ? code(await resolve(r.effect, { resolution: "applied", by: "probe" }, options, causes)) : code(await settle(r.effect, verdict.outcome, options, causes));
-    if (verdict?.verdict === "not_applied") return r.settled ? code(await resolve(r.effect, { resolution: "not_applied", by: "probe" }, options, causes)) : reattempt(r, subject, "redispatch", "settle", causes, request, options);
+    if (verdict?.verdict === "not_applied") return r.settled ? code(await resolve(r.effect, { resolution: "not_applied", by: "probe" }, options, causes)) : reattempt(r, "settle", causes, recovering(subject, "redispatch", request, options), options);
     if (subject.intent.delivery.recovery.fallback === "compensate") return compensate(r, subject, causes, request, options);
     return (await surface(r, causes, options)) ?? "probe_indeterminate";
+  }
+
+  /** A permitted effect that never dispatched: its first attempt after revalidation, or `abandoned` with why (a denied re-check or a cancel; REQ-RUN-309). */
+  async function resume(r: EffectRecord, subject: RecoveringEffect, causes: readonly RecordRef[], request: RecoveryRequest, options?: CallOptions): Promise<string | undefined> {
+    const why = await reattempt(r, "settle", causes, recovering(subject, "resume", request, options), options);
+    if ((why !== "recheck_denied" && why !== "cancelled") || r.settled || r.markers.length > 0) return why;
+    return code(await settle(r.effect, { kind: "abandoned", tool: subject.intent.tool.id, reason: why } as EffectOutcome, options)) ?? why;
   }
 
   /** Step 4 for one effect: the table's action under the stop-evidence requirement, and its report row. */
@@ -480,8 +660,8 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     let action: RecoveryAction = recoveryAction(found, cls, intent.delivery.recovery);
     let reason: string | undefined;
     if (needsStop(action, cls) && stop.kind !== "confirmed") [action, reason] = ["quarantine", stop.reason];
-    else if (action === "dispatch") reason = await reattempt(r, subject, "resume", "settle", causes, request, options);
-    else if (action === "recompute" || action === "reexecute") reason = await reattempt(r, subject, "redispatch", r.settled ? "resolve" : "settle", causes, request, options);
+    else if (action === "dispatch") reason = await resume(r, subject, causes, request, options);
+    else if (action === "recompute" || action === "reexecute") reason = await reattempt(r, r.settled ? "resolve" : "settle", causes, recovering(subject, "redispatch", request, options), options);
     else if (action === "probe") reason = await probe(r, subject, causes, request, options);
     else if (action === "compensate") reason = await compensate(r, subject, causes, request, options);
     else if (action === "surface") reason = await surface(r, causes, options);
@@ -492,6 +672,14 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     const stop0 = halted();
     if (stop0) return stop0;
     callSignal(options)?.throwIfAborted();
+    // A terminal subject is never recovered (REQ-ARCH-802); its head says so without folding before the fence.
+    if (!terminal) {
+      const h = await reader.head(run, options);
+      const last = h.kind === "committed" ? await reader.get({ run, seq: h.seq, hash: h.hash }, options) : undefined;
+      if (last && TERMINAL_KINDS.includes(last.kind)) terminal = { stream: last.stream, seq: last.seq, hash: last.hash } as RecordRef;
+    }
+    const end = ended();
+    if (end) return end;
     if (!deps.revalidator) return no("revalidator_missing", "recovery regains current authority only through the injected revalidate seam");
     const t = request?.takeover;
     // 1. Acquire: the gate's writer holds the run at the fence its takeover raised, and the lease is held.
@@ -544,13 +732,53 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
       successClosure: uncertain.length > 0 ? "refused" : "admissible",
     } as RecoveryReport);
   }
+  /**
+   * The closing group (REQ-RUN-342; R3 §6.1): what the run leaves open is settled and listed before
+   * its terminal event, in the same group, so a reader never interprets an absent outcome. A
+   * still-dispatched effect settles `unknown{run_closed}`, a never-dispatched one `abandoned{run_ended}`,
+   * and every `unknown` nobody resolved (these included) resolves `unresolved` by `run_close`.
+   */
+  async function close(group: readonly EventDraft[], options?: CallOptions): Promise<Result<readonly EffectView[], Refusal>> {
+    const stop = halted();
+    if (stop) return stop;
+    callSignal(options)?.throwIfAborted();
+    await load(options);
+    const end = ended();
+    if (end) return end;
+    const kinds = (group ?? []).map((d) => String(d?.kind));
+    if (kinds.length === 0 || !TERMINAL_KINDS.includes(kinds.at(-1) as string) || kinds.slice(0, -1).some((k) => TERMINAL_KINDS.includes(k) || k.startsWith("effects."))) {
+      return no("terminal_invalid", "the closing group ends with the run's one terminal event, and the gate alone writes effects records");
+    }
+    await flush(options);
+    const drafts: EventDraft[] = [];
+    const closed: number[] = [];
+    for (const r of [...table.values()].sort((a, b) => a.effect - b.effect)) {
+      if (!r.intent || r.resolved) continue;
+      const tool = r.intent.tool.id as EffectOutcome["tool"];
+      const last = r.markers.at(-1);
+      if (!r.settled && !last) drafts.push(settledDraft(r.effect, { kind: "abandoned", tool, reason: "run_ended" }, "mediated"));
+      else if (!r.settled && last) drafts.push(settledDraft(r.effect, { kind: "unknown", tool, reason: "run_closed" }, last.fence < writer.fence.fence ? "reconstructed" : "mediated", last.attempt));
+      else if (r.settled?.outcome.kind !== "unknown") continue;
+      if (r.settled || last) drafts.push(resolvedDraft(r.effect, { resolution: "unresolved", by: "run_close" }));
+      closed.push(r.effect);
+    }
+    const committed = await commit([...drafts, ...group], options);
+    if (!committed.ok) return committed;
+    const head = writer.head as { readonly seq: number; readonly hash: string };
+    terminal = { stream: { kind: "run", ref: run }, seq: head.seq, hash: head.hash } as RecordRef;
+    stopAttempts("subject_terminal", "the run closed; its attempts stop");
+    return ok(closed.map((e) => view(table.get(e) as EffectRecord)));
+  }
+
   return {
     begin: (proposal, context, options) => decideAndCommit(proposal, context, { ...options, deferPure: false }),
     dispatch,
+    wave,
     settle: (effect, outcome, options) => settle(effect, outcome, options),
     resolve: (effect, resolution, options) => resolve(effect, resolution, options),
     run: runEffect,
     recover,
+    close,
     async view(effect, options) {
       await load(options);
       const r = table.get(effect);

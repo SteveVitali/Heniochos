@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -153,17 +153,17 @@
     "heniochos/effect-delivery@1": "6b706a4dfd73e932",
     "heniochos/effect-dispatched@1": "f330536031a7495c",
     "heniochos/effect-intended@1": "5b1228b09348ac56",
-    "heniochos/effect-outcome@1": "84eb0a7909b9ed79",
+    "heniochos/effect-outcome@1": "003cebd2997bdfcb",
     "heniochos/effect-proposal@1": "19a9329815ccd0e6",
     "heniochos/effect-ref@1": "d772e896d1215f4a",
     "heniochos/effect-resolution@1": "10c8750cc25e030e",
     "heniochos/effect-resolved@1": "1aea7b6eac973d85",
-    "heniochos/effect-settled@1": "230c58ed761ccfce",
+    "heniochos/effect-settled@1": "b49097121c2b842f",
     "heniochos/effect-settlement@1": "a92e1d043827f50c",
     "heniochos/effect-spec@1": "e7bba4a96b23578e",
     "heniochos/effect-state@1": "0ff5fca07408de2b",
     "heniochos/effect-ticket@1": "01611bc0857b6c79",
-    "heniochos/effect-view@1": "90ad4a49c1cc9df8",
+    "heniochos/effect-view@1": "e128c922afea253d",
     "heniochos/erasure-scope-ref@1": "53e656fcf14da66f",
     "heniochos/erasure-scope@1": "872ccd8f4a4bda91",
     "heniochos/erasure-status@1": "13a2f8d7607e708b",
@@ -4240,15 +4240,15 @@
       "resource_limit",
       "sandbox_refused"
     ],
-    "heniochos/effect-outcome@1#/anyOf/2/properties/stop": [
-      "cooperative",
-      "hard"
-    ],
     "heniochos/effect-outcome@1#/anyOf/3/properties/stop": [
       "cooperative",
       "hard"
     ],
-    "heniochos/effect-outcome@1#/anyOf/6/properties/reason": [
+    "heniochos/effect-outcome@1#/anyOf/4/properties/stop": [
+      "cooperative",
+      "hard"
+    ],
+    "heniochos/effect-outcome@1#/anyOf/7/properties/reason": [
       "approval_expired",
       "cancelled",
       "recheck_denied",
@@ -4492,15 +4492,15 @@
       "resource_limit",
       "sandbox_refused"
     ],
-    "heniochos/effect-settled@1#/properties/outcome/anyOf/2/properties/stop": [
-      "cooperative",
-      "hard"
-    ],
     "heniochos/effect-settled@1#/properties/outcome/anyOf/3/properties/stop": [
       "cooperative",
       "hard"
     ],
-    "heniochos/effect-settled@1#/properties/outcome/anyOf/6/properties/reason": [
+    "heniochos/effect-settled@1#/properties/outcome/anyOf/4/properties/stop": [
+      "cooperative",
+      "hard"
+    ],
+    "heniochos/effect-settled@1#/properties/outcome/anyOf/7/properties/reason": [
       "approval_expired",
       "cancelled",
       "recheck_denied",
@@ -4624,15 +4624,15 @@
       "resource_limit",
       "sandbox_refused"
     ],
-    "heniochos/effect-view@1#/properties/outcome/anyOf/2/properties/stop": [
-      "cooperative",
-      "hard"
-    ],
     "heniochos/effect-view@1#/properties/outcome/anyOf/3/properties/stop": [
       "cooperative",
       "hard"
     ],
-    "heniochos/effect-view@1#/properties/outcome/anyOf/6/properties/reason": [
+    "heniochos/effect-view@1#/properties/outcome/anyOf/4/properties/stop": [
+      "cooperative",
+      "hard"
+    ],
+    "heniochos/effect-view@1#/properties/outcome/anyOf/7/properties/reason": [
       "approval_expired",
       "cancelled",
       "recheck_denied",

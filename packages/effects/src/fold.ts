@@ -3,9 +3,10 @@
  * from committed `effects.effect.*` events and the approval request of its decide group. A marker
  * with no settle is `dispatched` only while this process holds the attempt's permit; otherwise it is
  * `in_doubt`. Until a settle has committed, an effect's outcome reads `unknown`, never one inferred
- * from an absent event (REQ-RUN-102, REQ-RUN-303).
+ * from an absent event (REQ-RUN-102, REQ-RUN-303). It keeps an approval request's deadline (T40), and
+ * the model-facing wording of `abandoned` and `unknown` is here (REQ-RUN-309).
  */
-import type { EventEnvelope, RecordRef, RunRef } from "@heniochos/contracts";
+import { type EventEnvelope, RUN_OUTCOMES, type RecordRef, type RunRef } from "@heniochos/contracts";
 import type { EffectDispatchedBody, EffectIntendedBody, EffectOutcome, EffectResolvedBody, EffectSettledBody, EffectState, EffectView } from "@heniochos/contracts/run";
 import { DISPATCHED_KIND } from "./attempts.js";
 import { INTENDED_KIND, RESOLVED_KIND, SETTLED_KIND } from "./drafts.js";
@@ -14,11 +15,15 @@ import { INTENDED_KIND, RESOLVED_KIND, SETTLED_KIND } from "./drafts.js";
 export const APPROVAL_REQUESTED_KIND = "authority.approval.requested";
 /** The kinds the fold reads. */
 export const FOLD_KINDS = [INTENDED_KIND, DISPATCHED_KIND, SETTLED_KIND, RESOLVED_KIND, APPROVAL_REQUESTED_KIND] as const;
+/** A run's terminal kinds, one per run outcome: the last event of its stream, after which it takes no fact (REQ-ARCH-802). */
+export const TERMINAL_KINDS: readonly string[] = Object.freeze(RUN_OUTCOMES.map((o) => `ledger.run.${o}`));
 
 export interface EffectRecord {
   readonly effect: number;
   intent?: EffectIntendedBody;
   approval: boolean;
+  /** The approval request's recorded deadline: an approval expires only past it. */
+  approvalDeadline?: string;
   readonly markers: { readonly attempt: number; readonly fence: number; readonly deadline?: string; readonly precondition?: EffectDispatchedBody["precondition"] }[];
   settled?: EffectSettledBody;
   resolved?: EffectResolvedBody;
@@ -35,8 +40,11 @@ export function foldEvent(table: EffectTable, e: Pick<EventEnvelope, "kind" | "p
   table.set(effect, r);
   if ((e.kind === DISPATCHED_KIND || e.kind === SETTLED_KIND) && e.stream && e.seq !== undefined && e.hash) r.refs.push({ stream: e.stream, seq: e.seq, hash: e.hash } as RecordRef);
   if (e.kind === INTENDED_KIND) r.intent = e.payload as EffectIntendedBody;
-  else if (e.kind === APPROVAL_REQUESTED_KIND) r.approval = true;
-  else if (e.kind === DISPATCHED_KIND) {
+  else if (e.kind === APPROVAL_REQUESTED_KIND) {
+    r.approval = true;
+    const deadline = (e.payload as { readonly deadline?: unknown } | null)?.deadline;
+    if (typeof deadline === "string") r.approvalDeadline = deadline;
+  } else if (e.kind === DISPATCHED_KIND) {
     const { attempt, fence, deadline, precondition } = e.payload as EffectDispatchedBody;
     r.markers.push({ attempt, fence, deadline, ...(precondition ? { precondition } : {}) });
   } else if (e.kind === SETTLED_KIND) r.settled = e.payload as EffectSettledBody;
@@ -60,4 +68,12 @@ export function viewOf(run: RunRef, r: EffectRecord, live: boolean): EffectView 
   const tool = r.intent?.tool.id as EffectOutcome["tool"];
   const outcome: EffectOutcome = r.settled?.outcome ?? { kind: "unknown", tool, reason: state };
   return { effect: { run, ordinal: r.effect }, state, attempts: new Set(r.markers.map((m) => m.attempt)).size, outcome } as EffectView;
+}
+
+/** REQ-RUN-309's model-facing wording: `abandoned` is "not started", and `unknown` "may or may not have run". */
+export const EFFECT_WORDING = Object.freeze({ abandoned: "not started", unknown: "may or may not have run" } as const);
+const UNCERTAIN: readonly EffectState[] = ["in_doubt", "settled_unknown", "unresolved"];
+/** The wording a model-facing rendering gives `view`: abandoned or uncertain; none while it runs or once its outcome is definite. */
+export function wordingOf(view: Pick<EffectView, "state">): (typeof EFFECT_WORDING)[keyof typeof EFFECT_WORDING] | undefined {
+  return view.state === "abandoned" ? EFFECT_WORDING.abandoned : UNCERTAIN.includes(view.state) ? EFFECT_WORDING.unknown : undefined;
 }

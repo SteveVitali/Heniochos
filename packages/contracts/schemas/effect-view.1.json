@@ -551,6 +551,34 @@
           "required": [
             "kind",
             "tool",
+            "errorClass",
+            "reason"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "tool_error"
+            },
+            "tool": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "errorClass": {
+              "type": "string",
+              "const": "resource_limit"
+            },
+            "reason": {
+              "type": "string",
+              "const": "crash_loop"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "tool",
             "stop",
             "acknowledged"
           ],

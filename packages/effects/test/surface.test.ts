@@ -8,6 +8,24 @@ import { DELIVERY_MODES, EFFECT_CLASSES } from "@heniochos/contracts/run";
 import { describe, expect, it } from "vitest";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
+/**
+ * Each `DispatchPermit` occurrence in a signature, in order, and whether it is a received parameter:
+ * `permit: DispatchPermit` directly inside a parameter list, followed by `,` or `)`. A return type,
+ * a field, a property, a type argument or a member of an object type is not one.
+ */
+function permitUses(text: string): boolean[] {
+  const uses: boolean[] = [];
+  const open: string[] = [];
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i] as string;
+    if ("({[<".includes(ch)) open.push(ch);
+    else if (")}]".includes(ch) || (ch === ">" && text[i - 1] !== "=")) open.pop();
+    else if (text.startsWith("DispatchPermit", i) && !/\w/u.test(text[i - 1] ?? "") && !/\w/u.test(text[i + 14] ?? "")) {
+      uses.push(open.at(-1) === "(" && /\bpermit: $/u.test(text.slice(0, i)) && /^[,)]/u.test(text.slice(i + 14)));
+    }
+  }
+  return uses;
+}
 const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
 const files = (dir: string): string[] => readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? files(join(dir, d.name)) : [join(dir, d.name)]));
 
@@ -41,7 +59,7 @@ describe("the effects manifest and docs page", () => {
 
   it("names its surface and uses the neutral phrase", () => {
     const page = read("packages/effects/README.md");
-    for (const name of ["DELIVERY", "EFFECT_CLASS_VOCABULARY", "checkEffectSpec", "keyForwarding", "derivePlan", "effectDelivery", "resumePlan", "mergePlans", "planPolicy", "effectKey", "bindKey", "checkKeyBinding", "classifyFailure", "FAILURE_CLASSES", "attemptCount", "nextAttempt", "admitAttempt", "idempotency_mode_required", "key_input_excluded", "key_args_mismatch", "createEffectGate", "GATE_REFUSALS", "EFFECT_EVENT_SCHEMAS", "foldEvent", "viewOf", "effect_in_doubt", "recheck_denied", "lease_low"]) expect(page, name).toContain(`\`${name}`);
+    for (const name of ["DELIVERY", "EFFECT_CLASS_VOCABULARY", "checkEffectSpec", "keyForwarding", "derivePlan", "effectDelivery", "resumePlan", "mergePlans", "planPolicy", "effectKey", "bindKey", "checkKeyBinding", "classifyFailure", "FAILURE_CLASSES", "attemptCount", "nextAttempt", "admitAttempt", "idempotency_mode_required", "key_input_excluded", "key_args_mismatch", "createEffectGate", "GATE_REFUSALS", "EFFECT_EVENT_SCHEMAS", "foldEvent", "viewOf", "effect_in_doubt", "recheck_denied", "lease_low", "wordingOf", "EFFECT_WORDING", "TERMINAL_KINDS", "admitRecoveryWork", "reconcileWork", "RECOVERY_WORK_REFUSALS", "subject_terminal", "recovery_work_required"]) expect(page, name).toContain(`\`${name}`);
     expect(page).toContain("This package contains no third-party proprietary material.");
     expect(page).not.toMatch(/prior project|predecessor|earlier codebase/iu);
   });
@@ -54,8 +72,9 @@ describe("no path runs a tool outside the journal (T37 AC2, REQ-POS-808 supersed
     const gate = JSON.stringify(run.exports["EffectGate"]);
     // Only the gate hands out a permit: dispatch and run commit the marker first (gate.test.ts), and
     // recover's caller actions only receive one as a parameter, after its marker (T39, recovery.test.ts).
+    // Every occurrence is checked, so a signature that also returns or exposes a permit fails (T40).
     const signature = (n: string) => (run.exports[n] as { signature?: string[] }).signature ?? [];
-    const handsOut = (n: string) => signature(n).some((l) => /DispatchPermit/u.test(l) && !/\(.*\bpermit: DispatchPermit[,)]/u.test(l));
+    const handsOut = (n: string) => permitUses(signature(n).join("\n")).some((param) => !param);
     expect(Object.keys(run.exports).filter((n) => JSON.stringify(run.exports[n]).includes("DispatchPermit") && !["EffectGate", "DispatchPermit"].includes(n)).filter(handsOut)).toEqual([]);
     expect(gate).toMatch(/dispatch/u);
     const optOut = /opt[-_ ]?out|unjournal|skip[-_ ]?journal|bypass|journal:\s*false|untracked/iu;
@@ -63,6 +82,25 @@ describe("no path runs a tool outside the journal (T37 AC2, REQ-POS-808 supersed
     const seams = { writer: {}, reader: {}, lease: { onLost: () => () => {} }, decide: {}, decisionDrafts: () => [] } as never;
     for (const config of [{ journal: false }, { optOut: ["acme-send"] }, { decide: false }]) expect(() => createEffectGate(config as never, seams), JSON.stringify(config)).toThrow(/config/u);
     for (const missing of ["decide", "decisionDrafts", "writer"]) expect(() => createEffectGate({}, { ...(seams as object), [missing]: undefined } as never), missing).toThrow(new RegExp(missing, "u"));
+  });
+});
+
+describe("the permit guard checks every occurrence (T40, the OPEN FINDING on T39's line check)", () => {
+  // Fixture signature lines in the API report's form. T39's check skipped any line holding a
+  // parameter `permit: DispatchPermit`, so the first line here passed it although it returns a permit.
+  const lineCheck = (l: string) => /DispatchPermit/u.test(l) && !/\(.*\bpermit: DispatchPermit[,)]/u.test(l);
+  const handsOut = (lines: readonly string[]) => permitUses(lines.join("\n")).some((param) => !param);
+  const both = "    retry(permit: DispatchPermit): DispatchPermit;";
+  it("fails a line that takes a permit and also returns one, which the line check let through", () => {
+    expect(permitUses(both)).toEqual([true, false]);
+    expect([handsOut(["interface Retrying {", both, "}"]), lineCheck(both)]).toEqual([true, false]);
+  });
+  it("fails a return type, a field, a property and a type argument, and passes only received parameters", () => {
+    const fails = ["    next(): Promise<Result<DispatchPermit, Refusal>>;", "    readonly permit: DispatchPermit;", "    get permit(): DispatchPermit;", "    readonly held: readonly DispatchPermit[];", "    run(o: { permit: DispatchPermit }): void;", "    exec: (x: number) => DispatchPermit;"];
+    for (const l of fails) expect([l, handsOut([l])]).toEqual([l, true]);
+    const passes = ["    execute(effect: RecoveringEffect, permit: DispatchPermit, options?: CallOptions): Promise<EffectOutcome>;", "    run(permit: DispatchPermit, options?: CallOptions): Promise<V>;", "    run(exec: (permit: DispatchPermit) => Promise<EffectOutcome>): void;", "    run(", "        permit: DispatchPermit,", "    ): Promise<V>;"];
+    expect(handsOut(passes)).toBe(false);
+    expect(permitUses(passes.join("\n"))).toEqual([true, true, true, true]);
   });
 });
 

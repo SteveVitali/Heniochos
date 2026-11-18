@@ -15,7 +15,7 @@ export const RESOLVED_KIND = "effects.effect.resolved";
 export const EFFECT_EVENT_SCHEMAS = Object.freeze({
   "effects.effect.intended": { id: "heniochos/effect-intended@1", digest: "sha256:260ef0d4b98b248f4468677be5aa38e6e88177939b770e46546792a691bd9e61" },
   "effects.effect.dispatched": { id: "heniochos/effect-dispatched@1", digest: "sha256:e42cdf5befcd14dc14c71ebf7ff2e398d689c10fd9471b8ec2faf1393388b8a3" },
-  "effects.effect.settled": { id: "heniochos/effect-settled@1", digest: "sha256:23c69299df6deec93a6c11583bcac39d3dfa864553f23866f6a36f915092006a" },
+  "effects.effect.settled": { id: "heniochos/effect-settled@1", digest: "sha256:fc7e6a2e498f87b08112cbbf9fcc6a4f9228971aa96f14d7713285cd7312c343" },
   "effects.effect.resolved": { id: "heniochos/effect-resolved@1", digest: "sha256:f9e463176bfb04953fab91bbfa3a97eb0ba5176e57af34142bafe339f8f33784" },
 } as const satisfies Record<string, SchemaRef>);
 type EffectKind = keyof typeof EFFECT_EVENT_SCHEMAS;
