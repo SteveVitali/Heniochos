@@ -10,6 +10,59 @@
       ],
       "doc": "8dd155f7941bfd69"
     },
+    "BackendContext": {
+      "kind": "interface",
+      "signature": [
+        "interface BackendContext {",
+        "    readonly fetch: typeof fetch;",
+        "    readonly baseUrl: string;",
+        "    readonly knobs: JsonObject;",
+        "    declare(kind: string, value: JsonValue): void;",
+        "    warn(code: string, detail?: JsonObject): void;",
+        "    readonly content?: CallContent;",
+        "    readonly signal: AbortSignal;",
+        "}"
+      ],
+      "doc": "1d006c20457e521c"
+    },
+    "BackendPart": {
+      "kind": "type",
+      "signature": [
+        "type BackendPart = {",
+        "    readonly type: \"message\";",
+        "    readonly responseModel?: string;",
+        "    readonly usage?: JsonObject;",
+        "} | {",
+        "    readonly type: \"block\";",
+        "    readonly block: number;",
+        "    readonly kind: \"text\" | \"reasoning\" | \"tool\" | \"other\";",
+        "    readonly call?: string;",
+        "    readonly name?: string;",
+        "    readonly input?: JsonValue;",
+        "    readonly label?: string;",
+        "} | {",
+        "    readonly type: \"text\" | \"reasoning\" | \"continuation\" | \"tool_input\";",
+        "    readonly block: number;",
+        "    readonly delta: string;",
+        "} | {",
+        "    readonly type: \"stop\";",
+        "    readonly raw?: string;",
+        "    readonly detail?: JsonObject;",
+        "    readonly usage?: JsonObject;",
+        "} | {",
+        "    readonly type: \"failure\";",
+        "    readonly failure: RawFailure;",
+        "    readonly body?: string;",
+        "} | {",
+        "    readonly type: \"refused\";",
+        "    readonly refusal: Refusal;",
+        "} | {",
+        "    readonly type: \"raw\";",
+        "    readonly value: JsonValue;",
+        "};"
+      ],
+      "doc": "ff3e96260ae11eb6"
+    },
     "BoundSnapshots": {
       "kind": "interface",
       "signature": [
@@ -24,6 +77,27 @@
         "}"
       ],
       "doc": "3a86815ba13eca2f"
+    },
+    "CREDENTIAL_HEADERS": {
+      "kind": "const",
+      "signature": [
+        "const CREDENTIAL_HEADERS: readonly string[];"
+      ],
+      "doc": "c167841119013fa0"
+    },
+    "CallIdentity": {
+      "kind": "interface",
+      "signature": [
+        "interface CallIdentity {",
+        "    readonly run: RunRef;",
+        "    readonly charge: ChargeRef;",
+        "    readonly observation: RecordRef;",
+        "    readonly enforcement: RecordRef;",
+        "    readonly observer: string;",
+        "    readonly epoch?: Value<UInt>;",
+        "}"
+      ],
+      "doc": "86f1f7ad4d1eec25"
     },
     "CapabilityCheck": {
       "kind": "interface",
@@ -118,6 +192,25 @@
       ],
       "doc": "d539599c4b733a11"
     },
+    "EXCHANGE_FORMAT": {
+      "kind": "const",
+      "signature": [
+        "const EXCHANGE_FORMAT = \"heniochos/model/exchange@1\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EndpointConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface EndpointConfig {",
+        "    readonly id: string;",
+        "    readonly class: \"provider\" | \"gateway\" | \"local\";",
+        "    readonly baseUrl: string;",
+        "    readonly product?: string;",
+        "}"
+      ],
+      "doc": "a80bc617b3d9ca5b"
+    },
     "FailedInput": {
       "kind": "interface",
       "signature": [
@@ -150,7 +243,7 @@
         "const MODEL_EVENT_SCHEMAS: Readonly<{",
         "    readonly \"model.call.requested\": {",
         "        readonly id: \"heniochos/model/call-requested@1\";",
-        "        readonly digest: \"sha256:112761cfb8562d4f904633ecc158ec637a2bad923e228439a2837d30816645e7\";",
+        "        readonly digest: \"sha256:382b985e20671a86c709266d81eb05eea1838c060bb8f6246ca72e3b7c5b8501\";",
         "    };",
         "    readonly \"model.call.completed\": {",
         "        readonly id: \"heniochos/model/call-completed@1\";",
@@ -168,6 +261,27 @@
       ],
       "doc": "d8fdeb13401d9e5c"
     },
+    "MODEL_EVENT_TYPES": {
+      "kind": "const",
+      "signature": [
+        "const MODEL_EVENT_TYPES: readonly [",
+        "    \"start\",",
+        "    \"text_delta\",",
+        "    \"text_end\",",
+        "    \"reasoning_delta\",",
+        "    \"reasoning_end\",",
+        "    \"tool_input_delta\",",
+        "    \"tool_call\",",
+        "    \"provider_tool\",",
+        "    \"warning\",",
+        "    \"raw\",",
+        "    \"finish\",",
+        "    \"error\",",
+        "    \"aborted\"",
+        "];"
+      ],
+      "doc": "9805608687200e8a"
+    },
     "MappedStop": {
       "kind": "interface",
       "signature": [
@@ -177,6 +291,44 @@
         "}"
       ],
       "doc": "e8cbab92a6572881"
+    },
+    "ModelBackend": {
+      "kind": "interface",
+      "signature": [
+        "interface ModelBackend {",
+        "    readonly identity: ComponentIdentity;",
+        "    readonly dialect: ModelDialect;",
+        "    readonly headers: readonly string[];",
+        "    readonly credentialSlot: string;",
+        "    readonly knobs: KnobRegistration;",
+        "    check(request: ModelRequest, knobs: JsonObject): Refusal | undefined;",
+        "    open(request: ModelRequest, context: BackendContext): AsyncIterable<BackendPart>;",
+        "}"
+      ],
+      "doc": "cbcd2c76d53cc3a7"
+    },
+    "ModelClientConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface ModelClientConfig {",
+        "    readonly endpoint: EndpointConfig;",
+        "    readonly backend: ModelBackend;",
+        "    readonly prices?: PriceTable;",
+        "    readonly capabilities?: readonly ModelCapabilities[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ModelClientDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface ModelClientDeps extends AmbientDeps {",
+        "    readonly fetch: typeof fetch;",
+        "    readonly identify: (request: ModelRequest) => CallIdentity;",
+        "    readonly content?: CallContent;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "ModelDialect": {
       "kind": "type",
@@ -192,6 +344,13 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "NO_KNOBS": {
+      "kind": "const",
+      "signature": [
+        "const NO_KNOBS: KnobRegistration;"
+      ],
+      "doc": "9f071bda4631fe21"
+    },
     "PriceModifiers": {
       "kind": "interface",
       "signature": [
@@ -203,6 +362,13 @@
         "}"
       ],
       "doc": "62fcdd7fb17f6f83"
+    },
+    "RECORDED_RESPONSE_HEADERS": {
+      "kind": "const",
+      "signature": [
+        "const RECORDED_RESPONSE_HEADERS: readonly string[];"
+      ],
+      "doc": "7087c8f9741f26e1"
     },
     "RawCallFacts": {
       "kind": "interface",
@@ -250,6 +416,60 @@
       ],
       "doc": "dec01308f95e93ea"
     },
+    "RecordedExchange": {
+      "kind": "interface",
+      "signature": [
+        "interface RecordedExchange {",
+        "    readonly format: typeof EXCHANGE_FORMAT;",
+        "    readonly dialect: ModelDialect;",
+        "    readonly provenance: {",
+        "        readonly kind: \"synthetic\";",
+        "        readonly basis: string;",
+        "    } | {",
+        "        readonly kind: \"recorded\";",
+        "        readonly recordedAt: string;",
+        "        readonly model: string;",
+        "    };",
+        "    readonly request: {",
+        "        readonly method: string;",
+        "        readonly path: string;",
+        "        readonly headers: Readonly<Record<string, string>>;",
+        "        readonly bodyDigest?: Digest;",
+        "    };",
+        "    readonly response: {",
+        "        readonly status: number;",
+        "        readonly headers: Readonly<Record<string, string>>;",
+        "        readonly chunks: readonly string[];",
+        "        readonly end?: \"complete\" | \"cut\" | \"stall\";",
+        "    };",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ReplayFetch": {
+      "kind": "interface",
+      "signature": [
+        "interface ReplayFetch {",
+        "    readonly fetch: typeof fetch;",
+        "    readonly received: readonly ReplayedRequest[];",
+        "    readonly mismatches: readonly string[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ReplayedRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface ReplayedRequest {",
+        "    readonly url: string;",
+        "    readonly method: string;",
+        "    readonly headers: Readonly<Record<string, string>>;",
+        "    readonly credentialHeaders: readonly string[];",
+        "    readonly body: Uint8Array;",
+        "}"
+      ],
+      "doc": "d53b0f7999011064"
+    },
     "RequestedInput": {
       "kind": "interface",
       "signature": [
@@ -266,10 +486,22 @@
         "    readonly strict: CapabilityCheck[\"strict\"];",
         "    readonly requestRef: ContentRef;",
         "    readonly effectCeiling?: EffectClass;",
+        "    readonly credentialMode?: CredentialMode;",
         "    readonly step?: number;",
         "}"
       ],
       "doc": "28f8e69115feeba2"
+    },
+    "ScriptStep": {
+      "kind": "interface",
+      "signature": [
+        "interface ScriptStep {",
+        "    readonly call: number;",
+        "    readonly attempt?: number;",
+        "    readonly response: RecordedExchange;",
+        "}"
+      ],
+      "doc": "0eb343c3358af4bf"
     },
     "StructuralArtifact": {
       "kind": "interface",
@@ -280,6 +512,30 @@
         "}"
       ],
       "doc": "b9475ac6d072486f"
+    },
+    "TERMINAL_EVENT_TYPES": {
+      "kind": "const",
+      "signature": [
+        "const TERMINAL_EVENT_TYPES: readonly [",
+        "    \"finish\",",
+        "    \"error\",",
+        "    \"aborted\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "TableGaps": {
+      "kind": "interface",
+      "signature": [
+        "interface TableGaps {",
+        "    readonly stops: readonly string[];",
+        "    readonly errorTypes: readonly string[];",
+        "    readonly statuses: readonly number[];",
+        "    readonly usageFields: readonly string[];",
+        "    readonly events: readonly string[];",
+        "}"
+      ],
+      "doc": "64b2737005a0b0d0"
     },
     "TerminalRecord": {
       "kind": "interface",
@@ -351,6 +607,20 @@
       ],
       "doc": "b89b78564b0dd86a"
     },
+    "checkEventStream": {
+      "kind": "function",
+      "signature": [
+        "function checkEventStream(events: readonly ModelEvent[]): Refusal | undefined;"
+      ],
+      "doc": "c05d6723fc5c6941"
+    },
+    "checkExchange": {
+      "kind": "function",
+      "signature": [
+        "function checkExchange(x: RecordedExchange): Refusal | undefined;"
+      ],
+      "doc": "7cdb89c7bf23ee5f"
+    },
     "checkNeeds": {
       "kind": "function",
       "signature": [
@@ -402,6 +672,13 @@
       ],
       "doc": "40da6afe644a7826"
     },
+    "createModelClient": {
+      "kind": "function",
+      "signature": [
+        "function createModelClient(config: ModelClientConfig, deps: ModelClientDeps): ModelClient;"
+      ],
+      "doc": "7bf7345e80443a65"
+    },
     "deltaFrame": {
       "kind": "function",
       "signature": [
@@ -444,6 +721,16 @@
       ],
       "doc": "e9d5fdfc0275c987"
     },
+    "eventChunks": {
+      "kind": "function",
+      "signature": [
+        "function eventChunks(events: readonly {",
+        "    readonly event: string;",
+        "    readonly data: unknown;",
+        "}[]): string[];"
+      ],
+      "doc": "a386cc4220f6cde2"
+    },
     "failedDraft": {
       "kind": "function",
       "signature": [
@@ -459,6 +746,15 @@
         "}): MappedStop;"
       ],
       "doc": "05965c2a942c89a2"
+    },
+    "parseToolArguments": {
+      "kind": "function",
+      "signature": [
+        "function parseToolArguments(argumentsJson: string): JsonObject | {",
+        "    readonly malformed: string;",
+        "};"
+      ],
+      "doc": "4d24121e055d2f17"
     },
     "priceCall": {
       "kind": "function",
@@ -487,12 +783,58 @@
       ],
       "doc": "aa2d0c51f09225f2"
     },
+    "readProviderOptions": {
+      "kind": "function",
+      "signature": [
+        "function readProviderOptions(registration: KnobRegistration, options: ModelRequest[\"providerOptions\"]): Result<JsonObject, Refusal>;"
+      ],
+      "doc": "aa2e569dda2056d8"
+    },
+    "recordExchanges": {
+      "kind": "function",
+      "signature": [
+        "function recordExchanges(transport: typeof fetch, options: {",
+        "    readonly dialect: ModelDialect;",
+        "    readonly model: string;",
+        "    readonly now: () => string;",
+        "    readonly onExchange: (x: RecordedExchange) => void;",
+        "}): typeof fetch;"
+      ],
+      "doc": "19c9fe0a00deae6f"
+    },
+    "replayExchanges": {
+      "kind": "function",
+      "signature": [
+        "function replayExchanges(exchanges: readonly RecordedExchange[]): ReplayFetch;"
+      ],
+      "doc": "bc5b04091bca3bda"
+    },
     "requestedDraft": {
       "kind": "function",
       "signature": [
         "function requestedDraft(input: RequestedInput): Result<EventDraft, Refusal>;"
       ],
-      "doc": "68e056ec227590e9"
+      "doc": "5e427470bb690c3a"
+    },
+    "scriptModelClient": {
+      "kind": "function",
+      "signature": [
+        "function scriptModelClient(config: ModelClientConfig, deps: ModelClientDeps, steps: readonly ScriptStep[]): ModelClient;"
+      ],
+      "doc": "efd398216e4e34ba"
+    },
+    "scriptedToolCall": {
+      "kind": "function",
+      "signature": [
+        "function scriptedToolCall(input: {",
+        "    readonly call: string;",
+        "    readonly name: string;",
+        "    readonly argumentsJson: string;",
+        "    readonly model: string;",
+        "    readonly usage?: JsonObject;",
+        "}): RecordedExchange;"
+      ],
+      "doc": "4b6849c00d97d995"
     },
     "selectPrice": {
       "kind": "function",
@@ -514,6 +856,13 @@
         "function structuralArtifact(value: unknown): Result<StructuralArtifact, Refusal>;"
       ],
       "doc": "f8935de1fa9dc16d"
+    },
+    "tableGaps": {
+      "kind": "function",
+      "signature": [
+        "function tableGaps(exchanges: readonly RecordedExchange[], table: DialectTable, events: readonly string[]): TableGaps;"
+      ],
+      "doc": "00b95888265f540c"
     },
     "usageFromRaw": {
       "kind": "function",

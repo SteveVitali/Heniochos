@@ -9,14 +9,14 @@
  */
 import { type ContentRef, type Refusal, type Result, canonicalize, digest, err, ok, refusal, unwrap } from "@heniochos/contracts";
 import type { ComponentIdentity } from "@heniochos/contracts/compose";
-import { type CallEstimate, type CallMetadata, type CostRecord, type ModelCallTiming, type ModelError, type ModelRequest, type UsageRecord, checkPurpose } from "@heniochos/contracts/model";
+import { type CallEstimate, type CallMetadata, type CostRecord, type CredentialMode, type ModelCallTiming, type ModelError, type ModelRequest, type UsageRecord, checkPurpose } from "@heniochos/contracts/model";
 import type { ContentInput, EffectClass, EventDraft, StructuralRef } from "@heniochos/contracts/run";
 import type { CapabilityCheck } from "./capabilities.js";
 import type { MappedStop, ModelDialect } from "./dialects.js";
 
 /** The committed body schemas of the four `model.call.*` kinds, by id and the digest of the committed file; a test holds each equal to `packages/contracts/schemas/model/`. */
 export const MODEL_EVENT_SCHEMAS = Object.freeze({
-  "model.call.requested": { id: "heniochos/model/call-requested@1", digest: "sha256:112761cfb8562d4f904633ecc158ec637a2bad923e228439a2837d30816645e7" },
+  "model.call.requested": { id: "heniochos/model/call-requested@1", digest: "sha256:382b985e20671a86c709266d81eb05eea1838c060bb8f6246ca72e3b7c5b8501" },
   "model.call.completed": { id: "heniochos/model/call-completed@1", digest: "sha256:cc68490584000fd6cab4d972221eac353986c65afb9ceebf4ca6193ef6f52754" },
   "model.call.failed": { id: "heniochos/model/call-failed@1", digest: "sha256:63cab41e6e3772fea67b65a67eea38be7ae009889fde612d571cc9cfd14aeeeb" },
   "model.call.delta": { id: "heniochos/model/call-delta@1", digest: "sha256:63cf1f65dac2d33e32f567cf3d6c2ea7577e87c76588e50ae03dcd34df3aef41" },
@@ -78,10 +78,12 @@ export interface RequestedInput {
   readonly requestRef: ContentRef;
   /** The highest class among the provider-executed tools the request enables; absent when it enables none (REQ-ARCH-918, REQ-RUN-318). */
   readonly effectCeiling?: EffectClass;
+  /** The mode of the credential handle the call is dispatched with (S4 §3.8; ADR-168); absent when it carries none. */
+  readonly credentialMode?: CredentialMode;
   readonly step?: number;
 }
 
-/** `model.call.requested` (REQ-KRN-317): the model reference, endpoint class, product, dialect, adapter identity and digest, estimate and strict mode, and the effect ceiling of its provider-executed tools. */
+/** `model.call.requested` (REQ-KRN-317): the model reference, endpoint class, product, dialect, adapter identity and digest, estimate and strict mode, the effect ceiling of its provider-executed tools, and the credential mode. */
 export function requestedDraft(input: RequestedInput): Result<EventDraft, Refusal> {
   const purpose = checkPurpose(input.request.purpose);
   if (!purpose.ok) return purpose;
@@ -106,6 +108,7 @@ export function requestedDraft(input: RequestedInput): Result<EventDraft, Refusa
         strict: input.strict,
         request: input.requestRef,
         ...(input.effectCeiling !== undefined ? { effectCeiling: input.effectCeiling } : {}),
+        ...(input.credentialMode !== undefined ? { credentialMode: input.credentialMode } : {}),
       },
       input.step,
     ),

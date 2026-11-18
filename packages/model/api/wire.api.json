@@ -1,0 +1,184 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/model",
+  "entry": "./wire",
+  "exports": {
+    "ANTHROPIC_BASE_URL": {
+      "kind": "const",
+      "signature": [
+        "const ANTHROPIC_BASE_URL = \"https://api.anthropic.com\";"
+      ],
+      "doc": "413d0aec6060d844"
+    },
+    "ANTHROPIC_WIRE": {
+      "kind": "const",
+      "signature": [
+        "const ANTHROPIC_WIRE: Readonly<{",
+        "    path: \"/v1/messages\";",
+        "    headers: Readonly<{",
+        "        \"anthropic-version\": \"2023-06-01\";",
+        "        \"content-type\": \"application/json\";",
+        "    }>;",
+        "    credentialSlot: \"x-api-key\";",
+        "    events: Readonly<{",
+        "        messageStart: \"message_start\";",
+        "        blockStart: \"content_block_start\";",
+        "        blockDelta: \"content_block_delta\";",
+        "        messageDelta: \"message_delta\";",
+        "        error: \"error\";",
+        "    }>;",
+        "    deltas: Readonly<{",
+        "        text: \"text_delta\";",
+        "        thinking: \"thinking_delta\";",
+        "        signature: \"signature_delta\";",
+        "        toolInput: \"input_json_delta\";",
+        "    }>;",
+        "    blocks: Readonly<{",
+        "        text: \"text\";",
+        "        thinking: \"thinking\";",
+        "        toolUse: \"tool_use\";",
+        "        toolResult: \"tool_result\";",
+        "    }>;",
+        "    cacheMarker: Readonly<{",
+        "        type: \"ephemeral\";",
+        "    }>;",
+        "    thinking: Readonly<{",
+        "        off: Readonly<{",
+        "            type: \"disabled\";",
+        "        }>;",
+        "        adaptive: \"adaptive\";",
+        "        summarized: \"summarized\";",
+        "    }>;",
+        "    toolChoiceAuto: Readonly<{",
+        "        type: \"auto\";",
+        "    }>;",
+        "}>;"
+      ],
+      "doc": "01a7cf85b4db8b08"
+    },
+    "ANTHROPIC_WIRE_EVENTS": {
+      "kind": "const",
+      "signature": [
+        "const ANTHROPIC_WIRE_EVENTS: readonly string[];"
+      ],
+      "doc": "830c453ab461a23a"
+    },
+    "WIRE_VERSION": {
+      "kind": "const",
+      "signature": [
+        "const WIRE_VERSION = \"0.3.0\";"
+      ],
+      "doc": "68c92ff349778f6f"
+    },
+    "checkAnthropicRequest": {
+      "kind": "function",
+      "signature": [
+        "function checkAnthropicRequest(request: ModelRequest): Refusal | undefined;"
+      ],
+      "doc": "6a02a2d02bcdf5c8"
+    },
+    "createWireBackend": {
+      "kind": "function",
+      "signature": [
+        "function createWireBackend(): ModelBackend;"
+      ],
+      "doc": "60260a88e9b2b72e"
+    },
+    "renderAnthropicRequest": {
+      "kind": "function",
+      "signature": [
+        "function renderAnthropicRequest(request: ModelRequest, signatures?: readonly string[]): JsonObject;"
+      ],
+      "doc": "af5fc7b211b6f169"
+    },
+    "serverSentEvents": {
+      "kind": "function",
+      "signature": [
+        "function serverSentEvents(body: ReadableStream<Uint8Array>): AsyncGenerator<{",
+        "    readonly event: string;",
+        "    readonly data: string;",
+        "}>;"
+      ],
+      "doc": "ac9508cfdf2c9d68"
+    }
+  },
+  "internal": {
+    "BackendContext": [
+      "interface BackendContext {",
+      "    readonly fetch: typeof fetch;",
+      "    readonly baseUrl: string;",
+      "    readonly knobs: JsonObject;",
+      "    declare(kind: string, value: JsonValue): void;",
+      "    warn(code: string, detail?: JsonObject): void;",
+      "    readonly content?: CallContent;",
+      "    readonly signal: AbortSignal;",
+      "}"
+    ],
+    "BackendPart": [
+      "type BackendPart = {",
+      "    readonly type: \"message\";",
+      "    readonly responseModel?: string;",
+      "    readonly usage?: JsonObject;",
+      "} | {",
+      "    readonly type: \"block\";",
+      "    readonly block: number;",
+      "    readonly kind: \"text\" | \"reasoning\" | \"tool\" | \"other\";",
+      "    readonly call?: string;",
+      "    readonly name?: string;",
+      "    readonly input?: JsonValue;",
+      "    readonly label?: string;",
+      "} | {",
+      "    readonly type: \"text\" | \"reasoning\" | \"continuation\" | \"tool_input\";",
+      "    readonly block: number;",
+      "    readonly delta: string;",
+      "} | {",
+      "    readonly type: \"stop\";",
+      "    readonly raw?: string;",
+      "    readonly detail?: JsonObject;",
+      "    readonly usage?: JsonObject;",
+      "} | {",
+      "    readonly type: \"failure\";",
+      "    readonly failure: RawFailure;",
+      "    readonly body?: string;",
+      "} | {",
+      "    readonly type: \"refused\";",
+      "    readonly refusal: Refusal;",
+      "} | {",
+      "    readonly type: \"raw\";",
+      "    readonly value: JsonValue;",
+      "};"
+    ],
+    "ModelBackend": [
+      "interface ModelBackend {",
+      "    readonly identity: ComponentIdentity;",
+      "    readonly dialect: ModelDialect;",
+      "    readonly headers: readonly string[];",
+      "    readonly credentialSlot: string;",
+      "    readonly knobs: KnobRegistration;",
+      "    check(request: ModelRequest, knobs: JsonObject): Refusal | undefined;",
+      "    open(request: ModelRequest, context: BackendContext): AsyncIterable<BackendPart>;",
+      "}"
+    ],
+    "ModelDialect": [
+      "type ModelDialect = \"anthropic-messages\" | \"openai-responses\" | \"openai-chat\" | \"gemini\";"
+    ],
+    "RawFailure": [
+      "type RawFailure = {",
+      "    readonly kind: \"http\";",
+      "    readonly status: number;",
+      "    readonly providerType?: string;",
+      "    readonly retryAfter?: string;",
+      "    readonly gateway?: {",
+      "        readonly product: string;",
+      "        readonly upstream?: string;",
+      "        readonly code?: string;",
+      "        readonly limitSource?: string;",
+      "    };",
+      "    readonly body?: ContentRef;",
+      "} | {",
+      "    readonly kind: \"transport\" | \"timeout\" | \"aborted\";",
+      "    readonly body?: ContentRef;",
+      "};"
+    ]
+  }
+}

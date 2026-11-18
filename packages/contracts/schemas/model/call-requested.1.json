@@ -464,6 +464,18 @@
           "const": "irreversible"
         }
       ]
+    },
+    "credentialMode": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "brokered"
+        },
+        {
+          "type": "string",
+          "const": "direct"
+        }
+      ]
     }
   },
   "additionalProperties": false

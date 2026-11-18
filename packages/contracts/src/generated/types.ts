@@ -7894,6 +7894,7 @@ export type MigrationStepAppliedBody = {
 export type ModelCallRequestedBody = {
   readonly product?: string;
   readonly effectCeiling?: "compensable" | "idempotent" | "irreversible" | "observe" | "pure";
+  readonly credentialMode?: "brokered" | "direct";
   readonly call: Ordinal;
   readonly request: ContentRef;
   readonly attempt: Ordinal;

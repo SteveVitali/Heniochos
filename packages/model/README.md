@@ -1,11 +1,34 @@
 # @heniochos/model
 
 The model part owns model calls and their accounting: it is the sole writer of model attempts and of
-their usage and cost records (spec §6.1). This first slice is everything that is pure data and pure
-functions, before any backend. `createModelClient` and the wire backend come with the next slice, and
-the AI SDK backend, the full conformance kit and this part's docs page with the one after.
+their usage and cost records (spec §6.1). Its first slice is everything that is pure data and pure
+functions; the second adds `createModelClient` and the Anthropic Messages wire backend. The AI SDK
+backend, the full conformance kit and this part's docs page come with the next slice.
 
-## What the slice guarantees
+## The client
+
+- **One normalized stream, one terminal.** `createModelClient(config, deps)` serves `ModelClient` over
+  one backend. Its stream yields only the 13 `ModelEvent` kinds and ends in exactly one terminal
+  (`finish`, `error` or `aborted`) carrying the call's usage and cost; `checkEventStream` states the
+  invariant. An aborted, timed-out or cut stream keeps every count it was sent, and its running output
+  count reads `unknown/aborted`, so a budget charges the reservation for it.
+- **Nothing is sent before `start`.** The backend renders and calls the client's gate once. The gate
+  checks the destination and every header, takes the digest of the exact bytes, and holds them; the
+  client yields `start` with that digest (and, by policy, the stored body's reference) and dispatches
+  only when the consumer pulls again. A second attempt, an undeclared header or an undeclared
+  `providerOptions` key is refused.
+- **Credentials are handles.** A call carries a `brokered` or `direct` `CredentialHandle`; the gate puts
+  it in the dialect's slot at dispatch, and it never appears in a request body, an event, a record or a
+  stored error body. The transport is always injected: the client never reaches an ambient `fetch`.
+- **Tool calls are complete.** A tool call is emitted at the message-level stop with its exact argument
+  string and an object or a typed `malformed` parse; a length-truncated one shows by its `max_tokens` stop.
+- **The wire backend** (`@heniochos/model/wire`) renders only what a recorded source states, refusing
+  the rest before anything is sent. Recorded exchanges (`heniochos/model/exchange@1`) replay through an
+  injected `fetch` (`replayExchanges`), the recorder captures them (`recordExchanges`), and `tableGaps`
+  lists what an exchange holds that the dialect tables do not map. `scriptModelClient` answers named
+  calls with scripted exchanges through the same path, for deterministic test legs.
+
+## What the tables and records guarantee
 
 - **Raw values are kept, unknown is never success.** A backend reports what the provider sent as
   `RawCallFacts`. `mapStopReason` maps a raw stop value through the dialect's table into
@@ -35,5 +58,5 @@ the AI SDK backend, the full conformance kit and this part's docs page with the 
   digest, response model and routed upstream, with an abort as `model.call.failed` of class `aborted`.
   Usage and cost ride as structural artifacts, and each carries the call's purpose.
 
-No price or capability data ships with this slice. An adopter supplies its own, and the tests use
-fictitious, test-only tables. The adoption example is `examples/model/pricing.ts`.
+No price or capability data ships with the part. An adopter supplies its own, and the tests use
+fictitious, test-only tables and synthetic exchanges. The adoption example is `examples/model/pricing.ts`.

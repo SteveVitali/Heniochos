@@ -1,5 +1,6 @@
 // T35 AC4, AC6 and the capability branch of AC8 (REQ-KRN-328, -332, REQ-DX-152; HOST-01i; SD-083):
 // capability checks over a TEST-ONLY declared record, and the run's bound snapshots.
+import "./no-network.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { check } from "@heniochos/contracts";

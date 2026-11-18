@@ -16,6 +16,21 @@
       ],
       "doc": "e58039224020388a"
     },
+    "CallContent": {
+      "kind": "interface",
+      "signature": [
+        "interface CallContent {",
+        "    request(segments: readonly Uint8Array[], options?: CallOptions): Promise<Result<{",
+        "        readonly ref: ArtifactRef;",
+        "    }, Refusal>>;",
+        "    capture(input: ContentInput, options?: CallOptions): Promise<Result<{",
+        "        readonly ref: ArtifactRef;",
+        "    }, Refusal>>;",
+        "    content(ref: ArtifactRef, options?: CallOptions): Promise<ContentResult>;",
+        "}"
+      ],
+      "doc": "5496e755b2ed18bd"
+    },
     "CallEstimate": {
       "kind": "type",
       "signature": [
@@ -437,6 +452,29 @@
       ],
       "doc": "2461a1568f7e6564"
     },
+    "CredentialHandle": {
+      "kind": "type",
+      "signature": [
+        "type CredentialHandle = {",
+        "    readonly kind: \"brokered\";",
+        "    readonly route: string;",
+        "    readonly baseUrl: string;",
+        "    readonly headers: Readonly<Record<string, string>>;",
+        "} | {",
+        "    readonly kind: \"direct\";",
+        "    readonly mode: \"standalone\";",
+        "    readonly source: DirectSecret;",
+        "};"
+      ],
+      "doc": "f05a451d38ccd99f"
+    },
+    "CredentialMode": {
+      "kind": "type",
+      "signature": [
+        "type CredentialMode = CredentialHandle[\"kind\"];"
+      ],
+      "doc": "7c052af577005de2"
+    },
     "DEFAULT_RETRYABLE_CLASSES": {
       "kind": "const",
       "signature": [
@@ -449,6 +487,15 @@
         "];"
       ],
       "doc": "e183b79d2dab895f"
+    },
+    "DirectSecret": {
+      "kind": "interface",
+      "signature": [
+        "interface DirectSecret {",
+        "    resolve(options?: CallOptions): Promise<Uint8Array | Refusal>;",
+        "}"
+      ],
+      "doc": "30823213c9610846"
     },
     "ENDPOINT_CLASSES": {
       "kind": "const",
@@ -564,9 +611,10 @@
         "        readonly requestBody: \"digest+artifact\" | \"digest\";",
         "        readonly raw: boolean;",
         "    };",
+        "    readonly credentials?: CredentialHandle;",
         "}"
       ],
-      "doc": "505cac5594ecfe11"
+      "doc": "adfa88a723bc81ec"
     },
     "ModelCallParams": {
       "kind": "type",
@@ -588,6 +636,7 @@
         "type ModelCallRequestedBody = {",
         "    readonly product?: string;",
         "    readonly effectCeiling?: \"compensable\" | \"idempotent\" | \"irreversible\" | \"observe\" | \"pure\";",
+        "    readonly credentialMode?: \"brokered\" | \"direct\";",
         "    readonly call: Ordinal;",
         "    readonly request: ContentRef;",
         "    readonly attempt: Ordinal;",
@@ -798,6 +847,7 @@
         "    readonly type: \"finish\";",
         "    readonly stop: StopReason;",
         "    readonly rawStop: string | undefined;",
+        "    readonly responseModel?: string;",
         "    readonly stopDetail?: JsonObject;",
         "    readonly usage: UsageRecord;",
         "    readonly cost: CostRecord;",
@@ -815,7 +865,7 @@
         "    readonly cost: CostRecord;",
         "};"
       ],
-      "doc": "401dbe9ee60abfef"
+      "doc": "99b8751f03dba0d2"
     },
     "ModelRef": {
       "kind": "type",
@@ -1738,6 +1788,9 @@
       "    };",
       "};"
     ],
+    "ArtifactRef": [
+      "type ArtifactRef = ContentRef | StructuralRef;"
+    ],
     "CallOptions": [
       "interface CallOptions {",
       "    readonly signal?: AbortSignal;",
@@ -1784,6 +1837,32 @@
       "    readonly byteLength: number;",
       "};"
     ],
+    "ContentResult": [
+      "type ContentResult = {",
+      "    readonly state: \"ok\";",
+      "    readonly bytes: Uint8Array;",
+      "    readonly mediaType: string;",
+      "    readonly losses: readonly LossEntry[];",
+      "} | {",
+      "    readonly state: \"erased\";",
+      "    readonly scope: ErasureScopeRef;",
+      "    readonly by: RecordRef;",
+      "} | {",
+      "    readonly state: \"redacted\";",
+      "    readonly by: RecordRef;",
+      "    readonly replacement?: ArtifactRef;",
+      "} | {",
+      "    readonly state: \"expired\";",
+      "    readonly by: RecordRef;",
+      "} | {",
+      "    readonly state: \"missing\";",
+      "} | {",
+      "    readonly state: \"corrupt\";",
+      "} | {",
+      "    readonly state: \"unavailable\";",
+      "    readonly refusal: Refusal;",
+      "};"
+    ],
     "ControlRef": [
       "type ControlRef = {",
       "    readonly scope: StoreScope;",
@@ -1804,6 +1883,14 @@
     ],
     "Digest": [
       "type Digest = `sha256:${string}`;"
+    ],
+    "ErasureScopeRef": [
+      "type ErasureScopeRef = {",
+      "    readonly scope: StoreScope;",
+      "    readonly erasureScope: string & {",
+      "        readonly identityKind: \"erasure-scope\";",
+      "    };",
+      "};"
     ],
     "EventRef": [
       "type EventRef = {",
@@ -1837,6 +1924,14 @@
     "JsonValue": [
       "type JsonValue = JsonPrimitive | readonly JsonValue[] | {",
       "    readonly [key: string]: JsonValue;",
+      "};"
+    ],
+    "LossEntry": [
+      "type LossEntry = {",
+      "    readonly pattern: string;",
+      "    readonly length: number;",
+      "    readonly at: number;",
+      "    readonly rule: string;",
       "};"
     ],
     "MediaRef": [

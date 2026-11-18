@@ -156,7 +156,8 @@ const adapter = () =>
  * fields; the model reference, the endpoint's class, product and dialect, the adapter, the attempt
  * (the loop's counter), the pre-dispatch estimate and the strict mode requested and applied, and the
  * effect ceiling: the highest class of the provider-executed tools the request enables (REQ-ARCH-918,
- * REQ-RUN-318; X3 ADR-06), absent when it enables none.
+ * REQ-RUN-318; X3 ADR-06), absent when it enables none. `credentialMode` is the mode of the credential
+ * handle the call was dispatched with (S4 §3.8; ADR-168), absent when it carried none.
  */
 export const ModelCallRequestedBodySchema = object(
   {
@@ -174,6 +175,7 @@ export const ModelCallRequestedBodySchema = object(
     strict: object({ requested: Type.Boolean(), applied: Type.Union([Type.Boolean(), Type.Literal("unknown")]) }),
     request: contentRef(),
     effectCeiling: Type.Optional(literals(EFFECT_CLASSES)),
+    credentialMode: Type.Optional(literals(["brokered", "direct"] as const)),
   },
   "heniochos/model/call-requested@1",
 );

@@ -1215,6 +1215,18 @@
       "    }[];",
       "};"
     ],
+    "CredentialHandle": [
+      "type CredentialHandle = {",
+      "    readonly kind: \"brokered\";",
+      "    readonly route: string;",
+      "    readonly baseUrl: string;",
+      "    readonly headers: Readonly<Record<string, string>>;",
+      "} | {",
+      "    readonly kind: \"direct\";",
+      "    readonly mode: \"standalone\";",
+      "    readonly source: DirectSecret;",
+      "};"
+    ],
     "Decimal": [
       "type Decimal = {",
       "    readonly coefficient: string;",
@@ -1266,6 +1278,11 @@
     ],
     "Digest": [
       "type Digest = `sha256:${string}`;"
+    ],
+    "DirectSecret": [
+      "interface DirectSecret {",
+      "    resolve(options?: CallOptions): Promise<Uint8Array | Refusal>;",
+      "}"
     ],
     "DispatchPermit": [
       "interface DispatchPermit {",
@@ -1940,6 +1957,7 @@
       "        readonly requestBody: \"digest+artifact\" | \"digest\";",
       "        readonly raw: boolean;",
       "    };",
+      "    readonly credentials?: CredentialHandle;",
       "}"
     ],
     "ModelCapabilities": [
@@ -2089,6 +2107,7 @@
       "    readonly type: \"finish\";",
       "    readonly stop: StopReason;",
       "    readonly rawStop: string | undefined;",
+      "    readonly responseModel?: string;",
       "    readonly stopDetail?: JsonObject;",
       "    readonly usage: UsageRecord;",
       "    readonly cost: CostRecord;",

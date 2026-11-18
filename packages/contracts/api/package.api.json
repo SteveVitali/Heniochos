@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.24.0",
+  "version": "0.25.0",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -245,7 +245,7 @@
     "heniochos/model/call-delta@1": "60b6978659293e9e",
     "heniochos/model/call-failed@1": "15886cd4aa070e4f",
     "heniochos/model/call-params@1": "b891316ddfa5abb3",
-    "heniochos/model/call-requested@1": "4ce0279433e1e04e",
+    "heniochos/model/call-requested@1": "d921290b05ef3562",
     "heniochos/model/call-timing@1": "f38b5bef5c5665cf",
     "heniochos/model/endpoint@1": "12721b84191b5149",
     "heniochos/money@1": "85335b9ed64bef99",
@@ -5993,6 +5993,10 @@
     ],
     "heniochos/model/call-failed@1#/properties/reconstructed/properties/reason": [
       "driver_stop"
+    ],
+    "heniochos/model/call-requested@1#/properties/credentialMode": [
+      "brokered",
+      "direct"
     ],
     "heniochos/model/call-requested@1#/properties/dialect": [
       "anthropic-messages",

@@ -1,6 +1,7 @@
 // T35 deliverable 7: the model kit's T35 slice runs through T19's runner over the bare loop. S2's
 // adoption passes; the stages this slice gives nothing for (construction, S3's cases, S4, S6) are
 // not-run, never a pass, until T44 and T45 land, so the report is not a pass either.
+import "./no-network.js";
 import { type ConformanceReport, runStandalone, validateConformanceReport } from "@heniochos/testkit";
 import { describe, expect, it } from "vitest";
 import { kit } from "./kit.js";

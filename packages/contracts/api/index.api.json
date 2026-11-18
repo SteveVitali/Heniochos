@@ -111,7 +111,7 @@
     "CONTRACTS_MAJOR": {
       "kind": "const",
       "signature": [
-        "const CONTRACTS_MAJOR = \"0.24\";"
+        "const CONTRACTS_MAJOR = \"0.25\";"
       ],
       "doc": "4abfe3d54a7a4e3d"
     },

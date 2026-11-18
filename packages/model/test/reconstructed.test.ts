@@ -3,6 +3,7 @@
 // seam type `ReconstructedCallBuilder`, so `effects` never imports `model`; this suite holds the real
 // `failedDraft` to that type and checks what it builds against the committed body schemas. The
 // resumer's own suite meets the ledger's owner check with a stand-in of the same type (ADR-162).
+import "./no-network.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { check } from "@heniochos/contracts";
