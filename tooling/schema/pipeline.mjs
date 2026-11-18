@@ -5,6 +5,7 @@
 // - `schemas/<name>.<major>.json`: the JSON Schema 2020-12 serialisation of each source;
 // - `src/generated/types.ts`: each source's public TypeScript type, printed by the TypeScript
 //   checker from `DeepReadonly<Static<source>>`, so the type is derived and names no TypeBox type.
+//   Each registered source it contains is printed as that source's name (ADR-056).
 // The gate fails when a generated file is missing, differs from a regeneration (a source edited
 // without regenerating, or a generated file edited by hand) or has no source, when a schema id
 // declared in a TypeBox source module is not registered, and when two sources share an id.
@@ -40,10 +41,33 @@ const HEADER = [
   "// run `pnpm schemas` to regenerate. The drift gate fails when this file differs from a regeneration.",
   "",
 ].join("\n");
-const DEEP_READONLY = "type DeepReadonly<T> = T extends string | number | boolean | null ? T : T extends readonly (infer U)[] ? readonly DeepReadonly<U>[] : { readonly [K in keyof T]: DeepReadonly<T[K]> };";
+export const DEEP_READONLY = "type DeepReadonly<T> = T extends string | number | boolean | null ? T : T extends readonly (infer U)[] ? readonly DeepReadonly<U>[] : { readonly [K in keyof T]: DeepReadonly<T[K]> };";
 
-/** The generated types module of the package at `dir`, for the registry entries `names` (name → schema id). */
-export function deriveTypes(dir, names) {
+/** Whether a type node contains an object type literal with a named member (an index signature alone is not one). */
+const hasNamedMember = (node) => (ts.isTypeLiteralNode(node) && node.members.some((m) => !ts.isIndexSignatureDeclaration(m))) || (ts.forEachChild(node, hasNamedMember) ?? false);
+const unparenthesized = (node) => (ts.isParenthesizedTypeNode(node) ? unparenthesized(node.type) : node);
+/** The step from `parent` to its child `node` in a reference path: `.name` (`?` when optional), `[]`, `[key]`, `|`, `&`; other nodes add none. */
+const step = (parent, node) => {
+  if (ts.isPropertySignature(parent)) return `.${parent.name.text}${parent.questionToken ? "?" : ""}`;
+  if (ts.isArrayTypeNode(parent)) return "[]";
+  if (ts.isIndexSignatureDeclaration(parent)) return node === parent.type ? "[key]" : "";
+  if (ts.isUnionTypeNode(parent)) return "|";
+  if (ts.isIntersectionTypeNode(parent)) return "&";
+  return "";
+};
+
+/**
+ * The derivation of the package at `dir`, for the registry entries `names` (name → schema id):
+ * - `text`, the generated types module. Each type is printed by the checker, fully expanded, and
+ *   then every outermost non-root subtree whose expanded print equals a candidate's is printed as
+ *   that candidate's name. A candidate is a registered type whose expanded print contains an object
+ *   type literal with a named member and is shared by no other registered type (ADR-056).
+ * - `expanded`, the same module with no name printed (ADR-023's form);
+ * - `references`, each name printed: { alias, path, name };
+ * - `flattened`, each candidate union or intersection whose members sit inline in a larger one,
+ *   where the checker flattened it, so no subtree prints as it: { alias, path, name }.
+ */
+export function derive(dir, names) {
   const config = ts.getParsedCommandLineOfConfigFile(join(dir, "tsconfig.json"), {}, { ...ts.sys, onUnRecoverableConfigFileDiagnostic() {} });
   if (!config) throw new Error("tsconfig.json is unreadable");
   const probe = join(dir, "src", "__derive__.ts");
@@ -63,16 +87,59 @@ export function deriveTypes(dir, names) {
   if (errors.length > 0) throw new Error(`type derivation failed: ${ts.flattenDiagnosticMessageText(errors[0].messageText, " ")}`);
   const checker = program.getTypeChecker();
   const printer = ts.createPrinter({ newLine: ts.NewLineKind.LineFeed });
+  const print = (node) => printer.printNode(ts.EmitHint.Unspecified, node, sf);
   const flags = ts.NodeBuilderFlags.NoTruncation | ts.NodeBuilderFlags.InTypeAlias | ts.NodeBuilderFlags.MultilineObjectLiterals;
-  const out = [HEADER];
+  const roots = new Map();
   for (const st of sf.statements) {
-    if (!ts.isTypeAliasDeclaration(st) || !names.has(st.name.text)) continue;
-    const node = checker.typeToTypeNode(checker.getTypeAtLocation(st.name), undefined, flags);
-    const decl = ts.factory.createTypeAliasDeclaration([ts.factory.createModifier(ts.SyntaxKind.ExportKeyword)], st.name.text, undefined, node);
-    out.push(`/** Schema \`${names.get(st.name.text)}\`. */\n${printer.printNode(ts.EmitHint.Unspecified, decl, sf).replaceAll("    ", "  ")}\n`);
+    if (ts.isTypeAliasDeclaration(st) && names.has(st.name.text)) roots.set(st.name.text, checker.typeToTypeNode(checker.getTypeAtLocation(st.name), undefined, flags));
   }
-  return out.join("\n");
+  // The candidates, by expanded print: a print two registered types share names neither.
+  const byPrint = new Map();
+  for (const [name, node] of roots) {
+    const printed = print(node);
+    if (hasNamedMember(node)) byPrint.set(printed, [...(byPrint.get(printed) ?? []), name]);
+  }
+  const candidates = new Map([...byPrint].filter(([, shared]) => shared.length === 1).map(([printed, [name]]) => [printed, name]));
+  const isSum = (node) => ts.isUnionTypeNode(node) || ts.isIntersectionTypeNode(node);
+  const sums = [...candidates.values()].filter((name) => isSum(roots.get(name))).map((name) => ({ name, kind: roots.get(name).kind, members: roots.get(name).types.map(print) }));
+  const references = [];
+  const flattened = [];
+  const flattenedIn = (alias, path, node) => {
+    if (!isSum(node)) return;
+    const members = new Set(node.types.map(print));
+    for (const sum of sums) if (sum.kind === node.kind && members.size > sum.members.length && sum.members.every((m) => members.has(m))) flattened.push({ alias, path, name: sum.name });
+  };
+  const named = new Map();
+  for (const [alias, root] of roots) {
+    // Outermost first: a subtree that prints as a candidate becomes its name and is not descended into.
+    const visitor = (parent, at) => (node) => {
+      const path = at + step(parent, node);
+      if (ts.isTypeNode(node)) {
+        const name = candidates.get(print(unparenthesized(node)));
+        if (name) {
+          references.push({ alias, path, name });
+          return ts.factory.createTypeReferenceNode(name);
+        }
+        flattenedIn(alias, path, node);
+      }
+      return ts.visitEachChild(node, visitor(node, path), ts.nullTransformationContext);
+    };
+    flattenedIn(alias, "", root);
+    named.set(alias, ts.visitEachChild(root, visitor(root, ""), ts.nullTransformationContext));
+  }
+  const module = (types) => {
+    const out = [HEADER];
+    for (const [alias, node] of types) {
+      const decl = ts.factory.createTypeAliasDeclaration([ts.factory.createModifier(ts.SyntaxKind.ExportKeyword)], alias, undefined, node);
+      out.push(`/** Schema \`${names.get(alias)}\`. */\n${print(decl).replaceAll("    ", "  ")}\n`);
+    }
+    return out.join("\n");
+  };
+  return { text: module(named), expanded: module(roots), references, flattened };
 }
+
+/** The generated types module of the package at `dir`, for the registry entries `names` (name → schema id). */
+export const deriveTypes = (dir, names) => derive(dir, names).text;
 
 /** Schema ids that a TypeBox source module of `dir` spells as string literals. */
 function declaredIds(root, dir) {
