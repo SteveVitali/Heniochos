@@ -195,7 +195,11 @@ describe("unidentified plans and toPlan() (AC6, AC10a; REQ-KRN-206, REQ-KRN-228)
   it("refuses an undeclared knob and a value outside I-JSON", () => {
     const r = toPlan(plan([...FIVE_KINDS, use(COMPACT, { config: { keepLast: 2, keepFirst: 1 } })]));
     expect(r.ok ? [] : r.error).toEqual([expect.objectContaining({ code: "knob_undeclared", path: ["components", 7, "config", "keepFirst"] })]);
-    const bad = toPlan(plan([...FIVE_KINDS, use(COMPACT, { config: { keepLast: Number.NaN } })]));
+    // T27: a value outside its knob's schema is refused first (knob_value_invalid); an unbounded knob still refuses a value outside I-JSON.
+    const outside = toPlan(plan([...FIVE_KINDS, use(COMPACT, { config: { keepLast: Number.NaN } })]));
+    expect(outside.ok ? [] : outside.error.map((i) => i.code)).toEqual(["knob_value_invalid"]);
+    const ANY = declare("@acme/x#anyValue", SLOT_KEYS.modelRequest, { knobs: [{ name: "value", schema: {}, default: 0, effect: [{ observable: "model-request" }], effectTest: "x.any-value" }] });
+    const bad = toPlan(plan([...FIVE_KINDS, use(ANY, { config: { value: Number.NaN } })]));
     expect(bad.ok ? [] : bad.error.map((i) => i.code)).toEqual(["config_not_json"]);
     const unbound = toPlan(plan(FIVE_KINDS, withBindings({ secrets: [Number.POSITIVE_INFINITY as unknown as string] })));
     expect(unbound.ok ? [] : unbound.error.map((i) => i.code)).toEqual(["bindings_not_json"]);

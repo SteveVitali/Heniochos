@@ -6,14 +6,18 @@
  * together, with paths, and checks no placement, so an unidentified plan still compiles, marked
  * `identified: false`. `resolvePlan` is that compile for one run: each placement is then checked
  * against current trust facts and refused, never moved. An envelope given as `RunSettings`' profile
- * plus overrides is resolved through the injected resolver (REQ-DX-140; ADR-122). Both are pure and
- * synchronous.
+ * plus overrides is resolved through the injected resolver (REQ-DX-140; ADR-122). Compiling first
+ * refuses any credential value or code in the plan (SD-201; ADR-126), validates every knob declaration
+ * and value (SD-053; ADR-125), reports dormant knobs, hands each executable on as a `sandboxed-exec`
+ * request, and under `production` refuses a research-only plan. Both are pure and synchronous.
  */
 import { type Issue, type JsonObject, type Result, canonicalize, digest, err, ok, unwrap } from "@heniochos/contracts";
-import { COMPONENT_PLACEMENTS, type ComponentInstance, type ComponentPlacement, type ResolvedPlan, type SlotKey } from "@heniochos/contracts/compose";
+import { COMPONENT_PLACEMENTS, type ComponentInstance, type ComponentPlacement, type ResolvedPlan, type SlotKey, readKnobs } from "@heniochos/contracts/compose";
 import { bindExecutionEnvelope } from "./envelope.js";
 import { componentInstanceId, configDigest, planDigest, resolveKnobs, sameValue } from "./identity.js";
 import { type Path, issue } from "./issues.js";
+import { COMPOSE_KNOBS, type DormantKnob, type SandboxedExecRequest, instanceKnobFacts, knobSpecIssues, knobValueIssues } from "./knobs.js";
+import { credentialIssues } from "./secrets.js";
 import { chainEdges, creationEdges, stableTopoSort } from "./order.js";
 import { checkPlacement } from "./placement.js";
 import { CATALOGUE, SLOT_ORDER, namesRunSeam, observerIssues, slotOf } from "./slots.js";
@@ -86,6 +90,8 @@ function check(m: Member, stack: readonly Member[], issues: Issue[]): Placed | n
   if (!(COMPONENT_PLACEMENTS as readonly string[]).includes(placement)) issues.push(issue("placement_unknown", [...m.path, ...(m.use.placement === undefined ? ["declaration"] : []), "placement"], "a placement is one of contracts' four classes; no language-level class exists"));
   const config = m.use.config ?? {};
   for (const key of Object.keys(config)) if (!d.knobs.some((k) => k.name === key)) issues.push(issue("knob_undeclared", [...m.path, "config", key], "a component is configured only through its declared knobs"));
+  const specs = knobSpecIssues(d.knobs, [...m.path, "declaration", "knobs"]);
+  issues.push(...specs, ...(specs.length === 0 ? knobValueIssues(d.knobs, config, [...m.path, "config"]) : []));
   const kinds = new Set(stack.map((s) => s.use.declaration.kind));
   for (const field of ["wraps", "wrappedBy", "requires"] as const) {
     (d.ordering?.[field] ?? []).forEach((ref, i) => {
@@ -141,6 +147,14 @@ function envelopeOf(source: CodePlan, options: CompileOptions, issues: Issue[]):
 
 /** The compiled plan and the placed members in plan order, or the issues that make the plan inexpressible. */
 function compile(source: CodePlan, options: CompileOptions): Result<{ readonly resolution: PlanResolution; readonly members: readonly Placed[] }, Issue[]> {
+  // A credential value or code anywhere in the plan is refused before anything is resolved, digested or stored (SD-201).
+  const leaked = credentialIssues(source, options.credentialChecks);
+  if (leaked.length > 0) return err(leaked);
+  // compose's own knob, read through its registered reader and checked against its schema (ADR-125).
+  const own = (options.production === undefined ? {} : { production: options.production }) as JsonObject;
+  const misconfigured = knobValueIssues(COMPOSE_KNOBS.knobs, own, ["options"]);
+  if (misconfigured.length > 0) return err(misconfigured);
+  const production = readKnobs(COMPOSE_KNOBS, own)["production"] === true;
   const issues: Issue[] = [];
   const envelope = envelopeOf(source, options, issues);
   const stack = stackOf(source, issues);
@@ -180,7 +194,9 @@ function compile(source: CodePlan, options: CompileOptions): Result<{ readonly r
   if (!canonicalize(bindings).ok) issues.push(issue("bindings_not_json", ["bindings"], "the bound seams' records are I-JSON"));
   if (hosted !== undefined && !canonicalize(hosted).ok) issues.push(issue("bindings_not_json", ["hosted"], "the hosted participant's record is I-JSON"));
   if (issues.length > 0) return err(issues);
-  const researchOnly = sorted.some((p) => p.use.declaration.knobs.some((k) => k.researchOnly === true && !sameValue(p.knobs[k.name], k.default)));
+  const research = sorted.flatMap((p) => p.use.declaration.knobs.filter((k) => k.researchOnly === true && !sameValue(p.knobs[k.name], k.default)).map((k) => [...p.path, "config", k.name]));
+  const researchOnly = research.length > 0;
+  if (production && researchOnly) return err(research.map((at) => issue("research_only_refused", at, "a production composition refuses a plan that sets a research-only knob away from its default")));
   const identified = instances.every((i) => i.identity.implDigest !== undefined) && bindings.model.adapter.implDigest !== undefined && (hosted === undefined || hosted.adapter.implDigest !== undefined);
   const draft: ResolvedPlan = {
     schema: "heniochos/plan@1",
@@ -208,7 +224,15 @@ function compile(source: CodePlan, options: CompileOptions): Result<{ readonly r
       ...(sandbox.workspaceManifest === undefined ? {} : { workspaceManifest: sandbox.workspaceManifest }),
     },
   };
-  const resolution: PlanResolution = { plan, planDigest: planned, binding: deepFreeze(binding), creation: deepFreeze(creation.order.map((i) => (instances[i] as ComponentInstance).id)), admissions: [] };
+  const facts = { slots: new Set(sorted.map((p) => p.slot as string)), kinds: new Set(sorted.map((p) => p.use.declaration.kind as string)) };
+  const dormant: DormantKnob[] = [];
+  const exec: SandboxedExecRequest[] = [];
+  sorted.forEach((p, i) => {
+    const found = instanceKnobFacts((instances[i] as ComponentInstance).id, p.use.declaration.knobs, p.use.config ?? {}, p.knobs, facts);
+    dormant.push(...found.dormant);
+    exec.push(...found.exec);
+  });
+  const resolution: PlanResolution = { plan, planDigest: planned, binding: deepFreeze(binding), creation: deepFreeze(creation.order.map((i) => (instances[i] as ComponentInstance).id)), admissions: [], dormant: deepFreeze(dormant), exec: deepFreeze(exec) };
   return ok({ resolution, members: sorted });
 }
 

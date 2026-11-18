@@ -10,6 +10,8 @@ import type { AdmittedSubject } from "@heniochos/contracts/authority";
 import type { ComponentDeclaration, ComponentPlacement, ResolvedPlan, RunSettings, SlotKey } from "@heniochos/contracts/compose";
 import type { PlanBinding } from "@heniochos/contracts/run";
 import type { ExecutionEnvelopeResolver } from "./envelope.js";
+import type { DormantKnob, SandboxedExecRequest } from "./knobs.js";
+import type { CredentialCheck } from "./secrets.js";
 
 /** `<package>#<export>`: the package-scoped name of a component's code, never a bare string. */
 export type ComponentKind = ComponentDeclaration["kind"];
@@ -55,9 +57,16 @@ export interface PlanOverlay {
  */
 export type PlanBindings = Omit<ResolvedPlan["bindings"], "envelope"> & { readonly envelope: ResolvedPlan["bindings"]["envelope"] | RunSettings["envelope"] };
 
-/** What compiling may call: the injected envelope resolver, `budget`'s `resolveEnvelope` (T43), never imported. */
+/**
+ * What compiling may call and how strict it is: the injected envelope resolver, `budget`'s
+ * `resolveEnvelope` (T43), never imported; the host's credential checks, run on every string of the
+ * plan beside the credential-pattern set (T60's keyed fingerprints; SD-201); and `production`, set by
+ * a production composition, which then refuses a plan marked `researchOnly` (REQ-DX-144).
+ */
 export interface CompileOptions {
   readonly resolveEnvelope?: ExecutionEnvelopeResolver;
+  readonly credentialChecks?: readonly CredentialCheck[];
+  readonly production?: boolean;
 }
 
 /** A plan built in code (K7 §5.9): what `toPlan` and `resolvePlan` take. */
@@ -105,4 +114,8 @@ export interface PlanResolution {
   readonly creation: readonly string[];
   /** Empty from `toPlan`, which checks no placement; from `resolvePlan`, one per admitted third-party placement. */
   readonly admissions: readonly PlacementAdmission[];
+  /** Each knob the plan sets where its precondition cannot hold (K7 §5.6 rule 5): reported, never refused at C0. */
+  readonly dormant: readonly DormantKnob[];
+  /** Each executable the plan references, in plan order: argv data for a `sandboxed-exec` effect the run's `DecisionPoint` decides; compose runs none (REQ-KRN-211). */
+  readonly exec: readonly SandboxedExecRequest[];
 }

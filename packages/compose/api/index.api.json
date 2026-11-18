@@ -121,6 +121,13 @@
         "    \"exclude_unknown\",",
         "    \"exclude_non_removable\",",
         "    \"knob_undeclared\",",
+        "    \"knob_spec_invalid\",",
+        "    \"knob_duplicate\",",
+        "    \"knob_value_invalid\",",
+        "    \"research_only_refused\",",
+        "    \"exec_not_argv\",",
+        "    \"credential_value\",",
+        "    \"plan_not_data\",",
         "    \"config_not_json\",",
         "    \"bindings_not_json\",",
         "    \"recursion_only_bound\",",
@@ -133,6 +140,13 @@
         "];"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "COMPOSE_KNOBS": {
+      "kind": "const",
+      "signature": [
+        "const COMPOSE_KNOBS: KnobRegistration;"
+      ],
+      "doc": "7153bde66a55c08b"
     },
     "CensusEntry": {
       "kind": "interface",
@@ -275,9 +289,11 @@
       "signature": [
         "interface CompileOptions {",
         "    readonly resolveEnvelope?: ExecutionEnvelopeResolver;",
+        "    readonly credentialChecks?: readonly CredentialCheck[];",
+        "    readonly production?: boolean;",
         "}"
       ],
-      "doc": "e68c69aaff5e71dc"
+      "doc": "63fc90f0d969367a"
     },
     "ComponentKind": {
       "kind": "type",
@@ -311,6 +327,27 @@
         "type ComposeIssueCode = (typeof COMPOSE_ISSUE_CODES)[number] | (typeof TRUST_REFUSAL_CODES)[number];"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "CredentialCheck": {
+      "kind": "interface",
+      "signature": [
+        "interface CredentialCheck {",
+        "    readonly id: string;",
+        "    matches(value: string): boolean;",
+        "}"
+      ],
+      "doc": "7e5380572fa18d2f"
+    },
+    "DormantKnob": {
+      "kind": "interface",
+      "signature": [
+        "interface DormantKnob {",
+        "    readonly instance: string;",
+        "    readonly knob: string;",
+        "    readonly precondition: string;",
+        "}"
+      ],
+      "doc": "2957ab6e1b538f3f"
     },
     "ExecutionEnvelopeResolver": {
       "kind": "type",
@@ -423,6 +460,8 @@
         "    readonly binding: Omit<PlanBinding, \"plan\">;",
         "    readonly creation: readonly string[];",
         "    readonly admissions: readonly PlacementAdmission[];",
+        "    readonly dormant: readonly DormantKnob[];",
+        "    readonly exec: readonly SandboxedExecRequest[];",
         "}"
       ],
       "doc": "2e1f71c7bd27d632"
@@ -463,6 +502,18 @@
         "}"
       ],
       "doc": "f0705c6a888b9bcb"
+    },
+    "SandboxedExecRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface SandboxedExecRequest {",
+        "    readonly instance: string;",
+        "    readonly knob: string;",
+        "    readonly effect: \"sandboxed-exec\";",
+        "    readonly argv: readonly string[];",
+        "}"
+      ],
+      "doc": "aadaf8fd5fc28708"
     },
     "StoredPlan": {
       "kind": "interface",
@@ -537,6 +588,13 @@
         "function createPlanBinder(config: Record<string, never>, deps: PlanBinderDeps): PlanBinder;"
       ],
       "doc": "9998176c0c579088"
+    },
+    "credentialIssues": {
+      "kind": "function",
+      "signature": [
+        "function credentialIssues(data: unknown, checks?: readonly CredentialCheck[], at?: Path): Issue[];"
+      ],
+      "doc": "ae32e060773f8019"
     },
     "namesRunSeam": {
       "kind": "function",

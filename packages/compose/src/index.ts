@@ -7,8 +7,11 @@
  * model call, and a resumed run reads that plan back; `assemble` builds the plan's components all or
  * nothing, guards every call and tears down in reverse; compose records its own C0 events; the
  * envelope is resolved through an injected resolver; and the composition census checks a composition
- * on one fixture run, with its missing-binder mutants (SD-046, SD-052) (T26). Knobs, data-only plans
- * and documents are T27's. It depends on `contracts` alone, and nothing runs at import.
+ * on one fixture run, with its missing-binder mutants (SD-046, SD-052) (T26). Every knob is declared as
+ * a `KnobSpec` and set within its schema, dormant knobs are reported, a production composition refuses
+ * a research-only plan, executables are argv data handed on as `sandboxed-exec` requests, and a
+ * credential value or code anywhere in a plan is refused at compile (SD-053, SD-201) (T27). It depends
+ * on `contracts` alone, and nothing runs at import.
  */
 export { ASSEMBLY_REFUSAL_CODES, type AssemblyRefusalCode, type ComposeIssueCode, COMPOSE_ISSUE_CODES } from "./issues.js";
 export { type InstanceIdInput, componentInstanceId, configDigest, planDigest, resolveKnobs } from "./identity.js";
@@ -16,6 +19,8 @@ export { C0_PLACEMENTS } from "./placement.js";
 export { resolvePlan, toPlan } from "./resolve.js";
 export { namesRunSeam } from "./slots.js";
 export type { CodePlan, CompileOptions, ComponentKind, ComponentOrigin, PlacementAdmission, PlanBindings, PlanComponent, PlanOverlay, PlanResolution, ResolveContext } from "./source.js";
+export { COMPOSE_KNOBS, type DormantKnob, type SandboxedExecRequest } from "./knobs.js";
+export { type CredentialCheck, credentialIssues } from "./secrets.js";
 export { type ExecutionEnvelopeResolver, bindExecutionEnvelope, checkEffectiveExecutionEnvelope, childExecutionEnvelope } from "./envelope.js";
 export { type BoundPlan, COMPOSE_EVENT_SCHEMAS, type ComposeEventKind, type PlanBinder, type PlanBinderDeps, type PlanStore, type StoredPlan, createPlanBinder, planBoundDraft, planResolvedBody } from "./bind.js";
 export { type AssembleDeps, type AssemblySinks, type RunAssembly, assemble, componentProducer } from "./assemble.js";
