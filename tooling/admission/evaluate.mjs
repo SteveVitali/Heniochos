@@ -3,12 +3,15 @@
 // ADR-082). `evaluate(evidence, policy)` is S6's two-argument evaluator over T11's types
 // (`verification-evidence@1`, `trust-policy/project@1` or `/extension@1`, `trust-verdict@1`). The
 // wrapper checks the bundle and the trusted policy digest, then materializes release age from the
-// bundle's explicit instant and its authenticated readings. Nothing here reads a clock, the network,
-// the file system or the environment: every input is an argument.
+// bundle's explicit instant and its authenticated readings. T15 adds the supply layer (supply.mjs:
+// provenance, signatures, malware and vulnerability feeds; ADR-084, ADR-085) to the same evaluation
+// and the release gate (REQ-PLAT-220). Nothing here reads a clock, the network, the file system or
+// the environment: every input is an argument.
 import { FLOOR_SECONDS } from "../lib/common.mjs";
 import { jsonDigest } from "../lib/canonical.mjs";
 import { checkFloorReview } from "./records.mjs";
-import { IDS, INSTANT_PATTERN, SCHEMAS } from "./schemas.mjs";
+import { IDS, INSTANT_PATTERN, READING_IDS, SCHEMAS } from "./schemas.mjs";
+import { assessSupply, checkSupplyInputs } from "./supply.mjs";
 
 const INSTANT = new RegExp(INSTANT_PATTERN);
 const BUNDLE_FIELDS = ["schema", "closure", "policyDigest", "evaluatedAt", "evidence", "expectationsDigest", "reviews", "collectorVersions"];
@@ -68,7 +71,7 @@ export function assess(bundle, policy, reviews = []) {
   const at = ms(bundle.evaluatedAt), rules = policy.rules, floor = rules.floorSeconds * 1000;
   const artifacts = [], newerInFloor = [], evidence = [];
   for (const a of bundle.closure.artifacts) {
-    const readings = bundle.evidence.filter((r) => r.artifact === a.id);
+    const readings = bundle.evidence.filter((r) => r.schema === IDS.reading && r.artifact === a.id);
     const r = releaseAge(a, readings, at, rules, bundle, reviews);
     artifacts.push(r);
     const subject = ref(IDS.artifact, { ecosystem: a.ecosystem, name: a.name, version: a.version, integrity: a.integrity });
@@ -88,18 +91,24 @@ export function assess(bundle, policy, reviews = []) {
   return { artifacts, newerInFloor, evidence };
 }
 
-/** The materialization of an assessment: ready evidence, or an operational hold on unavailable or stale evidence. */
-function materialized({ artifacts, evidence }) {
-  const held = artifacts.filter((r) => r.result === "unavailable" || r.result === "stale");
-  return held.length ? { kind: "hold", reasons: held.map((r) => ({ code: `release-age.${r.code}`, schema: schemaRef(IDS.artifact) })) } : { kind: "ready", evidence };
+/** The materialization of an assessment: ready evidence, or an operational hold on unavailable or stale evidence (T15: of any kind). */
+function materialized({ artifacts, evidence }, supply = null) {
+  const held = [...artifacts.map((r) => ({ ...r, kind: "release-age" })), ...(supply?.results ?? [])].filter((r) => r.result === "unavailable" || r.result === "stale");
+  return held.length ? { kind: "hold", reasons: held.map((r) => ({ code: `${r.kind}.${r.code}`, schema: schemaRef(IDS.artifact) })) } : { kind: "ready", evidence: [...evidence, ...(supply?.evidence ?? [])] };
 }
+/** The supply layer applies when `opts.supply` forces it or the bundle carries supply readings (T15; ADR-084). */
+const supplyApplies = (bundle, opts) => !!opts.supply || bundle.evidence.some((r) => r.schema !== IDS.reading);
+const supplyOf = (bundle, policy, reviews, assessed, opts) => (supplyApplies(bundle, opts)
+  ? assessSupply(bundle, policy, { expectations: opts.expectations ?? null, reviews, publishedAt: new Map(assessed.artifacts.map((r) => [r.artifact, r.publishedAt])) }) : null);
 /** T11's `TrustWrapper.materialize` for a distribution bundle. */
-export const materialize = (bundle, policy, reviews = []) => materialized(assess(bundle, policy, reviews));
+export const materialize = (bundle, policy, reviews = [], opts = {}) => { const a = assess(bundle, policy, reviews); return materialized(a, supplyOf(bundle, policy, reviews, a, opts)); };
 
 /** The bundle, the policy's scope and the trusted policy digest; a refusal when any fails. */
 function checkInputs(scope, bundle, policy, trustedPolicyDigest) {
   if (bundle?.schema !== IDS.bundle || BUNDLE_FIELDS.some((k) => !Object.hasOwn(bundle, k)) || Object.keys(bundle).some((k) => !BUNDLE_FIELDS.includes(k))) return refused("bundle-unrecognised", "the bundle is not a complete distribution-evidence@1 record with known fields only");
   if (!Array.isArray(bundle.closure?.artifacts) || !Array.isArray(bundle.evidence) || !Array.isArray(bundle.reviews)) return refused("bundle-unrecognised", "the bundle's closure, evidence or reviews are not lists");
+  // An evidence item of a schema this wrapper does not know is critical and unknown: refused, never skipped (REQ-PLAT-220).
+  if (bundle.evidence.some((r) => !READING_IDS.includes(r?.schema))) return refused("bundle-unrecognised", "an evidence item is of an unknown schema");
   if (!INSTANT.test(bundle.evaluatedAt ?? "")) return refused("instant-invalid", "the evaluation instant is not an RFC 3339 UTC instant");
   if (policy?.scope !== scope) return refused("policy-scope-mismatch", `this wrapper evaluates under a ${scope} policy only`);
   if (jsonDigest(policy) !== trustedPolicyDigest) return refused("policy-untrusted", "the policy's digest is not the trusted policy digest");
@@ -109,12 +118,16 @@ function checkInputs(scope, bundle, policy, trustedPolicyDigest) {
   return null;
 }
 
-function admit(scope, bundle, policy, { trustedPolicyDigest, reviews = [], supersedes = null } = {}) {
+function admit(scope, bundle, policy, opts = {}) {
+  const { trustedPolicyDigest, reviews = [], supersedes = null } = opts;
   const bad = checkInputs(scope, bundle, policy, trustedPolicyDigest);
   if (bad) return bad;
   const assessed = assess(bundle, policy, reviews);
   const { artifacts, newerInFloor } = assessed;
-  const m = materialized(assessed);
+  const badSupply = supplyApplies(bundle, opts) ? checkSupplyInputs(bundle, policy, opts.expectations ?? null) : null;
+  if (badSupply) return badSupply;
+  const supply = supplyOf(bundle, policy, reviews, assessed, opts);
+  const m = materialized(assessed, supply);
   const verdict = m.kind === "hold" ? null : evaluate(m.evidence, policy);
   return {
     ok: true,
@@ -124,10 +137,11 @@ function admit(scope, bundle, policy, { trustedPolicyDigest, reviews = [], super
       admission: {
         schema: IDS.admission, closureDigest: jsonDigest(bundle.closure), policyDigest: trustedPolicyDigest, bundleDigest: jsonDigest(bundle),
         evaluatedAt: bundle.evaluatedAt, scope, decision: verdict?.verdict ?? "hold",
-        reasons: artifacts.filter((r) => r.result !== "pass").map((r) => ({ code: r.code, artifact: r.artifact })),
-        expectationsDigest: bundle.expectationsDigest, reviewRefs: [...new Set(artifacts.map((r) => r.exception).filter(Boolean))].sort(),
+        reasons: [...new Map([...artifacts, ...(supply?.results ?? [])].filter((r) => r.result !== "pass").map((r) => [`${r.code} ${r.artifact}`, { code: r.code, artifact: r.artifact }])).values()],
+        expectationsDigest: bundle.expectationsDigest, reviewRefs: [...new Set([...artifacts.map((r) => r.exception).filter(Boolean), ...(supply?.applied ?? [])])].sort(),
         artifacts, newerInFloor, supersedes,
       },
+      ...(supply ? { supply: { results: supply.results, expectations: supply.expectations } } : {}),
     },
   };
 }
@@ -136,3 +150,22 @@ function admit(scope, bundle, policy, { trustedPolicyDigest, reviews = [], super
 export const admitDistribution = (bundle, policy, opts) => admit("project-distribution", bundle, policy, opts);
 /** A user-extension admission over the same engine: the operator's policy only, never the distribution's. */
 export const admitExtension = (bundle, policy, opts) => admit("operator-extension", bundle, policy, opts);
+
+/**
+ * The release gate (REQ-PLAT-220; ADR-086): the distribution admission with the supply layer always
+ * applied, at the release instant `at`. Its outcome is `release-admitted` only on an admit; a refused
+ * bundle (an unknown critical schema or field, an untrusted policy), evidence older than the policy's
+ * bound or held as stale or unavailable, CI consent and a reject each give `release-blocked` with
+ * that cause. There is no warning outcome.
+ */
+export function releaseGate(bundle, policy, { at, ...opts } = {}) {
+  const blocked = (cause, x = {}) => ({ outcome: "release-blocked", cause, ...x });
+  const r = admitDistribution(bundle, policy, { ...opts, supply: true });
+  if (!r.ok) return blocked("evidence-refused", { code: r.error.code });
+  const age = INSTANT.test(at ?? "") ? ms(at) - ms(bundle.evaluatedAt) : NaN;
+  if (!(age >= 0 && age <= policy.rules.supply.release.maxEvidenceAgeSeconds * 1000)) return blocked("evidence-stale", { code: "supply-chain/evidence-older-than-bound", admission: r.value.admission });
+  const { decision, reasons } = r.value.admission;
+  if (decision === "admit") return { outcome: "release-admitted", cause: null, admission: r.value.admission };
+  const cause = decision === "consent" ? "ci-consent" : decision === "hold" ? "evidence-held" : "rejected";
+  return blocked(cause, { reasons: decision === "hold" ? r.value.materialization.reasons : reasons, admission: r.value.admission });
+}

@@ -14,6 +14,12 @@ minimumReleaseAgeExclude: []
 # Lifecycle scripts are disabled for every package, the workspace's own included (SD-174).
 ignoreScripts: true
 
+# Package-manager isolation (T15; REQ-PLAT-214, ADR-088): no pnpmfile hook runs, the workspace's or one
+# a user's or global configuration names, and no side-effects build cache is read or written. These
+# settings here outrank user and global configuration and npm_config_* variables.
+ignorePnpmfile: true
+sideEffectsCache: false
+
 # Stores and caches stay inside the checkout.
 storeDir: .pnpm-store
 cacheDir: .pnpm-cache

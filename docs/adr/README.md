@@ -89,3 +89,9 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-081](ADR-081-bounded-collectors-and-the-offline-wrapper-over-evaluate.md) | Bounded collectors and the offline wrapper over `evaluate`, at an authenticated instant | T14 | Accepted |
 | [ADR-082](ADR-082-q47-floor-exception-and-provenance-absence-records.md) | The Q-47 floor-exception record and the provenance-absence record | T14 | Accepted |
 | [ADR-083](ADR-083-content-addressed-audit-files-and-the-c0-attachment-refusal.md) | Content-addressed supply-chain audit files and the C0 attachment refusal | T14 | Accepted |
+| [ADR-084](ADR-084-provenance-expectations-and-registry-signatures.md) | Provenance expectations and registry signatures, as supply readings in the same bundle | T15 | Accepted |
+| [ADR-085](ADR-085-the-public-feed-osv-with-no-account.md) | The public malware and vulnerability feed: OSV, with no account | T15 | Accepted |
+| [ADR-086](ADR-086-release-blocking-outcomes-and-the-release-gate.md) | Release-blocking outcomes and the release gate over T14's wrapper | T15 | Accepted |
+| [ADR-087](ADR-087-install-execution-policy-refusal-only-at-c0.md) | The install-execution policy, refusal-only at C0 (SD-013) | T15 | Accepted |
+| [ADR-088](ADR-088-package-manager-isolation.md) | Package-manager isolation from user and global configuration | T15 | Accepted |
+| [ADR-089](ADR-089-release-group-dependency-rules-engineered.md) | The release-group dependency rules, engineered | T15 | Accepted |

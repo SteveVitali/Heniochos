@@ -34,3 +34,20 @@ export function checkProvenanceAbsence(r) {
   const checks = { "exact-artifact": exactSubject(r.subject), "human-review": humanReview(r.review), explanation: text(r.explanation), "replacement-plan": text(r.replacementPlan) };
   return Object.entries(checks).filter(([, ok]) => !ok).map(([b]) => b);
 }
+
+// T15 (REQ-PLAT-211, REQ-PLAT-212; ADR-084): the provenance re-consent and the scoped vulnerability review.
+const missing = (checks) => Object.entries(checks).filter(([, ok]) => !ok).map(([b]) => b);
+
+/** The fields a provenance re-consent lacks: the exact artifact, the expectations it departs from, the changes it names, a human review. */
+export function checkReconsent(r) {
+  if (r?.schema !== IDS.reconsent) return ["record-type"];
+  const changes = Array.isArray(r.changes) && r.changes.length > 0 && r.changes.every((c) => text(c?.field));
+  return missing({ "exact-artifact": exactSubject(r.subject), expectations: DIGEST.test(r.expectationsDigest ?? ""), changes, "human-review": humanReview(r.review) });
+}
+
+/** The fields a vulnerability review lacks: one closure, artifact and advisory, a reachability or mitigation decision with its rationale, a human review, an expiry. */
+export function checkVulnerabilityReview(r) {
+  if (r?.schema !== IDS.vulnerabilityReview) return ["record-type"];
+  return missing({ closure: DIGEST.test(r.closureDigest ?? ""), artifact: text(r.artifact), advisory: text(r.advisory), decision: ["not-reachable", "mitigated"].includes(r.decision) && text(r.rationale),
+    "human-review": humanReview(r.review), expiry: INSTANT.test(r.expiresAt ?? "") });
+}

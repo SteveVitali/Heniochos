@@ -7,21 +7,24 @@
 //   committed distribution policy, whose digest must equal TRUSTED_POLICY_DIGEST. It exits 0 only on
 //   admit; no matching evidence fails closed, whatever the package manager would install.
 // - `resolve [--write]`: the closure's digest, and with --write its audit record.
-// - `collect [--write]`: live bounded registry reads (LV-11 on the operator's runner only), then the
-//   bundle and its admission, written to the audit store with --write.
+// - `collect [--write]`: live bounded registry reads (LV-11 on the operator's runner only), with T15's
+//   supply readings, then the bundle and its admission (and any newly fixed provenance expectations),
+//   written to the audit store with --write.
+// - `release`: T15's release gate (REQ-PLAT-220) over the latest committed bundle at the clock's instant;
+//   exit 0 only on `release-admitted`.
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { REPO_ROOT, finding, formatFinding, readJson } from "../lib/common.mjs";
 import { jsonDigest } from "../lib/canonical.mjs";
 import { readAuditStore, writeAudit } from "./audit.mjs";
 import { LOCKFILE, buildClosure, checkClosure, expectedArtifacts, readInputs } from "./closure.mjs";
-import { bundleOf, collectReadings } from "./collectors.mjs";
-import { admitDistribution } from "./evaluate.mjs";
+import { bundleOf, collectReadings, collectSupply } from "./collectors.mjs";
+import { admitDistribution, releaseGate } from "./evaluate.mjs";
 import { IDS } from "./schemas.mjs";
 
 export const POLICY_FILE = "tooling/admission/policy/distribution.json";
 /** The trusted distribution policy digest, pinned here apart from the policy file (L3 §5.2: a package cannot select its own policy). */
-export const TRUSTED_POLICY_DIGEST = "sha256:646ddc91a24d96bf74bd01bdf71cf682ec039884e50fea319069473d080cb130";
+export const TRUSTED_POLICY_DIGEST = "sha256:52054a2b92652ae72fdfcc84bcc378d1202f1500ed0f199edf75d80a017e7adc";
 const COLLECTOR_CODES = new Set(["registry-unavailable", "collector-over-bound"]);
 
 /** An admission's non-pass artifacts and any refusal, as location-only findings at their lock entries. */
@@ -34,30 +37,56 @@ export function admissionFindings(inputs, result) {
   return out;
 }
 
-/** The frozen-lock gate over `root`: { closure, bundle, result, findings }, with `bundle` null when no evidence matches the closure. */
-export function frozenLockGate(root) {
+const REVIEW_IDS = [IDS.floorReview, IDS.provenanceAbsence, IDS.reconsent, IDS.vulnerabilityReview];
+/** The provenance expectations in force: the store's expectations record that no other supersedes (null before the first). */
+export const expectationsInForce = (records) => {
+  const all = records.filter((r) => r.schema === IDS.expectations);
+  return all.filter((e) => !all.some((x) => x.supersedes === jsonDigest(e))).sort((x, y) => (jsonDigest(x) < jsonDigest(y) ? -1 : 1)).at(-1) ?? null;
+};
+
+/** The committed evidence for the frozen lock: the latest bundle for exactly its closure (or null), and the reviews and expectations it may cite. */
+export function committedEvidence(root) {
   const inputs = readInputs(root);
   const closure = buildClosure(inputs);
   const store = readAuditStore(root);
-  const findings = [...checkClosure(inputs, closure), ...store.findings];
+  const records = store.records.map((r) => r.record);
   const closureDigest = jsonDigest(closure);
-  const bundle = store.records.map((r) => r.record).filter((r) => r.schema === IDS.bundle && jsonDigest(r.closure) === closureDigest)
-    .sort((x, y) => Date.parse(x.evaluatedAt) - Date.parse(y.evaluatedAt)).at(-1) ?? null;
+  const bundle = records.filter((r) => r.schema === IDS.bundle && jsonDigest(r.closure) === closureDigest).sort((x, y) => Date.parse(x.evaluatedAt) - Date.parse(y.evaluatedAt)).at(-1) ?? null;
+  const opts = { trustedPolicyDigest: TRUSTED_POLICY_DIGEST, reviews: records.filter((r) => REVIEW_IDS.includes(r.schema)),
+    expectations: records.find((r) => r.schema === IDS.expectations && jsonDigest(r) === bundle?.expectationsDigest) ?? null };
+  return { inputs, closure, bundle, opts, policy: readJson(join(root, POLICY_FILE)), findings: [...checkClosure(inputs, closure), ...store.findings] };
+}
+
+/** The frozen-lock gate over `root`: { closure, bundle, result, findings }, with `bundle` null when no evidence matches the closure. */
+export function frozenLockGate(root) {
+  const { inputs, closure, bundle, opts, policy, findings } = committedEvidence(root);
   if (!bundle) return { inputs, closure, bundle, result: null, findings };
-  const reviews = store.records.map((r) => r.record).filter((r) => r.schema === IDS.floorReview);
-  const result = admitDistribution(bundle, readJson(join(root, POLICY_FILE)), { trustedPolicyDigest: TRUSTED_POLICY_DIGEST, reviews });
+  const result = admitDistribution(bundle, policy, opts);
   return { inputs, closure, bundle, result, findings: [...findings, ...admissionFindings(inputs, result)] };
 }
 
-/** Live: bounded reads for the closure, then the bundle at the collection's end instant and its admission. */
+/** T15's release gate over the committed evidence at instant `at` (REQ-PLAT-220): null without a bundle for this closure. */
+export function committedRelease(root, at) {
+  const { closure, bundle, opts, policy } = committedEvidence(root);
+  return bundle ? { closure, bundle, gate: releaseGate(bundle, policy, { ...opts, at }) } : null;
+}
+
+/** Live: bounded reads for the closure (T14's and T15's), then the bundle at the collection's end instant and its admission with the supply layer. */
 export async function collectAndAdmit(root, { fetchImpl = globalThis.fetch, now = () => new Date() } = {}) {
   const inputs = readInputs(root);
   const closure = buildClosure(inputs);
-  const readings = await collectReadings(closure, { fetchImpl, now, toolchain: inputs.toolchain });
+  const policy = readJson(join(root, POLICY_FILE));
+  const documents = new Map();
+  const readings = await collectReadings(closure, { fetchImpl, now, toolchain: inputs.toolchain, onDocument: (name, doc) => documents.set(name, doc) });
   if (!readings.ok) return { inputs, closure, bundle: null, result: readings, findings: [finding("REQ-PLAT-219", readings.error.code.replace("supply-chain/", "collector."), LOCKFILE)] };
-  const bundle = bundleOf({ closure, readings: readings.value, policyDigest: TRUSTED_POLICY_DIGEST, evaluatedAt: now().toISOString() });
-  const result = admitDistribution(bundle, readJson(join(root, POLICY_FILE)), { trustedPolicyDigest: TRUSTED_POLICY_DIGEST });
-  return { inputs, closure, bundle, result, findings: [...checkClosure(inputs, closure), ...admissionFindings(inputs, result)] };
+  const supply = await collectSupply(closure, policy, { documents, fetchImpl, now });
+  const records = readAuditStore(root).records.map((r) => r.record);
+  const expectations = expectationsInForce(records), reviews = records.filter((r) => REVIEW_IDS.includes(r.schema));
+  const bundle = bundleOf({ closure, readings: [...readings.value, ...supply], policyDigest: TRUSTED_POLICY_DIGEST, evaluatedAt: now().toISOString(),
+    expectationsDigest: expectations ? jsonDigest(expectations) : null, reviews: reviews.map(jsonDigest) });
+  const opts = { trustedPolicyDigest: TRUSTED_POLICY_DIGEST, reviews, expectations, supply: true };
+  const result = admitDistribution(bundle, policy, opts);
+  return { inputs, closure, bundle, policy, opts, result, findings: [...checkClosure(inputs, closure), ...admissionFindings(inputs, result)] };
 }
 
 async function main([command, ...flags]) {
@@ -75,11 +104,19 @@ async function main([command, ...flags]) {
     for (const f of g.findings) console.log(formatFinding(f));
     if (!g.bundle) { console.log(`${command}: refused (no evidence bundle for this closure; collect it first)`); return 1; }
     const decision = g.result.ok ? g.result.value.admission.decision : "refused";
-    if (write && command === "collect" && g.result.ok && !(record(g.closure) && record(g.bundle) && record(g.result.value.admission))) return 1;
+    // Newly fixed provenance expectations are persisted only with an admission that admits them.
+    const fixed = decision === "admit" ? g.result.value.supply?.expectations : null;
+    if (write && command === "collect" && g.result.ok && !(record(g.closure) && record(g.bundle) && record(g.result.value.admission) && (!fixed || record(fixed)))) return 1;
     console.log(`${command}: ${decision}; closure ${jsonDigest(g.closure)}; bundle ${jsonDigest(g.bundle)}${g.result.ok ? `; ${g.result.value.admission.newerInFloor.length} newer in-floor version(s) reported` : ""}`);
     return decision === "admit" && !g.findings.length ? 0 : 1;
   }
-  console.log("usage: admit.mjs gate | resolve [--write] | collect [--write] [--root <dir>]");
+  if (command === "release") {
+    const r = committedRelease(root, new Date().toISOString());
+    if (!r) { console.log("release: release-blocked (no evidence bundle for this closure; collect it first)"); return 1; }
+    console.log(`release: ${r.gate.outcome}${r.gate.cause ? ` (${r.gate.cause}${r.gate.code ? ` ${r.gate.code}` : ""})` : ""}; bundle ${jsonDigest(r.bundle)}`);
+    return r.gate.outcome === "release-admitted" ? 0 : 1;
+  }
+  console.log("usage: admit.mjs gate | release | resolve [--write] | collect [--write] [--root <dir>]");
   return 2;
 }
 

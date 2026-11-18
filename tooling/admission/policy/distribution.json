@@ -4,7 +4,7 @@
       "id": "heniochos/trust-policy/project@1",
       "digest": "sha256:c7af379e251b7be6267c7ad4bece940e63a9a32bdecf629c2c460ff631a52830"
     },
-    "digest": "sha256:2dc258e0bc42649882207b2a92ecef419c730efe325928de4da6e56f2452f200"
+    "digest": "sha256:a770943abb2d2f36146515cee36cd24f832abafbba644a55d39601a23227d432"
   },
   "scope": "project-distribution",
   "rules": {
@@ -17,6 +17,102 @@
     "required": [
       "release-age"
     ],
-    "onFail": {}
+    "onFail": {},
+    "supply": {
+      "provenance": {
+        "acceptedBases": [
+          "origin-tls",
+          "transparency-log"
+        ],
+        "predicateTypes": [
+          "https://slsa.dev/provenance/v1"
+        ]
+      },
+      "signatures": {
+        "ecosystems": [
+          "npm"
+        ],
+        "trustedKeys": [
+          "sha256:8e5ddbc2cc2ef343e38e8902821d28db0e5cd94e0b850004e7b823f5ccf59330"
+        ]
+      },
+      "feed": {
+        "id": "osv",
+        "origin": "https://api.osv.dev",
+        "ecosystems": [
+          "npm"
+        ],
+        "maxAgeSeconds": 86400,
+        "blockingSeverities": [
+          "HIGH",
+          "CRITICAL",
+          "UNKNOWN"
+        ],
+        "scope": [
+          "runtime",
+          "build",
+          "dev",
+          "optional",
+          "peer",
+          "native",
+          "config"
+        ]
+      },
+      "release": {
+        "maxEvidenceAgeSeconds": 86400
+      }
+    },
+    "install": {
+      "lifecycleScripts": "off",
+      "installSteps": "refuse",
+      "refusalCode": "trust/install_script",
+      "installHooks": [
+        "preinstall",
+        "install",
+        "postinstall"
+      ],
+      "sourceInstallHooks": [
+        "prepare",
+        "preprepare",
+        "postprepare"
+      ],
+      "installers": {
+        "conformant": [
+          "pnpm"
+        ]
+      },
+      "isolation": {
+        "workspaceSettings": {
+          "ignorePnpmfile": true,
+          "sideEffectsCache": false
+        },
+        "hookFiles": [
+          ".pnpmfile.cjs",
+          ".pnpmfile.mjs"
+        ],
+        "hookSettings": [
+          "pnpmfile",
+          "globalPnpmfile"
+        ],
+        "reviewedHooks": [],
+        "reviewedConfigDependencies": []
+      }
+    },
+    "updates": {
+      "proposalCadenceDays": 7,
+      "directHealthReviewDays": 30,
+      "reReviewTriggers": [
+        "security",
+        "malware",
+        "ownership",
+        "licence",
+        "native-payload",
+        "protocol-api"
+      ],
+      "automation": {
+        "mayMerge": false,
+        "mayGrantExceptions": false
+      }
+    }
   }
 }
