@@ -1,0 +1,13 @@
+# A fictitious workspace for the admission tests (T14). Every package and digest is invented.
+packages:
+  - packages/*
+
+minimumReleaseAge: 10080
+# pnpm would install this young version: the independent gate must still refuse it.
+minimumReleaseAgeExclude:
+  - fixture-runtime@1.0.0
+
+configDependencies:
+  fixture-config: 1.0.0+sha512-4rZVAe1hXJu2CBGHm4SrZFxnAvqAJU4G41p2BGjZJPuhVaVlI+YjCLel8tLhw1bRATAaknxmAunyvNvkR3Tgcw==
+
+ignoreScripts: true

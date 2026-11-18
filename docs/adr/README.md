@@ -84,3 +84,8 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-076](ADR-076-handles-labels-and-their-joins-and-the-reveal-types.md) | Handles, labels and their joins, and the reveal types | T13 | Accepted |
 | [ADR-077](ADR-077-the-revalidator-seam.md) | The `Revalidator` seam | T13 | Accepted |
 | [ADR-078](ADR-078-the-start-up-and-resume-gate-seam.md) | The start-up and resume-gate seam | T13 | Accepted |
+| [ADR-079](ADR-079-the-evaluator-wrapper-as-private-build-tooling.md) | The evaluator and its wrapper as private, dependency-free build tooling | T14 | Accepted |
+| [ADR-080](ADR-080-candidate-closure-admission-and-evidence-bundle-records.md) | The candidate closure, admission and evidence-bundle records | T14 | Accepted |
+| [ADR-081](ADR-081-bounded-collectors-and-the-offline-wrapper-over-evaluate.md) | Bounded collectors and the offline wrapper over `evaluate`, at an authenticated instant | T14 | Accepted |
+| [ADR-082](ADR-082-q47-floor-exception-and-provenance-absence-records.md) | The Q-47 floor-exception record and the provenance-absence record | T14 | Accepted |
+| [ADR-083](ADR-083-content-addressed-audit-files-and-the-c0-attachment-refusal.md) | Content-addressed supply-chain audit files and the C0 attachment refusal | T14 | Accepted |
