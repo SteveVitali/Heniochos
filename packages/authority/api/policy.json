@@ -1,4 +1,4 @@
 {
-  "asyncExports": ["UseDispatch", "WeakeningRecorder", "refuseWeakening", "standingGrants"],
+  "asyncExports": ["UseDispatch", "WeakeningRecorder", "refuseWeakening", "resumeApprovals", "standingGrants"],
   "runtimes": ["node"]
 }

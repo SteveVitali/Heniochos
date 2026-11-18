@@ -211,6 +211,7 @@
         "    answer(credential: unknown, operation: string, submission: AuthenticatedSubmission, options?: CallOptions): Promise<Result<AnswerCallResult, Refusal>>;",
         "    reconcile(credential: unknown, operation: string, request: AuthenticatedSubmission[\"request\"], options?: CallOptions): Promise<Result<ScopedLookup<AnswerReceipt>, Refusal>>;",
         "    approver(operation: OperationRef): Approver | undefined;",
+        "    readonly resume: ResumeApprovals;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -577,9 +578,9 @@
     "DECIDE_VERSION": {
       "kind": "const",
       "signature": [
-        "const DECIDE_VERSION = \"heniochos/authority-decide@1\";"
+        "const DECIDE_VERSION = \"heniochos/authority-decide@2\";"
       ],
-      "doc": "0867d0ce6bbaa36c"
+      "doc": "6122a2ec958df57f"
     },
     "DecideFacts": {
       "kind": "interface",
@@ -593,6 +594,7 @@
         "    };",
         "    readonly compensation?: readonly CapabilityRequirement[];",
         "    readonly command?: string | readonly string[];",
+        "    readonly repeatFence?: RecordRef;",
         "}"
       ],
       "doc": "36876670e0d332cc"
@@ -1673,6 +1675,19 @@
       ],
       "doc": "e9f0c96b9ee508c0"
     },
+    "RECOVERY_OPERATIONS": {
+      "kind": "const",
+      "signature": [
+        "const RECOVERY_OPERATIONS: readonly [",
+        "    \"cancel\",",
+        "    \"compensation\",",
+        "    \"undo\",",
+        "    \"attest\",",
+        "    \"unpark\"",
+        "];"
+      ],
+      "doc": "bbb287e84dafb8cd"
+    },
     "RecomputeFinding": {
       "kind": "interface",
       "signature": [
@@ -1683,6 +1698,21 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "RecordedApproval": {
+      "kind": "interface",
+      "signature": [
+        "interface RecordedApproval {",
+        "    readonly approval: string;",
+        "    readonly request: ApprovalRequested;",
+        "    readonly binding: Digest;",
+        "    readonly resolved?: {",
+        "        readonly body: ApprovalResolved;",
+        "        readonly record: RecordRef;",
+        "    };",
+        "}"
+      ],
+      "doc": "d04f278c72b62928"
+    },
     "RecordedDecision": {
       "kind": "interface",
       "signature": [
@@ -1692,6 +1722,91 @@
         "}"
       ],
       "doc": "aac5c5d0c49d23a1"
+    },
+    "RecoveryOperation": {
+      "kind": "type",
+      "signature": [
+        "type RecoveryOperation = (typeof RECOVERY_OPERATIONS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "RecoveryOperationRecord": {
+      "kind": "type",
+      "signature": [
+        "type RecoveryOperationRecord = (Base & {",
+        "    readonly kind: \"cancel\";",
+        "    readonly terminal: Extract<TerminalOutcome, {",
+        "        readonly kind: \"cancelled\";",
+        "    }>;",
+        "}) | (Base & {",
+        "    readonly kind: \"compensation\" | \"undo\";",
+        "    readonly of: number;",
+        "    readonly proposal: ProposedEffect;",
+        "    readonly decision: Exclude<Decision, {",
+        "        readonly verdict: \"deny\";",
+        "    }>;",
+        "}) | (Base & {",
+        "    readonly kind: \"attest\";",
+        "    readonly effect: number;",
+        "    readonly resolution?: EffectResolution;",
+        "}) | (Base & {",
+        "    readonly kind: \"unpark\";",
+        "    readonly unpark: RunUnparkedBody;",
+        "});"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "RecoveryOperationRequest": {
+      "kind": "type",
+      "signature": [
+        "type RecoveryOperationRequest = {",
+        "    readonly kind: \"cancel\";",
+        "    readonly operation: string;",
+        "    readonly reason: ContentRef;",
+        "} | {",
+        "    readonly kind: \"compensation\";",
+        "    readonly operation: string;",
+        "    readonly of: number;",
+        "    readonly proposal: ProposedEffect;",
+        "} | {",
+        "    readonly kind: \"undo\";",
+        "    readonly operation: string;",
+        "    readonly of: number;",
+        "    readonly proposal: ProposedEffect;",
+        "} | {",
+        "    readonly kind: \"attest\";",
+        "    readonly operation: string;",
+        "    readonly effect: number;",
+        "    readonly attestation: \"applied\" | \"not_applied\" | \"unknown\";",
+        "    readonly evidence?: RecordRef;",
+        "} | {",
+        "    readonly kind: \"unpark\";",
+        "    readonly operation: string;",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "RecoveryOperations": {
+      "kind": "interface",
+      "signature": [
+        "interface RecoveryOperations {",
+        "    request(credential: unknown, request: RecoveryOperationRequest, options?: CallOptions): Promise<Result<RecoveryOperationRecord, Refusal>>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "RecoveryOperationsDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface RecoveryOperationsDeps {",
+        "    readonly run: RunRef;",
+        "    readonly identity: Pick<LocalIdentity, \"authorize\">;",
+        "    readonly point: DecisionPoint;",
+        "    readonly revalidator: Revalidator;",
+        "    readonly current: () => DecisionContext;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "RequestOutcome": {
       "kind": "type",
@@ -1738,6 +1853,32 @@
       ],
       "doc": "0bc7070af1c82359"
     },
+    "ResumeApprovals": {
+      "kind": "interface",
+      "signature": [
+        "interface ResumeApprovals {",
+        "    recorded(options?: CallOptions): Promise<Result<readonly RecordedApproval[], Refusal>>;",
+        "    readonly revalidate: ApprovalStage[\"revalidate\"];",
+        "    readonly expire: ApprovalStage[\"expire\"];",
+        "    invalidate(approval: string, options?: CallOptions): Promise<Result<SystemResolution, Refusal>>;",
+        "}"
+      ],
+      "doc": "8ab239be1d7a3a82"
+    },
+    "ResumedApprovals": {
+      "kind": "interface",
+      "signature": [
+        "interface ResumedApprovals {",
+        "    readonly pending: readonly string[];",
+        "    readonly denied: readonly {",
+        "        readonly approval: string;",
+        "        readonly code: string;",
+        "    }[];",
+        "    readonly unpresented: readonly string[];",
+        "}"
+      ],
+      "doc": "d6951e87c2e94ec2"
+    },
     "Revalidation": {
       "kind": "type",
       "signature": [
@@ -1751,6 +1892,19 @@
         "};"
       ],
       "doc": "5ea08845e5edad0d"
+    },
+    "RevalidatorDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface RevalidatorDeps extends AmbientDeps {",
+        "    readonly point: DecisionPoint;",
+        "    readonly approved: AuthorityDecisions[\"approved\"];",
+        "    readonly approvals: ResumeApprovals;",
+        "    readonly channel: () => boolean;",
+        "    readonly bound: RecordRef;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "RunAdmission": {
       "kind": "interface",
@@ -2115,6 +2269,20 @@
       ],
       "doc": "82953d3b834c14c2"
     },
+    "createRecoveryOperations": {
+      "kind": "function",
+      "signature": [
+        "function createRecoveryOperations(deps: RecoveryOperationsDeps): Result<RecoveryOperations, Refusal>;"
+      ],
+      "doc": "eb085426b55e2aab"
+    },
+    "createRevalidator": {
+      "kind": "function",
+      "signature": [
+        "function createRevalidator(deps: RevalidatorDeps): Result<Revalidator, Refusal>;"
+      ],
+      "doc": "1ec4ed851d08c731"
+    },
     "currentRevision": {
       "kind": "function",
       "signature": [
@@ -2368,6 +2536,14 @@
       ],
       "doc": "a360fac2b95a0fc7"
     },
+    "resumeApprovals": {
+      "kind": "function",
+      "signature": [
+        "function resumeApprovals(revalidator: Revalidator, approvals: Pick<ResumeApprovals, \"recorded\">, proposed: (effect: number) => ProposedEffect | undefined, context: DecisionContext, options?: CallOptions): Promise<Result<ResumedApprovals, Refusal>>;"
+      ],
+      "doc": "fd6fbedcaea2e07f",
+      "async": true
+    },
     "selectMode": {
       "kind": "function",
       "signature": [
@@ -2382,6 +2558,15 @@
       ],
       "doc": "43d9e39fa7e8abae",
       "async": true
+    },
+    "unknownPolicy": {
+      "kind": "function",
+      "signature": [
+        "function unknownPolicy(residency: DecisionContext[\"residency\"]): {",
+        "    readonly external: \"fail\" | \"surface\";",
+        "};"
+      ],
+      "doc": "b10087e13a55f1c7"
     },
     "unprovenTargets": {
       "kind": "const",
@@ -2404,6 +2589,12 @@
     ],
     "ApprovalScope": [
       "type ApprovalScope = (typeof APPROVAL_SCOPES)[number];"
+    ],
+    "Base": [
+      "type Base = {",
+      "    readonly operation: string;",
+      "    readonly principal: string;",
+      "};"
     ],
     "NarrowingProposal": [
       "interface NarrowingProposal {",

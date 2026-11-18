@@ -17,6 +17,8 @@
  * - **History.** A resolution and what issuance then did are separate history items, so a historical
  *   approval is never shown as a current permission (REQ-SEC-627), and a record at another contract
  *   revision is never listed (REQ-ARCH-815).
+ * - **Resume** (T63). `resume` is the system-only slice T63's revalidator works through: the recorded
+ *   approvals, and stage A's own re-decision and system denials. It holds no answer handle.
  */
 import { type CallOptions, type EventEnvelope, type RecordRef, type Refusal, type Result, canonicalize, err, ok, refusal } from "@heniochos/contracts";
 import type { AnswerCallResult, AnswerReceipt, ApprovalContinuation, ApprovalHistoryItem, ApprovalRequested, ApprovalResolved, ApprovalView, AuthenticatedSubmission, PrincipalAuthSession, ProposedEffect, ScopedLookup } from "@heniochos/contracts/authority";
@@ -26,6 +28,7 @@ import { displayScope } from "./authoring.js";
 import { normalizeRequirements } from "./decide.js";
 import type { LocalIdentity } from "./identity.js";
 import { AUTHORITY_EVENT_SCHEMAS, currentRevision } from "./kinds.js";
+import type { ResumeApprovals } from "./revalidate.js";
 import { type ApprovalStageDeps, createApprovalStage } from "./stage.js";
 
 const REQUESTED = "authority.approval.requested";
@@ -61,6 +64,8 @@ export interface ApprovalMediator {
   reconcile(credential: unknown, operation: string, request: AuthenticatedSubmission["request"], options?: CallOptions): Promise<Result<ScopedLookup<AnswerReceipt>, Refusal>>;
   /** The authentication stages B and C check an operation's principal with, now; data only. */
   approver(operation: OperationRef): Approver | undefined;
+  /** The system-only slice a resume works through (SD-120; T63's revalidator): the recorded approvals, stage A's re-decision, its deadline denial and its `resume-invalidated` denial. It never answers. */
+  readonly resume: ResumeApprovals;
 }
 
 interface Entry {
@@ -212,6 +217,12 @@ export function createApprovalMediator(deps: ApprovalMediatorDeps): Result<Appro
       return ok(await stage.lookupAnswer(opOf(who.value.subject.principal, operation), request, options));
     },
     approver,
+    resume: Object.freeze({
+      recorded: (options?: CallOptions) => entries(options),
+      revalidate: (approval: string, effect: ProposedEffect, context: Parameters<ResumeApprovals["revalidate"]>[2], options?: CallOptions) => stage.revalidate(approval, effect, context, options),
+      expire: (approval: string, options?: CallOptions) => stage.expire(approval, options),
+      invalidate: (approval: string, options?: CallOptions) => stage.cancel(approval, "resume-invalidated", options),
+    }),
   };
   return ok(Object.freeze(mediator));
 }

@@ -5,7 +5,8 @@
 // and weaker-mode cases (deliverable 6); and T49's admission, enforceability and custody cases
 // (deliverable 6); and T55's decide, brand, census and recomputation cases (deliverable 7); and T56's preset,
 // axis, opaque-exec and unattended cases (deliverable 6); and T57's approval stage-A cases (deliverable 7);
-// and T62's authoring, mediation and revision cases (deliverable 7).
+// and T62's authoring, mediation and revision cases (deliverable 7); and T63's revalidation, resume and
+// recovery-operation cases (deliverable 5).
 // They import only public entry points, so a kit can take them over as they are (S1).
 import { CAPABILITY_KINDS, PRESENCE_VERIFIER_NOT_ADMITTED, WEAKER_MODES } from "@heniochos/contracts/authority";
 import {
@@ -47,6 +48,8 @@ import { createPolicyAuthoring, standingGrants } from "@heniochos/authority";
 import { approvalViewSuite } from "@heniochos/testkit";
 import { mediatorRig, patchedReader } from "./mediator-support.js";
 import { standInSurface } from "./surfaces.js";
+import { askOf as asked, at, grantOf, readAt, resumeWorld } from "./revalidate-support.js";
+import { decideEffect as decideNow, unknownPolicy } from "@heniochos/authority";
 import { ADVERSARIAL_CASES } from "./fixtures/parser-adversarial.fixture.js";
 import { DIFFERENTIAL_CASES, FIXTURE_PARSER_VERSION, type ParserCase } from "./fixtures/parser-differential.fixture.js";
 import { FORBID_CASES, FORBID_RULES } from "./fixtures/parser-forbid.fixture.js";
@@ -390,12 +393,60 @@ const MEDIATION_CASES: readonly Scenario[] = [
   },
 ];
 
+/** T63's cases (SD-120), for T74's kit: the revalidator never reuses a recorded permit, REQ-SEC-221 at resume, and REQ-SEC-635's repeat. */
+const REVALIDATE_CASES: readonly Scenario[] = [
+  {
+    id: "revalidate-decides-now-and-a-revocation-denies",
+    run: async () => {
+      const w = await resumeWorld([GR.read]);
+      const before = await w.gate.recover("redispatch", readAt(1), at(0));
+      await w.run.revoke(grantOf(w.run, "permit"), "operator");
+      w.restart();
+      const after = await Promise.all([w.gate.recover("resume", readAt(1), at(0)), w.gate.recover("redispatch", readAt(1), at(0)), w.gate.compensate(readAt(2), at(0))]);
+      return [
+        { name: "a current grant permits the re-dispatch through decide", holds: before.ran && w.executions.count === 1 },
+        { name: "after a revocation resume, re-dispatch and compensation all deny and nothing runs", holds: after.every((g) => !g.ran && g.why === "recheck_denied") && w.executions.count === 1 && w.process.calls.decide === 3 },
+      ];
+    },
+  },
+  {
+    id: "resume-keeps-an-attended-approval-pending-and-invalidates-an-unattended-one",
+    run: async () => {
+      const w = await resumeWorld();
+      const d = asked(await w.ask(readAt(1)));
+      w.restart();
+      const kept = await w.gate.answer(readAt(1), d, at(120_000));
+      w.restart();
+      const gone = await w.gate.answer(readAt(1), d, at(240_000, { residency: "unattended", approverEligibility: "unattended-deny" }));
+      const [r] = await w.resolutions();
+      return [
+        { name: "attended with a channel before its deadline, it stays pending with its original deadline", holds: kept.decision?.verdict === "ask" && kept.decision.deadline === d.deadline },
+        { name: "an unattended resume records the typed deny resume-invalidated once", holds: gone.decision?.verdict === "deny" && gone.decision.reason.code === "resume_invalidated" && (r?.payload as { decider?: { kind?: string } }).decider?.kind === "resume-invalidated" && (await w.resolutions()).length === 1 },
+      ];
+    },
+  },
+  {
+    id: "a-repeat-after-unknown-needs-a-fence-and-fresh-review",
+    run: async () => {
+      const grants = (await resumeWorld([GR.write])).run.view();
+      const repeat = effect([R.write()], "irreversible", 2, { repeatOf: 1 });
+      const fence = { repeatFence: BOUND };
+      return [
+        { name: "unfenced, it is denied", holds: decideNow({ effect: repeat, context: context(), grants, facts: {} }).code === "stop_evidence_unrecorded" },
+        { name: "fenced, an irreversible repeat asks a principal attended and is denied unattended", holds: decideNow({ effect: repeat, context: context(), grants, facts: fence }).verdict === "ask" && decideNow({ effect: repeat, context: context({ residency: "unattended", approverEligibility: "unattended-deny" }), grants, facts: fence }).verdict === "deny" },
+        { name: "an unattended run's external unknown fails by default", holds: unknownPolicy("unattended").external === "fail" },
+      ];
+    },
+  },
+];
+
 export const AUTHORITY_CASES: readonly Scenario[] = [
   ...DECIDE_CASES,
   ...PRESET_CASES,
   ...STAGE_CASES,
   ...CONTINUATION_CASES,
   ...MEDIATION_CASES,
+  ...REVALIDATE_CASES,
   {
     id: "admits-only-capability-2-kinds",
     run: async () => {

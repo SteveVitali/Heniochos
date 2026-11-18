@@ -23,8 +23,8 @@ import { AUTHORITY_EVENT_SCHEMAS, approvalRequestedDraft } from "./kinds.js";
 import { MONITOR_VERSION_PARTS, type MonitorVersionParts, monitorVersionDigest } from "./monitor.js";
 import type { WeakeningRefused } from "./presence.js";
 
-/** The decision procedure's own version, recorded beside `MONITOR_VERSION_PARTS` in every decision's `monitorVersion`. */
-export const DECIDE_VERSION = "heniochos/authority-decide@1";
+/** The decision procedure's own version, recorded beside `MONITOR_VERSION_PARTS` in every decision's `monitorVersion`; @2 adds T63's `repeatOf` rule. */
+export const DECIDE_VERSION = "heniochos/authority-decide@2";
 export interface DecisionPointConfig {
   /** How long an ask stays answerable, from the decision's recorded instant (the bound envelope's `timeouts.approvalDeadlineMs`, K1 §5.8). */
   readonly approvalDeadlineMs: number;

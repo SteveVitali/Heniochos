@@ -47,6 +47,13 @@
  * of a run's answer handle, which serves list, watch, answer and reconcile through the authenticated
  * principal boundary and builds the `ApprovalView` every C0 surface renders. A record at another
  * contract revision is never cast to current authority (`currentRevision`).
+ *
+ * T63's slice (SD-120; ADR-219): `createRevalidator`, T13's `Revalidator` over the decision point, which
+ * never reuses a recorded permit and applies REQ-SEC-221 to a resumed approval (pending, or the typed
+ * system denial `resume-invalidated`), with `resumeApprovals` over every unanswered one; `decide`'s
+ * `repeatOf` rule (fenced, and fresh principal review for a compensable or irreversible repeat); and
+ * `createRecoveryOperations`, REQ-SEC-634's five typed operations under current authority, with
+ * `unknownPolicy`, the unattended run's failing default for an external unknown.
  */
 export { CAPABILITY_V1_KINDS, CAPABILITY_VOCABULARY, admitCapabilityKind, fromCapabilityV1, planAuthorityBinding } from "./vocabulary.js";
 export { type ArgvPattern, CONDITION_MEMBERS, CONTAINMENT_VERSION, type ExecCommands, SCOPE_REFUSALS, attenuate, commandsWithin, contains, normalizeCapability, normalizeCommands, prefixMatches } from "./scopes.js";
@@ -139,6 +146,8 @@ export {
 export { PREVIEW_DIGESTS, type PolicyAuthoring, type PolicyAuthoringDeps, type PolicyPreview, type PolicyWrite, type PreviewBinding, createPolicyAuthoring, displayPolicy, displayScope } from "./authoring.js";
 export { type ApprovalMediator, type ApprovalMediatorDeps, createApprovalMediator } from "./mediator.js";
 export { type ApprovalContinuationStage, type ContinuationConfig, type ContinuationDeps, type UseDispatch, authorityJournal, createApprovalContinuation, standingGrants } from "./continuation.js";
+export { type RecordedApproval, type ResumeApprovals, type ResumedApprovals, type RevalidatorDeps, createRevalidator, resumeApprovals } from "./revalidate.js";
+export { RECOVERY_OPERATIONS, type RecoveryOperation, type RecoveryOperationRecord, type RecoveryOperationRequest, type RecoveryOperations, type RecoveryOperationsDeps, createRecoveryOperations, unknownPolicy } from "./operations.js";
 export { type CensusFinding, type CensusOptions, type ProxiedConnection, type RecomputeFinding, type RecordedDecision, census, recompute } from "./census.js";
 export {
   BLANKET_MODES,
