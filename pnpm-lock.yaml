@@ -135,6 +135,15 @@ importers:
         specifier: workspace:*
         version: link:../testkit
 
+  packages/sandbox:
+    devDependencies:
+      '@heniochos/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@heniochos/testkit':
+        specifier: workspace:*
+        version: link:../testkit
+
   packages/testkit:
     devDependencies:
       '@heniochos/contracts':

@@ -1,0 +1,8 @@
+{
+  "asyncExports": ["SandboxRecorder"],
+  "runtimes": ["node"],
+  "safetyDefaults": {
+    "network": { "value": "none", "ladder": ["none", "broker"] },
+    "weakerModes": { "value": "refused", "ladder": ["refused"] }
+  }
+}

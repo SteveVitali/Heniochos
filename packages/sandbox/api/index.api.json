@@ -1,0 +1,662 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/sandbox",
+  "entry": ".",
+  "exports": {
+    "AdmitOptions": {
+      "kind": "interface",
+      "signature": [
+        "interface AdmitOptions extends CallOptions {",
+        "    readonly layers?: readonly SettingsLayer[];",
+        "    readonly operator?: OperatorBinding;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "BackendPolicy": {
+      "kind": "interface",
+      "signature": [
+        "interface BackendPolicy {",
+        "    readonly isolation?: readonly SandboxCapabilities[\"isolation\"][];",
+        "}"
+      ],
+      "doc": "49068f63fc823537"
+    },
+    "CREDENTIAL_PATH_LISTS": {
+      "kind": "const",
+      "signature": [
+        "const CREDENTIAL_PATH_LISTS: Readonly<{",
+        "    readonly \"heniochos/credential-stores@1\": Readonly<{",
+        "        root: \"home\";",
+        "        patterns: readonly string[];",
+        "        heniochos: readonly [",
+        "            \"custody\",",
+        "            \"keystore\",",
+        "            \"secrets\"",
+        "        ];",
+        "    }>;",
+        "    readonly \"heniochos/credential-files@1\": Readonly<{",
+        "        root: \"workspace\";",
+        "        patterns: readonly string[];",
+        "    }>;",
+        "}>;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CredentialListId": {
+      "kind": "type",
+      "signature": [
+        "type CredentialListId = (typeof CREDENTIAL_LISTS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CredentialRoots": {
+      "kind": "interface",
+      "signature": [
+        "interface CredentialRoots {",
+        "    readonly home?: string;",
+        "    readonly heniochos?: Readonly<Partial<Record<(typeof HENIOCHOS_STORES)[number], string>>>;",
+        "}"
+      ],
+      "doc": "02abc8bf9ed29a1a"
+    },
+    "DimensionProbe": {
+      "kind": "type",
+      "signature": [
+        "type DimensionProbe = {",
+        "    readonly state: \"enforced\";",
+        "} | {",
+        "    readonly state: \"partial\" | \"none\";",
+        "    readonly prerequisite: Prerequisite;",
+        "};"
+      ],
+      "doc": "30eb94063329b999"
+    },
+    "ExecFault": {
+      "kind": "type",
+      "signature": [
+        "type ExecFault = {",
+        "    readonly call: number;",
+        "    readonly kill: (typeof KILL_BOUNDARIES)[number];",
+        "} | {",
+        "    readonly call: number;",
+        "    readonly ignoreStop: \"cooperative-once\";",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FeatureAnswer": {
+      "kind": "type",
+      "signature": [
+        "type FeatureAnswer = {",
+        "    readonly kind: \"supported\";",
+        "} | {",
+        "    readonly kind: \"n/a\";",
+        "    readonly reason: string;",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "HENIOCHOS_STORES": {
+      "kind": "const",
+      "signature": [
+        "const HENIOCHOS_STORES: readonly [",
+        "    \"custody\",",
+        "    \"keystore\",",
+        "    \"secrets\"",
+        "];"
+      ],
+      "doc": "a067dbe9a96e1a04"
+    },
+    "InjectedExecHandle": {
+      "kind": "interface",
+      "signature": [
+        "interface InjectedExecHandle extends ExecHandle {",
+        "    readonly injected: readonly InjectedFault[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "InjectedFault": {
+      "kind": "type",
+      "signature": [
+        "type InjectedFault = {",
+        "    readonly call: number;",
+        "    readonly kill: (typeof KILL_BOUNDARIES)[number];",
+        "} | {",
+        "    readonly call: number;",
+        "    readonly ignored: \"cooperative-stop\";",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "KILL_BOUNDARIES": {
+      "kind": "const",
+      "signature": [
+        "const KILL_BOUNDARIES: readonly [",
+        "    \"before-spawn\",",
+        "    \"running\",",
+        "    \"after-exit\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LegEvidence": {
+      "kind": "interface",
+      "signature": [
+        "interface LegEvidence {",
+        "    readonly \"LV-03\"?: EvidenceOutcome;",
+        "    readonly \"LV-12\"?: {",
+        "        readonly outcome: EvidenceOutcome;",
+        "        readonly image: string;",
+        "        readonly mode: \"full\" | \"partial\";",
+        "    };",
+        "    readonly \"LV-14\"?: EvidenceOutcome | \"engine-start-failed\";",
+        "}"
+      ],
+      "doc": "046b1a94231387d0"
+    },
+    "OperatorBinding": {
+      "kind": "interface",
+      "signature": [
+        "interface OperatorBinding {",
+        "    readonly digest: Digest;",
+        "    readonly workspaceInclude: readonly string[];",
+        "}"
+      ],
+      "doc": "1664bbff7bef2760"
+    },
+    "PREREQUISITES": {
+      "kind": "const",
+      "signature": [
+        "const PREREQUISITES: readonly [",
+        "    \"helper_missing\",",
+        "    \"user_namespaces_unavailable\",",
+        "    \"procfs_unavailable\",",
+        "    \"os_unsupported\"",
+        "];"
+      ],
+      "doc": "8a2d52ddac965c61"
+    },
+    "PROBE_DIMENSIONS": {
+      "kind": "const",
+      "signature": [
+        "const PROBE_DIMENSIONS: readonly [",
+        "    \"fsRead\",",
+        "    \"fsWrite\",",
+        "    \"net\",",
+        "    \"proc\",",
+        "    \"env\"",
+        "];"
+      ],
+      "doc": "0c85d4de995cd00f"
+    },
+    "PlatformFacts": {
+      "kind": "interface",
+      "signature": [
+        "interface PlatformFacts {",
+        "    readonly os: string;",
+        "    readonly arch: string;",
+        "    readonly version?: string;",
+        "}"
+      ],
+      "doc": "bd60f1844ab55cf7"
+    },
+    "PlatformSupport": {
+      "kind": "type",
+      "signature": [
+        "type PlatformSupport = {",
+        "    readonly platform: \"macos-14.4-arm64\";",
+        "    readonly status: \"claimed\" | \"pending\";",
+        "    readonly legs: readonly Leg[];",
+        "} | {",
+        "    readonly platform: \"macos-15\" | \"macos-26\" | \"macos-27\";",
+        "    readonly status: \"declared-unverified\";",
+        "} | {",
+        "    readonly platform: \"linux\";",
+        "    readonly status: \"declared-unverified\";",
+        "    readonly until: \"LV-12\";",
+        "} | {",
+        "    readonly platform: `linux-${string}`;",
+        "    readonly status: \"claimed\";",
+        "    readonly mode: \"full\" | \"partial\";",
+        "    readonly legs: readonly Leg[];",
+        "} | {",
+        "    readonly platform: \"windows\";",
+        "    readonly status: \"refusing\";",
+        "    readonly refusal: \"os_unsupported\";",
+        "    readonly verification: \"refusal-verified\" | \"refusal-unverified\";",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "Prerequisite": {
+      "kind": "type",
+      "signature": [
+        "type Prerequisite = (typeof PREREQUISITES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ProbeDimension": {
+      "kind": "type",
+      "signature": [
+        "type ProbeDimension = (typeof PROBE_DIMENSIONS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ProbeReport": {
+      "kind": "interface",
+      "signature": [
+        "interface ProbeReport {",
+        "    readonly backend: string;",
+        "    readonly capabilities: Digest;",
+        "    readonly profile: Digest;",
+        "    readonly at: Instant;",
+        "    readonly level: \"full\" | \"partial\" | \"none\";",
+        "    readonly dimensions: Readonly<Record<ProbeDimension, DimensionProbe>>;",
+        "    readonly facts: Readonly<Record<string, string>>;",
+        "}"
+      ],
+      "doc": "1f5ebe931fac7fd3"
+    },
+    "SANDBOX_FEATURES": {
+      "kind": "const",
+      "signature": [
+        "const SANDBOX_FEATURES: readonly [",
+        "    \"start\",",
+        "    \"snapshot\",",
+        "    \"pty\",",
+        "    \"ports\",",
+        "    \"resume\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SANDBOX_REASONS": {
+      "kind": "const",
+      "signature": [
+        "const SANDBOX_REASONS: Readonly<{",
+        "    id: \"heniochos/sandbox/refusal-codes@1\";",
+        "    digest: `sha256:${string}`;",
+        "}>;"
+      ],
+      "doc": "8a1db6d9dc88487a"
+    },
+    "SANDBOX_REFUSALS": {
+      "kind": "const",
+      "signature": [
+        "const SANDBOX_REFUSALS: Readonly<{",
+        "    readonly presence_verifier_not_admitted: \"permanent\";",
+        "    readonly operator_setting_mid_run: \"permanent\";",
+        "    readonly settings_mid_run: \"permanent\";",
+        "    readonly widening_layer: \"permanent\";",
+        "    readonly layer_unknown: \"permanent\";",
+        "    readonly config_invalid: \"permanent\";",
+        "    readonly invalid_params: \"permanent\";",
+        "    readonly unauthorized: \"permanent\";",
+        "    readonly not_admitted: \"permanent\";",
+        "    readonly handle_closed: \"permanent\";",
+        "    readonly stale_fence: \"permanent\";",
+        "    readonly os_unsupported: \"permanent\";",
+        "    readonly backend_missing: \"permanent\";",
+        "    readonly unconfined_backend: \"permanent\";",
+        "    readonly remote_backend_unplaced: \"permanent\";",
+        "    readonly backend_refused_by_policy: \"permanent\";",
+        "    readonly dimension_unclaimed: \"permanent\";",
+        "    readonly grant_unenforceable: \"permanent\";",
+        "    readonly enforcement_unavailable: \"permanent\";",
+        "    readonly backend_unreachable: \"transient\";",
+        "    readonly capability_probe_mismatch: \"permanent\";",
+        "    readonly capability_unsupported: \"permanent\";",
+        "    readonly exec_not_capable: \"permanent\";",
+        "    readonly credential_path_forbidden: \"permanent\";",
+        "    readonly credential_in_argv: \"permanent\";",
+        "    readonly credential_pattern_in_environment: \"permanent\";",
+        "    readonly secret_in_environment: \"permanent\";",
+        "    readonly env_name_conflict: \"permanent\";",
+        "    readonly not_recorded: \"transient\";",
+        "}>;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SETTINGS_SCOPES": {
+      "kind": "const",
+      "signature": [
+        "const SETTINGS_SCOPES: readonly [",
+        "    \"operator\",",
+        "    \"user\",",
+        "    \"repository\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "Sandbox": {
+      "kind": "interface",
+      "signature": [
+        "interface Sandbox {",
+        "    configure(profile: SandboxProfile): Refusal | null;",
+        "    admit(profile: SandboxProfile, options?: AdmitOptions): Promise<SandboxAdmission | Refusal>;",
+        "    handle(admission: SandboxAdmission, options: {",
+        "        readonly fence: HolderGeneration;",
+        "    }): SandboxHandle | Refusal;",
+        "    attach(reference: SandboxSessionRef, admission: SandboxAdmission): SandboxHandle | Refusal;",
+        "    list(options?: CallOptions): EventStream<SandboxSessionRef>;",
+        "    readonly fence: ComputeFence;",
+        "    weaken(request: {",
+        "        readonly mode: string;",
+        "        readonly acknowledgement?: \"unsafe\";",
+        "    }): Promise<Refusal>;",
+        "    changeSettings(change: {",
+        "        readonly scope: string;",
+        "        readonly setting: string;",
+        "    }): Refusal;",
+        "    deleteSnapshot(snapshot: string): Promise<Refusal>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SandboxAdmission": {
+      "kind": "interface",
+      "signature": [
+        "interface SandboxAdmission {",
+        "    readonly run: RunRef;",
+        "    readonly placement: Id<\"placement\">;",
+        "    readonly backend: \"macos\" | \"linux\";",
+        "    readonly capabilities: Digest;",
+        "    readonly access: SandboxProvider[\"access\"];",
+        "    readonly profile: SandboxProfile;",
+        "    readonly probe: ProbeReport;",
+        "    readonly enforcement: \"full\" | \"partial\";",
+        "    readonly platform: PlatformFacts;",
+        "    readonly settings: SandboxSettings;",
+        "    readonly operator?: OperatorBinding;",
+        "    readonly digest: Digest;",
+        "}"
+      ],
+      "doc": "793312f0b3192a35"
+    },
+    "SandboxConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface SandboxConfig {",
+        "    readonly run: RunRef;",
+        "    readonly policy?: BackendPolicy;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SandboxCreateRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface SandboxCreateRequest {",
+        "    readonly run: RunRef;",
+        "    readonly placement: Id<\"placement\">;",
+        "    readonly fence: HolderGeneration;",
+        "    readonly profile: SandboxProfile;",
+        "}"
+      ],
+      "doc": "936b18c17d2815bb"
+    },
+    "SandboxDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface SandboxDeps extends AmbientDeps {",
+        "    readonly record: SandboxRecorder;",
+        "    readonly macos?: SandboxProvider;",
+        "    readonly linux?: SandboxProvider;",
+        "    readonly platform?: () => PlatformFacts;",
+        "    readonly guard?: SpawnGuard;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SandboxFact": {
+      "kind": "type",
+      "signature": [
+        "type SandboxFact = {",
+        "    readonly kind: \"admission\";",
+        "    readonly admission: SandboxAdmission;",
+        "} | {",
+        "    readonly kind: \"reference\";",
+        "    readonly reference: SandboxSessionRef;",
+        "} | {",
+        "    readonly kind: \"weakening-refused\";",
+        "    readonly mode: (typeof WEAKER_MODES)[number] | \"invalid\";",
+        "    readonly acknowledged: boolean;",
+        "    readonly refusal: Refusal;",
+        "};"
+      ],
+      "doc": "54403230f540a23d"
+    },
+    "SandboxHandle": {
+      "kind": "interface",
+      "signature": [
+        "interface SandboxHandle extends ExecHandle {",
+        "    readonly admission: SandboxAdmission;",
+        "    reference(): SandboxSessionRef | null;",
+        "    features(): Readonly<Record<(typeof SANDBOX_FEATURES)[number], FeatureAnswer>>;",
+        "    start(command: Command): Promise<Refusal>;",
+        "    snapshot(kind: string): Promise<Refusal>;",
+        "    pty(): Promise<Refusal>;",
+        "    exposePort(port: number): Promise<Refusal>;",
+        "}"
+      ],
+      "doc": "5a26d3a6f0535adb"
+    },
+    "SandboxProvider": {
+      "kind": "interface",
+      "signature": [
+        "interface SandboxProvider {",
+        "    readonly capabilities: SandboxCapabilities;",
+        "    readonly access: \"file-only\" | \"execution-capable\";",
+        "    probe(profile: SandboxProfile, options?: CallOptions): Promise<ProbeReport>;",
+        "    create(request: SandboxCreateRequest, options?: CallOptions): Promise<SandboxSessionRef | Refusal>;",
+        "    setup(reference: SandboxSessionRef, request: SandboxCreateRequest, options?: CallOptions): Promise<ExecHandle | Refusal>;",
+        "    resume(reference: SandboxSessionRef, options?: CallOptions): Promise<ExecHandle | Refusal>;",
+        "    list(by: {",
+        "        readonly run: RunRef;",
+        "    }, options?: CallOptions): EventStream<SandboxSessionRef>;",
+        "    readonly fence: ComputeFence;",
+        "    deleteSnapshot(snapshot: string, options?: CallOptions): Promise<Refusal>;",
+        "}"
+      ],
+      "doc": "db729f9feaf2f28c"
+    },
+    "SandboxRecorder": {
+      "kind": "type",
+      "signature": [
+        "type SandboxRecorder = (fact: SandboxFact) => Promise<RecordRef>;"
+      ],
+      "doc": "6dafcdbccd22e070",
+      "async": true
+    },
+    "SandboxRefusalCode": {
+      "kind": "type",
+      "signature": [
+        "type SandboxRefusalCode = keyof typeof SANDBOX_REFUSALS;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SandboxSessionRef": {
+      "kind": "interface",
+      "signature": [
+        "interface SandboxSessionRef {",
+        "    readonly backend: string;",
+        "    readonly provider: string;",
+        "    readonly run: RunRef;",
+        "    readonly placement: Id<\"placement\">;",
+        "    readonly fence: HolderGeneration;",
+        "}"
+      ],
+      "doc": "50d5a24d3056c3c3"
+    },
+    "SandboxSettings": {
+      "kind": "interface",
+      "signature": [
+        "interface SandboxSettings {",
+        "    readonly network?: \"none\" | \"broker\";",
+        "    readonly destinations: readonly string[];",
+        "    readonly writable: readonly string[];",
+        "    readonly denied: {",
+        "        readonly destinations: readonly string[];",
+        "        readonly writable: readonly string[];",
+        "    };",
+        "    readonly digest: Digest;",
+        "}"
+      ],
+      "doc": "2adf2ab33aca7451"
+    },
+    "SettingsInput": {
+      "kind": "interface",
+      "signature": [
+        "interface SettingsInput {",
+        "    readonly network?: \"none\" | \"broker\";",
+        "    readonly destinations?: readonly string[];",
+        "    readonly writable?: readonly string[];",
+        "    readonly weaken?: readonly (typeof WEAKER_MODES)[number][];",
+        "    readonly deny?: {",
+        "        readonly destinations?: readonly string[];",
+        "        readonly writable?: readonly string[];",
+        "    };",
+        "}"
+      ],
+      "doc": "209b9f9295f2fde6"
+    },
+    "SettingsLayer": {
+      "kind": "interface",
+      "signature": [
+        "interface SettingsLayer {",
+        "    readonly scope: (typeof SETTINGS_SCOPES)[number];",
+        "    readonly settings: SettingsInput;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SupportStatement": {
+      "kind": "interface",
+      "signature": [
+        "interface SupportStatement {",
+        "    readonly tier: \"C0\";",
+        "    readonly platforms: readonly PlatformSupport[];",
+        "    readonly extensions: \"digest-only\";",
+        "}"
+      ],
+      "doc": "21beeee32c96bfd0"
+    },
+    "capabilitiesDigest": {
+      "kind": "const",
+      "signature": [
+        "const capabilitiesDigest: (record: SandboxCapabilities) => Digest;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "checkBackend": {
+      "kind": "function",
+      "signature": [
+        "function checkBackend(record: SandboxCapabilities, policy?: BackendPolicy): Refusal | null;"
+      ],
+      "doc": "f37ccfe60ab25d3a"
+    },
+    "checkProbe": {
+      "kind": "function",
+      "signature": [
+        "function checkProbe(record: SandboxCapabilities, profile: SandboxProfile, report: ProbeReport): Refusal | null;"
+      ],
+      "doc": "ef2cbdac272bff5c"
+    },
+    "checkProfile": {
+      "kind": "function",
+      "signature": [
+        "function checkProfile(record: SandboxCapabilities, profile: SandboxProfile): Refusal | null;"
+      ],
+      "doc": "94d3cdba63bc446c"
+    },
+    "createSandbox": {
+      "kind": "function",
+      "signature": [
+        "function createSandbox(config: SandboxConfig, deps: SandboxDeps): Sandbox;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "dispatchPlatform": {
+      "kind": "function",
+      "signature": [
+        "function dispatchPlatform(facts: PlatformFacts, providers: {",
+        "    readonly macos?: SandboxProvider;",
+        "    readonly linux?: SandboxProvider;",
+        "}): {",
+        "    readonly backend: \"macos\" | \"linux\";",
+        "    readonly provider: SandboxProvider;",
+        "} | Refusal;"
+      ],
+      "doc": "c942ec587d981bef"
+    },
+    "injectExecFaults": {
+      "kind": "function",
+      "signature": [
+        "function injectExecFaults(handle: ExecHandle, faults: readonly ExecFault[]): InjectedExecHandle;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "matchesCredentialList": {
+      "kind": "function",
+      "signature": [
+        "function matchesCredentialList(list: CredentialListId, path: string, roots?: CredentialRoots): boolean;"
+      ],
+      "doc": "e6331c69979b85f8"
+    },
+    "narrowProfile": {
+      "kind": "function",
+      "signature": [
+        "function narrowProfile(profile: SandboxProfile, settings: SandboxSettings): SandboxProfile;"
+      ],
+      "doc": "991324b36380d048"
+    },
+    "platformsClaimed": {
+      "kind": "function",
+      "signature": [
+        "function platformsClaimed(statement: SupportStatement): readonly {",
+        "    readonly platform: string;",
+        "    readonly legs: readonly Leg[];",
+        "}[];"
+      ],
+      "doc": "c5e18b3c563fa2ce"
+    },
+    "profileDigest": {
+      "kind": "const",
+      "signature": [
+        "const profileDigest: (profile: SandboxProfile) => Digest;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "refusalClass": {
+      "kind": "const",
+      "signature": [
+        "const refusalClass: (r: Pick<Refusal, \"code\">) => \"transient\" | \"permanent\";"
+      ],
+      "doc": "211697e135a9516a"
+    },
+    "resolveSettings": {
+      "kind": "function",
+      "signature": [
+        "function resolveSettings(layers: readonly SettingsLayer[]): Result<SandboxSettings, Refusal>;"
+      ],
+      "doc": "8ce8a4495766dd1a"
+    },
+    "supportStatement": {
+      "kind": "function",
+      "signature": [
+        "function supportStatement(evidence?: LegEvidence): SupportStatement;"
+      ],
+      "doc": "7c5ea6f6427bd1a3"
+    }
+  },
+  "internal": {
+    "Leg": [
+      "type Leg = {",
+      "    readonly leg: string;",
+      "    readonly outcome: EvidenceOutcome;",
+      "};"
+    ]
+  }
+}

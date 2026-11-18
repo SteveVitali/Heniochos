@@ -181,3 +181,8 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-173](ADR-173-the-model-aisdk-backend-its-pins-and-the-rendering-check-against-the-oracle.md) | The model-aisdk backend: its adopted pins, raw-field mapping, and the rendering check against the oracle | T45 | Accepted |
 | [ADR-174](ADR-174-the-offline-plan-c0-slice-admitted-snapshots-and-an-inference-only-transport.md) | The offline plan's C0 slice: admitted snapshots and an inference-only transport | T45 | Accepted |
 | [ADR-175](ADR-175-licence-reviews-for-the-ai-sdk-closure-and-its-carried-third-party-notices.md) | Licence reviews for the AI SDK closure and the build tools, and the satellite's carried third-party notices | T45 | Accepted |
+| [ADR-176](ADR-176-the-sandbox-core-provider-interface-probe-report-handle-contract-and-refusals.md) | The sandbox core: its provider interface, probe report, handle contract and typed refusals | T46 | Accepted |
+| [ADR-177](ADR-177-the-c0-support-statement-its-typing-and-platform-dispatch.md) | The C0 support statement, its typing, and platform dispatch | T46 | Accepted |
+| [ADR-178](ADR-178-the-credential-path-lists-as-data-and-their-one-matcher.md) | The credential path lists as data, and their one matcher | T46 | Accepted |
+| [ADR-179](ADR-179-narrow-only-sandbox-settings-and-operator-settings-bound-at-admission.md) | Narrow-only sandbox settings layers, and settings bound at admission (OQ-07 #3) | T46 | Accepted |
+| [ADR-180](ADR-180-the-public-exechandle-crash-and-timeout-seam.md) | The public ExecHandle crash and timeout seam | T46 | Accepted |

@@ -1,0 +1,42 @@
+{
+  "report": "heniochos/package-report@1",
+  "package": "@heniochos/sandbox",
+  "version": "0.1.0",
+  "graph": {
+    "part": "sandbox",
+    "kind": "core",
+    "tier": "C0"
+  },
+  "engines": ">=24.15.0",
+  "runtimes": [
+    "node"
+  ],
+  "entries": [
+    "."
+  ],
+  "asyncExports": [
+    "SandboxRecorder"
+  ],
+  "schemas": {},
+  "vocabularies": {},
+  "kinds": {},
+  "safetyDefaults": {
+    "network": {
+      "value": "none",
+      "ladder": [
+        "none",
+        "broker"
+      ]
+    },
+    "weakerModes": {
+      "value": "refused",
+      "ladder": [
+        "refused"
+      ]
+    }
+  },
+  "upcasters": [],
+  "migrations": [],
+  "apiVersions": {},
+  "releases": {}
+}

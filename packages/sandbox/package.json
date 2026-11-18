@@ -1,0 +1,37 @@
+{
+  "name": "@heniochos/sandbox",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The sandbox part, its backend-neutral core: createSandbox over the ExecHandle seam, the local slice of the SandboxProvider interface, admission against each backend's versioned capability record and a per-dimension probe under the real profile, typed refusals for every missing prerequisite, unenforceable grant and weaker mode, narrow-only settings layers, the support statement with platform dispatch, the credential path lists as data, and the ExecHandle crash and timeout injection seam.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "api",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@heniochos/contracts": "^0.25.0"
+  },
+  "devDependencies": {
+    "@heniochos/contracts": "workspace:*",
+    "@heniochos/testkit": "workspace:*"
+  }
+}

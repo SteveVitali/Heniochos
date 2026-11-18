@@ -91,3 +91,35 @@ Run-time inserts go through a scoped decompose-spec `mode=extend`, as T10a, T34a
 
 - **Disk.** The disk filled four times during this build, mostly through macOS swap and other projects' temporary folders. Since T37a, the build's own test runs no longer grow swap. `boundary.sh` prints the free space. Stop and ask the operator below 5 GiB. Only a restart clears swap.
 - **Workers.** Each worker uses about 400–700k tokens. A ticket takes 45–75 minutes, and a full matrix run takes several minutes.
+
+## Addendum (2026-11-15T20:32:56Z): T46 landed under Devin; paused again for a fresh Claude Code session
+
+Recorded by the Devin coordinator, session `mutual-pluto`, on `claude-opus-5-5-xhigh`.
+
+- **What the Devin session did.**
+  - It resumed from the saved prompt at 19:50Z and verified itself from `sessions.db`: all 12 of its assistant nodes so far read `claude-opus-5-5-xhigh`. The record names no context window.
+  - It recorded the harness switch in 0fd3ddb and restored T46's staged work onto that tip, byte-identical to the backup patch.
+  - It finished T46 with one fresh `subagent_general` worker, `20c56827`, whose 112 assistant nodes all read `claude-opus-5-5-xhigh`.
+  - That worker re-verified the first context's work and fixed three defects before committing. The credential matcher can no longer be dodged by how a path is spelled. `checkProbe` now refuses a failed dimension whose prerequisite is not on REQ-SEC-101's list. The real-process test spawner now checks for an abort that has already happened.
+  - It closed T46 in ce7ec0a and ef4bac3. `land.sh` passed and pushed `program/wave-1` = ef4bac3.
+  - The restore consumed the T46 stash. The backup patch stays in `docs/planning/work/BUILD/paused/`.
+- **Why it paused again.** While the T46 worker ran, the operator wrote three messages in the Devin session (received 2026-11-15T20:25:07Z). Verbatim:
+  - "Continue the work that is in progress and when you're able, come to a safe pause point. Then I want you to write out complete robust resume prompt for our old claude session so it can pick up where you left off"
+  - "Minor amendment. We're going to bootstrap context and resume from a totally fresh Claude Code session, not the one we were in earlier. Not sure if that changes the substance of the reesume prompt you're drafting, but FYI"
+  - "check progress"
+
+  The T46 boundary is that safe pause point.
+- **Where the build stands.**
+  - The ledger reads PAUSED, `pauseRequested: true`, `lastCompleted: T46`, `nextTicket: T47` and `chainTip: stevenvitali/heniochos-spec1-t46`.
+  - `harness:` still reads `devin/claude-opus-5-5-xhigh`; the next session records the switch back.
+  - No subagent is live. Nothing is stashed or staged, and no T47 branch exists.
+- **How to resume.** Start a fresh Claude Code session with `docs/planning/reviews/2026-11-15_build_resume_prompt_claude_code.txt`. The earlier prompt beside this file, `2026-11-15_build_resume_prompt.txt`, is consumed and is never run again: its restore step has nothing left to restore.
+- **Tool change.** `vhold.sh` and `vsave.sh` now require `CC_SESSION`, the coordinator's own Claude Code session id; before, they hard-coded the first Claude Code session's folder. `boundary.sh` and `land.sh` pass it through, so under Claude Code run `CC_SESSION=<id> bash land.sh <ID> <agentId> <prev tip sha>`.
+- **The other Claude Code sessions.** The operator opened the transcripts `26b926d1…` (the first coordinator) and `4686cd35…` around 20:07Z. Neither made a tool call after 19:50Z, and neither acts as coordinator while the fresh session does.
+- **Records.** These are in `docs/planning/work/_coordinator/`:
+  - `2026-11-15-build-resume-coordinator.json` (this session's verification);
+  - `2026-11-15-T46-resume-hold.txt` and `2026-11-15-T46-resume-start.txt`;
+  - `2026-11-15-T46-resume-worker-launch.json`.
+
+  The T46 report is `docs/planning/work/BUILD/returns/T46.md`.
+- **PR #1.** Its description was rewritten at this pause as a review summary. Nothing is merged.
