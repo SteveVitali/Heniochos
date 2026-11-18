@@ -1431,6 +1431,24 @@
       ],
       "doc": "34e836879f1fc52b"
     },
+    "PROJECTION_DROPPABLE_FIELDS": {
+      "kind": "const",
+      "signature": [
+        "const PROJECTION_DROPPABLE_FIELDS: readonly [",
+        "    \"schema\",",
+        "    \"commit\",",
+        "    \"at\",",
+        "    \"producer\",",
+        "    \"scope\",",
+        "    \"correlate\",",
+        "    \"causes\",",
+        "    \"evidence\",",
+        "    \"attrs\",",
+        "    \"payload\"",
+        "];"
+      ],
+      "doc": "cbdfcf532e1720ad"
+    },
     "PlanBinding": {
       "kind": "type",
       "signature": [
@@ -1450,6 +1468,58 @@
         "};"
       ],
       "doc": "6fc2dadb89136d94"
+    },
+    "Projection": {
+      "kind": "interface",
+      "signature": [
+        "interface Projection<Row = unknown> {",
+        "    readonly declaration: ProjectionDeclaration;",
+        "    key?(event: EventEnvelope): string;",
+        "    apply(event: EventEnvelope, current: Row | undefined): Row | undefined;",
+        "}"
+      ],
+      "doc": "5c8607e8ce1c5714"
+    },
+    "ProjectionCursor": {
+      "kind": "type",
+      "signature": [
+        "type ProjectionCursor = {",
+        "    readonly run: RunRef;",
+        "    readonly seq: EventSeq | 0;",
+        "    readonly projection: string;",
+        "};"
+      ],
+      "doc": "764089e52b1b3fcb"
+    },
+    "ProjectionDeclaration": {
+      "kind": "type",
+      "signature": [
+        "type ProjectionDeclaration = {",
+        "    readonly id: string;",
+        "    readonly sources: \"all\" | readonly string[];",
+        "    readonly ephemeral: boolean;",
+        "    readonly schemaVersion: number;",
+        "    readonly drops: readonly (\"at\" | \"attrs\" | \"causes\" | \"commit\" | \"correlate\" | \"evidence\" | \"payload\" | \"producer\" | \"schema\" | \"scope\")[];",
+        "    readonly maxLagMs: \"synchronous\" | number;",
+        "    readonly rows: \"none\" | \"per-run\" | \"per-step\" | \"per-trial\";",
+        "    readonly update: \"after-commit\" | \"on-demand\";",
+        "};"
+      ],
+      "doc": "6e0dddc2e1e2181e"
+    },
+    "REPLAY_MODES": {
+      "kind": "const",
+      "signature": [
+        "const REPLAY_MODES: readonly [",
+        "    \"inspect\",",
+        "    \"verify\",",
+        "    \"resume\",",
+        "    \"fork\",",
+        "    \"counterfactual\",",
+        "    \"counterfactual-gated\"",
+        "];"
+      ],
+      "doc": "8be0bd0e960ad22f"
     },
     "RUN_CAUSES": {
       "kind": "const",
@@ -1551,6 +1621,13 @@
         "}"
       ],
       "doc": "e019fe290d639e87"
+    },
+    "ReplayMode": {
+      "kind": "type",
+      "signature": [
+        "type ReplayMode = \"counterfactual\" | \"counterfactual-gated\" | \"fork\" | \"inspect\" | \"resume\" | \"verify\";"
+      ],
+      "doc": "2186f5014e101e26"
     },
     "RequestBinding": {
       "kind": "type",
@@ -2140,6 +2217,16 @@
         "function idempotencyKey(runId: string, effect: number): Result<Digest, Refusal>;"
       ],
       "doc": "7965a1aeeb4fb9d4"
+    },
+    "projectEvent": {
+      "kind": "function",
+      "signature": [
+        "function projectEvent<Row>(projection: Projection<Row>, event: EventEnvelope, current: (key: string) => Row | undefined): {",
+        "    readonly key: string;",
+        "    readonly row: Row;",
+        "} | undefined;"
+      ],
+      "doc": "479075fb253f22a1"
     },
     "resolveOperation": {
       "kind": "function",

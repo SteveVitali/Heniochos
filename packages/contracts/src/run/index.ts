@@ -7,13 +7,15 @@
  * the `ResumeGate` seam (SD-195; ADR-078), and the delivery vocabularies with `RecoveryPlan` and
  * `EffectDelivery` (SD-067; ADR-127), and `budget`'s accounting control-stream bodies (SD-066;
  * ADR-151), and the `EffectGate` seam with its records and the four C0 `effects` bodies (SD-068,
- * SD-196; ADR-153, ADR-154), C0 slice. Types, schemas and pure contract functions
+ * SD-196; ADR-153, ADR-154), and the `Projection` contract with its declaration and cursor records,
+ * `projectEvent` and `heniochos/replay-mode@1` (SD-069, SD-070; ADR-156, ADR-157), C0 slice. Types, schemas and pure contract functions
  * only; the `ledger`, `effects`, `budget` and kernel parts implement and call them.
  */
 export type { DecideRetry, EventSink, LeasedRun, Ledger, LedgerReader, ResumeGate, RunLease, RunWriter, StoreProfile } from "./seams.js";
 export type { BudgetMeter, Ceiling } from "./budget.js";
 export type { DecisionDrafts, DispatchPermit, EffectGate, EffectPreparation, EffectRecheck, MarkerHook, MarkerSlot } from "./effects.js";
 export type { ContentInput, ContentResult, RedactionResult, Redactor, RunContent } from "./content.js";
+export { type Projection, projectEvent } from "./projection.js";
 export {
   APPEND_REFUSAL_REASONS,
   BUDGET_DIMENSIONS,
@@ -26,6 +28,8 @@ export {
   EFFECT_CLASSES,
   GUARD_COUNTERS,
   IDEMPOTENCY_MODES,
+  PROJECTION_DROPPABLE_FIELDS,
+  REPLAY_MODES,
   RUN_CAUSES,
   RUN_COMPLETED_REASONS,
   RUN_FAILED_REASONS,
@@ -93,6 +97,9 @@ export type {
   OperationReceipt,
   OperationRef,
   PlanBinding,
+  ProjectionCursor,
+  ProjectionDeclaration,
+  ReplayMode,
   RequestBinding,
   RequestManifest,
   ReservationRequest,

@@ -6,7 +6,7 @@ conversations. It also has the write and read contract over a store adapter: fen
 groups, the run header, the stream model, the `StoreProfile` refusal, the reader, the per-stream hash
 chain and its verifier, the run lease and takeover, the maintenance fence and the migration gate, an
 in-memory store, the SQLite store on the `@heniochos/ledger/sqlite` subpath, and the conformance suite
-every store passes. The one dependency is `@heniochos/contracts`; the SQLite subpath uses Node's
+every store passes. On the read side it runs projections, P-search and P-live. The one dependency is `@heniochos/contracts`; the SQLite subpath uses Node's
 built-ins `node:sqlite` and `node:os`, and nothing else loads a built-in.
 
 This package contains no third-party proprietary material.
@@ -262,6 +262,39 @@ referenced by an `ArtifactRef` (ADR-142):
 - **Tests.** `testKeystore()` is a test-only port with in-memory, non-extractable keys. The suite's
   content cases and the package tests seal through it (ADR-145). A composed run injects T32's port.
 
+## Projections
+
+A projection is a view rebuilt from committed events, never a source of truth. Its reducer is a
+`Projection<Row>` from `@heniochos/contracts/run`, applied through `projectEvent` (ADR-156):
+
+- **The runner.** `createProjector(projection, { reader, store })` reads each run's committed events
+  after its cursor, through the `LedgerReader`, and applies them in position order. `catchUp(run)`
+  applies a run's new events. `follow(ledger)` catches up each run after its commit returns.
+  `consume(feed)` treats each feed item as a wake-up only, so a redelivered, reordered or made-up item
+  changes nothing. The projector has no method that takes a row: no part writes a projection.
+- **Cursors and upserts.** A `ProjectionStore` moves a run's cursor and its changed rows in one step.
+  Each row is keyed by run and key (`""` for one row per run, else a step or trial), with the
+  position that changed it. A step at or below the run's cursor is ignored.
+  `createMemoryProjectionStore()` is in memory. `openSqliteProjectionStore({ path })` on the SQLite
+  subpath is durable, in its own file, with no schema steps.
+- **Rebuild, never migrate.** Rows of another `schemaVersion` are refused
+  `projection_rebuild_required` until `rebuild(runs)` runs. `assertRebuildEqualsIncremental(projector,
+  runs, reader)` throws `rebuild_mismatch` when the maintained rows differ from a rebuild from empty.
+- **Declarations.** Each projection declares its sources, its dropped event envelope fields, its maximum
+  lag, its row keying and when it updates (`heniochos/projection-declaration@1`). A dropped field is
+  removed before the reducer sees it.
+- **P-search.** `SEARCH_PROJECTION` keeps one `SearchRow` per run: status, times, the terminal
+  outcome, and counts of model calls, failures, effects and resumes. Budget totals are on the
+  accounting control stream, which `budget`'s projection reads.
+- **P-live.** `createLive(ledger)` delivers a run's committed events to each view only after the
+  commit returns. `subscribe(run, listener, { from })` replays the committed events after `from`,
+  then follows. `publish(run, delta)` takes only a kind the registry declares ephemeral (refused
+  `kind_not_ephemeral` or `kind_unknown`), tags it with the committed position it follows, and keeps
+  it nowhere, so a resumed view never sees it.
+- **The fault wrapper.** `perturbFeed(feed, { redeliver, reorderWindow })` redelivers and reorders a
+  projection feed for injected-fault legs (ADR-158). It never redelivers an event of an effect whose
+  recorded plan is `at-most-once`. `ledgerFeed(reader, runs)` interleaves runs' committed events.
+
 ## The store conformance suite
 
 `ledgerConformance(open)` runs every case of `STORE_CASES` against fresh stores from `open` and
@@ -275,4 +308,5 @@ and Node 26, and every other store must. Its content cases seal through `testKey
 
 `examples/ledger/registry.ts` registers a loop's own kinds and commits each of the loop's groups
 through a run writer over the memory store. The ledger's kit is `test/kit.ts`; it runs the suite over
-both stores, and the SQLite migration gate.
+both stores, and the SQLite migration gate. The projection cases for T72's kit wait in
+`test/projection-cases.ts`.

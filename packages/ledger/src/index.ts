@@ -9,8 +9,10 @@
  * the migration gate (SD-061) (T25); the content store: captured content redacted and sealed through
  * the `Keystore` port from its first write, structural artifacts by plain `sha256:`, chunked request
  * bodies under `request-manifest@1`, digest-confirmed dedupe and the persistence policy (SD-062 to
- * SD-064) (T33). The SQLite store is the `@heniochos/ledger/sqlite` subpath, the only place a built-in
- * is loaded. Nothing runs at import.
+ * SD-064) (T33); the projection runner with per-run cursors, idempotent upserts and
+ * `assertRebuildEqualsIncremental`, P-search, P-live and the redelivery and reorder wrapper over
+ * projection feeds (SD-069, SD-187) (T38). The SQLite store and the durable projection store are the
+ * `@heniochos/ledger/sqlite` subpath, the only place a built-in is loaded. Nothing runs at import.
  */
 export { type KindLoadRefusal, type KindRegistry, type KindRegistryOptions, type LoadedKind, type Retention, type Tier, extensionOwner, loadKindRegistry } from "./registry.js";
 export { type Family, mustAudit, taxonomyOf } from "./taxonomy.js";
@@ -52,3 +54,6 @@ export {
   structuralDigest,
 } from "./content.js";
 export { type TestKeystore, testKeystore } from "./test-keystore.js";
+export { type FeedFaults, type ProjectionFeed, type ProjectionStore, type Projector, type ProjectorDeps, type StoredRow, assertRebuildEqualsIncremental, createMemoryProjectionStore, createProjector, ledgerFeed, perturbFeed } from "./projection.js";
+export { SEARCH_PROJECTION, type SearchRow } from "./search.js";
+export { LIVE_DECLARATION, type Live, type LiveDelta, type LiveItem, type LiveSource, createLive } from "./live.js";

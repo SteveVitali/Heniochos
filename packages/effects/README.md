@@ -5,8 +5,9 @@ vocabulary (the effect classes and the delivery table, the registry rule for ide
 recovery plan recorded with every intent, the idempotency key's input and exclusion rule, the
 failure classes, and the attempt cap over a durable attempt count) and the `EffectGate`, the one
 path from a tool call to a durable effect. The one dependency is `@heniochos/contracts`; the ledger
-arrives through the injected `RunWriter`, `LedgerReader` and `RunLease` seams. The recovery
-procedure, the full docs page with the adoption example and the crash matrix come with later slices.
+arrives through the injected `RunWriter`, `LedgerReader` and `RunLease` seams. The replay part's C0
+slice is the `@heniochos/effects/replay` subpath. The recovery procedure, the full docs page with the
+adoption example and the crash matrix come with later slices.
 
 This package contains no third-party proprietary material.
 
@@ -85,3 +86,31 @@ An effect cut off after its marker reads `in_doubt`, and `dispatch` refuses it
 permit's `signal` is aborted, then its `kill` signal after `graceMs`, and every later call is
 refused `superseded` or `ledger_unavailable`. `GATE_REFUSALS` lists the codes, and
 `EFFECT_EVENT_SCHEMAS` names the four committed bodies.
+
+## Replay (`@heniochos/effects/replay`)
+
+`REPLAY_MODE_TABLE` publishes `heniochos/replay-mode@1`. Each of the six modes, and the hosted row,
+states what is served, what is recomputed or re-executed, which effect classes may run, what is
+guaranteed identical, its typed divergence or refusal codes, what erased content does, and its tier
+(ADR-157).
+
+- **C0 admission.** `admitReplay({ mode })` admits `inspect` and `resume` (the Resumer serves
+  `resume`). It refuses `verify`, `fork`, `counterfactual` and `counterfactual-gated` with
+  `replay_mode_not_served`, a restart from a step with `restart_not_served`, time travel with
+  `time_travel_not_served`, and anything else with `replay_mode_unknown`. Each of those makes a new
+  run linked to its source from C1, and no mode rewrites a source record.
+- **Never re-executed.** Inside a recorded run nothing is re-executed against the world, except
+  in-doubt recovery during resume. A recorded model response and a recorded effect outcome are
+  served from the record, never sent again. Durability means event reconstruction, not a
+  deterministic re-run of a model call.
+- **`inspect(deps, run, { at, content })`** folds the run to position `at` (default its head). It
+  first checks the chain through `deps.verify`, the ledger's `verify`, and refuses `chain_broken` at
+  or after the first bad position. It also refuses `run_unknown` and `position_unavailable`. The view
+  holds the effect table (`EFFECTS_PROJECTION`, the effect-state fold on the projection contract) and
+  each injected projection: state, transcript, handles and budget. It also lists every content
+  reference up to `at`. With `content: true`, each reference is read through `deps.content`, the
+  ledger reader's content read with its injected `Keystore` port. A reference that cannot be read is
+  its typed placeholder (`erased`, `redacted`, `expired`, `missing`, `corrupt` or `unavailable`).
+  Without `content: true`, the view is metadata-only. It reads the same on every call, appends
+  nothing, and holds no model client, tool or gate. `REPLAY_REFUSALS` lists the codes.
+

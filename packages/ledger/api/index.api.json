@@ -287,6 +287,16 @@
       ],
       "doc": "dc1640d8f41baa81"
     },
+    "FeedFaults": {
+      "kind": "interface",
+      "signature": [
+        "interface FeedFaults {",
+        "    readonly redeliver?: (event: EventEnvelope, index: number) => number;",
+        "    readonly reorderWindow?: number;",
+        "}"
+      ],
+      "doc": "5f28e4227962b9d5"
+    },
     "FixtureTime": {
       "kind": "interface",
       "signature": [
@@ -423,6 +433,13 @@
       ],
       "doc": "e5ccca332c47fa98"
     },
+    "LIVE_DECLARATION": {
+      "kind": "const",
+      "signature": [
+        "const LIVE_DECLARATION: ProjectionDeclaration;"
+      ],
+      "doc": "465581b9ee3eeb7f"
+    },
     "LeaseHost": {
       "kind": "interface",
       "signature": [
@@ -538,6 +555,58 @@
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "Live": {
+      "kind": "interface",
+      "signature": [
+        "interface Live {",
+        "    readonly declaration: ProjectionDeclaration;",
+        "    subscribe(run: RunRef, listener: (item: LiveItem) => void, options?: {",
+        "        readonly from?: number;",
+        "    }): () => void;",
+        "    publish(run: RunRef, delta: LiveDelta): Promise<Result<{",
+        "        readonly after: number;",
+        "    }, Refusal>>;",
+        "    idle(): Promise<void>;",
+        "    close(): void;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LiveDelta": {
+      "kind": "interface",
+      "signature": [
+        "interface LiveDelta {",
+        "    readonly kind: string;",
+        "    readonly payload: JsonValue;",
+        "}"
+      ],
+      "doc": "5912fbb1550f6056"
+    },
+    "LiveItem": {
+      "kind": "type",
+      "signature": [
+        "type LiveItem = {",
+        "    readonly kind: \"event\";",
+        "    readonly event: EventEnvelope;",
+        "} | {",
+        "    readonly kind: \"delta\";",
+        "    readonly after: number;",
+        "    readonly delta: LiveDelta;",
+        "};"
+      ],
+      "doc": "656db7d2363f6c91"
+    },
+    "LiveSource": {
+      "kind": "interface",
+      "signature": [
+        "interface LiveSource {",
+        "    readonly reader: LedgerReader;",
+        "    readonly registry: KindRegistry;",
+        "    onCommit(listener: (wake: Wake) => void): () => void;",
+        "}"
+      ],
+      "doc": "5806d7374f2e0fd8"
     },
     "LoadedKind": {
       "kind": "interface",
@@ -665,6 +734,63 @@
       ],
       "doc": "56d4cfcec1b0757c"
     },
+    "ProjectionFeed": {
+      "kind": "type",
+      "signature": [
+        "type ProjectionFeed = AsyncIterable<EventEnvelope> | Iterable<EventEnvelope>;"
+      ],
+      "doc": "1a3e964216763213"
+    },
+    "ProjectionStore": {
+      "kind": "interface",
+      "signature": [
+        "interface ProjectionStore {",
+        "    schema(projection: string): Promise<number | undefined>;",
+        "    cursor(projection: string, run: string): Promise<number>;",
+        "    rows(projection: string, run?: string): Promise<readonly StoredRow[]>;",
+        "    apply(projection: string, schemaVersion: number, run: string, seq: number, rows: readonly {",
+        "        readonly key: string;",
+        "        readonly row: JsonValue;",
+        "    }[]): Promise<boolean>;",
+        "    clear(projection: string, schemaVersion: number): Promise<void>;",
+        "}"
+      ],
+      "doc": "e6ade930bfae1060"
+    },
+    "Projector": {
+      "kind": "interface",
+      "signature": [
+        "interface Projector<Row extends JsonValue> {",
+        "    readonly projection: Projection<Row>;",
+        "    readonly declaration: ProjectionDeclaration;",
+        "    catchUp(run: RunRef, options?: CallOptions & {",
+        "        readonly until?: number;",
+        "    }): Promise<ProjectionCursor>;",
+        "    consume(feed: ProjectionFeed, options?: CallOptions): Promise<void>;",
+        "    follow(ledger: {",
+        "        onCommit(listener: (wake: {",
+        "            readonly stream: EventEnvelope[\"stream\"];",
+        "        }) => void): () => void;",
+        "    }): () => void;",
+        "    idle(): Promise<void>;",
+        "    cursor(run: RunRef): Promise<ProjectionCursor>;",
+        "    row(run: RunRef, key?: string): Promise<Row | undefined>;",
+        "    rows(run?: RunRef): Promise<readonly StoredRow<Row>[]>;",
+        "    rebuild(runs: readonly RunRef[], options?: CallOptions): Promise<void>;",
+        "}"
+      ],
+      "doc": "f551d53de7d1ec0b"
+    },
+    "ProjectorDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface ProjectorDeps {",
+        "    readonly reader: LedgerReader;",
+        "    readonly store: ProjectionStore;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "REQUEST_MANIFEST_MEDIA_TYPE": {
       "kind": "const",
       "signature": [
@@ -725,6 +851,13 @@
       ],
       "doc": "428152283ec56808"
     },
+    "SEARCH_PROJECTION": {
+      "kind": "const",
+      "signature": [
+        "const SEARCH_PROJECTION: Projection<SearchRow>;"
+      ],
+      "doc": "7f0a803e36cfdcf3"
+    },
     "SPEC_VERSIONS": {
       "kind": "const",
       "signature": [
@@ -738,6 +871,27 @@
         "const STORE_CASES: readonly StoreCase[];"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "SearchRow": {
+      "kind": "type",
+      "signature": [
+        "type SearchRow = {",
+        "    readonly run: string;",
+        "    readonly conversation: string | null;",
+        "    readonly status: \"created\" | \"running\" | \"ended\";",
+        "    readonly createdAt: string | null;",
+        "    readonly startedAt: string | null;",
+        "    readonly endedAt: string | null;",
+        "    readonly outcome: string | null;",
+        "    readonly cause: string | null;",
+        "    readonly reason: string | null;",
+        "    readonly modelCalls: number;",
+        "    readonly modelFailures: number;",
+        "    readonly effects: number;",
+        "    readonly resumes: number;",
+        "};"
+      ],
+      "doc": "2e14acfd025ad0f2"
     },
     "StateBlob": {
       "kind": "interface",
@@ -843,6 +997,18 @@
         "}"
       ],
       "doc": "bd06c034424025ad"
+    },
+    "StoredRow": {
+      "kind": "interface",
+      "signature": [
+        "interface StoredRow<Row = JsonValue> {",
+        "    readonly run: string;",
+        "    readonly key: string;",
+        "    readonly seq: number;",
+        "    readonly row: Row;",
+        "}"
+      ],
+      "doc": "a511653e41230665"
     },
     "StreamGroup": {
       "kind": "interface",
@@ -986,6 +1152,17 @@
       ],
       "doc": "e2855ccbd87dce18"
     },
+    "assertRebuildEqualsIncremental": {
+      "kind": "function",
+      "signature": [
+        "function assertRebuildEqualsIncremental<Row extends JsonValue>(incremental: Projector<Row>, runs: readonly RunRef[], reader: LedgerReader): Promise<{",
+        "    readonly runs: number;",
+        "    readonly rows: number;",
+        "}>;"
+      ],
+      "doc": "dabf2430c010e1c4",
+      "async": true
+    },
     "bytesDigest": {
       "kind": "function",
       "signature": [
@@ -1046,12 +1223,33 @@
       ],
       "doc": "cfc9c9465398fb58"
     },
+    "createLive": {
+      "kind": "function",
+      "signature": [
+        "function createLive(source: LiveSource): Live;"
+      ],
+      "doc": "2d04deea96a0f5ed"
+    },
+    "createMemoryProjectionStore": {
+      "kind": "function",
+      "signature": [
+        "function createMemoryProjectionStore(): ProjectionStore;"
+      ],
+      "doc": "fd72391184f84a62"
+    },
     "createMemoryStore": {
       "kind": "function",
       "signature": [
         "function createMemoryStore(config: MemoryStoreConfig, deps?: MemoryStoreDeps): StoreAdapter;"
       ],
       "doc": "964fbacd57ed4dee"
+    },
+    "createProjector": {
+      "kind": "function",
+      "signature": [
+        "function createProjector<Row extends JsonValue>(projection: Projection<Row>, deps: ProjectorDeps): Projector<Row>;"
+      ],
+      "doc": "45f9867adc6ef296"
     },
     "createValidatingSink": {
       "kind": "function",
@@ -1197,6 +1395,13 @@
       "doc": "37ce806c775b571a",
       "async": true
     },
+    "ledgerFeed": {
+      "kind": "function",
+      "signature": [
+        "function ledgerFeed(reader: LedgerReader, runs: readonly RunRef[], options?: CallOptions): AsyncGenerator<EventEnvelope>;"
+      ],
+      "doc": "551bb0f7816fb371"
+    },
     "loadKindRegistry": {
       "kind": "function",
       "signature": [
@@ -1224,6 +1429,13 @@
         "const opaqueHost: LeaseHost;"
       ],
       "doc": "20fcde03a96ecdcb"
+    },
+    "perturbFeed": {
+      "kind": "function",
+      "signature": [
+        "function perturbFeed(feed: ProjectionFeed, faults?: FeedFaults): AsyncGenerator<EventEnvelope>;"
+      ],
+      "doc": "f50a5b3889861a37"
     },
     "readContent": {
       "kind": "function",

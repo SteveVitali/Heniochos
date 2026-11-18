@@ -7998,3 +7998,25 @@ export type EffectResolvedBody = {
   readonly resolution: "applied" | "compensated" | "not_applied" | "unresolved";
   readonly correlationId: string;
 };
+
+/** Schema `heniochos/projection-declaration@1`. */
+export type ProjectionDeclaration = {
+  readonly id: string;
+  readonly sources: "all" | readonly string[];
+  readonly ephemeral: boolean;
+  readonly schemaVersion: number;
+  readonly drops: readonly ("at" | "attrs" | "causes" | "commit" | "correlate" | "evidence" | "payload" | "producer" | "schema" | "scope")[];
+  readonly maxLagMs: "synchronous" | number;
+  readonly rows: "none" | "per-run" | "per-step" | "per-trial";
+  readonly update: "after-commit" | "on-demand";
+};
+
+/** Schema `heniochos/projection-cursor@1`. */
+export type ProjectionCursor = {
+  readonly run: RunRef;
+  readonly seq: EventSeq | 0;
+  readonly projection: string;
+};
+
+/** Schema `heniochos/replay-mode@1`. */
+export type ReplayMode = "counterfactual" | "counterfactual-gated" | "fork" | "inspect" | "resume" | "verify";

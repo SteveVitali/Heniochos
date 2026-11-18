@@ -161,3 +161,6 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-153](ADR-153-the-effectgate-api-its-commit-groups-refusals-and-fold.md) | The `EffectGate` API, its commit groups, refusals, fold and `EffectOutcome` | T37 | Accepted |
 | [ADR-154](ADR-154-the-marker-transaction-hook-for-approval-stage-c.md) | The marker-transaction hook for approval stage C | T37 | Accepted |
 | [ADR-155](ADR-155-the-test-harness-bound-task-concurrency-and-vitest-workers.md) | The test harness's bound: task concurrency and vitest workers | T37a | Accepted |
+| [ADR-156](ADR-156-the-projection-contract-cursors-and-p-live.md) | The projection contract, per-run cursors and P-live | T38 | Accepted |
+| [ADR-157](ADR-157-replay-mode-1-the-c0-admission-and-inspect.md) | `heniochos/replay-mode@1`, the C0 admission and `inspect` | T38 | Accepted |
+| [ADR-158](ADR-158-the-redelivery-and-reorder-wrapper-over-projection-feeds.md) | The redelivery and reorder wrapper over projection feeds | T38 | Accepted |

@@ -160,3 +160,10 @@ export const BUDGET_METERS = Object.freeze({
 export const BUDGET_DIMENSIONS = Object.keys(BUDGET_METERS) as [keyof typeof BUDGET_METERS, ...(keyof typeof BUDGET_METERS)[]];
 /** The loop-shape guards a call outcome counts toward (K3 §4.5); the envelope's `guards` states their thresholds. */
 export const GUARD_COUNTERS = ["maxConsecutiveMalformed", "maxConsecutiveToolErrors", "maxIdenticalToolErrors"] as const;
+
+// ---- Projections and replay (SD-069, SD-070; ADR-156, ADR-157; R2 §6, R4 §5.2) ----
+
+/** `heniochos/replay-mode@1` (R4 §5.2): the six replay modes, in R4's order. */
+export const REPLAY_MODES = ["inspect", "verify", "resume", "fork", "counterfactual", "counterfactual-gated"] as const;
+/** The event envelope's fields a projection may declare dropped (R2 §6.2 `drops`). Identity and position (`kind`, `stream`, `seq`, `previous`, `hash`) are never dropped. */
+export const PROJECTION_DROPPABLE_FIELDS = ["schema", "commit", "at", "producer", "scope", "correlate", "causes", "evidence", "attrs", "payload"] as const;

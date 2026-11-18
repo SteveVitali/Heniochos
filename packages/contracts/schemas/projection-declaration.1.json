@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/projection-declaration@1",
+  "type": "object",
+  "required": [
+    "id",
+    "schemaVersion",
+    "sources",
+    "ephemeral",
+    "drops",
+    "maxLagMs",
+    "rows",
+    "update"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^P-[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "maxLength": 32
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "sources": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "all"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^_?[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:_[a-z0-9]+)*)+$",
+            "maxLength": 128
+          },
+          "minItems": 1,
+          "maxItems": 256,
+          "uniqueItems": true
+        }
+      ]
+    },
+    "ephemeral": {
+      "type": "boolean"
+    },
+    "drops": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "schema"
+          },
+          {
+            "type": "string",
+            "const": "commit"
+          },
+          {
+            "type": "string",
+            "const": "at"
+          },
+          {
+            "type": "string",
+            "const": "producer"
+          },
+          {
+            "type": "string",
+            "const": "scope"
+          },
+          {
+            "type": "string",
+            "const": "correlate"
+          },
+          {
+            "type": "string",
+            "const": "causes"
+          },
+          {
+            "type": "string",
+            "const": "evidence"
+          },
+          {
+            "type": "string",
+            "const": "attrs"
+          },
+          {
+            "type": "string",
+            "const": "payload"
+          }
+        ]
+      },
+      "maxItems": 10,
+      "uniqueItems": true
+    },
+    "maxLagMs": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "synchronous"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400000
+        }
+      ]
+    },
+    "rows": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "per-run"
+        },
+        {
+          "type": "string",
+          "const": "per-step"
+        },
+        {
+          "type": "string",
+          "const": "per-trial"
+        },
+        {
+          "type": "string",
+          "const": "none"
+        }
+      ]
+    },
+    "update": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "on-demand"
+        },
+        {
+          "type": "string",
+          "const": "after-commit"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}
