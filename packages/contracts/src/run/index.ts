@@ -4,7 +4,8 @@
  * and `Mediation` (SD-033; ADR-053), R2's `PlanBinding` on the run header (SD-192; ADR-069), the
  * terminal and turn outcomes with their reason and cause domains (SD-042; ADR-071), the execution
  * envelope with `BudgetVector`, `RetryPolicy` and the `decideRetry` contract (SD-191; ADR-072), and
- * the `ResumeGate` seam (SD-195; ADR-078), C0 slice. Types, schemas and pure contract functions
+ * the `ResumeGate` seam (SD-195; ADR-078), and the delivery vocabularies with `RecoveryPlan` and
+ * `EffectDelivery` (SD-067; ADR-127), C0 slice. Types, schemas and pure contract functions
  * only; the `ledger`, `effects`, `budget` and kernel parts implement and call them.
  */
 export type { DecideRetry, EventSink, LeasedRun, Ledger, LedgerReader, ResumeGate, RunLease, RunWriter, StoreProfile } from "./seams.js";
@@ -14,9 +15,13 @@ export {
   BUDGET_DIMENSIONS,
   BUDGET_METERS,
   CLOSURE_REFUSAL_CODES,
+  DELIVERY_MODES,
+  DOUBT_ACTIONS,
   DRIVER_STOPS,
+  EFFECT_BOUNDARIES,
   EFFECT_CLASSES,
   GUARD_COUNTERS,
+  IDEMPOTENCY_MODES,
   RUN_CAUSES,
   RUN_COMPLETED_REASONS,
   RUN_FAILED_REASONS,
@@ -24,6 +29,7 @@ export {
   STORE_CAPABILITY_NAMES,
   TAKEOVER_REASONS,
   TURN_OUTCOMES,
+  UNKNOWN_POLICIES,
 } from "./vocabulary.js";
 export { type OperationQuery, type OperationResolution, type StoredOperation, evaluateClosure, idempotencyKey, resolveOperation } from "./rules.js";
 export type {
@@ -45,6 +51,7 @@ export type {
   ControlOutcome,
   DriverStop,
   EffectClass,
+  EffectDelivery,
   EffectRef,
   EffectSettlement,
   EffectSpec,
@@ -69,6 +76,7 @@ export type {
   RequestBinding,
   ReservationRequest,
   ReservationSettlement,
+  RecoveryPlan,
   ReservationTransfer,
   ResumeGateRequest,
   ResumeGateVerdict,

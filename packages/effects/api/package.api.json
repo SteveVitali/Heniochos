@@ -1,0 +1,29 @@
+{
+  "report": "heniochos/package-report@1",
+  "package": "@heniochos/effects",
+  "version": "0.1.0",
+  "graph": {
+    "part": "effects",
+    "kind": "core",
+    "tier": "C0"
+  },
+  "engines": ">=24.15.0",
+  "runtimes": [
+    "node"
+  ],
+  "entries": [
+    "."
+  ],
+  "asyncExports": [
+    "admitAttempt",
+    "attemptCount"
+  ],
+  "schemas": {},
+  "vocabularies": {},
+  "kinds": {},
+  "safetyDefaults": {},
+  "upcasters": [],
+  "migrations": [],
+  "apiVersions": {},
+  "releases": {}
+}

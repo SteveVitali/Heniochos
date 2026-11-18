@@ -11,6 +11,21 @@ export const EFFECT_CLASSES = ["pure", "observe", "idempotent", "compensable", "
 /** How a repeat is made safe. `idempotent` takes one of the first three; `none` is the riskier classes' (R3 §4.1). */
 export const IDEMPOTENCY_MODES = ["natural", "key", "precondition", "none"] as const;
 
+/** The boundaries an effect may cross (K3 `EffectSpec`); a run sets its `unknown` policy per boundary (R3 §4.3 rule 4). */
+export const EFFECT_BOUNDARIES = ["none", "workspace", "host", "external"] as const;
+
+// ---- Delivery and recovery plans (SD-067; ADR-127; R3 §3.4, §4.2–§4.3), each in caution order ----
+
+/** How an effect's attempts reach the world (REQ-RUN-312). No member promises a single execution of an external action. */
+export const DELIVERY_MODES = ["recompute", "at-least-once", "at-most-once"] as const;
+/**
+ * What recovery does with an in-doubt effect, C0 slice. R3's `poll` (a recorded durable handle, C1)
+ * is never a plan's action: a plan is derived at intent time, before any handle exists.
+ */
+export const DOUBT_ACTIONS = ["recompute", "reexecute", "reexecute_keyed", "reexecute_precondition", "compensate", "probe", "surface"] as const;
+/** A run's `unknown` policy for one boundary: `surface` (the C0 default), `ask` (the principal attests; C1) or `fail`. */
+export const UNKNOWN_POLICIES = ["surface", "ask", "fail"] as const;
+
 /** X1 §5's closed effect fold, with `awaiting_input`, `in_doubt` and `settled_unknown` kept distinct. */
 export const EFFECT_STATES = [
   "intended",

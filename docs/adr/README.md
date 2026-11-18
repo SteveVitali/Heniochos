@@ -132,3 +132,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-124](ADR-124-req-pos-219-c0-clauses-and-the-c1-hot-swap-slice.md) | REQ-POS-219's C0 clauses and its C1 hot-swap slice | T26 | Accepted |
 | [ADR-125](ADR-125-knob-declaration-data-only-plans-and-the-yaml-parse-seam.md) | Knob declaration and validator, data-only plans, and the YAML parse seam (SD-053) | T27 | Accepted |
 | [ADR-126](ADR-126-the-compile-time-credential-refusal-and-its-keyed-fingerprint-hook.md) | The compile-time credential refusal at `toPlan()` and its keyed-fingerprint hook (SD-201) | T27 | Accepted |
+| [ADR-127](ADR-127-delivery-records-recovery-plans-and-the-key-rule.md) | The delivery record, the recovery plan and the key's input and exclusion rule (SD-067) | T28 | Accepted |
+| [ADR-128](ADR-128-the-attempt-cap-over-the-durable-dispatch-marker-count.md) | The attempt cap over the durable dispatch-marker count, and the failure classes (SD-197) | T28 | Accepted |
