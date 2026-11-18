@@ -10,6 +10,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { REPO_ROOT, run } from "../lib/common.mjs";
 import { DIALECT, checkDrift, checkPairs, namespacedPairsCheck, schemaDriftCheck, schemaFile } from "../schema/pipeline.mjs";
 import { copyFromRepo, tempDir, writeTree } from "./helpers.mjs";
+import { WHOLE_TREE_TIMEOUT_MS } from "./whole-tree.mjs";
 
 const PIPELINE = join(REPO_ROOT, "tooling", "schema", "pipeline.mjs");
 const TSC = join(REPO_ROOT, "node_modules", "typescript", "bin", "tsc");
@@ -27,7 +28,7 @@ describe("schema pipeline and drift gate (REQ-DX-122)", () => {
   it("has no drift on the real tree, through the registered check", async () => {
     expect(await schemaDriftCheck.run({ root: REPO_ROOT })).toEqual({ findings: [] });
     expect(await checkDrift(REPO_ROOT)).toEqual([]);
-  });
+  }, WHOLE_TREE_TIMEOUT_MS);
 
   it("commits a JSON Schema 2020-12 file for every definition, T2's four included", () => {
     for (const id of ["heniochos/refusal@1", "heniochos/issue@1", "heniochos/error@1", "heniochos/diagnostic@1", "heniochos/identity/store-scope@1", "heniochos/accounting/quantity@1"]) {
@@ -52,7 +53,7 @@ describe("schema pipeline and drift gate (REQ-DX-122)", () => {
       symlinkSync(join(REPO_ROOT, "node_modules"), join(root, "node_modules"));
       symlinkSync(join(REPO_ROOT, C, "node_modules"), join(root, C, "node_modules"));
       build(root);
-    }, 120_000);
+    }, WHOLE_TREE_TIMEOUT_MS);
 
     it("starts clean, then fails on a definition edited without regenerating, and clears on regeneration", () => {
       expect(gate(root)).toEqual([]);
@@ -63,7 +64,7 @@ describe("schema pipeline and drift gate (REQ-DX-122)", () => {
       expect(gate(root, true)).toEqual([]);
       expect(gate(root)).toEqual([]);
       expect(readFileSync(join(root, C, "schemas", "testkit", "evidence-outcome.1.json"), "utf8")).toContain('"skipped"');
-    }, 120_000);
+    }, WHOLE_TREE_TIMEOUT_MS);
 
     it("fails on a hand-edited generated schema or type, a missing file and an orphan", () => {
       const json = join(root, C, "schemas", "run-ref.1.json");
@@ -77,14 +78,14 @@ describe("schema pipeline and drift gate (REQ-DX-122)", () => {
       expect(gate(root)).toEqual([`generated-file-drift ${C}/schemas/run-ref.1.json`, `generated-file-drift ${C}/src/generated/types.ts`, `generated-file-missing ${C}/schemas/turn.1.json`, `generated-file-orphaned ${C}/schemas/old/thing.1.json`]);
       expect(gate(root, true)).toEqual([]);
       expect([existsSync(join(root, C, "schemas", "old", "thing.1.json")), readFileSync(json, "utf8") === original[0], readFileSync(types, "utf8") === original[1]]).toEqual([false, true, true]);
-    }, 120_000);
+    }, WHOLE_TREE_TIMEOUT_MS);
 
     it("fails on a TypeBox definition that is not registered", () => {
       writeFileSync(join(root, C, "src", "sources", "extra.ts"), 'import { Type } from "typebox";\nexport const ExtraSchema = Type.Object({}, { $id: "heniochos/extra@1" });\n');
       build(root);
       expect(gate(root)).toEqual([`schema-source-unregistered ${C}/src/sources/extra.ts`]);
       rmSync(join(root, C, "src", "sources", "extra.ts"));
-    }, 120_000);
+    }, WHOLE_TREE_TIMEOUT_MS);
   });
 });
 
@@ -98,7 +99,7 @@ describe("namespaced pairs (REQ-ARCH-218)", () => {
   it("passes two registered schemas in distinct namespaces, and the real tree through the registered check", async () => {
     expect(checkPairs(sources, [["heniochos/code/code-cell@1", "heniochos/experiments/experiment-cell@1"]], "p")).toEqual([]);
     expect(await namespacedPairsCheck.run({ root: REPO_ROOT })).toEqual({ findings: [] });
-  });
+  }, WHOLE_TREE_TIMEOUT_MS);
 
   it("fails when a pair shares one schema id, lacks a member, is not namespaced or merges into one body", () => {
     const codes = (pair) => checkPairs(sources, [pair], "p").map((f) => f.code);

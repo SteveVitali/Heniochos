@@ -219,3 +219,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-211](ADR-211-sd-190-the-public-resolver-stub-and-scripted-upstream-fault-hop.md) | SD-190 — the public resolver stub and the scripted upstream fault hop (INJ-05a, INJ-10f) | T59 | Accepted |
 | [ADR-212](ADR-212-sd-102-secret-refs-credential-bindings-placeholders-and-route-tokens.md) | SD-102 — secret refs, credential bindings, placeholders and route tokens | T60 | Accepted |
 | [ADR-213](ADR-213-sd-101-fingerprint-key-provisioning-and-the-broker-reflection-scrub.md) | SD-101 — FingerprintKey provisioning and the broker's reflection scrub | T60 | Accepted |
+| [ADR-214](ADR-214-one-load-tolerant-bound-for-tooling-whole-tree-checks-on-a-closed-list.md) | One load-tolerant bound for tooling's whole-tree checks, on a closed list held by a guard (amends ADR-197) | T60a | Accepted |

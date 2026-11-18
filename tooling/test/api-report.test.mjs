@@ -7,6 +7,7 @@ import { REPO_ROOT, run } from "../lib/common.mjs";
 import { checkApi, checkPacked, checkPublicSignatures, entryReport, generateApi, writeApi } from "../api/report.mjs";
 import { describeArtifact } from "../pack/harness.mjs";
 import { fixtureWorkspace, writeTree } from "./helpers.mjs";
+import { WHOLE_TREE_TIMEOUT_MS } from "./whole-tree.mjs";
 
 const entry = (types) => ({ types, default: types.replace(/\.d\.ts$/, ".js") });
 const workspace = fixtureWorkspace;
@@ -93,5 +94,5 @@ describe("API reports (REQ-DX-167, REQ-DX-113)", () => {
   it("the real tree: every entry point is reported, packed, leak-free and synchronous outside the declared waits", async () => {
     expect(await checkApi(REPO_ROOT)).toEqual([]);
     expect(checkPublicSignatures((await generateApi(REPO_ROOT)).surfaces)).toEqual([]);
-  });
+  }, WHOLE_TREE_TIMEOUT_MS);
 });

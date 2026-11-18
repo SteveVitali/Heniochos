@@ -21,14 +21,14 @@ describe("schema sources", () => {
     expectTypeOf<keyof Diagnostic>().toEqualTypeOf<keyof Static<typeof DiagnosticSchema>>();
   });
 
-  // 30 s: it walks every committed schema, which T11's records enlarged; the parallel `pnpm test` slows it past the 5 s default.
+  // 120 s: it walks every committed schema in memory, which T11's records enlarged; outside load slowed it past 30 s (ADR-214).
   it("are valid 2020-12 schemas, each with a first-party schema id", () => {
     for (const s of all) {
       expect(isSchema2020(s)).toBe(true);
       expect(isIdentifier("schemaId", idOf(s), "first-party")).toBe(true);
     }
     expect(new Set(all.map(idOf)).size).toBe(all.length);
-  }, 30_000);
+  }, 120_000);
 
   it("accept the values the API produces", () => {
     const issues = checkIJson({ n: 1n });

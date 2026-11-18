@@ -11,6 +11,7 @@ import { SPEC_FILE, checkGraphFile, graphFrom, loadGraph, readPartMap } from "..
 import { GRAPH_FILE } from "../scan/rules.mjs";
 import { PARTS, S, at, base, codes, gate, manifest, workspace } from "./graph-fixtures.mjs";
 import { tempDir } from "./helpers.mjs";
+import { WHOLE_TREE_TIMEOUT_MS } from "./whole-tree.mjs";
 
 const GRAPH = readFileSync(join(REPO_ROOT, GRAPH_FILE), "utf8");
 const LINE = new Map(parseCsvRecords(GRAPH).map((r) => [r.row.package, r.line]));
@@ -89,7 +90,7 @@ describe("the AdoptionGraph gate over the workspace", () => {
     expect(findings).toEqual([]);
     expect(details.packages).toBeGreaterThan(0);
     expect(details.dependencies[S("contracts")]).toEqual({ kind: "core", adoptionClass: "foundation", thirdParty: ["typebox"] });
-  });
+  }, WHOLE_TREE_TIMEOUT_MS);
 
   it("passes a valid fixture workspace", () => {
     expect(codes(base())).toEqual([]);

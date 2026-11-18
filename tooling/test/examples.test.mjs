@@ -10,6 +10,7 @@ import { runExampleOnBareLoop } from "../graph/example-run.mjs";
 import { EXAMPLE_INDEX, checkExampleIndex, exampleIndexCheck } from "../graph/examples.mjs";
 import { GRAPH_FILE } from "../scan/rules.mjs";
 import { fixtureWorkspace } from "./helpers.mjs";
+import { WHOLE_TREE_TIMEOUT_MS } from "./whole-tree.mjs";
 
 const REAL = readFileSync(join(REPO_ROOT, EXAMPLE_INDEX), "utf8");
 const graphLine = (part) => parseCsvRecords(readFileSync(join(REPO_ROOT, GRAPH_FILE), "utf8")).find((r) => r.row.part === part).line;
@@ -45,7 +46,7 @@ describe("rule R9: the example index (REQ-DX-150)", () => {
     expect(Object.keys(parts)).toEqual(expect.arrayContaining(["contracts", "testkit", "ledger", "keystore", "platform", "documents"]));
     const result = await exampleIndexCheck.run({ root: REPO_ROOT });
     expect(result.notRun).toBe(Object.values(parts).every((s) => s.status === "pass") ? undefined : "example-not-run");
-  }, HEAVY);
+  }, WHOLE_TREE_TIMEOUT_MS);
 
   it("fails an index without a row for a non-composition part, at the part's graph row", () => {
     // L7's "missing verify example" mutant.
@@ -126,5 +127,5 @@ describe("the bare-loop example runner (D-T8-3; ADR-100)", () => {
     const root = tree(landed("contracts", "examples/contracts/broken.ts", "contracts"), [], { "package.json": { type: "module" }, "examples/contracts/broken.ts": broken });
     expect(checkExampleIndex(root, { runExample: onBuild }).parts.contracts).toEqual({ status: "fail", reason: "example-run-threw" });
     expect(codes(root, { runExample: onBuild })).toEqual([`r9.example-run-failed ${EXAMPLE_INDEX}:${indexLine(root, "contracts")}`]);
-  }, HEAVY);
+  }, WHOLE_TREE_TIMEOUT_MS);
 });
