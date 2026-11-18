@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/identity/principal-ref@1",
+  "type": "object",
+  "required": [
+    "deployment",
+    "tenant",
+    "principal"
+  ],
+  "properties": {
+    "deployment": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+    },
+    "tenant": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+    },
+    "principal": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+    }
+  },
+  "additionalProperties": false
+}

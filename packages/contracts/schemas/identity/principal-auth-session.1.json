@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/identity/principal-auth-session@1",
+  "type": "object",
+  "required": [
+    "subject",
+    "session",
+    "kind",
+    "generation",
+    "ceiling"
+  ],
+  "properties": {
+    "subject": {
+      "type": "object",
+      "required": [
+        "deployment",
+        "tenant",
+        "principal"
+      ],
+      "properties": {
+        "deployment": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "tenant": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "principal": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "session": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+    },
+    "device": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+    },
+    "kind": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "human"
+        },
+        {
+          "type": "string",
+          "const": "service"
+        },
+        {
+          "type": "string",
+          "const": "delegate"
+        },
+        {
+          "type": "string",
+          "const": "reviewer"
+        }
+      ]
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "ceiling": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "content.read"
+          },
+          {
+            "type": "string",
+            "const": "content.export"
+          },
+          {
+            "type": "string",
+            "const": "approval.answer"
+          },
+          {
+            "type": "string",
+            "const": "policy.write"
+          },
+          {
+            "type": "string",
+            "const": "grant.revoke"
+          },
+          {
+            "type": "string",
+            "const": "run.start"
+          },
+          {
+            "type": "string",
+            "const": "run.observe"
+          },
+          {
+            "type": "string",
+            "const": "run.control"
+          },
+          {
+            "type": "string",
+            "const": "definition.read"
+          },
+          {
+            "type": "string",
+            "const": "definition.write"
+          },
+          {
+            "type": "string",
+            "const": "server.admin"
+          },
+          {
+            "type": "string",
+            "const": "trust.read"
+          },
+          {
+            "type": "string",
+            "const": "identity.manage"
+          },
+          {
+            "type": "string",
+            "const": "data.erase"
+          },
+          {
+            "type": "string",
+            "const": "data.policy"
+          }
+        ]
+      },
+      "maxItems": 15,
+      "uniqueItems": true
+    },
+    "expiresAt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+    }
+  },
+  "additionalProperties": false
+}

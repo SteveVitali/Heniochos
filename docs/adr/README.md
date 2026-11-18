@@ -141,3 +141,7 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-133](ADR-133-the-grant-table-and-grantsetview.md) | The per-run grant table and `GrantSetView` | T30 | Accepted |
 | [ADR-134](ADR-134-the-authority-kinds-and-their-body-convention.md) | The authority event kinds and their body convention | T30 | Accepted |
 | [ADR-135](ADR-135-sr-11-req-pos-1302-superseded-by-req-sec-211.md) | SR-11 record — REQ-POS-1302's grant clause is superseded by REQ-SEC-211's floor-change rule | T30 | Accepted |
+| [ADR-136](ADR-136-the-c0-local-identity-model-and-the-principal-boundary.md) | The C0 local identity model and the principal boundary | T31 | Accepted |
+| [ADR-137](ADR-137-no-presence-verifier-at-c0-and-the-weakening-refusals.md) | No presence verifier at C0, and the weakening refusals | T31 | Accepted |
+| [ADR-138](ADR-138-req-plat-508-at-c0-local-bootstrap-through-the-trusted-host.md) | REQ-PLAT-508 at C0 is local bootstrap through the trusted host; pairing is C1 (OQ-19 #3) | T31 | Accepted |
+| [ADR-139](ADR-139-operator-layer-settings-through-the-admission-record.md) | Operator-layer settings through the admission record; mid-run changes refused (OQ-07 #3) | T31 | Accepted |

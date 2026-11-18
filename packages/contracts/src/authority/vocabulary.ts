@@ -98,6 +98,54 @@ export const REVOCATION_CAUSES = ["operator", "parent_revoked", "expired", "exha
 /** The most grants one `authority.grant.revoked` names in its cascade (S7 §3.4: 256 entries per set); a longer cascade takes more records. */
 export const GRANT_CASCADE_LIMIT = 256;
 
+/**
+ * `principal-action@X1` (L6 §3.3; spec Appendix D.2): the principal actions, spelled
+ * exactly. They are decided with a principal subject, and no run can ever hold one (REQ-SEC-209).
+ */
+export const PRINCIPAL_ACTIONS = [
+  "content.read",
+  "content.export",
+  "approval.answer",
+  "policy.write",
+  "grant.revoke",
+  "run.start",
+  "run.observe",
+  "run.control",
+  "definition.read",
+  "definition.write",
+  "server.admin",
+  "trust.read",
+  "identity.manage",
+  "data.erase",
+  "data.policy",
+] as const;
+
+/**
+ * The closed principal-method registry at C0 (SD-110; REQ-PLAT-505; spec §9.6's C0 method rows): each
+ * principal-control namespace and the principal actions its methods may declare. A method outside it,
+ * or one declaring an action its namespace does not register, is refused; C1 adds `definitions`,
+ * `server` and the rest. It is frozen to its leaves, so no caller can widen it at run time. Ordinary run credentials are refused for every namespace and receipt path.
+ */
+export const PRINCIPAL_METHODS = Object.freeze({
+  runs: Object.freeze(["run.start", "run.observe", "run.control"] as const),
+  approvals: Object.freeze(["approval.answer"] as const),
+  content: Object.freeze(["content.read", "content.export"] as const),
+});
+
+/** REQ-PLAT-500's six identity kinds (L6 §3.1): distinct opaque identities, each with explicit membership. */
+export const IDENTITY_KINDS = ["deployment", "tenant", "principal", "device", "session", "delegation"] as const;
+/** The finite status set of an identity record (L6 §3.3's lifecycle; an uninitialized identity has no record). */
+export const IDENTITY_STATUSES = ["active", "disabled", "recovery-hold", "erasure-pending", "tombstoned"] as const;
+
+/**
+ * SD-111 (REQ-ARCH-1500, REQ-SEC-615, REQ-PLAT-522; L6:407): C0 admits no presence verifier, so the
+ * `human-interactive` class is unavailable. Every weaker sandbox mode, a command outside the sandbox
+ * and a provenance exception are refused with this `heniochos/refusal@1` code, which names the missing
+ * verifier, and are never offered as a prompt. It is the refusal-grammar form of
+ * `TRUST_REFUSAL_CODES`' `trust/not_admitted` for the presence verifier.
+ */
+export const PRESENCE_VERIFIER_NOT_ADMITTED = "presence_verifier_not_admitted";
+
 /** The two normative credential read-forbid lists (spec Appendix D.2), by name; each backend expands them. */
 export const CREDENTIAL_LISTS = ["heniochos/credential-stores@1", "heniochos/credential-files@1"] as const;
 

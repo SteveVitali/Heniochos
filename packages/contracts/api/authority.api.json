@@ -3068,6 +3068,90 @@
       ],
       "doc": "6c87cc3a9e92ebb7"
     },
+    "IDENTITY_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const IDENTITY_KINDS: readonly [",
+        "    \"deployment\",",
+        "    \"tenant\",",
+        "    \"principal\",",
+        "    \"device\",",
+        "    \"session\",",
+        "    \"delegation\"",
+        "];"
+      ],
+      "doc": "5f1f0cd1a24d99f5"
+    },
+    "IDENTITY_STATUSES": {
+      "kind": "const",
+      "signature": [
+        "const IDENTITY_STATUSES: readonly [",
+        "    \"active\",",
+        "    \"disabled\",",
+        "    \"recovery-hold\",",
+        "    \"erasure-pending\",",
+        "    \"tombstoned\"",
+        "];"
+      ],
+      "doc": "ce6bbfa75101a05e"
+    },
+    "IdentityRecord": {
+      "kind": "type",
+      "signature": [
+        "type IdentityRecord = {",
+        "    readonly device?: string & {",
+        "        readonly identityKind: \"device\";",
+        "    };",
+        "    readonly kind: \"session\";",
+        "    readonly id: string & {",
+        "        readonly identityKind: \"auth-session\";",
+        "    };",
+        "    readonly principal: PrincipalRef;",
+        "    readonly generation: number;",
+        "    readonly status: \"active\" | \"disabled\" | \"erasure-pending\" | \"recovery-hold\" | \"tombstoned\";",
+        "} | {",
+        "    readonly kind: \"delegation\";",
+        "    readonly id: string & {",
+        "        readonly identityKind: \"delegation\";",
+        "    };",
+        "    readonly principal: PrincipalRef;",
+        "    readonly status: \"active\" | \"disabled\" | \"erasure-pending\" | \"recovery-hold\" | \"tombstoned\";",
+        "    readonly delegate: PrincipalRef;",
+        "} | {",
+        "    readonly kind: \"deployment\";",
+        "    readonly id: string & {",
+        "        readonly identityKind: \"deployment\";",
+        "    };",
+        "    readonly status: \"active\" | \"disabled\" | \"erasure-pending\" | \"recovery-hold\" | \"tombstoned\";",
+        "} | {",
+        "    readonly kind: \"device\";",
+        "    readonly id: string & {",
+        "        readonly identityKind: \"device\";",
+        "    };",
+        "    readonly principal: PrincipalRef;",
+        "    readonly status: \"active\" | \"disabled\" | \"erasure-pending\" | \"recovery-hold\" | \"tombstoned\";",
+        "    readonly binding: `sha256:${string}`;",
+        "} | {",
+        "    readonly kind: \"principal\";",
+        "    readonly id: string & {",
+        "        readonly identityKind: \"principal\";",
+        "    };",
+        "    readonly tenant: TenantRef;",
+        "    readonly generation: number;",
+        "    readonly status: \"active\" | \"disabled\" | \"erasure-pending\" | \"recovery-hold\" | \"tombstoned\";",
+        "} | {",
+        "    readonly kind: \"tenant\";",
+        "    readonly id: string & {",
+        "        readonly identityKind: \"tenant\";",
+        "    };",
+        "    readonly deployment: string & {",
+        "        readonly identityKind: \"deployment\";",
+        "    };",
+        "    readonly status: \"active\" | \"disabled\" | \"erasure-pending\" | \"recovery-hold\" | \"tombstoned\";",
+        "};"
+      ],
+      "doc": "1670d6382e5e8aac"
+    },
     "ImportedAdmission": {
       "kind": "type",
       "signature": [
@@ -3450,6 +3534,56 @@
       ],
       "doc": "14555bbca1ae168b"
     },
+    "PRESENCE_VERIFIER_NOT_ADMITTED": {
+      "kind": "const",
+      "signature": [
+        "const PRESENCE_VERIFIER_NOT_ADMITTED = \"presence_verifier_not_admitted\";"
+      ],
+      "doc": "062fd9945c2f15e8"
+    },
+    "PRINCIPAL_ACTIONS": {
+      "kind": "const",
+      "signature": [
+        "const PRINCIPAL_ACTIONS: readonly [",
+        "    \"content.read\",",
+        "    \"content.export\",",
+        "    \"approval.answer\",",
+        "    \"policy.write\",",
+        "    \"grant.revoke\",",
+        "    \"run.start\",",
+        "    \"run.observe\",",
+        "    \"run.control\",",
+        "    \"definition.read\",",
+        "    \"definition.write\",",
+        "    \"server.admin\",",
+        "    \"trust.read\",",
+        "    \"identity.manage\",",
+        "    \"data.erase\",",
+        "    \"data.policy\"",
+        "];"
+      ],
+      "doc": "381d92f57310bbe3"
+    },
+    "PRINCIPAL_METHODS": {
+      "kind": "const",
+      "signature": [
+        "const PRINCIPAL_METHODS: Readonly<{",
+        "    runs: readonly [",
+        "        \"run.start\",",
+        "        \"run.observe\",",
+        "        \"run.control\"",
+        "    ];",
+        "    approvals: readonly [",
+        "        \"approval.answer\"",
+        "    ];",
+        "    content: readonly [",
+        "        \"content.read\",",
+        "        \"content.export\"",
+        "    ];",
+        "}>;"
+      ],
+      "doc": "61a4474a859e86b5"
+    },
     "PendingIssuance": {
       "kind": "type",
       "signature": [
@@ -3583,6 +3717,42 @@
         "};"
       ],
       "doc": "b17081c931b9ccbd"
+    },
+    "PrincipalAuthSession": {
+      "kind": "type",
+      "signature": [
+        "type PrincipalAuthSession = {",
+        "    readonly expiresAt?: string;",
+        "    readonly device?: string & {",
+        "        readonly identityKind: \"device\";",
+        "    };",
+        "    readonly kind: \"delegate\" | \"human\" | \"reviewer\" | \"service\";",
+        "    readonly subject: PrincipalRef;",
+        "    readonly session: string & {",
+        "        readonly identityKind: \"auth-session\";",
+        "    };",
+        "    readonly generation: number;",
+        "    readonly ceiling: readonly (\"approval.answer\" | \"content.export\" | \"content.read\" | \"data.erase\" | \"data.policy\" | \"definition.read\" | \"definition.write\" | \"grant.revoke\" | \"identity.manage\" | \"policy.write\" | \"run.control\" | \"run.observe\" | \"run.start\" | \"server.admin\" | \"trust.read\")[];",
+        "};"
+      ],
+      "doc": "f578070a5e0a576c"
+    },
+    "PrincipalRef": {
+      "kind": "type",
+      "signature": [
+        "type PrincipalRef = {",
+        "    readonly deployment: string & {",
+        "        readonly identityKind: \"deployment\";",
+        "    };",
+        "    readonly tenant: string & {",
+        "        readonly identityKind: \"tenant\";",
+        "    };",
+        "    readonly principal: string & {",
+        "        readonly identityKind: \"principal\";",
+        "    };",
+        "};"
+      ],
+      "doc": "1f454e82efd1f3a1"
     },
     "ProjectTrustPolicy": {
       "kind": "type",
@@ -4028,6 +4198,18 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "ScopedPrincipalPort": {
+      "kind": "interface",
+      "signature": [
+        "interface ScopedPrincipalPort {",
+        "    readonly session: PrincipalAuthSession;",
+        "    readonly store: StoreScope;",
+        "    run<T = unknown>(ref: RunRef, options?: CallOptions): Promise<ScopedLookup<T>>;",
+        "    receipt<T = unknown>(operation: OperationRef, options?: CallOptions): Promise<ScopedLookup<T>>;",
+        "}"
+      ],
+      "doc": "94fe64955c0baf7f"
+    },
     "SealResult": {
       "kind": "type",
       "signature": [
@@ -4274,6 +4456,20 @@
         "];"
       ],
       "doc": "3caeb5e21e072c05"
+    },
+    "TenantRef": {
+      "kind": "type",
+      "signature": [
+        "type TenantRef = {",
+        "    readonly deployment: string & {",
+        "        readonly identityKind: \"deployment\";",
+        "    };",
+        "    readonly tenant: string & {",
+        "        readonly identityKind: \"tenant\";",
+        "    };",
+        "};"
+      ],
+      "doc": "0dbe58fd3fed7ce1"
     },
     "TrustEvaluator": {
       "kind": "interface",

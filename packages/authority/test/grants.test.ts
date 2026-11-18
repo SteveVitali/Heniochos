@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { RecordRef, StoreScope } from "@heniochos/contracts";
+import { CAPABILITY_KINDS, PRINCIPAL_ACTIONS } from "@heniochos/contracts/authority";
 import * as authority from "@heniochos/authority";
 import { POLICY_SCHEMA, matchFloor, resolvePolicy } from "@heniochos/authority";
 import { afterAll, describe, expect, it } from "vitest";
@@ -171,5 +172,39 @@ describe("each change is one of the closed ways, recorded first (AC5, REQ-SEC-20
     expect(bodies.map((b) => [b.cause, b.cascade.length])).toEqual([["operator", 256], ["parent_revoked", 43]]);
     const named = new Set(bodies.flatMap((b) => [b.grant, ...b.cascade]));
     expect([named.size, d.ok && d.value.grants.every((g) => named.has(g.id.id)), named.has(work)]).toEqual([301, true, true]);
+  });
+});
+
+// T31 AC4 (REQ-SEC-209): the no-principal-action fixture. No run's grant table holds `approval.answer`
+// or any other principal action: a resolution naming one does not open, minting one is refused, and a
+// policy cannot name one. A run credential presented for one is refused at the principal boundary
+// (`test/identity.test.ts`).
+describe("no run grant table holds a principal action (AC4, REQ-SEC-209)", () => {
+  it("refuses to open a table whose resolution names any principal action, recording nothing", async () => {
+    for (const action of PRINCIPAL_ACTIONS) {
+      const r = resolution();
+      const crafted = { ...r, grants: [...r.grants, { ...r.grants[0], capability: { kind: action, scope: {} } }] } as unknown as typeof r;
+      const { log, record } = recorder();
+      const t = await openGrantTable(crafted, { runId: "run-1", store: STORE, record, ids: ids() });
+      expect(t, action).toMatchObject({ ok: false, error: { code: "principal_action_in_run", path: ["grants", 3, "capability", "kind"] } });
+      expect(log).toEqual([]);
+    }
+    const r = resolution();
+    const unknown = await openGrantTable({ ...r, grants: [{ ...r.grants[0], capability: { kind: "net.listen", scope: {} } }] } as unknown as typeof r, { runId: "run-1", store: STORE, record: recorder().record, ids: ids() });
+    expect(unknown).toMatchObject({ ok: false, error: { code: "capability_kind_unknown" } });
+  });
+
+  it("refuses to mint approval.answer or another principal action, even within an ask grant, and a policy cannot name one", async () => {
+    const { log, record } = recorder();
+    const t = await open(record);
+    const ask = t.view().grants().find((g) => g.mode === "ask") as Grant;
+    for (const kind of ["approval.answer", "grant.revoke", "policy.write", "content.export"]) {
+      const m = await t.mint({ approval: "a-1", resolution: resolutionRef, ask: ask.id.id, capability: { kind, scope: {} } as never, scopeKind: "run" });
+      expect(m, kind).toMatchObject({ ok: false, error: { code: "principal_action_in_run" } });
+    }
+    expect(log.map((c) => c.op)).toEqual(["bound"]);
+    expect(t.view().grants().every((g) => (CAPABILITY_KINDS as readonly string[]).includes(g.kind))).toBe(true);
+    const policy = authority.parsePolicy({ schema: POLICY_SCHEMA, grants: [{ kind: "approval.answer", scope: {}, mode: "permit" }] });
+    expect(policy).toMatchObject({ ok: false, error: { code: "capability_kind_unknown" } });
   });
 });

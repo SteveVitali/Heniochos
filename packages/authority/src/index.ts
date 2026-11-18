@@ -10,6 +10,12 @@
  * and layered operator, user, definition, repository; the `heniochos/floor@1` rules with their binding
  * at admission; the read-only `GrantSetView` (the grant table itself is internal, so no other part
  * holds a mutator); and the six authority kinds with their body convention.
+ *
+ * T31's slice (SD-110, SD-111; ADR-136 to ADR-139): the C0 local identity bootstrapped through the
+ * trusted local host, with the auth session, `ScopedPrincipalPort` and the closed principal-method
+ * registry; no principal action in any run's grant table; no presence verifier, so `human-interactive`,
+ * every weaker sandbox mode, an unsandboxed command and a provenance exception are refused with the code
+ * naming the missing verifier; and the operator layer taken only at admission.
  */
 export { CAPABILITY_V1_KINDS, CAPABILITY_VOCABULARY, admitCapabilityKind, fromCapabilityV1, planAuthorityBinding } from "./vocabulary.js";
 export { type ArgvPattern, CONDITION_MEMBERS, CONTAINMENT_VERSION, type ExecCommands, SCOPE_REFUSALS, attenuate, commandsWithin, contains, normalizeCapability, normalizeCommands, prefixMatches } from "./scopes.js";
@@ -43,3 +49,30 @@ export {
 } from "./policy.js";
 export type { ForbidRule, Grant, GrantSetView } from "./grants.js";
 export { AUTHORITY_EVENT_SCHEMAS, AUTHORITY_KINDS, type AuthorityKind, approvalRequestedDraft, checkAuthorityBody, grantRevokedDraft } from "./kinds.js";
+export {
+  IDENTITY_REFUSALS,
+  type LocalIdentity,
+  type LocalIdentityOptions,
+  type PrincipalAction,
+  type PrincipalCall,
+  type PrincipalSubject,
+  type ResourceReader,
+  type RunCredential,
+  type TrustedLocalHost,
+  bootstrapLocalIdentity,
+} from "./identity.js";
+export { type OperatorLayer, type OperatorScopeHolder, type OperatorSettings, changeOperatorLayer } from "./operator.js";
+export {
+  PRESENCE_NEGATIVES,
+  PROVENANCE_EXCEPTIONS,
+  type PresenceResolution,
+  type WeakerMode,
+  type WeakeningOutcome,
+  type WeakeningRecorder,
+  type WeakeningRefused,
+  type WeakeningRequest,
+  checkApprovalClass,
+  checkPresenceEvidence,
+  refuseWeakening,
+  resolvePresence,
+} from "./presence.js";

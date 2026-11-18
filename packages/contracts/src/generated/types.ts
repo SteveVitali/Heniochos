@@ -3042,6 +3042,97 @@ export type GrantRevoked = {
   readonly grantSetDigest: `sha256:${string}`;
 };
 
+/** Schema `heniochos/identity/tenant-ref@1`. */
+export type TenantRef = {
+  readonly deployment: string & {
+    readonly identityKind: "deployment";
+  };
+  readonly tenant: string & {
+    readonly identityKind: "tenant";
+  };
+};
+
+/** Schema `heniochos/identity/principal-ref@1`. */
+export type PrincipalRef = {
+  readonly deployment: string & {
+    readonly identityKind: "deployment";
+  };
+  readonly tenant: string & {
+    readonly identityKind: "tenant";
+  };
+  readonly principal: string & {
+    readonly identityKind: "principal";
+  };
+};
+
+/** Schema `heniochos/identity/principal-auth-session@1`. */
+export type PrincipalAuthSession = {
+  readonly expiresAt?: string;
+  readonly device?: string & {
+    readonly identityKind: "device";
+  };
+  readonly kind: "delegate" | "human" | "reviewer" | "service";
+  readonly subject: PrincipalRef;
+  readonly session: string & {
+    readonly identityKind: "auth-session";
+  };
+  readonly generation: number;
+  readonly ceiling: readonly ("approval.answer" | "content.export" | "content.read" | "data.erase" | "data.policy" | "definition.read" | "definition.write" | "grant.revoke" | "identity.manage" | "policy.write" | "run.control" | "run.observe" | "run.start" | "server.admin" | "trust.read")[];
+};
+
+/** Schema `heniochos/identity/record@1`. */
+export type IdentityRecord = {
+  readonly device?: string & {
+    readonly identityKind: "device";
+  };
+  readonly kind: "session";
+  readonly id: string & {
+    readonly identityKind: "auth-session";
+  };
+  readonly principal: PrincipalRef;
+  readonly generation: number;
+  readonly status: "active" | "disabled" | "erasure-pending" | "recovery-hold" | "tombstoned";
+} | {
+  readonly kind: "delegation";
+  readonly id: string & {
+    readonly identityKind: "delegation";
+  };
+  readonly principal: PrincipalRef;
+  readonly status: "active" | "disabled" | "erasure-pending" | "recovery-hold" | "tombstoned";
+  readonly delegate: PrincipalRef;
+} | {
+  readonly kind: "deployment";
+  readonly id: string & {
+    readonly identityKind: "deployment";
+  };
+  readonly status: "active" | "disabled" | "erasure-pending" | "recovery-hold" | "tombstoned";
+} | {
+  readonly kind: "device";
+  readonly id: string & {
+    readonly identityKind: "device";
+  };
+  readonly principal: PrincipalRef;
+  readonly status: "active" | "disabled" | "erasure-pending" | "recovery-hold" | "tombstoned";
+  readonly binding: `sha256:${string}`;
+} | {
+  readonly kind: "principal";
+  readonly id: string & {
+    readonly identityKind: "principal";
+  };
+  readonly tenant: TenantRef;
+  readonly generation: number;
+  readonly status: "active" | "disabled" | "erasure-pending" | "recovery-hold" | "tombstoned";
+} | {
+  readonly kind: "tenant";
+  readonly id: string & {
+    readonly identityKind: "tenant";
+  };
+  readonly deployment: string & {
+    readonly identityKind: "deployment";
+  };
+  readonly status: "active" | "disabled" | "erasure-pending" | "recovery-hold" | "tombstoned";
+};
+
 /** Schema `heniochos/approval-continuation/effect-binding@1`. */
 export type EffectBinding = {
   readonly effect: EffectRef;

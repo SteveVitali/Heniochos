@@ -27,6 +27,7 @@ import type {
   KeyDestructionProof,
   OperationRef,
   PendingIssuance,
+  PrincipalAuthSession,
   ProjectTrustPolicy,
   ProposedEffect,
   Reason,
@@ -34,7 +35,9 @@ import type {
   Refusal,
   RequestCommitment,
   RevalidationRequest,
+  RunRef,
   ScopeFreeze,
+  StoreScope,
   TrustMaterialization,
   TrustVerdict,
   UseCommand,
@@ -117,6 +120,22 @@ export interface ApprovalContinuation {
   consume(command: UseCommand, options?: CallOptions): Promise<ConsumeResult>;
   lookupUse(use: UseKey, options?: CallOptions): Promise<ScopedLookup<CommittedUseReceipt>>;
   lookupUseOperation(operation: OperationRef, request: RequestCommitment, options?: CallOptions): Promise<ScopedLookup<CommittedUseReceipt>>;
+}
+
+// ---- The principal boundary (SD-110; REQ-PLAT-502, -505; L6 §3.1–§3.2) ----
+
+/**
+ * The one path to a public resource lookup: a principal's authenticated auth session with one
+ * admitted store of its tenant chosen, both checked before the port exists. A reference outside that
+ * store, an operation receipt another principal holds and an absent resource all answer the same
+ * `not-visible`, so a foreign store's existence is never revealed; a reference of another scope is
+ * never looked up. `authority` implements it over an injected store reader (T31).
+ */
+export interface ScopedPrincipalPort {
+  readonly session: PrincipalAuthSession;
+  readonly store: StoreScope;
+  run<T = unknown>(ref: RunRef, options?: CallOptions): Promise<ScopedLookup<T>>;
+  receipt<T = unknown>(operation: OperationRef, options?: CallOptions): Promise<ScopedLookup<T>>;
 }
 
 // ---- Custody (SD-036; X1 §7) ----

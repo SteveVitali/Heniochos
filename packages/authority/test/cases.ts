@@ -1,8 +1,10 @@
 // The authority kit's T29 cases (deliverable 6), for T74's kit to take over and run by this slice's kit:
 // the capability@2 vocabulary, containment, the decomposition grammar, forbids through opacity, the
 // INJ-03c branches, and the parser admission sets (REQ-PLAT-229) that `plat-229.parser-admission` reads
-// from S3. They import only public entry points, so a kit can take them over as they are (S1).
-import { CAPABILITY_KINDS } from "@heniochos/contracts/authority";
+// from S3; T30's policy and floor cases; and T31's local identity, principal-boundary, presence-negative
+// and weaker-mode cases (deliverable 6). They import only public entry points, so a kit can take them
+// over as they are (S1).
+import { CAPABILITY_KINDS, PRESENCE_VERIFIER_NOT_ADMITTED, WEAKER_MODES } from "@heniochos/contracts/authority";
 import {
   EXEC_PARSER_VERSION,
   POLICY_SCHEMA,
@@ -20,11 +22,18 @@ import {
   matchExecRules,
   monitorVersionDigest,
   MONITOR_VERSION_PARTS,
+  type ResourceReader,
+  bootstrapLocalIdentity,
+  checkApprovalClass,
+  checkPresenceEvidence,
+  refuseWeakening,
+  resolvePresence,
 } from "@heniochos/authority";
 import type { Scenario } from "@heniochos/testkit";
 import { ADVERSARIAL_CASES } from "./fixtures/parser-adversarial.fixture.js";
 import { DIFFERENTIAL_CASES, FIXTURE_PARSER_VERSION, type ParserCase } from "./fixtures/parser-differential.fixture.js";
 import { FORBID_CASES, FORBID_RULES } from "./fixtures/parser-forbid.fixture.js";
+import { PRESENCE_NEGATIVE_CASES } from "./fixtures/presence-negative.fixture.js";
 
 const W = { include: ["/work/**"], except: ["/work/.git/**"] };
 const exec = (commands: ReturnType<typeof execCommands>) => ({ kind: "exec", scope: { program: "bash", commands, cwd: W, network: "none", pty: false } }) as const;
@@ -78,7 +87,19 @@ export function decidePush(input: { readonly via: string; readonly document: unk
   return { verdict, admitted: withInput?.ok === true, grants: r.value.grants.filter((g) => g.origin !== "definition-request").length, floorRules: r.value.floor.rules.length };
 }
 
-/** T29's cases (REQ-SEC-206, -207, -213, -214, REQ-PLAT-228, -229) and T30's (REQ-SEC-601, -208, -211, -201, REQ-POS-1302). */
+/** T31's fixture homes: a local identity per home over a reader that counts its calls; every id is fictitious. */
+const localHome = (home: string, calls: string[]) => {
+  let n = 0;
+  const read = (store: { readonly store: string }): ResourceReader => ({ run: async (r) => (calls.push(`${store.store}/${r.run}`), r.run === "run-1" ? { run: r.run } : undefined), receipt: async () => undefined });
+  const i = bootstrapLocalIdentity({ channel: "in-process", installation: `sha256:${"a".repeat(64)}`, operator: `operator-${home}`, ids: () => `${home}-${(n += 1)}` }, { stores: [{ store: `${home}-store`, storeEpoch: 0 }], reader: read });
+  if (!i.ok) throw new Error(i.error.code);
+  const s = i.value.openAuthSession();
+  if (!s.ok) throw new Error(s.error.code);
+  return { identity: i.value, session: s.value };
+};
+const codeOf = (r: { readonly ok: boolean; readonly error?: { readonly code: string } }) => (r.ok ? "ok" : (r.error?.code ?? ""));
+
+/** T29's cases (REQ-SEC-206, -207, -213, -214, REQ-PLAT-228, -229), T30's (REQ-SEC-601, -208, -211, -201, REQ-POS-1302) and T31's (REQ-PLAT-500, -502, -505, -508, -522, REQ-HST-231, REQ-SEC-209, -615, REQ-ARCH-806, -1500, REQ-POS-522). */
 export const AUTHORITY_CASES: readonly Scenario[] = [
   {
     id: "admits-only-capability-2-kinds",
@@ -168,6 +189,71 @@ export const AUTHORITY_CASES: readonly Scenario[] = [
           const d = decidePush(i.input);
           return { name: `${i.name} lowers no floor rule and adds no grant`, holds: d.verdict === "deny" && d.floorRules === 6 && d.grants === base.grants && (i.input.via === "definition" && !("floor" in i.input.document) ? d.admitted : !d.admitted) };
         }),
+      ];
+    },
+  },
+  {
+    id: "local-identity-bootstraps-through-the-trusted-host",
+    run: async () => {
+      const { identity: i } = localHome("home-a", []);
+      const kinds = i.records().map((r) => r.kind);
+      return [
+        { name: "the deployment, tenant, owner, local device and auth session are distinct records, each active", holds: JSON.stringify(kinds) === '["deployment","tenant","principal","device","session"]' && i.records().every((r) => r.status === "active") },
+        { name: "the owner is a member of the tenant, and the tenant of the deployment", holds: i.owner.tenant === i.tenant.tenant && i.owner.deployment === i.tenant.deployment },
+        { name: "pairing a device beyond the local host is refused as C1", holds: codeOf(i.pair({})) === "feature_unavailable" },
+      ];
+    },
+  },
+  {
+    id: "cross-scope-lookups-answer-not-visible",
+    run: async () => {
+      const calls: string[] = [];
+      const a = localHome("home-a", calls);
+      const b = localHome("home-b", calls);
+      const port = a.identity.scope(a.session, "home-a-store");
+      if (!port.ok) return [{ name: "the owner's lookup port opens", holds: false }];
+      const foreign = await port.value.run({ scope: b.identity.stores[0], run: "run-1" } as never);
+      const missing = await port.value.run({ scope: { ...a.identity.stores[0], store: "no-such-store" }, run: "run-1" } as never);
+      return [
+        { name: "a lookup without an auth session is refused", holds: codeOf(a.identity.scope(undefined, "home-a-store")) === "not_authenticated" },
+        { name: "another home's record and a store that does not exist answer the same not-visible", holds: JSON.stringify(foreign) === '{"kind":"not-visible"}' && JSON.stringify(foreign) === JSON.stringify(missing) },
+        { name: "neither foreign lookup reaches a store reader", holds: calls.length === 0 },
+      ];
+    },
+  },
+  {
+    id: "run-credentials-hold-no-principal-power",
+    run: async () => {
+      const { identity: i, session } = localHome("home-a", []);
+      const run = { kind: "run", run: { scope: i.stores[0], run: "run-1" } };
+      const powers = [["runs.cancel", "run.control"], ["approvals.answer", "approval.answer"], ["approvals.answer", "grant.revoke"], ["proxy.forward", "server.admin"], ["runs.start", "run.start"]] as const;
+      return [
+        ...powers.map(([method, action]) => ({ name: `a run credential is refused ${method} for ${action}`, holds: codeOf(i.authorize(run, { method, action })) === "forbidden" })),
+        { name: "a run credential opens no lookup port, so no receipt", holds: codeOf(i.scope(run, "home-a-store")) === "forbidden" },
+        { name: "the registry is closed: an unregistered method is refused even to the owner", holds: codeOf(i.authorize(session, { method: "proxy.forward", action: "server.admin" })) === "method_not_found" && codeOf(i.authorize(session, { method: "runs.start", action: "run.start" })) === "ok" },
+      ];
+    },
+  },
+  {
+    id: "presence-negative",
+    run: async () => [
+      { name: "the human-interactive class is refused for want of the presence verifier", holds: codeOf(checkApprovalClass("human-interactive")) === PRESENCE_VERIFIER_NOT_ADMITTED },
+      ...PRESENCE_NEGATIVE_CASES.map((c) => ({ name: `${c.name} is refused ${c.code}`, holds: codeOf(checkPresenceEvidence(c.evidence)) === c.code })),
+      { name: "a routine resolution records not-required and consumes nothing", holds: (() => { const r = resolvePresence({ approvalClass: "routine", eligibility: { schema: { id: "heniochos/eligibility-fixture@1", digest: `sha256:${"b".repeat(64)}` }, digest: `sha256:${"c".repeat(64)}` } as never }); return r.ok && r.value.kind === "not-required"; })() },
+    ],
+  },
+  {
+    id: "weaker-modes-are-refused-never-asked",
+    run: async () => {
+      const facts: unknown[] = [];
+      const record = async (f: unknown) => (facts.push(f), { stream: { kind: "run", ref: { scope: { deployment: "d", tenant: "t", store: "s", storeEpoch: 0 }, run: "r" } }, seq: facts.length, hash: `sha256:${"d".repeat(64)}` }) as never;
+      const modes = await Promise.all(WEAKER_MODES.map((mode) => refuseWeakening({ kind: "weaker-mode", requirement: { kind: "sandbox.weaken", scope: { mode, placement: "exec" } } }, record)));
+      const disable = await Promise.all([undefined, "unsafe"].map((acknowledgement) => refuseWeakening({ kind: "approval-disable", backend: "host-shell", ...(acknowledgement ? { acknowledgement } : {}) }, record)));
+      return [
+        { name: "every weaker sandbox mode is refused with the missing-verifier code and recorded", holds: modes.every((o) => o.refusal.code === PRESENCE_VERIFIER_NOT_ADMITTED && o.record !== null) },
+        { name: "disabling per-call approval is refused with and without an unsafe acknowledgement, and recorded", holds: disable.every((o) => o.refusal.code === "approval_disable_refused" && o.record !== null) },
+        { name: "no outcome is a prompt", holds: [...modes, ...disable].every((o) => JSON.stringify(Object.keys(o).sort()) === '["record","refusal"]') && facts.length === WEAKER_MODES.length + 2 },
+        { name: "a policy layer granting a weaker mode is refused at admission", holds: (() => { const r = resolvePolicy([{ layer: "operator", document: { schema: POLICY_SCHEMA, grants: [{ kind: "sandbox.weaken", scope: { mode: "none", placement: "exec" }, mode: "ask" }] } }], FLOOR_FACTS); return !r.ok && r.error.code === PRESENCE_VERIFIER_NOT_ADMITTED; })() },
       ];
     },
   },

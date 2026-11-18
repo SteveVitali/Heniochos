@@ -12,6 +12,12 @@ import type {
   CandidateCapability,
   CapabilityRequirement,
   CurrentDispatchAuthorization,
+  IdentityRecord,
+  PrincipalAuthSession,
+  PrincipalRef,
+  ScopedLookup,
+  ScopedPrincipalPort,
+  TenantRef,
   DecisionPoint,
   EvidenceBundle,
   ExtensionTrustPolicy,
@@ -23,7 +29,7 @@ import type {
   TrustWrapper,
   VerificationEvidence,
 } from "../src/authority/index.js";
-import { CANDIDATE_CAPABILITIES, CAPABILITY_KINDS, DECISION_BASES, TRUST_REFUSAL_CODES, WEAKER_MODES } from "../src/authority/index.js";
+import { CANDIDATE_CAPABILITIES, CAPABILITY_KINDS, DECISION_BASES, IDENTITY_KINDS, IDENTITY_STATUSES, PRESENCE_VERIFIER_NOT_ADMITTED, PRINCIPAL_ACTIONS, PRINCIPAL_METHODS, TRUST_REFUSAL_CODES, WEAKER_MODES } from "../src/authority/index.js";
 import type { ExecRequest } from "../src/compute/index.js";
 import { check, isIdentifier, seamTypeHomes, valueEntries } from "../src/index.js";
 import { schemaSources } from "../src/schemas.js";
@@ -35,6 +41,8 @@ import {
   DecisionContextSchema,
   DecisionSchema,
   ExtensionTrustPolicySchema,
+  IdentityRecordSchema,
+  PrincipalAuthSessionSchema,
   ProjectTrustPolicySchema,
   ProposedEffectSchema,
   TrustMaterializationSchema,
@@ -261,5 +269,55 @@ describe("the generated types are complete", () => {
   it("no generated type holds an elided placeholder or an any", () => {
     const text = readFileSync(`${PACKAGE_DIR}src/generated/types.ts`, "utf8");
     expect(text).not.toMatch(/elided|\bany\b/);
+  });
+});
+
+describe("the local identity model and the principal boundary (T31; SD-110, SD-111; REQ-PLAT-500, -505, REQ-SEC-209)", () => {
+  it("spells the principal actions exactly as the registry reserves them, and the C0 method registry draws only on them", () => {
+    expect([...PRINCIPAL_ACTIONS]).toEqual(registry("principal-action@X1"));
+    expect(Object.isFrozen(PRINCIPAL_METHODS) && Object.values(PRINCIPAL_METHODS).every((a) => Object.isFrozen(a))).toBe(true);
+    expect(() => (PRINCIPAL_METHODS.runs as unknown as string[]).push("server.admin")).toThrow();
+    for (const [ns, actions] of Object.entries(PRINCIPAL_METHODS)) for (const a of actions) expect((PRINCIPAL_ACTIONS as readonly string[]).includes(a), `${ns} ${a}`).toBe(true);
+    expect(Object.values(PRINCIPAL_METHODS).flat().filter((a) => (CAPABILITY_KINDS as readonly string[]).includes(a))).toEqual([]);
+    expect(PRINCIPAL_ACTIONS.filter((a) => (CAPABILITY_KINDS as readonly string[]).includes(a))).toEqual([]);
+    expect(PRESENCE_VERIFIER_NOT_ADMITTED).toMatch(/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/u);
+    expect(TRUST_REFUSAL_CODES).toContain("trust/not_admitted");
+  });
+
+  it("sources TenantRef, PrincipalRef, the principal auth session and the identity record, each with a committed schema in ./authority", () => {
+    const sources = schemaSources as unknown as Record<string, { $id: string }>;
+    for (const name of ["TenantRef", "PrincipalRef", "PrincipalAuthSession", "IdentityRecord"]) {
+      const id = sources[name]?.$id as string;
+      expect(id, name).toMatch(/^heniochos\/identity\/[a-z-]+@1$/u);
+      expect(existsSync(`${PACKAGE_DIR}schemas/${id.slice("heniochos/".length, -2)}.1.json`), name).toBe(true);
+      expect(Object.keys(report("authority").exports), name).toContain(name);
+    }
+    expect(Object.keys(report("authority").exports)).toContain("ScopedPrincipalPort");
+    expectTypeOf<PrincipalAuthSession["subject"]>().toEqualTypeOf<PrincipalRef>();
+    expectTypeOf<ReturnType<ScopedPrincipalPort["run"]>>().toEqualTypeOf<Promise<ScopedLookup<unknown>>>();
+    expectTypeOf<PrincipalRef["principal"]>().not.toEqualTypeOf<TenantRef["tenant"]>();
+  });
+
+  it("keeps the six identity kinds distinct with explicit membership and a closed status set", () => {
+    const tenant = { deployment: "dep-1", tenant: "ten-1" };
+    const principal = { ...tenant, principal: "p-1" };
+    const records: IdentityRecord[] = [
+      { kind: "deployment", id: "dep-1", status: "active" },
+      { kind: "tenant", id: "ten-1", deployment: "dep-1", status: "active" },
+      { kind: "principal", id: "p-1", tenant, generation: 1, status: "active" },
+      { kind: "device", id: "dev-1", principal, binding: H("9"), status: "active" },
+      { kind: "session", id: "as-1", principal, device: "dev-1", generation: 1, status: "disabled" },
+      { kind: "delegation", id: "dl-1", principal, delegate: { ...tenant, principal: "p-2" }, status: "tombstoned" },
+    ] as unknown as IdentityRecord[];
+    expect(records.map((r) => r.kind)).toEqual([...IDENTITY_KINDS]);
+    for (const r of records) expect(valid(IdentityRecordSchema, r), r.kind).toBe(true);
+    expect([...IDENTITY_STATUSES]).toEqual(["active", "disabled", "recovery-hold", "erasure-pending", "tombstoned"]);
+    expect(valid(IdentityRecordSchema, { ...records[2], status: "pending" })).toBe(false);
+    expect(valid(IdentityRecordSchema, { kind: "device", id: "dev-1", binding: H("9"), status: "active" })).toBe(false);
+    expect(valid(IdentityRecordSchema, { kind: "group", id: "g-1", status: "active" })).toBe(false);
+    const session = { subject: principal, session: "as-1", kind: "human", generation: 1, ceiling: ["run.start", "approval.answer"] };
+    expect(valid(PrincipalAuthSessionSchema, session)).toBe(true);
+    expect(valid(PrincipalAuthSessionSchema, { ...session, ceiling: ["exec"] })).toBe(false);
+    expect(valid(PrincipalAuthSessionSchema, { ...session, kind: "run" })).toBe(false);
   });
 });

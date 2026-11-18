@@ -6,7 +6,7 @@
  * revision, never inside it. Off the export map (ADR-023).
  */
 import { type TLiteral, type TObject, type TProperties, type TSchema, type TUnion, Type } from "typebox";
-import { ADMISSION_STATES, APPROVAL_CLASSES, APPROVAL_SCOPES, CAPABILITY_KINDS, GRANT_CASCADE_LIMIT, REVOCATION_CAUSES, WEAKER_MODES } from "../authority/vocabulary.js";
+import { ADMISSION_STATES, APPROVAL_CLASSES, APPROVAL_SCOPES, CAPABILITY_KINDS, GRANT_CASCADE_LIMIT, IDENTITY_STATUSES, PRINCIPAL_ACTIONS, REVOCATION_CAUSES, WEAKER_MODES } from "../authority/vocabulary.js";
 import { identifierPatterns } from "../identifiers.js";
 import { EFFECT_CLASSES } from "../run/vocabulary.js";
 import { accountRef, decimal, dimension } from "./accounting.js";
@@ -261,6 +261,49 @@ export const GrantRevokedSchema = object(
   "heniochos/authority/grant-revoked@1",
 );
 
+// ---- The local identity model (SD-110; REQ-PLAT-500, -502, -505, -508; L6 §3.1, §3.3, §4.1), C0 slice ----
+
+/** A tenant of a deployment: an administrative data partition, never a legal person. */
+const tenantRef = ($id?: string) => object({ deployment: id("deployment"), tenant: id("tenant") }, $id);
+/** A principal, qualified by its tenant: a principal id is unique only within its tenant. */
+const principalRef = ($id?: string) => object({ deployment: id("deployment"), tenant: id("tenant"), principal: id("principal") }, $id);
+export const TenantRefSchema = tenantRef("heniochos/identity/tenant-ref@1");
+export const PrincipalRefSchema = principalRef("heniochos/identity/principal-ref@1");
+/**
+ * A principal's auth session (L6 §3.1's `PrincipalSession`): its subject, kind, generation and the
+ * principal actions it may ask for. The ceiling only caps a request; it is never a grant, and a
+ * client-built copy of one authenticates nothing.
+ */
+export const PrincipalAuthSessionSchema = object(
+  {
+    subject: principalRef(),
+    session: id("auth-session"),
+    device: Type.Optional(id("device")),
+    kind: literals(["human", "service", "delegate", "reviewer"] as const),
+    generation: safeUInt(),
+    ceiling: Type.Array(literals(PRINCIPAL_ACTIONS), { maxItems: PRINCIPAL_ACTIONS.length, uniqueItems: true }),
+    expiresAt: Type.Optional(instant()),
+  },
+  "heniochos/identity/principal-auth-session@1",
+);
+const status = () => literals(IDENTITY_STATUSES);
+/**
+ * REQ-PLAT-500's six identity kinds as distinct records, each naming what it is a member of: a tenant
+ * its deployment, a principal its tenant, a device, an auth session and a delegation their principal.
+ * A device carries its integrity binding (the local host's installation at C0; an enrolled key from C1).
+ */
+export const IdentityRecordSchema = Type.Union(
+  [
+    object({ kind: Type.Literal("deployment"), id: id("deployment"), status: status() }),
+    object({ kind: Type.Literal("tenant"), id: id("tenant"), deployment: id("deployment"), status: status() }),
+    object({ kind: Type.Literal("principal"), id: id("principal"), tenant: tenantRef(), generation: safeUInt(), status: status() }),
+    object({ kind: Type.Literal("device"), id: id("device"), principal: principalRef(), binding: digest(), status: status() }),
+    object({ kind: Type.Literal("session"), id: id("auth-session"), principal: principalRef(), device: Type.Optional(id("device")), generation: safeUInt(), status: status() }),
+    object({ kind: Type.Literal("delegation"), id: id("delegation"), principal: principalRef(), delegate: principalRef(), status: status() }),
+  ],
+  { $id: "heniochos/identity/record@1" },
+);
+
 export const GenerationTupleSchema = generationTuple("heniochos/generation-tuple@1");
 export const AuthorizationSchema = authorization("heniochos/authorization@1");
 export const PresenceProofSchema = presenceProof("heniochos/presence-proof@1");
@@ -289,4 +332,8 @@ export const authoritySources = {
   ImportedAdmission: ImportedAdmissionSchema,
   ApprovalRequested: ApprovalRequestedSchema,
   GrantRevoked: GrantRevokedSchema,
+  TenantRef: TenantRefSchema,
+  PrincipalRef: PrincipalRefSchema,
+  PrincipalAuthSession: PrincipalAuthSessionSchema,
+  IdentityRecord: IdentityRecordSchema,
 } as const;

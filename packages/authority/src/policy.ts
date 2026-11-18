@@ -16,6 +16,7 @@
 import { type Digest, type Refusal, type Result, digest, err, findCredentials, ok, refusal } from "@heniochos/contracts";
 import { APPROVAL_CLASSES, APPROVAL_SCOPES, type CapabilityRequirement, GRANT_SET_VOCABULARIES } from "@heniochos/contracts/authority";
 import { type BoundFloor, bindFloor } from "./floor.js";
+import { verifierNotAdmitted } from "./presence.js";
 import { contains, normalizeCapability } from "./scopes.js";
 
 export const POLICY_SCHEMA = GRANT_SET_VOCABULARIES.policy;
@@ -285,6 +286,8 @@ const widens = (path: Path, reason: string) => fail("widening_layer", `the layer
  * `widening_layer` (a user, definition or repository layer that widens: a grant beyond the layers
  * above, a floor change, a preset, an approval list, or a raised mode), a floor refusal, and
  * `admission_denied` (an unattended run with a required request no operator or user grant covers).
+ * At C0, a grant or request of `sandbox.weaken` and a `human-interactive` grant are refused
+ * `presence_verifier_not_admitted` in any layer (SD-111; T31).
  */
 export function resolvePolicy(layers: readonly PolicyLayerInput[], facts: AdmissionFacts): Result<PolicyResolution, Refusal> {
   if (!Array.isArray(layers)) return fail("policy_invalid", "the layers are a list", ["layers"]);
@@ -309,6 +312,13 @@ export function resolvePolicy(layers: readonly PolicyLayerInput[], facts: Admiss
     const { doc } = entry;
     const at = (...p: Path): Path => ["layers", entry.at, "document", ...p];
     const base = (e: { readonly capability: CapabilityRequirement; readonly id?: string }) => ({ capability: e.capability, layer, policyDigest: doc.digest, ...(e.id ? { ruleId: e.id } : {}) });
+    // SD-111 (ADR-137): with no presence verifier, no layer grants or requests a weaker sandbox mode or offers the human-interactive class, so none becomes an unanswerable ask or an auto-approval.
+    for (const [field, entries] of [["grants", doc.grants], ["requests", doc.requests]] as const) {
+      for (const [i, e] of (entries as readonly (PolicyGrant | PolicyRequest)[]).entries()) {
+        if (e.capability.kind === "sandbox.weaken") return err(verifierNotAdmitted("a weaker sandbox mode", at(field, i)));
+        if ("approvalClass" in e && e.approvalClass === "human-interactive") return err(verifierNotAdmitted("the human-interactive approval class", at(field, i, "approvalClass")));
+      }
+    }
     if (layer !== "operator") {
       if (doc.floor) return widens(at("floor"), "only an operator-scope policy changes the floor");
       if (layer !== "user" && doc.presets.length > 0) return widens(at("presets"), "a preset expands to grants");
