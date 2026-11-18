@@ -1,4 +1,4 @@
 {
-  "asyncExports": [],
+  "asyncExports": ["assemble", "runCensus"],
   "runtimes": ["node"]
 }

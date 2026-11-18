@@ -20,6 +20,7 @@ const DIST = "packages/testkit/dist/index.js";
 /** The class of each LV-11 not-run reason code: a missing subject, evidence, review or authority is blocked; a missing resource is unavailable. */
 export const NOT_RUN_CLASSES = Object.freeze({
   "closure-not-installed": "unavailable",
+  "composition-not-landed": "blocked",
   "evidence-not-collected": "blocked",
   "kit-not-run": "blocked",
   "example-not-run": "blocked",

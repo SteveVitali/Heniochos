@@ -87,4 +87,7 @@ export default [
   // standalone-required set's kits and smallest adopters (ADR-101). A part with no kit yet is not-run.
   { id: "krn-221.conformance-kits", requirements: ["REQ-KRN-221", "REQ-KRN-222", "REQ-KRN-227", "REQ-PLAT-407", "REQ-POS-1305"], decisions: ["SD-048"], module: "../kits/standalone.mjs", export: "conformanceKitsCheck" },
   { id: "arch-901.standalone-set", requirements: ["REQ-ARCH-901", "REQ-ARCH-111", "REQ-KRN-226", "REQ-ARCH-110"], decisions: ["SD-048"], module: "../kits/standalone.mjs", export: "standaloneSetCheck" },
+  // T26: the composition census over every published composition, its missing-binder mutants and the
+  // production call site of every registered entry (ADR-123). Not-run until a composition lands.
+  { id: "krn-224.composition-census", requirements: ["REQ-KRN-224", "REQ-ARCH-917", "REQ-PLAT-408", "REQ-SCOPE-301"], decisions: ["SD-046"], module: "../kits/census.mjs", export: "compositionCensusCheck" },
 ];

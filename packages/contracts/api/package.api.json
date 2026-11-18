@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -109,7 +109,10 @@
     "heniochos/component-identity@1": "4b1131b32258b489",
     "heniochos/component-instance@1": "b456e022dcc619b9",
     "heniochos/component-placement@1": "ffd71093c8808e0d",
+    "heniochos/compose/component-failed@1": "75f5af0e37c57489",
+    "heniochos/compose/component-placed@1": "3e6a06dc8da93fa7",
     "heniochos/compose/plan-bound@1": "17fb3fa8409d3953",
+    "heniochos/compose/plan-resolved@1": "97f78f7676d75df9",
     "heniochos/connection@1": "841bd306bda0a639",
     "heniochos/content-digest@1": "c5d2501c0410d370",
     "heniochos/content-ref@1": "81069391b5ed4e97",
@@ -3472,6 +3475,33 @@
       "sandboxed-exec"
     ],
     "heniochos/component-placement@1#": [
+      "component-host",
+      "hosted-participant",
+      "in-process",
+      "sandboxed-exec"
+    ],
+    "heniochos/compose/component-failed@1#/properties/consequence": [
+      "continued",
+      "degraded",
+      "dropped",
+      "refused",
+      "run-ended"
+    ],
+    "heniochos/compose/component-failed@1#/properties/criticality": [
+      "non-removable",
+      "removable"
+    ],
+    "heniochos/compose/component-failed@1#/properties/phase": [
+      "call",
+      "create",
+      "start",
+      "stop"
+    ],
+    "heniochos/compose/component-failed@1#/properties/reason": [
+      "rejected",
+      "threw"
+    ],
+    "heniochos/compose/component-placed@1#/properties/placement": [
       "component-host",
       "hosted-participant",
       "in-process",
@@ -7332,14 +7362,20 @@
     "budget.window.held": "unknown",
     "budget.window.released": "unknown",
     "budget.window.reserved": "unknown",
-    "compose.component.failed": "unknown",
-    "compose.component.placed": "unknown",
+    "compose.component.failed": [
+      1
+    ],
+    "compose.component.placed": [
+      1
+    ],
     "compose.definition.loaded": "unknown",
     "compose.definition.rejected": "unknown",
     "compose.plan.bound": [
       1
     ],
-    "compose.plan.resolved": "unknown",
+    "compose.plan.resolved": [
+      1
+    ],
     "compose.swap.attempted": "unknown",
     "compose.swap.completed": "unknown",
     "compose.swap.rolled_back": "unknown",

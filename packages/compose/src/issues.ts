@@ -1,5 +1,5 @@
 /**
- * The issue codes `compose` returns (ADR-107 to ADR-110), a closed list. Each names the rule a
+ * The issue codes `compose` returns (ADR-107 to ADR-110, ADR-122), a closed list. Each names the rule a
  * code-built plan broke; an issue's path locates it in the plan, and its message never carries a
  * value from the plan (REQ-DX-127). Placement refusals by trust use the `trust/*` spellings
  * REQ-SEC-301 reserves, from `contracts`.
@@ -35,6 +35,9 @@ export const COMPOSE_ISSUE_CODES = [
   "config_not_json",
   "bindings_not_json",
   "recursion_only_bound",
+  // The envelope, resolved at compile through the injected resolver (REQ-DX-140; ADR-122).
+  "envelope_unresolved",
+  "envelope_incomplete",
   // Placement (REQ-KRN-216, REQ-KRN-217, REQ-SEC-329).
   "placement_unknown",
   "placement_unavailable",
@@ -43,6 +46,28 @@ export const COMPOSE_ISSUE_CODES = [
 ] as const;
 
 export type ComposeIssueCode = (typeof COMPOSE_ISSUE_CODES)[number] | (typeof TRUST_REFUSAL_CODES)[number];
+
+/**
+ * The refusal codes of binding and assembly (ADR-120, ADR-121), a closed list. A refusal writes
+ * nothing to the run and leaves nothing created; its reason never carries a value from the plan.
+ */
+export const ASSEMBLY_REFUSAL_CODES = [
+  // Binding a run's plan and reading it back (REQ-KRN-207, REQ-KRN-218).
+  "plan_already_bound",
+  "plan_artifact_missing",
+  "plan_artifact_mismatch",
+  // Assembly (REQ-KRN-219, REQ-POS-219).
+  "plan_too_large",
+  "component_missing",
+  "component_duplicate",
+  "component_version_mismatch",
+  "component_slot_mismatch",
+  "seam_missing",
+  "dependency_cycle",
+  "create_failed",
+  "events_unrecorded",
+] as const;
+export type AssemblyRefusalCode = (typeof ASSEMBLY_REFUSAL_CODES)[number];
 
 export type Path = readonly (string | number)[];
 

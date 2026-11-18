@@ -7,8 +7,9 @@
  */
 import type { Digest, JsonObject, RunRef } from "@heniochos/contracts";
 import type { AdmittedSubject } from "@heniochos/contracts/authority";
-import type { ComponentDeclaration, ComponentPlacement, ResolvedPlan, SlotKey } from "@heniochos/contracts/compose";
+import type { ComponentDeclaration, ComponentPlacement, ResolvedPlan, RunSettings, SlotKey } from "@heniochos/contracts/compose";
 import type { PlanBinding } from "@heniochos/contracts/run";
+import type { ExecutionEnvelopeResolver } from "./envelope.js";
 
 /** `<package>#<export>`: the package-scoped name of a component's code, never a bare string. */
 export type ComponentKind = ComponentDeclaration["kind"];
@@ -48,13 +49,24 @@ export interface PlanOverlay {
   readonly description?: string;
 }
 
+/**
+ * The bound seams' records as a code-built plan holds them: the execution envelope either resolved,
+ * or as `RunSettings` carries it, a profile plus overrides that compiling resolves (REQ-DX-140).
+ */
+export type PlanBindings = Omit<ResolvedPlan["bindings"], "envelope"> & { readonly envelope: ResolvedPlan["bindings"]["envelope"] | RunSettings["envelope"] };
+
+/** What compiling may call: the injected envelope resolver, `budget`'s `resolveEnvelope` (T43), never imported. */
+export interface CompileOptions {
+  readonly resolveEnvelope?: ExecutionEnvelopeResolver;
+}
+
 /** A plan built in code (K7 §5.9): what `toPlan` and `resolvePlan` take. */
 export interface CodePlan {
   /** The base components, built-in and the host's own, in document order. */
   readonly components: readonly PlanComponent[];
   readonly overlays?: readonly PlanOverlay[];
   /** The bound seams' records, as the plan holds them: the run seams are bound here and never fill a slot. */
-  readonly bindings: ResolvedPlan["bindings"];
+  readonly bindings: PlanBindings;
   /** A hosted participant's adapter and reported version; the version is recorded, never digested. */
   readonly hosted?: ResolvedPlan["hosted"];
   /** Facts recorded beside the plan digest, never in it (REQ-DX-141). */
@@ -65,7 +77,7 @@ export interface CodePlan {
 }
 
 /** The run a plan is resolved for, and the current trust facts its placements are checked against. */
-export interface ResolveContext {
+export interface ResolveContext extends CompileOptions {
   /** The run: its store scope is what an admission's scope must cover, and its id what a model-authored component must not share. */
   readonly run: RunRef;
   /** The artifact digests that installed Heniochos releases list: code with one of them is first-party. */

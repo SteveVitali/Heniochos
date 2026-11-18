@@ -5,16 +5,19 @@
  * creation order, derives every identity and digests the canonical plan. It reports every problem
  * together, with paths, and checks no placement, so an unidentified plan still compiles, marked
  * `identified: false`. `resolvePlan` is that compile for one run: each placement is then checked
- * against current trust facts and refused, never moved. Both are pure and synchronous.
+ * against current trust facts and refused, never moved. An envelope given as `RunSettings`' profile
+ * plus overrides is resolved through the injected resolver (REQ-DX-140; ADR-122). Both are pure and
+ * synchronous.
  */
 import { type Issue, type JsonObject, type Result, canonicalize, digest, err, ok, unwrap } from "@heniochos/contracts";
 import { COMPONENT_PLACEMENTS, type ComponentInstance, type ComponentPlacement, type ResolvedPlan, type SlotKey } from "@heniochos/contracts/compose";
+import { bindExecutionEnvelope } from "./envelope.js";
 import { componentInstanceId, configDigest, planDigest, resolveKnobs, sameValue } from "./identity.js";
 import { type Path, issue } from "./issues.js";
 import { chainEdges, creationEdges, stableTopoSort } from "./order.js";
 import { checkPlacement } from "./placement.js";
 import { CATALOGUE, SLOT_ORDER, namesRunSeam, observerIssues, slotOf } from "./slots.js";
-import type { CodePlan, PlacementAdmission, PlanComponent, PlanResolution, ResolveContext } from "./source.js";
+import type { CodePlan, CompileOptions, PlacementAdmission, PlanComponent, PlanResolution, ResolveContext } from "./source.js";
 
 /** One component of the stack: its use, where it is in the plan, and its instance name. */
 interface Member {
@@ -127,15 +130,25 @@ const overlayContent = (o: NonNullable<CodePlan["overlays"]>[number]) => ({
   exclude: o.exclude ?? [],
 });
 
+/** The plan's envelope: as given when resolved, else `RunSettings`' profile and overrides through the injected resolver (REQ-DX-140). */
+function envelopeOf(source: CodePlan, options: CompileOptions, issues: Issue[]): ResolvedPlan["bindings"]["envelope"] | undefined {
+  const e = source.bindings.envelope;
+  if ("budget" in e) return e;
+  if (options.resolveEnvelope === undefined) return void issues.push(issue("envelope_unresolved", ["bindings", "envelope", "profile"], "a profile with overrides is resolved through the injected envelope resolver"));
+  const r = bindExecutionEnvelope(e, options.resolveEnvelope);
+  return r.ok ? r.value : void issues.push(...r.error);
+}
+
 /** The compiled plan and the placed members in plan order, or the issues that make the plan inexpressible. */
-function compile(source: CodePlan): Result<{ readonly resolution: PlanResolution; readonly members: readonly Placed[] }, Issue[]> {
+function compile(source: CodePlan, options: CompileOptions): Result<{ readonly resolution: PlanResolution; readonly members: readonly Placed[] }, Issue[]> {
   const issues: Issue[] = [];
+  const envelope = envelopeOf(source, options, issues);
   const stack = stackOf(source, issues);
   const placed = stack.flatMap((m) => check(m, stack, issues) ?? []);
-  if (issues.length > 0) return err(issues);
+  if (issues.length > 0 || envelope === undefined) return err(issues);
   const native = source.hosted === undefined;
   cardinality(placed, native, issues);
-  const budget = Object.entries(source.bindings.envelope?.budget ?? {});
+  const budget = Object.entries(envelope.budget);
   if (native && !budget.some(([dimension, bound]) => dimension !== "recursion_depth" && bound !== "not-enforced")) issues.push(issue("recursion_only_bound", ["bindings", "envelope", "budget"], "a recursion count is never a loop's only bound"));
   const sorted = sortSlots(placed, issues);
   const creation = stableTopoSort(sorted.length, creationEdges(sorted.map((p) => p.use.declaration)));
@@ -162,7 +175,8 @@ function compile(source: CodePlan): Result<{ readonly resolution: PlanResolution
   }
   const overlays = (source.overlays ?? []).map((o) => digest(overlayContent(o)));
   overlays.forEach((o, k) => !o.ok && issues.push(issue("config_not_json", ["overlays", k], "an overlay's components and exclusions are I-JSON")));
-  const { bindings, hosted } = source;
+  const { hosted } = source;
+  const bindings: ResolvedPlan["bindings"] = { ...source.bindings, envelope };
   if (!canonicalize(bindings).ok) issues.push(issue("bindings_not_json", ["bindings"], "the bound seams' records are I-JSON"));
   if (hosted !== undefined && !canonicalize(hosted).ok) issues.push(issue("bindings_not_json", ["hosted"], "the hosted participant's record is I-JSON"));
   if (issues.length > 0) return err(issues);
@@ -202,10 +216,10 @@ function compile(source: CodePlan): Result<{ readonly resolution: PlanResolution
  * The code-first SDK's `toPlan()` (REQ-KRN-228's C0 slice): the canonical resolved plan of any
  * expressible code-built plan, with its digest and the binding recorded beside it. A plan whose
  * component has no code digest still compiles, marked `identified: false` (REQ-KRN-206). It checks no
- * placement against trust; `resolvePlan` does, for a run.
+ * placement against trust; `resolvePlan` does, for a run. `options` carries the envelope resolver.
  */
-export function toPlan(source: CodePlan): Result<PlanResolution, readonly Issue[]> {
-  const r = compile(source);
+export function toPlan(source: CodePlan, options: CompileOptions = {}): Result<PlanResolution, readonly Issue[]> {
+  const r = compile(source, options);
   return r.ok ? ok(r.value.resolution) : err(r.error);
 }
 
@@ -216,7 +230,7 @@ export function toPlan(source: CodePlan): Result<PlanResolution, readonly Issue[
  * the plan, outside its digest.
  */
 export function resolvePlan(source: CodePlan, context: ResolveContext): Result<PlanResolution, readonly Issue[]> {
-  const r = compile(source);
+  const r = compile(source, context);
   if (!r.ok) return err(r.error);
   const { resolution, members } = r.value;
   const issues: Issue[] = [];
