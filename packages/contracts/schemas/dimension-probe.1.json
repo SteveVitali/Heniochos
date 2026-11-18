@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/dimension-probe@1",
+  "anyOf": [
+    {
+      "type": "object",
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "const": "enforced"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "state",
+        "prerequisite"
+      ],
+      "properties": {
+        "state": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "partial"
+            },
+            {
+              "type": "string",
+              "const": "none"
+            }
+          ]
+        },
+        "prerequisite": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "helper_missing"
+            },
+            {
+              "type": "string",
+              "const": "user_namespaces_unavailable"
+            },
+            {
+              "type": "string",
+              "const": "procfs_unavailable"
+            },
+            {
+              "type": "string",
+              "const": "os_unsupported"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  ]
+}

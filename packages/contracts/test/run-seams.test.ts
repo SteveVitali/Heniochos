@@ -35,6 +35,8 @@ const DECLARED = new Set([
   "RecoveryRequest", "RecoveryActions", "RecoveringEffect", "HelperEffect", "ProbeAction", "ProbeVerdict", "ReservationHold",
   // T41's reconstructed-call builder seam, declared over sourced records (ADR-162).
   "ReconstructedCallInput", "ReconstructedCallBuilder",
+  // T49's probe vocabularies: unions over the literal lists the probe report's source spells (ADR-188).
+  "ProbeDimension", "Prerequisite", "CustodyTarget",
 ]);
 
 const effect = { run: runRef, ordinal: 2 };
@@ -81,7 +83,8 @@ describe("the run and compute subpaths (AC1)", () => {
     }
     // The seam modules reach only generated record types, T2's call, result and stream conventions,
     // T3's id brand and their sibling seam modules (the result convention since T23's `Ledger`).
-    const allowed = ["../generated/types.js", "../cancellation.js", "../result.js", "../streams.js", "../identity.js", "./seams.js", "./budget.js", "./content.js", "./effects.js"];
+    // T49 adds the compute vocabulary module: literal lists only, no implementation (ADR-188).
+    const allowed = ["../generated/types.js", "../cancellation.js", "../result.js", "../streams.js", "../identity.js", "./seams.js", "./budget.js", "./content.js", "./effects.js", "./vocabulary.js"];
     for (const file of ["src/run/seams.ts", "src/run/budget.ts", "src/run/content.ts", "src/run/effects.ts", "src/run/projection.ts", "src/run/resume.ts", "src/compute/index.ts", "src/compute/seams.ts"]) {
       const specifiers = [...readFileSync(`${PACKAGE_DIR}${file}`, "utf8").matchAll(/from "([^"]+)"/g)].map((m) => m[1]);
       expect(new Set(specifiers), file).toEqual(new Set(specifiers.filter((s) => allowed.includes(s as string))));

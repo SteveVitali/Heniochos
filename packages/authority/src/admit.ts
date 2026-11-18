@@ -1,0 +1,247 @@
+/**
+ * `authority`'s C0 entry point (SD-112; S3 §3.7, §3.12, §4.8; REQ-SEC-215, -216, -240, -438,
+ * REQ-POS-518; ADR-186). `createAuthority` takes the host's configuration (its operator and user
+ * policy layers, the protected roots, the broker's endpoints, the operator settings) and refuses one
+ * that fails to parse or validate; no permissive default is substituted. `admit` resolves the run's
+ * layers, compiles the bound version, probes the bound backend under each compiled profile and runs
+ * the enforceability check. Only with no issue does it record `authority.grants.bound`, through the
+ * injected header seam the composition places in the run's header group after the plan binding (the
+ * ledger's order, ADR-186), and open the grant table; it returns a `RunAuthority` or a typed
+ * `AdmissionRefusal` with every issue. A backend given as a factory is called and judged exactly as
+ * one given as a value, so a factory never bypasses the check (P5 F23; REQ-POS-518).
+ *
+ * Every later grant-set change that adds or keeps authority is compiled and judged the same way before
+ * its record, and refused with its issues; a revocation only removes authority and is never refused.
+ * The run sees its grants only through `GrantSetView`; the table stays internal.
+ */
+import { type Digest, type RecordRef, type Refusal, type Result, type SchemaRef, type StoreScope, digest, err, ok, refusal, unwrap } from "@heniochos/contracts";
+import type { EgressPreset, GrantsBoundBodyV4, ProtectedRoot } from "@heniochos/contracts/authority";
+import type { EventDraft } from "@heniochos/contracts/run";
+import { type BrokerEndpoint, type CompiledAuthority, PLACEMENT_KINDS, type PlacementInput, compileAuthority } from "./compile.js";
+import { CUSTODY_PURPOSES } from "./custody.js";
+import { type EgressCheck, type EnforceabilityIssue, type EnforcementBackend, checkEnforceability, causeOf } from "./enforce.js";
+import { type Grant, type GrantChange, type GrantSetView, type GrantTable, type NarrowingProposal, type RevocationCause, openGrantTable } from "./grants.js";
+import { ADMISSION_SCHEMAS, grantRevokedDraft } from "./kinds.js";
+import type { OperatorLayer, OperatorSettings } from "./operator.js";
+import { type AdmissionFacts, type PolicyLayerInput, type PolicyResolution, parsePolicy, resolvePolicy } from "./policy.js";
+import { verifierNotAdmitted } from "./presence.js";
+
+/** The host's configuration: its own policy layers (operator and user), the protected roots as data, the broker's endpoints and the operator settings. */
+export interface AuthorityConfig {
+  readonly policies?: readonly PolicyLayerInput[];
+  readonly roots: readonly ProtectedRoot[];
+  readonly broker?: readonly BrokerEndpoint[];
+  readonly operator?: OperatorSettings;
+}
+export interface AuthorityDeps {
+  readonly store: StoreScope;
+  readonly ids: () => string;
+  /** Places `authority.grants.bound` in the run's header group (`RunHeader.grantsBound`) and returns its committed record. */
+  readonly header: (grantsBound: { readonly schema: SchemaRef; readonly payload: GrantsBoundBodyV4 }) => Promise<RecordRef>;
+  /** Appends a mid-run grant change's draft, such as `authority.grant.revoked`, and returns its committed record. */
+  readonly append?: (draft: EventDraft) => Promise<RecordRef>;
+  /** The trusted host's operator-layer binder (`LocalIdentity.bindOperatorLayer`). */
+  readonly identity?: { bindOperatorLayer(floor: PolicyResolution["floor"], settings?: OperatorSettings): Result<OperatorLayer, Refusal> };
+  /** The egress half of the check, which the composition binds to its enforcer (egress's `checkEnforceability`). */
+  readonly egress?: EgressCheck;
+}
+/** One run's admission: its id and facts, its own definition and repository layers, its placements, the bound backend (or a factory for it) and any fallback asked for. */
+export interface RunAdmission {
+  readonly runId: string;
+  readonly facts: AdmissionFacts;
+  readonly layers?: readonly PolicyLayerInput[];
+  readonly placements?: readonly PlacementInput[];
+  readonly backend?: EnforcementBackend | (() => EnforcementBackend | Promise<EnforcementBackend>);
+  readonly fallback?: "remote" | "local-vm" | "human-interactive";
+}
+/** Why admission refused: the typed refusal, its K1 reason (S3 §3.7) and every enforceability issue. */
+export interface AdmissionRefusal {
+  readonly refusal: Refusal;
+  readonly cause: "denied" | "enforcement_unavailable" | "definition_invalid" | "unsupported_requirement";
+  readonly issues: readonly EnforceabilityIssue[];
+}
+/** A run's authority after admission: its bound record, the read-only view, the cached compile per version, and the grant-set changes, each judged before its record. */
+export interface RunAuthority {
+  readonly runId: string;
+  readonly bound: RecordRef;
+  view(): GrantSetView;
+  compile(): CompiledAuthority;
+  /** How many versions were compiled; a version compiled once is served from its cache. */
+  compiles(): number;
+  narrow(p: NarrowingProposal): Promise<Result<GrantSetView, AdmissionRefusal>>;
+  revoke(grant: string, cause: RevocationCause): Promise<Result<GrantSetView, AdmissionRefusal>>;
+}
+export interface Authority {
+  admit(r: RunAdmission): Promise<Result<RunAuthority, AdmissionRefusal>>;
+}
+
+/** Each run's grant table, kept off the package index (ADR-133); this module's `tableOf` is for the approval stages (T57, T58) and the tests. */
+const TABLES = new WeakMap<RunAuthority, GrantTable>();
+export const tableOf = (run: RunAuthority): GrantTable | undefined => TABLES.get(run);
+const ID = /^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$/u;
+const absolute = (p: unknown): p is string => typeof p === "string" && p.startsWith("/") && !p.includes("\u0000") && (p === "/" || p.slice(1).split("/").every((s) => s !== "" && s !== "." && s !== ".."));
+const refused = (r: Refusal, cause: AdmissionRefusal["cause"] = "definition_invalid", issues: readonly EnforceabilityIssue[] = []): AdmissionRefusal => Object.freeze({ refusal: r, cause, issues });
+const fromIssues = (issues: readonly EnforceabilityIssue[]): AdmissionRefusal => {
+  const first = issues[0] as EnforceabilityIssue;
+  return refused(refusal(first.code, `${issues.length} enforceability issue(s); the first: ${first.reason}`, ["issues", 0]), causeOf(first.code), issues);
+};
+
+/** Checks the host's configuration; a policy that does not parse, a missing custody or keystore root, or a malformed seam refuses here. */
+function checkConfig(config: AuthorityConfig, deps: AuthorityDeps): Refusal | null {
+  if (!deps || typeof deps.header !== "function" || typeof deps.ids !== "function" || typeof deps.store !== "object") return refusal("config_invalid", "authority takes the store, an id source and the header seam", ["deps"]);
+  for (const [i, l] of (config?.policies ?? []).entries()) {
+    if (l?.layer !== "operator" && l?.layer !== "user") return refusal("config_invalid", "the host configures the operator and user layers; a run brings its definition and repository layers", ["policies", i, "layer"]);
+    const doc = parsePolicy(l.document);
+    if (!doc.ok) return refusal(doc.error.code, doc.error.reason, ["policies", i, "document", ...(doc.error.path ?? [])]);
+  }
+  const roots = Array.isArray(config?.roots) ? config.roots : [];
+  for (const [i, r] of roots.entries()) if (!absolute(r?.root) || !["keystore", "custody", "secrets"].includes(r?.purpose)) return refusal("config_invalid", "a protected root is an absolute, resolved path of purpose keystore, custody or secrets", ["roots", i]);
+  for (const purpose of CUSTODY_PURPOSES) if (!roots.some((r) => r.purpose === purpose)) return refusal("config_invalid", `every profile denies the ${purpose} root, so the host configures it; it is never guessed`, ["roots"]);
+  return null;
+}
+
+/** Checks the run's placements: unique ids, C0 kinds, absolute workspace roots and forbids. */
+function checkPlacements(ps: readonly PlacementInput[]): Refusal | null {
+  for (const [i, p] of ps.entries()) {
+    if (!ID.test(p?.id ?? "")) return refusal("config_invalid", "a placement is named by an identifier", ["placements", i, "id"]);
+    if (!(PLACEMENT_KINDS as readonly unknown[]).includes(p.kind)) return refusal("feature_unavailable", "C0 compiles exec, mcp-stdio and browser placements; a component host and a hosted participant are refused at C0", ["placements", i, "kind"]);
+    if (!(p.workspace ?? []).every(absolute) || !(p.forbids ?? []).every((f) => absolute(f?.path))) return refusal("config_invalid", "workspace roots and forbids are absolute, resolved paths", ["placements", i]);
+  }
+  return null;
+}
+
+/** The v4 body of `authority.grants.bound` for the bound change, with the enforcement admission judged (D-T30-5, D-T31-4). */
+function boundBody(change: Extract<GrantChange, { op: "bound" }>, resolution: PolicyResolution, compiled: CompiledAuthority, probe: Digest, presets: readonly EgressPreset[]): GrantsBoundBodyV4 {
+  const grantOf = (q: PolicyResolution["outcomes"][number]["request"]) => change.grants.find((g: Grant) => g.origin === "definition-request" && JSON.stringify({ kind: g.kind, scope: g.scope }) === JSON.stringify(q.capability));
+  return {
+    grantSetDigest: change.digest,
+    version: 1,
+    vocabularies: { capability: "heniochos/capability@2", policy: "heniochos/policy@1", floor: "heniochos/floor@1" },
+    floorDigest: change.floorDigest,
+    policyDigests: [...change.policyDigests.map((p) => p.digest), ...(change.operator ? [change.operator.digest] : [])],
+    presets: presets.map((p) => ({ schema: { ...ADMISSION_SCHEMAS.preset }, digest: p.digest })),
+    admissionOutcomes: change.outcomes.map((o) => {
+      const g = o.outcome === "granted-permit" || o.outcome === "granted-ask" ? grantOf(o.request) : undefined;
+      return { request: { ...o.request.capability, required: o.request.required }, outcome: o.outcome, ...(g ? { grant: g.id } : {}) };
+    }),
+    enforcement: { probe: { schema: { ...ADMISSION_SCHEMAS.probe }, digest: probe }, profileDigest: compiled.profileDigest, egressDigest: compiled.egressDigest },
+    mode: resolution.mode,
+    standingImports: [],
+  } as unknown as GrantsBoundBodyV4;
+}
+
+/** The authority part for one host configuration; refuses a configuration that fails to parse or validate. */
+export function createAuthority(config: AuthorityConfig, deps: AuthorityDeps): Result<Authority, Refusal> {
+  const bad = checkConfig(config, deps);
+  if (bad) return err(bad);
+  const roots = [...config.roots];
+  const broker = [...(config.broker ?? [])];
+  const approvedSockets = broker.flatMap((e) => (e.kind === "unix" ? [e.path] : []));
+  const admit = async (r: RunAdmission): Promise<Result<RunAuthority, AdmissionRefusal>> => {
+    if (r?.fallback === "human-interactive") return err(refused(verifierNotAdmitted("the per-call human-interactive sandbox.weaken fallback", ["fallback"]), "unsupported_requirement"));
+    if (r?.fallback !== undefined) return err(refused(refusal("feature_unavailable", "the remote (C1) and local VM (C2) fallbacks are not built at C0; there is no unsandboxed fallback", ["fallback"]), "unsupported_requirement"));
+    const layers = r?.layers ?? [];
+    const own = layers.findIndex((l) => l?.layer !== "definition" && l?.layer !== "repository");
+    if (own >= 0) return err(refused(refusal("layer_unknown", "a run brings only its definition and repository layers; the operator and user layers are the host's", ["layers", own, "layer"])));
+    const resolution = resolvePolicy([...(config.policies ?? []), ...layers], r.facts);
+    if (!resolution.ok) {
+      const e = resolution.error;
+      return err(refused(e, e.code === "admission_denied" ? "denied" : "definition_invalid", e.code === "widening_layer" ? [{ code: "widening_layer", rule: (e.path ?? []).join("/"), reason: e.reason }] : []));
+    }
+    if (resolution.value.presets.length > 0) return err(refused(refusal("feature_unavailable", "a policy@1 preset expands to grants, which C0 does not build; egress presets reach a placement as documents", ["presets"]), "unsupported_requirement"));
+    const placements = [...(r.placements ?? [])];
+    const placementBad = checkPlacements(placements);
+    if (placementBad) return err(refused(placementBad));
+    let operator: OperatorLayer | undefined;
+    if (deps.identity) {
+      const layer = deps.identity.bindOperatorLayer(resolution.value.floor, config.operator);
+      if (!layer.ok) return err(refused(layer.error));
+      operator = layer.value;
+    }
+    let backend: EnforcementBackend | undefined;
+    try {
+      const b = typeof r.backend === "function" ? await r.backend() : r.backend;
+      backend = b && typeof b === "object" && typeof b.capabilities === "object" && typeof b.probe === "function" ? b : undefined;
+    } catch {
+      backend = undefined;
+    }
+    const cache = new Map<string, { compiled: CompiledAuthority; probe: Digest }>();
+    let compiles = 0;
+    let issues: readonly EnforceabilityIssue[] = [];
+    let ceiling: readonly Grant[] | undefined;
+    const presets = placements.flatMap((p) => p.presets ?? []);
+    const compileView = (v: GrantSetView): Result<CompiledAuthority, Refusal> => {
+      const key = `${v.version}:${v.digest}`;
+      const hit = cache.get(key);
+      if (hit) return ok(hit.compiled);
+      const c = compileAuthority(v, { placements, roots, broker });
+      if (c.ok) (compiles += 1), cache.set(key, { compiled: c.value, probe: unwrap(digest([]), "authority") });
+      return c;
+    };
+    const check = async (pending: GrantSetView, change: GrantChange): Promise<Refusal | null> => {
+      issues = [];
+      // A revocation only removes authority, so it is never refused (S3 §3.12): the operator's stop always takes effect.
+      if (change.op === "revoked") return null;
+      const c = compileView(pending);
+      if (!c.ok) return c.error;
+      const reports: Record<string, Awaited<ReturnType<EnforcementBackend["probe"]>>> = {};
+      if (backend) {
+        for (const p of c.value.placements) {
+          try {
+            reports[p.placement] = await backend.probe(p.profile);
+          } catch {
+            // A probe that fails reports nothing: every dimension is then missing.
+          }
+        }
+      }
+      const found = checkEnforceability(c.value, pending, { ...(backend ? { backend: { capabilities: backend.capabilities, reports } } : {}), roots, approvedSockets, ...(deps.egress ? { egress: deps.egress } : {}), ...(ceiling ? { ceiling } : {}) });
+      if (found.length > 0) {
+        issues = found;
+        return fromIssues(found).refusal;
+      }
+      (cache.get(`${pending.version}:${pending.digest}`) as { probe: Digest }).probe = unwrap(digest(c.value.placements.map((p) => reports[p.placement] ?? null)), "authority");
+      // A judged mid-run grant still has no record body at C0: the v4 issuance body is the approval stages' (T57, T58).
+      return change.op === "issued" ? refusal("feature_unavailable", "a mid-run issued grant records the v4 issuance body, which the approval stages build (T57, T58)", ["change"]) : null;
+    };
+    const record = async (change: GrantChange): Promise<RecordRef> => {
+      if (change.op === "bound") {
+        const hit = [...cache.values()].find((x) => x.compiled.version === 1 && x.compiled.grantSet === change.digest) as { compiled: CompiledAuthority; probe: Digest };
+        return deps.header({ schema: { ...ADMISSION_SCHEMAS["authority.grants.bound"] }, payload: boundBody(change, resolution.value, hit.compiled, hit.probe, presets) });
+      }
+      if (change.op === "revoked" && deps.append) return deps.append(grantRevokedDraft(change.body));
+      throw new Error("unrecorded");
+    };
+    let bound: RecordRef | undefined;
+    const table = await openGrantTable(resolution.value, {
+      runId: r.runId,
+      store: deps.store,
+      ids: deps.ids,
+      ...(operator ? { operator } : {}),
+      check,
+      record: async (change) => {
+        const ref = await record(change);
+        if (change.op === "bound") bound = ref;
+        return ref;
+      },
+    });
+    if (!table.ok) return err(issues.length > 0 ? fromIssues(issues) : refused(table.error));
+    ceiling = table.value.view().grants();
+    const t: GrantTable = table.value;
+    const judged = async <T>(run: () => Promise<Result<T, Refusal>>): Promise<Result<T, AdmissionRefusal>> => {
+      const out = await run();
+      return out.ok ? out : err(issues.length > 0 ? fromIssues(issues) : refused(out.error));
+    };
+    const run: RunAuthority = {
+      runId: r.runId,
+      bound: bound as RecordRef,
+      view: () => t.view(),
+      compile: () => unwrap(compileView(t.view()), "authority"),
+      compiles: () => compiles,
+      narrow: (p) => judged(() => t.narrow(p)),
+      revoke: (grant, cause) => judged(() => t.revoke(grant, cause)),
+    };
+    TABLES.set(run, t);
+    return ok(Object.freeze(run));
+  };
+  return ok(Object.freeze({ admit }));
+}

@@ -191,3 +191,6 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-183](ADR-183-the-shared-host-vectors-hold-egress-and-authority-host-semantics-equal.md) | The shared host vectors hold egress and authority host semantics equal | T47 | Accepted |
 | [ADR-184](ADR-184-the-workspace-manifest-c0-slice-its-digest-layers-and-default-exclusions.md) | The workspace manifest's C0 slice, its digest, its layers and the default exclusions | T48 | Accepted |
 | [ADR-185](ADR-185-workspace-materialize-one-idempotent-effect-through-the-effect-gate.md) | workspace.materialize, one idempotent effect through the EffectGate seam | T48 | Accepted |
+| [ADR-186](ADR-186-createauthority-admit-runauthority-and-grants-bound-in-the-header-group.md) | createAuthority, admit, RunAuthority and AdmissionRefusal, with authority.grants.bound in the header group | T49 | Accepted |
+| [ADR-187](ADR-187-compiledauthority-the-enforceability-check-and-the-custody-denials.md) | CompiledAuthority, the enforceability check and the custody denials | T49 | Accepted |
+| [ADR-188](ADR-188-the-probe-report-in-contracts-and-authoritys-cross-part-inputs.md) | The probe report in contracts, and how authority takes its other cross-part inputs | T49 | Accepted |

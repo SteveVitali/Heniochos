@@ -13,9 +13,8 @@
 import { type Refusal, digest, refusal, unwrap } from "@heniochos/contracts";
 import { PRESENCE_VERIFIER_NOT_ADMITTED } from "@heniochos/contracts/authority";
 
-/** The prerequisites REQ-SEC-101 names: a probe that cannot establish a dimension names one of them. */
-export const PREREQUISITES = ["helper_missing", "user_namespaces_unavailable", "procfs_unavailable", "os_unsupported"] as const;
-export type Prerequisite = (typeof PREREQUISITES)[number];
+/** The prerequisites REQ-SEC-101 names, which a probe that cannot establish a dimension names: a `contracts/compute` vocabulary since T49 (ADR-188). */
+export { PREREQUISITES, type Prerequisite } from "@heniochos/contracts/compute";
 
 export const SANDBOX_REFUSALS = Object.freeze({
   [PRESENCE_VERIFIER_NOT_ADMITTED]: "permanent",

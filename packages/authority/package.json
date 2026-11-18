@@ -1,6 +1,6 @@
 {
   "name": "@heniochos/authority",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "private": true,
   "description": "The authority part: the capability@2 vocabulary, the closed scope forms and their one containment function, and the exec decomposition grammar with literal extraction for floor and forbid rules.",
   "license": "Apache-2.0",
@@ -28,7 +28,7 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@heniochos/contracts": "^0.25.0"
+    "@heniochos/contracts": "^0.26.0"
   },
   "devDependencies": {
     "@heniochos/contracts": "workspace:*",

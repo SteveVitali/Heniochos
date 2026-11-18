@@ -99,7 +99,8 @@ fence is never optional.
 
 `createRun(header, producers)` appends the run's header group atomically and returns its writer
 at fence 1. The header is `ledger.run.created` at seq 1, then `compose.plan.bound` when the run has a
-plan, then `kernel.strategy.bound` for a native kernel run, then `ledger.run.started`, or the terminal
+plan, then `authority.grants.bound` when `authority` admitted the run (`RunHeader.grantsBound`, T49),
+then `kernel.strategy.bound` for a native kernel run, then `ledger.run.started`, or the terminal
 `ledger.run.refused`. Any other first group is refused `header_order`, and a header kind in a later
 group is too. A run is a line: a fork is a new run whose header records its source run and the
 exclusive position (`forkOf: { run, before }`).

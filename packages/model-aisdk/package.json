@@ -33,7 +33,7 @@
     "@ai-sdk/provider": "4.0.28"
   },
   "peerDependencies": {
-    "@heniochos/contracts": "^0.25.0",
+    "@heniochos/contracts": "^0.26.0",
     "@heniochos/model": "^0.4.0"
   },
   "devDependencies": {

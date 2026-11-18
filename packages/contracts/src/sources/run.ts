@@ -273,7 +273,9 @@ export const AppendErrorSchema = union(
 /**
  * R2's `RunHeader` (SD-058; ADR-112): what a run's creator states, and the ledger appends as the run's
  * header group (REQ-RUN-202). Each link names a run of the same scope; a fork's `before` is the
- * exclusive source position (REQ-RUN-201). The strategy body is the kernel's.
+ * exclusive source position (REQ-RUN-201). The strategy body is the kernel's; the grants body is
+ * `authority`'s `authority.grants.bound`, which admission states and the group carries after the plan
+ * binding (REQ-ARCH-1008; S3:684; ADR-186).
  */
 export const RunHeaderSchema = object(
   {
@@ -286,6 +288,7 @@ export const RunHeaderSchema = object(
     forkOf: Type.Optional(object({ run: id("run"), before: eventSeq() })),
     continues: Type.Optional(object({ run: id("run") })),
     plan: Type.Optional(planBinding()),
+    grantsBound: Type.Optional(object({ schema: schemaRef(), payload: Type.Unknown() })),
     strategy: Type.Optional(object({ schema: schemaRef(), payload: Type.Unknown() })),
     start: Type.Union([Type.Literal("started"), object({ refused: refusedOutcome() })]),
   },

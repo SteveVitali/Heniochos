@@ -1,8 +1,10 @@
 /**
  * The run header (SD-058; ADR-112; REQ-RUN-202, REQ-RUN-201; R2 §3.3 `RunHeader`, §3.5). A run's
  * first commit group is its header, in this order and nothing else: `ledger.run.created` at seq 1;
- * `compose.plan.bound` whenever the run has a plan; `kernel.strategy.bound` for a native kernel run;
- * then `ledger.run.started`, or the terminal `ledger.run.refused`. A run is a line: a branch is a fork
+ * `compose.plan.bound` whenever the run has a plan; `authority.grants.bound` whenever `authority`
+ * admitted the run (REQ-ARCH-1008; S3:684 places it after the plan binding; ADR-186);
+ * `kernel.strategy.bound` for a native kernel run; then `ledger.run.started`, or the terminal
+ * `ledger.run.refused`. A run is a line: a branch is a fork
  * into a new run whose header records the source run and the exclusive source position. `RunHeader`
  * is `contracts/run`'s record; `headerGroup` builds its group and `headerOrderBreak` checks any group.
  */
@@ -12,13 +14,14 @@ import type { EventDraft, RunHeader } from "@heniochos/contracts/run";
 export const SPEC_VERSION = "heniochos/ledger@1";
 export const CREATED = "ledger.run.created";
 export const PLAN_BOUND = "compose.plan.bound";
+export const GRANTS_BOUND = "authority.grants.bound";
 export const STRATEGY_BOUND = "kernel.strategy.bound";
 export const STARTED = "ledger.run.started";
 export const REFUSED = "ledger.run.refused";
 /** The run's terminal kinds, one per outcome: the last event of a run (R2 §3.5). */
 export const TERMINAL_KINDS: readonly string[] = RUN_OUTCOMES.map((o) => `ledger.run.${o}`);
 /** Kinds a run stream takes only in its header. */
-export const HEADER_KINDS: readonly string[] = [CREATED, PLAN_BOUND, STRATEGY_BOUND, STARTED];
+export const HEADER_KINDS: readonly string[] = [CREATED, PLAN_BOUND, GRANTS_BOUND, STRATEGY_BOUND, STARTED];
 
 /**
  * The digest of each header body's committed schema (`packages/contracts/schemas/…`), as canonical
@@ -40,6 +43,7 @@ export function headerOrderBreak(kinds: readonly string[], first: boolean): numb
   if (kinds[0] !== CREATED) return 0;
   let at = 1;
   if (kinds[at] === PLAN_BOUND) at += 1;
+  if (kinds[at] === GRANTS_BOUND) at += 1;
   if (kinds[at] === STRATEGY_BOUND) at += 1;
   if (kinds[at] !== STARTED && kinds[at] !== REFUSED) return at;
   return at === kinds.length - 1 ? -1 : at + 1;
@@ -62,6 +66,7 @@ export function headerGroup(header: RunHeader, run: RunRef, task?: ContentRef): 
   return [
     draft(CREATED, HEADER_SCHEMAS[CREATED], created),
     ...(header.plan ? [draft(PLAN_BOUND, HEADER_SCHEMAS[PLAN_BOUND], { run, binding: header.plan })] : []),
+    ...(header.grantsBound ? [draft(GRANTS_BOUND, header.grantsBound.schema, header.grantsBound.payload)] : []),
     ...(header.strategy ? [draft(STRATEGY_BOUND, header.strategy.schema, header.strategy.payload)] : []),
     header.start === "started" ? draft(STARTED, HEADER_SCHEMAS[STARTED], { fence: 1 }) : draft(REFUSED, HEADER_SCHEMAS.terminal, header.start.refused),
   ];

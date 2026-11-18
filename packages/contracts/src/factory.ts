@@ -73,7 +73,7 @@ export function validateConfig<C>(part: PartId, schema: JsonSchema, config: unkn
  * The compatibility unit ("major") of this `contracts` package: `0.y` before 1.0, where the minor is
  * the breaking position (ADR-040), and `M` from 1.0 (REQ-DX-108; ADR-016 as read by ADR-052).
  */
-export const CONTRACTS_MAJOR = "0.25";
+export const CONTRACTS_MAJOR = "0.26";
 
 const VERSION = /^(0|[1-9][0-9]*)(?:\.(0|[1-9][0-9]*)(?:\.(0|[1-9][0-9]*))?)?$/;
 
