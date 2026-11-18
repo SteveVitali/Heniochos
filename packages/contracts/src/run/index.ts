@@ -11,7 +11,8 @@
  * `projectEvent` and `heniochos/replay-mode@1` (SD-069, SD-070; ADR-156, ADR-157), and the in-doubt
  * recovery request and `RecoveryReport` (SD-072; ADR-159), and the resumer's records (`CodeIdentity`,
  * `ResumeFacts`, `ResumeRefusal`, the parked and unparked bodies) and its reconstructed-call builder
- * seam (SD-073, SD-079; T41), C0 slice. Types, schemas and pure contract functions
+ * seam (SD-073, SD-079; T41), and the persisted wait's records (`TriggerSpec`, `WaitRecord`,
+ * `WaitCounters`) and SD-199's `LongHitlRefusal` with their vocabularies (SD-074, SD-199; T42), C0 slice. Types, schemas and pure contract functions
  * only; the `ledger`, `effects`, `budget` and kernel parts implement and call them.
  */
 export type { DecideRetry, EventSink, LeasedRun, Ledger, LedgerReader, ResumeGate, RunLease, RunWriter, StoreProfile } from "./seams.js";
@@ -39,6 +40,8 @@ export {
   APPEND_REFUSAL_REASONS,
   BUDGET_DIMENSIONS,
   BUDGET_METERS,
+  C0_TRIGGER_SOURCES,
+  C0_WAIT_TIERS,
   CLOSURE_REFUSAL_CODES,
   DELIVERY_MODES,
   DOUBT_ACTIONS,
@@ -46,7 +49,9 @@ export {
   EFFECT_BOUNDARIES,
   EFFECT_CLASSES,
   GUARD_COUNTERS,
+  HITL_CLOCKS,
   IDEMPOTENCY_MODES,
+  LONG_HITL_REFUSAL,
   PROJECTION_DROPPABLE_FIELDS,
   RECOVERY_ACTIONS,
   RECOVERY_STEPS,
@@ -60,8 +65,11 @@ export {
   STOP_MECHANISMS,
   STORE_CAPABILITY_NAMES,
   TAKEOVER_REASONS,
+  TRIGGER_REFUSALS,
+  TRIGGER_SOURCES,
   TURN_OUTCOMES,
   UNKNOWN_POLICIES,
+  WAIT_TIERS,
 } from "./vocabulary.js";
 export { type OperationQuery, type OperationResolution, type StoredOperation, evaluateClosure, idempotencyKey, resolveOperation } from "./rules.js";
 export type {
@@ -116,6 +124,7 @@ export type {
   LeaseHolder,
   LeaseRequest,
   LeaseStatus,
+  LongHitlRefusal,
   LossEntry,
   Mediation,
   OperationLookup,
@@ -154,6 +163,9 @@ export type {
   TakeoverReason,
   TakeoverRefusal,
   TerminalOutcome,
+  TriggerSpec,
   TurnOutcome,
   TurnOutcomeKind,
+  WaitCounters,
+  WaitRecord,
 } from "../generated/types.js";

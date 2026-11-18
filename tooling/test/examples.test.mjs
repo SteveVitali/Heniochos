@@ -2,8 +2,8 @@
 // importing a composition or no package of its own part, a missing or drifted example, and a failed
 // run; a part whose example has not landed or not run is not-run, never a pass. T18 (D-T8-3; ADR-100):
 // the default runner compiles each landed example and runs it against the bare loop.
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync, readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { REPO_ROOT, parseCsvRecords } from "../lib/common.mjs";
 import { runExampleOnBareLoop } from "../graph/example-run.mjs";
@@ -14,7 +14,8 @@ import { fixtureWorkspace } from "./helpers.mjs";
 const REAL = readFileSync(join(REPO_ROOT, EXAMPLE_INDEX), "utf8");
 const graphLine = (part) => parseCsvRecords(readFileSync(join(REPO_ROOT, GRAPH_FILE), "utf8")).find((r) => r.row.part === part).line;
 /** The real index's landed example files, copied as they are, so a fixture built from the index stays self-consistent. */
-const LANDED = Object.fromEntries(parseCsvRecords(REAL).filter((r) => r.row.example).map((r) => [r.row.example, readFileSync(join(REPO_ROOT, r.row.example), "utf8")]));
+// Each landed example with the TypeScript files beside it, which R9 follows by relative import (T42).
+const LANDED = Object.fromEntries(parseCsvRecords(REAL).filter((r) => r.row.example).flatMap((r) => readdirSync(join(REPO_ROOT, dirname(r.row.example))).filter((f) => f.endsWith(".ts")).map((f) => [join(dirname(r.row.example), f), readFileSync(join(REPO_ROOT, dirname(r.row.example), f), "utf8")])));
 /** The real index with `edit(row)` applied to each row (null drops it), plus `extra` rows and files. */
 function tree(edit = (r) => r, extra = [], files = {}) {
   const rows = parseCsvRecords(REAL).map((r) => edit({ ...r.row })).filter(Boolean);

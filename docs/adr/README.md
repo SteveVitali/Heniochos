@@ -168,3 +168,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-160](ADR-160-recovery-guards-run-close-settlement-and-the-terminal-subject.md) | Recovery guards, run-close settlement and the terminal subject | T40 | Accepted |
 | [ADR-161](ADR-161-the-resumer-api-refusals-code-identity-park-and-unpark.md) | The Resumer API: its procedure, refusals, code identity, park and unpark | T41 | Accepted |
 | [ADR-162](ADR-162-the-reconstructed-model-call-written-through-models-injected-builder.md) | The reconstructed model call is written through `model`'s injected builder | T41 | Accepted |
+| [ADR-163](ADR-163-the-c0-persisted-wait-record-trigger-kinds-and-the-start-up-sweep.md) | The C0 persisted wait: its record, deadlines as instants, the C0 trigger kinds and the start-up sweep | T42 | Accepted |
+| [ADR-164](ADR-164-the-long-hitl-typed-refusal-and-the-oq-12-a-reading.md) | The long-HITL typed refusal value and the OQ-12 A reading | T42 | Accepted |

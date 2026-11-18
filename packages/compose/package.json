@@ -28,7 +28,7 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@heniochos/contracts": "^0.22.0"
+    "@heniochos/contracts": "^0.23.0"
   },
   "devDependencies": {
     "@heniochos/contracts": "workspace:*",

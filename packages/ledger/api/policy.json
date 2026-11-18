@@ -6,7 +6,9 @@
     "chainHash",
     "ledgerConformance",
     "readContent",
+    "readWaits",
     "rebuildRequest",
+    "recordStop",
     "verifyChain"
   ],
   "runtimes": [

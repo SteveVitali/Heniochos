@@ -3,7 +3,7 @@ contracts,examples/contracts/seams.ts,contracts,C0,landed (T12); runs against th
 compose,examples/compose/plan.ts,compose;contracts,C0,landed (T22); its conformance kit is packages/compose/test/kit.ts (T27)
 documents,examples/documents/frontmatter.ts,contracts;documents-yaml,C0,landed (T27); the C0 slice is the documents-yaml satellite (spec §4.3); its conformance kit is packages/documents-yaml/test/kit.ts
 testkit,examples/testkit/kit.ts,testkit,C0,landed (T19); its conformance kit is packages/testkit/test/kit.ts
-ledger,examples/ledger/registry.ts,ledger,C0,landed (T21); its conformance kit is packages/ledger/test/kit.ts
+ledger,examples/ledger/registry.ts,ledger,C0,landed (T21); T42 adds the kernel-free persisted wait in examples/ledger/waits.ts which the indexed example runs; its conformance kit is packages/ledger/test/kit.ts
 effects,examples/effects/delivery.ts,contracts;effects,C0,landed (T28: the delivery vocabulary); T73 adds the ledger-and-effects adoption example and the kit's crash matrix; its conformance kit is packages/effects/test/kit.ts
 budget,examples/budget/usage.ts,budget;contracts,C0,landed (T34: the canonical accounting values, re-exported from contracts; T36: the meter over an injected journal); T43 adds the hand-rolled-loop adoption and the full kit; its conformance kit is packages/budget/test/kit.ts
 model,examples/model/pricing.ts,model;contracts,C0,landed (T35: the dialect tables, usage from raw usage, pricing and the estimate, capability checks, the bound snapshots and the model.call builders); T44 adds createModelClient and T45 the model-aisdk backend and the full kit; its conformance kit is packages/model/test/kit.ts

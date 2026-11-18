@@ -35,13 +35,13 @@
       "signature": [
         "type AccountingAdvance = {",
         "    readonly from: AccountingCursor;",
+        "    readonly consumed: {",
+        "        readonly [x: string]: string;",
+        "    };",
         "    readonly account: AccountRef;",
         "    readonly expectedRevision: number;",
         "    readonly through: AccountingCursor;",
         "    readonly suffix: readonly RecordRef[];",
-        "    readonly consumed: {",
-        "        readonly [x: string]: string;",
-        "    };",
         "    readonly overrun: {",
         "        readonly [x: string]: string;",
         "    };",
@@ -202,13 +202,13 @@
         "    readonly from: Head;",
         "    readonly operation: OperationRef;",
         "    readonly before: number;",
+        "    readonly consumed: {",
+        "        readonly [x: string]: string;",
+        "    };",
         "    readonly account: AccountRef;",
         "    readonly revision: number;",
         "    readonly through: Head;",
         "    readonly suffix: `sha256:${string}`;",
-        "    readonly consumed: {",
-        "        readonly [x: string]: string;",
-        "    };",
         "    readonly overrun: {",
         "        readonly [x: string]: string;",
         "    };",
@@ -219,14 +219,14 @@
         "    readonly evidence: readonly RecordRef[];",
         "    readonly operation: OperationRef;",
         "    readonly before: number;",
+        "    readonly consumed: {",
+        "        readonly [x: string]: string;",
+        "    };",
         "    readonly account: AccountRef;",
         "    readonly reservation: string & {",
         "        readonly identityKind: \"reservation\";",
         "    };",
         "    readonly revision: number;",
-        "    readonly consumed: {",
-        "        readonly [x: string]: string;",
-        "    };",
         "    readonly unused: {",
         "        readonly [x: string]: string;",
         "    };",
@@ -327,6 +327,27 @@
         "};"
       ],
       "doc": "9a84efcba89dc30f"
+    },
+    "C0_TRIGGER_SOURCES": {
+      "kind": "const",
+      "signature": [
+        "const C0_TRIGGER_SOURCES: readonly [",
+        "    \"timer\",",
+        "    \"hitl_response\",",
+        "    \"input\"",
+        "];"
+      ],
+      "doc": "03364dbdf074da89"
+    },
+    "C0_WAIT_TIERS": {
+      "kind": "const",
+      "signature": [
+        "const C0_WAIT_TIERS: readonly [",
+        "    \"wait\",",
+        "    \"manual\"",
+        "];"
+      ],
+      "doc": "71d4f85df1eb19f2"
     },
     "CLOSURE_REFUSAL_CODES": {
       "kind": "const",
@@ -723,6 +744,7 @@
         "        readonly prepare?: (ticket: EffectTicket) => Promise<EffectPreparation>;",
         "    }): Promise<Result<EffectView, Refusal>>;",
         "    recover(request: RecoveryRequest, options?: CallOptions): Promise<Result<RecoveryReport, Refusal>>;",
+        "    answer(effect: number, request: Pick<RecoveryRequest, \"context\" | \"actions\">, options?: CallOptions): Promise<Result<EffectView, Refusal>>;",
         "    close(terminal: readonly EventDraft[], options?: CallOptions): Promise<Result<readonly EffectView[], Refusal>>;",
         "    view(effect: number, options?: CallOptions): Promise<Result<EffectView, Refusal>>;",
         "    readonly stopped: Extract<DriverStop, \"superseded\" | \"ledger_unavailable\"> | undefined;",
@@ -1075,11 +1097,11 @@
         "        readonly maxParallelCalls?: number;",
         "    };",
         "    readonly timeouts?: {",
+        "        readonly approvalDeadlineMs?: number;",
+        "        readonly stepMs?: number;",
         "        readonly modelFirstChunkMs?: number;",
         "        readonly modelCallMs?: number;",
         "        readonly toolCallMs?: number;",
-        "        readonly stepMs?: number;",
-        "        readonly approvalDeadlineMs?: number;",
         "    };",
         "    readonly steering?: {",
         "        readonly maxQueued?: number;",
@@ -1124,11 +1146,11 @@
         "        readonly maxParallelCalls: number;",
         "    };",
         "    readonly timeouts: {",
+        "        readonly approvalDeadlineMs: number;",
+        "        readonly stepMs: number;",
         "        readonly modelFirstChunkMs: number;",
         "        readonly modelCallMs: number;",
         "        readonly toolCallMs: number;",
-        "        readonly stepMs: number;",
-        "        readonly approvalDeadlineMs: number;",
         "    };",
         "    readonly steering: {",
         "        readonly maxQueued: number;",
@@ -1187,6 +1209,19 @@
         "];"
       ],
       "doc": "9393d3e24c37766f"
+    },
+    "HITL_CLOCKS": {
+      "kind": "const",
+      "signature": [
+        "const HITL_CLOCKS: readonly [",
+        "    \"approvalDeadlineMs\",",
+        "    \"stepMs\",",
+        "    \"noProgressMs\",",
+        "    \"turn_wall_ms\",",
+        "    \"run_wall_ms\"",
+        "];"
+      ],
+      "doc": "1f8d4afc47d2861b"
     },
     "HeldExposure": {
       "kind": "type",
@@ -1267,6 +1302,13 @@
         "};"
       ],
       "doc": "1fe7e208557130cc"
+    },
+    "LONG_HITL_REFUSAL": {
+      "kind": "const",
+      "signature": [
+        "const LONG_HITL_REFUSAL = \"long_hitl_unsupported\";"
+      ],
+      "doc": "fa8544ba2631aa74"
     },
     "LeaseHolder": {
       "kind": "type",
@@ -1351,6 +1393,23 @@
         "}"
       ],
       "doc": "d01e43176dccce39"
+    },
+    "LongHitlRefusal": {
+      "kind": "type",
+      "signature": [
+        "type LongHitlRefusal = {",
+        "    readonly code: \"long_hitl_unsupported\";",
+        "    readonly earliest: {",
+        "        readonly clock: \"approvalDeadlineMs\" | \"noProgressMs\" | \"run_wall_ms\" | \"stepMs\" | \"turn_wall_ms\";",
+        "        readonly ms: number;",
+        "    };",
+        "    readonly requested: {",
+        "        readonly profile?: string;",
+        "        readonly waitMs?: number;",
+        "    };",
+        "};"
+      ],
+      "doc": "b7a0de820b81b4b1"
     },
     "LossEntry": {
       "kind": "type",
@@ -1805,13 +1864,6 @@
         "        readonly policy: \"ask\" | \"fail\" | \"surface\";",
         "    }[];",
         "    readonly held: readonly Ordinal[];",
-        "    readonly stop: {",
-        "        readonly kind: \"confirmed\";",
-        "        readonly evidence: StopEvidence;",
-        "    } | {",
-        "        readonly kind: \"unproven\";",
-        "        readonly reason: string;",
-        "    };",
         "    readonly effects: readonly {",
         "        readonly reason?: string;",
         "        readonly class: \"compensable\" | \"idempotent\" | \"irreversible\" | \"observe\" | \"pure\";",
@@ -1825,6 +1877,13 @@
         "        readonly attempts: number;",
         "        readonly found: \"abandoned\" | \"accepted\" | \"awaiting_input\" | \"dispatched\" | \"in_doubt\" | \"intended\" | \"pending_approval\" | \"permitted\" | \"resolved\" | \"settled\" | \"settled_denied\" | \"settled_unknown\" | \"unresolved\";",
         "    }[];",
+        "    readonly stop: {",
+        "        readonly kind: \"confirmed\";",
+        "        readonly evidence: StopEvidence;",
+        "    } | {",
+        "        readonly kind: \"unproven\";",
+        "        readonly reason: string;",
+        "    };",
         "    readonly takeover: {",
         "        readonly reason: \"holder_dead\" | \"lease_expired\" | \"operator\" | \"released\";",
         "        readonly fence: number;",
@@ -2417,6 +2476,32 @@
       ],
       "doc": "26625ecfb174fbc1"
     },
+    "TRIGGER_REFUSALS": {
+      "kind": "const",
+      "signature": [
+        "const TRIGGER_REFUSALS: readonly [",
+        "    \"unsupported_source\",",
+        "    \"tier_unsupported\",",
+        "    \"target_unsupported\",",
+        "    \"ttl_unsupported\"",
+        "];"
+      ],
+      "doc": "d4c574bd50c94131"
+    },
+    "TRIGGER_SOURCES": {
+      "kind": "const",
+      "signature": [
+        "const TRIGGER_SOURCES: readonly [",
+        "    \"timer\",",
+        "    \"hitl_response\",",
+        "    \"input\",",
+        "    \"cron\",",
+        "    \"interval\",",
+        "    \"source\"",
+        "];"
+      ],
+      "doc": "d4be25ac000fb1d1"
+    },
     "TURN_OUTCOMES": {
       "kind": "const",
       "signature": [
@@ -2504,6 +2589,49 @@
       ],
       "doc": "2b805cc8e6e89066"
     },
+    "TriggerSpec": {
+      "kind": "type",
+      "signature": [
+        "type TriggerSpec = {",
+        "    readonly target: {",
+        "        readonly kind: \"run\";",
+        "        readonly run: RunRef;",
+        "    };",
+        "    readonly tier: \"deadline\" | \"manual\" | \"scheduler\" | \"wait\";",
+        "    readonly source: {",
+        "        readonly kind: \"cron\";",
+        "        readonly expression: string;",
+        "    } | {",
+        "        readonly kind: \"hitl_response\";",
+        "        readonly effect: Ordinal;",
+        "        readonly request: {",
+        "            readonly seq: EventSeq;",
+        "            readonly hash: `sha256:${string}`;",
+        "        };",
+        "        readonly approval: string & {",
+        "            readonly identityKind: \"approval\";",
+        "        };",
+        "    } | {",
+        "        readonly kind: \"input\";",
+        "        readonly operation: string & {",
+        "            readonly identityKind: \"operation\";",
+        "        };",
+        "    } | {",
+        "        readonly kind: \"interval\";",
+        "        readonly everyMs: Ordinal;",
+        "    } | {",
+        "        readonly kind: \"source\";",
+        "        readonly source: string & {",
+        "            readonly identityKind: \"source\";",
+        "        };",
+        "    } | {",
+        "        readonly kind: \"timer\";",
+        "        readonly at: string;",
+        "    };",
+        "};"
+      ],
+      "doc": "b43e9379dd59f33f"
+    },
     "TurnOutcome": {
       "kind": "type",
       "signature": [
@@ -2531,6 +2659,71 @@
         "];"
       ],
       "doc": "d47103091ae7e0d1"
+    },
+    "WAIT_TIERS": {
+      "kind": "const",
+      "signature": [
+        "const WAIT_TIERS: readonly [",
+        "    \"wait\",",
+        "    \"manual\",",
+        "    \"deadline\",",
+        "    \"scheduler\"",
+        "];"
+      ],
+      "doc": "eafa3c3272a94a38"
+    },
+    "WaitCounters": {
+      "kind": "type",
+      "signature": [
+        "type WaitCounters = {",
+        "    readonly consumed?: {",
+        "        readonly [x: string]: string;",
+        "    };",
+        "    readonly steps: number;",
+        "    readonly activeMs: number;",
+        "    readonly modelCalls: number;",
+        "    readonly effects: number;",
+        "};"
+      ],
+      "doc": "a5c06fcfa3ce863c"
+    },
+    "WaitRecord": {
+      "kind": "type",
+      "signature": [
+        "type WaitRecord = {",
+        "    readonly content?: ContentRef;",
+        "    readonly id: string & {",
+        "        readonly identityKind: \"wait\";",
+        "    };",
+        "    readonly tier: \"deadline\" | \"manual\" | \"scheduler\" | \"wait\";",
+        "    readonly source: {",
+        "        readonly kind: \"hitl_response\";",
+        "        readonly effect: Ordinal;",
+        "        readonly request: {",
+        "            readonly seq: EventSeq;",
+        "            readonly hash: `sha256:${string}`;",
+        "        };",
+        "        readonly approval: string & {",
+        "            readonly identityKind: \"approval\";",
+        "        };",
+        "    } | {",
+        "        readonly kind: \"input\";",
+        "        readonly operation: string & {",
+        "            readonly identityKind: \"operation\";",
+        "        };",
+        "    } | {",
+        "        readonly kind: \"timer\";",
+        "        readonly at: string;",
+        "    };",
+        "    readonly ttl: {",
+        "        readonly kind: \"deadline\";",
+        "        readonly at: string;",
+        "    } | {",
+        "        readonly kind: \"held\";",
+        "    };",
+        "};"
+      ],
+      "doc": "476488eedb04094f"
     },
     "evaluateClosure": {
       "kind": "function",
@@ -2782,10 +2975,10 @@
       "    readonly class: \"human-interactive\" | \"principal\" | \"routine\";",
       "    readonly deadline: string;",
       "    readonly binding: `sha256:${string}`;",
-      "    readonly verdict: \"ask\";",
       "    readonly approval: string & {",
       "        readonly identityKind: \"approval\";",
       "    };",
+      "    readonly verdict: \"ask\";",
       "} | {",
       "    readonly reason: Reason;",
       "    readonly record: RecordRef;",

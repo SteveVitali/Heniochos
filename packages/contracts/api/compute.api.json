@@ -30,6 +30,7 @@
       "signature": [
         "type ExecCompletion = {",
         "    readonly writeSet?: WriteSet;",
+        "    readonly ms: number;",
         "    readonly environment: SpawnEnvironmentRecord;",
         "    readonly exit: {",
         "        readonly kind: \"code\";",
@@ -41,7 +42,6 @@
         "        readonly kind: \"signal\";",
         "        readonly signal: string;",
         "    };",
-        "    readonly ms: number;",
         "};"
       ],
       "doc": "0c7556e112ec113e"

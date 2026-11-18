@@ -3,7 +3,8 @@
 // registry and envelope cases T72's ledger kit and invariant checker take over, and two scenarios run
 // the store conformance suite (SD-060) over the memory store and over SQLite stores in a temporary
 // directory that the scenario removes; `MIGRATION_SCENARIO` holds the SQLite migration gate (T25). S4
-// runs its knobs and the journal limit. CI-11a runs it like
+// runs its knobs and the journal limit. T42 adds `WAIT_CASES` to S3 and the wait adoption to S2's
+// bare-loop adoption (REQ-RUN-633). CI-11a runs it like
 // every part's kit, so it imports only public entry points (S1). S6 is a live leg against the disk
 // store, run through the live hook by the live-leg tickets (ADR-101), so the report stays blocked here.
 import { mkdtempSync, rmSync } from "node:fs";
@@ -30,6 +31,7 @@ import {
 import { SQLITE_MIGRATIONS, type SqliteStore, openSqliteStore } from "@heniochos/ledger/sqlite";
 import type { KitAdoption, LimitCase, LoopSeams, Scenario, StandaloneKit } from "@heniochos/testkit";
 import { BARE_LOOP_KINDS, CONVERSATION, EXTENSIONS, H, STATED_DRAFTS, content, extension, extensionDraft, media } from "./fixtures/drafts.fixture.js";
+import { WAIT_CASES, waitAdoption } from "./wait-cases.js";
 
 const registry = loadKindRegistry({ extensions: [...EXTENSIONS, extension("_acme.media.attached", { contentSlots: ["image"] })] });
 const ctx = (part: string) => ({ registry, producer: { part }, conversation: CONVERSATION });
@@ -169,6 +171,8 @@ export async function adopt(seams: LoopSeams): Promise<KitAdoption> {
         for await (const e of ledger.reader.events(writer.value.run)) if (decodeEvent(e, ledger.registry).ok) events += 1;
         if (groups === 0 || events !== writer.value.head.seq) throw new Error("the loop's groups did not all commit through the run writer");
         for await (const e of seams.reader.events(result.terminal.run)) if (!decodeEvent(e, ledger.registry).ok) throw new Error("a recorded event does not decode");
+        // T42: the persisted wait outlives its writer and is resumed once, through the lease, by the sweep.
+        if (!(await waitAdoption())) throw new Error("the persisted wait did not resume once");
       },
     },
   } as KitAdoption;
@@ -272,7 +276,7 @@ export const kit: StandaloneKit<LedgerConfig, LedgerDeps> = {
   construct: createLedger,
   required: { config: [], seams: ["store"] },
   adopt,
-  scenarios: [...LEDGER_CASES, STORE_SCENARIO, SQLITE_SCENARIO, MIGRATION_SCENARIO],
+  scenarios: [...LEDGER_CASES, ...WAIT_CASES, STORE_SCENARIO, SQLITE_SCENARIO, MIGRATION_SCENARIO],
   knobs: [
     { name: "workers", values: [1, 2], observe: async (_ctx, value) => refusalCode(() => createLedger({ workers: value as number }, { store: unfenced() })) },
     { name: "extensions", values: [[], BARE_LOOP_KINDS as unknown as never], observe: async (_ctx, value) => (await (await opened({ extensions: value as unknown as readonly KindSpec[] }, memory())).tryAppend([appDraft])).ok },

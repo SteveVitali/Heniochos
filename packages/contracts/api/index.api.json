@@ -111,7 +111,7 @@
     "CONTRACTS_MAJOR": {
       "kind": "const",
       "signature": [
-        "const CONTRACTS_MAJOR = \"0.22\";"
+        "const CONTRACTS_MAJOR = \"0.23\";"
       ],
       "doc": "4abfe3d54a7a4e3d"
     },
@@ -1312,6 +1312,25 @@
       ],
       "doc": "5113858bdc50af4d"
     },
+    "RunSuspendedBody": {
+      "kind": "type",
+      "signature": [
+        "type RunSuspendedBody = {",
+        "    readonly reconstructed?: true;",
+        "    readonly driverStop?: \"crashed\" | \"evicted\" | \"host_shutdown\" | \"ledger_unavailable\" | \"superseded\";",
+        "    readonly clock: {",
+        "        readonly uncertain?: {",
+        "            readonly from: string;",
+        "            readonly to: string;",
+        "        };",
+        "        readonly confirmedAt: string;",
+        "    };",
+        "    readonly counters: WaitCounters;",
+        "    readonly waits: readonly WaitRecord[];",
+        "};"
+      ],
+      "doc": "19eee23600c17969"
+    },
     "RunUnparkedBody": {
       "kind": "type",
       "signature": [
@@ -2406,6 +2425,51 @@
       "    readonly input: Input;",
       "    readonly output: Output;",
       "}"
+    ],
+    "WaitCounters": [
+      "type WaitCounters = {",
+      "    readonly consumed?: {",
+      "        readonly [x: string]: string;",
+      "    };",
+      "    readonly steps: number;",
+      "    readonly activeMs: number;",
+      "    readonly modelCalls: number;",
+      "    readonly effects: number;",
+      "};"
+    ],
+    "WaitRecord": [
+      "type WaitRecord = {",
+      "    readonly content?: ContentRef;",
+      "    readonly id: string & {",
+      "        readonly identityKind: \"wait\";",
+      "    };",
+      "    readonly tier: \"deadline\" | \"manual\" | \"scheduler\" | \"wait\";",
+      "    readonly source: {",
+      "        readonly kind: \"hitl_response\";",
+      "        readonly effect: Ordinal;",
+      "        readonly request: {",
+      "            readonly seq: EventSeq;",
+      "            readonly hash: `sha256:${string}`;",
+      "        };",
+      "        readonly approval: string & {",
+      "            readonly identityKind: \"approval\";",
+      "        };",
+      "    } | {",
+      "        readonly kind: \"input\";",
+      "        readonly operation: string & {",
+      "            readonly identityKind: \"operation\";",
+      "        };",
+      "    } | {",
+      "        readonly kind: \"timer\";",
+      "        readonly at: string;",
+      "    };",
+      "    readonly ttl: {",
+      "        readonly kind: \"deadline\";",
+      "        readonly at: string;",
+      "    } | {",
+      "        readonly kind: \"held\";",
+      "    };",
+      "};"
     ]
   }
 }

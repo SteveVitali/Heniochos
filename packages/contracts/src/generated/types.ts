@@ -1147,6 +1147,103 @@ export type ClosureAdmission = {
 /** Schema `heniochos/mediation@1`. */
 export type Mediation = "mediated" | "reconstructed" | "reported";
 
+/** Schema `heniochos/trigger@1`. */
+export type TriggerSpec = {
+  readonly target: {
+    readonly kind: "run";
+    readonly run: RunRef;
+  };
+  readonly tier: "deadline" | "manual" | "scheduler" | "wait";
+  readonly source: {
+    readonly kind: "cron";
+    readonly expression: string;
+  } | {
+    readonly kind: "hitl_response";
+    readonly effect: Ordinal;
+    readonly request: {
+      readonly seq: EventSeq;
+      readonly hash: `sha256:${string}`;
+    };
+    readonly approval: string & {
+      readonly identityKind: "approval";
+    };
+  } | {
+    readonly kind: "input";
+    readonly operation: string & {
+      readonly identityKind: "operation";
+    };
+  } | {
+    readonly kind: "interval";
+    readonly everyMs: Ordinal;
+  } | {
+    readonly kind: "source";
+    readonly source: string & {
+      readonly identityKind: "source";
+    };
+  } | {
+    readonly kind: "timer";
+    readonly at: string;
+  };
+};
+
+/** Schema `heniochos/wait-record@1`. */
+export type WaitRecord = {
+  readonly content?: ContentRef;
+  readonly id: string & {
+    readonly identityKind: "wait";
+  };
+  readonly tier: "deadline" | "manual" | "scheduler" | "wait";
+  readonly source: {
+    readonly kind: "hitl_response";
+    readonly effect: Ordinal;
+    readonly request: {
+      readonly seq: EventSeq;
+      readonly hash: `sha256:${string}`;
+    };
+    readonly approval: string & {
+      readonly identityKind: "approval";
+    };
+  } | {
+    readonly kind: "input";
+    readonly operation: string & {
+      readonly identityKind: "operation";
+    };
+  } | {
+    readonly kind: "timer";
+    readonly at: string;
+  };
+  readonly ttl: {
+    readonly kind: "deadline";
+    readonly at: string;
+  } | {
+    readonly kind: "held";
+  };
+};
+
+/** Schema `heniochos/wait-counters@1`. */
+export type WaitCounters = {
+  readonly consumed?: {
+    readonly [x: string]: string;
+  };
+  readonly steps: number;
+  readonly activeMs: number;
+  readonly modelCalls: number;
+  readonly effects: number;
+};
+
+/** Schema `heniochos/long-hitl-refusal@1`. */
+export type LongHitlRefusal = {
+  readonly code: "long_hitl_unsupported";
+  readonly earliest: {
+    readonly clock: "approvalDeadlineMs" | "noProgressMs" | "run_wall_ms" | "stepMs" | "turn_wall_ms";
+    readonly ms: number;
+  };
+  readonly requested: {
+    readonly profile?: string;
+    readonly waitMs?: number;
+  };
+};
+
 /** Schema `heniochos/uint@1`. */
 export type UInt = string;
 
@@ -1258,13 +1355,13 @@ export type AccountingCursor = {
 /** Schema `heniochos/accounting-advance@1`. */
 export type AccountingAdvance = {
   readonly from: AccountingCursor;
+  readonly consumed: {
+    readonly [x: string]: string;
+  };
   readonly account: AccountRef;
   readonly expectedRevision: number;
   readonly through: AccountingCursor;
   readonly suffix: readonly RecordRef[];
-  readonly consumed: {
-    readonly [x: string]: string;
-  };
   readonly overrun: {
     readonly [x: string]: string;
   };
@@ -1412,6 +1509,7 @@ export type UsageRecord = {
   };
   readonly input: {
     readonly writesByTTL: readonly {
+      readonly ttl: string;
       readonly tokens: {
         readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
         readonly state: "unknown";
@@ -1426,7 +1524,6 @@ export type UsageRecord = {
         readonly basis: "derived" | "estimated" | "measured" | "reported";
         readonly evidence: readonly RecordRef[];
       };
-      readonly ttl: string;
     }[];
     readonly total: {
       readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
@@ -1663,6 +1760,7 @@ export type UsageRecord = {
   };
   readonly input: {
     readonly writesByTTL: readonly {
+      readonly ttl: string;
       readonly tokens: {
         readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
         readonly state: "unknown";
@@ -1677,7 +1775,6 @@ export type UsageRecord = {
         readonly basis: "derived" | "estimated" | "measured" | "reported";
         readonly evidence: readonly RecordRef[];
       };
-      readonly ttl: string;
     }[];
     readonly total: {
       readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
@@ -2569,6 +2666,7 @@ export type WriteSet = {
 /** Schema `heniochos/exec-completion@1`. */
 export type ExecCompletion = {
   readonly writeSet?: WriteSet;
+  readonly ms: number;
   readonly environment: SpawnEnvironmentRecord;
   readonly exit: {
     readonly kind: "code";
@@ -2580,7 +2678,6 @@ export type ExecCompletion = {
     readonly kind: "signal";
     readonly signal: string;
   };
-  readonly ms: number;
 };
 
 /** Schema `heniochos/file-entry@1`. */
@@ -2893,10 +2990,10 @@ export type Decision = {
   readonly class: "human-interactive" | "principal" | "routine";
   readonly deadline: string;
   readonly binding: `sha256:${string}`;
-  readonly verdict: "ask";
   readonly approval: string & {
     readonly identityKind: "approval";
   };
+  readonly verdict: "ask";
 } | {
   readonly reason: Reason;
   readonly record: RecordRef;
@@ -3096,11 +3193,11 @@ export type ApprovalRequested = {
   readonly effect: EffectRef;
   readonly argsDigest: `hmac-sha256:${string}`;
   readonly deadline: string;
-  readonly requirements: ContentRef;
-  readonly preview: ContentRef;
   readonly approval: string & {
     readonly identityKind: "approval";
   };
+  readonly requirements: ContentRef;
+  readonly preview: ContentRef;
   readonly approvalClass: "human-interactive" | "principal" | "routine";
   readonly requirementDigest: `sha256:${string}`;
   readonly offeredScopes: readonly ("once" | "run" | "standing")[];
@@ -3327,13 +3424,13 @@ export type WinningApproval = {
   readonly operation: OperationRef;
   readonly previewDigest: `hmac-sha256:${string}`;
   readonly binding: `sha256:${string}`;
-  readonly preview: ContentRef;
   readonly approval: {
     readonly id: string & {
       readonly identityKind: "approval";
     };
     readonly scope: StoreScope;
   };
+  readonly preview: ContentRef;
   readonly answer: {
     readonly id: string & {
       readonly identityKind: "answer";
@@ -3441,15 +3538,15 @@ export type ResolutionBody = {
 } | {
   readonly target: EffectBinding;
   readonly binding: `sha256:${string}`;
-  readonly decision: {
-    readonly kind: "authority.decision.recorded";
-    readonly record: RecordRef;
-  };
   readonly approval: {
     readonly id: string & {
       readonly identityKind: "approval";
     };
     readonly scope: StoreScope;
+  };
+  readonly decision: {
+    readonly kind: "authority.decision.recorded";
+    readonly record: RecordRef;
   };
   readonly decider: "cancelled" | "deadline" | "resume-invalidated" | "run-terminal";
   readonly denial: Reason;
@@ -4712,6 +4809,36 @@ export type UseRefusalBody = {
 export type EnforcedDecisionBody = {
   readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
   readonly target: EffectBinding;
+  readonly approval: {
+    readonly id: string & {
+      readonly identityKind: "approval";
+    };
+    readonly scope: StoreScope;
+  };
+  readonly verdict: "ask";
+  readonly evaluatedAt: string;
+  readonly generations: GenerationTuple;
+  readonly decider: ImmutableRef;
+  readonly grantSet: ImmutableRef;
+  readonly ruleIds: readonly {
+    readonly id: string & {
+      readonly identityKind: "rule";
+    };
+    readonly scope: StoreScope;
+  }[];
+  readonly monitorVersion: ImmutableRef;
+  readonly grantIds: readonly {
+    readonly id: string & {
+      readonly identityKind: "grant";
+    };
+    readonly scope: StoreScope;
+  }[];
+  readonly authorityKind: "enforced";
+  readonly phase: "initial";
+  readonly consumptionKind: "none";
+} | {
+  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
+  readonly target: EffectBinding;
   readonly authorization: CurrentDispatchAuthorization;
   readonly grants: readonly {
     readonly id: string & {
@@ -5123,36 +5250,6 @@ export type EnforcedDecisionBody = {
   readonly phase: "issuance";
   readonly consumptionKind: "none";
 } | {
-  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
-  readonly target: EffectBinding;
-  readonly verdict: "ask";
-  readonly approval: {
-    readonly id: string & {
-      readonly identityKind: "approval";
-    };
-    readonly scope: StoreScope;
-  };
-  readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
-  readonly decider: ImmutableRef;
-  readonly grantSet: ImmutableRef;
-  readonly ruleIds: readonly {
-    readonly id: string & {
-      readonly identityKind: "rule";
-    };
-    readonly scope: StoreScope;
-  }[];
-  readonly monitorVersion: ImmutableRef;
-  readonly grantIds: readonly {
-    readonly id: string & {
-      readonly identityKind: "grant";
-    };
-    readonly scope: StoreScope;
-  }[];
-  readonly authorityKind: "enforced";
-  readonly phase: "initial";
-  readonly consumptionKind: "none";
-} | {
   readonly reason: V4UseRefusal;
   readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
   readonly target: EffectBinding;
@@ -5182,6 +5279,37 @@ export type EnforcedDecisionBody = {
   readonly reason: Reason;
   readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
   readonly target: EffectBinding;
+  readonly approval: {
+    readonly id: string & {
+      readonly identityKind: "approval";
+    };
+    readonly scope: StoreScope;
+  };
+  readonly verdict: "deny";
+  readonly evaluatedAt: string;
+  readonly generations: GenerationTuple;
+  readonly decider: ImmutableRef;
+  readonly grantSet: ImmutableRef;
+  readonly ruleIds: readonly {
+    readonly id: string & {
+      readonly identityKind: "rule";
+    };
+    readonly scope: StoreScope;
+  }[];
+  readonly monitorVersion: ImmutableRef;
+  readonly grantIds: readonly {
+    readonly id: string & {
+      readonly identityKind: "grant";
+    };
+    readonly scope: StoreScope;
+  }[];
+  readonly authorityKind: "enforced";
+  readonly phase: "resolution-denial";
+  readonly consumptionKind: "none";
+} | {
+  readonly reason: Reason;
+  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
+  readonly target: EffectBinding;
   readonly key: IssuanceKey;
   readonly verdict: "deny";
   readonly evaluatedAt: string;
@@ -5203,37 +5331,6 @@ export type EnforcedDecisionBody = {
   }[];
   readonly authorityKind: "enforced";
   readonly phase: "issuance";
-  readonly consumptionKind: "none";
-} | {
-  readonly reason: Reason;
-  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
-  readonly target: EffectBinding;
-  readonly verdict: "deny";
-  readonly approval: {
-    readonly id: string & {
-      readonly identityKind: "approval";
-    };
-    readonly scope: StoreScope;
-  };
-  readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
-  readonly decider: ImmutableRef;
-  readonly grantSet: ImmutableRef;
-  readonly ruleIds: readonly {
-    readonly id: string & {
-      readonly identityKind: "rule";
-    };
-    readonly scope: StoreScope;
-  }[];
-  readonly monitorVersion: ImmutableRef;
-  readonly grantIds: readonly {
-    readonly id: string & {
-      readonly identityKind: "grant";
-    };
-    readonly scope: StoreScope;
-  }[];
-  readonly authorityKind: "enforced";
-  readonly phase: "resolution-denial";
   readonly consumptionKind: "none";
 } | {
   readonly reason: Reason;
@@ -5366,6 +5463,36 @@ export type CallerDecisionBody = {
 export type DecisionBody = {
   readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
   readonly target: EffectBinding;
+  readonly approval: {
+    readonly id: string & {
+      readonly identityKind: "approval";
+    };
+    readonly scope: StoreScope;
+  };
+  readonly verdict: "ask";
+  readonly evaluatedAt: string;
+  readonly generations: GenerationTuple;
+  readonly decider: ImmutableRef;
+  readonly grantSet: ImmutableRef;
+  readonly ruleIds: readonly {
+    readonly id: string & {
+      readonly identityKind: "rule";
+    };
+    readonly scope: StoreScope;
+  }[];
+  readonly monitorVersion: ImmutableRef;
+  readonly grantIds: readonly {
+    readonly id: string & {
+      readonly identityKind: "grant";
+    };
+    readonly scope: StoreScope;
+  }[];
+  readonly authorityKind: "enforced";
+  readonly phase: "initial";
+  readonly consumptionKind: "none";
+} | {
+  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
+  readonly target: EffectBinding;
   readonly authorization: CurrentDispatchAuthorization;
   readonly grants: readonly {
     readonly id: string & {
@@ -5777,36 +5904,6 @@ export type DecisionBody = {
   readonly phase: "issuance";
   readonly consumptionKind: "none";
 } | {
-  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
-  readonly target: EffectBinding;
-  readonly verdict: "ask";
-  readonly approval: {
-    readonly id: string & {
-      readonly identityKind: "approval";
-    };
-    readonly scope: StoreScope;
-  };
-  readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
-  readonly decider: ImmutableRef;
-  readonly grantSet: ImmutableRef;
-  readonly ruleIds: readonly {
-    readonly id: string & {
-      readonly identityKind: "rule";
-    };
-    readonly scope: StoreScope;
-  }[];
-  readonly monitorVersion: ImmutableRef;
-  readonly grantIds: readonly {
-    readonly id: string & {
-      readonly identityKind: "grant";
-    };
-    readonly scope: StoreScope;
-  }[];
-  readonly authorityKind: "enforced";
-  readonly phase: "initial";
-  readonly consumptionKind: "none";
-} | {
   readonly provenance: {
     readonly kind: "local-caller";
     readonly by: string;
@@ -5854,6 +5951,37 @@ export type DecisionBody = {
   readonly reason: Reason;
   readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
   readonly target: EffectBinding;
+  readonly approval: {
+    readonly id: string & {
+      readonly identityKind: "approval";
+    };
+    readonly scope: StoreScope;
+  };
+  readonly verdict: "deny";
+  readonly evaluatedAt: string;
+  readonly generations: GenerationTuple;
+  readonly decider: ImmutableRef;
+  readonly grantSet: ImmutableRef;
+  readonly ruleIds: readonly {
+    readonly id: string & {
+      readonly identityKind: "rule";
+    };
+    readonly scope: StoreScope;
+  }[];
+  readonly monitorVersion: ImmutableRef;
+  readonly grantIds: readonly {
+    readonly id: string & {
+      readonly identityKind: "grant";
+    };
+    readonly scope: StoreScope;
+  }[];
+  readonly authorityKind: "enforced";
+  readonly phase: "resolution-denial";
+  readonly consumptionKind: "none";
+} | {
+  readonly reason: Reason;
+  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
+  readonly target: EffectBinding;
   readonly key: IssuanceKey;
   readonly verdict: "deny";
   readonly evaluatedAt: string;
@@ -5875,37 +6003,6 @@ export type DecisionBody = {
   }[];
   readonly authorityKind: "enforced";
   readonly phase: "issuance";
-  readonly consumptionKind: "none";
-} | {
-  readonly reason: Reason;
-  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
-  readonly target: EffectBinding;
-  readonly verdict: "deny";
-  readonly approval: {
-    readonly id: string & {
-      readonly identityKind: "approval";
-    };
-    readonly scope: StoreScope;
-  };
-  readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
-  readonly decider: ImmutableRef;
-  readonly grantSet: ImmutableRef;
-  readonly ruleIds: readonly {
-    readonly id: string & {
-      readonly identityKind: "rule";
-    };
-    readonly scope: StoreScope;
-  }[];
-  readonly monitorVersion: ImmutableRef;
-  readonly grantIds: readonly {
-    readonly id: string & {
-      readonly identityKind: "grant";
-    };
-    readonly scope: StoreScope;
-  }[];
-  readonly authorityKind: "enforced";
-  readonly phase: "resolution-denial";
   readonly consumptionKind: "none";
 } | {
   readonly reason: Reason;
@@ -6024,15 +6121,15 @@ export type PresenceConsumedBody = {
   readonly request: RequestCommitment;
   readonly operation: OperationRef;
   readonly binding: `sha256:${string}`;
-  readonly decision: {
-    readonly kind: string;
-    readonly record: RecordRef;
-  };
   readonly approval: {
     readonly id: string & {
       readonly identityKind: "approval";
     };
     readonly scope: StoreScope;
+  };
+  readonly decision: {
+    readonly kind: string;
+    readonly record: RecordRef;
   };
   readonly challenge: {
     readonly id: string & {
@@ -6635,14 +6732,14 @@ export type ResolvedPlan = {
       readonly backend: string;
       readonly configDigest: `sha256:${string}`;
     };
+    readonly effects: {
+      readonly policyDigest: `sha256:${string}`;
+    };
     readonly model: {
       readonly ref: ModelRef;
       readonly adapter: ComponentIdentity;
     };
     readonly secrets: readonly string[];
-    readonly effects: {
-      readonly policyDigest: `sha256:${string}`;
-    };
     readonly envelope: ExecutionEnvelopePolicy;
   };
   readonly researchOnly: boolean;
@@ -6842,8 +6939,8 @@ export type ContextRewindReceipt = {
   readonly to: ContextPosition;
   readonly suffix: {
     readonly from: EventRef;
-    readonly through: Head;
     readonly effects: number;
+    readonly through: Head;
   };
   readonly op: "rewind";
   readonly after: ContextPosition;
@@ -7169,11 +7266,11 @@ export type ExecutionEnvelopePolicy = {
     readonly maxParallelCalls: number;
   };
   readonly timeouts: {
+    readonly approvalDeadlineMs: number;
+    readonly stepMs: number;
     readonly modelFirstChunkMs: number;
     readonly modelCallMs: number;
     readonly toolCallMs: number;
-    readonly stepMs: number;
-    readonly approvalDeadlineMs: number;
   };
   readonly steering: {
     readonly maxQueued: number;
@@ -7223,11 +7320,11 @@ export type ExecutionEnvelopeOverrides = {
     readonly maxParallelCalls?: number;
   };
   readonly timeouts?: {
+    readonly approvalDeadlineMs?: number;
+    readonly stepMs?: number;
     readonly modelFirstChunkMs?: number;
     readonly modelCallMs?: number;
     readonly toolCallMs?: number;
-    readonly stepMs?: number;
-    readonly approvalDeadlineMs?: number;
   };
   readonly steering?: {
     readonly maxQueued?: number;
@@ -7754,6 +7851,21 @@ export type RunParkedBody = {
   readonly maxResumesWithoutProgress: Ordinal;
 };
 
+/** Schema `heniochos/ledger/run-suspended@1`. */
+export type RunSuspendedBody = {
+  readonly reconstructed?: true;
+  readonly driverStop?: "crashed" | "evicted" | "host_shutdown" | "ledger_unavailable" | "superseded";
+  readonly clock: {
+    readonly uncertain?: {
+      readonly from: string;
+      readonly to: string;
+    };
+    readonly confirmedAt: string;
+  };
+  readonly counters: WaitCounters;
+  readonly waits: readonly WaitRecord[];
+};
+
 /** Schema `heniochos/ledger/maintenance-fence-taken@1`. */
 export type MaintenanceFenceTakenBody = {
   readonly generation: number;
@@ -7790,8 +7902,8 @@ export type ModelCallRequestedBody = {
   readonly purpose: "compaction" | "judge" | "main" | "plan" | "retry" | "subcall" | "tool" | "validation";
   readonly dialect: "anthropic-messages" | "gemini" | "openai-chat" | "openai-responses";
   readonly strict: {
-    readonly applied: "unknown" | boolean;
     readonly requested: boolean;
+    readonly applied: "unknown" | boolean;
   };
   readonly adapter: {
     readonly kind: `${string}#${string}`;
@@ -7876,13 +7988,13 @@ export type BudgetAccountReconciledBody = {
   readonly from: Head;
   readonly operation: OperationRef;
   readonly before: number;
+  readonly consumed: {
+    readonly [x: string]: string;
+  };
   readonly account: AccountRef;
   readonly revision: number;
   readonly through: Head;
   readonly suffix: `sha256:${string}`;
-  readonly consumed: {
-    readonly [x: string]: string;
-  };
   readonly overrun: {
     readonly [x: string]: string;
   };
@@ -7893,14 +8005,14 @@ export type BudgetAccountReconciledBody = {
   readonly evidence: readonly RecordRef[];
   readonly operation: OperationRef;
   readonly before: number;
+  readonly consumed: {
+    readonly [x: string]: string;
+  };
   readonly account: AccountRef;
   readonly reservation: string & {
     readonly identityKind: "reservation";
   };
   readonly revision: number;
-  readonly consumed: {
-    readonly [x: string]: string;
-  };
   readonly unused: {
     readonly [x: string]: string;
   };
@@ -8113,13 +8225,6 @@ export type RecoveryReport = {
     readonly policy: "ask" | "fail" | "surface";
   }[];
   readonly held: readonly Ordinal[];
-  readonly stop: {
-    readonly kind: "confirmed";
-    readonly evidence: StopEvidence;
-  } | {
-    readonly kind: "unproven";
-    readonly reason: string;
-  };
   readonly effects: readonly {
     readonly reason?: string;
     readonly class: "compensable" | "idempotent" | "irreversible" | "observe" | "pure";
@@ -8133,6 +8238,13 @@ export type RecoveryReport = {
     readonly attempts: number;
     readonly found: "abandoned" | "accepted" | "awaiting_input" | "dispatched" | "in_doubt" | "intended" | "pending_approval" | "permitted" | "resolved" | "settled" | "settled_denied" | "settled_unknown" | "unresolved";
   }[];
+  readonly stop: {
+    readonly kind: "confirmed";
+    readonly evidence: StopEvidence;
+  } | {
+    readonly kind: "unproven";
+    readonly reason: string;
+  };
   readonly takeover: {
     readonly reason: "holder_dead" | "lease_expired" | "operator" | "released";
     readonly fence: number;
