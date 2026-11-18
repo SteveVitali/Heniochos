@@ -83,7 +83,7 @@
     "CONTRACTS_MAJOR": {
       "kind": "const",
       "signature": [
-        "const CONTRACTS_MAJOR = \"0.7\";"
+        "const CONTRACTS_MAJOR = \"0.8\";"
       ],
       "doc": "4abfe3d54a7a4e3d"
     },
@@ -1119,7 +1119,23 @@
       "kind": "type",
       "signature": [
         "type RunCreatedBody = {",
+        "    readonly parent?: {",
+        "        readonly run: string & {",
+        "            readonly identityKind: \"run\";",
+        "        };",
+        "    };",
         "    readonly correlate?: EventCorrelation;",
+        "    readonly forkOf?: {",
+        "        readonly run: string & {",
+        "            readonly identityKind: \"run\";",
+        "        };",
+        "        readonly before: EventSeq;",
+        "    };",
+        "    readonly continues?: {",
+        "        readonly run: string & {",
+        "            readonly identityKind: \"run\";",
+        "        };",
+        "    };",
         "    readonly principal: \"unknown\" | (string & {",
         "        readonly identityKind: \"principal\";",
         "    });",
@@ -1168,6 +1184,15 @@
         "};"
       ],
       "doc": "d78a91254c38658b"
+    },
+    "RunStartedBody": {
+      "kind": "type",
+      "signature": [
+        "type RunStartedBody = {",
+        "    readonly fence: number;",
+        "};"
+      ],
+      "doc": "5113858bdc50af4d"
     },
     "SchemaInput": {
       "kind": "type",
@@ -1742,7 +1767,7 @@
       "signature": [
         "function requireContractsMajor(part: PartId, builtAgainst: string): void;"
       ],
-      "doc": "6dca0e5776bc4ac3"
+      "doc": "e9e730ff4f71c191"
     },
     "requireSeams": {
       "kind": "function",

@@ -175,6 +175,10 @@
               "anyOf": [
                 {
                   "type": "string",
+                  "const": "memory"
+                },
+                {
+                  "type": "string",
                   "const": "sqlite-wal-full"
                 },
                 {

@@ -3,6 +3,19 @@
   "package": "@heniochos/ledger",
   "entry": ".",
   "exports": {
+    "ActionStep": {
+      "kind": "type",
+      "signature": [
+        "type ActionStep = {",
+        "    readonly kind: \"append\" | \"durable\";",
+        "    readonly group: number;",
+        "} | {",
+        "    readonly kind: \"action\";",
+        "    readonly name: string;",
+        "};"
+      ],
+      "doc": "c970abff88725441"
+    },
     "AdmittedDraft": {
       "kind": "interface",
       "signature": [
@@ -32,12 +45,72 @@
       ],
       "doc": "0924cb93bc7728e7"
     },
+    "AppendFailed": {
+      "kind": "class",
+      "signature": [
+        "class AppendFailed extends HeniochosError {",
+        "    readonly error: AppendError;",
+        "    constructor(error: AppendError);",
+        "}"
+      ],
+      "doc": "ece6893c8b3a996e"
+    },
+    "BlobWrite": {
+      "kind": "interface",
+      "signature": [
+        "interface BlobWrite {",
+        "    readonly digest: string;",
+        "    readonly bytes: Uint8Array;",
+        "}"
+      ],
+      "doc": "c024fb23fa299794"
+    },
     "CONTENT_FIELDS": {
       "kind": "const",
       "signature": [
         "const CONTENT_FIELDS: readonly string[];"
       ],
       "doc": "dfb4ac32ecbf4976"
+    },
+    "CommitOutcome": {
+      "kind": "type",
+      "signature": [
+        "type CommitOutcome = {",
+        "    readonly kind: \"committed\";",
+        "    readonly heads: readonly Head[];",
+        "} | {",
+        "    readonly kind: \"superseded\";",
+        "    readonly index: number;",
+        "    readonly current: number;",
+        "} | {",
+        "    readonly kind: \"conflict\";",
+        "    readonly index: number;",
+        "    readonly actual: Head;",
+        "} | {",
+        "    readonly kind: \"closed\";",
+        "    readonly index: number;",
+        "    readonly terminal: number;",
+        "} | {",
+        "    readonly kind: \"intent_duplicate\";",
+        "    readonly index: number;",
+        "    readonly record: number;",
+        "} | {",
+        "    readonly kind: \"unavailable\";",
+        "    readonly cause: string;",
+        "};"
+      ],
+      "doc": "f8df5d2a5c090386"
+    },
+    "CommitRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface CommitRequest {",
+        "    readonly commit: string;",
+        "    readonly writes: readonly StreamWrite[];",
+        "    readonly blobs: readonly BlobWrite[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "DecodedEvent": {
       "kind": "interface",
@@ -59,6 +132,37 @@
         "}"
       ],
       "doc": "dc1640d8f41baa81"
+    },
+    "HEADER_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const HEADER_KINDS: readonly string[];"
+      ],
+      "doc": "94f07a55dc3c1f12"
+    },
+    "HEADER_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const HEADER_SCHEMAS: {",
+        "    readonly \"ledger.run.created\": {",
+        "        readonly id: \"heniochos/ledger/run-created@1\";",
+        "        readonly digest: \"sha256:ec260007a251287a69ebce85aa99e5cba3bbf7bd87ccf1d6e8e141bd6b94165f\";",
+        "    };",
+        "    readonly \"compose.plan.bound\": {",
+        "        readonly id: \"heniochos/compose/plan-bound@1\";",
+        "        readonly digest: \"sha256:e7fcd70f0e18a342a995f19eab8aa86d77a2010da6c5aa1b8a9313e540f305be\";",
+        "    };",
+        "    readonly \"ledger.run.started\": {",
+        "        readonly id: \"heniochos/ledger/run-started@1\";",
+        "        readonly digest: \"sha256:4c781a530c8614c443224893903ef302d0fb8f734d334125fdf342faa3754243\";",
+        "    };",
+        "    readonly terminal: {",
+        "        readonly id: \"heniochos/terminal-outcome@1\";",
+        "        readonly digest: \"sha256:8fc73e879affd1d32c43c5c8a9689f74f36a5a134d66492db545da6d8087f9b4\";",
+        "    };",
+        "};"
+      ],
+      "doc": "6340876e5c0b4a76"
     },
     "KindLoadRefusal": {
       "kind": "interface",
@@ -94,6 +198,52 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "LedgerConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface LedgerConfig {",
+        "    readonly workers?: number;",
+        "    readonly tier?: Tier;",
+        "    readonly extensions?: readonly KindSpec[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LedgerDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface LedgerDeps extends AmbientDeps {",
+        "    readonly store: StoreAdapter;",
+        "    readonly registry?: KindRegistry;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LedgerStreamReader": {
+      "kind": "interface",
+      "signature": [
+        "interface LedgerStreamReader extends LedgerReader {",
+        "    stream(ref: StreamRef, options?: {",
+        "        readonly after?: number;",
+        "        readonly until?: number;",
+        "    }): EventStream<EventEnvelope>;",
+        "    intent(run: RunRef, kind: string, correlationId: string): Promise<EventEnvelope | undefined>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LedgerWriter": {
+      "kind": "interface",
+      "signature": [
+        "interface LedgerWriter extends RunWriter {",
+        "    tryAppend(group: readonly EventDraft[], options?: {",
+        "        readonly signal?: AbortSignal;",
+        "        readonly timeoutMs?: number;",
+        "    }): Promise<Result<AppendReceipt, AppendError>>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "LoadedKind": {
       "kind": "interface",
       "signature": [
@@ -112,6 +262,42 @@
       ],
       "doc": "b3002d914c1a0d56"
     },
+    "MEMORY_JOURNAL_LIMITS": {
+      "kind": "const",
+      "signature": [
+        "const MEMORY_JOURNAL_LIMITS: JournalLimits;"
+      ],
+      "doc": "e8796519f506849a"
+    },
+    "MemoryStoreConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface MemoryStoreConfig {",
+        "    readonly scope: StoreScope;",
+        "    readonly limits?: Partial<JournalLimits>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "MemoryStoreDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface MemoryStoreDeps extends AmbientDeps {",
+        "    readonly fault?: (point: number) => void;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "OpenStore": {
+      "kind": "type",
+      "signature": [
+        "type OpenStore = (deps: {",
+        "    readonly fault?: (point: number) => void;",
+        "}) => StoreAdapter | Promise<StoreAdapter>;"
+      ],
+      "doc": "4cfd31995ced8759",
+      "async": true
+    },
     "PROVIDER_ID_FIELDS": {
       "kind": "const",
       "signature": [
@@ -126,12 +312,32 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "RunLedger": {
+      "kind": "interface",
+      "signature": [
+        "interface RunLedger extends Ledger {",
+        "    readonly registry: KindRegistry;",
+        "    readonly reader: LedgerStreamReader;",
+        "    createRun(header: RunHeader, producers: readonly ProducerRef[], evidence?: EventEnvelope[\"evidence\"]): Promise<Result<LedgerWriter, AppendError>>;",
+        "    transact(groups: readonly StreamGroup[], context: WriterContext): Promise<Result<readonly AppendReceipt[], TransactError>>;",
+        "    onCommit(listener: (wake: Wake) => void): () => void;",
+        "}"
+      ],
+      "doc": "428152283ec56808"
+    },
     "SPEC_VERSIONS": {
       "kind": "const",
       "signature": [
         "const SPEC_VERSIONS: readonly string[];"
       ],
       "doc": "2824def1d2c55518"
+    },
+    "STORE_CASES": {
+      "kind": "const",
+      "signature": [
+        "const STORE_CASES: readonly StoreCase[];"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "StateBlob": {
       "kind": "interface",
@@ -147,12 +353,130 @@
       ],
       "doc": "581cad4236cad166"
     },
+    "StoreAdapter": {
+      "kind": "interface",
+      "signature": [
+        "interface StoreAdapter {",
+        "    readonly scope: StoreScope;",
+        "    describe(): StoreDescriptor;",
+        "    state(stream: StreamRef): Promise<StreamState>;",
+        "    read(stream: StreamRef, range?: {",
+        "        readonly after?: number;",
+        "        readonly until?: number;",
+        "    }): AsyncIterable<EventEnvelope>;",
+        "    intent(stream: StreamRef, key: string): Promise<EventEnvelope | undefined>;",
+        "    blob(digest: string): Promise<Uint8Array | undefined>;",
+        "    commit(request: CommitRequest): Promise<CommitOutcome>;",
+        "    raiseFence(stream: StreamRef, expected: number): Promise<{",
+        "        readonly kind: \"raised\";",
+        "        readonly fence: number;",
+        "    } | {",
+        "        readonly kind: \"conflict\";",
+        "        readonly current: number;",
+        "    }>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "StoreCase": {
+      "kind": "interface",
+      "signature": [
+        "interface StoreCase {",
+        "    readonly id: string;",
+        "    readonly requirements: readonly string[];",
+        "    run(open: OpenStore): Promise<readonly StoreCheck[]>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "StoreCaseResult": {
+      "kind": "interface",
+      "signature": [
+        "interface StoreCaseResult extends StoreCase {",
+        "    readonly checks: readonly StoreCheck[];",
+        "    readonly holds: boolean;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "StoreCheck": {
+      "kind": "interface",
+      "signature": [
+        "interface StoreCheck {",
+        "    readonly name: string;",
+        "    readonly holds: boolean;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "StreamGroup": {
+      "kind": "interface",
+      "signature": [
+        "interface StreamGroup {",
+        "    readonly to: LedgerWriter | {",
+        "        readonly stream: StreamRef;",
+        "        readonly expected: Head;",
+        "        readonly fence?: number;",
+        "    };",
+        "    readonly group: readonly EventDraft[];",
+        "}"
+      ],
+      "doc": "44ef2ead01f292dd"
+    },
+    "StreamState": {
+      "kind": "interface",
+      "signature": [
+        "interface StreamState {",
+        "    readonly head: Head;",
+        "    readonly fence: number;",
+        "    readonly terminal?: {",
+        "        readonly seq: number;",
+        "        readonly hash: Digest;",
+        "    };",
+        "}"
+      ],
+      "doc": "f4f92ab846d43c74"
+    },
+    "StreamWrite": {
+      "kind": "interface",
+      "signature": [
+        "interface StreamWrite {",
+        "    readonly stream: StreamRef;",
+        "    readonly fence: number;",
+        "    readonly expected: Head;",
+        "    readonly records: readonly EventEnvelope[];",
+        "    readonly intents: readonly {",
+        "        readonly index: number;",
+        "        readonly key: string;",
+        "    }[];",
+        "    readonly closes: boolean;",
+        "}"
+      ],
+      "doc": "364700e6ebb29822"
+    },
+    "TERMINAL_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const TERMINAL_KINDS: readonly string[];"
+      ],
+      "doc": "9f4ce3c2449d4467"
+    },
     "Tier": {
       "kind": "type",
       "signature": [
         "type Tier = \"C0\" | \"C1\" | \"C2\" | \"C3\";"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "TransactError": {
+      "kind": "interface",
+      "signature": [
+        "interface TransactError {",
+        "    readonly at: number;",
+        "    readonly error: AppendError;",
+        "}"
+      ],
+      "doc": "8a445ef73c7de206"
     },
     "ValidatingSinkConfig": {
       "kind": "interface",
@@ -176,6 +500,28 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "Wake": {
+      "kind": "interface",
+      "signature": [
+        "interface Wake {",
+        "    readonly stream: StreamRef;",
+        "    readonly head: Head;",
+        "}"
+      ],
+      "doc": "fef6695f7e0da226"
+    },
+    "WriterContext": {
+      "kind": "interface",
+      "signature": [
+        "interface WriterContext {",
+        "    readonly producers: readonly ProducerRef[];",
+        "    readonly conversation: string;",
+        "    readonly correlate?: EventCorrelation;",
+        "    readonly evidence?: EventEnvelope[\"evidence\"];",
+        "}"
+      ],
+      "doc": "e7f9c68ca4fe437c"
+    },
     "admitPersisted": {
       "kind": "function",
       "signature": [
@@ -193,6 +539,13 @@
       ],
       "doc": "e2855ccbd87dce18"
     },
+    "checkActionBoundaries": {
+      "kind": "function",
+      "signature": [
+        "function checkActionBoundaries(trace: readonly ActionStep[]): readonly Refusal[];"
+      ],
+      "doc": "82231d64f2a97791"
+    },
     "checkJoinKeys": {
       "kind": "function",
       "signature": [
@@ -208,6 +561,20 @@
         "}): readonly Refusal[];"
       ],
       "doc": "41cdc8cd714a48a3"
+    },
+    "createLedger": {
+      "kind": "function",
+      "signature": [
+        "function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger;"
+      ],
+      "doc": "cfc9c9465398fb58"
+    },
+    "createMemoryStore": {
+      "kind": "function",
+      "signature": [
+        "function createMemoryStore(config: MemoryStoreConfig, deps?: MemoryStoreDeps): StoreAdapter;"
+      ],
+      "doc": "964fbacd57ed4dee"
     },
     "createValidatingSink": {
       "kind": "function",
@@ -225,6 +592,13 @@
       ],
       "doc": "e574188ae80e5a3a"
     },
+    "emptyHead": {
+      "kind": "const",
+      "signature": [
+        "const emptyHead: (ref: StreamRef) => Head;"
+      ],
+      "doc": "9e16e168e1c36c8d"
+    },
     "extensionOwner": {
       "kind": "function",
       "signature": [
@@ -232,12 +606,45 @@
       ],
       "doc": "b6fd0ce82aaf660f"
     },
+    "fencingKey": {
+      "kind": "function",
+      "signature": [
+        "function fencingKey(identity: {",
+        "    readonly run: RunRef;",
+        "    readonly step: number;",
+        "    readonly attempt: number;",
+        "}): Result<Digest, Refusal>;"
+      ],
+      "doc": "403865c582d272fc"
+    },
+    "headerGroup": {
+      "kind": "function",
+      "signature": [
+        "function headerGroup(header: RunHeader, run: RunRef): readonly EventDraft[];"
+      ],
+      "doc": "424a3b8ad4baf093"
+    },
+    "headerOrderBreak": {
+      "kind": "function",
+      "signature": [
+        "function headerOrderBreak(kinds: readonly string[], first: boolean): number;"
+      ],
+      "doc": "fba169373a57da6f"
+    },
     "isUuidV7": {
       "kind": "const",
       "signature": [
         "const isUuidV7: (id: unknown) => id is string;"
       ],
       "doc": "b946811cbf83377b"
+    },
+    "ledgerConformance": {
+      "kind": "function",
+      "signature": [
+        "function ledgerConformance(open: OpenStore, cases?: readonly StoreCase[]): Promise<readonly StoreCaseResult[]>;"
+      ],
+      "doc": "37ce806c775b571a",
+      "async": true
     },
     "loadKindRegistry": {
       "kind": "function",
@@ -270,12 +677,37 @@
       ],
       "doc": "15e32cc8de40e9e7"
     },
+    "scopeOf": {
+      "kind": "const",
+      "signature": [
+        "const scopeOf: (ref: StreamRef) => StoreScope;"
+      ],
+      "doc": "df9e386b16b8bb3d"
+    },
+    "streamKey": {
+      "kind": "function",
+      "signature": [
+        "function streamKey(ref: StreamRef): string;"
+      ],
+      "doc": "9661e08493696bf1"
+    },
     "taxonomyOf": {
       "kind": "function",
       "signature": [
         "function taxonomyOf(kind: string): Family | null;"
       ],
       "doc": "b83fe4006d8faca8"
+    },
+    "traceActions": {
+      "kind": "function",
+      "signature": [
+        "function traceActions(sink: EventSink): {",
+        "    readonly sink: EventSink;",
+        "    action(name: string): void;",
+        "    trace(): readonly ActionStep[];",
+        "};"
+      ],
+      "doc": "018228e6e91aff25"
     },
     "uuidv7": {
       "kind": "function",

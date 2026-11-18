@@ -67,6 +67,10 @@ describe("the loop-control domains (AC1; SD-042)", () => {
     expect([...kinds].sort()).toEqual(registry("run.terminal@1"));
     expectTypeOf<TerminalOutcome["kind"]>().toEqualTypeOf<RunOutcome>();
     expect(check(sources.TerminalOutcomeSchema, { kind: "aborted", cause: "subject" }).ok).toBe(false);
+    // T23: the terminal kinds' body is bounded, so a seam key is too.
+    const failed = { kind: "failed", reason: "internal", cause: "unknown" };
+    expect(check(sources.TerminalOutcomeSchema, { ...failed, seam: "kernel/model@1" }).ok).toBe(true);
+    expect(check(sources.TerminalOutcomeSchema, { ...failed, seam: `kernel/${"a".repeat(260)}@1` }).ok).toBe(false);
   });
 
   it("the run-outcome set is declared once: no other source, constant or module redeclares it", () => {

@@ -739,6 +739,16 @@
       ],
       "doc": "0c46c2dfa09285e3"
     },
+    "Ledger": {
+      "kind": "interface",
+      "signature": [
+        "interface Ledger extends StoreProfile {",
+        "    readonly reader: LedgerReader;",
+        "    createRun(header: RunHeader, producers: readonly ProducerRef[], evidence?: MediationEvidence): Promise<Result<RunWriter, AppendError>>;",
+        "}"
+      ],
+      "doc": "ebdb622174aa43cb"
+    },
     "LedgerReader": {
       "kind": "interface",
       "signature": [
@@ -854,17 +864,17 @@
       "signature": [
         "type PlanBinding = {",
         "    readonly plan: ContentRef;",
+        "    readonly planDigest: `sha256:${string}`;",
+        "    readonly definitionDigest: \"sdk-built\" | `sha256:${string}`;",
+        "    readonly identified: boolean;",
         "    readonly bindings: {",
         "        readonly profile?: `sha256:${string}`;",
         "        readonly capabilities?: `sha256:${string}`;",
         "        readonly priceTable?: `sha256:${string}`;",
-        "        readonly workspaceManifest?: `sha256:${string}`;",
         "        readonly authorityPolicy?: `sha256:${string}`;",
         "        readonly sandboxConfig?: `sha256:${string}`;",
+        "        readonly workspaceManifest?: `sha256:${string}`;",
         "    };",
-        "    readonly identified: boolean;",
-        "    readonly planDigest: `sha256:${string}`;",
-        "    readonly definitionDigest: \"sdk-built\" | `sha256:${string}`;",
         "};"
       ],
       "doc": "6fc2dadb89136d94"
@@ -1085,6 +1095,54 @@
       ],
       "doc": "821aa0dce3d11e3a"
     },
+    "RunHeader": {
+      "kind": "type",
+      "signature": [
+        "type RunHeader = {",
+        "    readonly run?: string & {",
+        "        readonly identityKind: \"run\";",
+        "    };",
+        "    readonly plan?: PlanBinding;",
+        "    readonly parent?: {",
+        "        readonly run: string & {",
+        "            readonly identityKind: \"run\";",
+        "        };",
+        "    };",
+        "    readonly correlate?: EventCorrelation;",
+        "    readonly forkOf?: {",
+        "        readonly run: string & {",
+        "            readonly identityKind: \"run\";",
+        "        };",
+        "        readonly before: EventSeq;",
+        "    };",
+        "    readonly continues?: {",
+        "        readonly run: string & {",
+        "            readonly identityKind: \"run\";",
+        "        };",
+        "    };",
+        "    readonly strategy?: {",
+        "        readonly schema: SchemaRef;",
+        "        readonly payload: {};",
+        "    };",
+        "    readonly principal: \"unknown\" | (string & {",
+        "        readonly identityKind: \"principal\";",
+        "    });",
+        "    readonly conversation: string & {",
+        "        readonly identityKind: \"conversation\";",
+        "    };",
+        "    readonly participantClass: \"hosted\" | \"native\";",
+        "    readonly start: \"started\" | {",
+        "        readonly refused: {",
+        "            readonly kind: \"refused\";",
+        "            readonly reason: \"budget_insufficient\" | \"budget_unpriced\" | \"definition_invalid\" | \"denied\" | \"enforcement_unavailable\" | \"model_refusal\" | \"resume_code_mismatch\" | \"schema_version_unsupported\" | \"unsupported_requirement\";",
+        "            readonly cause: \"infrastructure\" | \"policy\" | \"subject\";",
+        "            readonly by: \"authority\" | \"kernel\" | \"participant\" | \"sandbox\";",
+        "        };",
+        "    };",
+        "};"
+      ],
+      "doc": "170a1d6846a78ae5"
+    },
     "RunLease": {
       "kind": "interface",
       "signature": [
@@ -1231,7 +1289,7 @@
         "    };",
         "    readonly durability: {",
         "        readonly evidence: ImmutableRef;",
-        "        readonly mode: \"pg-synchronous-commit\" | \"sqlite-wal-full\" | \"sqlite-wal-full-fullfsync\";",
+        "        readonly mode: \"memory\" | \"pg-synchronous-commit\" | \"sqlite-wal-full\" | \"sqlite-wal-full-fullfsync\";",
         "    };",
         "    readonly atomicFencedAppend: true;",
         "    readonly multiStreamAtomicCommit: boolean;",
@@ -1320,8 +1378,8 @@
         "    readonly kind: \"budget_exhausted\";",
         "    readonly cause: \"subject\";",
         "    readonly dimension: \"cost_usd\" | \"input_tokens\" | \"ledger_events\" | \"model_calls\" | \"output_tokens\" | \"recursion_depth\" | \"run_wall_ms\" | \"sandbox_ms\" | \"spawns\" | \"steps\" | \"tool_calls\" | \"total_tokens\" | \"turn_wall_ms\";",
-        "    readonly observed: number | Decimal;",
         "    readonly limit: number | Decimal;",
+        "    readonly observed: number | Decimal;",
         "    readonly overshoot: \"unknown\" | {",
         "        readonly value: number | Decimal;",
         "        readonly provenance: \"estimated\" | \"measured\";",

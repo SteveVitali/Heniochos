@@ -7,7 +7,7 @@
  * the `ResumeGate` seam (SD-195; ADR-078), C0 slice. Types, schemas and pure contract functions
  * only; the `ledger`, `effects`, `budget` and kernel parts implement and call them.
  */
-export type { DecideRetry, EventSink, LedgerReader, ResumeGate, RunLease, RunWriter, StoreProfile } from "./seams.js";
+export type { DecideRetry, EventSink, Ledger, LedgerReader, ResumeGate, RunLease, RunWriter, StoreProfile } from "./seams.js";
 export type { BudgetMeter, Ceiling } from "./budget.js";
 export {
   APPEND_REFUSAL_REASONS,
@@ -74,6 +74,7 @@ export type {
   RunCause,
   RunCompletedReason,
   RunFailedReason,
+  RunHeader,
   RunRefusalReason,
   StepFailure,
   StopEvidence,

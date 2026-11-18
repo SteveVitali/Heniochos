@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -192,7 +192,8 @@
     "heniochos/knob-spec@1": "074b96d7ea12ad3a",
     "heniochos/labeled-ref@1": "7920cd34e1351ce3",
     "heniochos/lease-status@1": "0069bff810acb593",
-    "heniochos/ledger/run-created@1": "2ad2448823124591",
+    "heniochos/ledger/run-created@1": "78d13d61e036408e",
+    "heniochos/ledger/run-started@1": "86b616b76d2ccaf3",
     "heniochos/media-ref@1": "f6567b5bab50fcf1",
     "heniochos/mediation-evidence@1": "cd2b467c12b61b6c",
     "heniochos/mediation@1": "da787012702e0939",
@@ -254,6 +255,7 @@
     "heniochos/run-class@1": "43bb6e91c734b457",
     "heniochos/run-completed-reason@1": "8783cd4a006a0faf",
     "heniochos/run-failed-reason@1": "c59c06d132363c2c",
+    "heniochos/run-header@1": "7c2e01b4c1e84a28",
     "heniochos/run-identity@1": "5d209972b73f6022",
     "heniochos/run-outcome@1": "d3220bdd8752551a",
     "heniochos/run-ref@1": "2912e6b6db0e8dff",
@@ -282,12 +284,12 @@
     "heniochos/stop-result@1": "cc1670089e49c84b",
     "heniochos/stop@1": "74aca123bc5d0ecc",
     "heniochos/store-admission@1": "07ae55717d0c0085",
-    "heniochos/store-capabilities@1": "fa4e13a2082d9893",
-    "heniochos/store-descriptor@1": "ca71a4b23fc1552a",
+    "heniochos/store-capabilities@1": "02584a8b28919fb0",
+    "heniochos/store-descriptor@1": "f3e28fcb036f97fa",
     "heniochos/strategy-binding@1": "5dfe11a569efad9f",
     "heniochos/strategy-context@1": "f460981cb09bf06d",
     "heniochos/stream-ref@1": "0ebd4722b40eeb00",
-    "heniochos/terminal-outcome@1": "4c1f3ae71fb6ec18",
+    "heniochos/terminal-outcome@1": "5855d686e788e34d",
     "heniochos/terminal-subject@1": "d8e0dcee9af8b099",
     "heniochos/testkit/evidence-outcome@1": "b45f7a30ca574113",
     "heniochos/tier-range@1": "607672a2e3b8de6f",
@@ -6065,6 +6067,32 @@
       "verification_failed",
       "verification_unavailable"
     ],
+    "heniochos/run-header@1#/properties/participantClass": [
+      "hosted",
+      "native"
+    ],
+    "heniochos/run-header@1#/properties/start/anyOf/1/properties/refused/properties/by": [
+      "authority",
+      "kernel",
+      "participant",
+      "sandbox"
+    ],
+    "heniochos/run-header@1#/properties/start/anyOf/1/properties/refused/properties/cause": [
+      "infrastructure",
+      "policy",
+      "subject"
+    ],
+    "heniochos/run-header@1#/properties/start/anyOf/1/properties/refused/properties/reason": [
+      "budget_insufficient",
+      "budget_unpriced",
+      "definition_invalid",
+      "denied",
+      "enforcement_unavailable",
+      "model_refusal",
+      "resume_code_mismatch",
+      "schema_version_unsupported",
+      "unsupported_requirement"
+    ],
     "heniochos/run-identity@1#/properties/runClass/anyOf/0/properties/participant/properties/kind": [
       "hosted",
       "native"
@@ -6566,6 +6594,7 @@
       "uniqueEffectSlot"
     ],
     "heniochos/store-capabilities@1#/properties/durability/properties/mode": [
+      "memory",
       "pg-synchronous-commit",
       "sqlite-wal-full",
       "sqlite-wal-full-fullfsync"
@@ -6575,6 +6604,7 @@
       "maintenance-fence-drain"
     ],
     "heniochos/store-descriptor@1#/properties/capabilities/properties/durability/properties/mode": [
+      "memory",
       "pg-synchronous-commit",
       "sqlite-wal-full",
       "sqlite-wal-full-fullfsync"
@@ -7274,7 +7304,9 @@
     "compose.component.placed": "unknown",
     "compose.definition.loaded": "unknown",
     "compose.definition.rejected": "unknown",
-    "compose.plan.bound": "unknown",
+    "compose.plan.bound": [
+      1
+    ],
     "compose.plan.resolved": "unknown",
     "compose.swap.attempted": "unknown",
     "compose.swap.completed": "unknown",
@@ -7590,19 +7622,31 @@
     "ledger.projection.rebuilt": "unknown",
     "ledger.redaction.applied": "unknown",
     "ledger.retention.applied": "unknown",
-    "ledger.run.budget_exhausted": "unknown",
-    "ledger.run.cancelled": "unknown",
-    "ledger.run.completed": "unknown",
+    "ledger.run.budget_exhausted": [
+      1
+    ],
+    "ledger.run.cancelled": [
+      1
+    ],
+    "ledger.run.completed": [
+      1
+    ],
     "ledger.run.continued": "unknown",
     "ledger.run.created": [
       1
     ],
-    "ledger.run.failed": "unknown",
+    "ledger.run.failed": [
+      1
+    ],
     "ledger.run.idle": "unknown",
     "ledger.run.parked": "unknown",
-    "ledger.run.refused": "unknown",
+    "ledger.run.refused": [
+      1
+    ],
     "ledger.run.resumed": "unknown",
-    "ledger.run.started": "unknown",
+    "ledger.run.started": [
+      1
+    ],
     "ledger.run.suspended": "unknown",
     "ledger.run.unparked": "unknown",
     "ledger.step.closed": "unknown",

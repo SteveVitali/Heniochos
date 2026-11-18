@@ -1,6 +1,6 @@
 {
   "name": "@heniochos/ledger",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "The run ledger: the kind registry, event envelope validation and the identity rules every appended fact meets.",
   "license": "Apache-2.0",
@@ -28,7 +28,7 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@heniochos/contracts": "^0.7.0"
+    "@heniochos/contracts": "^0.8.0"
   },
   "devDependencies": {
     "@heniochos/contracts": "workspace:*",

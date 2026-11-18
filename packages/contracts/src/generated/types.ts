@@ -779,7 +779,7 @@ export type StoreCapabilities = {
   };
   readonly durability: {
     readonly evidence: ImmutableRef;
-    readonly mode: "pg-synchronous-commit" | "sqlite-wal-full" | "sqlite-wal-full-fullfsync";
+    readonly mode: "memory" | "pg-synchronous-commit" | "sqlite-wal-full" | "sqlite-wal-full-fullfsync";
   };
   readonly atomicFencedAppend: true;
   readonly multiStreamAtomicCommit: boolean;
@@ -895,6 +895,50 @@ export type AppendError = {
 } | {
   readonly code: "unavailable";
   readonly cause: string;
+};
+
+/** Schema `heniochos/run-header@1`. */
+export type RunHeader = {
+  readonly run?: string & {
+    readonly identityKind: "run";
+  };
+  readonly plan?: PlanBinding;
+  readonly parent?: {
+    readonly run: string & {
+      readonly identityKind: "run";
+    };
+  };
+  readonly correlate?: EventCorrelation;
+  readonly forkOf?: {
+    readonly run: string & {
+      readonly identityKind: "run";
+    };
+    readonly before: EventSeq;
+  };
+  readonly continues?: {
+    readonly run: string & {
+      readonly identityKind: "run";
+    };
+  };
+  readonly strategy?: {
+    readonly schema: SchemaRef;
+    readonly payload: {};
+  };
+  readonly principal: "unknown" | (string & {
+    readonly identityKind: "principal";
+  });
+  readonly conversation: string & {
+    readonly identityKind: "conversation";
+  };
+  readonly participantClass: "hosted" | "native";
+  readonly start: "started" | {
+    readonly refused: {
+      readonly kind: "refused";
+      readonly reason: "budget_insufficient" | "budget_unpriced" | "definition_invalid" | "denied" | "enforcement_unavailable" | "model_refusal" | "resume_code_mismatch" | "schema_version_unsupported" | "unsupported_requirement";
+      readonly cause: "infrastructure" | "policy" | "subject";
+      readonly by: "authority" | "kernel" | "participant" | "sandbox";
+    };
+  };
 };
 
 /** Schema `heniochos/lease-status@1`. */
@@ -1225,10 +1269,10 @@ export type UsageRecord = {
     readonly transport?: string & {
       readonly identityKind: "endpoint";
     };
+    readonly participantClass: "hosted" | "native";
     readonly observer: string & {
       readonly identityKind: "part-instance";
     };
-    readonly participantClass: "hosted" | "native";
   };
   readonly input: {
     readonly writesByTTL: readonly {
@@ -1476,10 +1520,10 @@ export type UsageRecord = {
     readonly transport?: string & {
       readonly identityKind: "endpoint";
     };
+    readonly participantClass: "hosted" | "native";
     readonly observer: string & {
       readonly identityKind: "part-instance";
     };
-    readonly participantClass: "hosted" | "native";
   };
   readonly input: {
     readonly writesByTTL: readonly {
@@ -1669,6 +1713,7 @@ export type UsageRecord = {
 
 /** Schema `heniochos/cost@1`. */
 export type CostRecord = {
+  readonly priceTable?: ImmutableRef;
   readonly billing?: {
     readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     readonly state: "unknown";
@@ -1683,7 +1728,6 @@ export type CostRecord = {
     readonly basis: "derived" | "estimated" | "measured" | "reported";
     readonly evidence: readonly RecordRef[];
   };
-  readonly priceTable?: ImmutableRef;
   readonly route?: ImmutableRef;
   readonly reported: {
     readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
@@ -1762,6 +1806,7 @@ export type CostRecord = {
     readonly rounding: ImmutableRef;
   }[];
 } | {
+  readonly priceTable?: ImmutableRef;
   readonly billing?: {
     readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     readonly state: "unknown";
@@ -1776,7 +1821,6 @@ export type CostRecord = {
     readonly basis: "derived" | "estimated" | "measured" | "reported";
     readonly evidence: readonly RecordRef[];
   };
-  readonly priceTable?: ImmutableRef;
   readonly route?: ImmutableRef;
   readonly reported: {
     readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
@@ -1848,6 +1892,7 @@ export type CostRecord = {
     readonly rounding: ImmutableRef;
   }[];
 } | {
+  readonly priceTable?: ImmutableRef;
   readonly billing?: {
     readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     readonly state: "unknown";
@@ -1862,7 +1907,6 @@ export type CostRecord = {
     readonly basis: "derived" | "estimated" | "measured" | "reported";
     readonly evidence: readonly RecordRef[];
   };
-  readonly priceTable?: ImmutableRef;
   readonly route?: ImmutableRef;
   readonly reported: {
     readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
@@ -1938,6 +1982,7 @@ export type CostRecord = {
     readonly charge: ChargeRef;
   };
 } | {
+  readonly priceTable?: ImmutableRef;
   readonly billing?: {
     readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     readonly state: "unknown";
@@ -1952,7 +1997,6 @@ export type CostRecord = {
     readonly basis: "derived" | "estimated" | "measured" | "reported";
     readonly evidence: readonly RecordRef[];
   };
-  readonly priceTable?: ImmutableRef;
   readonly route?: ImmutableRef;
   readonly reported: {
     readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
@@ -2489,7 +2533,6 @@ export type CapabilityRequirement = {
   readonly kind: "code.exec";
   readonly scope: {
     readonly limits: ImmutableRef;
-    readonly isolate: string;
     readonly bindings: readonly {
       readonly implDigest?: `sha256:${string}`;
       readonly versions: string;
@@ -2497,6 +2540,7 @@ export type CapabilityRequirement = {
         readonly identityKind: "tool";
       };
     }[];
+    readonly isolate: string;
   };
 } | {
   readonly kind: "exec";
@@ -3583,7 +3627,6 @@ export type QualifiedSourceGrant = {
     readonly methods: readonly string[];
   } | {
     readonly limits: ImmutableRef;
-    readonly isolate: string;
     readonly bindings: readonly {
       readonly implDigest?: `sha256:${string}`;
       readonly versions: string;
@@ -3591,6 +3634,7 @@ export type QualifiedSourceGrant = {
         readonly identityKind: "tool";
       };
     }[];
+    readonly isolate: string;
   } | {
     readonly mode: "create" | "delete" | "modify";
     readonly paths: {
@@ -3864,7 +3908,6 @@ export type GrantAdmissionOutcome = {
     readonly required: boolean;
     readonly scope: {
       readonly limits: ImmutableRef;
-      readonly isolate: string;
       readonly bindings: readonly {
         readonly implDigest?: `sha256:${string}`;
         readonly versions: string;
@@ -3872,6 +3915,7 @@ export type GrantAdmissionOutcome = {
           readonly identityKind: "tool";
         };
       }[];
+      readonly isolate: string;
     };
   } | {
     readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
@@ -6060,7 +6104,6 @@ export type CopyReservation = {
 /** Schema `heniochos/copy-alias@1`. */
 export type CopyAlias = {
   readonly target: ContentRef;
-  readonly reservation: CopyReservation;
   readonly verification: {
     readonly evidence: RecordRef;
     readonly verifier: ImmutableRef;
@@ -6068,6 +6111,7 @@ export type CopyAlias = {
     readonly targetPlaintextDigest: ContentRef;
     readonly equal: true;
   };
+  readonly reservation: CopyReservation;
   readonly authenticatedBy: RecordRef;
   readonly sourceHead: Head;
   readonly targetVisible: RecordRef;
@@ -6278,6 +6322,7 @@ export type ResolvedPlan = {
   };
   readonly schema: "heniochos/plan@1";
   readonly participantClass: "hosted" | "native";
+  readonly identified: boolean;
   readonly bindings: {
     readonly profile?: ProfileBinding;
     readonly authority: {
@@ -6302,7 +6347,6 @@ export type ResolvedPlan = {
   readonly researchOnly: boolean;
   readonly overlays: readonly `sha256:${string}`[];
   readonly instances: readonly ComponentInstance[];
-  readonly identified: boolean;
 };
 
 /** Schema `heniochos/run-settings@1`. */
@@ -6324,17 +6368,17 @@ export type RunSettings = {
 /** Schema `heniochos/plan-binding@1`. */
 export type PlanBinding = {
   readonly plan: ContentRef;
+  readonly planDigest: `sha256:${string}`;
+  readonly definitionDigest: "sdk-built" | `sha256:${string}`;
+  readonly identified: boolean;
   readonly bindings: {
     readonly profile?: `sha256:${string}`;
     readonly capabilities?: `sha256:${string}`;
     readonly priceTable?: `sha256:${string}`;
-    readonly workspaceManifest?: `sha256:${string}`;
     readonly authorityPolicy?: `sha256:${string}`;
     readonly sandboxConfig?: `sha256:${string}`;
+    readonly workspaceManifest?: `sha256:${string}`;
   };
-  readonly identified: boolean;
-  readonly planDigest: `sha256:${string}`;
-  readonly definitionDigest: "sdk-built" | `sha256:${string}`;
 };
 
 /** Schema `heniochos/compose/plan-bound@1`. */
@@ -6445,8 +6489,8 @@ export type HandleResolution = {
 export type ContextEditReceipt = {
   readonly unresolved: readonly EffectRef[];
   readonly operation: OperationRef;
-  readonly op: "refresh_prefix" | "replace";
   readonly before: ContextPosition;
+  readonly op: "refresh_prefix" | "replace";
   readonly after: ContextPosition;
   readonly recorded: EventRef;
   readonly createdHandles: readonly HandleBinding[];
@@ -6458,6 +6502,7 @@ export type ContextRewindReceipt = {
   readonly unresolved: readonly EffectRef[];
   readonly by: "operator" | "principal";
   readonly operation: OperationRef;
+  readonly before: ContextPosition;
   readonly to: ContextPosition;
   readonly suffix: {
     readonly from: EventRef;
@@ -6465,7 +6510,6 @@ export type ContextRewindReceipt = {
     readonly effects: number;
   };
   readonly op: "rewind";
-  readonly before: ContextPosition;
   readonly after: ContextPosition;
   readonly recorded: EventRef;
   readonly createdHandles: readonly HandleBinding[];
@@ -6698,8 +6742,8 @@ export type TerminalOutcome = {
   readonly kind: "budget_exhausted";
   readonly cause: "subject";
   readonly dimension: "cost_usd" | "input_tokens" | "ledger_events" | "model_calls" | "output_tokens" | "recursion_depth" | "run_wall_ms" | "sandbox_ms" | "spawns" | "steps" | "tool_calls" | "total_tokens" | "turn_wall_ms";
-  readonly observed: number | Decimal;
   readonly limit: number | Decimal;
+  readonly observed: number | Decimal;
   readonly overshoot: "unknown" | {
     readonly value: number | Decimal;
     readonly provenance: "estimated" | "measured";
@@ -7318,7 +7362,23 @@ export type ToolObservability = {
 
 /** Schema `heniochos/ledger/run-created@1`. */
 export type RunCreatedBody = {
+  readonly parent?: {
+    readonly run: string & {
+      readonly identityKind: "run";
+    };
+  };
   readonly correlate?: EventCorrelation;
+  readonly forkOf?: {
+    readonly run: string & {
+      readonly identityKind: "run";
+    };
+    readonly before: EventSeq;
+  };
+  readonly continues?: {
+    readonly run: string & {
+      readonly identityKind: "run";
+    };
+  };
   readonly principal: "unknown" | (string & {
     readonly identityKind: "principal";
   });
@@ -7327,6 +7387,11 @@ export type RunCreatedBody = {
   };
   readonly participantClass: "hosted" | "native";
   readonly specVersion: string;
+};
+
+/** Schema `heniochos/ledger/run-started@1`. */
+export type RunStartedBody = {
+  readonly fence: number;
 };
 
 /** Schema `heniochos/model/call-requested@1`. */
