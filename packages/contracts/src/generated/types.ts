@@ -8914,3 +8914,389 @@ export type DecisionRecorded = {
     readonly parser: string;
   };
 };
+
+/** Schema `heniochos/grant-preset@1`. */
+export type GrantPreset = {
+  readonly residual?: "writable-workspace";
+  readonly mode?: "unattended";
+  readonly id: string;
+  readonly digest: `sha256:${string}`;
+  readonly grants: readonly ({
+    readonly approvalClass?: "human-interactive" | "principal" | "routine";
+    readonly scope: {
+      readonly channel: string;
+    };
+    readonly id: string;
+    readonly kind: "principal.ask";
+    readonly workspace: boolean;
+    readonly mode: "ask" | "permit";
+  } | {
+    readonly approvalClass?: "human-interactive" | "principal" | "routine";
+    readonly scope: {
+      readonly cwd: {
+        readonly include: readonly string[];
+        readonly except: readonly string[];
+      };
+      readonly pty: boolean;
+      readonly program: string;
+      readonly commands: "opaque" | readonly (readonly (readonly string[])[])[];
+      readonly network: "none" | "proxy";
+    };
+    readonly id: string;
+    readonly kind: "exec";
+    readonly workspace: boolean;
+    readonly mode: "ask" | "permit";
+  } | {
+    readonly approvalClass?: "human-interactive" | "principal" | "routine";
+    readonly scope: {
+      readonly definition: {
+        readonly digest: `sha256:${string}`;
+        readonly kind: "digest";
+      } | {
+        readonly kind: "component";
+        readonly versions: string;
+        readonly component: string;
+      };
+      readonly requestDigest: `sha256:${string}`;
+      readonly isolation: string;
+      readonly carve: ImmutableRef;
+    };
+    readonly id: string;
+    readonly kind: "spawn";
+    readonly workspace: boolean;
+    readonly mode: "ask" | "permit";
+  } | {
+    readonly approvalClass?: "human-interactive" | "principal" | "routine";
+    readonly scope: {
+      readonly destination: readonly string[];
+      readonly name: string;
+      readonly exposure: "header" | "process-env";
+    };
+    readonly id: string;
+    readonly kind: "secret.use";
+    readonly workspace: boolean;
+    readonly mode: "ask" | "permit";
+  } | {
+    readonly approvalClass?: "human-interactive" | "principal" | "routine";
+    readonly scope: {
+      readonly dimension: "approval_requests" | "content_bytes" | "cpu_ms" | "depth" | "egress_bytes" | "ingress_bytes" | "input_tokens" | "ledger_events" | "live_child_slots" | "live_model_slots" | "live_sandboxes" | "metadata_bytes" | "model_calls" | "money" | "network_requests" | "output_tokens" | "retained_storage_bytes" | "sandbox_instance_ms" | "spawns" | "steps" | "storage_byte_ms" | "tool_calls" | "total_tokens" | "wall_ms";
+      readonly by: Decimal;
+    };
+    readonly id: string;
+    readonly kind: "budget.extend";
+    readonly workspace: boolean;
+    readonly mode: "ask" | "permit";
+  } | {
+    readonly approvalClass?: "human-interactive" | "principal" | "routine";
+    readonly scope: {
+      readonly hosts: readonly string[];
+      readonly methods: readonly string[];
+    };
+    readonly id: string;
+    readonly kind: "net.fetch";
+    readonly workspace: boolean;
+    readonly mode: "ask" | "permit";
+  } | {
+    readonly approvalClass?: "human-interactive" | "principal" | "routine";
+    readonly scope: {
+      readonly limits: ImmutableRef;
+      readonly bindings: readonly {
+        readonly implDigest?: `sha256:${string}`;
+        readonly versions: string;
+        readonly tool: string & {
+          readonly identityKind: "tool";
+        };
+      }[];
+      readonly isolate: string;
+    };
+    readonly id: string;
+    readonly kind: "code.exec";
+    readonly workspace: boolean;
+    readonly mode: "ask" | "permit";
+  } | {
+    readonly approvalClass?: "human-interactive" | "principal" | "routine";
+    readonly scope: {
+      readonly mode: "create" | "delete" | "modify";
+      readonly paths: {
+        readonly include: readonly string[];
+        readonly except: readonly string[];
+      };
+    };
+    readonly id: string;
+    readonly kind: "fs.write";
+    readonly workspace: boolean;
+    readonly mode: "ask" | "permit";
+  } | {
+    readonly approvalClass?: "human-interactive" | "principal" | "routine";
+    readonly scope: {
+      readonly origins: readonly string[];
+      readonly actions: readonly string[];
+    };
+    readonly id: string;
+    readonly kind: "browser";
+    readonly workspace: boolean;
+    readonly mode: "ask" | "permit";
+  } | {
+    readonly approvalClass?: "human-interactive" | "principal" | "routine";
+    readonly scope: {
+      readonly paths: {
+        readonly include: readonly string[];
+        readonly except: readonly string[];
+      };
+    };
+    readonly id: string;
+    readonly kind: "fs.read";
+    readonly workspace: boolean;
+    readonly mode: "ask" | "permit";
+  } | {
+    readonly approvalClass?: "human-interactive" | "principal" | "routine";
+    readonly scope: {
+      readonly paths?: {
+        readonly include: readonly string[];
+        readonly except: readonly string[];
+      };
+      readonly socket?: string;
+      readonly placement: "browser" | "component-host" | "exec" | "hosted-participant" | "mcp-stdio";
+      readonly mode: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
+    };
+    readonly id: string;
+    readonly kind: "sandbox.weaken";
+    readonly workspace: boolean;
+    readonly mode: "ask" | "permit";
+  } | {
+    readonly approvalClass?: "human-interactive" | "principal" | "routine";
+    readonly scope: {
+      readonly provider: string & {
+        readonly identityKind: "provider";
+      };
+    };
+    readonly id: string;
+    readonly kind: "net.search";
+    readonly workspace: boolean;
+    readonly mode: "ask" | "permit";
+  } | {
+    readonly approvalClass?: "human-interactive" | "principal" | "routine";
+    readonly scope: {
+      readonly provider?: string & {
+        readonly identityKind: "provider";
+      };
+      readonly model?: string;
+      readonly maxCost?: Decimal;
+      readonly purpose: string;
+    };
+    readonly id: string;
+    readonly kind: "model.call";
+    readonly workspace: boolean;
+    readonly mode: "ask" | "permit";
+  } | {
+    readonly approvalClass?: "human-interactive" | "principal" | "routine";
+    readonly scope: {
+      readonly sni?: string;
+      readonly origin: EffectRef;
+      readonly protocol: "http" | "https" | "tcp";
+      readonly host: string;
+      readonly port: number;
+    };
+    readonly id: string;
+    readonly kind: "net.connect";
+    readonly workspace: boolean;
+    readonly mode: "ask" | "permit";
+  } | {
+    readonly approvalClass?: "human-interactive" | "principal" | "routine";
+    readonly scope: {
+      readonly store: string;
+      readonly owner: string;
+    };
+    readonly id: string;
+    readonly kind: "state.write";
+    readonly workspace: boolean;
+    readonly mode: "ask" | "permit";
+  } | {
+    readonly approvalClass?: "human-interactive" | "principal" | "routine";
+    readonly scope: {
+      readonly tool: string;
+      readonly admitted: boolean;
+      readonly server: string & {
+        readonly identityKind: "mcp-server";
+      };
+    };
+    readonly id: string;
+    readonly kind: "mcp.call";
+    readonly workspace: boolean;
+    readonly mode: "ask" | "permit";
+  })[];
+  readonly forbid: readonly ({
+    readonly scope: {
+      readonly channel: string;
+    };
+    readonly id: string;
+    readonly kind: "principal.ask";
+    readonly workspace: boolean;
+  } | {
+    readonly scope: {
+      readonly cwd: {
+        readonly include: readonly string[];
+        readonly except: readonly string[];
+      };
+      readonly pty: boolean;
+      readonly program: string;
+      readonly commands: "opaque" | readonly (readonly (readonly string[])[])[];
+      readonly network: "none" | "proxy";
+    };
+    readonly id: string;
+    readonly kind: "exec";
+    readonly workspace: boolean;
+  } | {
+    readonly scope: {
+      readonly definition: {
+        readonly digest: `sha256:${string}`;
+        readonly kind: "digest";
+      } | {
+        readonly kind: "component";
+        readonly versions: string;
+        readonly component: string;
+      };
+      readonly requestDigest: `sha256:${string}`;
+      readonly isolation: string;
+      readonly carve: ImmutableRef;
+    };
+    readonly id: string;
+    readonly kind: "spawn";
+    readonly workspace: boolean;
+  } | {
+    readonly scope: {
+      readonly destination: readonly string[];
+      readonly name: string;
+      readonly exposure: "header" | "process-env";
+    };
+    readonly id: string;
+    readonly kind: "secret.use";
+    readonly workspace: boolean;
+  } | {
+    readonly scope: {
+      readonly dimension: "approval_requests" | "content_bytes" | "cpu_ms" | "depth" | "egress_bytes" | "ingress_bytes" | "input_tokens" | "ledger_events" | "live_child_slots" | "live_model_slots" | "live_sandboxes" | "metadata_bytes" | "model_calls" | "money" | "network_requests" | "output_tokens" | "retained_storage_bytes" | "sandbox_instance_ms" | "spawns" | "steps" | "storage_byte_ms" | "tool_calls" | "total_tokens" | "wall_ms";
+      readonly by: Decimal;
+    };
+    readonly id: string;
+    readonly kind: "budget.extend";
+    readonly workspace: boolean;
+  } | {
+    readonly scope: {
+      readonly hosts: readonly string[];
+      readonly methods: readonly string[];
+    };
+    readonly id: string;
+    readonly kind: "net.fetch";
+    readonly workspace: boolean;
+  } | {
+    readonly scope: {
+      readonly limits: ImmutableRef;
+      readonly bindings: readonly {
+        readonly implDigest?: `sha256:${string}`;
+        readonly versions: string;
+        readonly tool: string & {
+          readonly identityKind: "tool";
+        };
+      }[];
+      readonly isolate: string;
+    };
+    readonly id: string;
+    readonly kind: "code.exec";
+    readonly workspace: boolean;
+  } | {
+    readonly scope: {
+      readonly mode: "create" | "delete" | "modify";
+      readonly paths: {
+        readonly include: readonly string[];
+        readonly except: readonly string[];
+      };
+    };
+    readonly id: string;
+    readonly kind: "fs.write";
+    readonly workspace: boolean;
+  } | {
+    readonly scope: {
+      readonly origins: readonly string[];
+      readonly actions: readonly string[];
+    };
+    readonly id: string;
+    readonly kind: "browser";
+    readonly workspace: boolean;
+  } | {
+    readonly scope: {
+      readonly paths: {
+        readonly include: readonly string[];
+        readonly except: readonly string[];
+      };
+    };
+    readonly id: string;
+    readonly kind: "fs.read";
+    readonly workspace: boolean;
+  } | {
+    readonly scope: {
+      readonly paths?: {
+        readonly include: readonly string[];
+        readonly except: readonly string[];
+      };
+      readonly socket?: string;
+      readonly placement: "browser" | "component-host" | "exec" | "hosted-participant" | "mcp-stdio";
+      readonly mode: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
+    };
+    readonly id: string;
+    readonly kind: "sandbox.weaken";
+    readonly workspace: boolean;
+  } | {
+    readonly scope: {
+      readonly provider: string & {
+        readonly identityKind: "provider";
+      };
+    };
+    readonly id: string;
+    readonly kind: "net.search";
+    readonly workspace: boolean;
+  } | {
+    readonly scope: {
+      readonly provider?: string & {
+        readonly identityKind: "provider";
+      };
+      readonly model?: string;
+      readonly maxCost?: Decimal;
+      readonly purpose: string;
+    };
+    readonly id: string;
+    readonly kind: "model.call";
+    readonly workspace: boolean;
+  } | {
+    readonly scope: {
+      readonly sni?: string;
+      readonly origin: EffectRef;
+      readonly protocol: "http" | "https" | "tcp";
+      readonly host: string;
+      readonly port: number;
+    };
+    readonly id: string;
+    readonly kind: "net.connect";
+    readonly workspace: boolean;
+  } | {
+    readonly scope: {
+      readonly store: string;
+      readonly owner: string;
+    };
+    readonly id: string;
+    readonly kind: "state.write";
+    readonly workspace: boolean;
+  } | {
+    readonly scope: {
+      readonly tool: string;
+      readonly admitted: boolean;
+      readonly server: string & {
+        readonly identityKind: "mcp-server";
+      };
+    };
+    readonly id: string;
+    readonly kind: "mcp.call";
+    readonly workspace: boolean;
+  })[];
+  readonly axis: "mediation" | "rules" | "sandbox";
+  readonly lists: readonly ("heniochos/credential-files@1" | "heniochos/credential-stores@1")[];
+};

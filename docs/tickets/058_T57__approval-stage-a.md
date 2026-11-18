@@ -89,3 +89,5 @@ From `docs/tickets/00_MANIFEST.md § Cross-cutting invariants`, by name: **enfor
 - **Open questions and gaps:**
   - Gap MAP-AUTH R3 (class 1): SR-08 and REQ-ARCH-1403 fix `submission-refused`, and the approval stays pending.
   - OQ-02 (answered, Mixed): Amendment 1 defines INJ-04p for REQ-SEC-612 (AC8); REQ-SEC-218's LV-04 condition stays undefined and is withheld from any pass (AC9).
+
+> Amended 2026-11-16: this ticket also depends on T56a, the run-time insert at chain row 57a of `00_MANIFEST.md` (`057a_T56a__policy-derived-scopes-in-authority-bodies.md`; see that manifest's `## Plan extensions` line of 2026-11-16T14:25:57Z). An authority body this ticket produces may hold a policy-derived scope member inline only at a position its kind's registry entry declares under T56a's rule. Every argument-derived scope travels by content reference (REQ-SEC-223).

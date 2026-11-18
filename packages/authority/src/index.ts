@@ -27,6 +27,12 @@
  * effect-class rules, offered scopes and the recorded integrity facts; `createDecisionPoint`, which
  * mints the branded `Authorization` that `verify` and the enforcement points' guard check, and builds
  * each decision's `authority.decision.recorded`; the census verifier and the recomputation check.
+ *
+ * T56's slice (SD-116; ADR-206): the presets as part data (`read-only@1`, `coding@1`, the
+ * `unattended@1` overlay and `readonly-commands@1`), expanded at admission and recorded by reference;
+ * the mode selection that keeps the three axes and the execution profile apart and refuses a blanket
+ * mode and a long-HITL wait; the mediation context of an unattended run; and the writable-workspace
+ * residual of opaque exec in the coding box.
  */
 export { CAPABILITY_V1_KINDS, CAPABILITY_VOCABULARY, admitCapabilityKind, fromCapabilityV1, planAuthorityBinding } from "./vocabulary.js";
 export { type ArgvPattern, CONDITION_MEMBERS, CONTAINMENT_VERSION, type ExecCommands, SCOPE_REFUSALS, attenuate, commandsWithin, contains, normalizeCapability, normalizeCommands, prefixMatches } from "./scopes.js";
@@ -94,3 +100,21 @@ export { ENFORCEABILITY_CODES, type EgressCheck, type EgressIssueInput, type Enf
 export { type Basis, type DecideFacts, type DecideInput, type DecisionOutcome, type IntegrityFacts, type OfferedScope, decideEffect, integrityOf, normalizeRequirements } from "./decide.js";
 export { type AuthorityDecisions, DECIDE_VERSION, type DecisionPointConfig, type DecisionPointDeps, createDecisionPoint, decisionRecordedDraft, monitorVersionRecord, weakeningDecisionDraft } from "./point.js";
 export { type CensusFinding, type CensusOptions, type ProxiedConnection, type RecomputeFinding, type RecordedDecision, census, recompute } from "./census.js";
+export {
+  BLANKET_MODES,
+  C0_DEFAULT_PRESET,
+  GRANT_PRESETS,
+  type HitlCheck,
+  MEDIATION_MODES,
+  type MediationContract,
+  type ModeRefusal,
+  type ModeRequest,
+  type ModeSelection,
+  type PresetExpansion,
+  SANDBOX_PRESETS,
+  type WorkspaceResidual,
+  expandPresets,
+  mediationContext,
+  residualsOf,
+  selectMode,
+} from "./presets.js";

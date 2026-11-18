@@ -88,3 +88,5 @@ From `docs/tickets/00_MANIFEST.md § Cross-cutting invariants`, by name: **enfor
   - OQ-09 (answered A, no amendment; gap MAP-AUTH G2): standing grants in-run, cross-run import refused; ADR here (AC3, AC9).
   - Gap MAP-RUN G-13 (class 1): ADR-06 and the v4 approval contract fix C in the marker transaction; re-confirm T37's hook API at build time.
   - OQ-02 (answered, Mixed): Amendment 1 defines INJ-04m, HOST-04n and INJ-04r (AC7); REQ-SEC-714's condition stays undefined and is withheld from any pass (AC8).
+
+> Amended 2026-11-16: this ticket also depends on T56a, the run-time insert at chain row 57a of `00_MANIFEST.md` (`057a_T56a__policy-derived-scopes-in-authority-bodies.md`; see that manifest's `## Plan extensions` line of 2026-11-16T14:25:57Z). An authority body this ticket produces may hold a policy-derived scope member inline only at a position its kind's registry entry declares under T56a's rule. Every argument-derived scope travels by content reference (REQ-SEC-223).

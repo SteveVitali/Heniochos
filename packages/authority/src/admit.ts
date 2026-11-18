@@ -13,10 +13,16 @@
  * Every later grant-set change that adds or keeps authority is compiled and judged the same way before
  * its record, and refused with its issues; a revocation only removes authority and is never refused.
  * The run sees its grants only through `GrantSetView`; the table stays internal.
+ *
+ * T56 (SD-116; ADR-206): a run's mode selection is judged first, so a blanket mode or a long-HITL
+ * wait is refused before anything is recorded and no run starts; its presets, with every preset the
+ * host's layers name, expand into grants, and `authority.grants.bound` names each by reference (the
+ * `heniochos/grant-preset@1` schema and the document's digest) beside the egress preset documents,
+ * within `GRANTS_BOUND_LIMITS.presets`.
  */
 import { type Digest, type RecordRef, type Refusal, type Result, type SchemaRef, type StoreScope, digest, err, ok, refusal, unwrap } from "@heniochos/contracts";
-import type { EgressPreset, GrantsBoundBodyV4, ProtectedRoot } from "@heniochos/contracts/authority";
-import type { EventDraft } from "@heniochos/contracts/run";
+import { type EgressPreset, GRANTS_BOUND_LIMITS, type GrantsBoundBodyV4, type ProtectedRoot } from "@heniochos/contracts/authority";
+import type { EventDraft, LongHitlRefusal } from "@heniochos/contracts/run";
 import { type BrokerEndpoint, type CompiledAuthority, PLACEMENT_KINDS, type PlacementInput, compileAuthority } from "./compile.js";
 import { CUSTODY_PURPOSES } from "./custody.js";
 import { type EgressCheck, type EnforceabilityIssue, type EnforcementBackend, checkEnforceability, causeOf } from "./enforce.js";
@@ -25,6 +31,7 @@ import { ADMISSION_SCHEMAS, grantRevokedDraft } from "./kinds.js";
 import type { OperatorLayer, OperatorSettings } from "./operator.js";
 import { type AdmissionFacts, type PolicyLayerInput, type PolicyResolution, parsePolicy, resolvePolicy } from "./policy.js";
 import { verifierNotAdmitted } from "./presence.js";
+import { GRANT_PRESETS, type HitlCheck, type ModeRequest, selectMode } from "./presets.js";
 
 /** The host's configuration: its own policy layers (operator and user), the protected roots as data, the broker's endpoints and the operator settings. */
 export interface AuthorityConfig {
@@ -44,6 +51,8 @@ export interface AuthorityDeps {
   readonly identity?: { bindOperatorLayer(floor: PolicyResolution["floor"], settings?: OperatorSettings): Result<OperatorLayer, Refusal> };
   /** The egress half of the check, which the composition binds to its enforcer (egress's `checkEnforceability`). */
   readonly egress?: EgressCheck;
+  /** SD-199's long-HITL check over the run's execution envelope, which a selection's approval wait is judged by (`ledger`'s `longHitl` with the policy bound). */
+  readonly hitl?: HitlCheck;
 }
 /** One run's admission: its id and facts, its own definition and repository layers, its placements, the bound backend (or a factory for it) and any fallback asked for. */
 export interface RunAdmission {
@@ -53,12 +62,16 @@ export interface RunAdmission {
   readonly placements?: readonly PlacementInput[];
   readonly backend?: EnforcementBackend | (() => EnforcementBackend | Promise<EnforcementBackend>);
   readonly fallback?: "remote" | "local-vm" | "human-interactive";
+  /** The run's start request for its mode (T56): the sandbox preset, mediation mode and execution profile, judged by `selectMode`. */
+  readonly selection?: ModeRequest;
 }
 /** Why admission refused: the typed refusal, its K1 reason (S3 §3.7) and every enforceability issue. */
 export interface AdmissionRefusal {
   readonly refusal: Refusal;
   readonly cause: "denied" | "enforcement_unavailable" | "definition_invalid" | "unsupported_requirement";
   readonly issues: readonly EnforceabilityIssue[];
+  /** SD-199's value, unchanged, when a long-HITL wait was refused (OQ-12 A). */
+  readonly hitl?: LongHitlRefusal;
 }
 /** A run's authority after admission: its bound record, the read-only view, the cached compile per version, and the grant-set changes, each judged before its record. */
 export interface RunAuthority {
@@ -112,6 +125,7 @@ function checkPlacements(ps: readonly PlacementInput[]): Refusal | null {
 
 /** The v4 body of `authority.grants.bound` for the bound change, with the enforcement admission judged (D-T30-5, D-T31-4). */
 function boundBody(change: Extract<GrantChange, { op: "bound" }>, resolution: PolicyResolution, compiled: CompiledAuthority, probe: Digest, presets: readonly EgressPreset[]): GrantsBoundBodyV4 {
+  const grantPresets = resolution.presets.map((id) => ({ schema: { ...ADMISSION_SCHEMAS.grantPreset }, digest: (GRANT_PRESETS[id] as { digest: Digest }).digest }));
   const grantOf = (q: PolicyResolution["outcomes"][number]["request"]) => change.grants.find((g: Grant) => g.origin === "definition-request" && JSON.stringify({ kind: g.kind, scope: g.scope }) === JSON.stringify(q.capability));
   return {
     grantSetDigest: change.digest,
@@ -119,7 +133,7 @@ function boundBody(change: Extract<GrantChange, { op: "bound" }>, resolution: Po
     vocabularies: { capability: "heniochos/capability@2", policy: "heniochos/policy@1", floor: "heniochos/floor@1" },
     floorDigest: change.floorDigest,
     policyDigests: [...change.policyDigests.map((p) => p.digest), ...(change.operator ? [change.operator.digest] : [])],
-    presets: presets.map((p) => ({ schema: { ...ADMISSION_SCHEMAS.preset }, digest: p.digest })),
+    presets: [...grantPresets, ...presets.map((p) => ({ schema: { ...ADMISSION_SCHEMAS.preset }, digest: p.digest }))],
     admissionOutcomes: change.outcomes.map((o) => {
       const g = o.outcome === "granted-permit" || o.outcome === "granted-ask" ? grantOf(o.request) : undefined;
       return { request: { ...o.request.capability, required: o.request.required }, outcome: o.outcome, ...(g ? { grant: g.id } : {}) };
@@ -143,15 +157,20 @@ export function createAuthority(config: AuthorityConfig, deps: AuthorityDeps): R
     const layers = r?.layers ?? [];
     const own = layers.findIndex((l) => l?.layer !== "definition" && l?.layer !== "repository");
     if (own >= 0) return err(refused(refusal("layer_unknown", "a run brings only its definition and repository layers; the operator and user layers are the host's", ["layers", own, "layer"])));
-    const resolution = resolvePolicy([...(config.policies ?? []), ...layers], r.facts);
+    const selection = r.selection === undefined ? undefined : selectMode(r.selection, deps.hitl);
+    if (selection && !selection.ok) {
+      const { refusal: why, hitl } = selection.error;
+      return err(Object.freeze({ ...refused(why, ["invalid_params", "preset_unknown"].includes(why.code) ? "definition_invalid" : "unsupported_requirement"), ...(hitl ? { hitl } : {}) }));
+    }
+    const resolution = resolvePolicy([...(config.policies ?? []), ...layers], r.facts, selection?.ok ? selection.value.presets : []);
     if (!resolution.ok) {
       const e = resolution.error;
       return err(refused(e, e.code === "admission_denied" ? "denied" : "definition_invalid", e.code === "widening_layer" ? [{ code: "widening_layer", rule: (e.path ?? []).join("/"), reason: e.reason }] : []));
     }
-    if (resolution.value.presets.length > 0) return err(refused(refusal("feature_unavailable", "a policy@1 preset expands to grants, which C0 does not build; egress presets reach a placement as documents", ["presets"]), "unsupported_requirement"));
     const placements = [...(r.placements ?? [])];
     const placementBad = checkPlacements(placements);
     if (placementBad) return err(refused(placementBad));
+    if (resolution.value.presets.length + placements.reduce((n, p) => n + (p.presets ?? []).length, 0) > GRANTS_BOUND_LIMITS.presets) return err(refused(refusal("bounds_exceeded", `authority.grants.bound names at most ${GRANTS_BOUND_LIMITS.presets} presets`, ["presets"])));
     let operator: OperatorLayer | undefined;
     if (deps.identity) {
       const layer = deps.identity.bindOperatorLayer(resolution.value.floor, config.operator);

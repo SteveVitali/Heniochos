@@ -211,3 +211,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-203](ADR-203-sd-114-decide-the-decision-record-and-the-authorization-brand.md) | SD-114 — `decide`, the decision record and the `Authorization` brand | T55 | Accepted |
 | [ADR-204](ADR-204-authority-grants-bound-bounded-in-place-and-stated.md) | `authority.grants.bound`, the v4 body bounded in place and stated | T55 | Accepted |
 | [ADR-205](ADR-205-sd-115-the-census-the-recomputation-check-and-the-shared-authorization-vectors.md) | SD-115 — the census, the recomputation check and the shared authorization vectors | T55 | Accepted |
+| [ADR-206](ADR-206-sd-116-preset-data-and-the-three-axes-mode-and-profile-model.md) | SD-116, preset data and the three-axes, mode and profile model | T56 | Accepted |

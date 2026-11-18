@@ -3,8 +3,9 @@
 // INJ-03c branches, and the parser admission sets (REQ-PLAT-229) that `plat-229.parser-admission` reads
 // from S3; T30's policy and floor cases; and T31's local identity, principal-boundary, presence-negative
 // and weaker-mode cases (deliverable 6); and T49's admission, enforceability and custody cases
-// (deliverable 6); and T55's decide, brand, census and recomputation cases (deliverable 7). They import
-// only public entry points, so a kit can take them over as they are (S1).
+// (deliverable 6); and T55's decide, brand, census and recomputation cases (deliverable 7); and T56's preset,
+// axis, opaque-exec and unattended cases (deliverable 6). They import only public entry points, so a kit can
+// take them over as they are (S1).
 import { CAPABILITY_KINDS, PRESENCE_VERIFIER_NOT_ADMITTED, WEAKER_MODES } from "@heniochos/contracts/authority";
 import {
   EXEC_PARSER_VERSION,
@@ -32,10 +33,12 @@ import {
 } from "@heniochos/authority";
 import { ENFORCEABILITY_CODES, type RunAdmission, createAuthority, custodyDenials } from "@heniochos/authority";
 import { census, createDecisionPoint, decideEffect, recompute } from "@heniochos/authority";
+import { GRANT_PRESETS, mediationContext, residualsOf } from "@heniochos/authority";
 import type { Authorization, DecisionRecorded } from "@heniochos/contracts/authority";
 import { AUTHORIZATION_VECTORS, type Scenario } from "@heniochos/testkit";
 import { BOUND, CONFIG, FORBID, GR, R, RUN, admitRun, context, cref, effect, permutations } from "./decide-support.js";
-import { BROKER, EXEC, FACTS, G, MCP, ROOTS, STORE, fakeBackend, headerSeam, ids, missing, operator, withEnforcement } from "./admission-support.js";
+import { BROKER, EXEC, FACTS, G, MCP, ROOTS, STORE, WORK, fakeBackend, headerSeam, ids, missing, operator, withEnforcement } from "./admission-support.js";
+import { EARLIEST, P, SELECT, SH_WRITE, admitPresets, argv, hitlStandIn, ran, shell } from "./preset-support.js";
 import { ADVERSARIAL_CASES } from "./fixtures/parser-adversarial.fixture.js";
 import { DIFFERENTIAL_CASES, FIXTURE_PARSER_VERSION, type ParserCase } from "./fixtures/parser-differential.fixture.js";
 import { FORBID_CASES, FORBID_RULES } from "./fixtures/parser-forbid.fixture.js";
@@ -171,8 +174,65 @@ const DECIDE_CASES: readonly Scenario[] = [
   },
 ];
 
+/** T56's cases for T74's kit: the presets over the floor and the blanket refusal, the read-only command forms, opaque exec in the coding box, and the unattended and long-HITL refusals. */
+const PRESET_CASES: readonly Scenario[] = [
+  {
+    id: "presets-compile-over-the-floor-and-refuse-blanket-modes",
+    run: async () => {
+      const write = (path: string) => effect([{ kind: "fs.write", scope: { paths: { include: [path], except: [] }, mode: "modify" } } as never], "idempotent");
+      const floors = await Promise.all([P.readOnly, P.coding].map(async (preset) => decideEffect({ effect: write(`${WORK}/.git/config`), context: context(), grants: (await ran({ selection: { ...SELECT, preset } })).view() }).basis));
+      const blanket = await admitPresets({ selection: { ...SELECT, preset: "full" } });
+      return [
+        { name: "a protected write is denied by the floor under read-only@1 and coding@1", holds: floors.join() === "floor,floor" },
+        { name: "a blanket full mode is refused with the presence code and nothing is recorded", holds: !blanket.result.ok && blanket.result.error.refusal.code === PRESENCE_VERIFIER_NOT_ADMITTED && blanket.seam.log.length === 0 },
+      ];
+    },
+  },
+  {
+    id: "readonly-commands-permit-only-their-forms",
+    run: async () => {
+      const run = await ran({ operator: { presets: [P.commands], defaults: { unmatched: "deny" } } });
+      const v = (words: string[]) => decideEffect({ effect: effect([argv(words)]), context: context(), grants: run.view() }).verdict;
+      return [
+        { name: "ls and git status are permitted at routine", holds: v(["ls", "-la"]) === "permit" && v(["git", "status"]) === "permit" && (GRANT_PRESETS[P.commands]?.grants ?? []).every((g) => g.approvalClass === "routine") },
+        { name: "rm, git commit and find are not", holds: [v(["rm", "x"]), v(["git", "commit"]), v(["find", ".", "-delete"])].every((x) => x === "deny") },
+      ];
+    },
+  },
+  {
+    id: "opaque-exec-only-in-the-coding-sandbox",
+    run: async () => {
+      const coding = await ran({ selection: SELECT });
+      const readOnly = await ran({ selection: { ...SELECT, preset: P.readOnly } });
+      const sh = (run: typeof coding, extra: readonly object[] = []) => decideEffect({ effect: effect([shell(), ...(extra as never[])], "irreversible"), context: context(), grants: run.view(), facts: { command: SH_WRITE } });
+      const outside = sh(coding, [{ kind: "sandbox.weaken", scope: { mode: "none", placement: "exec" } }]);
+      return [
+        { name: "the coding box permits it and exposes its writable-workspace residual", holds: sh(coding).verdict === "permit" && residualsOf(coding.compile())[0]?.writable.join() === WORK },
+        { name: "read-only@1 does not", holds: sh(readOnly).verdict === "deny" },
+        { name: "outside the sandbox it is refused for want of the presence verifier", holds: outside.verdict === "deny" && outside.code === PRESENCE_VERIFIER_NOT_ADMITTED },
+      ];
+    },
+  },
+  {
+    id: "unattended-asks-and-long-hitl-are-refused",
+    run: async () => {
+      const run = await ran({ operator: { grants: [G.ask], presets: [P.coding, P.unattended] } });
+      const ask = (contract?: { classes: string[] }) => {
+        const m = mediationContext("unattended", contract);
+        return m.ok ? decideEffect({ effect: effect([{ kind: "fs.read", scope: { paths: { include: ["/fixture/ask/a"], except: [] } } } as never]), context: context(m.value), grants: run.view() }).verdict : "refused";
+      };
+      const long = await admitPresets({ selection: { ...SELECT, approvalWaitMs: 48 * 3_600_000 }, hitl: hitlStandIn });
+      return [
+        { name: "an unattended ask denies without a mediation contract and asks with one", holds: ask() === "deny" && ask({ classes: ["routine"] }) === "ask" },
+        { name: "an over-long approval wait is refused with SD-199's value and its earliest bound", holds: !long.result.ok && long.result.error.hitl?.earliest.ms === EARLIEST.ms && long.seam.log.length === 0 },
+      ];
+    },
+  },
+];
+
 export const AUTHORITY_CASES: readonly Scenario[] = [
   ...DECIDE_CASES,
+  ...PRESET_CASES,
   {
     id: "admits-only-capability-2-kinds",
     run: async () => {

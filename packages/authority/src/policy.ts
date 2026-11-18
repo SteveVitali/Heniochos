@@ -16,6 +16,7 @@
 import { type Digest, type Refusal, type Result, digest, err, findCredentials, ok, refusal } from "@heniochos/contracts";
 import { APPROVAL_CLASSES, APPROVAL_SCOPES, type CapabilityRequirement, GRANT_SET_VOCABULARIES } from "@heniochos/contracts/authority";
 import { type BoundFloor, bindFloor } from "./floor.js";
+import { expandPresets } from "./presets.js";
 import { verifierNotAdmitted } from "./presence.js";
 import { contains, normalizeCapability } from "./scopes.js";
 
@@ -242,7 +243,7 @@ export interface AdmissionFacts {
   readonly principal: string;
   readonly writableRoots: readonly string[];
 }
-export type GrantOrigin = "operator-policy" | "user-policy" | "definition-request";
+export type GrantOrigin = "operator-policy" | "user-policy" | "preset" | "definition-request";
 export interface ResolvedGrant {
   readonly capability: CapabilityRequirement;
   readonly mode: GrantMode;
@@ -288,8 +289,14 @@ const widens = (path: Path, reason: string) => fail("widening_layer", `the layer
  * `admission_denied` (an unattended run with a required request no operator or user grant covers).
  * At C0, a grant or request of `sandbox.weaken` and a `human-interactive` grant are refused
  * `presence_verifier_not_admitted` in any layer (SD-111; T31).
+ *
+ * T56 (SD-116; ADR-206): each preset an operator or user layer names, and each preset of the run's
+ * mode selection (`selected`, taken as the user layer's), expands into that layer's grants and forbids
+ * with origin `preset`, a user layer's within the operator's grants; an unknown id refuses
+ * `preset_unknown`. An overlay that makes the run unattended (`unattended@1`) resolves it unattended,
+ * never the reverse, so the transition only removes authority.
  */
-export function resolvePolicy(layers: readonly PolicyLayerInput[], facts: AdmissionFacts): Result<PolicyResolution, Refusal> {
+export function resolvePolicy(layers: readonly PolicyLayerInput[], facts: AdmissionFacts, selected: readonly string[] = []): Result<PolicyResolution, Refusal> {
   if (!Array.isArray(layers)) return fail("policy_invalid", "the layers are a list", ["layers"]);
   const docs = new Map<InputLayer, { doc: PolicyDocument; at: number }>();
   for (const [i, l] of layers.entries()) {
@@ -304,11 +311,29 @@ export function resolvePolicy(layers: readonly PolicyLayerInput[], facts: Admiss
   const grants: ResolvedGrant[] = [];
   const forbids: ResolvedForbid[] = [];
   const approvals: PolicyResolution["approvals"][number][] = [];
-  let presets: string[] = [];
+  const presets: string[] = [];
   let unmatched: "ask" | "deny" = "ask";
+  let unattended = false;
+  const addPresets = (layer: "operator" | "user", ids: readonly string[], path: Path): Result<null, Refusal> => {
+    const x = expandPresets(ids, Array.isArray(facts?.writableRoots) ? facts.writableRoots : []);
+    if (!x.ok) return fail(x.error.code, x.error.reason, [...path, ...(x.error.path ?? [])]);
+    const ceiling = grants.filter((g) => g.layer === "operator");
+    for (const g of x.value.grants) {
+      if (layer === "user" && docs.has("operator") && !ceiling.some((o) => contains(o.capability, g.capability) && RANK[g.mode] >= RANK[o.mode])) return widens(path, `the preset grant ${g.ruleId} lies outside the operator's grants or raises their mode`);
+      grants.push({ capability: g.capability, mode: g.mode, ...(g.approvalClass ? { approvalClass: g.approvalClass } : {}), issuer: layer, origin: "preset", layer, policyDigest: g.preset.digest, ruleId: g.ruleId });
+    }
+    for (const f of x.value.forbids) forbids.push({ capability: f.capability, layer, policyDigest: f.preset.digest, ruleId: f.ruleId });
+    unattended ||= x.value.unattended;
+    for (const id of ids) if (!presets.includes(id)) presets.push(id);
+    return ok(null);
+  };
   for (const layer of ["operator", "user", "definition", "repository"] as const) {
     const entry = docs.get(layer);
-    if (!entry) continue;
+    if (!entry) {
+      const added = layer === "user" && selected.length > 0 ? addPresets("user", selected, ["selection"]) : ok(null);
+      if (!added.ok) return added;
+      continue;
+    }
     const { doc } = entry;
     const at = (...p: Path): Path => ["layers", entry.at, "document", ...p];
     const base = (e: { readonly capability: CapabilityRequirement; readonly id?: string }) => ({ capability: e.capability, layer, policyDigest: doc.digest, ...(e.id ? { ruleId: e.id } : {}) });
@@ -336,7 +361,8 @@ export function resolvePolicy(layers: readonly PolicyLayerInput[], facts: Admiss
         if (layer === "user" && docs.has("operator") && !ceiling.some((o) => contains(o.capability, g.capability) && RANK[g.mode] >= RANK[o.mode])) return widens(at("grants", i), "a user grant lies outside the operator's grants or raises their mode");
         grants.push({ ...base(g), mode: g.mode, ...(g.approvalClass ? { approvalClass: g.approvalClass } : {}), issuer: layer, origin: layer === "operator" ? "operator-policy" : "user-policy" });
       }
-      presets = [...presets, ...doc.presets];
+      const added = addPresets(layer, layer === "user" ? [...doc.presets, ...selected] : doc.presets, at("presets"));
+      if (!added.ok) return added;
       if (doc.approvals) approvals.push({ layer, approvals: doc.approvals });
     } else if (layer === "definition") {
       if (doc.grants.length > 0) return widens(at("grants", 0), "a definition layer only requests");
@@ -349,14 +375,15 @@ export function resolvePolicy(layers: readonly PolicyLayerInput[], facts: Admiss
     }
   }
   const operator = docs.get("operator")?.doc;
-  const floor = bindFloor({ writableRoots: facts?.writableRoots, principal: facts?.principal, mode: facts?.mode }, operator?.floor ? { layer: "operator", policyDigest: operator.digest, lift: operator.floor.lift } : undefined);
+  const runMode = unattended && (facts?.mode === "interactive" || facts?.mode === "unattended") ? "unattended" : facts?.mode;
+  const floor = bindFloor({ writableRoots: facts?.writableRoots, principal: facts?.principal, mode: runMode }, operator?.floor ? { layer: "operator", policyDigest: operator.digest, lift: operator.floor.lift } : undefined);
   if (!floor.ok) return fail(floor.error.code, floor.error.reason, floor.error.code === "floor_context_invalid" ? [...(floor.error.path ?? [])] : ["layers", docs.get("operator")?.at ?? 0, "document", ...(floor.error.path ?? [])]);
   const outcomes: { request: PolicyRequest; outcome: RequestOutcome }[] = [];
   const definition = docs.get("definition");
   for (const [i, q] of (definition?.doc.requests ?? []).entries()) {
     const covering = grants.filter((g) => g.origin !== "definition-request" && contains(g.capability, q.capability));
     const mode: GrantMode = covering.length > 0 ? strictest([q.mode ?? "permit", ...covering.map((g) => g.mode)]) : "ask";
-    if (covering.length === 0 && facts.mode === "unattended") {
+    if (covering.length === 0 && runMode === "unattended") {
       if (q.required) return fail("admission_denied", "refused/denied, cause policy: a required request no operator or user grant covers cannot be asked in an unattended run", ["layers", definition?.at ?? 0, "document", "requests", i]);
       outcomes.push({ request: q, outcome: "dropped" });
       continue;
@@ -370,12 +397,12 @@ export function resolvePolicy(layers: readonly PolicyLayerInput[], facts: Admiss
       grants,
       forbids,
       floor: floor.value,
-      unmatched: unmatched === "ask" && facts.mode === "interactive" && facts.channel === true ? "ask" : "deny",
+      unmatched: unmatched === "ask" && runMode === "interactive" && facts.channel === true ? "ask" : "deny",
       outcomes,
       presets,
       approvals,
       policyDigests: order.filter((l) => docs.has(l)).map((l) => ({ layer: l, digest: (docs.get(l) as { doc: PolicyDocument }).doc.digest })),
-      mode: facts.mode,
+      mode: runMode,
     }),
   );
 }

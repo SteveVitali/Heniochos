@@ -165,6 +165,28 @@ export const PRESENCE_VERIFIER_NOT_ADMITTED = "presence_verifier_not_admitted";
 export const CREDENTIAL_LISTS = ["heniochos/credential-stores@1", "heniochos/credential-files@1"] as const;
 
 /**
+ * The bounds of `authority.grants.bound`'s body (T55; ADR-204), each from a cited source: at most one
+ * policy digest per layer `resolvePolicy` keeps (operator, user, definition, repository) and the
+ * operator layer's (ADR-139); the presets and each scope set at S7:273's 256 entries per set; one
+ * admission outcome per definition-layer request, at most S7:273's 4,096 rules per document; and no
+ * standing import, which C0 never makes (admission records none until a standing grant can be issued).
+ * `admit` refuses a body past `presets` before it records (T56): grant presets by id, egress presets
+ * per placement.
+ */
+export const GRANTS_BOUND_LIMITS = { policyDigests: 5, presets: 256, admissionOutcomes: 4096, standingImports: 0 } as const;
+
+/**
+ * The read-only command forms (Amendment 1, A-14; spec §8.1): K3's `shell` classifier allowlist
+ * (docs/design/K3_tools_aci.md:1249, AC-K3-15 at :1289), in its order, as argv forms. `argv` is the
+ * words a call's argv starts with, and `without` the words that take a call out of the form. One list
+ * for both parts: `authority`'s `heniochos/preset/readonly-commands@1` permits from it, and `tools`'
+ * classifier (T69) lowers to `observe` from it. Redirection, pipes and substitution are not argv forms.
+ */
+export const READONLY_COMMAND_FORMS: readonly { readonly argv: readonly string[]; readonly without?: readonly string[] }[] = Object.freeze(
+  [["ls"], ["cat"], ["head"], ["tail"], ["wc"], ["git", "status"], ["git", "diff"], ["git", "log"], ["rg"], ["find"], ["pwd"], ["which"], ["echo"]].map((argv) => Object.freeze(argv[0] === "find" ? { argv: Object.freeze(argv), without: Object.freeze(["-exec", "-delete"]) } : { argv: Object.freeze(argv) })),
+);
+
+/**
  * S5 §4.1's integrity levels (SD-038; ADR-076), from most to least trusted: `endorsed` means endorsed
  * for a bounded use, never true or privileged; `unknown` is the least trusted and suits no rule that
  * needs endorsement. A join takes the later of two positions.

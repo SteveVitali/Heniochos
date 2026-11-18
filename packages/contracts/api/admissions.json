@@ -167,6 +167,7 @@
     {"name": "GrantAdmissionOutcome", "users": ["authority", "effects", "identity"], "use": "ledger-payload"},
     {"name": "GrantAuthorization", "users": ["authority", "effects", "identity"], "use": "ledger-payload"},
     {"name": "GrantIssuedBody", "users": ["authority", "effects", "identity"], "use": "ledger-payload"},
+    {"name": "GrantPreset", "users": ["authority", "compose"], "use": "document"},
     {"name": "GrantRevoked", "users": ["authority", "trace", "evals"], "use": "ledger-payload"},
     {"name": "GrantsBoundBodyV4", "users": ["authority", "effects", "identity"], "use": "ledger-payload"},
     {"name": "HandleBinding", "users": ["context", "tools", "trace"], "use": "ledger-payload"},
