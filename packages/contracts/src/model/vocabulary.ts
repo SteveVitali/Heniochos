@@ -27,3 +27,10 @@ export const MODEL_ERROR_CLASSES = [
 
 /** The classes whose default `retryable` is true (K4:445; X1's rule: under a finite current bound only). */
 export const DEFAULT_RETRYABLE_CLASSES = ["rate_limited", "overloaded", "provider_error", "timeout", "transport"] as const satisfies readonly (typeof MODEL_ERROR_CLASSES)[number][];
+
+/**
+ * `heniochos/usage-purpose@1` (X1 §6; T3 §3.2 and §3.3 rule 5, which adds `tool`): the closed purpose
+ * domain every model call's usage carries. REQ-OBS-304 governs REQ-POS-1113 here (SR-11): `review` and
+ * `curation` are not purposes; `main` is the main turn.
+ */
+export const USAGE_PURPOSES = ["main", "plan", "validation", "subcall", "compaction", "retry", "judge", "tool"] as const;

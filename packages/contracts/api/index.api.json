@@ -3,6 +3,34 @@
   "package": "@heniochos/contracts",
   "entry": ".",
   "exports": {
+    "ACCOUNTING_REFUSAL_CODES": {
+      "kind": "const",
+      "signature": [
+        "const ACCOUNTING_REFUSAL_CODES: readonly [",
+        "    \"decimal_malformed\",",
+        "    \"decimal_out_of_range\",",
+        "    \"decimal_inexact\",",
+        "    \"division_by_zero\",",
+        "    \"rounding_mode_unknown\",",
+        "    \"money_malformed\",",
+        "    \"currency_malformed\",",
+        "    \"currency_unsupported\",",
+        "    \"currency_mismatch\",",
+        "    \"conversion_unsupported\",",
+        "    \"count_malformed\",",
+        "    \"count_negative\",",
+        "    \"quantity_malformed\",",
+        "    \"dimension_mismatch\",",
+        "    \"value_malformed\",",
+        "    \"purpose_missing\",",
+        "    \"purpose_unknown\",",
+        "    \"usage_not_chargeable\",",
+        "    \"zero_spend_unproven\",",
+        "    \"metadata_out_of_bound\"",
+        "];"
+      ],
+      "doc": "5f9beae35b65b419"
+    },
     "AccountRef": {
       "kind": "type",
       "signature": [
@@ -83,7 +111,7 @@
     "CONTRACTS_MAJOR": {
       "kind": "const",
       "signature": [
-        "const CONTRACTS_MAJOR = \"0.14\";"
+        "const CONTRACTS_MAJOR = \"0.15\";"
       ],
       "doc": "4abfe3d54a7a4e3d"
     },
@@ -966,6 +994,20 @@
       ],
       "doc": "c84d62e44623bb2a"
     },
+    "ROUNDING_MODES": {
+      "kind": "const",
+      "signature": [
+        "const ROUNDING_MODES: readonly [",
+        "    \"down\",",
+        "    \"up\",",
+        "    \"floor\",",
+        "    \"ceiling\",",
+        "    \"half-up\",",
+        "    \"half-even\"",
+        "];"
+      ],
+      "doc": "1095213590baa0b6"
+    },
     "RUN_OUTCOMES": {
       "kind": "const",
       "signature": [
@@ -1123,6 +1165,13 @@
         "    readonly ok: false;",
         "    readonly error: E;",
         "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "RoundingMode": {
+      "kind": "type",
+      "signature": [
+        "type RoundingMode = (typeof ROUNDING_MODES)[number];"
       ],
       "doc": "8e2d0c61b0acc423"
     },
@@ -1413,6 +1462,20 @@
       ],
       "doc": "710019b97f9c5f27"
     },
+    "TIMING_INTERVALS": {
+      "kind": "const",
+      "signature": [
+        "const TIMING_INTERVALS: readonly [",
+        "    \"queue\",",
+        "    \"first_chunk\",",
+        "    \"first_text\",",
+        "    \"terminal\",",
+        "    \"approval\",",
+        "    \"active_resource\"",
+        "];"
+      ],
+      "doc": "f974f1eb3be6b063"
+    },
     "TerminalSubject": {
       "kind": "type",
       "signature": [
@@ -1422,6 +1485,26 @@
         "};"
       ],
       "doc": "6531f5aa473ada18"
+    },
+    "TimingInterval": {
+      "kind": "interface",
+      "signature": [
+        "interface TimingInterval {",
+        "    readonly kind: TimingIntervalKind;",
+        "    readonly clock: string;",
+        "    readonly fromMs: UInt;",
+        "    readonly toMs: UInt;",
+        "    readonly evidence: readonly RecordRef[];",
+        "}"
+      ],
+      "doc": "d89613a6d21aa369"
+    },
+    "TimingIntervalKind": {
+      "kind": "type",
+      "signature": [
+        "type TimingIntervalKind = (typeof TIMING_INTERVALS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "Trial": {
       "kind": "type",
@@ -1518,6 +1601,27 @@
       "doc": "765072c4df300108",
       "async": true
     },
+    "addDecimal": {
+      "kind": "const",
+      "signature": [
+        "const addDecimal: (a: Decimal, b: Decimal) => Result<Decimal, Refusal>;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "addMoney": {
+      "kind": "const",
+      "signature": [
+        "const addMoney: MoneyBinary;"
+      ],
+      "doc": "90fff125ca5723fe"
+    },
+    "addQuantity": {
+      "kind": "const",
+      "signature": [
+        "const addQuantity: QuantityBinary;"
+      ],
+      "doc": "2e1a4fc0ac2c7099"
+    },
     "admitAction": {
       "kind": "const",
       "signature": [
@@ -1588,6 +1692,13 @@
       ],
       "doc": "9b85cfa2e8fecdb4"
     },
+    "checkDecimal": {
+      "kind": "function",
+      "signature": [
+        "function checkDecimal(x: unknown): Result<Decimal, Refusal>;"
+      ],
+      "doc": "9fd861a6c368b6bb"
+    },
     "checkIJson": {
       "kind": "function",
       "signature": [
@@ -1602,12 +1713,40 @@
       ],
       "doc": "d7bcec1256059630"
     },
+    "checkMoney": {
+      "kind": "function",
+      "signature": [
+        "function checkMoney(x: unknown, accepted?: readonly string[]): Result<Money, Refusal>;"
+      ],
+      "doc": "e801e2339d3e7cbc"
+    },
     "closable": {
       "kind": "function",
       "signature": [
         "function closable(release: () => void | Promise<void>): Closable;"
       ],
       "doc": "2c18260eb06add37"
+    },
+    "compareDecimal": {
+      "kind": "function",
+      "signature": [
+        "function compareDecimal(a: Decimal, b: Decimal): \"less\" | \"equal\" | \"greater\";"
+      ],
+      "doc": "850d7fd6d0f13b39"
+    },
+    "compareMoney": {
+      "kind": "function",
+      "signature": [
+        "function compareMoney<C extends string>(a: MoneyIn<C>, b: MoneyIn<NoInfer<C>>): \"less\" | \"equal\" | \"greater\";"
+      ],
+      "doc": "b7a926978603c10e"
+    },
+    "compareQuantity": {
+      "kind": "const",
+      "signature": [
+        "const compareQuantity: QuantityComparison;"
+      ],
+      "doc": "6e88912dfc820252"
     },
     "contractsSubpaths": {
       "kind": "const",
@@ -1627,6 +1766,13 @@
       ],
       "doc": "1947868864db72fa"
     },
+    "convertMoney": {
+      "kind": "function",
+      "signature": [
+        "function convertMoney(m: Money, to: string): Result<Money, Refusal>;"
+      ],
+      "doc": "ae3a9c2307cf7502"
+    },
     "credentialFingerprint": {
       "kind": "const",
       "signature": [
@@ -1641,12 +1787,39 @@
       ],
       "doc": "4343eddb75215a34"
     },
+    "differenceCounts": {
+      "kind": "function",
+      "signature": [
+        "function differenceCounts(a: Value<UInt>, b: Value<UInt>): Value<UInt>;"
+      ],
+      "doc": "5e52edf5457416c9"
+    },
     "digest": {
       "kind": "function",
       "signature": [
         "function digest(value: unknown): Result<Digest, Refusal>;"
       ],
       "doc": "8eb9fc4adbe45bfc"
+    },
+    "divideDecimal": {
+      "kind": "function",
+      "signature": [
+        "function divideDecimal(a: Decimal, b: Decimal, rounding?: {",
+        "    readonly scale: number;",
+        "    readonly mode: RoundingMode;",
+        "}): Result<Decimal, Refusal>;"
+      ],
+      "doc": "bd3baca0487ca521"
+    },
+    "elapsedTotal": {
+      "kind": "function",
+      "signature": [
+        "function elapsedTotal(intervals: readonly [",
+        "    TimingInterval | undefined,",
+        "    ...(TimingInterval | undefined)[]",
+        "]): Value<UInt>;"
+      ],
+      "doc": "eeacea93fe45dc48"
     },
     "emitDeprecation": {
       "kind": "function",
@@ -1675,6 +1848,23 @@
         "function findCredentials(text: string, set?: CredentialPatternSet): readonly CredentialSpan[];"
       ],
       "doc": "dc5afbd136c2e8a9"
+    },
+    "foldValues": {
+      "kind": "function",
+      "signature": [
+        "function foldValues<T>(values: readonly [",
+        "    Value<T>,",
+        "    ...Value<T>[]",
+        "], combine: (a: T, b: T) => T): Value<T>;"
+      ],
+      "doc": "24cb5bc0028826a9"
+    },
+    "formatDecimal": {
+      "kind": "function",
+      "signature": [
+        "function formatDecimal(d: Decimal): string;"
+      ],
+      "doc": "23b84527a2669bdc"
     },
     "glossary": {
       "kind": "const",
@@ -1716,6 +1906,13 @@
         "};"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "intervalDuration": {
+      "kind": "function",
+      "signature": [
+        "function intervalDuration(interval: TimingInterval | undefined): Value<UInt>;"
+      ],
+      "doc": "2f8d0c5f6d040fe7"
     },
     "isIdentifier": {
       "kind": "const",
@@ -1759,12 +1956,37 @@
       ],
       "doc": "bcdb83be449a480f"
     },
+    "knownValue": {
+      "kind": "function",
+      "signature": [
+        "function knownValue<T>(basis: \"measured\" | \"reported\" | \"derived\" | \"estimated\", value: T, evidence: readonly RecordRef[]): Extract<Value<T>, {",
+        "    readonly state: \"known\";",
+        "}>;"
+      ],
+      "doc": "d68c9f377ab38a2b"
+    },
     "matchFingerprint": {
       "kind": "function",
       "signature": [
         "function matchFingerprint(value: string, registered: RegisteredFingerprints): ContentDigest | null;"
       ],
       "doc": "6ac3506f5c0f83f6"
+    },
+    "missingValue": {
+      "kind": "function",
+      "signature": [
+        "function missingValue(reason: \"not_reported\" | \"not_captured\" | \"scope_gap\", evidence: readonly RecordRef[]): Extract<Value<never>, {",
+        "    readonly state: \"missing\";",
+        "}>;"
+      ],
+      "doc": "8d44f983f549a4ff"
+    },
+    "multiplyDecimal": {
+      "kind": "const",
+      "signature": [
+        "const multiplyDecimal: (a: Decimal, b: Decimal) => Result<Decimal, Refusal>;"
+      ],
+      "doc": "5eb30ab5126ab00e"
     },
     "normalizeSchema": {
       "kind": "function",
@@ -1773,12 +1995,31 @@
       ],
       "doc": "b87d8e77c5bd624f"
     },
+    "observeCount": {
+      "kind": "function",
+      "signature": [
+        "function observeCount(raw: unknown, evidence: readonly RecordRef[], options?: {",
+        "    readonly basis?: \"measured\" | \"reported\";",
+        "    readonly absent?: \"not_reported\" | \"not_captured\" | \"scope_gap\";",
+        "    readonly suspectZero?: boolean;",
+        "    readonly absentMeansZero?: readonly RecordRef[];",
+        "}): Value<UInt>;"
+      ],
+      "doc": "fbd36788f0d1156d"
+    },
     "ok": {
       "kind": "const",
       "signature": [
         "const ok: <T>(value: T) => Result<T, never>;"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "parseDecimal": {
+      "kind": "function",
+      "signature": [
+        "function parseDecimal(text: string): Result<Decimal, Refusal>;"
+      ],
+      "doc": "80c0016bd23ad137"
     },
     "partIds": {
       "kind": "const",
@@ -1836,6 +2077,13 @@
       ],
       "doc": "3d8e36acf7d871dc"
     },
+    "roundDecimal": {
+      "kind": "function",
+      "signature": [
+        "function roundDecimal(d: Decimal, scale: number, mode: RoundingMode): Result<Decimal, Refusal>;"
+      ],
+      "doc": "a67ea3b2ef682126"
+    },
     "seamTypeHomes": {
       "kind": "const",
       "signature": [
@@ -1850,6 +2098,47 @@
       ],
       "doc": "7cc22189bd4aca30",
       "async": true
+    },
+    "subtractDecimal": {
+      "kind": "const",
+      "signature": [
+        "const subtractDecimal: (a: Decimal, b: Decimal) => Result<Decimal, Refusal>;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "subtractMoney": {
+      "kind": "const",
+      "signature": [
+        "const subtractMoney: MoneyBinary;"
+      ],
+      "doc": "05c3be49648b892b"
+    },
+    "subtractQuantity": {
+      "kind": "const",
+      "signature": [
+        "const subtractQuantity: QuantityBinary;"
+      ],
+      "doc": "f16ce91128f8bd81"
+    },
+    "sumCounts": {
+      "kind": "const",
+      "signature": [
+        "const sumCounts: (values: readonly [",
+        "    Value<UInt>,",
+        "    ...Value<UInt>[]",
+        "]) => Value<UInt>;"
+      ],
+      "doc": "0a424a4e41126140"
+    },
+    "sumMoney": {
+      "kind": "function",
+      "signature": [
+        "function sumMoney(values: readonly [",
+        "    Value<Money>,",
+        "    ...Value<Money>[]",
+        "]): Result<Value<Money>, Refusal>;"
+      ],
+      "doc": "5d7acbe0dc8347fd"
     },
     "systemClock": {
       "kind": "const",
@@ -1871,6 +2160,22 @@
         "function tallyOutcomes(records: Iterable<OutcomeRecord>): OutcomeTally;"
       ],
       "doc": "71b1685c7c3398dc"
+    },
+    "timingOf": {
+      "kind": "function",
+      "signature": [
+        "function timingOf(intervals: readonly TimingInterval[]): Readonly<Record<TimingIntervalKind, Value<UInt>>>;"
+      ],
+      "doc": "06d679073ae515dd"
+    },
+    "unknownValue": {
+      "kind": "function",
+      "signature": [
+        "function unknownValue(reason: \"suspect_zero\" | \"inconsistent\" | \"aborted\" | \"unresolved\" | \"unsupported\", evidence: readonly RecordRef[]): Extract<Value<never>, {",
+        "    readonly state: \"unknown\";",
+        "}>;"
+      ],
+      "doc": "08b61e6020eb2d26"
     },
     "unwrap": {
       "kind": "function",

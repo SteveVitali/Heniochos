@@ -39,6 +39,36 @@
       ],
       "doc": "281fa9c30d00409f"
     },
+    "CallMetadata": {
+      "kind": "interface",
+      "signature": [
+        "interface CallMetadata {",
+        "    readonly params: ModelCallParams;",
+        "    readonly endpoint: ModelEndpoint;",
+        "    readonly captured?: ContentInput;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CallMetadataInput": {
+      "kind": "interface",
+      "signature": [
+        "interface CallMetadataInput {",
+        "    readonly maxTokens?: number;",
+        "    readonly temperature?: number;",
+        "    readonly topP?: number;",
+        "    readonly stop?: readonly string[];",
+        "    readonly reasoningLevel?: string;",
+        "    readonly declaredLevels?: readonly string[];",
+        "    readonly stream: boolean;",
+        "    readonly endpoint: {",
+        "        readonly host: string;",
+        "        readonly port: number;",
+        "    };",
+        "}"
+      ],
+      "doc": "fcc8231b7b112ceb"
+    },
     "CostRecord": {
       "kind": "type",
       "signature": [
@@ -420,6 +450,16 @@
       ],
       "doc": "e183b79d2dab895f"
     },
+    "InputInclusion": {
+      "kind": "interface",
+      "signature": [
+        "interface InputInclusion {",
+        "    readonly cacheRead: \"included\" | \"excluded\" | \"unknown\";",
+        "    readonly cacheWrite: \"included\" | \"excluded\" | \"unknown\";",
+        "}"
+      ],
+      "doc": "21204d4f7e41f4ae"
+    },
     "MODEL_ERROR_CLASSES": {
       "kind": "const",
       "signature": [
@@ -775,6 +815,19 @@
       ],
       "doc": "c6be90f5882a5a5b"
     },
+    "NormalizedInput": {
+      "kind": "interface",
+      "signature": [
+        "interface NormalizedInput {",
+        "    readonly input: UsageRecord[\"input\"];",
+        "    readonly raw: {",
+        "        readonly usage: RawInputUsage;",
+        "        readonly inclusion: InputInclusion;",
+        "    };",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "PriceRecord": {
       "kind": "type",
       "signature": [
@@ -841,6 +894,21 @@
         "};"
       ],
       "doc": "f8c65b12985734cf"
+    },
+    "RawInputUsage": {
+      "kind": "interface",
+      "signature": [
+        "interface RawInputUsage {",
+        "    readonly input: Value<UInt>;",
+        "    readonly cacheRead: Value<UInt>;",
+        "    readonly cacheWrite: Value<UInt>;",
+        "    readonly writesByTTL: readonly {",
+        "        readonly ttl: string;",
+        "        readonly tokens: Value<UInt>;",
+        "    }[];",
+        "}"
+      ],
+      "doc": "f5a4fd9eb927b392"
     },
     "ReasoningBlock": {
       "kind": "type",
@@ -916,6 +984,81 @@
         "};"
       ],
       "doc": "4c3724847271703d"
+    },
+    "USAGE_PURPOSES": {
+      "kind": "const",
+      "signature": [
+        "const USAGE_PURPOSES: readonly [",
+        "    \"main\",",
+        "    \"plan\",",
+        "    \"validation\",",
+        "    \"subcall\",",
+        "    \"compaction\",",
+        "    \"retry\",",
+        "    \"judge\",",
+        "    \"tool\"",
+        "];"
+      ],
+      "doc": "81923107844c59b8"
+    },
+    "UsageBreakdown": {
+      "kind": "interface",
+      "signature": [
+        "interface UsageBreakdown {",
+        "    readonly byTier: {",
+        "        readonly tiers: Readonly<Record<\"stable\" | \"context\" | \"history\" | \"volatile\", Value<UInt>>>;",
+        "        readonly residual: Value<UInt>;",
+        "    };",
+        "    readonly bySource: {",
+        "        readonly sources: readonly {",
+        "            readonly source: RecordRef;",
+        "            readonly tokens: Value<UInt>;",
+        "        }[];",
+        "        readonly residual: Value<UInt>;",
+        "    };",
+        "}"
+      ],
+      "doc": "87f5acf2f4674ccd"
+    },
+    "UsageCharge": {
+      "kind": "interface",
+      "signature": [
+        "interface UsageCharge {",
+        "    readonly purpose: UsagePurpose;",
+        "    readonly originalCharge: ChargeRef;",
+        "    readonly observation: RecordRef;",
+        "    readonly quantities: {",
+        "        readonly model_calls: QuantityOf<\"model_calls\">;",
+        "        readonly input_tokens: QuantityOf<\"input_tokens\">;",
+        "        readonly output_tokens: QuantityOf<\"output_tokens\">;",
+        "        readonly total_tokens: QuantityOf<\"total_tokens\">;",
+        "    };",
+        "}"
+      ],
+      "doc": "8651c3319d4ce9ef"
+    },
+    "UsageProvenance": {
+      "kind": "interface",
+      "signature": [
+        "interface UsageProvenance {",
+        "    readonly channel: UsageRecord[\"channel\"];",
+        "    readonly source: UsageRecord[\"source\"];",
+        "    readonly scope: UsageRecord[\"scope\"];",
+        "    readonly accumulation: UsageRecord[\"accumulation\"];",
+        "    readonly coverage: UsageRecord[\"coverage\"];",
+        "    readonly charge: {",
+        "        readonly kind: \"attempt\";",
+        "        readonly originalCharge: ChargeRef;",
+        "    } | {",
+        "        readonly kind: \"aggregate\";",
+        "        readonly coverageGroup: Extract<UsageRecord[\"attribution\"], {",
+        "            readonly kind: \"aggregate\";",
+        "        }>[\"coverageGroup\"];",
+        "    };",
+        "    readonly basis: Readonly<Record<\"input.total\" | \"input.uncached\" | \"input.cacheRead\" | \"input.cacheWrite\" | \"output.total\" | \"output.reasoning\" | \"output.text\" | \"output.other\", \"measured\" | \"reported\" | \"derived\" | \"estimated\" | \"missing\" | \"unknown\">>;",
+        "}"
+      ],
+      "doc": "cadd7aedf53a2a80"
     },
     "UsagePurpose": {
       "kind": "type",
@@ -1424,6 +1567,89 @@
         "};"
       ],
       "doc": "e65a3089166fb202"
+    },
+    "callMetadata": {
+      "kind": "function",
+      "signature": [
+        "function callMetadata(input: CallMetadataInput): Result<CallMetadata, Refusal>;"
+      ],
+      "doc": "308938db4229ff8d"
+    },
+    "callTiming": {
+      "kind": "function",
+      "signature": [
+        "function callTiming(firstChunk: Value<UInt>): ModelCallTiming;"
+      ],
+      "doc": "337141f9798a196e"
+    },
+    "captureReceipt": {
+      "kind": "function",
+      "signature": [
+        "function captureReceipt(raw: JsonValue | Uint8Array, mediaType?: string): Result<ContentInput, Refusal>;"
+      ],
+      "doc": "66012dc7ab3d6295"
+    },
+    "checkCost": {
+      "kind": "function",
+      "signature": [
+        "function checkCost(record: CostRecord, proof?: {",
+        "    readonly noNewCall?: readonly RecordRef[];",
+        "}): Result<CostRecord, Refusal>;"
+      ],
+      "doc": "53b64022f479f5d5"
+    },
+    "checkPurpose": {
+      "kind": "function",
+      "signature": [
+        "function checkPurpose(tag: unknown): Result<UsagePurpose, Refusal>;"
+      ],
+      "doc": "20daba99c34a03b1"
+    },
+    "combineIterations": {
+      "kind": "function",
+      "signature": [
+        "function combineIterations(top: Value<UInt>, iterations: readonly {",
+        "    readonly identity: string;",
+        "    readonly inclusion: \"included\" | \"excluded\" | \"unknown\";",
+        "    readonly tokens: Value<UInt>;",
+        "}[]): Value<UInt>;"
+      ],
+      "doc": "d8c0a3fadbee59c7"
+    },
+    "normalizeInput": {
+      "kind": "function",
+      "signature": [
+        "function normalizeInput(raw: RawInputUsage, inclusion: InputInclusion): NormalizedInput;"
+      ],
+      "doc": "68f2196d0e7542c2"
+    },
+    "purposeLines": {
+      "kind": "function",
+      "signature": [
+        "function purposeLines(charges: readonly UsageCharge[]): Partial<Readonly<Record<UsagePurpose, UsageCharge[\"quantities\"]>>>;"
+      ],
+      "doc": "09d9f7091825489c"
+    },
+    "usageBreakdown": {
+      "kind": "function",
+      "signature": [
+        "function usageBreakdown(record: UsageRecord): UsageBreakdown;"
+      ],
+      "doc": "4fbea91d063690f9"
+    },
+    "usageCharge": {
+      "kind": "function",
+      "signature": [
+        "function usageCharge(record: UsageRecord): Result<UsageCharge, Refusal>;"
+      ],
+      "doc": "19f34b976af68882"
+    },
+    "usageProvenance": {
+      "kind": "function",
+      "signature": [
+        "function usageProvenance(record: UsageRecord): UsageProvenance;"
+      ],
+      "doc": "584486aced39e07c"
     }
   },
   "internal": {
@@ -1458,6 +1684,16 @@
       "    readonly kind: `${string}#${string}`;",
       "    readonly version: string;",
       "};"
+    ],
+    "ContentClass": [
+      "type ContentClass = \"content\" | \"structural\";"
+    ],
+    "ContentInput": [
+      "interface ContentInput {",
+      "    readonly bytes: Uint8Array;",
+      "    readonly mediaType: string;",
+      "    readonly class?: ContentClass;",
+      "}"
     ],
     "ContentRef": [
       "type ContentRef = {",
@@ -1568,6 +1804,11 @@
       "    readonly evidence: readonly RecordRef[];",
       "};"
     ],
+    "QuantityOf": [
+      "type QuantityOf<D extends Quantity[\"dimension\"]> = Quantity & {",
+      "    readonly dimension: D;",
+      "};"
+    ],
     "RecordRef": [
       "type RecordRef = {",
       "    readonly stream: StreamRef;",
@@ -1591,6 +1832,15 @@
       "    readonly kind: \"refused\";",
       "    readonly code: string;",
       "    readonly reason: string;",
+      "};"
+    ],
+    "Result": [
+      "type Result<T, E> = {",
+      "    readonly ok: true;",
+      "    readonly value: T;",
+      "} | {",
+      "    readonly ok: false;",
+      "    readonly error: E;",
       "};"
     ],
     "RunRef": [
@@ -1631,6 +1881,25 @@
       "} | {",
       "    readonly kind: \"run\";",
       "    readonly ref: RunRef;",
+      "};"
+    ],
+    "UInt": [
+      "type UInt = string;"
+    ],
+    "Value": [
+      "type Value<T> = {",
+      "    readonly state: \"known\";",
+      "    readonly value: T;",
+      "    readonly basis: \"measured\" | \"reported\" | \"derived\" | \"estimated\";",
+      "    readonly evidence: readonly RecordRef[];",
+      "} | {",
+      "    readonly state: \"missing\";",
+      "    readonly reason: \"not_reported\" | \"not_captured\" | \"scope_gap\";",
+      "    readonly evidence: readonly RecordRef[];",
+      "} | {",
+      "    readonly state: \"unknown\";",
+      "    readonly reason: \"suspect_zero\" | \"inconsistent\" | \"aborted\" | \"unresolved\" | \"unsupported\";",
+      "    readonly evidence: readonly RecordRef[];",
       "};"
     ]
   }

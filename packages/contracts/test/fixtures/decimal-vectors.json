@@ -1,0 +1,45 @@
+{
+  "$comment": "T34 AC2 golden decimal vectors (REQ-OBS-301; REQ-ARCH-212's exact-arithmetic clause; D-T10-1). The oracle is exact hand computation over integer coefficients, a value being c x 10^-s; each row's `why` shows the working. No floating-point output is an oracle: `float` names a binary64 expression the test evaluates only to witness that floating point would miss the exact result.",
+  "add": [
+    { "a": "0.1", "b": "0.2", "is": "0.3", "why": "1e-1 + 2e-1 = 3e-1", "float": "0.1 + 0.2" },
+    { "a": "9007199254740992", "b": "1", "is": "9007199254740993", "why": "2^53 + 1 is an exact integer", "float": "9007199254740992 + 1" },
+    { "a": "0.000000000000000001", "b": "0.000000000000000002", "is": "0.000000000000000003", "why": "1e-18 + 2e-18 at the largest scale" },
+    { "a": "1.50", "b": "2.5", "is": "4.00", "why": "150e-2 + 250e-2 = 400e-2; the larger source scale is kept" },
+    { "a": "-1.25", "b": "1.25", "is": "0.00", "why": "-125e-2 + 125e-2 = 0e-2, with no sign" }
+  ],
+  "subtract": [
+    { "a": "0.3", "b": "0.1", "is": "0.2", "why": "3e-1 - 1e-1 = 2e-1", "float": "0.3 - 0.1" },
+    { "a": "1", "b": "1.001", "is": "-0.001", "why": "1000e-3 - 1001e-3 = -1e-3" }
+  ],
+  "multiply": [
+    { "a": "1.10", "b": "3", "is": "3.30", "why": "110 x 3 = 330 at scale 2 + 0", "float": "1.1 * 3" },
+    { "a": "0.07", "b": "100", "is": "7.00", "why": "7 x 100 = 700 at scale 2", "float": "0.07 * 100" },
+    { "a": "1.15", "b": "3", "is": "3.45", "why": "115 x 3 = 345 at scale 2", "float": "1.15 * 3" },
+    { "a": "0.000003", "b": "333333", "is": "0.999999", "why": "3 x 333333 = 999999 at scale 6: 333,333 tokens at 3 per million" },
+    { "a": "-0.5", "b": "0.5", "is": "-0.25", "why": "-5 x 5 = -25 at scale 1 + 1" }
+  ],
+  "divide": [
+    { "a": "10.00", "b": "4", "is": "2.50", "why": "1000 / 4 = 250 at the dividend's scale 2" },
+    { "a": "1", "b": "4", "is": "0.25", "why": "the smallest scale holding 1/4 exactly is 2" },
+    { "a": "999999", "b": "1000000", "is": "0.999999", "why": "999999 / 10^6 = 999999e-6" },
+    { "a": "1", "b": "3", "refused": "decimal_inexact", "why": "1/3 has no finite decimal, so it is never rounded silently" },
+    { "a": "1", "b": "3", "scale": 6, "mode": "half-even", "is": "0.333333", "why": "1e6 / 3 = 333333 rem 1; 2 x 1 < 3, so it stays" },
+    { "a": "1", "b": "3", "scale": 6, "mode": "ceiling", "is": "0.333334", "why": "a reservation rounds upward (T3 3.2)" },
+    { "a": "2", "b": "3", "scale": 2, "mode": "down", "is": "0.66", "why": "200 / 3 = 66 rem 2, truncated" },
+    { "a": "2", "b": "3", "scale": 2, "mode": "half-up", "is": "0.67", "why": "200 / 3 = 66 rem 2; 2 x 2 > 3, so up" },
+    { "a": "-2", "b": "3", "scale": 2, "mode": "floor", "is": "-0.67", "why": "-200 / 3 = -66 rem -2, toward minus infinity" },
+    { "a": "1", "b": "0", "refused": "division_by_zero", "why": "no quotient exists" }
+  ],
+  "round": [
+    { "d": "2.675", "scale": 2, "mode": "half-up", "is": "2.68", "why": "2675 / 10 = 267 rem 5, a tie, away from zero", "float": "(2.675).toFixed(2)" },
+    { "d": "2.665", "scale": 2, "mode": "half-even", "is": "2.66", "why": "266 rem 5, a tie, to the even 266" },
+    { "d": "2.675", "scale": 2, "mode": "half-even", "is": "2.68", "why": "267 rem 5, a tie, to the even 268" },
+    { "d": "-1.005", "scale": 2, "mode": "half-up", "is": "-1.01", "why": "-100 rem -5, a tie, away from zero" },
+    { "d": "-1.005", "scale": 2, "mode": "half-even", "is": "-1.00", "why": "-100 rem -5, a tie, to the even -100" },
+    { "d": "-1.005", "scale": 2, "mode": "floor", "is": "-1.01", "why": "toward minus infinity" },
+    { "d": "-1.005", "scale": 2, "mode": "ceiling", "is": "-1.00", "why": "toward plus infinity" },
+    { "d": "-1.005", "scale": 2, "mode": "down", "is": "-1.00", "why": "toward zero" },
+    { "d": "-1.005", "scale": 2, "mode": "up", "is": "-1.01", "why": "away from zero" },
+    { "d": "1.5", "scale": 3, "mode": "down", "is": "1.500", "why": "a larger scale pads exactly: 15e-1 = 1500e-3" }
+  ]
+}

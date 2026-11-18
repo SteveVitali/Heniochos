@@ -33,6 +33,15 @@ importers:
         specifier: workspace:*
         version: link:../testkit
 
+  packages/budget:
+    devDependencies:
+      '@heniochos/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@heniochos/testkit':
+        specifier: workspace:*
+        version: link:../testkit
+
   packages/compose:
     devDependencies:
       '@heniochos/contracts':
