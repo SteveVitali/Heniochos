@@ -6,14 +6,30 @@
  * revision, never inside it. Off the export map (ADR-023).
  */
 import { type TLiteral, type TObject, type TProperties, type TSchema, type TUnion, Type } from "typebox";
-import { ADMISSION_STATES, APPROVAL_CLASSES, APPROVAL_SCOPES, CAPABILITY_KINDS, CREDENTIAL_LISTS, DECISION_BASES, DECISION_GRANT_LIMIT, FLOW_INTEGRITY, GRANT_CASCADE_LIMIT, IDENTITY_STATUSES, PRINCIPAL_ACTIONS, REVOCATION_CAUSES, WEAKER_MODES } from "../authority/vocabulary.js";
+import {
+  ADMISSION_STATES,
+  APPROVAL_CLASSES,
+  APPROVAL_SCOPES,
+  APPROVER_KINDS,
+  CAPABILITY_KINDS,
+  CREDENTIAL_LISTS,
+  DECISION_BASES,
+  DECISION_GRANT_LIMIT,
+  FLOW_INTEGRITY,
+  GRANT_CASCADE_LIMIT,
+  IDENTITY_STATUSES,
+  PRINCIPAL_ACTIONS,
+  REVOCATION_CAUSES,
+  SYSTEM_DECIDERS,
+  WEAKER_MODES,
+} from "../authority/vocabulary.js";
 import { identifierPatterns } from "../identifiers.js";
 import { EFFECT_CLASSES } from "../run/vocabulary.js";
 import { accountRef, decimal, dimension } from "./accounting.js";
 import { mediationEvidence } from "./evidence.js";
-import { contentDigest, contentRef, digest, id, immutableRef, instant, literals, object, ordinal, originEvent, recordRef, runRef, safeUInt, schemaRef, scope } from "./identity.js";
+import { contentDigest, contentRef, digest, id, immutableRef, instant, literals, object, ordinal, originEvent, recordRef, requestCommitment, runRef, safeUInt, schemaRef, scope } from "./identity.js";
 import { reason } from "./outcomes.js";
-import { effectRef } from "./run.js";
+import { effectRef, operationRef } from "./run.js";
 
 type Kind = (typeof CAPABILITY_KINDS)[number];
 const text = (maxLength = 256) => Type.String({ minLength: 1, maxLength });
@@ -438,3 +454,51 @@ export const GrantPresetSchema = object(
 );
 /** T56's document, registered after T55's body for the same reason. */
 export const presetSources = { GrantPreset: GrantPresetSchema } as const;
+
+/**
+ * `authority.approval.resolved`, C0 (T57; SD-117; S3:687's source body, the registry's payload contract,
+ * with the stage-A facts of REQ-SEC-219, REQ-SEC-611, REQ-SEC-612 and REQ-RUN-625): the one resolution
+ * of one approval, structural fields and digests only. A valid answer records its operation and request
+ * commitment (the receipt a retry is answered from), the approver kind and identity the mediator
+ * authenticated, the selected scope, the policy and generations it was accepted under, and its
+ * processing instant beside the request's original deadline. A deadline, cancellation, resume or run end
+ * records the system decider and a typed denial. It names the request's record, an earlier group; the v4
+ * `ResolutionBody` names records of its own group, which no producer can (ADR-153, ADR-203).
+ */
+const boundedPolicy = () => object({ schema: object({ id: Type.String({ pattern: identifierPatterns.schemaId, maxLength: SCOPE_BOUNDS.label }), digest: digest() }), digest: digest() });
+const answered = () => ({
+  approval: id("approval"),
+  effect: ordinal(),
+  requested: recordRef(),
+  class: literals(APPROVAL_CLASSES),
+  bindingDigest: digest(),
+  operation: operationRef(),
+  request: requestCommitment(),
+  answerId: id("answer"),
+  decider: object({ kind: literals(APPROVER_KINDS), id: id("principal") }),
+  policy: boundedPolicy(),
+  generations: generationTuple(),
+  deadline: instant(),
+  processedAt: instant(),
+});
+export const ApprovalResolvedSchema = Type.Union(
+  [
+    object({ resolution: Type.Literal("approved"), answer: Type.Literal("approve"), scope: literals(APPROVAL_SCOPES), ...answered() }),
+    object({ resolution: Type.Literal("denied"), answer: Type.Literal("deny"), ...answered(), code: decisionCode() }),
+    object({
+      resolution: Type.Literal("system-denied"),
+      approval: id("approval"),
+      effect: ordinal(),
+      requested: recordRef(),
+      class: literals(APPROVAL_CLASSES),
+      bindingDigest: digest(),
+      decider: object({ kind: literals(SYSTEM_DECIDERS) }),
+      code: decisionCode(),
+      deadline: instant(),
+      processedAt: instant(),
+    }),
+  ],
+  { $id: "heniochos/authority/approval-resolved@1" },
+);
+/** T57's body, registered after T56's document for the same reason. */
+export const resolutionSources = { ApprovalResolved: ApprovalResolvedSchema } as const;

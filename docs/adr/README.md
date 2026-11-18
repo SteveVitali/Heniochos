@@ -213,3 +213,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-205](ADR-205-sd-115-the-census-the-recomputation-check-and-the-shared-authorization-vectors.md) | SD-115 — the census, the recomputation check and the shared authorization vectors | T55 | Accepted |
 | [ADR-206](ADR-206-sd-116-preset-data-and-the-three-axes-mode-and-profile-model.md) | SD-116, preset data and the three-axes, mode and profile model | T56 | Accepted |
 | [ADR-207](ADR-207-structural-positions-for-policy-derived-scopes-in-authority-bodies.md) | Structural positions for policy-derived scopes in authority bodies | T56a (a run-time insert after T56) | Accepted |
+| [ADR-208](ADR-208-sd-117-approval-stage-a-the-binding-eligibility-and-the-answer-stage-refusal.md) | SD-117 — approval stage A: the binding, eligibility, the answer-stage refusal and operation dedupe | T57 | Accepted |

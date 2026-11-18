@@ -9,9 +9,9 @@
 import { Type } from "typebox";
 import { identifierPatterns } from "./identifiers.js";
 import { accountingSources, budgetSources } from "./sources/accounting.js";
-import { approvalSources } from "./sources/approval.js";
+import { approvalSources, submissionSources } from "./sources/approval.js";
 import { callSources } from "./sources/calls.js";
-import { authoritySources, decisionSources, presetSources } from "./sources/authority.js";
+import { authoritySources, decisionSources, presetSources, resolutionSources } from "./sources/authority.js";
 import { bodySources, erasureBodySources } from "./sources/bodies.js";
 import { composeSources } from "./sources/compose.js";
 import { contentSources } from "./sources/content.js";
@@ -125,7 +125,9 @@ type SchemaSources = {
   typeof instructionSources &
   typeof toolsSources &
   typeof decisionSources &
-  typeof presetSources;
+  typeof presetSources &
+  typeof resolutionSources &
+  typeof submissionSources;
 /** Every schema source whose public type the pipeline derives, by that type's name. */
 export const schemaSources: SchemaSources = {
   Refusal: RefusalSchema,
@@ -169,6 +171,8 @@ export const schemaSources: SchemaSources = {
   ...toolsSources,
   ...decisionSources,
   ...presetSources,
+  ...resolutionSources,
+  ...submissionSources,
 };
 
 /** Sources whose public type stays declared by hand because it is recursive (`JsonValue`, in json.ts), bound by a type test. */

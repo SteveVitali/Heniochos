@@ -128,9 +128,10 @@ only by approval minting, derivation, self-narrowing and revocation, each record
 effect, so a grant matches only once its ledger record exists.
 
 `AUTHORITY_KINDS` lists the six authority kinds, each durable with audit retention; a test holds its keys equal to `contracts`' `AUTHORITY_EVENT_KINDS`.
-`authority.approval.requested` and `authority.grant.revoked` take this part's bodies
-(`AUTHORITY_EVENT_SCHEMAS`; drafts by `approvalRequestedDraft` and `grantRevokedDraft`); the other
-four take the adopted `approval-continuation@4` bodies. `checkAuthorityBody` finds a free-text
+`authority.approval.requested`, `authority.grant.revoked`, `authority.decision.recorded` and
+`authority.approval.resolved` take this part's bodies (`AUTHORITY_EVENT_SCHEMAS`; drafts by
+`approvalRequestedDraft`, `grantRevokedDraft`, `decisionRecordedDraft` and `approvalResolvedDraft`);
+`authority.grants.bound` and `authority.grant.issued` take the adopted `approval-continuation@4` bodies. `checkAuthorityBody` finds a free-text
 `basis` (`body_basis_free_text`) and an argument-derived scope or preview held inline instead of by
 reference (`body_content_inline`).
 
@@ -263,3 +264,35 @@ record. `changeOperatorLayer` refuses any change during a run (`operator_setting
   classes; without one every ask denies.
 - `residualsOf(compiled)` is the writable-workspace residual of opaque exec in the coding box: per exec
   placement, the paths an opaque command can still change and the protected paths within them.
+
+## Approval stage A
+
+- `approvalBinding(fields)` is the one digest an approval binds through: its id, the run, the effect,
+  the argument and requirement digests, the complete preview reference, the class, the offered scopes,
+  the route (the run's designated principal and its approver eligibility) and the original deadline. A
+  change to any one changes it. The decision point records it as each ask's `binding`.
+- `checkPreview(preview, payload)` refuses `preview_incomplete` when the preview is shorter than the
+  payload that executes, and the point then gives that ask no drafts, so it is never created.
+- `APPROVER_ELIGIBILITY` and `eligibleAnswer` say who may approve each class. `routine` takes a human,
+  a policy rule or an automated reviewer, `principal` a human on the route, and `human-interactive`
+  only a human with verified presence. C0 has no presence verifier, so that class and every
+  `sandbox.weaken` approval are refused `presence_verifier_not_admitted`. Any kind on the route may deny.
+- `createApprovalStage(deps)` serves one run over its committed record. Its deps are the run's writer
+  and reader, the route, the mediator's `approver(operation)` check, the decision point, the current
+  decision context and the wait builder (`ledger`'s `approvalWait`). Its calls:
+  - `answer(operation, submission)` and `lookupAnswer(operation, request)` are
+    `ApprovalContinuation`'s stage-A calls. One serial queue orders every answer, expiry and
+    cancellation, so the first valid committed answer resolves the approval and later ones get
+    `already-resolved`.
+  - A bad submission is `submission-refused` with a `SUBMISSION_REFUSALS` value. A wrong binding digest
+    is `answer-binding-mismatch`, never the use stage's `binding-mismatch`. The approval stays pending
+    and nothing is consumed.
+  - A resent operation gets its original receipt, rebuilt from the record, and the same id with another
+    request is `operation-conflict`. A receipt is read only under current rights.
+  - At or after the original deadline no answer wins, and the expiry is recorded as a typed system
+    denial. Each resolution records its processing instant beside that deadline.
+  - `pending()` lists the open approvals with their waits; `outcome()` is `awaiting_decision` while one
+    is pending. `expire` and `cancel` record the system denials.
+  - `revalidate(approval, effect, context)` re-decides an approved effect through the decision point
+    against the grants current at that moment, so a revocation or forbid in between still denies. It is
+    a separate call from `lookupAnswer`, and it mints nothing: issuance and use are later stages.

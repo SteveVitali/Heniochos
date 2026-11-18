@@ -15,6 +15,7 @@
 import { type ContentRef, type Digest, type RecordRef, type Refusal, type Result, canonicalize, digest, err, ok, refusal } from "@heniochos/contracts";
 import type { Authorization, AuthorizationGuard, Decision, DecisionContext, DecisionPoint, DecisionRecorded, ProposedEffect } from "@heniochos/contracts/authority";
 import type { DecisionDrafts, EventDraft } from "@heniochos/contracts/run";
+import { approvalBinding, checkPreview } from "./approval.js";
 import { type DecideFacts, type DecideInput, type DecisionOutcome, decideEffect, monitorFault, normalizeRequirements } from "./decide.js";
 import type { GrantSetView } from "./grants.js";
 import { AUTHORITY_EVENT_SCHEMAS, approvalRequestedDraft } from "./kinds.js";
@@ -161,8 +162,13 @@ export function createDecisionPoint(config: DecisionPointConfig, deps: DecisionP
         decision = { verdict: "permit", authorization: auth } as Decision;
       } else if (o.verdict === "ask") {
         const id = `ap-${sure({ run: context.run, effect: effect.effect.ordinal, requirements: o.requirementDigest, args: effect.argsDigest }).slice(7, 39)}`;
-        ask = { id, binding: sure({ approval: id, effect: effect.effect.ordinal, argsDigest: effect.argsDigest, requirementDigest: o.requirementDigest }), deadline: later(context.evaluatedAt, config.approvalDeadlineMs) };
-        decision = { verdict: "ask", approval: id, binding: ask.binding, class: o.approval?.class ?? "principal", deadline: ask.deadline } as Decision;
+        const deadline = later(context.evaluatedAt, config.approvalDeadlineMs);
+        const cls = o.approval?.class ?? "principal";
+        // SD-117: one digest over every field REQ-SEC-610 binds, as the approval request records them.
+        const binding = approvalBinding({ approval: id, run: effect.effect.run, effect: effect.effect.ordinal, argsDigest: effect.argsDigest, requirementDigest: o.requirementDigest, preview: effect.preview, approvalClass: cls, offeredScopes: o.approval?.offeredScopes ?? [], route: { principal: context.principal, eligibility: context.approverEligibility }, deadline });
+        if (!binding.ok) throw new Error(binding.error.reason);
+        ask = { id, binding: binding.value, deadline };
+        decision = { verdict: "ask", approval: id, binding: ask.binding, class: cls, deadline } as Decision;
       } else decision = { verdict: "deny", reason: { code: o.code ?? "monitor_fault", schema: { ...AUTHORITY_EVENT_SCHEMAS[KIND] } }, record: deps.bound } as Decision;
     } catch {
       o = monitorFault(effect, o.integrity, o.inputDigest);
@@ -233,7 +239,8 @@ export function createDecisionPoint(config: DecisionPointConfig, deps: DecisionP
     }
     if (decision.verdict !== "ask") return [record];
     const requirements = deps.requirements?.(effect);
-    if (!requirements || !m.ask || !m.outcome.approval) return [];
+    // REQ-SEC-217: a preview that does not cover what executes refuses the ask at creation; the gate commits nothing.
+    if (!requirements || !m.ask || !m.outcome.approval || !checkPreview(effect.preview, effect.args).ok) return [];
     const o = m.outcome;
     const approval = m.outcome.approval as NonNullable<DecisionOutcome["approval"]>;
     return [record, approvalRequestedDraft({ approval: m.ask.id, effect: effect.effect, approvalClass: approval.class, deadline: m.ask.deadline, preview: effect.preview, requirements, requirementDigest: o.requirementDigest, argsDigest: effect.argsDigest, offeredScopes: [...approval.offeredScopes] } as never, effect.effect.ordinal)];

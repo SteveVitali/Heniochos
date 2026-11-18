@@ -9301,3 +9301,76 @@ export type GrantPreset = {
   readonly axis: "mediation" | "rules" | "sandbox";
   readonly lists: readonly ("heniochos/credential-files@1" | "heniochos/credential-stores@1")[];
 };
+
+/** Schema `heniochos/authority/approval-resolved@1`. */
+export type ApprovalResolved = {
+  readonly class: "human-interactive" | "principal" | "routine";
+  readonly effect: Ordinal;
+  readonly code: string;
+  readonly deadline: string;
+  readonly approval: string & {
+    readonly identityKind: "approval";
+  };
+  readonly requested: RecordRef;
+  readonly decider: {
+    readonly kind: "cancelled" | "deadline" | "resume-invalidated" | "run-terminal";
+  };
+  readonly resolution: "system-denied";
+  readonly bindingDigest: `sha256:${string}`;
+  readonly processedAt: string;
+} | {
+  readonly class: "human-interactive" | "principal" | "routine";
+  readonly effect: Ordinal;
+  readonly request: RequestCommitment;
+  readonly code: string;
+  readonly policy: ImmutableRef;
+  readonly deadline: string;
+  readonly operation: OperationRef;
+  readonly approval: string & {
+    readonly identityKind: "approval";
+  };
+  readonly requested: RecordRef;
+  readonly answer: "deny";
+  readonly generations: GenerationTuple;
+  readonly decider: {
+    readonly id: string & {
+      readonly identityKind: "principal";
+    };
+    readonly kind: "human" | "human-interactive" | "policy" | "reviewer";
+  };
+  readonly resolution: "denied";
+  readonly bindingDigest: `sha256:${string}`;
+  readonly answerId: string & {
+    readonly identityKind: "answer";
+  };
+  readonly processedAt: string;
+} | {
+  readonly scope: "once" | "run" | "standing";
+  readonly class: "human-interactive" | "principal" | "routine";
+  readonly effect: Ordinal;
+  readonly request: RequestCommitment;
+  readonly policy: ImmutableRef;
+  readonly deadline: string;
+  readonly operation: OperationRef;
+  readonly approval: string & {
+    readonly identityKind: "approval";
+  };
+  readonly requested: RecordRef;
+  readonly answer: "approve";
+  readonly generations: GenerationTuple;
+  readonly decider: {
+    readonly id: string & {
+      readonly identityKind: "principal";
+    };
+    readonly kind: "human" | "human-interactive" | "policy" | "reviewer";
+  };
+  readonly resolution: "approved";
+  readonly bindingDigest: `sha256:${string}`;
+  readonly answerId: string & {
+    readonly identityKind: "answer";
+  };
+  readonly processedAt: string;
+};
+
+/** Schema `heniochos/approval-continuation/submission-refusal@1`. */
+export type SubmissionRefusal = "answer-binding-mismatch" | "ineligible-answerer" | "malformed-submission" | "operation-conflict" | "stale-submission";

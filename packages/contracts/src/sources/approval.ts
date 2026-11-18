@@ -11,7 +11,7 @@
  * The answer port stays private: the public `answer` takes a typed submission. Off the export map (ADR-023).
  */
 import { type TProperties, type TSchema, Type } from "typebox";
-import { APPROVAL_CLASSES, APPROVAL_REVISION, CAPABILITY_KINDS, DECISION_BASES, GRANTS_BOUND_LIMITS, GRANT_SET_VOCABULARIES, WEAKER_MODES } from "../authority/vocabulary.js";
+import { APPROVAL_CLASSES, APPROVAL_REVISION, CAPABILITY_KINDS, DECISION_BASES, GRANTS_BOUND_LIMITS, GRANT_SET_VOCABULARIES, SUBMISSION_REFUSALS, WEAKER_MODES } from "../authority/vocabulary.js";
 import { identifierPatterns } from "../identifiers.js";
 import { EFFECT_CLASSES } from "../run/vocabulary.js";
 import { SCOPE_BOUNDS, anyScope, byKind, generationTuple, presenceProof } from "./authority.js";
@@ -638,3 +638,10 @@ export const approvalSources = {
   PresenceConsumedBody: factored("PresenceConsumedBody", presenceConsumedBodyOf(idOf("presence-consumed-body")) as TPresenceConsumedBody),
   GrantIssuedBody: factored("GrantIssuedBody", grantIssuedBodyOf(idOf("grant-issued-body")) as TGrantIssuedBody),
 } as const;
+
+/**
+ * The v4 `SubmissionRefusal` the contract names and leaves undefined (approval-contract.md:85), generated
+ * from SR-08's named causes (T57). A `submission-refused` answer carries one as its `Reason`'s code, with
+ * this schema as the reason's schema; registered after every other source so no earlier type reprints.
+ */
+export const submissionSources = { SubmissionRefusal: Type.Union(literals(SUBMISSION_REFUSALS).anyOf, { $id: idOf("submission-refusal") }) } as const;

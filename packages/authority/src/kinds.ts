@@ -9,11 +9,13 @@
  * `authority.approval.requested` and `authority.grant.revoked`. `authority.decision.recorded` takes
  * `authority`'s own C0 body too (T55; ADR-203): the v4 body names its intent by a `RecordRef`, and the
  * decision commits in the intent's own group, where no producer can know one (ADR-153).
- * `authority.grants.bound` takes the adopted v4 body, bounded in place (ADR-204). The approval stages'
- * two kinds keep the v4 body, whose kind-table fields wait on its bounds (D-T11-5; T57, T58).
+ * `authority.grants.bound` takes the adopted v4 body, bounded in place (ADR-204).
+ * `authority.approval.resolved` takes `authority`'s own C0 body (T57; ADR-208): every branch of the v4
+ * `ResolutionBody` names a record of its own group. `authority.grant.issued` keeps the v4 body, whose
+ * kind-table fields wait on stage B (D-T11-5; T58).
  */
 import { type Refusal, refusal } from "@heniochos/contracts";
-import { APPROVAL_EVENT_BODIES, type ApprovalRequested, DECISION_BASES, type GrantRevoked } from "@heniochos/contracts/authority";
+import { APPROVAL_EVENT_BODIES, type ApprovalRequested, type ApprovalResolved, DECISION_BASES, type GrantRevoked } from "@heniochos/contracts/authority";
 import type { EventDraft } from "@heniochos/contracts/run";
 
 /** The committed body schemas of `authority`'s own kinds, by id and the digest of the committed file as canonical JSON; a test holds each equal to `packages/contracts/schemas/authority/`. */
@@ -21,6 +23,7 @@ export const AUTHORITY_EVENT_SCHEMAS = Object.freeze({
   "authority.approval.requested": { id: "heniochos/authority/approval-requested@1", digest: "sha256:0e0975e2056214ccef2fc6b4a3052db1aef48c8516bdb08bb9f52ee309fcb297" },
   "authority.grant.revoked": { id: "heniochos/authority/grant-revoked@1", digest: "sha256:b77fda5f5047dc6147e6320fab279bf125dde488fbc90aeff0fa951d06564cb7" },
   "authority.decision.recorded": { id: "heniochos/authority/decision-recorded@1", digest: "sha256:e106849e657bd6eb8479ca28e78d73376e57cd9307aa145a31fbf2484f22ee11" },
+  "authority.approval.resolved": { id: "heniochos/authority/approval-resolved@1", digest: "sha256:f05551e7e954afb1df7f5ccad0dd05335099b65c9897361b99c94420efdd6dc9" },
 } as const);
 
 /**
@@ -40,7 +43,7 @@ export const AUTHORITY_KINDS = Object.freeze({
   "authority.grants.bound": { body: APPROVAL_EVENT_BODIES["authority.grants.bound"], retention: "audit", slots: [] },
   "authority.decision.recorded": { body: AUTHORITY_EVENT_SCHEMAS["authority.decision.recorded"].id, retention: "audit", slots: [] },
   "authority.approval.requested": { body: AUTHORITY_EVENT_SCHEMAS["authority.approval.requested"].id, retention: "audit", slots: ["preview", "requirements"] },
-  "authority.approval.resolved": { body: APPROVAL_EVENT_BODIES["authority.approval.resolved"], retention: "audit", slots: "v4" },
+  "authority.approval.resolved": { body: AUTHORITY_EVENT_SCHEMAS["authority.approval.resolved"].id, retention: "audit", slots: [] },
   "authority.grant.issued": { body: APPROVAL_EVENT_BODIES["authority.grant.issued"], retention: "audit", slots: "v4" },
   "authority.grant.revoked": { body: AUTHORITY_EVENT_SCHEMAS["authority.grant.revoked"].id, retention: "audit", slots: [] },
 } as const);
@@ -74,6 +77,8 @@ export function checkAuthorityBody(kind: string, body: unknown): readonly Refusa
   return out;
 }
 
+/** `authority.approval.resolved`'s draft over its body, in the effect's scope. */
+export const approvalResolvedDraft = (body: ApprovalResolved): EventDraft => ({ kind: "authority.approval.resolved", schema: AUTHORITY_EVENT_SCHEMAS["authority.approval.resolved"], scope: { effect: body.effect }, payload: body }) as unknown as EventDraft;
 /** `authority.approval.requested`'s draft over its body. */
 export const approvalRequestedDraft = (body: ApprovalRequested, effect: number): EventDraft => ({ kind: "authority.approval.requested", schema: AUTHORITY_EVENT_SCHEMAS["authority.approval.requested"], scope: { effect }, payload: body }) as unknown as EventDraft;
 /** `authority.grant.revoked`'s draft over its body (the grant table's `revoked` change). */

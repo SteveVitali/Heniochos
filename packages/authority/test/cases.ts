@@ -4,8 +4,8 @@
 // from S3; T30's policy and floor cases; and T31's local identity, principal-boundary, presence-negative
 // and weaker-mode cases (deliverable 6); and T49's admission, enforceability and custody cases
 // (deliverable 6); and T55's decide, brand, census and recomputation cases (deliverable 7); and T56's preset,
-// axis, opaque-exec and unattended cases (deliverable 6). They import only public entry points, so a kit can
-// take them over as they are (S1).
+// axis, opaque-exec and unattended cases (deliverable 6); and T57's approval stage-A cases (deliverable 7).
+// They import only public entry points, so a kit can take them over as they are (S1).
 import { CAPABILITY_KINDS, PRESENCE_VERIFIER_NOT_ADMITTED, WEAKER_MODES } from "@heniochos/contracts/authority";
 import {
   EXEC_PARSER_VERSION,
@@ -39,6 +39,7 @@ import { AUTHORIZATION_VECTORS, type Scenario } from "@heniochos/testkit";
 import { BOUND, CONFIG, FORBID, GR, R, RUN, admitRun, context, cref, effect, permutations } from "./decide-support.js";
 import { BROKER, EXEC, FACTS, G, MCP, ROOTS, STORE, WORK, fakeBackend, headerSeam, ids, missing, operator, withEnforcement } from "./admission-support.js";
 import { EARLIEST, P, SELECT, SH_WRITE, admitPresets, argv, hitlStandIn, ran, shell } from "./preset-support.js";
+import { askOf, op, rig, submission } from "./stage-support.js";
 import { ADVERSARIAL_CASES } from "./fixtures/parser-adversarial.fixture.js";
 import { DIFFERENTIAL_CASES, FIXTURE_PARSER_VERSION, type ParserCase } from "./fixtures/parser-differential.fixture.js";
 import { FORBID_CASES, FORBID_RULES } from "./fixtures/parser-forbid.fixture.js";
@@ -230,9 +231,51 @@ const PRESET_CASES: readonly Scenario[] = [
   },
 ];
 
+/** T57's stage-A cases (deliverable 7): the recorded ask, SR-08's refusal, the first valid answer, the receipt on retry and the re-decision. */
+const STAGE_CASES: readonly Scenario[] = [
+  {
+    id: "approval-stage-a-answers-once-and-refuses-only-the-submission",
+    run: async () => {
+      const r = await rig();
+      const d = askOf(await r.ask());
+      const awaiting = await r.stage.outcome();
+      const bad = await r.stage.answer(op("op-bad"), submission(d.approval, `sha256:${"0".repeat(64)}`));
+      const stillAwaiting = await r.stage.outcome();
+      const won = await r.stage.answer(op("op-1"), submission(d.approval, d.binding));
+      const late = await r.stage.answer(op("op-2"), submission(d.approval, d.binding, { approve: false }));
+      const resent = await r.stage.answer(op("op-1"), submission(d.approval, d.binding));
+      const changed = await r.stage.answer(op("op-1"), submission(d.approval, d.binding, { request: "2" }));
+      const code = (x: { kind: string; reason?: unknown }) => (x.kind === "submission-refused" ? (x.reason as { code: string }).code : x.kind);
+      return [
+        { name: "an ask leaves the run awaiting a decision", holds: awaiting.ok && awaiting.value === "awaiting_decision" },
+        { name: "a mismatched binding is refused answer-binding-mismatch and the approval stays pending", holds: code(bad) === "answer-binding-mismatch" && stillAwaiting.ok && stillAwaiting.value === "awaiting_decision" },
+        { name: "the first valid answer commits and a later one is already-resolved", holds: won.kind === "committed" && late.kind === "already-resolved" && (await r.resolutions()).length === 1 },
+        { name: "a resent operation gets its original receipt and a changed payload is refused", holds: JSON.stringify(resent) === JSON.stringify(won) && code(changed) === "operation-conflict" },
+      ];
+    },
+  },
+  {
+    id: "approval-stage-a-re-decides-an-approved-answer",
+    run: async () => {
+      const r = await rig();
+      const e = effect([R.read("/fixture/data/1.txt")], "observe", 1);
+      const d = askOf(await r.ask(e));
+      await r.stage.answer(op("op-1"), submission(d.approval, d.binding));
+      const held = await r.stage.revalidate(d.approval, e, context({ evaluatedAt: "2026-11-16T12:02:00.000Z" }));
+      r.regrant(await admitRun([GR.readAsk], { forbid: [{ kind: "fs.read", scope: { paths: { include: ["/fixture/data/1.txt"], except: [] } }, id: "no-1" }] }));
+      const denied = await r.stage.revalidate(d.approval, e, context({ evaluatedAt: "2026-11-16T12:02:00.000Z" }));
+      return [
+        { name: "unchanged grants still hold the approved ask", holds: held.kind === "revalidated" },
+        { name: "a forbid that arrived after the answer still denies", holds: denied.kind === "refused" && denied.decision?.verdict === "deny" },
+      ];
+    },
+  },
+];
+
 export const AUTHORITY_CASES: readonly Scenario[] = [
   ...DECIDE_CASES,
   ...PRESET_CASES,
+  ...STAGE_CASES,
   {
     id: "admits-only-capability-2-kinds",
     run: async () => {

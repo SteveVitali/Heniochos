@@ -33,6 +33,13 @@
  * the mode selection that keeps the three axes and the execution profile apart and refuses a blanket
  * mode and a long-HITL wait; the mediation context of an unattended run; and the writable-workspace
  * residual of opaque exec in the coding box.
+ *
+ * T57's slice (SD-117; ADR-208): approval stage A. `approvalBinding`, the one digest over every field
+ * an approval binds; the complete-preview check and the approver eligibility table; and
+ * `createApprovalStage`, whose `answer` and `lookupAnswer` serialize the first valid committed answer,
+ * expiry and cancellation over the run's record, refuse a bad submission with SR-08's
+ * `SubmissionRefusal` and leave the approval pending, answer an operation's retry from its receipt, and
+ * keep current dispatch authority (`revalidate`) apart from receipt re-access.
  */
 export { CAPABILITY_V1_KINDS, CAPABILITY_VOCABULARY, admitCapabilityKind, fromCapabilityV1, planAuthorityBinding } from "./vocabulary.js";
 export { type ArgvPattern, CONDITION_MEMBERS, CONTAINMENT_VERSION, type ExecCommands, SCOPE_REFUSALS, attenuate, commandsWithin, contains, normalizeCapability, normalizeCommands, prefixMatches } from "./scopes.js";
@@ -65,7 +72,7 @@ export {
   resolvePolicy,
 } from "./policy.js";
 export type { ForbidRule, Grant, GrantSetView } from "./grants.js";
-export { ADMISSION_SCHEMAS, AUTHORITY_EVENT_SCHEMAS, AUTHORITY_KINDS, type AuthorityKind, approvalRequestedDraft, checkAuthorityBody, grantRevokedDraft } from "./kinds.js";
+export { ADMISSION_SCHEMAS, AUTHORITY_EVENT_SCHEMAS, AUTHORITY_KINDS, type AuthorityKind, approvalRequestedDraft, approvalResolvedDraft, checkAuthorityBody, grantRevokedDraft } from "./kinds.js";
 export {
   IDENTITY_REFUSALS,
   type LocalIdentity,
@@ -99,6 +106,19 @@ export { CUSTODY_PURPOSES, CUSTODY_TARGET_SOURCES, custodyDenials, unprovenTarge
 export { ENFORCEABILITY_CODES, type EgressCheck, type EgressIssueInput, type Enforcement, type EnforcementBackend, type EnforceabilityIssue, type EnforceabilityIssueCode, checkEnforceability, causeOf } from "./enforce.js";
 export { type Basis, type DecideFacts, type DecideInput, type DecisionOutcome, type IntegrityFacts, type OfferedScope, decideEffect, integrityOf, normalizeRequirements } from "./decide.js";
 export { type AuthorityDecisions, DECIDE_VERSION, type DecisionPointConfig, type DecisionPointDeps, createDecisionPoint, decisionRecordedDraft, monitorVersionRecord, weakeningDecisionDraft } from "./point.js";
+export { APPROVAL_BINDING, APPROVER_ELIGIBILITY, type AnswerChoice, type ApprovalBindingFields, type ApprovalRoute, type Approver, type ApproverKind, approvalBinding, checkPreview, eligibleAnswer } from "./approval.js";
+export {
+  type ApprovalResolution,
+  type ApprovalStage,
+  type ApprovalStageDeps,
+  type ApprovalWait,
+  type PendingApproval,
+  type Revalidation,
+  SUBMISSION_REFUSAL_SCHEMA,
+  type SystemDecider,
+  type SystemResolution,
+  createApprovalStage,
+} from "./stage.js";
 export { type CensusFinding, type CensusOptions, type ProxiedConnection, type RecomputeFinding, type RecordedDecision, census, recompute } from "./census.js";
 export {
   BLANKET_MODES,
