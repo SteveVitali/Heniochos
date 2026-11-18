@@ -1,4 +1,4 @@
 {
-  "asyncExports": ["checkPlainLibrary"],
+  "asyncExports": ["checkPlainLibrary", "runStandalone"],
   "runtimes": ["node"]
 }

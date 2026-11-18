@@ -1,7 +1,15 @@
 # @heniochos/testkit
 
-Execution evidence and the per-part conformance kits every Heniochos part runs against. This page
-grows with the package; the conformance-kit sections join it as the kits land.
+Execution evidence and the per-part conformance kits every Heniochos part runs against. Every part
+takes `testkit` as a devDependency; its one dependency is `@heniochos/contracts`. This page has one
+section per piece:
+- **Evidence**: the one outcome vocabulary, acceptance over it, coverage and the round-one exit.
+- **Bare loop and seam fakes**: the hand-rolled reference adopter and the fakes it runs over.
+- **Conformance kits**: `StandaloneKit`, the stage runner and the `ConformanceReport`.
+
+The fixtures, oracles and timing record join as their own section when they land.
+
+This package contains no third-party proprietary material.
 
 ## Evidence
 
@@ -140,4 +148,81 @@ const deps = { ...fixture.seams, ...fixture.deps, ...guard };
 const result = await createBareLoop(fixture.config, deps).run(fixture.task, { maxSteps: 4 });
 const adopted = await checkPlainLibrary(createBareLoop, fixture.config, deps);
 export const summary = { outcome: result.outcome, score: result.score.kind, adoption: adopted.outcome };
+```
+
+## Conformance kits
+
+Every part of the 40-part map ships a conformance kit at its tier. A kit is a `StandaloneKit`, and
+`runStandalone(kit, options)` runs it over the bare loop and the seam fakes into a JSON
+`ConformanceReport`. The runner runs every stage and reports each one:
+- **S0**, static isolation, and **S1**, public API only, need a parser and the package graph. The CI
+  side runs them and passes them in as `options.stages`.
+- **S2**, bare-loop adoption: `checkPlainLibrary` over the part's `construct`, a loop run that
+  completes with the part's `adopt` attached, and the CI side's module-load probe (`options.probe`).
+- **S3**, contract scenarios: the owner's `scenarios`, plus the cases every kit owes:
+  - each `required` configuration key and seam, removed in turn, refuses at construction with a typed
+    `Refusal` and no permissive default;
+  - each embedded policy (`PolicyCase`) switched off makes no attempt, and every attempt shows in the
+    part's events;
+  - every event is in the part's `namespace` and carries the event envelope;
+  - after `dispose`, no global slot or process listener is left registered;
+  - for `authority`, no input the run supplies (`FloorCase`: prompt content, tool output, a mode
+    switch) lowers the default decision.
+- **S4**, knobs and limits: every configuration key needs a case. A `KnobCase` is observed at two
+  values, and equal observations make it inert. A `LimitCase` must trip below its boundary and hold at
+  and above it. A knob with a dormant precondition is not-run. Only a knob whose test passed is
+  `eligible` as an experiment factor, and only for the report's `implDigest`.
+- **S5**, one foreign loop, starts at C1. **S6**, a live leg, runs the kit's `live` scenarios through
+  the `options.live` hook (`LiveLeg`), and only for a part with a real backend. With no backend it is
+  not-run with the reason `not-applicable`.
+
+**Which stages a part needs.** `STAGE_TABLE` is the per-part stage table. `requiredStages(part, tier)`
+reads it, and a part outside the map takes S0–S4. A composition is refused: its census checks it.
+Each stage folds its assertions with `foldStage`, in the evidence vocabulary above. `summarise` passes
+a report only when every required stage passed and no stage failed, so a not-run stage is never a
+pass.
+
+**The report.** `validateConformanceReport` checks every binding and every stage's outcome against its
+assertions. It also checks the summary against the stages. `admitForShipping` admits only a passing
+report. It refuses an inert knob (`knob_inert`), a failed stage (`stage_failed`) and a required stage
+that did not run (`stage_not_run`). A flaky scenario is quarantined only by T17's dated, expiring
+`QuarantineRecord`, which the report lists. A failure in a recorded or synthetic mode is never
+quarantined.
+
+**The standalone set and the plan.** `STANDALONE_REQUIRED` declares the thirteen standalone-required
+parts, each at the tier it is first required (`hosting`, `trace` and `experiments` at C1).
+`NEXT_ADOPTION_TIER` names `context`, `tools`, `instructions` and `verify`. `conformancePlan` seals a
+part version's S0–S6 plan by digest: its kernel-free public adoption, its actual backend and its
+foreign-consumer stage. `checkConformancePlan` refuses a plan missing any of them, a stage weaker than
+the table, or a digest that does not match.
+
+**Running kits in CI.** A part's kit is `test/kit.ts` in its package, and it exports `kit`. The LV-11
+check `krn-221.conformance-kits` runs every landed kit in a fresh process over the built packages,
+with S0, S1 and the probe from the CI side, and seals each such part's plan once its example runs
+kernel-free. `testkit`'s own kit drives `runStandalone` over a bounded fake part kit. `arch-901.standalone-set` checks that each landed standalone-required part has its kit
+and a smallest adopter that loads no kernel, composer or server.
+
+**Example.** This is `examples/testkit/kit.ts`, the package's adoption example:
+
+```ts
+// A third party's part, checked by testkit's stage runner with no other Heniochos part loaded.
+import { type KitAdoption, type LoopSeams, type StandaloneKit, admitForShipping, runStandalone } from "@heniochos/testkit";
+
+/** The part: a hook that counts the model requests the loop makes. */
+export function createRequestCounter(): KitAdoption & { readonly requests: () => number } {
+  let n = 0;
+  return { attach: { beforeModel: async (request) => ((n += 1), request) }, requests: () => n };
+}
+
+/** The adoption entry: the part, attached to the bare loop's seams. */
+export const adopt = (_seams: LoopSeams): KitAdoption => createRequestCounter();
+
+/** Its kit at C0. It gives S2 only, so S3 and S4 are not-run, and S0 and S1 wait on the CI side. */
+export const kit: StandaloneKit = { part: "request-counter", tier: "C0", adopt };
+
+/** Its report never ships while a stage its tier requires has not run. */
+export async function check(): Promise<{ readonly status: string; readonly ships: boolean }> {
+  const report = await runStandalone(kit, { subject: { version: "0.1.0", implDigest: `sha256:${"0".repeat(64)}` } });
+  return { status: report.summary.status, ships: admitForShipping(report).ok };
+}
 ```

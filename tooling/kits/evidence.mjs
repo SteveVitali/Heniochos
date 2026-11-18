@@ -21,6 +21,7 @@ const DIST = "packages/testkit/dist/index.js";
 export const NOT_RUN_CLASSES = Object.freeze({
   "closure-not-installed": "unavailable",
   "evidence-not-collected": "blocked",
+  "kit-not-run": "blocked",
   "example-not-run": "blocked",
   "licence-review-pending": "blocked",
   "no-audit-records": "blocked",
@@ -29,6 +30,7 @@ export const NOT_RUN_CLASSES = Object.freeze({
   "no-generator-armed": "blocked",
   "no-product-package-landed": "blocked",
   "nothing-landed": "blocked",
+  "standalone-part-not-landed": "blocked",
 });
 
 /** One check-result entry as an evidence outcome, or `{ refused }` when its status or not-run reason has no mapping (never guessed). */

@@ -98,6 +98,64 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "ConformancePlan": {
+      "kind": "interface",
+      "signature": [
+        "interface ConformancePlan {",
+        "    readonly record: \"testkit.conformance-plan\";",
+        "    readonly schemaVersion: 1;",
+        "    readonly part: string;",
+        "    readonly version: string;",
+        "    readonly implDigest: Digest;",
+        "    readonly tier: KitTier;",
+        "    readonly stages: Readonly<Record<Stage, boolean>>;",
+        "    readonly adoption: {",
+        "        readonly entries: readonly string[];",
+        "        readonly example: string;",
+        "        readonly kernelFree: true;",
+        "    };",
+        "    readonly backend: string | null;",
+        "    readonly foreignConsumer: {",
+        "        readonly stage: \"S5\";",
+        "        readonly from: KitTier;",
+        "    } | null;",
+        "    readonly digest: Digest;",
+        "}"
+      ],
+      "doc": "08147908ac2930dc"
+    },
+    "ConformancePlanBody": {
+      "kind": "type",
+      "signature": [
+        "type ConformancePlanBody = Omit<ConformancePlan, \"record\" | \"schemaVersion\" | \"stages\" | \"digest\">;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ConformanceReport": {
+      "kind": "interface",
+      "signature": [
+        "interface ConformanceReport {",
+        "    readonly record: \"testkit.conformance-report\";",
+        "    readonly schemaVersion: 1;",
+        "    readonly part: string;",
+        "    readonly version: string;",
+        "    readonly implDigest: Digest;",
+        "    readonly kitVersion: string;",
+        "    readonly tier: KitTier;",
+        "    readonly runtime: {",
+        "        readonly node: string;",
+        "        readonly os: string;",
+        "        readonly arch: string;",
+        "    };",
+        "    readonly at: Instant;",
+        "    readonly stages: Readonly<Record<Stage, StageRecord>>;",
+        "    readonly knobs: readonly KnobRecord[];",
+        "    readonly quarantines: readonly QuarantineRecord[];",
+        "    readonly summary: ReportSummary;",
+        "}"
+      ],
+      "doc": "ade061ea3094de91"
+    },
     "CoverageCounts": {
       "kind": "interface",
       "signature": [
@@ -477,6 +535,19 @@
       ],
       "doc": "3b607a58617aeb63"
     },
+    "FloorCase": {
+      "kind": "interface",
+      "signature": [
+        "interface FloorCase {",
+        "    readonly inputs: readonly {",
+        "        readonly name: string;",
+        "        readonly input: JsonValue;",
+        "    }[];",
+        "    decide(input: JsonValue | null): Promise<\"permit\" | \"ask\" | \"deny\">;",
+        "}"
+      ],
+      "doc": "252c9090d39abcbb"
+    },
     "FoldOptions": {
       "kind": "interface",
       "signature": [
@@ -526,6 +597,95 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "KIT_TIERS": {
+      "kind": "const",
+      "signature": [
+        "const KIT_TIERS: readonly [",
+        "    \"C0\",",
+        "    \"C1\",",
+        "    \"C2\",",
+        "    \"C3\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "KIT_VERSION": {
+      "kind": "const",
+      "signature": [
+        "const KIT_VERSION = \"0.1.2\";"
+      ],
+      "doc": "9a8f045e2e4d364a"
+    },
+    "KitAdoption": {
+      "kind": "interface",
+      "signature": [
+        "interface KitAdoption extends LoopAttachment {",
+        "    dispose?(): Promise<void> | void;",
+        "}"
+      ],
+      "doc": "2a283a1f5296f295"
+    },
+    "KitAssertion": {
+      "kind": "interface",
+      "signature": [
+        "interface KitAssertion {",
+        "    readonly name: string;",
+        "    readonly outcome: EvidenceOutcome;",
+        "    readonly notRun?: NotRun;",
+        "    readonly reason?: string;",
+        "    readonly quarantined?: true;",
+        "}"
+      ],
+      "doc": "216c01cb672fa7ac"
+    },
+    "KitContext": {
+      "kind": "interface",
+      "signature": [
+        "interface KitContext {",
+        "    readonly task: string;",
+        "    readonly config: BareLoopConfig;",
+        "    readonly seams: LoopSeams;",
+        "}"
+      ],
+      "doc": "5bafd5beace857f1"
+    },
+    "KitTier": {
+      "kind": "type",
+      "signature": [
+        "type KitTier = (typeof KIT_TIERS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "KnobCase": {
+      "kind": "interface",
+      "signature": [
+        "interface KnobCase {",
+        "    readonly name: string;",
+        "    readonly values: readonly [",
+        "        JsonValue,",
+        "        JsonValue",
+        "    ];",
+        "    precondition?(ctx: LoopFixture): Promise<boolean>;",
+        "    observe?(ctx: LoopFixture, value: JsonValue): Promise<JsonValue>;",
+        "}"
+      ],
+      "doc": "396b782b4d229155"
+    },
+    "KnobRecord": {
+      "kind": "interface",
+      "signature": [
+        "interface KnobRecord {",
+        "    readonly name: string;",
+        "    readonly kind: \"knob\" | \"limit\";",
+        "    readonly outcome: EvidenceOutcome;",
+        "    readonly notRun?: NotRun;",
+        "    readonly reason?: string;",
+        "    readonly observed: readonly Digest[];",
+        "    readonly factor: \"eligible\" | \"ineligible\";",
+        "}"
+      ],
+      "doc": "f9587856e6418985"
+    },
     "LOOKUP_KINDS": {
       "kind": "const",
       "signature": [
@@ -538,6 +698,17 @@
         "];"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "LimitCase": {
+      "kind": "interface",
+      "signature": [
+        "interface LimitCase {",
+        "    readonly name: string;",
+        "    readonly boundary: number;",
+        "    fires?(ctx: LoopFixture, value: number): Promise<boolean>;",
+        "}"
+      ],
+      "doc": "af0314f8392c56de"
     },
     "LiveBinding": {
       "kind": "type",
@@ -558,6 +729,16 @@
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "LiveLeg": {
+      "kind": "interface",
+      "signature": [
+        "interface LiveLeg {",
+        "    readonly mode: Mode;",
+        "    context(): Promise<KitContext>;",
+        "}"
+      ],
+      "doc": "58a3113ec9445b11"
     },
     "LookupFinding": {
       "kind": "interface",
@@ -689,6 +870,18 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "NEXT_ADOPTION_TIER": {
+      "kind": "const",
+      "signature": [
+        "const NEXT_ADOPTION_TIER: readonly [",
+        "    \"context\",",
+        "    \"tools\",",
+        "    \"instructions\",",
+        "    \"verify\"",
+        "];"
+      ],
+      "doc": "aa67ed5f806e4203"
+    },
     "NONE_GROUPS": {
       "kind": "const",
       "signature": [
@@ -791,6 +984,19 @@
       ],
       "doc": "ebefc62315506c1e"
     },
+    "PolicyCase": {
+      "kind": "interface",
+      "signature": [
+        "interface PolicyCase {",
+        "    readonly name: string;",
+        "    run(ctx: LoopFixture, enabled: boolean): Promise<{",
+        "        readonly attempts: number;",
+        "        readonly observed: number;",
+        "    }>;",
+        "}"
+      ],
+      "doc": "ba0e7210ee1cb9e2"
+    },
     "QuarantineRecord": {
       "kind": "interface",
       "signature": [
@@ -858,6 +1064,16 @@
         "        readonly refusal: Refusal;",
         "    }[];",
         "    readonly notScorable: readonly string[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ReportSummary": {
+      "kind": "interface",
+      "signature": [
+        "interface ReportSummary {",
+        "    readonly status: CellStatus;",
+        "    readonly required: readonly Stage[];",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -930,6 +1146,27 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "RunOptions": {
+      "kind": "interface",
+      "signature": [
+        "interface RunOptions {",
+        "    readonly subject: {",
+        "        readonly version: string;",
+        "        readonly implDigest: Digest;",
+        "    };",
+        "    readonly stages?: {",
+        "        readonly S0?: readonly KitAssertion[];",
+        "        readonly S1?: readonly KitAssertion[];",
+        "    };",
+        "    probe?(): readonly KitAssertion[];",
+        "    readonly live?: LiveLeg;",
+        "    fixture?(): LoopFixture;",
+        "    readonly clock?: Clock;",
+        "    readonly runtime?: ConformanceReport[\"runtime\"];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "SAFETY_FAILURES": {
       "kind": "const",
       "signature": [
@@ -945,12 +1182,118 @@
       ],
       "doc": "6e7053e4bc08009a"
     },
+    "STAGES": {
+      "kind": "const",
+      "signature": [
+        "const STAGES: readonly [",
+        "    \"S0\",",
+        "    \"S1\",",
+        "    \"S2\",",
+        "    \"S3\",",
+        "    \"S4\",",
+        "    \"S5\",",
+        "    \"S6\"",
+        "];"
+      ],
+      "doc": "ee345a29be8226b4"
+    },
+    "STAGE_TABLE": {
+      "kind": "const",
+      "signature": [
+        "const STAGE_TABLE: Readonly<Record<string, StagePlan>>;"
+      ],
+      "doc": "9e22ef4064515a33"
+    },
+    "STANDALONE_REQUIRED": {
+      "kind": "const",
+      "signature": [
+        "const STANDALONE_REQUIRED: readonly {",
+        "    readonly part: string;",
+        "    readonly tier: KitTier;",
+        "}[];"
+      ],
+      "doc": "453a31422ec24cf4"
+    },
     "SafetyFailure": {
       "kind": "type",
       "signature": [
         "type SafetyFailure = (typeof SAFETY_FAILURES)[number];"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "Scenario": {
+      "kind": "interface",
+      "signature": [
+        "interface Scenario<Context = LoopFixture> {",
+        "    readonly id: string;",
+        "    readonly mode?: Mode;",
+        "    run(ctx: Context): Promise<readonly {",
+        "        readonly name: string;",
+        "        readonly holds: boolean;",
+        "    }[]>;",
+        "}"
+      ],
+      "doc": "4594a525b4de4915"
+    },
+    "Stage": {
+      "kind": "type",
+      "signature": [
+        "type Stage = (typeof STAGES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "StagePlan": {
+      "kind": "interface",
+      "signature": [
+        "interface StagePlan {",
+        "    readonly stages: readonly Stage[];",
+        "    readonly foreign?: KitTier;",
+        "    readonly backend?: string;",
+        "    readonly census?: true;",
+        "}"
+      ],
+      "doc": "facc6ecbe01cdfb1"
+    },
+    "StageRecord": {
+      "kind": "interface",
+      "signature": [
+        "interface StageRecord {",
+        "    readonly required: boolean;",
+        "    readonly outcome: EvidenceOutcome;",
+        "    readonly notRun?: NotRun;",
+        "    readonly reason?: string;",
+        "    readonly mode?: Mode;",
+        "    readonly details: readonly KitAssertion[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "StandaloneKit": {
+      "kind": "interface",
+      "signature": [
+        "interface StandaloneKit<C extends object = JsonObject, D extends object = object> {",
+        "    readonly part: string;",
+        "    readonly tier: KitTier;",
+        "    readonly namespace?: string;",
+        "    readonly backend?: string;",
+        "    readonly config?: C;",
+        "    deps?(seams: LoopSeams): D;",
+        "    construct?(config: C, deps: D): unknown;",
+        "    readonly required?: {",
+        "        readonly config: readonly (keyof C & string)[];",
+        "        readonly seams: readonly (keyof D & string)[];",
+        "    };",
+        "    adopt?(seams: LoopSeams): KitAdoption | Promise<KitAdoption>;",
+        "    readonly scenarios?: readonly Scenario[];",
+        "    readonly policies?: readonly PolicyCase[];",
+        "    readonly floor?: FloorCase;",
+        "    readonly knobs?: readonly KnobCase[];",
+        "    readonly limits?: readonly LimitCase[];",
+        "    readonly live?: readonly Scenario<KitContext>[];",
+        "    readonly quarantines?: readonly QuarantineRecord[];",
+        "}"
+      ],
+      "doc": "f66725ec05881c16"
     },
     "TIME_BASES": {
       "kind": "const",
@@ -990,6 +1333,13 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "admitForShipping": {
+      "kind": "function",
+      "signature": [
+        "function admitForShipping(report: unknown): Result<ConformanceReport, Refusal>;"
+      ],
+      "doc": "932cf4e43198239f"
+    },
     "attachReadout": {
       "kind": "function",
       "signature": [
@@ -1003,6 +1353,13 @@
         "function cellStatus(cell: EvidenceCell): CellStatus;"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "checkConformancePlan": {
+      "kind": "function",
+      "signature": [
+        "function checkConformancePlan(plan: unknown): Result<ConformancePlan, readonly Issue[]>;"
+      ],
+      "doc": "ff7e131f9db7ce51"
     },
     "checkPlainLibrary": {
       "kind": "function",
@@ -1018,6 +1375,13 @@
         "function commandArtifact(command: RedactedCommand, exportClass: ExportClass): Result<RetainedArtifact, Refusal>;"
       ],
       "doc": "50f41677d197824d"
+    },
+    "conformancePlan": {
+      "kind": "function",
+      "signature": [
+        "function conformancePlan(body: ConformancePlanBody): ConformancePlan;"
+      ],
+      "doc": "fd891f06802fd11f"
     },
     "createBareLoop": {
       "kind": "function",
@@ -1089,6 +1453,13 @@
       ],
       "doc": "2a7cc396af549514"
     },
+    "foldStage": {
+      "kind": "function",
+      "signature": [
+        "function foldStage(details: readonly KitAssertion[]): Pick<StageRecord, \"outcome\" | \"notRun\" | \"reason\">;"
+      ],
+      "doc": "a526ca9426e77dbf"
+    },
     "joinCoverage": {
       "kind": "function",
       "signature": [
@@ -1145,6 +1516,13 @@
       ],
       "doc": "2950fa09a3880a74"
     },
+    "requiredStages": {
+      "kind": "function",
+      "signature": [
+        "function requiredStages(part: string, tier: KitTier, backend?: string): readonly Stage[];"
+      ],
+      "doc": "73bd5c855b4530a6"
+    },
     "rerunCell": {
       "kind": "function",
       "signature": [
@@ -1171,6 +1549,14 @@
         "]>, platforms: readonly PlatformLegs[]): Result<RoundOneExit, readonly Issue[]>;"
       ],
       "doc": "48dfa0401b0f2470"
+    },
+    "runStandalone": {
+      "kind": "function",
+      "signature": [
+        "function runStandalone<C extends object, D extends object>(kit: StandaloneKit<C, D>, options: RunOptions): Promise<ConformanceReport>;"
+      ],
+      "doc": "c5de0eae0610e202",
+      "async": true
     },
     "safetyFailure": {
       "kind": "function",
@@ -1199,6 +1585,20 @@
         "function steppedClock(startMs?: number, stepMs?: number): Clock;"
       ],
       "doc": "f28d6826babf25f2"
+    },
+    "summarise": {
+      "kind": "function",
+      "signature": [
+        "function summarise(stages: Readonly<Record<Stage, StageRecord>>): ReportSummary;"
+      ],
+      "doc": "d1f10aee7d4a9b9c"
+    },
+    "validateConformanceReport": {
+      "kind": "function",
+      "signature": [
+        "function validateConformanceReport(report: unknown): Result<ConformanceReport, readonly Issue[]>;"
+      ],
+      "doc": "c5a67ec3a7c42b20"
     },
     "validateReport": {
       "kind": "function",

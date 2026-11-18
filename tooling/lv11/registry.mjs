@@ -83,4 +83,8 @@ export default [
   // the spec's Appendix A, held to a1-c0-paths.txt's counts, and the evidence rules over the built testkit.
   { id: "plat-401.coverage-join", requirements: ["REQ-PLAT-401"], decisions: ["SD-044"], module: "../kits/evidence.mjs", export: "coverageJoinCheck" },
   { id: "plat-402.evidence-rules", requirements: ["REQ-ARCH-225", "REQ-PLAT-402", "REQ-PLAT-416", "REQ-PLAT-424", "REQ-PLAT-426"], decisions: ["SD-043"], module: "../kits/evidence.mjs", export: "evidenceRulesCheck" },
+  // T19: CI-11a, every landed part's conformance kit through testkit's stage runner, and the
+  // standalone-required set's kits and smallest adopters (ADR-101). A part with no kit yet is not-run.
+  { id: "krn-221.conformance-kits", requirements: ["REQ-KRN-221", "REQ-KRN-222", "REQ-KRN-227", "REQ-PLAT-407", "REQ-POS-1305"], decisions: ["SD-048"], module: "../kits/standalone.mjs", export: "conformanceKitsCheck" },
+  { id: "arch-901.standalone-set", requirements: ["REQ-ARCH-901", "REQ-ARCH-111", "REQ-KRN-226", "REQ-ARCH-110"], decisions: ["SD-048"], module: "../kits/standalone.mjs", export: "standaloneSetCheck" },
 ];
