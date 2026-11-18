@@ -1,0 +1,4 @@
+{
+  "asyncExports": ["prepareHistory", "readHandle", "resolveHandle", "resumeContext"],
+  "runtimes": ["node"]
+}

@@ -65,7 +65,7 @@ export const HandleIdSchema = handleId("heniochos/handle-id@1");
  * is never reused after compaction, rewind or erasure. It names the exact item that introduced it
  * and the epoch or head it was bound at. Its label is an encrypted reference, never raw text.
  */
-const handleBinding = ($id?: string) =>
+export const handleBinding = ($id?: string) =>
   object(
     {
       id: handleId(),

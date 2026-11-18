@@ -19,6 +19,13 @@ export const STATED_DRAFTS = {
     payload: { call: 1, purpose: "main", model: { endpoint: "anthropic", model: "m-1" }, params: { maxTokens: 1024, temperature: 0.2, stopSequences: 1, stream: true }, endpoint: { host: "api.example.com", port: 443 }, request: content },
   },
   "model.call.completed": { kind: "model.call.completed", schema: schema("heniochos/model/call-completed@1"), scope: { turn: 1, step: 1 }, payload: { call: 1, stop: "end_turn", timing: { firstChunkMs: 412 }, response: content } },
+  // T52's family 9 bodies: a C0 replace edit and a context-originated message, under producer `context`.
+  "context.edit.recorded": {
+    kind: "context.edit.recorded",
+    schema: schema("heniochos/context/edit-recorded@1"),
+    payload: { edit: { op: "replace", item: { event: { run: { scope: content.origin, run: CONVERSATION }, seq: 2, hash: H("3") }, item: 1 }, replacement: content, reason: "credential_pattern" }, epoch: 1, handles: [] },
+  },
+  "context.message.appended": { kind: "context.message.appended", schema: schema("heniochos/context/message-appended@1"), payload: { purpose: "instructions", role: "developer", ref: content, source: { digest: H("4") } } },
 } as const;
 
 /** An adopter's own kind, fully stated. */

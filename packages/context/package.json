@@ -1,0 +1,37 @@
+{
+  "name": "@heniochos/context",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The context part, its C0 event-sourced core: R1 family 9's events and epochs, one handle grammar with lineage-monotonic ordinals and the handle table, the replace and refresh_prefix edits, typed placeholders for credential-pattern segments and for erased, redacted or expired content, and the P-transcript projection, with resume re-folding all of it from the lineage.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "api",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@heniochos/contracts": "^0.26.0"
+  },
+  "devDependencies": {
+    "@heniochos/contracts": "workspace:*",
+    "@heniochos/testkit": "workspace:*"
+  }
+}

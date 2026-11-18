@@ -299,6 +299,17 @@
       ],
       "doc": "d706593c48621f25"
     },
+    "ContextEditRecordedBody": {
+      "kind": "type",
+      "signature": [
+        "type ContextEditRecordedBody = {",
+        "    readonly epoch: number;",
+        "    readonly edit: ContextEdit;",
+        "    readonly handles: readonly HandleBinding[];",
+        "};"
+      ],
+      "doc": "a65733dd9d1747d7"
+    },
     "ContextItemRef": {
       "kind": "type",
       "signature": [
@@ -308,6 +319,23 @@
         "};"
       ],
       "doc": "e1c41db921e447b8"
+    },
+    "ContextMessageAppendedBody": {
+      "kind": "type",
+      "signature": [
+        "type ContextMessageAppendedBody = {",
+        "    readonly items?: readonly ContextItemRef[];",
+        "    readonly ref: ContentRef;",
+        "    readonly role: \"developer\" | \"system\" | \"user\";",
+        "    readonly source: {",
+        "        readonly digest?: `sha256:${string}`;",
+        "        readonly event?: EventRef;",
+        "        readonly path?: ContentRef;",
+        "    };",
+        "    readonly purpose: \"deployment_facts\" | \"instructions\" | \"pin\" | \"rewind_receipt\" | \"skill_loaded\" | `_${string}`;",
+        "};"
+      ],
+      "doc": "3ff31a690cb14cbd"
     },
     "ContextNeed": {
       "kind": "type",
