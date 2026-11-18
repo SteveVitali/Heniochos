@@ -1,12 +1,12 @@
 # @heniochos/effects
 
-The effects part records and recovers every action a run takes on the world. This first slice is
-its vocabulary: the effect classes and the delivery table, the registry rule for idempotency modes,
-the recovery plan recorded with every intent, the idempotency key's input and exclusion rule, the
-failure classes, and the attempt cap over a durable attempt count. The one dependency is
-`@heniochos/contracts`; the ledger arrives through the injected `LedgerReader` seam. The
-`EffectGate` that uses this vocabulary, and the full docs page with the adoption example and the
-crash matrix, come with later slices.
+The effects part records and recovers every action a run takes on the world. It holds the
+vocabulary (the effect classes and the delivery table, the registry rule for idempotency modes, the
+recovery plan recorded with every intent, the idempotency key's input and exclusion rule, the
+failure classes, and the attempt cap over a durable attempt count) and the `EffectGate`, the one
+path from a tool call to a durable effect. The one dependency is `@heniochos/contracts`; the ledger
+arrives through the injected `RunWriter`, `LedgerReader` and `RunLease` seams. The recovery
+procedure, the full docs page with the adoption example and the crash matrix come with later slices.
 
 This package contains no third-party proprietary material.
 
@@ -57,3 +57,31 @@ digest, and `checkKeyBinding` refuses a dispatch with other arguments (`key_args
 `retryable-after-delay` or `transient`. `attemptCount` reads an effect's attempts from its committed
 `effects.effect.dispatched` markers, so an attempt killed before it records an outcome still counts.
 `nextAttempt` and `admitAttempt` give the next attempt, or `capped` once the plan's cap is reached.
+
+## The gate
+
+`createEffectGate(config, { writer, reader, lease, decide, decisionDrafts, cancel? })` refuses to
+exist without its decision point: every tool call that passes intake becomes an effect, and no
+setting skips the journal.
+
+- `begin` gives the call a run-local ordinal, asks the decision point, and commits
+  `effects.effect.intended` with the decision's own authority drafts in one group. A deny settles in
+  that group. An immediate permit of a `pure`, `observe` or `idempotent` (not precondition) call
+  folds its first marker into the group.
+- `dispatch` re-checks an approved call (`recheck_required`, `digest_mismatch`, `input_invalid`,
+  `authorization_mismatch`, `recheck_denied`), takes the next attempt from the durable count, runs
+  the stage-C hook, re-checks the run's cancellation and, for an at-most-once class, the last third
+  of the lease (`lease_low`). Only then does it commit the marker and hand out the permit.
+- `settle` and `resolve` commit once each. The store's unique slots refuse a second marker for an
+  attempt, a second settle and a second resolve. A settle about an earlier writer's attempt records
+  `mediation: 'reconstructed'`.
+- `run` does all four. A `pure` call that completes before any other effect is intended commits as
+  one group.
+- `view` is the fold (`foldEvent`, `viewOf`) over committed events. Until a settle commits, the
+  outcome is `unknown`.
+
+An effect cut off after its marker reads `in_doubt`, and `dispatch` refuses it
+(`effect_in_doubt`): only the recovery procedure sends it again. A lost lease stops the gate. Each
+permit's `signal` is aborted, then its `kill` signal after `graceMs`, and every later call is
+refused `superseded` or `ledger_unavailable`. `GATE_REFUSALS` lists the codes, and
+`EFFECT_EVENT_SCHEMAS` names the four committed bodies.

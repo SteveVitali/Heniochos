@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -151,10 +151,19 @@
     "heniochos/driver-stop@1": "2ff273aa29e2f09a",
     "heniochos/effect-class@1": "fcf6bdd8369bfae0",
     "heniochos/effect-delivery@1": "6b706a4dfd73e932",
+    "heniochos/effect-dispatched@1": "f330536031a7495c",
+    "heniochos/effect-intended@1": "5b1228b09348ac56",
+    "heniochos/effect-outcome@1": "84eb0a7909b9ed79",
+    "heniochos/effect-proposal@1": "19a9329815ccd0e6",
     "heniochos/effect-ref@1": "d772e896d1215f4a",
+    "heniochos/effect-resolution@1": "10c8750cc25e030e",
+    "heniochos/effect-resolved@1": "1aea7b6eac973d85",
+    "heniochos/effect-settled@1": "230c58ed761ccfce",
     "heniochos/effect-settlement@1": "a92e1d043827f50c",
     "heniochos/effect-spec@1": "e7bba4a96b23578e",
     "heniochos/effect-state@1": "0ff5fca07408de2b",
+    "heniochos/effect-ticket@1": "01611bc0857b6c79",
+    "heniochos/effect-view@1": "90ad4a49c1cc9df8",
     "heniochos/erasure-scope-ref@1": "53e656fcf14da66f",
     "heniochos/erasure-scope@1": "872ccd8f4a4bda91",
     "heniochos/erasure-status@1": "13a2f8d7607e708b",
@@ -4176,6 +4185,323 @@
       "fail",
       "surface"
     ],
+    "heniochos/effect-intended@1#/properties/delivery/properties/boundary": [
+      "external",
+      "host",
+      "none",
+      "workspace"
+    ],
+    "heniochos/effect-intended@1#/properties/delivery/properties/class": [
+      "compensable",
+      "idempotent",
+      "irreversible",
+      "observe",
+      "pure"
+    ],
+    "heniochos/effect-intended@1#/properties/delivery/properties/idempotency": [
+      "key",
+      "natural",
+      "none",
+      "precondition"
+    ],
+    "heniochos/effect-intended@1#/properties/delivery/properties/recovery/properties/delivery": [
+      "at-least-once",
+      "at-most-once",
+      "recompute"
+    ],
+    "heniochos/effect-intended@1#/properties/delivery/properties/recovery/properties/fallback": [
+      "compensate",
+      "surface"
+    ],
+    "heniochos/effect-intended@1#/properties/delivery/properties/recovery/properties/onDoubt": [
+      "compensate",
+      "probe",
+      "recompute",
+      "reexecute",
+      "reexecute_keyed",
+      "reexecute_precondition",
+      "surface"
+    ],
+    "heniochos/effect-intended@1#/properties/delivery/properties/recovery/properties/onUnknown": [
+      "ask",
+      "fail",
+      "surface"
+    ],
+    "heniochos/effect-outcome@1#/anyOf/1/properties/errorClass": [
+      "execution_failed",
+      "output_invalid",
+      "precondition_failed",
+      "provider_unavailable",
+      "remote_protocol_error",
+      "resource_limit",
+      "sandbox_refused"
+    ],
+    "heniochos/effect-outcome@1#/anyOf/2/properties/stop": [
+      "cooperative",
+      "hard"
+    ],
+    "heniochos/effect-outcome@1#/anyOf/3/properties/stop": [
+      "cooperative",
+      "hard"
+    ],
+    "heniochos/effect-outcome@1#/anyOf/6/properties/reason": [
+      "approval_expired",
+      "cancelled",
+      "recheck_denied",
+      "run_ended"
+    ],
+    "heniochos/effect-proposal@1#/properties/mediation/properties/completeness": [
+      "complete",
+      "partial",
+      "unknown"
+    ],
+    "heniochos/effect-proposal@1#/properties/mediation/properties/coverage/items/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/effect-proposal@1#/properties/mediation/properties/coverage/items/properties/grade": [
+      "host",
+      "none",
+      "observe",
+      "participant",
+      "unknown"
+    ],
+    "heniochos/effect-proposal@1#/properties/mediation/properties/coverage/items/properties/layer": [
+      "engineered",
+      "fixture-verified",
+      "live-executed",
+      "public"
+    ],
+    "heniochos/effect-proposal@1#/properties/mediation/properties/coverage/items/properties/placement": [
+      "host",
+      "offline",
+      "peer",
+      "provider",
+      "workload"
+    ],
+    "heniochos/effect-proposal@1#/properties/mediation/properties/coverage/items/properties/via": [
+      "box",
+      "broker",
+      "decision-point",
+      "meter",
+      "none",
+      "participant"
+    ],
+    "heniochos/effect-proposal@1#/properties/mediation/properties/detectedBy": [
+      "heuristic",
+      "hook",
+      "host-observed",
+      "import",
+      "native",
+      "participant-report",
+      "protocol"
+    ],
+    "heniochos/effect-proposal@1#/properties/mediation/properties/origin": [
+      "mediated",
+      "reconstructed",
+      "reported"
+    ],
+    "heniochos/effect-proposal@1#/properties/mediation/properties/placement": [
+      "host",
+      "offline",
+      "peer",
+      "provider",
+      "workload"
+    ],
+    "heniochos/effect-proposal@1#/properties/origin": [
+      "egress",
+      "hosted",
+      "invoke",
+      "kernel",
+      "model",
+      "nested"
+    ],
+    "heniochos/effect-proposal@1#/properties/requirements/items/anyOf/1/properties/scope/properties/mode": [
+      "create",
+      "delete",
+      "modify"
+    ],
+    "heniochos/effect-proposal@1#/properties/requirements/items/anyOf/10/properties/scope/properties/exposure": [
+      "header",
+      "process-env"
+    ],
+    "heniochos/effect-proposal@1#/properties/requirements/items/anyOf/14/properties/scope/properties/store/anyOf/0": [
+      "definitions",
+      "memory",
+      "schedules",
+      "skills"
+    ],
+    "heniochos/effect-proposal@1#/properties/requirements/items/anyOf/15/properties/scope/properties/dimension": [
+      "approval_requests",
+      "content_bytes",
+      "cpu_ms",
+      "depth",
+      "egress_bytes",
+      "ingress_bytes",
+      "input_tokens",
+      "ledger_events",
+      "live_child_slots",
+      "live_model_slots",
+      "live_sandboxes",
+      "metadata_bytes",
+      "model_calls",
+      "money",
+      "network_requests",
+      "output_tokens",
+      "retained_storage_bytes",
+      "sandbox_instance_ms",
+      "spawns",
+      "steps",
+      "storage_byte_ms",
+      "tool_calls",
+      "total_tokens",
+      "wall_ms"
+    ],
+    "heniochos/effect-proposal@1#/properties/requirements/items/anyOf/2/properties/scope/properties/network": [
+      "none",
+      "proxy"
+    ],
+    "heniochos/effect-proposal@1#/properties/requirements/items/anyOf/3/properties/scope/properties/mode": [
+      "nested-weaker",
+      "network-direct",
+      "none",
+      "unix-socket",
+      "write-outside-roots"
+    ],
+    "heniochos/effect-proposal@1#/properties/requirements/items/anyOf/3/properties/scope/properties/placement": [
+      "browser",
+      "component-host",
+      "exec",
+      "hosted-participant",
+      "mcp-stdio"
+    ],
+    "heniochos/effect-proposal@1#/properties/requirements/items/anyOf/5/properties/scope/properties/protocol": [
+      "http",
+      "https",
+      "tcp"
+    ],
+    "heniochos/effect-proposal@1#/properties/spec/properties/boundary": [
+      "external",
+      "host",
+      "none",
+      "workspace"
+    ],
+    "heniochos/effect-proposal@1#/properties/spec/properties/class": [
+      "compensable",
+      "idempotent",
+      "irreversible",
+      "observe",
+      "pure"
+    ],
+    "heniochos/effect-proposal@1#/properties/spec/properties/compensation/properties/from": [
+      "key",
+      "preimage",
+      "result",
+      "snapshot"
+    ],
+    "heniochos/effect-proposal@1#/properties/spec/properties/idempotency": [
+      "key",
+      "natural",
+      "none",
+      "precondition"
+    ],
+    "heniochos/effect-proposal@1#/properties/spec/properties/probe/properties/by": [
+      "args",
+      "handle",
+      "key"
+    ],
+    "heniochos/effect-proposal@1#/properties/spec/properties/probe/properties/consistency": [
+      "eventual",
+      "read-your-writes"
+    ],
+    "heniochos/effect-resolution@1#/properties/by": [
+      "compensation",
+      "late_result",
+      "principal",
+      "probe",
+      "reexecution",
+      "run_close"
+    ],
+    "heniochos/effect-resolution@1#/properties/evidence/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/effect-resolution@1#/properties/resolution": [
+      "applied",
+      "compensated",
+      "not_applied",
+      "unresolved"
+    ],
+    "heniochos/effect-resolved@1#/properties/by": [
+      "compensation",
+      "late_result",
+      "principal",
+      "probe",
+      "reexecution",
+      "run_close"
+    ],
+    "heniochos/effect-resolved@1#/properties/evidence/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/effect-resolved@1#/properties/resolution": [
+      "applied",
+      "compensated",
+      "not_applied",
+      "unresolved"
+    ],
+    "heniochos/effect-settled@1#/properties/mediation": [
+      "mediated",
+      "reconstructed",
+      "reported"
+    ],
+    "heniochos/effect-settled@1#/properties/outcome/anyOf/1/properties/errorClass": [
+      "execution_failed",
+      "output_invalid",
+      "precondition_failed",
+      "provider_unavailable",
+      "remote_protocol_error",
+      "resource_limit",
+      "sandbox_refused"
+    ],
+    "heniochos/effect-settled@1#/properties/outcome/anyOf/2/properties/stop": [
+      "cooperative",
+      "hard"
+    ],
+    "heniochos/effect-settled@1#/properties/outcome/anyOf/3/properties/stop": [
+      "cooperative",
+      "hard"
+    ],
+    "heniochos/effect-settled@1#/properties/outcome/anyOf/6/properties/reason": [
+      "approval_expired",
+      "cancelled",
+      "recheck_denied",
+      "run_ended"
+    ],
     "heniochos/effect-settlement@1#/anyOf/0/properties/settled/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
       "authority",
@@ -4243,6 +4569,72 @@
       "read-your-writes"
     ],
     "heniochos/effect-state@1#": [
+      "abandoned",
+      "accepted",
+      "awaiting_input",
+      "dispatched",
+      "in_doubt",
+      "intended",
+      "pending_approval",
+      "permitted",
+      "resolved",
+      "settled",
+      "settled_denied",
+      "settled_unknown",
+      "unresolved"
+    ],
+    "heniochos/effect-ticket@1#/properties/plan/properties/delivery": [
+      "at-least-once",
+      "at-most-once",
+      "recompute"
+    ],
+    "heniochos/effect-ticket@1#/properties/plan/properties/fallback": [
+      "compensate",
+      "surface"
+    ],
+    "heniochos/effect-ticket@1#/properties/plan/properties/onDoubt": [
+      "compensate",
+      "probe",
+      "recompute",
+      "reexecute",
+      "reexecute_keyed",
+      "reexecute_precondition",
+      "surface"
+    ],
+    "heniochos/effect-ticket@1#/properties/plan/properties/onUnknown": [
+      "ask",
+      "fail",
+      "surface"
+    ],
+    "heniochos/effect-ticket@1#/properties/verdict": [
+      "ask",
+      "deny",
+      "permit"
+    ],
+    "heniochos/effect-view@1#/properties/outcome/anyOf/1/properties/errorClass": [
+      "execution_failed",
+      "output_invalid",
+      "precondition_failed",
+      "provider_unavailable",
+      "remote_protocol_error",
+      "resource_limit",
+      "sandbox_refused"
+    ],
+    "heniochos/effect-view@1#/properties/outcome/anyOf/2/properties/stop": [
+      "cooperative",
+      "hard"
+    ],
+    "heniochos/effect-view@1#/properties/outcome/anyOf/3/properties/stop": [
+      "cooperative",
+      "hard"
+    ],
+    "heniochos/effect-view@1#/properties/outcome/anyOf/6/properties/reason": [
+      "approval_expired",
+      "cancelled",
+      "recheck_denied",
+      "run_ended"
+    ],
+    "heniochos/effect-view@1#/properties/state": [
       "abandoned",
       "accepted",
       "awaiting_input",
@@ -7752,11 +8144,19 @@
     "distribution.update.proposed": "unknown",
     "effects.effect.accepted": "unknown",
     "effects.effect.checkpointed": "unknown",
-    "effects.effect.dispatched": "unknown",
+    "effects.effect.dispatched": [
+      1
+    ],
     "effects.effect.input_required": "unknown",
-    "effects.effect.intended": "unknown",
-    "effects.effect.resolved": "unknown",
-    "effects.effect.settled": "unknown",
+    "effects.effect.intended": [
+      1
+    ],
+    "effects.effect.resolved": [
+      1
+    ],
+    "effects.effect.settled": [
+      1
+    ],
     "effects.replay.diverged": "unknown",
     "egress.broker.lifecycle": "unknown",
     "egress.journal.gap": "unknown",

@@ -6,11 +6,13 @@
  * envelope with `BudgetVector`, `RetryPolicy` and the `decideRetry` contract (SD-191; ADR-072), and
  * the `ResumeGate` seam (SD-195; ADR-078), and the delivery vocabularies with `RecoveryPlan` and
  * `EffectDelivery` (SD-067; ADR-127), and `budget`'s accounting control-stream bodies (SD-066;
- * ADR-151), C0 slice. Types, schemas and pure contract functions
+ * ADR-151), and the `EffectGate` seam with its records and the four C0 `effects` bodies (SD-068,
+ * SD-196; ADR-153, ADR-154), C0 slice. Types, schemas and pure contract functions
  * only; the `ledger`, `effects`, `budget` and kernel parts implement and call them.
  */
 export type { DecideRetry, EventSink, LeasedRun, Ledger, LedgerReader, ResumeGate, RunLease, RunWriter, StoreProfile } from "./seams.js";
 export type { BudgetMeter, Ceiling } from "./budget.js";
+export type { DecisionDrafts, DispatchPermit, EffectGate, EffectPreparation, EffectRecheck, MarkerHook, MarkerSlot } from "./effects.js";
 export type { ContentInput, ContentResult, RedactionResult, Redactor, RunContent } from "./content.js";
 export {
   APPEND_REFUSAL_REASONS,
@@ -59,10 +61,19 @@ export type {
   DriverStop,
   EffectClass,
   EffectDelivery,
+  EffectDispatchedBody,
+  EffectIntendedBody,
+  EffectOutcome,
+  EffectProposal,
   EffectRef,
+  EffectResolution,
+  EffectResolvedBody,
+  EffectSettledBody,
   EffectSettlement,
   EffectSpec,
   EffectState,
+  EffectTicket,
+  EffectView,
   ErasureScope,
   EventDraft,
   ExecutionEnvelopeOverrides,

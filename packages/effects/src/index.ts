@@ -1,10 +1,11 @@
 /**
- * `@heniochos/effects`, T28's slice: the vocabulary every effect is recorded and recovered under. The
- * effect classes and the delivery table, the registry rule for idempotency modes, the recovery plan
- * recorded with every intent, the idempotency key's input and exclusion rule, the failure classes and
- * the attempt cap over the durable attempt count (SD-067, SD-197; ADR-127, ADR-128). It imports only
- * `@heniochos/contracts` and takes the ledger through the injected `LedgerReader` seam. The
- * `EffectGate` that uses these is T37's.
+ * `@heniochos/effects`: the vocabulary every effect is recorded and recovered under (T28: the effect
+ * classes and the delivery table, the registry rule for idempotency modes, the recovery plan recorded
+ * with every intent, the idempotency key's input and exclusion rule, the failure classes and the
+ * attempt cap over the durable attempt count; SD-067, SD-197; ADR-127, ADR-128), and the `EffectGate`
+ * that records every tool call as a durable effect, with its drafts and the effect-state fold (T37;
+ * SD-068, SD-196; ADR-153, ADR-154). It imports only `@heniochos/contracts` and takes the ledger
+ * through the injected `RunWriter`, `LedgerReader` and `RunLease` seams. Recovery is T39's.
  */
 export { DELIVERY, type Delivery, EFFECT_CLASS_VOCABULARY, EFFECT_SPEC_REFUSALS, checkEffectSpec, classRank, effectiveClass, keyForwarding } from "./classes.js";
 export { DEFAULT_PLAN_POLICY, type PlanPolicy, derivePlan, mergePlans, planPolicy, resumePlan } from "./plan.js";
@@ -12,3 +13,6 @@ export { KEY_INPUT_MEMBERS, type KeyBinding, type KeyInput, bindKey, checkKeyBin
 export { type DeliveryInput, effectDelivery } from "./delivery.js";
 export { type AttemptCap, type AttemptCapConfig, type AttemptCapDeps, type AttemptVerdict, DISPATCHED_KIND, admitAttempt, attemptCount, createAttemptCap, nextAttempt } from "./attempts.js";
 export { type EffectFailure, FAILURE_CLASSES, type FailureClass, TOOL_ERROR_FAILURES, classifyFailure } from "./failures.js";
+export { DECISION_KIND, type EffectGateConfig, type EffectGateDeps, GATE_REFUSALS, createEffectGate } from "./gate.js";
+export { EFFECT_EVENT_SCHEMAS, intendedDraft, markerDraft, resolvedDraft, settledDraft } from "./drafts.js";
+export { APPROVAL_REQUESTED_KIND, type EffectRecord, type EffectTable, FOLD_KINDS, foldEvent, stateOf, viewOf } from "./fold.js";

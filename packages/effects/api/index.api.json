@@ -3,6 +3,13 @@
   "package": "@heniochos/effects",
   "entry": ".",
   "exports": {
+    "APPROVAL_REQUESTED_KIND": {
+      "kind": "const",
+      "signature": [
+        "const APPROVAL_REQUESTED_KIND = \"authority.approval.requested\";"
+      ],
+      "doc": "9ea85ebcbe710b0b"
+    },
     "AttemptCap": {
       "kind": "interface",
       "signature": [
@@ -45,6 +52,13 @@
         "};"
       ],
       "doc": "0e7ae382217e9fb5"
+    },
+    "DECISION_KIND": {
+      "kind": "const",
+      "signature": [
+        "const DECISION_KIND = \"authority.decision.recorded\";"
+      ],
+      "doc": "f7504f070e7194e5"
     },
     "DEFAULT_PLAN_POLICY": {
       "kind": "const",
@@ -97,6 +111,30 @@
       ],
       "doc": "14af701998ffefd4"
     },
+    "EFFECT_EVENT_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const EFFECT_EVENT_SCHEMAS: Readonly<{",
+        "    readonly \"effects.effect.intended\": {",
+        "        readonly id: \"heniochos/effect-intended@1\";",
+        "        readonly digest: \"sha256:260ef0d4b98b248f4468677be5aa38e6e88177939b770e46546792a691bd9e61\";",
+        "    };",
+        "    readonly \"effects.effect.dispatched\": {",
+        "        readonly id: \"heniochos/effect-dispatched@1\";",
+        "        readonly digest: \"sha256:e42cdf5befcd14dc14c71ebf7ff2e398d689c10fd9471b8ec2faf1393388b8a3\";",
+        "    };",
+        "    readonly \"effects.effect.settled\": {",
+        "        readonly id: \"heniochos/effect-settled@1\";",
+        "        readonly digest: \"sha256:23c69299df6deec93a6c11583bcac39d3dfa864553f23866f6a36f915092006a\";",
+        "    };",
+        "    readonly \"effects.effect.resolved\": {",
+        "        readonly id: \"heniochos/effect-resolved@1\";",
+        "        readonly digest: \"sha256:f9e463176bfb04953fab91bbfa3a97eb0ba5176e57af34142bafe339f8f33784\";",
+        "    };",
+        "}>;"
+      ],
+      "doc": "9840ce7effa93824"
+    },
     "EFFECT_SPEC_REFUSALS": {
       "kind": "const",
       "signature": [
@@ -125,6 +163,57 @@
       ],
       "doc": "e1331bbc6e156111"
     },
+    "EffectGateConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface EffectGateConfig {",
+        "    readonly leaseMs?: number;",
+        "    readonly graceMs?: number;",
+        "    readonly foldMarkers?: boolean;",
+        "    readonly maxAttempts?: number;",
+        "    readonly onUnknown?: Partial<Record<\"none\" | \"workspace\" | \"host\" | \"external\", \"surface\" | \"ask\" | \"fail\">>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EffectGateDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface EffectGateDeps extends AmbientDeps {",
+        "    readonly writer: RunWriter;",
+        "    readonly reader: LedgerReader;",
+        "    readonly lease: RunLease;",
+        "    readonly decide: DecisionPoint;",
+        "    readonly decisionDrafts: DecisionDrafts;",
+        "    readonly cancel?: AbortSignal;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EffectRecord": {
+      "kind": "interface",
+      "signature": [
+        "interface EffectRecord {",
+        "    readonly effect: number;",
+        "    intent?: EffectIntendedBody;",
+        "    approval: boolean;",
+        "    readonly markers: {",
+        "        readonly attempt: number;",
+        "        readonly fence: number;",
+        "    }[];",
+        "    settled?: EffectSettledBody;",
+        "    resolved?: EffectResolvedBody;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EffectTable": {
+      "kind": "type",
+      "signature": [
+        "type EffectTable = Map<number, EffectRecord>;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "FAILURE_CLASSES": {
       "kind": "const",
       "signature": [
@@ -136,12 +225,60 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "FOLD_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const FOLD_KINDS: readonly [",
+        "    \"effects.effect.intended\",",
+        "    \"effects.effect.dispatched\",",
+        "    \"effects.effect.settled\",",
+        "    \"effects.effect.resolved\",",
+        "    \"authority.approval.requested\"",
+        "];"
+      ],
+      "doc": "187d7ecf4f534e2e"
+    },
     "FailureClass": {
       "kind": "type",
       "signature": [
         "type FailureClass = (typeof FAILURE_CLASSES)[number];"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "GATE_REFUSALS": {
+      "kind": "const",
+      "signature": [
+        "const GATE_REFUSALS: readonly [",
+        "    \"superseded\",",
+        "    \"ledger_unavailable\",",
+        "    \"context_run_mismatch\",",
+        "    \"decision_unavailable\",",
+        "    \"decision_drafts_invalid\",",
+        "    \"append_refused\",",
+        "    \"effect_unknown\",",
+        "    \"effect_settled\",",
+        "    \"effect_in_doubt\",",
+        "    \"attempt_in_flight\",",
+        "    \"recovery_required\",",
+        "    \"recheck_required\",",
+        "    \"digest_mismatch\",",
+        "    \"input_invalid\",",
+        "    \"authorization_mismatch\",",
+        "    \"recheck_denied\",",
+        "    \"cancelled\",",
+        "    \"lease_low\",",
+        "    \"attempt_cap_reached\",",
+        "    \"precondition_required\",",
+        "    \"hook_failed\",",
+        "    \"hook_refused\",",
+        "    \"hook_draft_invalid\",",
+        "    \"outcome_invalid\",",
+        "    \"effect_not_dispatched\",",
+        "    \"effect_not_unknown\",",
+        "    \"executor_failed\"",
+        "];"
+      ],
+      "doc": "f489c5652de5dacb"
     },
     "KEY_INPUT_MEMBERS": {
       "kind": "const",
@@ -251,6 +388,13 @@
       ],
       "doc": "99b231a1fcdb9fd6"
     },
+    "createEffectGate": {
+      "kind": "function",
+      "signature": [
+        "function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps): EffectGate;"
+      ],
+      "doc": "90e39350528f8bc5"
+    },
     "derivePlan": {
       "kind": "function",
       "signature": [
@@ -279,12 +423,46 @@
       ],
       "doc": "d4275d54fe0e0915"
     },
+    "foldEvent": {
+      "kind": "function",
+      "signature": [
+        "function foldEvent(table: EffectTable, e: Pick<EventEnvelope, \"kind\" | \"payload\"> & {",
+        "    readonly scope?: {",
+        "        readonly effect?: number;",
+        "    };",
+        "}): void;"
+      ],
+      "doc": "67a3e996a859271f"
+    },
+    "intendedDraft": {
+      "kind": "function",
+      "signature": [
+        "function intendedDraft(effect: number, proposal: EffectProposal, delivery: EffectDelivery): EventDraft;"
+      ],
+      "doc": "5776fbe836c6941b"
+    },
     "keyForwarding": {
       "kind": "function",
       "signature": [
         "function keyForwarding(spec: Pick<EffectSpec, \"idempotency\">): \"required\" | \"optional\";"
       ],
       "doc": "9f017c172d4af318"
+    },
+    "markerDraft": {
+      "kind": "function",
+      "signature": [
+        "function markerDraft(effect: number, marker: {",
+        "    readonly attempt: number;",
+        "    readonly fence: number;",
+        "    readonly deadline: string;",
+        "    readonly precondition?: {",
+        "        readonly pre: Digest;",
+        "        readonly post?: Digest;",
+        "    };",
+        "    readonly preimage?: ContentRef;",
+        "}): EventDraft;"
+      ],
+      "doc": "eba246066eac023a"
     },
     "mergePlans": {
       "kind": "function",
@@ -310,6 +488,13 @@
       ],
       "doc": "251b2bab2de4f408"
     },
+    "resolvedDraft": {
+      "kind": "function",
+      "signature": [
+        "function resolvedDraft(effect: number, resolution: EffectResolution): EventDraft;"
+      ],
+      "doc": "2242116b6baa388e"
+    },
     "resumePlan": {
       "kind": "function",
       "signature": [
@@ -319,6 +504,27 @@
         "}, current: EffectSpec | undefined, policy?: PlanPolicy): RecoveryPlan;"
       ],
       "doc": "d5279957b5229dee"
+    },
+    "settledDraft": {
+      "kind": "function",
+      "signature": [
+        "function settledDraft(effect: number, outcome: EffectOutcome, mediation: Mediation, attempt?: number): EventDraft;"
+      ],
+      "doc": "efa4fccaa96bb904"
+    },
+    "stateOf": {
+      "kind": "function",
+      "signature": [
+        "function stateOf(r: EffectRecord, live: boolean): EffectState;"
+      ],
+      "doc": "e79a34e3b947089d"
+    },
+    "viewOf": {
+      "kind": "function",
+      "signature": [
+        "function viewOf(run: RunRef, r: EffectRecord, live: boolean): EffectView;"
+      ],
+      "doc": "330541ca485190cf"
     }
   },
   "internal": {

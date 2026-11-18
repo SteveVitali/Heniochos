@@ -1,0 +1,131 @@
+/**
+ * The `EffectGate`'s records and the four C0 `effects.effect.*` bodies (SD-068; ADR-153; spec §5.2;
+ * R3 §3.3–§3.6), C0 slice: `accepted` and `input_required` are C1 and have no body here. Every body
+ * is bounded, names its uniqueness key in `correlationId` (the store's unique effect slot, ADR-111:
+ * the ordinal's text form `e<n>`, and `e<n>.a<k>` for one attempt's marker), and carries captured
+ * content only as a keyed `ContentRef`. Off the export map: the public types are derived by the
+ * schema pipeline (ADR-023).
+ */
+import { Type } from "typebox";
+import { MEDIATION_ORIGINS } from "../run/vocabulary.js";
+import { ProposedEffectSchema } from "./authority.js";
+import { CallOutcomeSchema } from "./calls.js";
+import { contentRef, digest, id, instant, literals, object, ordinal, recordRef, safeUInt } from "./identity.js";
+import { EffectDeliverySchema, EffectSpecSchema, EffectStateSchema, RecoveryPlanSchema, effectRef } from "./run.js";
+
+const ORDINAL = "[1-9][0-9]{0,15}";
+/** The text form of an effect's ordinal, `e<n>`: the key of its intent, its settle and its resolve. */
+const effectSlot = () => Type.String({ pattern: `^e${ORDINAL}$` });
+/** One attempt's marker slot, `e<n>.a<k>` (REQ-RUN-356, round 0 at C0). */
+const attemptSlot = () => Type.String({ pattern: `^e${ORDINAL}\\.a${ORDINAL}$` });
+const code = () => Type.String({ pattern: "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$", maxLength: 64 });
+const tool = () => object({ id: id("tool"), version: Type.String({ pattern: "^(?:0|[1-9][0-9]{0,8})\\.(?:0|[1-9][0-9]{0,8})\\.(?:0|[1-9][0-9]{0,8})(?:-[0-9A-Za-z.-]{1,64})?$" }) });
+const fence = () => Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER });
+
+/**
+ * One effect's outcome (R3 §3.4 `EffectOutcome`): K3's `CallOutcome` members for a dispatched call,
+ * `denied` (settled in the decide group, linked to its decision by the effect's ordinal), `unknown`
+ * with its reason, and `abandoned`, never dispatched. A call rejected at intake is never an effect.
+ */
+const [, , ok, toolError, timeout, cancelled] = CallOutcomeSchema.anyOf;
+const outcomeOf = ($id?: string) =>
+  Type.Union(
+    [
+      ok,
+      toolError,
+      timeout,
+      cancelled,
+      object({ kind: Type.Literal("denied"), tool: id("tool") }),
+      object({ kind: Type.Literal("unknown"), tool: id("tool"), reason: code() }),
+      object({ kind: Type.Literal("abandoned"), tool: id("tool"), reason: literals(["cancelled", "approval_expired", "recheck_denied", "run_ended"] as const) }),
+    ],
+    $id ? { $id } : {},
+  );
+// Named shapes: an interface keeps each heavy builder one name in the emitted declarations.
+export interface TEffectOutcome extends ReturnType<typeof outcomeOf> {}
+export const EffectOutcomeSchema: TEffectOutcome = outcomeOf("heniochos/effect-outcome@1");
+const outcome = (): TEffectOutcome => outcomeOf();
+
+const resolutionFields = {
+  resolution: literals(["applied", "not_applied", "compensated", "unresolved"] as const),
+  by: literals(["probe", "late_result", "reexecution", "principal", "compensation", "run_close"] as const),
+  evidence: Type.Optional(recordRef()),
+  result: Type.Optional(contentRef()),
+};
+/** How a settled `unknown` was resolved, or listed unresolved at run close (R3 §3.4 `Resolution`). */
+export const EffectResolutionSchema = object(resolutionFields, "heniochos/effect-resolution@1");
+
+/** One tool call that passed intake, as the gate's caller proposes it: the decision point sees it with the ordinal the gate assigns. */
+const proposalOf = ($id?: string) =>
+  object(
+  {
+    tool: tool(),
+    spec: object(EffectSpecSchema.properties),
+    args: contentRef(),
+    requirements: ProposedEffectSchema.properties.requirements,
+    origin: ProposedEffectSchema.properties.origin,
+    preview: contentRef(),
+    mediation: ProposedEffectSchema.properties.mediation,
+    timeoutMs: Type.Integer({ minimum: 1, maximum: 86_400_000 }),
+    parent: Type.Optional(ordinal()),
+    repeatOf: Type.Optional(ordinal()),
+  },
+    $id,
+  );
+export interface TEffectProposal extends ReturnType<typeof proposalOf> {}
+export const EffectProposalSchema: TEffectProposal = proposalOf("heniochos/effect-proposal@1");
+
+/** What `begin` returns: the effect, its key and recorded plan, the decision's verdict, and whether its first marker folded into the decide group. */
+export const EffectTicketSchema = object(
+  { effect: effectRef(), key: digest(), plan: object(RecoveryPlanSchema.properties), verdict: literals(["permit", "ask", "deny"] as const), folded: Type.Boolean() },
+  "heniochos/effect-ticket@1",
+);
+
+/** The fold's view of one effect: its state, its durable attempt count, and its outcome, `unknown` until a settle has committed. */
+export const EffectViewSchema = object({ effect: effectRef(), state: Type.Union(EffectStateSchema.anyOf), attempts: safeUInt(), outcome: outcome() }, "heniochos/effect-view@1");
+
+/** `effects.effect.intended` (CG-1): the authoritative arguments by reference, the tool, and T28's delivery record with its recovery plan. */
+export const EffectIntendedBodySchema = object(
+  {
+    correlationId: effectSlot(),
+    tool: tool(),
+    args: contentRef(),
+    delivery: object(EffectDeliverySchema.properties),
+    timeoutMs: Type.Integer({ minimum: 1, maximum: 86_400_000 }),
+    parent: Type.Optional(ordinal()),
+    repeatOf: Type.Optional(ordinal()),
+  },
+  "heniochos/effect-intended@1",
+);
+/** `effects.effect.dispatched` (CG-2): durable before the attempt's external action, under the writer's fence; an edit's pre-image is content. */
+export const EffectDispatchedBodySchema = object(
+  {
+    correlationId: attemptSlot(),
+    attempt: ordinal(),
+    fence: fence(),
+    round: Type.Literal(0),
+    deadline: instant(),
+    precondition: Type.Optional(object({ pre: digest(), post: Type.Optional(digest()) })),
+    preimage: Type.Optional(contentRef()),
+  },
+  "heniochos/effect-dispatched@1",
+);
+/** `effects.effect.settled` (CG-4): the one outcome, the attempt it settles (none for a deny or an abandon), and who observed it. */
+export const EffectSettledBodySchema = object(
+  { correlationId: effectSlot(), attempt: Type.Optional(ordinal()), outcome: outcome(), mediation: literals(MEDIATION_ORIGINS) },
+  "heniochos/effect-settled@1",
+);
+/** `effects.effect.resolved` (CG-5): the one resolution of a settled `unknown`. */
+export const EffectResolvedBodySchema = object({ correlationId: effectSlot(), ...resolutionFields }, "heniochos/effect-resolved@1");
+
+export const effectSources = {
+  EffectOutcome: EffectOutcomeSchema,
+  EffectResolution: EffectResolutionSchema,
+  EffectProposal: EffectProposalSchema,
+  EffectTicket: EffectTicketSchema,
+  EffectView: EffectViewSchema,
+  EffectIntendedBody: EffectIntendedBodySchema,
+  EffectDispatchedBody: EffectDispatchedBodySchema,
+  EffectSettledBody: EffectSettledBodySchema,
+  EffectResolvedBody: EffectResolvedBodySchema,
+} as const;

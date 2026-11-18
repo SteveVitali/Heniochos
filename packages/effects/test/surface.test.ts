@@ -1,4 +1,4 @@
-// T28 AC1 and AC3: the class vocabulary equals the registered `effect.class@1` domain and its schema;
+// T28 AC1 and AC3, and T37 AC2 and AC4 (below): the class vocabulary equals the registered `effect.class@1` domain and its schema;
 // no API report, committed schema or generated type of any package carries an exactly-once claim; and
 // the part's manifest and docs page keep the package graph's edges and the neutral phrase.
 import { readFileSync, readdirSync } from "node:fs";
@@ -41,8 +41,34 @@ describe("the effects manifest and docs page", () => {
 
   it("names its surface and uses the neutral phrase", () => {
     const page = read("packages/effects/README.md");
-    for (const name of ["DELIVERY", "EFFECT_CLASS_VOCABULARY", "checkEffectSpec", "keyForwarding", "derivePlan", "effectDelivery", "resumePlan", "mergePlans", "planPolicy", "effectKey", "bindKey", "checkKeyBinding", "classifyFailure", "FAILURE_CLASSES", "attemptCount", "nextAttempt", "admitAttempt", "idempotency_mode_required", "key_input_excluded", "key_args_mismatch"]) expect(page, name).toContain(`\`${name}`);
+    for (const name of ["DELIVERY", "EFFECT_CLASS_VOCABULARY", "checkEffectSpec", "keyForwarding", "derivePlan", "effectDelivery", "resumePlan", "mergePlans", "planPolicy", "effectKey", "bindKey", "checkKeyBinding", "classifyFailure", "FAILURE_CLASSES", "attemptCount", "nextAttempt", "admitAttempt", "idempotency_mode_required", "key_input_excluded", "key_args_mismatch", "createEffectGate", "GATE_REFUSALS", "EFFECT_EVENT_SCHEMAS", "foldEvent", "viewOf", "effect_in_doubt", "recheck_denied", "lease_low"]) expect(page, name).toContain(`\`${name}`);
     expect(page).toContain("This package contains no third-party proprietary material.");
     expect(page).not.toMatch(/prior project|predecessor|earlier codebase/iu);
+  });
+});
+
+describe("no path runs a tool outside the journal (T37 AC2, REQ-POS-808 superseded by REQ-RUN-300)", () => {
+  it("offers no setting, flag or API that skips the intent, the decision or the marker", async () => {
+    const { createEffectGate } = await import("@heniochos/effects");
+    const run = JSON.parse(read("packages/contracts/api/run.api.json")) as { exports: Record<string, { members?: Record<string, { signature?: string }> } & Record<string, unknown>> };
+    const gate = JSON.stringify(run.exports["EffectGate"]);
+    // Only dispatch and run hand out a permit, and both commit the marker first (gate.test.ts).
+    expect(Object.keys(run.exports).filter((n) => JSON.stringify(run.exports[n]).includes("DispatchPermit") && !["EffectGate", "DispatchPermit"].includes(n))).toEqual([]);
+    expect(gate).toMatch(/dispatch/u);
+    const optOut = /opt[-_ ]?out|unjournal|skip[-_ ]?journal|bypass|journal:\s*false|untracked/iu;
+    for (const f of [...files("packages/effects/src"), "packages/contracts/src/run/effects.ts", "packages/contracts/src/sources/effects.ts", "packages/contracts/schemas/effect-proposal.1.json", "packages/contracts/schemas/effect-spec.1.json"]) expect(read(f), f).not.toMatch(optOut);
+    const seams = { writer: {}, reader: {}, lease: { onLost: () => () => {} }, decide: {}, decisionDrafts: () => [] } as never;
+    for (const config of [{ journal: false }, { optOut: ["acme-send"] }, { decide: false }]) expect(() => createEffectGate(config as never, seams), JSON.stringify(config)).toThrow(/config/u);
+    for (const missing of ["decide", "decisionDrafts", "writer"]) expect(() => createEffectGate({}, { ...(seams as object), [missing]: undefined } as never), missing).toThrow(new RegExp(missing, "u"));
+  });
+});
+
+describe("an edit's pre-image is used only by explicit undo, rewind or opt-in compensation (T37 AC4, REQ-RUN-328)", () => {
+  it("is written onto the marker and read by no product source", () => {
+    const mentions = readdirSync(join(ROOT, "packages")).flatMap((p) => { try { return files(`packages/${p}/src`); } catch { return []; } }).filter((f) => /preimage/u.test(read(f)));
+    // The vocabularies declare it; the gate's marker draft writes it from the preparation; nothing else names it.
+    expect(mentions.filter((f) => !f.startsWith("packages/contracts/src/")).sort()).toEqual(["packages/effects/src/drafts.ts", "packages/effects/src/gate.ts"]);
+    expect(read("packages/effects/src/gate.ts").split("\n").filter((l) => /preimage/u.test(l)).every((l) => /markerDraft\(/u.test(l))).toBe(true);
+    expect(read("packages/effects/src/fold.ts")).not.toMatch(/preimage/u);
   });
 });

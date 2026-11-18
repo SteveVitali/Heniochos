@@ -1,0 +1,13 @@
+REVIEW REVISE
+
+Three small fixes remain. I checked every earlier finding against the revised text (SHA256 2ef6b577…8341), and all ten are applied.
+
+1. **The caller's worker count is not honoured, which leaves half of AC2 empty (blocking).** Line 43 lets the caller's concurrency win, but nothing lets a caller's `VITEST_MAX_WORKERS` win. So AC2's run under `--concurrency=1` with `VITEST_MAX_WORKERS=1` (line 76) would have the wrapper overwrite the 1 with its own derived value, and the worker half of the comparison would test nothing. A caller value above `availableParallelism()` also breaks line 49's product rule. Replace the last sentence of line 43 with: "The worker count is then derived from the caller's value (a percentage resolved as turbo resolves it). A caller's `VITEST_MAX_WORKERS`, if it is a positive integer, wins in the same way. When a caller's values push the product above `availableParallelism()`, each factor stays at least 1 and the run ledger records the product; line 49's ceiling binds only the derived default."
+
+2. **The guard's expected value is undefined when the caller sets a bound (blocking).** Under a caller's flag or variable, line 53's "the wrapper's derived integer" has no single meaning. Replace it with: "is not a positive integer equal to the value the wrapper chose, as given by the wrapper's exported derivation for the concurrency and variable in force".
+
+3. **AC3's run count leaves out the before run (blocking, a contradiction).** Line 83 says lv11 is "the only other full run", but deliverable 5's before run (lines 58 and 61) is another full run. Replace it with: "Deliverable 5's before run and AC5's `pnpm lv11` are the only other full runs."
+
+4. **The third mutation check only proves a static rule (advisory, no change needed).** vitest 5.1.0 applies `VITEST_MAX_WORKERS` after the config and command-line options (`node_modules/vitest/dist/chunks/index.Di8au7q4.js:8872`, then `:9039-9041`). So a script's own `--maxWorkers` cannot actually raise the bound at run time, and the mutation on line 56 shows only that the guard rejects a script that is not exactly `vitest run`. That is acceptable, but if you want the guard's rule spelled out, change line 54 to "a member's `test` script is not exactly `vitest run`".
+
+Everything else checks out: the format matches the template and T34a's accepted form, the scope holds, and the change still fits 250 lines.

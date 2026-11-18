@@ -3,22 +3,18 @@
 // attempt's dispatch marker and reports it, then stays in the attempt's "external action" until the
 // parent kills it with SIGKILL, so the attempt never records an outcome. Synthetic values only.
 //   node attempt.child.mjs <path> <scope-json> <new | run id>
-import { kindTable } from "@heniochos/contracts";
-import { admitAttempt, effectKey } from "@heniochos/effects";
-import { createLedger, loadKindRegistry } from "@heniochos/ledger";
+import { admitAttempt, effectKey, markerDraft } from "@heniochos/effects";
+import { createLedger } from "@heniochos/ledger";
 import { localHost, openSqliteStore } from "@heniochos/ledger/sqlite";
 
 const [path, scopeJson, runId] = process.argv.slice(2);
 const scope = JSON.parse(scopeJson);
 const say = (o) => process.stdout.write(`${JSON.stringify(o)}\n`);
-const DISPATCHED = "effects.effect.dispatched";
-// T37 states this kind's fields; until then the fixture states them (see ledger.fixture.ts).
-const table = kindTable.map((k) => (k.kind === DISPATCHED && k.maxBodyBytes === "unknown" ? { ...k, versions: [1], retention: "audit", contentSlots: [], maxBodyBytes: 4096, tier: "C0", intent: false } : k));
 const PRODUCERS = [{ part: "_t28" }, { part: "effects" }];
 const HEADER = { conversation: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b", principal: "unknown", participantClass: "native", start: "started" };
 
 const store = openSqliteStore({ scope, path });
-const ledger = createLedger({}, { store, registry: loadKindRegistry({ table }), host: localHost() });
+const ledger = createLedger({}, { store, host: localHost() });
 const opened = runId === "new" ? await ledger.createRun(HEADER, PRODUCERS) : await ledger.acquire({ scope, run: runId }, PRODUCERS);
 if (!opened.ok) {
   say({ refused: opened.error.code });
@@ -31,7 +27,8 @@ if (verdict.kind === "capped") {
   store.close();
   process.exit(0);
 }
-const marker = { kind: DISPATCHED, schema: { id: "heniochos/effects/dispatched@1", digest: `sha256:${"d".repeat(64)}` }, scope: { effect: 1 }, payload: { attempt: verdict.attempt, fence: writer.fence.fence } };
+// The marker as T37's gate drafts it, on the kind's stated fields (D-T28-1).
+const marker = markerDraft(1, { attempt: verdict.attempt, fence: writer.fence.fence, deadline: new Date(Date.now() + 60_000).toISOString() });
 const appended = await writer.tryAppend([marker]);
 if (!appended.ok) {
   say({ refused: appended.error.code });

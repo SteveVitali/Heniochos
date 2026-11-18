@@ -30,6 +30,7 @@ import type {
 } from "../generated/types.js";
 import type { ModelClient } from "../model/seams.js";
 import type { BudgetMeter } from "../run/budget.js";
+import type { EffectGate } from "../run/effects.js";
 import type { EventSink } from "../run/seams.js";
 import type { EventStream } from "../streams.js";
 
@@ -45,6 +46,8 @@ export interface RunEnv {
   readonly model?: ModelClient;
   readonly exec?: ExecHandle;
   readonly spawn?: Spawner;
+  /** The run's effect gate (SD-068): every tool call that passes intake becomes a durable effect through it. */
+  readonly effects?: EffectGate;
 }
 
 /** A started run, as its host holds it: principal input, cancellation, the committed events then live deltas, and its one terminal outcome. */
