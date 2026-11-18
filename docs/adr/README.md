@@ -104,3 +104,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-096](ADR-096-the-lv-11-check-result-record-in-the-evidence-vocabulary.md) | The LV-11 check-result record in the evidence vocabulary | T17 | Accepted |
 | [ADR-097](ADR-097-the-requirement-to-cell-coverage-join-over-appendix-a.md) | The requirement-to-cell coverage join over Appendix A (SD-044) | T17 | Accepted |
 | [ADR-098](ADR-098-the-roundoneexit-record.md) | The RoundOneExit record (SD-183) | T17 | Accepted |
+| [ADR-099](ADR-099-the-bare-loop-seam-fakes-and-adoption-check-in-testkit.md) | The bare loop, the seam fakes and the plain-library adoption check live in `testkit` | T18 | Accepted |
+| [ADR-100](ADR-100-r9-runs-each-landed-example-against-the-bare-loop.md) | R9 compiles each landed example and runs it against the bare loop through its `adopt` export | T18 | Accepted |

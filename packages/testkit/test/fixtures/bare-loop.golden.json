@@ -1,0 +1,333 @@
+{
+  "result": {
+    "outcome": "completed",
+    "steps": 2,
+    "terminal": {
+      "run": {
+        "scope": {
+          "deployment": "fixture",
+          "tenant": "fixture",
+          "store": "fixture",
+          "storeEpoch": 0
+        },
+        "run": "run-1"
+      },
+      "seq": 4,
+      "hash": "sha256:642bbb7e26b2b1bfd5b6bc124df767429907fc55e60714c568f016231d6525aa"
+    },
+    "score": {
+      "kind": "scored",
+      "evidence": [
+        {
+          "stream": {
+            "kind": "run",
+            "ref": {
+              "scope": {
+                "deployment": "fixture",
+                "tenant": "fixture",
+                "store": "fixture",
+                "storeEpoch": 0
+              },
+              "run": "run-1"
+            }
+          },
+          "seq": 4,
+          "hash": "sha256:642bbb7e26b2b1bfd5b6bc124df767429907fc55e60714c568f016231d6525aa"
+        }
+      ],
+      "scale": {
+        "schema": {
+          "id": "heniochos/testkit/fixture-scale@1",
+          "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        },
+        "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      },
+      "target": {
+        "schema": {
+          "id": "heniochos/testkit/fixture-case@1",
+          "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "raw": {
+        "greeted": true
+      }
+    }
+  },
+  "events": [
+    {
+      "kind": "_app.model.completed",
+      "schema": {
+        "id": "heniochos/testkit/bare-loop-event@1",
+        "digest": "sha256:535b7dd9585c7f998707f6403b0c50395f453d3d7c70a35a441463cd4e95c360"
+      },
+      "at": "1970-01-01T00:00:02.000Z",
+      "stream": {
+        "kind": "run",
+        "ref": {
+          "scope": {
+            "deployment": "fixture",
+            "tenant": "fixture",
+            "store": "fixture",
+            "storeEpoch": 0
+          },
+          "run": "run-1"
+        }
+      },
+      "seq": 1,
+      "previous": "sha256:7104a5ec4c103490c08279e6c5019e78f324aa5a49faf9be7eb3ed2725168cb1",
+      "commit": "fx-6",
+      "producer": "testkit.fake-ledger",
+      "causes": [],
+      "evidence": {
+        "origin": "reported",
+        "placement": "offline",
+        "missing": [],
+        "coverage": [],
+        "completeness": "unknown"
+      },
+      "attrs": {
+        "resource": "unknown",
+        "provenance": "unknown",
+        "profile": "unknown"
+      },
+      "payload": {
+        "step": 1,
+        "end": "finish",
+        "text": "Greeting through the shell.",
+        "calls": 1
+      },
+      "hash": "sha256:5a7aa8bb64d83b5eed3a5ca97ddca4f127f6e36d4979ba785e904bcade6cc771"
+    },
+    {
+      "kind": "_app.tool.completed",
+      "schema": {
+        "id": "heniochos/testkit/bare-loop-event@1",
+        "digest": "sha256:535b7dd9585c7f998707f6403b0c50395f453d3d7c70a35a441463cd4e95c360"
+      },
+      "at": "1970-01-01T00:00:02.000Z",
+      "stream": {
+        "kind": "run",
+        "ref": {
+          "scope": {
+            "deployment": "fixture",
+            "tenant": "fixture",
+            "store": "fixture",
+            "storeEpoch": 0
+          },
+          "run": "run-1"
+        }
+      },
+      "seq": 2,
+      "previous": "sha256:5a7aa8bb64d83b5eed3a5ca97ddca4f127f6e36d4979ba785e904bcade6cc771",
+      "commit": "fx-6",
+      "producer": "testkit.fake-ledger",
+      "causes": [],
+      "evidence": {
+        "origin": "reported",
+        "placement": "offline",
+        "missing": [],
+        "coverage": [],
+        "completeness": "unknown"
+      },
+      "attrs": {
+        "resource": "unknown",
+        "provenance": "unknown",
+        "profile": "unknown"
+      },
+      "payload": {
+        "call": "fx-4",
+        "name": "exec",
+        "result": {
+          "exit": 0,
+          "ms": 62,
+          "stdout": "hello\n",
+          "stderr": ""
+        }
+      },
+      "hash": "sha256:cf3230d7a1907870c78cb874ea9d1e946401435a189f1c550f20590191dbc53e"
+    },
+    {
+      "kind": "_app.model.completed",
+      "schema": {
+        "id": "heniochos/testkit/bare-loop-event@1",
+        "digest": "sha256:535b7dd9585c7f998707f6403b0c50395f453d3d7c70a35a441463cd4e95c360"
+      },
+      "at": "1970-01-01T00:00:03.000Z",
+      "stream": {
+        "kind": "run",
+        "ref": {
+          "scope": {
+            "deployment": "fixture",
+            "tenant": "fixture",
+            "store": "fixture",
+            "storeEpoch": 0
+          },
+          "run": "run-1"
+        }
+      },
+      "seq": 3,
+      "previous": "sha256:cf3230d7a1907870c78cb874ea9d1e946401435a189f1c550f20590191dbc53e",
+      "commit": "fx-11",
+      "producer": "testkit.fake-ledger",
+      "causes": [],
+      "evidence": {
+        "origin": "reported",
+        "placement": "offline",
+        "missing": [],
+        "coverage": [],
+        "completeness": "unknown"
+      },
+      "attrs": {
+        "resource": "unknown",
+        "provenance": "unknown",
+        "profile": "unknown"
+      },
+      "payload": {
+        "step": 2,
+        "end": "finish",
+        "text": "It printed hello.",
+        "calls": 0
+      },
+      "hash": "sha256:da054c574e4453bd7a71ff74594802c7b56572e881dfe2a4b10be7b1750ead3b"
+    },
+    {
+      "kind": "_app.run.ended",
+      "schema": {
+        "id": "heniochos/testkit/bare-loop-event@1",
+        "digest": "sha256:535b7dd9585c7f998707f6403b0c50395f453d3d7c70a35a441463cd4e95c360"
+      },
+      "at": "1970-01-01T00:00:04.000Z",
+      "stream": {
+        "kind": "run",
+        "ref": {
+          "scope": {
+            "deployment": "fixture",
+            "tenant": "fixture",
+            "store": "fixture",
+            "storeEpoch": 0
+          },
+          "run": "run-1"
+        }
+      },
+      "seq": 4,
+      "previous": "sha256:da054c574e4453bd7a71ff74594802c7b56572e881dfe2a4b10be7b1750ead3b",
+      "commit": "fx-12",
+      "producer": "testkit.fake-ledger",
+      "causes": [],
+      "evidence": {
+        "origin": "reported",
+        "placement": "offline",
+        "missing": [],
+        "coverage": [],
+        "completeness": "unknown"
+      },
+      "attrs": {
+        "resource": "unknown",
+        "provenance": "unknown",
+        "profile": "unknown"
+      },
+      "payload": {
+        "outcome": "completed",
+        "steps": 2
+      },
+      "hash": "sha256:642bbb7e26b2b1bfd5b6bc124df767429907fc55e60714c568f016231d6525aa"
+    }
+  ],
+  "decisions": [
+    {
+      "verdict": "permit",
+      "authorization": {
+        "scope": {
+          "deployment": "fixture",
+          "tenant": "fixture",
+          "store": "fixture",
+          "storeEpoch": 0
+        },
+        "generation": {
+          "storeEpoch": 0,
+          "session": 1,
+          "placement": 1,
+          "principalPolicy": 1,
+          "grants": 1,
+          "writer": 1,
+          "scopeFreeze": 0
+        },
+        "effect": {
+          "run": {
+            "scope": {
+              "deployment": "fixture",
+              "tenant": "fixture",
+              "store": "fixture",
+              "storeEpoch": 0
+            },
+            "run": "run-1"
+          },
+          "ordinal": 1
+        },
+        "args": "hmac-sha256:355a80dc78c230af3ffadc96d02e42726dcdc864aa7ef869804ca7143d1b5826",
+        "expiresAt": "1970-01-01T00:01:01.000Z",
+        "decision": {
+          "stream": {
+            "kind": "control",
+            "ref": {
+              "scope": {
+                "deployment": "fixture",
+                "tenant": "fixture",
+                "store": "fixture",
+                "storeEpoch": 0
+              },
+              "partition": "testkit",
+              "domain": "authority",
+              "stream": "fake-decisions"
+            }
+          },
+          "seq": 1,
+          "hash": "sha256:8295be0abd4969f33dd6e6b4ad6a9feb6630ee9066cbd32e1771a8489c35c196"
+        },
+        "requirements": "sha256:f4b8d1edfcd564897fd296a6cf62688156c2532df52517d46da119ca3f1a4136",
+        "singleUse": true
+      }
+    }
+  ],
+  "budget": {
+    "account": {
+      "scope": {
+        "deployment": "fixture",
+        "tenant": "fixture",
+        "store": "fixture",
+        "storeEpoch": 0
+      },
+      "id": "account-1"
+    },
+    "state": "active",
+    "revision": 4,
+    "allocation": {
+      "model_calls": "8"
+    },
+    "committed": {
+      "model_calls": "2"
+    },
+    "reserved": {},
+    "closureReserve": {},
+    "observedOverrun": {},
+    "cursors": []
+  },
+  "exposure": {
+    "account": {
+      "scope": {
+        "deployment": "fixture",
+        "tenant": "fixture",
+        "store": "fixture",
+        "storeEpoch": 0
+      },
+      "id": "account-1"
+    },
+    "exposures": [],
+    "tariff": {},
+    "retry": {},
+    "closure": {},
+    "bound": {}
+  },
+  "requests": 2
+}
