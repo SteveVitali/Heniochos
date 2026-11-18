@@ -50,6 +50,21 @@ export const DECISION_BASES = [
   "unknown-kind",
 ] as const;
 
+/**
+ * Why an enforcement point refuses a presented authorization once `decide` is wired (REQ-SEC-202; S3
+ * §4.9; T55): none was presented, the decision point never minted it, it binds other facts than the
+ * minted record or the call, or it is single-use and was already used.
+ */
+export const AUTHORIZATION_REFUSALS = ["absent", "forged", "mismatched", "reused"] as const;
+
+/**
+ * The most grants one `authority.decision.recorded` names as matched, and as consumed (T55; ADR-203):
+ * a C0 cap sized so the body's derived bound fits one record of the C0 stores (65,536 bytes), below
+ * S7:273's 256 entries per set. `decide` refuses a decision that would name more as a recorded
+ * monitor fault, never truncating it.
+ */
+export const DECISION_GRANT_LIMIT = 128;
+
 /** Who may answer an ask (S3 §3.5 `ApprovalClass`). */
 export const APPROVAL_CLASSES = ["routine", "principal", "human-interactive"] as const;
 

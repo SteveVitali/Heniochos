@@ -523,6 +523,7 @@
         "    readonly linux?: SandboxProvider;",
         "    readonly platform?: () => PlatformFacts;",
         "    readonly guard?: SpawnGuard;",
+        "    readonly authorizations?: AuthorizationGuard;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"

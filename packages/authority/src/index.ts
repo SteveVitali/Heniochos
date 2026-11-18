@@ -22,6 +22,11 @@
  * monitor table, one sandbox profile and one egress policy per placement, and passed the
  * enforceability check against the bound backend's probe; every compiled profile carries the
  * REQ-SEC-438 custody denials.
+ *
+ * T55's slice (SD-114, SD-115; ADR-203 to ADR-205): `decideEffect`, the pure, total steps 0–9 with the
+ * effect-class rules, offered scopes and the recorded integrity facts; `createDecisionPoint`, which
+ * mints the branded `Authorization` that `verify` and the enforcement points' guard check, and builds
+ * each decision's `authority.decision.recorded`; the census verifier and the recomputation check.
  */
 export { CAPABILITY_V1_KINDS, CAPABILITY_VOCABULARY, admitCapabilityKind, fromCapabilityV1, planAuthorityBinding } from "./vocabulary.js";
 export { type ArgvPattern, CONDITION_MEMBERS, CONTAINMENT_VERSION, type ExecCommands, SCOPE_REFUSALS, attenuate, commandsWithin, contains, normalizeCapability, normalizeCommands, prefixMatches } from "./scopes.js";
@@ -86,3 +91,6 @@ export { type AdmissionRefusal, type Authority, type AuthorityConfig, type Autho
 export { type BrokerEndpoint, type CompileContext, type CompileIssue, type CompiledAuthority, type MonitorTable, PLACEMENT_KINDS, type PlacementCompile, type PlacementInput, type PlacementKind, compileAuthority } from "./compile.js";
 export { CUSTODY_PURPOSES, CUSTODY_TARGET_SOURCES, custodyDenials, unprovenTargets } from "./custody.js";
 export { ENFORCEABILITY_CODES, type EgressCheck, type EgressIssueInput, type Enforcement, type EnforcementBackend, type EnforceabilityIssue, type EnforceabilityIssueCode, checkEnforceability, causeOf } from "./enforce.js";
+export { type Basis, type DecideFacts, type DecideInput, type DecisionOutcome, type IntegrityFacts, type OfferedScope, decideEffect, integrityOf, normalizeRequirements } from "./decide.js";
+export { type AuthorityDecisions, DECIDE_VERSION, type DecisionPointConfig, type DecisionPointDeps, createDecisionPoint, decisionRecordedDraft, monitorVersionRecord, weakeningDecisionDraft } from "./point.js";
+export { type CensusFinding, type CensusOptions, type ProxiedConnection, type RecomputeFinding, type RecordedDecision, census, recompute } from "./census.js";

@@ -214,4 +214,5 @@ export {
   timingHost,
   timingRecord,
 } from "./timing.js";
+export { AUTHORIZATION_VECTORS, type AuthorizationRefusal, type AuthorizationVector, type Presentation, STAND_IN_DECISION_SCHEMAS, type StandInAuthority, createStandInAuthority, standInDecisionDrafts } from "./authorization.js";
 export { CAPABILITY_VECTORS, CLASS_READING_VECTORS, type CapabilityDerivation, type CapabilityVector, EFFECT_CLASS_VECTORS, EFFECT_SPEC_VECTORS, type EffectClassVector, HOST_VECTORS, type HostVector } from "./vectors.js";

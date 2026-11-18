@@ -2,39 +2,6 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "heniochos/approval-continuation/grants-bound-body-v4@1",
   "$defs": {
-    "ImmutableRef": {
-      "type": "object",
-      "required": [
-        "schema",
-        "digest"
-      ],
-      "properties": {
-        "schema": {
-          "type": "object",
-          "required": [
-            "id",
-            "digest"
-          ],
-          "properties": {
-            "id": {
-              "type": "string",
-              "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
-            },
-            "digest": {
-              "type": "string",
-              "pattern": "^sha256:[0-9a-f]{64}$"
-            }
-          },
-          "additionalProperties": false
-        },
-        "digest": {
-          "type": "string",
-          "pattern": "^sha256:[0-9a-f]{64}$"
-        }
-      },
-      "additionalProperties": false,
-      "$id": "ImmutableRef"
-    },
     "StoreScope": {
       "type": "object",
       "required": [
@@ -106,7 +73,8 @@
                             "maxLength": 4096,
                             "pattern": "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$"
                           },
-                          "minItems": 1
+                          "minItems": 1,
+                          "maxItems": 256
                         },
                         "except": {
                           "type": "array",
@@ -114,7 +82,8 @@
                             "type": "string",
                             "maxLength": 4096,
                             "pattern": "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$"
-                          }
+                          },
+                          "maxItems": 256
                         }
                       },
                       "additionalProperties": false
@@ -185,7 +154,8 @@
                             "maxLength": 4096,
                             "pattern": "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$"
                           },
-                          "minItems": 1
+                          "minItems": 1,
+                          "maxItems": 256
                         },
                         "except": {
                           "type": "array",
@@ -193,7 +163,8 @@
                             "type": "string",
                             "maxLength": 4096,
                             "pattern": "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$"
-                          }
+                          },
+                          "maxItems": 256
                         }
                       },
                       "additionalProperties": false
@@ -287,10 +258,13 @@
                                 "minLength": 1,
                                 "maxLength": 4096
                               },
-                              "minItems": 1
+                              "minItems": 1,
+                              "maxItems": 256
                             },
-                            "minItems": 1
-                          }
+                            "minItems": 1,
+                            "maxItems": 1024
+                          },
+                          "maxItems": 256
                         },
                         {
                           "type": "string",
@@ -312,7 +286,8 @@
                             "maxLength": 4096,
                             "pattern": "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$"
                           },
-                          "minItems": 1
+                          "minItems": 1,
+                          "maxItems": 256
                         },
                         "except": {
                           "type": "array",
@@ -320,7 +295,8 @@
                             "type": "string",
                             "maxLength": 4096,
                             "pattern": "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$"
-                          }
+                          },
+                          "maxItems": 256
                         }
                       },
                       "additionalProperties": false
@@ -454,7 +430,8 @@
                             "maxLength": 4096,
                             "pattern": "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$"
                           },
-                          "minItems": 1
+                          "minItems": 1,
+                          "maxItems": 256
                         },
                         "except": {
                           "type": "array",
@@ -462,7 +439,8 @@
                             "type": "string",
                             "maxLength": 4096,
                             "pattern": "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$"
-                          }
+                          },
+                          "maxItems": 256
                         }
                       },
                       "additionalProperties": false
@@ -532,7 +510,8 @@
                         "pattern": "^(?:\\*\\.)?(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,62})(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}))*|\\[[0-9A-Fa-f:.]+\\]):[0-9]{1,5}$"
                       },
                       "minItems": 1,
-                      "uniqueItems": true
+                      "uniqueItems": true,
+                      "maxItems": 256
                     },
                     "methods": {
                       "type": "array",
@@ -542,7 +521,8 @@
                         "maxLength": 256
                       },
                       "minItems": 1,
-                      "uniqueItems": true
+                      "uniqueItems": true,
+                      "maxItems": 256
                     }
                   },
                   "additionalProperties": false
@@ -802,7 +782,8 @@
                         "pattern": "^(?:\\*\\.)?(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,62})(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}))*|\\[[0-9A-Fa-f:.]+\\]):[0-9]{1,5}$"
                       },
                       "minItems": 1,
-                      "uniqueItems": true
+                      "uniqueItems": true,
+                      "maxItems": 256
                     },
                     "actions": {
                       "type": "array",
@@ -812,7 +793,8 @@
                         "maxLength": 256
                       },
                       "minItems": 1,
-                      "uniqueItems": true
+                      "uniqueItems": true,
+                      "maxItems": 256
                     }
                   },
                   "additionalProperties": false
@@ -1029,7 +1011,8 @@
                         "pattern": "^(?:\\*\\.)?(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,62})(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}))*|\\[[0-9A-Fa-f:.]+\\]):[0-9]{1,5}$"
                       },
                       "minItems": 1,
-                      "uniqueItems": true
+                      "uniqueItems": true,
+                      "maxItems": 256
                     },
                     "exposure": {
                       "anyOf": [
@@ -1187,7 +1170,8 @@
                             },
                             "component": {
                               "type": "string",
-                              "pattern": "^(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*#[A-Za-z_$][A-Za-z0-9_$]*$"
+                              "pattern": "^(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*#[A-Za-z_$][A-Za-z0-9_$]*$",
+                              "maxLength": 256
                             },
                             "versions": {
                               "type": "string",
@@ -1219,7 +1203,8 @@
                           "properties": {
                             "id": {
                               "type": "string",
-                              "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+                              "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$",
+                              "maxLength": 256
                             },
                             "digest": {
                               "type": "string",
@@ -1314,7 +1299,8 @@
                           "properties": {
                             "id": {
                               "type": "string",
-                              "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+                              "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$",
+                              "maxLength": 256
                             },
                             "digest": {
                               "type": "string",
@@ -1354,7 +1340,8 @@
                           }
                         },
                         "additionalProperties": false
-                      }
+                      },
+                      "maxItems": 256
                     }
                   },
                   "additionalProperties": false
@@ -3369,6 +3356,39 @@
       "additionalProperties": false,
       "$id": "QualifiedSourceGrant"
     },
+    "ImmutableRef": {
+      "type": "object",
+      "required": [
+        "schema",
+        "digest"
+      ],
+      "properties": {
+        "schema": {
+          "type": "object",
+          "required": [
+            "id",
+            "digest"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "ImmutableRef"
+    },
     "StandingImportBinding": {
       "type": "object",
       "required": [
@@ -3529,19 +3549,52 @@
           "items": {
             "type": "string",
             "pattern": "^sha256:[0-9a-f]{64}$"
-          }
+          },
+          "maxItems": 5
         },
         "presets": {
           "type": "array",
           "items": {
-            "$ref": "ImmutableRef"
-          }
+            "type": "object",
+            "required": [
+              "schema",
+              "digest"
+            ],
+            "properties": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "digest"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$",
+                    "maxLength": 256
+                  },
+                  "digest": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "maxItems": 256
         },
         "admissionOutcomes": {
           "type": "array",
           "items": {
             "$ref": "GrantAdmissionOutcome"
-          }
+          },
+          "maxItems": 4096
         },
         "enforcement": {
           "type": "object",
@@ -3552,7 +3605,37 @@
           ],
           "properties": {
             "probe": {
-              "$ref": "ImmutableRef"
+              "type": "object",
+              "required": [
+                "schema",
+                "digest"
+              ],
+              "properties": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "digest"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$",
+                      "maxLength": 256
+                    },
+                    "digest": {
+                      "type": "string",
+                      "pattern": "^sha256:[0-9a-f]{64}$"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              },
+              "additionalProperties": false
             },
             "profileDigest": {
               "type": "string",
@@ -3581,7 +3664,8 @@
           "type": "array",
           "items": {
             "$ref": "StandingImportBinding"
-          }
+          },
+          "maxItems": 0
         }
       },
       "additionalProperties": false,

@@ -15,7 +15,7 @@
  *   superseded "no teardown at run end".
  */
 import { type AmbientDeps, type CallOptions, type Digest, type EventStream, type Id, type RecordRef, type Refusal, RefusedError, type RunRef, ambient, digest, findCredentials, requireSeams, unwrap, validateConfig } from "@heniochos/contracts";
-import { PRESENCE_VERIFIER_NOT_ADMITTED, type SandboxProfile, WEAKER_MODES } from "@heniochos/contracts/authority";
+import { type AuthorizationGuard, PRESENCE_VERIFIER_NOT_ADMITTED, type SandboxProfile, WEAKER_MODES } from "@heniochos/contracts/authority";
 import type { Command, ComputeFence, ExecHandle, ExecRequest, HolderGeneration, SpawnGuard, WorkspaceMaterializedBody } from "@heniochos/contracts/compute";
 import { arch, platform } from "node:os";
 import { matchesCredentialList } from "./credentials.js";
@@ -45,6 +45,12 @@ export interface SandboxDeps extends AmbientDeps {
   readonly platform?: () => PlatformFacts;
   /** The spawn-environment guard (T10's hook; the broker's, T60); without it the core refuses credential-shaped values itself. */
   readonly guard?: SpawnGuard;
+  /**
+   * The decision point's authorization guard (T55; REQ-SEC-202): with it wired, a command also needs an
+   * authorization the decision point minted for this run, unchanged, and unused when single-use; an
+   * absent, forged, reused or mismatched one is refused `unauthorized`, naming which.
+   */
+  readonly authorizations?: AuthorizationGuard;
 }
 /** The operator layer authority bound at admission (T31's `OperatorLayer`), as far as the sandbox reads it. */
 export interface OperatorBinding {
@@ -222,6 +228,11 @@ export function createSandbox(config: SandboxConfig, deps: SandboxDeps): Sandbox
       if (!a || typeof a.expiresAt !== "string" || typeof a.decision !== "object") return refuse("unauthorized", "a command runs only with the decision point's authorization for it", ["request", "authorization"]);
       return Date.parse(a.expiresAt) > clock.now() ? null : refuse("unauthorized", "the authorization has expired", ["request", "authorization", "expiresAt"]);
     };
+    /** The decision point's guard, last of the pre-checks, so a single-use authorization is consumed only by a command that runs. */
+    const guarded = (r: ExecRequest): Refusal | null => {
+      const why = deps.authorizations?.use(r.authorization, { run: admission.run }) ?? null;
+      return why ? refuse("unauthorized", `the decision point's guard refuses this authorization as ${why}`, ["request", "authorization", why]) : null;
+    };
     const secretFree = (command: Command, r: ExecRequest): Refusal | null => {
       const words = command.kind === "argv" ? command.argv : [command.script];
       const i = words.findIndex((w) => findCredentials(w).length > 0);
@@ -246,7 +257,7 @@ export function createSandbox(config: SandboxConfig, deps: SandboxDeps): Sandbox
       reference: () => reference,
       features: () => FEATURES,
       async exec(command, r, options) {
-        const pre = closed ? gone() : admission.access === "file-only" ? refuse("exec_not_capable", "this placement is file-only; it runs no command") : (authorized(r) ?? secretFree(command, r));
+        const pre = closed ? gone() : admission.access === "file-only" ? refuse("exec_not_capable", "this placement is file-only; it runs no command") : (authorized(r) ?? secretFree(command, r) ?? guarded(r));
         if (pre) return pre;
         const h = await open(options);
         return isRefusal(h) ? h : h.exec(command, r, options);

@@ -211,3 +211,27 @@ record. `changeOperatorLayer` refuses any change during a run (`operator_setting
   reaches no Unix socket but the broker's. The probe must report each REQ-SEC-438 target unreachable
   (`CUSTODY_TARGETS`; their recorded sources are `CUSTODY_TARGET_SOURCES`), and `custodyDenials`
   names whatever a profile lacks.
+
+## The decision point, the brand and the census
+
+- `decideEffect(input)` is the reference monitor: a pure, total, deterministic function of the proposed
+  effect, the grant-set version with its bound floor, and the recorded context facts (`DecideFacts`).
+  It runs steps 0–9 in canonical requirement order, so neither rule order nor requirement order moves a
+  decision, and a fault inside it is a deny with basis `monitor-fault`. Verdicts combine deny over ask
+  over permit; an unmatched requirement asks only with an approval channel in an attached run; an ask
+  with no approver, or of a class C0 cannot serve, is a typed deny; an advisory risk input only raises
+  the required approval. The effect-class rules are S3 §4.5's: a `pure` call with no requirements is
+  permitted without a grant lookup, a `compensable` call whose compensation is not permitted is decided
+  as `irreversible`, and an `irreversible` permit is single-use. Each decision records the integrity
+  facts (`integrityOf`), which no C0 rule reads. An egress ask never offers `once`: round 1 has no
+  durable single-use retry and origin binding.
+- `createDecisionPoint(config, deps)` serves one run: its `point` (`decide`, `revalidate`, `verify`),
+  the `guard` the enforcement points check with, and the `drafts` builder the effects gate commits.
+  The `Authorization` is branded by the point's minted record: one it never minted is `forged`, one
+  whose facts differ is `mismatched`, and a single-use one is `reused` after its first use. A permit's
+  `Authorization.decision` names the run's `authority.grants.bound` record, because the decision's own
+  record commits in its intent's group. `weakeningDecisionDraft` records a weakening refusal as a deny,
+  and `monitorVersionRecord` is the `monitorVersion` every decision records.
+- `census(events, options)` finds every dispatch, and every proxied connection, that does not trace to
+  a permit in a committed group; `recompute(records)` re-runs `decideEffect` over recorded decisions
+  and names any that do not reproduce.

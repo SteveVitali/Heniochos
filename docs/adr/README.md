@@ -208,3 +208,6 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-200](ADR-200-sd-198-the-static-prefix-consistency-helper-and-prompt-budgets.md) | SD-198, the static-prefix consistency helper, and prompt accounting and budgets | T53 | Accepted |
 | [ADR-201](ADR-201-sd-135-the-tool-definition-registry-surface-and-tools-kinds.md) | SD-135, the tool definition, registry, effect classes, surface compiler and `tools.*` kinds | T54 | Accepted |
 | [ADR-202](ADR-202-capability-requirements-derived-in-authority-normal-form.md) | Capability requirements derived in `authority`'s normal form, held by shared vectors | T54 | Accepted |
+| [ADR-203](ADR-203-sd-114-decide-the-decision-record-and-the-authorization-brand.md) | SD-114 — `decide`, the decision record and the `Authorization` brand | T55 | Accepted |
+| [ADR-204](ADR-204-authority-grants-bound-bounded-in-place-and-stated.md) | `authority.grants.bound`, the v4 body bounded in place and stated | T55 | Accepted |
+| [ADR-205](ADR-205-sd-115-the-census-the-recomputation-check-and-the-shared-authorization-vectors.md) | SD-115 — the census, the recomputation check and the shared authorization vectors | T55 | Accepted |

@@ -45,6 +45,11 @@ describe("the serialized-size bound of a schema", () => {
     const tree = { $defs: { n: { type: "object", properties: { kids: { type: "array", maxItems: 2, items: { $ref: "#/$defs/n" } } }, additionalProperties: false } }, $ref: "#/$defs/n" };
     expect(maxEncodedBytes(tree)).toEqual({ bound: null, at: "#/$defs/n/properties/kids/items" });
     expect(maxEncodedBytes({ type: "object", properties: { x: { type: "string" } }, additionalProperties: false }).at).toBe("#/properties/x");
+    // The factored form (ADR-057; T55): a bare-name `$ref` names the `$defs` member whose `$id` it is; a missing or recursive one is unbounded.
+    const factored = { $defs: { Leaf: { $id: "Leaf", type: "boolean" }, Root: { $id: "Root", type: "object", properties: { a: { $ref: "Leaf" } }, additionalProperties: false } }, $ref: "Root" };
+    expect(bound(factored)).toBe(2 + 3 + 1 + 5);
+    expect(bound({ $defs: {}, $ref: "Missing" })).toBeNull();
+    expect(bound({ $defs: { N: { $id: "N", type: "array", maxItems: 1, items: { $ref: "N" } } }, $ref: "N" })).toBeNull();
   });
 
   it("is an upper bound: maximal and random instances of the stated bodies never exceed it", () => {

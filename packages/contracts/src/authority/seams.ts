@@ -6,7 +6,7 @@
  * `Keystore` port. The privileged answer port is not declared here: it stays the trusted
  * mediator's own, and clients submit typed answers.
  */
-import type { APPROVAL_REVISION } from "./vocabulary.js";
+import type { APPROVAL_REVISION, AUTHORIZATION_REFUSALS } from "./vocabulary.js";
 import type { CallOptions } from "../cancellation.js";
 import type {
   AnswerReceipt,
@@ -16,6 +16,7 @@ import type {
   ContentRef,
   Decision,
   DecisionContext,
+  EffectRef,
   ErasureScopeRef,
   EvidenceBundle,
   ExtensionTrustPolicy,
@@ -56,6 +57,22 @@ export interface DecisionPoint {
   revalidate(ref: Authorization, effect: ProposedEffect, why: "dispatch" | "resume" | "redispatch" | "compensation", options?: CallOptions): Promise<Decision>;
   /** Pure: whether `ref` binds exactly this effect and these generations. It never establishes current policy. */
   verify(ref: Authorization, exact: { readonly effect: ProposedEffect; readonly generation: GenerationTuple }): boolean;
+}
+
+/** The call an enforcement point is about to make: its run, and the effect and argument digest when the point knows them. */
+export interface AuthorizationCall {
+  readonly run: RunRef;
+  readonly effect?: EffectRef;
+  readonly args?: Authorization["args"];
+}
+/**
+ * The check `ExecHandle` and `EffectGate` make before they act, once `decide` is wired (SD-114;
+ * REQ-SEC-202; S3 §4.9): the presented authorization was minted by the decision point, binds the call,
+ * and, when single-use, was not used before; `use` consumes it. Its answer is null or the refusal. It
+ * never establishes current policy, and `authority` implements it beside its `DecisionPoint`.
+ */
+export interface AuthorizationGuard {
+  use(ref: Authorization | undefined, call: AuthorizationCall): (typeof AUTHORIZATION_REFUSALS)[number] | null;
 }
 
 /**

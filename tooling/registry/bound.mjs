@@ -111,8 +111,11 @@ export function maxEncodedBytes(schema, root = schema, at = "#", stack = []) {
   if (Object.hasOwn(schema, "const")) return { bound: utf8(schema.const) };
   if (Array.isArray(schema.enum)) return { bound: Math.max(...schema.enum.map(utf8)) };
   if (typeof schema.$ref === "string") {
-    if (!schema.$ref.startsWith("#/") || stack.includes(schema.$ref)) return no();
-    const target = schema.$ref.slice(2).split("/").reduce((o, k) => o?.[k.replaceAll("~1", "/").replaceAll("~0", "~")], root);
+    if (stack.includes(schema.$ref)) return no();
+    // A pointer, or (T55) the factored form's (ADR-057) bare name of an embedded resource: the `$defs` member whose `$id` it is.
+    const target = schema.$ref.startsWith("#/")
+      ? schema.$ref.slice(2).split("/").reduce((o, k) => o?.[k.replaceAll("~1", "/").replaceAll("~0", "~")], root)
+      : Object.values(root?.$defs ?? {}).find((d) => d?.$id === schema.$ref);
     return maxEncodedBytes(target, root, schema.$ref, [...stack, schema.$ref]);
   }
   const branches = schema.anyOf ?? schema.oneOf;

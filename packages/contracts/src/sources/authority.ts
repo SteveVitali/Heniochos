@@ -6,7 +6,7 @@
  * revision, never inside it. Off the export map (ADR-023).
  */
 import { type TLiteral, type TObject, type TProperties, type TSchema, type TUnion, Type } from "typebox";
-import { ADMISSION_STATES, APPROVAL_CLASSES, APPROVAL_SCOPES, CAPABILITY_KINDS, GRANT_CASCADE_LIMIT, IDENTITY_STATUSES, PRINCIPAL_ACTIONS, REVOCATION_CAUSES, WEAKER_MODES } from "../authority/vocabulary.js";
+import { ADMISSION_STATES, APPROVAL_CLASSES, APPROVAL_SCOPES, CAPABILITY_KINDS, DECISION_BASES, DECISION_GRANT_LIMIT, FLOW_INTEGRITY, GRANT_CASCADE_LIMIT, IDENTITY_STATUSES, PRINCIPAL_ACTIONS, REVOCATION_CAUSES, WEAKER_MODES } from "../authority/vocabulary.js";
 import { identifierPatterns } from "../identifiers.js";
 import { EFFECT_CLASSES } from "../run/vocabulary.js";
 import { accountRef, decimal, dimension } from "./accounting.js";
@@ -17,60 +17,77 @@ import { effectRef } from "./run.js";
 
 type Kind = (typeof CAPABILITY_KINDS)[number];
 const text = (maxLength = 256) => Type.String({ minLength: 1, maxLength });
-const names = () => Type.Array(text(), { minItems: 1, uniqueItems: true });
 const port = () => Type.Integer({ minimum: 1, maximum: 65535 });
 const host = () => Type.String({ maxLength: 253, pattern: "^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,62})(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}))*|\\[[0-9A-Fa-f:.]+\\])$" });
+/**
+ * The bounds a capability scope takes when a record holds it inline (T55; ADR-204): `set` entries in a
+ * path, host, name or argv-alternative set and `set` argv patterns (S7:273's policy-document bound,
+ * "256 entries per set"), `words` positions in one argv pattern (T29's `EXEC_LIMITS.maxWords`: a longer
+ * prefix can never match a decomposed command), and `label` characters in a schema id or component
+ * reference. Off the wire, a scope is checked by `authority`'s normal form instead.
+ */
+export const SCOPE_BOUNDS = { set: 256, words: 1024, label: 256 } as const;
+type Bounds = typeof SCOPE_BOUNDS | undefined;
+const most = (b: Bounds, key: "set" | "words") => (b ? { maxItems: b[key] } : {});
+const names = (b?: Bounds) => Type.Array(text(), { minItems: 1, uniqueItems: true, ...most(b, "set") });
+/** An `ImmutableRef`, with its schema id bounded when held inline. */
+const ref = (b?: Bounds) => (b ? object({ schema: object({ id: Type.String({ pattern: identifierPatterns.schemaId, maxLength: b.label }), digest: digest() }), digest: digest() }) : immutableRef());
 
 // ---- Scope types (S3 §3.4, the C0 closed forms; containment is T29's) ----
 
 /** An absolute path, a `dir/**` subtree or a `dir/*` level. */
 const pathPattern = () => Type.String({ maxLength: 4096, pattern: "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$" });
-const pathSet = () => object({ include: Type.Array(pathPattern(), { minItems: 1 }), except: Type.Array(pathPattern()) });
+const pathSet = (b?: Bounds) => object({ include: Type.Array(pathPattern(), { minItems: 1, ...most(b, "set") }), except: Type.Array(pathPattern(), most(b, "set")) });
 /** Exact `host:port`, an explicit `*.domain:port` wildcard, or an exact IP literal. */
-const hostPortSet = () =>
-  Type.Array(Type.String({ maxLength: 262, pattern: "^(?:\\*\\.)?(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,62})(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}))*|\\[[0-9A-Fa-f:.]+\\]):[0-9]{1,5}$" }), { minItems: 1, uniqueItems: true });
+const hostPortSet = (b?: Bounds) =>
+  Type.Array(Type.String({ maxLength: 262, pattern: "^(?:\\*\\.)?(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,62})(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}))*|\\[[0-9A-Fa-f:.]+\\]):[0-9]{1,5}$" }), { minItems: 1, uniqueItems: true, ...most(b, "set") });
 /** Prefix tokens with alternatives per position. */
-const argvPattern = () => Type.Array(Type.Array(text(4096), { minItems: 1 }), { minItems: 1 });
+const argvPattern = (b?: Bounds) => Type.Array(Type.Array(text(4096), { minItems: 1, ...most(b, "set") }), { minItems: 1, ...most(b, "words") });
 const toolRef = () => object({ tool: id("tool"), versions: text(), implDigest: Type.Optional(digest()) });
-const definitionRef = () =>
-  Type.Union([object({ kind: Type.Literal("digest"), digest: digest() }), object({ kind: Type.Literal("component"), component: Type.String({ pattern: identifierPatterns.componentKind }), versions: text() })]);
+const definitionRef = (b?: Bounds) =>
+  Type.Union([
+    object({ kind: Type.Literal("digest"), digest: digest() }),
+    object({ kind: Type.Literal("component"), component: Type.String({ pattern: identifierPatterns.componentKind, ...(b ? { maxLength: b.label } : {}) }), versions: text() }),
+  ]);
 
-/** Each `capability@2` kind's scope fields (S3 §3.3; XR-07: `exec` has normalized commands, `secret.use` its destination and exposure, `code.exec` its bindings). */
-const SCOPES = {
-  "fs.read": { paths: pathSet() },
-  "fs.write": { paths: pathSet(), mode: literals(["create", "modify", "delete"] as const) },
-  exec: { program: text(4096), commands: Type.Union([Type.Array(argvPattern()), Type.Literal("opaque")]), cwd: pathSet(), network: literals(["none", "proxy"] as const), pty: Type.Boolean() },
-  "sandbox.weaken": {
-    mode: literals(WEAKER_MODES),
-    placement: literals(["exec", "browser", "mcp-stdio", "component-host", "hosted-participant"] as const),
-    paths: Type.Optional(pathSet()),
-    socket: Type.Optional(pathPattern()),
-  },
-  "net.fetch": { hosts: hostPortSet(), methods: names() },
-  "net.connect": { host: host(), port: port(), protocol: literals(["http", "https", "tcp"] as const), sni: Type.Optional(host()), origin: effectRef() },
-  "net.search": { provider: id("provider") },
-  browser: { origins: hostPortSet(), actions: names() },
-  "mcp.call": { server: id("mcp-server"), tool: text(), admitted: Type.Boolean() },
-  "model.call": { purpose: text(), provider: Type.Optional(id("provider")), model: Type.Optional(text()), maxCost: Type.Optional(decimal()) },
-  "secret.use": { name: text(), destination: hostPortSet(), exposure: literals(["header", "process-env"] as const) },
-  "principal.ask": { channel: text() },
-  spawn: { definition: definitionRef(), requestDigest: digest(), carve: immutableRef(), isolation: text() },
-  "code.exec": { isolate: text(), limits: immutableRef(), bindings: Type.Array(toolRef()) },
-  "state.write": { store: Type.Union([literals(["memory", "skills", "definitions", "schedules"] as const), Type.String({ pattern: "^_[a-z][a-z0-9-]{0,63}$" })]), owner: text() },
-  "budget.extend": { dimension: dimension(), by: decimal() },
-} satisfies Record<Kind, Record<string, TSchema>>;
-type Scopes = typeof SCOPES;
+/** Each `capability@2` kind's scope fields (S3 §3.3; XR-07: `exec` has normalized commands, `secret.use` its destination and exposure, `code.exec` its bindings), bounded by `b` when given. */
+const scopesOf = (b?: Bounds) =>
+  ({
+    "fs.read": { paths: pathSet(b) },
+    "fs.write": { paths: pathSet(b), mode: literals(["create", "modify", "delete"] as const) },
+    exec: { program: text(4096), commands: Type.Union([Type.Array(argvPattern(b), most(b, "set")), Type.Literal("opaque")]), cwd: pathSet(b), network: literals(["none", "proxy"] as const), pty: Type.Boolean() },
+    "sandbox.weaken": {
+      mode: literals(WEAKER_MODES),
+      placement: literals(["exec", "browser", "mcp-stdio", "component-host", "hosted-participant"] as const),
+      paths: Type.Optional(pathSet(b)),
+      socket: Type.Optional(pathPattern()),
+    },
+    "net.fetch": { hosts: hostPortSet(b), methods: names(b) },
+    "net.connect": { host: host(), port: port(), protocol: literals(["http", "https", "tcp"] as const), sni: Type.Optional(host()), origin: effectRef() },
+    "net.search": { provider: id("provider") },
+    browser: { origins: hostPortSet(b), actions: names(b) },
+    "mcp.call": { server: id("mcp-server"), tool: text(), admitted: Type.Boolean() },
+    "model.call": { purpose: text(), provider: Type.Optional(id("provider")), model: Type.Optional(text()), maxCost: Type.Optional(decimal()) },
+    "secret.use": { name: text(), destination: hostPortSet(b), exposure: literals(["header", "process-env"] as const) },
+    "principal.ask": { channel: text() },
+    spawn: { definition: definitionRef(b), requestDigest: digest(), carve: ref(b), isolation: text() },
+    "code.exec": { isolate: text(), limits: ref(b), bindings: Type.Array(toolRef(), most(b, "set")) },
+    "state.write": { store: Type.Union([literals(["memory", "skills", "definitions", "schedules"] as const), Type.String({ pattern: "^_[a-z][a-z0-9-]{0,63}$" })]), owner: text() },
+    "budget.extend": { dimension: dimension(), by: decimal() },
+  }) satisfies Record<Kind, Record<string, TSchema>>;
+const SCOPES = scopesOf();
+type Scopes = ReturnType<typeof scopesOf>;
 type Kinds = typeof CAPABILITY_KINDS;
 type Members<T extends readonly Kind[], X extends TProperties> = { -readonly [I in keyof T]: T[I] extends Kind ? TObject<{ kind: TLiteral<T[I]>; scope: TObject<Scopes[T[I]]> } & X> : never };
 type ScopeMembers<T extends readonly Kind[]> = { -readonly [I in keyof T]: T[I] extends Kind ? TObject<Scopes[T[I]]> : never };
 
-/** One capability@2 member: its kind and that kind's scope; `extra` adds the same members to every kind. */
-export const capabilityOf = <K extends Kind, X extends TProperties = {}>(kind: K, extra?: X) =>
-  object({ kind: Type.Literal(kind), scope: object(SCOPES[kind]), ...(extra as X) });
-/** A union with one member per capability@2 kind, in registry order. */
-export const byKind = <X extends TProperties = {}>(extra?: X, $id?: string) =>
+/** One capability@2 member: its kind and that kind's scope; `extra` adds the same members to every kind; `bounded` bounds the scope (`SCOPE_BOUNDS`). */
+export const capabilityOf = <K extends Kind, X extends TProperties = {}>(kind: K, extra?: X, bounded = false) =>
+  object({ kind: Type.Literal(kind), scope: object((bounded ? scopesOf(SCOPE_BOUNDS) : SCOPES)[kind] as Scopes[K]), ...(extra as X) });
+/** A union with one member per capability@2 kind, in registry order; `bounded` bounds every scope (`SCOPE_BOUNDS`). */
+export const byKind = <X extends TProperties = {}>(extra?: X, $id?: string, bounded = false) =>
   Type.Union(
-    CAPABILITY_KINDS.map((k) => capabilityOf(k, extra)),
+    CAPABILITY_KINDS.map((k) => capabilityOf(k, extra, bounded)),
     $id ? { $id } : {},
   ) as unknown as TUnion<Members<Kinds, X>>;
 /** Any capability@2 kind's scope, for a record whose kind is a separate member (S3's `Grant`). */
@@ -263,6 +280,61 @@ export const GrantRevokedSchema = object(
   "heniochos/authority/grant-revoked@1",
 );
 
+/**
+ * `authority.decision.recorded`, C0 (T55; ADR-203; S3 §3.9's source body, the registry's payload
+ * contract): one decision, structural fields and digests only. It commits in the decide group with
+ * its intent, so it names that intent by the effect ordinal, never by a `RecordRef` (ADR-153); the
+ * requirements are re-derived from the intent's recorded tool and arguments, and only their digest
+ * is held. Its context facts (the integrity facts of REQ-SEC-239, an advisory input of REQ-SCOPE-323)
+ * and `inputDigest` let a recomputation re-run `decide` and reproduce it. A weakening refusal is
+ * recorded as a deny of its own subject (ADR-137).
+ */
+const decisionCode = () => Type.String({ pattern: "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$", maxLength: 64 });
+const monitorVersion = () => object({ vocabulary: text(), containment: text(), parser: text(), decide: text(), digest: digest() });
+export const DecisionRecordedSchema = Type.Union(
+  [
+    object({
+      subject: Type.Literal("effect"),
+      effect: ordinal(),
+      origin: literals(["model", "invoke", "nested", "egress", "hosted", "kernel"] as const),
+      verdict: literals(["permit", "deny", "ask"] as const),
+      basis: literals(DECISION_BASES),
+      effectClass: literals(EFFECT_CLASSES),
+      kinds: Type.Array(literals(CAPABILITY_KINDS), { maxItems: CAPABILITY_KINDS.length, uniqueItems: true }),
+      requirementDigest: digest(),
+      argsDigest: contentDigest(),
+      grantSetVersion: ordinal(),
+      grantSetDigest: digest(),
+      floorDigest: digest(),
+      grantIds: Type.Array(id("grant"), { maxItems: DECISION_GRANT_LIMIT, uniqueItems: true }),
+      consumed: Type.Array(id("grant"), { maxItems: DECISION_GRANT_LIMIT, uniqueItems: true }),
+      ruleIds: Type.Array(text(), { maxItems: 1 }),
+      approval: Type.Optional(
+        object({ id: id("approval"), class: literals(APPROVAL_CLASSES), binding: digest(), deadline: instant(), offeredScopes: Type.Array(literals(APPROVAL_SCOPES), { minItems: 1, maxItems: APPROVAL_SCOPES.length, uniqueItems: true }) }),
+      ),
+      code: Type.Optional(decisionCode()),
+      advisory: Type.Optional(object({ risk: literals(["low", "medium", "high"] as const), source: literals(["model", "judge"] as const) })),
+      integrity: object({
+        untrustedSinceTrustedInput: Type.Boolean(),
+        labels: object({ joined: Type.Optional(literals(FLOW_INTEGRITY)), endorsed: safeUInt(), untrusted: safeUInt(), unknown: safeUInt() }),
+      }),
+      monitorVersion: monitorVersion(),
+      evaluatedAt: instant(),
+      inputDigest: digest(),
+    }),
+    object({
+      subject: Type.Literal("weakening"),
+      request: literals(["weaker-mode", "unsandboxed-command", "provenance-exception", "approval-disable", "invalid"] as const),
+      mode: Type.Optional(literals(WEAKER_MODES)),
+      verdict: Type.Literal("deny"),
+      basis: literals(DECISION_BASES),
+      code: decisionCode(),
+      monitorVersion: monitorVersion(),
+    }),
+  ],
+  { $id: "heniochos/authority/decision-recorded@1" },
+);
+
 // ---- The local identity model (SD-110; REQ-PLAT-500, -502, -505, -508; L6 §3.1, §3.3, §4.1), C0 slice ----
 
 /** A tenant of a deployment: an administrative data partition, never a legal person. */
@@ -339,3 +411,5 @@ export const authoritySources = {
   PrincipalAuthSession: PrincipalAuthSessionSchema,
   IdentityRecord: IdentityRecordSchema,
 } as const;
+/** T55's body, registered after every other source so no earlier type's printed form changes. */
+export const decisionSources = { DecisionRecorded: DecisionRecordedSchema } as const;
