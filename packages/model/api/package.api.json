@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/model",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "graph": {
     "part": "model",
     "kind": "core",

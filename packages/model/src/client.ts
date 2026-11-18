@@ -27,6 +27,7 @@ import {
   abortable,
   ambient,
   callSignal,
+  canonicalize,
   digest,
   refusal,
   requireSeams,
@@ -230,8 +231,10 @@ export function createModelClient(config: ModelClientConfig, deps: ModelClientDe
       const raw = Object.keys(st.usage).length > 0 ? (st.usage as JsonObject) : undefined;
       const mapped = st.stop ? mapStopReason(table, st.stop.raw) : undefined;
       let rawUsage: ContentRef | undefined;
-      if (raw && deps.content) {
-        const r = await deps.content.capture({ bytes: utf8(JSON.stringify(raw)), mediaType: "application/json", class: "content" }).catch(() => undefined);
+      // The raw usage is stored as canonical JSON, so the stored bytes do not depend on the key order a backend's parser kept (ADR-172).
+      const rawText = raw ? canonicalize(raw) : undefined;
+      if (rawText?.ok && deps.content) {
+        const r = await deps.content.capture({ bytes: utf8(rawText.value), mediaType: "application/json", class: "content" }).catch(() => undefined);
         if (r?.ok && isContentRef(r.value.ref)) rawUsage = r.value.ref;
       }
       const built = usageFromRaw(table, { dialect: table.dialect, ...(raw ? { usage: raw } : {}), produced: { textChars: st.text, reasoningBlocks: st.reasoning, toolCalls: st.tools } }, { observation: id.observation, charge: id.charge, attempt: { run: id.run, call: request.call, attempt: request.attempt }, purpose: request.purpose, observer: id.observer, ...(mapped ? { stop: mapped.stop } : {}), ...(request.cache ? { cache: request.cache } : {}), ...(id.epoch ? { epoch: id.epoch } : {}), ...(rawUsage ? { rawUsage } : {}) });

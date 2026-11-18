@@ -34,6 +34,176 @@
           "dist/standard-schema.d.ts"
         ]
       }
+    },
+    {
+      "id": "ai-sdk-anthropic-notice",
+      "upstream": {
+        "repository": "https://github.com/vercel/ai",
+        "commit": null,
+        "artifact": {
+          "name": "@ai-sdk/anthropic",
+          "version": "4.0.81",
+          "integrity": "sha512:c5c7766e6a49d50bd2006b57844fce2750cfb0215931f0e8578f5595776091505e1cb8017fbeba978549526197aba721fa62d5884d75232d3c17683b062f0ee0"
+        },
+        "path": "LICENSE"
+      },
+      "grant": "Apache-2.0",
+      "review": "sha256:9c2512a3c533c5d42897ded20c569a534f3f642d2b5e7c175765b941eb9eac97",
+      "notices": [
+        {
+          "path": "THIRD_PARTY_NOTICES",
+          "sha256": "2b62dc5c156a034abf434fae3fac2bf53573b3c2392e3ceaf53740044005a4b9"
+        }
+      ],
+      "modifications": "Reproduced unchanged in the package's THIRD_PARTY_NOTICES under a heading naming the package, its version, its repository and its licence, beside the full Apache-2.0 text (the project's pinned LICENSE text); the package itself is a dependency, not bundled (ADR-175).",
+      "destination": {
+        "package": "@heniochos/model-aisdk",
+        "files": [
+          {
+            "path": "packages/model-aisdk/THIRD_PARTY_NOTICES",
+            "sha256": "f3f567aa9c8c3f1c6b57029c998c902f1a73af87094bc2c3a38d6978e3ff883e"
+          }
+        ],
+        "shipped": [
+          "THIRD_PARTY_NOTICES"
+        ]
+      }
+    },
+    {
+      "id": "ai-sdk-provider-notice",
+      "upstream": {
+        "repository": "https://github.com/vercel/ai",
+        "commit": null,
+        "artifact": {
+          "name": "@ai-sdk/provider",
+          "version": "4.0.28",
+          "integrity": "sha512:e9385c9a42505d232506b7fa9a2ac88d4512d38439fe40296d84cecdde6565f6172dad573e99c32f13ff1bdebf0ca734d1f0c850e5bd4b696cd264b36f4fa5f7"
+        },
+        "path": "LICENSE"
+      },
+      "grant": "Apache-2.0",
+      "review": "sha256:4e576d5d9130da54dc745fd42a9cb438de392a7c6941fd3b81c647536076f7af",
+      "notices": [
+        {
+          "path": "THIRD_PARTY_NOTICES",
+          "sha256": "2b62dc5c156a034abf434fae3fac2bf53573b3c2392e3ceaf53740044005a4b9"
+        }
+      ],
+      "modifications": "Reproduced unchanged in the package's THIRD_PARTY_NOTICES under a heading naming the package, its version, its repository and its licence, beside the full Apache-2.0 text (the project's pinned LICENSE text); the package itself is a dependency, not bundled (ADR-175).",
+      "destination": {
+        "package": "@heniochos/model-aisdk",
+        "files": [
+          {
+            "path": "packages/model-aisdk/THIRD_PARTY_NOTICES",
+            "sha256": "f3f567aa9c8c3f1c6b57029c998c902f1a73af87094bc2c3a38d6978e3ff883e"
+          }
+        ],
+        "shipped": [
+          "THIRD_PARTY_NOTICES"
+        ]
+      }
+    },
+    {
+      "id": "ai-sdk-provider-utils-zod3-to-json-schema-licence",
+      "upstream": {
+        "repository": "https://github.com/vercel/ai",
+        "commit": null,
+        "artifact": {
+          "name": "@ai-sdk/provider-utils",
+          "version": "5.0.61",
+          "integrity": "sha512:63e677e77f545f0d1cb450cd7a94ed1b6dd5a81407af603ac88daa531bd0720ef90c96202680f617d536569e4e8108d7ee5c6da3504b805b4ab8e873aebe76bd"
+        },
+        "path": "src/to-json-schema/zod3-to-json-schema/LICENSE"
+      },
+      "grant": "ISC",
+      "review": "sha256:a53252016fa6350f41489ad51f25abd2b79e12d4c28297ce9df89c2fca0ffb86",
+      "notices": [
+        {
+          "path": "THIRD_PARTY_NOTICES",
+          "sha256": "2b62dc5c156a034abf434fae3fac2bf53573b3c2392e3ceaf53740044005a4b9"
+        }
+      ],
+      "modifications": "Reproduced unchanged in the package's THIRD_PARTY_NOTICES under a heading naming the package, its version, its repository and its licence, beside the full Apache-2.0 text (the project's pinned LICENSE text); the package itself is a dependency, not bundled (ADR-175).",
+      "destination": {
+        "package": "@heniochos/model-aisdk",
+        "files": [
+          {
+            "path": "packages/model-aisdk/THIRD_PARTY_NOTICES",
+            "sha256": "f3f567aa9c8c3f1c6b57029c998c902f1a73af87094bc2c3a38d6978e3ff883e"
+          }
+        ],
+        "shipped": [
+          "THIRD_PARTY_NOTICES"
+        ]
+      }
+    },
+    {
+      "id": "workflow-serde-notice",
+      "upstream": {
+        "repository": "https://github.com/vercel/workflow",
+        "commit": null,
+        "artifact": {
+          "name": "@workflow/serde",
+          "version": "4.1.0",
+          "integrity": "sha512:a5abf81760688ab102591ecd7f54cab7ed9e1137018fb8e3e1c05e7d0f155d0080e8d3e468a78b7e3ff33208bedf3615e592014f81ae522a61b23d3f6fd84f41"
+        },
+        "path": "LICENSE.md"
+      },
+      "grant": "Apache-2.0",
+      "review": "sha256:7cc207e01b22d428e67129e5ce92175f71e37624bb47272ca9bc9b8ccf5c5de7",
+      "notices": [
+        {
+          "path": "THIRD_PARTY_NOTICES",
+          "sha256": "2b62dc5c156a034abf434fae3fac2bf53573b3c2392e3ceaf53740044005a4b9"
+        }
+      ],
+      "modifications": "Reproduced unchanged in the package's THIRD_PARTY_NOTICES under a heading naming the package, its version, its repository and its licence, beside the full Apache-2.0 text (the project's pinned LICENSE text); the package itself is a dependency, not bundled (ADR-175).",
+      "destination": {
+        "package": "@heniochos/model-aisdk",
+        "files": [
+          {
+            "path": "packages/model-aisdk/THIRD_PARTY_NOTICES",
+            "sha256": "f3f567aa9c8c3f1c6b57029c998c902f1a73af87094bc2c3a38d6978e3ff883e"
+          }
+        ],
+        "shipped": [
+          "THIRD_PARTY_NOTICES"
+        ]
+      }
+    },
+    {
+      "id": "json-schema-licence",
+      "upstream": {
+        "repository": "https://github.com/kriszyp/json-schema",
+        "commit": null,
+        "artifact": {
+          "name": "json-schema",
+          "version": "0.4.0",
+          "integrity": "sha512:7acf783379d321fb043e2b1169f6a4f870cb7c75e7281855def5397aa3dc4b77e5216a9cc495a05c75e27b2dd8ae968db1a9d8e5e8b55686046cece28eeabd04"
+        },
+        "path": "LICENSE"
+      },
+      "grant": "BSD-3-Clause",
+      "review": "sha256:1c9162cb99560408c694fdbaaf60ee894da07ec325667b4b41ba8c2b34cbacc1",
+      "notices": [
+        {
+          "path": "THIRD_PARTY_NOTICES",
+          "sha256": "2b62dc5c156a034abf434fae3fac2bf53573b3c2392e3ceaf53740044005a4b9"
+        }
+      ],
+      "modifications": "Reproduced unchanged in the package's THIRD_PARTY_NOTICES under a heading naming the package, its version, its repository and its licence, beside the full Apache-2.0 text (the project's pinned LICENSE text); the package itself is a dependency, not bundled (ADR-175).",
+      "destination": {
+        "package": "@heniochos/model-aisdk",
+        "files": [
+          {
+            "path": "packages/model-aisdk/THIRD_PARTY_NOTICES",
+            "sha256": "f3f567aa9c8c3f1c6b57029c998c902f1a73af87094bc2c3a38d6978e3ff883e"
+          }
+        ],
+        "shipped": [
+          "THIRD_PARTY_NOTICES"
+        ]
+      }
     }
   ]
 }

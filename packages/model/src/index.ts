@@ -7,7 +7,8 @@
  * T44 adds `createModelClient`, its stream normalization and dispatch gate over a backend plug-in point
  * (SD-085), the declared-knob registry (SD-087), the recorded-exchange format with its replay, recorder
  * and table cross-check (SD-088), and the scripted-response wrapper (SD-188); its Anthropic Messages
- * wire backend is `@heniochos/model/wire`. The AI SDK backend is T45's. No import has a side effect.
+ * wire backend is `@heniochos/model/wire`. T45 adds the offline plan's C0 slice (`bindOfflinePlan`,
+ * `offlineTransport`); the AI SDK backend is the `@heniochos/model-aisdk` satellite. No import has a side effect.
  */
 export {
   ANTHROPIC_MESSAGES,
@@ -81,3 +82,4 @@ export {
   tableGaps,
 } from "./exchange.js";
 export { type ScriptStep, scriptModelClient, scriptedToolCall } from "./scripted.js";
+export { type AdmittedSnapshots, type OfflinePlan, type OfflineServing, bindOfflinePlan, offlineTransport } from "./offline.js";

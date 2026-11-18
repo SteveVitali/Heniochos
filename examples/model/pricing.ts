@@ -3,8 +3,8 @@
 // it estimates the call's cost against that table; after each call it reads the terminal's cost
 // through `effectiveCost`, which is reported, estimated, declared free or `unpriced` with its reason,
 // never a default zero. The table here is empty, so every estimate is `unpriced`: an adopter supplies
-// its own price data (no real price ships in this slice). No kernel, composer or server is loaded;
-// `createModelClient` comes with a later slice of the part.
+// its own price data (no real price ships in this slice). No kernel, composer or server is loaded.
+// The part's indexed adopter, `standalone.ts`, adds `createModelClient` over the AI SDK backend.
 import type { Refusal } from "@heniochos/contracts";
 import type { ModelEvent, ModelRequest } from "@heniochos/contracts/model";
 import { bindSnapshots, effectiveCost, estimate, priceTableDigest } from "@heniochos/model";

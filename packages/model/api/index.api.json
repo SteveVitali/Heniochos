@@ -10,6 +10,24 @@
       ],
       "doc": "8dd155f7941bfd69"
     },
+    "AdmittedSnapshots": {
+      "kind": "interface",
+      "signature": [
+        "interface AdmittedSnapshots {",
+        "    readonly prices: PriceTable;",
+        "    readonly capabilities: readonly ModelCapabilities[];",
+        "    readonly admitted: {",
+        "        readonly priceTable: Digest;",
+        "        readonly capabilities: Digest;",
+        "    };",
+        "    readonly provenance: {",
+        "        readonly source: \"probe\" | \"operator\" | \"release\";",
+        "        readonly evidence: readonly Digest[];",
+        "    };",
+        "}"
+      ],
+      "doc": "a03c79db9e13ac58"
+    },
     "BackendContext": {
       "kind": "interface",
       "signature": [
@@ -351,6 +369,37 @@
       ],
       "doc": "9f071bda4631fe21"
     },
+    "OfflinePlan": {
+      "kind": "interface",
+      "signature": [
+        "interface OfflinePlan {",
+        "    readonly mode: \"offline\";",
+        "    readonly endpoint: {",
+        "        readonly id: string;",
+        "        readonly origin: string;",
+        "        readonly inferencePath: string;",
+        "    };",
+        "    readonly adapter: ComponentIdentity;",
+        "    readonly runtime: OfflineServing | \"unknown\";",
+        "    readonly model: ModelRef;",
+        "    readonly snapshots: BoundSnapshots;",
+        "    readonly provenance: AdmittedSnapshots[\"provenance\"];",
+        "    readonly digest: Digest;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "OfflineServing": {
+      "kind": "interface",
+      "signature": [
+        "interface OfflineServing {",
+        "    readonly name: string;",
+        "    readonly version: string;",
+        "    readonly digest?: Digest;",
+        "}"
+      ],
+      "doc": "9f7d8c031b2918a1"
+    },
     "PriceModifiers": {
       "kind": "interface",
       "signature": [
@@ -583,6 +632,20 @@
       ],
       "doc": "8092a59435d5216e"
     },
+    "bindOfflinePlan": {
+      "kind": "function",
+      "signature": [
+        "function bindOfflinePlan(input: {",
+        "    readonly endpoint: EndpointConfig;",
+        "    readonly inferencePath: string;",
+        "    readonly backend: ModelBackend;",
+        "    readonly runtime?: OfflineServing;",
+        "    readonly model: ModelRef;",
+        "    readonly snapshots: AdmittedSnapshots;",
+        "}): Result<OfflinePlan, Refusal>;"
+      ],
+      "doc": "d831ea30a4c659d6"
+    },
     "bindSnapshots": {
       "kind": "function",
       "signature": [
@@ -746,6 +809,16 @@
         "}): MappedStop;"
       ],
       "doc": "05965c2a942c89a2"
+    },
+    "offlineTransport": {
+      "kind": "function",
+      "signature": [
+        "function offlineTransport(plan: OfflinePlan, transport: typeof fetch): {",
+        "    readonly fetch: typeof fetch;",
+        "    readonly refused: readonly string[];",
+        "};"
+      ],
+      "doc": "26b62fc4ae289e52"
     },
     "parseToolArguments": {
       "kind": "function",

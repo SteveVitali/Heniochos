@@ -1,0 +1,44 @@
+{
+  "name": "@heniochos/model-aisdk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The model part's default backend: the Anthropic Messages dialect over the AI SDK provider layer (LanguageModelV4, doStream only), mapped from its raw finish reason, raw usage and provider metadata, with one HTTP attempt per stream through the model client's dispatch gate.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "api",
+    "LICENSE",
+    "NOTICE",
+    "THIRD_PARTY_NOTICES"
+  ],
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "4.0.81",
+    "@ai-sdk/provider": "4.0.28"
+  },
+  "peerDependencies": {
+    "@heniochos/contracts": "^0.25.0",
+    "@heniochos/model": "^0.4.0"
+  },
+  "devDependencies": {
+    "@heniochos/contracts": "workspace:*",
+    "@heniochos/model": "workspace:*",
+    "@heniochos/testkit": "workspace:*"
+  }
+}

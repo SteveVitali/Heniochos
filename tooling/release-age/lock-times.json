@@ -1,10 +1,13 @@
 {
   "record": "release-age.lock-times",
   "schemaVersion": 1,
-  "resolvedAt": "2026-11-15T02:49:05.436Z",
-  "lockfileSha256": "4912d15dd1ed7bc00f069bc1ab935a0a29eef52eb113984497fac55cb6389131",
+  "resolvedAt": "2026-11-15T12:43:42.839Z",
+  "lockfileSha256": "7cad8c8d648da9e9f90c8810ca6dcd4cf5e66df3194ece6c7714f74dbce5f15b",
   "source": "npm registry time field (npm view <name> time), unauthenticated",
   "published": {
+    "@ai-sdk/anthropic@4.0.81": "2026-10-15T18:11:11.001Z",
+    "@ai-sdk/provider-utils@5.0.61": "2026-10-15T18:12:10.589Z",
+    "@ai-sdk/provider@4.0.28": "2026-10-15T18:11:34.215Z",
     "@jridgewell/resolve-uri@3.1.2": "2024-02-14T19:32:38.143Z",
     "@jridgewell/sourcemap-codec@1.6.0": "2026-08-28T01:14:47.331Z",
     "@jridgewell/trace-mapping@0.3.31": "2025-09-10T20:12:49.468Z",
@@ -38,14 +41,17 @@
     "@types/node@24.19.2": "2026-10-09T18:44:25.189Z",
     "@vitest/mocker@5.1.0": "2026-11-02T16:12:25.567Z",
     "@vitest/spy@5.1.0": "2026-11-02T16:12:19.562Z",
+    "@workflow/serde@4.1.0": "2026-04-07T23:54:41.745Z",
     "assertion-error@2.0.1": "2023-10-18T18:04:13.507Z",
     "chai@6.3.0": "2026-09-30T19:18:04.368Z",
     "detect-libc@2.1.2": "2025-10-05T12:46:33.077Z",
     "es-module-lexer@2.3.2": "2026-08-17T01:57:36.160Z",
     "estree-walker@3.0.3": "2023-01-20T02:27:12.467Z",
+    "eventsource-parser@3.1.1": "2026-08-10T15:55:29.938Z",
     "expect-type@1.4.0": "2026-06-25T13:41:23.573Z",
     "fdir@6.5.0": "2025-08-14T16:56:03.948Z",
     "fsevents@2.3.3": "2023-08-21T16:24:22.854Z",
+    "json-schema@0.4.0": "2021-11-09T02:04:08.632Z",
     "lightningcss-android-arm64@1.33.0": "2026-07-20T05:10:36.404Z",
     "lightningcss-darwin-arm64@1.33.0": "2026-07-20T05:10:38.380Z",
     "lightningcss-darwin-x64@1.33.0": "2026-07-20T05:10:40.758Z",
@@ -74,9 +80,11 @@
     "typebox@1.4.4": "2026-11-04T11:42:43.271Z",
     "typescript@6.0.3": "2026-04-16T23:38:27.905Z",
     "undici-types@7.24.6": "2026-03-25T16:01:36.357Z",
+    "undici@7.30.2": "2026-11-05T09:06:58.994Z",
     "vite@8.3.5": "2026-10-21T06:38:54.907Z",
     "vitest@5.1.0": "2026-11-02T16:12:37.770Z",
     "why-is-node-running@3.2.1": "2024-10-29T17:08:48.344Z",
-    "yaml@2.9.1": "2026-09-11T20:30:10.905Z"
+    "yaml@2.9.1": "2026-09-11T20:30:10.905Z",
+    "zod@4.6.7": "2026-10-12T16:29:37.778Z"
   }
 }

@@ -1,9 +1,10 @@
 # @heniochos/model
 
 The model part owns model calls and their accounting: it is the sole writer of model attempts and of
-their usage and cost records (spec §6.1). Its first slice is everything that is pure data and pure
-functions; the second adds `createModelClient` and the Anthropic Messages wire backend. The AI SDK
-backend, the full conformance kit and this part's docs page come with the next slice.
+their usage and cost records (spec §6.1). This page is the part's docs page. The part is two packages:
+`@heniochos/model` (the client, the dialect tables, records and pricing, the wire backend behind
+`@heniochos/model/wire`) and its satellite `@heniochos/model-aisdk`, the default backend over the AI SDK
+provider layer, which is the only place a third-party package is imported.
 
 ## The client
 
@@ -58,5 +59,35 @@ backend, the full conformance kit and this part's docs page come with the next s
   digest, response model and routed upstream, with an abort as `model.call.failed` of class `aborted`.
   Usage and cost ride as structural artifacts, and each carries the call's purpose.
 
+## The default backend
+
+`createAiSdkBackend()` from `@heniochos/model-aisdk` consumes the provider layer's `LanguageModelV4`
+through `doStream()` only, pinned exactly (`AISDK_ADOPTION`), with one provider-spec major; it maps the
+stop, the usage and the message-start facts from their raw fields, sends nothing the wire tables would
+not render for the same request, and makes one HTTP attempt per stream. Its README has the details.
+
+## Offline plans
+
+`bindOfflinePlan` binds the admitted price and capability snapshots, by the digests they were admitted
+under, to one explicitly authorized endpoint and its inference path, with the adapter's, the serving
+software's (or `unknown`) and the model's identity and the snapshots' provenance. It adds no fact: an
+unpriced model stays `unpriced` and an unstated capability stays unknown. `offlineTransport` carries
+inference to that endpoint only and refuses, and records, any other request: a catalogue refresh, a
+discovery probe, a model download or a cloud fallback. The packaged offline profile is a later tier.
+
+## Adopting the part, and its conformance kit
+
+A hand-rolled loop adopts the part with no ledger, kernel or composer: it builds a client with
+`createModelClient({ endpoint, backend: createAiSdkBackend(), prices }, { fetch, identify })`, passes a
+credential handle on each call, and reads the terminal's usage and cost. The adoption example is
+`examples/model/standalone.ts` (`examples/model/pricing.ts` shows the tables and pricing alone).
+
+The part's conformance kit is `packages/model-aisdk/test/kit.ts`, in the satellite because only it
+reaches both backends. Its S2 stage runs the example's adoption on the bare loop; S3 replays each
+recorded stream the kit lists (text, tool call, reasoning with replay, cache pair, length stop, abort,
+404, 401, 429 and 5xx) through the wire backend, which is the oracle, and the AI SDK backend, and requires
+identical normalized records and one HTTP attempt each; S4 shows each configuration key taking effect.
+Its S6 stage is a live leg's. Every upgrade of an adopted provider package re-runs it.
+
 No price or capability data ships with the part. An adopter supplies its own, and the tests use
-fictitious, test-only tables and synthetic exchanges. The adoption example is `examples/model/pricing.ts`.
+fictitious, test-only tables and synthetic exchanges.

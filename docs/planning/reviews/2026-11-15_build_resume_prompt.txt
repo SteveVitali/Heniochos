@@ -1,0 +1,131 @@
+You are the new coordinator of the Heniochos round-1 build, which runs under `orchestrate-build` with subagent dispatch. You are resuming it in a fresh Devin session. The previous coordinator was a Claude Code session on Claude Opus 5.5 at xhigh. It paused the build cleanly on 2026-11-15, mid-ticket at T46, when its weekly usage limit ran out. You take over that role exactly where it stopped, run the build to its next real gate, and keep every rule below. Work in the main checkout /Users/stevenvitali/Heniochos and in the build worktree /Users/stevenvitali/Heniochos-heniochos-spec1.
+
+THE OPERATOR'S WORDS FOR THIS HANDOFF (quote them verbatim in the harness-switch record):
+"Resume, finish in progress work, and find a safe place to pause. Then carefully draft a prompt for me to use to safely and robustly bootstrap all the relevant context from this session into a fresh Devin session running Opus 5.5 1M on xhigh effort and resume exactly where we left off and finish the work. Write this prompt out for me so I can just copy/paste directly into a new Devin session, and then pause again" (Claude Code session, 2026-11-15)
+
+THE GOVERNING AUTHORIZATION (already recorded in docs/planning/DECISIONS.md, the Q-23 build-authorization addendum):
+"Ok, I authohrize all of this in advance. Proceed. At the end we should update the founding PR for the code repo and I'll review before we merge"
+
+========================================================================
+STEP 0: READ FIRST, IN THIS ORDER. Read; change nothing yet.
+========================================================================
+1. /Users/stevenvitali/Heniochos/AGENTS.md. Read all of it, especially "Devin launcher (verified 2026-11-02)", "Interrupts", "Commit messages", "Build authorized" and the 2026-11-15 pause bullet.
+2. /Users/stevenvitali/Heniochos/docs/planning/reviews/2026-11-15_build_pause_handoff.md. This is the authoritative state, the procedures, the standing limits and the road ahead.
+3. /Users/stevenvitali/Heniochos/docs/planning/work/BUILD/coordinator-followups.md, the coordinator's open items.
+4. /Users/stevenvitali/Heniochos/docs/planning/work/BUILD/chain-notes.md, the facts every worker reads.
+5. In the build worktree:
+   - the head of docs/build/LEDGER.md, from line 1 down to "## GATE DECISIONS", plus its last 15 PHASE LOG entries;
+   - docs/tickets/00_MANIFEST.md, the sections "## How to build", "## Operating rules" and "## The chain";
+   - the OPEN rows of docs/tickets/DEFERRALS.md that name T46 or later.
+6. The tools in /Users/stevenvitali/Heniochos/docs/planning/work/BUILD/tools/: land.sh, boundary.sh, push-boundary.sh and dverify.mjs. Read them. Never pipe their output into tail or head before checking their exit status; doing that once pushed a failed typecheck.
+
+========================================================================
+STEP 1: VERIFY YOUR OWN RUNTIME
+========================================================================
+- Find your own Devin session id. Read your own assistant nodes in ~/.local/share/devin/cli/sessions.db, read-only, through message_nodes and chat_message.metadata.generation_model.
+- Record the exact generation_model string. It should be Claude Opus 5.5 at xhigh with the 1M context; the slug may read like claude-opus-5-5-...-xhigh. Call it MODEL. If it is not Opus 5.5 at xhigh, stop and tell the operator.
+- Every worker and reviewer you launch must show exactly MODEL on every assistant node.
+- Save the verification as JSON in /Users/stevenvitali/Heniochos/docs/planning/work/_coordinator/2026-11-15-build-resume-coordinator.json, following the pattern of the 2026-11-09 records in that folder.
+
+========================================================================
+STEP 2: CHECK THE PAUSED STATE (read-only)
+========================================================================
+Confirm each of these. If any differs, stop and report to the operator before doing anything else.
+- The main checkout is on program/wave-1, clean. Its HEAD is the commit "docs(build): pause the build for a Devin handoff", and that commit equals origin/program/wave-1 (`git fetch -q origin`, then compare). origin/main is 24af3c2. PR #1 is the only open PR (`gh pr list --state open`).
+- The build worktree is on branch stevenvitali/heniochos-spec1-t45, its HEAD equals program/wave-1, and it is clean.
+- `git -C /Users/stevenvitali/Heniochos-heniochos-spec1 stash list` shows stash@{0}: "On stevenvitali/heniochos-spec1-t46: T46 WIP at pause 2026-11-15".
+- /Users/stevenvitali/Heniochos/docs/planning/work/BUILD/paused/T46-wip.patch exists and is 250306 bytes.
+- The branch stevenvitali/heniochos-spec1-t46 points at 967140d and has no commits of its own.
+- LEDGER CURRENT STATE reads projectStatus PAUSED, pauseRequested true, lastCompleted T45, nextTicket T46, chainTip stevenvitali/heniochos-spec1-t45.
+- Free disk (`df -g /System/Volumes/Data`) is at least 10 GiB. If it is lower, ask the operator before continuing.
+
+========================================================================
+STEP 3: RECORD THE RESUME AND THE HARNESS SWITCH (one coordinator commit, on the chain tip)
+========================================================================
+Do this in the build worktree, on stevenvitali/heniochos-spec1-t45. It is clean and at the tip.
+- Append one PHASE LOG entry at the end of docs/build/LEDGER.md, in the fixed shape:
+  - `- <date -u +%F> — T46 harness-switch — claude-code/claude-opus-5-5/xhigh → devin/<MODEL> · reason: the previous coordinator's weekly usage limit ran out mid-T46; operator handoff to a fresh Devin session · operator: "<the handoff words above, verbatim>" (2026-11-15, Claude Code session) · chainTip → stevenvitali/heniochos-spec1-t45 (unchanged) · next → T46`
+- In CURRENT STATE, set these four keys:
+  - projectStatus: IN_PROGRESS
+  - pauseRequested: false
+  - harness: devin/<MODEL>
+  - updatedAt: from `date -u +%FT%TZ`
+- In AGENTS.md, append one "Operational notes" bullet at the end of that list, before "## Build memory". Add only that bullet and change nothing else. It records that the build resumed in a fresh Devin session, the date-u stamp, the model verified from sessions.db, and the pointer to the handoff document.
+- Before you commit, run the staged checks from the worktree root. Print only their summary and location lines, and require exit 0:
+  - CONF_TERMS="/Users/stevenvitali/Heniochos/local-only-docs/confidentiality-terms.txt" CONF_TERMS_FLOOR=50 node tooling/sweeps/confidentiality.mjs --staged
+  - node --env-file=/Users/stevenvitali/Heniochos/.env tooling/sweeps/secrets.mjs --staged
+  - bash ~/agent-skills/skills/build-memory/scripts/check-build-memory.sh . --staged; then the same with no flag; then with --planning docs/research-ledger.md. Each must exit 0.
+- Commit with repeated -m arguments, and end the message with your harness's attribution line.
+- Push: `bash /Users/stevenvitali/Heniochos/docs/planning/work/BUILD/tools/push-boundary.sh stevenvitali/heniochos-spec1-t45`. It must print "pushed program/wave-1 = <sha>".
+
+========================================================================
+STEP 4: RESTORE T46'S WORK
+========================================================================
+In the build worktree:
+  git checkout stevenvitali/heniochos-spec1-t46
+  git reset --keep stevenvitali/heniochos-spec1-t45      # moves the empty T46 branch onto the new tip
+  git stash pop --index
+Then check that `git diff --cached --binary` is byte-identical to paused/T46-wip.patch: compare their SHA256 digests. Also check that nothing is left unstaged or untracked. If the stash pop conflicts or the bytes differ, stop. Run `git stash list`; the stash must still be there. Then restore with `git apply --index paused/T46-wip.patch` on a clean T46 branch, and report.
+
+========================================================================
+STEP 5: FINISH T46 WITH A FRESH WORKER
+========================================================================
+- Binding prompt: /Users/stevenvitali/Heniochos/docs/planning/work/BUILD/worker-prompt-devin.md. Take its SHA256 and give it in START, together with HARNESS_MODEL=<MODEL>. Pass the chain notes' path and SHA256 too.
+- Launch the worker:
+  - Launch it as Devin subagent_general only, never subagent_explore or a profile without a model.
+  - Use a hold prompt. It says never to open .env or local-only-docs/, never to print environment variables, never to push, open a PR or merge, no paid calls, accounts, publication or Docker repair, and never to use Agent, WebFetch, WebSearch, browser tools or AskUserQuestion. It ends: "This is phase 0, a verification hold. Do NOT read any file, run any command or call any tool yet. Reply with exactly this single line and stop: WAITING_FOR_VERIFIED_START".
+- Verify the hold: `PATH=/Users/stevenvitali/Heniochos-heniochos-spec1/.toolchain/node-v26/bin:$PATH node /Users/stevenvitali/Heniochos/docs/planning/work/BUILD/tools/dverify.mjs <your session id> <agent id> --expect <MODEL>`. It needs ok true, tool_calls 0, and head WAITING_FOR_VERIFIED_START.
+- START tells the worker:
+  - Its ticket is T46, `docs/tickets/047_T46__sandbox-core.md`. base_branch is stevenvitali/heniochos-spec1-t45 at its current sha, and branch_name is stevenvitali/heniochos-spec1-t46. The pins: spec 134431b262833d70ee108ea6a8931792b4c15e53ccd96f0d32c1a9aab8228bfa, package-graph.csv 2213cb9f56df4170fc2b850e1be52f28f3a3f4dc0c237b4d58801cae62cf474b.
+  - It is RESUMING. The staged tree on its branch is the earlier T46 worker's uncommitted work. That work matches the run ledger docs/build/runs/T46.md: phases 0 to 4 and the self-review are done. The worker must:
+    - read the run ledger first;
+    - re-verify that work rather than trust it;
+    - finish the gap walk, the verification, the two commits (the change, then `docs(build): close T46`) and the 6.5 close;
+    - record in the run ledger that a second context resumed the ticket after a harness switch.
+  - The host-safety rules from the T46 START:
+    - test backends are fakes;
+    - only benign fixed commands (true, echo, node -e with a literal script) run, in per-test temp directories that teardown deletes;
+    - never pass a command string to a shell;
+    - no Docker, sudo, network or sandbox-exec profile;
+    - no writes outside temp or its scratch directory;
+    - weaker modes are refused with typed snake_case codes, reusing T31's refusals and TRUST_REFUSAL_CODES.
+  - pnpm typecheck and pnpm test:matrix must pass on the final tree, after the last edit and before the close commit. If a write fails with ENOSPC, stop at a clean point. Read DEFERRALS first, and close any row the ticket unblocks.
+  - Return TICKET-DONE T46, TICKET-BLOCKED or CONTEXT-LOW.
+- When it returns TICKET-DONE, land the ticket:
+  HARNESS=devin DEVIN_SESSION=<your session id> EXPECT_MODEL=<MODEL> bash /Users/stevenvitali/Heniochos/docs/planning/work/BUILD/tools/land.sh T46 <agent id> <the t45 sha after step 3>
+  It must end with "landed T46". If it stops, read why, fix the cause through the worker or a recorded coordinator commit, and never push past a failed check.
+
+========================================================================
+STEP 6: CONTINUE THE LOOP
+========================================================================
+Run T47 onward exactly as the handoff's "How a ticket runs" says:
+- launch a hold and verify it with dverify.mjs;
+- START with the ticket-specific rules drawn from the chain notes and the DEFERRALS rows;
+- land the ticket with land.sh;
+- update chain-notes.md after each landing, briefly, as facts and pointers;
+- keep coordinator-followups.md current.
+
+Ask the operator (AskUserQuestion, or Devin's equivalent) only for what is genuinely theirs: a gate, a licence review, a ruling the spec leaves open, a paid release, or free disk under 5 GiB. Record every answer verbatim in the LEDGER's GATE DECISIONS and in a DECISIONS.md addendum.
+
+Stop at the first real gate: the HUMAN-H1, -H2, -H7 and -H3 releases before the paid GATE-LIVE-0 legs (T100 onward). Ask for all four in one batch, with the facts. Never start a paid leg without them. GATE-G1 is a full stop for the operator's disposition.
+
+When you reach that gate, or when the operator asks you to pause, update PR #1's description for their review (gh pr edit 1 --body-file <file>; never merge). It is a concise summary of what has landed, with the items the handoff lists, and the body ends with your harness's attribution line. Run the confidentiality sweep on that body file before posting it.
+
+========================================================================
+STANDING LIMITS (binding, from the operator; the full text is in the handoff)
+========================================================================
+- No paid execution, acquisition, installs, accounts, Docker repair or prune, publication, main push or merge, retry, or branch re-creation without the operator's explicit authority. Project dependency installs inside the build worktree are covered by the build authorization.
+- One coordinator writes shared state. Workers write only their own paths and commit only on their own ticket branch, and they never push.
+- Use actual date -u stamps, and keep accepted history append-only.
+- Write one-line change-log entries with no labels that look like unit ids.
+- Never hand-edit generated files. The manifest is regenerated only through docs/planning/work/BUILD/manifest/gen.sh.
+- No proprietary prior-project references.
+- Use repeated -m commit arguments (bash 3.2).
+- Run the build's staged confidentiality sweep and the secrets sweep before every commit. Push only to program/wave-1, and only through push-boundary.sh or land.sh.
+- Never open .env or local-only-docs/ except through the sweeps. Never print a secret, or a digest, digest prefix or byte length of a local-only file, and never run docs/planning/tools/hash-local-inputs.sh.
+- Network goes only through shell curl GET, gh api GET, git ls-remote or npm view, never model-mediated web tools, and workers never touch the network in tests.
+- Do not stop at a checkpoint once resumed; pause only when the operator asks or at a real pending gate.
+- Do not send the operator messages while you are blocked on a foreground subagent. An operator message sent while you are blocked can cancel live subagents, as AGENTS.md "Interrupts" says.
+- Never merge. At the end, update PR #1 for the operator's review.
+
+Begin with STEP 0.
