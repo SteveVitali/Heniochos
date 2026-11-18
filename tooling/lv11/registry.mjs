@@ -79,4 +79,8 @@ export default [
   { id: "pos-100.incumbent-code", requirements: ["REQ-POS-100"], decisions: ["SD-015"], module: "../admission/licence-checks.mjs", export: "incumbentCodeCheck" },
   { id: "pos-101.one-licence", requirements: ["REQ-POS-101"], decisions: ["SD-015"], module: "../admission/licence-checks.mjs", export: "oneLicenceCheck" },
   { id: "plat-600.project-licence", requirements: ["REQ-PLAT-600"], decisions: ["SD-015"], module: "../admission/licence-checks.mjs", export: "projectLicenceCheck" },
+  // T17: the evidence model in testkit (ADR-095 to ADR-098): the requirement-to-cell coverage join over
+  // the spec's Appendix A, held to a1-c0-paths.txt's counts, and the evidence rules over the built testkit.
+  { id: "plat-401.coverage-join", requirements: ["REQ-PLAT-401"], decisions: ["SD-044"], module: "../kits/evidence.mjs", export: "coverageJoinCheck" },
+  { id: "plat-402.evidence-rules", requirements: ["REQ-ARCH-225", "REQ-PLAT-402", "REQ-PLAT-416", "REQ-PLAT-424", "REQ-PLAT-426"], decisions: ["SD-043"], module: "../kits/evidence.mjs", export: "evidenceRulesCheck" },
 ];
