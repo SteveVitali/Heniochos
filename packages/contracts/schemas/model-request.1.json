@@ -1,0 +1,745 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/model-request@1",
+  "type": "object",
+  "required": [
+    "call",
+    "attempt",
+    "purpose",
+    "model",
+    "system",
+    "messages",
+    "output"
+  ],
+  "properties": {
+    "call": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "purpose": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "main"
+        },
+        {
+          "type": "string",
+          "const": "plan"
+        },
+        {
+          "type": "string",
+          "const": "validation"
+        },
+        {
+          "type": "string",
+          "const": "subcall"
+        },
+        {
+          "type": "string",
+          "const": "compaction"
+        },
+        {
+          "type": "string",
+          "const": "retry"
+        },
+        {
+          "type": "string",
+          "const": "judge"
+        },
+        {
+          "type": "string",
+          "const": "tool"
+        }
+      ]
+    },
+    "model": {
+      "type": "object",
+      "required": [
+        "endpoint",
+        "model"
+      ],
+      "properties": {
+        "endpoint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^\\S+$"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^\\S+$"
+        },
+        "snapshot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^\\S+$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "system": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "text"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "text"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "messages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "properties": {
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "user"
+              },
+              {
+                "type": "string",
+                "const": "assistant"
+              },
+              {
+                "type": "string",
+                "const": "tool"
+              }
+            ]
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "text"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "text"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "block"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "reasoning"
+                    },
+                    "block": {
+                      "type": "object",
+                      "required": [
+                        "text",
+                        "visibility"
+                      ],
+                      "properties": {
+                        "text": {
+                          "type": "string"
+                        },
+                        "visibility": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": "full"
+                            },
+                            {
+                              "type": "string",
+                              "const": "summary"
+                            },
+                            {
+                              "type": "string",
+                              "const": "omitted"
+                            },
+                            {
+                              "type": "string",
+                              "const": "redacted"
+                            }
+                          ]
+                        },
+                        "continuation": {
+                          "type": "object",
+                          "required": [
+                            "dialect",
+                            "ref",
+                            "bytes"
+                          ],
+                          "properties": {
+                            "dialect": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 256,
+                              "pattern": "^\\S+$"
+                            },
+                            "ref": {
+                              "type": "object",
+                              "required": [
+                                "origin",
+                                "erasureScope",
+                                "epoch",
+                                "digest",
+                                "digestDomain",
+                                "byteLength"
+                              ],
+                              "properties": {
+                                "origin": {
+                                  "type": "object",
+                                  "required": [
+                                    "deployment",
+                                    "tenant",
+                                    "store",
+                                    "storeEpoch"
+                                  ],
+                                  "properties": {
+                                    "deployment": {
+                                      "type": "string",
+                                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                    },
+                                    "tenant": {
+                                      "type": "string",
+                                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                    },
+                                    "store": {
+                                      "type": "string",
+                                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                    },
+                                    "storeEpoch": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    }
+                                  },
+                                  "additionalProperties": false
+                                },
+                                "erasureScope": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                },
+                                "epoch": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "digest": {
+                                  "type": "string",
+                                  "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+                                },
+                                "digestDomain": {
+                                  "type": "string",
+                                  "const": "keyed-content@1"
+                                },
+                                "byteLength": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "bytes": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "boundTo": {
+                          "type": "object",
+                          "required": [
+                            "model"
+                          ],
+                          "properties": {
+                            "model": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 256,
+                              "pattern": "^\\S+$"
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "call",
+                    "name",
+                    "argumentsJson"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "tool_call"
+                    },
+                    "call": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256,
+                      "pattern": "^\\S+$"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256,
+                      "pattern": "^\\S+$"
+                    },
+                    "argumentsJson": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "call",
+                    "content",
+                    "isError"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "tool_result"
+                    },
+                    "call": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256,
+                      "pattern": "^\\S+$"
+                    },
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "required": [
+                              "type",
+                              "text"
+                            ],
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "text"
+                              },
+                              "text": {
+                                "type": "string"
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "required": [
+                              "type",
+                              "ref"
+                            ],
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "content"
+                              },
+                              "ref": {
+                                "type": "object",
+                                "required": [
+                                  "origin",
+                                  "erasureScope",
+                                  "epoch",
+                                  "digest",
+                                  "digestDomain",
+                                  "byteLength"
+                                ],
+                                "properties": {
+                                  "origin": {
+                                    "type": "object",
+                                    "required": [
+                                      "deployment",
+                                      "tenant",
+                                      "store",
+                                      "storeEpoch"
+                                    ],
+                                    "properties": {
+                                      "deployment": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                      },
+                                      "tenant": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                      },
+                                      "store": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                      },
+                                      "storeEpoch": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "additionalProperties": false
+                                  },
+                                  "erasureScope": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                  },
+                                  "epoch": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "digest": {
+                                    "type": "string",
+                                    "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+                                  },
+                                  "digestDomain": {
+                                    "type": "string",
+                                    "const": "keyed-content@1"
+                                  },
+                                  "byteLength": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    },
+                    "isError": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "minItems": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "surfaceName",
+          "description",
+          "input"
+        ],
+        "properties": {
+          "surfaceName": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "description": {
+            "type": "string"
+          },
+          "input": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "form",
+                  "schema",
+                  "strict"
+                ],
+                "properties": {
+                  "form": {
+                    "type": "string",
+                    "const": "json"
+                  },
+                  "schema": {},
+                  "strict": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "form"
+                ],
+                "properties": {
+                  "form": {
+                    "type": "string",
+                    "const": "text"
+                  },
+                  "grammar": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          },
+          "defer": {
+            "type": "boolean"
+          },
+          "providerOptions": {
+            "type": "object",
+            "patternProperties": {
+              "^\\S+$": {}
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "toolChoice": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "auto"
+            },
+            {
+              "type": "string",
+              "const": "none"
+            },
+            {
+              "type": "string",
+              "const": "required"
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "tool"
+          ],
+          "properties": {
+            "tool": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^\\S+$"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "output": {
+      "type": "object",
+      "required": [
+        "maxTokens"
+      ],
+      "properties": {
+        "maxTokens": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "stop": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "format": {
+          "type": "object",
+          "required": [
+            "id",
+            "digest"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "reasoning": {
+      "type": "object",
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "off"
+            },
+            {
+              "type": "string",
+              "const": "effort"
+            },
+            {
+              "type": "string",
+              "const": "budget"
+            },
+            {
+              "type": "string",
+              "const": "provider-default"
+            }
+          ]
+        },
+        "effort": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^\\S+$"
+        },
+        "budgetTokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "display": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "full"
+            },
+            {
+              "type": "string",
+              "const": "summary"
+            },
+            {
+              "type": "string",
+              "const": "omitted"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "cache": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "at",
+          "ttl"
+        ],
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "tools"
+                  },
+                  {
+                    "type": "string",
+                    "const": "system"
+                  }
+                ]
+              },
+              {
+                "type": "object",
+                "required": [
+                  "message"
+                ],
+                "properties": {
+                  "message": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          },
+          "ttl": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "5m"
+              },
+              {
+                "type": "string",
+                "const": "1h"
+              },
+              {
+                "type": "string",
+                "const": "provider"
+              }
+            ]
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^\\S+$"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "providerOptions": {
+      "type": "object",
+      "patternProperties": {
+        "^\\S+$": {}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

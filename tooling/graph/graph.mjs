@@ -16,6 +16,12 @@ export const NAMING_EXCEPTIONS = { deployment: "platform" };
 /** The core packages allowed a third-party runtime dependency, and which: TypeBox in `contracts` (Q22-2 A; REQ-DX-106). */
 export const CORE_THIRD_PARTY = { contracts: ["typebox"] };
 
+/**
+ * REQ-KRN-204 (K7 F2, U1 §3.5, X1 §11.2): the parts that only provide components take the
+ * component model from `contracts/compose` and never depend on `compose` (C0: the first four).
+ */
+export const COMPONENT_ONLY_PARTS = ["context", "tools", "instructions", "verify", "profiles", "improve"];
+
 export const isComposition = (r) => r.adoption_class === "composition";
 /** A core part package: a core row that is not a composition (spec §2.4 invariant 4). */
 export const isCorePart = (r) => r.kind === "core" && !isComposition(r);
@@ -95,6 +101,7 @@ export function checkGraphFile(graph, parts) {
     if (isComposition(to) && !isComposition(from)) F("REQ-ARCH-112", "r3.part-depends-on-composition", e.line);
     if (tierIndex(to.tier) > tierIndex(e.tier)) F("REQ-DX-105", "r5.edge-to-higher-tier", e.line);
     if (isCorePart(from) && to.kind === "satellite") F("REQ-ARCH-916", "satellite-imported-by-core", e.line);
+    if (COMPONENT_ONLY_PARTS.includes(from.part) && to.package === "compose") F("REQ-KRN-204", "component-part-depends-on-compose", e.line);
   }
   // R1 per tier: the packages of that tier or lower, with the edges introduced at or below it.
   const cyclic = new Set();

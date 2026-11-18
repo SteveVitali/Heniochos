@@ -575,6 +575,26 @@
       ],
       "doc": "34e836879f1fc52b"
     },
+    "PlanBinding": {
+      "kind": "type",
+      "signature": [
+        "type PlanBinding = {",
+        "    readonly plan: ContentRef;",
+        "    readonly bindings: {",
+        "        readonly profile?: `sha256:${string}`;",
+        "        readonly capabilities?: `sha256:${string}`;",
+        "        readonly priceTable?: `sha256:${string}`;",
+        "        readonly workspaceManifest?: `sha256:${string}`;",
+        "        readonly authorityPolicy?: `sha256:${string}`;",
+        "        readonly sandboxConfig?: `sha256:${string}`;",
+        "    };",
+        "    readonly identified: boolean;",
+        "    readonly planDigest: `sha256:${string}`;",
+        "    readonly definitionDigest: \"sdk-built\" | `sha256:${string}`;",
+        "};"
+      ],
+      "doc": "6fc2dadb89136d94"
+    },
     "RequestBinding": {
       "kind": "type",
       "signature": [

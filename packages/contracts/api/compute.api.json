@@ -76,9 +76,9 @@
         "    readonly cwd?: string;",
         "    readonly authorization?: Authorization;",
         "    readonly fence: HolderGeneration;",
+        "    readonly stop: \"cooperative\" | \"hard\";",
         "    readonly environment: SpawnEnvironment;",
         "    readonly timeoutMs: number;",
-        "    readonly stop: \"cooperative\" | \"hard\";",
         "    readonly writeSet: \"diff\" | \"none\" | \"watch\";",
         "};"
       ],

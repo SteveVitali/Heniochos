@@ -68,3 +68,11 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-060](ADR-060-the-content-release-decision-type.md) | The content-release decision type | T11 | Accepted |
 | [ADR-061](ADR-061-backend-neutral-sandboxprofile.md) | The backend-neutral `SandboxProfile` shape | T11 | Accepted |
 | [ADR-062](ADR-062-derived-types-for-deep-and-union-heavy-records.md) | Derived types for deep and union-heavy records | T11 | Accepted |
+| [ADR-063](ADR-063-the-model-seam-types.md) | The model seam types, with `ModelError` and `heniochos/model-error@1` in `contracts/model` | T12 | Accepted |
+| [ADR-064](ADR-064-the-component-model-types.md) | The component model types in `contracts/compose` | T12 | Accepted |
+| [ADR-065](ADR-065-plan-behaviour-projection-and-the-exact-profile-binding.md) | The plan's behaviour projection and the exact profile binding | T12 | Accepted |
+| [ADR-066](ADR-066-participant-scorer-spawner-and-the-engine-ports.md) | `Participant`, `Scorer`, `Spawner` and the engine ports | T12 | Accepted |
+| [ADR-067](ADR-067-verification-taskcontract-and-its-binder-set.md) | The verification `TaskContract` and its binder set | T12 | Accepted |
+| [ADR-068](ADR-068-instruction-and-skills-index-item-types.md) | The instruction-manifest and skills-index item types | T12 | Accepted |
+| [ADR-069](ADR-069-planbinding-in-contracts-run.md) | `PlanBinding` in `contracts/run`, and the `compose.plan.bound` payload | T12 | Accepted |
+| [ADR-070](ADR-070-the-contracts-docs-page-and-example.md) | The `contracts` docs page and its compiled example | T12 | Accepted |

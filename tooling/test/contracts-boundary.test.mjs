@@ -53,6 +53,11 @@ describe("contracts boundary (REQ-ARCH-113)", () => {
     expect(codes(tree({ "packages/contracts/src/io.ts": io }))).toEqual([1, 2, 3, 4, 5].map((l) => `contracts-io-import packages/contracts/src/io.ts:${l}`));
   });
 
+  it("fails when contracts/compose imports the compose part (T12 AC4, REQ-ARCH-213)", () => {
+    const text = 'import type { Plan } from "@heniochos/compose";\nexport { resolve } from "@heniochos/compose/resolve";\nexport interface Assembly {}\n';
+    expect(codes(tree({ "packages/contracts/src/compose/index.ts": text }))).toEqual([1, 2].map((l) => `contracts-io-import packages/contracts/src/compose/index.ts:${l}`));
+  });
+
   it("fails when the contracts export map names a subpath outside the list", () => {
     const manifest = { name: "@heniochos/contracts", exports: { ...exportsMap, "./internal": "./dist/internal.js" } };
     expect(codes(tree({ "packages/contracts/package.json": manifest }))).toEqual(["unlisted-contracts-subpath packages/contracts/package.json"]);

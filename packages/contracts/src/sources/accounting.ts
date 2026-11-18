@@ -57,7 +57,7 @@ export const accountingSources = {
 
 /** An amount per account key: a count dimension, or `money:<currency>` in the account's declared quantum. */
 const ACCOUNT_KEY = `^(?:${COUNT_DIMENSIONS.join("|")}|money:[A-Z]{3})$`;
-const vector = ($id?: string) => Type.Record(Type.String({ pattern: ACCOUNT_KEY }), uint(), { additionalProperties: false, ...($id ? { $id } : {}) });
+export const vector = ($id?: string) => Type.Record(Type.String({ pattern: ACCOUNT_KEY }), uint(), { additionalProperties: false, ...($id ? { $id } : {}) });
 const reservation = () => id("reservation");
 const revision = () => safeUInt();
 const cursor = ($id?: string) => object({ stream: streamRef(), head: head() }, $id);

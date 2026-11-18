@@ -11,11 +11,15 @@ import { identifierPatterns } from "./identifiers.js";
 import { accountingSources, budgetSources } from "./sources/accounting.js";
 import { approvalSources } from "./sources/approval.js";
 import { authoritySources } from "./sources/authority.js";
+import { composeSources } from "./sources/compose.js";
 import { computeSources } from "./sources/compute.js";
+import { coordinationSources } from "./sources/coordination.js";
 import { custodySources } from "./sources/custody.js";
 import { envelopeSources } from "./sources/envelope.js";
 import { evidenceSources } from "./sources/evidence.js";
+import { harnessSources } from "./sources/harness.js";
 import { identitySources, object } from "./sources/identity.js";
+import { measurementSources } from "./sources/measurement.js";
 import { modelSources } from "./sources/model.js";
 import { outcomeSources } from "./sources/outcomes.js";
 import { JsonValueSchema, pairSources } from "./sources/pairs.js";
@@ -83,6 +87,10 @@ export const schemaSources = {
   ...authoritySources,
   ...approvalSources,
   ...custodySources,
+  ...composeSources,
+  ...harnessSources,
+  ...coordinationSources,
+  ...measurementSources,
 } as const;
 
 /** Sources whose public type stays declared by hand because it is recursive (`JsonValue`, in json.ts), bound by a type test. */

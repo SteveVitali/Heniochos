@@ -13,6 +13,12 @@ export interface CallOptions {
   readonly timeoutMs?: number;
 }
 
+/**
+ * X1's `CommonCallOptions` (REQ-ARCH-214): the common options control a method's execution, never
+ * one model call's request; `ModelCallOptions` (`./model`) is separate and shares no member.
+ */
+export type CommonCallOptions = CallOptions;
+
 /** One signal for an operation: the caller's, its `timeoutMs`, or both combined with `AbortSignal.any`. */
 export function callSignal(options: CallOptions = {}): AbortSignal | undefined {
   const { signal, timeoutMs } = options;

@@ -33,7 +33,7 @@ export {
   systemRandom,
   validateConfig,
 } from "./factory.js";
-export { type CallOptions, abortable, callSignal, settleOnAbort } from "./cancellation.js";
+export { type CallOptions, type CommonCallOptions, abortable, callSignal, settleOnAbort } from "./cancellation.js";
 export { type ByteStream, type Closable, type EventStream, closable } from "./streams.js";
 export { type DeprecationCode, type Diagnostic, type DiagnosticsCallback, emitDeprecation, report } from "./diagnostics.js";
 export { type IdentifierKind, type IdentifierOrigin, identifierPatterns, isIdentifier, validateIdentifier } from "./identifiers.js";

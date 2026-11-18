@@ -1,0 +1,29 @@
+/**
+ * The closed model-plane vocabularies (SD-039; ADR-063; K4 §3.4, U1 §3.5), each spelled once and
+ * read by the schema sources. Their members equal the registered `model.stop@1` and
+ * `model.error@1` domains (Appendix D.2); `_`-prefixed extensions are never members.
+ */
+
+/** `heniochos/stop@1` (K4:403–465): the normalized stop reasons. `unknown` is never success. */
+export const STOP_REASONS = ["end_turn", "tool_use", "max_tokens", "stop_sequence", "refusal", "content_filter", "paused", "context_window_exceeded", "compaction", "error", "unknown"] as const;
+
+/** `heniochos/model-error@1` (K4:445–449): the 14 error classes, each driving a different action. */
+export const MODEL_ERROR_CLASSES = [
+  "auth",
+  "permission",
+  "not_found",
+  "invalid_request",
+  "context_overflow",
+  "quota_exhausted",
+  "rate_limited",
+  "overloaded",
+  "provider_error",
+  "timeout",
+  "transport",
+  "aborted",
+  "content_policy",
+  "unknown",
+] as const;
+
+/** The classes whose default `retryable` is true (K4:445; X1's rule: under a finite current bound only). */
+export const DEFAULT_RETRYABLE_CLASSES = ["rate_limited", "overloaded", "provider_error", "timeout", "transport"] as const satisfies readonly (typeof MODEL_ERROR_CLASSES)[number][];

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/stop@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "end_turn"
+    },
+    {
+      "type": "string",
+      "const": "tool_use"
+    },
+    {
+      "type": "string",
+      "const": "max_tokens"
+    },
+    {
+      "type": "string",
+      "const": "stop_sequence"
+    },
+    {
+      "type": "string",
+      "const": "refusal"
+    },
+    {
+      "type": "string",
+      "const": "content_filter"
+    },
+    {
+      "type": "string",
+      "const": "paused"
+    },
+    {
+      "type": "string",
+      "const": "context_window_exceeded"
+    },
+    {
+      "type": "string",
+      "const": "compaction"
+    },
+    {
+      "type": "string",
+      "const": "error"
+    },
+    {
+      "type": "string",
+      "const": "unknown"
+    }
+  ]
+}
