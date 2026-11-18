@@ -15,7 +15,11 @@ import { H, immutableRef, recordRef, runRef, scope } from "./support/values.js";
 const valid = (schema: object, value: unknown) => check(schema, JSON.parse(JSON.stringify(value))).ok;
 const report = (entry: string) => JSON.parse(readFileSync(`${PACKAGE_DIR}api/${entry}.api.json`, "utf8")) as { exports: Record<string, { kind: string }> };
 /** Seam interfaces and the rule's own input and output types: TypeScript over generated record types. */
-const DECLARED = new Set(["EventSink", "RunWriter", "LedgerReader", "RunLease", "StoreProfile", "ComputeFence", "OperationQuery", "StoredOperation", "OperationResolution"]);
+const DECLARED = new Set([
+  "EventSink", "RunWriter", "LedgerReader", "RunLease", "StoreProfile", "ComputeFence", "OperationQuery", "StoredOperation", "OperationResolution",
+  // T10's seams and their call results (ADR-053, ADR-054, ADR-055).
+  "BudgetMeter", "ExecHandle", "ExecResult", "ReadFileResult", "WriteFileResult", "SpawnGuard", "SpawnGuardContext",
+]);
 
 const effect = { run: runRef, ordinal: 2 };
 const acceptance = {
@@ -59,10 +63,12 @@ describe("the run and compute subpaths (AC1)", () => {
         expect(existsSync(`${PACKAGE_DIR}schemas/${(id as string).slice("heniochos/".length, -2)}.1.json`), name).toBe(true);
       }
     }
-    // The seam modules reach only generated record types and T2's call and stream conventions.
-    for (const file of ["src/run/seams.ts", "src/compute/index.ts"]) {
+    // The seam modules reach only generated record types, T2's call and stream conventions, T3's id
+    // brand and their sibling seam modules.
+    const allowed = ["../generated/types.js", "../cancellation.js", "../streams.js", "../identity.js", "./seams.js", "./budget.js"];
+    for (const file of ["src/run/seams.ts", "src/run/budget.ts", "src/compute/index.ts", "src/compute/seams.ts"]) {
       const specifiers = [...readFileSync(`${PACKAGE_DIR}${file}`, "utf8").matchAll(/from "([^"]+)"/g)].map((m) => m[1]);
-      expect(new Set(specifiers), file).toEqual(new Set(specifiers.filter((s) => ["../generated/types.js", "../cancellation.js", "../streams.js"].includes(s as string))));
+      expect(new Set(specifiers), file).toEqual(new Set(specifiers.filter((s) => allowed.includes(s as string))));
     }
   });
 

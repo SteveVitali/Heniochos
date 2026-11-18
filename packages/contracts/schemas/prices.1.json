@@ -1,0 +1,452 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/prices@1",
+  "type": "object",
+  "required": [
+    "entries",
+    "digest"
+  ],
+  "properties": {
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "kind",
+          "currency",
+          "denominator",
+          "rates",
+          "source",
+          "validFrom"
+        ],
+        "properties": {
+          "key": {
+            "type": "object",
+            "required": [
+              "endpoint",
+              "model"
+            ],
+            "properties": {
+              "endpoint": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "pattern": "^\\S+$"
+              },
+              "model": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "pattern": "^\\S+$"
+              },
+              "upstream": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "pattern": "^\\S+$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "list"
+              },
+              {
+                "type": "string",
+                "const": "contracted"
+              },
+              {
+                "type": "string",
+                "const": "free"
+              },
+              {
+                "type": "string",
+                "const": "amortized"
+              }
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$",
+            "maxLength": 128
+          },
+          "rates": {
+            "type": "object",
+            "required": [
+              "input",
+              "output"
+            ],
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": [
+                  "coefficient",
+                  "scale"
+                ],
+                "properties": {
+                  "coefficient": {
+                    "type": "string",
+                    "pattern": "^(?:0|-?[1-9][0-9]{0,127})$"
+                  },
+                  "scale": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 18
+                  }
+                },
+                "additionalProperties": false
+              },
+              "output": {
+                "type": "object",
+                "required": [
+                  "coefficient",
+                  "scale"
+                ],
+                "properties": {
+                  "coefficient": {
+                    "type": "string",
+                    "pattern": "^(?:0|-?[1-9][0-9]{0,127})$"
+                  },
+                  "scale": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 18
+                  }
+                },
+                "additionalProperties": false
+              },
+              "cacheRead": {
+                "type": "object",
+                "required": [
+                  "coefficient",
+                  "scale"
+                ],
+                "properties": {
+                  "coefficient": {
+                    "type": "string",
+                    "pattern": "^(?:0|-?[1-9][0-9]{0,127})$"
+                  },
+                  "scale": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 18
+                  }
+                },
+                "additionalProperties": false
+              },
+              "cacheWrite": {
+                "type": "object",
+                "patternProperties": {
+                  "^(?:[1-9][0-9]{0,5}[mh]|provider|unknown)$": {
+                    "type": "object",
+                    "required": [
+                      "coefficient",
+                      "scale"
+                    ],
+                    "properties": {
+                      "coefficient": {
+                        "type": "string",
+                        "pattern": "^(?:0|-?[1-9][0-9]{0,127})$"
+                      },
+                      "scale": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 18
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "tiers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "when",
+                "rates"
+              ],
+              "properties": {
+                "when": {
+                  "type": "object",
+                  "required": [
+                    "promptTokensAbove"
+                  ],
+                  "properties": {
+                    "promptTokensAbove": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]*)$",
+                      "maxLength": 128
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "rates": {
+                  "type": "object",
+                  "required": [
+                    "input",
+                    "output"
+                  ],
+                  "properties": {
+                    "input": {
+                      "type": "object",
+                      "required": [
+                        "coefficient",
+                        "scale"
+                      ],
+                      "properties": {
+                        "coefficient": {
+                          "type": "string",
+                          "pattern": "^(?:0|-?[1-9][0-9]{0,127})$"
+                        },
+                        "scale": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 18
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "output": {
+                      "type": "object",
+                      "required": [
+                        "coefficient",
+                        "scale"
+                      ],
+                      "properties": {
+                        "coefficient": {
+                          "type": "string",
+                          "pattern": "^(?:0|-?[1-9][0-9]{0,127})$"
+                        },
+                        "scale": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 18
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "cacheRead": {
+                      "type": "object",
+                      "required": [
+                        "coefficient",
+                        "scale"
+                      ],
+                      "properties": {
+                        "coefficient": {
+                          "type": "string",
+                          "pattern": "^(?:0|-?[1-9][0-9]{0,127})$"
+                        },
+                        "scale": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 18
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "cacheWrite": {
+                      "type": "object",
+                      "patternProperties": {
+                        "^(?:[1-9][0-9]{0,5}[mh]|provider|unknown)$": {
+                          "type": "object",
+                          "required": [
+                            "coefficient",
+                            "scale"
+                          ],
+                          "properties": {
+                            "coefficient": {
+                              "type": "string",
+                              "pattern": "^(?:0|-?[1-9][0-9]{0,127})$"
+                            },
+                            "scale": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 18
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "modifiers": {
+            "type": "object",
+            "properties": {
+              "inferenceGeo": {
+                "type": "object",
+                "patternProperties": {
+                  "^\\S+$": {
+                    "type": "object",
+                    "required": [
+                      "coefficient",
+                      "scale"
+                    ],
+                    "properties": {
+                      "coefficient": {
+                        "type": "string",
+                        "pattern": "^(?:0|-?[1-9][0-9]{0,127})$"
+                      },
+                      "scale": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 18
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              },
+              "serviceTier": {
+                "type": "object",
+                "patternProperties": {
+                  "^\\S+$": {
+                    "type": "object",
+                    "required": [
+                      "coefficient",
+                      "scale"
+                    ],
+                    "properties": {
+                      "coefficient": {
+                        "type": "string",
+                        "pattern": "^(?:0|-?[1-9][0-9]{0,127})$"
+                      },
+                      "scale": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 18
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              },
+              "speed": {
+                "type": "object",
+                "patternProperties": {
+                  "^\\S+$": {
+                    "type": "object",
+                    "required": [
+                      "coefficient",
+                      "scale"
+                    ],
+                    "properties": {
+                      "coefficient": {
+                        "type": "string",
+                        "pattern": "^(?:0|-?[1-9][0-9]{0,127})$"
+                      },
+                      "scale": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 18
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              },
+              "batch": {
+                "type": "object",
+                "required": [
+                  "coefficient",
+                  "scale"
+                ],
+                "properties": {
+                  "coefficient": {
+                    "type": "string",
+                    "pattern": "^(?:0|-?[1-9][0-9]{0,127})$"
+                  },
+                  "scale": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 18
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "kind",
+              "retrievedAt"
+            ],
+            "properties": {
+              "kind": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "official"
+                  },
+                  {
+                    "type": "string",
+                    "const": "catalogue"
+                  },
+                  {
+                    "type": "string",
+                    "const": "gateway"
+                  },
+                  {
+                    "type": "string",
+                    "const": "operator"
+                  }
+                ]
+              },
+              "url": {
+                "type": "string",
+                "maxLength": 2048
+              },
+              "retrievedAt": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "validFrom": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+          },
+          "validUntil": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,12 +1,27 @@
 /**
- * `@heniochos/contracts/compute`, C0 slice so far: the `ComputeFence` seam (SD-032; ADR-051; U1
- * §3.5 and §5.9; X1 §5). `sandbox` and `hosting` implement it; recovery calls it before acting on
- * an in-doubt effect after a takeover.
+ * `@heniochos/contracts/compute`, C0 slice: the `ComputeFence` seam (SD-032; ADR-051; U1 §3.5 and
+ * §5.9; X1 §5), which `sandbox` and `hosting` implement and recovery calls before acting on an
+ * in-doubt effect after a takeover; and the `ExecHandle` seam with its capability record and the
+ * spawn-environment contract with `PlacementCredentials` (SD-034, SD-176; ADR-054, ADR-055).
  */
 import type { CallOptions } from "../cancellation.js";
 import type { FenceTarget, HolderGeneration, StopResult } from "../generated/types.js";
 
 export type { FenceTarget, HolderGeneration } from "../generated/types.js";
+export type { ExecHandle, ExecResult, ReadFileResult, SpawnGuard, SpawnGuardContext, WriteFileResult } from "./seams.js";
+export type {
+  Command,
+  ExecCompletion,
+  ExecRequest,
+  FileEntry,
+  PlacementCredentials,
+  SandboxCapabilities,
+  SpawnEnvironment,
+  SpawnEnvironmentRecord,
+  SpawnGuardVerdict,
+  WorkspacePath,
+  WriteSet,
+} from "../generated/types.js";
 
 /**
  * Stops a previous holder generation's executions on the target's placements. A kill request or

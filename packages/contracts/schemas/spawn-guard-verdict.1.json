@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/spawn-guard-verdict@1",
+  "anyOf": [
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "record"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "admitted"
+        },
+        "record": {
+          "type": "object",
+          "required": [
+            "placement",
+            "names",
+            "credentialNames",
+            "exposures"
+          ],
+          "properties": {
+            "placement": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "names": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$"
+              },
+              "uniqueItems": true
+            },
+            "credentialNames": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$"
+              },
+              "uniqueItems": true
+            },
+            "exposures": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "grant"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$"
+                  },
+                  "grant": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "code",
+        "names",
+        "reason"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "refused"
+        },
+        "code": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "secret_in_environment"
+            },
+            {
+              "type": "string",
+              "const": "credential_pattern_in_environment"
+            },
+            {
+              "type": "string",
+              "const": "env_name_conflict"
+            }
+          ]
+        },
+        "names": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "additionalProperties": false
+    }
+  ]
+}

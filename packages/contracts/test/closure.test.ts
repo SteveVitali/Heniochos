@@ -9,7 +9,7 @@ import { check } from "../src/index.js";
 import { CLOSURE_REFUSAL_CODES, type ClosureAdmission, type ClosureDemand, type ClosureProfile, type StoreCapabilities, evaluateClosure } from "../src/run/index.js";
 import { ClosureAdmissionSchema, ClosureDemandSchema, ClosureProfileSchema, StoreCapabilitiesSchema } from "../src/sources/run.js";
 import { PACKAGE_DIR, fixture, runNode } from "./support/node.js";
-import { H, immutableRef, prng } from "./support/values.js";
+import { H, immutableRef, prng, scope } from "./support/values.js";
 
 type Frontier = ClosureDemand["frontier"];
 type Limits = ClosureProfile["limits"];
@@ -42,7 +42,7 @@ const profile = (f: Frontier, o: { events?: number; bytes?: number; max?: number
     identity: immutableRef, serializer: immutableRef, limits: o.limits ?? roomy, ...caps,
     terminalClasses: ["completed", "failed", "cancelled", "budget_exhausted", "refused"],
     transitions: listed(f).map(([n, m]) => ({ schema: ref(n), multiplicity: m, maxEncodedBytes: o.max ?? KIB16 })),
-    protected: { events: o.events ?? 40, metadataBytes: o.bytes ?? 640 * 1024, contentBytes: 0 },
+    protected: { events: o.events ?? 40, metadataBytes: o.bytes ?? 640 * 1024, contentBytes: 0, work: { scope, id: "recovery-account" } },
   }) as never;
 const demand = (f: Frontier): ClosureDemand => ({ feature: "kernel.run", frontier: f, transitions: listed(f).map(([n, m]) => ({ schema: ref(n), multiplicity: m })) }) as never;
 const frontier = (openEffects: number, openChildren: number, pendingApprovals: number, pendingInputs: number, frontierSlots = 0): Frontier => ({ openEffects, openChildren, pendingApprovals, pendingInputs, frontierSlots });

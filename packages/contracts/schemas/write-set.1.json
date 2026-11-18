@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/write-set@1",
+  "type": "object",
+  "required": [
+    "method",
+    "created",
+    "modified",
+    "deleted",
+    "modeChanged"
+  ],
+  "properties": {
+    "method": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "live-watch"
+        },
+        {
+          "type": "string",
+          "const": "digest-diff"
+        },
+        {
+          "type": "string",
+          "const": "typed"
+        }
+      ]
+    },
+    "created": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "pattern": "^(?:\\.|(?!\\.\\.?(?:/|$))[^/\\u0000]+(?:/(?!\\.\\.?(?:/|$))[^/\\u0000]+)*)$"
+      }
+    },
+    "modified": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "pattern": "^(?:\\.|(?!\\.\\.?(?:/|$))[^/\\u0000]+(?:/(?!\\.\\.?(?:/|$))[^/\\u0000]+)*)$"
+      }
+    },
+    "deleted": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "pattern": "^(?:\\.|(?!\\.\\.?(?:/|$))[^/\\u0000]+(?:/(?!\\.\\.?(?:/|$))[^/\\u0000]+)*)$"
+      }
+    },
+    "modeChanged": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "pattern": "^(?:\\.|(?!\\.\\.?(?:/|$))[^/\\u0000]+(?:/(?!\\.\\.?(?:/|$))[^/\\u0000]+)*)$"
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -7,9 +7,9 @@ import { EventEnvelopeSchema, ReservedAttributesSchema } from "../src/sources/en
 import { H, immutableRef, prng, recordRef, runRef } from "./support/values.js";
 
 const valid = (schema: object, value: unknown) => check(schema, JSON.parse(JSON.stringify(value))).ok;
-const measuredZero = { state: "known", value: "0", basis: "measured", evidence: [recordRef] };
+const measuredZero = { dimension: "model_calls", state: "known", value: "0", basis: "measured", evidence: [recordRef] };
 const known: ReservedAttributes = {
-  resource: { quantities: { "model-calls": measuredZero as never, tokens: { state: "missing", reason: "not_reported", evidence: [] } as never } },
+  resource: { quantities: { model_calls: measuredZero as never, input_tokens: { dimension: "input_tokens", state: "missing", reason: "not_reported", evidence: [] } as never } },
   provenance: { sources: [recordRef as never] },
   profile: { ref: immutableRef as never },
 };
@@ -52,12 +52,12 @@ describe("the envelope's reserved attributes (REQ-ARCH-107)", () => {
   });
 
   it("fails when an absent numeric attribute is written as zero, or as any number or empty value", () => {
-    const zeroes = [0, "0", "", null, {}, { quantities: {} }, { quantities: { tokens: 0 } }, { quantities: { tokens: "0" } }, { quantities: { tokens: { state: "known", value: 0, basis: "measured", evidence: [] } } }];
+    const zeroes = [0, "0", "", null, {}, { quantities: {} }, { quantities: { tokens: 0 } }, { quantities: { tokens: "0" } }, { quantities: { tokens: { state: "known", value: 0, basis: "measured", evidence: [] } } }, { quantities: { tokens: { dimension: "input_tokens", state: "known", value: 0, basis: "measured", evidence: [] } } }, { quantities: { tokens: { dimension: "input_tokens", state: "unknown", reason: "suspect_zero", evidence: [], value: "0" } } }];
     for (const resource of zeroes) expect(valid(ReservedAttributesSchema, { ...known, resource }), JSON.stringify(resource)).toBe(false);
     for (const provenance of [0, "", null, { sources: [] }]) expect(valid(ReservedAttributesSchema, { ...known, provenance }), JSON.stringify(provenance)).toBe(false);
     for (const profile of [0, "", null, {}]) expect(valid(ReservedAttributesSchema, { ...known, profile }), JSON.stringify(profile)).toBe(false);
     // A measured zero is a known value, stated with its basis and evidence: not an absence.
-    expect(valid(ReservedAttributesSchema, { ...known, resource: { quantities: { tokens: measuredZero } } })).toBe(true);
+    expect(valid(ReservedAttributesSchema, { ...known, resource: { quantities: { model_calls: measuredZero } } })).toBe(true);
   });
 
   it("never writes an omitted attribute as anything but unknown, and keeps given ones (seeded property, 300 drafts)", () => {

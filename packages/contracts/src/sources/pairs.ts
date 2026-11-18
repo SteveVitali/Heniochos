@@ -5,7 +5,8 @@
  * where they give one, otherwise an identity record that the owning part extends at its slice.
  */
 import { Type } from "typebox";
-import { ID_PATTERN, contentDigest, id, literals, object, ordinal, recordRef, runRef, scope } from "./identity.js";
+import { COUNT_DIMENSIONS, DIMENSIONS, knownFields, missingFields, money, uint, unknownFields } from "./accounting.js";
+import { ID_PATTERN, contentDigest, id, literals, object, ordinal, runRef, scope } from "./identity.js";
 
 /** `code.CodeCell`: a code-mode cell, identified by its run and the effect ordinal of the call that hosts it (X1:553). */
 export const CodeCellSchema = object({ run: runRef(), effect: ordinal() }, "heniochos/code/code-cell@1");
@@ -17,13 +18,19 @@ export const ExperimentCellSchema = object(
 
 /** `documents.JsonValue`: any JSON value; its TypeScript type is the recursive `JsonValue` declared beside `checkIJson`. */
 export const JsonValueSchema = Type.Unknown({ $id: "heniochos/documents/json-value@1", description: "Any JSON value; a record crossing a boundary is also I-JSON (checkIJson)." });
-const evidence = () => Type.Array(recordRef());
-/** `accounting.Quantity`: an exact decimal quantity whose absence is stated, never zero (X1 §6). */
+/**
+ * `accounting.Quantity`: an exact amount of one T3 dimension whose absence is stated, never zero
+ * (X1 §6; T3 §3.2 and §3.4; SD-033, ADR-053). A known amount is a `UInt` of the dimension's unit, or
+ * `Money` for the money dimension; `missing` and `unknown` carry their reason and evidence and no
+ * value. The dimension is part of the record, so T34's runtime guard can refuse a cross-dimension
+ * operation, and `QuantityOf<D>` makes one a type error.
+ */
 export const QuantitySchema = Type.Union(
   [
-    object({ state: Type.Literal("known"), value: Type.String({ pattern: "^(?:0|[1-9][0-9]*)$" }), basis: literals(["measured", "reported", "derived", "estimated"] as const), evidence: evidence() }),
-    object({ state: Type.Literal("missing"), reason: literals(["not_reported", "not_captured", "scope_gap"] as const), evidence: evidence() }),
-    object({ state: Type.Literal("unknown"), reason: literals(["suspect_zero", "inconsistent", "aborted", "unresolved", "unsupported"] as const), evidence: evidence() }),
+    object({ dimension: literals(COUNT_DIMENSIONS), ...knownFields(uint()) }),
+    object({ dimension: Type.Literal("money"), ...knownFields(money()) }),
+    object({ dimension: literals(DIMENSIONS), ...missingFields() }),
+    object({ dimension: literals(DIMENSIONS), ...unknownFields() }),
   ],
   { $id: "heniochos/accounting/quantity@1" },
 );

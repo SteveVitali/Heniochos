@@ -70,9 +70,12 @@ export {
   valueEntries,
 } from "./registry.js";
 export { type GlossaryMode, glossary, glossaryModes } from "./glossary.js";
+export { type MoneyBinary, type MoneyIn, type QuantityBinary, type QuantityComparison, type QuantityOf, RESOURCE_DIMENSIONS, type Value } from "./accounting.js";
 export type {
+  AccountRef,
   AuthSession,
   BeliefClaim,
+  ChargeRef,
   CodeCell,
   Connection,
   ContentDigest,
@@ -80,6 +83,7 @@ export type {
   ControlRef,
   Conversation,
   CredentialPatternSet,
+  Decimal,
   Digest,
   EventEnvelope,
   EventRef,
@@ -93,6 +97,7 @@ export type {
   Instant,
   KindMigration,
   KindSpec,
+  Money,
   MutationOutcome,
   OpenSubject,
   Ordinal,
@@ -108,6 +113,7 @@ export type {
   RegistryEntry,
   RequestCommitment,
   ReservedAttributes,
+  ResourceDimension,
   RunClass,
   RunIdentity,
   RunOutcome,
@@ -119,6 +125,7 @@ export type {
   TerminalSubject,
   Trial,
   Turn,
+  UInt,
   ValueEntry,
   WriterFence,
 } from "./generated/types.js";

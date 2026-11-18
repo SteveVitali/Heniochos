@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/resource-dimension@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "model_calls"
+    },
+    {
+      "type": "string",
+      "const": "tool_calls"
+    },
+    {
+      "type": "string",
+      "const": "steps"
+    },
+    {
+      "type": "string",
+      "const": "spawns"
+    },
+    {
+      "type": "string",
+      "const": "approval_requests"
+    },
+    {
+      "type": "string",
+      "const": "input_tokens"
+    },
+    {
+      "type": "string",
+      "const": "output_tokens"
+    },
+    {
+      "type": "string",
+      "const": "total_tokens"
+    },
+    {
+      "type": "string",
+      "const": "money"
+    },
+    {
+      "type": "string",
+      "const": "sandbox_instance_ms"
+    },
+    {
+      "type": "string",
+      "const": "cpu_ms"
+    },
+    {
+      "type": "string",
+      "const": "ingress_bytes"
+    },
+    {
+      "type": "string",
+      "const": "egress_bytes"
+    },
+    {
+      "type": "string",
+      "const": "network_requests"
+    },
+    {
+      "type": "string",
+      "const": "ledger_events"
+    },
+    {
+      "type": "string",
+      "const": "metadata_bytes"
+    },
+    {
+      "type": "string",
+      "const": "content_bytes"
+    },
+    {
+      "type": "string",
+      "const": "retained_storage_bytes"
+    },
+    {
+      "type": "string",
+      "const": "storage_byte_ms"
+    },
+    {
+      "type": "string",
+      "const": "live_sandboxes"
+    },
+    {
+      "type": "string",
+      "const": "live_child_slots"
+    },
+    {
+      "type": "string",
+      "const": "live_model_slots"
+    },
+    {
+      "type": "string",
+      "const": "depth"
+    },
+    {
+      "type": "string",
+      "const": "wall_ms"
+    }
+  ]
+}

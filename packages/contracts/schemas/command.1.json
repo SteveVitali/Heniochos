@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/command@1",
+  "anyOf": [
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "argv"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "argv"
+        },
+        "argv": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "script"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "shell"
+        },
+        "script": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  ]
+}

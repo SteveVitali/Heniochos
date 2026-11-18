@@ -32,19 +32,117 @@
                     {
                       "type": "object",
                       "required": [
+                        "dimension",
                         "state",
                         "value",
                         "basis",
                         "evidence"
                       ],
                       "properties": {
+                        "dimension": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": "model_calls"
+                            },
+                            {
+                              "type": "string",
+                              "const": "tool_calls"
+                            },
+                            {
+                              "type": "string",
+                              "const": "steps"
+                            },
+                            {
+                              "type": "string",
+                              "const": "spawns"
+                            },
+                            {
+                              "type": "string",
+                              "const": "approval_requests"
+                            },
+                            {
+                              "type": "string",
+                              "const": "input_tokens"
+                            },
+                            {
+                              "type": "string",
+                              "const": "output_tokens"
+                            },
+                            {
+                              "type": "string",
+                              "const": "total_tokens"
+                            },
+                            {
+                              "type": "string",
+                              "const": "sandbox_instance_ms"
+                            },
+                            {
+                              "type": "string",
+                              "const": "cpu_ms"
+                            },
+                            {
+                              "type": "string",
+                              "const": "ingress_bytes"
+                            },
+                            {
+                              "type": "string",
+                              "const": "egress_bytes"
+                            },
+                            {
+                              "type": "string",
+                              "const": "network_requests"
+                            },
+                            {
+                              "type": "string",
+                              "const": "ledger_events"
+                            },
+                            {
+                              "type": "string",
+                              "const": "metadata_bytes"
+                            },
+                            {
+                              "type": "string",
+                              "const": "content_bytes"
+                            },
+                            {
+                              "type": "string",
+                              "const": "retained_storage_bytes"
+                            },
+                            {
+                              "type": "string",
+                              "const": "storage_byte_ms"
+                            },
+                            {
+                              "type": "string",
+                              "const": "live_sandboxes"
+                            },
+                            {
+                              "type": "string",
+                              "const": "live_child_slots"
+                            },
+                            {
+                              "type": "string",
+                              "const": "live_model_slots"
+                            },
+                            {
+                              "type": "string",
+                              "const": "depth"
+                            },
+                            {
+                              "type": "string",
+                              "const": "wall_ms"
+                            }
+                          ]
+                        },
                         "state": {
                           "type": "string",
                           "const": "known"
                         },
                         "value": {
                           "type": "string",
-                          "pattern": "^(?:0|[1-9][0-9]*)$"
+                          "pattern": "^(?:0|[1-9][0-9]*)$",
+                          "maxLength": 128
                         },
                         "basis": {
                           "anyOf": [
@@ -428,11 +526,542 @@
                     {
                       "type": "object",
                       "required": [
+                        "dimension",
+                        "state",
+                        "value",
+                        "basis",
+                        "evidence"
+                      ],
+                      "properties": {
+                        "dimension": {
+                          "type": "string",
+                          "const": "money"
+                        },
+                        "state": {
+                          "type": "string",
+                          "const": "known"
+                        },
+                        "value": {
+                          "type": "object",
+                          "required": [
+                            "currency",
+                            "amount"
+                          ],
+                          "properties": {
+                            "currency": {
+                              "type": "string",
+                              "pattern": "^[A-Z]{3}$"
+                            },
+                            "amount": {
+                              "type": "object",
+                              "required": [
+                                "coefficient",
+                                "scale"
+                              ],
+                              "properties": {
+                                "coefficient": {
+                                  "type": "string",
+                                  "pattern": "^(?:0|-?[1-9][0-9]{0,127})$"
+                                },
+                                "scale": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 18
+                                }
+                              },
+                              "additionalProperties": false
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "basis": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": "measured"
+                            },
+                            {
+                              "type": "string",
+                              "const": "reported"
+                            },
+                            {
+                              "type": "string",
+                              "const": "derived"
+                            },
+                            {
+                              "type": "string",
+                              "const": "estimated"
+                            }
+                          ]
+                        },
+                        "evidence": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "stream",
+                              "seq",
+                              "hash"
+                            ],
+                            "properties": {
+                              "stream": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "required": [
+                                      "kind",
+                                      "ref"
+                                    ],
+                                    "properties": {
+                                      "kind": {
+                                        "type": "string",
+                                        "const": "run"
+                                      },
+                                      "ref": {
+                                        "type": "object",
+                                        "required": [
+                                          "scope",
+                                          "run"
+                                        ],
+                                        "properties": {
+                                          "scope": {
+                                            "type": "object",
+                                            "required": [
+                                              "deployment",
+                                              "tenant",
+                                              "store",
+                                              "storeEpoch"
+                                            ],
+                                            "properties": {
+                                              "deployment": {
+                                                "type": "string",
+                                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                              },
+                                              "tenant": {
+                                                "type": "string",
+                                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                              },
+                                              "store": {
+                                                "type": "string",
+                                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                              },
+                                              "storeEpoch": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              }
+                                            },
+                                            "additionalProperties": false
+                                          },
+                                          "run": {
+                                            "type": "string",
+                                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                          }
+                                        },
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "object",
+                                    "required": [
+                                      "kind",
+                                      "ref"
+                                    ],
+                                    "properties": {
+                                      "kind": {
+                                        "type": "string",
+                                        "const": "control"
+                                      },
+                                      "ref": {
+                                        "type": "object",
+                                        "required": [
+                                          "scope",
+                                          "partition",
+                                          "domain",
+                                          "stream"
+                                        ],
+                                        "properties": {
+                                          "scope": {
+                                            "type": "object",
+                                            "required": [
+                                              "deployment",
+                                              "tenant",
+                                              "store",
+                                              "storeEpoch"
+                                            ],
+                                            "properties": {
+                                              "deployment": {
+                                                "type": "string",
+                                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                              },
+                                              "tenant": {
+                                                "type": "string",
+                                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                              },
+                                              "store": {
+                                                "type": "string",
+                                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                              },
+                                              "storeEpoch": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              }
+                                            },
+                                            "additionalProperties": false
+                                          },
+                                          "partition": {
+                                            "type": "string",
+                                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                          },
+                                          "domain": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string",
+                                                "const": "operations"
+                                              },
+                                              {
+                                                "type": "string",
+                                                "const": "authority"
+                                              },
+                                              {
+                                                "type": "string",
+                                                "const": "custody"
+                                              },
+                                              {
+                                                "type": "string",
+                                                "const": "accounting"
+                                              },
+                                              {
+                                                "type": "string",
+                                                "const": "scheduler"
+                                              },
+                                              {
+                                                "type": "string",
+                                                "const": "coordination"
+                                              },
+                                              {
+                                                "type": "string",
+                                                "const": "fleet"
+                                              },
+                                              {
+                                                "type": "string",
+                                                "const": "distribution"
+                                              },
+                                              {
+                                                "type": "string",
+                                                "const": "identity"
+                                              },
+                                              {
+                                                "type": "string",
+                                                "const": "trace"
+                                              }
+                                            ]
+                                          },
+                                          "stream": {
+                                            "type": "string",
+                                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                          }
+                                        },
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "object",
+                                    "required": [
+                                      "kind",
+                                      "ref"
+                                    ],
+                                    "properties": {
+                                      "kind": {
+                                        "type": "string",
+                                        "const": "recovery"
+                                      },
+                                      "ref": {
+                                        "type": "object",
+                                        "required": [
+                                          "scope",
+                                          "subject",
+                                          "terminal",
+                                          "stream"
+                                        ],
+                                        "properties": {
+                                          "scope": {
+                                            "type": "object",
+                                            "required": [
+                                              "deployment",
+                                              "tenant",
+                                              "store",
+                                              "storeEpoch"
+                                            ],
+                                            "properties": {
+                                              "deployment": {
+                                                "type": "string",
+                                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                              },
+                                              "tenant": {
+                                                "type": "string",
+                                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                              },
+                                              "store": {
+                                                "type": "string",
+                                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                              },
+                                              "storeEpoch": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              }
+                                            },
+                                            "additionalProperties": false
+                                          },
+                                          "subject": {
+                                            "type": "object",
+                                            "required": [
+                                              "scope",
+                                              "run"
+                                            ],
+                                            "properties": {
+                                              "scope": {
+                                                "type": "object",
+                                                "required": [
+                                                  "deployment",
+                                                  "tenant",
+                                                  "store",
+                                                  "storeEpoch"
+                                                ],
+                                                "properties": {
+                                                  "deployment": {
+                                                    "type": "string",
+                                                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                                  },
+                                                  "tenant": {
+                                                    "type": "string",
+                                                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                                  },
+                                                  "store": {
+                                                    "type": "string",
+                                                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                                  },
+                                                  "storeEpoch": {
+                                                    "type": "integer",
+                                                    "minimum": 0,
+                                                    "maximum": 9007199254740991
+                                                  }
+                                                },
+                                                "additionalProperties": false
+                                              },
+                                              "run": {
+                                                "type": "string",
+                                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                              }
+                                            },
+                                            "additionalProperties": false
+                                          },
+                                          "terminal": {
+                                            "type": "object",
+                                            "required": [
+                                              "run",
+                                              "seq",
+                                              "hash"
+                                            ],
+                                            "properties": {
+                                              "run": {
+                                                "type": "object",
+                                                "required": [
+                                                  "scope",
+                                                  "run"
+                                                ],
+                                                "properties": {
+                                                  "scope": {
+                                                    "type": "object",
+                                                    "required": [
+                                                      "deployment",
+                                                      "tenant",
+                                                      "store",
+                                                      "storeEpoch"
+                                                    ],
+                                                    "properties": {
+                                                      "deployment": {
+                                                        "type": "string",
+                                                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                                      },
+                                                      "tenant": {
+                                                        "type": "string",
+                                                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                                      },
+                                                      "store": {
+                                                        "type": "string",
+                                                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                                      },
+                                                      "storeEpoch": {
+                                                        "type": "integer",
+                                                        "minimum": 0,
+                                                        "maximum": 9007199254740991
+                                                      }
+                                                    },
+                                                    "additionalProperties": false
+                                                  },
+                                                  "run": {
+                                                    "type": "string",
+                                                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                                  }
+                                                },
+                                                "additionalProperties": false
+                                              },
+                                              "seq": {
+                                                "type": "integer",
+                                                "minimum": 1,
+                                                "maximum": 9007199254740991
+                                              },
+                                              "hash": {
+                                                "type": "string",
+                                                "pattern": "^sha256:[0-9a-f]{64}$"
+                                              }
+                                            },
+                                            "additionalProperties": false
+                                          },
+                                          "stream": {
+                                            "type": "string",
+                                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                          }
+                                        },
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "additionalProperties": false
+                                  }
+                                ]
+                              },
+                              "seq": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9007199254740991
+                              },
+                              "hash": {
+                                "type": "string",
+                                "pattern": "^sha256:[0-9a-f]{64}$"
+                              }
+                            },
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "dimension",
                         "state",
                         "reason",
                         "evidence"
                       ],
                       "properties": {
+                        "dimension": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": "model_calls"
+                            },
+                            {
+                              "type": "string",
+                              "const": "tool_calls"
+                            },
+                            {
+                              "type": "string",
+                              "const": "steps"
+                            },
+                            {
+                              "type": "string",
+                              "const": "spawns"
+                            },
+                            {
+                              "type": "string",
+                              "const": "approval_requests"
+                            },
+                            {
+                              "type": "string",
+                              "const": "input_tokens"
+                            },
+                            {
+                              "type": "string",
+                              "const": "output_tokens"
+                            },
+                            {
+                              "type": "string",
+                              "const": "total_tokens"
+                            },
+                            {
+                              "type": "string",
+                              "const": "money"
+                            },
+                            {
+                              "type": "string",
+                              "const": "sandbox_instance_ms"
+                            },
+                            {
+                              "type": "string",
+                              "const": "cpu_ms"
+                            },
+                            {
+                              "type": "string",
+                              "const": "ingress_bytes"
+                            },
+                            {
+                              "type": "string",
+                              "const": "egress_bytes"
+                            },
+                            {
+                              "type": "string",
+                              "const": "network_requests"
+                            },
+                            {
+                              "type": "string",
+                              "const": "ledger_events"
+                            },
+                            {
+                              "type": "string",
+                              "const": "metadata_bytes"
+                            },
+                            {
+                              "type": "string",
+                              "const": "content_bytes"
+                            },
+                            {
+                              "type": "string",
+                              "const": "retained_storage_bytes"
+                            },
+                            {
+                              "type": "string",
+                              "const": "storage_byte_ms"
+                            },
+                            {
+                              "type": "string",
+                              "const": "live_sandboxes"
+                            },
+                            {
+                              "type": "string",
+                              "const": "live_child_slots"
+                            },
+                            {
+                              "type": "string",
+                              "const": "live_model_slots"
+                            },
+                            {
+                              "type": "string",
+                              "const": "depth"
+                            },
+                            {
+                              "type": "string",
+                              "const": "wall_ms"
+                            }
+                          ]
+                        },
                         "state": {
                           "type": "string",
                           "const": "missing"
@@ -815,11 +1444,112 @@
                     {
                       "type": "object",
                       "required": [
+                        "dimension",
                         "state",
                         "reason",
                         "evidence"
                       ],
                       "properties": {
+                        "dimension": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": "model_calls"
+                            },
+                            {
+                              "type": "string",
+                              "const": "tool_calls"
+                            },
+                            {
+                              "type": "string",
+                              "const": "steps"
+                            },
+                            {
+                              "type": "string",
+                              "const": "spawns"
+                            },
+                            {
+                              "type": "string",
+                              "const": "approval_requests"
+                            },
+                            {
+                              "type": "string",
+                              "const": "input_tokens"
+                            },
+                            {
+                              "type": "string",
+                              "const": "output_tokens"
+                            },
+                            {
+                              "type": "string",
+                              "const": "total_tokens"
+                            },
+                            {
+                              "type": "string",
+                              "const": "money"
+                            },
+                            {
+                              "type": "string",
+                              "const": "sandbox_instance_ms"
+                            },
+                            {
+                              "type": "string",
+                              "const": "cpu_ms"
+                            },
+                            {
+                              "type": "string",
+                              "const": "ingress_bytes"
+                            },
+                            {
+                              "type": "string",
+                              "const": "egress_bytes"
+                            },
+                            {
+                              "type": "string",
+                              "const": "network_requests"
+                            },
+                            {
+                              "type": "string",
+                              "const": "ledger_events"
+                            },
+                            {
+                              "type": "string",
+                              "const": "metadata_bytes"
+                            },
+                            {
+                              "type": "string",
+                              "const": "content_bytes"
+                            },
+                            {
+                              "type": "string",
+                              "const": "retained_storage_bytes"
+                            },
+                            {
+                              "type": "string",
+                              "const": "storage_byte_ms"
+                            },
+                            {
+                              "type": "string",
+                              "const": "live_sandboxes"
+                            },
+                            {
+                              "type": "string",
+                              "const": "live_child_slots"
+                            },
+                            {
+                              "type": "string",
+                              "const": "live_model_slots"
+                            },
+                            {
+                              "type": "string",
+                              "const": "depth"
+                            },
+                            {
+                              "type": "string",
+                              "const": "wall_ms"
+                            }
+                          ]
+                        },
                         "state": {
                           "type": "string",
                           "const": "unknown"

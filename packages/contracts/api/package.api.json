@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -14,6 +14,7 @@
   "entries": [
     ".",
     "./compute",
+    "./model",
     "./run"
   ],
   "asyncExports": [
@@ -21,14 +22,24 @@
     "settleOnAbort"
   ],
   "schemas": {
-    "heniochos/accounting/quantity@1": "fb10dab74082c699",
+    "heniochos/account-ref@1": "3d133ca9e3e8efc2",
+    "heniochos/account-vector@1": "d044f2c5588cab3e",
+    "heniochos/accounting-advance@1": "4ff0eeb9e84c9c8c",
+    "heniochos/accounting-cursor@1": "01f1c29822847a79",
+    "heniochos/accounting/quantity@1": "5e5ceb126d4e5d8e",
     "heniochos/append-receipt@1": "5863fa44eefa527a",
     "heniochos/attempt-ref@1": "f3a1559aa6f008f2",
     "heniochos/auth-session@1": "f61ebe377c84b2a0",
+    "heniochos/call-estimate@1": "af17a44e2e949149",
+    "heniochos/charge-correction@1": "9981ffcc1ad226d5",
+    "heniochos/charge-identity@1": "462094d55937c7a6",
+    "heniochos/charge-posting@1": "c7ed468c31e63203",
+    "heniochos/charge-ref@1": "e3e941fbe30a997e",
     "heniochos/closure-admission@1": "ecdb336dac18d7eb",
     "heniochos/closure-demand@1": "5bdc9712cee8e147",
-    "heniochos/closure-profile@1": "3c1964999260681f",
+    "heniochos/closure-profile@1": "b6c26d4296ef1b3c",
     "heniochos/code/code-cell@1": "a68ab1f5e121b341",
+    "heniochos/command@1": "9cde9b325d315b11",
     "heniochos/connection@1": "841bd306bda0a639",
     "heniochos/content-digest@1": "c5d2501c0410d370",
     "heniochos/content-ref@1": "81069391b5ed4e97",
@@ -37,7 +48,9 @@
     "heniochos/conversation@1": "6feac945ebb1c2a2",
     "heniochos/coordination/belief-claim@1": "a9a1371d7199fecb",
     "heniochos/coordination/mutation-outcome@1": "8c18d6feb5f3115d",
+    "heniochos/cost@1": "818a1d13d5c4cfb9",
     "heniochos/credential-patterns@1": "4219d277876cb695",
+    "heniochos/decimal@1": "f9345f221abadba0",
     "heniochos/diagnostic@1": "1b3278bbcb7fee45",
     "heniochos/digest@1": "58b9718c36951d23",
     "heniochos/documents/json-value@1": "90d6fde03ab5e636",
@@ -47,27 +60,37 @@
     "heniochos/effect-spec@1": "e7bba4a96b23578e",
     "heniochos/effect-state@1": "0ff5fca07408de2b",
     "heniochos/error@1": "b4c75af542cbe706",
-    "heniochos/event-draft@1": "169410538d6cba55",
-    "heniochos/event-envelope@1": "0e562fa64d61ae92",
+    "heniochos/event-draft@1": "844685cfac926c25",
+    "heniochos/event-envelope@1": "b87209cf2deea305",
     "heniochos/event-ref@1": "8ad32c66ab367b53",
     "heniochos/event-seq@1": "bfe24c938eafafca",
+    "heniochos/exec-completion@1": "d923561d6be79f25",
+    "heniochos/exec-request@1": "710bd43cd662bcd5",
     "heniochos/experiments/experiment-cell@1": "f48037115f276622",
     "heniochos/feature-requirement@1": "289055ebbf9bce08",
     "heniochos/fence-target@1": "f1bc787d85ab6714",
+    "heniochos/file-entry@1": "11ddbd5ad2e675a4",
+    "heniochos/funding-state@1": "17dfef3eaed08a21",
     "heniochos/glossary-form@1": "17c13fd030f1f453",
     "heniochos/glossary-term@1": "0c1bc92f85325081",
     "heniochos/head@1": "4f5e27c1ba276b47",
+    "heniochos/held-exposure@1": "328c9b782d391b53",
     "heniochos/holder-generation@1": "5beef59d7023d88f",
     "heniochos/idempotency-mode@1": "a4d6a268465c0259",
     "heniochos/identity/store-scope@1": "ce9c43e980bdcd26",
     "heniochos/immutable-ref@1": "473dbb0e18e92560",
     "heniochos/improvement/promotion-claim@1": "0ccd2bd9b7b69afd",
+    "heniochos/in-flight-bound@1": "e3ec104d3a4b1960",
     "heniochos/instant@1": "779c2f5c40356faa",
     "heniochos/issue@1": "9a30ee9bbfeb3091",
     "heniochos/journal-limits@1": "04149766f1ace47f",
     "heniochos/kind-migration@1": "0dc212a02c2a9e20",
     "heniochos/kind-spec@1": "3218241bdf30ee84",
     "heniochos/lease-status@1": "0069bff810acb593",
+    "heniochos/mediation@1": "da787012702e0939",
+    "heniochos/model-capabilities@1": "c2a2111e2767368d",
+    "heniochos/model-ref@1": "f1e3bd55185e7f62",
+    "heniochos/money@1": "85335b9ed64bef99",
     "heniochos/open-subject@1": "9b6377978b8aad62",
     "heniochos/operation-lookup@1": "3949a01e317a6e0a",
     "heniochos/operation-receipt@1": "6d364ecf3e07ed25",
@@ -76,6 +99,9 @@
     "heniochos/origin-bytes@1": "b57da9d6902a662b",
     "heniochos/origin-event@1": "3e09d1a0202d6339",
     "heniochos/outcome@1": "3e5321c90a56e609",
+    "heniochos/placement-credentials@1": "f8232df737d81cd5",
+    "heniochos/price@1": "93e5a8f5cfeca716",
+    "heniochos/prices@1": "c2da4b247d78d1a8",
     "heniochos/read-only-index@1": "2fc3eb1a816bf603",
     "heniochos/reason@1": "7555771725d335cb",
     "heniochos/record-ref@1": "253404b959b690d5",
@@ -84,12 +110,20 @@
     "heniochos/registry-entry@1": "f5042f4e3aa6fb0f",
     "heniochos/request-binding@1": "4dd020af5027d10f",
     "heniochos/request-commitment@1": "4aa813925a842fe8",
-    "heniochos/reserved-attributes@1": "81c339198a7c03c6",
+    "heniochos/reservation-request@1": "eaefd36909991fd1",
+    "heniochos/reservation-settlement@1": "cc46a541b17b246f",
+    "heniochos/reservation-transfer@1": "d567a0eeb1563ae1",
+    "heniochos/reserved-attributes@1": "90d032a655f9aad4",
+    "heniochos/resource-dimension@1": "0e49daca95d62f4a",
     "heniochos/run-class@1": "43bb6e91c734b457",
     "heniochos/run-identity@1": "5d209972b73f6022",
     "heniochos/run-outcome@1": "d3220bdd8752551a",
     "heniochos/run-ref@1": "2912e6b6db0e8dff",
+    "heniochos/sandbox-capabilities@1": "fef5de0f04dc318c",
     "heniochos/schema-ref@1": "242dde8357085c85",
+    "heniochos/spawn-environment-record@1": "136c18c93c88ff1f",
+    "heniochos/spawn-environment@1": "1af2632d2a0393ce",
+    "heniochos/spawn-guard-verdict@1": "77e43a260371c496",
     "heniochos/step@1": "e5d9825882adf1ba",
     "heniochos/stop-evidence@1": "89669737fa459b82",
     "heniochos/stop-result@1": "cc1670089e49c84b",
@@ -101,15 +135,93 @@
     "heniochos/testkit/evidence-outcome@1": "b45f7a30ca574113",
     "heniochos/trial@1": "b4df87716fcb49fc",
     "heniochos/turn@1": "c74491095b638099",
+    "heniochos/uint@1": "2b905415b72ba24d",
+    "heniochos/usage-purpose@1": "d38ea12d01399a05",
+    "heniochos/usage@1": "fcf9b3ad986f9948",
     "heniochos/value-entry@1": "d7707d23c689370d",
+    "heniochos/workspace-path@1": "2fad2769a348d257",
+    "heniochos/write-set@1": "174e96132328181b",
     "heniochos/writer-fence@1": "d6f55aa30673c847"
   },
   "vocabularies": {
+    "heniochos/accounting-advance@1#/properties/from/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/accounting-advance@1#/properties/suffix/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/accounting-advance@1#/properties/through/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/accounting-cursor@1#/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
     "heniochos/accounting/quantity@1#/anyOf/0/properties/basis": [
       "derived",
       "estimated",
       "measured",
       "reported"
+    ],
+    "heniochos/accounting/quantity@1#/anyOf/0/properties/dimension": [
+      "approval_requests",
+      "content_bytes",
+      "cpu_ms",
+      "depth",
+      "egress_bytes",
+      "ingress_bytes",
+      "input_tokens",
+      "ledger_events",
+      "live_child_slots",
+      "live_model_slots",
+      "live_sandboxes",
+      "metadata_bytes",
+      "model_calls",
+      "network_requests",
+      "output_tokens",
+      "retained_storage_bytes",
+      "sandbox_instance_ms",
+      "spawns",
+      "steps",
+      "storage_byte_ms",
+      "tool_calls",
+      "total_tokens",
+      "wall_ms"
     ],
     "heniochos/accounting/quantity@1#/anyOf/0/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
@@ -123,6 +235,12 @@
       "scheduler",
       "trace"
     ],
+    "heniochos/accounting/quantity@1#/anyOf/1/properties/basis": [
+      "derived",
+      "estimated",
+      "measured",
+      "reported"
+    ],
     "heniochos/accounting/quantity@1#/anyOf/1/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
       "authority",
@@ -135,10 +253,31 @@
       "scheduler",
       "trace"
     ],
-    "heniochos/accounting/quantity@1#/anyOf/1/properties/reason": [
-      "not_captured",
-      "not_reported",
-      "scope_gap"
+    "heniochos/accounting/quantity@1#/anyOf/2/properties/dimension": [
+      "approval_requests",
+      "content_bytes",
+      "cpu_ms",
+      "depth",
+      "egress_bytes",
+      "ingress_bytes",
+      "input_tokens",
+      "ledger_events",
+      "live_child_slots",
+      "live_model_slots",
+      "live_sandboxes",
+      "metadata_bytes",
+      "model_calls",
+      "money",
+      "network_requests",
+      "output_tokens",
+      "retained_storage_bytes",
+      "sandbox_instance_ms",
+      "spawns",
+      "steps",
+      "storage_byte_ms",
+      "tool_calls",
+      "total_tokens",
+      "wall_ms"
     ],
     "heniochos/accounting/quantity@1#/anyOf/2/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
@@ -153,11 +292,83 @@
       "trace"
     ],
     "heniochos/accounting/quantity@1#/anyOf/2/properties/reason": [
+      "not_captured",
+      "not_reported",
+      "scope_gap"
+    ],
+    "heniochos/accounting/quantity@1#/anyOf/3/properties/dimension": [
+      "approval_requests",
+      "content_bytes",
+      "cpu_ms",
+      "depth",
+      "egress_bytes",
+      "ingress_bytes",
+      "input_tokens",
+      "ledger_events",
+      "live_child_slots",
+      "live_model_slots",
+      "live_sandboxes",
+      "metadata_bytes",
+      "model_calls",
+      "money",
+      "network_requests",
+      "output_tokens",
+      "retained_storage_bytes",
+      "sandbox_instance_ms",
+      "spawns",
+      "steps",
+      "storage_byte_ms",
+      "tool_calls",
+      "total_tokens",
+      "wall_ms"
+    ],
+    "heniochos/accounting/quantity@1#/anyOf/3/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/accounting/quantity@1#/anyOf/3/properties/reason": [
       "aborted",
       "inconsistent",
       "suspect_zero",
       "unresolved",
       "unsupported"
+    ],
+    "heniochos/call-estimate@1#/properties/inputTokens/properties/method": [
+      "heuristic",
+      "local_tokenizer",
+      "provider_count"
+    ],
+    "heniochos/charge-correction@1#/properties/prior/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/charge-posting@1#/properties/posted/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
     ],
     "heniochos/closure-admission@1#/anyOf/1/properties/code": [
       "closure_frontier_over_cap",
@@ -241,6 +452,232 @@
       "conflict",
       "refused",
       "unknown"
+    ],
+    "heniochos/cost@1#/$defs/Aggregate/properties/purposes/anyOf/0/properties/values/items": [
+      "compaction",
+      "judge",
+      "main",
+      "plan",
+      "retry",
+      "subcall",
+      "tool",
+      "validation"
+    ],
+    "heniochos/cost@1#/$defs/Aggregate/properties/reconciliation": [
+      "conflicting",
+      "identity-untrusted",
+      "unmatched"
+    ],
+    "heniochos/cost@1#/$defs/Attempt/properties/purpose": [
+      "compaction",
+      "judge",
+      "main",
+      "plan",
+      "retry",
+      "subcall",
+      "tool",
+      "validation"
+    ],
+    "heniochos/cost@1#/$defs/Cash/anyOf/0/properties/basis": [
+      "derived",
+      "estimated",
+      "measured",
+      "reported"
+    ],
+    "heniochos/cost@1#/$defs/Cash/anyOf/1/properties/reason": [
+      "not_captured",
+      "not_reported",
+      "scope_gap"
+    ],
+    "heniochos/cost@1#/$defs/Cash/anyOf/2/properties/reason": [
+      "aborted",
+      "inconsistent",
+      "suspect_zero",
+      "unresolved",
+      "unsupported"
+    ],
+    "heniochos/cost@1#/$defs/CostRecord/anyOf/0/properties/service": [
+      "declared_free",
+      "new_call"
+    ],
+    "heniochos/cost@1#/$defs/Quantity/anyOf/0/properties/basis": [
+      "derived",
+      "estimated",
+      "measured",
+      "reported"
+    ],
+    "heniochos/cost@1#/$defs/Quantity/anyOf/0/properties/dimension": [
+      "approval_requests",
+      "content_bytes",
+      "cpu_ms",
+      "depth",
+      "egress_bytes",
+      "ingress_bytes",
+      "input_tokens",
+      "ledger_events",
+      "live_child_slots",
+      "live_model_slots",
+      "live_sandboxes",
+      "metadata_bytes",
+      "model_calls",
+      "network_requests",
+      "output_tokens",
+      "retained_storage_bytes",
+      "sandbox_instance_ms",
+      "spawns",
+      "steps",
+      "storage_byte_ms",
+      "tool_calls",
+      "total_tokens",
+      "wall_ms"
+    ],
+    "heniochos/cost@1#/$defs/Quantity/anyOf/0/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/cost@1#/$defs/Quantity/anyOf/1/properties/basis": [
+      "derived",
+      "estimated",
+      "measured",
+      "reported"
+    ],
+    "heniochos/cost@1#/$defs/Quantity/anyOf/1/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/cost@1#/$defs/Quantity/anyOf/2/properties/dimension": [
+      "approval_requests",
+      "content_bytes",
+      "cpu_ms",
+      "depth",
+      "egress_bytes",
+      "ingress_bytes",
+      "input_tokens",
+      "ledger_events",
+      "live_child_slots",
+      "live_model_slots",
+      "live_sandboxes",
+      "metadata_bytes",
+      "model_calls",
+      "money",
+      "network_requests",
+      "output_tokens",
+      "retained_storage_bytes",
+      "sandbox_instance_ms",
+      "spawns",
+      "steps",
+      "storage_byte_ms",
+      "tool_calls",
+      "total_tokens",
+      "wall_ms"
+    ],
+    "heniochos/cost@1#/$defs/Quantity/anyOf/2/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/cost@1#/$defs/Quantity/anyOf/2/properties/reason": [
+      "not_captured",
+      "not_reported",
+      "scope_gap"
+    ],
+    "heniochos/cost@1#/$defs/Quantity/anyOf/3/properties/dimension": [
+      "approval_requests",
+      "content_bytes",
+      "cpu_ms",
+      "depth",
+      "egress_bytes",
+      "ingress_bytes",
+      "input_tokens",
+      "ledger_events",
+      "live_child_slots",
+      "live_model_slots",
+      "live_sandboxes",
+      "metadata_bytes",
+      "model_calls",
+      "money",
+      "network_requests",
+      "output_tokens",
+      "retained_storage_bytes",
+      "sandbox_instance_ms",
+      "spawns",
+      "steps",
+      "storage_byte_ms",
+      "tool_calls",
+      "total_tokens",
+      "wall_ms"
+    ],
+    "heniochos/cost@1#/$defs/Quantity/anyOf/3/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/cost@1#/$defs/Quantity/anyOf/3/properties/reason": [
+      "aborted",
+      "inconsistent",
+      "suspect_zero",
+      "unresolved",
+      "unsupported"
+    ],
+    "heniochos/cost@1#/$defs/RecordRef/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/cost@1#/$defs/Tokens/anyOf/0/properties/basis": [
+      "derived",
+      "estimated",
+      "measured",
+      "reported"
+    ],
+    "heniochos/cost@1#/$defs/Tokens/anyOf/1/properties/reason": [
+      "not_captured",
+      "not_reported",
+      "scope_gap"
+    ],
+    "heniochos/cost@1#/$defs/Tokens/anyOf/2/properties/reason": [
+      "aborted",
+      "inconsistent",
+      "suspect_zero",
+      "unresolved",
+      "unsupported"
     ],
     "heniochos/diagnostic@1#/properties/level": [
       "debug",
@@ -354,6 +791,31 @@
       "measured",
       "reported"
     ],
+    "heniochos/event-draft@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/0/properties/dimension": [
+      "approval_requests",
+      "content_bytes",
+      "cpu_ms",
+      "depth",
+      "egress_bytes",
+      "ingress_bytes",
+      "input_tokens",
+      "ledger_events",
+      "live_child_slots",
+      "live_model_slots",
+      "live_sandboxes",
+      "metadata_bytes",
+      "model_calls",
+      "network_requests",
+      "output_tokens",
+      "retained_storage_bytes",
+      "sandbox_instance_ms",
+      "spawns",
+      "steps",
+      "storage_byte_ms",
+      "tool_calls",
+      "total_tokens",
+      "wall_ms"
+    ],
     "heniochos/event-draft@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/0/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
       "authority",
@@ -365,6 +827,12 @@
       "operations",
       "scheduler",
       "trace"
+    ],
+    "heniochos/event-draft@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/1/properties/basis": [
+      "derived",
+      "estimated",
+      "measured",
+      "reported"
     ],
     "heniochos/event-draft@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/1/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
@@ -378,10 +846,31 @@
       "scheduler",
       "trace"
     ],
-    "heniochos/event-draft@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/1/properties/reason": [
-      "not_captured",
-      "not_reported",
-      "scope_gap"
+    "heniochos/event-draft@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/2/properties/dimension": [
+      "approval_requests",
+      "content_bytes",
+      "cpu_ms",
+      "depth",
+      "egress_bytes",
+      "ingress_bytes",
+      "input_tokens",
+      "ledger_events",
+      "live_child_slots",
+      "live_model_slots",
+      "live_sandboxes",
+      "metadata_bytes",
+      "model_calls",
+      "money",
+      "network_requests",
+      "output_tokens",
+      "retained_storage_bytes",
+      "sandbox_instance_ms",
+      "spawns",
+      "steps",
+      "storage_byte_ms",
+      "tool_calls",
+      "total_tokens",
+      "wall_ms"
     ],
     "heniochos/event-draft@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/2/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
@@ -396,6 +885,49 @@
       "trace"
     ],
     "heniochos/event-draft@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/2/properties/reason": [
+      "not_captured",
+      "not_reported",
+      "scope_gap"
+    ],
+    "heniochos/event-draft@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/3/properties/dimension": [
+      "approval_requests",
+      "content_bytes",
+      "cpu_ms",
+      "depth",
+      "egress_bytes",
+      "ingress_bytes",
+      "input_tokens",
+      "ledger_events",
+      "live_child_slots",
+      "live_model_slots",
+      "live_sandboxes",
+      "metadata_bytes",
+      "model_calls",
+      "money",
+      "network_requests",
+      "output_tokens",
+      "retained_storage_bytes",
+      "sandbox_instance_ms",
+      "spawns",
+      "steps",
+      "storage_byte_ms",
+      "tool_calls",
+      "total_tokens",
+      "wall_ms"
+    ],
+    "heniochos/event-draft@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/3/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/event-draft@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/3/properties/reason": [
       "aborted",
       "inconsistent",
       "suspect_zero",
@@ -432,6 +964,31 @@
       "measured",
       "reported"
     ],
+    "heniochos/event-envelope@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/0/properties/dimension": [
+      "approval_requests",
+      "content_bytes",
+      "cpu_ms",
+      "depth",
+      "egress_bytes",
+      "ingress_bytes",
+      "input_tokens",
+      "ledger_events",
+      "live_child_slots",
+      "live_model_slots",
+      "live_sandboxes",
+      "metadata_bytes",
+      "model_calls",
+      "network_requests",
+      "output_tokens",
+      "retained_storage_bytes",
+      "sandbox_instance_ms",
+      "spawns",
+      "steps",
+      "storage_byte_ms",
+      "tool_calls",
+      "total_tokens",
+      "wall_ms"
+    ],
     "heniochos/event-envelope@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/0/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
       "authority",
@@ -443,6 +1000,12 @@
       "operations",
       "scheduler",
       "trace"
+    ],
+    "heniochos/event-envelope@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/1/properties/basis": [
+      "derived",
+      "estimated",
+      "measured",
+      "reported"
     ],
     "heniochos/event-envelope@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/1/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
@@ -456,10 +1019,31 @@
       "scheduler",
       "trace"
     ],
-    "heniochos/event-envelope@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/1/properties/reason": [
-      "not_captured",
-      "not_reported",
-      "scope_gap"
+    "heniochos/event-envelope@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/2/properties/dimension": [
+      "approval_requests",
+      "content_bytes",
+      "cpu_ms",
+      "depth",
+      "egress_bytes",
+      "ingress_bytes",
+      "input_tokens",
+      "ledger_events",
+      "live_child_slots",
+      "live_model_slots",
+      "live_sandboxes",
+      "metadata_bytes",
+      "model_calls",
+      "money",
+      "network_requests",
+      "output_tokens",
+      "retained_storage_bytes",
+      "sandbox_instance_ms",
+      "spawns",
+      "steps",
+      "storage_byte_ms",
+      "tool_calls",
+      "total_tokens",
+      "wall_ms"
     ],
     "heniochos/event-envelope@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/2/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
@@ -474,6 +1058,49 @@
       "trace"
     ],
     "heniochos/event-envelope@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/2/properties/reason": [
+      "not_captured",
+      "not_reported",
+      "scope_gap"
+    ],
+    "heniochos/event-envelope@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/3/properties/dimension": [
+      "approval_requests",
+      "content_bytes",
+      "cpu_ms",
+      "depth",
+      "egress_bytes",
+      "ingress_bytes",
+      "input_tokens",
+      "ledger_events",
+      "live_child_slots",
+      "live_model_slots",
+      "live_sandboxes",
+      "metadata_bytes",
+      "model_calls",
+      "money",
+      "network_requests",
+      "output_tokens",
+      "retained_storage_bytes",
+      "sandbox_instance_ms",
+      "spawns",
+      "steps",
+      "storage_byte_ms",
+      "tool_calls",
+      "total_tokens",
+      "wall_ms"
+    ],
+    "heniochos/event-envelope@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/3/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/event-envelope@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/3/properties/reason": [
       "aborted",
       "inconsistent",
       "suspect_zero",
@@ -504,6 +1131,25 @@
       "scheduler",
       "trace"
     ],
+    "heniochos/exec-completion@1#/properties/exit/anyOf/2/properties/by": [
+      "fence",
+      "stop",
+      "timeout"
+    ],
+    "heniochos/exec-completion@1#/properties/writeSet/properties/method": [
+      "digest-diff",
+      "live-watch",
+      "typed"
+    ],
+    "heniochos/exec-request@1#/properties/stop": [
+      "cooperative",
+      "hard"
+    ],
+    "heniochos/exec-request@1#/properties/writeSet": [
+      "diff",
+      "none",
+      "watch"
+    ],
     "heniochos/feature-requirement@1#/properties/needs/items": [
       "atomicCursorPosting",
       "atomicFencedAppend",
@@ -511,6 +1157,48 @@
       "durableOperationDedupe",
       "multiStreamAtomicCommit",
       "uniqueEffectSlot"
+    ],
+    "heniochos/file-entry@1#/properties/kind": [
+      "directory",
+      "file",
+      "other",
+      "symlink"
+    ],
+    "heniochos/funding-state@1#/properties/cursors/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/funding-state@1#/properties/state": [
+      "active",
+      "deficit",
+      "held",
+      "released"
+    ],
+    "heniochos/held-exposure@1#/properties/cause": [
+      "closure",
+      "dispatched",
+      "outcome-unknown",
+      "reconciliation"
+    ],
+    "heniochos/held-exposure@1#/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
     ],
     "heniochos/idempotency-mode@1#": [
       "key",
@@ -524,6 +1212,24 @@
       "improve",
       "neutral",
       "removal"
+    ],
+    "heniochos/in-flight-bound@1#/properties/exposures/items/properties/cause": [
+      "closure",
+      "dispatched",
+      "outcome-unknown",
+      "reconciliation"
+    ],
+    "heniochos/in-flight-bound@1#/properties/exposures/items/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
     ],
     "heniochos/kind-migration@1#/properties/classification": [
       "legacy-alias",
@@ -568,6 +1274,42 @@
     "heniochos/lease-status@1#/anyOf/2/properties/why": [
       "superseded",
       "unavailable"
+    ],
+    "heniochos/mediation@1#": [
+      "mediated",
+      "reconstructed",
+      "reported"
+    ],
+    "heniochos/model-capabilities@1#/properties/cache/properties/mode": [
+      "automatic",
+      "explicit",
+      "none",
+      "unknown"
+    ],
+    "heniochos/model-capabilities@1#/properties/reasoning/properties/continuity": [
+      "none",
+      "opaque"
+    ],
+    "heniochos/model-capabilities@1#/properties/reasoning/properties/display/items": [
+      "full",
+      "omitted",
+      "redacted",
+      "summary"
+    ],
+    "heniochos/model-capabilities@1#/properties/reasoning/properties/modes/items": [
+      "adaptive",
+      "budget",
+      "effort",
+      "off"
+    ],
+    "heniochos/model-capabilities@1#/properties/tools/properties/deferral": [
+      "native",
+      "none",
+      "unknown"
+    ],
+    "heniochos/model-capabilities@1#/properties/usageFields/properties/cost": [
+      "none",
+      "reported"
     ],
     "heniochos/operation-lookup@1#/anyOf/0/properties/receipt/properties/accepted/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
@@ -689,6 +1431,30 @@
       "instrument",
       "unknown"
     ],
+    "heniochos/price@1#/properties/kind": [
+      "amortized",
+      "contracted",
+      "free",
+      "list"
+    ],
+    "heniochos/price@1#/properties/source/properties/kind": [
+      "catalogue",
+      "gateway",
+      "official",
+      "operator"
+    ],
+    "heniochos/prices@1#/properties/entries/items/properties/kind": [
+      "amortized",
+      "contracted",
+      "free",
+      "list"
+    ],
+    "heniochos/prices@1#/properties/entries/items/properties/source/properties/kind": [
+      "catalogue",
+      "gateway",
+      "official",
+      "operator"
+    ],
     "heniochos/record-ref@1#/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
       "authority",
@@ -718,6 +1484,18 @@
       "scheduler",
       "trace"
     ],
+    "heniochos/reservation-settlement@1#/properties/proof/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
     "heniochos/reserved-attributes@1#/properties/provenance/anyOf/2/properties/sources/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
       "authority",
@@ -736,6 +1514,31 @@
       "measured",
       "reported"
     ],
+    "heniochos/reserved-attributes@1#/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/0/properties/dimension": [
+      "approval_requests",
+      "content_bytes",
+      "cpu_ms",
+      "depth",
+      "egress_bytes",
+      "ingress_bytes",
+      "input_tokens",
+      "ledger_events",
+      "live_child_slots",
+      "live_model_slots",
+      "live_sandboxes",
+      "metadata_bytes",
+      "model_calls",
+      "network_requests",
+      "output_tokens",
+      "retained_storage_bytes",
+      "sandbox_instance_ms",
+      "spawns",
+      "steps",
+      "storage_byte_ms",
+      "tool_calls",
+      "total_tokens",
+      "wall_ms"
+    ],
     "heniochos/reserved-attributes@1#/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/0/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
       "authority",
@@ -747,6 +1550,12 @@
       "operations",
       "scheduler",
       "trace"
+    ],
+    "heniochos/reserved-attributes@1#/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/1/properties/basis": [
+      "derived",
+      "estimated",
+      "measured",
+      "reported"
     ],
     "heniochos/reserved-attributes@1#/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/1/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
@@ -760,10 +1569,31 @@
       "scheduler",
       "trace"
     ],
-    "heniochos/reserved-attributes@1#/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/1/properties/reason": [
-      "not_captured",
-      "not_reported",
-      "scope_gap"
+    "heniochos/reserved-attributes@1#/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/2/properties/dimension": [
+      "approval_requests",
+      "content_bytes",
+      "cpu_ms",
+      "depth",
+      "egress_bytes",
+      "ingress_bytes",
+      "input_tokens",
+      "ledger_events",
+      "live_child_slots",
+      "live_model_slots",
+      "live_sandboxes",
+      "metadata_bytes",
+      "model_calls",
+      "money",
+      "network_requests",
+      "output_tokens",
+      "retained_storage_bytes",
+      "sandbox_instance_ms",
+      "spawns",
+      "steps",
+      "storage_byte_ms",
+      "tool_calls",
+      "total_tokens",
+      "wall_ms"
     ],
     "heniochos/reserved-attributes@1#/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/2/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
@@ -778,11 +1608,80 @@
       "trace"
     ],
     "heniochos/reserved-attributes@1#/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/2/properties/reason": [
+      "not_captured",
+      "not_reported",
+      "scope_gap"
+    ],
+    "heniochos/reserved-attributes@1#/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/3/properties/dimension": [
+      "approval_requests",
+      "content_bytes",
+      "cpu_ms",
+      "depth",
+      "egress_bytes",
+      "ingress_bytes",
+      "input_tokens",
+      "ledger_events",
+      "live_child_slots",
+      "live_model_slots",
+      "live_sandboxes",
+      "metadata_bytes",
+      "model_calls",
+      "money",
+      "network_requests",
+      "output_tokens",
+      "retained_storage_bytes",
+      "sandbox_instance_ms",
+      "spawns",
+      "steps",
+      "storage_byte_ms",
+      "tool_calls",
+      "total_tokens",
+      "wall_ms"
+    ],
+    "heniochos/reserved-attributes@1#/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/3/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/reserved-attributes@1#/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/3/properties/reason": [
       "aborted",
       "inconsistent",
       "suspect_zero",
       "unresolved",
       "unsupported"
+    ],
+    "heniochos/resource-dimension@1#": [
+      "approval_requests",
+      "content_bytes",
+      "cpu_ms",
+      "depth",
+      "egress_bytes",
+      "ingress_bytes",
+      "input_tokens",
+      "ledger_events",
+      "live_child_slots",
+      "live_model_slots",
+      "live_sandboxes",
+      "metadata_bytes",
+      "model_calls",
+      "money",
+      "network_requests",
+      "output_tokens",
+      "retained_storage_bytes",
+      "sandbox_instance_ms",
+      "spawns",
+      "steps",
+      "storage_byte_ms",
+      "tool_calls",
+      "total_tokens",
+      "wall_ms"
     ],
     "heniochos/run-class@1#/anyOf/0/properties/participant/properties/kind": [
       "hosted",
@@ -822,6 +1721,48 @@
       "completed",
       "failed",
       "refused"
+    ],
+    "heniochos/sandbox-capabilities@1#/properties/backend/properties/location": [
+      "local",
+      "remote"
+    ],
+    "heniochos/sandbox-capabilities@1#/properties/enforcement/properties/net/properties/brokerHop": [
+      "loopback",
+      "none",
+      "provider-tunnel",
+      "relay",
+      "unix"
+    ],
+    "heniochos/sandbox-capabilities@1#/properties/features/properties/fence": [
+      "destroy",
+      "filesystem-pause",
+      "kill-sandbox",
+      "process-group",
+      "stop"
+    ],
+    "heniochos/sandbox-capabilities@1#/properties/features/properties/snapshot/items": [
+      "archive",
+      "dir",
+      "fs",
+      "full"
+    ],
+    "heniochos/sandbox-capabilities@1#/properties/features/properties/writeSet": [
+      "digest-diff",
+      "live-watch"
+    ],
+    "heniochos/sandbox-capabilities@1#/properties/isolation": [
+      "container",
+      "emulated",
+      "gvisor",
+      "isolate",
+      "microvm",
+      "none",
+      "os-sandbox"
+    ],
+    "heniochos/spawn-guard-verdict@1#/anyOf/1/properties/code": [
+      "credential_pattern_in_environment",
+      "env_name_conflict",
+      "secret_in_environment"
     ],
     "heniochos/stop-evidence@1#/properties/externalEffects/items/anyOf/0/properties/proof/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
@@ -1028,10 +1969,174 @@
       "not-run",
       "passed"
     ],
+    "heniochos/usage-purpose@1#": [
+      "compaction",
+      "judge",
+      "main",
+      "plan",
+      "retry",
+      "subcall",
+      "tool",
+      "validation"
+    ],
+    "heniochos/usage@1#/$defs/Aggregate/properties/purposes/anyOf/0/properties/values/items": [
+      "compaction",
+      "judge",
+      "main",
+      "plan",
+      "retry",
+      "subcall",
+      "tool",
+      "validation"
+    ],
+    "heniochos/usage@1#/$defs/Aggregate/properties/reconciliation": [
+      "conflicting",
+      "identity-untrusted",
+      "unmatched"
+    ],
+    "heniochos/usage@1#/$defs/Attempt/properties/purpose": [
+      "compaction",
+      "judge",
+      "main",
+      "plan",
+      "retry",
+      "subcall",
+      "tool",
+      "validation"
+    ],
+    "heniochos/usage@1#/$defs/Cash/anyOf/0/properties/basis": [
+      "derived",
+      "estimated",
+      "measured",
+      "reported"
+    ],
+    "heniochos/usage@1#/$defs/Cash/anyOf/1/properties/reason": [
+      "not_captured",
+      "not_reported",
+      "scope_gap"
+    ],
+    "heniochos/usage@1#/$defs/Cash/anyOf/2/properties/reason": [
+      "aborted",
+      "inconsistent",
+      "suspect_zero",
+      "unresolved",
+      "unsupported"
+    ],
+    "heniochos/usage@1#/$defs/RecordRef/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/usage@1#/$defs/Tokens/anyOf/0/properties/basis": [
+      "derived",
+      "estimated",
+      "measured",
+      "reported"
+    ],
+    "heniochos/usage@1#/$defs/Tokens/anyOf/1/properties/reason": [
+      "not_captured",
+      "not_reported",
+      "scope_gap"
+    ],
+    "heniochos/usage@1#/$defs/Tokens/anyOf/2/properties/reason": [
+      "aborted",
+      "inconsistent",
+      "suspect_zero",
+      "unresolved",
+      "unsupported"
+    ],
+    "heniochos/usage@1#/$defs/UsageRecord/anyOf/0/properties/accumulation": [
+      "cumulative",
+      "final",
+      "incremental"
+    ],
+    "heniochos/usage@1#/$defs/UsageRecord/anyOf/0/properties/channel": [
+      "egress",
+      "estimator",
+      "gateway",
+      "local_meter",
+      "participant",
+      "provider"
+    ],
+    "heniochos/usage@1#/$defs/UsageRecord/anyOf/0/properties/iterations/items/properties/inclusion": [
+      "excluded",
+      "included",
+      "unknown"
+    ],
+    "heniochos/usage@1#/$defs/UsageRecord/anyOf/0/properties/scope/properties/kind": [
+      "call",
+      "resource_interval",
+      "session",
+      "turn"
+    ],
+    "heniochos/usage@1#/$defs/UsageRecord/anyOf/0/properties/segments/items/properties/allocation": [
+      "estimated",
+      "exact"
+    ],
+    "heniochos/usage@1#/$defs/UsageRecord/anyOf/0/properties/segments/items/properties/tier": [
+      "context",
+      "history",
+      "stable",
+      "volatile"
+    ],
+    "heniochos/usage@1#/$defs/UsageRecord/anyOf/0/properties/source/properties/participantClass": [
+      "hosted",
+      "native"
+    ],
+    "heniochos/usage@1#/$defs/UsageRecord/anyOf/1/properties/accumulation": [
+      "cumulative",
+      "final",
+      "incremental"
+    ],
+    "heniochos/usage@1#/$defs/UsageRecord/anyOf/1/properties/channel": [
+      "egress",
+      "estimator",
+      "gateway",
+      "local_meter",
+      "participant",
+      "provider"
+    ],
+    "heniochos/usage@1#/$defs/UsageRecord/anyOf/1/properties/iterations/items/properties/inclusion": [
+      "excluded",
+      "included",
+      "unknown"
+    ],
+    "heniochos/usage@1#/$defs/UsageRecord/anyOf/1/properties/scope/properties/kind": [
+      "call",
+      "resource_interval",
+      "session",
+      "turn"
+    ],
+    "heniochos/usage@1#/$defs/UsageRecord/anyOf/1/properties/segments/items/properties/allocation": [
+      "estimated",
+      "exact"
+    ],
+    "heniochos/usage@1#/$defs/UsageRecord/anyOf/1/properties/segments/items/properties/tier": [
+      "context",
+      "history",
+      "stable",
+      "volatile"
+    ],
+    "heniochos/usage@1#/$defs/UsageRecord/anyOf/1/properties/source/properties/participantClass": [
+      "hosted",
+      "native"
+    ],
     "heniochos/value-entry@1#/properties/role": [
       "action",
       "reason",
       "value"
+    ],
+    "heniochos/write-set@1#/properties/method": [
+      "digest-diff",
+      "live-watch",
+      "typed"
     ],
     "heniochos/writer-fence@1#/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",

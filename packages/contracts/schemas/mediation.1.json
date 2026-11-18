@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/mediation@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "mediated"
+    },
+    {
+      "type": "string",
+      "const": "reported"
+    },
+    {
+      "type": "string",
+      "const": "reconstructed"
+    }
+  ]
+}

@@ -1,0 +1,271 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/sandbox-capabilities@1",
+  "type": "object",
+  "required": [
+    "backend",
+    "isolation",
+    "enforcement",
+    "features"
+  ],
+  "properties": {
+    "backend": {
+      "type": "object",
+      "required": [
+        "id",
+        "version",
+        "location"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "location": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "local"
+            },
+            {
+              "type": "string",
+              "const": "remote"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "isolation": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "microvm"
+        },
+        {
+          "type": "string",
+          "const": "gvisor"
+        },
+        {
+          "type": "string",
+          "const": "container"
+        },
+        {
+          "type": "string",
+          "const": "os-sandbox"
+        },
+        {
+          "type": "string",
+          "const": "isolate"
+        },
+        {
+          "type": "string",
+          "const": "emulated"
+        },
+        {
+          "type": "string",
+          "const": "none"
+        }
+      ]
+    },
+    "enforcement": {
+      "type": "object",
+      "required": [
+        "fsRead",
+        "fsWrite",
+        "net",
+        "proc",
+        "env"
+      ],
+      "properties": {
+        "fsRead": {
+          "type": "object",
+          "required": [
+            "roots",
+            "denyBelowRoot"
+          ],
+          "properties": {
+            "roots": {
+              "type": "boolean"
+            },
+            "denyBelowRoot": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "fsWrite": {
+          "type": "object",
+          "required": [
+            "roots",
+            "protectedPaths"
+          ],
+          "properties": {
+            "roots": {
+              "type": "boolean"
+            },
+            "protectedPaths": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "net": {
+          "type": "object",
+          "required": [
+            "denyAll",
+            "brokerHop"
+          ],
+          "properties": {
+            "denyAll": {
+              "type": "boolean"
+            },
+            "brokerHop": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "loopback"
+                },
+                {
+                  "type": "string",
+                  "const": "unix"
+                },
+                {
+                  "type": "string",
+                  "const": "relay"
+                },
+                {
+                  "type": "string",
+                  "const": "provider-tunnel"
+                },
+                {
+                  "type": "string",
+                  "const": "none"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "proc": {
+          "type": "object",
+          "required": [
+            "killTree",
+            "noNewPrivs"
+          ],
+          "properties": {
+            "killTree": {
+              "type": "boolean"
+            },
+            "noNewPrivs": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "const": "n/a-vm"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "env": {
+          "type": "object",
+          "required": [
+            "allowlistOnly"
+          ],
+          "properties": {
+            "allowlistOnly": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "features": {
+      "type": "object",
+      "required": [
+        "snapshot",
+        "writeSet",
+        "fence",
+        "pty"
+      ],
+      "properties": {
+        "snapshot": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "fs"
+              },
+              {
+                "type": "string",
+                "const": "full"
+              },
+              {
+                "type": "string",
+                "const": "dir"
+              },
+              {
+                "type": "string",
+                "const": "archive"
+              }
+            ]
+          },
+          "uniqueItems": true
+        },
+        "writeSet": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "live-watch"
+            },
+            {
+              "type": "string",
+              "const": "digest-diff"
+            }
+          ]
+        },
+        "fence": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "kill-sandbox"
+            },
+            {
+              "type": "string",
+              "const": "filesystem-pause"
+            },
+            {
+              "type": "string",
+              "const": "stop"
+            },
+            {
+              "type": "string",
+              "const": "destroy"
+            },
+            {
+              "type": "string",
+              "const": "process-group"
+            }
+          ]
+        },
+        "pty": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

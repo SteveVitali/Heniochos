@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/usage-purpose@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "main"
+    },
+    {
+      "type": "string",
+      "const": "plan"
+    },
+    {
+      "type": "string",
+      "const": "validation"
+    },
+    {
+      "type": "string",
+      "const": "subcall"
+    },
+    {
+      "type": "string",
+      "const": "compaction"
+    },
+    {
+      "type": "string",
+      "const": "retry"
+    },
+    {
+      "type": "string",
+      "const": "judge"
+    },
+    {
+      "type": "string",
+      "const": "tool"
+    }
+  ]
+}

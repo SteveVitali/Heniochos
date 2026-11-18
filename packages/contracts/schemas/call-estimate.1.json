@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/call-estimate@1",
+  "type": "object",
+  "required": [
+    "inputTokens",
+    "outputCap",
+    "cost"
+  ],
+  "properties": {
+    "inputTokens": {
+      "type": "object",
+      "required": [
+        "value",
+        "method",
+        "errorBound"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)$",
+          "maxLength": 128
+        },
+        "method": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "provider_count"
+            },
+            {
+              "type": "string",
+              "const": "local_tokenizer"
+            },
+            {
+              "type": "string",
+              "const": "heuristic"
+            }
+          ]
+        },
+        "errorBound": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)$",
+          "maxLength": 128
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputCap": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]*)$",
+      "maxLength": 128
+    },
+    "cost": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "upperBound",
+            "priceRecord"
+          ],
+          "properties": {
+            "state": {
+              "type": "string",
+              "const": "bounded"
+            },
+            "upperBound": {
+              "type": "object",
+              "required": [
+                "currency",
+                "amount"
+              ],
+              "properties": {
+                "currency": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                },
+                "amount": {
+                  "type": "object",
+                  "required": [
+                    "coefficient",
+                    "scale"
+                  ],
+                  "properties": {
+                    "coefficient": {
+                      "type": "string",
+                      "pattern": "^(?:0|-?[1-9][0-9]{0,127})$"
+                    },
+                    "scale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 18
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            "priceRecord": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "type": "string",
+              "const": "unpriced"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "type": "string",
+              "const": "free"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}
