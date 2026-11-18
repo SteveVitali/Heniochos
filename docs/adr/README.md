@@ -52,3 +52,6 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-044](ADR-044-release-gate-framework-and-gate-arming.md) | The release-gate framework and how each gate arms | T6 | Accepted |
 | [ADR-045](ADR-045-contracts-s0-from-the-testkit-and-ci-side.md) | `contracts` S0 runs from the testkit and CI side, with no devDependency cycle | T7 | Accepted |
 | [ADR-046](ADR-046-language-and-native-code-admission-check.md) | The language and native-code admission check and its admission record | T7 | Accepted |
+| [ADR-047](ADR-047-adoptiongraph-gate-and-checkisolation.md) | The AdoptionGraph gate and `checkIsolation` enforce R0–R8 and the package rules against `package-graph.csv` | T8 | Accepted |
+| [ADR-048](ADR-048-store-devdependencies-and-other-non-graph-edges.md) | Ledger stores as devDependencies of the effects and budget suites are not graph edges, nor are two other declared edges | T8 | Accepted |
+| [ADR-049](ADR-049-r9-example-index-and-its-not-run-rule.md) | Rule R9 reads `examples/index.csv`, and a part without a run example is not-run, never a pass | T8 | Accepted |

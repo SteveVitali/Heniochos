@@ -7,7 +7,7 @@
     "kind": "core",
     "tier": "C0"
   },
-  "engines": ">=24.0.0",
+  "engines": ">=24.15.0",
   "runtimes": [
     "node"
   ],

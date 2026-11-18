@@ -181,8 +181,8 @@ export function probeImports(dir, files, { trap = AMBIENT_TRAP } = {}) {
   return [...(report.failed ? ["import-failed"] : []), ...report.touched, ...report.added.map((g) => `global:${g}`), ...report.listeners.map((l) => `listener:${l}`), ...report.handles.map((h) => `handle:${h}`), ...report.prototypes.map((p) => `prototype:${p}`)];
 }
 
-/** Probe findings: one probe of every module; only when it shows an effect, one probe per module to attribute it. */
-function probeFindings(root, dir) {
+/** Probe findings: one probe of every module; only when it shows an effect, one probe per module to attribute it (`rule` names the requirement; T8's gate reuses it). */
+export function probeFindings(root, dir, rule = R) {
   const { order, deps } = builtModules(dir);
   if (!order.length || !probeImports(dir, order).length) return { findings: [], modules: order.length };
   const effects = new Map(order.map((f) => [f, probeImports(dir, [f])]));
@@ -192,7 +192,7 @@ function probeFindings(root, dir) {
     if (!own.length || deps.get(f).some((d) => effects.get(d).length)) continue;
     const src = f.replace(`${join(dir, "dist")}/`, `${join(dir, "src")}/`).replace(/\.(m?)js$/, ".$1ts");
     const code = own.every((e) => e === "import-failed") ? "import-failed" : "import-side-effect";
-    findings.push(finding(R, code, rel(root, existsSync(src) ? src : f)));
+    findings.push(finding(rule, code, rel(root, existsSync(src) ? src : f)));
   }
   return { findings, modules: order.length };
 }
