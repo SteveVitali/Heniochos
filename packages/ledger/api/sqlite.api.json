@@ -17,12 +17,19 @@
       ],
       "doc": "6f5ad0c90ffa423c"
     },
+    "SQLITE_MIGRATIONS": {
+      "kind": "const",
+      "signature": [
+        "const SQLITE_MIGRATIONS: readonly StoreMigration[];"
+      ],
+      "doc": "f2b02ad71d6b8720"
+    },
     "SQLITE_SCHEMA_VERSION": {
       "kind": "const",
       "signature": [
         "const SQLITE_SCHEMA_VERSION = 1;"
       ],
-      "doc": "a4693c1ace4b3b0e"
+      "doc": "6f780714193fee5a"
     },
     "SqliteRunMetadata": {
       "kind": "interface",
@@ -85,6 +92,7 @@
       "signature": [
         "interface SqliteStoreDeps extends AmbientDeps {",
         "    readonly fault?: (point: number) => void;",
+        "    readonly migrations?: readonly StoreMigration[];",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -98,6 +106,13 @@
         "};"
       ],
       "doc": "2dca828bc20fd0f4"
+    },
+    "localHost": {
+      "kind": "function",
+      "signature": [
+        "function localHost(): LeaseHost;"
+      ],
+      "doc": "d84e07e9ad14c616"
     },
     "openSqliteStore": {
       "kind": "function",
@@ -135,6 +150,12 @@
       "    readonly index: number;",
       "    readonly record: number;",
       "} | {",
+      "    readonly kind: \"lease_changed\";",
+      "    readonly index: number;",
+      "} | {",
+      "    readonly kind: \"refused\";",
+      "    readonly code: string;",
+      "} | {",
       "    readonly kind: \"unavailable\";",
       "    readonly cause: string;",
       "};"
@@ -144,7 +165,69 @@
       "    readonly commit: string;",
       "    readonly writes: readonly StreamWrite[];",
       "    readonly blobs: readonly BlobWrite[];",
+      "    readonly maintenance?: MaintenanceState;",
+      "    readonly migration?: StoreMigration;",
       "}"
+    ],
+    "KeepOutcome": [
+      "type KeepOutcome = {",
+      "    readonly kind: \"kept\";",
+      "    readonly lease: LeaseRecord;",
+      "} | {",
+      "    readonly kind: \"superseded\";",
+      "    readonly current: number;",
+      "} | {",
+      "    readonly kind: \"refused\";",
+      "    readonly code: string;",
+      "};"
+    ],
+    "LeaseHost": [
+      "interface LeaseHost {",
+      "    readonly process: Omit<LeaseHolder, \"instance\">;",
+      "    probe(holder: LeaseHolder): ProcessProbe;",
+      "}"
+    ],
+    "LeaseKeep": [
+      "type LeaseKeep = {",
+      "    readonly fence: number;",
+      "    readonly instance: string;",
+      "} & ({",
+      "    readonly leaseMs: number;",
+      "} | {",
+      "    readonly release: true;",
+      "});"
+    ],
+    "LeaseRecord": [
+      "interface LeaseRecord {",
+      "    readonly holder: LeaseHolder;",
+      "    readonly expiresAt: number;",
+      "    readonly released: boolean;",
+      "}"
+    ],
+    "LeaseWrite": [
+      "interface LeaseWrite {",
+      "    readonly holder: LeaseHolder;",
+      "    readonly leaseMs: number;",
+      "    readonly from: number;",
+      "    readonly expected: LeaseRecord | null;",
+      "    readonly force?: boolean;",
+      "}"
+    ],
+    "MaintenanceState": [
+      "interface MaintenanceState {",
+      "    readonly generation: number;",
+      "    readonly fenced: boolean;",
+      "}"
+    ],
+    "ProcessProbe": [
+      "type ProcessProbe = {",
+      "    readonly kind: \"gone\";",
+      "} | {",
+      "    readonly kind: \"running\";",
+      "    readonly processStart?: Instant;",
+      "} | {",
+      "    readonly kind: \"unknown\";",
+      "};"
     ],
     "StoreAdapter": [
       "interface StoreAdapter {",
@@ -165,6 +248,33 @@
       "        readonly kind: \"conflict\";",
       "        readonly current: number;",
       "    }>;",
+      "    now(): number;",
+      "    keep(stream: StreamRef, request: LeaseKeep): Promise<KeepOutcome>;",
+      "    leases(): Promise<readonly {",
+      "        readonly stream: StreamRef;",
+      "        readonly lease: LeaseRecord;",
+      "    }[]>;",
+      "    maintenance(): Promise<MaintenanceState>;",
+      "    versions?(): {",
+      "        readonly current: StoreVersions;",
+      "        readonly pending: readonly StoreMigration[];",
+      "    };",
+      "}"
+    ],
+    "StoreMigration": [
+      "interface StoreMigration {",
+      "    readonly version: number;",
+      "    readonly minWriter: number;",
+      "    readonly minReader: number;",
+      "    readonly change: string;",
+      "}"
+    ],
+    "StoreVersions": [
+      "interface StoreVersions {",
+      "    readonly schema: number;",
+      "    readonly minWriter: number;",
+      "    readonly minReader: number;",
+      "    readonly writer: number;",
       "}"
     ],
     "StreamState": [
@@ -175,6 +285,7 @@
       "        readonly seq: number;",
       "        readonly hash: Digest;",
       "    };",
+      "    readonly lease?: LeaseRecord;",
       "}"
     ],
     "StreamWrite": [
@@ -188,6 +299,7 @@
       "        readonly key: string;",
       "    }[];",
       "    readonly closes: boolean;",
+      "    readonly lease?: LeaseWrite;",
       "}"
     ]
   }

@@ -723,6 +723,34 @@
       ],
       "doc": "1fe7e208557130cc"
     },
+    "LeaseHolder": {
+      "kind": "type",
+      "signature": [
+        "type LeaseHolder = {",
+        "    readonly instance: string & {",
+        "        readonly identityKind: \"holder\";",
+        "    };",
+        "    readonly host: string;",
+        "    readonly pid: number;",
+        "    readonly processStart: string;",
+        "};"
+      ],
+      "doc": "d9ab5c1f7cd5243d"
+    },
+    "LeaseRequest": {
+      "kind": "type",
+      "signature": [
+        "type LeaseRequest = {",
+        "    readonly leaseMs?: number;",
+        "    readonly force?: {",
+        "        readonly operator: string & {",
+        "            readonly identityKind: \"principal\";",
+        "        };",
+        "    };",
+        "};"
+      ],
+      "doc": "78a9e1ddf2daf43e"
+    },
     "LeaseStatus": {
       "kind": "type",
       "signature": [
@@ -739,15 +767,27 @@
       ],
       "doc": "0c46c2dfa09285e3"
     },
+    "LeasedRun": {
+      "kind": "interface",
+      "signature": [
+        "interface LeasedRun {",
+        "    readonly writer: RunWriter;",
+        "    readonly lease: RunLease;",
+        "    readonly resumed: RunResumedBody;",
+        "}"
+      ],
+      "doc": "43e06ad41cbacc52"
+    },
     "Ledger": {
       "kind": "interface",
       "signature": [
         "interface Ledger extends StoreProfile {",
         "    readonly reader: LedgerReader;",
         "    createRun(header: RunHeader, producers: readonly ProducerRef[], evidence?: MediationEvidence): Promise<Result<RunWriter, AppendError>>;",
+        "    acquire(run: RunRef, producers: readonly ProducerRef[], request?: LeaseRequest): Promise<Result<LeasedRun, TakeoverRefusal>>;",
         "}"
       ],
-      "doc": "ebdb622174aa43cb"
+      "doc": "ee17db9cec211e64"
     },
     "LedgerReader": {
       "kind": "interface",
@@ -1351,6 +1391,18 @@
       ],
       "doc": "0fac971755e64afe"
     },
+    "TAKEOVER_REASONS": {
+      "kind": "const",
+      "signature": [
+        "const TAKEOVER_REASONS: readonly [",
+        "    \"lease_expired\",",
+        "    \"released\",",
+        "    \"holder_dead\",",
+        "    \"operator\"",
+        "];"
+      ],
+      "doc": "26625ecfb174fbc1"
+    },
     "TURN_OUTCOMES": {
       "kind": "const",
       "signature": [
@@ -1363,6 +1415,32 @@
         "];"
       ],
       "doc": "841d63e495fb577a"
+    },
+    "TakeoverReason": {
+      "kind": "type",
+      "signature": [
+        "type TakeoverReason = \"holder_dead\" | \"lease_expired\" | \"operator\" | \"released\";"
+      ],
+      "doc": "99b060dbbad66993"
+    },
+    "TakeoverRefusal": {
+      "kind": "type",
+      "signature": [
+        "type TakeoverRefusal = {",
+        "    readonly code: \"closed\";",
+        "    readonly terminal: EventSeq;",
+        "} | {",
+        "    readonly code: \"held\";",
+        "    readonly holder: LeaseHolder;",
+        "    readonly expiresAt: string;",
+        "} | {",
+        "    readonly code: \"not_found\";",
+        "} | {",
+        "    readonly code: \"unavailable\";",
+        "    readonly cause: string;",
+        "};"
+      ],
+      "doc": "f81a4ca9f9caa478"
     },
     "TerminalOutcome": {
       "kind": "type",
@@ -1734,6 +1812,18 @@
       "    readonly run: string & {",
       "        readonly identityKind: \"run\";",
       "    };",
+      "};"
+    ],
+    "RunResumedBody": [
+      "type RunResumedBody = {",
+      "    readonly previous?: LeaseHolder;",
+      "    readonly operator?: string & {",
+      "        readonly identityKind: \"principal\";",
+      "    };",
+      "    readonly reason: \"holder_dead\" | \"lease_expired\" | \"operator\" | \"released\";",
+      "    readonly fence: number;",
+      "    readonly holder: LeaseHolder;",
+      "    readonly previousFence: number;",
       "};"
     ],
     "SchemaRef": [

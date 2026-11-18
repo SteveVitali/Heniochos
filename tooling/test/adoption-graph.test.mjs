@@ -36,7 +36,7 @@ describe("the graph file (R0–R8 over package-graph.csv)", () => {
   it.each([
     ["R0 an unknown dependency", (r) => (r.package === "ledger" ? { ...r, deps: "contracts;nope" } : r), ["r0.unknown-package ledger"]],
     ["R0 an edge older than its package", (r) => (r.package === "profiles" ? { ...r, deps: "contracts;documents@C0" } : r), ["r0.edge-predates-package profiles", "r5.edge-to-higher-tier profiles"]],
-    ["R1 a cycle", (r) => (r.package === "ledger" ? { ...r, deps: "contracts;effects" } : r.package === "effects" ? { ...r, deps: "contracts;ledger" } : r), ["r1.cycle ledger", "r1.cycle effects"]],
+    ["R1 a cycle", (r) => (r.package === "ledger" ? { ...r, deps: "contracts;effects" } : r.package === "effects" ? { ...r, deps: "contracts;ledger" } : r), ["lease-outside-seam effects", "r1.cycle ledger", "r1.cycle effects"]],
     ["R2 contracts with a dependency (a cycle through contracts)", (r) => (r.package === "contracts" ? { ...r, deps: "ledger" } : r), ["r2.contracts-depends-on-heniochos contracts", "r1.cycle contracts", "r1.cycle ledger"]],
     ["R3 a part on a composition (ledger → kernel)", (r) => (r.package === "ledger" ? { ...r, deps: "contracts;kernel" } : r), ["r3.part-depends-on-composition ledger"]],
     ["R4 a satellite without its core", (r) => (r.package === "model-aisdk" ? { ...r, deps: "contracts" } : r), ["r4.satellite-without-core model-aisdk"]],
@@ -46,7 +46,9 @@ describe("the graph file (R0–R8 over package-graph.csv)", () => {
     ["a satellite with no third-party, native or vendor reason", (r) => (r.package === "model-aisdk" ? { ...r, third_party_runtime: "" } : r), ["satellite-without-reason model-aisdk"]],
     ["a core part importing a satellite", (r) => (r.package === "instructions" ? { ...r, deps: "contracts;documents-yaml" } : r), ["satellite-imported-by-core instructions"]],
     ["REQ-KRN-204 a component-only part on compose (T12 AC4)", (r) => (r.package === "verify" ? { ...r, deps: "contracts;compose" } : r), ["component-part-depends-on-compose verify"]],
-    ["a package other than contracts shared by every part", (r) => (r.adoption_class !== "composition" && !["contracts", "ledger", "ledger-postgres"].includes(r.package) ? { ...r, deps: `${r.deps};ledger` } : r), ["shared-package-not-contracts ledger"]],
+    ["REQ-ARCH-904 effects on the ledger (T25 AC3)", (r) => (r.package === "effects" ? { ...r, deps: "contracts;ledger" } : r), ["lease-outside-seam effects"]],
+    ["REQ-ARCH-904 a driver on a ledger store (T25 AC3)", (r) => (r.package === "hosting-codex" ? { ...r, deps: "hosting;contracts;ledger-postgres@C1" } : r), ["lease-outside-seam hosting-codex"]],
+    ["a package other than contracts shared by every part", (r) => (r.adoption_class !== "composition" && !["contracts", "ledger", "ledger-postgres"].includes(r.package) ? { ...r, deps: `${r.deps};ledger` } : r), ["lease-outside-seam effects", "lease-outside-seam engine-<name>", "lease-outside-seam hosting", "lease-outside-seam hosting-claude", "lease-outside-seam hosting-codex", "lease-outside-seam hosting-acp", "lease-outside-seam engine-adapters", "shared-package-not-contracts ledger"]],
   ])("fails on %s, at the row", (_, edit, expected) => {
     expect(fileCodes(mutated(edit))).toEqual(expected.map((e) => { const [code, pkg] = e.split(" "); return `${code} ${g(pkg)}`; }));
   });
@@ -109,7 +111,7 @@ describe("the AdoptionGraph gate over the workspace", () => {
     it("R1: a cycle, at each edge on it", () => {
       const root = base({ ledger: { manifest: manifest("ledger", { dependencies: dep("effects") }) }, effects: { manifest: manifest("effects", { dependencies: dep("ledger") }) } });
       const l = at(root, "ledger", "dependencies", S("effects")), e = at(root, "effects", "dependencies", S("ledger"));
-      expect(codes(root).sort()).toEqual([`r0.edge-not-in-graph ${e}`, `r0.edge-not-in-graph ${l}`, `r1.cycle ${e}`, `r1.cycle ${l}`]);
+      expect(codes(root).sort()).toEqual([`lease-outside-seam ${e}`, `r0.edge-not-in-graph ${e}`, `r0.edge-not-in-graph ${l}`, `r1.cycle ${e}`, `r1.cycle ${l}`]);
     });
 
     it("R2: contracts depending on a Heniochos package", () => {
@@ -164,6 +166,21 @@ describe("the AdoptionGraph gate over the workspace", () => {
     it.each(["context", "tools", "instructions", "verify"])("fails the component-only part %s declaring a dependency on compose", (part) => {
       const root = base({ [part]: { manifest: manifest(part, { dependencies: dep("compose") }) } });
       expect(codes(root)).toContain(`component-part-depends-on-compose ${at(root, part, "dependencies", S("compose"))}`);
+    });
+
+    // T25 AC3 (REQ-ARCH-904, REQ-DX-154): effects and the drivers reach the lease only through RunLease and RunWriter.
+    it.each(["effects", "kernel", "engine-adapters", "hosting"])("fails %s reaching a ledger package at run time, and passes its contracts seams", (part) => {
+      const lessee = (deps, src) => base({ [part]: { manifest: manifest(part, deps), files: { "src/index.ts": src } } });
+      const declared = lessee({ dependencies: dep("ledger") }, "export {};\n");
+      expect(codes(declared)).toContain(`lease-outside-seam ${at(declared, part, "dependencies", S("ledger"))}`);
+      expect(codes(lessee({}, 'import { createLedger } from "@heniochos/ledger/sqlite";\nexport const l = createLedger;\n'))).toContain(`lease-outside-seam packages/${part}/src/index.ts:1`);
+      expect(codes(lessee({}, 'import type { RunLease, RunWriter } from "@heniochos/contracts/run";\nexport type S = [RunLease, RunWriter];\n')).filter((c) => c.startsWith("lease-outside-seam"))).toEqual([]);
+    });
+
+    it("lets the effects suite load a ledger store as a devDependency (SD-080), but not the kernel", () => {
+      const suite = (part) => base({ [part]: { manifest: manifest(part, { devDependencies: { ...dep("contracts", "workspace:*"), ...dep("ledger", "workspace:*") } }) } });
+      expect(codes(suite("effects")).filter((c) => c.startsWith("lease-outside-seam"))).toEqual([]);
+      expect(codes(suite("kernel")).filter((c) => c.startsWith("lease-outside-seam")).length).toBeGreaterThan(0);
     });
 
     it("fails contracts declaring a dependency on compose (T12 AC4)", () => {

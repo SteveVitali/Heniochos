@@ -23,6 +23,8 @@ const DECLARED = new Set([
   "ResumeGate", "DecideRetry", "Ceiling",
   // T23's seam, declared over sourced records (ADR-111).
   "Ledger",
+  // T25's takeover result: two seams and a sourced body (ADR-118).
+  "LeasedRun",
 ]);
 
 const effect = { run: runRef, ordinal: 2 };

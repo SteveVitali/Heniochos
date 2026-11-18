@@ -1,10 +1,10 @@
 // T23 beyond the store suite: the ledger's start-time refusals, the thrown form of an AppendError on the
 // EventSink seam, wake-ups that never affect a commit, the reader's scope, the header kinds stated in the
-// generated table, and the header schema digests held equal to the committed schemas.
+// generated table, and the header schema digests held equal to the committed schemas; T25's lease defaults.
 import { readFileSync } from "node:fs";
 import { HeniochosError, RefusedError, type StoreScope, digest } from "@heniochos/contracts";
 import type { RunHeader } from "@heniochos/contracts/run";
-import { AppendFailed, HEADER_SCHEMAS, TERMINAL_KINDS, createLedger, createMemoryStore, loadKindRegistry } from "@heniochos/ledger";
+import { AppendFailed, HEADER_SCHEMAS, LEASE_SCHEMAS, TERMINAL_KINDS, createLedger, createMemoryStore, loadKindRegistry } from "@heniochos/ledger";
 import { describe, expect, it } from "vitest";
 
 const SCOPE = { deployment: "dep-1", tenant: "ten-1", store: "store-1", storeEpoch: 0 } as StoreScope;
@@ -84,6 +84,19 @@ describe("wake-ups and the reader", () => {
   });
 });
 
+describe("the run lease's local-tier defaults (T25; R3 §5.2)", () => {
+  it("takes a 30 s lease on the store's clock and renews it every 10 s, and refuses a lease length or request out of bounds", async () => {
+    const every: number[] = [];
+    const store = createMemoryStore({ scope: SCOPE }, { clock: { now: () => 5_000 } });
+    const ledger = createLedger({ extensions: [NOTE] as never }, { store, timers: { every: (ms) => (every.push(ms), () => undefined) } });
+    const w = await run(ledger);
+    expect([every, w.lease.expiresAt]).toEqual([[10_000], new Date(5_000 + 30_000).toISOString()]);
+    expect(() => createLedger({ leaseMs: 2 }, { store })).toThrow(RefusedError);
+    await expect(ledger.acquire(w.run, [{ part: "_acme" }], { leaseMs: 1 })).rejects.toThrow(RefusedError);
+    await expect(ledger.acquire(w.run, [])).rejects.toThrow(RefusedError);
+  });
+});
+
 describe("the header kinds", () => {
   it("the ledger's header and terminal kinds and compose.plan.bound load from the generated table", () => {
     const registry = loadKindRegistry();
@@ -95,5 +108,11 @@ describe("the header kinds", () => {
     const committed = (path: string) => digest(JSON.parse(readFileSync(new URL(`../../contracts/schemas/${path}`, import.meta.url), "utf8")));
     const paths: Record<string, string> = { "heniochos/ledger/run-created@1": "ledger/run-created.1.json", "heniochos/compose/plan-bound@1": "compose/plan-bound.1.json", "heniochos/ledger/run-started@1": "ledger/run-started.1.json", "heniochos/terminal-outcome@1": "terminal-outcome.1.json" };
     for (const ref of Object.values(HEADER_SCHEMAS)) expect(committed(paths[ref.id] as string), ref.id).toEqual({ ok: true, value: ref.digest });
+    // T25's kinds: each loads from the generated table, and its reference names its committed body.
+    const registry = loadKindRegistry();
+    for (const [kind, ref] of Object.entries(LEASE_SCHEMAS)) {
+      expect(registry.get(kind)?.retention, kind).toBe("audit");
+      expect(committed(`${ref.id.slice("heniochos/".length).replace("@", ".")}.json`), ref.id).toEqual({ ok: true, value: ref.digest });
+    }
   });
 });

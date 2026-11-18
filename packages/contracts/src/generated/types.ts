@@ -954,6 +954,44 @@ export type LeaseStatus = {
   readonly why: "superseded" | "unavailable";
 };
 
+/** Schema `heniochos/lease-holder@1`. */
+export type LeaseHolder = {
+  readonly instance: string & {
+    readonly identityKind: "holder";
+  };
+  readonly host: string;
+  readonly pid: number;
+  readonly processStart: string;
+};
+
+/** Schema `heniochos/takeover-reason@1`. */
+export type TakeoverReason = "holder_dead" | "lease_expired" | "operator" | "released";
+
+/** Schema `heniochos/lease-request@1`. */
+export type LeaseRequest = {
+  readonly leaseMs?: number;
+  readonly force?: {
+    readonly operator: string & {
+      readonly identityKind: "principal";
+    };
+  };
+};
+
+/** Schema `heniochos/takeover-refusal@1`. */
+export type TakeoverRefusal = {
+  readonly code: "closed";
+  readonly terminal: EventSeq;
+} | {
+  readonly code: "held";
+  readonly holder: LeaseHolder;
+  readonly expiresAt: string;
+} | {
+  readonly code: "not_found";
+} | {
+  readonly code: "unavailable";
+  readonly cause: string;
+};
+
 /** Schema `heniochos/closure-profile@1`. */
 export type ClosureProfile = {
   readonly identity: ImmutableRef;
@@ -7393,6 +7431,42 @@ export type RunCreatedBody = {
 /** Schema `heniochos/ledger/run-started@1`. */
 export type RunStartedBody = {
   readonly fence: number;
+};
+
+/** Schema `heniochos/ledger/run-resumed@1`. */
+export type RunResumedBody = {
+  readonly previous?: LeaseHolder;
+  readonly operator?: string & {
+    readonly identityKind: "principal";
+  };
+  readonly reason: "holder_dead" | "lease_expired" | "operator" | "released";
+  readonly fence: number;
+  readonly holder: LeaseHolder;
+  readonly previousFence: number;
+};
+
+/** Schema `heniochos/ledger/maintenance-fence-taken@1`. */
+export type MaintenanceFenceTakenBody = {
+  readonly generation: number;
+  readonly purpose: "migration";
+  readonly drainMs: number;
+};
+
+/** Schema `heniochos/ledger/maintenance-fence-released@1`. */
+export type MaintenanceFenceReleasedBody = {
+  readonly generation: number;
+  readonly steps: number;
+  readonly outcome: "completed" | "drain_timeout" | "step_refused";
+};
+
+/** Schema `heniochos/ledger/migration-step-applied@1`. */
+export type MigrationStepAppliedBody = {
+  readonly generation?: number;
+  readonly version: number;
+  readonly from: number;
+  readonly minWriter: number;
+  readonly minReader: number;
+  readonly fenced: boolean;
 };
 
 /** Schema `heniochos/model/call-requested@1`. */

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/takeover-reason@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "lease_expired"
+    },
+    {
+      "type": "string",
+      "const": "released"
+    },
+    {
+      "type": "string",
+      "const": "holder_dead"
+    },
+    {
+      "type": "string",
+      "const": "operator"
+    }
+  ]
+}

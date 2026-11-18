@@ -1,8 +1,9 @@
 // T24 AC1–AC4 and AC6 on the SQLite store, at the database itself: the settings it opens with and
 // reads back, the durable profile at admission, the normalized rows against the memory store's
-// envelopes, the tenant and StoreId qualifiers, and the chain against bytes changed under the store.
+// envelopes, the tenant and StoreId qualifiers, and the chain against bytes changed under the store;
+// and T25 AC5, the maintenance fence kept apart from the writer fence in the schemas and the tables.
 // Every database is a file in a temporary directory that is removed after the tests.
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -277,4 +278,28 @@ describe("the chain against bytes changed under the store (AC6; REQ-RUN-230)", (
     expect(await l.verify(s1, { anchor: { seq: 5, hash: (await all(l, s1))[4]?.hash as never } })).toMatchObject({ kind: "broken", firstBad: 6, reason: "head_mismatch" });
     expect(await l.verify(c)).toMatchObject({ kind: "verified", checked: 1 });
   }, 30_000);
+});
+
+describe("the maintenance fence and the writer fence never share a record (T25 AC5)", () => {
+  const MAINTENANCE = ["generation", "purpose", "drainMs", "outcome", "minWriter", "minReader"];
+  const WRITER = ["fence", "previousFence", "holder", "previous", "instance", "expiresAt", "lease"];
+  const schema = (id: string) => JSON.parse(readFileSync(new URL(`../../contracts/schemas/${id.replace(/^heniochos\//u, "").replace("@", ".")}.json`, import.meta.url), "utf8"));
+  const members = (x: { properties?: object; anyOf?: unknown[] }): string[] => [...Object.keys(x.properties ?? {}), ...(x.anyOf ?? []).flatMap((m) => members(m as never))];
+
+  it("names no writer fence, lease or holder in a maintenance record, and no maintenance member in a writer-fence record", () => {
+    for (const id of ["heniochos/ledger/maintenance-fence-taken@1", "heniochos/ledger/maintenance-fence-released@1", "heniochos/ledger/migration-step-applied@1"]) expect(members(schema(id)).filter((m) => WRITER.includes(m)), id).toEqual([]);
+    for (const id of ["heniochos/writer-fence@1", "heniochos/lease-holder@1", "heniochos/lease-status@1", "heniochos/ledger/run-resumed@1", "heniochos/takeover-refusal@1", "heniochos/ledger/run-started@1"]) expect(members(schema(id)).filter((m) => MAINTENANCE.includes(m)), id).toEqual([]);
+  });
+
+  it("keeps the maintenance fence and minimum versions on the store row, the writer fence on the stream row and the lease on the run row", () => {
+    const path = file();
+    opened.push(openSqliteStore({ scope: SCOPE, path }));
+    const cols = (t: string) => (raw(path).prepare(`PRAGMA table_info(${t})`).all() as { name: string }[]).map((c) => c.name);
+    expect(cols("stores")).toEqual(expect.arrayContaining(["min_writer", "min_reader", "maintenance_generation", "maintenance_fenced"]));
+    expect(cols("runs")).toEqual(expect.arrayContaining(["lease_host", "lease_pid", "lease_process_start", "lease_instance", "lease_expires_at", "lease_released"]));
+    expect(cols("streams")).toContain("fence");
+    for (const t of ["streams", "runs", "events", "intents"]) expect(cols(t).filter((c) => /maintenance|^min_/u.test(c)), t).toEqual([]);
+    for (const t of ["stores", "streams", "events"]) expect(cols(t).filter((c) => c.startsWith("lease_")), t).toEqual([]);
+    for (const t of ["stores", "runs"]) expect(cols(t), t).not.toContain("fence");
+  });
 });

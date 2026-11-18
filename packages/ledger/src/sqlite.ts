@@ -14,14 +14,24 @@
  * - **Writers.** Each transaction is `BEGIN IMMEDIATE`, so several processes on one file are
  *   serialized by SQLite. A wait past the bounded busy timeout returns `unavailable` `store_busy`,
  *   never a hang. The checks and the fault points are the memory store's, in its order.
+ * - **Leases and the two fences (T25).** A run's lease is on its `runs` row, its expiry on this store's
+ *   clock, beside the writer fence on its `streams` row. The maintenance fence is on the `stores` row,
+ *   which holds no writer fence or lease.
+ * - **Migrations (REQ-ARCH-814, -920).** The schema is a list of numbered, forward-only steps, each
+ *   declaring its minimum writer and reader versions; this code writes the highest step it knows. A new
+ *   file gets step 1. Later steps run only through the ledger's `migrate`, in the commit that records
+ *   them, and a step that raises a minimum only under the held maintenance fence. Every write checks
+ *   the store's minimum writer version, and an open checks its minimum reader version.
  */
+import { hostname } from "node:os";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { type AmbientDeps, type Digest, type EventEnvelope, type Head, HeniochosError, type ImmutableRef, type RunRef, RefusedError, type StoreScope, type StreamRef, ambient, digest, refusal, unwrap, validateConfig } from "@heniochos/contracts";
 import type { JournalLimits, StoreCapabilities, StoreDescriptor } from "@heniochos/contracts/run";
-import { type CommitOutcome, type StoreAdapter, type StreamState, emptyHead, streamKey } from "./store.js";
+import type { LeaseHost } from "./lease.js";
+import { type CommitOutcome, type LeaseRecord, type MaintenanceState, type StoreAdapter, type StoreMigration, type StreamState, emptyHead, movesMaintenance, sameLease, streamKey } from "./store.js";
 
 const PART = "ledger";
-/** The physical schema's version, in `PRAGMA user_version`; a newer file is refused (forward-only migrations, R2 §7.5). */
+/** The physical schema's version, in `PRAGMA user_version` (forward-only migrations, R2 §7.5). */
 export const SQLITE_SCHEMA_VERSION = 1;
 /** The default busy timeout: how long a writer waits for another process's write lock before `store_busy`. */
 export const DEFAULT_BUSY_TIMEOUT_MS = 5000;
@@ -42,6 +52,8 @@ export interface SqliteStoreConfig {
 export interface SqliteStoreDeps extends AmbientDeps {
   /** A fault injected before the store writes blob or record `point` of a transaction; a throw rolls it back. */
   readonly fault?: (point: number) => void;
+  /** The schema steps this code knows, 1 to n in order (default `SQLITE_MIGRATIONS`); it writes as version n. */
+  readonly migrations?: readonly StoreMigration[];
 }
 /** The settings the connection reads back, as recorded on every run. */
 export interface SqliteSettings {
@@ -68,6 +80,28 @@ export interface SqliteStore extends StoreAdapter {
   /** A run's row in this store, or undefined. */
   runMetadata(run: RunRef): SqliteRunMetadata | undefined;
   close(): void;
+}
+
+/**
+ * This host as the local tier's lease holders see it (R3 §5.3's dead-holder fast path): this process,
+ * by host name, pid and start time, and a probe that finds a holder's pid gone when no process has it.
+ * A pid that is running is reported running without a start time, which this probe cannot read, so a
+ * reused pid is never found dead here: its run waits for the lease to expire.
+ */
+export function localHost(): LeaseHost {
+  const processStart = new Date(Math.round(Date.now() - process.uptime() * 1000)).toISOString();
+  return {
+    process: { host: hostname().replace(/[^A-Za-z0-9._-]/gu, "-").slice(0, 253) || "localhost", pid: process.pid, processStart },
+    probe(holder) {
+      try {
+        process.kill(holder.pid, 0);
+        return { kind: "running" };
+      } catch (e) {
+        // ESRCH: no such process; EPERM: a process we may not signal exists.
+        return (e as { code?: string }).code === "ESRCH" ? { kind: "gone" } : { kind: "running" };
+      }
+    },
+  };
 }
 
 /**
@@ -99,6 +133,7 @@ const CONFIG_SCHEMA = {
 // Every table is qualified by (tenant, store), and every reference is a composite foreign key under them (REQ-PLAT-501).
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS stores (tenant TEXT NOT NULL, store TEXT NOT NULL, deployment TEXT NOT NULL, epoch INTEGER NOT NULL, created_at TEXT NOT NULL,
+  min_writer INTEGER NOT NULL DEFAULT 1, min_reader INTEGER NOT NULL DEFAULT 1, maintenance_generation INTEGER NOT NULL DEFAULT 0, maintenance_fenced INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (tenant, store)) STRICT;
 CREATE TABLE IF NOT EXISTS producers (tenant TEXT NOT NULL, store TEXT NOT NULL, id INTEGER NOT NULL, part TEXT NOT NULL, instance TEXT, version TEXT, participant TEXT,
   PRIMARY KEY (tenant, store, id), FOREIGN KEY (tenant, store) REFERENCES stores (tenant, store)) STRICT;
@@ -112,6 +147,7 @@ CREATE TABLE IF NOT EXISTS streams (tenant TEXT NOT NULL, store TEXT NOT NULL, i
 CREATE TABLE IF NOT EXISTS runs (tenant TEXT NOT NULL, store TEXT NOT NULL, run TEXT NOT NULL, stream INTEGER NOT NULL,
   conversation TEXT NOT NULL, principal TEXT, participant_class TEXT, correlate TEXT,
   sqlite_version TEXT NOT NULL, journal_mode TEXT NOT NULL, synchronous TEXT NOT NULL, fullfsync INTEGER NOT NULL, durability TEXT NOT NULL,
+  lease_host TEXT, lease_pid INTEGER, lease_process_start TEXT, lease_instance TEXT, lease_expires_at INTEGER, lease_released INTEGER,
   PRIMARY KEY (tenant, store, run), UNIQUE (tenant, store, stream), FOREIGN KEY (tenant, store, stream) REFERENCES streams (tenant, store, id)) STRICT;
 CREATE TABLE IF NOT EXISTS events (tenant TEXT NOT NULL, store TEXT NOT NULL, stream INTEGER NOT NULL, seq INTEGER NOT NULL,
   kind TEXT NOT NULL, schema_id TEXT NOT NULL, schema_digest TEXT NOT NULL, commit_id TEXT NOT NULL, at TEXT NOT NULL, producer INTEGER NOT NULL, context INTEGER,
@@ -123,6 +159,8 @@ CREATE TABLE IF NOT EXISTS intents (tenant TEXT NOT NULL, store TEXT NOT NULL, s
 CREATE TABLE IF NOT EXISTS blobs (tenant TEXT NOT NULL, store TEXT NOT NULL, digest TEXT NOT NULL, bytes BLOB NOT NULL,
   PRIMARY KEY (tenant, store, digest), FOREIGN KEY (tenant, store) REFERENCES stores (tenant, store)) STRICT;
 `;
+/** The built-in schema steps: step 1 creates every table. */
+export const SQLITE_MIGRATIONS: readonly StoreMigration[] = Object.freeze([{ version: 1, minWriter: 1, minReader: 1, change: SCHEMA }]);
 const SYNCHRONOUS = ["OFF", "NORMAL", "FULL", "EXTRA"] as const;
 type Row = Record<string, SQLInputValue>;
 const refuse = (code: string, why: string, path: readonly (string | number)[] = []): RefusedError => new RefusedError(PART, refusal(code, why, path));
@@ -140,6 +178,9 @@ export function openSqliteStore(config: SqliteStoreConfig, deps: SqliteStoreDeps
   const durability = c.durability ?? "durable";
   if (durability === "process" && c.deployment?.processDurability !== true) throw refuse("process_durability_not_configured", "durability 'process' (synchronous=NORMAL) is allowed only where the deployment grants it", ["config", "durability"]);
   const busyTimeoutMs = c.busyTimeoutMs ?? DEFAULT_BUSY_TIMEOUT_MS;
+  const steps = deps.migrations ?? SQLITE_MIGRATIONS;
+  if (!steps.length || steps.some((m, i) => m.version !== i + 1 || !(m.minWriter >= 1 && m.minWriter <= m.version && m.minReader >= 1 && m.minReader <= m.version))) throw refuse("migrations_invalid", "the schema steps are numbered from 1, each with minimums it meets itself", ["deps", "migrations"]);
+  const writer = (steps.at(-1) as StoreMigration).version;
   const { tenant, store: storeId, deployment, storeEpoch } = c.scope;
   const scope = c.scope;
   let db: DatabaseSync;
@@ -167,10 +208,21 @@ export function openSqliteStore(config: SqliteStoreConfig, deps: SqliteStoreDeps
     db.exec("BEGIN IMMEDIATE");
     try {
       const version = Number(pragma("user_version"));
-      if (version > SQLITE_SCHEMA_VERSION) throw refuse("store_schema_newer", "the database was written by a newer store schema", ["config", "path"]);
-      db.exec(SCHEMA);
-      db.exec(`PRAGMA user_version=${SQLITE_SCHEMA_VERSION}`);
-      db.prepare("INSERT OR IGNORE INTO stores VALUES (?, ?, ?, ?, ?)").run(tenant, storeId, deployment, storeEpoch, new Date(ambient(deps).clock.now()).toISOString());
+      if (version === 0) {
+        db.exec((steps[0] as StoreMigration).change);
+        db.exec("PRAGMA user_version=1");
+      }
+      // A newer schema opens only while this code meets its minimum reader version.
+      if (version > writer) {
+        let minReader: unknown;
+        try {
+          minReader = db.prepare("SELECT max(min_reader) AS v FROM stores").get()?.["v"];
+        } catch {
+          minReader = undefined;
+        }
+        if (!(typeof minReader === "number" && writer >= minReader)) throw refuse("store_schema_newer", "the database was written by a newer store schema whose minimum reader this code is below", ["config", "path"]);
+      }
+      db.prepare("INSERT OR IGNORE INTO stores (tenant, store, deployment, epoch, created_at) VALUES (?, ?, ?, ?, ?)").run(tenant, storeId, deployment, storeEpoch, new Date(ambient(deps).clock.now()).toISOString());
       const rows = db.prepare("SELECT * FROM stores").all() as Row[];
       // One file is one StoreScope: a file of another tenant, store, epoch or deployment is never opened as this one.
       if (rows.length !== 1 || rows[0]?.["tenant"] !== tenant || rows[0]?.["store"] !== storeId || rows[0]?.["epoch"] !== storeEpoch || rows[0]?.["deployment"] !== deployment) {
@@ -188,8 +240,16 @@ export function openSqliteStore(config: SqliteStoreConfig, deps: SqliteStoreDeps
   }
 
   const q = (sql: string) => db.prepare(sql);
+  const { clock } = ambient(deps);
   const S = {
-    stream: q("SELECT * FROM streams WHERE tenant = ? AND store = ? AND ref = ?"),
+    stream: q(`SELECT s.*, r.lease_host, r.lease_pid, r.lease_process_start, r.lease_instance, r.lease_expires_at, r.lease_released FROM streams s
+      LEFT JOIN runs r ON r.tenant = s.tenant AND r.store = s.store AND r.stream = s.id WHERE s.tenant = ? AND s.store = ? AND s.ref = ?`),
+    leases: q(`SELECT s.stream, r.lease_host, r.lease_pid, r.lease_process_start, r.lease_instance, r.lease_expires_at, r.lease_released FROM runs r
+      JOIN streams s ON s.tenant = r.tenant AND s.store = r.store AND s.id = r.stream WHERE r.tenant = ? AND r.store = ? AND s.terminal IS NULL AND r.lease_instance IS NOT NULL`),
+    setLease: q("UPDATE runs SET lease_host = ?, lease_pid = ?, lease_process_start = ?, lease_instance = ?, lease_expires_at = ?, lease_released = ? WHERE tenant = ? AND store = ? AND stream = ?"),
+    gate: q("SELECT min_writer, min_reader, maintenance_generation, maintenance_fenced FROM stores WHERE tenant = ? AND store = ?"),
+    setMaintenance: q("UPDATE stores SET maintenance_generation = ?, maintenance_fenced = ? WHERE tenant = ? AND store = ?"),
+    setMinimums: q("UPDATE stores SET min_writer = max(min_writer, ?), min_reader = max(min_reader, ?) WHERE tenant = ? AND store = ?"),
     newStream: q("INSERT INTO streams VALUES (?, ?, (SELECT ifnull(max(id), 0) + 1 FROM streams WHERE tenant = ? AND store = ?), ?, ?, ?, 0, ?, NULL, NULL) RETURNING id"),
     fence: q("UPDATE streams SET fence = ? WHERE tenant = ? AND store = ? AND id = ?"),
     head: q("UPDATE streams SET head = ?, head_hash = ?, terminal = ?, terminal_hash = ? WHERE tenant = ? AND store = ? AND id = ?"),
@@ -203,7 +263,7 @@ export function openSqliteStore(config: SqliteStoreConfig, deps: SqliteStoreDeps
     addContext: q("INSERT INTO contexts VALUES (?, ?, (SELECT ifnull(max(id), 0) + 1 FROM contexts WHERE tenant = ? AND store = ?), ?, ?) RETURNING id"),
     run: q("SELECT * FROM runs WHERE tenant = ? AND store = ? AND run = ?"),
     runOf: q("SELECT conversation, correlate FROM runs WHERE tenant = ? AND store = ? AND stream = ?"),
-    addRun: q("INSERT INTO runs VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"),
+    addRun: q("INSERT INTO runs VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, NULL, NULL, NULL)"),
     addEvent: q("INSERT INTO events VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"),
     hashAt: q("SELECT hash FROM events WHERE tenant = ? AND store = ? AND stream = ? AND seq = ?"),
     events: q(`SELECT e.*, p.part, p.instance, p.version, p.participant, c.conversation AS c_conversation, c.correlate AS c_correlate
@@ -213,18 +273,39 @@ export function openSqliteStore(config: SqliteStoreConfig, deps: SqliteStoreDeps
   };
   const Q = [tenant, storeId] as const;
   const streamRow = (s: StreamRef): Row | undefined => S.stream.get(...Q, streamKey(s)) as Row | undefined;
-  const stateOf = (s: StreamRef, row = streamRow(s)): StreamState => ({
-    head: row && (row["head"] as number) > 0 ? ({ kind: "committed", seq: row["head"], hash: row["head_hash"] } as Head) : emptyHead(s),
-    fence: (row?.["fence"] as number | undefined) ?? 1,
-    ...(row?.["terminal"] != null ? { terminal: { seq: row["terminal"] as number, hash: row["terminal_hash"] as Digest } } : {}),
-  });
+  const leaseOf = (row: Row | undefined): LeaseRecord | undefined =>
+    row?.["lease_instance"] == null ? undefined : { holder: { host: row["lease_host"], pid: row["lease_pid"], processStart: row["lease_process_start"], instance: row["lease_instance"] } as LeaseRecord["holder"], expiresAt: row["lease_expires_at"] as number, released: row["lease_released"] === 1 };
+  const stateOf = (s: StreamRef, row = streamRow(s)): StreamState => {
+    const lease = leaseOf(row);
+    return {
+      head: row && (row["head"] as number) > 0 ? ({ kind: "committed", seq: row["head"], hash: row["head_hash"] } as Head) : emptyHead(s),
+      fence: (row?.["fence"] as number | undefined) ?? 1,
+      ...(row?.["terminal"] != null ? { terminal: { seq: row["terminal"] as number, hash: row["terminal_hash"] as Digest } } : {}),
+      ...(lease ? { lease } : {}),
+    };
+  };
+  const writeLease = (stream: number, l: LeaseRecord) => S.setLease.run(l.holder.host, l.holder.pid, l.holder.processStart, l.holder.instance, l.expiresAt, l.released ? 1 : 0, ...Q, stream);
+  const gate = () => {
+    const g = S.gate.get(...Q) as Row;
+    return { minWriter: g["min_writer"] as number, minReader: g["min_reader"] as number, maintenance: { generation: g["maintenance_generation"] as number, fenced: g["maintenance_fenced"] === 1 } as MaintenanceState };
+  };
+  /** Why this store code may not write now, if it may not: below the store's minimum writer version, or fenced out by maintenance. */
+  const writeBlock = (m?: MaintenanceState): string | undefined => {
+    const g = gate();
+    if (writer < g.minWriter) return "writer_below_minimum";
+    if (!m) return g.maintenance.fenced ? "store_maintenance" : undefined;
+    const next = movesMaintenance(g.maintenance, m);
+    return typeof next === "string" ? next : undefined;
+  };
   const ensureStream = (s: StreamRef, row = streamRow(s)): number => (row ? (row["id"] as number) : (S.newStream.get(...Q, ...Q, streamKey(s), JSON.stringify(s), 1, emptyHead(s).hash)?.["id"] as number));
   const intern = (find: { get(...a: SQLInputValue[]): unknown }, add: { get(...a: SQLInputValue[]): unknown }, values: SQLInputValue[]): number =>
     ((find.get(...Q, ...values) as Row | undefined)?.["id"] as number | undefined) ?? ((add.get(...Q, ...Q, ...values) as Row)["id"] as number);
   const rollback = (outcome: CommitOutcome): CommitOutcome => (db.exec("ROLLBACK"), outcome);
 
+  const schemaRef = (n: number) => ({ id: `heniochos/ledger/sqlite-store@${n}`, digest: unwrap(digest(`heniochos/ledger/sqlite-store@${n}`), PART) });
   const descriptor = (): StoreDescriptor => {
     const now = settings();
+    const g = gate();
     const { mode, durableCommit } = durabilityOf(now, process.platform);
     return {
       store: storeId,
@@ -242,7 +323,7 @@ export function openSqliteStore(config: SqliteStoreConfig, deps: SqliteStoreDeps
         durableCommit,
         durability: { mode, evidence: ref("heniochos/ledger/sqlite-settings@1", now) },
         limits: { ...SQLITE_JOURNAL_LIMITS, ...c.limits },
-        migration: { mode: "maintenance-fence-drain", minWriter: { id: "heniochos/ledger@1", digest: unwrap(digest("heniochos/ledger@1"), PART) }, minReader: { id: "heniochos/ledger@1", digest: unwrap(digest("heniochos/ledger@1"), PART) } },
+        migration: { mode: "maintenance-fence-drain", minWriter: schemaRef(g.minWriter), minReader: schemaRef(g.minReader) },
         content: { inline: true },
       },
     } as StoreDescriptor;
@@ -308,13 +389,24 @@ export function openSqliteStore(config: SqliteStoreConfig, deps: SqliteStoreDeps
         return { kind: "unavailable", cause: busy(e) ? "store_busy" : "store_error" };
       }
       try {
+        const blocked = writeBlock(request.maintenance);
+        if (blocked) return rollback({ kind: "refused", code: blocked });
+        const step = request.migration;
+        if (step) {
+          const g = gate();
+          const known = steps[step.version - 1];
+          if (!known || known.change !== step.change || known.minWriter !== step.minWriter || known.minReader !== step.minReader || step.version !== Number(pragma("user_version")) + 1) return rollback({ kind: "refused", code: "migration_out_of_order" });
+          // A step that raises a minimum excludes an admitted older writer, so it runs only under the held maintenance fence.
+          if ((step.minWriter > g.minWriter || step.minReader > g.minReader) && !(request.maintenance?.fenced && g.maintenance.fenced)) return rollback({ kind: "refused", code: "maintenance_fence_required" });
+        }
         // Check every write against the committed state before anything is written, in the memory store's order.
         const rows = request.writes.map((w) => streamRow(w.stream));
         for (const [index, w] of request.writes.entries()) {
-          const { head, fence, terminal } = stateOf(w.stream, rows[index]);
+          const { head, fence, terminal, lease } = stateOf(w.stream, rows[index]);
           if (fence > w.fence) return rollback({ kind: "superseded", index, current: fence });
           if (terminal) return rollback({ kind: "closed", index, terminal: terminal.seq });
           if (head.seq !== w.expected.seq || head.hash !== w.expected.hash) return rollback({ kind: "conflict", index, actual: head });
+          if (w.lease && (fence !== w.lease.from || (!w.lease.force && !sameLease(lease, w.lease.expected)))) return rollback({ kind: "lease_changed", index });
           const id = rows[index]?.["id"] as number | undefined;
           for (const i of w.intents) if (id !== undefined && S.intent.get(...Q, id, i.key)) return rollback({ kind: "intent_duplicate", index, record: i.index });
         }
@@ -339,10 +431,20 @@ export function openSqliteStore(config: SqliteStoreConfig, deps: SqliteStoreDeps
             S.addEvent.run(...Q, id, r.seq, r.kind, r.schema.id, r.schema.digest, r.commit, r.at, producer, context, s.turn ?? null, s.step ?? null, s.effect ?? null, s.childRun ?? null, JSON.stringify(r.causes), JSON.stringify(r.evidence), JSON.stringify(r.attrs), JSON.stringify(r.payload), r.hash);
           }
           for (const i of w.intents) S.addIntent.run(...Q, id, i.key, (w.records[i.index] as EventEnvelope).seq);
+          if (w.lease) {
+            S.fence.run(w.fence, ...Q, id);
+            writeLease(id, { holder: w.lease.holder, expiresAt: clock.now() + w.lease.leaseMs, released: false });
+          }
           const last = w.records.at(-1);
           const head = last ? ({ kind: "committed", seq: last.seq, hash: last.hash } as Head) : w.expected;
           S.head.run(head.seq, head.hash, w.closes && last ? last.seq : null, w.closes && last ? last.hash : null, ...Q, id);
           heads.push(head);
+        }
+        if (request.maintenance) S.setMaintenance.run(request.maintenance.generation, request.maintenance.fenced ? 1 : 0, ...Q);
+        if (step) {
+          db.exec(step.change);
+          db.exec(`PRAGMA user_version=${step.version}`);
+          S.setMinimums.run(step.minWriter, step.minReader, ...Q);
         }
         db.exec("COMMIT");
         return { kind: "committed", heads };
@@ -364,6 +466,36 @@ export function openSqliteStore(config: SqliteStoreConfig, deps: SqliteStoreDeps
         if (db.isTransaction) db.exec("ROLLBACK");
         throw new HeniochosError(busy(e) ? "ledger/store_busy" : "ledger/store_error", "the fence was not raised: the store is unavailable", { retryable: busy(e), cause: e });
       }
+    },
+    now: () => clock.now(),
+    async keep(stream, request) {
+      try {
+        db.exec("BEGIN IMMEDIATE");
+      } catch (e) {
+        return { kind: "refused", code: busy(e) ? "store_busy" : "store_error" };
+      }
+      try {
+        const blocked = writeBlock();
+        if (blocked) return (db.exec("ROLLBACK"), { kind: "refused", code: blocked });
+        const row = streamRow(stream);
+        const { fence, lease } = stateOf(stream, row);
+        const release = "release" in request;
+        if (!row || !lease || fence !== request.fence || lease.holder.instance !== request.instance || (lease.released && !release)) return (db.exec("ROLLBACK"), { kind: "superseded", current: fence });
+        const kept = { ...lease, ...(release ? { released: true } : { expiresAt: clock.now() + request.leaseMs }) };
+        writeLease(row["id"] as number, kept);
+        db.exec("COMMIT");
+        return { kind: "kept", lease: kept };
+      } catch (e) {
+        if (db.isTransaction) db.exec("ROLLBACK");
+        return { kind: "refused", code: busy(e) ? "store_busy" : "store_error" };
+      }
+    },
+    leases: async () => (S.leases.all(...Q) as Row[]).map((r) => ({ stream: JSON.parse(r["stream"] as string) as StreamRef, lease: leaseOf(r) as LeaseRecord })),
+    maintenance: async () => gate().maintenance,
+    versions() {
+      const g = gate();
+      const schema = Number(pragma("user_version"));
+      return { current: { schema, minWriter: g.minWriter, minReader: g.minReader, writer }, pending: steps.filter((m) => m.version > schema) };
     },
     runMetadata(run) {
       if (run.scope.tenant !== tenant || run.scope.store !== storeId || run.scope.storeEpoch !== storeEpoch || run.scope.deployment !== deployment) return undefined;

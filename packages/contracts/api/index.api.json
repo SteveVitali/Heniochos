@@ -83,7 +83,7 @@
     "CONTRACTS_MAJOR": {
       "kind": "const",
       "signature": [
-        "const CONTRACTS_MAJOR = \"0.9\";"
+        "const CONTRACTS_MAJOR = \"0.10\";"
       ],
       "doc": "4abfe3d54a7a4e3d"
     },
@@ -671,6 +671,28 @@
       ],
       "doc": "8c51ba55e1cc668c"
     },
+    "MaintenanceFenceReleasedBody": {
+      "kind": "type",
+      "signature": [
+        "type MaintenanceFenceReleasedBody = {",
+        "    readonly generation: number;",
+        "    readonly steps: number;",
+        "    readonly outcome: \"completed\" | \"drain_timeout\" | \"step_refused\";",
+        "};"
+      ],
+      "doc": "247179677163dc17"
+    },
+    "MaintenanceFenceTakenBody": {
+      "kind": "type",
+      "signature": [
+        "type MaintenanceFenceTakenBody = {",
+        "    readonly generation: number;",
+        "    readonly purpose: \"migration\";",
+        "    readonly drainMs: number;",
+        "};"
+      ],
+      "doc": "03dacb78e8ca5728"
+    },
     "MediaRef": {
       "kind": "type",
       "signature": [
@@ -680,6 +702,20 @@
         "};"
       ],
       "doc": "1cbd89feee26a0b1"
+    },
+    "MigrationStepAppliedBody": {
+      "kind": "type",
+      "signature": [
+        "type MigrationStepAppliedBody = {",
+        "    readonly generation?: number;",
+        "    readonly version: number;",
+        "    readonly from: number;",
+        "    readonly minWriter: number;",
+        "    readonly minReader: number;",
+        "    readonly fenced: boolean;",
+        "};"
+      ],
+      "doc": "33fee83deeee06f4"
     },
     "Money": {
       "kind": "type",
@@ -1184,6 +1220,22 @@
         "};"
       ],
       "doc": "d78a91254c38658b"
+    },
+    "RunResumedBody": {
+      "kind": "type",
+      "signature": [
+        "type RunResumedBody = {",
+        "    readonly previous?: LeaseHolder;",
+        "    readonly operator?: string & {",
+        "        readonly identityKind: \"principal\";",
+        "    };",
+        "    readonly reason: \"holder_dead\" | \"lease_expired\" | \"operator\" | \"released\";",
+        "    readonly fence: number;",
+        "    readonly holder: LeaseHolder;",
+        "    readonly previousFence: number;",
+        "};"
+      ],
+      "doc": "b05683399a89433f"
     },
     "RunStartedBody": {
       "kind": "type",
@@ -1915,6 +1967,16 @@
       "    readonly message: string;",
       "    readonly path?: ReadonlyArray<PropertyKey | PathSegment> | undefined;",
       "}"
+    ],
+    "LeaseHolder": [
+      "type LeaseHolder = {",
+      "    readonly instance: string & {",
+      "        readonly identityKind: \"holder\";",
+      "    };",
+      "    readonly host: string;",
+      "    readonly pid: number;",
+      "    readonly processStart: string;",
+      "};"
     ],
     "MediationEvidence": [
       "type MediationEvidence = {",

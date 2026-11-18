@@ -21,6 +21,13 @@ export const CORE_THIRD_PARTY = { contracts: ["typebox"] };
  * component model from `contracts/compose` and never depend on `compose` (C0: the first four).
  */
 export const COMPONENT_ONLY_PARTS = ["context", "tools", "instructions", "verify", "profiles", "improve"];
+/**
+ * REQ-ARCH-904, REQ-DX-154 (T25; X3:1650, U1:1402): `effects` and the drivers (the kernel, the durable
+ * engine adapters and the hosting adapters) reach the run lease and writer fence only through the
+ * `RunLease` and `RunWriter` seams in `contracts/run`, never through a ledger package.
+ */
+export const LEASE_CONSUMERS = ["effects", "kernel", "engine-adapters", "hosting"];
+export const LEDGER_PACKAGES = ["ledger", "ledger-postgres"];
 
 export const isComposition = (r) => r.adoption_class === "composition";
 /** A core part package: a core row that is not a composition (spec §2.4 invariant 4). */
@@ -102,6 +109,7 @@ export function checkGraphFile(graph, parts) {
     if (tierIndex(to.tier) > tierIndex(e.tier)) F("REQ-DX-105", "r5.edge-to-higher-tier", e.line);
     if (isCorePart(from) && to.kind === "satellite") F("REQ-ARCH-916", "satellite-imported-by-core", e.line);
     if (COMPONENT_ONLY_PARTS.includes(from.part) && to.package === "compose") F("REQ-KRN-204", "component-part-depends-on-compose", e.line);
+    if (LEASE_CONSUMERS.includes(from.part) && LEDGER_PACKAGES.includes(to.package)) F("REQ-ARCH-904", "lease-outside-seam", e.line);
   }
   // R1 per tier: the packages of that tier or lower, with the edges introduced at or below it.
   const cyclic = new Set();

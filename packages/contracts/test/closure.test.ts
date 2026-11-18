@@ -161,6 +161,6 @@ describe("a seeded grid of profiles, stores and demands", () => {
     expect(valid(StoreCapabilitiesSchema, { ...store(), durability: { ...store().durability, mode: "process" } })).toBe(false);
     // T24: a deployment's process durability is its own mode, and every store states whether its read-back settings are durable.
     expect(valid(StoreCapabilitiesSchema, { ...store(), durableCommit: false, durability: { ...store().durability, mode: "sqlite-wal-normal" } })).toBe(true);
-    expect(valid(StoreCapabilitiesSchema, (({ durableCommit: _gone, ...rest }) => rest)(store() as never))).toBe(false);
+    expect(valid(StoreCapabilitiesSchema, (({ durableCommit: _gone, ...rest }) => rest)(store() as Record<string, unknown>))).toBe(false);
   });
 });

@@ -13,7 +13,7 @@ import { isBuiltin } from "node:module";
 import { SCOPE, finding } from "../lib/common.mjs";
 import { POLICY } from "../matrix/node-lines.mjs";
 import { packageOf } from "../scan/imports.mjs";
-import { BUILD_TIER, COMPONENT_ONLY_PARTS, CORE_THIRD_PARTY, isComposition, isCorePart, mayCarryThirdParty, tierIndex, unscope } from "./graph.mjs";
+import { BUILD_TIER, COMPONENT_ONLY_PARTS, CORE_THIRD_PARTY, LEASE_CONSUMERS, LEDGER_PACKAGES, isComposition, isCorePart, mayCarryThirdParty, tierIndex, unscope } from "./graph.mjs";
 
 export const RUNTIME_FIELDS = ["dependencies", "peerDependencies", "optionalDependencies"];
 export const DEP_FIELDS = [...RUNTIME_FIELDS, "devDependencies"];
@@ -61,6 +61,8 @@ export function edgeRules(context, from, toPkg, { dev = false, optional = false 
   if (isComposition(to) && !isComposition(from)) codes.push(["REQ-ARCH-112", "r3.part-depends-on-composition"]);
   if (isCorePart(from) && to.kind === "satellite" && !helper) codes.push(["REQ-ARCH-916", "satellite-imported-by-core"]);
   if (COMPONENT_ONLY_PARTS.includes(from.part) && to.package === "compose") codes.push(["REQ-KRN-204", "component-part-depends-on-compose"]);
+  // Only SD-080's store suites may load a ledger store, as a devDependency; a runtime path takes the seams.
+  if (LEASE_CONSUMERS.includes(from.part) && LEDGER_PACKAGES.includes(to.package) && !store) codes.push(["REQ-ARCH-904", "lease-outside-seam"]);
   const introduced = declared?.tier ?? from.tier;
   if (tierIndex(to.tier) > tierIndex(introduced)) codes.push(["REQ-DX-105", "r5.edge-to-higher-tier"]);
   // A package at or below the build tier realizes no edge introduced above it (`compose` → `documents@C1` in round 1):

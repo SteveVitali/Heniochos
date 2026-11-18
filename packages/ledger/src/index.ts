@@ -5,8 +5,9 @@
  * the store adapter, its streams and one-transaction commit, the `StoreProfile` refusal (SD-057),
  * fenced atomic commit groups, the run header (SD-058), the reader, the in-memory store and the
  * `ledgerConformance` suite every store passes (SD-060) (T23); the per-stream hash chain and its
- * verifier (SD-059) (T24). The SQLite store is the `@heniochos/ledger/sqlite` subpath, the only place
- * a built-in is loaded. Nothing runs at import.
+ * verifier (SD-059) (T24); the run lease, takeover under REQ-RUN-331's rules, the maintenance fence and
+ * the migration gate (SD-061) (T25). The SQLite store is the `@heniochos/ledger/sqlite` subpath, the only
+ * place a built-in is loaded. Nothing runs at import.
  */
 export { type KindLoadRefusal, type KindRegistry, type KindRegistryOptions, type LoadedKind, type Retention, type Tier, extensionOwner, loadKindRegistry } from "./registry.js";
 export { type Family, mustAudit, taxonomyOf } from "./taxonomy.js";
@@ -14,10 +15,11 @@ export { type AdmittedDraft, type AppendContext, CONTENT_FIELDS, PROVIDER_ID_FIE
 export { type DecodedEvent, SPEC_VERSIONS, type StateBlob, admitPersisted, admitStateBlob, decodeEvent } from "./versions.js";
 export { isUuidV7, runIds, uuidv7 } from "./ids.js";
 export { type ValidatingSinkConfig, type ValidatingSinkDeps, createValidatingSink } from "./sink.js";
-export { type BlobWrite, type CommitOutcome, type CommitRequest, type StoreAdapter, type StreamState, type StreamWrite, emptyHead, scopeOf, streamKey } from "./store.js";
+export { type BlobWrite, type CommitOutcome, type CommitRequest, type KeepOutcome, type LeaseKeep, type LeaseRecord, type LeaseWrite, type MaintenanceState, type StoreAdapter, type StoreMigration, type StoreVersions, type StreamState, type StreamWrite, emptyHead, movesMaintenance, sameLease, scopeOf, streamKey } from "./store.js";
 export { MEMORY_JOURNAL_LIMITS, type MemoryStoreConfig, type MemoryStoreDeps, createMemoryStore } from "./memory.js";
 export { HEADER_KINDS, HEADER_SCHEMAS, TERMINAL_KINDS, headerGroup, headerOrderBreak } from "./header.js";
-export { AppendFailed, EFFECT_CAPABLE_RUN, type LedgerConfig, type LedgerDeps, type LedgerStreamReader, type LedgerWriter, type RunLedger, type StreamGroup, type TransactError, type Wake, type WriterContext, createLedger, fencingKey } from "./ledger.js";
+export { AppendFailed, EFFECT_CAPABLE_RUN, type LedgerConfig, type LedgerDeps, type LedgerStreamReader, type LedgerWriter, type MigrationRefusal, type MigrationReport, type RunLedger, type StreamGroup, type TransactError, type Wake, type WriterContext, createLedger, fencingKey } from "./ledger.js";
 export { type ActionStep, checkActionBoundaries, traceActions } from "./boundaries.js";
-export { type OpenStore, STORE_CASES, type StoreCase, type StoreCaseResult, type StoreCheck, ledgerConformance } from "./conformance.js";
+export { type FixtureTime, type OpenStore, STORE_CASES, type StoreCase, type StoreCaseResult, type StoreCheck, fixtureTime, ledgerConformance } from "./conformance.js";
+export { DEFAULT_LEASE_MS, type HeldLease, LEASE_SCHEMAS, type LeaseHost, type LeaseTimers, type ProcessProbe, holdLease, holderDead, opaqueHost, systemTimers } from "./lease.js";
 export { CHAIN_FIELDS, type ChainAnchor, type ChainBreak, type ChainRecord, type ChainReport, chainHash, chainRecord, verifyChain } from "./chain.js";
