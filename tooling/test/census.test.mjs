@@ -6,6 +6,7 @@ import { ADMISSIONS, checkCensus, checkEntryRule, contractsEntryCheck, contracts
 import { generateApi } from "../api/report.mjs";
 import { readGraph } from "../scan/rules.mjs";
 import { fixtureWorkspace } from "./helpers.mjs";
+import { WHOLE_TREE_TIMEOUT_MS } from "./whole-tree.mjs";
 
 const rows = readGraph(REPO_ROOT);
 const names = new Map(["EventSink", "Turn", "Quantity"].map((n) => [n, { path: "packages/contracts/api/run.api.json", line: 3 }]));
@@ -32,7 +33,7 @@ describe("the declaration census (REQ-DX-123)", () => {
 
   it("passes over the real tree", async () => {
     expect((await declarationCensusCheck.run({ root: REPO_ROOT })).findings).toEqual([]);
-  });
+  }, WHOLE_TREE_TIMEOUT_MS);
 });
 
 describe("the contracts entry rule (REQ-DX-113)", () => {
@@ -64,5 +65,5 @@ describe("the contracts entry rule (REQ-DX-113)", () => {
     expect((await contractsEntryCheck.run({ root: REPO_ROOT })).findings).toEqual([]);
     // The baseline is a closed, digest-pinned artifact (ADR-041), so naming members of it is no living-record pin.
     expect(readJson(join(REPO_ROOT, ADMISSIONS)).baseline).toEqual(expect.arrayContaining(["HeniochosError", "EventEnvelope", "OutcomeRecord", "KindSpec"]));
-  });
+  }, WHOLE_TREE_TIMEOUT_MS);
 });

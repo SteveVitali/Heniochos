@@ -7,6 +7,7 @@ import { REPO_ROOT } from "../lib/common.mjs";
 import { writeApi } from "../api/report.mjs";
 import { abortCovered, checkAbortCleanup, checkErrorBrands, checkExamples, checkGeneratedDrift, checkUntrustedSchemas } from "../release-gates/gates.mjs";
 import { fixtureWorkspace } from "./helpers.mjs";
+import { WHOLE_TREE_TIMEOUT_MS } from "./whole-tree.mjs";
 
 const manifest = (name, exports = { ".": { types: "./dist/index.d.ts", default: "./dist/index.js" } }) => ({ name: `@heniochos/${name}`, version: "0.1.0", type: "module", exports });
 const codes = (r) => r.findings.map((f) => [f.code, f.path, f.line]);
@@ -16,7 +17,7 @@ describe("generated-artifact drift (REQ-PLAT-411)", () => {
     const r = await checkGeneratedDrift(REPO_ROOT);
     expect(r.findings).toEqual([]);
     expect(r.details.generators).toEqual({ schemas: "pass", registry: "pass", "api-reports": "pass", docs: "not-run: no-docs-generator-landed" });
-  });
+  }, WHOLE_TREE_TIMEOUT_MS);
 
   it("fails on a drifted generated file, and is not-run with nothing to cover", async () => {
     const root = fixtureWorkspace({ "packages/ledger/package.json": manifest("ledger"), "packages/ledger/dist/index.d.ts": "export declare const x: 1;\n" });

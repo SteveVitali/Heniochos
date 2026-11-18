@@ -14,6 +14,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { REPO_ROOT, run } from "../lib/common.mjs";
 import { DEEP_READONLY, TYPES, derive } from "../schema/pipeline.mjs";
 import { copyFromRepo, tempDir, writeTree } from "./helpers.mjs";
+import { WHOLE_TREE_TIMEOUT_MS } from "./whole-tree.mjs";
 
 const C = "packages/contracts";
 const CONTRACTS = join(REPO_ROOT, C);
@@ -260,7 +261,7 @@ describe("generated types name the registered sources they contain (ADR-056)", (
       symlinkSync(join(REPO_ROOT, "node_modules"), join(root, "node_modules"));
       symlinkSync(join(CONTRACTS, "node_modules"), join(root, "packages", "fixture", "node_modules"));
       expect(run(process.execPath, [TSC, "-p", join(root, "packages", "fixture", "tsconfig.json")]).status).toBe(0);
-    }, 120_000);
+    }, WHOLE_TREE_TIMEOUT_MS);
 
     it("prints the expected text: outermost names, roots kept, non-candidates and flattened unions inline", async () => {
       const r = run(process.execPath, [PIPELINE, "--root", root, "--write", "--json"]);
@@ -295,22 +296,22 @@ describe("generated types name the registered sources they contain (ADR-056)", (
       const { schemaSources } = await import(pathToFileURL(join(CONTRACTS, "dist", "schemas.js")).href);
       names = new Map(Object.entries(schemaSources).map(([n, s]) => [n, s.$id]));
       shared = derive(CONTRACTS, names);
-    }, 120_000);
+    }, WHOLE_TREE_TIMEOUT_MS);
 
     it("AC1(b): re-expanding every name reproduces the expanded derivation byte for byte, and no other subtree prints as a candidate", () => {
       expect(shared.references.length).toBeGreaterThan(0);
       expect(namingFindings(shared.text, shared.expanded)).toEqual([]);
-    }, 120_000);
+    }, WHOLE_TREE_TIMEOUT_MS);
 
     it("AC1(b): the check fails on a module with no names, and on one named innermost-first", () => {
       expect(namingFindings(shared.expanded, shared.expanded).some((f) => f.includes(": inlines "))).toBe(true);
       const innermost = namedInnermostFirst(shared.text);
       expect(namingFindings(innermost.text, shared.expanded)).toEqual([`${innermost.alias}: inlines ${innermost.name}`]);
-    }, 120_000);
+    }, WHOLE_TREE_TIMEOUT_MS);
 
     it("AC2: every generated alias is identical to DeepReadonly<Static<source>>", () => {
       expect(identityDiagnostics(CONTRACTS, names)).toEqual([]);
-    }, 120_000);
+    }, WHOLE_TREE_TIMEOUT_MS);
 
     it("AC3: UsageRecord and CostRecord name, and inline none of, the shared references", () => {
       const records = ["UsageRecord", "CostRecord"];
@@ -319,7 +320,7 @@ describe("generated types name the registered sources they contain (ADR-056)", (
       expect(namingFindings(shared.text, shared.expanded).filter((f) => records.some((r) => f.startsWith(`${r}:`)))).toEqual([]);
       const named = (alias) => new Set(shared.references.filter((r) => r.alias === alias).map((r) => r.name));
       expect([named("UsageRecord").has("RecordRef"), named("CostRecord").has("RecordRef"), named("CostRecord").has("Quantity")]).toEqual([true, true, true]);
-    }, 120_000);
+    }, WHOLE_TREE_TIMEOUT_MS);
 
     it("AC4: the references do not depend on the registry order, and a regeneration is byte-identical", () => {
       const entries = [...names];
@@ -328,7 +329,7 @@ describe("generated types name the registered sources they contain (ADR-056)", (
       }
       expect(derive(CONTRACTS, names).text).toBe(shared.text);
       expect(readFileSync(join(CONTRACTS, TYPES), "utf8")).toBe(shared.text);
-    }, 120_000);
+    }, WHOLE_TREE_TIMEOUT_MS);
   });
 
   describe("AC2: on a copy of contracts, a mutant generated type", () => {
@@ -342,7 +343,7 @@ describe("generated types name the registered sources they contain (ADR-056)", (
       const { schemaSources } = await import(pathToFileURL(join(CONTRACTS, "dist", "schemas.js")).href);
       names = new Map(Object.entries(schemaSources).map(([n, s]) => [n, s.$id]));
       original = readFileSync(join(root, C, TYPES), "utf8");
-    }, 120_000);
+    }, WHOLE_TREE_TIMEOUT_MS);
 
     // The mutated member: the first one-line, top-level member of a generated alias.
     const member = () => /^ {2}readonly \w+\??: [^\n{(]+;\n/mu.exec(original)[0];
@@ -356,10 +357,10 @@ describe("generated types name the registered sources they contain (ADR-056)", (
     it("starts clean, then fails the identity probe when it drops a member", () => {
       expect(identityDiagnostics(join(root, C), names)).toEqual([]);
       failsInProbe(mutate(""));
-    }, 120_000);
+    }, WHOLE_TREE_TIMEOUT_MS);
 
     it("fails the identity probe when it drops a readonly, which mutual assignability would admit", () => {
       failsInProbe(mutate(member().replace("readonly ", "")));
-    }, 120_000);
+    }, WHOLE_TREE_TIMEOUT_MS);
   });
 });

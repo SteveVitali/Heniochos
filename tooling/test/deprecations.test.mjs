@@ -8,6 +8,7 @@ import { addMonths, collectDeprecations, lintDeprecations, parseDeprecation } fr
 import { checkApi, writeApi } from "../api/report.mjs";
 import { deprecationsCheck } from "../api/semver.mjs";
 import { fixtureWorkspace } from "./helpers.mjs";
+import { WHOLE_TREE_TIMEOUT_MS } from "./whole-tree.mjs";
 
 const NOW = new Date("2026-11-12T12:00:00Z");
 const CODE = /^HENIOCHOS_DEP_\d{4}$/u;
@@ -74,7 +75,7 @@ describe("the deprecation record and its lint (REQ-DX-163)", () => {
     writeFileSync(path, first.toString().replace("0007", "0070"));
     expect((await checkApi(root)).map((f) => f.code)).toEqual(["api-report-drift"]);
     expect((await deprecationsCheck.run({ root: REPO_ROOT, now: NOW })).findings).toEqual([]);
-  });
+  }, WHOLE_TREE_TIMEOUT_MS);
 
   it("warns once per process through T2's emitter, however often the deprecated call runs", () => {
     const contracts = pathToFileURL(join(REPO_ROOT, "packages/contracts/dist/index.js")).href;

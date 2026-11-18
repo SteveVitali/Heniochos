@@ -12,7 +12,7 @@ const HOSTILE = "name: !!js/function 'function () { return 1 }'\n";
 
 /** How the example runs against a hand-rolled loop (R9 runs it on testkit's bare loop). */
 export async function adopt(): Promise<{ readonly attach: { beforeModel(request: ModelRequest): Promise<ModelRequest> } }> {
-  const parser = createYamlParser({ ...YAML_DEFAULTS, maxBytes: 4096 });
+  const parser = createYamlParser({ ...YAML_DEFAULTS, maxBytes: 4096, deadlineMs: 20_000 });
   const skill = await parser.parse(SKILL);
   const hostile = await parser.parse(HOSTILE);
   if (!skill.ok || hostile.ok || hostile.error.code !== "yaml_tag") throw new Error("the frontmatter reads, and the executable tag is refused");

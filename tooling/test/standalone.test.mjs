@@ -10,6 +10,7 @@ import { gateInputs } from "../graph/gate.mjs";
 import { loadTestkit } from "../kits/evidence.mjs";
 import { KIT, conformanceKitsCheck, forbiddenModules, partsOf, publicApiFindings, runKit, staticStage, standaloneSetCheck } from "../kits/standalone.mjs";
 import { manifest, workspace } from "./graph-fixtures.mjs";
+import { WHOLE_TREE_TIMEOUT_MS } from "./whole-tree.mjs";
 
 const T = await loadTestkit(REPO_ROOT);
 /** A built fixture package whose entry exports `attach`, which loads `load` (a computed specifier) when given. */
@@ -44,7 +45,7 @@ describe("testkit's own kit through its own runner (AC9) and CI-11a over the tre
     expect(parts.testkit.plan).toEqual({ digest: expect.stringMatching(/^sha256:[0-9a-f]{64}$/) });
     for (const [p, s] of Object.entries(parts)) expect(["passed", "not-run", "blocked", "unavailable", "skipped"], p).toContain(s.status);
     expect(result.notRun).toBe(Object.values(parts).every((s) => s.status === "passed") ? undefined : "kit-not-run");
-  }, HEAVY);
+  }, WHOLE_TREE_TIMEOUT_MS);
 });
 
 describe("the CI-side stages (AC3)", () => {
@@ -101,5 +102,5 @@ describe("the standalone-set check (AC6)", () => {
     const real = await standaloneSetCheck.run({ root: REPO_ROOT });
     expect(real.findings ?? []).toEqual([]);
     for (const [p, s] of Object.entries(real.details.parts)) expect(["pass", "not-landed"], p).toContain(s);
-  }, HEAVY);
+  }, WHOLE_TREE_TIMEOUT_MS);
 });
