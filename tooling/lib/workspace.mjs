@@ -13,7 +13,8 @@ export function readWorkspace(root) {
   return { path, text, config: text == null ? null : (YAML.parse(text) ?? {}) };
 }
 
-const globToRegExp = (glob) =>
+/** A workspace glob (`*`, `**`, `?`) as an anchored regular expression over slash-separated paths. */
+export const globToRegExp = (glob) =>
   new RegExp(`^${glob.replace(/^\.\//, "").replace(/\/$/, "").split("/")
     .map((s) => (s === "**" ? ".*" : s.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*").replace(/\?/g, "[^/]"))).join("/")}$`);
 

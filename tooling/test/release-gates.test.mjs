@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { REPO_ROOT } from "../lib/common.mjs";
 import { writeApi } from "../api/report.mjs";
-import { checkAbortCleanup, checkErrorBrands, checkExamples, checkGeneratedDrift, checkUntrustedSchemas } from "../release-gates/gates.mjs";
+import { abortCovered, checkAbortCleanup, checkErrorBrands, checkExamples, checkGeneratedDrift, checkUntrustedSchemas } from "../release-gates/gates.mjs";
 import { fixtureWorkspace } from "./helpers.mjs";
 
 const manifest = (name, exports = { ".": { types: "./dist/index.d.ts", default: "./dist/index.js" } }) => ({ name: `@heniochos/${name}`, version: "0.1.0", type: "module", exports });
@@ -96,7 +96,11 @@ describe("cleanup on abort (REQ-PLAT-411)", () => {
   it("is not-run until a covered C0 part lands (contracts and C1 packages are not covered)", async () => {
     const root = fixtureWorkspace({ "packages/contracts/package.json": manifest("contracts"), "packages/trace/package.json": manifest("trace") });
     expect(await checkAbortCleanup(root)).toEqual({ notRun: "no-covered-package-landed", details: { covered: 0 } });
-    expect(await checkAbortCleanup(REPO_ROOT)).toMatchObject({ notRun: "no-covered-package-landed" });
+  });
+
+  it("on the tree, is not-run exactly when no covered C0 part has landed, and otherwise runs each covered part's scenarios", async () => {
+    const covered = abortCovered(REPO_ROOT).length;
+    expect(await checkAbortCleanup(REPO_ROOT)).toMatchObject(covered ? { findings: [], details: { covered } } : { notRun: "no-covered-package-landed" });
   });
 });
 

@@ -1,0 +1,34 @@
+{
+  "name": "@heniochos/testkit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Execution evidence and the per-part conformance kits every Heniochos part runs against.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "api"
+  ],
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@heniochos/contracts": "^0"
+  },
+  "devDependencies": {
+    "@heniochos/contracts": "workspace:*"
+  }
+}

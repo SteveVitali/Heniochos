@@ -19,12 +19,14 @@
       "inputs": ["src/**", "test/**", "package.json", "tsconfig*.json"]
     },
     "//#test:tooling": {
-      "dependsOn": ["@heniochos/contracts#build"],
+      "dependsOn": ["@heniochos/contracts#build", "@heniochos/testkit#build"],
       "inputs": [
         "tooling/**",
         "package.json",
         "pnpm-workspace.yaml",
         "pnpm-lock.yaml",
+        "packages/*/package.json",
+        "packages/*/tsconfig*.json",
         "packages/*/src/**",
         "packages/*/schemas/**",
         "packages/*/api/**",
@@ -34,6 +36,7 @@
         "docs/2_canonical_spec_artifacts/reserved-values-amendment-1.csv",
         "docs/2_canonical_spec_artifacts/o4r1-lint-baseline.csv",
         "docs/2_canonical_spec.md",
+        "docs/adr/ADR-*.md",
         "docs/design/A3_ontology_seed.md",
         "docs/design/X1_artifacts/event-registry.csv",
         "docs/design/X1_artifacts/reserved-values.csv",

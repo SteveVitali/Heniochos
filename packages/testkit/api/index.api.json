@@ -1,0 +1,7 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/testkit",
+  "entry": ".",
+  "exports": {},
+  "internal": {}
+}

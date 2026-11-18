@@ -71,7 +71,7 @@ describe("LV-11 entry point", () => {
 
   it("registers a check for each LV-11 row of the platform workspace, with unique ids that load", async () => {
     expect(new Set(registry.map((e) => e.id)).size).toBe(registry.length);
-    expect(registry.flatMap((e) => e.requirements)).toEqual(expect.arrayContaining(["REQ-PLAT-100", "REQ-PLAT-101", "REQ-PLAT-105", "REQ-PLAT-112", "REQ-PLAT-232", "REQ-SCOPE-106", "REQ-DX-108", "REQ-DX-132", "REQ-ARCH-113", "REQ-ARCH-218", "REQ-DX-122", "REQ-DX-158", "REQ-PLAT-226", "REQ-SCOPE-312", "REQ-SCOPE-102", "REQ-SCOPE-103", "REQ-SCOPE-104", "REQ-SCOPE-107", "REQ-ARCH-1504", "REQ-ARCH-109", "REQ-POS-521", "REQ-DX-113", "REQ-DX-123", "REQ-DX-129", "REQ-DX-160", "REQ-DX-161", "REQ-DX-163", "REQ-DX-164", "REQ-DX-167", "REQ-DX-168", "REQ-PLAT-411", "REQ-POS-325"]));
+    expect(registry.flatMap((e) => e.requirements)).toEqual(expect.arrayContaining(["REQ-PLAT-100", "REQ-PLAT-101", "REQ-PLAT-105", "REQ-PLAT-112", "REQ-PLAT-232", "REQ-SCOPE-106", "REQ-DX-108", "REQ-DX-132", "REQ-ARCH-113", "REQ-ARCH-218", "REQ-DX-122", "REQ-DX-158", "REQ-PLAT-226", "REQ-SCOPE-312", "REQ-SCOPE-102", "REQ-SCOPE-103", "REQ-SCOPE-104", "REQ-SCOPE-107", "REQ-ARCH-1504", "REQ-ARCH-109", "REQ-POS-521", "REQ-DX-113", "REQ-DX-123", "REQ-DX-129", "REQ-DX-160", "REQ-DX-161", "REQ-DX-163", "REQ-DX-164", "REQ-DX-167", "REQ-DX-168", "REQ-PLAT-411", "REQ-POS-325", "REQ-ARCH-913"]));
     for (const e of registry) {
       const mod = await import(new URL(e.module, new URL("../lv11/registry.mjs", import.meta.url)).href);
       expect(typeof mod[e.export ?? "check"]?.run).toBe("function");

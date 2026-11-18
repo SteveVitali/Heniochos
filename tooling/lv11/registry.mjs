@@ -42,4 +42,9 @@ export default [
   { id: "plat-411.error-brands", requirements: ["REQ-PLAT-411"], module: "../release-gates/gates.mjs", export: "errorBrandsGate" },
   { id: "plat-411.abort-cleanup", requirements: ["REQ-PLAT-411"], module: "../release-gates/gates.mjs", export: "abortCleanupGate" },
   { id: "plat-411.untrusted-schema", requirements: ["REQ-PLAT-411"], module: "../release-gates/gates.mjs", export: "untrustedSchemaGate" },
+  // T7: contracts S0 run from the testkit and CI side, the one-way testkit edge, and the language and
+  // native-code admission check (ADR-045, ADR-046).
+  { id: "arch-913.contracts-s0", requirements: ["REQ-ARCH-913"], module: "../kits/contracts-s0.mjs", export: "contractsS0Check" },
+  { id: "arch-913.testkit-direction", requirements: ["REQ-ARCH-913"], module: "../kits/contracts-s0.mjs", export: "testkitDirectionCheck" },
+  { id: "arch-913.language-admission", requirements: ["REQ-ARCH-913"], module: "../language/admission.mjs", export: "languageAdmissionCheck" },
 ];
