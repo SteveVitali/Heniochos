@@ -139,6 +139,7 @@
         "durableOperationDedupe",
         "uniqueEffectSlot",
         "atomicCursorPosting",
+        "durableCommit",
         "durability",
         "limits",
         "migration",
@@ -164,6 +165,9 @@
         "atomicCursorPosting": {
           "type": "boolean"
         },
+        "durableCommit": {
+          "type": "boolean"
+        },
         "durability": {
           "type": "object",
           "required": [
@@ -184,6 +188,10 @@
                 {
                   "type": "string",
                   "const": "sqlite-wal-full-fullfsync"
+                },
+                {
+                  "type": "string",
+                  "const": "sqlite-wal-normal"
                 },
                 {
                   "type": "string",

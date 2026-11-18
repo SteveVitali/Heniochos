@@ -120,3 +120,6 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-112](ADR-112-the-run-header-group-its-order-and-the-runheader-shape.md) | The run header group, its order, and the `RunHeader` shape | T23 | Accepted |
 | [ADR-113](ADR-113-ledgerconformance-its-case-registry-and-the-producer-action-boundary-check.md) | `ledgerConformance`, its case registry, and the producer action-boundary check | T23 | Accepted |
 | [ADR-114](ADR-114-encode-before-hash-in-the-ledger.md) | Encode before hash in the ledger: large integers and non-finite numbers | T23 | Accepted |
+| [ADR-115](ADR-115-the-per-stream-hash-chain-and-the-verify-report.md) | The per-stream hash chain, `sha256(prev ‖ JCS(record))`, and the verify report | T24 | Accepted |
+| [ADR-116](ADR-116-the-sqlite-store-on-node-sqlite.md) | The SQLite store on `node:sqlite`: open settings, normalized rows, qualifiers and local writers | T24 | Accepted |
+| [ADR-117](ADR-117-the-durable-profile-at-admission.md) | The durable profile at admission: `durableCommit`, the `sqlite-wal-normal` mode, and `contracts` 0.9.0 | T24 | Accepted |

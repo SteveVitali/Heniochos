@@ -1,13 +1,15 @@
 /**
  * The store conformance suite (SD-060; ADR-113): `ledgerConformance(open)` runs each case of a case
  * registry (default `STORE_CASES`) over fresh stores from `open` and reports every check. The memory
- * store passes it; T24's SQLite store and every later store must, and add their own cases to the
- * registry. `open` receives the fault hook its store calls before each write of a transaction, so a
- * case can fail a transaction at any point. Every value here is a synthetic fixture.
+ * and SQLite stores pass it, and every later store must; `verifies-the-chain` (SD-059) holds the chain
+ * and `verify` to one format on every store. `open` receives the fault hook its store calls before
+ * each write of a transaction, so a case can fail a transaction at any point. Every value here is a
+ * synthetic fixture.
  */
-import { type ContentRef, type EventEnvelope, type KindSpec, RefusedError, type RunRef, type StreamRef, digest, kindTable } from "@heniochos/contracts";
+import { type ContentRef, type Digest, type EventEnvelope, type KindSpec, RefusedError, type RunRef, type StoreScope, type StreamRef, canonicalize, kindTable } from "@heniochos/contracts";
 import type { EventDraft, PlanBinding, RunHeader } from "@heniochos/contracts/run";
 import { checkActionBoundaries, traceActions } from "./boundaries.js";
+import { type ChainReport, chainHash } from "./chain.js";
 import { headerGroup } from "./header.js";
 import { type LedgerWriter, type RunLedger, createLedger, fencingKey } from "./ledger.js";
 import { loadKindRegistry } from "./registry.js";
@@ -36,15 +38,24 @@ const kind = (k: string, over: Partial<KindSpec> = {}): KindSpec =>
   ({ kind: k, prefix: OWNER, owner: OWNER, category: "durable-event", durability: "durable", streams: ["run", "control", "recovery"], status: "adopter-registered", versions: [1], retention: "eval", contentSlots: [], maxBodyBytes: 1024, tier: "C0", intent: false, sources: ["packages/ledger/src/conformance.ts:1"], ...over }) as KindSpec;
 const NOTE = `${OWNER}.note.recorded`;
 const INTENT = `${OWNER}.effect.intended`;
+const ATTACHED = `${OWNER}.content.attached`;
 /** The conformance kinds, and `kernel.strategy.bound` stated as a fixture until its owner states it (T51). */
 const registry = () =>
   loadKindRegistry({
-    extensions: [kind(NOTE), kind(INTENT, { intent: true, streams: ["run"] })],
+    extensions: [kind(NOTE), kind(INTENT, { intent: true, streams: ["run"] }), kind(ATTACHED, { contentSlots: ["content"] })],
     table: kindTable.map((k) => (k.kind === "kernel.strategy.bound" && k.maxBodyBytes === "unknown" ? { ...k, versions: [1], retention: "eval", contentSlots: [], maxBodyBytes: 1024, tier: "C0", intent: false } : k)),
   });
 const draft = (k: string, payload: unknown, extra: Partial<EventDraft> = {}): EventDraft => ({ kind: k, schema: { id: "heniochos/conformance/fixture@1", digest: H("a") }, payload, ...extra }) as EventDraft;
 const note = (n: unknown, extra: Partial<EventDraft> = {}) => draft(NOTE, { n }, extra);
 const intent = (id: string) => draft(INTENT, { correlationId: id });
+const artifact = (origin: StoreScope, c: string) => ({ origin, erasureScope: "conv-1", epoch: 1, digest: `hmac-sha256:${c.repeat(64)}`, digestDomain: "keyed-content@1", byteLength: 64 }) as ContentRef;
+/** sha256(prev ‖ JCS(record)) written out here, apart from `chainHash`, over the record without `previous` and `hash`. */
+const link = async ({ previous, hash: _hash, ...record }: EventEnvelope): Promise<string> => {
+  const text = new TextEncoder().encode((canonicalize(record) as { value: string }).value);
+  const prev = Uint8Array.from((previous.slice(7).match(/../gu) ?? []).map((b) => Number.parseInt(b, 16)));
+  const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", Uint8Array.from([...prev, ...text])));
+  return `sha256:${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
+};
 const HEADER = { conversation: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b", principal: "unknown", participantClass: "native", start: "started" } as RunHeader;
 const STRATEGY = { schema: { id: "heniochos/kernel/strategy-bound@1", digest: H("b") }, payload: { id: "strategies/tool-loop#1", version: "1.0.0", knobsHash: H("c") } } as unknown as NonNullable<RunHeader["strategy"]>;
 const COMPLETED = { kind: "completed", reason: "answered", cause: "subject", verification: { required: false, status: "not-run" } };
@@ -134,6 +145,8 @@ export const STORE_CASES: readonly StoreCase[] = [
       }
       const before = (await r.all(runOf(w))).length;
       const stale = await r.ledger.transact([{ to: { stream: runOf(w), expected: { kind: "committed", seq: 2, hash: events[1]?.hash }, fence: 1 } as never, group: [note(9)] }], { producers: PRODUCERS, conversation: HEADER.conversation });
+      // The head's position is current, but its hash is another history's: the compare-and-set covers both (T24).
+      const forked = await r.ledger.transact([{ to: { stream: runOf(w), expected: { kind: "committed", seq: 5, hash: events[3]?.hash }, fence: 1 } as never, group: [note(9)] }], { producers: PRODUCERS, conversation: HEADER.conversation });
       const blob = await rig(open);
       blob.arm(0);
       const lost = await blob.store.commit({ commit: "c-1", writes: [], blobs: [{ digest: "b-1", bytes: new Uint8Array([1]) }] });
@@ -143,7 +156,7 @@ export const STORE_CASES: readonly StoreCase[] = [
       return [
         { name: "a group of 3 commits at consecutive positions after the header", holds: ok.ok && ok.value.first === 3 && ok.value.last === 5 && seqs(events) === "1,2,3,4,5" && chained },
         { name: "an injected failure at every write point commits none, allocates no position and leaves the head", holds: atomic.every(Boolean) },
-        { name: "a stale expected head is refused conflict and writes nothing", holds: code(stale) === "conflict" && (await r.all(runOf(w))).length === before },
+        { name: "a stale expected head is refused conflict and writes nothing", holds: code(stale) === "conflict" && code(forked) === "conflict" && (await r.all(runOf(w))).length === before },
         { name: "a blob commits with its transaction, or not at all", holds: lost.kind === "unavailable" && absent && kept.kind === "committed" && (await blob.store.blob("b-1"))?.[0] === 1 },
         { name: "a wake-up follows each commit and carries only the stream and head", holds: wakes.length === 2 && wakes.every((x) => Object.keys(x as object).sort().join() === "head,stream") },
       ];
@@ -366,14 +379,70 @@ export const STORE_CASES: readonly StoreCase[] = [
       const unencoded = await Promise.all([2 ** 53, Number.NaN, Number.POSITIVE_INFINITY, 10n].map((n) => w.tryAppend([note(n)])));
       const encoded = await w.tryAppend([note("9007199254740993")]);
       const events = await r.all(runOf(w));
-      const rehash = events.every(({ hash, ...rest }) => (digest(rest) as { value?: string }).value === hash);
+      const rehash = (await Promise.all(events.map(async (e) => (await chainHash(e.previous, e)).ok && (await link(e)) === e.hash))).every(Boolean);
       const s = control(r, "trace");
       const exhausted = await r.ledger.transact([{ to: { stream: s, expected: { ...emptyHead(s), kind: "committed", seq: Number.MAX_SAFE_INTEGER } as never }, group: [note(1)] }], { producers: PRODUCERS, conversation: HEADER.conversation });
       return [
         { name: "an integer past 2^53 - 1, a non-finite number or a bigint is refused, never coerced", holds: unencoded.every((x) => code(x) === "envelope_invalid") && events.length === 3 },
         { name: "a large quantity encoded as a decimal string commits and reads back unchanged", holds: encoded.ok && (events[2]?.payload as { n: unknown }).n === "9007199254740993" },
-        { name: "every record's hash is the digest of its canonical form", holds: rehash },
+        { name: "every record's hash is its chain link over its canonical form", holds: rehash },
         { name: "a position past 2^53 - 1 is refused, never hashed", holds: code(exhausted) === "envelope_invalid" && (exhausted as { error?: { error?: { detail?: { code?: string } } } }).error?.error?.detail?.code === "position_exhausted" },
+      ];
+    },
+  },
+  {
+    id: "verifies-the-chain",
+    requirements: ["REQ-RUN-230"],
+    async run(open) {
+      const r = await rig(open);
+      const w = await r.run();
+      await w.append([note(1), note(2)]);
+      await w.append([draft(ATTACHED, { content: artifact(r.store.scope, "a") })]);
+      await w.append([note(3)]);
+      const s = runOf(w);
+      const events = await r.all(s);
+      const at = (seq: number) => events[seq - 1] as EventEnvelope;
+      const whole = await r.ledger.verify(s);
+      const anchored = await r.ledger.verify(s, { anchor: { seq: 3, hash: at(3).hash } });
+      const c = control(r, "trace");
+      const controlled = await r.ledger.transact([{ to: { stream: c, expected: emptyHead(c) }, group: [note("c-1"), note("c-2")] }], { producers: PRODUCERS, conversation: HEADER.conversation });
+      const controlReport = await r.ledger.verify(c);
+      // A store that alters what it reads back stands in for a stored byte changed under the ledger.
+      const reading = (alter: (e: EventEnvelope) => EventEnvelope | undefined, blob?: Uint8Array) =>
+        createLedger({}, {
+          registry: registry(),
+          store: delegate(r.store, {
+            async *read(x, range) {
+              for await (const e of r.store.read(x, range)) {
+                const a = alter(e);
+                if (a) yield a;
+              }
+            },
+            ...(blob ? { blob: async () => blob } : {}),
+          }),
+        });
+      const tamper = (seq: number, change: Partial<EventEnvelope> | null, anchor?: { seq: number; hash: Digest }) => reading((e) => (e.seq !== seq ? e : change === null ? undefined : ({ ...e, ...change } as EventEnvelope))).verify(s, anchor ? { anchor } : {});
+      const broke = (x: ChainReport, firstBad: number, reason: string) => x.kind === "broken" && x.firstBad === firstBad && x.reason === reason;
+      const [body, hash, previous, ref, gap, tail, anchorWrong, pastTamper] = await Promise.all([
+        tamper(4, { payload: { n: 9 } }),
+        tamper(3, { hash: H("d") as Digest }),
+        tamper(4, { previous: H("e") as Digest }),
+        tamper(5, { payload: { content: artifact(r.store.scope, "b") } }),
+        tamper(4, null),
+        tamper(6, null),
+        r.ledger.verify(s, { anchor: { seq: 3, hash: H("f") as Digest } }),
+        tamper(2, { payload: { n: 9 } }, { seq: 3, hash: at(3).hash }),
+      ]);
+      const bytes = await reading((e) => e, new Uint8Array([9])).verify(s);
+      const foreign = await r.ledger.verify({ kind: "run", ref: { ...w.run, scope: { ...r.store.scope, store: `${r.store.scope.store}-other` } } } as StreamRef);
+      const added = await reading((e) => ({ ...e, extra: 1 }) as EventEnvelope).verify(s);
+      return [
+        { name: "verify passes from the start, and from a recorded anchor, up to the committed head", holds: whole.kind === "verified" && whole.checked === 6 && whole.head.hash === w.head.hash && anchored.kind === "verified" && anchored.from === 3 && anchored.checked === 3 },
+        { name: "a control stream chains and verifies too", holds: controlled.ok && controlReport.kind === "verified" && controlReport.checked === 2 },
+        { name: "a changed body or hash reports the first bad position", holds: broke(body, 4, "hash_mismatch") && broke(hash, 3, "hash_mismatch") && broke(previous, 4, "link_broken") },
+        { name: "a changed artifact reference moves the chain; changed content bytes do not", holds: broke(ref, 5, "hash_mismatch") && bytes.kind === "verified" },
+        { name: "a missing position, a truncated head, a wrong anchor and another scope's stream are reported", holds: broke(gap, 4, "position_gap") && broke(tail, 6, "head_mismatch") && broke(anchorWrong, 4, "link_broken") && broke(foreign, 1, "scope_mismatch") },
+        { name: "an anchor trusts its prefix, and a member outside the spec version's fields never moves the chain", holds: pastTamper.kind === "verified" && added.kind === "verified" },
       ];
     },
   },

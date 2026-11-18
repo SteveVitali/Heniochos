@@ -139,8 +139,11 @@ const capabilities = ($id?: string) =>
       durableOperationDedupe: Type.Boolean(),
       uniqueEffectSlot: Type.Boolean(),
       atomicCursorPosting: Type.Boolean(),
+      // Whether the store's settings, read back now, meet its durable profile (REQ-PLAT-303; T24).
+      durableCommit: Type.Boolean(),
       // `memory`: the reference store keeps records for its process's lifetime only (T23; ADR-111).
-      durability: object({ mode: literals(["memory", "sqlite-wal-full", "sqlite-wal-full-fullfsync", "pg-synchronous-commit"] as const), evidence: immutableRef() }),
+      // `sqlite-wal-normal`: a deployment's `process` durability, `synchronous=NORMAL` (REQ-RUN-205; T24).
+      durability: object({ mode: literals(["memory", "sqlite-wal-full", "sqlite-wal-full-fullfsync", "sqlite-wal-normal", "pg-synchronous-commit"] as const), evidence: immutableRef() }),
       limits: journalLimits(),
       migration: object({ mode: literals(["maintenance-fence-drain", "expand-only"] as const), minWriter: schemaRef(), minReader: schemaRef() }),
       content: Type.Union([object({ inline: Type.Literal(true) }), object({ inline: Type.Literal(false), objectThresholdBytes: safeUInt(), uploadBeforeCommit: Type.Literal(true) })]),

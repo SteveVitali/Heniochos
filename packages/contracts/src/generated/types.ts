@@ -779,7 +779,7 @@ export type StoreCapabilities = {
   };
   readonly durability: {
     readonly evidence: ImmutableRef;
-    readonly mode: "memory" | "pg-synchronous-commit" | "sqlite-wal-full" | "sqlite-wal-full-fullfsync";
+    readonly mode: "memory" | "pg-synchronous-commit" | "sqlite-wal-full" | "sqlite-wal-full-fullfsync" | "sqlite-wal-normal";
   };
   readonly atomicFencedAppend: true;
   readonly multiStreamAtomicCommit: boolean;
@@ -787,6 +787,7 @@ export type StoreCapabilities = {
   readonly durableOperationDedupe: boolean;
   readonly uniqueEffectSlot: boolean;
   readonly atomicCursorPosting: boolean;
+  readonly durableCommit: boolean;
   readonly limits: JournalLimits;
   readonly migration: {
     readonly mode: "expand-only" | "maintenance-fence-drain";
@@ -818,7 +819,7 @@ export type StoreDescriptor = {
 export type FeatureRequirement = {
   readonly closure?: ImmutableRef;
   readonly feature: string;
-  readonly needs: readonly ("atomicCursorPosting" | "atomicFencedAppend" | "conditionalControlAppend" | "durableOperationDedupe" | "multiStreamAtomicCommit" | "uniqueEffectSlot")[];
+  readonly needs: readonly ("atomicCursorPosting" | "atomicFencedAppend" | "conditionalControlAppend" | "durableCommit" | "durableOperationDedupe" | "multiStreamAtomicCommit" | "uniqueEffectSlot")[];
 };
 
 /** Schema `heniochos/store-admission@1`. */
@@ -829,7 +830,7 @@ export type StoreAdmission = {
   readonly kind: "refused";
   readonly code: "store_capability_missing";
   readonly reason: string;
-  readonly missing: readonly ("atomicCursorPosting" | "atomicFencedAppend" | "conditionalControlAppend" | "durableOperationDedupe" | "multiStreamAtomicCommit" | "uniqueEffectSlot")[];
+  readonly missing: readonly ("atomicCursorPosting" | "atomicFencedAppend" | "conditionalControlAppend" | "durableCommit" | "durableOperationDedupe" | "multiStreamAtomicCommit" | "uniqueEffectSlot")[];
 };
 
 /** Schema `heniochos/event-draft@1`. */

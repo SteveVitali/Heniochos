@@ -39,6 +39,10 @@
           {
             "type": "string",
             "const": "atomicCursorPosting"
+          },
+          {
+            "type": "string",
+            "const": "durableCommit"
           }
         ]
       },

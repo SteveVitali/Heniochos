@@ -1,10 +1,11 @@
 /**
  * The in-memory store (SD-057, SD-060; ADR-111; R2 §3.1): the reference adapter every other store is
  * held to by `ledgerConformance`. It keeps one scope's streams for its process's lifetime, declaring
- * durability `memory`, and provides every C0 capability: the fenced compare-and-set append, one
- * transaction across the scope's streams, intent and effect-slot uniqueness, and blobs committed with
- * their records. A transaction checks every write before it writes anything and stages every record
- * before any becomes visible, so an injected `fault` at any write point leaves the store unchanged.
+ * durability `memory`. It provides every C0 capability but `durableCommit`, since memory is never a
+ * durable profile: the fenced compare-and-set append, one transaction across the scope's streams,
+ * intent and effect-slot uniqueness, and blobs committed with their records. A transaction checks
+ * every write before it writes anything and stages every record before any becomes visible, so an
+ * injected `fault` at any write point leaves the store unchanged.
  */
 import { type AmbientDeps, type Digest, type EventEnvelope, type ImmutableRef, type StoreScope, type StreamRef, ambient, digest, unwrap } from "@heniochos/contracts";
 import type { JournalLimits, StoreDescriptor } from "@heniochos/contracts/run";
@@ -53,6 +54,8 @@ export function createMemoryStore(config: MemoryStoreConfig, deps: MemoryStoreDe
       durableOperationDedupe: true,
       uniqueEffectSlot: true,
       atomicCursorPosting: true,
+      // Memory is never durable: an effect-capable run's requirement is refused on it (REQ-PLAT-303).
+      durableCommit: false,
       durability: { mode: "memory", evidence: ref("heniochos/ledger/memory-durability@1") },
       limits: { ...MEMORY_JOURNAL_LIMITS, ...config.limits },
       migration: { mode: "maintenance-fence-drain", minWriter: ref("heniochos/ledger@1").schema, minReader: ref("heniochos/ledger@1").schema },

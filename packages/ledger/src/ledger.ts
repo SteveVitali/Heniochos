@@ -7,10 +7,12 @@
  *   (fence, expected head) inside the store's transaction, dense and gap-free, or nothing written;
  * - `transact`: one transaction across run, control and recovery streams of the store's one scope;
  * - `describe` and `admit`, the `StoreProfile` that refuses a feature whose capability is absent;
- * - `reader`, the `LedgerReader`, and `onCommit`, wake-ups that carry a head and never a fact.
+ * - `reader`, the `LedgerReader`, and `onCommit`, wake-ups that carry a head and never a fact;
+ * - `verify`: a stream's hash chain recomputed up to its committed head (SD-059; ADR-115).
  * Each draft is validated against its own producer, the producer of its kind's owner (ADR-103), so a
- * mixed group is checked draft by draft. Intent kinds are unique per (run, correlation id, kind); a
- * run is a line, closed by its terminal event; committed records are frozen and never rewritten.
+ * mixed group is checked draft by draft. Each record is chained as `sha256(prev ‖ JCS(record))`
+ * before the store sees it. Intent kinds are unique per (run, correlation id, kind); a run is a line,
+ * closed by its terminal event; committed records are frozen and never rewritten.
  */
 import {
   type AmbientDeps,
@@ -43,8 +45,9 @@ import {
   unwrap,
   validateConfig,
 } from "@heniochos/contracts";
-import type { AppendError, AppendReceipt, EventDraft, Ledger, LedgerReader, RunHeader, RunWriter } from "@heniochos/contracts/run";
+import type { AppendError, AppendReceipt, EventDraft, FeatureRequirement, Ledger, LedgerReader, RunHeader, RunWriter } from "@heniochos/contracts/run";
 import { validateDraft } from "./append.js";
+import { type ChainAnchor, type ChainRecord, type ChainReport, chainHash, verifyChain } from "./chain.js";
 import { CREATED, REFUSED, STARTED, TERMINAL_KINDS, headerGroup, headerOrderBreak } from "./header.js";
 import { isUuidV7, uuidv7 } from "./ids.js";
 import { type KindRegistry, type Tier, loadKindRegistry } from "./registry.js";
@@ -111,7 +114,18 @@ export interface RunLedger extends Ledger {
   transact(groups: readonly StreamGroup[], context: WriterContext): Promise<Result<readonly AppendReceipt[], TransactError>>;
   /** Registers a wake-up listener, called after each commit returns; returns its unsubscribe function. */
   onCommit(listener: (wake: Wake) => void): () => void;
+  /**
+   * Recomputes a stream's chain from its genesis, or from `anchor`, up to its committed head, and
+   * reports the first bad position (SD-059; REQ-RUN-230). A live leg calls it on its run at run end.
+   */
+  verify(stream: StreamRef, options?: { readonly anchor?: ChainAnchor }): Promise<ChainReport>;
 }
+
+/**
+ * What an effect-capable run needs of its store before it is admitted (REQ-PLAT-303): the writer fence
+ * and a durable profile whose settings read back (`durableCommit`). A model-only run needs the fence only.
+ */
+export const EFFECT_CAPABLE_RUN: FeatureRequirement = { feature: "run.effect-capable", needs: ["atomicFencedAppend", "durableCommit"] };
 
 /** The thrown form of an `AppendError`, for the `EventSink` seam's `append`: `ledger/<code or reason>`, with the typed error. */
 export class AppendFailed extends HeniochosError {
@@ -229,15 +243,17 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
       const seq = expected.seq + i + 1;
       if (!Number.isSafeInteger(seq)) return err(refused(i, "envelope_invalid", "position_exhausted", "a position stays below 2^53"));
       for (const [j, cause] of a.causes.entries()) if (sameScope(scopeOf(cause.stream), store.scope) && !(await resolves(cause, stream, records, earlier))) return err(refused(i, "ref_unresolved", "cause_unresolved", "a cause in this scope names a committed record by its position and hash", ["causes", j]));
-      const body = { schema: a.schema, kind: a.kind.kind, stream, seq, previous, commit: stamp.commit, at: stamp.at, producer: a.producer, scope: a.scope, ...(a.correlate ? { correlate: a.correlate } : {}), causes: a.causes, evidence: ctx.evidence ?? REPORTED, attrs: a.attrs, payload: a.payload };
+      const record = { schema: a.schema, kind: a.kind.kind, stream, seq, commit: stamp.commit, at: stamp.at, producer: a.producer, scope: a.scope, ...(a.correlate ? { correlate: a.correlate } : {}), causes: a.causes, evidence: ctx.evidence ?? REPORTED, attrs: a.attrs, payload: a.payload };
       // Every member is I-JSON by construction (ADR-114): ledger numbers are safe integers and bodies were refused unless I-JSON.
-      const text = canonicalize(body);
+      const text = canonicalize({ ...record, previous });
       if (!text.ok) return err(refused(i, "envelope_invalid", "record_not_canonical", "the record has no canonical JSON form", ["payload"]));
       const size = new TextEncoder().encode(text.value).length;
       if (size > limits.maxRecordBytes) return err(refused(i, "body_too_large", "record_over_limit", "the record exceeds the store's per-record limit", ["payload"]));
       if ((bytes += size) > limits.maxMetadataBytesPerGroup) return err(refused(i, "envelope_invalid", "group_over_limit", "the group's metadata exceeds the store's journal limit"));
-      previous = unwrap(digest(body), PART);
-      records.push(freeze({ ...structuredClone(body), hash: previous } as EventEnvelope));
+      // The chain link (SD-059): sha256(prev ‖ JCS(record)), over the record without `previous` and `hash`.
+      const link = unwrap(await chainHash(previous, record as unknown as ChainRecord), PART);
+      records.push(freeze({ ...structuredClone(record), previous, hash: link } as EventEnvelope));
+      previous = link;
     }
     return ok({ stream, fence, expected, records, intents, closes: terminal >= 0 });
   }
@@ -341,8 +357,10 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
     reader,
     describe: () => store.describe(),
     admit(requirement) {
-      const missing = (requirement?.needs ?? []).filter((n) => caps[n] !== true);
-      return missing.length ? { kind: "refused", code: "store_capability_missing", reason: `the store lacks ${missing.join(", ")}, which ${requirement.feature} needs`, missing } : { kind: "admitted", profile: descriptor.profile };
+      // The descriptor is read afresh, so a durable profile's settings are read back at each admission (REQ-PLAT-303).
+      const now = store.describe();
+      const missing = (requirement?.needs ?? []).filter((n) => now.capabilities[n] !== true);
+      return missing.length ? { kind: "refused", code: "store_capability_missing", reason: `the store lacks ${missing.join(", ")}, which ${requirement.feature} needs`, missing } : { kind: "admitted", profile: now.profile };
     },
     async createRun(header, producers, evidence) {
       const id = header?.run ?? ids.next();
@@ -372,6 +390,13 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
     onCommit(listener) {
       listeners.add(listener);
       return () => void listeners.delete(listener);
+    },
+    async verify(stream, options = {}) {
+      const anchor = options.anchor ?? emptyHead(stream);
+      if (!sameScope(scopeOf(stream), store.scope)) return { kind: "broken", from: anchor.seq, firstBad: anchor.seq + 1, reason: "scope_mismatch", checked: 0 };
+      // The head is read first and the records up to it, so a commit landing meanwhile is not read as a break.
+      const head = (await store.state(stream)).head;
+      return verifyChain(store.read(stream, { after: anchor.seq, until: head.seq }), anchor, head);
     },
   };
 }

@@ -73,7 +73,7 @@ export function validateConfig<C>(part: PartId, schema: JsonSchema, config: unkn
  * The compatibility unit ("major") of this `contracts` package: `0.y` before 1.0, where the minor is
  * the breaking position (ADR-040), and `M` from 1.0 (REQ-DX-108; ADR-016 as read by ADR-052).
  */
-export const CONTRACTS_MAJOR = "0.8";
+export const CONTRACTS_MAJOR = "0.9";
 
 const VERSION = /^(0|[1-9][0-9]*)(?:\.(0|[1-9][0-9]*)(?:\.(0|[1-9][0-9]*))?)?$/;
 
@@ -88,7 +88,7 @@ const unitOf = (version: unknown): string | null => {
 /**
  * Refuses `contracts/version_mismatch` unless `part` was built against this compatibility unit.
  * `builtAgainst` is the `contracts` version or unit the part was compiled against, written into the
- * part as a literal (`"0.8"` or `"0.8.0"`); a bare `0`, or anything that names no unit, refuses,
+ * part as a literal (`"0.9"` or `"0.9.0"`); a bare `0`, or anything that names no unit, refuses,
  * because it cannot tell one breaking 0.x line from another (REQ-DX-108; ADR-052).
  */
 export function requireContractsMajor(part: PartId, builtAgainst: string): void {

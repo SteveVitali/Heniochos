@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -159,7 +159,7 @@
     "heniochos/execution-envelope-overrides@1": "f0f177b6067efc1b",
     "heniochos/execution-envelope-policy@1": "3026b999cba60a27",
     "heniochos/experiments/experiment-cell@1": "f48037115f276622",
-    "heniochos/feature-requirement@1": "289055ebbf9bce08",
+    "heniochos/feature-requirement@1": "5d50bdadc439cfe0",
     "heniochos/fence-target@1": "f1bc787d85ab6714",
     "heniochos/file-entry@1": "11ddbd5ad2e675a4",
     "heniochos/final-output@1": "10f1ef99803a6651",
@@ -283,9 +283,9 @@
     "heniochos/stop-kind@1": "97da9b329256014b",
     "heniochos/stop-result@1": "cc1670089e49c84b",
     "heniochos/stop@1": "74aca123bc5d0ecc",
-    "heniochos/store-admission@1": "07ae55717d0c0085",
-    "heniochos/store-capabilities@1": "02584a8b28919fb0",
-    "heniochos/store-descriptor@1": "f3e28fcb036f97fa",
+    "heniochos/store-admission@1": "31df789b6aa7c588",
+    "heniochos/store-capabilities@1": "ddb9e3c167b995e9",
+    "heniochos/store-descriptor@1": "7210ed3558fceebc",
     "heniochos/strategy-binding@1": "5dfe11a569efad9f",
     "heniochos/strategy-context@1": "f460981cb09bf06d",
     "heniochos/stream-ref@1": "0ebd4722b40eeb00",
@@ -4712,6 +4712,7 @@
       "atomicCursorPosting",
       "atomicFencedAppend",
       "conditionalControlAppend",
+      "durableCommit",
       "durableOperationDedupe",
       "multiStreamAtomicCommit",
       "uniqueEffectSlot"
@@ -6589,6 +6590,7 @@
       "atomicCursorPosting",
       "atomicFencedAppend",
       "conditionalControlAppend",
+      "durableCommit",
       "durableOperationDedupe",
       "multiStreamAtomicCommit",
       "uniqueEffectSlot"
@@ -6597,7 +6599,8 @@
       "memory",
       "pg-synchronous-commit",
       "sqlite-wal-full",
-      "sqlite-wal-full-fullfsync"
+      "sqlite-wal-full-fullfsync",
+      "sqlite-wal-normal"
     ],
     "heniochos/store-capabilities@1#/properties/migration/properties/mode": [
       "expand-only",
@@ -6607,7 +6610,8 @@
       "memory",
       "pg-synchronous-commit",
       "sqlite-wal-full",
-      "sqlite-wal-full-fullfsync"
+      "sqlite-wal-full-fullfsync",
+      "sqlite-wal-normal"
     ],
     "heniochos/store-descriptor@1#/properties/capabilities/properties/migration/properties/mode": [
       "expand-only",

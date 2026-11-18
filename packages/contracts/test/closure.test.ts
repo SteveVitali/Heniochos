@@ -31,7 +31,7 @@ const listed = (f: Frontier): [string, number][] =>
 
 const store = (limits: Limits = roomy): StoreCapabilities =>
   ({
-    atomicFencedAppend: true, multiStreamAtomicCommit: true, conditionalControlAppend: true, durableOperationDedupe: true, uniqueEffectSlot: true, atomicCursorPosting: true,
+    atomicFencedAppend: true, multiStreamAtomicCommit: true, conditionalControlAppend: true, durableOperationDedupe: true, uniqueEffectSlot: true, atomicCursorPosting: true, durableCommit: true,
     durability: { mode: "sqlite-wal-full-fullfsync", evidence: immutableRef }, limits,
     migration: { mode: "maintenance-fence-drain", minWriter: ref("ledger"), minReader: ref("ledger") }, content: { inline: true },
   }) as never;
@@ -159,5 +159,8 @@ describe("a seeded grid of profiles, stores and demands", () => {
     // T23: the reference store states its durability as memory, never as a disk mode it lacks.
     expect(valid(StoreCapabilitiesSchema, { ...store(), durability: { ...store().durability, mode: "memory" } })).toBe(true);
     expect(valid(StoreCapabilitiesSchema, { ...store(), durability: { ...store().durability, mode: "process" } })).toBe(false);
+    // T24: a deployment's process durability is its own mode, and every store states whether its read-back settings are durable.
+    expect(valid(StoreCapabilitiesSchema, { ...store(), durableCommit: false, durability: { ...store().durability, mode: "sqlite-wal-normal" } })).toBe(true);
+    expect(valid(StoreCapabilitiesSchema, (({ durableCommit: _gone, ...rest }) => rest)(store() as never))).toBe(false);
   });
 });

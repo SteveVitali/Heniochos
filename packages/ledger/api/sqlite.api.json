@@ -1,0 +1,194 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/ledger",
+  "entry": "./sqlite",
+  "exports": {
+    "DEFAULT_BUSY_TIMEOUT_MS": {
+      "kind": "const",
+      "signature": [
+        "const DEFAULT_BUSY_TIMEOUT_MS = 5000;"
+      ],
+      "doc": "d6231d6224a129bb"
+    },
+    "SQLITE_JOURNAL_LIMITS": {
+      "kind": "const",
+      "signature": [
+        "const SQLITE_JOURNAL_LIMITS: JournalLimits;"
+      ],
+      "doc": "6f5ad0c90ffa423c"
+    },
+    "SQLITE_SCHEMA_VERSION": {
+      "kind": "const",
+      "signature": [
+        "const SQLITE_SCHEMA_VERSION = 1;"
+      ],
+      "doc": "a4693c1ace4b3b0e"
+    },
+    "SqliteRunMetadata": {
+      "kind": "interface",
+      "signature": [
+        "interface SqliteRunMetadata {",
+        "    readonly run: string;",
+        "    readonly conversation: string;",
+        "    readonly principal?: string;",
+        "    readonly participantClass?: string;",
+        "    readonly correlate?: EventEnvelope[\"correlate\"];",
+        "    readonly settings: Omit<SqliteSettings, \"foreignKeys\" | \"busyTimeoutMs\">;",
+        "}"
+      ],
+      "doc": "7d774c7cad9db50b"
+    },
+    "SqliteSettings": {
+      "kind": "interface",
+      "signature": [
+        "interface SqliteSettings {",
+        "    readonly sqliteVersion: string;",
+        "    readonly journalMode: string;",
+        "    readonly synchronous: \"OFF\" | \"NORMAL\" | \"FULL\" | \"EXTRA\";",
+        "    readonly fullfsync: boolean;",
+        "    readonly foreignKeys: boolean;",
+        "    readonly busyTimeoutMs: number;",
+        "    readonly durability: \"durable\" | \"process\";",
+        "}"
+      ],
+      "doc": "01ac9114192482d8"
+    },
+    "SqliteStore": {
+      "kind": "interface",
+      "signature": [
+        "interface SqliteStore extends StoreAdapter {",
+        "    settings(): SqliteSettings;",
+        "    runMetadata(run: RunRef): SqliteRunMetadata | undefined;",
+        "    close(): void;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SqliteStoreConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface SqliteStoreConfig {",
+        "    readonly scope: StoreScope;",
+        "    readonly path: string;",
+        "    readonly durability?: \"durable\" | \"process\";",
+        "    readonly deployment?: {",
+        "        readonly processDurability?: boolean;",
+        "    };",
+        "    readonly busyTimeoutMs?: number;",
+        "    readonly limits?: Partial<JournalLimits>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SqliteStoreDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface SqliteStoreDeps extends AmbientDeps {",
+        "    readonly fault?: (point: number) => void;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "durabilityOf": {
+      "kind": "function",
+      "signature": [
+        "function durabilityOf(s: SqliteSettings, platform: string): {",
+        "    readonly mode: StoreCapabilities[\"durability\"][\"mode\"];",
+        "    readonly durableCommit: boolean;",
+        "};"
+      ],
+      "doc": "2dca828bc20fd0f4"
+    },
+    "openSqliteStore": {
+      "kind": "function",
+      "signature": [
+        "function openSqliteStore(config: SqliteStoreConfig, deps?: SqliteStoreDeps): SqliteStore;"
+      ],
+      "doc": "2f3f50dd3b48505a"
+    }
+  },
+  "internal": {
+    "BlobWrite": [
+      "interface BlobWrite {",
+      "    readonly digest: string;",
+      "    readonly bytes: Uint8Array;",
+      "}"
+    ],
+    "CommitOutcome": [
+      "type CommitOutcome = {",
+      "    readonly kind: \"committed\";",
+      "    readonly heads: readonly Head[];",
+      "} | {",
+      "    readonly kind: \"superseded\";",
+      "    readonly index: number;",
+      "    readonly current: number;",
+      "} | {",
+      "    readonly kind: \"conflict\";",
+      "    readonly index: number;",
+      "    readonly actual: Head;",
+      "} | {",
+      "    readonly kind: \"closed\";",
+      "    readonly index: number;",
+      "    readonly terminal: number;",
+      "} | {",
+      "    readonly kind: \"intent_duplicate\";",
+      "    readonly index: number;",
+      "    readonly record: number;",
+      "} | {",
+      "    readonly kind: \"unavailable\";",
+      "    readonly cause: string;",
+      "};"
+    ],
+    "CommitRequest": [
+      "interface CommitRequest {",
+      "    readonly commit: string;",
+      "    readonly writes: readonly StreamWrite[];",
+      "    readonly blobs: readonly BlobWrite[];",
+      "}"
+    ],
+    "StoreAdapter": [
+      "interface StoreAdapter {",
+      "    readonly scope: StoreScope;",
+      "    describe(): StoreDescriptor;",
+      "    state(stream: StreamRef): Promise<StreamState>;",
+      "    read(stream: StreamRef, range?: {",
+      "        readonly after?: number;",
+      "        readonly until?: number;",
+      "    }): AsyncIterable<EventEnvelope>;",
+      "    intent(stream: StreamRef, key: string): Promise<EventEnvelope | undefined>;",
+      "    blob(digest: string): Promise<Uint8Array | undefined>;",
+      "    commit(request: CommitRequest): Promise<CommitOutcome>;",
+      "    raiseFence(stream: StreamRef, expected: number): Promise<{",
+      "        readonly kind: \"raised\";",
+      "        readonly fence: number;",
+      "    } | {",
+      "        readonly kind: \"conflict\";",
+      "        readonly current: number;",
+      "    }>;",
+      "}"
+    ],
+    "StreamState": [
+      "interface StreamState {",
+      "    readonly head: Head;",
+      "    readonly fence: number;",
+      "    readonly terminal?: {",
+      "        readonly seq: number;",
+      "        readonly hash: Digest;",
+      "    };",
+      "}"
+    ],
+    "StreamWrite": [
+      "interface StreamWrite {",
+      "    readonly stream: StreamRef;",
+      "    readonly fence: number;",
+      "    readonly expected: Head;",
+      "    readonly records: readonly EventEnvelope[];",
+      "    readonly intents: readonly {",
+      "        readonly index: number;",
+      "        readonly key: string;",
+      "    }[];",
+      "    readonly closes: boolean;",
+      "}"
+    ]
+  }
+}
