@@ -145,3 +145,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-137](ADR-137-no-presence-verifier-at-c0-and-the-weakening-refusals.md) | No presence verifier at C0, and the weakening refusals | T31 | Accepted |
 | [ADR-138](ADR-138-req-plat-508-at-c0-local-bootstrap-through-the-trusted-host.md) | REQ-PLAT-508 at C0 is local bootstrap through the trusted host; pairing is C1 (OQ-19 #3) | T31 | Accepted |
 | [ADR-139](ADR-139-operator-layer-settings-through-the-admission-record.md) | Operator-layer settings through the admission record; mid-run changes refused (OQ-07 #3) | T31 | Accepted |
+| [ADR-140](ADR-140-the-keystore-port-host-custody-child-ipc-hierarchy-and-report.md) | The keystore port host — custody child, IPC, key hierarchy and AAD, custody report | T32 | Accepted |
+| [ADR-141](ADR-141-the-scope-key-release-rule-and-the-s4-interface-deviations.md) | The scope-key release rule, and the deviations from S4 §5.7's interface sketch | T32 | Accepted |

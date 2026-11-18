@@ -1,0 +1,308 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/keystore",
+  "entry": ".",
+  "exports": {
+    "BACKUP_PROFILES": {
+      "kind": "const",
+      "signature": [
+        "const BACKUP_PROFILES: Readonly<{",
+        "    readonly \"no-escrow\": \"C0\";",
+        "    readonly \"recovery-key\": \"C1\";",
+        "    readonly kms: \"C1\";",
+        "}>;"
+      ],
+      "doc": "db6f00406f7606fb"
+    },
+    "BackupExclusion": {
+      "kind": "type",
+      "signature": [
+        "type BackupExclusion = {",
+        "    readonly kind: \"unverified\";",
+        "} | {",
+        "    readonly kind: \"verified\";",
+        "    readonly backupSet: Digest;",
+        "    readonly files: number;",
+        "} | {",
+        "    readonly kind: \"violated\";",
+        "    readonly backupSet: Digest;",
+        "    readonly files: number;",
+        "    readonly included: number;",
+        "};"
+      ],
+      "doc": "42d6bac13e636288"
+    },
+    "BackupProfile": {
+      "kind": "type",
+      "signature": [
+        "type BackupProfile = keyof typeof BACKUP_PROFILES;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "BackupSet": {
+      "kind": "interface",
+      "signature": [
+        "interface BackupSet {",
+        "    readonly files: readonly string[];",
+        "}"
+      ],
+      "doc": "30862e62015463c6"
+    },
+    "CUSTODY_PROVIDERS": {
+      "kind": "const",
+      "signature": [
+        "const CUSTODY_PROVIDERS: Readonly<{",
+        "    readonly \"kek-file\": {",
+        "        readonly holds: readonly [",
+        "            \"kek\"",
+        "        ];",
+        "        readonly tier: \"C0\";",
+        "    };",
+        "    readonly \"macos-keychain\": {",
+        "        readonly holds: readonly [",
+        "            \"kek\"",
+        "        ];",
+        "        readonly tier: \"none\";",
+        "    };",
+        "    readonly \"secret-service\": {",
+        "        readonly holds: readonly [",
+        "            \"kek\"",
+        "        ];",
+        "        readonly tier: \"C1\";",
+        "    };",
+        "    readonly \"windows-dpapi\": {",
+        "        readonly holds: readonly [",
+        "            \"kek\"",
+        "        ];",
+        "        readonly tier: \"C1\";",
+        "    };",
+        "    readonly kms: {",
+        "        readonly holds: readonly [",
+        "            \"kek\"",
+        "        ];",
+        "        readonly tier: \"C1\";",
+        "    };",
+        "    readonly \"env-import\": {",
+        "        readonly holds: readonly [",
+        "            \"secret\"",
+        "        ];",
+        "        readonly tier: \"C0\";",
+        "    };",
+        "}>;"
+      ],
+      "doc": "f0881f0e34276a87"
+    },
+    "CustodyChannel": {
+      "kind": "interface",
+      "signature": [
+        "interface CustodyChannel {",
+        "    send(message: unknown, callback?: (error: Error | null) => void): unknown;",
+        "    on(event: \"message\", listener: (message: unknown) => void): unknown;",
+        "    on(event: \"disconnect\", listener: () => void): unknown;",
+        "    off(event: \"message\", listener: (message: unknown) => void): unknown;",
+        "    off(event: \"disconnect\", listener: () => void): unknown;",
+        "}"
+      ],
+      "doc": "fb2b31dbdde1dc4e"
+    },
+    "CustodyKeystore": {
+      "kind": "interface",
+      "signature": [
+        "interface CustodyKeystore extends Keystore {",
+        "    readonly writer: string;",
+        "    scopeKeys(request: ScopeKeyRequest, options?: CallOptions): Promise<ScopeKeysResult>;",
+        "    readonly secrets: KeystoreSecrets;",
+        "    custody(options?: CallOptions): Promise<CustodyReport | Refusal>;",
+        "    checkBackupSet(set: BackupSet, options?: CallOptions): Promise<BackupExclusion | Refusal>;",
+        "}"
+      ],
+      "doc": "557775efbb67b6a0"
+    },
+    "CustodyProvider": {
+      "kind": "type",
+      "signature": [
+        "type CustodyProvider = keyof typeof CUSTODY_PROVIDERS;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CustodyReport": {
+      "kind": "interface",
+      "signature": [
+        "interface CustodyReport {",
+        "    readonly placement: \"sidecar\" | \"in-process\";",
+        "    readonly providers: Readonly<Record<KeyClass, \"kek-file\">>;",
+        "    readonly escrow: \"no-escrow\";",
+        "    readonly epoch: number;",
+        "    readonly roots: readonly ProtectedRoot[];",
+        "    readonly ledgerBackup: BackupExclusion;",
+        "}"
+      ],
+      "doc": "07aa8f21b2ccfa28"
+    },
+    "CustodyServer": {
+      "kind": "interface",
+      "signature": [
+        "interface CustodyServer {",
+        "    readonly closed: Promise<void>;",
+        "    close(): void;",
+        "}"
+      ],
+      "doc": "71ac2a0fe5704be3"
+    },
+    "FirstWriteEvidence": {
+      "kind": "interface",
+      "signature": [
+        "interface FirstWriteEvidence {",
+        "    readonly kind: \"encrypted-from-first-write\";",
+        "    readonly ref: ContentRef;",
+        "    readonly cipher: \"aes-256-gcm\";",
+        "    readonly format: typeof SEALED_FORMAT;",
+        "    readonly sealed: Digest;",
+        "}"
+      ],
+      "doc": "088c67b70cad1518"
+    },
+    "KEYSTORE_CHANNEL": {
+      "kind": "const",
+      "signature": [
+        "const KEYSTORE_CHANNEL = \"heniochos/keystore@1\";"
+      ],
+      "doc": "88b553d9464a9b2b"
+    },
+    "KEY_CLASSES": {
+      "kind": "const",
+      "signature": [
+        "const KEY_CLASSES: readonly [",
+        "    \"kek\",",
+        "    \"scope-key\",",
+        "    \"secret\",",
+        "    \"master\"",
+        "];"
+      ],
+      "doc": "a8009534d0dc0079"
+    },
+    "KeyClass": {
+      "kind": "type",
+      "signature": [
+        "type KeyClass = (typeof KEY_CLASSES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "KeystoreConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface KeystoreConfig {",
+        "    readonly dir: string;",
+        "    readonly custodyDir: string;",
+        "    readonly custody?: \"in-process\" | \"sidecar\";",
+        "    readonly provider?: string;",
+        "    readonly backup?: string;",
+        "    readonly writer?: string;",
+        "    readonly workloadRoots?: readonly string[];",
+        "    readonly callTimeoutMs?: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "KeystoreDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface KeystoreDeps extends AmbientDeps {",
+        "    readonly channel?: CustodyChannel;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "KeystoreSecrets": {
+      "kind": "interface",
+      "signature": [
+        "interface KeystoreSecrets {",
+        "    put(name: string, value: AsyncIterable<Uint8Array>, options?: CallOptions): Promise<{",
+        "        readonly kind: \"stored\";",
+        "    } | Refusal>;",
+        "    has(name: string, options?: CallOptions): Promise<{",
+        "        readonly kind: \"present\" | \"absent\";",
+        "    } | Refusal>;",
+        "    remove(name: string, options?: CallOptions): Promise<{",
+        "        readonly kind: \"removed\" | \"absent\";",
+        "    } | Refusal>;",
+        "}"
+      ],
+      "doc": "a5b8eca4a9b45db7"
+    },
+    "MAX_SECRET_BYTES": {
+      "kind": "const",
+      "signature": [
+        "const MAX_SECRET_BYTES = 16384;"
+      ],
+      "doc": "3686b734036245c4"
+    },
+    "SEALED_FORMAT": {
+      "kind": "const",
+      "signature": [
+        "const SEALED_FORMAT = \"heniochos/keystore/sealed@1\";"
+      ],
+      "doc": "c292d1ed9af5601e"
+    },
+    "ScopeKeyRequest": {
+      "kind": "type",
+      "signature": [
+        "type ScopeKeyRequest = {",
+        "    readonly scope: ErasureScopeRef;",
+        "    readonly epoch: number;",
+        "} | {",
+        "    readonly scope: ErasureScopeRef;",
+        "    readonly epoch: number;",
+        "    readonly recipient: string;",
+        "    readonly release?: ContentRelease;",
+        "};"
+      ],
+      "doc": "3295c0ce240fb597"
+    },
+    "ScopeKeys": {
+      "kind": "interface",
+      "signature": [
+        "interface ScopeKeys {",
+        "    readonly scope: ErasureScopeRef;",
+        "    readonly epoch: number;",
+        "    readonly dek: Uint8Array;",
+        "    readonly mac: Uint8Array;",
+        "    close(): Promise<void>;",
+        "}"
+      ],
+      "doc": "fddff07e2a73a932"
+    },
+    "ScopeKeysResult": {
+      "kind": "type",
+      "signature": [
+        "type ScopeKeysResult = {",
+        "    readonly kind: \"released\";",
+        "    readonly keys: ScopeKeys;",
+        "} | Refusal;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "createKeystore": {
+      "kind": "function",
+      "signature": [
+        "function createKeystore(config: KeystoreConfig, deps?: KeystoreDeps): CustodyKeystore;"
+      ],
+      "doc": "7fa69f6be1120795"
+    },
+    "firstWriteEvidence": {
+      "kind": "function",
+      "signature": [
+        "function firstWriteEvidence(result: SealResult): Result<FirstWriteEvidence, Refusal>;"
+      ],
+      "doc": "e1c1d446b6b7edd8"
+    },
+    "serveCustody": {
+      "kind": "function",
+      "signature": [
+        "function serveCustody(channel: CustodyChannel, deps?: AmbientDeps): CustodyServer;"
+      ],
+      "doc": "c17d9ae49a2cd6c9"
+    }
+  },
+  "internal": {}
+}
