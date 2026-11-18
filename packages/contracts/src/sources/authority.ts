@@ -6,7 +6,7 @@
  * revision, never inside it. Off the export map (ADR-023).
  */
 import { type TLiteral, type TObject, type TProperties, type TSchema, type TUnion, Type } from "typebox";
-import { ADMISSION_STATES, APPROVAL_CLASSES, CAPABILITY_KINDS, WEAKER_MODES } from "../authority/vocabulary.js";
+import { ADMISSION_STATES, APPROVAL_CLASSES, APPROVAL_SCOPES, CAPABILITY_KINDS, GRANT_CASCADE_LIMIT, REVOCATION_CAUSES, WEAKER_MODES } from "../authority/vocabulary.js";
 import { identifierPatterns } from "../identifiers.js";
 import { EFFECT_CLASSES } from "../run/vocabulary.js";
 import { accountRef, decimal, dimension } from "./accounting.js";
@@ -226,6 +226,41 @@ export const ImportedAdmissionSchema = object(
   "heniochos/admission/imported@1",
 );
 
+// ---- The authority kinds with no v4 overlay (SD-109; ADR-134; S3 §3.9): structural fields and digests,
+// argument-derived content by reference, every string and array bounded (ADR-105) ----
+
+/**
+ * `authority.approval.requested`: an `ask` recorded with its intent. The preview and the
+ * argument-derived requirement scopes are captured content, so erasure removes them and the chain
+ * still verifies; the approval binds to their digests.
+ */
+export const ApprovalRequestedSchema = object(
+  {
+    approval: id("approval"),
+    effect: effectRef(),
+    approvalClass: literals(APPROVAL_CLASSES),
+    deadline: instant(),
+    preview: contentRef(),
+    requirements: contentRef(),
+    requirementDigest: digest(),
+    argsDigest: contentDigest(),
+    offeredScopes: Type.Array(literals(APPROVAL_SCOPES), { minItems: 1, maxItems: APPROVAL_SCOPES.length, uniqueItems: true }),
+  },
+  "heniochos/authority/approval-requested@1",
+);
+/** `authority.grant.revoked`: a grant left the set by revocation, expiry or exhaustion, with the grants it cascaded to and the set's new version. */
+export const GrantRevokedSchema = object(
+  {
+    store: scope(),
+    grant: id("grant"),
+    cause: literals(REVOCATION_CAUSES),
+    cascade: Type.Array(id("grant"), { maxItems: GRANT_CASCADE_LIMIT, uniqueItems: true }),
+    version: ordinal(),
+    grantSetDigest: digest(),
+  },
+  "heniochos/authority/grant-revoked@1",
+);
+
 export const GenerationTupleSchema = generationTuple("heniochos/generation-tuple@1");
 export const AuthorizationSchema = authorization("heniochos/authorization@1");
 export const PresenceProofSchema = presenceProof("heniochos/presence-proof@1");
@@ -252,4 +287,6 @@ export const authoritySources = {
   AdmittedSubject: AdmittedSubjectSchema,
   AdmissionSelection: AdmissionSelectionSchema,
   ImportedAdmission: ImportedAdmissionSchema,
+  ApprovalRequested: ApprovalRequestedSchema,
+  GrantRevoked: GrantRevokedSchema,
 } as const;

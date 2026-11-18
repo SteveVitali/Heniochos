@@ -86,6 +86,18 @@ export const APPROVAL_EVENT_BODIES = {
 /** The vocabularies a v4 grant-set header names (S3's `GrantSetView.vocabularies`); policy and floor are T30's. */
 export const GRANT_SET_VOCABULARIES = { capability: "heniochos/capability@2", policy: "heniochos/policy@1", floor: "heniochos/floor@1" } as const;
 
+/** The scopes an approval may offer (S3 §3.9 `offeredScopes`, §4.7 table): once, the run, or standing. */
+export const APPROVAL_SCOPES = ["once", "run", "standing"] as const;
+
+/**
+ * Why a grant left the grant set (S3 §3.9 `authority.grant.revoked`; §3.10): revocation, expiry or use
+ * exhaustion, and a run's own narrowing (S3 §5.4 drops grants, and every drop is recorded; ADR-133).
+ */
+export const REVOCATION_CAUSES = ["operator", "parent_revoked", "expired", "exhausted", "participant_fidelity", "self-narrowing"] as const;
+
+/** The most grants one `authority.grant.revoked` names in its cascade (S7 §3.4: 256 entries per set); a longer cascade takes more records. */
+export const GRANT_CASCADE_LIMIT = 256;
+
 /** The two normative credential read-forbid lists (spec Appendix D.2), by name; each backend expands them. */
 export const CREDENTIAL_LISTS = ["heniochos/credential-stores@1", "heniochos/credential-files@1"] as const;
 

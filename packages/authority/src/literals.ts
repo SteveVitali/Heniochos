@@ -97,8 +97,12 @@ export function literalWords(script: string): { readonly runs: readonly (readonl
   return { runs: st.runs, truncated: st.truncated };
 }
 
-/** What a deny sees: the decomposed commands as written, and the literal runs behind opacity and indirection. */
-function views(d: ExecDecomposition): { direct: readonly (readonly string[])[]; through: (readonly string[])[]; truncated: boolean } {
+/**
+ * What a deny sees (S3 §4.6 rule 3): the decomposed commands as written (`direct`), the literal runs
+ * behind opacity and indirection (`through`), and whether extraction stopped at a limit, in which case
+ * a deny fails closed. The `floor@1` exec rules read the same views (T30).
+ */
+export function denyViews(d: ExecDecomposition): { readonly direct: readonly (readonly string[])[]; readonly through: readonly (readonly string[])[]; readonly truncated: boolean } {
   const st: Lexed = { runs: [], words: 0, truncated: false };
   const through: (readonly string[])[] = [];
   const behind = (argv: readonly string[]) => {
@@ -140,7 +144,7 @@ export function matchExecRules(d: ExecDecomposition, rules: readonly ExecRule[])
   const checked = normal.value;
   const denies = [...checked.keys()].filter((n) => checked[n]?.verdict === "deny");
   if (denies.length > 0) {
-    const v = views(d);
+    const v = denyViews(d);
     const how = (r: ExecRule) => (r.commands === "opaque" ? "opaque" : r.commands.some((p) => v.direct.some((c) => prefixMatches(p, c))) ? "prefix" : r.commands.some((p) => v.through.some((run) => anywhere(p, run))) ? "literal" : null);
     const hits: { readonly n: number; readonly via: "opaque" | "prefix" | "literal" }[] = [];
     for (const n of denies) {

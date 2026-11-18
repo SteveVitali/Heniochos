@@ -3,12 +3,114 @@
   "package": "@heniochos/authority",
   "entry": ".",
   "exports": {
+    "AUTHORITY_EVENT_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const AUTHORITY_EVENT_SCHEMAS: Readonly<{",
+        "    readonly \"authority.approval.requested\": {",
+        "        readonly id: \"heniochos/authority/approval-requested@1\";",
+        "        readonly digest: \"sha256:0e0975e2056214ccef2fc6b4a3052db1aef48c8516bdb08bb9f52ee309fcb297\";",
+        "    };",
+        "    readonly \"authority.grant.revoked\": {",
+        "        readonly id: \"heniochos/authority/grant-revoked@1\";",
+        "        readonly digest: \"sha256:b77fda5f5047dc6147e6320fab279bf125dde488fbc90aeff0fa951d06564cb7\";",
+        "    };",
+        "}>;"
+      ],
+      "doc": "57cb9e629fd4c44b"
+    },
+    "AUTHORITY_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const AUTHORITY_KINDS: Readonly<{",
+        "    readonly \"authority.grants.bound\": {",
+        "        readonly body: \"heniochos/approval-continuation/grants-bound-body-v4@1\";",
+        "        readonly retention: \"audit\";",
+        "        readonly slots: \"v4\";",
+        "    };",
+        "    readonly \"authority.decision.recorded\": {",
+        "        readonly body: \"heniochos/approval-continuation/decision-body@1\";",
+        "        readonly retention: \"audit\";",
+        "        readonly slots: \"v4\";",
+        "    };",
+        "    readonly \"authority.approval.requested\": {",
+        "        readonly body: \"heniochos/authority/approval-requested@1\";",
+        "        readonly retention: \"audit\";",
+        "        readonly slots: readonly [",
+        "            \"preview\",",
+        "            \"requirements\"",
+        "        ];",
+        "    };",
+        "    readonly \"authority.approval.resolved\": {",
+        "        readonly body: \"heniochos/approval-continuation/resolution-body@1\";",
+        "        readonly retention: \"audit\";",
+        "        readonly slots: \"v4\";",
+        "    };",
+        "    readonly \"authority.grant.issued\": {",
+        "        readonly body: \"heniochos/approval-continuation/grant-issued-body@1\";",
+        "        readonly retention: \"audit\";",
+        "        readonly slots: \"v4\";",
+        "    };",
+        "    readonly \"authority.grant.revoked\": {",
+        "        readonly body: \"heniochos/authority/grant-revoked@1\";",
+        "        readonly retention: \"audit\";",
+        "        readonly slots: readonly [",
+        "        ];",
+        "    };",
+        "}>;"
+      ],
+      "doc": "1ebdf5130715b8a8"
+    },
+    "AdmissionFacts": {
+      "kind": "interface",
+      "signature": [
+        "interface AdmissionFacts {",
+        "    readonly mode: \"interactive\" | \"unattended\";",
+        "    readonly channel: boolean;",
+        "    readonly principal: string;",
+        "    readonly writableRoots: readonly string[];",
+        "}"
+      ],
+      "doc": "8de8e1fafb5ae991"
+    },
+    "ApprovalClass": {
+      "kind": "type",
+      "signature": [
+        "type ApprovalClass = (typeof APPROVAL_CLASSES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "ArgvPattern": {
       "kind": "type",
       "signature": [
         "type ArgvPattern = readonly (readonly string[])[];"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "AuthorityKind": {
+      "kind": "type",
+      "signature": [
+        "type AuthorityKind = keyof typeof AUTHORITY_KINDS;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "BoundFloor": {
+      "kind": "interface",
+      "signature": [
+        "interface BoundFloor {",
+        "    readonly schema: typeof FLOOR_SCHEMA;",
+        "    readonly rules: readonly FloorRuleId[];",
+        "    readonly lifted: readonly {",
+        "        readonly rule: FloorRuleId;",
+        "        readonly by: \"operator\";",
+        "        readonly policyDigest: Digest;",
+        "    }[];",
+        "    readonly context: FloorContext;",
+        "    readonly protected: readonly CapabilityRequirement[];",
+        "    readonly digest: Digest;",
+        "}"
+      ],
+      "doc": "167db41717830f88"
     },
     "CAPABILITY_V1_KINDS": {
       "kind": "const",
@@ -44,6 +146,13 @@
         "const CONTAINMENT_VERSION = \"heniochos/scope-containment@1\";"
       ],
       "doc": "596d09656442176d"
+    },
+    "EXECUTABLE_MEMBERS": {
+      "kind": "const",
+      "signature": [
+        "const EXECUTABLE_MEMBERS: readonly string[];"
+      ],
+      "doc": "7035c184441526c3"
     },
     "EXEC_INTERPRETERS": {
       "kind": "const",
@@ -185,6 +294,158 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "FLOOR_RULES": {
+      "kind": "const",
+      "signature": [
+        "const FLOOR_RULES: readonly [",
+        "    \"floor/protected-paths\",",
+        "    \"floor/git-push\",",
+        "    \"floor/history-rewrite\",",
+        "    \"floor/secret-unbound\",",
+        "    \"floor/foreign-store\",",
+        "    \"floor/unattended-unsandboxed\"",
+        "];"
+      ],
+      "doc": "9a0efecc58cf53e3"
+    },
+    "FLOOR_SCHEMA": {
+      "kind": "const",
+      "signature": [
+        "const FLOOR_SCHEMA: \"heniochos/floor@1\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FloorChange": {
+      "kind": "interface",
+      "signature": [
+        "interface FloorChange {",
+        "    readonly layer: string;",
+        "    readonly policyDigest: Digest;",
+        "    readonly lift: readonly string[];",
+        "}"
+      ],
+      "doc": "2299fc3c5b25abed"
+    },
+    "FloorContext": {
+      "kind": "interface",
+      "signature": [
+        "interface FloorContext {",
+        "    readonly writableRoots: readonly string[];",
+        "    readonly principal: string;",
+        "    readonly mode: \"interactive\" | \"unattended\";",
+        "}"
+      ],
+      "doc": "93414314ac07ee60"
+    },
+    "FloorMatch": {
+      "kind": "interface",
+      "signature": [
+        "interface FloorMatch {",
+        "    readonly rule: FloorRuleId;",
+        "    readonly via: \"contains\" | \"literal\" | \"member\" | \"limit\";",
+        "}"
+      ],
+      "doc": "a301db3da187fead"
+    },
+    "FloorProbe": {
+      "kind": "interface",
+      "signature": [
+        "interface FloorProbe {",
+        "    readonly requirement: CapabilityRequirement;",
+        "    readonly command?: string | readonly string[];",
+        "}"
+      ],
+      "doc": "c895f79e0cbe14d0"
+    },
+    "FloorRuleId": {
+      "kind": "type",
+      "signature": [
+        "type FloorRuleId = (typeof FLOOR_RULES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ForbidRule": {
+      "kind": "interface",
+      "signature": [
+        "interface ForbidRule {",
+        "    readonly id: string;",
+        "    readonly kind: CapabilityKind | \"*\";",
+        "    readonly capability?: CapabilityRequirement;",
+        "    readonly layer: InputLayer | \"floor\";",
+        "    readonly floor: boolean;",
+        "}"
+      ],
+      "doc": "0f45675f94832424"
+    },
+    "GIT_PUSH": {
+      "kind": "const",
+      "signature": [
+        "const GIT_PUSH: readonly string[];"
+      ],
+      "doc": "dfd6a4a65545327d"
+    },
+    "GIT_REWRITE": {
+      "kind": "const",
+      "signature": [
+        "const GIT_REWRITE: Readonly<{",
+        "    commands: string[];",
+        "    flagged: Readonly<Record<string, string>>;",
+        "}>;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "Grant": {
+      "kind": "type",
+      "signature": [
+        "type Grant = QualifiedSourceGrant;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "GrantMode": {
+      "kind": "type",
+      "signature": [
+        "type GrantMode = \"permit\" | \"ask\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "GrantOrigin": {
+      "kind": "type",
+      "signature": [
+        "type GrantOrigin = \"operator-policy\" | \"user-policy\" | \"definition-request\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "GrantSetView": {
+      "kind": "interface",
+      "signature": [
+        "interface GrantSetView {",
+        "    readonly runId: string;",
+        "    readonly version: number;",
+        "    readonly digest: Digest;",
+        "    readonly vocabularies: typeof GRANT_SET_VOCABULARIES;",
+        "    readonly unmatched: \"ask\" | \"deny\";",
+        "    readonly floor: BoundFloor;",
+        "    grants(filter?: {",
+        "        readonly kind?: CapabilityKind;",
+        "    }): readonly Grant[];",
+        "    forbids(): readonly ForbidRule[];",
+        "    matching(requirement: CapabilityRequirement, at?: string): readonly Grant[];",
+        "    toJSON(): {",
+        "        readonly runId: string;",
+        "        readonly version: number;",
+        "        readonly digest: Digest;",
+        "    };",
+        "}"
+      ],
+      "doc": "c0e552f49bee89f3"
+    },
+    "InputLayer": {
+      "kind": "type",
+      "signature": [
+        "type InputLayer = Exclude<PolicyLayer, \"run\">;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "LITERAL_LIMITS": {
       "kind": "const",
       "signature": [
@@ -233,6 +494,220 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "POLICY_LAYERS": {
+      "kind": "const",
+      "signature": [
+        "const POLICY_LAYERS: readonly [",
+        "    \"operator\",",
+        "    \"user\",",
+        "    \"definition\",",
+        "    \"repository\",",
+        "    \"run\"",
+        "];"
+      ],
+      "doc": "09457775f4efbe50"
+    },
+    "POLICY_LIMITS": {
+      "kind": "const",
+      "signature": [
+        "const POLICY_LIMITS: Readonly<{",
+        "    maxEntries: 4096;",
+        "    maxDepth: 32;",
+        "    maxNodes: 262144;",
+        "    maxString: 65536;",
+        "}>;"
+      ],
+      "doc": "a42fc1a2e72d2e57"
+    },
+    "POLICY_SCHEMA": {
+      "kind": "const",
+      "signature": [
+        "const POLICY_SCHEMA: \"heniochos/policy@1\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "PROTECTED_PATHS": {
+      "kind": "const",
+      "signature": [
+        "const PROTECTED_PATHS: Readonly<{",
+        "    readonly vcs: readonly [",
+        "        \".git/hooks/**\",",
+        "        \".git/config\",",
+        "        \".git/info/**\",",
+        "        \".gitmodules\"",
+        "    ];",
+        "    readonly harness: readonly [",
+        "        \".heniochos/**\"",
+        "    ];",
+        "    readonly agent: readonly [",
+        "        \"AGENTS.md\",",
+        "        \"CLAUDE.md\",",
+        "        \"GEMINI.md\",",
+        "        \".claude/**\",",
+        "        \".codex/**\",",
+        "        \".cursor/**\",",
+        "        \".mcp.json\",",
+        "        \".vscode/mcp.json\"",
+        "    ];",
+        "    readonly shell: readonly [",
+        "        \".bashrc\",",
+        "        \".bash_profile\",",
+        "        \".bash_login\",",
+        "        \".profile\",",
+        "        \".zshrc\",",
+        "        \".zshenv\",",
+        "        \".zprofile\",",
+        "        \".zlogin\"",
+        "    ];",
+        "}>;"
+      ],
+      "doc": "3fcf1dc27d61e3d0"
+    },
+    "PolicyApprovals": {
+      "kind": "interface",
+      "signature": [
+        "interface PolicyApprovals {",
+        "    readonly classes?: Readonly<Partial<Record<ApprovalClass, readonly string[]>>>;",
+        "    readonly standing?: {",
+        "        readonly allowed: boolean;",
+        "        readonly maxScope: (typeof APPROVAL_SCOPES)[number];",
+        "    };",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "PolicyDocument": {
+      "kind": "interface",
+      "signature": [
+        "interface PolicyDocument {",
+        "    readonly schema: typeof POLICY_SCHEMA;",
+        "    readonly presets: readonly string[];",
+        "    readonly defaults?: {",
+        "        readonly unmatched: \"ask\" | \"deny\";",
+        "    };",
+        "    readonly forbid: readonly PolicyForbid[];",
+        "    readonly grants: readonly PolicyGrant[];",
+        "    readonly requests: readonly PolicyRequest[];",
+        "    readonly approvals?: PolicyApprovals;",
+        "    readonly floor?: {",
+        "        readonly lift: readonly string[];",
+        "    };",
+        "    readonly digest: Digest;",
+        "}"
+      ],
+      "doc": "c213e2d805790932"
+    },
+    "PolicyForbid": {
+      "kind": "interface",
+      "signature": [
+        "interface PolicyForbid {",
+        "    readonly capability: CapabilityRequirement;",
+        "    readonly id?: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "PolicyGrant": {
+      "kind": "interface",
+      "signature": [
+        "interface PolicyGrant {",
+        "    readonly capability: CapabilityRequirement;",
+        "    readonly mode: GrantMode;",
+        "    readonly approvalClass?: ApprovalClass;",
+        "    readonly id?: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "PolicyLayer": {
+      "kind": "type",
+      "signature": [
+        "type PolicyLayer = (typeof POLICY_LAYERS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "PolicyLayerInput": {
+      "kind": "interface",
+      "signature": [
+        "interface PolicyLayerInput {",
+        "    readonly layer: string;",
+        "    readonly document: unknown;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "PolicyRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface PolicyRequest {",
+        "    readonly capability: CapabilityRequirement;",
+        "    readonly mode?: GrantMode;",
+        "    readonly required: boolean;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "PolicyResolution": {
+      "kind": "interface",
+      "signature": [
+        "interface PolicyResolution {",
+        "    readonly grants: readonly ResolvedGrant[];",
+        "    readonly forbids: readonly ResolvedForbid[];",
+        "    readonly floor: BoundFloor;",
+        "    readonly unmatched: \"ask\" | \"deny\";",
+        "    readonly outcomes: readonly {",
+        "        readonly request: PolicyRequest;",
+        "        readonly outcome: RequestOutcome;",
+        "    }[];",
+        "    readonly presets: readonly string[];",
+        "    readonly approvals: readonly {",
+        "        readonly layer: InputLayer;",
+        "        readonly approvals: PolicyApprovals;",
+        "    }[];",
+        "    readonly policyDigests: readonly {",
+        "        readonly layer: InputLayer;",
+        "        readonly digest: Digest;",
+        "    }[];",
+        "    readonly mode: AdmissionFacts[\"mode\"];",
+        "}"
+      ],
+      "doc": "85b93c219a6655c9"
+    },
+    "RequestOutcome": {
+      "kind": "type",
+      "signature": [
+        "type RequestOutcome = \"granted-permit\" | \"granted-ask\" | \"dropped\" | \"refused\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ResolvedForbid": {
+      "kind": "interface",
+      "signature": [
+        "interface ResolvedForbid {",
+        "    readonly capability: CapabilityRequirement;",
+        "    readonly layer: InputLayer;",
+        "    readonly policyDigest: Digest;",
+        "    readonly ruleId?: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ResolvedGrant": {
+      "kind": "interface",
+      "signature": [
+        "interface ResolvedGrant {",
+        "    readonly capability: CapabilityRequirement;",
+        "    readonly mode: GrantMode;",
+        "    readonly approvalClass?: ApprovalClass;",
+        "    readonly issuer: \"operator\" | \"user\" | \"authority\";",
+        "    readonly origin: GrantOrigin;",
+        "    readonly layer: InputLayer;",
+        "    readonly policyDigest: Digest;",
+        "    readonly ruleId?: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "SCOPE_REFUSALS": {
       "kind": "const",
       "signature": [
@@ -254,12 +729,33 @@
       ],
       "doc": "573de56d4de69a21"
     },
+    "approvalRequestedDraft": {
+      "kind": "const",
+      "signature": [
+        "const approvalRequestedDraft: (body: ApprovalRequested, effect: number) => EventDraft;"
+      ],
+      "doc": "8b45d120428a8540"
+    },
     "attenuate": {
       "kind": "function",
       "signature": [
         "function attenuate(parent: CapabilityRequirement, child: CapabilityRequirement): Result<CapabilityRequirement, Refusal>;"
       ],
       "doc": "700b9610807ad55d"
+    },
+    "bindFloor": {
+      "kind": "function",
+      "signature": [
+        "function bindFloor(context: FloorContext, change?: FloorChange): Result<BoundFloor, Refusal>;"
+      ],
+      "doc": "566c49fb5d801a56"
+    },
+    "checkAuthorityBody": {
+      "kind": "function",
+      "signature": [
+        "function checkAuthorityBody(kind: string, body: unknown): readonly Refusal[];"
+      ],
+      "doc": "d491ad6cd7591c2a"
     },
     "commandsWithin": {
       "kind": "const",
@@ -296,6 +792,17 @@
       ],
       "doc": "6c86f968dd5356a5"
     },
+    "denyViews": {
+      "kind": "function",
+      "signature": [
+        "function denyViews(d: ExecDecomposition): {",
+        "    readonly direct: readonly (readonly string[])[];",
+        "    readonly through: readonly (readonly string[])[];",
+        "    readonly truncated: boolean;",
+        "};"
+      ],
+      "doc": "b3c00a53eb3778c4"
+    },
     "execCommands": {
       "kind": "function",
       "signature": [
@@ -309,6 +816,13 @@
         "function fromCapabilityV1(value: unknown): Result<readonly CapabilityRequirement[], Refusal>;"
       ],
       "doc": "3fc35caadc317d92"
+    },
+    "grantRevokedDraft": {
+      "kind": "const",
+      "signature": [
+        "const grantRevokedDraft: (body: GrantRevoked) => EventDraft;"
+      ],
+      "doc": "98c656e23a30f58b"
     },
     "indirectionOf": {
       "kind": "function",
@@ -334,6 +848,13 @@
       ],
       "doc": "c4680f0cea9ad3b7"
     },
+    "matchFloor": {
+      "kind": "function",
+      "signature": [
+        "function matchFloor(floor: BoundFloor, probe: FloorProbe): FloorMatch | null;"
+      ],
+      "doc": "f272fec9fd1cd276"
+    },
     "monitorVersionDigest": {
       "kind": "function",
       "signature": [
@@ -355,6 +876,13 @@
       ],
       "doc": "361d73d94774cf4b"
     },
+    "parsePolicy": {
+      "kind": "function",
+      "signature": [
+        "function parsePolicy(value: unknown): Result<PolicyDocument, Refusal>;"
+      ],
+      "doc": "ee89ff61b519cf40"
+    },
     "planAuthorityBinding": {
       "kind": "function",
       "signature": [
@@ -368,6 +896,13 @@
         "const prefixMatches: (p: ArgvPattern, argv: readonly string[]) => boolean;"
       ],
       "doc": "0a936966d17a7849"
+    },
+    "resolvePolicy": {
+      "kind": "function",
+      "signature": [
+        "function resolvePolicy(layers: readonly PolicyLayerInput[], facts: AdmissionFacts): Result<PolicyResolution, Refusal>;"
+      ],
+      "doc": "046b75f7b56eebde"
     }
   },
   "internal": {}

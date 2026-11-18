@@ -3013,6 +3013,35 @@ export type ImportedAdmission = {
   readonly originState: "admitted" | "held" | "proposed" | "quarantined" | "revoked" | "superseded";
 };
 
+/** Schema `heniochos/authority/approval-requested@1`. */
+export type ApprovalRequested = {
+  readonly effect: EffectRef;
+  readonly argsDigest: `hmac-sha256:${string}`;
+  readonly deadline: string;
+  readonly requirements: ContentRef;
+  readonly preview: ContentRef;
+  readonly approval: string & {
+    readonly identityKind: "approval";
+  };
+  readonly approvalClass: "human-interactive" | "principal" | "routine";
+  readonly requirementDigest: `sha256:${string}`;
+  readonly offeredScopes: readonly ("once" | "run" | "standing")[];
+};
+
+/** Schema `heniochos/authority/grant-revoked@1`. */
+export type GrantRevoked = {
+  readonly cause: "exhausted" | "expired" | "operator" | "parent_revoked" | "participant_fidelity" | "self-narrowing";
+  readonly version: Ordinal;
+  readonly store: StoreScope;
+  readonly grant: string & {
+    readonly identityKind: "grant";
+  };
+  readonly cascade: readonly (string & {
+    readonly identityKind: "grant";
+  })[];
+  readonly grantSetDigest: `sha256:${string}`;
+};
+
 /** Schema `heniochos/approval-continuation/effect-binding@1`. */
 export type EffectBinding = {
   readonly effect: EffectRef;
