@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/handle-kind@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "out"
+    },
+    {
+      "type": "string",
+      "const": "hist"
+    },
+    {
+      "type": "string",
+      "const": "in"
+    },
+    {
+      "type": "string",
+      "const": "proc"
+    }
+  ]
+}

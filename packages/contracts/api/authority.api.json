@@ -2518,6 +2518,19 @@
       ],
       "doc": "4a21ee2e1179f427"
     },
+    "ExposureFact": {
+      "kind": "type",
+      "signature": [
+        "type ExposureFact = {",
+        "    readonly kind: \"principal-input\";",
+        "    readonly quotesUntrusted: boolean;",
+        "} | {",
+        "    readonly kind: \"input\";",
+        "    readonly integrity: FlowIntegrity;",
+        "};"
+      ],
+      "doc": "fd778e32986482e5"
+    },
     "ExtensionTrustPolicy": {
       "kind": "type",
       "signature": [
@@ -2528,6 +2541,44 @@
         "};"
       ],
       "doc": "a3aea5491021e969"
+    },
+    "FLOW_INTEGRITY": {
+      "kind": "const",
+      "signature": [
+        "const FLOW_INTEGRITY: readonly [",
+        "    \"endorsed\",",
+        "    \"untrusted\",",
+        "    \"unknown\"",
+        "];"
+      ],
+      "doc": "1701895704f755a6"
+    },
+    "FlowIntegrity": {
+      "kind": "type",
+      "signature": [
+        "type FlowIntegrity = \"endorsed\" | \"unknown\" | \"untrusted\";"
+      ],
+      "doc": "54204f2a4eff7b17"
+    },
+    "FlowLabel": {
+      "kind": "type",
+      "signature": [
+        "type FlowLabel = {",
+        "    readonly sources: readonly {",
+        "        readonly generation: GenerationTuple;",
+        "        readonly provenance: ContentRef;",
+        "    }[];",
+        "    readonly coverage: \"closed\" | \"opaque\";",
+        "    readonly integrity: \"endorsed\" | \"unknown\" | \"untrusted\";",
+        "    readonly readers: {",
+        "        readonly kind: \"policies\";",
+        "        readonly all: readonly ImmutableRef[];",
+        "    } | {",
+        "        readonly kind: \"unknown\";",
+        "    };",
+        "};"
+      ],
+      "doc": "a84dbb616827d6f8"
     },
     "GRANT_SET_VOCABULARIES": {
       "kind": "const",
@@ -3237,6 +3288,16 @@
       ],
       "doc": "4f75b4778094b532"
     },
+    "LabeledRef": {
+      "kind": "type",
+      "signature": [
+        "type LabeledRef = {",
+        "    readonly content: ContentRef;",
+        "    readonly label: ContentRef;",
+        "};"
+      ],
+      "doc": "57fcc019718017fe"
+    },
     "MediationEvidence": {
       "kind": "type",
       "signature": [
@@ -3729,6 +3790,38 @@
         "};"
       ],
       "doc": "788ee04fd6e36c95"
+    },
+    "RevalidationRequest": {
+      "kind": "type",
+      "signature": [
+        "type RevalidationRequest = {",
+        "    readonly effect: EffectRef;",
+        "    readonly purpose: \"compensation\" | \"redispatch\" | \"resume\";",
+        "    readonly recorded: {",
+        "        readonly kind: \"none\";",
+        "    } | {",
+        "        readonly kind: \"pending-approval\";",
+        "        readonly deadline: string;",
+        "        readonly binding: `sha256:${string}`;",
+        "        readonly approval: string & {",
+        "            readonly identityKind: \"approval\";",
+        "        };",
+        "    } | {",
+        "        readonly kind: \"permit\";",
+        "        readonly authorization: Authorization;",
+        "    };",
+        "};"
+      ],
+      "doc": "e211e98ae91b86b5"
+    },
+    "Revalidator": {
+      "kind": "interface",
+      "signature": [
+        "interface Revalidator {",
+        "    revalidate(request: RevalidationRequest, effect: ProposedEffect, context: DecisionContext, options?: CallOptions): Promise<Decision>;",
+        "}"
+      ],
+      "doc": "49679398353736c6"
     },
     "SameKeyRewrap": {
       "kind": "type",
@@ -4321,12 +4414,36 @@
       ],
       "doc": "7ec9728458310e63"
     },
+    "joinFlowLabels": {
+      "kind": "function",
+      "signature": [
+        "function joinFlowLabels(labels: readonly [",
+        "    FlowLabel,",
+        "    ...FlowLabel[]",
+        "]): FlowLabel;"
+      ],
+      "doc": "3382c861a667c84b"
+    },
+    "joinIntegrity": {
+      "kind": "const",
+      "signature": [
+        "const joinIntegrity: (a: FlowIntegrity, b: FlowIntegrity) => FlowIntegrity;"
+      ],
+      "doc": "a12b9b789515fc32"
+    },
     "proofCoversFreeze": {
       "kind": "function",
       "signature": [
         "function proofCoversFreeze(freeze: ScopeFreeze, proof: KeyDestructionProof): boolean;"
       ],
       "doc": "0b7b62243a512c3d"
+    },
+    "untrustedSinceTrustedInput": {
+      "kind": "function",
+      "signature": [
+        "function untrustedSinceTrustedInput(facts: Iterable<ExposureFact>): boolean;"
+      ],
+      "doc": "0c40815e4ef03c00"
     }
   },
   "internal": {

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/handle-id@1",
+  "type": "object",
+  "required": [
+    "kind",
+    "ordinal"
+  ],
+  "properties": {
+    "kind": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "out"
+        },
+        {
+          "type": "string",
+          "const": "hist"
+        },
+        {
+          "type": "string",
+          "const": "in"
+        },
+        {
+          "type": "string",
+          "const": "proc"
+        }
+      ]
+    },
+    "ordinal": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/run-completed-reason@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "answered"
+    },
+    {
+      "type": "string",
+      "const": "submitted"
+    },
+    {
+      "type": "string",
+      "const": "plan_complete"
+    },
+    {
+      "type": "string",
+      "const": "closed_idle"
+    }
+  ]
+}

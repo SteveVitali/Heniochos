@@ -1,21 +1,23 @@
 /**
  * The Harness-plane records the participation, context-control and verification ports carry
- * (SD-039, SD-041, SD-134; ADR-063, ADR-066 to ADR-068; spec §4.1; A3 §5.2, K1 §3.3, X1 §8, K5 §3.2
- * and §4.3, K6 §4.2–§4.3), C0 slices: the principal's input and the run spec; the exact context
- * item, position, edit and receipt of `ContextControl`'s replace and refresh subset; the
- * instruction-manifest and skills-index items; and the verification `TaskContract`. Off the export
- * map (ADR-023).
+ * (SD-039, SD-041, SD-134, SD-038; ADR-063, ADR-066 to ADR-068, ADR-076; spec §4.1 REQ-ARCH-215; A3
+ * §5.2, K1 §3.3, X1 §8 and §8.1, K5 §3.2 and §4.3, K6 §4.2–§4.3), C0 slices: the principal's input
+ * and the run spec; the exact context item, position, edit and receipt of `ContextControl`'s
+ * replace and refresh subset, with the lineage-qualified handles an edit creates; the rewind
+ * receipt's typing; the instruction-manifest and skills-index items; and the verification
+ * `TaskContract`. Off the export map (ADR-023).
  */
 import { Type } from "typebox";
 import { componentIdentity, planBinding } from "./compose.js";
-import { contentRef, digest, eventRef, head, id, immutableRef, literals, object, runRef, safeUInt, scope } from "./identity.js";
+import { HANDLE_KINDS } from "../harness/vocabulary.js";
+import { contentRef, digest, eventRef, head, id, immutableRef, instant, literals, object, ordinal, recordRef, runRef, safeUInt, scope } from "./identity.js";
 import { reason } from "./outcomes.js";
 import { effectRef, operationRef } from "./run.js";
 
 const label = () => Type.String({ minLength: 1, maxLength: 256, pattern: "^\\S+$" });
 const position = () => Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER });
 
-const principalInput = ($id?: string) =>
+export const principalInput = ($id?: string) =>
   object({ parts: Type.Array(Type.Union([object({ kind: Type.Literal("text"), text: Type.String({ minLength: 1 }) }), object({ kind: Type.Literal("content"), ref: contentRef() })]), { minItems: 1 }) }, $id);
 /** What a principal sends a run: text, or captured content by reference. */
 export const PrincipalInputSchema = principalInput("heniochos/principal-input@1");
@@ -33,10 +35,10 @@ export const runSpec = ($id?: string) =>
 );
 export const RunSpecSchema = runSpec("heniochos/run-spec@1");
 
-const contextItemRef = ($id?: string) => object({ event: eventRef(), item: position() }, $id);
+export const contextItemRef = ($id?: string) => object({ event: eventRef(), item: position() }, $id);
 /** One exact item within an event; an event-only selection is ambiguous and never valid. */
 export const ContextItemRefSchema = contextItemRef("heniochos/context-item-ref@1");
-const contextPosition = ($id?: string) => object({ run: runRef(), head: head(), epoch: safeUInt(), boundary: eventRef() }, $id);
+export const contextPosition = ($id?: string) => object({ run: runRef(), head: head(), epoch: safeUInt(), boundary: eventRef() }, $id);
 export const ContextPositionSchema = contextPosition("heniochos/context-position@1");
 const C0_EDITS = ["replace", "refresh_prefix"] as const;
 /** The C0 edit subset: replace an exact item, or refresh the stable prefix. Rewind and omit are the C1 extension. */
@@ -52,10 +54,62 @@ export const ContextEditSchema = Type.Union(
   ],
   { $id: "heniochos/context-edit@1" },
 );
-/** An accepted edit's receipt: the positions before and after, the commit, unresolved work and the new state record. Handles created by an edit join with T13 (D-T12-2). */
-export const ContextEditReceiptSchema = object(
-  { operation: operationRef(), op: literals(C0_EDITS), before: contextPosition(), after: contextPosition(), recorded: eventRef(), unresolved: Type.Array(effectRef()), stateManifest: immutableRef() },
-  "heniochos/context-edit-receipt@1",
+
+// ---- Lineage-qualified handles (X1 §8; REQ-ARCH-215) ----
+
+export const HandleKindSchema = Type.Union(literals(HANDLE_KINDS).anyOf, { $id: "heniochos/handle-kind@1" });
+const handleId = ($id?: string) => object({ kind: Type.Union(HandleKindSchema.anyOf), ordinal: ordinal() }, $id);
+export const HandleIdSchema = handleId("heniochos/handle-id@1");
+/**
+ * An off-context handle: its ordinal is monotonic per lineage and qualified by its origin run, so it
+ * is never reused after compaction, rewind or erasure. It names the exact item that introduced it
+ * and the epoch or head it was bound at. Its label is an encrypted reference, never raw text.
+ */
+const handleBinding = ($id?: string) =>
+  object(
+    {
+      id: handleId(),
+      lineage: id("context-lineage"),
+      origin: runRef(),
+      introduced: contextItemRef(),
+      at: Type.Union([object({ epoch: safeUInt() }), object({ head: head() })]),
+      content: Type.Optional(contentRef()),
+      labelRef: Type.Optional(contentRef()),
+      expiresAt: Type.Optional(instant()),
+    },
+    $id,
+  );
+export const HandleBindingSchema = handleBinding("heniochos/handle-binding@1");
+export const HandleResolutionSchema = Type.Union(
+  [
+    object({ kind: Type.Literal("available"), binding: handleBinding(), content: contentRef() }),
+    object({ kind: Type.Literal("unavailable"), state: literals(["erased", "redacted", "expired", "missing", "unknown", "ended"] as const), reason: reason() }),
+  ],
+  { $id: "heniochos/handle-resolution@1" },
+);
+const receipt = () => ({ before: contextPosition(), after: contextPosition(), recorded: eventRef(), createdHandles: Type.Array(handleBinding()), unresolved: Type.Array(effectRef()), stateManifest: immutableRef() });
+/** An accepted edit's receipt: the positions before and after, the commit, the handles it created, unresolved work and the new state record. */
+export const ContextEditReceiptSchema = object({ operation: operationRef(), op: literals(C0_EDITS), ...receipt() }, "heniochos/context-edit-receipt@1");
+/**
+ * The rewind receipt's typing (X1 §8.1; the edit itself is ContextControl's C1 extension): it
+ * enumerates every settled effect of the rewound suffix with its outcome, still applied and never
+ * reverted, apart from the held unresolved ones, against the suffix's effect count; it removes only
+ * principal input. `checkRewindReceipt` checks the enumeration is complete.
+ */
+export const ContextRewindReceiptSchema = object(
+  {
+    operation: operationRef(),
+    op: Type.Literal("rewind"),
+    ...receipt(),
+    to: contextPosition(),
+    by: literals(["principal", "operator"] as const),
+    suffix: object({ from: eventRef(), through: head(), effects: safeUInt() }),
+    settledSuffix: Type.Array(object({ effect: effectRef(), outcome: recordRef() })),
+    effectsMeaning: Type.Literal("still-applied-not-reverted"),
+    removed: Type.Array(object({ kind: Type.Literal("principal-input"), item: contextItemRef() })),
+    receiptContent: contentRef(),
+  },
+  "heniochos/context-rewind-receipt@1",
 );
 
 /** K5's `InstructionSource`, one item of the bound instruction manifest: paths, scope and text are captured content, never plaintext metadata. */
@@ -153,7 +207,12 @@ export const harnessSources = {
   ContextItemRef: ContextItemRefSchema,
   ContextPosition: ContextPositionSchema,
   ContextEdit: ContextEditSchema,
+  HandleKind: HandleKindSchema,
+  HandleId: HandleIdSchema,
+  HandleBinding: HandleBindingSchema,
+  HandleResolution: HandleResolutionSchema,
   ContextEditReceipt: ContextEditReceiptSchema,
+  ContextRewindReceipt: ContextRewindReceiptSchema,
   InstructionItem: InstructionItemSchema,
   SkillIndexItem: SkillIndexItemSchema,
   TaskContract: TaskContractSchema,

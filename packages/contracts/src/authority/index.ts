@@ -1,11 +1,14 @@
 /**
  * `@heniochos/contracts/authority`, C0 slice: the seams the Authority plane is reached through
- * (SD-035, SD-036, SD-037, SD-181, SD-193; ADR-057 to ADR-061; spec §4.1, §2.5, §2.8; U1 §3.5).
+ * (SD-035, SD-036, SD-037, SD-181, SD-193, SD-038, SD-194; ADR-057 to ADR-061, ADR-076, ADR-077;
+ * spec §4.1, §2.5, §2.8; U1 §3.5).
  * `DecisionPoint` with its context, proposed effect, decision and `Authorization`; the
  * `heniochos/capability@2` vocabulary and its candidate extensions; the adopted
  * `heniochos/approval-continuation@4` schemas; mediation evidence; the trust evaluator and admission
  * subjects (`admission@1`); content, erasure and the `Keystore` port; the content-release decision;
- * and the backend-neutral `SandboxProfile`. Types, schemas and pure guards only.
+ * the backend-neutral `SandboxProfile`; the flow label with its pure joins and
+ * `untrustedSinceTrustedInput`; and the `Revalidator` seam with its request. Types, schemas and
+ * pure guards only.
  */
 export type {
   AnswerCallResult,
@@ -19,6 +22,7 @@ export type {
   IssuanceView,
   Keystore,
   OpenResult,
+  Revalidator,
   ScopedLookup,
   SealResult,
   TrustEvaluator,
@@ -26,6 +30,7 @@ export type {
   TrustWrapper,
 } from "./seams.js";
 export { freezeAdvances, proofCoversFreeze } from "./rules.js";
+export { type ExposureFact, joinFlowLabels, joinIntegrity, untrustedSinceTrustedInput } from "./labels.js";
 export {
   ADMISSION_STATES,
   APPROVAL_CLASSES,
@@ -36,6 +41,7 @@ export {
   CAPABILITY_KINDS,
   CREDENTIAL_LISTS,
   DECISION_BASES,
+  FLOW_INTEGRITY,
   GRANT_SET_VOCABULARIES,
   WEAKER_MODES,
 } from "./vocabulary.js";
@@ -70,6 +76,8 @@ export type {
   ErasureStatus,
   EvidenceBundle,
   ExtensionTrustPolicy,
+  FlowIntegrity,
+  FlowLabel,
   GenerationTuple,
   GrantAdmissionOutcome,
   GrantAuthorization,
@@ -80,6 +88,7 @@ export type {
   IssuanceRefusal,
   Issued,
   KeyDestructionProof,
+  LabeledRef,
   MediationEvidence,
   OnceAuthorization,
   OrdinaryUse,
@@ -93,6 +102,7 @@ export type {
   QualifiedSourceGrant,
   Redaction,
   ResolutionBody,
+  RevalidationRequest,
   SameKeyRewrap,
   SandboxProfile,
   ScopeFreeze,

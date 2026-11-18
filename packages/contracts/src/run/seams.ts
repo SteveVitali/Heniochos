@@ -7,6 +7,7 @@
 import type { CallOptions } from "../cancellation.js";
 import type {
   AppendReceipt,
+  AttemptInfo,
   EventDraft,
   EventEnvelope,
   EventRef,
@@ -15,7 +16,12 @@ import type {
   Head,
   Instant,
   LeaseStatus,
+  ResumeGateRequest,
+  ResumeGateVerdict,
+  RetryDecision,
+  RetryPolicy,
   RunRef,
+  StepFailure,
   StoreAdmission,
   StoreDescriptor,
   StoreScope,
@@ -73,4 +79,20 @@ export interface RunLease {
 export interface StoreProfile {
   describe(): StoreDescriptor;
   admit(requirement: FeatureRequirement): StoreAdmission;
+}
+
+/**
+ * The `decideRetry` contract (SD-191; ADR-072; K1 §3.3 and §5.7): pure, total and deterministic over
+ * the failure, the durable attempt and the policy, so the kernel's default and a hand-rolled loop
+ * decide alike. Only `policy.retryable` classes retry; the kernel never retries a side effect.
+ */
+export type DecideRetry = (failure: StepFailure, attempt: AttemptInfo, policy: RetryPolicy) => RetryDecision;
+
+/**
+ * The injected start-up and resume gate (SD-195; ADR-078): before the engine's start-up access to a
+ * run and before a resume, it admits or refuses by the run's current retention and erasure
+ * generations. A check never extends an expiry. `ledger` governance implements it (T84).
+ */
+export interface ResumeGate {
+  check(request: ResumeGateRequest, options?: CallOptions): Promise<ResumeGateVerdict>;
 }

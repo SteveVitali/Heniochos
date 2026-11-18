@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/tool-error-class@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "execution_failed"
+    },
+    {
+      "type": "string",
+      "const": "output_invalid"
+    },
+    {
+      "type": "string",
+      "const": "precondition_failed"
+    },
+    {
+      "type": "string",
+      "const": "provider_unavailable"
+    },
+    {
+      "type": "string",
+      "const": "remote_protocol_error"
+    },
+    {
+      "type": "string",
+      "const": "sandbox_refused"
+    },
+    {
+      "type": "string",
+      "const": "resource_limit"
+    }
+  ]
+}

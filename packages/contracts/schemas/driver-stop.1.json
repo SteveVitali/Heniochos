@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/driver-stop@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "superseded"
+    },
+    {
+      "type": "string",
+      "const": "evicted"
+    },
+    {
+      "type": "string",
+      "const": "crashed"
+    },
+    {
+      "type": "string",
+      "const": "host_shutdown"
+    },
+    {
+      "type": "string",
+      "const": "ledger_unavailable"
+    }
+  ]
+}

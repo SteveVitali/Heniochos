@@ -19,6 +19,8 @@ const DECLARED = new Set([
   "EventSink", "RunWriter", "LedgerReader", "RunLease", "StoreProfile", "ComputeFence", "OperationQuery", "StoredOperation", "OperationResolution",
   // T10's seams and their call results (ADR-053, ADR-054, ADR-055).
   "BudgetMeter", "ExecHandle", "ExecResult", "ReadFileResult", "WriteFileResult", "SpawnGuard", "SpawnGuardContext",
+  // T13's seam, contract and ceiling types, declared over sourced records (ADR-072, ADR-078).
+  "ResumeGate", "DecideRetry", "Ceiling",
 ]);
 
 const effect = { run: runRef, ordinal: 2 };

@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/resume-gate-request@1",
+  "type": "object",
+  "required": [
+    "run",
+    "moment",
+    "head"
+  ],
+  "properties": {
+    "run": {
+      "type": "object",
+      "required": [
+        "scope",
+        "run"
+      ],
+      "properties": {
+        "scope": {
+          "type": "object",
+          "required": [
+            "deployment",
+            "tenant",
+            "store",
+            "storeEpoch"
+          ],
+          "properties": {
+            "deployment": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "tenant": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "store": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "storeEpoch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false
+        },
+        "run": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "moment": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "start-up"
+        },
+        {
+          "type": "string",
+          "const": "resume"
+        }
+      ]
+    },
+    "head": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "seq",
+            "hash"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "empty"
+            },
+            "seq": {
+              "type": "number",
+              "const": 0
+            },
+            "hash": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "seq",
+            "hash"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "committed"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "hash": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}

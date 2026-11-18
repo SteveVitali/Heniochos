@@ -13,7 +13,7 @@ import type { PlanBinding } from "../src/run/index.js";
 import { schemaSources } from "../src/schemas.js";
 import { ComponentDeclarationSchema, PlanBindingSchema, PlanBoundSchema, ProfileBindingSchema, ResolvedPlanSchema, RunSettingsSchema, SlotContractSchema } from "../src/sources/compose.js";
 import { PACKAGE_DIR } from "./support/node.js";
-import { H, runRef, scope } from "./support/values.js";
+import { H, envelope, runRef, scope } from "./support/values.js";
 
 const valid = (schema: object, value: unknown) => check(schema, JSON.parse(JSON.stringify(value))).ok;
 const report = (entry: string) => JSON.parse(readFileSync(`${PACKAGE_DIR}api/${entry}.api.json`, "utf8")) as { exports: Record<string, { kind: string }> };
@@ -46,7 +46,7 @@ const plan = (set: Record<string, unknown> = {}, participantVersion = "1.2.3") =
     model: { ref: { endpoint: "anthropic", model: "claude-haiku-5-5" }, adapter: { kind: "@heniochos/model#anthropicMessages", version: "0.1.0", implDigest: H("3") } },
     authority: { policyDigest: H("4"), vocabulary: "heniochos/capability@2" },
     sandbox: { backend: "local", configDigest: H("5") },
-    envelope: { profile: "default@1", policyDigest: H("6") },
+    envelope,
     effects: { policyDigest: H("7") },
     secrets: ["API_TOKEN"],
   },

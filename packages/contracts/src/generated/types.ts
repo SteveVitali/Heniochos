@@ -6202,10 +6202,7 @@ export type ResolvedPlan = {
     readonly effects: {
       readonly policyDigest: `sha256:${string}`;
     };
-    readonly envelope: {
-      readonly profile: string;
-      readonly policyDigest: `sha256:${string}`;
-    };
+    readonly envelope: ExecutionEnvelopePolicy;
   };
   readonly researchOnly: boolean;
   readonly overlays: readonly `sha256:${string}`[];
@@ -6224,6 +6221,7 @@ export type RunSettings = {
     readonly backend: string;
   };
   readonly envelope: {
+    readonly set?: ExecutionEnvelopeOverrides;
     readonly profile: string;
   };
 };
@@ -6310,6 +6308,44 @@ export type ContextEdit = {
   readonly op: "refresh_prefix";
 };
 
+/** Schema `heniochos/handle-kind@1`. */
+export type HandleKind = "hist" | "in" | "out" | "proc";
+
+/** Schema `heniochos/handle-id@1`. */
+export type HandleId = {
+  readonly kind: "hist" | "in" | "out" | "proc";
+  readonly ordinal: Ordinal;
+};
+
+/** Schema `heniochos/handle-binding@1`. */
+export type HandleBinding = {
+  readonly content?: ContentRef;
+  readonly expiresAt?: string;
+  readonly labelRef?: ContentRef;
+  readonly id: HandleId;
+  readonly at: {
+    readonly epoch: number;
+  } | {
+    readonly head: Head;
+  };
+  readonly origin: RunRef;
+  readonly lineage: string & {
+    readonly identityKind: "context-lineage";
+  };
+  readonly introduced: ContextItemRef;
+};
+
+/** Schema `heniochos/handle-resolution@1`. */
+export type HandleResolution = {
+  readonly kind: "available";
+  readonly binding: HandleBinding;
+  readonly content: ContentRef;
+} | {
+  readonly kind: "unavailable";
+  readonly reason: Reason;
+  readonly state: "ended" | "erased" | "expired" | "missing" | "redacted" | "unknown";
+};
+
 /** Schema `heniochos/context-edit-receipt@1`. */
 export type ContextEditReceipt = {
   readonly unresolved: readonly EffectRef[];
@@ -6318,7 +6354,37 @@ export type ContextEditReceipt = {
   readonly before: ContextPosition;
   readonly after: ContextPosition;
   readonly recorded: EventRef;
+  readonly createdHandles: readonly HandleBinding[];
   readonly stateManifest: ImmutableRef;
+};
+
+/** Schema `heniochos/context-rewind-receipt@1`. */
+export type ContextRewindReceipt = {
+  readonly unresolved: readonly EffectRef[];
+  readonly by: "operator" | "principal";
+  readonly operation: OperationRef;
+  readonly to: ContextPosition;
+  readonly suffix: {
+    readonly from: EventRef;
+    readonly through: Head;
+    readonly effects: number;
+  };
+  readonly op: "rewind";
+  readonly before: ContextPosition;
+  readonly after: ContextPosition;
+  readonly recorded: EventRef;
+  readonly createdHandles: readonly HandleBinding[];
+  readonly stateManifest: ImmutableRef;
+  readonly settledSuffix: readonly {
+    readonly effect: EffectRef;
+    readonly outcome: RecordRef;
+  }[];
+  readonly effectsMeaning: "still-applied-not-reverted";
+  readonly removed: readonly {
+    readonly kind: "principal-input";
+    readonly item: ContextItemRef;
+  }[];
+  readonly receiptContent: ContentRef;
 };
 
 /** Schema `heniochos/instruction-item@1`. */
@@ -6494,4 +6560,637 @@ export type ScoringSubject = {
   readonly trial: Trial;
   readonly evidence: readonly RecordRef[];
   readonly case: ImmutableRef;
+};
+
+/** Schema `heniochos/run-cause@1`. */
+export type RunCause = "infrastructure" | "instrument" | "operator" | "policy" | "subject" | "unknown";
+
+/** Schema `heniochos/run-completed-reason@1`. */
+export type RunCompletedReason = "answered" | "closed_idle" | "plan_complete" | "submitted";
+
+/** Schema `heniochos/run-failed-reason@1`. */
+export type RunFailedReason = "budget_meter_unavailable" | "budget_unpriced" | "context_overflow" | "internal" | "invariant_violated" | "malformed_output_limit" | "model_error" | "no_progress" | "nondeterminism" | "sandbox_unavailable" | "seam_fault" | "strategy_fault" | "strategy_gave_up" | "strategy_invalid_directive" | "tool_error_limit" | "unresolved_effects" | "verification_failed" | "verification_unavailable";
+
+/** Schema `heniochos/run-refusal-reason@1`. */
+export type RunRefusalReason = "budget_insufficient" | "budget_unpriced" | "definition_invalid" | "denied" | "enforcement_unavailable" | "model_refusal" | "resume_code_mismatch" | "schema_version_unsupported" | "unsupported_requirement";
+
+/** Schema `heniochos/driver-stop@1`. */
+export type DriverStop = "crashed" | "evicted" | "host_shutdown" | "ledger_unavailable" | "superseded";
+
+/** Schema `heniochos/turn-outcome-kind@1`. */
+export type TurnOutcomeKind = "awaiting_decision" | "awaiting_input" | "idle" | "run_ended" | "suspended";
+
+/** Schema `heniochos/turn-outcome@1`. */
+export type TurnOutcome = {
+  readonly kind: "awaiting_decision" | "awaiting_input" | "idle" | "run_ended" | "suspended";
+  readonly maxTokensHit: boolean;
+};
+
+/** Schema `heniochos/budget-dimension@1`. */
+export type BudgetDimension = "cost_usd" | "input_tokens" | "ledger_events" | "model_calls" | "output_tokens" | "recursion_depth" | "run_wall_ms" | "sandbox_ms" | "spawns" | "steps" | "tool_calls" | "total_tokens" | "turn_wall_ms";
+
+/** Schema `heniochos/terminal-outcome@1`. */
+export type TerminalOutcome = {
+  readonly errorClass?: string;
+  readonly guard?: "maxConsecutiveMalformed" | "maxConsecutiveToolErrors" | "maxIdenticalToolErrors";
+  readonly seam?: string;
+  readonly invariant?: string;
+  readonly detail?: ContentRef;
+  readonly kind: "failed";
+  readonly reason: "budget_meter_unavailable" | "budget_unpriced" | "context_overflow" | "internal" | "invariant_violated" | "malformed_output_limit" | "model_error" | "no_progress" | "nondeterminism" | "sandbox_unavailable" | "seam_fault" | "strategy_fault" | "strategy_gave_up" | "strategy_invalid_directive" | "tool_error_limit" | "unresolved_effects" | "verification_failed" | "verification_unavailable";
+  readonly cause: "infrastructure" | "instrument" | "policy" | "subject" | "unknown";
+} | {
+  readonly kind: "budget_exhausted";
+  readonly cause: "subject";
+  readonly dimension: "cost_usd" | "input_tokens" | "ledger_events" | "model_calls" | "output_tokens" | "recursion_depth" | "run_wall_ms" | "sandbox_ms" | "spawns" | "steps" | "tool_calls" | "total_tokens" | "turn_wall_ms";
+  readonly observed: number | Decimal;
+  readonly limit: number | Decimal;
+  readonly overshoot: "unknown" | {
+    readonly value: number | Decimal;
+    readonly provenance: "estimated" | "measured";
+  };
+} | {
+  readonly kind: "cancelled";
+  readonly reason: ContentRef;
+  readonly cause: "operator";
+  readonly by: "operator" | "parent" | "principal";
+} | {
+  readonly kind: "refused";
+  readonly reason: "budget_insufficient" | "budget_unpriced" | "definition_invalid" | "denied" | "enforcement_unavailable" | "model_refusal" | "resume_code_mismatch" | "schema_version_unsupported" | "unsupported_requirement";
+  readonly cause: "infrastructure" | "policy" | "subject";
+  readonly by: "authority" | "kernel" | "participant" | "sandbox";
+} | {
+  readonly result?: ContentRef;
+  readonly kind: "completed";
+  readonly reason: "answered" | "closed_idle" | "plan_complete" | "submitted";
+  readonly cause: "subject";
+  readonly verification: {
+    readonly required: false;
+    readonly status: "failed" | "not-run" | "not-scorable" | "passed";
+  } | {
+    readonly required: true;
+    readonly status: "passed";
+  };
+};
+
+/** Schema `heniochos/budget-vector@1`. */
+export type BudgetVector = {
+  readonly model_calls?: number;
+  readonly tool_calls?: number;
+  readonly steps?: number;
+  readonly spawns?: number;
+  readonly input_tokens?: number;
+  readonly output_tokens?: number;
+  readonly total_tokens?: number;
+  readonly ledger_events?: number;
+  readonly cost_usd?: Decimal;
+  readonly turn_wall_ms?: number;
+  readonly run_wall_ms?: number;
+  readonly sandbox_ms?: number;
+  readonly recursion_depth?: number;
+};
+
+/** Schema `heniochos/retry-policy@1`. */
+export type RetryPolicy = {
+  readonly retryable: readonly ("aborted" | "auth" | "content_policy" | "context_overflow" | "invalid_request" | "not_found" | "overloaded" | "permission" | "provider_error" | "quota_exhausted" | "rate_limited" | "timeout" | "transport" | "unknown")[];
+  readonly maxAttempts: number;
+  readonly backoff: {
+    readonly initialMs: number;
+    readonly factor: number;
+    readonly capMs: number;
+    readonly jitter: boolean;
+    readonly honorRetryAfter: boolean;
+  };
+};
+
+/** Schema `heniochos/execution-envelope-policy@1`. */
+export type ExecutionEnvelopePolicy = {
+  readonly profile: string;
+  readonly retry: RetryPolicy;
+  readonly validation: {
+    readonly finalOutput?: SchemaRef;
+    readonly maxRepairAttempts: number;
+  };
+  readonly budget: {
+    readonly model_calls: "not-enforced" | number;
+    readonly tool_calls: "not-enforced" | number;
+    readonly steps: "not-enforced" | number;
+    readonly spawns: "not-enforced" | number;
+    readonly input_tokens: "not-enforced" | number;
+    readonly output_tokens: "not-enforced" | number;
+    readonly total_tokens: "not-enforced" | number;
+    readonly ledger_events: "not-enforced" | number;
+    readonly cost_usd: "not-enforced" | Decimal;
+    readonly turn_wall_ms: "not-enforced" | number;
+    readonly run_wall_ms: "not-enforced" | number;
+    readonly sandbox_ms: "not-enforced" | number;
+    readonly recursion_depth: "not-enforced" | number;
+  };
+  readonly onExhausted: "end" | "yield_to_principal";
+  readonly guards: {
+    readonly maxConsecutiveMalformed: number;
+    readonly maxConsecutiveToolErrors: number;
+    readonly maxIdenticalToolErrors: number;
+    readonly noProgressMs: number;
+    readonly maxParallelCalls: number;
+  };
+  readonly timeouts: {
+    readonly modelFirstChunkMs: number;
+    readonly modelCallMs: number;
+    readonly toolCallMs: number;
+    readonly stepMs: number;
+    readonly approvalDeadlineMs: number;
+  };
+  readonly steering: {
+    readonly maxQueued: number;
+    readonly followUpWhenIdle: boolean;
+  };
+  readonly streamRecovery: "continue_from_partial" | "retry_step";
+};
+
+/** Schema `heniochos/execution-envelope-overrides@1`. */
+export type ExecutionEnvelopeOverrides = {
+  readonly retry?: {
+    readonly retryable?: readonly ("aborted" | "auth" | "content_policy" | "context_overflow" | "invalid_request" | "not_found" | "overloaded" | "permission" | "provider_error" | "quota_exhausted" | "rate_limited" | "timeout" | "transport" | "unknown")[];
+    readonly maxAttempts?: number;
+    readonly backoff?: {
+      readonly initialMs: number;
+      readonly factor: number;
+      readonly capMs: number;
+      readonly jitter: boolean;
+      readonly honorRetryAfter: boolean;
+    };
+  };
+  readonly validation?: {
+    readonly finalOutput?: SchemaRef;
+    readonly maxRepairAttempts?: number;
+  };
+  readonly budget?: {
+    readonly model_calls?: "not-enforced" | number;
+    readonly tool_calls?: "not-enforced" | number;
+    readonly steps?: "not-enforced" | number;
+    readonly spawns?: "not-enforced" | number;
+    readonly input_tokens?: "not-enforced" | number;
+    readonly output_tokens?: "not-enforced" | number;
+    readonly total_tokens?: "not-enforced" | number;
+    readonly ledger_events?: "not-enforced" | number;
+    readonly cost_usd?: "not-enforced" | Decimal;
+    readonly turn_wall_ms?: "not-enforced" | number;
+    readonly run_wall_ms?: "not-enforced" | number;
+    readonly sandbox_ms?: "not-enforced" | number;
+    readonly recursion_depth?: "not-enforced" | number;
+  };
+  readonly onExhausted?: "end" | "yield_to_principal";
+  readonly guards?: {
+    readonly maxConsecutiveMalformed?: number;
+    readonly maxConsecutiveToolErrors?: number;
+    readonly maxIdenticalToolErrors?: number;
+    readonly noProgressMs?: number;
+    readonly maxParallelCalls?: number;
+  };
+  readonly timeouts?: {
+    readonly modelFirstChunkMs?: number;
+    readonly modelCallMs?: number;
+    readonly toolCallMs?: number;
+    readonly stepMs?: number;
+    readonly approvalDeadlineMs?: number;
+  };
+  readonly steering?: {
+    readonly maxQueued?: number;
+    readonly followUpWhenIdle?: boolean;
+  };
+  readonly streamRecovery?: "continue_from_partial" | "retry_step";
+};
+
+/** Schema `heniochos/step-failure@1`. */
+export type StepFailure = {
+  readonly retryAfterMs?: number;
+  readonly class: "aborted" | "auth" | "content_policy" | "context_overflow" | "invalid_request" | "not_found" | "overloaded" | "permission" | "provider_error" | "quota_exhausted" | "rate_limited" | "timeout" | "transport" | "unknown";
+  readonly dispatch: "not-sent" | "sent" | "unknown";
+};
+
+/** Schema `heniochos/attempt-info@1`. */
+export type AttemptInfo = {
+  readonly attempt: Ordinal;
+  readonly jitter: number;
+  readonly elapsedMs: number;
+};
+
+/** Schema `heniochos/retry-decision@1`. */
+export type RetryDecision = {
+  readonly kind: "give_up";
+} | {
+  readonly kind: "retry";
+  readonly delayMs: number;
+};
+
+/** Schema `heniochos/flow-integrity@1`. */
+export type FlowIntegrity = "endorsed" | "unknown" | "untrusted";
+
+/** Schema `heniochos/flow-label@1`. */
+export type FlowLabel = {
+  readonly sources: readonly {
+    readonly generation: GenerationTuple;
+    readonly provenance: ContentRef;
+  }[];
+  readonly coverage: "closed" | "opaque";
+  readonly integrity: "endorsed" | "unknown" | "untrusted";
+  readonly readers: {
+    readonly kind: "policies";
+    readonly all: readonly ImmutableRef[];
+  } | {
+    readonly kind: "unknown";
+  };
+};
+
+/** Schema `heniochos/labeled-ref@1`. */
+export type LabeledRef = {
+  readonly content: ContentRef;
+  readonly label: ContentRef;
+};
+
+/** Schema `heniochos/instruction-reveal@1`. */
+export type InstructionReveal = {
+  readonly plan: `sha256:${string}`;
+  readonly content: ContentRef;
+  readonly item: ImmutableRef;
+};
+
+/** Schema `heniochos/behavior-change@1`. */
+export type BehaviorChange = {
+  readonly version: ImmutableRef;
+  readonly subject: "instruction" | "memory" | "skill";
+  readonly recompile: {
+    readonly from: `sha256:${string}`;
+    readonly binding: RecordRef;
+    readonly to: `sha256:${string}`;
+  };
+};
+
+/** Schema `heniochos/revocation@1`. */
+export type Revocation = {
+  readonly subject: "instruction" | "memory" | "skill";
+  readonly prior: ImmutableRef;
+  readonly recorded: RecordRef;
+  readonly withdrawn: readonly ImmutableRef[];
+};
+
+/** Schema `heniochos/memory-acceptance@1`. */
+export type MemoryAcceptance = {
+  readonly kind: "published";
+  readonly receipt: RecordRef;
+  readonly content: ContentRef;
+  readonly channel: {
+    readonly channel: string & {
+      readonly identityKind: "memory-channel";
+    };
+    readonly expectedBase: Head;
+    readonly next: Head;
+  };
+  readonly lineage: {
+    readonly copiedFrom?: ContentRef;
+    readonly copy: RecordRef;
+  };
+} | {
+  readonly kind: "unreachable";
+  readonly reason: Reason;
+};
+
+/** Schema `heniochos/selected-import@1`. */
+export type SelectedImport = {
+  readonly source: ImmutableRef;
+  readonly stage: "parse" | "preview" | "publish" | "validate";
+  readonly inert: true;
+  readonly loss: {
+    readonly complete: true;
+    readonly fields: readonly {
+      readonly reason?: string;
+      readonly pointer: string;
+      readonly disposition: "changed" | "dropped" | "kept";
+    }[];
+  };
+  readonly secretNeeds: readonly {
+    readonly name: string;
+  }[];
+};
+
+/** Schema `heniochos/revalidation-request@1`. */
+export type RevalidationRequest = {
+  readonly effect: EffectRef;
+  readonly purpose: "compensation" | "redispatch" | "resume";
+  readonly recorded: {
+    readonly kind: "none";
+  } | {
+    readonly kind: "pending-approval";
+    readonly deadline: string;
+    readonly binding: `sha256:${string}`;
+    readonly approval: string & {
+      readonly identityKind: "approval";
+    };
+  } | {
+    readonly kind: "permit";
+    readonly authorization: Authorization;
+  };
+};
+
+/** Schema `heniochos/resume-gate-request@1`. */
+export type ResumeGateRequest = {
+  readonly run: RunRef;
+  readonly head: Head;
+  readonly moment: "resume" | "start-up";
+};
+
+/** Schema `heniochos/resume-gate-verdict@1`. */
+export type ResumeGateVerdict = {
+  readonly reason: Reason;
+  readonly verdict: "refuse";
+} | {
+  readonly verdict: "admit";
+};
+
+/** Schema `heniochos/call-rejection@1`. */
+export type CallRejection = "invalid_arguments" | "truncated_arguments" | "unknown_tool" | "unparseable";
+
+/** Schema `heniochos/tool-error-class@1`. */
+export type ToolErrorClass = "execution_failed" | "output_invalid" | "precondition_failed" | "provider_unavailable" | "remote_protocol_error" | "resource_limit" | "sandbox_refused";
+
+/** Schema `heniochos/stop-kind@1`. */
+export type StopKind = "cooperative" | "hard";
+
+/** Schema `heniochos/arg-error@1`. */
+export type ArgError = {
+  readonly pointer: string;
+  readonly expected: string;
+  readonly received: string;
+};
+
+/** Schema `heniochos/call-outcome@1`. */
+export type CallOutcome = {
+  readonly kind: "cancelled";
+  readonly tool: string & {
+    readonly identityKind: "tool";
+  };
+  readonly stop: "cooperative" | "hard";
+} | {
+  readonly kind: "denied";
+  readonly tool: string & {
+    readonly identityKind: "tool";
+  };
+  readonly decision: RecordRef;
+} | {
+  readonly kind: "ok";
+  readonly tool: string & {
+    readonly identityKind: "tool";
+  };
+  readonly result: LabeledRef;
+} | {
+  readonly kind: "timeout";
+  readonly tool: string & {
+    readonly identityKind: "tool";
+  };
+  readonly stop: "cooperative" | "hard";
+  readonly acknowledged: boolean;
+} | {
+  readonly kind: "unknown";
+  readonly tool: string & {
+    readonly identityKind: "tool";
+  };
+} | {
+  readonly result?: LabeledRef;
+  readonly kind: "tool_error";
+  readonly message: ContentRef;
+  readonly tool: string & {
+    readonly identityKind: "tool";
+  };
+  readonly errorClass: "execution_failed" | "output_invalid" | "precondition_failed" | "provider_unavailable" | "remote_protocol_error" | "resource_limit" | "sandbox_refused";
+} | {
+  readonly tool?: string & {
+    readonly identityKind: "tool";
+  };
+  readonly kind: "rejected";
+  readonly rejection: "invalid_arguments" | "truncated_arguments" | "unknown_tool" | "unparseable";
+  readonly errors: readonly ArgError[];
+};
+
+/** Schema `heniochos/call-concurrency@1`. */
+export type CallConcurrency = {
+  readonly keys?: readonly string[];
+  readonly mode: "exclusive" | "shared";
+};
+
+/** Schema `heniochos/final-output@1`. */
+export type FinalOutput = {
+  readonly kind: "invalid";
+  readonly route: "native" | "submit";
+  readonly rejection: "invalid_arguments" | "unparseable";
+  readonly errors: readonly ArgError[];
+  readonly repairs: readonly string[];
+} | {
+  readonly kind: "truncated";
+  readonly route: "native" | "submit";
+} | {
+  readonly kind: "valid";
+  readonly result: ContentRef;
+  readonly route: "native" | "submit";
+  readonly strict: "downgraded" | "enforced" | "unrepresentable";
+  readonly repairs: readonly string[];
+};
+
+/** Schema `heniochos/compaction-reason@1`. */
+export type CompactionReason = "background" | "idle" | "manual" | "overflow" | "phase_boundary" | "provider" | "threshold";
+
+/** Schema `heniochos/context-need@1`. */
+export type ContextNeed = {
+  readonly prompt: ContentRef;
+  readonly view: "fresh";
+} | {
+  readonly view: "full";
+} | {
+  readonly view: "summarize";
+  readonly span: {
+    readonly from: EventRef;
+    readonly through: EventRef;
+  };
+};
+
+/** Schema `heniochos/token-count@1`. */
+export type TokenCount = {
+  readonly value: number;
+  readonly method: "heuristic" | "local_tokenizer" | "provider_count" | "reported_plus_delta";
+};
+
+/** Schema `heniochos/assembly-segment@1`. */
+export type AssemblySegment = {
+  readonly ref: ImmutableRef | EventRef;
+  readonly class: "content" | "structural";
+  readonly tier: "context" | "history" | "stable" | "volatile";
+  readonly role: "assistant" | "developer" | "system" | "tool" | "tools" | "user";
+  readonly source: "framework" | "plan";
+  readonly tokens: TokenCount;
+  readonly trust: "endorsed" | "unknown" | "untrusted";
+  readonly chunk: `hmac-sha256:${string}` | `sha256:${string}`;
+} | {
+  readonly ref: ImmutableRef | EventRef;
+  readonly class: "content";
+  readonly tier: "context" | "history" | "stable" | "volatile";
+  readonly role: "assistant" | "developer" | "system" | "tool" | "tools" | "user";
+  readonly source: "compaction" | "context" | "instructions" | "model" | "notice" | "participant" | "principal" | "runtime" | "tool" | "verify";
+  readonly tokens: TokenCount;
+  readonly trust: "endorsed" | "unknown" | "untrusted";
+  readonly chunk: `hmac-sha256:${string}` | `sha256:${string}`;
+};
+
+/** Schema `heniochos/tier-range@1`. */
+export type TierRange = {
+  readonly first: number;
+  readonly tokens: TokenCount;
+  readonly chunks: number;
+};
+
+/** Schema `heniochos/assembly-record@1`. */
+export type AssemblyRecord = {
+  readonly prefixReuse?: {
+    readonly from: EventRef;
+    readonly chunks: number;
+    readonly renderMismatch: boolean;
+  };
+  readonly epoch: number;
+  readonly tiers: {
+    readonly stable: TierRange;
+    readonly context: TierRange;
+    readonly history: TierRange;
+    readonly volatile: TierRange;
+  };
+  readonly assembler: ComponentIdentity;
+  readonly need: "fresh" | "full" | "summarize";
+  readonly boundaries: {
+    readonly lookbackGuard?: number;
+    readonly stable: number;
+    readonly context: number;
+    readonly history: number;
+  };
+  readonly bySource: {
+    readonly [x: string]: TokenCount;
+  };
+  readonly notices: readonly {
+    readonly provider: string & {
+      readonly identityKind: "component-instance";
+    };
+    readonly key: string;
+  }[];
+  readonly window: {
+    readonly provenance: "capability" | "declared" | "fallback";
+    readonly tokens: number;
+  };
+  readonly estimate: {
+    readonly method: "heuristic" | "local_tokenizer" | "provider_count" | "reported_plus_delta";
+    readonly inputTokens: number;
+    readonly errorBound: number;
+  };
+};
+
+/** Schema `heniochos/directive@1`. */
+export type Directive = {
+  readonly kind: "await_input";
+  readonly reason: "clarification" | "plan_approval";
+} | {
+  readonly kind: "dispatch";
+  readonly calls: readonly Ordinal[];
+} | {
+  readonly kind: "give_up";
+  readonly reason: Reason;
+} | {
+  readonly kind: "invoke";
+  readonly call: {
+    readonly tool: string & {
+      readonly identityKind: "tool";
+    };
+    readonly args: ContentRef;
+  };
+} | {
+  readonly kind: "validate";
+  readonly validator: string & {
+    readonly identityKind: "component-instance";
+  };
+} | {
+  readonly kind: "yield_turn";
+} | {
+  readonly output?: SchemaRef;
+  readonly modelRole?: string;
+  readonly kind: "model_step";
+  readonly purpose: "compaction" | "judge" | "main" | "plan" | "retry" | "subcall" | "tool" | "validation";
+  readonly need: ContextNeed;
+  readonly toolset: "all" | "none" | readonly string[];
+} | {
+  readonly result?: ContentRef;
+  readonly kind: "finish";
+  readonly reason: "answered" | "plan_complete" | "submitted";
+} | {
+  readonly target?: {
+    readonly fractionOfWindow: number;
+  };
+  readonly kind: "compact";
+  readonly reason: "background" | "idle" | "manual" | "overflow" | "phase_boundary" | "provider" | "threshold";
+  readonly implicit: boolean;
+};
+
+/** Schema `heniochos/strategy-binding@1`. */
+export type StrategyBinding = {
+  readonly version: string;
+  readonly id: `${string}#${string}`;
+  readonly knobs: {
+    readonly [x: string]: {};
+  };
+};
+
+/** Schema `heniochos/control-strategy@1`. */
+export type StrategyDeclaration = {
+  readonly version: string;
+  readonly id: `${string}#${string}`;
+  readonly requires: {
+    readonly structuredOutputs?: readonly SchemaRef[];
+    readonly validators?: readonly (string & {
+      readonly identityKind: "component-instance";
+    })[];
+    readonly tools: "exec" | "non-exec" | "none";
+  };
+  readonly knobs: readonly KnobSpec[];
+  readonly family: "code-mode" | "plan-execute" | "state-graph" | "tool-loop" | "verify-retry";
+};
+
+/** Schema `heniochos/observation@1`. */
+export type Observation = {
+  readonly last?: {
+    readonly stop: "compaction" | "content_filter" | "context_window_exceeded" | "end_turn" | "error" | "max_tokens" | "paused" | "refusal" | "stop_sequence" | "tool_use" | "unknown";
+    readonly proposed: number;
+    readonly truncated: boolean;
+  };
+  readonly context?: {
+    readonly compaction?: {
+      readonly reason: "background" | "idle" | "manual" | "overflow" | "phase_boundary" | "provider" | "threshold";
+      readonly historyTokens: number;
+      readonly modelFree: boolean;
+    };
+    readonly epoch: number;
+    readonly window: number;
+    readonly estimatedTokens: number;
+  };
+  readonly turn: {
+    readonly turn: Ordinal;
+    readonly step: Ordinal;
+  };
+  readonly budget: BudgetVector;
+  readonly outcomes: readonly CallOutcome[];
+  readonly validations: readonly OutcomeRecord[];
+  readonly inputs: readonly PrincipalInput[];
+};
+
+/** Schema `heniochos/strategy-context@1`. */
+export type StrategyContext = {
+  readonly task?: PrincipalInput;
+  readonly tools: readonly string[];
+  readonly budget: BudgetVector;
+  readonly knobs: {
+    readonly [x: string]: {};
+  };
 };

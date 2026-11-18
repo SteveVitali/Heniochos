@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/attempt-info@1",
+  "type": "object",
+  "required": [
+    "attempt",
+    "elapsedMs",
+    "jitter"
+  ],
+  "properties": {
+    "attempt": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "elapsedMs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "jitter": {
+      "type": "number",
+      "minimum": 0,
+      "exclusiveMaximum": 1
+    }
+  },
+  "additionalProperties": false
+}

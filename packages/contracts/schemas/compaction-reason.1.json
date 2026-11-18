@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/compaction-reason@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "threshold"
+    },
+    {
+      "type": "string",
+      "const": "overflow"
+    },
+    {
+      "type": "string",
+      "const": "manual"
+    },
+    {
+      "type": "string",
+      "const": "phase_boundary"
+    },
+    {
+      "type": "string",
+      "const": "idle"
+    },
+    {
+      "type": "string",
+      "const": "provider"
+    },
+    {
+      "type": "string",
+      "const": "background"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/run-cause@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "subject"
+    },
+    {
+      "type": "string",
+      "const": "infrastructure"
+    },
+    {
+      "type": "string",
+      "const": "instrument"
+    },
+    {
+      "type": "string",
+      "const": "policy"
+    },
+    {
+      "type": "string",
+      "const": "operator"
+    },
+    {
+      "type": "string",
+      "const": "unknown"
+    }
+  ]
+}

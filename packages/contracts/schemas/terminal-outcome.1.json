@@ -1,0 +1,764 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/terminal-outcome@1",
+  "anyOf": [
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "reason",
+        "cause",
+        "verification"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "completed"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "answered"
+            },
+            {
+              "type": "string",
+              "const": "submitted"
+            },
+            {
+              "type": "string",
+              "const": "plan_complete"
+            },
+            {
+              "type": "string",
+              "const": "closed_idle"
+            }
+          ]
+        },
+        "cause": {
+          "type": "string",
+          "const": "subject"
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "required",
+                "status"
+              ],
+              "properties": {
+                "required": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "status": {
+                  "type": "string",
+                  "const": "passed"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "required",
+                "status"
+              ],
+              "properties": {
+                "required": {
+                  "type": "boolean",
+                  "const": false
+                },
+                "status": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "passed"
+                    },
+                    {
+                      "type": "string",
+                      "const": "failed"
+                    },
+                    {
+                      "type": "string",
+                      "const": "not-scorable"
+                    },
+                    {
+                      "type": "string",
+                      "const": "not-run"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "result": {
+          "type": "object",
+          "required": [
+            "origin",
+            "erasureScope",
+            "epoch",
+            "digest",
+            "digestDomain",
+            "byteLength"
+          ],
+          "properties": {
+            "origin": {
+              "type": "object",
+              "required": [
+                "deployment",
+                "tenant",
+                "store",
+                "storeEpoch"
+              ],
+              "properties": {
+                "deployment": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "tenant": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "store": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "storeEpoch": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "additionalProperties": false
+            },
+            "erasureScope": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "epoch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+            },
+            "digestDomain": {
+              "type": "string",
+              "const": "keyed-content@1"
+            },
+            "byteLength": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "reason",
+        "cause"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "failed"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "model_error"
+            },
+            {
+              "type": "string",
+              "const": "context_overflow"
+            },
+            {
+              "type": "string",
+              "const": "malformed_output_limit"
+            },
+            {
+              "type": "string",
+              "const": "tool_error_limit"
+            },
+            {
+              "type": "string",
+              "const": "no_progress"
+            },
+            {
+              "type": "string",
+              "const": "verification_failed"
+            },
+            {
+              "type": "string",
+              "const": "verification_unavailable"
+            },
+            {
+              "type": "string",
+              "const": "strategy_gave_up"
+            },
+            {
+              "type": "string",
+              "const": "strategy_fault"
+            },
+            {
+              "type": "string",
+              "const": "strategy_invalid_directive"
+            },
+            {
+              "type": "string",
+              "const": "seam_fault"
+            },
+            {
+              "type": "string",
+              "const": "invariant_violated"
+            },
+            {
+              "type": "string",
+              "const": "budget_unpriced"
+            },
+            {
+              "type": "string",
+              "const": "budget_meter_unavailable"
+            },
+            {
+              "type": "string",
+              "const": "sandbox_unavailable"
+            },
+            {
+              "type": "string",
+              "const": "unresolved_effects"
+            },
+            {
+              "type": "string",
+              "const": "nondeterminism"
+            },
+            {
+              "type": "string",
+              "const": "internal"
+            }
+          ]
+        },
+        "cause": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "subject"
+            },
+            {
+              "type": "string",
+              "const": "infrastructure"
+            },
+            {
+              "type": "string",
+              "const": "instrument"
+            },
+            {
+              "type": "string",
+              "const": "policy"
+            },
+            {
+              "type": "string",
+              "const": "unknown"
+            }
+          ]
+        },
+        "errorClass": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^\\S+$"
+        },
+        "guard": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "maxConsecutiveMalformed"
+            },
+            {
+              "type": "string",
+              "const": "maxConsecutiveToolErrors"
+            },
+            {
+              "type": "string",
+              "const": "maxIdenticalToolErrors"
+            }
+          ]
+        },
+        "seam": {
+          "type": "string",
+          "pattern": "^_?[a-z][a-z0-9]*(?:-[a-z0-9]+)*/[a-z][a-z0-9]*(?:-[a-z0-9]+)*@(?:0|[1-9][0-9]*)$"
+        },
+        "invariant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^\\S+$"
+        },
+        "detail": {
+          "type": "object",
+          "required": [
+            "origin",
+            "erasureScope",
+            "epoch",
+            "digest",
+            "digestDomain",
+            "byteLength"
+          ],
+          "properties": {
+            "origin": {
+              "type": "object",
+              "required": [
+                "deployment",
+                "tenant",
+                "store",
+                "storeEpoch"
+              ],
+              "properties": {
+                "deployment": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "tenant": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "store": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "storeEpoch": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "additionalProperties": false
+            },
+            "erasureScope": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "epoch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+            },
+            "digestDomain": {
+              "type": "string",
+              "const": "keyed-content@1"
+            },
+            "byteLength": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "by",
+        "reason",
+        "cause"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "cancelled"
+        },
+        "by": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "principal"
+            },
+            {
+              "type": "string",
+              "const": "parent"
+            },
+            {
+              "type": "string",
+              "const": "operator"
+            }
+          ]
+        },
+        "reason": {
+          "type": "object",
+          "required": [
+            "origin",
+            "erasureScope",
+            "epoch",
+            "digest",
+            "digestDomain",
+            "byteLength"
+          ],
+          "properties": {
+            "origin": {
+              "type": "object",
+              "required": [
+                "deployment",
+                "tenant",
+                "store",
+                "storeEpoch"
+              ],
+              "properties": {
+                "deployment": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "tenant": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "store": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "storeEpoch": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "additionalProperties": false
+            },
+            "erasureScope": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "epoch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+            },
+            "digestDomain": {
+              "type": "string",
+              "const": "keyed-content@1"
+            },
+            "byteLength": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false
+        },
+        "cause": {
+          "type": "string",
+          "const": "operator"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "dimension",
+        "limit",
+        "observed",
+        "overshoot",
+        "cause"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "budget_exhausted"
+        },
+        "dimension": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "steps"
+            },
+            {
+              "type": "string",
+              "const": "model_calls"
+            },
+            {
+              "type": "string",
+              "const": "input_tokens"
+            },
+            {
+              "type": "string",
+              "const": "output_tokens"
+            },
+            {
+              "type": "string",
+              "const": "total_tokens"
+            },
+            {
+              "type": "string",
+              "const": "cost_usd"
+            },
+            {
+              "type": "string",
+              "const": "turn_wall_ms"
+            },
+            {
+              "type": "string",
+              "const": "run_wall_ms"
+            },
+            {
+              "type": "string",
+              "const": "sandbox_ms"
+            },
+            {
+              "type": "string",
+              "const": "tool_calls"
+            },
+            {
+              "type": "string",
+              "const": "spawns"
+            },
+            {
+              "type": "string",
+              "const": "recursion_depth"
+            },
+            {
+              "type": "string",
+              "const": "ledger_events"
+            }
+          ]
+        },
+        "limit": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "object",
+              "required": [
+                "coefficient",
+                "scale"
+              ],
+              "properties": {
+                "coefficient": {
+                  "type": "string",
+                  "pattern": "^(?:0|-?[1-9][0-9]{0,127})$"
+                },
+                "scale": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 18
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "observed": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "object",
+              "required": [
+                "coefficient",
+                "scale"
+              ],
+              "properties": {
+                "coefficient": {
+                  "type": "string",
+                  "pattern": "^(?:0|-?[1-9][0-9]{0,127})$"
+                },
+                "scale": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 18
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "overshoot": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "value",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "coefficient",
+                        "scale"
+                      ],
+                      "properties": {
+                        "coefficient": {
+                          "type": "string",
+                          "pattern": "^(?:0|-?[1-9][0-9]{0,127})$"
+                        },
+                        "scale": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 18
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "provenance": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "measured"
+                    },
+                    {
+                      "type": "string",
+                      "const": "estimated"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "string",
+              "const": "unknown"
+            }
+          ]
+        },
+        "cause": {
+          "type": "string",
+          "const": "subject"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "by",
+        "reason",
+        "cause"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "refused"
+        },
+        "by": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "participant"
+            },
+            {
+              "type": "string",
+              "const": "kernel"
+            },
+            {
+              "type": "string",
+              "const": "authority"
+            },
+            {
+              "type": "string",
+              "const": "sandbox"
+            }
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "model_refusal"
+            },
+            {
+              "type": "string",
+              "const": "unsupported_requirement"
+            },
+            {
+              "type": "string",
+              "const": "definition_invalid"
+            },
+            {
+              "type": "string",
+              "const": "budget_unpriced"
+            },
+            {
+              "type": "string",
+              "const": "budget_insufficient"
+            },
+            {
+              "type": "string",
+              "const": "schema_version_unsupported"
+            },
+            {
+              "type": "string",
+              "const": "resume_code_mismatch"
+            },
+            {
+              "type": "string",
+              "const": "denied"
+            },
+            {
+              "type": "string",
+              "const": "enforcement_unavailable"
+            }
+          ]
+        },
+        "cause": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "subject"
+            },
+            {
+              "type": "string",
+              "const": "policy"
+            },
+            {
+              "type": "string",
+              "const": "infrastructure"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  ]
+}

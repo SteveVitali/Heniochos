@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/budget-dimension@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "steps"
+    },
+    {
+      "type": "string",
+      "const": "model_calls"
+    },
+    {
+      "type": "string",
+      "const": "input_tokens"
+    },
+    {
+      "type": "string",
+      "const": "output_tokens"
+    },
+    {
+      "type": "string",
+      "const": "total_tokens"
+    },
+    {
+      "type": "string",
+      "const": "cost_usd"
+    },
+    {
+      "type": "string",
+      "const": "turn_wall_ms"
+    },
+    {
+      "type": "string",
+      "const": "run_wall_ms"
+    },
+    {
+      "type": "string",
+      "const": "sandbox_ms"
+    },
+    {
+      "type": "string",
+      "const": "tool_calls"
+    },
+    {
+      "type": "string",
+      "const": "spawns"
+    },
+    {
+      "type": "string",
+      "const": "recursion_depth"
+    },
+    {
+      "type": "string",
+      "const": "ledger_events"
+    }
+  ]
+}

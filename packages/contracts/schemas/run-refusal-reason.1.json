@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/run-refusal-reason@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "model_refusal"
+    },
+    {
+      "type": "string",
+      "const": "unsupported_requirement"
+    },
+    {
+      "type": "string",
+      "const": "definition_invalid"
+    },
+    {
+      "type": "string",
+      "const": "budget_unpriced"
+    },
+    {
+      "type": "string",
+      "const": "budget_insufficient"
+    },
+    {
+      "type": "string",
+      "const": "schema_version_unsupported"
+    },
+    {
+      "type": "string",
+      "const": "resume_code_mismatch"
+    },
+    {
+      "type": "string",
+      "const": "denied"
+    },
+    {
+      "type": "string",
+      "const": "enforcement_unavailable"
+    }
+  ]
+}

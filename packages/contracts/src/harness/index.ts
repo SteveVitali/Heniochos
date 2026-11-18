@@ -4,18 +4,64 @@
  * `Participant` and its engine ports (`RunEnv`, `RunHandle`, `RunSpec`, `PrincipalInput`); the
  * C0 subset of `ContextControl` with its exact item, position, edit and receipt; the
  * instruction-manifest and skills-index items; and the verification `TaskContract` with its pure
- * binder-set check. Types and pure functions only.
+ * binder-set check; the control-strategy contract (`ControlStrategy`, `Directive`, `Observation`,
+ * `StrategyBinding`; SD-042, ADR-071); the closed `CallOutcome` with its guard mapping, the assembly
+ * record and segments, final output, concurrency and stop kinds (SD-178 to SD-180; ADR-073 to
+ * ADR-075); lineage-qualified handles, the rewind receipt and the reveal, behaviour-change,
+ * revocation, memory and import records (SD-038; REQ-ARCH-215, -216; ADR-076). Types and pure
+ * functions only.
  */
-export type { ContextControl, Participant, RunEnv, RunHandle } from "./seams.js";
-export { checkTaskContract, repairRounds } from "./rules.js";
+export type { ContextControl, ControlStrategy, Participant, RunEnv, RunHandle } from "./seams.js";
+export { checkRewindReceipt, checkTaskContract, narrowBy, repairRounds } from "./rules.js";
+export {
+  CALL_OUTCOME_GUARDS,
+  CALL_OUTCOME_KINDS,
+  CALL_REJECTIONS,
+  COMPACTION_REASONS,
+  CONTENT_SOURCES,
+  HANDLE_KINDS,
+  REJECTION_GUARDS,
+  STOP_KINDS,
+  STRUCTURAL_SOURCES,
+  TIERS,
+  TOOL_ERROR_CLASSES,
+} from "./vocabulary.js";
 export type {
+  ArgError,
+  AssemblyRecord,
+  AssemblySegment,
+  BehaviorChange,
+  CallConcurrency,
+  CallOutcome,
+  CallRejection,
+  CompactionReason,
   ContextEdit,
   ContextEditReceipt,
   ContextItemRef,
+  ContextNeed,
   ContextPosition,
+  ContextRewindReceipt,
+  Directive,
+  FinalOutput,
+  HandleBinding,
+  HandleId,
+  HandleKind,
+  HandleResolution,
   InstructionItem,
+  InstructionReveal,
+  MemoryAcceptance,
+  Observation,
   PrincipalInput,
+  Revocation,
   RunSpec,
+  SelectedImport,
   SkillIndexItem,
+  StopKind,
+  StrategyBinding,
+  StrategyContext,
+  StrategyDeclaration,
   TaskContract,
+  TierRange,
+  TokenCount,
+  ToolErrorClass,
 } from "../generated/types.js";
