@@ -824,10 +824,10 @@
         "    readonly target: ContentRef;",
         "    readonly verification: {",
         "        readonly evidence: RecordRef;",
+        "        readonly equal: true;",
         "        readonly verifier: ImmutableRef;",
         "        readonly sourcePlaintextDigest: ContentRef;",
         "        readonly targetPlaintextDigest: ContentRef;",
-        "        readonly equal: true;",
         "    };",
         "    readonly reservation: CopyReservation;",
         "    readonly authenticatedBy: RecordRef;",
@@ -4048,7 +4048,6 @@
       "signature": [
         "type RevalidationRequest = {",
         "    readonly effect: EffectRef;",
-        "    readonly purpose: \"compensation\" | \"redispatch\" | \"resume\";",
         "    readonly recorded: {",
         "        readonly kind: \"none\";",
         "    } | {",
@@ -4062,6 +4061,7 @@
         "        readonly kind: \"permit\";",
         "        readonly authorization: Authorization;",
         "    };",
+        "    readonly purpose: \"compensation\" | \"redispatch\" | \"resume\";",
         "};"
       ],
       "doc": "e211e98ae91b86b5"

@@ -2,7 +2,7 @@
 // EventSink seam, wake-ups that never affect a commit, the reader's scope, the header kinds stated in the
 // generated table, and the header schema digests held equal to the committed schemas; T25's lease defaults.
 import { readFileSync } from "node:fs";
-import { HeniochosError, RefusedError, type StoreScope, digest } from "@heniochos/contracts";
+import { HeniochosError, RefusedError, type StoreScope, check, digest } from "@heniochos/contracts";
 import type { RunHeader } from "@heniochos/contracts/run";
 import { AppendFailed, HEADER_SCHEMAS, LEASE_SCHEMAS, TERMINAL_KINDS, createLedger, createMemoryStore, loadKindRegistry } from "@heniochos/ledger";
 import { describe, expect, it } from "vitest";
@@ -94,6 +94,28 @@ describe("the run lease's local-tier defaults (T25; R3 §5.2)", () => {
     expect(() => createLedger({ leaseMs: 2 }, { store })).toThrow(RefusedError);
     await expect(ledger.acquire(w.run, [{ part: "_acme" }], { leaseMs: 1 })).rejects.toThrow(RefusedError);
     await expect(ledger.acquire(w.run, [])).rejects.toThrow(RefusedError);
+  });
+});
+
+describe("a resume's takeover records the resumer's facts (T41; SD-073; REQ-RUN-402, -406)", () => {
+  it("writes the facts on ledger.run.resumed and the unpark first in the same group; a held run's takeover writes nothing", async () => {
+    const schema = (path: string) => JSON.parse(readFileSync(new URL(`../../contracts/schemas/${path}`, import.meta.url), "utf8")) as Record<string, unknown>;
+    const ledger = createLedger({ extensions: [NOTE] as never }, { store: createMemoryStore({ scope: SCOPE }) });
+    const w = await run(ledger);
+    const resume = { code: { check: "pinned", result: "equal", identity: { codeIdentity: `sha256:${"c".repeat(64)}` } }, resumesWithoutProgress: 3 } as const;
+    const unpark = { by: { kind: "operator", id: "operator-1" }, operation: "op-1" } as const;
+    const head = (await ledger.reader.head(w.run)) as { seq: number };
+    expect((await ledger.acquire(w.run, [{ part: "_acme" }], { resume, unpark } as never)).ok ? "taken" : "held").toBe("held");
+    expect(((await ledger.reader.head(w.run)) as { seq: number }).seq).toBe(head.seq);
+    await w.lease.release();
+    const taken = await ledger.acquire(w.run, [{ part: "_acme" }], { resume, unpark } as never);
+    if (!taken.ok) throw new Error(taken.error.code);
+    const group: { kind: string; commit: string; payload: unknown }[] = [];
+    for await (const e of ledger.reader.events(w.run, { after: head.seq as never })) group.push(e as never);
+    expect(group.map((e) => e.kind)).toEqual(["ledger.run.unparked", "ledger.run.resumed"]);
+    expect(new Set(group.map((e) => e.commit)).size).toBe(1);
+    expect([group[0]?.payload, (group[1]?.payload as { resume?: unknown }).resume, taken.value.resumed.resume]).toEqual([unpark, resume, resume]);
+    expect([check(schema("ledger/run-unparked.1.json"), group[0]?.payload).ok, check(schema("ledger/run-resumed.1.json"), group[1]?.payload).ok]).toEqual([true, true]);
   });
 });
 

@@ -305,8 +305,72 @@ export const leaseHolder = () => object(leaseHolderFields);
 export const LeaseHolderSchema = object(leaseHolderFields, "heniochos/lease-holder@1");
 export const takeoverReason = () => literals(TAKEOVER_REASONS);
 export const TakeoverReasonSchema = union(literals(TAKEOVER_REASONS).anyOf, "heniochos/takeover-reason@1");
-/** What a holder asks for: the lease length (default 30 s on the local tier, renewed every third), and an operator's force, recorded with the operator. */
-export const LeaseRequestSchema = object({ leaseMs: Type.Optional(Type.Integer({ minimum: 3, maximum: 86_400_000 })), force: Type.Optional(object({ operator: id("principal") })) }, "heniochos/lease-request@1");
+// ---- The resumer (SD-073; R4 §3.3, §3.4, §3.8; REQ-RUN-401, -402, -404, -406) ----
+
+const semverText = () => Type.String({ pattern: "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$", maxLength: 64 });
+/**
+ * The code a run is resumed on (REQ-RUN-404; R4 §3.4): the resolved plan digest and the strategy
+ * binding a native run recorded at start, a hand-rolled loop's declared code identity, or a hosted
+ * participant's declared package and version. A run resumes only on code whose identity equals the
+ * recorded one, member by member.
+ */
+export const CodeIdentitySchema = object(
+  {
+    planDigest: Type.Optional(digest()),
+    strategy: Type.Optional(object({ id: id("strategy"), version: semverText(), knobsHash: digest() })),
+    codeIdentity: Type.Optional(digest()),
+    participant: Type.Optional(object({ package: Type.String({ minLength: 1, maxLength: 214, pattern: "^(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*$" }), version: semverText() })),
+  },
+  "heniochos/code-identity@1",
+);
+const codeIdentity = () => Type.Object(CodeIdentitySchema.properties, { additionalProperties: false });
+/**
+ * What a resume adds to its takeover's `ledger.run.resumed` (REQ-RUN-402; R4 §3.3 step 2): the
+ * snapshot it folded from, the code check and its result (`equal`, `recorded` for a hand-rolled
+ * loop's or participant's identity pinned on its first resume, or `mismatch` only when the refusal
+ * closes the run), and the resumes since the last progress fact or unpark, this one included.
+ */
+export const ResumeFactsSchema = object(
+  {
+    snapshot: Type.Optional(object({ seq: eventSeq(), digest: digest() })),
+    code: object({ check: Type.Literal("pinned"), result: literals(["equal", "recorded", "mismatch"] as const), identity: codeIdentity() }),
+    resumesWithoutProgress: ordinal(),
+  },
+  "heniochos/resume-facts@1",
+);
+/** `ledger.run.unparked` (REQ-RUN-406; R4 §3.3 step 4): the principal's or operator's recorded unpark, in the first group of the resume it allows, with the operation id a repeat is matched by. */
+export const RunUnparkedBodySchema = object({ by: object({ kind: literals(["principal", "operator"] as const), id: id("principal") }), operation: id("operation") }, "heniochos/ledger/run-unparked@1");
+const positionRef = () => object({ seq: eventSeq(), hash: digest() });
+/**
+ * A refused resume, which appended nothing (REQ-RUN-401; R4 §3.8): the run is terminal, held by a
+ * live lease, parked, stamped above the reader's versions, recorded on other code, or its history
+ * before a position is unreadable.
+ */
+export const ResumeRefusalSchema = union(
+  [
+    object({ code: Type.Literal("closed"), terminal: positionRef() }),
+    object({ code: Type.Literal("held"), holder: leaseHolder(), expiresAt: instant() }),
+    object({ code: Type.Literal("parked"), at: positionRef(), resumesWithoutProgress: ordinal() }),
+    object({ code: Type.Literal("schema_version_unsupported"), recorded: Type.String({ minLength: 1, maxLength: 160 }), supported: Type.Array(Type.String({ minLength: 1, maxLength: 160 }), { maxItems: 64 }) }),
+    object({ code: Type.Literal("resume_code_mismatch"), recorded: codeIdentity(), running: codeIdentity() }),
+    object({ code: Type.Literal("history_unavailable"), earliestAvailable: eventSeq() }),
+  ],
+  "heniochos/resume-refusal@1",
+);
+/**
+ * What a holder asks for: the lease length (default 30 s on the local tier, renewed every third), an
+ * operator's force, recorded with the operator, and for a resume the facts its `ledger.run.resumed`
+ * records and the unpark its takeover group records first.
+ */
+export const LeaseRequestSchema = object(
+  {
+    leaseMs: Type.Optional(Type.Integer({ minimum: 3, maximum: 86_400_000 })),
+    force: Type.Optional(object({ operator: id("principal") })),
+    resume: Type.Optional(Type.Object(ResumeFactsSchema.properties, { additionalProperties: false })),
+    unpark: Type.Optional(Type.Object(RunUnparkedBodySchema.properties, { additionalProperties: false })),
+  },
+  "heniochos/lease-request@1",
+);
 /** A refused takeover, which wrote nothing: a live holder's lease (`held`), a closed run, no such run, or the store unavailable (its cause). */
 export const TakeoverRefusalSchema = union(
   [
@@ -395,6 +459,10 @@ export const runSources = {
   LeaseStatus: LeaseStatusSchema,
   LeaseHolder: LeaseHolderSchema,
   TakeoverReason: TakeoverReasonSchema,
+  CodeIdentity: CodeIdentitySchema,
+  ResumeFacts: ResumeFactsSchema,
+  RunUnparkedBody: RunUnparkedBodySchema,
+  ResumeRefusal: ResumeRefusalSchema,
   LeaseRequest: LeaseRequestSchema,
   TakeoverRefusal: TakeoverRefusalSchema,
   ClosureProfile: ClosureProfileSchema,

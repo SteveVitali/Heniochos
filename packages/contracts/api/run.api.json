@@ -470,6 +470,27 @@
       ],
       "doc": "105f0c7c699dcde8"
     },
+    "CodeIdentity": {
+      "kind": "type",
+      "signature": [
+        "type CodeIdentity = {",
+        "    readonly participant?: {",
+        "        readonly version: string;",
+        "        readonly package: string;",
+        "    };",
+        "    readonly planDigest?: `sha256:${string}`;",
+        "    readonly strategy?: {",
+        "        readonly version: string;",
+        "        readonly id: string & {",
+        "            readonly identityKind: \"strategy\";",
+        "        };",
+        "        readonly knobsHash: `sha256:${string}`;",
+        "    };",
+        "    readonly codeIdentity?: `sha256:${string}`;",
+        "};"
+      ],
+      "doc": "6d5866a7217aeb15"
+    },
     "ContentClass": {
       "kind": "type",
       "signature": [
@@ -1271,6 +1292,8 @@
         "            readonly identityKind: \"principal\";",
         "        };",
         "    };",
+        "    readonly resume?: ResumeFacts;",
+        "    readonly unpark?: RunUnparkedBody;",
         "};"
       ],
       "doc": "78a9e1ddf2daf43e"
@@ -1600,6 +1623,39 @@
       ],
       "doc": "8be0bd0e960ad22f"
     },
+    "RESUME_REFUSALS": {
+      "kind": "const",
+      "signature": [
+        "const RESUME_REFUSALS: readonly [",
+        "    \"closed\",",
+        "    \"held\",",
+        "    \"parked\",",
+        "    \"schema_version_unsupported\",",
+        "    \"resume_code_mismatch\",",
+        "    \"history_unavailable\"",
+        "];"
+      ],
+      "doc": "ba2a0948d09ccc41"
+    },
+    "RESUME_STEPS": {
+      "kind": "const",
+      "signature": [
+        "const RESUME_STEPS: readonly [",
+        "    \"read\",",
+        "    \"admit\",",
+        "    \"acquire\",",
+        "    \"fence\",",
+        "    \"guard\",",
+        "    \"effects\",",
+        "    \"model\",",
+        "    \"approvals\",",
+        "    \"context\",",
+        "    \"children\",",
+        "    \"handoff\"",
+        "];"
+      ],
+      "doc": "db1b0be58809bc83"
+    },
     "RUN_CAUSES": {
       "kind": "const",
       "signature": [
@@ -1669,6 +1725,33 @@
       ],
       "doc": "f33c3480b3d2c65e"
     },
+    "ReconstructedCallBuilder": {
+      "kind": "type",
+      "signature": [
+        "type ReconstructedCallBuilder = (input: ReconstructedCallInput) => Result<{",
+        "    readonly draft: EventDraft;",
+        "    readonly artifacts: readonly {",
+        "        readonly ref: StructuralRef;",
+        "        readonly input: ContentInput;",
+        "    }[];",
+        "}, Refusal>;"
+      ],
+      "doc": "42c05b17a07fe9c0"
+    },
+    "ReconstructedCallInput": {
+      "kind": "interface",
+      "signature": [
+        "interface ReconstructedCallInput {",
+        "    readonly call: number;",
+        "    readonly attempt: number;",
+        "    readonly error: ModelError;",
+        "    readonly reconstructed: \"driver_stop\";",
+        "    readonly providerEffects?: \"may_have_run\";",
+        "    readonly step?: number;",
+        "}"
+      ],
+      "doc": "3cd079364880cd34"
+    },
     "RecoveringEffect": {
       "kind": "interface",
       "signature": [
@@ -1713,6 +1796,7 @@
         "        readonly kind: \"failed\";",
         "        readonly reason: \"unresolved_effects\";",
         "    };",
+        "    readonly halted?: \"guard\";",
         "    readonly run: RunRef;",
         "    readonly steps: readonly (\"acquire\" | \"act\" | \"fence\" | \"fold\" | \"report\")[];",
         "    readonly unknown: readonly {",
@@ -1768,6 +1852,7 @@
         "    readonly context: DecisionContext;",
         "    readonly actions: RecoveryActions;",
         "    readonly receipt?: OperationReceipt;",
+        "    guard?(options?: CallOptions): Promise<boolean>;",
         "}"
       ],
       "doc": "2216db36d2881ce9"
@@ -1885,6 +1970,24 @@
       ],
       "doc": "cdf751d77c286410"
     },
+    "ResumeFacts": {
+      "kind": "type",
+      "signature": [
+        "type ResumeFacts = {",
+        "    readonly snapshot?: {",
+        "        readonly digest: `sha256:${string}`;",
+        "        readonly seq: EventSeq;",
+        "    };",
+        "    readonly code: {",
+        "        readonly identity: CodeIdentity;",
+        "        readonly result: \"equal\" | \"mismatch\" | \"recorded\";",
+        "        readonly check: \"pinned\";",
+        "    };",
+        "    readonly resumesWithoutProgress: Ordinal;",
+        "};"
+      ],
+      "doc": "9bac129a358f4f0d"
+    },
     "ResumeGate": {
       "kind": "interface",
       "signature": [
@@ -1916,6 +2019,41 @@
         "};"
       ],
       "doc": "838f9b71a320cced"
+    },
+    "ResumeRefusal": {
+      "kind": "type",
+      "signature": [
+        "type ResumeRefusal = {",
+        "    readonly code: \"closed\";",
+        "    readonly terminal: {",
+        "        readonly seq: EventSeq;",
+        "        readonly hash: `sha256:${string}`;",
+        "    };",
+        "} | {",
+        "    readonly code: \"held\";",
+        "    readonly holder: LeaseHolder;",
+        "    readonly expiresAt: string;",
+        "} | {",
+        "    readonly code: \"history_unavailable\";",
+        "    readonly earliestAvailable: EventSeq;",
+        "} | {",
+        "    readonly code: \"parked\";",
+        "    readonly at: {",
+        "        readonly seq: EventSeq;",
+        "        readonly hash: `sha256:${string}`;",
+        "    };",
+        "    readonly resumesWithoutProgress: Ordinal;",
+        "} | {",
+        "    readonly code: \"resume_code_mismatch\";",
+        "    readonly recorded: CodeIdentity;",
+        "    readonly running: CodeIdentity;",
+        "} | {",
+        "    readonly code: \"schema_version_unsupported\";",
+        "    readonly recorded: string;",
+        "    readonly supported: readonly string[];",
+        "};"
+      ],
+      "doc": "eba2c6135d7170a9"
     },
     "RetryDecision": {
       "kind": "type",
@@ -2812,6 +2950,22 @@
       "    readonly completeness: \"complete\" | \"partial\" | \"unknown\";",
       "};"
     ],
+    "ModelError": [
+      "type ModelError = {",
+      "    readonly status?: number;",
+      "    readonly gateway?: {",
+      "        readonly code?: string;",
+      "        readonly upstream?: string;",
+      "        readonly limitSource?: string;",
+      "        readonly product: string;",
+      "    };",
+      "    readonly retryAfterMs?: number;",
+      "    readonly providerType?: string;",
+      "    readonly body?: ContentRef;",
+      "    readonly retryable: boolean;",
+      "    readonly class: \"aborted\" | \"auth\" | \"content_policy\" | \"context_overflow\" | \"invalid_request\" | \"not_found\" | \"overloaded\" | \"permission\" | \"provider_error\" | \"quota_exhausted\" | \"rate_limited\" | \"timeout\" | \"transport\" | \"unknown\";",
+      "};"
+    ],
     "Money": [
       "type Money = {",
       "    readonly currency: string;",
@@ -2954,10 +3108,24 @@
       "    readonly operator?: string & {",
       "        readonly identityKind: \"principal\";",
       "    };",
+      "    readonly resume?: ResumeFacts;",
       "    readonly reason: \"holder_dead\" | \"lease_expired\" | \"operator\" | \"released\";",
       "    readonly fence: number;",
       "    readonly holder: LeaseHolder;",
       "    readonly previousFence: number;",
+      "};"
+    ],
+    "RunUnparkedBody": [
+      "type RunUnparkedBody = {",
+      "    readonly by: {",
+      "        readonly kind: \"operator\" | \"principal\";",
+      "        readonly id: string & {",
+      "            readonly identityKind: \"principal\";",
+      "        };",
+      "    };",
+      "    readonly operation: string & {",
+      "        readonly identityKind: \"operation\";",
+      "    };",
       "};"
     ],
     "SchemaRef": [

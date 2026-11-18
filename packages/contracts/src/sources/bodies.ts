@@ -21,7 +21,8 @@ import { eventCorrelation } from "./envelope.js";
 import { accountRef, boundedVector } from "./accounting.js";
 import { contentRef, digest, eventSeq, head, id, literals, object, ordinal, recordRef, requestCommitment, runRef, safeUInt, streamRef } from "./identity.js";
 import { CallEstimateSchema, ModelErrorSchema, ModelRefSchema, StopReasonSchema, UsagePurposeSchema } from "./model.js";
-import { leaseHolder, operationRef, takeoverReason } from "./run.js";
+import { EFFECT_CLASSES } from "../run/vocabulary.js";
+import { ResumeFactsSchema, leaseHolder, operationRef, takeoverReason } from "./run.js";
 
 const label = () => Type.String({ minLength: 1, maxLength: 256, pattern: "^\\S+$" });
 
@@ -74,12 +75,35 @@ const fence = (minimum: number) => Type.Integer({ minimum, maximum: Number.MAX_S
 /**
  * `ledger.run.resumed` (SD-061; R3 §5.3; REQ-RUN-331): a takeover, committed with the fence it raised
  * by compare-and-set, the fence it replaced, why it was allowed, the previous holder (absent only
- * when the run had no lease), the new holder, and the operator who forced it. T41 extends it with the
- * snapshot, the code check and the resume count (R4 §3.3 step 2).
+ * when the run had no lease), the new holder, and the operator who forced it. A resume's takeover adds
+ * its `ResumeFacts`: the snapshot, the code check with its result and the resume count (T41; SD-073;
+ * R4 §3.3 step 2; REQ-RUN-402).
  */
 export const RunResumedBodySchema = object(
-  { fence: fence(2), previousFence: fence(1), reason: takeoverReason(), previous: Type.Optional(leaseHolder()), holder: leaseHolder(), operator: Type.Optional(id("principal")) },
+  {
+    fence: fence(2),
+    previousFence: fence(1),
+    reason: takeoverReason(),
+    previous: Type.Optional(leaseHolder()),
+    holder: leaseHolder(),
+    operator: Type.Optional(id("principal")),
+    resume: Type.Optional(Type.Object(ResumeFactsSchema.properties, { additionalProperties: false })),
+  },
   "heniochos/ledger/run-resumed@1",
+);
+/**
+ * `ledger.run.parked` (T41; SD-073; R4 §3.3 step 4; REQ-RUN-406): the crash-loop guard tripped. The
+ * resumes since the last progress fact, the limit they reached, the last progress fact's position on
+ * the run's own stream (absent when the run made none), and the last error's code if one was recorded.
+ */
+export const RunParkedBodySchema = object(
+  {
+    resumesWithoutProgress: ordinal(),
+    maxResumesWithoutProgress: ordinal(),
+    lastProgress: Type.Optional(object({ seq: eventSeq(), hash: digest() })),
+    lastError: Type.Optional(Type.String({ pattern: "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$", maxLength: 64 })),
+  },
+  "heniochos/ledger/run-parked@1",
 );
 /**
  * The store-maintenance fence (D.3; X3 §5.1; REQ-ARCH-920): its generation, under which writers pause
@@ -110,7 +134,9 @@ const adapter = () =>
 /**
  * `model.call.requested`: the request by reference (its `request` content slot) and the mapping's
  * fields; the model reference, the endpoint's class, product and dialect, the adapter, the attempt
- * (the loop's counter), the pre-dispatch estimate and the strict mode requested and applied.
+ * (the loop's counter), the pre-dispatch estimate and the strict mode requested and applied, and the
+ * effect ceiling: the highest class of the provider-executed tools the request enables (REQ-ARCH-918,
+ * REQ-RUN-318; X3 ADR-06), absent when it enables none.
  */
 export const ModelCallRequestedBodySchema = object(
   {
@@ -127,6 +153,7 @@ export const ModelCallRequestedBodySchema = object(
     estimate: Type.Object(CallEstimateSchema.properties, { additionalProperties: false }),
     strict: object({ requested: Type.Boolean(), applied: Type.Union([Type.Boolean(), Type.Literal("unknown")]) }),
     request: contentRef(),
+    effectCeiling: Type.Optional(literals(EFFECT_CLASSES)),
   },
   "heniochos/model/call-requested@1",
 );
@@ -155,7 +182,8 @@ export const ModelCallCompletedBodySchema = object(
 /**
  * `model.call.failed`: the classified error (its redacted body in the `body` content slot), the
  * partial usage and cost kept as structural artifacts, and a resumer's reconstruction of a call cut
- * off by a driver stop (T41). An abort is this kind with class `aborted`; there is no abort kind.
+ * off by a driver stop (T41), with `providerEffects: 'may_have_run'` when the request's effect
+ * ceiling is above `observe` (REQ-RUN-403). An abort is this kind with class `aborted`; there is no abort kind.
  */
 export const ModelCallFailedBodySchema = object(
   {
@@ -165,6 +193,7 @@ export const ModelCallFailedBodySchema = object(
     usage: Type.Optional(structural()),
     cost: Type.Optional(structural()),
     reconstructed: Type.Optional(object({ reason: literals(["driver_stop"] as const) })),
+    providerEffects: Type.Optional(Type.Literal("may_have_run")),
   },
   "heniochos/model/call-failed@1",
 );
@@ -234,6 +263,7 @@ export const bodySources = {
   RunCreatedBody: RunCreatedBodySchema,
   RunStartedBody: RunStartedBodySchema,
   RunResumedBody: RunResumedBodySchema,
+  RunParkedBody: RunParkedBodySchema,
   MaintenanceFenceTakenBody: MaintenanceFenceTakenBodySchema,
   MaintenanceFenceReleasedBody: MaintenanceFenceReleasedBodySchema,
   MigrationStepAppliedBody: MigrationStepAppliedBodySchema,

@@ -109,8 +109,9 @@ export interface Ledger extends StoreProfile {
   /**
    * Takes `run` over (REQ-RUN-331): only when its lease expired on the store's clock, its holder
    * released it, its holder is a dead process on this host, or `request.force` names an operator. The
-   * fence is raised by compare-and-set in the commit that records `ledger.run.resumed` with the reason;
-   * a live holder's lease is refused `held`, and a refusal writes nothing.
+   * fence is raised by compare-and-set in the commit that records `ledger.run.resumed` with the reason
+   * (and a resume's `request.resume` facts, after its `request.unpark` recorded first in the same
+   * group; T41); a live holder's lease is refused `held`, and a refusal writes nothing.
    */
   acquire(run: RunRef, producers: readonly ProducerRef[], request?: LeaseRequest): Promise<Result<LeasedRun, TakeoverRefusal>>;
 }

@@ -111,7 +111,7 @@
     "CONTRACTS_MAJOR": {
       "kind": "const",
       "signature": [
-        "const CONTRACTS_MAJOR = \"0.21\";"
+        "const CONTRACTS_MAJOR = \"0.22\";"
       ],
       "doc": "4abfe3d54a7a4e3d"
     },
@@ -1259,6 +1259,21 @@
       ],
       "doc": "4165acba32be6465"
     },
+    "RunParkedBody": {
+      "kind": "type",
+      "signature": [
+        "type RunParkedBody = {",
+        "    readonly lastProgress?: {",
+        "        readonly seq: EventSeq;",
+        "        readonly hash: `sha256:${string}`;",
+        "    };",
+        "    readonly lastError?: string;",
+        "    readonly resumesWithoutProgress: Ordinal;",
+        "    readonly maxResumesWithoutProgress: Ordinal;",
+        "};"
+      ],
+      "doc": "78567d7bab0af932"
+    },
     "RunRef": {
       "kind": "type",
       "signature": [
@@ -1279,6 +1294,7 @@
         "    readonly operator?: string & {",
         "        readonly identityKind: \"principal\";",
         "    };",
+        "    readonly resume?: ResumeFacts;",
         "    readonly reason: \"holder_dead\" | \"lease_expired\" | \"operator\" | \"released\";",
         "    readonly fence: number;",
         "    readonly holder: LeaseHolder;",
@@ -1295,6 +1311,23 @@
         "};"
       ],
       "doc": "5113858bdc50af4d"
+    },
+    "RunUnparkedBody": {
+      "kind": "type",
+      "signature": [
+        "type RunUnparkedBody = {",
+        "    readonly by: {",
+        "        readonly kind: \"operator\" | \"principal\";",
+        "        readonly id: string & {",
+        "            readonly identityKind: \"principal\";",
+        "        };",
+        "    };",
+        "    readonly operation: string & {",
+        "        readonly identityKind: \"operation\";",
+        "    };",
+        "};"
+      ],
+      "doc": "7a5dc1d0403f787e"
     },
     "SchemaInput": {
       "kind": "type",
@@ -2214,6 +2247,23 @@
     }
   },
   "internal": {
+    "CodeIdentity": [
+      "type CodeIdentity = {",
+      "    readonly participant?: {",
+      "        readonly version: string;",
+      "        readonly package: string;",
+      "    };",
+      "    readonly planDigest?: `sha256:${string}`;",
+      "    readonly strategy?: {",
+      "        readonly version: string;",
+      "        readonly id: string & {",
+      "            readonly identityKind: \"strategy\";",
+      "        };",
+      "        readonly knobsHash: `sha256:${string}`;",
+      "    };",
+      "    readonly codeIdentity?: `sha256:${string}`;",
+      "};"
+    ],
     "Converter": [
       "interface Converter {",
       "    readonly input: (options: StandardJSONSchemaV1.Options) => Record<string, unknown>;",
@@ -2327,6 +2377,20 @@
     ],
     "Result": [
       "type Result<Output> = SuccessResult<Output> | FailureResult;"
+    ],
+    "ResumeFacts": [
+      "type ResumeFacts = {",
+      "    readonly snapshot?: {",
+      "        readonly digest: `sha256:${string}`;",
+      "        readonly seq: EventSeq;",
+      "    };",
+      "    readonly code: {",
+      "        readonly identity: CodeIdentity;",
+      "        readonly result: \"equal\" | \"mismatch\" | \"recorded\";",
+      "        readonly check: \"pinned\";",
+      "    };",
+      "    readonly resumesWithoutProgress: Ordinal;",
+      "};"
     ],
     "SuccessResult": [
       "interface SuccessResult<Output> {",

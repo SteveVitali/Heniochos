@@ -135,6 +135,12 @@ export interface RecoveryRequest {
   readonly actions: RecoveryActions;
   /** The delivery receipt of the wake or handoff that started this recovery: request acceptance only, never evidence that an effect applied (REQ-RUN-608). */
   readonly receipt?: OperationReceipt;
+  /**
+   * Called once after the compute fence and before the fold: `false` stops recovery there, with no
+   * effect acted on and the report `halted: 'guard'`. The resumer's crash-loop guard parks the run
+   * here (REQ-RUN-400's order; REQ-RUN-406; T41).
+   */
+  guard?(options?: CallOptions): Promise<boolean>;
 }
 
 export interface EffectGate {

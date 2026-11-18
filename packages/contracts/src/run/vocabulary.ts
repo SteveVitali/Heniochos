@@ -174,6 +174,10 @@ export const GUARD_COUNTERS = ["maxConsecutiveMalformed", "maxConsecutiveToolErr
 
 // ---- Projections and replay (SD-069, SD-070; ADR-156, ADR-157; R2 §6, R4 §5.2) ----
 
+/** The typed `ResumeRefusal` values (REQ-RUN-401; R4 §3.8), each appending nothing. */
+export const RESUME_REFUSALS = ["closed", "held", "parked", "schema_version_unsupported", "resume_code_mismatch", "history_unavailable"] as const;
+/** REQ-RUN-400's resume procedure, in its order (R4 §3.3 steps 0–10; SD-073). */
+export const RESUME_STEPS = ["read", "admit", "acquire", "fence", "guard", "effects", "model", "approvals", "context", "children", "handoff"] as const;
 /** `heniochos/replay-mode@1` (R4 §5.2): the six replay modes, in R4's order. */
 export const REPLAY_MODES = ["inspect", "verify", "resume", "fork", "counterfactual", "counterfactual-gated"] as const;
 /** The event envelope's fields a projection may declare dropped (R2 §6.2 `drops`). Identity and position (`kind`, `stream`, `seq`, `previous`, `hash`) are never dropped. */

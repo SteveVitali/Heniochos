@@ -15,9 +15,11 @@ import type { StoreAdapter } from "./store.js";
 /** The local tier's lease length (R3 §5.2), renewed every third of it: 30 s and 10 s. */
 export const DEFAULT_LEASE_MS = 30_000;
 
-/** The committed schema of each kind T25 states, named by its canonical digest; a test holds each equal to the committed file. */
+/** The committed schema of each kind T25 and T41 state, named by its canonical digest; a test holds each equal to the committed file. */
 export const LEASE_SCHEMAS = {
-  "ledger.run.resumed": { id: "heniochos/ledger/run-resumed@1", digest: "sha256:251afe389b5c42efcb79de1c2abbc7864141243ed8ea4b68a2b20691860d8bfe" },
+  "ledger.run.resumed": { id: "heniochos/ledger/run-resumed@1", digest: "sha256:70509359d8ba100ed62ac5a6ae5a9a33fe0e7b538c4992e3e9203bb4e13e8a44" },
+  "ledger.run.unparked": { id: "heniochos/ledger/run-unparked@1", digest: "sha256:812851514e0962222255df51281148ebf1a02421e08a9eb3ae8e35cd9d9fa692" },
+  "ledger.run.parked": { id: "heniochos/ledger/run-parked@1", digest: "sha256:6ba1b0ffcf97724d647a6babb33feb00b04d87d6f58b1d02408bca766bca5dc5" },
   "ledger.maintenance.fence_taken": { id: "heniochos/ledger/maintenance-fence-taken@1", digest: "sha256:65dfe719d18faf12045151b2e562ae6a5ae97525f40bfa48eaab7d07171f4dcc" },
   "ledger.maintenance.fence_released": { id: "heniochos/ledger/maintenance-fence-released@1", digest: "sha256:7b2263b6fc7f8c79963f1ce53e48596429705fa397f129c30c742b68b11dde65" },
   "ledger.migration.step_applied": { id: "heniochos/ledger/migration-step-applied@1", digest: "sha256:5b3f1edcb1d6828280e3b324c2005df9e3be8d8c232e7094a6abda6fc8f93b1f" },

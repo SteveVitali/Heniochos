@@ -2280,6 +2280,10 @@
           "const": "refused"
         }
       ]
+    },
+    "halted": {
+      "type": "string",
+      "const": "guard"
     }
   },
   "additionalProperties": false

@@ -12,6 +12,7 @@
  *   reconstruction, never a deterministic re-run of a model call.
  * - **The same on every call.** Each fold is a `Projection` applied through `projectEvent`, the
  *   effect table is T37's fold, and nothing reads a clock or randomness.
+ * - **`resume`** is the Resumer (T41; SD-073, SD-079; `./resume.ts`), re-exported here.
  */
 import { type CallOptions, type EventEnvelope, type EventSeq, type Head, type Refusal, type Result, type RunRef, err, ok, refusal } from "@heniochos/contracts";
 import { type ArtifactRef, type ContentResult, type EffectView, type LedgerReader, type Projection, REPLAY_MODES, type ReplayMode, projectEvent } from "@heniochos/contracts/run";
@@ -162,3 +163,29 @@ export async function inspect(deps: InspectDeps, run: RunRef, options: CallOptio
     contentState: !read ? "metadata-only" : content.every((c) => c.read.state === "ok") ? "complete" : "partial",
   });
 }
+
+export {
+  type ChainVerdict as ResumeChainVerdict,
+  type JournalAnswer,
+  type JournalEntry,
+  PROGRESS_KINDS,
+  type Position,
+  RESUMER_ERRORS,
+  RESUME_SCHEMAS,
+  type ReaderVersions,
+  type ReconstructedCall,
+  type ReplayFold,
+  type ReplayJournal,
+  type ResumeOptions,
+  type ResumeOutcome,
+  type ResumeReport,
+  type ResumeSnapshot,
+  type ResumeStep,
+  type Resumer,
+  type ResumerConfig,
+  type ResumerDeps,
+  type UnparkRequest,
+  checkCode,
+  createResumer,
+  inactivity,
+} from "./resume.js";

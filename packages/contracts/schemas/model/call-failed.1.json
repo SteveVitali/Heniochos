@@ -269,6 +269,10 @@
         }
       },
       "additionalProperties": false
+    },
+    "providerEffects": {
+      "type": "string",
+      "const": "may_have_run"
     }
   },
   "additionalProperties": false

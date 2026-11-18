@@ -415,7 +415,15 @@
         "const LEASE_SCHEMAS: {",
         "    readonly \"ledger.run.resumed\": {",
         "        readonly id: \"heniochos/ledger/run-resumed@1\";",
-        "        readonly digest: \"sha256:251afe389b5c42efcb79de1c2abbc7864141243ed8ea4b68a2b20691860d8bfe\";",
+        "        readonly digest: \"sha256:70509359d8ba100ed62ac5a6ae5a9a33fe0e7b538c4992e3e9203bb4e13e8a44\";",
+        "    };",
+        "    readonly \"ledger.run.unparked\": {",
+        "        readonly id: \"heniochos/ledger/run-unparked@1\";",
+        "        readonly digest: \"sha256:812851514e0962222255df51281148ebf1a02421e08a9eb3ae8e35cd9d9fa692\";",
+        "    };",
+        "    readonly \"ledger.run.parked\": {",
+        "        readonly id: \"heniochos/ledger/run-parked@1\";",
+        "        readonly digest: \"sha256:6ba1b0ffcf97724d647a6babb33feb00b04d87d6f58b1d02408bca766bca5dc5\";",
         "    };",
         "    readonly \"ledger.maintenance.fence_taken\": {",
         "        readonly id: \"heniochos/ledger/maintenance-fence-taken@1\";",
@@ -431,7 +439,7 @@
         "    };",
         "};"
       ],
-      "doc": "e5ccca332c47fa98"
+      "doc": "5be94f8425f6e3ec"
     },
     "LIVE_DECLARATION": {
       "kind": "const",

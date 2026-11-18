@@ -548,6 +548,7 @@
         "        readonly reason: \"driver_stop\";",
         "    };",
         "    readonly usage?: StructuralRef;",
+        "    readonly providerEffects?: \"may_have_run\";",
         "    readonly error: ModelError;",
         "    readonly call: Ordinal;",
         "    readonly attempt: Ordinal;",
@@ -586,6 +587,7 @@
       "signature": [
         "type ModelCallRequestedBody = {",
         "    readonly product?: string;",
+        "    readonly effectCeiling?: \"compensable\" | \"idempotent\" | \"irreversible\" | \"observe\" | \"pure\";",
         "    readonly call: Ordinal;",
         "    readonly request: ContentRef;",
         "    readonly attempt: Ordinal;",
