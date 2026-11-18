@@ -74,8 +74,45 @@ export const CredentialPatternSetSchema = object(
   "heniochos/credential-patterns@1",
 );
 
+/**
+ * The type of `schemaSources`, named so its declaration prints as this intersection of the groups'
+ * own types rather than one inferred literal past the compiler's serialization limit (TS7056, first hit
+ * by T43's body); every key keeps its own schema type, which the pipeline's `typeof` lookups read.
+ */
+type SchemaSources = {
+  readonly Refusal: typeof RefusalSchema;
+  readonly Issue: typeof IssueSchema;
+  readonly HeniochosErrorJson: typeof ErrorJsonSchema;
+  readonly Diagnostic: typeof DiagnosticSchema;
+  readonly CredentialPatternSet: typeof CredentialPatternSetSchema;
+} & typeof identitySources &
+  typeof pairSources &
+  typeof envelopeSources &
+  typeof outcomeSources &
+  typeof registrySources &
+  typeof runSources &
+  typeof accountingSources &
+  typeof budgetSources &
+  typeof modelSources &
+  typeof computeSources &
+  typeof evidenceSources &
+  typeof authoritySources &
+  typeof approvalSources &
+  typeof custodySources &
+  typeof contentSources &
+  typeof composeSources &
+  typeof harnessSources &
+  typeof coordinationSources &
+  typeof measurementSources &
+  typeof controlSources &
+  typeof flowSources &
+  typeof callSources &
+  typeof strategySources &
+  typeof bodySources &
+  typeof effectSources &
+  typeof projectionSources;
 /** Every schema source whose public type the pipeline derives, by that type's name. */
-export const schemaSources = {
+export const schemaSources: SchemaSources = {
   Refusal: RefusalSchema,
   Issue: IssueSchema,
   HeniochosErrorJson: ErrorJsonSchema,
@@ -107,7 +144,7 @@ export const schemaSources = {
   ...bodySources,
   ...effectSources,
   ...projectionSources,
-} as const;
+};
 
 /** Sources whose public type stays declared by hand because it is recursive (`JsonValue`, in json.ts), bound by a type test. */
 export const declaredSchemaSources = [JsonValueSchema] as const;

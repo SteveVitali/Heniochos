@@ -32,6 +32,7 @@
     {"name": "BudgetDimension", "users": ["budget", "kernel", "compose"], "use": "document"},
     {"name": "BudgetMeter", "users": ["budget", "kernel", "hosting"], "use": "seam"},
     {"name": "BudgetReservationHeldBody", "users": ["budget", "ledger", "trace"], "use": "ledger-payload"},
+    {"name": "BudgetUsageConsumedBody", "users": ["budget", "ledger", "trace"], "use": "ledger-payload"},
     {"name": "BudgetVector", "users": ["budget", "kernel", "compose"], "use": "document"},
     {"name": "CacheDirective", "users": ["model", "profiles"], "use": "seam"},
     {"name": "CallConcurrency", "users": ["tools", "budget", "kernel"], "use": "ledger-payload"},

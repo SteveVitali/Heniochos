@@ -5,8 +5,8 @@
 export type Refusal = {
   readonly path?: readonly (number | string)[];
   readonly kind: "refused";
-  readonly code: string;
   readonly reason: string;
+  readonly code: string;
 };
 
 /** Schema `heniochos/issue@1`. */
@@ -18,32 +18,32 @@ export type Issue = {
 
 /** Schema `heniochos/error@1`. */
 export type HeniochosErrorJson = {
+  readonly rule?: string;
   readonly cause?: {
     readonly name: string;
   } | {
-    readonly refusal?: Refusal;
     readonly rule?: string;
-    readonly code: `${string}/${string}`;
-    readonly message: string;
-    readonly name: string;
+    readonly refusal?: Refusal;
     readonly part: string;
+    readonly code: `${string}/${string}`;
+    readonly name: string;
     readonly retryable: boolean;
+    readonly message: string;
   };
   readonly refusal?: Refusal;
-  readonly rule?: string;
-  readonly code: `${string}/${string}`;
-  readonly message: string;
-  readonly name: string;
   readonly part: string;
+  readonly code: `${string}/${string}`;
+  readonly name: string;
   readonly retryable: boolean;
+  readonly message: string;
 };
 
 /** Schema `heniochos/diagnostic@1`. */
 export type Diagnostic = {
+  readonly level: "debug" | "error" | "info" | "warn";
+  readonly part: string;
   readonly code: `${string}/${string}`;
   readonly message: string;
-  readonly part: string;
-  readonly level: "debug" | "error" | "info" | "warn";
 };
 
 /** Schema `heniochos/credential-patterns@1`. */
@@ -159,13 +159,13 @@ export type RecordRef = {
 
 /** Schema `heniochos/head@1`. */
 export type Head = {
-  readonly kind: "committed";
-  readonly seq: EventSeq;
-  readonly hash: `sha256:${string}`;
-} | {
-  readonly kind: "empty";
   readonly seq: 0;
   readonly hash: `sha256:${string}`;
+  readonly kind: "empty";
+} | {
+  readonly seq: EventSeq;
+  readonly hash: `sha256:${string}`;
+  readonly kind: "committed";
 };
 
 /** Schema `heniochos/origin-event@1`. */
@@ -303,10 +303,10 @@ export type RunIdentity = {
   readonly parent?: RunRef;
   readonly ref: RunRef;
   readonly conversation: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "conversation";
     };
-    readonly scope: StoreScope;
   };
   readonly root: RunRef;
   readonly runClass: RunClass;
@@ -344,6 +344,16 @@ export type ExperimentCell = {
 
 /** Schema `heniochos/accounting/quantity@1`. */
 export type Quantity = {
+  readonly dimension: "approval_requests" | "content_bytes" | "cpu_ms" | "depth" | "egress_bytes" | "ingress_bytes" | "input_tokens" | "ledger_events" | "live_child_slots" | "live_model_slots" | "live_sandboxes" | "metadata_bytes" | "model_calls" | "money" | "network_requests" | "output_tokens" | "retained_storage_bytes" | "sandbox_instance_ms" | "spawns" | "steps" | "storage_byte_ms" | "tool_calls" | "total_tokens" | "wall_ms";
+  readonly state: "missing";
+  readonly evidence: readonly RecordRef[];
+  readonly reason: "not_captured" | "not_reported" | "scope_gap";
+} | {
+  readonly dimension: "approval_requests" | "content_bytes" | "cpu_ms" | "depth" | "egress_bytes" | "ingress_bytes" | "input_tokens" | "ledger_events" | "live_child_slots" | "live_model_slots" | "live_sandboxes" | "metadata_bytes" | "model_calls" | "money" | "network_requests" | "output_tokens" | "retained_storage_bytes" | "sandbox_instance_ms" | "spawns" | "steps" | "storage_byte_ms" | "tool_calls" | "total_tokens" | "wall_ms";
+  readonly state: "unknown";
+  readonly evidence: readonly RecordRef[];
+  readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
+} | {
   readonly dimension: "approval_requests" | "content_bytes" | "cpu_ms" | "depth" | "egress_bytes" | "ingress_bytes" | "input_tokens" | "ledger_events" | "live_child_slots" | "live_model_slots" | "live_sandboxes" | "metadata_bytes" | "model_calls" | "network_requests" | "output_tokens" | "retained_storage_bytes" | "sandbox_instance_ms" | "spawns" | "steps" | "storage_byte_ms" | "tool_calls" | "total_tokens" | "wall_ms";
   readonly state: "known";
   readonly value: string;
@@ -354,16 +364,6 @@ export type Quantity = {
   readonly state: "known";
   readonly value: Money;
   readonly basis: "derived" | "estimated" | "measured" | "reported";
-  readonly evidence: readonly RecordRef[];
-} | {
-  readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-  readonly dimension: "approval_requests" | "content_bytes" | "cpu_ms" | "depth" | "egress_bytes" | "ingress_bytes" | "input_tokens" | "ledger_events" | "live_child_slots" | "live_model_slots" | "live_sandboxes" | "metadata_bytes" | "model_calls" | "money" | "network_requests" | "output_tokens" | "retained_storage_bytes" | "sandbox_instance_ms" | "spawns" | "steps" | "storage_byte_ms" | "tool_calls" | "total_tokens" | "wall_ms";
-  readonly state: "unknown";
-  readonly evidence: readonly RecordRef[];
-} | {
-  readonly reason: "not_captured" | "not_reported" | "scope_gap";
-  readonly dimension: "approval_requests" | "content_bytes" | "cpu_ms" | "depth" | "egress_bytes" | "ingress_bytes" | "input_tokens" | "ledger_events" | "live_child_slots" | "live_model_slots" | "live_sandboxes" | "metadata_bytes" | "model_calls" | "money" | "network_requests" | "output_tokens" | "retained_storage_bytes" | "sandbox_instance_ms" | "spawns" | "steps" | "storage_byte_ms" | "tool_calls" | "total_tokens" | "wall_ms";
-  readonly state: "missing";
   readonly evidence: readonly RecordRef[];
 };
 
@@ -404,13 +404,13 @@ export type ReservedAttributes = {
 
 /** Schema `heniochos/producer-ref@1`. */
 export type ProducerRef = {
-  readonly version?: string;
   readonly participant?: string & {
     readonly identityKind: "participant";
   };
   readonly instance?: string & {
     readonly identityKind: "component-instance";
   };
+  readonly version?: string;
   readonly part: string;
 };
 
@@ -455,13 +455,13 @@ export type MediaRef = {
 /** Schema `heniochos/event-envelope@1`. */
 export type EventEnvelope = {
   readonly correlate?: EventCorrelation;
-  readonly kind: string;
   readonly scope: EventScope;
   readonly schema: SchemaRef;
   readonly at: string;
   readonly stream: StreamRef;
   readonly seq: EventSeq;
   readonly hash: `sha256:${string}`;
+  readonly kind: string;
   readonly evidence: MediationEvidence;
   readonly previous: `sha256:${string}`;
   readonly commit: string & {
@@ -479,21 +479,21 @@ export type RunOutcome = "budget_exhausted" | "cancelled" | "completed" | "faile
 /** Schema `heniochos/reason@1`. */
 export type Reason = {
   readonly detailsRef?: ContentRef;
-  readonly code: string;
   readonly schema: SchemaRef;
+  readonly code: string;
 };
 
 /** Schema `heniochos/outcome@1`. */
 export type OutcomeRecord = {
   readonly kind: "errored";
   readonly reason: Reason;
-  readonly cause: "infrastructure" | "instrument" | "unknown";
   readonly target: ImmutableRef;
+  readonly cause: "infrastructure" | "instrument" | "unknown";
 } | {
   readonly kind: "not-scorable";
   readonly reason: Reason;
-  readonly cause: "infrastructure" | "instrument" | "policy" | "task" | "unknown";
   readonly target: ImmutableRef;
+  readonly cause: "infrastructure" | "instrument" | "policy" | "task" | "unknown";
 } | {
   readonly kind: "scored";
   readonly evidence: readonly RecordRef[];
@@ -540,8 +540,8 @@ export type ValueEntry = {
 
 /** Schema `heniochos/registry-entry@1`. */
 export type RegistryEntry = {
-  readonly name: string;
   readonly sources: readonly string[];
+  readonly name: string;
   readonly registry: "action" | "feature" | "method";
 };
 
@@ -555,8 +555,8 @@ export type GlossaryTerm = {
 
 /** Schema `heniochos/glossary-form@1`. */
 export type GlossaryForm = {
-  readonly rule: string;
   readonly sources: readonly string[];
+  readonly rule: string;
   readonly form: string;
   readonly useInstead: string;
 };
@@ -705,10 +705,10 @@ export type FenceTarget = {
 
 /** Schema `heniochos/operation-ref@1`. */
 export type OperationRef = {
+  readonly scope: StoreScope;
   readonly id: string & {
     readonly identityKind: "operation";
   };
-  readonly scope: StoreScope;
   readonly principal: string & {
     readonly identityKind: "principal";
   };
@@ -740,8 +740,8 @@ export type ControlOutcome = {
   readonly receipt: OperationReceipt;
 } | {
   readonly kind: "refused";
-  readonly reason: Reason;
   readonly fence: RecordRef;
+  readonly reason: Reason;
   readonly operation: OperationRef;
   readonly requestDigest: RequestCommitment;
   readonly definitive: true;
@@ -768,8 +768,8 @@ export type OperationLookup = {
   readonly mayHaveExecuted: true;
 } | {
   readonly kind: "refused";
-  readonly reason: Reason;
   readonly fence: RecordRef;
+  readonly reason: Reason;
   readonly operation: OperationRef;
   readonly requestDigest: RequestCommitment;
   readonly definitive: true;
@@ -848,9 +848,9 @@ export type StoreAdmission = {
   readonly profile: ImmutableRef;
 } | {
   readonly kind: "refused";
-  readonly code: "store_capability_missing";
-  readonly reason: string;
   readonly missing: readonly ("atomicCursorPosting" | "atomicFencedAppend" | "conditionalControlAppend" | "durableCommit" | "durableOperationDedupe" | "multiStreamAtomicCommit" | "uniqueEffectSlot")[];
+  readonly reason: string;
+  readonly code: "store_capability_missing";
 };
 
 /** Schema `heniochos/event-draft@1`. */
@@ -877,17 +877,17 @@ export type EventDraft = {
       readonly ref: ImmutableRef;
     };
   };
-  readonly kind: string;
   readonly schema: SchemaRef;
+  readonly kind: string;
   readonly payload: {};
 };
 
 /** Schema `heniochos/append-receipt@1`. */
 export type AppendReceipt = {
   readonly head: {
-    readonly kind: "committed";
     readonly seq: EventSeq;
     readonly hash: `sha256:${string}`;
+    readonly kind: "committed";
   };
   readonly commit: string & {
     readonly identityKind: "commit";
@@ -898,24 +898,24 @@ export type AppendReceipt = {
 
 /** Schema `heniochos/append-error@1`. */
 export type AppendError = {
-  readonly code: "closed";
-  readonly terminal: EventSeq;
-} | {
   readonly code: "conflict";
   readonly expected: number;
   readonly actual: number;
 } | {
-  readonly code: "refused";
-  readonly reason: "body_too_large" | "content_inline" | "envelope_invalid" | "ephemeral_kind" | "header_order" | "intent_duplicate" | "owner_mismatch" | "ref_unresolved" | "unknown_kind" | "version_unsupported";
-  readonly index: number;
-  readonly detail: Refusal;
-} | {
-  readonly code: "superseded";
-  readonly fence: number;
-  readonly current: number;
-} | {
   readonly code: "unavailable";
   readonly cause: string;
+} | {
+  readonly fence: number;
+  readonly code: "superseded";
+  readonly current: number;
+} | {
+  readonly index: number;
+  readonly reason: "body_too_large" | "content_inline" | "envelope_invalid" | "ephemeral_kind" | "header_order" | "intent_duplicate" | "owner_mismatch" | "ref_unresolved" | "unknown_kind" | "version_unsupported";
+  readonly code: "refused";
+  readonly detail: Refusal;
+} | {
+  readonly terminal: EventSeq;
+  readonly code: "closed";
 };
 
 /** Schema `heniochos/run-header@1`. */
@@ -995,10 +995,10 @@ export type CodeIdentity = {
   };
   readonly planDigest?: `sha256:${string}`;
   readonly strategy?: {
-    readonly version: string;
     readonly id: string & {
       readonly identityKind: "strategy";
     };
+    readonly version: string;
     readonly knobsHash: `sha256:${string}`;
   };
   readonly codeIdentity?: `sha256:${string}`;
@@ -1021,10 +1021,10 @@ export type ResumeFacts = {
 /** Schema `heniochos/ledger/run-unparked@1`. */
 export type RunUnparkedBody = {
   readonly by: {
-    readonly kind: "operator" | "principal";
     readonly id: string & {
       readonly identityKind: "principal";
     };
+    readonly kind: "operator" | "principal";
   };
   readonly operation: string & {
     readonly identityKind: "operation";
@@ -1033,11 +1033,12 @@ export type RunUnparkedBody = {
 
 /** Schema `heniochos/resume-refusal@1`. */
 export type ResumeRefusal = {
-  readonly code: "closed";
-  readonly terminal: {
+  readonly at: {
     readonly seq: EventSeq;
     readonly hash: `sha256:${string}`;
   };
+  readonly code: "parked";
+  readonly resumesWithoutProgress: Ordinal;
 } | {
   readonly code: "held";
   readonly holder: LeaseHolder;
@@ -1046,13 +1047,6 @@ export type ResumeRefusal = {
   readonly code: "history_unavailable";
   readonly earliestAvailable: EventSeq;
 } | {
-  readonly code: "parked";
-  readonly at: {
-    readonly seq: EventSeq;
-    readonly hash: `sha256:${string}`;
-  };
-  readonly resumesWithoutProgress: Ordinal;
-} | {
   readonly code: "resume_code_mismatch";
   readonly recorded: CodeIdentity;
   readonly running: CodeIdentity;
@@ -1060,6 +1054,12 @@ export type ResumeRefusal = {
   readonly code: "schema_version_unsupported";
   readonly recorded: string;
   readonly supported: readonly string[];
+} | {
+  readonly terminal: {
+    readonly seq: EventSeq;
+    readonly hash: `sha256:${string}`;
+  };
+  readonly code: "closed";
 };
 
 /** Schema `heniochos/lease-request@1`. */
@@ -1076,9 +1076,6 @@ export type LeaseRequest = {
 
 /** Schema `heniochos/takeover-refusal@1`. */
 export type TakeoverRefusal = {
-  readonly code: "closed";
-  readonly terminal: EventSeq;
-} | {
   readonly code: "held";
   readonly holder: LeaseHolder;
   readonly expiresAt: string;
@@ -1087,6 +1084,9 @@ export type TakeoverRefusal = {
 } | {
   readonly code: "unavailable";
   readonly cause: string;
+} | {
+  readonly terminal: EventSeq;
+  readonly code: "closed";
 };
 
 /** Schema `heniochos/closure-profile@1`. */
@@ -1140,8 +1140,8 @@ export type ClosureAdmission = {
 } | {
   readonly path?: readonly (number | string)[];
   readonly kind: "refused";
-  readonly code: "closure_frontier_over_cap" | "closure_group_over_limit" | "closure_limits_exceed_store" | "closure_maximum_unknown" | "closure_reserve_exceeded" | "closure_residual_over_limit" | "closure_transition_undeclared" | "closure_transitions_incomplete";
   readonly reason: string;
+  readonly code: "closure_frontier_over_cap" | "closure_group_over_limit" | "closure_limits_exceed_store" | "closure_maximum_unknown" | "closure_reserve_exceeded" | "closure_residual_over_limit" | "closure_transition_undeclared" | "closure_transitions_incomplete";
 };
 
 /** Schema `heniochos/mediation@1`. */
@@ -1150,11 +1150,14 @@ export type Mediation = "mediated" | "reconstructed" | "reported";
 /** Schema `heniochos/trigger@1`. */
 export type TriggerSpec = {
   readonly target: {
-    readonly kind: "run";
     readonly run: RunRef;
+    readonly kind: "run";
   };
   readonly tier: "deadline" | "manual" | "scheduler" | "wait";
   readonly source: {
+    readonly at: string;
+    readonly kind: "timer";
+  } | {
     readonly kind: "cron";
     readonly expression: string;
   } | {
@@ -1180,9 +1183,6 @@ export type TriggerSpec = {
     readonly source: string & {
       readonly identityKind: "source";
     };
-  } | {
-    readonly kind: "timer";
-    readonly at: string;
   };
 };
 
@@ -1194,6 +1194,9 @@ export type WaitRecord = {
   };
   readonly tier: "deadline" | "manual" | "scheduler" | "wait";
   readonly source: {
+    readonly at: string;
+    readonly kind: "timer";
+  } | {
     readonly kind: "hitl_response";
     readonly effect: Ordinal;
     readonly request: {
@@ -1208,13 +1211,10 @@ export type WaitRecord = {
     readonly operation: string & {
       readonly identityKind: "operation";
     };
-  } | {
-    readonly kind: "timer";
-    readonly at: string;
   };
   readonly ttl: {
-    readonly kind: "deadline";
     readonly at: string;
+    readonly kind: "deadline";
   } | {
     readonly kind: "held";
   };
@@ -1264,18 +1264,18 @@ export type ResourceDimension = "approval_requests" | "content_bytes" | "cpu_ms"
 
 /** Schema `heniochos/account-ref@1`. */
 export type AccountRef = {
+  readonly scope: StoreScope;
   readonly id: string & {
     readonly identityKind: "budget-account";
   };
-  readonly scope: StoreScope;
 };
 
 /** Schema `heniochos/charge-ref@1`. */
 export type ChargeRef = {
+  readonly scope: StoreScope;
   readonly id: string & {
     readonly identityKind: "charge";
   };
-  readonly scope: StoreScope;
 };
 
 /** Schema `heniochos/account-vector@1`. */
@@ -1369,11 +1369,11 @@ export type AccountingAdvance = {
 
 /** Schema `heniochos/held-exposure@1`. */
 export type HeldExposure = {
-  readonly cause: "closure" | "dispatched" | "outcome-unknown" | "reconciliation";
   readonly evidence: readonly RecordRef[];
   readonly amount: {
     readonly [x: string]: string;
   };
+  readonly cause: "closure" | "dispatched" | "outcome-unknown" | "reconciliation";
   readonly account: AccountRef;
   readonly reservation: string & {
     readonly identityKind: "reservation";
@@ -1425,8 +1425,8 @@ export type ReservationSettlement = {
 /** Schema `heniochos/charge-correction@1`. */
 export type ChargeCorrection = {
   readonly prior?: RecordRef;
-  readonly reason: Reason;
   readonly evidence: `sha256:${string}`;
+  readonly reason: Reason;
   readonly charge: ChargeRef;
   readonly account: AccountRef;
   readonly correction: string & {
@@ -1455,38 +1455,38 @@ export type UsageRecord = {
     readonly source: RecordRef;
     readonly allocation: "estimated" | "exact";
     readonly tokens: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: string;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
     readonly manifest: `sha256:${string}`;
   }[];
   readonly rawUsage?: ContentRef;
   readonly scope: {
-    readonly kind: "call" | "resource_interval" | "session" | "turn";
     readonly id: string;
+    readonly kind: "call" | "resource_interval" | "session" | "turn";
     readonly epoch: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: string;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
   };
   readonly schema: SchemaRef;
@@ -1511,133 +1511,133 @@ export type UsageRecord = {
     readonly writesByTTL: readonly {
       readonly ttl: string;
       readonly tokens: {
-        readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-        readonly state: "unknown";
-        readonly evidence: readonly RecordRef[];
-      } | {
-        readonly reason: "not_captured" | "not_reported" | "scope_gap";
-        readonly state: "missing";
-        readonly evidence: readonly RecordRef[];
-      } | {
         readonly state: "known";
         readonly value: string;
         readonly basis: "derived" | "estimated" | "measured" | "reported";
         readonly evidence: readonly RecordRef[];
+      } | {
+        readonly state: "missing";
+        readonly evidence: readonly RecordRef[];
+        readonly reason: "not_captured" | "not_reported" | "scope_gap";
+      } | {
+        readonly state: "unknown";
+        readonly evidence: readonly RecordRef[];
+        readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
       };
     }[];
     readonly total: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: string;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
     readonly uncached: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: string;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
     readonly cacheRead: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: string;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
     readonly cacheWrite: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: string;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
   };
   readonly output: {
     readonly total: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: string;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
     readonly reasoning: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: string;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
     readonly text: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: string;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
     readonly other: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: string;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
   };
   readonly posting: "evidence-only";
@@ -1645,18 +1645,18 @@ export type UsageRecord = {
     readonly kind: "aggregate";
     readonly reconciliation: "conflicting" | "identity-untrusted" | "unmatched";
     readonly coverageGroup: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "coverage-group";
       };
-      readonly scope: StoreScope;
     };
     readonly boundRuns: readonly RunRef[];
     readonly candidateCharges: readonly ChargeRef[];
     readonly purposes: {
-      readonly kind: "known";
-      readonly values: readonly ("compaction" | "judge" | "main" | "plan" | "retry" | "subcall" | "tool" | "validation")[];
-    } | {
       readonly kind: "unknown";
+    } | {
+      readonly values: readonly ("compaction" | "judge" | "main" | "plan" | "retry" | "subcall" | "tool" | "validation")[];
+      readonly kind: "known";
     };
   };
   readonly observationId: RecordRef;
@@ -1665,32 +1665,32 @@ export type UsageRecord = {
   readonly modalities: readonly {
     readonly name: string;
     readonly input: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: string;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
     readonly output: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: string;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
   }[];
   readonly iterations: readonly {
@@ -1706,38 +1706,38 @@ export type UsageRecord = {
     readonly source: RecordRef;
     readonly allocation: "estimated" | "exact";
     readonly tokens: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: string;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
     readonly manifest: `sha256:${string}`;
   }[];
   readonly rawUsage?: ContentRef;
   readonly scope: {
-    readonly kind: "call" | "resource_interval" | "session" | "turn";
     readonly id: string;
+    readonly kind: "call" | "resource_interval" | "session" | "turn";
     readonly epoch: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: string;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
   };
   readonly schema: SchemaRef;
@@ -1762,133 +1762,133 @@ export type UsageRecord = {
     readonly writesByTTL: readonly {
       readonly ttl: string;
       readonly tokens: {
-        readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-        readonly state: "unknown";
-        readonly evidence: readonly RecordRef[];
-      } | {
-        readonly reason: "not_captured" | "not_reported" | "scope_gap";
-        readonly state: "missing";
-        readonly evidence: readonly RecordRef[];
-      } | {
         readonly state: "known";
         readonly value: string;
         readonly basis: "derived" | "estimated" | "measured" | "reported";
         readonly evidence: readonly RecordRef[];
+      } | {
+        readonly state: "missing";
+        readonly evidence: readonly RecordRef[];
+        readonly reason: "not_captured" | "not_reported" | "scope_gap";
+      } | {
+        readonly state: "unknown";
+        readonly evidence: readonly RecordRef[];
+        readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
       };
     }[];
     readonly total: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: string;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
     readonly uncached: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: string;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
     readonly cacheRead: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: string;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
     readonly cacheWrite: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: string;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
   };
   readonly output: {
     readonly total: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: string;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
     readonly reasoning: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: string;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
     readonly text: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: string;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
     readonly other: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: string;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
   };
   readonly posting: "same-charge-only";
@@ -1908,32 +1908,32 @@ export type UsageRecord = {
   readonly modalities: readonly {
     readonly name: string;
     readonly input: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: string;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
     readonly output: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: string;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
   }[];
   readonly iterations: readonly {
@@ -1948,47 +1948,47 @@ export type UsageRecord = {
 export type CostRecord = {
   readonly priceTable?: ImmutableRef;
   readonly billing?: {
-    readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-    readonly state: "unknown";
-    readonly evidence: readonly RecordRef[];
-  } | {
-    readonly reason: "not_captured" | "not_reported" | "scope_gap";
-    readonly state: "missing";
-    readonly evidence: readonly RecordRef[];
-  } | {
     readonly state: "known";
     readonly value: Money;
     readonly basis: "derived" | "estimated" | "measured" | "reported";
     readonly evidence: readonly RecordRef[];
+  } | {
+    readonly state: "missing";
+    readonly evidence: readonly RecordRef[];
+    readonly reason: "not_captured" | "not_reported" | "scope_gap";
+  } | {
+    readonly state: "unknown";
+    readonly evidence: readonly RecordRef[];
+    readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
   };
   readonly route?: ImmutableRef;
   readonly reported: {
-    readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-    readonly state: "unknown";
-    readonly evidence: readonly RecordRef[];
-  } | {
-    readonly reason: "not_captured" | "not_reported" | "scope_gap";
-    readonly state: "missing";
-    readonly evidence: readonly RecordRef[];
-  } | {
     readonly state: "known";
     readonly value: Money;
     readonly basis: "derived" | "estimated" | "measured" | "reported";
     readonly evidence: readonly RecordRef[];
+  } | {
+    readonly state: "missing";
+    readonly evidence: readonly RecordRef[];
+    readonly reason: "not_captured" | "not_reported" | "scope_gap";
+  } | {
+    readonly state: "unknown";
+    readonly evidence: readonly RecordRef[];
+    readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
   };
   readonly estimated: {
-    readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-    readonly state: "unknown";
-    readonly evidence: readonly RecordRef[];
-  } | {
-    readonly reason: "not_captured" | "not_reported" | "scope_gap";
-    readonly state: "missing";
-    readonly evidence: readonly RecordRef[];
-  } | {
     readonly state: "known";
     readonly value: Money;
     readonly basis: "derived" | "estimated" | "measured" | "reported";
     readonly evidence: readonly RecordRef[];
+  } | {
+    readonly state: "missing";
+    readonly evidence: readonly RecordRef[];
+    readonly reason: "not_captured" | "not_reported" | "scope_gap";
+  } | {
+    readonly state: "unknown";
+    readonly evidence: readonly RecordRef[];
+    readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
   };
   readonly coverage: {
     readonly missing: readonly string[];
@@ -2000,39 +2000,39 @@ export type CostRecord = {
     readonly kind: "aggregate";
     readonly reconciliation: "conflicting" | "identity-untrusted" | "unmatched";
     readonly coverageGroup: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "coverage-group";
       };
-      readonly scope: StoreScope;
     };
     readonly boundRuns: readonly RunRef[];
     readonly candidateCharges: readonly ChargeRef[];
     readonly purposes: {
-      readonly kind: "known";
-      readonly values: readonly ("compaction" | "judge" | "main" | "plan" | "retry" | "subcall" | "tool" | "validation")[];
-    } | {
       readonly kind: "unknown";
+    } | {
+      readonly values: readonly ("compaction" | "judge" | "main" | "plan" | "retry" | "subcall" | "tool" | "validation")[];
+      readonly kind: "known";
     };
   };
   readonly service: "unattributed";
   readonly rateComponents: readonly {
-    readonly name: string;
     readonly currency: string;
     readonly evidence: readonly RecordRef[];
     readonly amount: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: Money;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
+    readonly name: string;
     readonly quantity: Quantity;
     readonly rate: Decimal;
     readonly denominator: string;
@@ -2041,47 +2041,47 @@ export type CostRecord = {
 } | {
   readonly priceTable?: ImmutableRef;
   readonly billing?: {
-    readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-    readonly state: "unknown";
-    readonly evidence: readonly RecordRef[];
-  } | {
-    readonly reason: "not_captured" | "not_reported" | "scope_gap";
-    readonly state: "missing";
-    readonly evidence: readonly RecordRef[];
-  } | {
     readonly state: "known";
     readonly value: Money;
     readonly basis: "derived" | "estimated" | "measured" | "reported";
     readonly evidence: readonly RecordRef[];
+  } | {
+    readonly state: "missing";
+    readonly evidence: readonly RecordRef[];
+    readonly reason: "not_captured" | "not_reported" | "scope_gap";
+  } | {
+    readonly state: "unknown";
+    readonly evidence: readonly RecordRef[];
+    readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
   };
   readonly route?: ImmutableRef;
   readonly reported: {
-    readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-    readonly state: "unknown";
-    readonly evidence: readonly RecordRef[];
-  } | {
-    readonly reason: "not_captured" | "not_reported" | "scope_gap";
-    readonly state: "missing";
-    readonly evidence: readonly RecordRef[];
-  } | {
     readonly state: "known";
     readonly value: Money;
     readonly basis: "derived" | "estimated" | "measured" | "reported";
     readonly evidence: readonly RecordRef[];
+  } | {
+    readonly state: "missing";
+    readonly evidence: readonly RecordRef[];
+    readonly reason: "not_captured" | "not_reported" | "scope_gap";
+  } | {
+    readonly state: "unknown";
+    readonly evidence: readonly RecordRef[];
+    readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
   };
   readonly estimated: {
-    readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-    readonly state: "unknown";
-    readonly evidence: readonly RecordRef[];
-  } | {
-    readonly reason: "not_captured" | "not_reported" | "scope_gap";
-    readonly state: "missing";
-    readonly evidence: readonly RecordRef[];
-  } | {
     readonly state: "known";
     readonly value: Money;
     readonly basis: "derived" | "estimated" | "measured" | "reported";
     readonly evidence: readonly RecordRef[];
+  } | {
+    readonly state: "missing";
+    readonly evidence: readonly RecordRef[];
+    readonly reason: "not_captured" | "not_reported" | "scope_gap";
+  } | {
+    readonly state: "unknown";
+    readonly evidence: readonly RecordRef[];
+    readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
   };
   readonly coverage: {
     readonly missing: readonly string[];
@@ -2102,23 +2102,23 @@ export type CostRecord = {
   readonly service: "declared_free" | "new_call";
   readonly enforcementRef: RecordRef;
   readonly rateComponents: readonly {
-    readonly name: string;
     readonly currency: string;
     readonly evidence: readonly RecordRef[];
     readonly amount: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: Money;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
+    readonly name: string;
     readonly quantity: Quantity;
     readonly rate: Decimal;
     readonly denominator: string;
@@ -2127,47 +2127,47 @@ export type CostRecord = {
 } | {
   readonly priceTable?: ImmutableRef;
   readonly billing?: {
-    readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-    readonly state: "unknown";
-    readonly evidence: readonly RecordRef[];
-  } | {
-    readonly reason: "not_captured" | "not_reported" | "scope_gap";
-    readonly state: "missing";
-    readonly evidence: readonly RecordRef[];
-  } | {
     readonly state: "known";
     readonly value: Money;
     readonly basis: "derived" | "estimated" | "measured" | "reported";
     readonly evidence: readonly RecordRef[];
+  } | {
+    readonly state: "missing";
+    readonly evidence: readonly RecordRef[];
+    readonly reason: "not_captured" | "not_reported" | "scope_gap";
+  } | {
+    readonly state: "unknown";
+    readonly evidence: readonly RecordRef[];
+    readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
   };
   readonly route?: ImmutableRef;
   readonly reported: {
-    readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-    readonly state: "unknown";
-    readonly evidence: readonly RecordRef[];
-  } | {
-    readonly reason: "not_captured" | "not_reported" | "scope_gap";
-    readonly state: "missing";
-    readonly evidence: readonly RecordRef[];
-  } | {
     readonly state: "known";
     readonly value: Money;
     readonly basis: "derived" | "estimated" | "measured" | "reported";
     readonly evidence: readonly RecordRef[];
+  } | {
+    readonly state: "missing";
+    readonly evidence: readonly RecordRef[];
+    readonly reason: "not_captured" | "not_reported" | "scope_gap";
+  } | {
+    readonly state: "unknown";
+    readonly evidence: readonly RecordRef[];
+    readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
   };
   readonly estimated: {
-    readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-    readonly state: "unknown";
-    readonly evidence: readonly RecordRef[];
-  } | {
-    readonly reason: "not_captured" | "not_reported" | "scope_gap";
-    readonly state: "missing";
-    readonly evidence: readonly RecordRef[];
-  } | {
     readonly state: "known";
     readonly value: Money;
     readonly basis: "derived" | "estimated" | "measured" | "reported";
     readonly evidence: readonly RecordRef[];
+  } | {
+    readonly state: "missing";
+    readonly evidence: readonly RecordRef[];
+    readonly reason: "not_captured" | "not_reported" | "scope_gap";
+  } | {
+    readonly state: "unknown";
+    readonly evidence: readonly RecordRef[];
+    readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
   };
   readonly coverage: {
     readonly missing: readonly string[];
@@ -2188,23 +2188,23 @@ export type CostRecord = {
   readonly service: "served";
   readonly enforcementRef: RecordRef;
   readonly rateComponents: readonly {
-    readonly name: string;
     readonly currency: string;
     readonly evidence: readonly RecordRef[];
     readonly amount: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: Money;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
+    readonly name: string;
     readonly quantity: Quantity;
     readonly rate: Decimal;
     readonly denominator: string;
@@ -2217,47 +2217,47 @@ export type CostRecord = {
 } | {
   readonly priceTable?: ImmutableRef;
   readonly billing?: {
-    readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-    readonly state: "unknown";
-    readonly evidence: readonly RecordRef[];
-  } | {
-    readonly reason: "not_captured" | "not_reported" | "scope_gap";
-    readonly state: "missing";
-    readonly evidence: readonly RecordRef[];
-  } | {
     readonly state: "known";
     readonly value: Money;
     readonly basis: "derived" | "estimated" | "measured" | "reported";
     readonly evidence: readonly RecordRef[];
+  } | {
+    readonly state: "missing";
+    readonly evidence: readonly RecordRef[];
+    readonly reason: "not_captured" | "not_reported" | "scope_gap";
+  } | {
+    readonly state: "unknown";
+    readonly evidence: readonly RecordRef[];
+    readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
   };
   readonly route?: ImmutableRef;
   readonly reported: {
-    readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-    readonly state: "unknown";
-    readonly evidence: readonly RecordRef[];
-  } | {
-    readonly reason: "not_captured" | "not_reported" | "scope_gap";
-    readonly state: "missing";
-    readonly evidence: readonly RecordRef[];
-  } | {
     readonly state: "known";
     readonly value: Money;
     readonly basis: "derived" | "estimated" | "measured" | "reported";
     readonly evidence: readonly RecordRef[];
+  } | {
+    readonly state: "missing";
+    readonly evidence: readonly RecordRef[];
+    readonly reason: "not_captured" | "not_reported" | "scope_gap";
+  } | {
+    readonly state: "unknown";
+    readonly evidence: readonly RecordRef[];
+    readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
   };
   readonly estimated: {
-    readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-    readonly state: "unknown";
-    readonly evidence: readonly RecordRef[];
-  } | {
-    readonly reason: "not_captured" | "not_reported" | "scope_gap";
-    readonly state: "missing";
-    readonly evidence: readonly RecordRef[];
-  } | {
     readonly state: "known";
     readonly value: Money;
     readonly basis: "derived" | "estimated" | "measured" | "reported";
     readonly evidence: readonly RecordRef[];
+  } | {
+    readonly state: "missing";
+    readonly evidence: readonly RecordRef[];
+    readonly reason: "not_captured" | "not_reported" | "scope_gap";
+  } | {
+    readonly state: "unknown";
+    readonly evidence: readonly RecordRef[];
+    readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
   };
   readonly coverage: {
     readonly missing: readonly string[];
@@ -2275,32 +2275,32 @@ export type CostRecord = {
     readonly kind: "account-fee";
     readonly account: AccountRef;
     readonly billingLine: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "billing-line";
       };
-      readonly scope: StoreScope;
     };
     readonly sourceReceipt: RecordRef;
   };
   readonly service: "account_fee";
   readonly rateComponents: readonly {
-    readonly name: string;
     readonly currency: string;
     readonly evidence: readonly RecordRef[];
     readonly amount: {
-      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
-      readonly state: "unknown";
-      readonly evidence: readonly RecordRef[];
-    } | {
-      readonly reason: "not_captured" | "not_reported" | "scope_gap";
-      readonly state: "missing";
-      readonly evidence: readonly RecordRef[];
-    } | {
       readonly state: "known";
       readonly value: Money;
       readonly basis: "derived" | "estimated" | "measured" | "reported";
       readonly evidence: readonly RecordRef[];
+    } | {
+      readonly state: "missing";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "not_captured" | "not_reported" | "scope_gap";
+    } | {
+      readonly state: "unknown";
+      readonly evidence: readonly RecordRef[];
+      readonly reason: "aborted" | "inconsistent" | "suspect_zero" | "unresolved" | "unsupported";
     };
+    readonly name: string;
     readonly quantity: Quantity;
     readonly rate: Decimal;
     readonly denominator: string;
@@ -2460,8 +2460,8 @@ export type ModelError = {
   readonly retryAfterMs?: number;
   readonly providerType?: string;
   readonly body?: ContentRef;
-  readonly retryable: boolean;
   readonly class: "aborted" | "auth" | "content_policy" | "context_overflow" | "invalid_request" | "not_found" | "overloaded" | "permission" | "provider_error" | "quota_exhausted" | "rate_limited" | "timeout" | "transport" | "unknown";
+  readonly retryable: boolean;
 };
 
 /** Schema `heniochos/reasoning-block@1`. */
@@ -2493,7 +2493,6 @@ export type ToolDeclaration = {
   readonly providerOptions?: {
     readonly [x: string]: {};
   };
-  readonly description: string;
   readonly input: {
     readonly grammar?: string;
     readonly form: "text";
@@ -2503,6 +2502,7 @@ export type ToolDeclaration = {
     readonly strict: boolean;
   };
   readonly surfaceName: string;
+  readonly description: string;
 };
 
 /** Schema `heniochos/model-request@1`. */
@@ -2546,15 +2546,15 @@ export type ModelRequest = {
       readonly text: string;
     } | {
       readonly type: "tool_call";
-      readonly name: string;
       readonly call: string;
+      readonly name: string;
       readonly argumentsJson: string;
     } | {
       readonly type: "tool_result";
       readonly call: string;
       readonly content: readonly ({
-        readonly type: "content";
         readonly ref: ContentRef;
+        readonly type: "content";
       } | {
         readonly type: "text";
         readonly text: string;
@@ -2638,8 +2638,8 @@ export type SpawnGuardVerdict = {
   readonly record: SpawnEnvironmentRecord;
 } | {
   readonly kind: "refused";
-  readonly code: "credential_pattern_in_environment" | "env_name_conflict" | "secret_in_environment";
   readonly reason: string;
+  readonly code: "credential_pattern_in_environment" | "env_name_conflict" | "secret_in_environment";
   readonly names: readonly string[];
 };
 
@@ -2692,10 +2692,10 @@ export type FileEntry = {
 /** Schema `heniochos/sandbox-capabilities@1`. */
 export type SandboxCapabilities = {
   readonly backend: {
-    readonly version: string;
     readonly id: string & {
       readonly identityKind: "backend";
     };
+    readonly version: string;
     readonly location: "local" | "remote";
   };
   readonly isolation: "container" | "emulated" | "gvisor" | "isolate" | "microvm" | "none" | "os-sandbox";
@@ -2735,9 +2735,9 @@ export type MediationEvidence = {
   readonly missing: readonly Reason[];
   readonly placement: "host" | "offline" | "peer" | "provider" | "workload";
   readonly coverage: readonly {
-    readonly rule: string;
     readonly evidence: readonly RecordRef[];
     readonly placement: "host" | "offline" | "peer" | "provider" | "workload";
+    readonly rule: string;
     readonly grade: "host" | "none" | "observe" | "participant" | "unknown";
     readonly via: "box" | "broker" | "decision-point" | "meter" | "none" | "participant";
     readonly layer: "engineered" | "fixture-verified" | "live-executed" | "public";
@@ -2751,19 +2751,57 @@ export type CapabilityKind = "browser" | "budget.extend" | "code.exec" | "exec" 
 
 /** Schema `heniochos/capability-requirement@1`. */
 export type CapabilityRequirement = {
-  readonly kind: "browser";
   readonly scope: {
-    readonly origins: readonly string[];
-    readonly actions: readonly string[];
+    readonly channel: string;
   };
+  readonly kind: "principal.ask";
 } | {
-  readonly kind: "budget.extend";
+  readonly scope: {
+    readonly cwd: {
+      readonly include: readonly string[];
+      readonly except: readonly string[];
+    };
+    readonly pty: boolean;
+    readonly program: string;
+    readonly commands: "opaque" | readonly (readonly (readonly string[])[])[];
+    readonly network: "none" | "proxy";
+  };
+  readonly kind: "exec";
+} | {
+  readonly scope: {
+    readonly definition: {
+      readonly digest: `sha256:${string}`;
+      readonly kind: "digest";
+    } | {
+      readonly kind: "component";
+      readonly versions: string;
+      readonly component: string;
+    };
+    readonly requestDigest: `sha256:${string}`;
+    readonly isolation: string;
+    readonly carve: ImmutableRef;
+  };
+  readonly kind: "spawn";
+} | {
+  readonly scope: {
+    readonly destination: readonly string[];
+    readonly name: string;
+    readonly exposure: "header" | "process-env";
+  };
+  readonly kind: "secret.use";
+} | {
   readonly scope: {
     readonly dimension: "approval_requests" | "content_bytes" | "cpu_ms" | "depth" | "egress_bytes" | "ingress_bytes" | "input_tokens" | "ledger_events" | "live_child_slots" | "live_model_slots" | "live_sandboxes" | "metadata_bytes" | "model_calls" | "money" | "network_requests" | "output_tokens" | "retained_storage_bytes" | "sandbox_instance_ms" | "spawns" | "steps" | "storage_byte_ms" | "tool_calls" | "total_tokens" | "wall_ms";
     readonly by: Decimal;
   };
+  readonly kind: "budget.extend";
 } | {
-  readonly kind: "code.exec";
+  readonly scope: {
+    readonly hosts: readonly string[];
+    readonly methods: readonly string[];
+  };
+  readonly kind: "net.fetch";
+} | {
   readonly scope: {
     readonly limits: ImmutableRef;
     readonly bindings: readonly {
@@ -2775,28 +2813,8 @@ export type CapabilityRequirement = {
     }[];
     readonly isolate: string;
   };
+  readonly kind: "code.exec";
 } | {
-  readonly kind: "exec";
-  readonly scope: {
-    readonly cwd: {
-      readonly include: readonly string[];
-      readonly except: readonly string[];
-    };
-    readonly pty: boolean;
-    readonly program: string;
-    readonly commands: "opaque" | readonly (readonly (readonly string[])[])[];
-    readonly network: "none" | "proxy";
-  };
-} | {
-  readonly kind: "fs.read";
-  readonly scope: {
-    readonly paths: {
-      readonly include: readonly string[];
-      readonly except: readonly string[];
-    };
-  };
-} | {
-  readonly kind: "fs.write";
   readonly scope: {
     readonly mode: "create" | "delete" | "modify";
     readonly paths: {
@@ -2804,54 +2822,22 @@ export type CapabilityRequirement = {
       readonly except: readonly string[];
     };
   };
+  readonly kind: "fs.write";
 } | {
-  readonly kind: "mcp.call";
   readonly scope: {
-    readonly tool: string;
-    readonly admitted: boolean;
-    readonly server: string & {
-      readonly identityKind: "mcp-server";
+    readonly origins: readonly string[];
+    readonly actions: readonly string[];
+  };
+  readonly kind: "browser";
+} | {
+  readonly scope: {
+    readonly paths: {
+      readonly include: readonly string[];
+      readonly except: readonly string[];
     };
   };
+  readonly kind: "fs.read";
 } | {
-  readonly kind: "model.call";
-  readonly scope: {
-    readonly provider?: string & {
-      readonly identityKind: "provider";
-    };
-    readonly model?: string;
-    readonly maxCost?: Decimal;
-    readonly purpose: string;
-  };
-} | {
-  readonly kind: "net.connect";
-  readonly scope: {
-    readonly sni?: string;
-    readonly origin: EffectRef;
-    readonly protocol: "http" | "https" | "tcp";
-    readonly host: string;
-    readonly port: number;
-  };
-} | {
-  readonly kind: "net.fetch";
-  readonly scope: {
-    readonly hosts: readonly string[];
-    readonly methods: readonly string[];
-  };
-} | {
-  readonly kind: "net.search";
-  readonly scope: {
-    readonly provider: string & {
-      readonly identityKind: "provider";
-    };
-  };
-} | {
-  readonly kind: "principal.ask";
-  readonly scope: {
-    readonly channel: string;
-  };
-} | {
-  readonly kind: "sandbox.weaken";
   readonly scope: {
     readonly paths?: {
       readonly include: readonly string[];
@@ -2861,40 +2847,53 @@ export type CapabilityRequirement = {
     readonly placement: "browser" | "component-host" | "exec" | "hosted-participant" | "mcp-stdio";
     readonly mode: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
   };
+  readonly kind: "sandbox.weaken";
 } | {
-  readonly kind: "secret.use";
   readonly scope: {
-    readonly name: string;
-    readonly destination: readonly string[];
-    readonly exposure: "header" | "process-env";
-  };
-} | {
-  readonly kind: "spawn";
-  readonly scope: {
-    readonly definition: {
-      readonly kind: "component";
-      readonly versions: string;
-      readonly component: string;
-    } | {
-      readonly kind: "digest";
-      readonly digest: `sha256:${string}`;
+    readonly provider: string & {
+      readonly identityKind: "provider";
     };
-    readonly requestDigest: `sha256:${string}`;
-    readonly isolation: string;
-    readonly carve: ImmutableRef;
   };
+  readonly kind: "net.search";
 } | {
-  readonly kind: "state.write";
+  readonly scope: {
+    readonly provider?: string & {
+      readonly identityKind: "provider";
+    };
+    readonly model?: string;
+    readonly maxCost?: Decimal;
+    readonly purpose: string;
+  };
+  readonly kind: "model.call";
+} | {
+  readonly scope: {
+    readonly sni?: string;
+    readonly origin: EffectRef;
+    readonly protocol: "http" | "https" | "tcp";
+    readonly host: string;
+    readonly port: number;
+  };
+  readonly kind: "net.connect";
+} | {
   readonly scope: {
     readonly store: string;
     readonly owner: string;
   };
+  readonly kind: "state.write";
+} | {
+  readonly scope: {
+    readonly tool: string;
+    readonly admitted: boolean;
+    readonly server: string & {
+      readonly identityKind: "mcp-server";
+    };
+  };
+  readonly kind: "mcp.call";
 };
 
 /** Schema `heniochos/capability/unsandboxed-execution@1`. */
 export type UnsandboxedExecution = {
   readonly exec: {
-    readonly kind: "exec";
     readonly scope: {
       readonly cwd: {
         readonly include: readonly string[];
@@ -2905,9 +2904,9 @@ export type UnsandboxedExecution = {
       readonly commands: "opaque" | readonly (readonly (readonly string[])[])[];
       readonly network: "none" | "proxy";
     };
+    readonly kind: "exec";
   };
   readonly weaken: {
-    readonly kind: "sandbox.weaken";
     readonly scope: {
       readonly paths?: {
         readonly include: readonly string[];
@@ -2917,12 +2916,12 @@ export type UnsandboxedExecution = {
       readonly placement: "exec";
       readonly mode: "none";
     };
+    readonly kind: "sandbox.weaken";
   };
 };
 
 /** Schema `heniochos/capability-candidate@1`. */
 export type CandidateCapability = {
-  readonly kind: "net.listen";
   readonly scope: {
     readonly generation: number;
     readonly protocol: "http" | "https" | "tcp";
@@ -2934,15 +2933,16 @@ export type CandidateCapability = {
     readonly audience: readonly string[];
     readonly authentication: "none" | "required";
   };
+  readonly kind: "net.listen";
   readonly revision: "heniochos/capability-candidate@1";
 } | {
-  readonly kind: "secret.use:selector-fill";
   readonly scope: {
     readonly name: string;
     readonly expiresAt: string;
     readonly origins: readonly string[];
     readonly selector: ContentRef;
   };
+  readonly kind: "secret.use:selector-fill";
   readonly revision: "heniochos/capability-candidate@1";
 };
 
@@ -3037,8 +3037,8 @@ export type PresenceProof = {
 
 /** Schema `heniochos/verification-evidence@1`. */
 export type VerificationEvidence = {
-  readonly kind: "integrity" | "licence" | "malware" | "provenance" | "release-age" | "review" | "signature" | "vulnerability";
   readonly subject: ImmutableRef;
+  readonly kind: "integrity" | "licence" | "malware" | "provenance" | "release-age" | "review" | "signature" | "vulnerability";
   readonly source: ImmutableRef;
   readonly result: "absent" | "fail" | "pass" | "stale" | "unavailable";
   readonly collectedAt: string;
@@ -3114,33 +3114,6 @@ export type AdmittedSubject = {
 
 /** Schema `heniochos/admission/selection@1`. */
 export type AdmissionSelection = {
-  readonly kind: "new-selection";
-  readonly subject: {
-    readonly tcb?: {
-      readonly keys: "in-memory-reachable";
-      readonly inProcess: true;
-    };
-    readonly scope: StoreScope;
-    readonly subject: {
-      readonly kind: "executable";
-      readonly closure: ImmutableRef;
-      readonly transport: `sha256:${string}`;
-      readonly installedTree: `sha256:${string}`;
-    } | {
-      readonly kind: "remote-service";
-      readonly protocol: SchemaRef;
-      readonly endpoint: ImmutableRef;
-      readonly credentialAudience: `sha256:${string}`;
-    };
-    readonly state: "admitted";
-    readonly evidence: ImmutableRef;
-    readonly policy: ImmutableRef;
-    readonly admission: string & {
-      readonly identityKind: "admission";
-    };
-  };
-} | {
-  readonly kind: "pinned-resume";
   readonly subject: {
     readonly tcb?: {
       readonly keys: "in-memory-reachable";
@@ -3165,12 +3138,38 @@ export type AdmissionSelection = {
       readonly identityKind: "admission";
     };
   };
+  readonly kind: "pinned-resume";
   readonly plan: ImmutableRef;
+} | {
+  readonly subject: {
+    readonly tcb?: {
+      readonly keys: "in-memory-reachable";
+      readonly inProcess: true;
+    };
+    readonly scope: StoreScope;
+    readonly subject: {
+      readonly kind: "executable";
+      readonly closure: ImmutableRef;
+      readonly transport: `sha256:${string}`;
+      readonly installedTree: `sha256:${string}`;
+    } | {
+      readonly kind: "remote-service";
+      readonly protocol: SchemaRef;
+      readonly endpoint: ImmutableRef;
+      readonly credentialAudience: `sha256:${string}`;
+    };
+    readonly state: "admitted";
+    readonly evidence: ImmutableRef;
+    readonly policy: ImmutableRef;
+    readonly admission: string & {
+      readonly identityKind: "admission";
+    };
+  };
+  readonly kind: "new-selection";
 };
 
 /** Schema `heniochos/admission/imported@1`. */
 export type ImportedAdmission = {
-  readonly kind: "import-evidence";
   readonly subject: {
     readonly kind: "executable";
     readonly closure: ImmutableRef;
@@ -3182,6 +3181,7 @@ export type ImportedAdmission = {
     readonly endpoint: ImmutableRef;
     readonly credentialAudience: `sha256:${string}`;
   };
+  readonly kind: "import-evidence";
   readonly origin: OriginEvent;
   readonly evidence: ImmutableRef;
   readonly policy: ImmutableRef;
@@ -3205,9 +3205,9 @@ export type ApprovalRequested = {
 
 /** Schema `heniochos/authority/grant-revoked@1`. */
 export type GrantRevoked = {
-  readonly cause: "exhausted" | "expired" | "operator" | "parent_revoked" | "participant_fidelity" | "self-narrowing";
-  readonly version: Ordinal;
   readonly store: StoreScope;
+  readonly version: Ordinal;
+  readonly cause: "exhausted" | "expired" | "operator" | "parent_revoked" | "participant_fidelity" | "self-narrowing";
   readonly grant: string & {
     readonly identityKind: "grant";
   };
@@ -3246,8 +3246,8 @@ export type PrincipalAuthSession = {
   readonly device?: string & {
     readonly identityKind: "device";
   };
-  readonly kind: "delegate" | "human" | "reviewer" | "service";
   readonly subject: PrincipalRef;
+  readonly kind: "delegate" | "human" | "reviewer" | "service";
   readonly session: string & {
     readonly identityKind: "auth-session";
   };
@@ -3257,54 +3257,54 @@ export type PrincipalAuthSession = {
 
 /** Schema `heniochos/identity/record@1`. */
 export type IdentityRecord = {
+  readonly deployment: string & {
+    readonly identityKind: "deployment";
+  };
+  readonly id: string & {
+    readonly identityKind: "tenant";
+  };
+  readonly kind: "tenant";
+  readonly status: "active" | "disabled" | "erasure-pending" | "recovery-hold" | "tombstoned";
+} | {
   readonly device?: string & {
     readonly identityKind: "device";
   };
-  readonly kind: "session";
   readonly id: string & {
     readonly identityKind: "auth-session";
   };
   readonly principal: PrincipalRef;
+  readonly kind: "session";
   readonly generation: number;
   readonly status: "active" | "disabled" | "erasure-pending" | "recovery-hold" | "tombstoned";
 } | {
-  readonly kind: "delegation";
   readonly id: string & {
     readonly identityKind: "delegation";
   };
   readonly principal: PrincipalRef;
+  readonly kind: "delegation";
   readonly status: "active" | "disabled" | "erasure-pending" | "recovery-hold" | "tombstoned";
   readonly delegate: PrincipalRef;
 } | {
-  readonly kind: "deployment";
   readonly id: string & {
     readonly identityKind: "deployment";
   };
+  readonly kind: "deployment";
   readonly status: "active" | "disabled" | "erasure-pending" | "recovery-hold" | "tombstoned";
 } | {
-  readonly kind: "device";
   readonly id: string & {
     readonly identityKind: "device";
   };
   readonly principal: PrincipalRef;
+  readonly kind: "device";
   readonly status: "active" | "disabled" | "erasure-pending" | "recovery-hold" | "tombstoned";
   readonly binding: `sha256:${string}`;
 } | {
-  readonly kind: "principal";
+  readonly tenant: TenantRef;
   readonly id: string & {
     readonly identityKind: "principal";
   };
-  readonly tenant: TenantRef;
+  readonly kind: "principal";
   readonly generation: number;
-  readonly status: "active" | "disabled" | "erasure-pending" | "recovery-hold" | "tombstoned";
-} | {
-  readonly kind: "tenant";
-  readonly id: string & {
-    readonly identityKind: "tenant";
-  };
-  readonly deployment: string & {
-    readonly identityKind: "deployment";
-  };
   readonly status: "active" | "disabled" | "erasure-pending" | "recovery-hold" | "tombstoned";
 };
 
@@ -3343,58 +3343,61 @@ export type EffectBinding = {
 export type IssuanceKey = {
   readonly ordinal: 1;
   readonly approval: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "approval";
     };
-    readonly scope: StoreScope;
   };
   readonly winningAnswer: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "answer";
     };
-    readonly scope: StoreScope;
   };
 };
 
 /** Schema `heniochos/approval-continuation/selection@1`. */
 export type Selection = {
-  readonly kind: "once";
-  readonly scope: ContentRef;
-  readonly exact: EffectBinding;
-} | {
-  readonly kind: "run";
-  readonly scope: ContentRef;
-  readonly run: RunRef;
-  readonly offeredPattern: ContentRef;
-} | {
-  readonly kind: "standing";
   readonly pattern: ContentRef;
   readonly scope: ContentRef;
   readonly principal: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "principal";
     };
-    readonly scope: StoreScope;
   };
+  readonly kind: "standing";
   readonly offeredPattern: ContentRef;
   readonly toolIdentity: ImmutableRef;
+} | {
+  readonly scope: ContentRef;
+  readonly kind: "once";
+  readonly exact: EffectBinding;
+} | {
+  readonly scope: ContentRef;
+  readonly run: RunRef;
+  readonly kind: "run";
+  readonly offeredPattern: ContentRef;
 };
 
 /** Schema `heniochos/approval-continuation/presence@1`. */
 export type Presence = {
-  readonly kind: "consumed";
+  readonly kind: "not-required";
+  readonly eligibility: ImmutableRef;
+} | {
   readonly principal: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "principal";
     };
-    readonly scope: StoreScope;
   };
+  readonly kind: "consumed";
   readonly surface: ImmutableRef;
   readonly challenge: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "challenge";
     };
-    readonly scope: StoreScope;
   };
   readonly verified: {
     readonly kind: "approval.presence.verified";
@@ -3405,18 +3408,15 @@ export type Presence = {
     readonly record: RecordRef;
   };
   readonly sessionGeneration: number;
-} | {
-  readonly kind: "not-required";
-  readonly eligibility: ImmutableRef;
 };
 
 /** Schema `heniochos/approval-continuation/winning-approval@1`. */
 export type WinningApproval = {
   readonly principal: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "principal";
     };
-    readonly scope: StoreScope;
   };
   readonly request: RequestCommitment;
   readonly policy: ImmutableRef;
@@ -3425,17 +3425,17 @@ export type WinningApproval = {
   readonly previewDigest: `hmac-sha256:${string}`;
   readonly binding: `sha256:${string}`;
   readonly approval: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "approval";
     };
-    readonly scope: StoreScope;
   };
   readonly preview: ContentRef;
   readonly answer: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "answer";
     };
-    readonly scope: StoreScope;
   };
   readonly selection: Selection;
   readonly presence: Presence;
@@ -3464,16 +3464,16 @@ export type AnswerReceipt = {
   readonly operation: OperationRef;
   readonly binding: `sha256:${string}`;
   readonly approval: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "approval";
     };
-    readonly scope: StoreScope;
   };
   readonly answer: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "answer";
     };
-    readonly scope: StoreScope;
   };
   readonly presence: Presence;
   readonly decider: ImmutableRef;
@@ -3500,16 +3500,16 @@ export type ResolutionBody = {
     readonly operation: OperationRef;
     readonly binding: `sha256:${string}`;
     readonly approval: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "approval";
       };
-      readonly scope: StoreScope;
     };
     readonly answer: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "answer";
       };
-      readonly scope: StoreScope;
     };
     readonly presence: Presence;
     readonly decider: ImmutableRef;
@@ -3539,10 +3539,10 @@ export type ResolutionBody = {
   readonly target: EffectBinding;
   readonly binding: `sha256:${string}`;
   readonly approval: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "approval";
     };
-    readonly scope: StoreScope;
   };
   readonly decision: {
     readonly kind: "authority.decision.recorded";
@@ -3573,10 +3573,10 @@ export type AuthenticatedSubmission = {
   readonly request: RequestCommitment;
   readonly binding: `sha256:${string}`;
   readonly approval: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "approval";
     };
-    readonly scope: StoreScope;
   };
   readonly choice: {
     readonly pattern?: ContentRef;
@@ -3587,39 +3587,39 @@ export type AuthenticatedSubmission = {
 
 /** Schema `heniochos/approval-continuation/egress-retry-binding@1`. */
 export type EgressRetryBinding = {
+  readonly destination: ContentRef;
+  readonly request: RequestCommitment;
+  readonly target: EffectBinding;
   readonly refusal: {
     readonly kind: string;
     readonly record: RecordRef;
   };
-  readonly destination: ContentRef;
-  readonly request: RequestCommitment;
-  readonly target: EffectBinding;
   readonly originalDeadline: string;
   readonly refusedConnection: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "egress";
     };
-    readonly scope: StoreScope;
   };
   readonly originEffect: EffectRef;
   readonly retryIdentity: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "retry";
     };
-    readonly scope: StoreScope;
   };
 };
 
 /** Schema `heniochos/approval-continuation/once-authorization@1`. */
 export type OnceAuthorization = {
-  readonly kind: "once";
+  readonly scope: ContentRef;
   readonly id: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "authorization";
     };
-    readonly scope: StoreScope;
   };
-  readonly scope: ContentRef;
+  readonly kind: "once";
   readonly target: EffectBinding;
   readonly result: {
     readonly kind: "authority.issuance.issued";
@@ -3640,14 +3640,14 @@ export type OnceAuthorization = {
 
 /** Schema `heniochos/approval-continuation/grant-authorization@1`. */
 export type GrantAuthorization = {
-  readonly kind: "run" | "standing";
+  readonly scope: ContentRef;
   readonly id: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "authorization";
     };
-    readonly scope: StoreScope;
   };
-  readonly scope: ContentRef;
+  readonly kind: "run" | "standing";
   readonly result: {
     readonly kind: "authority.issuance.issued";
     readonly record: RecordRef;
@@ -3655,10 +3655,10 @@ export type GrantAuthorization = {
   readonly expiresAt: string;
   readonly purpose: "issuance-result";
   readonly grant: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   };
   readonly originTarget: EffectBinding;
   readonly issuance: IssuanceKey;
@@ -3670,18 +3670,18 @@ export type GrantAuthorization = {
 export type AtomicGrantCarve = {
   readonly except: ContentRef;
   readonly matchedAsk: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   };
   readonly matchedAskRevision: ImmutableRef;
   readonly committedExceptRevision: ImmutableRef;
   readonly mintedGrant: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   };
   readonly issuanceEvent: {
     readonly kind: "authority.grant.issued";
@@ -3695,8 +3695,8 @@ export type Issued = {
   readonly result: "issued";
   readonly authorization: OnceAuthorization;
   readonly selection: {
-    readonly kind: "once";
     readonly scope: ContentRef;
+    readonly kind: "once";
     readonly exact: EffectBinding;
   };
   readonly answerReceipt: {
@@ -3721,14 +3721,14 @@ export type Issued = {
   readonly result: "issued";
   readonly grant: ImmutableRef;
   readonly authorization: {
-    readonly kind: "run";
+    readonly scope: ContentRef;
     readonly id: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "authorization";
       };
-      readonly scope: StoreScope;
     };
-    readonly scope: ContentRef;
+    readonly kind: "run";
     readonly result: {
       readonly kind: "authority.issuance.issued";
       readonly record: RecordRef;
@@ -3736,10 +3736,10 @@ export type Issued = {
     readonly expiresAt: string;
     readonly purpose: "issuance-result";
     readonly grant: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "grant";
       };
-      readonly scope: StoreScope;
     };
     readonly originTarget: EffectBinding;
     readonly issuance: IssuanceKey;
@@ -3748,9 +3748,9 @@ export type Issued = {
   };
   readonly carve: AtomicGrantCarve;
   readonly selection: {
-    readonly kind: "run";
     readonly scope: ContentRef;
     readonly run: RunRef;
+    readonly kind: "run";
     readonly offeredPattern: ContentRef;
   };
   readonly answerReceipt: {
@@ -3775,14 +3775,14 @@ export type Issued = {
   readonly result: "issued";
   readonly grant: ImmutableRef;
   readonly authorization: {
-    readonly kind: "standing";
+    readonly scope: ContentRef;
     readonly id: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "authorization";
       };
-      readonly scope: StoreScope;
     };
-    readonly scope: ContentRef;
+    readonly kind: "standing";
     readonly result: {
       readonly kind: "authority.issuance.issued";
       readonly record: RecordRef;
@@ -3790,10 +3790,10 @@ export type Issued = {
     readonly expiresAt: string;
     readonly purpose: "issuance-result";
     readonly grant: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "grant";
       };
-      readonly scope: StoreScope;
     };
     readonly originTarget: EffectBinding;
     readonly issuance: IssuanceKey;
@@ -3802,15 +3802,15 @@ export type Issued = {
   };
   readonly carve: AtomicGrantCarve;
   readonly selection: {
-    readonly kind: "standing";
     readonly pattern: ContentRef;
     readonly scope: ContentRef;
     readonly principal: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "principal";
       };
-      readonly scope: StoreScope;
     };
+    readonly kind: "standing";
     readonly offeredPattern: ContentRef;
     readonly toolIdentity: ImmutableRef;
   };
@@ -3842,17 +3842,17 @@ export type DecisionFacts = {
   readonly decider: ImmutableRef;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
 };
 
@@ -3899,10 +3899,10 @@ export type StandingCurrentGuard = {
     readonly status: "active";
     readonly expiresAt: string;
     readonly originGrant: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "grant";
       };
-      readonly scope: StoreScope;
     };
     readonly revocationGeneration: number;
     readonly checkedAt: string;
@@ -3912,10 +3912,10 @@ export type StandingCurrentGuard = {
     readonly holder: RunRef;
     readonly expiresAt: string;
     readonly grant: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "grant";
       };
-      readonly scope: StoreScope;
     };
     readonly grantSet: ImmutableRef;
     readonly checkedAt: string;
@@ -3935,21 +3935,14 @@ export type StandingCurrentGuard = {
 /** Schema `heniochos/approval-continuation/qualified-source-grant@1`. */
 export type QualifiedSourceGrant = {
   readonly parent?: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   };
   readonly expiresAt?: string;
   readonly approvalClass?: "human-interactive" | "principal" | "routine";
   readonly uses?: number;
-  readonly kind: "browser" | "budget.extend" | "code.exec" | "exec" | "fs.read" | "fs.write" | "mcp.call" | "model.call" | "net.connect" | "net.fetch" | "net.search" | "principal.ask" | "sandbox.weaken" | "secret.use" | "spawn" | "state.write";
-  readonly id: {
-    readonly id: string & {
-      readonly identityKind: "grant";
-    };
-    readonly scope: StoreScope;
-  };
   readonly scope: {
     readonly channel: string;
   } | {
@@ -3963,16 +3956,20 @@ export type QualifiedSourceGrant = {
     readonly network: "none" | "proxy";
   } | {
     readonly definition: {
+      readonly digest: `sha256:${string}`;
+      readonly kind: "digest";
+    } | {
       readonly kind: "component";
       readonly versions: string;
       readonly component: string;
-    } | {
-      readonly kind: "digest";
-      readonly digest: `sha256:${string}`;
     };
     readonly requestDigest: `sha256:${string}`;
     readonly isolation: string;
     readonly carve: ImmutableRef;
+  } | {
+    readonly destination: readonly string[];
+    readonly name: string;
+    readonly exposure: "header" | "process-env";
   } | ContentRef | {
     readonly dimension: "approval_requests" | "content_bytes" | "cpu_ms" | "depth" | "egress_bytes" | "ingress_bytes" | "input_tokens" | "ledger_events" | "live_child_slots" | "live_model_slots" | "live_sandboxes" | "metadata_bytes" | "model_calls" | "money" | "network_requests" | "output_tokens" | "retained_storage_bytes" | "sandbox_instance_ms" | "spawns" | "steps" | "storage_byte_ms" | "tool_calls" | "total_tokens" | "wall_ms";
     readonly by: Decimal;
@@ -3995,10 +3992,6 @@ export type QualifiedSourceGrant = {
       readonly include: readonly string[];
       readonly except: readonly string[];
     };
-  } | {
-    readonly name: string;
-    readonly destination: readonly string[];
-    readonly exposure: "header" | "process-env";
   } | {
     readonly origins: readonly string[];
     readonly actions: readonly string[];
@@ -4042,6 +4035,13 @@ export type QualifiedSourceGrant = {
       readonly identityKind: "mcp-server";
     };
   };
+  readonly id: {
+    readonly scope: StoreScope;
+    readonly id: string & {
+      readonly identityKind: "grant";
+    };
+  };
+  readonly kind: "browser" | "budget.extend" | "code.exec" | "exec" | "fs.read" | "fs.write" | "mcp.call" | "model.call" | "net.connect" | "net.fetch" | "net.search" | "principal.ask" | "sandbox.weaken" | "secret.use" | "spawn" | "state.write";
   readonly origin: "approval" | "definition-request" | "operator-policy" | "parent" | "preset" | "self-narrowing" | "user-policy";
   readonly provenance: {
     readonly decision?: {
@@ -4051,10 +4051,10 @@ export type QualifiedSourceGrant = {
     readonly policyDigest?: `sha256:${string}`;
     readonly ruleId?: string;
     readonly approvalId?: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "approval";
       };
-      readonly scope: StoreScope;
     };
   };
   readonly holder: string & {
@@ -4069,19 +4069,19 @@ export type StandingImportBinding = {
   readonly pattern: ContentRef;
   readonly scope: ContentRef;
   readonly principal: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "principal";
     };
-    readonly scope: StoreScope;
   };
   readonly policy: ImmutableRef;
   readonly toolIdentity: ImmutableRef;
   readonly grantSet: ImmutableRef;
   readonly originGrant: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   };
   readonly originKey: IssuanceKey;
   readonly originResult: {
@@ -4098,29 +4098,29 @@ export type StandingImportBinding = {
 export type StandingGrantBinding = {
   readonly kind: "origin-held";
   readonly grant: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   };
 } | {
   readonly kind: "receiving-run";
   readonly binding: StandingImportBinding;
   readonly grant: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   };
   readonly admission: {
     readonly kind: "authority.grants.bound";
     readonly record: RecordRef;
   };
   readonly originGrant: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   };
 };
 
@@ -4139,10 +4139,10 @@ export type UseKey = {
 /** Schema `heniochos/approval-continuation/current-dispatch-authorization@1`. */
 export type CurrentDispatchAuthorization = {
   readonly id: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "authorization";
     };
-    readonly scope: StoreScope;
   };
   readonly target: EffectBinding;
   readonly expiresAt: string;
@@ -4156,10 +4156,10 @@ export type CurrentDispatchAuthorization = {
 export type StandingApprovalUse = {
   readonly kind: "approval-standing";
   readonly grant: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   };
   readonly authorization: CurrentDispatchAuthorization;
   readonly issued: {
@@ -4167,14 +4167,14 @@ export type StandingApprovalUse = {
     readonly result: "issued";
     readonly grant: ImmutableRef;
     readonly authorization: {
-      readonly kind: "standing";
+      readonly scope: ContentRef;
       readonly id: {
+        readonly scope: StoreScope;
         readonly id: string & {
           readonly identityKind: "authorization";
         };
-        readonly scope: StoreScope;
       };
-      readonly scope: ContentRef;
+      readonly kind: "standing";
       readonly result: {
         readonly kind: "authority.issuance.issued";
         readonly record: RecordRef;
@@ -4182,10 +4182,10 @@ export type StandingApprovalUse = {
       readonly expiresAt: string;
       readonly purpose: "issuance-result";
       readonly grant: {
+        readonly scope: StoreScope;
         readonly id: string & {
           readonly identityKind: "grant";
         };
-        readonly scope: StoreScope;
       };
       readonly originTarget: EffectBinding;
       readonly issuance: IssuanceKey;
@@ -4194,15 +4194,15 @@ export type StandingApprovalUse = {
     };
     readonly carve: AtomicGrantCarve;
     readonly selection: {
-      readonly kind: "standing";
       readonly pattern: ContentRef;
       readonly scope: ContentRef;
       readonly principal: {
+        readonly scope: StoreScope;
         readonly id: string & {
           readonly identityKind: "principal";
         };
-        readonly scope: StoreScope;
       };
+      readonly kind: "standing";
       readonly offeredPattern: ContentRef;
       readonly toolIdentity: ImmutableRef;
     };
@@ -4235,31 +4235,76 @@ export type StandingApprovalUse = {
 /** Schema `heniochos/approval-continuation/grant-admission-outcome@1`. */
 export type GrantAdmissionOutcome = {
   readonly grant?: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   };
   readonly request: {
     readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
-    readonly kind: "browser";
-    readonly required: boolean;
     readonly scope: {
-      readonly origins: readonly string[];
-      readonly actions: readonly string[];
+      readonly channel: string;
     };
+    readonly kind: "principal.ask";
+    readonly required: boolean;
   } | {
     readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
-    readonly kind: "budget.extend";
+    readonly scope: {
+      readonly cwd: {
+        readonly include: readonly string[];
+        readonly except: readonly string[];
+      };
+      readonly pty: boolean;
+      readonly program: string;
+      readonly commands: "opaque" | readonly (readonly (readonly string[])[])[];
+      readonly network: "none" | "proxy";
+    };
+    readonly kind: "exec";
     readonly required: boolean;
+  } | {
+    readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
+    readonly scope: {
+      readonly definition: {
+        readonly digest: `sha256:${string}`;
+        readonly kind: "digest";
+      } | {
+        readonly kind: "component";
+        readonly versions: string;
+        readonly component: string;
+      };
+      readonly requestDigest: `sha256:${string}`;
+      readonly isolation: string;
+      readonly carve: ImmutableRef;
+    };
+    readonly kind: "spawn";
+    readonly required: boolean;
+  } | {
+    readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
+    readonly scope: {
+      readonly destination: readonly string[];
+      readonly name: string;
+      readonly exposure: "header" | "process-env";
+    };
+    readonly kind: "secret.use";
+    readonly required: boolean;
+  } | {
+    readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
     readonly scope: {
       readonly dimension: "approval_requests" | "content_bytes" | "cpu_ms" | "depth" | "egress_bytes" | "ingress_bytes" | "input_tokens" | "ledger_events" | "live_child_slots" | "live_model_slots" | "live_sandboxes" | "metadata_bytes" | "model_calls" | "money" | "network_requests" | "output_tokens" | "retained_storage_bytes" | "sandbox_instance_ms" | "spawns" | "steps" | "storage_byte_ms" | "tool_calls" | "total_tokens" | "wall_ms";
       readonly by: Decimal;
     };
+    readonly kind: "budget.extend";
+    readonly required: boolean;
   } | {
     readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
-    readonly kind: "code.exec";
+    readonly scope: {
+      readonly hosts: readonly string[];
+      readonly methods: readonly string[];
+    };
+    readonly kind: "net.fetch";
     readonly required: boolean;
+  } | {
+    readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
     readonly scope: {
       readonly limits: ImmutableRef;
       readonly bindings: readonly {
@@ -4271,34 +4316,10 @@ export type GrantAdmissionOutcome = {
       }[];
       readonly isolate: string;
     };
+    readonly kind: "code.exec";
+    readonly required: boolean;
   } | {
     readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
-    readonly kind: "exec";
-    readonly required: boolean;
-    readonly scope: {
-      readonly cwd: {
-        readonly include: readonly string[];
-        readonly except: readonly string[];
-      };
-      readonly pty: boolean;
-      readonly program: string;
-      readonly commands: "opaque" | readonly (readonly (readonly string[])[])[];
-      readonly network: "none" | "proxy";
-    };
-  } | {
-    readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
-    readonly kind: "fs.read";
-    readonly required: boolean;
-    readonly scope: {
-      readonly paths: {
-        readonly include: readonly string[];
-        readonly except: readonly string[];
-      };
-    };
-  } | {
-    readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
-    readonly kind: "fs.write";
-    readonly required: boolean;
     readonly scope: {
       readonly mode: "create" | "delete" | "modify";
       readonly paths: {
@@ -4306,68 +4327,28 @@ export type GrantAdmissionOutcome = {
         readonly except: readonly string[];
       };
     };
+    readonly kind: "fs.write";
+    readonly required: boolean;
   } | {
     readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
-    readonly kind: "mcp.call";
-    readonly required: boolean;
     readonly scope: {
-      readonly tool: string;
-      readonly admitted: boolean;
-      readonly server: string & {
-        readonly identityKind: "mcp-server";
+      readonly origins: readonly string[];
+      readonly actions: readonly string[];
+    };
+    readonly kind: "browser";
+    readonly required: boolean;
+  } | {
+    readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
+    readonly scope: {
+      readonly paths: {
+        readonly include: readonly string[];
+        readonly except: readonly string[];
       };
     };
+    readonly kind: "fs.read";
+    readonly required: boolean;
   } | {
     readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
-    readonly kind: "model.call";
-    readonly required: boolean;
-    readonly scope: {
-      readonly provider?: string & {
-        readonly identityKind: "provider";
-      };
-      readonly model?: string;
-      readonly maxCost?: Decimal;
-      readonly purpose: string;
-    };
-  } | {
-    readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
-    readonly kind: "net.connect";
-    readonly required: boolean;
-    readonly scope: {
-      readonly sni?: string;
-      readonly origin: EffectRef;
-      readonly protocol: "http" | "https" | "tcp";
-      readonly host: string;
-      readonly port: number;
-    };
-  } | {
-    readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
-    readonly kind: "net.fetch";
-    readonly required: boolean;
-    readonly scope: {
-      readonly hosts: readonly string[];
-      readonly methods: readonly string[];
-    };
-  } | {
-    readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
-    readonly kind: "net.search";
-    readonly required: boolean;
-    readonly scope: {
-      readonly provider: string & {
-        readonly identityKind: "provider";
-      };
-    };
-  } | {
-    readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
-    readonly kind: "principal.ask";
-    readonly required: boolean;
-    readonly scope: {
-      readonly channel: string;
-    };
-  } | {
-    readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
-    readonly kind: "sandbox.weaken";
-    readonly required: boolean;
     readonly scope: {
       readonly paths?: {
         readonly include: readonly string[];
@@ -4377,40 +4358,59 @@ export type GrantAdmissionOutcome = {
       readonly placement: "browser" | "component-host" | "exec" | "hosted-participant" | "mcp-stdio";
       readonly mode: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
     };
+    readonly kind: "sandbox.weaken";
+    readonly required: boolean;
   } | {
     readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
-    readonly kind: "secret.use";
-    readonly required: boolean;
     readonly scope: {
-      readonly name: string;
-      readonly destination: readonly string[];
-      readonly exposure: "header" | "process-env";
-    };
-  } | {
-    readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
-    readonly kind: "spawn";
-    readonly required: boolean;
-    readonly scope: {
-      readonly definition: {
-        readonly kind: "component";
-        readonly versions: string;
-        readonly component: string;
-      } | {
-        readonly kind: "digest";
-        readonly digest: `sha256:${string}`;
+      readonly provider: string & {
+        readonly identityKind: "provider";
       };
-      readonly requestDigest: `sha256:${string}`;
-      readonly isolation: string;
-      readonly carve: ImmutableRef;
     };
+    readonly kind: "net.search";
+    readonly required: boolean;
   } | {
     readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
-    readonly kind: "state.write";
+    readonly scope: {
+      readonly provider?: string & {
+        readonly identityKind: "provider";
+      };
+      readonly model?: string;
+      readonly maxCost?: Decimal;
+      readonly purpose: string;
+    };
+    readonly kind: "model.call";
     readonly required: boolean;
+  } | {
+    readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
+    readonly scope: {
+      readonly sni?: string;
+      readonly origin: EffectRef;
+      readonly protocol: "http" | "https" | "tcp";
+      readonly host: string;
+      readonly port: number;
+    };
+    readonly kind: "net.connect";
+    readonly required: boolean;
+  } | {
+    readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
     readonly scope: {
       readonly store: string;
       readonly owner: string;
     };
+    readonly kind: "state.write";
+    readonly required: boolean;
+  } | {
+    readonly weaker?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
+    readonly scope: {
+      readonly tool: string;
+      readonly admitted: boolean;
+      readonly server: string & {
+        readonly identityKind: "mcp-server";
+      };
+    };
+    readonly kind: "mcp.call";
+    readonly required: boolean;
   };
   readonly outcome: "dropped" | "granted-ask" | "granted-permit" | "refused";
 };
@@ -4443,10 +4443,10 @@ export type ApprovalUse = {
   readonly authorization: OnceAuthorization;
   readonly consumption: {
     readonly authorization: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "authorization";
       };
-      readonly scope: StoreScope;
     };
     readonly use: UseKey;
     readonly marker: {
@@ -4459,8 +4459,8 @@ export type ApprovalUse = {
     readonly result: "issued";
     readonly authorization: OnceAuthorization;
     readonly selection: {
-      readonly kind: "once";
       readonly scope: ContentRef;
+      readonly kind: "once";
       readonly exact: EffectBinding;
     };
     readonly answerReceipt: {
@@ -4489,10 +4489,10 @@ export type ApprovalUse = {
 } | {
   readonly kind: "approval-run";
   readonly grant: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   };
   readonly authorization: CurrentDispatchAuthorization;
   readonly issued: {
@@ -4500,14 +4500,14 @@ export type ApprovalUse = {
     readonly result: "issued";
     readonly grant: ImmutableRef;
     readonly authorization: {
-      readonly kind: "run";
+      readonly scope: ContentRef;
       readonly id: {
+        readonly scope: StoreScope;
         readonly id: string & {
           readonly identityKind: "authorization";
         };
-        readonly scope: StoreScope;
       };
-      readonly scope: ContentRef;
+      readonly kind: "run";
       readonly result: {
         readonly kind: "authority.issuance.issued";
         readonly record: RecordRef;
@@ -4515,10 +4515,10 @@ export type ApprovalUse = {
       readonly expiresAt: string;
       readonly purpose: "issuance-result";
       readonly grant: {
+        readonly scope: StoreScope;
         readonly id: string & {
           readonly identityKind: "grant";
         };
-        readonly scope: StoreScope;
       };
       readonly originTarget: EffectBinding;
       readonly issuance: IssuanceKey;
@@ -4527,9 +4527,9 @@ export type ApprovalUse = {
     };
     readonly carve: AtomicGrantCarve;
     readonly selection: {
-      readonly kind: "run";
       readonly scope: ContentRef;
       readonly run: RunRef;
+      readonly kind: "run";
       readonly offeredPattern: ContentRef;
     };
     readonly answerReceipt: {
@@ -4581,10 +4581,10 @@ export type DispatchBody = {
     readonly authorization: OnceAuthorization;
     readonly consumption: {
       readonly authorization: {
+        readonly scope: StoreScope;
         readonly id: string & {
           readonly identityKind: "authorization";
         };
-        readonly scope: StoreScope;
       };
       readonly use: UseKey;
       readonly marker: {
@@ -4597,8 +4597,8 @@ export type DispatchBody = {
       readonly result: "issued";
       readonly authorization: OnceAuthorization;
       readonly selection: {
-        readonly kind: "once";
         readonly scope: ContentRef;
+        readonly kind: "once";
         readonly exact: EffectBinding;
       };
       readonly answerReceipt: {
@@ -4627,10 +4627,10 @@ export type DispatchBody = {
   } | {
     readonly kind: "approval-run";
     readonly grant: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "grant";
       };
-      readonly scope: StoreScope;
     };
     readonly authorization: CurrentDispatchAuthorization;
     readonly issued: {
@@ -4638,14 +4638,14 @@ export type DispatchBody = {
       readonly result: "issued";
       readonly grant: ImmutableRef;
       readonly authorization: {
-        readonly kind: "run";
+        readonly scope: ContentRef;
         readonly id: {
+          readonly scope: StoreScope;
           readonly id: string & {
             readonly identityKind: "authorization";
           };
-          readonly scope: StoreScope;
         };
-        readonly scope: ContentRef;
+        readonly kind: "run";
         readonly result: {
           readonly kind: "authority.issuance.issued";
           readonly record: RecordRef;
@@ -4653,10 +4653,10 @@ export type DispatchBody = {
         readonly expiresAt: string;
         readonly purpose: "issuance-result";
         readonly grant: {
+          readonly scope: StoreScope;
           readonly id: string & {
             readonly identityKind: "grant";
           };
-          readonly scope: StoreScope;
         };
         readonly originTarget: EffectBinding;
         readonly issuance: IssuanceKey;
@@ -4665,9 +4665,9 @@ export type DispatchBody = {
       };
       readonly carve: AtomicGrantCarve;
       readonly selection: {
-        readonly kind: "run";
         readonly scope: ContentRef;
         readonly run: RunRef;
+        readonly kind: "run";
         readonly offeredPattern: ContentRef;
       };
       readonly answerReceipt: {
@@ -4758,12 +4758,12 @@ export type CommittedUseReceipt = {
   readonly command: UseCommand;
 } | {
   readonly reason: V4UseRefusal;
+  readonly target: EffectBinding;
+  readonly result: "use-refused";
   readonly refusal: {
     readonly kind: "authority.authorization.use_refused";
     readonly record: RecordRef;
   };
-  readonly target: EffectBinding;
-  readonly result: "use-refused";
   readonly decision: CurrentDenial | {
     readonly kind: "not-evaluated";
     readonly reason: Reason;
@@ -4775,25 +4775,14 @@ export type CommittedUseReceipt = {
 
 /** Schema `heniochos/approval-continuation/use-refusal-body@1`. */
 export type UseRefusalBody = {
-  readonly reason: "binding-mismatch" | "issuance-not-found" | "issuance-not-visible" | "issuance-pending" | "issuance-refused" | "unsupported-revision";
-  readonly refusal: {
-    readonly kind: "authority.authorization.use_refused";
-    readonly record: RecordRef;
-  };
-  readonly request: RequestCommitment;
-  readonly operation: OperationRef;
-  readonly stage: "pre-use";
-  readonly requestedKey: IssuanceKey;
-  readonly requestedTarget: EffectBinding;
-} | {
   readonly receipt: {
     readonly reason: V4UseRefusal;
+    readonly target: EffectBinding;
+    readonly result: "use-refused";
     readonly refusal: {
       readonly kind: "authority.authorization.use_refused";
       readonly record: RecordRef;
     };
-    readonly target: EffectBinding;
-    readonly result: "use-refused";
     readonly decision: CurrentDenial | {
       readonly kind: "not-evaluated";
       readonly reason: Reason;
@@ -4803,17 +4792,136 @@ export type UseRefusalBody = {
     readonly command: UseCommand;
   };
   readonly stage: "C";
+} | {
+  readonly request: RequestCommitment;
+  readonly reason: "binding-mismatch" | "issuance-not-found" | "issuance-not-visible" | "issuance-pending" | "issuance-refused" | "unsupported-revision";
+  readonly operation: OperationRef;
+  readonly refusal: {
+    readonly kind: "authority.authorization.use_refused";
+    readonly record: RecordRef;
+  };
+  readonly stage: "pre-use";
+  readonly requestedKey: IssuanceKey;
+  readonly requestedTarget: EffectBinding;
 };
 
 /** Schema `heniochos/approval-continuation/enforced-decision-body@1`. */
 export type EnforcedDecisionBody = {
   readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
+  readonly reason: V4UseRefusal;
+  readonly target: EffectBinding;
+  readonly verdict: "deny";
+  readonly evaluatedAt: string;
+  readonly generations: GenerationTuple;
+  readonly decider: ImmutableRef;
+  readonly grantSet: ImmutableRef;
+  readonly ruleIds: readonly {
+    readonly scope: StoreScope;
+    readonly id: string & {
+      readonly identityKind: "rule";
+    };
+  }[];
+  readonly monitorVersion: ImmutableRef;
+  readonly grantIds: readonly {
+    readonly scope: StoreScope;
+    readonly id: string & {
+      readonly identityKind: "grant";
+    };
+  }[];
+  readonly use: UseKey;
+  readonly authorityKind: "enforced";
+  readonly phase: "approval-use";
+  readonly consumptionKind: "none";
+} | {
+  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
+  readonly reason: Reason;
   readonly target: EffectBinding;
   readonly approval: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "approval";
     };
+  };
+  readonly verdict: "deny";
+  readonly evaluatedAt: string;
+  readonly generations: GenerationTuple;
+  readonly decider: ImmutableRef;
+  readonly grantSet: ImmutableRef;
+  readonly ruleIds: readonly {
     readonly scope: StoreScope;
+    readonly id: string & {
+      readonly identityKind: "rule";
+    };
+  }[];
+  readonly monitorVersion: ImmutableRef;
+  readonly grantIds: readonly {
+    readonly scope: StoreScope;
+    readonly id: string & {
+      readonly identityKind: "grant";
+    };
+  }[];
+  readonly authorityKind: "enforced";
+  readonly phase: "resolution-denial";
+  readonly consumptionKind: "none";
+} | {
+  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
+  readonly reason: Reason;
+  readonly target: EffectBinding;
+  readonly key: IssuanceKey;
+  readonly verdict: "deny";
+  readonly evaluatedAt: string;
+  readonly generations: GenerationTuple;
+  readonly decider: ImmutableRef;
+  readonly grantSet: ImmutableRef;
+  readonly ruleIds: readonly {
+    readonly scope: StoreScope;
+    readonly id: string & {
+      readonly identityKind: "rule";
+    };
+  }[];
+  readonly monitorVersion: ImmutableRef;
+  readonly grantIds: readonly {
+    readonly scope: StoreScope;
+    readonly id: string & {
+      readonly identityKind: "grant";
+    };
+  }[];
+  readonly authorityKind: "enforced";
+  readonly phase: "issuance";
+  readonly consumptionKind: "none";
+} | {
+  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
+  readonly reason: Reason;
+  readonly target: EffectBinding;
+  readonly verdict: "deny";
+  readonly evaluatedAt: string;
+  readonly generations: GenerationTuple;
+  readonly decider: ImmutableRef;
+  readonly grantSet: ImmutableRef;
+  readonly ruleIds: readonly {
+    readonly scope: StoreScope;
+    readonly id: string & {
+      readonly identityKind: "rule";
+    };
+  }[];
+  readonly monitorVersion: ImmutableRef;
+  readonly grantIds: readonly {
+    readonly scope: StoreScope;
+    readonly id: string & {
+      readonly identityKind: "grant";
+    };
+  }[];
+  readonly authorityKind: "enforced";
+  readonly phase: "initial";
+  readonly consumptionKind: "none";
+} | {
+  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
+  readonly target: EffectBinding;
+  readonly approval: {
+    readonly scope: StoreScope;
+    readonly id: string & {
+      readonly identityKind: "approval";
+    };
   };
   readonly verdict: "ask";
   readonly evaluatedAt: string;
@@ -4821,17 +4929,17 @@ export type EnforcedDecisionBody = {
   readonly decider: ImmutableRef;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly authorityKind: "enforced";
   readonly phase: "initial";
@@ -4841,10 +4949,10 @@ export type EnforcedDecisionBody = {
   readonly target: EffectBinding;
   readonly authorization: CurrentDispatchAuthorization;
   readonly grants: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly verdict: "permit";
   readonly evaluatedAt: string;
@@ -4852,17 +4960,17 @@ export type EnforcedDecisionBody = {
   readonly decider: ImmutableRef;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly marker: {
     readonly kind: "effects.effect.dispatched";
@@ -4881,17 +4989,17 @@ export type EnforcedDecisionBody = {
   readonly decider: ImmutableRef;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly authorityKind: "enforced";
   readonly phase: "ordinary-admission";
@@ -4907,17 +5015,17 @@ export type EnforcedDecisionBody = {
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "run";
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly use: UseKey;
   readonly marker: {
@@ -4938,17 +5046,17 @@ export type EnforcedDecisionBody = {
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "standing";
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly use: UseKey;
   readonly marker: {
@@ -4970,17 +5078,17 @@ export type EnforcedDecisionBody = {
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "once";
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly use: UseKey;
   readonly marker: {
@@ -4994,17 +5102,17 @@ export type EnforcedDecisionBody = {
   readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
   readonly target: EffectBinding;
   readonly consumed: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly authorization: CurrentDispatchAuthorization;
   readonly grants: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly verdict: "permit";
   readonly evaluatedAt: string;
@@ -5012,17 +5120,17 @@ export type EnforcedDecisionBody = {
   readonly decider: ImmutableRef;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly marker: {
     readonly kind: "effects.effect.dispatched";
@@ -5035,10 +5143,10 @@ export type EnforcedDecisionBody = {
   readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
   readonly target: EffectBinding;
   readonly consumed: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly authorization: CurrentDispatchAuthorization;
   readonly verdict: "permit";
@@ -5048,17 +5156,17 @@ export type EnforcedDecisionBody = {
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "run";
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly use: UseKey;
   readonly marker: {
@@ -5072,10 +5180,10 @@ export type EnforcedDecisionBody = {
   readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
   readonly target: EffectBinding;
   readonly consumed: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly authorization: CurrentDispatchAuthorization;
   readonly verdict: "permit";
@@ -5085,17 +5193,17 @@ export type EnforcedDecisionBody = {
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "standing";
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly use: UseKey;
   readonly marker: {
@@ -5122,17 +5230,17 @@ export type EnforcedDecisionBody = {
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "once";
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly authorityKind: "enforced";
   readonly phase: "issuance";
@@ -5146,14 +5254,14 @@ export type EnforcedDecisionBody = {
     readonly record: RecordRef;
   };
   readonly authorization: {
-    readonly kind: "run";
+    readonly scope: ContentRef;
     readonly id: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "authorization";
       };
-      readonly scope: StoreScope;
     };
-    readonly scope: ContentRef;
+    readonly kind: "run";
     readonly result: {
       readonly kind: "authority.issuance.issued";
       readonly record: RecordRef;
@@ -5161,10 +5269,10 @@ export type EnforcedDecisionBody = {
     readonly expiresAt: string;
     readonly purpose: "issuance-result";
     readonly grant: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "grant";
       };
-      readonly scope: StoreScope;
     };
     readonly originTarget: EffectBinding;
     readonly issuance: IssuanceKey;
@@ -5178,17 +5286,17 @@ export type EnforcedDecisionBody = {
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "run";
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly authorityKind: "enforced";
   readonly phase: "issuance";
@@ -5202,14 +5310,14 @@ export type EnforcedDecisionBody = {
     readonly record: RecordRef;
   };
   readonly authorization: {
-    readonly kind: "standing";
+    readonly scope: ContentRef;
     readonly id: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "authorization";
       };
-      readonly scope: StoreScope;
     };
-    readonly scope: ContentRef;
+    readonly kind: "standing";
     readonly result: {
       readonly kind: "authority.issuance.issued";
       readonly record: RecordRef;
@@ -5217,10 +5325,10 @@ export type EnforcedDecisionBody = {
     readonly expiresAt: string;
     readonly purpose: "issuance-result";
     readonly grant: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "grant";
       };
-      readonly scope: StoreScope;
     };
     readonly originTarget: EffectBinding;
     readonly issuance: IssuanceKey;
@@ -5234,128 +5342,20 @@ export type EnforcedDecisionBody = {
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "standing";
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly authorityKind: "enforced";
   readonly phase: "issuance";
-  readonly consumptionKind: "none";
-} | {
-  readonly reason: V4UseRefusal;
-  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
-  readonly target: EffectBinding;
-  readonly verdict: "deny";
-  readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
-  readonly decider: ImmutableRef;
-  readonly grantSet: ImmutableRef;
-  readonly ruleIds: readonly {
-    readonly id: string & {
-      readonly identityKind: "rule";
-    };
-    readonly scope: StoreScope;
-  }[];
-  readonly monitorVersion: ImmutableRef;
-  readonly grantIds: readonly {
-    readonly id: string & {
-      readonly identityKind: "grant";
-    };
-    readonly scope: StoreScope;
-  }[];
-  readonly use: UseKey;
-  readonly authorityKind: "enforced";
-  readonly phase: "approval-use";
-  readonly consumptionKind: "none";
-} | {
-  readonly reason: Reason;
-  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
-  readonly target: EffectBinding;
-  readonly approval: {
-    readonly id: string & {
-      readonly identityKind: "approval";
-    };
-    readonly scope: StoreScope;
-  };
-  readonly verdict: "deny";
-  readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
-  readonly decider: ImmutableRef;
-  readonly grantSet: ImmutableRef;
-  readonly ruleIds: readonly {
-    readonly id: string & {
-      readonly identityKind: "rule";
-    };
-    readonly scope: StoreScope;
-  }[];
-  readonly monitorVersion: ImmutableRef;
-  readonly grantIds: readonly {
-    readonly id: string & {
-      readonly identityKind: "grant";
-    };
-    readonly scope: StoreScope;
-  }[];
-  readonly authorityKind: "enforced";
-  readonly phase: "resolution-denial";
-  readonly consumptionKind: "none";
-} | {
-  readonly reason: Reason;
-  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
-  readonly target: EffectBinding;
-  readonly key: IssuanceKey;
-  readonly verdict: "deny";
-  readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
-  readonly decider: ImmutableRef;
-  readonly grantSet: ImmutableRef;
-  readonly ruleIds: readonly {
-    readonly id: string & {
-      readonly identityKind: "rule";
-    };
-    readonly scope: StoreScope;
-  }[];
-  readonly monitorVersion: ImmutableRef;
-  readonly grantIds: readonly {
-    readonly id: string & {
-      readonly identityKind: "grant";
-    };
-    readonly scope: StoreScope;
-  }[];
-  readonly authorityKind: "enforced";
-  readonly phase: "issuance";
-  readonly consumptionKind: "none";
-} | {
-  readonly reason: Reason;
-  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
-  readonly target: EffectBinding;
-  readonly verdict: "deny";
-  readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
-  readonly decider: ImmutableRef;
-  readonly grantSet: ImmutableRef;
-  readonly ruleIds: readonly {
-    readonly id: string & {
-      readonly identityKind: "rule";
-    };
-    readonly scope: StoreScope;
-  }[];
-  readonly monitorVersion: ImmutableRef;
-  readonly grantIds: readonly {
-    readonly id: string & {
-      readonly identityKind: "grant";
-    };
-    readonly scope: StoreScope;
-  }[];
-  readonly authorityKind: "enforced";
-  readonly phase: "initial";
   readonly consumptionKind: "none";
 } | {
   readonly recovery: ImmutableRef;
@@ -5367,17 +5367,17 @@ export type EnforcedDecisionBody = {
   readonly decider: ImmutableRef;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly authorityKind: "enforced";
   readonly phase: "recovery";
@@ -5390,10 +5390,10 @@ export type EnforcedDecisionBody = {
   readonly evaluatedAt: string;
   readonly consumption: {
     readonly consumed: readonly {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "grant";
       };
-      readonly scope: StoreScope;
     }[];
     readonly consumptionKind: "source-grants";
   } | {
@@ -5403,17 +5403,17 @@ export type EnforcedDecisionBody = {
   readonly decider: ImmutableRef;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly authorityKind: "enforced";
   readonly phase: "recovery";
@@ -5426,10 +5426,10 @@ export type CallerDecisionBody = {
     readonly by: string;
     readonly input: ContentRef;
     readonly port: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "caller-port";
       };
-      readonly scope: StoreScope;
     };
   };
   readonly target: EffectBinding;
@@ -5445,10 +5445,10 @@ export type CallerDecisionBody = {
     readonly by: string;
     readonly input: ContentRef;
     readonly port: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "caller-port";
       };
-      readonly scope: StoreScope;
     };
   };
   readonly target: EffectBinding;
@@ -5462,12 +5462,120 @@ export type CallerDecisionBody = {
 /** Schema `heniochos/approval-continuation/decision-body@1`. */
 export type DecisionBody = {
   readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
+  readonly reason: V4UseRefusal;
+  readonly target: EffectBinding;
+  readonly verdict: "deny";
+  readonly evaluatedAt: string;
+  readonly generations: GenerationTuple;
+  readonly decider: ImmutableRef;
+  readonly grantSet: ImmutableRef;
+  readonly ruleIds: readonly {
+    readonly scope: StoreScope;
+    readonly id: string & {
+      readonly identityKind: "rule";
+    };
+  }[];
+  readonly monitorVersion: ImmutableRef;
+  readonly grantIds: readonly {
+    readonly scope: StoreScope;
+    readonly id: string & {
+      readonly identityKind: "grant";
+    };
+  }[];
+  readonly use: UseKey;
+  readonly authorityKind: "enforced";
+  readonly phase: "approval-use";
+  readonly consumptionKind: "none";
+} | {
+  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
+  readonly reason: Reason;
   readonly target: EffectBinding;
   readonly approval: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "approval";
     };
+  };
+  readonly verdict: "deny";
+  readonly evaluatedAt: string;
+  readonly generations: GenerationTuple;
+  readonly decider: ImmutableRef;
+  readonly grantSet: ImmutableRef;
+  readonly ruleIds: readonly {
     readonly scope: StoreScope;
+    readonly id: string & {
+      readonly identityKind: "rule";
+    };
+  }[];
+  readonly monitorVersion: ImmutableRef;
+  readonly grantIds: readonly {
+    readonly scope: StoreScope;
+    readonly id: string & {
+      readonly identityKind: "grant";
+    };
+  }[];
+  readonly authorityKind: "enforced";
+  readonly phase: "resolution-denial";
+  readonly consumptionKind: "none";
+} | {
+  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
+  readonly reason: Reason;
+  readonly target: EffectBinding;
+  readonly key: IssuanceKey;
+  readonly verdict: "deny";
+  readonly evaluatedAt: string;
+  readonly generations: GenerationTuple;
+  readonly decider: ImmutableRef;
+  readonly grantSet: ImmutableRef;
+  readonly ruleIds: readonly {
+    readonly scope: StoreScope;
+    readonly id: string & {
+      readonly identityKind: "rule";
+    };
+  }[];
+  readonly monitorVersion: ImmutableRef;
+  readonly grantIds: readonly {
+    readonly scope: StoreScope;
+    readonly id: string & {
+      readonly identityKind: "grant";
+    };
+  }[];
+  readonly authorityKind: "enforced";
+  readonly phase: "issuance";
+  readonly consumptionKind: "none";
+} | {
+  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
+  readonly reason: Reason;
+  readonly target: EffectBinding;
+  readonly verdict: "deny";
+  readonly evaluatedAt: string;
+  readonly generations: GenerationTuple;
+  readonly decider: ImmutableRef;
+  readonly grantSet: ImmutableRef;
+  readonly ruleIds: readonly {
+    readonly scope: StoreScope;
+    readonly id: string & {
+      readonly identityKind: "rule";
+    };
+  }[];
+  readonly monitorVersion: ImmutableRef;
+  readonly grantIds: readonly {
+    readonly scope: StoreScope;
+    readonly id: string & {
+      readonly identityKind: "grant";
+    };
+  }[];
+  readonly authorityKind: "enforced";
+  readonly phase: "initial";
+  readonly consumptionKind: "none";
+} | {
+  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
+  readonly target: EffectBinding;
+  readonly approval: {
+    readonly scope: StoreScope;
+    readonly id: string & {
+      readonly identityKind: "approval";
+    };
   };
   readonly verdict: "ask";
   readonly evaluatedAt: string;
@@ -5475,17 +5583,17 @@ export type DecisionBody = {
   readonly decider: ImmutableRef;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly authorityKind: "enforced";
   readonly phase: "initial";
@@ -5495,10 +5603,10 @@ export type DecisionBody = {
   readonly target: EffectBinding;
   readonly authorization: CurrentDispatchAuthorization;
   readonly grants: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly verdict: "permit";
   readonly evaluatedAt: string;
@@ -5506,17 +5614,17 @@ export type DecisionBody = {
   readonly decider: ImmutableRef;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly marker: {
     readonly kind: "effects.effect.dispatched";
@@ -5535,17 +5643,17 @@ export type DecisionBody = {
   readonly decider: ImmutableRef;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly authorityKind: "enforced";
   readonly phase: "ordinary-admission";
@@ -5561,17 +5669,17 @@ export type DecisionBody = {
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "run";
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly use: UseKey;
   readonly marker: {
@@ -5592,17 +5700,17 @@ export type DecisionBody = {
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "standing";
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly use: UseKey;
   readonly marker: {
@@ -5624,17 +5732,17 @@ export type DecisionBody = {
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "once";
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly use: UseKey;
   readonly marker: {
@@ -5648,17 +5756,17 @@ export type DecisionBody = {
   readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
   readonly target: EffectBinding;
   readonly consumed: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly authorization: CurrentDispatchAuthorization;
   readonly grants: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly verdict: "permit";
   readonly evaluatedAt: string;
@@ -5666,17 +5774,17 @@ export type DecisionBody = {
   readonly decider: ImmutableRef;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly marker: {
     readonly kind: "effects.effect.dispatched";
@@ -5689,10 +5797,10 @@ export type DecisionBody = {
   readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
   readonly target: EffectBinding;
   readonly consumed: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly authorization: CurrentDispatchAuthorization;
   readonly verdict: "permit";
@@ -5702,17 +5810,17 @@ export type DecisionBody = {
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "run";
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly use: UseKey;
   readonly marker: {
@@ -5726,10 +5834,10 @@ export type DecisionBody = {
   readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
   readonly target: EffectBinding;
   readonly consumed: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly authorization: CurrentDispatchAuthorization;
   readonly verdict: "permit";
@@ -5739,17 +5847,17 @@ export type DecisionBody = {
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "standing";
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly use: UseKey;
   readonly marker: {
@@ -5776,17 +5884,17 @@ export type DecisionBody = {
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "once";
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly authorityKind: "enforced";
   readonly phase: "issuance";
@@ -5800,14 +5908,14 @@ export type DecisionBody = {
     readonly record: RecordRef;
   };
   readonly authorization: {
-    readonly kind: "run";
+    readonly scope: ContentRef;
     readonly id: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "authorization";
       };
-      readonly scope: StoreScope;
     };
-    readonly scope: ContentRef;
+    readonly kind: "run";
     readonly result: {
       readonly kind: "authority.issuance.issued";
       readonly record: RecordRef;
@@ -5815,10 +5923,10 @@ export type DecisionBody = {
     readonly expiresAt: string;
     readonly purpose: "issuance-result";
     readonly grant: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "grant";
       };
-      readonly scope: StoreScope;
     };
     readonly originTarget: EffectBinding;
     readonly issuance: IssuanceKey;
@@ -5832,17 +5940,17 @@ export type DecisionBody = {
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "run";
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly authorityKind: "enforced";
   readonly phase: "issuance";
@@ -5856,14 +5964,14 @@ export type DecisionBody = {
     readonly record: RecordRef;
   };
   readonly authorization: {
-    readonly kind: "standing";
+    readonly scope: ContentRef;
     readonly id: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "authorization";
       };
-      readonly scope: StoreScope;
     };
-    readonly scope: ContentRef;
+    readonly kind: "standing";
     readonly result: {
       readonly kind: "authority.issuance.issued";
       readonly record: RecordRef;
@@ -5871,10 +5979,10 @@ export type DecisionBody = {
     readonly expiresAt: string;
     readonly purpose: "issuance-result";
     readonly grant: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "grant";
       };
-      readonly scope: StoreScope;
     };
     readonly originTarget: EffectBinding;
     readonly issuance: IssuanceKey;
@@ -5888,17 +5996,17 @@ export type DecisionBody = {
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "standing";
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly authorityKind: "enforced";
   readonly phase: "issuance";
@@ -5909,10 +6017,10 @@ export type DecisionBody = {
     readonly by: string;
     readonly input: ContentRef;
     readonly port: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "caller-port";
       };
-      readonly scope: StoreScope;
     };
   };
   readonly target: EffectBinding;
@@ -5922,124 +6030,16 @@ export type DecisionBody = {
   readonly phase: "caller-declared";
   readonly recordedAt: string;
 } | {
-  readonly reason: V4UseRefusal;
-  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
-  readonly target: EffectBinding;
-  readonly verdict: "deny";
-  readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
-  readonly decider: ImmutableRef;
-  readonly grantSet: ImmutableRef;
-  readonly ruleIds: readonly {
-    readonly id: string & {
-      readonly identityKind: "rule";
-    };
-    readonly scope: StoreScope;
-  }[];
-  readonly monitorVersion: ImmutableRef;
-  readonly grantIds: readonly {
-    readonly id: string & {
-      readonly identityKind: "grant";
-    };
-    readonly scope: StoreScope;
-  }[];
-  readonly use: UseKey;
-  readonly authorityKind: "enforced";
-  readonly phase: "approval-use";
-  readonly consumptionKind: "none";
-} | {
-  readonly reason: Reason;
-  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
-  readonly target: EffectBinding;
-  readonly approval: {
-    readonly id: string & {
-      readonly identityKind: "approval";
-    };
-    readonly scope: StoreScope;
-  };
-  readonly verdict: "deny";
-  readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
-  readonly decider: ImmutableRef;
-  readonly grantSet: ImmutableRef;
-  readonly ruleIds: readonly {
-    readonly id: string & {
-      readonly identityKind: "rule";
-    };
-    readonly scope: StoreScope;
-  }[];
-  readonly monitorVersion: ImmutableRef;
-  readonly grantIds: readonly {
-    readonly id: string & {
-      readonly identityKind: "grant";
-    };
-    readonly scope: StoreScope;
-  }[];
-  readonly authorityKind: "enforced";
-  readonly phase: "resolution-denial";
-  readonly consumptionKind: "none";
-} | {
-  readonly reason: Reason;
-  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
-  readonly target: EffectBinding;
-  readonly key: IssuanceKey;
-  readonly verdict: "deny";
-  readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
-  readonly decider: ImmutableRef;
-  readonly grantSet: ImmutableRef;
-  readonly ruleIds: readonly {
-    readonly id: string & {
-      readonly identityKind: "rule";
-    };
-    readonly scope: StoreScope;
-  }[];
-  readonly monitorVersion: ImmutableRef;
-  readonly grantIds: readonly {
-    readonly id: string & {
-      readonly identityKind: "grant";
-    };
-    readonly scope: StoreScope;
-  }[];
-  readonly authorityKind: "enforced";
-  readonly phase: "issuance";
-  readonly consumptionKind: "none";
-} | {
-  readonly reason: Reason;
-  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
-  readonly target: EffectBinding;
-  readonly verdict: "deny";
-  readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
-  readonly decider: ImmutableRef;
-  readonly grantSet: ImmutableRef;
-  readonly ruleIds: readonly {
-    readonly id: string & {
-      readonly identityKind: "rule";
-    };
-    readonly scope: StoreScope;
-  }[];
-  readonly monitorVersion: ImmutableRef;
-  readonly grantIds: readonly {
-    readonly id: string & {
-      readonly identityKind: "grant";
-    };
-    readonly scope: StoreScope;
-  }[];
-  readonly authorityKind: "enforced";
-  readonly phase: "initial";
-  readonly consumptionKind: "none";
-} | {
   readonly reason: ContentRef;
   readonly provenance: {
     readonly kind: "local-caller";
     readonly by: string;
     readonly input: ContentRef;
     readonly port: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "caller-port";
       };
-      readonly scope: StoreScope;
     };
   };
   readonly target: EffectBinding;
@@ -6058,17 +6058,17 @@ export type DecisionBody = {
   readonly decider: ImmutableRef;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly authorityKind: "enforced";
   readonly phase: "recovery";
@@ -6081,10 +6081,10 @@ export type DecisionBody = {
   readonly evaluatedAt: string;
   readonly consumption: {
     readonly consumed: readonly {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "grant";
       };
-      readonly scope: StoreScope;
     }[];
     readonly consumptionKind: "source-grants";
   } | {
@@ -6094,17 +6094,17 @@ export type DecisionBody = {
   readonly decider: ImmutableRef;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "rule";
     };
-    readonly scope: StoreScope;
   }[];
   readonly monitorVersion: ImmutableRef;
   readonly grantIds: readonly {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-    readonly scope: StoreScope;
   }[];
   readonly authorityKind: "enforced";
   readonly phase: "recovery";
@@ -6113,35 +6113,35 @@ export type DecisionBody = {
 /** Schema `heniochos/approval-continuation/presence-consumed-body@1`. */
 export type PresenceConsumedBody = {
   readonly principal: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "principal";
     };
-    readonly scope: StoreScope;
   };
   readonly request: RequestCommitment;
   readonly operation: OperationRef;
   readonly binding: `sha256:${string}`;
   readonly approval: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "approval";
     };
-    readonly scope: StoreScope;
   };
   readonly decision: {
     readonly kind: string;
     readonly record: RecordRef;
   };
   readonly challenge: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "challenge";
     };
-    readonly scope: StoreScope;
   };
   readonly answer: {
+    readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "answer";
     };
-    readonly scope: StoreScope;
   };
   readonly answerReceipt: {
     readonly kind: "authority.approval.resolved";
@@ -6181,14 +6181,14 @@ export type GrantIssuedBody = {
     readonly result: "issued";
     readonly grant: ImmutableRef;
     readonly authorization: {
-      readonly kind: "run";
+      readonly scope: ContentRef;
       readonly id: {
+        readonly scope: StoreScope;
         readonly id: string & {
           readonly identityKind: "authorization";
         };
-        readonly scope: StoreScope;
       };
-      readonly scope: ContentRef;
+      readonly kind: "run";
       readonly result: {
         readonly kind: "authority.issuance.issued";
         readonly record: RecordRef;
@@ -6196,10 +6196,10 @@ export type GrantIssuedBody = {
       readonly expiresAt: string;
       readonly purpose: "issuance-result";
       readonly grant: {
+        readonly scope: StoreScope;
         readonly id: string & {
           readonly identityKind: "grant";
         };
-        readonly scope: StoreScope;
       };
       readonly originTarget: EffectBinding;
       readonly issuance: IssuanceKey;
@@ -6208,9 +6208,9 @@ export type GrantIssuedBody = {
     };
     readonly carve: AtomicGrantCarve;
     readonly selection: {
-      readonly kind: "run";
       readonly scope: ContentRef;
       readonly run: RunRef;
+      readonly kind: "run";
       readonly offeredPattern: ContentRef;
     };
     readonly answerReceipt: {
@@ -6235,14 +6235,14 @@ export type GrantIssuedBody = {
     readonly result: "issued";
     readonly grant: ImmutableRef;
     readonly authorization: {
-      readonly kind: "standing";
+      readonly scope: ContentRef;
       readonly id: {
+        readonly scope: StoreScope;
         readonly id: string & {
           readonly identityKind: "authorization";
         };
-        readonly scope: StoreScope;
       };
-      readonly scope: ContentRef;
+      readonly kind: "standing";
       readonly result: {
         readonly kind: "authority.issuance.issued";
         readonly record: RecordRef;
@@ -6250,10 +6250,10 @@ export type GrantIssuedBody = {
       readonly expiresAt: string;
       readonly purpose: "issuance-result";
       readonly grant: {
+        readonly scope: StoreScope;
         readonly id: string & {
           readonly identityKind: "grant";
         };
-        readonly scope: StoreScope;
       };
       readonly originTarget: EffectBinding;
       readonly issuance: IssuanceKey;
@@ -6262,15 +6262,15 @@ export type GrantIssuedBody = {
     };
     readonly carve: AtomicGrantCarve;
     readonly selection: {
-      readonly kind: "standing";
       readonly pattern: ContentRef;
       readonly scope: ContentRef;
       readonly principal: {
+        readonly scope: StoreScope;
         readonly id: string & {
           readonly identityKind: "principal";
         };
-        readonly scope: StoreScope;
       };
+      readonly kind: "standing";
       readonly offeredPattern: ContentRef;
       readonly toolIdentity: ImmutableRef;
     };
@@ -6294,17 +6294,17 @@ export type GrantIssuedBody = {
   };
   readonly scopeKind: "run" | "standing";
 } | {
-  readonly version: ImmutableRef;
   readonly origin: "nonapproval";
+  readonly version: ImmutableRef;
   readonly grant: ImmutableRef;
   readonly sourceOrigin: ImmutableRef;
   readonly ancestry: {
     readonly kind: "derived";
     readonly parent: {
+      readonly scope: StoreScope;
       readonly id: string & {
         readonly identityKind: "grant";
       };
-      readonly scope: StoreScope;
     };
   } | {
     readonly kind: "root";
@@ -6354,10 +6354,10 @@ export type KeyDestructionProof = {
     readonly stopped: RecordRef;
   }[];
   readonly effectiveKeys: readonly {
-    readonly path: "root-key" | "scope-key" | "wrapping-key";
     readonly key: string & {
       readonly identityKind: "key";
     };
+    readonly path: "root-key" | "scope-key" | "wrapping-key";
     readonly destroyed: RecordRef;
   }[];
   readonly rootExclusion: {
@@ -6370,8 +6370,8 @@ export type KeyDestructionProof = {
 export type ErasureStatus = {
   readonly residual: readonly {
     readonly kind: string;
-    readonly reason: Reason;
     readonly evidence: readonly RecordRef[];
+    readonly reason: Reason;
   }[];
   readonly phase: "applied" | "blocked" | "cleanup" | "complete" | "frozen" | "quiescing";
   readonly freeze: ScopeFreeze;
@@ -6420,9 +6420,9 @@ export type ContentRelease = {
   readonly purpose: string;
   readonly decision: RecordRef;
   readonly selection: {
+    readonly digest: `sha256:${string}`;
     readonly kind: "immutable";
     readonly items: readonly ContentRef[];
-    readonly digest: `sha256:${string}`;
   };
   readonly plaintext: true;
   readonly recipient: string & {
@@ -6506,30 +6506,30 @@ export type SandboxProfile = {
     readonly read?: {
       readonly unmatched: "ask" | "deny";
       readonly deny: readonly {
-        readonly path: string;
         readonly match: "exact" | "subtree";
+        readonly path: string;
       }[];
       readonly allow: readonly {
-        readonly path: string;
         readonly match: "exact" | "subtree";
+        readonly path: string;
       }[];
     };
     readonly write?: {
       readonly deny: readonly {
-        readonly path: string;
         readonly match: "exact" | "subtree";
+        readonly path: string;
       }[];
       readonly allow: readonly {
-        readonly path: string;
         readonly match: "exact" | "subtree";
+        readonly path: string;
       }[];
     };
     readonly forbid: readonly ("heniochos/credential-files@1" | "heniochos/credential-stores@1")[];
   };
   readonly extensions?: readonly {
     readonly paths?: readonly {
-      readonly path: string;
       readonly match: "exact" | "subtree";
+      readonly path: string;
     }[];
     readonly socket?: string;
     readonly mode: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
@@ -6556,8 +6556,8 @@ export type ArtifactRef = ContentRef | StructuralRef;
 
 /** Schema `heniochos/erasure-scope@1`. */
 export type ErasureScope = {
-  readonly kind: "conversation" | "dataset" | "export" | "principal";
   readonly id: string;
+  readonly kind: "conversation" | "dataset" | "export" | "principal";
 };
 
 /** Schema `heniochos/scope-provenance@1`. */
@@ -6580,9 +6580,9 @@ export type RequestManifest = {
 /** Schema `heniochos/loss-entry@1`. */
 export type LossEntry = {
   readonly pattern: string;
-  readonly rule: string;
   readonly length: number;
   readonly at: number;
+  readonly rule: string;
 };
 
 /** Schema `heniochos/slot-key@1`. */
@@ -6616,7 +6616,6 @@ export type Ordering = {
 export type KnobSpec = {
   readonly precondition?: string;
   readonly researchOnly?: true;
-  readonly name: string;
   readonly schema: {};
   readonly effect: readonly ({
     readonly kind: string;
@@ -6627,6 +6626,7 @@ export type KnobSpec = {
   } | {
     readonly observable: "model-request";
   })[];
+  readonly name: string;
   readonly default: {};
   readonly effectTest: string;
 };
@@ -6673,7 +6673,6 @@ export type ComponentInstance = {
 
 /** Schema `heniochos/profile-binding@1`. */
 export type ProfileBinding = {
-  readonly version: string;
   readonly id: string;
   readonly domain: {
     readonly provider: string;
@@ -6696,6 +6695,7 @@ export type ProfileBinding = {
     readonly requestConfig: `sha256:${string}`;
     readonly identityAssurance: "declared-route" | "immutable-snapshot";
   };
+  readonly version: string;
   readonly rules: readonly {
     readonly id: string;
     readonly content: `sha256:${string}`;
@@ -6809,8 +6809,8 @@ export type ComponentPlaced = {
 /** Schema `heniochos/compose/component-failed@1`. */
 export type ComponentFailed = {
   readonly errorClass?: string;
-  readonly reason: "rejected" | "threw";
   readonly slot: `${string}/${string}@${number}`;
+  readonly reason: "rejected" | "threw";
   readonly instance: string & {
     readonly identityKind: "component-instance";
   };
@@ -6913,8 +6913,8 @@ export type HandleResolution = {
   readonly binding: HandleBinding;
 } | {
   readonly kind: "unavailable";
-  readonly reason: Reason;
   readonly state: "ended" | "erased" | "expired" | "missing" | "redacted" | "unknown";
+  readonly reason: Reason;
 };
 
 /** Schema `heniochos/context-edit-receipt@1`. */
@@ -6960,22 +6960,22 @@ export type ContextRewindReceipt = {
 
 /** Schema `heniochos/instruction-item@1`. */
 export type InstructionItem = {
-  readonly path: ContentRef;
-  readonly required: boolean;
-  readonly version: ImmutableRef;
-  readonly id: string & {
-    readonly identityKind: "instruction-source";
-  };
   readonly scope: {
     readonly targets: ContentRef;
     readonly actions: readonly ("delete" | "execute" | "read" | "rename" | "write")[];
     readonly base: ContentRef;
   };
+  readonly id: string & {
+    readonly identityKind: "instruction-source";
+  };
   readonly root: string & {
     readonly identityKind: "workspace-root";
   };
+  readonly required: boolean;
   readonly profile: ImmutableRef;
+  readonly version: ImmutableRef;
   readonly content: ContentRef;
+  readonly path: ContentRef;
   readonly bytes: number;
   readonly precedence: {
     readonly depth: number;
@@ -6983,8 +6983,8 @@ export type InstructionItem = {
     readonly sourceRank: number;
   };
   readonly truncation: {
-    readonly reason: Reason;
     readonly state: "excluded";
+    readonly reason: Reason;
     readonly originalBytes: number;
   } | {
     readonly state: "none";
@@ -6994,16 +6994,16 @@ export type InstructionItem = {
 
 /** Schema `heniochos/skill-index-item@1`. */
 export type SkillIndexItem = {
-  readonly name: string;
+  readonly scope: ImmutableRef;
   readonly id: {
     readonly name: string;
     readonly namespace: string & {
       readonly identityKind: "skill-source";
     };
   };
-  readonly description: string;
-  readonly scope: ImmutableRef;
   readonly origin: ImmutableRef;
+  readonly name: string;
+  readonly description: string;
   readonly format: "agentskills-69ef37e9424c";
   readonly tree: ImmutableRef;
   readonly validationProfile: ImmutableRef;
@@ -7019,12 +7019,12 @@ export type SkillIndexItem = {
 /** Schema `heniochos/verification/task-contract@1`. */
 export type TaskContract = {
   readonly previous?: ImmutableRef;
-  readonly id: string & {
-    readonly identityKind: "task";
-  };
   readonly scope: {
     readonly workspace: ImmutableRef;
     readonly exclusions: readonly ContentRef[];
+  };
+  readonly id: string & {
+    readonly identityKind: "task";
   };
   readonly binding: {
     readonly stopOn: readonly (string & {
@@ -7063,20 +7063,20 @@ export type TaskContract = {
   }[];
   readonly instruction: ContentRef;
   readonly authoredBy: {
-    readonly kind: "principal";
+    readonly kind: "template";
+    readonly template: ImmutableRef;
+  } | {
     readonly principal: string & {
       readonly identityKind: "principal";
     };
+    readonly kind: "principal";
   } | {
-    readonly kind: "run";
     readonly run: RunRef;
-  } | {
-    readonly kind: "template";
-    readonly template: ImmutableRef;
+    readonly kind: "run";
   };
   readonly acceptance: {
-    readonly required: readonly string[];
     readonly class: "unverified" | "verified";
+    readonly required: readonly string[];
     readonly mode: "all";
   };
   readonly maxRounds: number;
@@ -7172,8 +7172,8 @@ export type TerminalOutcome = {
   readonly cause: "infrastructure" | "instrument" | "policy" | "subject" | "unknown";
 } | {
   readonly kind: "budget_exhausted";
-  readonly cause: "subject";
   readonly dimension: "cost_usd" | "input_tokens" | "ledger_events" | "model_calls" | "output_tokens" | "recursion_depth" | "run_wall_ms" | "sandbox_ms" | "spawns" | "steps" | "tool_calls" | "total_tokens" | "turn_wall_ms";
+  readonly cause: "subject";
   readonly limit: number | Decimal;
   readonly observed: number | Decimal;
   readonly overshoot: "unknown" | {
@@ -7223,8 +7223,8 @@ export type BudgetVector = {
 
 /** Schema `heniochos/retry-policy@1`. */
 export type RetryPolicy = {
-  readonly retryable: readonly ("aborted" | "auth" | "content_policy" | "context_overflow" | "invalid_request" | "not_found" | "overloaded" | "permission" | "provider_error" | "quota_exhausted" | "rate_limited" | "timeout" | "transport" | "unknown")[];
   readonly maxAttempts: number;
+  readonly retryable: readonly ("aborted" | "auth" | "content_policy" | "context_overflow" | "invalid_request" | "not_found" | "overloaded" | "permission" | "provider_error" | "quota_exhausted" | "rate_limited" | "timeout" | "transport" | "unknown")[];
   readonly backoff: {
     readonly initialMs: number;
     readonly factor: number;
@@ -7282,8 +7282,8 @@ export type ExecutionEnvelopePolicy = {
 /** Schema `heniochos/execution-envelope-overrides@1`. */
 export type ExecutionEnvelopeOverrides = {
   readonly retry?: {
-    readonly retryable?: readonly ("aborted" | "auth" | "content_policy" | "context_overflow" | "invalid_request" | "not_found" | "overloaded" | "permission" | "provider_error" | "quota_exhausted" | "rate_limited" | "timeout" | "transport" | "unknown")[];
     readonly maxAttempts?: number;
+    readonly retryable?: readonly ("aborted" | "auth" | "content_policy" | "context_overflow" | "invalid_request" | "not_found" | "overloaded" | "permission" | "provider_error" | "quota_exhausted" | "rate_limited" | "timeout" | "transport" | "unknown")[];
     readonly backoff?: {
       readonly initialMs: number;
       readonly factor: number;
@@ -7389,8 +7389,8 @@ export type InstructionReveal = {
 
 /** Schema `heniochos/behavior-change@1`. */
 export type BehaviorChange = {
-  readonly version: ImmutableRef;
   readonly subject: "instruction" | "memory" | "skill";
+  readonly version: ImmutableRef;
   readonly recompile: {
     readonly from: `sha256:${string}`;
     readonly binding: RecordRef;
@@ -7529,11 +7529,11 @@ export type CallOutcome = {
 } | {
   readonly result?: LabeledRef;
   readonly kind: "tool_error";
-  readonly message: ContentRef;
   readonly tool: string & {
     readonly identityKind: "tool";
   };
   readonly errorClass: "execution_failed" | "output_invalid" | "precondition_failed" | "provider_unavailable" | "remote_protocol_error" | "resource_limit" | "sandbox_refused";
+  readonly message: ContentRef;
 } | {
   readonly tool?: string & {
     readonly identityKind: "tool";
@@ -7707,8 +7707,8 @@ export type Directive = {
 
 /** Schema `heniochos/strategy-binding@1`. */
 export type StrategyBinding = {
-  readonly version: string;
   readonly id: `${string}#${string}`;
+  readonly version: string;
   readonly knobs: {
     readonly [x: string]: {};
   };
@@ -7716,8 +7716,8 @@ export type StrategyBinding = {
 
 /** Schema `heniochos/control-strategy@1`. */
 export type StrategyDeclaration = {
-  readonly version: string;
   readonly id: `${string}#${string}`;
+  readonly version: string;
   readonly requires: {
     readonly structuredOutputs?: readonly SchemaRef[];
     readonly validators?: readonly (string & {
@@ -7834,8 +7834,8 @@ export type RunResumedBody = {
     readonly identityKind: "principal";
   };
   readonly resume?: ResumeFacts;
-  readonly reason: "holder_dead" | "lease_expired" | "operator" | "released";
   readonly fence: number;
+  readonly reason: "holder_dead" | "lease_expired" | "operator" | "released";
   readonly holder: LeaseHolder;
   readonly previousFence: number;
 };
@@ -7939,17 +7939,17 @@ export type ModelCallFailedBody = {
   };
   readonly usage?: StructuralRef;
   readonly providerEffects?: "may_have_run";
-  readonly error: ModelError;
   readonly call: Ordinal;
   readonly attempt: Ordinal;
+  readonly error: ModelError;
 };
 
 /** Schema `heniochos/model/call-delta@1`. */
 export type ModelCallDeltaBody = {
   readonly block?: number;
   readonly toolCall?: string;
-  readonly part: "reasoning" | "text" | "tool_input";
   readonly call: Ordinal;
+  readonly part: "reasoning" | "text" | "tool_input";
   readonly delta: string;
   readonly after: EventSeq;
 };
@@ -7982,24 +7982,6 @@ export type BudgetAccountOpenedBody = {
 
 /** Schema `heniochos/budget-account-reconciled@1`. */
 export type BudgetAccountReconciledBody = {
-  readonly kind: "account";
-  readonly stream: StreamRef;
-  readonly request: RequestCommitment;
-  readonly from: Head;
-  readonly operation: OperationRef;
-  readonly before: number;
-  readonly consumed: {
-    readonly [x: string]: string;
-  };
-  readonly account: AccountRef;
-  readonly revision: number;
-  readonly through: Head;
-  readonly suffix: `sha256:${string}`;
-  readonly overrun: {
-    readonly [x: string]: string;
-  };
-  readonly records: number;
-} | {
   readonly kind: "reconcile";
   readonly request: RequestCommitment;
   readonly evidence: readonly RecordRef[];
@@ -8046,13 +8028,31 @@ export type BudgetAccountReconciledBody = {
   };
   readonly revision: number;
   readonly pool: "failure" | "hold" | "release" | "skip" | "work";
+} | {
+  readonly stream: StreamRef;
+  readonly kind: "account";
+  readonly request: RequestCommitment;
+  readonly from: Head;
+  readonly operation: OperationRef;
+  readonly before: number;
+  readonly consumed: {
+    readonly [x: string]: string;
+  };
+  readonly account: AccountRef;
+  readonly revision: number;
+  readonly through: Head;
+  readonly suffix: `sha256:${string}`;
+  readonly overrun: {
+    readonly [x: string]: string;
+  };
+  readonly records: number;
 };
 
 /** Schema `heniochos/budget-reservation-held@1`. */
 export type BudgetReservationHeldBody = {
-  readonly cause: "abort" | "crash" | "erased-evidence" | "inbox-expiry" | "lost-receipt";
   readonly request: RequestCommitment;
   readonly evidence: readonly RecordRef[];
+  readonly cause: "abort" | "crash" | "erased-evidence" | "inbox-expiry" | "lost-receipt";
   readonly held: {
     readonly [x: string]: string;
   };
@@ -8063,6 +8063,55 @@ export type BudgetReservationHeldBody = {
     readonly identityKind: "reservation";
   };
   readonly revision: number;
+};
+
+/** Schema `heniochos/budget-usage-consumed@1`. */
+export type BudgetUsageConsumedBody = {
+  readonly reservation?: string & {
+    readonly identityKind: "reservation";
+  };
+  readonly cumulative?: {
+    readonly scope: string & {
+      readonly identityKind: "usage-scope";
+    };
+    readonly input_tokens: number;
+    readonly output_tokens: number;
+  };
+  readonly child?: RunRef;
+  readonly observation?: RecordRef;
+  readonly basis: {
+    readonly input_tokens: "derived" | "estimated" | "measured" | "reported";
+    readonly output_tokens: "derived" | "estimated" | "measured" | "reported";
+    readonly cost_usd: "priced" | "unpriced";
+  };
+  readonly attempt: string & {
+    readonly identityKind: "attempt";
+  };
+  readonly purpose: "compaction" | "judge" | "main" | "plan" | "retry" | "subcall" | "tool" | "validation";
+  readonly channel: "egress" | "estimator" | "gateway" | "local_meter" | "participant" | "provider";
+  readonly accumulation: "cumulative" | "final" | "incremental";
+  readonly counters: {
+    readonly tool_calls: number;
+    readonly steps: number;
+    readonly spawns: number;
+    readonly sandbox_ms: number;
+    readonly malformed: number;
+    readonly toolErrors: number;
+    readonly identical: readonly {
+      readonly tool: string & {
+        readonly identityKind: "tool";
+      };
+      readonly error: "denied" | "execution_failed" | "output_invalid" | "precondition_failed" | "provider_unavailable" | "remote_protocol_error" | "resource_limit" | "sandbox_refused" | "timeout";
+      readonly count: number;
+    }[];
+  };
+  readonly charged: {
+    readonly model_calls: number;
+    readonly input_tokens: number;
+    readonly output_tokens: number;
+    readonly total_tokens: number;
+    readonly cost_usd: "unpriced" | Decimal;
+  };
 };
 
 /** Schema `heniochos/effect-outcome@1`. */
@@ -8112,11 +8161,11 @@ export type EffectOutcome = {
 } | {
   readonly result?: LabeledRef;
   readonly kind: "tool_error";
-  readonly message: ContentRef;
   readonly tool: string & {
     readonly identityKind: "tool";
   };
   readonly errorClass: "execution_failed" | "output_invalid" | "precondition_failed" | "provider_unavailable" | "remote_protocol_error" | "resource_limit" | "sandbox_refused";
+  readonly message: ContentRef;
 };
 
 /** Schema `heniochos/effect-resolution@1`. */
@@ -8133,10 +8182,10 @@ export type EffectProposal = {
   readonly repeatOf?: Ordinal;
   readonly origin: "egress" | "hosted" | "invoke" | "kernel" | "model" | "nested";
   readonly tool: {
-    readonly version: string;
     readonly id: string & {
       readonly identityKind: "tool";
     };
+    readonly version: string;
   };
   readonly args: ContentRef;
   readonly timeoutMs: number;
@@ -8168,10 +8217,10 @@ export type EffectIntendedBody = {
   readonly parent?: Ordinal;
   readonly repeatOf?: Ordinal;
   readonly tool: {
-    readonly version: string;
     readonly id: string & {
       readonly identityKind: "tool";
     };
+    readonly version: string;
   };
   readonly args: ContentRef;
   readonly delivery: EffectDelivery;
@@ -8246,8 +8295,8 @@ export type RecoveryReport = {
     readonly reason: string;
   };
   readonly takeover: {
-    readonly reason: "holder_dead" | "lease_expired" | "operator" | "released";
     readonly fence: number;
+    readonly reason: "holder_dead" | "lease_expired" | "operator" | "released";
     readonly previousFence: number;
   };
   readonly interrupted: readonly {

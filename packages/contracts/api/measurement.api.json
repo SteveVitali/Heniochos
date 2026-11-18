@@ -89,13 +89,13 @@
       "type OutcomeRecord = {",
       "    readonly kind: \"errored\";",
       "    readonly reason: Reason;",
-      "    readonly cause: \"infrastructure\" | \"instrument\" | \"unknown\";",
       "    readonly target: ImmutableRef;",
+      "    readonly cause: \"infrastructure\" | \"instrument\" | \"unknown\";",
       "} | {",
       "    readonly kind: \"not-scorable\";",
       "    readonly reason: Reason;",
-      "    readonly cause: \"infrastructure\" | \"instrument\" | \"policy\" | \"task\" | \"unknown\";",
       "    readonly target: ImmutableRef;",
+      "    readonly cause: \"infrastructure\" | \"instrument\" | \"policy\" | \"task\" | \"unknown\";",
       "} | {",
       "    readonly kind: \"scored\";",
       "    readonly evidence: readonly RecordRef[];",
@@ -107,8 +107,8 @@
     "Reason": [
       "type Reason = {",
       "    readonly detailsRef?: ContentRef;",
-      "    readonly code: string;",
       "    readonly schema: SchemaRef;",
+      "    readonly code: string;",
       "};"
     ],
     "RecordRef": [
