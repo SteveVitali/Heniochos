@@ -1,0 +1,248 @@
+/**
+ * The authority seams' records (SD-035, SD-037; ADR-057, ADR-059; spec §4.1, §2.5, §2.8; X1 §4 and
+ * §4.1, XR-07–XR-09; S3 §3.3–§3.4; U1 §3.5), C0 slice: the one TypeBox source of each shape the
+ * decision point and the trust evaluator carry. `heniochos/capability@2` is closed: exactly the
+ * sixteen registered kinds, each with its S3 scope, and the candidate extensions sit under their own
+ * revision, never inside it. Off the export map (ADR-023).
+ */
+import { type TLiteral, type TObject, type TProperties, type TSchema, type TUnion, Type } from "typebox";
+import { ADMISSION_STATES, APPROVAL_CLASSES, CAPABILITY_KINDS, WEAKER_MODES } from "../authority/vocabulary.js";
+import { identifierPatterns } from "../identifiers.js";
+import { EFFECT_CLASSES } from "../run/vocabulary.js";
+import { accountRef, decimal, dimension } from "./accounting.js";
+import { mediationEvidence } from "./evidence.js";
+import { contentDigest, contentRef, digest, id, immutableRef, instant, literals, object, ordinal, originEvent, recordRef, runRef, safeUInt, schemaRef, scope } from "./identity.js";
+import { reason } from "./outcomes.js";
+import { effectRef } from "./run.js";
+
+type Kind = (typeof CAPABILITY_KINDS)[number];
+const text = (maxLength = 256) => Type.String({ minLength: 1, maxLength });
+const names = () => Type.Array(text(), { minItems: 1, uniqueItems: true });
+const port = () => Type.Integer({ minimum: 1, maximum: 65535 });
+const host = () => Type.String({ maxLength: 253, pattern: "^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,62})(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}))*|\\[[0-9A-Fa-f:.]+\\])$" });
+
+// ---- Scope types (S3 §3.4, the C0 closed forms; containment is T29's) ----
+
+/** An absolute path, a `dir/**` subtree or a `dir/*` level. */
+const pathPattern = () => Type.String({ maxLength: 4096, pattern: "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$" });
+const pathSet = () => object({ include: Type.Array(pathPattern(), { minItems: 1 }), except: Type.Array(pathPattern()) });
+/** Exact `host:port`, an explicit `*.domain:port` wildcard, or an exact IP literal. */
+const hostPortSet = () =>
+  Type.Array(Type.String({ maxLength: 262, pattern: "^(?:\\*\\.)?(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,62})(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}))*|\\[[0-9A-Fa-f:.]+\\]):[0-9]{1,5}$" }), { minItems: 1, uniqueItems: true });
+/** Prefix tokens with alternatives per position. */
+const argvPattern = () => Type.Array(Type.Array(text(4096), { minItems: 1 }), { minItems: 1 });
+const toolRef = () => object({ tool: id("tool"), versions: text(), implDigest: Type.Optional(digest()) });
+const definitionRef = () =>
+  Type.Union([object({ kind: Type.Literal("digest"), digest: digest() }), object({ kind: Type.Literal("component"), component: Type.String({ pattern: identifierPatterns.componentKind }), versions: text() })]);
+
+/** Each `capability@2` kind's scope fields (S3 §3.3; XR-07: `exec` has normalized commands, `secret.use` its destination and exposure, `code.exec` its bindings). */
+const SCOPES = {
+  "fs.read": { paths: pathSet() },
+  "fs.write": { paths: pathSet(), mode: literals(["create", "modify", "delete"] as const) },
+  exec: { program: text(4096), commands: Type.Union([Type.Array(argvPattern()), Type.Literal("opaque")]), cwd: pathSet(), network: literals(["none", "proxy"] as const), pty: Type.Boolean() },
+  "sandbox.weaken": {
+    mode: literals(WEAKER_MODES),
+    placement: literals(["exec", "browser", "mcp-stdio", "component-host", "hosted-participant"] as const),
+    paths: Type.Optional(pathSet()),
+    socket: Type.Optional(pathPattern()),
+  },
+  "net.fetch": { hosts: hostPortSet(), methods: names() },
+  "net.connect": { host: host(), port: port(), protocol: literals(["http", "https", "tcp"] as const), sni: Type.Optional(host()), origin: effectRef() },
+  "net.search": { provider: id("provider") },
+  browser: { origins: hostPortSet(), actions: names() },
+  "mcp.call": { server: id("mcp-server"), tool: text(), admitted: Type.Boolean() },
+  "model.call": { purpose: text(), provider: Type.Optional(id("provider")), model: Type.Optional(text()), maxCost: Type.Optional(decimal()) },
+  "secret.use": { name: text(), destination: hostPortSet(), exposure: literals(["header", "process-env"] as const) },
+  "principal.ask": { channel: text() },
+  spawn: { definition: definitionRef(), requestDigest: digest(), carve: immutableRef(), isolation: text() },
+  "code.exec": { isolate: text(), limits: immutableRef(), bindings: Type.Array(toolRef()) },
+  "state.write": { store: Type.Union([literals(["memory", "skills", "definitions", "schedules"] as const), Type.String({ pattern: "^_[a-z][a-z0-9-]{0,63}$" })]), owner: text() },
+  "budget.extend": { dimension: dimension(), by: decimal() },
+} satisfies Record<Kind, Record<string, TSchema>>;
+type Scopes = typeof SCOPES;
+type Kinds = typeof CAPABILITY_KINDS;
+type Members<T extends readonly Kind[], X extends TProperties> = { -readonly [I in keyof T]: T[I] extends Kind ? TObject<{ kind: TLiteral<T[I]>; scope: TObject<Scopes[T[I]]> } & X> : never };
+type ScopeMembers<T extends readonly Kind[]> = { -readonly [I in keyof T]: T[I] extends Kind ? TObject<Scopes[T[I]]> : never };
+
+/** One capability@2 member: its kind and that kind's scope; `extra` adds the same members to every kind. */
+export const capabilityOf = <K extends Kind, X extends TProperties = {}>(kind: K, extra?: X) =>
+  object({ kind: Type.Literal(kind), scope: object(SCOPES[kind]), ...(extra as X) });
+/** A union with one member per capability@2 kind, in registry order. */
+export const byKind = <X extends TProperties = {}>(extra?: X, $id?: string) =>
+  Type.Union(
+    CAPABILITY_KINDS.map((k) => capabilityOf(k, extra)),
+    $id ? { $id } : {},
+  ) as unknown as TUnion<Members<Kinds, X>>;
+/** Any capability@2 kind's scope, for a record whose kind is a separate member (S3's `Grant`). */
+export const anyScope = () => Type.Union(CAPABILITY_KINDS.map((k) => object(SCOPES[k]))) as unknown as TUnion<ScopeMembers<Kinds>>;
+
+export const CapabilityKindSchema = Type.Union(literals(CAPABILITY_KINDS).anyOf, { $id: "heniochos/capability-kind@1" });
+/** A requirement says what a call needs and a grant what a run holds; both are a `(kind, scope)` of this one vocabulary. */
+export const CapabilityRequirementSchema = byKind({}, "heniochos/capability-requirement@1");
+/**
+ * K3's `exec.unsandboxed`, as S3 rule 2 projects it: `exec` together with
+ * `sandbox.weaken{mode:'none', placement:'exec'}`. Neither half alone runs a command unsandboxed.
+ */
+export const UnsandboxedExecutionSchema = object(
+  {
+    exec: capabilityOf("exec"),
+    weaken: object({ kind: Type.Literal("sandbox.weaken"), scope: object({ ...SCOPES["sandbox.weaken"], mode: Type.Literal("none"), placement: Type.Literal("exec") }) }),
+  },
+  "heniochos/capability/unsandboxed-execution@1",
+);
+/**
+ * The candidate capabilities (X1 XR-07; ADR-29), under their own revision and never a capability@2
+ * kind: inbound port exposure, with placement, generation, protocol, port, audience, authentication
+ * and a finite expiry; and credential selector-fill. Neither follows from an outbound `net.connect`
+ * or a header `secret.use` grant, and both stay unavailable until their revision is admitted.
+ */
+export const CandidateCapabilitySchema = Type.Union(
+  [
+    object({
+      kind: Type.Literal("net.listen"),
+      revision: Type.Literal("heniochos/capability-candidate@1"),
+      scope: object({ placement: id("placement"), generation: safeUInt(), protocol: literals(["http", "https", "tcp"] as const), port: port(), audience: names(), authentication: literals(["required", "none"] as const), expiresAt: instant() }),
+    }),
+    object({
+      kind: Type.Literal("secret.use:selector-fill"),
+      revision: Type.Literal("heniochos/capability-candidate@1"),
+      scope: object({ name: text(), origins: hostPortSet(), selector: contentRef(), expiresAt: instant() }),
+    }),
+  ],
+  { $id: "heniochos/capability-candidate@1" },
+);
+
+// ---- The decision seam (SD-035; X1 §4) ----
+
+/** Independent generations: writer fence, grant-set version, session, freeze epoch and placement never stand for one another. */
+export const generationTuple = ($id?: string) =>
+  object({ storeEpoch: safeUInt(), session: safeUInt(), principalPolicy: safeUInt(), grants: safeUInt(), writer: ordinal(), scopeFreeze: safeUInt(), placement: safeUInt() }, $id);
+/** A permit's authorization (X1's `AuthorizationRef`; U1's `Authorization`): bound to one effect, its argument digest, its requirements and its generations. Never a public approval receipt. */
+export const authorization = ($id?: string) =>
+  object({ scope: scope(), decision: recordRef(), effect: effectRef(), args: contentDigest(), requirements: digest(), generation: generationTuple(), expiresAt: instant(), singleUse: Type.Boolean() }, $id);
+export const ProposedEffectSchema = object(
+  {
+    effect: effectRef(),
+    args: contentRef(),
+    argsDigest: contentDigest(),
+    requirements: Type.Array(byKind()),
+    origin: literals(["model", "invoke", "nested", "egress", "hosted", "kernel"] as const),
+    effectClass: literals(EFFECT_CLASSES),
+    preview: contentRef(),
+    mediation: mediationEvidence(),
+  },
+  "heniochos/proposed-effect@1",
+);
+export const DecisionSchema = Type.Union(
+  [
+    object({ verdict: Type.Literal("permit"), authorization: authorization() }),
+    object({ verdict: Type.Literal("deny"), reason: reason(), record: recordRef() }),
+    object({ verdict: Type.Literal("ask"), approval: id("approval"), binding: digest(), class: literals(APPROVAL_CLASSES), deadline: instant() }),
+  ],
+  { $id: "heniochos/decision@1" },
+);
+/** Residency (attached or unattended) and approver eligibility are separate members; `unattended-deny` denies every ask. */
+export const DecisionContextSchema = object(
+  {
+    run: runRef(),
+    principal: id("principal"),
+    residency: literals(["attached", "unattended"] as const),
+    approverEligibility: literals(["unattended-deny", "human", "routine-reviewer"] as const),
+    generation: generationTuple(),
+    evaluatedAt: instant(),
+    policy: immutableRef(),
+    budgetAccount: accountRef(),
+    taintFacts: Type.Array(recordRef()),
+  },
+  "heniochos/decision-context@1",
+);
+/** A one-use, at most 60 s, bound proof of fresh human presence under an admitted verifier. It proves presence, not comprehension. */
+export const presenceProof = ($id?: string) =>
+  object(
+    { verifier: immutableRef(), principal: id("principal"), session: id("auth-session"), generation: safeUInt(), challenge: id("challenge"), target: digest(), offeredScope: digest(), surface: immutableRef(), expiresAt: instant(), attestation: contentRef() },
+    $id,
+  );
+
+// ---- The trust evaluator and admission subjects (SD-037; X1 §4.1, `admission@1`) ----
+
+const verificationEvidence = ($id?: string) =>
+  object(
+    {
+      subject: immutableRef(),
+      kind: literals(["integrity", "signature", "provenance", "malware", "vulnerability", "release-age", "licence", "review"] as const),
+      result: literals(["pass", "fail", "absent", "stale", "unavailable"] as const),
+      source: immutableRef(),
+      collectedAt: instant(),
+      details: Type.Unknown(),
+    },
+    $id,
+  );
+/** The wrapper's input: the evidence, and the explicit instant at which it materializes release-age and freshness. */
+export const EvidenceBundleSchema = object(
+  { subject: immutableRef(), policy: immutableRef(), evaluatedAt: instant(), collectorVersions: Type.Array(immutableRef()), evidence: Type.Array(verificationEvidence()) },
+  "heniochos/evidence-bundle@1",
+);
+const trustPolicy = <S extends string>(policyScope: S, $id: string) => object({ identity: immutableRef(), scope: Type.Literal(policyScope), rules: Type.Unknown() }, $id);
+/** A project's release policy and an operator's extension policy are distinct types. */
+export const ProjectTrustPolicySchema = trustPolicy("project-distribution", "heniochos/trust-policy/project@1");
+export const ExtensionTrustPolicySchema = trustPolicy("operator-extension", "heniochos/trust-policy/extension@1");
+/** The pure evaluator's verdict: admit, consent or reject. `hold` is not a fourth verdict. */
+export const TrustVerdictSchema = object({ verdict: literals(["admit", "consent", "reject"] as const), reasons: Type.Array(reason()) }, "heniochos/trust-verdict@1");
+/** The wrapper's result: evidence ready for the evaluator, or an operational hold (critical stale or unavailable evidence, unresolved consent). */
+export const TrustMaterializationSchema = Type.Union(
+  [object({ kind: Type.Literal("ready"), evidence: Type.Array(verificationEvidence()) }), object({ kind: Type.Literal("hold"), reasons: Type.Array(reason(), { minItems: 1 }) })],
+  { $id: "heniochos/trust-materialization@1" },
+);
+export const AdmissionStateSchema = Type.Union(literals(ADMISSION_STATES).anyOf, { $id: "heniochos/admission-state@1" });
+/** An executable closure with its installed tree, or a remote service by endpoint and protocol: a service has no local tree digest to fabricate. */
+const subject = () =>
+  Type.Union([
+    object({ kind: Type.Literal("executable"), closure: immutableRef(), installedTree: digest(), transport: digest() }),
+    object({ kind: Type.Literal("remote-service"), endpoint: immutableRef(), protocol: schemaRef(), credentialAudience: digest() }),
+  ]);
+const admitted = <const S extends readonly (typeof ADMISSION_STATES)[number][]>(states: S, $id?: string) =>
+  object({ scope: scope(), admission: id("admission"), subject: subject(), evidence: immutableRef(), policy: immutableRef(), state: literals(states) }, $id);
+/** Current local admission (`admission@1`): its store scope, subject, evidence, policy and state. */
+export const AdmittedSubjectSchema = admitted(ADMISSION_STATES, "heniochos/admission@1");
+/**
+ * What a load or resume may select. A new selection needs an `admitted` subject; a superseded one
+ * serves only the pinned resume of the immutable plan that bound it. A revoked, held, proposed or
+ * quarantined subject serves neither: revocation is its own state, not supersession.
+ */
+export const AdmissionSelectionSchema = Type.Union(
+  [object({ kind: Type.Literal("new-selection"), subject: admitted(["admitted"] as const) }), object({ kind: Type.Literal("pinned-resume"), plan: immutableRef(), subject: admitted(["admitted", "superseded"] as const) })],
+  { $id: "heniochos/admission/selection@1" },
+);
+/** Admission evidence imported from another store: its origin and the state it had there. It is evidence, never current local authority. */
+export const ImportedAdmissionSchema = object(
+  { kind: Type.Literal("import-evidence"), origin: originEvent(), subject: subject(), evidence: immutableRef(), policy: immutableRef(), originState: literals(ADMISSION_STATES) },
+  "heniochos/admission/imported@1",
+);
+
+export const GenerationTupleSchema = generationTuple("heniochos/generation-tuple@1");
+export const AuthorizationSchema = authorization("heniochos/authorization@1");
+export const PresenceProofSchema = presenceProof("heniochos/presence-proof@1");
+export const VerificationEvidenceSchema = verificationEvidence("heniochos/verification-evidence@1");
+
+export const authoritySources = {
+  CapabilityKind: CapabilityKindSchema,
+  CapabilityRequirement: CapabilityRequirementSchema,
+  UnsandboxedExecution: UnsandboxedExecutionSchema,
+  CandidateCapability: CandidateCapabilitySchema,
+  GenerationTuple: GenerationTupleSchema,
+  Authorization: AuthorizationSchema,
+  ProposedEffect: ProposedEffectSchema,
+  Decision: DecisionSchema,
+  DecisionContext: DecisionContextSchema,
+  PresenceProof: PresenceProofSchema,
+  VerificationEvidence: VerificationEvidenceSchema,
+  EvidenceBundle: EvidenceBundleSchema,
+  ProjectTrustPolicy: ProjectTrustPolicySchema,
+  ExtensionTrustPolicy: ExtensionTrustPolicySchema,
+  TrustVerdict: TrustVerdictSchema,
+  TrustMaterialization: TrustMaterializationSchema,
+  AdmissionState: AdmissionStateSchema,
+  AdmittedSubject: AdmittedSubjectSchema,
+  AdmissionSelection: AdmissionSelectionSchema,
+  ImportedAdmission: ImportedAdmissionSchema,
+} as const;

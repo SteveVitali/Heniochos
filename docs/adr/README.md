@@ -62,3 +62,9 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-054](ADR-054-exechandle-and-its-capability-record.md) | The `ExecHandle` seam and its capability record, C0 slice | T10 | Accepted |
 | [ADR-055](ADR-055-spawn-environment-contract-and-placement-credentials.md) | The spawn-environment contract's type part and `PlacementCredentials` | T10 | Accepted |
 | [ADR-056](ADR-056-generated-types-name-registered-sources.md) | Generated types name the registered sources they contain | T10a | Accepted |
+| [ADR-057](ADR-057-decision-seam-capability-v2-and-approval-continuation-v4-schemas.md) | The decision seam, the `capability@2` vocabulary and the `approval-continuation@4` schemas | T11 | Accepted |
+| [ADR-058](ADR-058-content-erasure-and-keystore-port-types.md) | Content, erasure and `Keystore` port types, C0 slice | T11 | Accepted |
+| [ADR-059](ADR-059-admission-subjects-and-the-trust-evaluator-types.md) | Admission subjects and the trust evaluator types (`admission@1`) | T11 | Accepted |
+| [ADR-060](ADR-060-the-content-release-decision-type.md) | The content-release decision type | T11 | Accepted |
+| [ADR-061](ADR-061-backend-neutral-sandboxprofile.md) | The backend-neutral `SandboxProfile` shape | T11 | Accepted |
+| [ADR-062](ADR-062-derived-types-for-deep-and-union-heavy-records.md) | Derived types for deep and union-heavy records | T11 | Accepted |

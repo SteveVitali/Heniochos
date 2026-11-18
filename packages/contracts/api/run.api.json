@@ -136,9 +136,6 @@
         "    readonly amount: {",
         "        readonly [x: string]: string;",
         "    };",
-        "    readonly charge: ChargeIdentity;",
-        "    readonly account: AccountRef;",
-        "    readonly posted: RecordRef;",
         "    readonly via: {",
         "        readonly kind: \"direct\";",
         "    } | {",
@@ -148,6 +145,9 @@
         "            readonly identityKind: \"reservation\";",
         "        };",
         "    };",
+        "    readonly charge: ChargeIdentity;",
+        "    readonly account: AccountRef;",
+        "    readonly posted: RecordRef;",
         "};"
       ],
       "doc": "953bb8fa1427aa5a"
@@ -160,9 +160,9 @@
         "    readonly protectedEvents: number;",
         "    readonly protectedBytes: number;",
         "} | {",
-        "    readonly path?: readonly (string | number)[];",
+        "    readonly path?: readonly (number | string)[];",
         "    readonly kind: \"refused\";",
-        "    readonly code: \"closure_frontier_over_cap\" | \"closure_limits_exceed_store\" | \"closure_transition_undeclared\" | \"closure_maximum_unknown\" | \"closure_group_over_limit\" | \"closure_transitions_incomplete\" | \"closure_reserve_exceeded\" | \"closure_residual_over_limit\";",
+        "    readonly code: \"closure_frontier_over_cap\" | \"closure_group_over_limit\" | \"closure_limits_exceed_store\" | \"closure_maximum_unknown\" | \"closure_reserve_exceeded\" | \"closure_residual_over_limit\" | \"closure_transition_undeclared\" | \"closure_transitions_incomplete\";",
         "    readonly reason: string;",
         "};"
       ],
@@ -203,11 +203,11 @@
         "    readonly maxPendingInputs: number;",
         "    readonly maxResidualEntriesPerPage: number;",
         "    readonly maxResidualPages: number;",
-        "    readonly terminalClasses: readonly (\"refused\" | \"failed\" | \"completed\" | \"cancelled\" | \"budget_exhausted\")[];",
+        "    readonly terminalClasses: readonly (\"budget_exhausted\" | \"cancelled\" | \"completed\" | \"failed\" | \"refused\")[];",
         "    readonly transitions: readonly {",
         "        readonly schema: SchemaRef;",
         "        readonly multiplicity: number;",
-        "        readonly maxEncodedBytes: number | \"unknown\";",
+        "        readonly maxEncodedBytes: \"unknown\" | number;",
         "    }[];",
         "    readonly protected: {",
         "        readonly events: number;",
@@ -257,7 +257,7 @@
     "EffectClass": {
       "kind": "type",
       "signature": [
-        "type EffectClass = \"pure\" | \"observe\" | \"idempotent\" | \"compensable\" | \"irreversible\";"
+        "type EffectClass = \"compensable\" | \"idempotent\" | \"irreversible\" | \"observe\" | \"pure\";"
       ],
       "doc": "8ff272cd03d0831f"
     },
@@ -276,13 +276,13 @@
       "signature": [
         "type EffectSettlement = {",
         "    readonly effect: EffectRef;",
+        "    readonly state: \"abandoned\" | \"settled_denied\";",
+        "    readonly settled: RecordRef;",
+        "} | {",
+        "    readonly effect: EffectRef;",
         "    readonly state: \"settled\" | \"settled_unknown\";",
         "    readonly settled: RecordRef;",
         "    readonly attempt: AttemptRef;",
-        "} | {",
-        "    readonly effect: EffectRef;",
-        "    readonly state: \"settled_denied\" | \"abandoned\";",
-        "    readonly settled: RecordRef;",
         "};"
       ],
       "doc": "227a428f9e47f8ed"
@@ -302,12 +302,12 @@
         "        readonly tool: string & {",
         "            readonly identityKind: \"tool\";",
         "        };",
-        "        readonly by: \"key\" | \"handle\" | \"args\";",
-        "        readonly consistency: \"read-your-writes\" | \"eventual\";",
+        "        readonly by: \"args\" | \"handle\" | \"key\";",
+        "        readonly consistency: \"eventual\" | \"read-your-writes\";",
         "    };",
-        "    readonly class: \"pure\" | \"observe\" | \"idempotent\" | \"compensable\" | \"irreversible\";",
-        "    readonly idempotency: \"none\" | \"natural\" | \"key\" | \"precondition\";",
-        "    readonly boundary: \"none\" | \"workspace\" | \"host\" | \"external\";",
+        "    readonly class: \"compensable\" | \"idempotent\" | \"irreversible\" | \"observe\" | \"pure\";",
+        "    readonly idempotency: \"key\" | \"natural\" | \"none\" | \"precondition\";",
+        "    readonly boundary: \"external\" | \"host\" | \"none\" | \"workspace\";",
         "};"
       ],
       "doc": "66c83eccac5b0c01"
@@ -315,7 +315,7 @@
     "EffectState": {
       "kind": "type",
       "signature": [
-        "type EffectState = \"unresolved\" | \"accepted\" | \"intended\" | \"pending_approval\" | \"permitted\" | \"dispatched\" | \"awaiting_input\" | \"in_doubt\" | \"settled_denied\" | \"settled\" | \"settled_unknown\" | \"resolved\" | \"abandoned\";"
+        "type EffectState = \"abandoned\" | \"accepted\" | \"awaiting_input\" | \"dispatched\" | \"in_doubt\" | \"intended\" | \"pending_approval\" | \"permitted\" | \"resolved\" | \"settled\" | \"settled_denied\" | \"settled_unknown\" | \"unresolved\";"
       ],
       "doc": "9104843231ef305c"
     },
@@ -325,15 +325,15 @@
         "type EventDraft = {",
         "    readonly causes?: readonly RecordRef[];",
         "    readonly attrs?: {",
-        "        readonly resource?: \"unknown\" | \"not-applicable\" | {",
+        "        readonly resource?: \"not-applicable\" | \"unknown\" | {",
         "            readonly quantities: {",
         "                readonly [x: string]: Quantity;",
         "            };",
         "        };",
-        "        readonly provenance?: \"unknown\" | \"not-applicable\" | {",
+        "        readonly provenance?: \"not-applicable\" | \"unknown\" | {",
         "            readonly sources: readonly RecordRef[];",
         "        };",
-        "        readonly profile?: \"unknown\" | \"not-applicable\" | {",
+        "        readonly profile?: \"not-applicable\" | \"unknown\" | {",
         "            readonly ref: ImmutableRef;",
         "        };",
         "    };",
@@ -359,7 +359,7 @@
         "type FeatureRequirement = {",
         "    readonly closure?: ImmutableRef;",
         "    readonly feature: string;",
-        "    readonly needs: readonly (\"atomicFencedAppend\" | \"multiStreamAtomicCommit\" | \"conditionalControlAppend\" | \"durableOperationDedupe\" | \"uniqueEffectSlot\" | \"atomicCursorPosting\")[];",
+        "    readonly needs: readonly (\"atomicCursorPosting\" | \"atomicFencedAppend\" | \"conditionalControlAppend\" | \"durableOperationDedupe\" | \"multiStreamAtomicCommit\" | \"uniqueEffectSlot\")[];",
         "};"
       ],
       "doc": "b4b04e895fd91231"
@@ -371,7 +371,7 @@
         "    readonly committed: {",
         "        readonly [x: string]: string;",
         "    };",
-        "    readonly state: \"held\" | \"active\" | \"deficit\" | \"released\";",
+        "    readonly state: \"active\" | \"deficit\" | \"held\" | \"released\";",
         "    readonly account: AccountRef;",
         "    readonly revision: number;",
         "    readonly allocation: {",
@@ -395,7 +395,7 @@
       "kind": "type",
       "signature": [
         "type HeldExposure = {",
-        "    readonly cause: \"dispatched\" | \"closure\" | \"outcome-unknown\" | \"reconciliation\";",
+        "    readonly cause: \"closure\" | \"dispatched\" | \"outcome-unknown\" | \"reconciliation\";",
         "    readonly evidence: readonly RecordRef[];",
         "    readonly amount: {",
         "        readonly [x: string]: string;",
@@ -411,7 +411,7 @@
     "IdempotencyMode": {
       "kind": "type",
       "signature": [
-        "type IdempotencyMode = \"none\" | \"natural\" | \"key\" | \"precondition\";"
+        "type IdempotencyMode = \"key\" | \"natural\" | \"none\" | \"precondition\";"
       ],
       "doc": "b595a9a2350481c5"
     },
@@ -453,10 +453,10 @@
       "kind": "type",
       "signature": [
         "type LeaseStatus = {",
-        "    readonly kind: \"held\";",
+        "    readonly kind: \"expiring\";",
         "    readonly expiresAt: string;",
         "} | {",
-        "    readonly kind: \"expiring\";",
+        "    readonly kind: \"held\";",
         "    readonly expiresAt: string;",
         "} | {",
         "    readonly kind: \"lost\";",
@@ -484,7 +484,7 @@
     "Mediation": {
       "kind": "type",
       "signature": [
-        "type Mediation = \"reported\" | \"mediated\" | \"reconstructed\";"
+        "type Mediation = \"mediated\" | \"reconstructed\" | \"reported\";"
       ],
       "doc": "caffa1dcf9775318"
     },
@@ -494,6 +494,16 @@
         "type OperationLookup = {",
         "    readonly kind: \"accepted\";",
         "    readonly receipt: OperationReceipt;",
+        "} | {",
+        "    readonly kind: \"not-found\";",
+        "    readonly definitive: false;",
+        "} | {",
+        "    readonly kind: \"not-visible\";",
+        "} | {",
+        "    readonly kind: \"receipt-expired\";",
+        "    readonly operation: OperationRef;",
+        "    readonly tombstone: RecordRef;",
+        "    readonly mayHaveExecuted: true;",
         "} | {",
         "    readonly kind: \"refused\";",
         "    readonly reason: Reason;",
@@ -506,16 +516,6 @@
         "    readonly reason: Reason;",
         "    readonly operation: OperationRef;",
         "    readonly requestDigest: RequestCommitment;",
-        "} | {",
-        "    readonly kind: \"not-visible\";",
-        "} | {",
-        "    readonly kind: \"not-found\";",
-        "    readonly definitive: false;",
-        "} | {",
-        "    readonly kind: \"receipt-expired\";",
-        "    readonly operation: OperationRef;",
-        "    readonly tombstone: RecordRef;",
-        "    readonly mayHaveExecuted: true;",
         "};"
       ],
       "doc": "1dfc1118bd9c074a"
@@ -750,7 +750,7 @@
         "    readonly kind: \"refused\";",
         "    readonly code: \"store_capability_missing\";",
         "    readonly reason: string;",
-        "    readonly missing: readonly (\"atomicFencedAppend\" | \"multiStreamAtomicCommit\" | \"conditionalControlAppend\" | \"durableOperationDedupe\" | \"uniqueEffectSlot\" | \"atomicCursorPosting\")[];",
+        "    readonly missing: readonly (\"atomicCursorPosting\" | \"atomicFencedAppend\" | \"conditionalControlAppend\" | \"durableOperationDedupe\" | \"multiStreamAtomicCommit\" | \"uniqueEffectSlot\")[];",
         "};"
       ],
       "doc": "285061b3529aade2"
@@ -761,7 +761,7 @@
         "type StoreCapabilities = {",
         "    readonly durability: {",
         "        readonly evidence: ImmutableRef;",
-        "        readonly mode: \"sqlite-wal-full\" | \"sqlite-wal-full-fullfsync\" | \"pg-synchronous-commit\";",
+        "        readonly mode: \"pg-synchronous-commit\" | \"sqlite-wal-full\" | \"sqlite-wal-full-fullfsync\";",
         "    };",
         "    readonly atomicFencedAppend: true;",
         "    readonly multiStreamAtomicCommit: boolean;",
@@ -771,16 +771,16 @@
         "    readonly atomicCursorPosting: boolean;",
         "    readonly limits: JournalLimits;",
         "    readonly migration: {",
-        "        readonly mode: \"maintenance-fence-drain\" | \"expand-only\";",
+        "        readonly mode: \"expand-only\" | \"maintenance-fence-drain\";",
         "        readonly minWriter: SchemaRef;",
         "        readonly minReader: SchemaRef;",
         "    };",
         "    readonly content: {",
-        "        readonly inline: true;",
-        "    } | {",
         "        readonly inline: false;",
         "        readonly objectThresholdBytes: number;",
         "        readonly uploadBeforeCommit: true;",
+        "    } | {",
+        "        readonly inline: true;",
         "    };",
         "};"
       ],
@@ -891,7 +891,7 @@
       "    readonly partition: string & {",
       "        readonly identityKind: \"principal\";",
       "    };",
-      "    readonly domain: \"operations\" | \"authority\" | \"custody\" | \"accounting\" | \"scheduler\" | \"coordination\" | \"fleet\" | \"distribution\" | \"identity\" | \"trace\";",
+      "    readonly domain: \"accounting\" | \"authority\" | \"coordination\" | \"custody\" | \"distribution\" | \"fleet\" | \"identity\" | \"operations\" | \"scheduler\" | \"trace\";",
       "    readonly stream: string & {",
       "        readonly identityKind: \"control\";",
       "    };",
@@ -914,6 +914,7 @@
       "    readonly stream: StreamRef;",
       "    readonly seq: EventSeq;",
       "    readonly hash: `sha256:${string}`;",
+      "    readonly evidence: MediationEvidence;",
       "    readonly previous: `sha256:${string}`;",
       "    readonly commit: string & {",
       "        readonly identityKind: \"commit\";",
@@ -943,12 +944,12 @@
     ],
     "Head": [
       "type Head = {",
-      "    readonly kind: \"empty\";",
-      "    readonly seq: 0;",
-      "    readonly hash: `sha256:${string}`;",
-      "} | {",
       "    readonly kind: \"committed\";",
       "    readonly seq: EventSeq;",
+      "    readonly hash: `sha256:${string}`;",
+      "} | {",
+      "    readonly kind: \"empty\";",
+      "    readonly seq: 0;",
       "    readonly hash: `sha256:${string}`;",
       "};"
     ],
@@ -960,6 +961,24 @@
     ],
     "Instant": [
       "type Instant = string;"
+    ],
+    "MediationEvidence": [
+      "type MediationEvidence = {",
+      "    readonly detectedBy?: \"heuristic\" | \"hook\" | \"host-observed\" | \"import\" | \"native\" | \"participant-report\" | \"protocol\";",
+      "    readonly origin: \"mediated\" | \"reconstructed\" | \"reported\";",
+      "    readonly missing: readonly Reason[];",
+      "    readonly placement: \"host\" | \"offline\" | \"peer\" | \"provider\" | \"workload\";",
+      "    readonly coverage: readonly {",
+      "        readonly rule: string;",
+      "        readonly evidence: readonly RecordRef[];",
+      "        readonly placement: \"host\" | \"offline\" | \"peer\" | \"provider\" | \"workload\";",
+      "        readonly grade: \"host\" | \"none\" | \"observe\" | \"participant\" | \"unknown\";",
+      "        readonly via: \"box\" | \"broker\" | \"decision-point\" | \"meter\" | \"none\" | \"participant\";",
+      "        readonly layer: \"engineered\" | \"fixture-verified\" | \"live-executed\" | \"public\";",
+      "        readonly caveats: readonly Reason[];",
+      "    }[];",
+      "    readonly completeness: \"complete\" | \"partial\" | \"unknown\";",
+      "};"
     ],
     "Money": [
       "type Money = {",
@@ -974,26 +993,26 @@
     ],
     "Quantity": [
       "type Quantity = {",
-      "    readonly dimension: \"model_calls\" | \"tool_calls\" | \"steps\" | \"spawns\" | \"approval_requests\" | \"input_tokens\" | \"output_tokens\" | \"total_tokens\" | \"sandbox_instance_ms\" | \"cpu_ms\" | \"ingress_bytes\" | \"egress_bytes\" | \"network_requests\" | \"ledger_events\" | \"metadata_bytes\" | \"content_bytes\" | \"retained_storage_bytes\" | \"storage_byte_ms\" | \"live_sandboxes\" | \"live_child_slots\" | \"live_model_slots\" | \"depth\" | \"wall_ms\";",
+      "    readonly dimension: \"approval_requests\" | \"content_bytes\" | \"cpu_ms\" | \"depth\" | \"egress_bytes\" | \"ingress_bytes\" | \"input_tokens\" | \"ledger_events\" | \"live_child_slots\" | \"live_model_slots\" | \"live_sandboxes\" | \"metadata_bytes\" | \"model_calls\" | \"network_requests\" | \"output_tokens\" | \"retained_storage_bytes\" | \"sandbox_instance_ms\" | \"spawns\" | \"steps\" | \"storage_byte_ms\" | \"tool_calls\" | \"total_tokens\" | \"wall_ms\";",
       "    readonly state: \"known\";",
       "    readonly value: string;",
-      "    readonly basis: \"measured\" | \"reported\" | \"derived\" | \"estimated\";",
+      "    readonly basis: \"derived\" | \"estimated\" | \"measured\" | \"reported\";",
       "    readonly evidence: readonly RecordRef[];",
       "} | {",
       "    readonly dimension: \"money\";",
       "    readonly state: \"known\";",
       "    readonly value: Money;",
-      "    readonly basis: \"measured\" | \"reported\" | \"derived\" | \"estimated\";",
+      "    readonly basis: \"derived\" | \"estimated\" | \"measured\" | \"reported\";",
       "    readonly evidence: readonly RecordRef[];",
       "} | {",
-      "    readonly reason: \"not_reported\" | \"not_captured\" | \"scope_gap\";",
-      "    readonly dimension: \"model_calls\" | \"tool_calls\" | \"steps\" | \"spawns\" | \"approval_requests\" | \"input_tokens\" | \"output_tokens\" | \"total_tokens\" | \"money\" | \"sandbox_instance_ms\" | \"cpu_ms\" | \"ingress_bytes\" | \"egress_bytes\" | \"network_requests\" | \"ledger_events\" | \"metadata_bytes\" | \"content_bytes\" | \"retained_storage_bytes\" | \"storage_byte_ms\" | \"live_sandboxes\" | \"live_child_slots\" | \"live_model_slots\" | \"depth\" | \"wall_ms\";",
-      "    readonly state: \"missing\";",
-      "    readonly evidence: readonly RecordRef[];",
-      "} | {",
-      "    readonly reason: \"suspect_zero\" | \"inconsistent\" | \"aborted\" | \"unresolved\" | \"unsupported\";",
-      "    readonly dimension: \"model_calls\" | \"tool_calls\" | \"steps\" | \"spawns\" | \"approval_requests\" | \"input_tokens\" | \"output_tokens\" | \"total_tokens\" | \"money\" | \"sandbox_instance_ms\" | \"cpu_ms\" | \"ingress_bytes\" | \"egress_bytes\" | \"network_requests\" | \"ledger_events\" | \"metadata_bytes\" | \"content_bytes\" | \"retained_storage_bytes\" | \"storage_byte_ms\" | \"live_sandboxes\" | \"live_child_slots\" | \"live_model_slots\" | \"depth\" | \"wall_ms\";",
+      "    readonly reason: \"aborted\" | \"inconsistent\" | \"suspect_zero\" | \"unresolved\" | \"unsupported\";",
+      "    readonly dimension: \"approval_requests\" | \"content_bytes\" | \"cpu_ms\" | \"depth\" | \"egress_bytes\" | \"ingress_bytes\" | \"input_tokens\" | \"ledger_events\" | \"live_child_slots\" | \"live_model_slots\" | \"live_sandboxes\" | \"metadata_bytes\" | \"model_calls\" | \"money\" | \"network_requests\" | \"output_tokens\" | \"retained_storage_bytes\" | \"sandbox_instance_ms\" | \"spawns\" | \"steps\" | \"storage_byte_ms\" | \"tool_calls\" | \"total_tokens\" | \"wall_ms\";",
       "    readonly state: \"unknown\";",
+      "    readonly evidence: readonly RecordRef[];",
+      "} | {",
+      "    readonly reason: \"not_captured\" | \"not_reported\" | \"scope_gap\";",
+      "    readonly dimension: \"approval_requests\" | \"content_bytes\" | \"cpu_ms\" | \"depth\" | \"egress_bytes\" | \"ingress_bytes\" | \"input_tokens\" | \"ledger_events\" | \"live_child_slots\" | \"live_model_slots\" | \"live_sandboxes\" | \"metadata_bytes\" | \"model_calls\" | \"money\" | \"network_requests\" | \"output_tokens\" | \"retained_storage_bytes\" | \"sandbox_instance_ms\" | \"spawns\" | \"steps\" | \"storage_byte_ms\" | \"tool_calls\" | \"total_tokens\" | \"wall_ms\";",
+      "    readonly state: \"missing\";",
       "    readonly evidence: readonly RecordRef[];",
       "};"
     ],
@@ -1026,7 +1045,7 @@
     ],
     "Refusal (dist/generated/types.d.ts)": [
       "type Refusal = {",
-      "    readonly path?: readonly (string | number)[];",
+      "    readonly path?: readonly (number | string)[];",
       "    readonly kind: \"refused\";",
       "    readonly code: string;",
       "    readonly reason: string;",
@@ -1042,15 +1061,15 @@
     ],
     "ReservedAttributes": [
       "type ReservedAttributes = {",
-      "    readonly resource: \"unknown\" | \"not-applicable\" | {",
+      "    readonly resource: \"not-applicable\" | \"unknown\" | {",
       "        readonly quantities: {",
       "            readonly [x: string]: Quantity;",
       "        };",
       "    };",
-      "    readonly provenance: \"unknown\" | \"not-applicable\" | {",
+      "    readonly provenance: \"not-applicable\" | \"unknown\" | {",
       "        readonly sources: readonly RecordRef[];",
       "    };",
-      "    readonly profile: \"unknown\" | \"not-applicable\" | {",
+      "    readonly profile: \"not-applicable\" | \"unknown\" | {",
       "        readonly ref: ImmutableRef;",
       "    };",
       "};"
@@ -1094,14 +1113,14 @@
     ],
     "StreamRef": [
       "type StreamRef = {",
-      "    readonly kind: \"run\";",
-      "    readonly ref: RunRef;",
-      "} | {",
       "    readonly kind: \"control\";",
       "    readonly ref: ControlRef;",
       "} | {",
       "    readonly kind: \"recovery\";",
       "    readonly ref: RecoveryRef;",
+      "} | {",
+      "    readonly kind: \"run\";",
+      "    readonly ref: RunRef;",
       "};"
     ],
     "WriterFence": [

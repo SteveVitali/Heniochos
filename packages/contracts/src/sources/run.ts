@@ -8,7 +8,7 @@
 import { type TSchema, Type } from "typebox";
 import { identifierPatterns } from "../identifiers.js";
 import { RUN_OUTCOMES } from "../outcomes.js";
-import { CLOSURE_REFUSAL_CODES, EFFECT_CLASSES, EFFECT_STATES, IDEMPOTENCY_MODES, STOP_MECHANISMS, STORE_CAPABILITY_NAMES } from "../run/vocabulary.js";
+import { CLOSURE_REFUSAL_CODES, EFFECT_CLASSES, EFFECT_STATES, IDEMPOTENCY_MODES, MEDIATION_ORIGINS, STOP_MECHANISMS, STORE_CAPABILITY_NAMES } from "../run/vocabulary.js";
 import { ReservedAttributesSchema } from "./envelope.js";
 import { digest, eventSeq, head, id, immutableRef, instant, literals, object, ordinal, recordRef, requestCommitment, runRef, safeUInt, schemaRef, scope, streamRef } from "./identity.js";
 import { accountRef } from "./accounting.js";
@@ -39,7 +39,7 @@ export const EffectSpecSchema = object(
   "heniochos/effect-spec@1",
 );
 
-const effectRef = ($id?: string) => object({ run: runRef(), ordinal: ordinal() }, $id);
+export const effectRef = ($id?: string) => object({ run: runRef(), ordinal: ordinal() }, $id);
 export const EffectRefSchema = effectRef("heniochos/effect-ref@1");
 const attemptRef = ($id?: string) => object({ effect: effectRef(), attempt: ordinal() }, $id);
 export const AttemptRefSchema = attemptRef("heniochos/attempt-ref@1");
@@ -49,7 +49,7 @@ export const AttemptRefSchema = attemptRef("heniochos/attempt-ref@1");
  * need their release proof; a confirmed stop leaves no residual holder (missing descendants or key
  * holders make it held), and may coexist with external effects that stay unknown.
  */
-const stopEvidence = (o: { $id?: string; confirmed?: boolean } = {}) =>
+export const stopEvidence = (o: { $id?: string; confirmed?: boolean } = {}) =>
   Type.Object(
     {
       subject: object({ placement: id("placement"), holder: id("holder"), generation: safeUInt() }),
@@ -97,7 +97,7 @@ export const FenceTargetSchema = object({ run: runRef(), placements: Type.Array(
 
 // ---- Operations and receipts (X1 §3; REQ-ARCH-202) ----
 
-const operationRef = ($id?: string) => object({ scope: scope(), principal: id("principal"), id: id("operation") }, $id);
+export const operationRef = ($id?: string) => object({ scope: scope(), principal: id("principal"), id: id("operation") }, $id);
 export const OperationRefSchema = operationRef("heniochos/operation-ref@1");
 const requestBinding = ($id?: string) =>
   object({ method: text(), schema: schemaRef(), target: streamRef(), requestDigest: requestCommitment(), previewDigest: Type.Optional(digest()), expectedHead: Type.Optional(head()) }, $id);
@@ -234,9 +234,9 @@ export const ClosureAdmissionSchema = union(
  * Who observed a fact: mediated by a Heniochos boundary, reported by the workload or provider, or
  * reconstructed afterwards. Exactly three values (XR-04: H1's `inferred` is `reconstructed` with a
  * heuristic detection). The detection mechanism, per-rule placement grade, layer and caveats are the
- * evidence record's, T11's (REQ-ARCH-203); there is no scalar safety grade.
+ * evidence record's, `MediationEvidence` (REQ-ARCH-203; ADR-057); there is no scalar safety grade.
  */
-export const MediationSchema = union(literals(["mediated", "reported", "reconstructed"] as const).anyOf, "heniochos/mediation@1");
+export const MediationSchema = union(literals(MEDIATION_ORIGINS).anyOf, "heniochos/mediation@1");
 
 export const runSources = {
   EffectClass: EffectClassSchema,

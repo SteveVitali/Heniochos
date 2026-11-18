@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/capability/unsandboxed-execution@1",
+  "type": "object",
+  "required": [
+    "exec",
+    "weaken"
+  ],
+  "properties": {
+    "exec": {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "exec"
+        },
+        "scope": {
+          "type": "object",
+          "required": [
+            "program",
+            "commands",
+            "cwd",
+            "network",
+            "pty"
+          ],
+          "properties": {
+            "program": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "commands": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      },
+                      "minItems": 1
+                    },
+                    "minItems": 1
+                  }
+                },
+                {
+                  "type": "string",
+                  "const": "opaque"
+                }
+              ]
+            },
+            "cwd": {
+              "type": "object",
+              "required": [
+                "include",
+                "except"
+              ],
+              "properties": {
+                "include": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 4096,
+                    "pattern": "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$"
+                  },
+                  "minItems": 1
+                },
+                "except": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 4096,
+                    "pattern": "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$"
+                  }
+                }
+              },
+              "additionalProperties": false
+            },
+            "network": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "none"
+                },
+                {
+                  "type": "string",
+                  "const": "proxy"
+                }
+              ]
+            },
+            "pty": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "weaken": {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "sandbox.weaken"
+        },
+        "scope": {
+          "type": "object",
+          "required": [
+            "mode",
+            "placement"
+          ],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "none"
+            },
+            "placement": {
+              "type": "string",
+              "const": "exec"
+            },
+            "paths": {
+              "type": "object",
+              "required": [
+                "include",
+                "except"
+              ],
+              "properties": {
+                "include": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 4096,
+                    "pattern": "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$"
+                  },
+                  "minItems": 1
+                },
+                "except": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 4096,
+                    "pattern": "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$"
+                  }
+                }
+              },
+              "additionalProperties": false
+            },
+            "socket": {
+              "type": "string",
+              "maxLength": 4096,
+              "pattern": "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

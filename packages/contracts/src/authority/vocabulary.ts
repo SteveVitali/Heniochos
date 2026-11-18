@@ -1,0 +1,81 @@
+/**
+ * The closed vocabularies of the authority seams (SD-035, SD-037; ADR-057, ADR-059), each spelled
+ * once and read by the schema sources. `capability@2`, `sandbox.weaker-mode@1` and
+ * `authority.basis@1` are adopted registry domains (spec Appendix D.2; S3 §3.3); the tests hold each
+ * equal to the generated registry.
+ */
+
+/** `heniochos/capability@2` (S3 §3.3; XR-07): closed and versioned, so an unknown kind is denied. A new kind needs a new revision. */
+export const CAPABILITY_KINDS = [
+  "fs.read",
+  "fs.write",
+  "exec",
+  "sandbox.weaken",
+  "net.fetch",
+  "net.connect",
+  "net.search",
+  "browser",
+  "mcp.call",
+  "model.call",
+  "secret.use",
+  "principal.ask",
+  "spawn",
+  "code.exec",
+  "state.write",
+  "budget.extend",
+] as const;
+
+/** `sandbox.weaker-mode@1`: each a named weakening that needs separately offered current authority. */
+export const WEAKER_MODES = ["none", "network-direct", "write-outside-roots", "unix-socket", "nested-weaker"] as const;
+
+/** X1's candidate capabilities (XR-07): each needs a new revision, and no existing grant implies one. */
+export const CANDIDATE_CAPABILITIES = ["net.listen", "secret.use:selector-fill"] as const;
+
+/** `authority.basis@1`: why a decision was reached. A basis never replaces the verdict or the authorization. */
+export const DECISION_BASES = [
+  "no-requirement",
+  "grant",
+  "default-ask",
+  "default-deny",
+  "no-approver",
+  "floor",
+  "forbid",
+  "budget-exhausted",
+  "fidelity",
+  "approval",
+  "deadline",
+  "revalidated",
+  "revalidation-failed",
+  "monitor-fault",
+  "unknown-kind",
+] as const;
+
+/** Who may answer an ask (S3 §3.5 `ApprovalClass`). */
+export const APPROVAL_CLASSES = ["routine", "principal", "human-interactive"] as const;
+
+/** X1 §4.1: an admission's lifecycle. `held` is operational state, never a trust verdict. */
+export const ADMISSION_STATES = ["proposed", "held", "admitted", "superseded", "revoked", "quarantined"] as const;
+
+/** The approval family's schema and negotiated feature, exactly as adopted (spec §0.1 item 1). */
+export const APPROVAL_REVISION = "heniochos/approval-continuation@4";
+export const APPROVAL_FEATURE = "approvals/continuation@4";
+
+/** Each approval event identity and the schema id of its exact body (`approval-event-overlays.csv`): ten overlays, no new identity. */
+export const APPROVAL_EVENT_BODIES = {
+  "authority.approval.resolved": "heniochos/approval-continuation/resolution-body@1",
+  "authority.issuance.pending": "heniochos/approval-continuation/pending-issuance@1",
+  "authority.issuance.issued": "heniochos/approval-continuation/issued@1",
+  "authority.issuance.refused": "heniochos/approval-continuation/issuance-refusal@1",
+  "authority.authorization.use_refused": "heniochos/approval-continuation/use-refusal-body@1",
+  "authority.decision.recorded": "heniochos/approval-continuation/decision-body@1",
+  "authority.grant.issued": "heniochos/approval-continuation/grant-issued-body@1",
+  "effects.effect.dispatched": "heniochos/approval-continuation/dispatch-body@1",
+  "approval.presence.consumed": "heniochos/approval-continuation/presence-consumed-body@1",
+  "authority.grants.bound": "heniochos/approval-continuation/grants-bound-body-v4@1",
+} as const;
+
+/** The vocabularies a v4 grant-set header names (S3's `GrantSetView.vocabularies`); policy and floor are T30's. */
+export const GRANT_SET_VOCABULARIES = { capability: "heniochos/capability@2", policy: "heniochos/policy@1", floor: "heniochos/floor@1" } as const;
+
+/** The two normative credential read-forbid lists (spec Appendix D.2), by name; each backend expands them. */
+export const CREDENTIAL_LISTS = ["heniochos/credential-stores@1", "heniochos/credential-files@1"] as const;

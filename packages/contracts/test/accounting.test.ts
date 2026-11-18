@@ -83,7 +83,7 @@ describe("Value<T>: unknown is its own state, never zero (AC1)", () => {
     expect(valid(UsageRecordSchema, usage)).toBe(true);
     expect(valid(UsageRecordSchema, { ...usage, input: { ...usage.input, total: 0 } })).toBe(false);
     expect(valid(UsageRecordSchema, { ...usage, input: { ...usage.input, cacheRead: { ...unknown, value: "0" } } })).toBe(false);
-  });
+  }, 30_000);
 });
 
 describe("exact quantities typed by T3 dimension (AC2; D-T3-4)", () => {

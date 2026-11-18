@@ -41,7 +41,20 @@ const HEADER = [
   "// run `pnpm schemas` to regenerate. The drift gate fails when this file differs from a regeneration.",
   "",
 ].join("\n");
-export const DEEP_READONLY = "type DeepReadonly<T> = T extends string | number | boolean | null ? T : T extends readonly (infer U)[] ? readonly DeepReadonly<U>[] : { readonly [K in keyof T]: DeepReadonly<T[K]> };";
+/**
+ * `DeepReadonly<T>`, recursing through eight identical aliases in turn (ADR-062, amending ADR-056). The
+ * checker prints an anonymous type nested more than ten levels deep under one symbol as `any`, so a
+ * single recursive alias elides deep records; cycling through eight spreads that count over eight
+ * symbols. The type is unchanged.
+ */
+const READONLY_STEPS = 8;
+export const DEEP_READONLY = [
+  "type DeepReadonly<T> = DeepReadonly0<T>;",
+  ...Array.from({ length: READONLY_STEPS }, (_, i) => {
+    const next = `DeepReadonly${(i + 1) % READONLY_STEPS}`;
+    return `type DeepReadonly${i}<T> = T extends string | number | boolean | null ? T : T extends readonly (infer U)[] ? readonly ${next}<U>[] : { readonly [K in keyof T]: ${next}<T[K]> };`;
+  }),
+].join(" ");
 
 /** Whether a type node contains an object type literal with a named member (an index signature alone is not one). */
 const hasNamedMember = (node) => (ts.isTypeLiteralNode(node) && node.members.some((m) => !ts.isIndexSignatureDeclaration(m))) || (ts.forEachChild(node, hasNamedMember) ?? false);
@@ -89,9 +102,18 @@ export function derive(dir, names) {
   const printer = ts.createPrinter({ newLine: ts.NewLineKind.LineFeed });
   const print = (node) => printer.printNode(ts.EmitHint.Unspecified, node, sf);
   const flags = ts.NodeBuilderFlags.NoTruncation | ts.NodeBuilderFlags.InTypeAlias | ts.NodeBuilderFlags.MultilineObjectLiterals;
+  // Union members in one canonical order, by their printed text, innermost first (ADR-062): the
+  // checker orders them by type-creation order, which the registry order and earlier prints change.
+  const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  const canonical = (node) => {
+    const visited = ts.visitEachChild(node, canonical, ts.nullTransformationContext);
+    if (!ts.isUnionTypeNode(visited)) return visited;
+    const members = visited.types.map((t) => [print(t), t]).sort(([a], [b]) => byText(a, b));
+    return ts.factory.updateUnionTypeNode(visited, ts.factory.createNodeArray(members.map(([, t]) => t)));
+  };
   const roots = new Map();
   for (const st of sf.statements) {
-    if (ts.isTypeAliasDeclaration(st) && names.has(st.name.text)) roots.set(st.name.text, checker.typeToTypeNode(checker.getTypeAtLocation(st.name), undefined, flags));
+    if (ts.isTypeAliasDeclaration(st) && names.has(st.name.text)) roots.set(st.name.text, canonical(checker.typeToTypeNode(checker.getTypeAtLocation(st.name), undefined, flags)));
   }
   // The candidates, by expanded print: a print two registered types share names neither.
   const byPrint = new Map();

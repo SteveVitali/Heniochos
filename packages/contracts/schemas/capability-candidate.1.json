@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/capability-candidate@1",
+  "anyOf": [
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "revision",
+        "scope"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "net.listen"
+        },
+        "revision": {
+          "type": "string",
+          "const": "heniochos/capability-candidate@1"
+        },
+        "scope": {
+          "type": "object",
+          "required": [
+            "placement",
+            "generation",
+            "protocol",
+            "port",
+            "audience",
+            "authentication",
+            "expiresAt"
+          ],
+          "properties": {
+            "placement": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "generation": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "protocol": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "http"
+                },
+                {
+                  "type": "string",
+                  "const": "https"
+                },
+                {
+                  "type": "string",
+                  "const": "tcp"
+                }
+              ]
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            },
+            "audience": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "authentication": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "required"
+                },
+                {
+                  "type": "string",
+                  "const": "none"
+                }
+              ]
+            },
+            "expiresAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "revision",
+        "scope"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "secret.use:selector-fill"
+        },
+        "revision": {
+          "type": "string",
+          "const": "heniochos/capability-candidate@1"
+        },
+        "scope": {
+          "type": "object",
+          "required": [
+            "name",
+            "origins",
+            "selector",
+            "expiresAt"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "origins": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 262,
+                "pattern": "^(?:\\*\\.)?(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,62})(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}))*|\\[[0-9A-Fa-f:.]+\\]):[0-9]{1,5}$"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "selector": {
+              "type": "object",
+              "required": [
+                "origin",
+                "erasureScope",
+                "epoch",
+                "digest",
+                "digestDomain",
+                "byteLength"
+              ],
+              "properties": {
+                "origin": {
+                  "type": "object",
+                  "required": [
+                    "deployment",
+                    "tenant",
+                    "store",
+                    "storeEpoch"
+                  ],
+                  "properties": {
+                    "deployment": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                    },
+                    "tenant": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                    },
+                    "store": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                    },
+                    "storeEpoch": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "erasureScope": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "epoch": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+                },
+                "digestDomain": {
+                  "type": "string",
+                  "const": "keyed-content@1"
+                },
+                "byteLength": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "additionalProperties": false
+            },
+            "expiresAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  ]
+}

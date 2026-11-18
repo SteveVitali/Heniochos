@@ -83,7 +83,7 @@
     "CONTRACTS_MAJOR": {
       "kind": "const",
       "signature": [
-        "const CONTRACTS_MAJOR = \"0.2\";"
+        "const CONTRACTS_MAJOR = \"0.3\";"
       ],
       "doc": "4abfe3d54a7a4e3d"
     },
@@ -218,7 +218,7 @@
         "    readonly partition: string & {",
         "        readonly identityKind: \"principal\";",
         "    };",
-        "    readonly domain: \"operations\" | \"authority\" | \"custody\" | \"accounting\" | \"scheduler\" | \"coordination\" | \"fleet\" | \"distribution\" | \"identity\" | \"trace\";",
+        "    readonly domain: \"accounting\" | \"authority\" | \"coordination\" | \"custody\" | \"distribution\" | \"fleet\" | \"identity\" | \"operations\" | \"scheduler\" | \"trace\";",
         "    readonly stream: string & {",
         "        readonly identityKind: \"control\";",
         "    };",
@@ -325,6 +325,7 @@
         "    readonly stream: StreamRef;",
         "    readonly seq: EventSeq;",
         "    readonly hash: `sha256:${string}`;",
+        "    readonly evidence: MediationEvidence;",
         "    readonly previous: `sha256:${string}`;",
         "    readonly commit: string & {",
         "        readonly identityKind: \"commit\";",
@@ -369,7 +370,7 @@
     "EvidenceOutcome": {
       "kind": "type",
       "signature": [
-        "type EvidenceOutcome = \"passed\" | \"failed\" | \"not-run\";"
+        "type EvidenceOutcome = \"failed\" | \"not-run\" | \"passed\";"
       ],
       "doc": "f2877c613baf5989"
     },
@@ -443,12 +444,12 @@
       "kind": "type",
       "signature": [
         "type Head = {",
-        "    readonly kind: \"empty\";",
-        "    readonly seq: 0;",
-        "    readonly hash: `sha256:${string}`;",
-        "} | {",
         "    readonly kind: \"committed\";",
         "    readonly seq: EventSeq;",
+        "    readonly hash: `sha256:${string}`;",
+        "} | {",
+        "    readonly kind: \"empty\";",
+        "    readonly seq: 0;",
         "    readonly hash: `sha256:${string}`;",
         "};"
       ],
@@ -588,7 +589,7 @@
         "type KindMigration = {",
         "    readonly sources: readonly string[];",
         "    readonly spelling: string;",
-        "    readonly classification: \"payload-path\" | \"legacy-shorthand\" | \"legacy-alias\" | \"rejected-event\" | \"principal-action\" | \"unregistered-display-term\" | \"public-method\";",
+        "    readonly classification: \"legacy-alias\" | \"legacy-shorthand\" | \"payload-path\" | \"principal-action\" | \"public-method\" | \"rejected-event\" | \"unregistered-display-term\";",
         "    readonly mapping: string;",
         "};"
       ],
@@ -602,16 +603,16 @@
         "    readonly sources: readonly string[];",
         "    readonly prefix: string;",
         "    readonly owner: string;",
-        "    readonly category: \"durable-event\" | \"ephemeral-delta\" | \"durability-discriminated\" | \"historical-projection\";",
-        "    readonly durability: \"unknown\" | \"durable\" | \"ephemeral\";",
-        "    readonly streams: \"unknown\" | readonly (\"run\" | \"control\" | \"recovery\")[];",
+        "    readonly category: \"durability-discriminated\" | \"durable-event\" | \"ephemeral-delta\" | \"historical-projection\";",
+        "    readonly durability: \"durable\" | \"ephemeral\" | \"unknown\";",
+        "    readonly streams: \"unknown\" | readonly (\"control\" | \"recovery\" | \"run\")[];",
         "    readonly status: string;",
         "    readonly versions: \"unknown\" | readonly number[];",
-        "    readonly retention: \"debug\" | \"unknown\" | \"replay\" | \"audit\" | \"eval\" | \"none\";",
+        "    readonly retention: \"audit\" | \"debug\" | \"eval\" | \"none\" | \"replay\" | \"unknown\";",
         "    readonly contentSlots: \"unknown\" | readonly string[];",
-        "    readonly maxBodyBytes: number | \"unknown\";",
-        "    readonly tier: \"unknown\" | \"C0\" | \"C1\" | \"C2\" | \"C3\";",
-        "    readonly intent: boolean | \"unknown\";",
+        "    readonly maxBodyBytes: \"unknown\" | number;",
+        "    readonly tier: \"C0\" | \"C1\" | \"C2\" | \"C3\" | \"unknown\";",
+        "    readonly intent: \"unknown\" | boolean;",
         "};"
       ],
       "doc": "349b5ff3f848c08f"
@@ -652,7 +653,7 @@
     "MutationOutcome": {
       "kind": "type",
       "signature": [
-        "type MutationOutcome = \"refused\" | \"unknown\" | \"accepted\" | \"conflict\";"
+        "type MutationOutcome = \"accepted\" | \"conflict\" | \"refused\" | \"unknown\";"
       ],
       "doc": "8e27539088f1ce0d"
     },
@@ -717,21 +718,21 @@
       "kind": "type",
       "signature": [
         "type OutcomeRecord = {",
+        "    readonly kind: \"errored\";",
+        "    readonly reason: Reason;",
+        "    readonly cause: \"infrastructure\" | \"instrument\" | \"unknown\";",
+        "    readonly target: ImmutableRef;",
+        "} | {",
+        "    readonly kind: \"not-scorable\";",
+        "    readonly reason: Reason;",
+        "    readonly cause: \"infrastructure\" | \"instrument\" | \"policy\" | \"task\" | \"unknown\";",
+        "    readonly target: ImmutableRef;",
+        "} | {",
         "    readonly kind: \"scored\";",
         "    readonly evidence: readonly RecordRef[];",
         "    readonly scale: ImmutableRef;",
         "    readonly target: ImmutableRef;",
         "    readonly raw: {};",
-        "} | {",
-        "    readonly kind: \"not-scorable\";",
-        "    readonly reason: Reason;",
-        "    readonly cause: \"unknown\" | \"task\" | \"policy\" | \"instrument\" | \"infrastructure\";",
-        "    readonly target: ImmutableRef;",
-        "} | {",
-        "    readonly kind: \"errored\";",
-        "    readonly reason: Reason;",
-        "    readonly cause: \"unknown\" | \"instrument\" | \"infrastructure\";",
-        "    readonly target: ImmutableRef;",
         "};"
       ],
       "doc": "19f032d07b6e7f4a"
@@ -757,7 +758,7 @@
     "PromotionClaim": {
       "kind": "type",
       "signature": [
-        "type PromotionClaim = \"improve\" | \"fix\" | \"cost\" | \"neutral\" | \"removal\";"
+        "type PromotionClaim = \"cost\" | \"fix\" | \"improve\" | \"neutral\" | \"removal\";"
       ],
       "doc": "76a7659bb498c4e7"
     },
@@ -765,26 +766,26 @@
       "kind": "type",
       "signature": [
         "type Quantity = {",
-        "    readonly dimension: \"model_calls\" | \"tool_calls\" | \"steps\" | \"spawns\" | \"approval_requests\" | \"input_tokens\" | \"output_tokens\" | \"total_tokens\" | \"sandbox_instance_ms\" | \"cpu_ms\" | \"ingress_bytes\" | \"egress_bytes\" | \"network_requests\" | \"ledger_events\" | \"metadata_bytes\" | \"content_bytes\" | \"retained_storage_bytes\" | \"storage_byte_ms\" | \"live_sandboxes\" | \"live_child_slots\" | \"live_model_slots\" | \"depth\" | \"wall_ms\";",
+        "    readonly dimension: \"approval_requests\" | \"content_bytes\" | \"cpu_ms\" | \"depth\" | \"egress_bytes\" | \"ingress_bytes\" | \"input_tokens\" | \"ledger_events\" | \"live_child_slots\" | \"live_model_slots\" | \"live_sandboxes\" | \"metadata_bytes\" | \"model_calls\" | \"network_requests\" | \"output_tokens\" | \"retained_storage_bytes\" | \"sandbox_instance_ms\" | \"spawns\" | \"steps\" | \"storage_byte_ms\" | \"tool_calls\" | \"total_tokens\" | \"wall_ms\";",
         "    readonly state: \"known\";",
         "    readonly value: string;",
-        "    readonly basis: \"measured\" | \"reported\" | \"derived\" | \"estimated\";",
+        "    readonly basis: \"derived\" | \"estimated\" | \"measured\" | \"reported\";",
         "    readonly evidence: readonly RecordRef[];",
         "} | {",
         "    readonly dimension: \"money\";",
         "    readonly state: \"known\";",
         "    readonly value: Money;",
-        "    readonly basis: \"measured\" | \"reported\" | \"derived\" | \"estimated\";",
+        "    readonly basis: \"derived\" | \"estimated\" | \"measured\" | \"reported\";",
         "    readonly evidence: readonly RecordRef[];",
         "} | {",
-        "    readonly reason: \"not_reported\" | \"not_captured\" | \"scope_gap\";",
-        "    readonly dimension: \"model_calls\" | \"tool_calls\" | \"steps\" | \"spawns\" | \"approval_requests\" | \"input_tokens\" | \"output_tokens\" | \"total_tokens\" | \"money\" | \"sandbox_instance_ms\" | \"cpu_ms\" | \"ingress_bytes\" | \"egress_bytes\" | \"network_requests\" | \"ledger_events\" | \"metadata_bytes\" | \"content_bytes\" | \"retained_storage_bytes\" | \"storage_byte_ms\" | \"live_sandboxes\" | \"live_child_slots\" | \"live_model_slots\" | \"depth\" | \"wall_ms\";",
-        "    readonly state: \"missing\";",
-        "    readonly evidence: readonly RecordRef[];",
-        "} | {",
-        "    readonly reason: \"suspect_zero\" | \"inconsistent\" | \"aborted\" | \"unresolved\" | \"unsupported\";",
-        "    readonly dimension: \"model_calls\" | \"tool_calls\" | \"steps\" | \"spawns\" | \"approval_requests\" | \"input_tokens\" | \"output_tokens\" | \"total_tokens\" | \"money\" | \"sandbox_instance_ms\" | \"cpu_ms\" | \"ingress_bytes\" | \"egress_bytes\" | \"network_requests\" | \"ledger_events\" | \"metadata_bytes\" | \"content_bytes\" | \"retained_storage_bytes\" | \"storage_byte_ms\" | \"live_sandboxes\" | \"live_child_slots\" | \"live_model_slots\" | \"depth\" | \"wall_ms\";",
+        "    readonly reason: \"aborted\" | \"inconsistent\" | \"suspect_zero\" | \"unresolved\" | \"unsupported\";",
+        "    readonly dimension: \"approval_requests\" | \"content_bytes\" | \"cpu_ms\" | \"depth\" | \"egress_bytes\" | \"ingress_bytes\" | \"input_tokens\" | \"ledger_events\" | \"live_child_slots\" | \"live_model_slots\" | \"live_sandboxes\" | \"metadata_bytes\" | \"model_calls\" | \"money\" | \"network_requests\" | \"output_tokens\" | \"retained_storage_bytes\" | \"sandbox_instance_ms\" | \"spawns\" | \"steps\" | \"storage_byte_ms\" | \"tool_calls\" | \"total_tokens\" | \"wall_ms\";",
         "    readonly state: \"unknown\";",
+        "    readonly evidence: readonly RecordRef[];",
+        "} | {",
+        "    readonly reason: \"not_captured\" | \"not_reported\" | \"scope_gap\";",
+        "    readonly dimension: \"approval_requests\" | \"content_bytes\" | \"cpu_ms\" | \"depth\" | \"egress_bytes\" | \"ingress_bytes\" | \"input_tokens\" | \"ledger_events\" | \"live_child_slots\" | \"live_model_slots\" | \"live_sandboxes\" | \"metadata_bytes\" | \"model_calls\" | \"money\" | \"network_requests\" | \"output_tokens\" | \"retained_storage_bytes\" | \"sandbox_instance_ms\" | \"spawns\" | \"steps\" | \"storage_byte_ms\" | \"tool_calls\" | \"total_tokens\" | \"wall_ms\";",
+        "    readonly state: \"missing\";",
         "    readonly evidence: readonly RecordRef[];",
         "};"
       ],
@@ -960,7 +961,7 @@
         "type RegistryEntry = {",
         "    readonly name: string;",
         "    readonly sources: readonly string[];",
-        "    readonly registry: \"action\" | \"method\" | \"feature\";",
+        "    readonly registry: \"action\" | \"feature\" | \"method\";",
         "};"
       ],
       "doc": "c873c9233a2037a8"
@@ -981,15 +982,15 @@
       "kind": "type",
       "signature": [
         "type ReservedAttributes = {",
-        "    readonly resource: \"unknown\" | \"not-applicable\" | {",
+        "    readonly resource: \"not-applicable\" | \"unknown\" | {",
         "        readonly quantities: {",
         "            readonly [x: string]: Quantity;",
         "        };",
         "    };",
-        "    readonly provenance: \"unknown\" | \"not-applicable\" | {",
+        "    readonly provenance: \"not-applicable\" | \"unknown\" | {",
         "        readonly sources: readonly RecordRef[];",
         "    };",
-        "    readonly profile: \"unknown\" | \"not-applicable\" | {",
+        "    readonly profile: \"not-applicable\" | \"unknown\" | {",
         "        readonly ref: ImmutableRef;",
         "    };",
         "};"
@@ -999,7 +1000,7 @@
     "ResourceDimension": {
       "kind": "type",
       "signature": [
-        "type ResourceDimension = \"model_calls\" | \"tool_calls\" | \"steps\" | \"spawns\" | \"approval_requests\" | \"input_tokens\" | \"output_tokens\" | \"total_tokens\" | \"money\" | \"sandbox_instance_ms\" | \"cpu_ms\" | \"ingress_bytes\" | \"egress_bytes\" | \"network_requests\" | \"ledger_events\" | \"metadata_bytes\" | \"content_bytes\" | \"retained_storage_bytes\" | \"storage_byte_ms\" | \"live_sandboxes\" | \"live_child_slots\" | \"live_model_slots\" | \"depth\" | \"wall_ms\";"
+        "type ResourceDimension = \"approval_requests\" | \"content_bytes\" | \"cpu_ms\" | \"depth\" | \"egress_bytes\" | \"ingress_bytes\" | \"input_tokens\" | \"ledger_events\" | \"live_child_slots\" | \"live_model_slots\" | \"live_sandboxes\" | \"metadata_bytes\" | \"model_calls\" | \"money\" | \"network_requests\" | \"output_tokens\" | \"retained_storage_bytes\" | \"sandbox_instance_ms\" | \"spawns\" | \"steps\" | \"storage_byte_ms\" | \"tool_calls\" | \"total_tokens\" | \"wall_ms\";"
       ],
       "doc": "54d2ddd8192d886b"
     },
@@ -1020,23 +1021,23 @@
       "kind": "type",
       "signature": [
         "type RunClass = {",
-        "    readonly class: \"subject\";",
-        "    readonly participant: {",
-        "        readonly kind: \"native\" | \"hosted\";",
-        "        readonly plan: ImmutableRef;",
-        "    };",
-        "} | {",
-        "    readonly class: \"scoring\";",
-        "    readonly participant: {",
-        "        readonly kind: \"native\" | \"hosted\";",
-        "        readonly plan: ImmutableRef;",
-        "    };",
-        "} | {",
         "    readonly class: \"controller\";",
         "    readonly participant: {",
         "        readonly kind: \"controller\";",
         "    };",
-        "    readonly controllerKind: \"experiment\" | \"promotion\" | \"curation\" | \"dataset\" | \"suite\" | \"import\";",
+        "    readonly controllerKind: \"curation\" | \"dataset\" | \"experiment\" | \"import\" | \"promotion\" | \"suite\";",
+        "} | {",
+        "    readonly class: \"scoring\";",
+        "    readonly participant: {",
+        "        readonly kind: \"hosted\" | \"native\";",
+        "        readonly plan: ImmutableRef;",
+        "    };",
+        "} | {",
+        "    readonly class: \"subject\";",
+        "    readonly participant: {",
+        "        readonly kind: \"hosted\" | \"native\";",
+        "        readonly plan: ImmutableRef;",
+        "    };",
         "};"
       ],
       "doc": "34b08e35942c9e83"
@@ -1062,7 +1063,7 @@
     "RunOutcome": {
       "kind": "type",
       "signature": [
-        "type RunOutcome = \"refused\" | \"failed\" | \"completed\" | \"cancelled\" | \"budget_exhausted\";"
+        "type RunOutcome = \"budget_exhausted\" | \"cancelled\" | \"completed\" | \"failed\" | \"refused\";"
       ],
       "doc": "4165acba32be6465"
     },
@@ -1232,14 +1233,14 @@
       "kind": "type",
       "signature": [
         "type StreamRef = {",
-        "    readonly kind: \"run\";",
-        "    readonly ref: RunRef;",
-        "} | {",
         "    readonly kind: \"control\";",
         "    readonly ref: ControlRef;",
         "} | {",
         "    readonly kind: \"recovery\";",
         "    readonly ref: RecoveryRef;",
+        "} | {",
+        "    readonly kind: \"run\";",
+        "    readonly ref: RunRef;",
         "};"
       ],
       "doc": "710019b97f9c5f27"
@@ -1322,7 +1323,7 @@
         "    readonly domain: string;",
         "    readonly value: string;",
         "    readonly sources: readonly string[];",
-        "    readonly role: \"reason\" | \"value\" | \"action\";",
+        "    readonly role: \"action\" | \"reason\" | \"value\";",
         "    readonly qualifier: string;",
         "    readonly source: string;",
         "};"
@@ -1644,7 +1645,7 @@
       "signature": [
         "function requireContractsMajor(part: PartId, builtAgainst: string): void;"
       ],
-      "doc": "d1bdf0777ced405c"
+      "doc": "0b56f6105634c42e"
     },
     "requireSeams": {
       "kind": "function",
@@ -1744,7 +1745,7 @@
       "    readonly code: `${string}/${string}`;",
       "    readonly message: string;",
       "    readonly part: string;",
-      "    readonly level: \"debug\" | \"info\" | \"warn\" | \"error\";",
+      "    readonly level: \"debug\" | \"error\" | \"info\" | \"warn\";",
       "};"
     ],
     "FailureResult": [
@@ -1755,6 +1756,8 @@
     "HeniochosErrorJson": [
       "type HeniochosErrorJson = {",
       "    readonly cause?: {",
+      "        readonly name: string;",
+      "    } | {",
       "        readonly refusal?: Refusal;",
       "        readonly rule?: string;",
       "        readonly code: `${string}/${string}`;",
@@ -1762,8 +1765,6 @@
       "        readonly name: string;",
       "        readonly part: string;",
       "        readonly retryable: boolean;",
-      "    } | {",
-      "        readonly name: string;",
       "    };",
       "    readonly refusal?: Refusal;",
       "    readonly rule?: string;",
@@ -1783,7 +1784,7 @@
     "Issue (dist/generated/types.d.ts)": [
       "type Issue = {",
       "    readonly code: string;",
-      "    readonly path: readonly (string | number)[];",
+      "    readonly path: readonly (number | string)[];",
       "    readonly message: string;",
       "};"
     ],
@@ -1792,6 +1793,24 @@
       "    readonly message: string;",
       "    readonly path?: ReadonlyArray<PropertyKey | PathSegment> | undefined;",
       "}"
+    ],
+    "MediationEvidence": [
+      "type MediationEvidence = {",
+      "    readonly detectedBy?: \"heuristic\" | \"hook\" | \"host-observed\" | \"import\" | \"native\" | \"participant-report\" | \"protocol\";",
+      "    readonly origin: \"mediated\" | \"reconstructed\" | \"reported\";",
+      "    readonly missing: readonly Reason[];",
+      "    readonly placement: \"host\" | \"offline\" | \"peer\" | \"provider\" | \"workload\";",
+      "    readonly coverage: readonly {",
+      "        readonly rule: string;",
+      "        readonly evidence: readonly RecordRef[];",
+      "        readonly placement: \"host\" | \"offline\" | \"peer\" | \"provider\" | \"workload\";",
+      "        readonly grade: \"host\" | \"none\" | \"observe\" | \"participant\" | \"unknown\";",
+      "        readonly via: \"box\" | \"broker\" | \"decision-point\" | \"meter\" | \"none\" | \"participant\";",
+      "        readonly layer: \"engineered\" | \"fixture-verified\" | \"live-executed\" | \"public\";",
+      "        readonly caveats: readonly Reason[];",
+      "    }[];",
+      "    readonly completeness: \"complete\" | \"partial\" | \"unknown\";",
+      "};"
     ],
     "Options (dist/standard-schema.d.ts)": [
       "interface Options {",
@@ -1810,7 +1829,7 @@
     ],
     "Refusal": [
       "type Refusal = {",
-      "    readonly path?: readonly (string | number)[];",
+      "    readonly path?: readonly (number | string)[];",
       "    readonly kind: \"refused\";",
       "    readonly code: string;",
       "    readonly reason: string;",

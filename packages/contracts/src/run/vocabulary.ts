@@ -46,3 +46,6 @@ export const CLOSURE_REFUSAL_CODES = [
   "closure_reserve_exceeded",
   "closure_residual_over_limit",
 ] as const;
+
+/** `heniochos/mediation@1` (X1 XR-04, X1:173): who observed a fact. H1's `inferred` is `reconstructed` with a heuristic detection. */
+export const MEDIATION_ORIGINS = ["mediated", "reported", "reconstructed"] as const;

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/admission-state@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "proposed"
+    },
+    {
+      "type": "string",
+      "const": "held"
+    },
+    {
+      "type": "string",
+      "const": "admitted"
+    },
+    {
+      "type": "string",
+      "const": "superseded"
+    },
+    {
+      "type": "string",
+      "const": "revoked"
+    },
+    {
+      "type": "string",
+      "const": "quarantined"
+    }
+  ]
+}

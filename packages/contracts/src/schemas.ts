@@ -9,8 +9,12 @@
 import { Type } from "typebox";
 import { identifierPatterns } from "./identifiers.js";
 import { accountingSources, budgetSources } from "./sources/accounting.js";
+import { approvalSources } from "./sources/approval.js";
+import { authoritySources } from "./sources/authority.js";
 import { computeSources } from "./sources/compute.js";
+import { custodySources } from "./sources/custody.js";
 import { envelopeSources } from "./sources/envelope.js";
+import { evidenceSources } from "./sources/evidence.js";
 import { identitySources, object } from "./sources/identity.js";
 import { modelSources } from "./sources/model.js";
 import { outcomeSources } from "./sources/outcomes.js";
@@ -75,6 +79,10 @@ export const schemaSources = {
   ...budgetSources,
   ...modelSources,
   ...computeSources,
+  ...evidenceSources,
+  ...authoritySources,
+  ...approvalSources,
+  ...custodySources,
 } as const;
 
 /** Sources whose public type stays declared by hand because it is recursive (`JsonValue`, in json.ts), bound by a type test. */

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/capability-kind@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "fs.read"
+    },
+    {
+      "type": "string",
+      "const": "fs.write"
+    },
+    {
+      "type": "string",
+      "const": "exec"
+    },
+    {
+      "type": "string",
+      "const": "sandbox.weaken"
+    },
+    {
+      "type": "string",
+      "const": "net.fetch"
+    },
+    {
+      "type": "string",
+      "const": "net.connect"
+    },
+    {
+      "type": "string",
+      "const": "net.search"
+    },
+    {
+      "type": "string",
+      "const": "browser"
+    },
+    {
+      "type": "string",
+      "const": "mcp.call"
+    },
+    {
+      "type": "string",
+      "const": "model.call"
+    },
+    {
+      "type": "string",
+      "const": "secret.use"
+    },
+    {
+      "type": "string",
+      "const": "principal.ask"
+    },
+    {
+      "type": "string",
+      "const": "spawn"
+    },
+    {
+      "type": "string",
+      "const": "code.exec"
+    },
+    {
+      "type": "string",
+      "const": "state.write"
+    },
+    {
+      "type": "string",
+      "const": "budget.extend"
+    }
+  ]
+}

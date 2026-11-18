@@ -4,11 +4,13 @@
  * `profile` are always present in a stored envelope: an attribute the producer did not supply is
  * recorded as `unknown`, and `not-applicable` is a distinct, explicit statement (A3 §7.3). Neither
  * is ever `0` or an empty value, and no attribute holds a bare number: a resource dimension is an
- * `accounting.Quantity`, whose absence is stated, never zero. Off the export map; the public types
- * are derived by the schema pipeline (ADR-023).
+ * `accounting.Quantity`, whose absence is stated, never zero. X1's `evidence` member is the fact's
+ * mediation evidence (REQ-ARCH-203; D-T5-5; ADR-057), added under the same schema id. Off the export
+ * map; the public types are derived by the schema pipeline (ADR-023).
  */
 import { Type } from "typebox";
 import { identifierPatterns } from "../identifiers.js";
+import { mediationEvidence } from "./evidence.js";
 import { ID_PATTERN, digest, eventSeq, id, immutableRef, instant, object, recordRef, schemaRef, streamRef } from "./identity.js";
 import { QuantitySchema } from "./pairs.js";
 
@@ -38,6 +40,7 @@ export const EventEnvelopeSchema = object(
     at: instant(),
     producer: id("part-instance"),
     causes: Type.Array(recordRef()),
+    evidence: mediationEvidence(),
     attrs: reserved(),
     payload: Type.Unknown(),
   },

@@ -1,0 +1,4306 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/approval-continuation/committed-use-receipt@1",
+  "$defs": {
+    "OperationRef": {
+      "type": "object",
+      "required": [
+        "scope",
+        "principal",
+        "id"
+      ],
+      "properties": {
+        "scope": {
+          "type": "object",
+          "required": [
+            "deployment",
+            "tenant",
+            "store",
+            "storeEpoch"
+          ],
+          "properties": {
+            "deployment": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "tenant": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "store": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "storeEpoch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false
+        },
+        "principal": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "OperationRef"
+    },
+    "RequestCommitment": {
+      "type": "object",
+      "required": [
+        "domain",
+        "scope",
+        "epoch",
+        "digest"
+      ],
+      "properties": {
+        "domain": {
+          "type": "string",
+          "const": "scoped-request@1"
+        },
+        "scope": {
+          "type": "object",
+          "required": [
+            "deployment",
+            "tenant",
+            "store",
+            "storeEpoch"
+          ],
+          "properties": {
+            "deployment": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "tenant": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "store": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "storeEpoch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "RequestCommitment"
+    },
+    "StoreScope": {
+      "type": "object",
+      "required": [
+        "deployment",
+        "tenant",
+        "store",
+        "storeEpoch"
+      ],
+      "properties": {
+        "deployment": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "tenant": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "store": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "storeEpoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false,
+      "$id": "StoreScope"
+    },
+    "IssuanceKey": {
+      "type": "object",
+      "required": [
+        "approval",
+        "winningAnswer",
+        "ordinal"
+      ],
+      "properties": {
+        "approval": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "winningAnswer": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "ordinal": {
+          "type": "number",
+          "const": 1
+        }
+      },
+      "additionalProperties": false,
+      "$id": "IssuanceKey"
+    },
+    "EffectRef": {
+      "type": "object",
+      "required": [
+        "run",
+        "ordinal"
+      ],
+      "properties": {
+        "run": {
+          "type": "object",
+          "required": [
+            "scope",
+            "run"
+          ],
+          "properties": {
+            "scope": {
+              "type": "object",
+              "required": [
+                "deployment",
+                "tenant",
+                "store",
+                "storeEpoch"
+              ],
+              "properties": {
+                "deployment": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "tenant": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "store": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "storeEpoch": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "additionalProperties": false
+            },
+            "run": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false,
+      "$id": "EffectRef"
+    },
+    "RecordRef": {
+      "type": "object",
+      "required": [
+        "stream",
+        "seq",
+        "hash"
+      ],
+      "properties": {
+        "stream": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "ref"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "run"
+                },
+                "ref": {
+                  "type": "object",
+                  "required": [
+                    "scope",
+                    "run"
+                  ],
+                  "properties": {
+                    "scope": {
+                      "type": "object",
+                      "required": [
+                        "deployment",
+                        "tenant",
+                        "store",
+                        "storeEpoch"
+                      ],
+                      "properties": {
+                        "deployment": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                        },
+                        "tenant": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                        },
+                        "store": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                        },
+                        "storeEpoch": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "run": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "ref"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "control"
+                },
+                "ref": {
+                  "type": "object",
+                  "required": [
+                    "scope",
+                    "partition",
+                    "domain",
+                    "stream"
+                  ],
+                  "properties": {
+                    "scope": {
+                      "type": "object",
+                      "required": [
+                        "deployment",
+                        "tenant",
+                        "store",
+                        "storeEpoch"
+                      ],
+                      "properties": {
+                        "deployment": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                        },
+                        "tenant": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                        },
+                        "store": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                        },
+                        "storeEpoch": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "partition": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                    },
+                    "domain": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "operations"
+                        },
+                        {
+                          "type": "string",
+                          "const": "authority"
+                        },
+                        {
+                          "type": "string",
+                          "const": "custody"
+                        },
+                        {
+                          "type": "string",
+                          "const": "accounting"
+                        },
+                        {
+                          "type": "string",
+                          "const": "scheduler"
+                        },
+                        {
+                          "type": "string",
+                          "const": "coordination"
+                        },
+                        {
+                          "type": "string",
+                          "const": "fleet"
+                        },
+                        {
+                          "type": "string",
+                          "const": "distribution"
+                        },
+                        {
+                          "type": "string",
+                          "const": "identity"
+                        },
+                        {
+                          "type": "string",
+                          "const": "trace"
+                        }
+                      ]
+                    },
+                    "stream": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "ref"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "recovery"
+                },
+                "ref": {
+                  "type": "object",
+                  "required": [
+                    "scope",
+                    "subject",
+                    "terminal",
+                    "stream"
+                  ],
+                  "properties": {
+                    "scope": {
+                      "type": "object",
+                      "required": [
+                        "deployment",
+                        "tenant",
+                        "store",
+                        "storeEpoch"
+                      ],
+                      "properties": {
+                        "deployment": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                        },
+                        "tenant": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                        },
+                        "store": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                        },
+                        "storeEpoch": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "subject": {
+                      "type": "object",
+                      "required": [
+                        "scope",
+                        "run"
+                      ],
+                      "properties": {
+                        "scope": {
+                          "type": "object",
+                          "required": [
+                            "deployment",
+                            "tenant",
+                            "store",
+                            "storeEpoch"
+                          ],
+                          "properties": {
+                            "deployment": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                            },
+                            "tenant": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                            },
+                            "store": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                            },
+                            "storeEpoch": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "run": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "terminal": {
+                      "type": "object",
+                      "required": [
+                        "run",
+                        "seq",
+                        "hash"
+                      ],
+                      "properties": {
+                        "run": {
+                          "type": "object",
+                          "required": [
+                            "scope",
+                            "run"
+                          ],
+                          "properties": {
+                            "scope": {
+                              "type": "object",
+                              "required": [
+                                "deployment",
+                                "tenant",
+                                "store",
+                                "storeEpoch"
+                              ],
+                              "properties": {
+                                "deployment": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                },
+                                "tenant": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                },
+                                "store": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                },
+                                "storeEpoch": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "run": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "seq": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "hash": {
+                          "type": "string",
+                          "pattern": "^sha256:[0-9a-f]{64}$"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "stream": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "RecordRef"
+    },
+    "EventRef": {
+      "type": "object",
+      "required": [
+        "kind",
+        "record"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "pattern": "^_?[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:_[a-z0-9]+)*)+$"
+        },
+        "record": {
+          "$ref": "RecordRef"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "EventRef"
+    },
+    "UseKey": {
+      "type": "object",
+      "required": [
+        "issuance",
+        "effect",
+        "intent",
+        "attempt",
+        "round"
+      ],
+      "properties": {
+        "issuance": {
+          "$ref": "IssuanceKey"
+        },
+        "effect": {
+          "$ref": "EffectRef"
+        },
+        "intent": {
+          "$ref": "EventRef"
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "round": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false,
+      "$id": "UseKey"
+    },
+    "ContentRef": {
+      "type": "object",
+      "required": [
+        "origin",
+        "erasureScope",
+        "epoch",
+        "digest",
+        "digestDomain",
+        "byteLength"
+      ],
+      "properties": {
+        "origin": {
+          "type": "object",
+          "required": [
+            "deployment",
+            "tenant",
+            "store",
+            "storeEpoch"
+          ],
+          "properties": {
+            "deployment": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "tenant": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "store": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "storeEpoch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false
+        },
+        "erasureScope": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+        },
+        "digestDomain": {
+          "type": "string",
+          "const": "keyed-content@1"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false,
+      "$id": "ContentRef"
+    },
+    "ImmutableRef": {
+      "type": "object",
+      "required": [
+        "schema",
+        "digest"
+      ],
+      "properties": {
+        "schema": {
+          "type": "object",
+          "required": [
+            "id",
+            "digest"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "ImmutableRef"
+    },
+    "EffectBinding": {
+      "type": "object",
+      "required": [
+        "effect",
+        "intent",
+        "attempt",
+        "args",
+        "requirements",
+        "requirementsRef",
+        "effectClass",
+        "dispatchScope"
+      ],
+      "properties": {
+        "effect": {
+          "$ref": "EffectRef"
+        },
+        "intent": {
+          "type": "object",
+          "required": [
+            "kind",
+            "record"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "effects.effect.intended"
+            },
+            "record": {
+              "$ref": "RecordRef"
+            }
+          },
+          "additionalProperties": false
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "args": {
+          "type": "string",
+          "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+        },
+        "requirements": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "requirementsRef": {
+          "$ref": "ContentRef"
+        },
+        "effectClass": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "pure"
+            },
+            {
+              "type": "string",
+              "const": "observe"
+            },
+            {
+              "type": "string",
+              "const": "idempotent"
+            },
+            {
+              "type": "string",
+              "const": "compensable"
+            },
+            {
+              "type": "string",
+              "const": "irreversible"
+            }
+          ]
+        },
+        "dispatchScope": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "round"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "initial"
+                },
+                "round": {
+                  "type": "number",
+                  "const": 0
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "round",
+                "previousMarker",
+                "inputRequired",
+                "inputReceipt",
+                "continuationRequest"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "continuation"
+                },
+                "round": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "previousMarker": {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "record"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "effects.effect.dispatched"
+                    },
+                    "record": {
+                      "$ref": "RecordRef"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "inputRequired": {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "record"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "effects.effect.input_required"
+                    },
+                    "record": {
+                      "$ref": "RecordRef"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "inputReceipt": {
+                  "$ref": "ImmutableRef"
+                },
+                "continuationRequest": {
+                  "$ref": "RequestCommitment"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "$id": "EffectBinding"
+    },
+    "UseCommand": {
+      "type": "object",
+      "required": [
+        "operation",
+        "request",
+        "key",
+        "use",
+        "target"
+      ],
+      "properties": {
+        "operation": {
+          "$ref": "OperationRef"
+        },
+        "request": {
+          "$ref": "RequestCommitment"
+        },
+        "key": {
+          "$ref": "IssuanceKey"
+        },
+        "use": {
+          "$ref": "UseKey"
+        },
+        "target": {
+          "$ref": "EffectBinding"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "UseCommand"
+    },
+    "SelectionOnce": {
+      "type": "object",
+      "required": [
+        "kind",
+        "exact",
+        "scope"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "once"
+        },
+        "exact": {
+          "$ref": "EffectBinding"
+        },
+        "scope": {
+          "$ref": "ContentRef"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "SelectionOnce"
+    },
+    "RunRef": {
+      "type": "object",
+      "required": [
+        "scope",
+        "run"
+      ],
+      "properties": {
+        "scope": {
+          "type": "object",
+          "required": [
+            "deployment",
+            "tenant",
+            "store",
+            "storeEpoch"
+          ],
+          "properties": {
+            "deployment": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "tenant": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "store": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "storeEpoch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false
+        },
+        "run": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "RunRef"
+    },
+    "SelectionRun": {
+      "type": "object",
+      "required": [
+        "kind",
+        "run",
+        "scope",
+        "offeredPattern"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "run"
+        },
+        "run": {
+          "$ref": "RunRef"
+        },
+        "scope": {
+          "$ref": "ContentRef"
+        },
+        "offeredPattern": {
+          "$ref": "ContentRef"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "SelectionRun"
+    },
+    "SelectionStanding": {
+      "type": "object",
+      "required": [
+        "kind",
+        "principal",
+        "toolIdentity",
+        "pattern",
+        "scope",
+        "offeredPattern"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "standing"
+        },
+        "principal": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "toolIdentity": {
+          "$ref": "ImmutableRef"
+        },
+        "pattern": {
+          "$ref": "ContentRef"
+        },
+        "scope": {
+          "$ref": "ContentRef"
+        },
+        "offeredPattern": {
+          "$ref": "ContentRef"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "SelectionStanding"
+    },
+    "Selection": {
+      "anyOf": [
+        {
+          "$ref": "SelectionOnce"
+        },
+        {
+          "$ref": "SelectionRun"
+        },
+        {
+          "$ref": "SelectionStanding"
+        }
+      ],
+      "$id": "Selection"
+    },
+    "Presence": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "eligibility"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "not-required"
+            },
+            "eligibility": {
+              "$ref": "ImmutableRef"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "verified",
+            "consumption",
+            "challenge",
+            "sessionGeneration",
+            "principal",
+            "surface"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "consumed"
+            },
+            "verified": {
+              "type": "object",
+              "required": [
+                "kind",
+                "record"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "approval.presence.verified"
+                },
+                "record": {
+                  "$ref": "RecordRef"
+                }
+              },
+              "additionalProperties": false
+            },
+            "consumption": {
+              "type": "object",
+              "required": [
+                "kind",
+                "record"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "approval.presence.consumed"
+                },
+                "record": {
+                  "$ref": "RecordRef"
+                }
+              },
+              "additionalProperties": false
+            },
+            "challenge": {
+              "type": "object",
+              "required": [
+                "scope",
+                "id"
+              ],
+              "properties": {
+                "scope": {
+                  "$ref": "StoreScope"
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "sessionGeneration": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "principal": {
+              "type": "object",
+              "required": [
+                "scope",
+                "id"
+              ],
+              "properties": {
+                "scope": {
+                  "$ref": "StoreScope"
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "surface": {
+              "$ref": "ImmutableRef"
+            }
+          },
+          "additionalProperties": false
+        }
+      ],
+      "$id": "Presence"
+    },
+    "GenerationTuple": {
+      "type": "object",
+      "required": [
+        "storeEpoch",
+        "session",
+        "principalPolicy",
+        "grants",
+        "writer",
+        "scopeFreeze",
+        "placement"
+      ],
+      "properties": {
+        "storeEpoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "session": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "principalPolicy": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "grants": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "writer": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "scopeFreeze": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "placement": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false,
+      "$id": "GenerationTuple"
+    },
+    "WinningApproval": {
+      "type": "object",
+      "required": [
+        "approval",
+        "answer",
+        "operation",
+        "request",
+        "answerReceipt",
+        "binding",
+        "originTarget",
+        "preview",
+        "previewDigest",
+        "askEnvelope",
+        "selection",
+        "principal",
+        "eligibility",
+        "presence",
+        "policy",
+        "fidelity",
+        "generations",
+        "deadline",
+        "wonAt"
+      ],
+      "properties": {
+        "approval": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "answer": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "operation": {
+          "$ref": "OperationRef"
+        },
+        "request": {
+          "$ref": "RequestCommitment"
+        },
+        "answerReceipt": {
+          "type": "object",
+          "required": [
+            "kind",
+            "record"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "authority.approval.resolved"
+            },
+            "record": {
+              "$ref": "RecordRef"
+            }
+          },
+          "additionalProperties": false
+        },
+        "binding": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "originTarget": {
+          "$ref": "EffectBinding"
+        },
+        "preview": {
+          "$ref": "ContentRef"
+        },
+        "previewDigest": {
+          "type": "string",
+          "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+        },
+        "askEnvelope": {
+          "$ref": "ImmutableRef"
+        },
+        "selection": {
+          "$ref": "Selection"
+        },
+        "principal": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "eligibility": {
+          "$ref": "ImmutableRef"
+        },
+        "presence": {
+          "$ref": "Presence"
+        },
+        "policy": {
+          "$ref": "ImmutableRef"
+        },
+        "fidelity": {
+          "$ref": "ImmutableRef"
+        },
+        "generations": {
+          "$ref": "GenerationTuple"
+        },
+        "deadline": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+        },
+        "wonAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "WinningApproval"
+    },
+    "EgressRetryBinding": {
+      "type": "object",
+      "required": [
+        "refusedConnection",
+        "refusal",
+        "originEffect",
+        "retryIdentity",
+        "target",
+        "destination",
+        "request",
+        "originalDeadline"
+      ],
+      "properties": {
+        "refusedConnection": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "refusal": {
+          "$ref": "EventRef"
+        },
+        "originEffect": {
+          "$ref": "EffectRef"
+        },
+        "retryIdentity": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "target": {
+          "$ref": "EffectBinding"
+        },
+        "destination": {
+          "$ref": "ContentRef"
+        },
+        "request": {
+          "$ref": "RequestCommitment"
+        },
+        "originalDeadline": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "EgressRetryBinding"
+    },
+    "OnceAuthorization": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id",
+        "issuance",
+        "result",
+        "target",
+        "scope",
+        "singleUse",
+        "entitlement",
+        "extensions",
+        "generations",
+        "expiresAt"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "once"
+        },
+        "id": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "issuance": {
+          "$ref": "IssuanceKey"
+        },
+        "result": {
+          "type": "object",
+          "required": [
+            "kind",
+            "record"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "authority.issuance.issued"
+            },
+            "record": {
+              "$ref": "RecordRef"
+            }
+          },
+          "additionalProperties": false
+        },
+        "target": {
+          "$ref": "EffectBinding"
+        },
+        "scope": {
+          "$ref": "ContentRef"
+        },
+        "singleUse": {
+          "type": "boolean",
+          "const": true
+        },
+        "entitlement": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "effect-dispatch"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "binding"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "egress-retry"
+                },
+                "binding": {
+                  "$ref": "EgressRetryBinding"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "$ref": "ImmutableRef"
+          }
+        },
+        "generations": {
+          "$ref": "GenerationTuple"
+        },
+        "expiresAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "OnceAuthorization"
+    },
+    "IssuedOnce": {
+      "type": "object",
+      "required": [
+        "stage",
+        "result",
+        "key",
+        "winner",
+        "answerReceipt",
+        "resultRef",
+        "issuanceDecision",
+        "originTarget",
+        "originalDeadline",
+        "scopeKind",
+        "selection",
+        "authorization"
+      ],
+      "properties": {
+        "stage": {
+          "type": "string",
+          "const": "B"
+        },
+        "result": {
+          "type": "string",
+          "const": "issued"
+        },
+        "key": {
+          "$ref": "IssuanceKey"
+        },
+        "winner": {
+          "$ref": "WinningApproval"
+        },
+        "answerReceipt": {
+          "type": "object",
+          "required": [
+            "kind",
+            "record"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "authority.approval.resolved"
+            },
+            "record": {
+              "$ref": "RecordRef"
+            }
+          },
+          "additionalProperties": false
+        },
+        "resultRef": {
+          "type": "object",
+          "required": [
+            "kind",
+            "record"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "authority.issuance.issued"
+            },
+            "record": {
+              "$ref": "RecordRef"
+            }
+          },
+          "additionalProperties": false
+        },
+        "issuanceDecision": {
+          "type": "object",
+          "required": [
+            "kind",
+            "record"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "authority.decision.recorded"
+            },
+            "record": {
+              "$ref": "RecordRef"
+            }
+          },
+          "additionalProperties": false
+        },
+        "originTarget": {
+          "$ref": "EffectBinding"
+        },
+        "originalDeadline": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+        },
+        "scopeKind": {
+          "type": "string",
+          "const": "once"
+        },
+        "selection": {
+          "$ref": "SelectionOnce"
+        },
+        "authorization": {
+          "$ref": "OnceAuthorization"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "IssuedOnce"
+    },
+    "GrantAuthorizationRun": {
+      "type": "object",
+      "required": [
+        "kind",
+        "purpose",
+        "id",
+        "issuance",
+        "result",
+        "grant",
+        "originTarget",
+        "scope",
+        "grantSet",
+        "extensions",
+        "expiresAt"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "run"
+        },
+        "purpose": {
+          "type": "string",
+          "const": "issuance-result"
+        },
+        "id": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "issuance": {
+          "$ref": "IssuanceKey"
+        },
+        "result": {
+          "type": "object",
+          "required": [
+            "kind",
+            "record"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "authority.issuance.issued"
+            },
+            "record": {
+              "$ref": "RecordRef"
+            }
+          },
+          "additionalProperties": false
+        },
+        "grant": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "originTarget": {
+          "$ref": "EffectBinding"
+        },
+        "scope": {
+          "$ref": "ContentRef"
+        },
+        "grantSet": {
+          "$ref": "ImmutableRef"
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "$ref": "ImmutableRef"
+          }
+        },
+        "expiresAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "GrantAuthorizationRun"
+    },
+    "AtomicGrantCarve": {
+      "type": "object",
+      "required": [
+        "matchedAsk",
+        "matchedAskRevision",
+        "committedExceptRevision",
+        "except",
+        "mintedGrant",
+        "issuanceEvent"
+      ],
+      "properties": {
+        "matchedAsk": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "matchedAskRevision": {
+          "$ref": "ImmutableRef"
+        },
+        "committedExceptRevision": {
+          "$ref": "ImmutableRef"
+        },
+        "except": {
+          "$ref": "ContentRef"
+        },
+        "mintedGrant": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "issuanceEvent": {
+          "type": "object",
+          "required": [
+            "kind",
+            "record"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "authority.grant.issued"
+            },
+            "record": {
+              "$ref": "RecordRef"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "$id": "AtomicGrantCarve"
+    },
+    "IssuedRun": {
+      "type": "object",
+      "required": [
+        "stage",
+        "result",
+        "key",
+        "winner",
+        "answerReceipt",
+        "resultRef",
+        "issuanceDecision",
+        "originTarget",
+        "originalDeadline",
+        "scopeKind",
+        "selection",
+        "authorization",
+        "grant",
+        "carve"
+      ],
+      "properties": {
+        "stage": {
+          "type": "string",
+          "const": "B"
+        },
+        "result": {
+          "type": "string",
+          "const": "issued"
+        },
+        "key": {
+          "$ref": "IssuanceKey"
+        },
+        "winner": {
+          "$ref": "WinningApproval"
+        },
+        "answerReceipt": {
+          "type": "object",
+          "required": [
+            "kind",
+            "record"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "authority.approval.resolved"
+            },
+            "record": {
+              "$ref": "RecordRef"
+            }
+          },
+          "additionalProperties": false
+        },
+        "resultRef": {
+          "type": "object",
+          "required": [
+            "kind",
+            "record"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "authority.issuance.issued"
+            },
+            "record": {
+              "$ref": "RecordRef"
+            }
+          },
+          "additionalProperties": false
+        },
+        "issuanceDecision": {
+          "type": "object",
+          "required": [
+            "kind",
+            "record"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "authority.decision.recorded"
+            },
+            "record": {
+              "$ref": "RecordRef"
+            }
+          },
+          "additionalProperties": false
+        },
+        "originTarget": {
+          "$ref": "EffectBinding"
+        },
+        "originalDeadline": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+        },
+        "scopeKind": {
+          "type": "string",
+          "const": "run"
+        },
+        "selection": {
+          "$ref": "SelectionRun"
+        },
+        "authorization": {
+          "$ref": "GrantAuthorizationRun"
+        },
+        "grant": {
+          "$ref": "ImmutableRef"
+        },
+        "carve": {
+          "$ref": "AtomicGrantCarve"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "IssuedRun"
+    },
+    "CurrentDispatchAuthorization": {
+      "type": "object",
+      "required": [
+        "purpose",
+        "id",
+        "target",
+        "generations",
+        "grantSet",
+        "extensions",
+        "expiresAt"
+      ],
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "const": "dispatch"
+        },
+        "id": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "target": {
+          "$ref": "EffectBinding"
+        },
+        "generations": {
+          "$ref": "GenerationTuple"
+        },
+        "grantSet": {
+          "$ref": "ImmutableRef"
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "$ref": "ImmutableRef"
+          }
+        },
+        "expiresAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "CurrentDispatchAuthorization"
+    },
+    "GrantAuthorizationStanding": {
+      "type": "object",
+      "required": [
+        "kind",
+        "purpose",
+        "id",
+        "issuance",
+        "result",
+        "grant",
+        "originTarget",
+        "scope",
+        "grantSet",
+        "extensions",
+        "expiresAt"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "standing"
+        },
+        "purpose": {
+          "type": "string",
+          "const": "issuance-result"
+        },
+        "id": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "issuance": {
+          "$ref": "IssuanceKey"
+        },
+        "result": {
+          "type": "object",
+          "required": [
+            "kind",
+            "record"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "authority.issuance.issued"
+            },
+            "record": {
+              "$ref": "RecordRef"
+            }
+          },
+          "additionalProperties": false
+        },
+        "grant": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "originTarget": {
+          "$ref": "EffectBinding"
+        },
+        "scope": {
+          "$ref": "ContentRef"
+        },
+        "grantSet": {
+          "$ref": "ImmutableRef"
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "$ref": "ImmutableRef"
+          }
+        },
+        "expiresAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "GrantAuthorizationStanding"
+    },
+    "IssuedStanding": {
+      "type": "object",
+      "required": [
+        "stage",
+        "result",
+        "key",
+        "winner",
+        "answerReceipt",
+        "resultRef",
+        "issuanceDecision",
+        "originTarget",
+        "originalDeadline",
+        "scopeKind",
+        "selection",
+        "authorization",
+        "grant",
+        "carve"
+      ],
+      "properties": {
+        "stage": {
+          "type": "string",
+          "const": "B"
+        },
+        "result": {
+          "type": "string",
+          "const": "issued"
+        },
+        "key": {
+          "$ref": "IssuanceKey"
+        },
+        "winner": {
+          "$ref": "WinningApproval"
+        },
+        "answerReceipt": {
+          "type": "object",
+          "required": [
+            "kind",
+            "record"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "authority.approval.resolved"
+            },
+            "record": {
+              "$ref": "RecordRef"
+            }
+          },
+          "additionalProperties": false
+        },
+        "resultRef": {
+          "type": "object",
+          "required": [
+            "kind",
+            "record"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "authority.issuance.issued"
+            },
+            "record": {
+              "$ref": "RecordRef"
+            }
+          },
+          "additionalProperties": false
+        },
+        "issuanceDecision": {
+          "type": "object",
+          "required": [
+            "kind",
+            "record"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "authority.decision.recorded"
+            },
+            "record": {
+              "$ref": "RecordRef"
+            }
+          },
+          "additionalProperties": false
+        },
+        "originTarget": {
+          "$ref": "EffectBinding"
+        },
+        "originalDeadline": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+        },
+        "scopeKind": {
+          "type": "string",
+          "const": "standing"
+        },
+        "selection": {
+          "$ref": "SelectionStanding"
+        },
+        "authorization": {
+          "$ref": "GrantAuthorizationStanding"
+        },
+        "grant": {
+          "$ref": "ImmutableRef"
+        },
+        "carve": {
+          "$ref": "AtomicGrantCarve"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "IssuedStanding"
+    },
+    "QualifiedSourceGrant": {
+      "type": "object",
+      "required": [
+        "kind",
+        "mode",
+        "issuer",
+        "origin",
+        "holder",
+        "id",
+        "scope",
+        "provenance"
+      ],
+      "properties": {
+        "kind": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "fs.read"
+            },
+            {
+              "type": "string",
+              "const": "fs.write"
+            },
+            {
+              "type": "string",
+              "const": "exec"
+            },
+            {
+              "type": "string",
+              "const": "sandbox.weaken"
+            },
+            {
+              "type": "string",
+              "const": "net.fetch"
+            },
+            {
+              "type": "string",
+              "const": "net.connect"
+            },
+            {
+              "type": "string",
+              "const": "net.search"
+            },
+            {
+              "type": "string",
+              "const": "browser"
+            },
+            {
+              "type": "string",
+              "const": "mcp.call"
+            },
+            {
+              "type": "string",
+              "const": "model.call"
+            },
+            {
+              "type": "string",
+              "const": "secret.use"
+            },
+            {
+              "type": "string",
+              "const": "principal.ask"
+            },
+            {
+              "type": "string",
+              "const": "spawn"
+            },
+            {
+              "type": "string",
+              "const": "code.exec"
+            },
+            {
+              "type": "string",
+              "const": "state.write"
+            },
+            {
+              "type": "string",
+              "const": "budget.extend"
+            }
+          ]
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "permit"
+            },
+            {
+              "type": "string",
+              "const": "ask"
+            }
+          ]
+        },
+        "approvalClass": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "routine"
+            },
+            {
+              "type": "string",
+              "const": "principal"
+            },
+            {
+              "type": "string",
+              "const": "human-interactive"
+            }
+          ]
+        },
+        "issuer": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "operator"
+            },
+            {
+              "type": "string",
+              "const": "user"
+            },
+            {
+              "type": "string",
+              "const": "authority"
+            }
+          ]
+        },
+        "origin": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "operator-policy"
+            },
+            {
+              "type": "string",
+              "const": "user-policy"
+            },
+            {
+              "type": "string",
+              "const": "preset"
+            },
+            {
+              "type": "string",
+              "const": "definition-request"
+            },
+            {
+              "type": "string",
+              "const": "approval"
+            },
+            {
+              "type": "string",
+              "const": "parent"
+            },
+            {
+              "type": "string",
+              "const": "self-narrowing"
+            }
+          ]
+        },
+        "uses": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "expiresAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+        },
+        "holder": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "id": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "parent": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "scope": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "paths"
+                  ],
+                  "properties": {
+                    "paths": {
+                      "type": "object",
+                      "required": [
+                        "include",
+                        "except"
+                      ],
+                      "properties": {
+                        "include": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 4096,
+                            "pattern": "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$"
+                          },
+                          "minItems": 1
+                        },
+                        "except": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 4096,
+                            "pattern": "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$"
+                          }
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "paths",
+                    "mode"
+                  ],
+                  "properties": {
+                    "paths": {
+                      "type": "object",
+                      "required": [
+                        "include",
+                        "except"
+                      ],
+                      "properties": {
+                        "include": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 4096,
+                            "pattern": "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$"
+                          },
+                          "minItems": 1
+                        },
+                        "except": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 4096,
+                            "pattern": "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$"
+                          }
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "create"
+                        },
+                        {
+                          "type": "string",
+                          "const": "modify"
+                        },
+                        {
+                          "type": "string",
+                          "const": "delete"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "program",
+                    "commands",
+                    "cwd",
+                    "network",
+                    "pty"
+                  ],
+                  "properties": {
+                    "program": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "commands": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 4096
+                              },
+                              "minItems": 1
+                            },
+                            "minItems": 1
+                          }
+                        },
+                        {
+                          "type": "string",
+                          "const": "opaque"
+                        }
+                      ]
+                    },
+                    "cwd": {
+                      "type": "object",
+                      "required": [
+                        "include",
+                        "except"
+                      ],
+                      "properties": {
+                        "include": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 4096,
+                            "pattern": "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$"
+                          },
+                          "minItems": 1
+                        },
+                        "except": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 4096,
+                            "pattern": "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$"
+                          }
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "network": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "none"
+                        },
+                        {
+                          "type": "string",
+                          "const": "proxy"
+                        }
+                      ]
+                    },
+                    "pty": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "mode",
+                    "placement"
+                  ],
+                  "properties": {
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "none"
+                        },
+                        {
+                          "type": "string",
+                          "const": "network-direct"
+                        },
+                        {
+                          "type": "string",
+                          "const": "write-outside-roots"
+                        },
+                        {
+                          "type": "string",
+                          "const": "unix-socket"
+                        },
+                        {
+                          "type": "string",
+                          "const": "nested-weaker"
+                        }
+                      ]
+                    },
+                    "placement": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "exec"
+                        },
+                        {
+                          "type": "string",
+                          "const": "browser"
+                        },
+                        {
+                          "type": "string",
+                          "const": "mcp-stdio"
+                        },
+                        {
+                          "type": "string",
+                          "const": "component-host"
+                        },
+                        {
+                          "type": "string",
+                          "const": "hosted-participant"
+                        }
+                      ]
+                    },
+                    "paths": {
+                      "type": "object",
+                      "required": [
+                        "include",
+                        "except"
+                      ],
+                      "properties": {
+                        "include": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 4096,
+                            "pattern": "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$"
+                          },
+                          "minItems": 1
+                        },
+                        "except": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 4096,
+                            "pattern": "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$"
+                          }
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "socket": {
+                      "type": "string",
+                      "maxLength": 4096,
+                      "pattern": "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "hosts",
+                    "methods"
+                  ],
+                  "properties": {
+                    "hosts": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 262,
+                        "pattern": "^(?:\\*\\.)?(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,62})(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}))*|\\[[0-9A-Fa-f:.]+\\]):[0-9]{1,5}$"
+                      },
+                      "minItems": 1,
+                      "uniqueItems": true
+                    },
+                    "methods": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      },
+                      "minItems": 1,
+                      "uniqueItems": true
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "host",
+                    "port",
+                    "protocol",
+                    "origin"
+                  ],
+                  "properties": {
+                    "host": {
+                      "type": "string",
+                      "maxLength": 253,
+                      "pattern": "^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,62})(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}))*|\\[[0-9A-Fa-f:.]+\\])$"
+                    },
+                    "port": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 65535
+                    },
+                    "protocol": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "http"
+                        },
+                        {
+                          "type": "string",
+                          "const": "https"
+                        },
+                        {
+                          "type": "string",
+                          "const": "tcp"
+                        }
+                      ]
+                    },
+                    "sni": {
+                      "type": "string",
+                      "maxLength": 253,
+                      "pattern": "^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,62})(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}))*|\\[[0-9A-Fa-f:.]+\\])$"
+                    },
+                    "origin": {
+                      "type": "object",
+                      "required": [
+                        "run",
+                        "ordinal"
+                      ],
+                      "properties": {
+                        "run": {
+                          "type": "object",
+                          "required": [
+                            "scope",
+                            "run"
+                          ],
+                          "properties": {
+                            "scope": {
+                              "type": "object",
+                              "required": [
+                                "deployment",
+                                "tenant",
+                                "store",
+                                "storeEpoch"
+                              ],
+                              "properties": {
+                                "deployment": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                },
+                                "tenant": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                },
+                                "store": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                                },
+                                "storeEpoch": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "run": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "ordinal": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "provider"
+                  ],
+                  "properties": {
+                    "provider": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "origins",
+                    "actions"
+                  ],
+                  "properties": {
+                    "origins": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 262,
+                        "pattern": "^(?:\\*\\.)?(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,62})(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}))*|\\[[0-9A-Fa-f:.]+\\]):[0-9]{1,5}$"
+                      },
+                      "minItems": 1,
+                      "uniqueItems": true
+                    },
+                    "actions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      },
+                      "minItems": 1,
+                      "uniqueItems": true
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "server",
+                    "tool",
+                    "admitted"
+                  ],
+                  "properties": {
+                    "server": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                    },
+                    "tool": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    "admitted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "purpose"
+                  ],
+                  "properties": {
+                    "purpose": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    "provider": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                    },
+                    "model": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    "maxCost": {
+                      "type": "object",
+                      "required": [
+                        "coefficient",
+                        "scale"
+                      ],
+                      "properties": {
+                        "coefficient": {
+                          "type": "string",
+                          "pattern": "^(?:0|-?[1-9][0-9]{0,127})$"
+                        },
+                        "scale": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 18
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "destination",
+                    "exposure"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    "destination": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 262,
+                        "pattern": "^(?:\\*\\.)?(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,62})(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}))*|\\[[0-9A-Fa-f:.]+\\]):[0-9]{1,5}$"
+                      },
+                      "minItems": 1,
+                      "uniqueItems": true
+                    },
+                    "exposure": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "header"
+                        },
+                        {
+                          "type": "string",
+                          "const": "process-env"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "channel"
+                  ],
+                  "properties": {
+                    "channel": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "definition",
+                    "requestDigest",
+                    "carve",
+                    "isolation"
+                  ],
+                  "properties": {
+                    "definition": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "required": [
+                            "kind",
+                            "digest"
+                          ],
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "digest"
+                            },
+                            "digest": {
+                              "type": "string",
+                              "pattern": "^sha256:[0-9a-f]{64}$"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "kind",
+                            "component",
+                            "versions"
+                          ],
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "component"
+                            },
+                            "component": {
+                              "type": "string",
+                              "pattern": "^(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*#[A-Za-z_$][A-Za-z0-9_$]*$"
+                            },
+                            "versions": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 256
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "requestDigest": {
+                      "type": "string",
+                      "pattern": "^sha256:[0-9a-f]{64}$"
+                    },
+                    "carve": {
+                      "type": "object",
+                      "required": [
+                        "schema",
+                        "digest"
+                      ],
+                      "properties": {
+                        "schema": {
+                          "type": "object",
+                          "required": [
+                            "id",
+                            "digest"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+                            },
+                            "digest": {
+                              "type": "string",
+                              "pattern": "^sha256:[0-9a-f]{64}$"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "digest": {
+                          "type": "string",
+                          "pattern": "^sha256:[0-9a-f]{64}$"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "isolation": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "isolate",
+                    "limits",
+                    "bindings"
+                  ],
+                  "properties": {
+                    "isolate": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    "limits": {
+                      "type": "object",
+                      "required": [
+                        "schema",
+                        "digest"
+                      ],
+                      "properties": {
+                        "schema": {
+                          "type": "object",
+                          "required": [
+                            "id",
+                            "digest"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+                            },
+                            "digest": {
+                              "type": "string",
+                              "pattern": "^sha256:[0-9a-f]{64}$"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "digest": {
+                          "type": "string",
+                          "pattern": "^sha256:[0-9a-f]{64}$"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "bindings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "tool",
+                          "versions"
+                        ],
+                        "properties": {
+                          "tool": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                          },
+                          "versions": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256
+                          },
+                          "implDigest": {
+                            "type": "string",
+                            "pattern": "^sha256:[0-9a-f]{64}$"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "store",
+                    "owner"
+                  ],
+                  "properties": {
+                    "store": {
+                      "anyOf": [
+                        {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": "memory"
+                            },
+                            {
+                              "type": "string",
+                              "const": "skills"
+                            },
+                            {
+                              "type": "string",
+                              "const": "definitions"
+                            },
+                            {
+                              "type": "string",
+                              "const": "schedules"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^_[a-z][a-z0-9-]{0,63}$"
+                        }
+                      ]
+                    },
+                    "owner": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "dimension",
+                    "by"
+                  ],
+                  "properties": {
+                    "dimension": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "model_calls"
+                        },
+                        {
+                          "type": "string",
+                          "const": "tool_calls"
+                        },
+                        {
+                          "type": "string",
+                          "const": "steps"
+                        },
+                        {
+                          "type": "string",
+                          "const": "spawns"
+                        },
+                        {
+                          "type": "string",
+                          "const": "approval_requests"
+                        },
+                        {
+                          "type": "string",
+                          "const": "input_tokens"
+                        },
+                        {
+                          "type": "string",
+                          "const": "output_tokens"
+                        },
+                        {
+                          "type": "string",
+                          "const": "total_tokens"
+                        },
+                        {
+                          "type": "string",
+                          "const": "money"
+                        },
+                        {
+                          "type": "string",
+                          "const": "sandbox_instance_ms"
+                        },
+                        {
+                          "type": "string",
+                          "const": "cpu_ms"
+                        },
+                        {
+                          "type": "string",
+                          "const": "ingress_bytes"
+                        },
+                        {
+                          "type": "string",
+                          "const": "egress_bytes"
+                        },
+                        {
+                          "type": "string",
+                          "const": "network_requests"
+                        },
+                        {
+                          "type": "string",
+                          "const": "ledger_events"
+                        },
+                        {
+                          "type": "string",
+                          "const": "metadata_bytes"
+                        },
+                        {
+                          "type": "string",
+                          "const": "content_bytes"
+                        },
+                        {
+                          "type": "string",
+                          "const": "retained_storage_bytes"
+                        },
+                        {
+                          "type": "string",
+                          "const": "storage_byte_ms"
+                        },
+                        {
+                          "type": "string",
+                          "const": "live_sandboxes"
+                        },
+                        {
+                          "type": "string",
+                          "const": "live_child_slots"
+                        },
+                        {
+                          "type": "string",
+                          "const": "live_model_slots"
+                        },
+                        {
+                          "type": "string",
+                          "const": "depth"
+                        },
+                        {
+                          "type": "string",
+                          "const": "wall_ms"
+                        }
+                      ]
+                    },
+                    "by": {
+                      "type": "object",
+                      "required": [
+                        "coefficient",
+                        "scale"
+                      ],
+                      "properties": {
+                        "coefficient": {
+                          "type": "string",
+                          "pattern": "^(?:0|-?[1-9][0-9]{0,127})$"
+                        },
+                        "scale": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 18
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            },
+            {
+              "$ref": "ContentRef"
+            }
+          ]
+        },
+        "provenance": {
+          "type": "object",
+          "properties": {
+            "policyDigest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "ruleId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "approvalId": {
+              "type": "object",
+              "required": [
+                "scope",
+                "id"
+              ],
+              "properties": {
+                "scope": {
+                  "$ref": "StoreScope"
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "decision": {
+              "type": "object",
+              "required": [
+                "kind",
+                "record"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "pattern": "^_?[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:_[a-z0-9]+)*)+$"
+                },
+                "record": {
+                  "$ref": "RecordRef"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "$id": "QualifiedSourceGrant"
+    },
+    "StandingImportBinding": {
+      "type": "object",
+      "required": [
+        "originKey",
+        "originResult",
+        "originGrant",
+        "receivingRun",
+        "importedGrant",
+        "principal",
+        "toolIdentity",
+        "pattern",
+        "scope",
+        "originalExpiresAt",
+        "admittedAt",
+        "policy",
+        "grantSet"
+      ],
+      "properties": {
+        "originKey": {
+          "$ref": "IssuanceKey"
+        },
+        "originResult": {
+          "type": "object",
+          "required": [
+            "kind",
+            "record"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "authority.issuance.issued"
+            },
+            "record": {
+              "$ref": "RecordRef"
+            }
+          },
+          "additionalProperties": false
+        },
+        "originGrant": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "receivingRun": {
+          "$ref": "RunRef"
+        },
+        "importedGrant": {
+          "$ref": "QualifiedSourceGrant"
+        },
+        "principal": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "toolIdentity": {
+          "$ref": "ImmutableRef"
+        },
+        "pattern": {
+          "$ref": "ContentRef"
+        },
+        "scope": {
+          "$ref": "ContentRef"
+        },
+        "originalExpiresAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+        },
+        "admittedAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+        },
+        "policy": {
+          "$ref": "ImmutableRef"
+        },
+        "grantSet": {
+          "$ref": "ImmutableRef"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "StandingImportBinding"
+    },
+    "StandingGrantBinding": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "grant"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "origin-held"
+            },
+            "grant": {
+              "type": "object",
+              "required": [
+                "scope",
+                "id"
+              ],
+              "properties": {
+                "scope": {
+                  "$ref": "StoreScope"
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "originGrant",
+            "grant",
+            "admission",
+            "binding"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "receiving-run"
+            },
+            "originGrant": {
+              "type": "object",
+              "required": [
+                "scope",
+                "id"
+              ],
+              "properties": {
+                "scope": {
+                  "$ref": "StoreScope"
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "grant": {
+              "type": "object",
+              "required": [
+                "scope",
+                "id"
+              ],
+              "properties": {
+                "scope": {
+                  "$ref": "StoreScope"
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "admission": {
+              "type": "object",
+              "required": [
+                "kind",
+                "record"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "authority.grants.bound"
+                },
+                "record": {
+                  "$ref": "RecordRef"
+                }
+              },
+              "additionalProperties": false
+            },
+            "binding": {
+              "$ref": "StandingImportBinding"
+            }
+          },
+          "additionalProperties": false
+        }
+      ],
+      "$id": "StandingGrantBinding"
+    },
+    "StandingApprovalUse": {
+      "type": "object",
+      "required": [
+        "kind",
+        "use",
+        "issued",
+        "grant",
+        "grantBinding",
+        "authorization",
+        "currentDecision"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "approval-standing"
+        },
+        "use": {
+          "$ref": "UseKey"
+        },
+        "issued": {
+          "$ref": "IssuedStanding"
+        },
+        "grant": {
+          "type": "object",
+          "required": [
+            "scope",
+            "id"
+          ],
+          "properties": {
+            "scope": {
+              "$ref": "StoreScope"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "grantBinding": {
+          "$ref": "StandingGrantBinding"
+        },
+        "authorization": {
+          "$ref": "CurrentDispatchAuthorization"
+        },
+        "currentDecision": {
+          "type": "object",
+          "required": [
+            "kind",
+            "record"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "authority.decision.recorded"
+            },
+            "record": {
+              "$ref": "RecordRef"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "$id": "StandingApprovalUse"
+    },
+    "ApprovalUse": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "use",
+            "issued",
+            "authorization",
+            "currentDecision",
+            "consumption"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "approval-once"
+            },
+            "use": {
+              "$ref": "UseKey"
+            },
+            "issued": {
+              "$ref": "IssuedOnce"
+            },
+            "authorization": {
+              "$ref": "OnceAuthorization"
+            },
+            "currentDecision": {
+              "type": "object",
+              "required": [
+                "kind",
+                "record"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "authority.decision.recorded"
+                },
+                "record": {
+                  "$ref": "RecordRef"
+                }
+              },
+              "additionalProperties": false
+            },
+            "consumption": {
+              "type": "object",
+              "required": [
+                "authorization",
+                "use",
+                "marker"
+              ],
+              "properties": {
+                "authorization": {
+                  "type": "object",
+                  "required": [
+                    "scope",
+                    "id"
+                  ],
+                  "properties": {
+                    "scope": {
+                      "$ref": "StoreScope"
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "use": {
+                  "$ref": "UseKey"
+                },
+                "marker": {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "record"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "effects.effect.dispatched"
+                    },
+                    "record": {
+                      "$ref": "RecordRef"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "use",
+            "issued",
+            "grant",
+            "authorization",
+            "currentDecision"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "approval-run"
+            },
+            "use": {
+              "$ref": "UseKey"
+            },
+            "issued": {
+              "$ref": "IssuedRun"
+            },
+            "grant": {
+              "type": "object",
+              "required": [
+                "scope",
+                "id"
+              ],
+              "properties": {
+                "scope": {
+                  "$ref": "StoreScope"
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "authorization": {
+              "$ref": "CurrentDispatchAuthorization"
+            },
+            "currentDecision": {
+              "type": "object",
+              "required": [
+                "kind",
+                "record"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "authority.decision.recorded"
+                },
+                "record": {
+                  "$ref": "RecordRef"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "$ref": "StandingApprovalUse"
+        }
+      ],
+      "$id": "ApprovalUse"
+    },
+    "Issued": {
+      "anyOf": [
+        {
+          "$ref": "IssuedOnce"
+        },
+        {
+          "$ref": "IssuedRun"
+        },
+        {
+          "$ref": "IssuedStanding"
+        }
+      ],
+      "$id": "Issued"
+    },
+    "Reason": {
+      "type": "object",
+      "required": [
+        "code",
+        "schema"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "schema": {
+          "type": "object",
+          "required": [
+            "id",
+            "digest"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "detailsRef": {
+          "type": "object",
+          "required": [
+            "origin",
+            "erasureScope",
+            "epoch",
+            "digest",
+            "digestDomain",
+            "byteLength"
+          ],
+          "properties": {
+            "origin": {
+              "type": "object",
+              "required": [
+                "deployment",
+                "tenant",
+                "store",
+                "storeEpoch"
+              ],
+              "properties": {
+                "deployment": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "tenant": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "store": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "storeEpoch": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "additionalProperties": false
+            },
+            "erasureScope": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "epoch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+            },
+            "digestDomain": {
+              "type": "string",
+              "const": "keyed-content@1"
+            },
+            "byteLength": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "$id": "Reason"
+    },
+    "V4UseRefusal": {
+      "anyOf": [
+        {
+          "$ref": "Reason"
+        },
+        {
+          "type": "string",
+          "const": "standing-import-invalid"
+        },
+        {
+          "type": "string",
+          "const": "standing-import-unavailable"
+        }
+      ],
+      "$id": "V4UseRefusal"
+    },
+    "DecisionFacts": {
+      "type": "object",
+      "required": [
+        "target",
+        "basis",
+        "ruleIds",
+        "grantSet",
+        "monitorVersion",
+        "decider",
+        "evaluatedAt",
+        "generations",
+        "grantIds"
+      ],
+      "properties": {
+        "target": {
+          "$ref": "EffectBinding"
+        },
+        "basis": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "no-requirement"
+            },
+            {
+              "type": "string",
+              "const": "grant"
+            },
+            {
+              "type": "string",
+              "const": "default-ask"
+            },
+            {
+              "type": "string",
+              "const": "default-deny"
+            },
+            {
+              "type": "string",
+              "const": "no-approver"
+            },
+            {
+              "type": "string",
+              "const": "floor"
+            },
+            {
+              "type": "string",
+              "const": "forbid"
+            },
+            {
+              "type": "string",
+              "const": "budget-exhausted"
+            },
+            {
+              "type": "string",
+              "const": "fidelity"
+            },
+            {
+              "type": "string",
+              "const": "approval"
+            },
+            {
+              "type": "string",
+              "const": "deadline"
+            },
+            {
+              "type": "string",
+              "const": "revalidated"
+            },
+            {
+              "type": "string",
+              "const": "revalidation-failed"
+            },
+            {
+              "type": "string",
+              "const": "monitor-fault"
+            },
+            {
+              "type": "string",
+              "const": "unknown-kind"
+            }
+          ]
+        },
+        "ruleIds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "scope",
+              "id"
+            ],
+            "properties": {
+              "scope": {
+                "$ref": "StoreScope"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "grantSet": {
+          "$ref": "ImmutableRef"
+        },
+        "monitorVersion": {
+          "$ref": "ImmutableRef"
+        },
+        "decider": {
+          "$ref": "ImmutableRef"
+        },
+        "evaluatedAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+        },
+        "generations": {
+          "$ref": "GenerationTuple"
+        },
+        "grantIds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "scope",
+              "id"
+            ],
+            "properties": {
+              "scope": {
+                "$ref": "StoreScope"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false,
+      "$id": "DecisionFacts"
+    },
+    "CurrentDenial": {
+      "type": "object",
+      "required": [
+        "kind",
+        "facts",
+        "decision"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "evaluated"
+        },
+        "facts": {
+          "$ref": "DecisionFacts"
+        },
+        "decision": {
+          "type": "object",
+          "required": [
+            "kind",
+            "record"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "authority.decision.recorded"
+            },
+            "record": {
+              "$ref": "RecordRef"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "$id": "CurrentDenial"
+    },
+    "NotEvaluated": {
+      "type": "object",
+      "required": [
+        "kind",
+        "reason"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "not-evaluated"
+        },
+        "reason": {
+          "$ref": "Reason"
+        }
+      },
+      "additionalProperties": false,
+      "$id": "NotEvaluated"
+    },
+    "UseRefused": {
+      "type": "object",
+      "required": [
+        "command",
+        "result",
+        "use",
+        "target",
+        "issued",
+        "reason",
+        "decision",
+        "refusal"
+      ],
+      "properties": {
+        "command": {
+          "$ref": "UseCommand"
+        },
+        "result": {
+          "type": "string",
+          "const": "use-refused"
+        },
+        "use": {
+          "$ref": "UseKey"
+        },
+        "target": {
+          "$ref": "EffectBinding"
+        },
+        "issued": {
+          "$ref": "Issued"
+        },
+        "reason": {
+          "$ref": "V4UseRefusal"
+        },
+        "decision": {
+          "anyOf": [
+            {
+              "$ref": "CurrentDenial"
+            },
+            {
+              "$ref": "NotEvaluated"
+            }
+          ]
+        },
+        "refusal": {
+          "type": "object",
+          "required": [
+            "kind",
+            "record"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "authority.authorization.use_refused"
+            },
+            "record": {
+              "$ref": "RecordRef"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "$id": "UseRefused"
+    },
+    "CommittedUseReceipt": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "command",
+            "result",
+            "use",
+            "marker",
+            "authority",
+            "target"
+          ],
+          "properties": {
+            "command": {
+              "$ref": "UseCommand"
+            },
+            "result": {
+              "type": "string",
+              "const": "dispatched"
+            },
+            "use": {
+              "$ref": "UseKey"
+            },
+            "marker": {
+              "type": "object",
+              "required": [
+                "kind",
+                "record"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "effects.effect.dispatched"
+                },
+                "record": {
+                  "$ref": "RecordRef"
+                }
+              },
+              "additionalProperties": false
+            },
+            "authority": {
+              "$ref": "ApprovalUse"
+            },
+            "target": {
+              "$ref": "EffectBinding"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "$ref": "UseRefused"
+        }
+      ],
+      "$id": "CommittedUseReceipt"
+    }
+  },
+  "$ref": "CommittedUseReceipt"
+}

@@ -1,0 +1,126 @@
+/**
+ * The authority seams (SD-035, SD-036, SD-037; ADR-057 to ADR-059; spec §4.1, §2.8; X1 §4, §4.1 and
+ * §7; the adopted `approval-continuation@4` body), C0 slice: declared over the generated record
+ * types. `authority` implements `DecisionPoint` and `ApprovalContinuation`, private build tooling the
+ * pure trust evaluator (OQ-06 A; T14), and `keystore` the `Keystore` port. The privileged answer
+ * port is not declared here: it stays the trusted mediator's own, and clients submit typed answers.
+ */
+import type { APPROVAL_REVISION } from "./vocabulary.js";
+import type { CallOptions } from "../cancellation.js";
+import type {
+  AnswerReceipt,
+  AuthenticatedSubmission,
+  Authorization,
+  CommittedUseReceipt,
+  ContentRef,
+  Decision,
+  DecisionContext,
+  ErasureScopeRef,
+  EvidenceBundle,
+  ExtensionTrustPolicy,
+  GenerationTuple,
+  ImmutableRef,
+  IssuanceKey,
+  IssuanceRefusal,
+  Issued,
+  KeyDestructionProof,
+  OperationRef,
+  PendingIssuance,
+  ProjectTrustPolicy,
+  ProposedEffect,
+  Reason,
+  RecordRef,
+  Refusal,
+  RequestCommitment,
+  ScopeFreeze,
+  TrustMaterialization,
+  TrustVerdict,
+  UseCommand,
+  UseKey,
+  UseRefusalBody,
+  VerificationEvidence,
+} from "../generated/types.js";
+
+/**
+ * The one decision point every proposed effect reaches before dispatch (REQ-ARCH-103). A permit
+ * always carries its `Authorization`; history, receipts, imports and earlier approvals confer none.
+ */
+export interface DecisionPoint {
+  decide(effect: ProposedEffect, context: DecisionContext, options?: CallOptions): Promise<Decision>;
+  /** Re-decides against current generations, grants and arguments: an earlier permit or an accepted answer is never permission to send. */
+  revalidate(ref: Authorization, effect: ProposedEffect, why: "dispatch" | "resume" | "redispatch" | "compensation", options?: CallOptions): Promise<Decision>;
+  /** Pure: whether `ref` binds exactly this effect and these generations. It never establishes current policy. */
+  verify(ref: Authorization, exact: { readonly effect: ProposedEffect; readonly generation: GenerationTuple }): boolean;
+}
+
+/** A project's release policy or an operator's extension policy: distinct types. */
+export type TrustPolicy = ProjectTrustPolicy | ExtensionTrustPolicy;
+/** The one pure trust evaluator: exactly two arguments, and no clock, network or environment inside. */
+export interface TrustEvaluator {
+  evaluate(evidence: readonly VerificationEvidence[], policy: TrustPolicy): TrustVerdict;
+}
+/** Materializes release-age and freshness at the bundle's explicit instant, then readies the evidence for the evaluator or holds it. */
+export interface TrustWrapper {
+  materialize(input: EvidenceBundle, policy: TrustPolicy): TrustMaterialization;
+}
+
+// ---- approval-continuation@4: the public calls ----
+
+export type ApprovalRevision = typeof APPROVAL_REVISION;
+/** A reference to the committed resolution event. */
+type ResolutionRef = { readonly kind: "authority.approval.resolved"; readonly record: RecordRef };
+export type ScopedLookup<T> =
+  | { readonly kind: "visible"; readonly value: T }
+  | { readonly kind: "unsupported-revision"; readonly required: ApprovalRevision }
+  | { readonly kind: "binding-conflict" }
+  | { readonly kind: "not-visible" }
+  | { readonly kind: "unavailable"; readonly reason: Reason }
+  | { readonly kind: "absent"; readonly proof: ImmutableRef };
+/** A refused or unavailable return is not a durable answer receipt: look the operation up before a retry. */
+export type AnswerCallResult =
+  | { readonly kind: "committed"; readonly receipt: AnswerReceipt }
+  | { readonly kind: "already-resolved"; readonly resolution: ResolutionRef }
+  | { readonly kind: "submission-refused"; readonly operation: OperationRef; readonly reason: Reason | "unsupported-revision" }
+  | { readonly kind: "unavailable"; readonly operation: OperationRef; readonly reason: Reason };
+export type IssuanceResult = Issued | IssuanceRefusal;
+export type IssuanceView =
+  | { readonly state: "pending"; readonly obligation: PendingIssuance }
+  | { readonly state: "issued"; readonly result: Issued }
+  | { readonly state: "refused"; readonly result: IssuanceRefusal };
+export type ContinueResult = IssuanceView | { readonly state: "unavailable"; readonly reason: Reason } | { readonly state: "unsupported-revision"; readonly required: ApprovalRevision };
+export type ConsumeResult =
+  | { readonly kind: "committed"; readonly receipt: CommittedUseReceipt }
+  | { readonly kind: "pre-use-refused"; readonly refusal: UseRefusalBody & { readonly stage: "pre-use" } }
+  | { readonly kind: "unavailable"; readonly operation: OperationRef; readonly reason: Reason };
+/**
+ * The public approval surface. `answer` takes a typed submission whose principal is the
+ * authenticated session's; `consume` takes the independently current target and the old issuance
+ * key, never a client-built authority body. Lookups authorize current disclosure first and never dispatch.
+ */
+export interface ApprovalContinuation {
+  answer(operation: OperationRef, submission: AuthenticatedSubmission, options?: CallOptions): Promise<AnswerCallResult>;
+  lookupAnswer(operation: OperationRef, request: RequestCommitment, options?: CallOptions): Promise<ScopedLookup<AnswerReceipt>>;
+  lookup(key: IssuanceKey, options?: CallOptions): Promise<ScopedLookup<IssuanceView>>;
+  continue(key: IssuanceKey, options?: CallOptions): Promise<ContinueResult>;
+  consume(command: UseCommand, options?: CallOptions): Promise<ConsumeResult>;
+  lookupUse(use: UseKey, options?: CallOptions): Promise<ScopedLookup<CommittedUseReceipt>>;
+  lookupUseOperation(operation: OperationRef, request: RequestCommitment, options?: CallOptions): Promise<ScopedLookup<CommittedUseReceipt>>;
+}
+
+// ---- Custody (SD-036; X1 §7) ----
+
+export type SealResult = { readonly kind: "sealed"; readonly ref: ContentRef; readonly ciphertext: Uint8Array } | Refusal;
+export type OpenResult = { readonly kind: "opened"; readonly plaintext: Uint8Array } | Refusal;
+export type DestroyResult = { readonly kind: "destroyed"; readonly proof: KeyDestructionProof } | Refusal;
+/**
+ * The separately injected custody port. Keys live outside ledger and blob backups and outside
+ * workloads, and no call returns one. Content is sealed before its first durable write, and an
+ * unavailable key refuses capture; a frozen epoch opens nothing, and destruction answers with the
+ * all-holder and effective-key proof.
+ */
+export interface Keystore {
+  seal(scope: ErasureScopeRef, epoch: number, plaintext: Uint8Array, options?: CallOptions): Promise<SealResult>;
+  open(ref: ContentRef, ciphertext: Uint8Array, options?: CallOptions): Promise<OpenResult>;
+  destroy(freeze: ScopeFreeze, options?: CallOptions): Promise<DestroyResult>;
+  close(): Promise<void>;
+}

@@ -238,7 +238,7 @@ export type Holder = {
     readonly value: number;
   }[];
   readonly name: string;
-  readonly choice: Ref | null;
+  readonly choice: null | Ref;
   readonly byName: {
     readonly [x: string]: Scope;
   };
