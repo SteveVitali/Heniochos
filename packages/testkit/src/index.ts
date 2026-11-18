@@ -5,7 +5,10 @@
  * obligations and the `RoundOneExit` record. The bare loop, the seam fakes, their standard fixture and
  * the plain-library adoption check are here too (SD-047), and so are the stage runner
  * (`runStandalone`), the `ConformanceReport`, K7's per-part stage table, the standalone-required set
- * and the conformance plan (SD-048). The fixtures and oracles land beside them.
+ * and the conformance plan (SD-048). Beside them are the fixtures, oracles and timing record (SD-049):
+ * the `fixture@1` contract and its admission, golden comparison, the crash, race, mode, class and
+ * world-ledger oracles with the mutant harness, the C0 walks' adverse-branch catalogue, and the time
+ * basis and timing sample record.
  *
  * Its one graph dependency is `contracts` (a peer at the caret major). `contracts` never depends on
  * `testkit`, so its S0 stage runs from the testkit and CI side (ADR-045). Module evaluation stays
@@ -143,3 +146,71 @@ export {
   validateConformanceReport,
 } from "./conformance.js";
 export { type FloorCase, type KitAdoption, type KitContext, type KnobCase, type LimitCase, type LiveLeg, type PolicyCase, type RunOptions, type Scenario, type StandaloneKit, runStandalone } from "./kit.js";
+export {
+  type AdmittedFixture,
+  FIXTURE_SCHEMA,
+  type FixtureBundle,
+  type FixtureContent,
+  type FixtureExchange,
+  type FixtureFault,
+  type FixtureFrame,
+  type FixtureSource,
+  type RequestIdentity,
+  admitFixture,
+  fixtureDigest,
+} from "./bundle.js";
+export { type DifferenceRule, type GoldenComparison, type GoldenDifference, PROTECTED_CLASSES, type ProtectedClass, type ReviewedDifferences, compareGolden } from "./golden.js";
+export {
+  CLASS_BOUNDS,
+  type ClassObservation,
+  type CrashCase,
+  type CrashSubject,
+  type EffectWorld,
+  type Facts,
+  InjectedCrash,
+  MODE_FORBIDS,
+  type ModeObservation,
+  type Mutant,
+  type MutantSuite,
+  OBSERVED_FACTS,
+  type ObservedFact,
+  type OracleCheck,
+  RACE_ORDERS,
+  type RaceCase,
+  type RaceOrder,
+  type RaceSubject,
+  classOracle,
+  crashOracle,
+  crossCheck,
+  ledgerFacts,
+  modeOracle,
+  raceOracle,
+  runMutants,
+} from "./oracles.js";
+export { type CatalogueWalk, WALK_CATALOGUE, type WalkBranch, checkWalkClaim } from "./walks.js";
+export {
+  type ElapsedClaim,
+  type FakeClockObservation,
+  type LeaseExpiryRecord,
+  type ObservedElapsedWait,
+  type SampledCondition,
+  type StopClaim,
+  TIMING_COLLECTIONS,
+  TIMING_MIN_SAMPLES,
+  type TimeoutRecord,
+  type TimingClock,
+  type TimingCollection,
+  type TimingCondition,
+  type TimingHost,
+  type TimingIteration,
+  type TimingQualification,
+  type TimingRecord,
+  acceptStopEvidence,
+  checkElapsedClaim,
+  checkTimingClaim,
+  monotonicClock,
+  observeElapsedWait,
+  sampleTiming,
+  timingHost,
+  timingRecord,
+} from "./timing.js";

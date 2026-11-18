@@ -1,4 +1,4 @@
 {
-  "asyncExports": ["checkPlainLibrary", "runStandalone"],
+  "asyncExports": ["checkPlainLibrary", "crashOracle", "ledgerFacts", "observeElapsedWait", "raceOracle", "runMutants", "runStandalone", "sampleTiming"],
   "runtimes": ["node"]
 }
