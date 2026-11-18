@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.27.3",
+  "version": "0.27.4",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -152,6 +152,7 @@
     "heniochos/copy-alias@1": "cdda837b3b81e4d3",
     "heniochos/copy-reservation@1": "3c63fd2c166bf541",
     "heniochos/cost@1": "818a1d13d5c4cfb9",
+    "heniochos/credential-binding@1": "c4c677c0fa57ed63",
     "heniochos/credential-patterns@1": "4219d277876cb695",
     "heniochos/decimal@1": "f9345f221abadba0",
     "heniochos/decision-context@1": "92841ea6275c99dc",
@@ -356,6 +357,11 @@
     "heniochos/scope-freeze@1": "f3c54d72b0c3f26e",
     "heniochos/scope-provenance@1": "2df89ea208cbe39f",
     "heniochos/scoring-subject@1": "cfd3aad2079e0a89",
+    "heniochos/secret-ref@1": "fdae953add87ca4c",
+    "heniochos/secrets-bindings-bound@1": "6fcc3036e361b23a",
+    "heniochos/secrets-placement-minted@1": "3a801ba3c987546e",
+    "heniochos/secrets-placement-revoked@1": "d4d6f95674150a57",
+    "heniochos/secrets-reflection-scrubbed@1": "adbbf553530d51ff",
     "heniochos/selected-import@1": "7b0343a6463d05dd",
     "heniochos/skill-index-item@1": "cb9c284e92414c5b",
     "heniochos/slot-contract@1": "6655c0a7b2cd3aa9",
@@ -4506,6 +4512,29 @@
       "unresolved",
       "unsupported"
     ],
+    "heniochos/credential-binding@1#/properties/destination/properties/methods/items": [
+      "DELETE",
+      "GET",
+      "HEAD",
+      "OPTIONS",
+      "PATCH",
+      "POST",
+      "PUT"
+    ],
+    "heniochos/credential-binding@1#/properties/exposure": [
+      "header",
+      "process-env"
+    ],
+    "heniochos/credential-binding@1#/properties/secret/properties/class": [
+      "oauth-token-set",
+      "provider-key",
+      "run-capability",
+      "service-token"
+    ],
+    "heniochos/credential-binding@1#/properties/slot/properties/scheme": [
+      "bearer",
+      "raw"
+    ],
     "heniochos/decision-context@1#/properties/approverEligibility": [
       "human",
       "routine-reviewer",
@@ -8413,6 +8442,54 @@
       "scheduler",
       "trace"
     ],
+    "heniochos/secret-ref@1#/properties/class": [
+      "oauth-token-set",
+      "provider-key",
+      "run-capability",
+      "service-token"
+    ],
+    "heniochos/secrets-bindings-bound@1#/properties/bindings/items/properties/custody": [
+      "env-import",
+      "keystore",
+      "macos-keychain"
+    ],
+    "heniochos/secrets-bindings-bound@1#/properties/bindings/items/properties/destination/properties/methods/items": [
+      "DELETE",
+      "GET",
+      "HEAD",
+      "OPTIONS",
+      "PATCH",
+      "POST",
+      "PUT"
+    ],
+    "heniochos/secrets-bindings-bound@1#/properties/bindings/items/properties/exposure": [
+      "header",
+      "process-env"
+    ],
+    "heniochos/secrets-bindings-bound@1#/properties/bindings/items/properties/outcome": [
+      "custody_locked",
+      "resolved",
+      "secret_unavailable"
+    ],
+    "heniochos/secrets-bindings-bound@1#/properties/bindings/items/properties/secret/properties/class": [
+      "oauth-token-set",
+      "provider-key",
+      "run-capability",
+      "service-token"
+    ],
+    "heniochos/secrets-bindings-bound@1#/properties/bindings/items/properties/slot/properties/scheme": [
+      "bearer",
+      "raw"
+    ],
+    "heniochos/secrets-placement-revoked@1#/properties/cause": [
+      "revoked",
+      "run-closed",
+      "settled"
+    ],
+    "heniochos/secrets-reflection-scrubbed@1#/properties/location": [
+      "response-body",
+      "response-header"
+    ],
     "heniochos/selected-import@1#/properties/loss/properties/fields/items/properties/disposition": [
       "changed",
       "dropped",
@@ -10064,15 +10141,23 @@
     "scheduler.wait.completed": "unknown",
     "scheduler.wait.created": "unknown",
     "scheduler.wake.held": "unknown",
-    "secrets.bindings.bound": "unknown",
+    "secrets.bindings.bound": [
+      1
+    ],
     "secrets.exposure.granted": "unknown",
     "secrets.oauth.authorized": "unknown",
     "secrets.oauth.refreshed": "unknown",
     "secrets.oauth.refused": "unknown",
     "secrets.oauth.revoked": "unknown",
-    "secrets.placement.minted": "unknown",
-    "secrets.placement.revoked": "unknown",
-    "secrets.reflection.scrubbed": "unknown",
+    "secrets.placement.minted": [
+      1
+    ],
+    "secrets.placement.revoked": [
+      1
+    ],
+    "secrets.reflection.scrubbed": [
+      1
+    ],
     "server.notification.delivered": "unknown",
     "server.notification.failed": "unknown",
     "server.notification.intended": "unknown",

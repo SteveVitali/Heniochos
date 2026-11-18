@@ -159,6 +159,15 @@ export const STATED_DRAFTS = {
   "egress.policy.loaded": { kind: "egress.policy.loaded", schema: schema("heniochos/egress-policy-loaded@1"), payload: { placement: "pl-1", version: 1, grantSet: H("4"), policy: H("5"), presets: [{ id: "heniochos/egress-preset/model-provider/anthropic-messages@1", digest: H("6") }], enforcement: H("7") } },
   "egress.broker.lifecycle": { kind: "egress.broker.lifecycle", schema: schema("heniochos/egress-broker-lifecycle@1"), payload: { state: "ready", version: "0.2.0", implementation: H("8"), restarts: 0 } },
   "egress.journal.gap": { kind: "egress.journal.gap", schema: schema("heniochos/egress-journal-gap@1"), payload: { fromSeq: 3, toSeq: 4, brokerCounter: 5 } },
+  // T60's secret broker bodies, under producer `egress`: the path prefix by reference, never a value or placeholder.
+  "secrets.bindings.bound": {
+    kind: "secrets.bindings.bound",
+    schema: schema("heniochos/secrets-bindings-bound@1"),
+    payload: { bindings: [{ id: "bnd-1", grant: "grant-1", secret: { name: "PROVIDER_API_KEY", class: "provider-key" }, destination: { origin: "https://api.example.com", port: 443, pathPrefix: content, methods: ["GET", "POST"] }, slot: { header: "x-api-key", scheme: "raw" }, exposure: "header", custody: "keystore", outcome: "resolved" }] },
+  },
+  "secrets.placement.minted": { kind: "secrets.placement.minted", schema: schema("heniochos/secrets-placement-minted@1"), scope: { effect: 1 }, payload: { placement: "pl-1", origin: 1, bindings: [{ binding: "bnd-1", secret: "PROVIDER_API_KEY", route: "model:anthropic" }], expiresAt: "2030-01-01T00:00:00.000Z" } },
+  "secrets.placement.revoked": { kind: "secrets.placement.revoked", schema: schema("heniochos/secrets-placement-revoked@1"), payload: { placement: "pl-1", cause: "settled" } },
+  "secrets.reflection.scrubbed": { kind: "secrets.reflection.scrubbed", schema: schema("heniochos/secrets-reflection-scrubbed@1"), payload: { seq: 2, placement: "pl-1", binding: "bnd-1", location: "response-body", count: 1, reflection: 3, bindingRevoked: true } },
 } as const;
 
 /** An adopter's own kind, fully stated. */

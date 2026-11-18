@@ -1,7 +1,8 @@
 # @heniochos/egress
 
 The egress part, its minimal C0 policy: what a run's sandboxed processes and model calls may reach,
-as data, and the matcher that decides each request; and the broker that enforces it (T59). Its one
+as data, and the matcher that decides each request; the broker that enforces it (T59); and the secret
+broker inside it (T60). Its one
 dependency is `@heniochos/contracts`.
 
 This package contains no third-party proprietary material.
@@ -93,5 +94,40 @@ nothing falls back to a direct connection.
   name in a refused range is refused exactly as a real one, and the scripted upstream serves a 529 with
   `retry-after` or a stream cut mid-body. Its upstream is also an explicit local test endpoint.
 
-Out of scope here: the secret broker (credential classes, placeholders, the header strip and scrubbing,
-T60), the sidecar entry (T94), the full egress kit (T97) and the Linux relay (T109).
+## The secret broker (T60)
+
+Long-lived secrets rest in custody and, while a run uses them, only in the broker module of the sidecar.
+The orchestrator, sandboxed processes, MCP servers and model clients hold placeholders and broker routes;
+no broker frame or export returns a value. `serveBroker` takes custody's read as `deps.secrets`
+(`SecretSource`), holds each value in a buffer it zero-fills at close, and no record carries a value, a
+placeholder or a route token.
+
+- **Classes and names.** `SecretRef` (`heniochos/secret-ref@1`) is a reference name, the plan's
+  `bindings.secrets` grammar `SECRET_NAME_PATTERN`, and a class of the closed `SECRET_CLASSES`. C0 binds
+  `provider-key` and `service-token`; an unknown class is `secret_class_unknown`.
+- **Bindings.** `compileBindings(grants, policy, reach)` compiles each `secret.use{name, destination}`
+  grant into one `CredentialBinding` (secret, origin, port, path prefix, methods, header slot, exposure)
+  on the routes to that destination that declare a credential slot, and names it on those routes. It
+  refuses `secret_unbound` (no destination binding), `binding_spans_destinations`, `unenforceable_bound`
+  (reachable only by tunnel), and `feature_unavailable` for the C1 `process-env` exposure.
+- **Placeholders and injection.** `connectBroker`'s `bind`, `mint` and `revoke` record
+  `secrets.bindings.bound`, `secrets.placement.minted` and `secrets.placement.revoked`. A placeholder is
+  `heniochos-ph-` and 26 base32 characters (130 random bits) per run, placement and secret, and matches no
+  credential pattern. On every route the broker strips the client's credential headers
+  (`CREDENTIAL_HEADERS` and the slot) and injects the value only into the binding's slot, when the
+  placement's own placeholder is presented there, over verified TLS or to a declared loopback endpoint.
+  Otherwise it refuses `placeholder_misplaced` (a placeholder in a body, query, path, other header or on
+  another route) or `credential_slot_mismatch` (any other value in the slot). A tunnel never injects.
+- **Reflections.** A credentialed response is scrubbed while it streams (`createScrubber`, holding back
+  `length - 1` bytes across chunk boundaries) and in its headers, with `[heniochos:scrubbed]`, and
+  recorded as `secrets.reflection.scrubbed`. The third reflecting response in a run revokes the binding.
+- **Fingerprints.** `fingerprints(secrets)` provisions the run's `FingerprintKey` and returns the contracts part's keyed
+  fingerprints; `fingerprintCheck(registered)` plugs into `compose`'s `toPlan` as its credential check.
+- **Handles, exports and the census.** `brokeredHandle` gives a model client its `brokered`
+  `CredentialHandle`, and `admitCredentialHandle` refuses a `direct` one in a composition unless the
+  operator layer names it (`credential_mode_refused`). `exportCredential` gives a base-URL-honouring
+  command or MCP server a placeholder and a route, and refuses every other export
+  (`secret_export_refused`). `credentialCensus` traces every injected credential to a `secret.use` grant.
+
+Out of scope here: the sidecar entry and the compositions' wiring (T94), the full egress kit (T97), the
+Linux relay (T109), and the C1 `process-env` mode, `inspect` destinations and OAuth.

@@ -23,7 +23,7 @@ import { computeSources, probeSources, workspaceSources } from "./sources/comput
 import { coordinationSources } from "./sources/coordination.js";
 import { custodySources } from "./sources/custody.js";
 import { effectSources } from "./sources/effects.js";
-import { egressBodySources, egressSources } from "./sources/egress.js";
+import { egressBodySources, egressSources, secretBodySources, secretSources } from "./sources/egress.js";
 import { projectionSources } from "./sources/projection.js";
 import { envelopeSources } from "./sources/envelope.js";
 import { evidenceSources } from "./sources/evidence.js";
@@ -129,7 +129,9 @@ type SchemaSources = {
   typeof resolutionSources &
   typeof submissionSources &
   typeof issuanceSources &
-  typeof egressBodySources;
+  typeof egressBodySources &
+  typeof secretSources &
+  typeof secretBodySources;
 /** Every schema source whose public type the pipeline derives, by that type's name. */
 export const schemaSources: SchemaSources = {
   Refusal: RefusalSchema,
@@ -177,6 +179,8 @@ export const schemaSources: SchemaSources = {
   ...submissionSources,
   ...issuanceSources,
   ...egressBodySources,
+  ...secretSources,
+  ...secretBodySources,
 };
 
 /** Sources whose public type stays declared by hand because it is recursive (`JsonValue`, in json.ts), bound by a type test. */

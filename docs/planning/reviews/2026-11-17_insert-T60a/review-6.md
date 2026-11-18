@@ -1,0 +1,12 @@
+REVIEW CLEAN
+
+All four round-5 items are met. I checked the contract with SHA256 553b59aa…710 against vitest 5.1.0 in the worktree's `node_modules/vitest` and against the repository at 7e2ee3d (`:N` means a contract line).
+- **F1 (blocking): met.** :110 now has round 5's exact text. It does not contradict :109: `describe.each` is a form the guard reads, so it is not a finding. vitest 5.1.0 exports `suite`, `test`, `describe` and `it` (index.js:3; in run.CjdgFZiW.js, `const describe = suite`, `const it = test`), so matching calls by their `vitest` import is required. adoption-graph.test.mjs:181 is `const suite = (part) => …`, and that file imports only `describe, expect, it`.
+- **A2 (AC1 :161), A3 (:67) and A4 (:135): met.** Each has the exact text. :67 is consistent with ADR-197:41. :135 is consistent with :101 and :103.
+- **The guard's rules agree with the vitest source (run.CjdgFZiW.js).** Hooks: `beforeAll(fn, timeout = getDefaultHookTimeout())` at :1939, and every other hook takes its own timeout or the config's `hookTimeout`, never a describe's. A test merges its describe's options (`options.timeout ?? runner.config.testTimeout`, :2643–2646), and a describe inherits its parent's (:2815–2817). `parseArguments` throws on an options object in third position (:2607), and `.each` passes a numeric third argument through (:2885).
+- **The guard passes on the real tree today.** No tooling test calls any form outside :109: the imports are only `describe, expect, it, beforeAll`, and the only chained call is `it.each`. Each schema-naming hook (:252, :294, :338) sits in its own describe. The describe at schema-pipeline.test.mjs:47 holds only seeded cases (:57, :68, :82). The tooling config sets no `tags`, so a tag cannot set a timeout outside :106.
+- **No new contradiction.** The edits leave no stale wording such as "by name", and the nine mutation checks still each give exactly the findings they target.
+
+Advisories (not blocking):
+1. **:110's second clause also covers `expect`.** `expect` is a call bound to an import from `vitest`, and only the last sentence takes it out. Change "any other call bound to an import from `vitest`" to "any other test or suite call bound to an import from `vitest`".
+2. **"the three forms above" in :110 could be read as :109's "Forms read".** It means the three kinds of bound in :108. Change "or a bound outside the three forms above" to "or a bound that is none of the three kinds in **A bound** above".

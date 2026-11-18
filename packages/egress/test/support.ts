@@ -2,12 +2,15 @@
 // manual wait, stand-ins with the producers' exact signatures (`DecisionPoint` from contracts, and the
 // attempt half of budget's `LeaseBroker`, T43), and loopback clients for the broker's route and tunnel
 // modes. Keys and certificates are made per test by the system `openssl` (LibreSSL) inside the
-// temporary directory and deleted with it; none is committed and none is printed.
+// temporary directory and deleted with it; none is committed and none is printed. T60 adds a stand-in
+// custody (fresh bytes per read, as the `SecretSource` seam requires) and a loopback upstream that checks
+// the slot it receives and may reflect it back, the mock upstream AC-S4-1 names.
 import { EventEmitter } from "node:events";
 import { execFileSync } from "node:child_process";
 import { createHmac, randomBytes } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
+import https from "node:https";
 import net from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -15,7 +18,8 @@ import tls from "node:tls";
 import { type Refusal, type Result, err, ok, refusal } from "@heniochos/contracts";
 import type { Decision, DecisionPoint, EgressPolicy, EgressRouteRule, ProposedEffect } from "@heniochos/contracts/authority";
 import type { AccountVector, EventDraft } from "@heniochos/contracts/run";
-import { type BrokerChannel, type BrokerClientDeps, type BrokerDeps, type BrokerLeases, type EgressBrokerHandle, connectBroker, serveBroker } from "@heniochos/egress";
+import type { SecretRef } from "@heniochos/contracts/compute";
+import { type BrokerChannel, type BrokerClientDeps, type BrokerDeps, type BrokerLeases, type EgressBrokerHandle, type SecretSource, connectBroker, serveBroker } from "@heniochos/egress";
 import { allowSocketDir } from "./no-network.js";
 
 /** The stand-in conversation scope's MAC key for unmatched targets (REQ-RUN-208), random per run. */
@@ -188,4 +192,48 @@ export function tunnel(port: number, token: string | null, target: string, opts:
     };
     socket.on("data", onData).on("close", () => resolve({ status: 0, error: "closed" }));
   });
+}
+
+/** A stand-in custody: each read returns fresh bytes, every one of which `issued` keeps so a test can see it zero-filled. */
+export function standInCustody(values: Readonly<Record<string, string>>): SecretSource & { readonly issued: Uint8Array[]; readonly reads: SecretRef[] } {
+  const [issued, reads]: [Uint8Array[], SecretRef[]] = [[], []];
+  return {
+    issued,
+    reads,
+    async resolve(ref) {
+      reads.push(ref);
+      if (!Object.hasOwn(values, ref.name)) return refusal(ref.name === "LOCKED" ? "custody_locked" : "secret_unavailable", "no such secret in the stand-in custody");
+      const value = new Uint8Array(Buffer.from(values[ref.name]!, "latin1"));
+      issued.push(value);
+      return { value, custody: "keystore" };
+    },
+  };
+}
+export interface UpstreamAnswer {
+  readonly status: number;
+  readonly headers?: Readonly<Record<string, string>>;
+  /** Body chunks, each written once the previous one is flushed. */
+  readonly chunks?: readonly string[];
+}
+/** A loopback upstream (TLS with `tls`) that hands each request to `answer` and keeps what it saw; every dial reaches it. */
+export async function credentialUpstream(answer: (seen: { readonly method: string; readonly path: string; readonly headers: http.IncomingHttpHeaders }) => UpstreamAnswer, tls?: { readonly key: string; readonly cert: string }) {
+  const seen: { readonly method: string; readonly path: string; readonly headers: http.IncomingHttpHeaders }[] = [];
+  const sockets = new Set<net.Socket>();
+  const handle = (req: http.IncomingMessage, res: http.ServerResponse) => {
+    req.resume().on("end", () => {
+      const r = { method: req.method ?? "", path: req.url ?? "", headers: req.headers };
+      seen.push(r);
+      const a = answer(r);
+      res.writeHead(a.status, { ...a.headers });
+      const chunks = [...(a.chunks ?? [])];
+      const next = (): void => void (chunks.length === 0 ? res.end() : res.write(chunks.shift()!, () => setImmediate(next)));
+      next();
+    });
+  };
+  const server = tls ? https.createServer({ key: tls.key, cert: tls.cert }, handle) : http.createServer(handle);
+  server.on("connection", (c: net.Socket) => (sockets.add(c), c.on("close", () => sockets.delete(c))));
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const port = (server.address() as net.AddressInfo).port;
+  onTeardown(() => new Promise<void>((resolve) => (sockets.forEach((c) => c.destroy()), server.close(() => resolve()))));
+  return { port, seen, connect: (_address: string, _port: number) => net.connect(port, "127.0.0.1") };
 }

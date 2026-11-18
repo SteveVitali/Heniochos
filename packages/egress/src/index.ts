@@ -7,6 +7,10 @@
  * SD-190; REQ-SEC-105, -106, -413, -418, -420, -421, -423, -424, -521): the broker module of the
  * custody+broker sidecar with its process protocol and lifeline, the orchestrator's client and
  * `EgressDecider`, the four C0 record drafts, and the public resolver stub and scripted upstream hop.
+ * T60 adds the secret broker inside that module (SD-101, SD-102; REQ-SEC-400–407, -412, -428, -440,
+ * -447): bindings compiled from `secret.use` grants, placeholders, the header strip and slot-only
+ * injection, the streaming reflection scrub, keyed-fingerprint provisioning, brokered handles, the C0
+ * export refusal, the credential census and the four C0 `secrets.*` record drafts.
  */
 export {
   BROKER_CHANNEL,
@@ -26,7 +30,44 @@ export {
 } from "./broker.js";
 export { type BrokerClientDeps, type BrokerStart, type EgressBrokerHandle, type EgressDecider, type EgressDeciderDeps, connectBroker, createEgressDecider, startEgressBroker } from "./client.js";
 export { type BrokerNetwork, type BrokerSocket, type UpstreamFaultHop, type UpstreamScript, type UpstreamSeen, clientHelloServerName, resolverStub, systemNetwork, upstreamFaultHop } from "./network.js";
-export { EGRESS_EVENT_SCHEMAS, type EgressKind, brokerLifecycleDraft, journalGapDraft, policyLoadedDraft, requestDecidedDraft } from "./records.js";
+export {
+  EGRESS_EVENT_SCHEMAS,
+  type EgressKind,
+  SECRET_EVENT_SCHEMAS,
+  type SecretKind,
+  bindingsBoundDraft,
+  brokerLifecycleDraft,
+  journalGapDraft,
+  placementMintedDraft,
+  placementRevokedDraft,
+  policyLoadedDraft,
+  reflectionScrubbedDraft,
+  requestDecidedDraft,
+} from "./records.js";
+export {
+  CREDENTIAL_HEADERS,
+  PLACEHOLDER_PATTERN,
+  PLACEHOLDER_PREFIX,
+  SCRUBBED,
+  type BrokeredHandle,
+  type CredentialPlan,
+  type HeldBinding,
+  type Scrubber,
+  type SecretExport,
+  type SecretSource,
+  type SecretUseGrant,
+  admitCredentialHandle,
+  brokeredHandle,
+  compileBindings,
+  createScrubber,
+  credentialCensus,
+  credentialPlan,
+  exportCredential,
+  fingerprintCheck,
+  mintPlaceholder,
+  scrubHeaders,
+  withinBinding,
+} from "./secrets.js";
 export { ADDRESS_CLASSES, type AddressClass, type CanonicalHost, addressClass, canonicalHost, hostWithin, ruleHost } from "./hosts.js";
 export { type CompiledEndpoint, type EgressEndpoint, compileEndpoint } from "./endpoints.js";
 export { type EgressAdmission, type EgressAdmissionRefusal, type EgressIssue, type EgressMode, type ReachableModes, admitEgress, checkEnforceability } from "./enforce.js";
