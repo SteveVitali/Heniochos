@@ -6,7 +6,7 @@ testkit,examples/testkit/kit.ts,testkit,C0,landed (T19); its conformance kit is 
 ledger,examples/ledger/registry.ts,ledger,C0,landed (T21); its conformance kit is packages/ledger/test/kit.ts
 effects,examples/effects/delivery.ts,contracts;effects,C0,landed (T28: the delivery vocabulary); T73 adds the ledger-and-effects adoption example and the kit's crash matrix; its conformance kit is packages/effects/test/kit.ts
 budget,examples/budget/usage.ts,budget;contracts,C0,landed (T34: the canonical accounting values, re-exported from contracts); T36 adds the meter and T43 the hand-rolled-loop adoption and the full kit; its conformance kit is packages/budget/test/kit.ts
-model,,model;model-aisdk,C0,planned (U1 §7.2)
+model,examples/model/pricing.ts,model;contracts,C0,landed (T35: the dialect tables, usage from raw usage, pricing and the estimate, capability checks, the bound snapshots and the model.call builders); T44 adds createModelClient and T45 the model-aisdk backend and the full kit; its conformance kit is packages/model/test/kit.ts
 sandbox,,sandbox-local,C0,planned (U1 §7.2)
 egress,,egress;authority,C0,planned (U1 §7.3); egress is C0 (spec §3.2)
 authority,examples/authority/exec.ts,authority;contracts,C0,landed (T29: exec decomposition and rule matching); T74 completes its conformance kit; its conformance kit is packages/authority/test/kit.ts

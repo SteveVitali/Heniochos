@@ -16,8 +16,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextTicket:      T35
-lastCompleted:   T34a
+nextTicket:      T36
+lastCompleted:   T35
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
 pauseRequested:  false
 returnPass:      HUMAN-H1             # comma-separated ticket ids only
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/Heniochos-heniochos-spec1
 buildBranchBase: stevenvitali/heniochos-spec1
 pinnedBaseSha:   1ee692c49ccce03f8f766096aee49ff2664f5f79
-chainTip:        stevenvitali/heniochos-spec1-t34a
+chainTip:        stevenvitali/heniochos-spec1-t35
 benchmarkSet:    NONE (no ticket carries a repeat-scored metric)
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/xhigh
-updatedAt:       2026-11-15T01:17:28Z
+updatedAt:       2026-11-15T02:05:55Z
 ```
 
 ## OPEN FINDINGS
@@ -117,3 +117,4 @@ updatedAt:       2026-11-15T01:17:28Z
 - 2026-11-14 — T34 done — branch stevenvitali/heniochos-spec1-t34 · PR local (rolls into #1) · base 9b951ec · the canonical accounting values (SD-065) as pure functions in contracts 0.15.0: exact Decimal and Money over bigint with rounding only on request and typed refusals, the value states and the unknown-propagating fold, the runtime dimension and currency guards of T10s operand types, input normalization with raw mapping and unknown inclusion, orthogonal provenance, the closed purpose domain (SR-11: OBS-304 over POS-1113), compaction charged no strategy step, segment residuals, valuations apart with proven zero served spend, timing intervals, request provenance through captured content; budget 0.1.0 re-exports them unchanged, with a kit slice, cases and example · **Verify:** test:matrix both lines (contracts 490, budget 12, tooling 463), typecheck 20/20, lv11 51/61 with only scope-104 corpus-not-supplied red, semver pass, sweeps clean · **Deferrals:** opened D-T34-1…3, closed D-T10-1 · **Deviations:** typed binary operations throw ContractViolation on a second currency or dimension (ADR-146); the no-new-call proof passed beside CostRecord; size ~2150 vs 850 recorded · chainTip → stevenvitali/heniochos-spec1-t34 · next → T35 · ci: none-declared (locally-green) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/xhigh
 - 2026-11-14 — T34a inserted — branch stevenvitali/heniochos-spec1-t34a (not yet created) · PR local (rolls into #1) · base 165a0e9 · after T34 and before T35: the documents-yaml test parsers move to an ample test deadline bound, the four deadline sites stay exact, an AST guard is added, and a REC.2 deferral row records the production default · **Verify:** contract from a scoped decompose-spec mode=extend; fresh-context review REVISE, REVISE, then CLEAN (docs/planning/reviews/2026-11-14_insert-T34a/); manifest regenerated from the frozen generator plus the recorded extensions · **Deferrals:** none · **Deviations:** none · chainTip → stevenvitali/heniochos-spec1-t34 (unchanged) · next → T34a
 - 2026-11-14 — T34a done — branch stevenvitali/heniochos-spec1-t34a · PR local (rolls into #1) · base 72f7922 · documents-yaml kit cases independent of machine load, test-only: every test parser whose subject is not the deadline runs at one named test bound set, { ...YAML_DEFAULTS, deadlineMs: 30_000 } (test/bounds.ts, with withTestDeadline for a case's own caps); the four deadline sites (quick, short, ample, the S4 deadlineMs case) unchanged; the refusal case parses one input after another; an AST guard (test/bounds.test.ts) fails any other parser off the bound and a bound outside 30,000–60,000 ms, mutation-checked both ways; src/ and the example untouched · **Verify:** forced test:matrix once, both lines pass (documents-yaml 8, contracts 490, tooling 463, krn-221 and R9 green); three forced pnpm test on v24.22.2 pass; typecheck 20/20; lv11 51/61 with only scope-104 corpus-not-supplied red; sweeps clean · **Deferrals:** opened D-T34a-1 (REC.2: the 1,000 ms production default), closed none · **Deviations:** none · chainTip → stevenvitali/heniochos-spec1-t34a · next → T35 · ci: none-declared (locally-green) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/xhigh
+- 2026-11-15 — T35 done — branch stevenvitali/heniochos-spec1-t35 · PR local (rolls into #1) · base f3c4b29 · model 0.1.0, the model plane's pure data and functions: the Anthropic Messages dialect tables over backend-neutral raw facts (SD-081; every entry cited, uncited values routed to unknown, raw stop_sequence among them), usage from raw usage, priceCall, effectiveCost, costDivergence and estimate with no default zero (SD-082), capability refusals by name and the bound snapshots (SD-083), the model.call builders with usage and cost by structural reference (SD-084); contracts 0.16.0 extends the two stated model.call bodies and states model.call.failed and model.call.delta; every peer range ^0.16.0 · **Verify:** test:matrix both lines (contracts 490, model 43, tooling 463), typecheck 22/22, lv11 51/61 with only scope-104 corpus-not-supplied red, semver pass, sweeps clean, four mutants red · **Deferrals:** opened D-T35-1…6, closed none · **Deviations:** usage and cost by StructuralRef (ADR-150); effective cost and divergence derived (ADR-148); output_tokens cited from K2:280, outside the Load list (ADR-147); no real price or capability data (D-T35-3); size ~1770 vs 1140 recorded · chainTip → stevenvitali/heniochos-spec1-t35 · next → T36 · ci: none-declared (locally-green) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/xhigh

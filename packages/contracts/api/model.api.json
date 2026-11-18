@@ -450,6 +450,17 @@
       ],
       "doc": "e183b79d2dab895f"
     },
+    "ENDPOINT_CLASSES": {
+      "kind": "const",
+      "signature": [
+        "const ENDPOINT_CLASSES: readonly [",
+        "    \"provider\",",
+        "    \"gateway\",",
+        "    \"local\"",
+        "];"
+      ],
+      "doc": "799110ca4eb659bf"
+    },
     "InputInclusion": {
       "kind": "interface",
       "signature": [
@@ -459,6 +470,18 @@
         "}"
       ],
       "doc": "21204d4f7e41f4ae"
+    },
+    "MODEL_DIALECTS": {
+      "kind": "const",
+      "signature": [
+        "const MODEL_DIALECTS: readonly [",
+        "    \"anthropic-messages\",",
+        "    \"openai-responses\",",
+        "    \"openai-chat\",",
+        "    \"gemini\"",
+        "];"
+      ],
+      "doc": "c580d62b10cc3e49"
     },
     "MODEL_ERROR_CLASSES": {
       "kind": "const",
@@ -486,13 +509,51 @@
       "kind": "type",
       "signature": [
         "type ModelCallCompletedBody = {",
+        "    readonly rawStop?: string;",
+        "    readonly responseModel?: string;",
+        "    readonly routedUpstream?: string;",
         "    readonly call: Ordinal;",
+        "    readonly cost: StructuralRef;",
+        "    readonly attempt: Ordinal;",
+        "    readonly usage: StructuralRef;",
         "    readonly stop: \"compaction\" | \"content_filter\" | \"context_window_exceeded\" | \"end_turn\" | \"error\" | \"max_tokens\" | \"paused\" | \"refusal\" | \"stop_sequence\" | \"tool_use\" | \"unknown\";",
+        "    readonly reasoningBlocks: number;",
+        "    readonly toolCalls: number;",
         "    readonly timing: ModelCallTiming;",
         "    readonly response: ContentRef;",
         "};"
       ],
       "doc": "540094fd11880eec"
+    },
+    "ModelCallDeltaBody": {
+      "kind": "type",
+      "signature": [
+        "type ModelCallDeltaBody = {",
+        "    readonly block?: number;",
+        "    readonly toolCall?: string;",
+        "    readonly part: \"reasoning\" | \"text\" | \"tool_input\";",
+        "    readonly call: Ordinal;",
+        "    readonly delta: string;",
+        "    readonly after: EventSeq;",
+        "};"
+      ],
+      "doc": "a8aa2d02de89348a"
+    },
+    "ModelCallFailedBody": {
+      "kind": "type",
+      "signature": [
+        "type ModelCallFailedBody = {",
+        "    readonly cost?: StructuralRef;",
+        "    readonly reconstructed?: {",
+        "        readonly reason: \"driver_stop\";",
+        "    };",
+        "    readonly usage?: StructuralRef;",
+        "    readonly error: ModelError;",
+        "    readonly call: Ordinal;",
+        "    readonly attempt: Ordinal;",
+        "};"
+      ],
+      "doc": "6f033281a017aa16"
     },
     "ModelCallOptions": {
       "kind": "interface",
@@ -524,11 +585,25 @@
       "kind": "type",
       "signature": [
         "type ModelCallRequestedBody = {",
+        "    readonly product?: string;",
         "    readonly call: Ordinal;",
         "    readonly request: ContentRef;",
+        "    readonly attempt: Ordinal;",
         "    readonly endpoint: ModelEndpoint;",
         "    readonly model: ModelRef;",
         "    readonly purpose: \"compaction\" | \"judge\" | \"main\" | \"plan\" | \"retry\" | \"subcall\" | \"tool\" | \"validation\";",
+        "    readonly dialect: \"anthropic-messages\" | \"gemini\" | \"openai-chat\" | \"openai-responses\";",
+        "    readonly strict: {",
+        "        readonly applied: \"unknown\" | boolean;",
+        "        readonly requested: boolean;",
+        "    };",
+        "    readonly adapter: {",
+        "        readonly kind: `${string}#${string}`;",
+        "        readonly version: string;",
+        "        readonly implDigest: `sha256:${string}`;",
+        "    };",
+        "    readonly estimate: CallEstimate;",
+        "    readonly endpointClass: \"gateway\" | \"local\" | \"provider\";",
         "    readonly params: ModelCallParams;",
         "};"
       ],
@@ -1881,6 +1956,13 @@
       "} | {",
       "    readonly kind: \"run\";",
       "    readonly ref: RunRef;",
+      "};"
+    ],
+    "StructuralRef": [
+      "type StructuralRef = {",
+      "    readonly digest: `sha256:${string}`;",
+      "    readonly digestDomain: \"structural@1\";",
+      "    readonly byteLength: number;",
       "};"
     ],
     "UInt": [

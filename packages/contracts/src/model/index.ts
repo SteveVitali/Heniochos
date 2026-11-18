@@ -7,10 +7,11 @@
  * `CallEstimate` and the explicit per-model facts of `ModelCapabilities`. `model` implements and
  * produces them; `budget`, `trace` and the loop read them. T34 adds the canonical usage semantics over
  * them as pure functions (SD-065; ADR-146): normalization, provenance, the purpose domain, valuation
- * rules and request-parameter provenance.
+ * rules and request-parameter provenance. T35 adds the endpoint classes, the dialects and the
+ * `model.call.failed` and `model.call.delta` bodies (SD-084; ADR-150); `model` builds the records.
  */
 export type { ModelCallOptions, ModelClient, ModelEvent } from "./seams.js";
-export { DEFAULT_RETRYABLE_CLASSES, MODEL_ERROR_CLASSES, STOP_REASONS, USAGE_PURPOSES } from "./vocabulary.js";
+export { DEFAULT_RETRYABLE_CLASSES, ENDPOINT_CLASSES, MODEL_DIALECTS, MODEL_ERROR_CLASSES, STOP_REASONS, USAGE_PURPOSES } from "./vocabulary.js";
 export {
   type InputInclusion,
   type NormalizedInput,
@@ -33,6 +34,8 @@ export type {
   CallEstimate,
   CostRecord,
   ModelCallCompletedBody,
+  ModelCallDeltaBody,
+  ModelCallFailedBody,
   ModelCallParams,
   ModelCallRequestedBody,
   ModelCallTiming,

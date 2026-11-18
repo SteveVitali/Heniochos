@@ -7690,18 +7690,62 @@ export type MigrationStepAppliedBody = {
 
 /** Schema `heniochos/model/call-requested@1`. */
 export type ModelCallRequestedBody = {
+  readonly product?: string;
   readonly call: Ordinal;
   readonly request: ContentRef;
+  readonly attempt: Ordinal;
   readonly endpoint: ModelEndpoint;
   readonly model: ModelRef;
   readonly purpose: "compaction" | "judge" | "main" | "plan" | "retry" | "subcall" | "tool" | "validation";
+  readonly dialect: "anthropic-messages" | "gemini" | "openai-chat" | "openai-responses";
+  readonly strict: {
+    readonly applied: "unknown" | boolean;
+    readonly requested: boolean;
+  };
+  readonly adapter: {
+    readonly kind: `${string}#${string}`;
+    readonly version: string;
+    readonly implDigest: `sha256:${string}`;
+  };
+  readonly estimate: CallEstimate;
+  readonly endpointClass: "gateway" | "local" | "provider";
   readonly params: ModelCallParams;
 };
 
 /** Schema `heniochos/model/call-completed@1`. */
 export type ModelCallCompletedBody = {
+  readonly rawStop?: string;
+  readonly responseModel?: string;
+  readonly routedUpstream?: string;
   readonly call: Ordinal;
+  readonly cost: StructuralRef;
+  readonly attempt: Ordinal;
+  readonly usage: StructuralRef;
   readonly stop: "compaction" | "content_filter" | "context_window_exceeded" | "end_turn" | "error" | "max_tokens" | "paused" | "refusal" | "stop_sequence" | "tool_use" | "unknown";
+  readonly reasoningBlocks: number;
+  readonly toolCalls: number;
   readonly timing: ModelCallTiming;
   readonly response: ContentRef;
+};
+
+/** Schema `heniochos/model/call-failed@1`. */
+export type ModelCallFailedBody = {
+  readonly cost?: StructuralRef;
+  readonly reconstructed?: {
+    readonly reason: "driver_stop";
+  };
+  readonly usage?: StructuralRef;
+  readonly error: ModelError;
+  readonly call: Ordinal;
+  readonly attempt: Ordinal;
+};
+
+/** Schema `heniochos/model/call-delta@1`. */
+export type ModelCallDeltaBody = {
+  readonly block?: number;
+  readonly toolCall?: string;
+  readonly part: "reasoning" | "text" | "tool_input";
+  readonly call: Ordinal;
+  readonly delta: string;
+  readonly after: EventSeq;
 };

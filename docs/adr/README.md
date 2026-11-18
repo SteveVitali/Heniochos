@@ -152,3 +152,7 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-144](ADR-144-the-capture-time-redactor-seam-loss-entries-and-the-persistence-policy.md) | The capture-time redactor seam, its loss entries, and the persistence policy | T33 | Accepted |
 | [ADR-145](ADR-145-the-content-store-meets-a-test-only-keystore-port-in-ledger-tests.md) | The content store's tests seal through a test-only `Keystore` port, not T32's custody | T33 | Accepted |
 | [ADR-146](ADR-146-canonical-accounting-values-as-pure-functions-in-contracts.md) | The canonical accounting values as pure functions in `contracts`, and `budget`'s first slice | T34 | Accepted |
+| [ADR-147](ADR-147-the-anthropic-dialect-tables-over-backend-neutral-raw-facts.md) | The Anthropic dialect tables over backend-neutral raw facts | T35 | Accepted |
+| [ADR-148](ADR-148-pricecall-and-estimate-as-pure-functions-in-model.md) | `priceCall` and `estimate` as pure functions in `model` | T35 | Accepted |
+| [ADR-149](ADR-149-price-table-and-capability-snapshot-digests-and-capability-refusals.md) | Price-table and capability-snapshot digests, and capability refusals | T35 | Accepted |
+| [ADR-150](ADR-150-the-model-call-payload-builders.md) | The `model.call.*` payload builders | T35 | Accepted |

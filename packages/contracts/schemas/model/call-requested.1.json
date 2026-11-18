@@ -4,14 +4,25 @@
   "type": "object",
   "required": [
     "call",
+    "attempt",
     "purpose",
     "model",
+    "endpointClass",
+    "dialect",
+    "adapter",
     "params",
     "endpoint",
+    "estimate",
+    "strict",
     "request"
   ],
   "properties": {
     "call": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "attempt": {
       "type": "integer",
       "minimum": 1,
       "maximum": 9007199254740991
@@ -80,6 +91,73 @@
       },
       "additionalProperties": false
     },
+    "endpointClass": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "provider"
+        },
+        {
+          "type": "string",
+          "const": "gateway"
+        },
+        {
+          "type": "string",
+          "const": "local"
+        }
+      ]
+    },
+    "product": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^\\S+$"
+    },
+    "dialect": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "anthropic-messages"
+        },
+        {
+          "type": "string",
+          "const": "openai-responses"
+        },
+        {
+          "type": "string",
+          "const": "openai-chat"
+        },
+        {
+          "type": "string",
+          "const": "gemini"
+        }
+      ]
+    },
+    "adapter": {
+      "type": "object",
+      "required": [
+        "kind",
+        "version",
+        "implDigest"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "pattern": "^(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*#[A-Za-z_$][A-Za-z0-9_$]*$",
+          "maxLength": 256
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$",
+          "maxLength": 64
+        },
+        "implDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
     "params": {
       "type": "object",
       "required": [
@@ -135,6 +213,165 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 65535
+        }
+      },
+      "additionalProperties": false
+    },
+    "estimate": {
+      "type": "object",
+      "required": [
+        "inputTokens",
+        "outputCap",
+        "cost"
+      ],
+      "properties": {
+        "inputTokens": {
+          "type": "object",
+          "required": [
+            "value",
+            "method",
+            "errorBound"
+          ],
+          "properties": {
+            "value": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]*)$",
+              "maxLength": 128
+            },
+            "method": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "provider_count"
+                },
+                {
+                  "type": "string",
+                  "const": "local_tokenizer"
+                },
+                {
+                  "type": "string",
+                  "const": "heuristic"
+                }
+              ]
+            },
+            "errorBound": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]*)$",
+              "maxLength": 128
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputCap": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)$",
+          "maxLength": 128
+        },
+        "cost": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "upperBound",
+                "priceRecord"
+              ],
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "const": "bounded"
+                },
+                "upperBound": {
+                  "type": "object",
+                  "required": [
+                    "currency",
+                    "amount"
+                  ],
+                  "properties": {
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    },
+                    "amount": {
+                      "type": "object",
+                      "required": [
+                        "coefficient",
+                        "scale"
+                      ],
+                      "properties": {
+                        "coefficient": {
+                          "type": "string",
+                          "pattern": "^(?:0|-?[1-9][0-9]{0,127})$"
+                        },
+                        "scale": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 18
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "priceRecord": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "const": "unpriced"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "const": "free"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "strict": {
+      "type": "object",
+      "required": [
+        "requested",
+        "applied"
+      ],
+      "properties": {
+        "requested": {
+          "type": "boolean"
+        },
+        "applied": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "const": "unknown"
+            }
+          ]
         }
       },
       "additionalProperties": false

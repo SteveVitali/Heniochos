@@ -6,12 +6,19 @@
  * ids while the package is unreleased (ADR-026's rule): the run header's links are T23's (added), the
  * model call's other fields T44's. The OTel mapping's fields (REQ-OBS-118; T1:951, T1 G4) are registered
  * sources a producer composes: non-content request parameters, the endpoint's host and port, the
- * first-chunk timing, and K3's `otelType` per tool. Off the export map (ADR-023).
+ * first-chunk timing, and K3's `otelType` per tool. T35 adds the `model.call.*` record fields
+ * (SD-084; ADR-150): the endpoint class, product and dialect, the adapter identity and digest, the
+ * estimate and the strict mode on the request; the raw stop, response model, routed upstream and the
+ * usage and cost records on the terminal kinds. Off the export map (ADR-023).
  */
 import { Type } from "typebox";
+import { ENDPOINT_CLASSES, MODEL_DIALECTS } from "../model/vocabulary.js";
+import { identifierPatterns } from "../identifiers.js";
+import { semver } from "./compose.js";
+import { StructuralRefSchema } from "./content.js";
 import { eventCorrelation } from "./envelope.js";
-import { contentRef, eventSeq, id, literals, object, ordinal, safeUInt } from "./identity.js";
-import { ModelRefSchema, StopReasonSchema, UsagePurposeSchema } from "./model.js";
+import { contentRef, digest, eventSeq, id, literals, object, ordinal, safeUInt } from "./identity.js";
+import { CallEstimateSchema, ModelErrorSchema, ModelRefSchema, StopReasonSchema, UsagePurposeSchema } from "./model.js";
 import { leaseHolder, takeoverReason } from "./run.js";
 
 const label = () => Type.String({ minLength: 1, maxLength: 256, pattern: "^\\S+$" });
@@ -90,27 +97,86 @@ export const MigrationStepAppliedBodySchema = object(
   { version: fence(1), from: safeUInt(), minWriter: fence(1), minReader: fence(1), fenced: Type.Boolean(), generation: Type.Optional(fence(1)) },
   "heniochos/ledger/migration-step-applied@1",
 );
-/** `model.call.requested`: the request by reference (its `request` content slot) and the mapping's fields. */
+const structural = () => Type.Object(StructuralRefSchema.properties, { additionalProperties: false });
+/** The adapter that rendered the call: its component kind, version and implementation digest (REQ-KRN-317), each bounded. */
+const adapter = () =>
+  object({
+    kind: Type.Unsafe<`${string}#${string}`>(Type.String({ pattern: identifierPatterns.componentKind, maxLength: 256 })),
+    version: Type.String({ pattern: (semver() as unknown as { readonly pattern: string }).pattern, maxLength: 64 }),
+    implDigest: digest(),
+  });
+/**
+ * `model.call.requested`: the request by reference (its `request` content slot) and the mapping's
+ * fields; the model reference, the endpoint's class, product and dialect, the adapter, the attempt
+ * (the loop's counter), the pre-dispatch estimate and the strict mode requested and applied.
+ */
 export const ModelCallRequestedBodySchema = object(
   {
     call: ordinal(),
+    attempt: ordinal(),
     purpose: Type.Union(UsagePurposeSchema.anyOf),
     model: Type.Object(ModelRefSchema.properties, { additionalProperties: false }),
+    endpointClass: literals(ENDPOINT_CLASSES),
+    product: Type.Optional(Type.String({ minLength: 1, maxLength: 64, pattern: "^\\S+$" })),
+    dialect: literals(MODEL_DIALECTS),
+    adapter: adapter(),
     params: Type.Object(ModelCallParamsSchema.properties, { additionalProperties: false }),
     endpoint: Type.Object(ModelEndpointSchema.properties, { additionalProperties: false }),
+    estimate: Type.Object(CallEstimateSchema.properties, { additionalProperties: false }),
+    strict: object({ requested: Type.Boolean(), applied: Type.Union([Type.Boolean(), Type.Literal("unknown")]) }),
     request: contentRef(),
   },
   "heniochos/model/call-requested@1",
 );
-/** `model.call.completed`: the response by reference (its `response` content slot), the stop reason and the first-chunk timing. */
+/**
+ * `model.call.completed` (a pause included): the response by reference (its `response` content slot),
+ * the normalized and the raw stop, the response model and routed upstream as reported, the usage and
+ * cost records as structural artifacts, the reasoning-block and tool-call counts and the first-chunk timing.
+ */
 export const ModelCallCompletedBodySchema = object(
   {
     call: ordinal(),
+    attempt: ordinal(),
     stop: Type.Union(StopReasonSchema.anyOf),
+    rawStop: Type.Optional(Type.String({ minLength: 1, maxLength: 128 })),
+    responseModel: Type.Optional(label()),
+    routedUpstream: Type.Optional(label()),
+    usage: structural(),
+    cost: structural(),
+    reasoningBlocks: safeUInt(),
+    toolCalls: safeUInt(),
     timing: Type.Object(ModelCallTimingSchema.properties, { additionalProperties: false }),
     response: contentRef(),
   },
   "heniochos/model/call-completed@1",
+);
+/**
+ * `model.call.failed`: the classified error (its redacted body in the `body` content slot), the
+ * partial usage and cost kept as structural artifacts, and a resumer's reconstruction of a call cut
+ * off by a driver stop (T41). An abort is this kind with class `aborted`; there is no abort kind.
+ */
+export const ModelCallFailedBodySchema = object(
+  {
+    call: ordinal(),
+    attempt: ordinal(),
+    error: Type.Object(ModelErrorSchema.properties, { additionalProperties: false }),
+    usage: Type.Optional(structural()),
+    cost: Type.Optional(structural()),
+    reconstructed: Type.Optional(object({ reason: literals(["driver_stop"] as const) })),
+  },
+  "heniochos/model/call-failed@1",
+);
+/** `model.call.delta` (family 16): one ephemeral text, reasoning or tool-input frame after its committed request; published on P-live only, never appended. */
+export const ModelCallDeltaBodySchema = object(
+  {
+    call: ordinal(),
+    after: eventSeq(),
+    part: literals(["text", "reasoning", "tool_input"] as const),
+    block: Type.Optional(safeUInt()),
+    toolCall: Type.Optional(label()),
+    delta: Type.String({ maxLength: 16_384 }),
+  },
+  "heniochos/model/call-delta@1",
 );
 
 export const bodySources = {
@@ -126,4 +192,6 @@ export const bodySources = {
   MigrationStepAppliedBody: MigrationStepAppliedBodySchema,
   ModelCallRequestedBody: ModelCallRequestedBodySchema,
   ModelCallCompletedBody: ModelCallCompletedBodySchema,
+  ModelCallFailedBody: ModelCallFailedBodySchema,
+  ModelCallDeltaBody: ModelCallDeltaBodySchema,
 } as const;
