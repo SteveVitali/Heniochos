@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/model/call-requested@1",
+  "type": "object",
+  "required": [
+    "call",
+    "purpose",
+    "model",
+    "params",
+    "endpoint",
+    "request"
+  ],
+  "properties": {
+    "call": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "purpose": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "main"
+        },
+        {
+          "type": "string",
+          "const": "plan"
+        },
+        {
+          "type": "string",
+          "const": "validation"
+        },
+        {
+          "type": "string",
+          "const": "subcall"
+        },
+        {
+          "type": "string",
+          "const": "compaction"
+        },
+        {
+          "type": "string",
+          "const": "retry"
+        },
+        {
+          "type": "string",
+          "const": "judge"
+        },
+        {
+          "type": "string",
+          "const": "tool"
+        }
+      ]
+    },
+    "model": {
+      "type": "object",
+      "required": [
+        "endpoint",
+        "model"
+      ],
+      "properties": {
+        "endpoint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^\\S+$"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^\\S+$"
+        },
+        "snapshot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^\\S+$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "params": {
+      "type": "object",
+      "required": [
+        "stream"
+      ],
+      "properties": {
+        "maxTokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "topP": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "stopSequences": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "reasoningLevel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^\\S+$"
+        },
+        "stream": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "endpoint": {
+      "type": "object",
+      "required": [
+        "host",
+        "port"
+      ],
+      "properties": {
+        "host": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 253,
+          "pattern": "^[A-Za-z0-9.:[\\]-]+$"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        }
+      },
+      "additionalProperties": false
+    },
+    "request": {
+      "type": "object",
+      "required": [
+        "origin",
+        "erasureScope",
+        "epoch",
+        "digest",
+        "digestDomain",
+        "byteLength"
+      ],
+      "properties": {
+        "origin": {
+          "type": "object",
+          "required": [
+            "deployment",
+            "tenant",
+            "store",
+            "storeEpoch"
+          ],
+          "properties": {
+            "deployment": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "tenant": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "store": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "storeEpoch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false
+        },
+        "erasureScope": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+        },
+        "digestDomain": {
+          "type": "string",
+          "const": "keyed-content@1"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

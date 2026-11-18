@@ -222,7 +222,7 @@ async function contractStage<C extends object, D extends object>(kit: Standalone
   for (const f of seen) {
     for await (const e of f.ledger.events(f.config.run)) {
       if (e.kind.startsWith("_app.")) continue;
-      const enveloped = SCHEMA_ID.test(String(e.schema?.id)) && isDigest(e.schema?.digest) && isDigest(e.hash) && typeof e.producer === "string" && RESERVED_ATTRIBUTES.every((a) => typeof e.attrs === "object" && a in e.attrs);
+      const enveloped = SCHEMA_ID.test(String(e.schema?.id)) && isDigest(e.schema?.digest) && isDigest(e.hash) && typeof e.producer?.part === "string" && typeof e.scope?.conversation === "string" && RESERVED_ATTRIBUTES.every((a) => typeof e.attrs === "object" && a in e.attrs);
       if (!e.kind.startsWith(ns)) events.push(failed(`s3.namespace ${e.kind}`, "event-outside-namespace"));
       else if (!enveloped) events.push(failed(`s3.envelope ${e.kind}`, "event-outside-envelope"));
     }

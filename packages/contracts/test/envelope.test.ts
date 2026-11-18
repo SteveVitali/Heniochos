@@ -24,7 +24,8 @@ const event = (given: Partial<ReservedAttributes>) => ({
   hash: H("3"),
   commit: "commit-1",
   at: "2026-11-12T14:50:11Z",
-  producer: "kernel-1",
+  producer: { part: "kernel", instance: "kernel-1", version: "0.1.0" },
+  scope: { conversation: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b", turn: 1 },
   causes: [],
   // X1's mediation evidence (D-T5-5; ADR-057): who observed the fact, how, and per rule which boundary could stop it.
   evidence: { origin: "mediated", detectedBy: "native", placement: "host", coverage: [], completeness: "complete", missing: [] },

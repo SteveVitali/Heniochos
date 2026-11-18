@@ -83,7 +83,7 @@
     "CONTRACTS_MAJOR": {
       "kind": "const",
       "signature": [
-        "const CONTRACTS_MAJOR = \"0.5\";"
+        "const CONTRACTS_MAJOR = \"0.6\";"
       ],
       "doc": "4abfe3d54a7a4e3d"
     },
@@ -322,11 +322,36 @@
       ],
       "doc": "4f145b38ea02c9b6"
     },
+    "EventCorrelation": {
+      "kind": "type",
+      "signature": [
+        "type EventCorrelation = {",
+        "    readonly principal?: string & {",
+        "        readonly identityKind: \"principal\";",
+        "    };",
+        "    readonly experiment?: string & {",
+        "        readonly identityKind: \"experiment\";",
+        "    };",
+        "    readonly trial?: string & {",
+        "        readonly identityKind: \"trial\";",
+        "    };",
+        "    readonly cell?: string & {",
+        "        readonly identityKind: \"cell\";",
+        "    };",
+        "    readonly case?: string & {",
+        "        readonly identityKind: \"case\";",
+        "    };",
+        "};"
+      ],
+      "doc": "980ecca0889a3949"
+    },
     "EventEnvelope": {
       "kind": "type",
       "signature": [
         "type EventEnvelope = {",
+        "    readonly correlate?: EventCorrelation;",
         "    readonly kind: string;",
+        "    readonly scope: EventScope;",
         "    readonly schema: SchemaRef;",
         "    readonly at: string;",
         "    readonly stream: StreamRef;",
@@ -337,9 +362,7 @@
         "    readonly commit: string & {",
         "        readonly identityKind: \"commit\";",
         "    };",
-        "    readonly producer: string & {",
-        "        readonly identityKind: \"part-instance\";",
-        "    };",
+        "    readonly producer: ProducerRef;",
         "    readonly causes: readonly RecordRef[];",
         "    readonly attrs: ReservedAttributes;",
         "    readonly payload: {};",
@@ -357,6 +380,23 @@
         "};"
       ],
       "doc": "1af4e387727c1213"
+    },
+    "EventScope": {
+      "kind": "type",
+      "signature": [
+        "type EventScope = {",
+        "    readonly turn?: Ordinal;",
+        "    readonly step?: Ordinal;",
+        "    readonly effect?: Ordinal;",
+        "    readonly childRun?: string & {",
+        "        readonly identityKind: \"run\";",
+        "    };",
+        "    readonly conversation: string & {",
+        "        readonly identityKind: \"conversation\";",
+        "    };",
+        "};"
+      ],
+      "doc": "615f4c2e7952e026"
     },
     "EventSeq": {
       "kind": "type",
@@ -631,6 +671,16 @@
       ],
       "doc": "8c51ba55e1cc668c"
     },
+    "MediaRef": {
+      "kind": "type",
+      "signature": [
+        "type MediaRef = {",
+        "    readonly mediaType: string;",
+        "    readonly content: ContentRef;",
+        "};"
+      ],
+      "doc": "1cbd89feee26a0b1"
+    },
     "Money": {
       "kind": "type",
       "signature": [
@@ -761,6 +811,22 @@
         "type PartId = string;"
       ],
       "doc": "ccd1633bbb481e8e"
+    },
+    "ProducerRef": {
+      "kind": "type",
+      "signature": [
+        "type ProducerRef = {",
+        "    readonly version?: string;",
+        "    readonly participant?: string & {",
+        "        readonly identityKind: \"participant\";",
+        "    };",
+        "    readonly instance?: string & {",
+        "        readonly identityKind: \"component-instance\";",
+        "    };",
+        "    readonly part: string;",
+        "};"
+      ],
+      "doc": "f476e2f426912c13"
     },
     "PromotionClaim": {
       "kind": "type",
@@ -1048,6 +1114,23 @@
         "};"
       ],
       "doc": "34b08e35942c9e83"
+    },
+    "RunCreatedBody": {
+      "kind": "type",
+      "signature": [
+        "type RunCreatedBody = {",
+        "    readonly correlate?: EventCorrelation;",
+        "    readonly principal: \"unknown\" | (string & {",
+        "        readonly identityKind: \"principal\";",
+        "    });",
+        "    readonly conversation: string & {",
+        "        readonly identityKind: \"conversation\";",
+        "    };",
+        "    readonly participantClass: \"hosted\" | \"native\";",
+        "    readonly specVersion: string;",
+        "};"
+      ],
+      "doc": "424f96da43b3d993"
     },
     "RunIdentity": {
       "kind": "type",
@@ -1619,6 +1702,13 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "partIds": {
+      "kind": "const",
+      "signature": [
+        "const partIds: readonly string[];"
+      ],
+      "doc": "8ef6b40813268cb3"
+    },
     "randomIds": {
       "kind": "const",
       "signature": [
@@ -1652,7 +1742,7 @@
       "signature": [
         "function requireContractsMajor(part: PartId, builtAgainst: string): void;"
       ],
-      "doc": "5e34b80bd16410bf"
+      "doc": "53e7a47adf21d8ab"
     },
     "requireSeams": {
       "kind": "function",

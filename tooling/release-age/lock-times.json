@@ -1,8 +1,8 @@
 {
   "record": "release-age.lock-times",
   "schemaVersion": 1,
-  "resolvedAt": "2026-11-12T16:42:54.735Z",
-  "lockfileSha256": "4807a915bfa471cabd380ea99f81707ed46c1f15bb96fc5d758367980afacbf7",
+  "resolvedAt": "2026-11-13T09:19:25.408Z",
+  "lockfileSha256": "5b007649a8d271fd1b556e5f40cfcac1103b7c51d246fa9b375be4e0a33cbb09",
   "source": "npm registry time field (npm view <name> time), unauthenticated",
   "published": {
     "@jridgewell/resolve-uri@3.1.2": "2024-02-14T19:32:38.143Z",

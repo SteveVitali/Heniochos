@@ -1,0 +1,306 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/ledger",
+  "entry": ".",
+  "exports": {
+    "AdmittedDraft": {
+      "kind": "interface",
+      "signature": [
+        "interface AdmittedDraft {",
+        "    readonly kind: LoadedKind;",
+        "    readonly schema: SchemaRef;",
+        "    readonly version: number;",
+        "    readonly producer: ProducerRef;",
+        "    readonly scope: EventScope;",
+        "    readonly correlate?: EventCorrelation;",
+        "    readonly causes: readonly RecordRef[];",
+        "    readonly attrs: ReservedAttributes;",
+        "    readonly payload: JsonValue;",
+        "}"
+      ],
+      "doc": "a9df25507533091f"
+    },
+    "AppendContext": {
+      "kind": "interface",
+      "signature": [
+        "interface AppendContext {",
+        "    readonly registry: KindRegistry;",
+        "    readonly producer: ProducerRef;",
+        "    readonly conversation: string;",
+        "    readonly correlate?: EventCorrelation;",
+        "}"
+      ],
+      "doc": "0924cb93bc7728e7"
+    },
+    "CONTENT_FIELDS": {
+      "kind": "const",
+      "signature": [
+        "const CONTENT_FIELDS: readonly string[];"
+      ],
+      "doc": "dfb4ac32ecbf4976"
+    },
+    "DecodedEvent": {
+      "kind": "interface",
+      "signature": [
+        "interface DecodedEvent {",
+        "    readonly envelope: EventEnvelope;",
+        "    readonly version: number;",
+        "    readonly kind: LoadedKind;",
+        "}"
+      ],
+      "doc": "2390fbbc2a433788"
+    },
+    "Family": {
+      "kind": "interface",
+      "signature": [
+        "interface Family {",
+        "    readonly family: string;",
+        "    readonly c0: boolean;",
+        "}"
+      ],
+      "doc": "dc1640d8f41baa81"
+    },
+    "KindLoadRefusal": {
+      "kind": "interface",
+      "signature": [
+        "interface KindLoadRefusal {",
+        "    readonly kind: string;",
+        "    readonly refusal: Refusal;",
+        "}"
+      ],
+      "doc": "fb27ef01812f5dc7"
+    },
+    "KindRegistry": {
+      "kind": "interface",
+      "signature": [
+        "interface KindRegistry {",
+        "    readonly tier: Tier;",
+        "    get(kind: string): LoadedKind | undefined;",
+        "    admit(kind: unknown): Result<LoadedKind, Refusal>;",
+        "    loaded(): readonly LoadedKind[];",
+        "    refused(): readonly KindLoadRefusal[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "KindRegistryOptions": {
+      "kind": "interface",
+      "signature": [
+        "interface KindRegistryOptions {",
+        "    readonly table?: readonly KindSpec[];",
+        "    readonly extensions?: readonly KindSpec[];",
+        "    readonly tier?: Tier;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LoadedKind": {
+      "kind": "interface",
+      "signature": [
+        "interface LoadedKind {",
+        "    readonly spec: KindSpec;",
+        "    readonly kind: string;",
+        "    readonly ownerPart: string;",
+        "    readonly versions: readonly number[];",
+        "    readonly durability: \"durable\" | \"ephemeral\";",
+        "    readonly retention: Retention;",
+        "    readonly contentSlots: readonly string[];",
+        "    readonly maxBodyBytes: number;",
+        "    readonly tier: Tier;",
+        "    readonly intent: boolean;",
+        "}"
+      ],
+      "doc": "b3002d914c1a0d56"
+    },
+    "PROVIDER_ID_FIELDS": {
+      "kind": "const",
+      "signature": [
+        "const PROVIDER_ID_FIELDS: readonly string[];"
+      ],
+      "doc": "1578d939a29fe429"
+    },
+    "Retention": {
+      "kind": "type",
+      "signature": [
+        "type Retention = \"replay\" | \"audit\" | \"eval\" | \"debug\" | \"none\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SPEC_VERSIONS": {
+      "kind": "const",
+      "signature": [
+        "const SPEC_VERSIONS: readonly string[];"
+      ],
+      "doc": "2824def1d2c55518"
+    },
+    "StateBlob": {
+      "kind": "interface",
+      "signature": [
+        "interface StateBlob {",
+        "    readonly schema: string;",
+        "    readonly projects: {",
+        "        readonly run: string;",
+        "        readonly seq: number;",
+        "        readonly hash: string;",
+        "    };",
+        "}"
+      ],
+      "doc": "581cad4236cad166"
+    },
+    "Tier": {
+      "kind": "type",
+      "signature": [
+        "type Tier = \"C0\" | \"C1\" | \"C2\" | \"C3\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ValidatingSinkConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface ValidatingSinkConfig {",
+        "    readonly producer: ProducerRef;",
+        "    readonly conversation: string;",
+        "    readonly correlate?: EventCorrelation;",
+        "    readonly tier?: Tier;",
+        "    readonly extensions?: readonly KindSpec[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ValidatingSinkDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface ValidatingSinkDeps {",
+        "    readonly sink: EventSink;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "admitPersisted": {
+      "kind": "function",
+      "signature": [
+        "function admitPersisted(id: unknown, accept: readonly string[]): Result<{",
+        "    readonly name: string;",
+        "    readonly version: number;",
+        "}, Refusal>;"
+      ],
+      "doc": "1fe23f59156b4c28"
+    },
+    "admitStateBlob": {
+      "kind": "function",
+      "signature": [
+        "function admitStateBlob(blob: unknown, accept: readonly string[]): Result<StateBlob, Refusal>;"
+      ],
+      "doc": "e2855ccbd87dce18"
+    },
+    "checkJoinKeys": {
+      "kind": "function",
+      "signature": [
+        "function checkJoinKeys(body: unknown, scope?: Partial<EventScope>, correlate?: EventCorrelation): readonly Refusal[];"
+      ],
+      "doc": "2b2e524c211e97a5"
+    },
+    "checkMetadataBody": {
+      "kind": "function",
+      "signature": [
+        "function checkMetadataBody(body: unknown, slots: readonly string[], options?: {",
+        "    readonly opaque?: boolean;",
+        "}): readonly Refusal[];"
+      ],
+      "doc": "41cdc8cd714a48a3"
+    },
+    "createValidatingSink": {
+      "kind": "function",
+      "signature": [
+        "function createValidatingSink(config: ValidatingSinkConfig, deps: ValidatingSinkDeps): EventSink & {",
+        "    readonly registry: KindRegistry;",
+        "};"
+      ],
+      "doc": "cd5bf9ff59bb13e4"
+    },
+    "decodeEvent": {
+      "kind": "function",
+      "signature": [
+        "function decodeEvent(envelope: EventEnvelope, registry: KindRegistry): Result<DecodedEvent, Refusal>;"
+      ],
+      "doc": "e574188ae80e5a3a"
+    },
+    "extensionOwner": {
+      "kind": "function",
+      "signature": [
+        "function extensionOwner(kind: string): string | null;"
+      ],
+      "doc": "b6fd0ce82aaf660f"
+    },
+    "isUuidV7": {
+      "kind": "const",
+      "signature": [
+        "const isUuidV7: (id: unknown) => id is string;"
+      ],
+      "doc": "b946811cbf83377b"
+    },
+    "loadKindRegistry": {
+      "kind": "function",
+      "signature": [
+        "function loadKindRegistry(options?: KindRegistryOptions): KindRegistry;"
+      ],
+      "doc": "622d7ac2c318a7d9"
+    },
+    "mustAudit": {
+      "kind": "const",
+      "signature": [
+        "const mustAudit: (kind: string) => boolean;"
+      ],
+      "doc": "17cac381ad28ee2c"
+    },
+    "runIds": {
+      "kind": "function",
+      "signature": [
+        "function runIds(ids: IdSource): {",
+        "    run(): string;",
+        "    conversation(): string;",
+        "};"
+      ],
+      "doc": "99976b28439198d1"
+    },
+    "schemaVersion": {
+      "kind": "function",
+      "signature": [
+        "function schemaVersion(id: unknown): number | null;"
+      ],
+      "doc": "15e32cc8de40e9e7"
+    },
+    "taxonomyOf": {
+      "kind": "function",
+      "signature": [
+        "function taxonomyOf(kind: string): Family | null;"
+      ],
+      "doc": "b83fe4006d8faca8"
+    },
+    "uuidv7": {
+      "kind": "function",
+      "signature": [
+        "function uuidv7(deps?: {",
+        "    readonly clock?: Clock;",
+        "    readonly random?: RandomSource;",
+        "}): IdSource;"
+      ],
+      "doc": "09a2d1f5c0a9d991"
+    },
+    "validateDraft": {
+      "kind": "function",
+      "signature": [
+        "function validateDraft(draft: unknown, context: AppendContext, index?: number): Result<AdmittedDraft, AppendError>;"
+      ],
+      "doc": "a050b0404c700880"
+    },
+    "validateGroup": {
+      "kind": "function",
+      "signature": [
+        "function validateGroup(group: readonly unknown[], context: AppendContext): Result<readonly AdmittedDraft[], AppendError>;"
+      ],
+      "doc": "0890ab4d8b09cc12"
+    }
+  },
+  "internal": {}
+}

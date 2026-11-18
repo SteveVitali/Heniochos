@@ -9,13 +9,17 @@
 //   feature: spec D.2's approval vocabulary; part ids: package-graph.csv;
 // - the glossary: spec D.1's terms and rule rows, A3 §7.2's banned and qualified forms and A3
 //   §7.4's rejected forms.
+// - stated kind fields: the build-side input `tooling/registry/kind-fields.json` (D-T5-4; ADR-105),
+//   where a kind's owner states its versions, retention, content slots, tier and intent; its
+//   `maxBodyBytes` is derived from the committed body schema of each version, never stated.
 // Every entry names its source row (`<path>:<line>`). It writes two contracts modules; the gate
 // fails when either differs from a regeneration. `--write` regenerates; `--root <dir>`; `--json`.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { REPO_ROOT, finding, parseCsvRecords } from "../lib/common.mjs";
+import { maxEncodedBytes } from "./bound.mjs";
 
 export const SOURCES = {
   events: "docs/design/X1_artifacts/event-registry.csv",
@@ -27,6 +31,8 @@ export const SOURCES = {
   spec: "docs/2_canonical_spec.md",
   seed: "docs/design/A3_ontology_seed.md",
 };
+/** The build-side input of stated kind fields (ADR-105): adopted CSVs stay untouched. */
+export const KIND_FIELDS = "tooling/registry/kind-fields.json";
 export const OUTPUTS = { registry: "packages/contracts/src/generated/registry.ts", glossary: "packages/contracts/src/generated/glossary.ts" };
 
 const UNKNOWN = "unknown";
@@ -82,6 +88,68 @@ function table(lines, header) {
 }
 const plain = (cell) => cell.replace(/\*/g, "").trim();
 
+const RETENTION = ["replay", "audit", "eval", "debug", "none"];
+const TIERS = ["C0", "C1", "C2", "C3"];
+const STATED = ["kind", "versions", "body", "retention", "contentSlots", "tier", "intent", "basis", "owner"];
+const FIELD = /^[a-z][a-zA-Z0-9]*$/;
+const BODY = /^heniochos\/([a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*)$/;
+
+/** The committed schema of `heniochos/<name>@<major>` in any workspace package: { path, schema } or null. */
+function committedSchema(root, name, major) {
+  const packages = join(root, "packages");
+  for (const pkg of existsSync(packages) ? readdirSync(packages).sort() : []) {
+    const path = `packages/${pkg}/schemas/${name}.${major}.json`;
+    if (!existsSync(join(root, path))) continue;
+    const schema = JSON.parse(read(root, path));
+    if (schema.$id === `heniochos/${name}@${major}`) return { path, schema };
+  }
+  return null;
+}
+
+/**
+ * Merges the stated fields of `KIND_FIELDS` into `kinds` (in place). Each entry names a registered
+ * kind once and states every field; `maxBodyBytes` is the largest bound of its versions' committed,
+ * bounded body schemas. A malformed entry throws with its location, so regeneration fails loudly.
+ */
+export function applyKindFields(root, kinds, partIds) {
+  if (!existsSync(join(root, KIND_FIELDS))) return;
+  const text = read(root, KIND_FIELDS);
+  const lines = text.split("\n");
+  const byKind = new Map(kinds.map((k) => [k.kind, k]));
+  const seen = new Set();
+  for (const e of JSON.parse(text).kinds ?? []) {
+    const at = `${KIND_FIELDS}:${lines.findIndex((l) => l.includes(`"kind": ${JSON.stringify(e?.kind)}`)) + 1}`;
+    const fail = (code) => {
+      throw new Error(`kind-fields ${code} at ${at}`);
+    };
+    if (Object.keys(e).some((k) => !STATED.includes(k))) fail("field-unknown");
+    const spec = byKind.get(e.kind);
+    if (!spec) fail("kind-unregistered");
+    if (seen.has(e.kind)) fail("kind-duplicate");
+    seen.add(e.kind);
+    if (!Array.isArray(e.versions) || !e.versions.length || !e.versions.every((v, i) => Number.isSafeInteger(v) && v >= 1 && (i === 0 || v > e.versions[i - 1]))) fail("versions-invalid");
+    const body = BODY.exec(typeof e.body === "string" ? e.body : "");
+    if (!body) fail("body-invalid");
+    if (!RETENTION.includes(e.retention)) fail("retention-invalid");
+    if (!Array.isArray(e.contentSlots) || !e.contentSlots.every((f) => typeof f === "string" && FIELD.test(f)) || new Set(e.contentSlots).size !== e.contentSlots.length) fail("content-slots-invalid");
+    if (!TIERS.includes(e.tier)) fail("tier-invalid");
+    if (typeof e.intent !== "boolean") fail("intent-invalid");
+    if (typeof e.basis !== "string" || !e.basis.trim()) fail("basis-missing");
+    if (e.owner !== undefined && !partIds.includes(e.owner)) fail("owner-not-a-part");
+    let maxBodyBytes = 0;
+    const files = [];
+    for (const v of e.versions) {
+      const found = committedSchema(root, body[1], v);
+      if (!found) fail(`body-schema-missing ${e.body}@${v}`);
+      const r = maxEncodedBytes(found.schema);
+      if (r.bound === null) fail(`body-unbounded ${e.body}@${v} ${r.at}`);
+      maxBodyBytes = Math.max(maxBodyBytes, r.bound);
+      files.push(`${found.path}:1`);
+    }
+    Object.assign(spec, { ...(e.owner ? { owner: e.owner } : {}), versions: e.versions, retention: e.retention, contentSlots: e.contentSlots, maxBodyBytes, tier: e.tier, intent: e.intent, sources: [...spec.sources, at, ...files] });
+  }
+}
+
 export function buildRegistry(root = REPO_ROOT) {
   const events = new Map();
   for (const { row, at } of records(root, SOURCES.events)) events.set(row.name, { row, sources: [at] });
@@ -110,6 +178,7 @@ export function buildRegistry(root = REPO_ROOT) {
   }
   // A placeholder row (`engine-<name>`) names a family of parts, not one part id.
   const partIds = records(root, SOURCES.graph).map(({ row }) => row.package).filter((p) => /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(p)).sort();
+  applyKindFields(root, kinds, partIds);
   const domainPrefixes = [...new Set(kinds.map((k) => k.prefix))].sort();
   return { partIds, domainPrefixes, kinds, migrations, values, entries };
 }
@@ -143,7 +212,7 @@ export function render(root = REPO_ROOT) {
   const r = buildRegistry(root);
   const g = buildGlossary(root);
   const registry = [
-    HEADER("the adopted registry CSVs, spec Appendix D.2–D.3 and package-graph.csv"),
+    HEADER("the adopted registry CSVs, spec Appendix D.2–D.3, package-graph.csv and the stated kind fields of tooling/registry/kind-fields.json"),
     'import type { KindMigration, KindSpec, RegistryEntry, ValueEntry } from "./types.js";',
     "",
     `/** The package-graph part ids: each a registered event-kind prefix. */\nexport const partIds: readonly string[] = ${JSON.stringify(r.partIds)};\n`,

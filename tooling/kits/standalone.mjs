@@ -21,7 +21,7 @@ import { pathToFileURL } from "node:url";
 import ts from "typescript";
 import { SCOPE, finding, isInside, parseCsvRecords, readJson, rel, sha256, walk } from "../lib/common.mjs";
 import { reportFile } from "../api/report.mjs";
-import { entryPoints, entryUrls, runExampleOnBareLoop, runInChild } from "../graph/example-run.mjs";
+import { entryUrls, mergedEntries, runExampleOnBareLoop, runInChild } from "../graph/example-run.mjs";
 import { EXAMPLE_INDEX, exampleImports } from "../graph/examples.mjs";
 import { gateInputs, packageFindings } from "../graph/gate.mjs";
 import { isComposition, unscope } from "../graph/graph.mjs";
@@ -167,7 +167,7 @@ try {
  */
 export function runKit({ root, part, file, workspace = root, inputs = gateInputs(root) }) {
   const members = partsOf(inputs).get(part) ?? [];
-  const entries = { ...entryPoints(root), ...(workspace === root ? {} : entryPoints(workspace)) };
+  const entries = mergedEntries(root, workspace);
   if (!entries[TESTKIT] || !existsSync(entries[TESTKIT].js)) return { status: "fail", reason: "testkit-not-built" };
   const main = join(root, file);
   const example = exampleOf(root, part)?.file;

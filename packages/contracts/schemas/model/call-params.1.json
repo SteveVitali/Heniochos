@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/model/call-params@1",
+  "type": "object",
+  "required": [
+    "stream"
+  ],
+  "properties": {
+    "maxTokens": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "temperature": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "topP": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "stopSequences": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "reasoningLevel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^\\S+$"
+    },
+    "stream": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}

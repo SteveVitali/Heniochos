@@ -34,6 +34,15 @@ importers:
         specifier: 1.1.0
         version: 1.1.0
 
+  packages/ledger:
+    devDependencies:
+      '@heniochos/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@heniochos/testkit':
+        specifier: workspace:*
+        version: link:../testkit
+
   packages/testkit:
     devDependencies:
       '@heniochos/contracts':

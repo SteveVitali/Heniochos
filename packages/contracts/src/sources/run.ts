@@ -8,8 +8,8 @@
 import { type TSchema, Type } from "typebox";
 import { identifierPatterns } from "../identifiers.js";
 import { RUN_OUTCOMES } from "../outcomes.js";
-import { CLOSURE_REFUSAL_CODES, EFFECT_CLASSES, EFFECT_STATES, IDEMPOTENCY_MODES, MEDIATION_ORIGINS, STOP_MECHANISMS, STORE_CAPABILITY_NAMES } from "../run/vocabulary.js";
-import { ReservedAttributesSchema } from "./envelope.js";
+import { APPEND_REFUSAL_REASONS, CLOSURE_REFUSAL_CODES, EFFECT_CLASSES, EFFECT_STATES, IDEMPOTENCY_MODES, MEDIATION_ORIGINS, STOP_MECHANISMS, STORE_CAPABILITY_NAMES } from "../run/vocabulary.js";
+import { ReservedAttributesSchema, ordinals } from "./envelope.js";
 import { digest, eventSeq, head, id, immutableRef, instant, literals, object, ordinal, recordRef, requestCommitment, runRef, safeUInt, schemaRef, scope, streamRef } from "./identity.js";
 import { accountRef } from "./accounting.js";
 import { reason } from "./outcomes.js";
@@ -165,12 +165,18 @@ export const StoreAdmissionSchema = union(
   "heniochos/store-admission@1",
 );
 
-/** A producer's draft: the store assigns stream, position, chain, commit and time at append; an omitted attribute is stored as `unknown`. */
+/**
+ * A producer's draft: the store assigns stream, position, chain, commit and time at append; an omitted
+ * attribute is stored as `unknown`. `scope` holds the run-local ordinals the producer assigns from the
+ * folded state (R2 §3.5); the run's conversation, the producer and the correlation keys come from the
+ * writer, never from the draft.
+ */
 const attrs = ReservedAttributesSchema.properties;
 export const EventDraftSchema = object(
   {
     schema: schemaRef(),
     kind: Type.String({ pattern: identifierPatterns.eventKind }),
+    scope: Type.Optional(object(ordinals())),
     causes: Type.Optional(Type.Array(recordRef())),
     attrs: Type.Optional(object({ resource: Type.Optional(attrs.resource), provenance: Type.Optional(attrs.provenance), profile: Type.Optional(attrs.profile) })),
     payload: Type.Unknown(),
@@ -181,6 +187,27 @@ export const EventDraftSchema = object(
 export const AppendReceiptSchema = object(
   { commit: id("commit"), first: eventSeq(), last: eventSeq(), head: object({ kind: Type.Literal("committed"), seq: eventSeq(), hash: digest() }) },
   "heniochos/append-receipt@1",
+);
+const fence = () => Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER });
+/**
+ * Why an append wrote nothing (SD-056; R2 §3.3; ADR-104): a superseded writer, a second writer under
+ * one fence, a closed run, a refused draft (its index in the group, the reason and the typed refusal
+ * naming the rule and the field), or an unavailable store. It names rules and fields, never content.
+ */
+export const AppendErrorSchema = union(
+  [
+    object({ code: Type.Literal("superseded"), fence: fence(), current: fence() }),
+    object({ code: Type.Literal("conflict"), expected: safeUInt(), actual: safeUInt() }),
+    object({ code: Type.Literal("closed"), terminal: eventSeq() }),
+    object({
+      code: Type.Literal("refused"),
+      reason: literals(APPEND_REFUSAL_REASONS),
+      index: safeUInt(),
+      detail: object({ kind: Type.Literal("refused"), code: Type.String({ pattern: "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$" }), reason: Type.String(), path: Type.Optional(Type.Array(Type.Union([Type.String(), Type.Integer({ minimum: 0 })]))) }),
+    }),
+    object({ code: Type.Literal("unavailable"), cause: text() }),
+  ],
+  "heniochos/append-error@1",
 );
 /** A run lease's standing: held, held but expiring within the asked margin, or lost (R3 §5.4, §5.8). */
 export const LeaseStatusSchema = union(
@@ -262,6 +289,7 @@ export const runSources = {
   StoreAdmission: StoreAdmissionSchema,
   EventDraft: EventDraftSchema,
   AppendReceipt: AppendReceiptSchema,
+  AppendError: AppendErrorSchema,
   LeaseStatus: LeaseStatusSchema,
   ClosureProfile: ClosureProfileSchema,
   ClosureDemand: ClosureDemandSchema,

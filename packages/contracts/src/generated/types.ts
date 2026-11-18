@@ -402,9 +402,61 @@ export type ReservedAttributes = {
   };
 };
 
+/** Schema `heniochos/producer-ref@1`. */
+export type ProducerRef = {
+  readonly version?: string;
+  readonly participant?: string & {
+    readonly identityKind: "participant";
+  };
+  readonly instance?: string & {
+    readonly identityKind: "component-instance";
+  };
+  readonly part: string;
+};
+
+/** Schema `heniochos/event-scope@1`. */
+export type EventScope = {
+  readonly turn?: Ordinal;
+  readonly step?: Ordinal;
+  readonly effect?: Ordinal;
+  readonly childRun?: string & {
+    readonly identityKind: "run";
+  };
+  readonly conversation: string & {
+    readonly identityKind: "conversation";
+  };
+};
+
+/** Schema `heniochos/event-correlation@1`. */
+export type EventCorrelation = {
+  readonly principal?: string & {
+    readonly identityKind: "principal";
+  };
+  readonly experiment?: string & {
+    readonly identityKind: "experiment";
+  };
+  readonly trial?: string & {
+    readonly identityKind: "trial";
+  };
+  readonly cell?: string & {
+    readonly identityKind: "cell";
+  };
+  readonly case?: string & {
+    readonly identityKind: "case";
+  };
+};
+
+/** Schema `heniochos/media-ref@1`. */
+export type MediaRef = {
+  readonly mediaType: string;
+  readonly content: ContentRef;
+};
+
 /** Schema `heniochos/event-envelope@1`. */
 export type EventEnvelope = {
+  readonly correlate?: EventCorrelation;
   readonly kind: string;
+  readonly scope: EventScope;
   readonly schema: SchemaRef;
   readonly at: string;
   readonly stream: StreamRef;
@@ -415,9 +467,7 @@ export type EventEnvelope = {
   readonly commit: string & {
     readonly identityKind: "commit";
   };
-  readonly producer: string & {
-    readonly identityKind: "part-instance";
-  };
+  readonly producer: ProducerRef;
   readonly causes: readonly RecordRef[];
   readonly attrs: ReservedAttributes;
   readonly payload: {};
@@ -720,6 +770,13 @@ export type JournalLimits = {
 
 /** Schema `heniochos/store-capabilities@1`. */
 export type StoreCapabilities = {
+  readonly content: {
+    readonly inline: false;
+    readonly objectThresholdBytes: number;
+    readonly uploadBeforeCommit: true;
+  } | {
+    readonly inline: true;
+  };
   readonly durability: {
     readonly evidence: ImmutableRef;
     readonly mode: "pg-synchronous-commit" | "sqlite-wal-full" | "sqlite-wal-full-fullfsync";
@@ -735,13 +792,6 @@ export type StoreCapabilities = {
     readonly mode: "expand-only" | "maintenance-fence-drain";
     readonly minWriter: SchemaRef;
     readonly minReader: SchemaRef;
-  };
-  readonly content: {
-    readonly inline: false;
-    readonly objectThresholdBytes: number;
-    readonly uploadBeforeCommit: true;
-  } | {
-    readonly inline: true;
   };
 };
 
@@ -784,6 +834,14 @@ export type StoreAdmission = {
 
 /** Schema `heniochos/event-draft@1`. */
 export type EventDraft = {
+  readonly scope?: {
+    readonly turn?: Ordinal;
+    readonly step?: Ordinal;
+    readonly effect?: Ordinal;
+    readonly childRun?: string & {
+      readonly identityKind: "run";
+    };
+  };
   readonly causes?: readonly RecordRef[];
   readonly attrs?: {
     readonly resource?: "not-applicable" | "unknown" | {
@@ -815,6 +873,28 @@ export type AppendReceipt = {
   };
   readonly first: EventSeq;
   readonly last: EventSeq;
+};
+
+/** Schema `heniochos/append-error@1`. */
+export type AppendError = {
+  readonly code: "closed";
+  readonly terminal: EventSeq;
+} | {
+  readonly code: "conflict";
+  readonly expected: number;
+  readonly actual: number;
+} | {
+  readonly code: "refused";
+  readonly reason: "body_too_large" | "content_inline" | "envelope_invalid" | "ephemeral_kind" | "header_order" | "intent_duplicate" | "owner_mismatch" | "ref_unresolved" | "unknown_kind" | "version_unsupported";
+  readonly index: number;
+  readonly detail: Refusal;
+} | {
+  readonly code: "superseded";
+  readonly fence: number;
+  readonly current: number;
+} | {
+  readonly code: "unavailable";
+  readonly cause: string;
 };
 
 /** Schema `heniochos/lease-status@1`. */
@@ -2178,8 +2258,10 @@ export type ModelRequest = {
     readonly text: string;
   }[];
   readonly messages: readonly {
-    readonly role: "assistant" | "tool" | "user";
     readonly content: readonly ({
+      readonly type: "media";
+      readonly media: MediaRef;
+    } | {
       readonly type: "reasoning";
       readonly block: ReasoningBlock;
     } | {
@@ -2202,6 +2284,7 @@ export type ModelRequest = {
       })[];
       readonly isError: boolean;
     })[];
+    readonly role: "assistant" | "tool" | "user";
   }[];
 };
 
@@ -6262,7 +6345,6 @@ export type PrincipalInput = {
 /** Schema `heniochos/run-spec@1`. */
 export type RunSpec = {
   readonly plan?: PlanBinding;
-  readonly task?: PrincipalInput;
   readonly correlate?: {
     readonly experiment?: string & {
       readonly identityKind: "experiment";
@@ -6275,6 +6357,7 @@ export type RunSpec = {
       readonly identityKind: "case";
     };
   };
+  readonly task?: PrincipalInput;
   readonly principal: "unknown" | (string & {
     readonly identityKind: "principal";
   });
@@ -6338,8 +6421,8 @@ export type HandleBinding = {
 /** Schema `heniochos/handle-resolution@1`. */
 export type HandleResolution = {
   readonly kind: "available";
-  readonly binding: HandleBinding;
   readonly content: ContentRef;
+  readonly binding: HandleBinding;
 } | {
   readonly kind: "unavailable";
   readonly reason: Reason;
@@ -6477,11 +6560,11 @@ export type TaskContract = {
       readonly definition: ImmutableRef;
     };
     readonly oracle: {
-      readonly component: ComponentIdentity;
-      readonly configDigest: `sha256:${string}`;
       readonly instance: string & {
         readonly identityKind: "component-instance";
       };
+      readonly component: ComponentIdentity;
+      readonly configDigest: `sha256:${string}`;
     };
     readonly trigger: "both" | "post-effect" | "pre-finish";
     readonly freshness: {
@@ -6591,11 +6674,11 @@ export type BudgetDimension = "cost_usd" | "input_tokens" | "ledger_events" | "m
 
 /** Schema `heniochos/terminal-outcome@1`. */
 export type TerminalOutcome = {
+  readonly detail?: ContentRef;
   readonly errorClass?: string;
   readonly guard?: "maxConsecutiveMalformed" | "maxConsecutiveToolErrors" | "maxIdenticalToolErrors";
   readonly seam?: string;
   readonly invariant?: string;
-  readonly detail?: ContentRef;
   readonly kind: "failed";
   readonly reason: "budget_meter_unavailable" | "budget_unpriced" | "context_overflow" | "internal" | "invariant_violated" | "malformed_output_limit" | "model_error" | "no_progress" | "nondeterminism" | "sandbox_unavailable" | "seam_fault" | "strategy_fault" | "strategy_gave_up" | "strategy_invalid_directive" | "tool_error_limit" | "unresolved_effects" | "verification_failed" | "verification_unavailable";
   readonly cause: "infrastructure" | "instrument" | "policy" | "subject" | "unknown";
@@ -6838,8 +6921,8 @@ export type Revocation = {
 /** Schema `heniochos/memory-acceptance@1`. */
 export type MemoryAcceptance = {
   readonly kind: "published";
-  readonly receipt: RecordRef;
   readonly content: ContentRef;
+  readonly receipt: RecordRef;
   readonly channel: {
     readonly channel: string & {
       readonly identityKind: "memory-channel";
@@ -6919,8 +7002,8 @@ export type StopKind = "cooperative" | "hard";
 
 /** Schema `heniochos/arg-error@1`. */
 export type ArgError = {
-  readonly pointer: string;
   readonly expected: string;
+  readonly pointer: string;
   readonly received: string;
 };
 
@@ -7193,4 +7276,61 @@ export type StrategyContext = {
   readonly knobs: {
     readonly [x: string]: {};
   };
+};
+
+/** Schema `heniochos/model/call-params@1`. */
+export type ModelCallParams = {
+  readonly temperature?: number;
+  readonly topP?: number;
+  readonly maxTokens?: number;
+  readonly stopSequences?: number;
+  readonly reasoningLevel?: string;
+  readonly stream: boolean;
+};
+
+/** Schema `heniochos/model/endpoint@1`. */
+export type ModelEndpoint = {
+  readonly host: string;
+  readonly port: number;
+};
+
+/** Schema `heniochos/model/call-timing@1`. */
+export type ModelCallTiming = {
+  readonly firstChunkMs: "unknown" | number;
+};
+
+/** Schema `heniochos/tools/observability@1`. */
+export type ToolObservability = {
+  readonly otelType: "datastore" | "extension" | "function";
+};
+
+/** Schema `heniochos/ledger/run-created@1`. */
+export type RunCreatedBody = {
+  readonly correlate?: EventCorrelation;
+  readonly principal: "unknown" | (string & {
+    readonly identityKind: "principal";
+  });
+  readonly conversation: string & {
+    readonly identityKind: "conversation";
+  };
+  readonly participantClass: "hosted" | "native";
+  readonly specVersion: string;
+};
+
+/** Schema `heniochos/model/call-requested@1`. */
+export type ModelCallRequestedBody = {
+  readonly call: Ordinal;
+  readonly request: ContentRef;
+  readonly endpoint: ModelEndpoint;
+  readonly model: ModelRef;
+  readonly purpose: "compaction" | "judge" | "main" | "plan" | "retry" | "subcall" | "tool" | "validation";
+  readonly params: ModelCallParams;
+};
+
+/** Schema `heniochos/model/call-completed@1`. */
+export type ModelCallCompletedBody = {
+  readonly call: Ordinal;
+  readonly stop: "compaction" | "content_filter" | "context_window_exceeded" | "end_turn" | "error" | "max_tokens" | "paused" | "refusal" | "stop_sequence" | "tool_use" | "unknown";
+  readonly timing: ModelCallTiming;
+  readonly response: ContentRef;
 };

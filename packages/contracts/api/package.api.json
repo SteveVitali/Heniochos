@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -36,6 +36,7 @@
     "heniochos/admission/imported@1": "fc66910cd778bd03",
     "heniochos/admission/selection@1": "ba9216a50825ee00",
     "heniochos/admission@1": "fd8ca14ac45ca83a",
+    "heniochos/append-error@1": "3b4d3d55eb4680ab",
     "heniochos/append-receipt@1": "5863fa44eefa527a",
     "heniochos/approval-continuation/answer-receipt@1": "2461ca085e749900",
     "heniochos/approval-continuation/approval-use@1": "c932af1d85e389ac",
@@ -146,9 +147,11 @@
     "heniochos/erasure-scope-ref@1": "53e656fcf14da66f",
     "heniochos/erasure-status@1": "13a2f8d7607e708b",
     "heniochos/error@1": "b4c75af542cbe706",
-    "heniochos/event-draft@1": "844685cfac926c25",
-    "heniochos/event-envelope@1": "dbfc6abcc21aaf6c",
+    "heniochos/event-correlation@1": "b92e68417fa579ae",
+    "heniochos/event-draft@1": "f1d7e5c7bdb06d37",
+    "heniochos/event-envelope@1": "4ece1a6858c57d9c",
     "heniochos/event-ref@1": "8ad32c66ab367b53",
+    "heniochos/event-scope@1": "8032496489b92c13",
     "heniochos/event-seq@1": "bfe24c938eafafca",
     "heniochos/evidence-bundle@1": "e9bb19861ac588ec",
     "heniochos/exec-completion@1": "d923561d6be79f25",
@@ -189,6 +192,8 @@
     "heniochos/knob-spec@1": "074b96d7ea12ad3a",
     "heniochos/labeled-ref@1": "7920cd34e1351ce3",
     "heniochos/lease-status@1": "0069bff810acb593",
+    "heniochos/ledger/run-created@1": "2ad2448823124591",
+    "heniochos/media-ref@1": "f6567b5bab50fcf1",
     "heniochos/mediation-evidence@1": "cd2b467c12b61b6c",
     "heniochos/mediation@1": "da787012702e0939",
     "heniochos/memory-acceptance@1": "c9e4a2785ac8a6ae",
@@ -196,7 +201,12 @@
     "heniochos/model-error-record@1": "3b0e16decc15dea9",
     "heniochos/model-error@1": "7edcc70a295085ea",
     "heniochos/model-ref@1": "f1e3bd55185e7f62",
-    "heniochos/model-request@1": "65121db8a4c8feaf",
+    "heniochos/model-request@1": "95d35a719c9761f8",
+    "heniochos/model/call-completed@1": "e69afa179190226c",
+    "heniochos/model/call-params@1": "b891316ddfa5abb3",
+    "heniochos/model/call-requested@1": "c0cb0db8a8f34f0c",
+    "heniochos/model/call-timing@1": "f38b5bef5c5665cf",
+    "heniochos/model/endpoint@1": "12721b84191b5149",
     "heniochos/money@1": "85335b9ed64bef99",
     "heniochos/observation@1": "1f0fcb6324a8ed5a",
     "heniochos/open-subject@1": "9b6377978b8aad62",
@@ -215,6 +225,7 @@
     "heniochos/price@1": "93e5a8f5cfeca716",
     "heniochos/prices@1": "c2da4b247d78d1a8",
     "heniochos/principal-input@1": "b3720c75c816e667",
+    "heniochos/producer-ref@1": "d325662c2c057ceb",
     "heniochos/profile-binding@1": "a3c698296e1273b0",
     "heniochos/proposed-effect@1": "bfbd3c11c41e2fdf",
     "heniochos/protected-root@1": "47e01fc71b345beb",
@@ -283,6 +294,7 @@
     "heniochos/token-count@1": "42bec4ed030b7fe7",
     "heniochos/tool-declaration@1": "e9300edf4a307cc5",
     "heniochos/tool-error-class@1": "51393e31323aaee7",
+    "heniochos/tools/observability@1": "0d7c1e22468c322f",
     "heniochos/trial@1": "b4df87716fcb49fc",
     "heniochos/trust-materialization@1": "f0ac3d348ab3c285",
     "heniochos/trust-policy/extension@1": "9ed7f47bd49d7176",
@@ -529,6 +541,18 @@
       "quarantined",
       "revoked",
       "superseded"
+    ],
+    "heniochos/append-error@1#/anyOf/3/properties/reason": [
+      "body_too_large",
+      "content_inline",
+      "envelope_invalid",
+      "ephemeral_kind",
+      "header_order",
+      "intent_duplicate",
+      "owner_mismatch",
+      "ref_unresolved",
+      "unknown_kind",
+      "version_unsupported"
     ],
     "heniochos/approval-continuation/answer-receipt@1#/$defs/EffectBinding/properties/effectClass": [
       "compensable",
@@ -4946,6 +4970,10 @@
       "superseded",
       "unavailable"
     ],
+    "heniochos/ledger/run-created@1#/properties/participantClass": [
+      "hosted",
+      "native"
+    ],
     "heniochos/mediation-evidence@1#/properties/completeness": [
       "complete",
       "partial",
@@ -5149,6 +5177,29 @@
       "auto",
       "none",
       "required"
+    ],
+    "heniochos/model/call-completed@1#/properties/stop": [
+      "compaction",
+      "content_filter",
+      "context_window_exceeded",
+      "end_turn",
+      "error",
+      "max_tokens",
+      "paused",
+      "refusal",
+      "stop_sequence",
+      "tool_use",
+      "unknown"
+    ],
+    "heniochos/model/call-requested@1#/properties/purpose": [
+      "compaction",
+      "judge",
+      "main",
+      "plan",
+      "retry",
+      "subcall",
+      "tool",
+      "validation"
     ],
     "heniochos/observation@1#/properties/context/properties/compaction/properties/reason": [
       "background",
@@ -6660,6 +6711,11 @@
       "resource_limit",
       "sandbox_refused"
     ],
+    "heniochos/tools/observability@1#/properties/otelType": [
+      "datastore",
+      "extension",
+      "function"
+    ],
     "heniochos/trust-materialization@1#/anyOf/0/properties/evidence/items/properties/kind": [
       "integrity",
       "licence",
@@ -7538,7 +7594,9 @@
     "ledger.run.cancelled": "unknown",
     "ledger.run.completed": "unknown",
     "ledger.run.continued": "unknown",
-    "ledger.run.created": "unknown",
+    "ledger.run.created": [
+      1
+    ],
     "ledger.run.failed": "unknown",
     "ledger.run.idle": "unknown",
     "ledger.run.parked": "unknown",
@@ -7565,10 +7623,14 @@
     "memory.snapshot.bound": "unknown",
     "memory.version.accepted": "unknown",
     "memory.version.validated": "unknown",
-    "model.call.completed": "unknown",
+    "model.call.completed": [
+      1
+    ],
     "model.call.delta": "unknown",
     "model.call.failed": "unknown",
-    "model.call.requested": "unknown",
+    "model.call.requested": [
+      1
+    ],
     "optimizer.attempt.recorded": "unknown",
     "optimizer.candidate.sealed": "unknown",
     "optimizer.checkpoint.recorded": "unknown",

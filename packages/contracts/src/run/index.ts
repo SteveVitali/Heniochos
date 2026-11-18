@@ -10,6 +10,7 @@
 export type { DecideRetry, EventSink, LedgerReader, ResumeGate, RunLease, RunWriter, StoreProfile } from "./seams.js";
 export type { BudgetMeter, Ceiling } from "./budget.js";
 export {
+  APPEND_REFUSAL_REASONS,
   BUDGET_DIMENSIONS,
   BUDGET_METERS,
   CLOSURE_REFUSAL_CODES,
@@ -28,6 +29,7 @@ export type {
   AccountingAdvance,
   AccountingCursor,
   AccountVector,
+  AppendError,
   AppendReceipt,
   AttemptInfo,
   AttemptRef,

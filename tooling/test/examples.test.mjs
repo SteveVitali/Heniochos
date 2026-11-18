@@ -110,7 +110,8 @@ describe("the bare-loop example runner (D-T8-3; ADR-100)", () => {
   }, HEAVY);
 
   it("fails an example that does not compile, exports no adopt, throws in a hook, or does not complete", () => {
-    expect(run('import "@heniochos/ledger";\nexport const adopt = () => ({});\n')).toEqual({ status: "fail", reason: "example-compile-failed" });
+    // A first-party package no tree builds (BM-TEST-01: never a part that may land).
+    expect(run('import "@heniochos/never-built";\nexport const adopt = () => ({});\n')).toEqual({ status: "fail", reason: "example-compile-failed" });
     expect(run('export const adopt = (): number => "not a number";\n')).toEqual({ status: "fail", reason: "example-compile-failed" });
     expect(run('import { ok } from "@heniochos/contracts";\nexport const value = ok(1);\n')).toEqual({ status: "fail", reason: "example-adopt-missing" });
     expect(run('export const adopt = () => ({ attach: { async onEnd(): Promise<void> { throw new Error("broken"); } } });\n')).toEqual({ status: "fail", reason: "example-run-threw" });
