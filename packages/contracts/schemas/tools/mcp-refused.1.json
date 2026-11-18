@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/tools/mcp-refused@1",
+  "type": "object",
+  "required": [
+    "server",
+    "transport",
+    "offered",
+    "supported",
+    "code"
+  ],
+  "properties": {
+    "server": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{0,31}$"
+    },
+    "transport": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "stdio"
+        },
+        {
+          "type": "string",
+          "const": "http"
+        }
+      ]
+    },
+    "offered": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "maxItems": 8,
+      "uniqueItems": true
+    },
+    "supported": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "maxItems": 8,
+      "uniqueItems": true
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$",
+      "maxLength": 64
+    }
+  },
+  "additionalProperties": false
+}

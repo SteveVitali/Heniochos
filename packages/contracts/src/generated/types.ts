@@ -8782,3 +8782,66 @@ export type InstructionSuppressedBody = {
   readonly version: `sha256:${string}`;
   readonly set: `sha256:${string}`;
 };
+
+/** Schema `heniochos/tools/strict-state@1`. */
+export type StrictState = "not-requested" | "requested" | "unrepresentable";
+
+/** Schema `heniochos/tools/surface-reason@1`. */
+export type SurfaceReason = "hydrated" | "initial" | "list_changed" | "model_changed" | "toolset_changed";
+
+/** Schema `heniochos/tools/surface-recorded@1`. */
+export type ToolsSurfaceRecordedBody = {
+  readonly reason: "hydrated" | "initial" | "list_changed" | "model_changed" | "toolset_changed";
+  readonly registry: `sha256:${string}`;
+  readonly surface: `sha256:${string}`;
+  readonly tools: readonly {
+    readonly version: string;
+    readonly tool: string & {
+      readonly identityKind: "tool";
+    };
+    readonly surfaceName: string;
+    readonly strict: "not-requested" | "requested" | "unrepresentable";
+    readonly observability: ToolObservability;
+  }[];
+  readonly removed: readonly string[];
+  readonly added: readonly string[];
+  readonly profileRules: readonly string[];
+  readonly declarations: StructuralRef;
+};
+
+/** Schema `heniochos/tools/call-rejected@1`. */
+export type ToolsCallRejectedBody = {
+  readonly tool?: string & {
+    readonly identityKind: "tool";
+  };
+  readonly surfaceName?: string;
+  readonly call: ContentRef;
+  readonly surface: `sha256:${string}`;
+  readonly rejection: "invalid_arguments" | "truncated_arguments" | "unknown_tool" | "unparseable";
+  readonly errors: readonly ArgError[];
+  readonly repairsTried: readonly string[];
+};
+
+/** Schema `heniochos/tools/mcp-connected@1`. */
+export type ToolsMcpConnectedBody = {
+  readonly capabilities: `sha256:${string}`;
+  readonly revision: string;
+  readonly transport: "stdio";
+  readonly excluded: readonly {
+    readonly reason: string;
+    readonly tool: string;
+  }[];
+  readonly server: string;
+  readonly era: "legacy" | "modern";
+  readonly serverInfo: ContentRef;
+  readonly listDigest: `sha256:${string}`;
+};
+
+/** Schema `heniochos/tools/mcp-refused@1`. */
+export type ToolsMcpRefusedBody = {
+  readonly code: string;
+  readonly supported: readonly string[];
+  readonly transport: "http" | "stdio";
+  readonly server: string;
+  readonly offered: readonly string[];
+};

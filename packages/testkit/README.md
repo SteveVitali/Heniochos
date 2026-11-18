@@ -321,3 +321,13 @@ export const stop = acceptStopEvidence({ kind: "timeout", afterMs: 30_000 });
 matcher both run (ADR-183). Each `HostVector` is a grant's host entry, a canonical request `host:port`
 and whether the grant holds it: a wildcard holds every depth below its domain but never the domain
 itself, an IP literal is never under a wildcard, and the port must be equal.
+
+`CAPABILITY_VECTORS` hold `tools`' requirement builders and `authority`'s `contains` to one reading
+(ADR-202). Each `CapabilityVector` is what a builder is given (`derive`), the requirement it states in
+`authority`'s normal form, a grant, and whether the grant contains the requirement. `tools` runs the
+builders against `requirement`; `authority` checks the normal form and the containment.
+
+`EFFECT_CLASS_VECTORS`, `CLASS_READING_VECTORS` and `EFFECT_SPEC_VECTORS` hold `tools` and `effects` to
+one caution order, `contracts`' `EFFECT_CLASSES` (ADR-201): the lower-only clamp of a classifier's answer under
+a declared class, a consumer's reading of a recorded class (an unregistered value is `irreversible`),
+and the registry rule's verdict on an effect spec.

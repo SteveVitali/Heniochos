@@ -1081,6 +1081,20 @@
       ],
       "doc": "92798ee69e798283"
     },
+    "StrictState": {
+      "kind": "type",
+      "signature": [
+        "type StrictState = \"not-requested\" | \"requested\" | \"unrepresentable\";"
+      ],
+      "doc": "89bb141a166c970d"
+    },
+    "SurfaceReason": {
+      "kind": "type",
+      "signature": [
+        "type SurfaceReason = \"hydrated\" | \"initial\" | \"list_changed\" | \"model_changed\" | \"toolset_changed\";"
+      ],
+      "doc": "2707611791711bf6"
+    },
     "ToolDeclaration": {
       "kind": "type",
       "signature": [
@@ -1111,6 +1125,30 @@
         "};"
       ],
       "doc": "4c3724847271703d"
+    },
+    "ToolsSurfaceRecordedBody": {
+      "kind": "type",
+      "signature": [
+        "type ToolsSurfaceRecordedBody = {",
+        "    readonly reason: \"hydrated\" | \"initial\" | \"list_changed\" | \"model_changed\" | \"toolset_changed\";",
+        "    readonly registry: `sha256:${string}`;",
+        "    readonly surface: `sha256:${string}`;",
+        "    readonly tools: readonly {",
+        "        readonly version: string;",
+        "        readonly tool: string & {",
+        "            readonly identityKind: \"tool\";",
+        "        };",
+        "        readonly surfaceName: string;",
+        "        readonly strict: \"not-requested\" | \"requested\" | \"unrepresentable\";",
+        "        readonly observability: ToolObservability;",
+        "    }[];",
+        "    readonly removed: readonly string[];",
+        "    readonly added: readonly string[];",
+        "    readonly profileRules: readonly string[];",
+        "    readonly declarations: StructuralRef;",
+        "};"
+      ],
+      "doc": "4fb70c29278cb6c3"
     },
     "USAGE_PURPOSES": {
       "kind": "const",

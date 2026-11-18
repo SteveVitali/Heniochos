@@ -10,7 +10,8 @@
  * ADR-075); lineage-qualified handles, the rewind receipt and the reveal, behaviour-change,
  * revocation, memory and import records (SD-038; REQ-ARCH-215, -216; ADR-076); and R1 family 9's
  * `context.edit.recorded` and `context.message.appended` bodies (SD-131; ADR-194); and the
- * instruction set with the five `instruction.*` bodies (T53; ADR-198). Types and pure functions only.
+ * instruction set with the five `instruction.*` bodies (T53; ADR-198); and the `tools.call.rejected` and
+ * `tools.mcp.*` bodies (T54; ADR-201). Types and pure functions only.
  */
 export type { ContextControl, ControlStrategy, Participant, RunEnv, RunHandle } from "./seams.js";
 export { checkRewindReceipt, checkTaskContract, narrowBy, repairRounds } from "./rules.js";
@@ -79,4 +80,7 @@ export type {
   TierRange,
   TokenCount,
   ToolErrorClass,
+  ToolsCallRejectedBody,
+  ToolsMcpConnectedBody,
+  ToolsMcpRefusedBody,
 } from "../generated/types.js";

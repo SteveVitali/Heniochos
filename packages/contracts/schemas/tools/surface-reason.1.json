@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/tools/surface-reason@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "initial"
+    },
+    {
+      "type": "string",
+      "const": "hydrated"
+    },
+    {
+      "type": "string",
+      "const": "list_changed"
+    },
+    {
+      "type": "string",
+      "const": "model_changed"
+    },
+    {
+      "type": "string",
+      "const": "toolset_changed"
+    }
+  ]
+}

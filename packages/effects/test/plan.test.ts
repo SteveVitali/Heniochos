@@ -5,7 +5,8 @@
 import { readFileSync } from "node:fs";
 import { type JsonSchema, canonicalize, normalizeSchema, validator } from "@heniochos/contracts";
 import { DELIVERY_MODES, DOUBT_ACTIONS, EFFECT_BOUNDARIES, EFFECT_CLASSES, type EffectSpec, IDEMPOTENCY_MODES, type RecoveryPlan, UNKNOWN_POLICIES } from "@heniochos/contracts/run";
-import { DEFAULT_PLAN_POLICY, classRank, derivePlan, effectiveClass, mergePlans, planPolicy, resumePlan } from "@heniochos/effects";
+import { DEFAULT_PLAN_POLICY, checkEffectSpec, classRank, derivePlan, effectiveClass, mergePlans, planPolicy, resumePlan } from "@heniochos/effects";
+import { CLASS_READING_VECTORS, EFFECT_CLASS_VECTORS, EFFECT_SPEC_VECTORS } from "@heniochos/testkit";
 import { describe, expect, it } from "vitest";
 
 const SCHEMA = JSON.parse(readFileSync(new URL("../../contracts/schemas/recovery-plan.1.json", import.meta.url), "utf8")) as JsonSchema;
@@ -89,6 +90,21 @@ describe("resumePlan and mergePlans (AC5)", () => {
     for (const a of REDUCED) {
       const p = resumePlan({ class: a.class, plan: derivePlan(a) }, undefined);
       expect([p.delivery, p.onDoubt, p.fallback]).toEqual(["at-most-once", "surface", undefined]);
+    }
+  });
+});
+
+describe("one caution order with the tools part (ADR-201; testkit's shared effect-class vectors)", () => {
+  it("clamps a classifier's answer to the declared class by classRank, reads an unregistered class as irreversible, and rules on specs as the tool registry does", () => {
+    expect(EFFECT_CLASS_VECTORS.length).toBeGreaterThan(8);
+    for (const v of EFFECT_CLASS_VECTORS) {
+      const lowered = (EFFECT_CLASSES as readonly string[]).includes(v.returned) && classRank(v.returned) <= classRank(v.declared);
+      expect(lowered ? v.returned : v.declared, `${v.declared} ⊇ ${v.returned}`).toBe(v.effective);
+    }
+    for (const v of CLASS_READING_VECTORS) expect(effectiveClass({ class: v.value as EffectSpec["class"], idempotency: "natural" }), v.value).toBe(v.reads);
+    for (const v of EFFECT_SPEC_VECTORS) {
+      const r = checkEffectSpec(v.spec as EffectSpec);
+      expect(r.ok ? "ok" : r.error.code, JSON.stringify(v.spec)).toBe(v.verdict);
     }
   });
 });

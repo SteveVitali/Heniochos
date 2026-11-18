@@ -69,6 +69,13 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "CAPABILITY_VECTORS": {
+      "kind": "const",
+      "signature": [
+        "const CAPABILITY_VECTORS: readonly CapabilityVector[];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "CELL_KINDS": {
       "kind": "const",
       "signature": [
@@ -86,6 +93,58 @@
         "const CLASS_BOUNDS: Readonly<Record<EffectClass, (w: EffectWorld) => boolean>>;"
       ],
       "doc": "a0731916ed39ad7f"
+    },
+    "CLASS_READING_VECTORS": {
+      "kind": "const",
+      "signature": [
+        "const CLASS_READING_VECTORS: readonly {",
+        "    readonly value: string;",
+        "    readonly reads: string;",
+        "}[];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CapabilityDerivation": {
+      "kind": "type",
+      "signature": [
+        "type CapabilityDerivation = {",
+        "    readonly kind: \"fs.read\";",
+        "    readonly root: string;",
+        "    readonly paths: readonly string[];",
+        "} | {",
+        "    readonly kind: \"fs.write\";",
+        "    readonly root: string;",
+        "    readonly paths: readonly string[];",
+        "    readonly mode: \"create\" | \"modify\" | \"delete\";",
+        "} | {",
+        "    readonly kind: \"net.fetch\";",
+        "    readonly hosts: readonly string[];",
+        "    readonly methods: readonly string[];",
+        "} | {",
+        "    readonly kind: \"mcp.call\";",
+        "    readonly server: string;",
+        "    readonly tool: string;",
+        "};"
+      ],
+      "doc": "08520c4e45a0b191"
+    },
+    "CapabilityVector": {
+      "kind": "interface",
+      "signature": [
+        "interface CapabilityVector {",
+        "    readonly derive: CapabilityDerivation;",
+        "    readonly requirement: {",
+        "        readonly kind: string;",
+        "        readonly scope: Readonly<Record<string, unknown>>;",
+        "    };",
+        "    readonly grant: {",
+        "        readonly kind: string;",
+        "        readonly scope: Readonly<Record<string, unknown>>;",
+        "    };",
+        "    readonly within: boolean;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "CatalogueWalk": {
       "kind": "interface",
@@ -309,6 +368,23 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "EFFECT_CLASS_VECTORS": {
+      "kind": "const",
+      "signature": [
+        "const EFFECT_CLASS_VECTORS: readonly EffectClassVector[];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EFFECT_SPEC_VECTORS": {
+      "kind": "const",
+      "signature": [
+        "const EFFECT_SPEC_VECTORS: readonly {",
+        "    readonly spec: unknown;",
+        "    readonly verdict: string;",
+        "}[];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "EVIDENCE_LAYERS": {
       "kind": "const",
       "signature": [
@@ -343,6 +419,17 @@
         "];"
       ],
       "doc": "7402b1a039a551ac"
+    },
+    "EffectClassVector": {
+      "kind": "interface",
+      "signature": [
+        "interface EffectClassVector {",
+        "    readonly declared: string;",
+        "    readonly returned: string;",
+        "    readonly effective: string;",
+        "}"
+      ],
+      "doc": "f750f2f8684b229d"
     },
     "EffectWorld": {
       "kind": "interface",
@@ -910,7 +997,7 @@
     "KIT_VERSION": {
       "kind": "const",
       "signature": [
-        "const KIT_VERSION = \"0.4.0\";"
+        "const KIT_VERSION = \"0.5.0\";"
       ],
       "doc": "9a8f045e2e4d364a"
     },
