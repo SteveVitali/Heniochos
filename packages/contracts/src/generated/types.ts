@@ -7749,3 +7749,114 @@ export type ModelCallDeltaBody = {
   readonly delta: string;
   readonly after: EventSeq;
 };
+
+/** Schema `heniochos/budget-account-opened@1`. */
+export type BudgetAccountOpenedBody = {
+  readonly request: RequestCommitment;
+  readonly owner: RunRef;
+  readonly operation: OperationRef;
+  readonly closure: {
+    readonly hold: {
+      readonly [x: string]: string;
+    };
+    readonly failure: {
+      readonly [x: string]: string;
+    };
+    readonly skip: {
+      readonly [x: string]: string;
+    };
+    readonly release: {
+      readonly [x: string]: string;
+    };
+  };
+  readonly account: AccountRef;
+  readonly revision: 0;
+  readonly allocation: {
+    readonly [x: string]: string;
+  };
+};
+
+/** Schema `heniochos/budget-account-reconciled@1`. */
+export type BudgetAccountReconciledBody = {
+  readonly kind: "account";
+  readonly stream: StreamRef;
+  readonly request: RequestCommitment;
+  readonly from: Head;
+  readonly operation: OperationRef;
+  readonly before: number;
+  readonly account: AccountRef;
+  readonly revision: number;
+  readonly through: Head;
+  readonly suffix: `sha256:${string}`;
+  readonly consumed: {
+    readonly [x: string]: string;
+  };
+  readonly overrun: {
+    readonly [x: string]: string;
+  };
+  readonly records: number;
+} | {
+  readonly kind: "reconcile";
+  readonly request: RequestCommitment;
+  readonly evidence: readonly RecordRef[];
+  readonly operation: OperationRef;
+  readonly before: number;
+  readonly account: AccountRef;
+  readonly reservation: string & {
+    readonly identityKind: "reservation";
+  };
+  readonly revision: number;
+  readonly consumed: {
+    readonly [x: string]: string;
+  };
+  readonly unused: {
+    readonly [x: string]: string;
+  };
+} | {
+  readonly kind: "release";
+  readonly request: RequestCommitment;
+  readonly proof: readonly RecordRef[];
+  readonly operation: OperationRef;
+  readonly before: number;
+  readonly released: {
+    readonly [x: string]: string;
+  };
+  readonly account: AccountRef;
+  readonly reservation: string & {
+    readonly identityKind: "reservation";
+  };
+  readonly revision: number;
+} | {
+  readonly kind: "reserve";
+  readonly request: RequestCommitment;
+  readonly amount: {
+    readonly [x: string]: string;
+  };
+  readonly owner: RunRef;
+  readonly operation: OperationRef;
+  readonly binding: `sha256:${string}`;
+  readonly before: number;
+  readonly account: AccountRef;
+  readonly reservation: string & {
+    readonly identityKind: "reservation";
+  };
+  readonly revision: number;
+  readonly pool: "failure" | "hold" | "release" | "skip" | "work";
+};
+
+/** Schema `heniochos/budget-reservation-held@1`. */
+export type BudgetReservationHeldBody = {
+  readonly cause: "abort" | "crash" | "erased-evidence" | "inbox-expiry" | "lost-receipt";
+  readonly request: RequestCommitment;
+  readonly evidence: readonly RecordRef[];
+  readonly held: {
+    readonly [x: string]: string;
+  };
+  readonly operation: OperationRef;
+  readonly before: number;
+  readonly account: AccountRef;
+  readonly reservation: string & {
+    readonly identityKind: "reservation";
+  };
+  readonly revision: number;
+};

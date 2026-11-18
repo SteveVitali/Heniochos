@@ -9,17 +9,19 @@
  * first-chunk timing, and K3's `otelType` per tool. T35 adds the `model.call.*` record fields
  * (SD-084; ADR-150): the endpoint class, product and dialect, the adapter identity and digest, the
  * estimate and the strict mode on the request; the raw stop, response model, routed upstream and the
- * usage and cost records on the terminal kinds. Off the export map (ADR-023).
+ * usage and cost records on the terminal kinds. T36 adds `budget`'s three accounting control-stream
+ * bodies (SD-066; ADR-151). Off the export map (ADR-023).
  */
-import { Type } from "typebox";
+import { type TSchema, Type } from "typebox";
 import { ENDPOINT_CLASSES, MODEL_DIALECTS } from "../model/vocabulary.js";
 import { identifierPatterns } from "../identifiers.js";
 import { semver } from "./compose.js";
 import { StructuralRefSchema } from "./content.js";
 import { eventCorrelation } from "./envelope.js";
-import { contentRef, digest, eventSeq, id, literals, object, ordinal, safeUInt } from "./identity.js";
+import { accountRef, boundedVector } from "./accounting.js";
+import { contentRef, digest, eventSeq, head, id, literals, object, ordinal, recordRef, requestCommitment, runRef, safeUInt, streamRef } from "./identity.js";
 import { CallEstimateSchema, ModelErrorSchema, ModelRefSchema, StopReasonSchema, UsagePurposeSchema } from "./model.js";
-import { leaseHolder, takeoverReason } from "./run.js";
+import { leaseHolder, operationRef, takeoverReason } from "./run.js";
 
 const label = () => Type.String({ minLength: 1, maxLength: 256, pattern: "^\\S+$" });
 
@@ -179,6 +181,51 @@ export const ModelCallDeltaBodySchema = object(
   "heniochos/model/call-delta@1",
 );
 
+// ---- `budget`'s accounting control-stream bodies (T36; SD-066; ADR-151; T3 §4.2–§4.5, X1r1's rows) ----
+// Each record is one compare-and-set step of one account: it carries the operation and its request
+// commitment, so a replayed operation resolves to its first receipt, and the revision it moved the
+// account to. Every member is bounded: evidence lists hold at most four references, and an account
+// step names its source range by its two heads, its record count and the digest of its references.
+
+const revision = () => safeUInt();
+const step = <P extends Record<string, TSchema>>(properties: P, $id?: string) =>
+  object({ account: accountRef(), operation: operationRef(), request: requestCommitment(), before: revision(), revision: revision(), ...properties }, $id);
+const evidence = () => Type.Array(recordRef(), { minItems: 1, maxItems: 4 });
+const reservation = () => id("reservation");
+
+/** `budget.account.opened`: the finite account, its owner run, its allocation and its independently sized closure pools (REQ-OBS-306, REQ-OBS-325). */
+export const BudgetAccountOpenedBodySchema = object(
+  {
+    account: accountRef(),
+    operation: operationRef(),
+    request: requestCommitment(),
+    revision: Type.Literal(0),
+    owner: runRef(),
+    allocation: boundedVector(),
+    closure: object({ failure: boundedVector(), skip: boundedVector(), hold: boundedVector(), release: boundedVector() }),
+  },
+  "heniochos/budget-account-opened@1",
+);
+/**
+ * `budget.account.reconciled`: one compare-and-set of the account's revision and balances. A
+ * reservation, an accounting step (its cursor, source range and balance transfer in one record,
+ * REQ-OBS-308), a reconciliation of a held reservation (REQ-OBS-322) or a release.
+ */
+export const BudgetAccountReconciledBodySchema = Type.Union(
+  [
+    step({ kind: Type.Literal("reserve"), reservation: reservation(), owner: runRef(), binding: digest(), pool: literals(["work", "failure", "skip", "hold", "release"] as const), amount: boundedVector() }),
+    step({ kind: Type.Literal("account"), stream: streamRef(), from: head(), through: head(), records: safeUInt(), suffix: digest(), consumed: boundedVector(), overrun: boundedVector() }),
+    step({ kind: Type.Literal("reconcile"), reservation: reservation(), consumed: boundedVector(), unused: boundedVector(), evidence: evidence() }),
+    step({ kind: Type.Literal("release"), reservation: reservation(), released: boundedVector(), proof: evidence() }),
+  ],
+  { $id: "heniochos/budget-account-reconciled@1" },
+);
+/** `budget.reservation.held`: an uncertain cost kept held until authoritative reconciliation (REQ-OBS-322). */
+export const BudgetReservationHeldBodySchema = step(
+  { reservation: reservation(), cause: literals(["abort", "crash", "lost-receipt", "erased-evidence", "inbox-expiry"] as const), held: boundedVector(), evidence: evidence() },
+  "heniochos/budget-reservation-held@1",
+);
+
 export const bodySources = {
   ModelCallParams: ModelCallParamsSchema,
   ModelEndpoint: ModelEndpointSchema,
@@ -194,4 +241,7 @@ export const bodySources = {
   ModelCallCompletedBody: ModelCallCompletedBodySchema,
   ModelCallFailedBody: ModelCallFailedBodySchema,
   ModelCallDeltaBody: ModelCallDeltaBodySchema,
+  BudgetAccountOpenedBody: BudgetAccountOpenedBodySchema,
+  BudgetAccountReconciledBody: BudgetAccountReconciledBodySchema,
+  BudgetReservationHeldBody: BudgetReservationHeldBodySchema,
 } as const;

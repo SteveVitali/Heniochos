@@ -1,8 +1,8 @@
 {
   "name": "@heniochos/budget",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "The budget part: cost, latency and token accounting. This first slice re-exports the canonical accounting values from contracts: exact decimals and money, typed value states and their fold, usage normalization, the purpose domain, valuation rules, timing intervals and request provenance.",
+  "description": "The budget part: cost, latency and token accounting. It re-exports the canonical accounting values from contracts (exact decimals and money, typed value states and their fold, usage normalization, the purpose domain, valuation rules, timing intervals and request provenance) and implements the BudgetMeter over an injected AccountingJournal: reservation before dispatch, the conserved cursor, held uncertain costs, protected closure capacity and the public accounting projection.",
   "license": "Apache-2.0",
   "type": "module",
   "sideEffects": false,
@@ -28,10 +28,11 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@heniochos/contracts": "^0.16.0"
+    "@heniochos/contracts": "^0.17.0"
   },
   "devDependencies": {
     "@heniochos/contracts": "workspace:*",
+    "@heniochos/ledger": "workspace:*",
     "@heniochos/testkit": "workspace:*"
   }
 }

@@ -156,3 +156,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-148](ADR-148-pricecall-and-estimate-as-pure-functions-in-model.md) | `priceCall` and `estimate` as pure functions in `model` | T35 | Accepted |
 | [ADR-149](ADR-149-price-table-and-capability-snapshot-digests-and-capability-refusals.md) | Price-table and capability-snapshot digests, and capability refusals | T35 | Accepted |
 | [ADR-150](ADR-150-the-model-call-payload-builders.md) | The `model.call.*` payload builders | T35 | Accepted |
+| [ADR-151](ADR-151-the-budget-meter-over-an-accounting-journal.md) | The `BudgetMeter` over an `AccountingJournal`, its kinds and the C0 refusals | T36 | Accepted |
+| [ADR-152](ADR-152-the-ledger-backed-journal-over-contracts-run-seams.md) | The ledger-backed journal over `contracts/run` seams, and where its tests run | T36 | Accepted |

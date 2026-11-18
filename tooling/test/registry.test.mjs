@@ -62,9 +62,14 @@ describe("every generated entry traces to its source row", () => {
       expect(names.has(d), d).toBe(false);
       expect(r.kinds.filter((k) => k.kind === d)).toHaveLength(1);
     }
+    // The census row wins, but for an owner the build-side input states (ADR-105): only where the census's
+    // owner names no part (as `accounting/guard`), and only as a part id (T36).
+    const owners = new Map(JSON.parse(text("tooling/registry/kind-fields.json")).kinds.filter((e) => e.owner).map((e) => [e.kind, e.owner]));
     for (const row of canonical) {
       const k = r.kinds.find((x) => x.kind === row.name);
-      expect([k.owner, k.category, k.status]).toEqual([row.semantic_owner, row.category, row.status]);
+      const stated = owners.get(row.name);
+      if (stated) expect([r.partIds.includes(row.semantic_owner), r.partIds.includes(stated)], row.name).toEqual([false, true]);
+      expect([k.owner, k.category, k.status]).toEqual([stated ?? row.semantic_owner, row.category, row.status]);
     }
     const byKind = (n) => r.kinds.find((k) => k.kind === n);
     expect([byKind("model.call.delta").durability, byKind("model.call.delta").streams]).toEqual(["ephemeral", []]);
