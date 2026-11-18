@@ -4,7 +4,8 @@
 // from S3; T30's policy and floor cases; and T31's local identity, principal-boundary, presence-negative
 // and weaker-mode cases (deliverable 6); and T49's admission, enforceability and custody cases
 // (deliverable 6); and T55's decide, brand, census and recomputation cases (deliverable 7); and T56's preset,
-// axis, opaque-exec and unattended cases (deliverable 6); and T57's approval stage-A cases (deliverable 7).
+// axis, opaque-exec and unattended cases (deliverable 6); and T57's approval stage-A cases (deliverable 7);
+// and T62's authoring, mediation and revision cases (deliverable 7).
 // They import only public entry points, so a kit can take them over as they are (S1).
 import { CAPABILITY_KINDS, PRESENCE_VERIFIER_NOT_ADMITTED, WEAKER_MODES } from "@heniochos/contracts/authority";
 import {
@@ -42,7 +43,10 @@ import { EARLIEST, P, SELECT, SH_WRITE, admitPresets, argv, hitlStandIn, ran, sh
 import { askOf, op, rig, submission } from "./stage-support.js";
 import { admitInto, readEffect, world } from "./continuation-support.js";
 import { createFakeLedger } from "@heniochos/testkit";
-import { standingGrants } from "@heniochos/authority";
+import { createPolicyAuthoring, standingGrants } from "@heniochos/authority";
+import { approvalViewSuite } from "@heniochos/testkit";
+import { mediatorRig, patchedReader } from "./mediator-support.js";
+import { standInSurface } from "./surfaces.js";
 import { ADVERSARIAL_CASES } from "./fixtures/parser-adversarial.fixture.js";
 import { DIFFERENTIAL_CASES, FIXTURE_PARSER_VERSION, type ParserCase } from "./fixtures/parser-differential.fixture.js";
 import { FORBID_CASES, FORBID_RULES } from "./fixtures/parser-forbid.fixture.js";
@@ -331,11 +335,67 @@ const CONTINUATION_CASES: readonly Scenario[] = [
   },
 ];
 
+/** T62's PolicyAuthoring, ApprovalMediator and ApprovalView cases (SD-119), for T74's kit. */
+const MEDIATION_CASES: readonly Scenario[] = [
+  {
+    id: "policy-preview-refuses-a-moved-binding-before-commit",
+    run: async () => {
+      let workspace = `sha256:${"a".repeat(64)}`;
+      const writes: unknown[] = [];
+      const a = createPolicyAuthoring({ workspace: () => workspace as never, fidelity: () => `sha256:${"b".repeat(64)}` as never, commit: async (w) => (writes.push(w), { ok: true, value: {} as never }) });
+      const doc = { schema: POLICY_SCHEMA, grants: [{ ...GR.read }] };
+      const p = a.ok ? a.value.preview(doc) : undefined;
+      workspace = `sha256:${"c".repeat(64)}`;
+      const moved = p?.ok && a.ok ? await a.value.commit(p.value, doc) : undefined;
+      return [
+        { name: "the preview shows the grant's path and its exclusion exactly", holds: !!p?.ok && p.value.lines.includes("grant read (permit): fs.read paths except: /fixture/data/private/** [the subtree, its root included; the exclusion wins]") },
+        { name: "a workspace change after the preview is refused binding_changed before commit, and nothing is written", holds: !!moved && !moved.ok && moved.error.code === "binding_changed" && writes.length === 0 },
+      ];
+    },
+  },
+  {
+    id: "approval-mediator-answers-as-the-authenticated-principal-only",
+    run: async () => {
+      const m = await mediatorRig();
+      const d = askOf(await m.ask());
+      const forged = await m.mediator.answer({ ...(m.session as object) }, "op-1", submission(d.approval, d.binding));
+      const r = await m.mediator.answer(m.session, "op-2", { ...submission(d.approval, d.binding), decider: { kind: "policy", id: "pol-1" } } as never);
+      const res = (await m.world.resolutions())[0]?.payload as { decider?: unknown } | undefined;
+      return [
+        { name: "a client-built copy of the auth session is not authenticated and commits nothing", holds: !forged.ok && forged.error.code === "not_authenticated" },
+        { name: "the decider is the auth session's principal and kind, never the submission's claim", holds: r.ok && r.value.kind === "committed" && JSON.stringify(res?.decider) === JSON.stringify({ kind: "human", id: "p-1" }) },
+      ];
+    },
+  },
+  {
+    id: "approval-view-contract-holds-on-every-c0-surface",
+    run: async () => {
+      const results = await Promise.all((["rich", "plain", "headless"] as const).map((k) => approvalViewSuite(() => standInSurface(k))));
+      return [{ name: "every check of the ApprovalView suite holds, alike, on the rich, plain and headless stand-ins", holds: results.every((r) => r.length > 0 && r.every((c) => c.holds) && JSON.stringify(r) === JSON.stringify(results[0])) }];
+    },
+  },
+  {
+    id: "a-prior-revision-approval-is-unsupported-revision",
+    run: async () => {
+      const m = await mediatorRig();
+      const d = askOf(await m.ask());
+      const patched = m.restart({ reader: patchedReader(m.world.ledger, d.approval) });
+      const listed = await patched.list(m.session);
+      const r = await patched.answer(m.session, "op-1", submission(d.approval, d.binding));
+      return [
+        { name: "a prior-revision approval is not listed", holds: listed.ok && listed.value.length === 0 },
+        { name: "answering it is submission-refused unsupported-revision, and nothing is recorded", holds: r.ok && r.value.kind === "submission-refused" && r.value.reason === "unsupported-revision" && (await m.world.resolutions()).length === 0 },
+      ];
+    },
+  },
+];
+
 export const AUTHORITY_CASES: readonly Scenario[] = [
   ...DECIDE_CASES,
   ...PRESET_CASES,
   ...STAGE_CASES,
   ...CONTINUATION_CASES,
+  ...MEDIATION_CASES,
   {
     id: "admits-only-capability-2-kinds",
     run: async () => {

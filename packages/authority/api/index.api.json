@@ -202,6 +202,34 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "ApprovalMediator": {
+      "kind": "interface",
+      "signature": [
+        "interface ApprovalMediator {",
+        "    list(credential: unknown, options?: CallOptions): Promise<Result<readonly ApprovalView[], Refusal>>;",
+        "    watch(credential: unknown, options?: CallOptions): AsyncIterable<Result<readonly ApprovalView[], Refusal>>;",
+        "    answer(credential: unknown, operation: string, submission: AuthenticatedSubmission, options?: CallOptions): Promise<Result<AnswerCallResult, Refusal>>;",
+        "    reconcile(credential: unknown, operation: string, request: AuthenticatedSubmission[\"request\"], options?: CallOptions): Promise<Result<ScopedLookup<AnswerReceipt>, Refusal>>;",
+        "    approver(operation: OperationRef): Approver | undefined;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ApprovalMediatorDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface ApprovalMediatorDeps extends Omit<ApprovalStageDeps, \"approver\"> {",
+        "    readonly identity: Pick<LocalIdentity, \"authorize\">;",
+        "    readonly proposed: (effect: number) => ProposedEffect | undefined;",
+        "    readonly issuance?: Pick<ApprovalContinuation, \"lookup\">;",
+        "    readonly channel?: () => boolean;",
+        "    readonly uncertainty?: () => number;",
+        "    readonly enforcement?: (effect: number) => boolean;",
+        "    readonly wake?: (options?: CallOptions) => Promise<void>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "ApprovalResolution": {
       "kind": "type",
       "signature": [
@@ -1305,6 +1333,19 @@
       ],
       "doc": "34298958a30c0976"
     },
+    "PREVIEW_DIGESTS": {
+      "kind": "const",
+      "signature": [
+        "const PREVIEW_DIGESTS: readonly [",
+        "    \"policy\",",
+        "    \"compiler\",",
+        "    \"preset\",",
+        "    \"workspace\",",
+        "    \"fidelity\"",
+        "];"
+      ],
+      "doc": "739154e5a7988c13"
+    },
     "PROTECTED_PATHS": {
       "kind": "const",
       "signature": [
@@ -1409,6 +1450,31 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "PolicyAuthoring": {
+      "kind": "interface",
+      "signature": [
+        "interface PolicyAuthoring {",
+        "    preview(document: unknown): Result<PolicyPreview, Refusal>;",
+        "    commit(preview: PolicyPreview, document: unknown, options?: CallOptions): Promise<Result<RecordRef, Refusal>>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "PolicyAuthoringDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface PolicyAuthoringDeps {",
+        "    readonly workspace: () => Digest;",
+        "    readonly fidelity: () => Digest;",
+        "    readonly compiler?: () => Digest;",
+        "    readonly presets?: (id: string) => {",
+        "        readonly digest: Digest;",
+        "    } | undefined;",
+        "    readonly commit: (write: PolicyWrite, options?: CallOptions) => Promise<Result<RecordRef, Refusal>>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "PolicyDocument": {
       "kind": "interface",
       "signature": [
@@ -1469,6 +1535,17 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "PolicyPreview": {
+      "kind": "interface",
+      "signature": [
+        "interface PolicyPreview {",
+        "    readonly lines: readonly string[];",
+        "    readonly binding: PreviewBinding;",
+        "    readonly digest: Digest;",
+        "}"
+      ],
+      "doc": "2d63833214bee387"
+    },
     "PolicyRequest": {
       "kind": "interface",
       "signature": [
@@ -1506,6 +1583,17 @@
       ],
       "doc": "85b93c219a6655c9"
     },
+    "PolicyWrite": {
+      "kind": "interface",
+      "signature": [
+        "interface PolicyWrite {",
+        "    readonly document: PolicyDocument;",
+        "    readonly preview: Digest;",
+        "    readonly binding: PreviewBinding;",
+        "}"
+      ],
+      "doc": "6f5cdf3e018f65d8"
+    },
     "PresenceResolution": {
       "kind": "interface",
       "signature": [
@@ -1537,6 +1625,13 @@
         "}"
       ],
       "doc": "1cefe6c6161e0cfe"
+    },
+    "PreviewBinding": {
+      "kind": "type",
+      "signature": [
+        "type PreviewBinding = Readonly<Record<(typeof PREVIEW_DIGESTS)[number], Digest>>;"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "PrincipalAction": {
       "kind": "type",
@@ -1978,6 +2073,13 @@
       ],
       "doc": "d35190e16d94b8dc"
     },
+    "createApprovalMediator": {
+      "kind": "function",
+      "signature": [
+        "function createApprovalMediator(deps: ApprovalMediatorDeps): Result<ApprovalMediator, Refusal>;"
+      ],
+      "doc": "9ef5b72399393051"
+    },
     "createApprovalStage": {
       "kind": "function",
       "signature": [
@@ -2005,6 +2107,26 @@
         "function createExecMatcher(config: ExecMatcherConfig, _deps?: object): ExecMatcher;"
       ],
       "doc": "51d3e98e41ef1144"
+    },
+    "createPolicyAuthoring": {
+      "kind": "function",
+      "signature": [
+        "function createPolicyAuthoring(deps: PolicyAuthoringDeps): Result<PolicyAuthoring, Refusal>;"
+      ],
+      "doc": "82953d3b834c14c2"
+    },
+    "currentRevision": {
+      "kind": "function",
+      "signature": [
+        "function currentRevision(e: {",
+        "    readonly kind: string;",
+        "    readonly schema?: {",
+        "        readonly id?: unknown;",
+        "        readonly digest?: unknown;",
+        "    };",
+        "}): boolean;"
+      ],
+      "doc": "fdae6e9f67d9b178"
     },
     "custodyDenials": {
       "kind": "function",
@@ -2051,6 +2173,23 @@
         "};"
       ],
       "doc": "b3c00a53eb3778c4"
+    },
+    "displayPolicy": {
+      "kind": "function",
+      "signature": [
+        "function displayPolicy(doc: PolicyDocument, presets?: readonly {",
+        "    readonly id: string;",
+        "    readonly digest: Digest;",
+        "}[]): readonly string[];"
+      ],
+      "doc": "b378bf2adcfdaf3c"
+    },
+    "displayScope": {
+      "kind": "function",
+      "signature": [
+        "function displayScope(c: CapabilityRequirement): readonly string[];"
+      ],
+      "doc": "c6aa206f2d4b2056"
     },
     "eligibleAnswer": {
       "kind": "function",

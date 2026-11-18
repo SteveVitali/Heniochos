@@ -124,6 +124,20 @@ export const SYSTEM_DECIDERS = ["deadline", "resume-invalidated", "cancelled", "
 export const SUBMISSION_REFUSALS = ["malformed-submission", "stale-submission", "ineligible-answerer", "answer-binding-mismatch", "operation-conflict"] as const;
 
 /**
+ * The C0 surfaces that render the `ApprovalView` contract (SD-119; REQ-SEC-625; S7 §5.2): the rich and the
+ * plain terminal and the headless client. The web viewer and ACP are C1 and join this list when they land.
+ */
+export const APPROVAL_SURFACES = ["rich", "plain", "headless"] as const;
+/** An `ApprovalView`'s state: its approval pending, or its one committed resolution (T57's three branches). */
+export const APPROVAL_VIEW_STATES = ["pending", "approved", "denied", "system-denied"] as const;
+/**
+ * Why a view's controls are off (SD-119; REQ-SEC-624, -626, -627): already resolved, no reachable route, an
+ * uncertain authoritative clock near the deadline, absent enforcement, a shown scope not bound to the
+ * recorded requirement digest, or an authentication change. None is ever an approval.
+ */
+export const APPROVAL_CONTROL_REASONS = ["already_resolved", "route_unavailable", "clock_uncertain", "enforcement_unavailable", "scope_unbound", "auth_changed"] as const;
+
+/**
  * The use stage's pre-use refusals: the pre-use branch of the v4 `UseRefusalBody`
  * (approval-contract.md:282–291), which `authority`'s own C0 use-refusal body records unchanged (T58; ADR-209).
  */

@@ -3,6 +3,13 @@
   "package": "@heniochos/testkit",
   "entry": ".",
   "exports": {
+    "APPROVAL_VIEW_VECTORS": {
+      "kind": "const",
+      "signature": [
+        "const APPROVAL_VIEW_VECTORS: readonly ApprovalViewVector[];"
+      ],
+      "doc": "0b82c9b4d01cc4d9"
+    },
     "AUTHORIZATION_VECTORS": {
       "kind": "const",
       "signature": [
@@ -35,6 +42,29 @@
       "kind": "type",
       "signature": [
         "type AdoptionFailure = \"config-not-data\" | \"deps-not-seams\" | \"forbidden-lookup\" | \"construction-threw\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ApprovalViewAdapter": {
+      "kind": "interface",
+      "signature": [
+        "interface ApprovalViewAdapter {",
+        "    readonly surface: string;",
+        "    show(views: readonly ApprovalView[], generation: number): string;",
+        "    input(approval: string, input: SurfaceInput): ApprovalIntent | null;",
+        "    authChanged(reauthenticate: Reauthenticate): Promise<string>;",
+        "}"
+      ],
+      "doc": "1cf0fcc965df6b47"
+    },
+    "ApprovalViewVector": {
+      "kind": "interface",
+      "signature": [
+        "interface ApprovalViewVector {",
+        "    readonly name: string;",
+        "    readonly requirement: CapabilityRequirement;",
+        "    readonly view: ApprovalView;",
+        "}"
       ],
       "doc": "8e2d0c61b0acc423"
     },
@@ -1023,7 +1053,7 @@
     "KIT_VERSION": {
       "kind": "const",
       "signature": [
-        "const KIT_VERSION = \"0.6.0\";"
+        "const KIT_VERSION = \"0.7.0\";"
       ],
       "doc": "9a8f045e2e4d364a"
     },
@@ -1610,6 +1640,17 @@
       ],
       "doc": "e1595cad22c8018e"
     },
+    "Reauthenticate": {
+      "kind": "type",
+      "signature": [
+        "type Reauthenticate = () => Promise<{",
+        "    readonly generation: number;",
+        "    readonly views: readonly ApprovalView[];",
+        "} | undefined>;"
+      ],
+      "doc": "f8e0a318a59f5d54",
+      "async": true
+    },
     "RedactedCommand": {
       "kind": "interface",
       "signature": [
@@ -1945,6 +1986,27 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "SurfaceInput": {
+      "kind": "type",
+      "signature": [
+        "type SurfaceInput = {",
+        "    readonly kind: \"enter\";",
+        "} | {",
+        "    readonly kind: \"paste\";",
+        "    readonly text: string;",
+        "} | {",
+        "    readonly kind: \"navigate\";",
+        "} | {",
+        "    readonly kind: \"deny\";",
+        "} | {",
+        "    readonly kind: \"approve\";",
+        "    readonly scope: (typeof APPROVAL_SCOPES)[number];",
+        "} | {",
+        "    readonly kind: \"confirm\";",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "TIME_BASES": {
       "kind": "const",
       "signature": [
@@ -2097,6 +2159,16 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "ViewCheck": {
+      "kind": "interface",
+      "signature": [
+        "interface ViewCheck {",
+        "    readonly name: string;",
+        "    readonly holds: boolean;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "WALK_CATALOGUE": {
       "kind": "const",
       "signature": [
@@ -2138,6 +2210,14 @@
         "function admitForShipping(report: unknown): Result<ConformanceReport, Refusal>;"
       ],
       "doc": "932cf4e43198239f"
+    },
+    "approvalViewSuite": {
+      "kind": "function",
+      "signature": [
+        "function approvalViewSuite(make: () => ApprovalViewAdapter): Promise<readonly ViewCheck[]>;"
+      ],
+      "doc": "8ddf3f0975f9bd4b",
+      "async": true
     },
     "attachReadout": {
       "kind": "function",

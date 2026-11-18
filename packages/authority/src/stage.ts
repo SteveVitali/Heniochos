@@ -45,7 +45,7 @@ import {
 } from "@heniochos/contracts/authority";
 import type { EventSink, LedgerReader, OperationRef, TURN_OUTCOMES, WaitRecord } from "@heniochos/contracts/run";
 import { type ApprovalRoute, type Approver, approvalBinding, eligibleAnswer } from "./approval.js";
-import { AUTHORITY_EVENT_SCHEMAS, approvalResolvedDraft } from "./kinds.js";
+import { AUTHORITY_EVENT_SCHEMAS, approvalResolvedDraft, currentRevision } from "./kinds.js";
 import { resolvePresence } from "./presence.js";
 
 const REQUESTED = "authority.approval.requested";
@@ -200,6 +200,9 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
   const operations = new Map<string, Entry>();
   const decided = new Map<string, { readonly binding: Digest; readonly effectClass: EffectBinding["effectClass"]; readonly weaken: boolean }>();
   const intents = new Map<number, EventEnvelope>();
+  // REQ-ARCH-815: approvals and operations whose records are at another contract revision; never folded into current authority.
+  const priorRevision = new Set<string>();
+  const priorOps = new Set<string>();
   let seen = 0;
   let tail: Promise<unknown> = Promise.resolve();
   const serial = <T>(fn: () => Promise<T>): Promise<T> => {
@@ -216,6 +219,12 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
 
   function fold(e: EventEnvelope): void {
     const p = e.payload as Record<string, unknown> | null;
+    if (!currentRevision(e)) {
+      const id = isObject(p?.["approval"]) ? p["approval"]["id"] : p?.["approval"];
+      if (typeof id === "string") priorRevision.add(id);
+      if (isObject(p?.["operation"])) priorOps.add(opKey(p["operation"] as unknown as OperationRef));
+      return;
+    }
     if (e.kind === INTENDED && e.scope.effect !== undefined) intents.set(e.scope.effect, e);
     else if (e.kind === DECIDED && p?.["subject"] === "effect" && isObject(p["approval"]))
       decided.set(p["approval"]["id"] as string, { binding: p["approval"]["binding"] as Digest, effectClass: p["effectClass"] as EffectBinding["effectClass"], weaken: Array.isArray(p["kinds"]) && p["kinds"].includes("sandbox.weaken") });
@@ -294,6 +303,7 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
     if (!(await load(options)).ok) return { kind: "unavailable", operation, reason: why("ledger_unavailable") } as AnswerCallResult;
     const who = authenticate(operation);
     if (!who) return refused(operation, "ineligible-answerer");
+    if (priorRevision.has(submission?.approval?.id) || priorOps.has(opKey(operation))) return { kind: "submission-refused", operation, reason: "unsupported-revision" };
     // REQ-SEC-612: a retry is answered from its committed receipt before any current mutable check.
     const prior = operations.get(opKey(operation));
     if (prior) {
@@ -354,6 +364,7 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
     if (!(await load(options)).ok) return { kind: "unavailable", reason: why("ledger_unavailable") } as ScopedLookup<AnswerReceipt>;
     // Current rights first: a receipt is never disclosed to a principal who no longer holds them.
     if (!authenticate(operation)) return { kind: "not-visible" };
+    if (priorOps.has(opKey(operation))) return { kind: "unsupported-revision", required: APPROVAL_REVISION };
     const prior = operations.get(opKey(operation));
     if (!prior) {
       const head = await deps.reader.head(run, options);
@@ -390,7 +401,7 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
         const loaded = await load(options);
         if (!loaded.ok) return loaded;
         const a = approvals.get(approval);
-        if (!a) return err(refusal("approval_unknown", "no committed request of this run has that approval id", ["approval"]));
+        if (!a) return err(refusal(priorRevision.has(approval) ? "unsupported_revision" : "approval_unknown", "no committed request of this run at the current revision has that approval id", ["approval"]));
         if (!a.resolved && clock.now() < Date.parse(a.request.deadline)) return err(refusal("not_due", "the approval's original deadline has not passed", ["approval"]));
         return system(a, "deadline", options);
       }),
@@ -407,7 +418,7 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
         if (!(await load(options)).ok) return { kind: "refused", code: "ledger_unavailable" };
         const a = approvals.get(approval);
         const r = a?.request;
-        if (!a || !r || a.resolved?.body.resolution !== "approved") return { kind: "refused", code: "not_approved" };
+        if (!a || !r || a.resolved?.body.resolution !== "approved") return { kind: "refused", code: priorRevision.has(approval) ? "unsupported_revision" : "not_approved" };
         if (Date.parse(context.evaluatedAt) >= Date.parse(r.deadline)) return { kind: "refused", code: "approval_expired" };
         if (canon(effect.effect) !== canon(r.effect) || effect.argsDigest !== r.argsDigest) return { kind: "refused", code: "binding_changed" };
         const decision = await deps.point.decide(effect, context, options);

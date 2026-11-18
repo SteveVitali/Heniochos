@@ -187,6 +187,7 @@ export {
   raceOracle,
   runMutants,
 } from "./oracles.js";
+export { APPROVAL_VIEW_VECTORS, type ApprovalViewAdapter, type ApprovalViewVector, type Reauthenticate, type SurfaceInput, type ViewCheck, approvalViewSuite } from "./approval-view.js";
 export { type CatalogueWalk, WALK_CATALOGUE, type WalkBranch, checkWalkClaim } from "./walks.js";
 export {
   type ElapsedClaim,

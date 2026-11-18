@@ -330,3 +330,55 @@ dispatch of a use. Its calls are `ApprovalContinuation`'s stage-B and stage-C ca
 - `consume(command)` records a pre-use refusal or a refused use as `authority.authorization.use_refused`
   and dispatches a valid one through the gate with the hook; `lookup`, `lookupUse` and
   `lookupUseOperation` answer from the records.
+
+## Policy authoring
+
+`createPolicyAuthoring(deps)` turns a `policy@1` document into a reviewable display and binds what
+was reviewed. It is no second evaluator: the normal forms, the floor and `contains` are the ones above,
+and the authority service alone commits a policy.
+
+- `displayScope(capability)` shows each normalized scope member on one line with its exact meaning:
+  each path pattern (exact, its immediate children, or its subtree with the root) and each exclusion,
+  which wins; each host entry, a wildcard holding every subdomain at any depth but never the domain
+  itself; each argv prefix or `opaque`; each tool identity; and the finite sets and ordered bounds.
+  Equivalent spellings give the same lines.
+- `displayPolicy(document, presets)` adds the presets by digest, the floor's rules, the forbids, and
+  under each grant how each forbid of its kind overrides it: all of it, as an exclusion inside it, or
+  wherever both match. Deny wins in any rule order.
+- `preview(document)` binds the display to five digests (`PREVIEW_DIGESTS`): the document's, the
+  compiler's (`monitorVersionRecord`), the named presets', the bound workspace's and the admitted
+  fidelity record's. The last two are injected: `authority` reads the workspace digest as data, and
+  no C0 part produces a fidelity record.
+- `commit(preview, document)` recomputes all five and refuses `binding_changed`, naming each digest
+  that moved, before the injected `policy.write` runs. A refusal writes nothing.
+
+## The approval mediator and the approval view
+
+`createApprovalMediator(deps)` is the one trusted holder of a run's answer handle. It builds the run's
+stage A itself from the stage's deps, so no caller holds the stage, and it has five members:
+
+- `list(credential)` and `watch(credential)` give the run's approvals as `contracts`' `ApprovalView`:
+  the exact scope (`displayScope` of the proposing step's requirements, when they digest to the
+  recorded requirement digest), the binding, the offered scopes, the complete preview by reference,
+  the controls the mediator enables now, and the history. `watch` lists again only on an injected
+  wake-up hint. The mediator never sends a permission request.
+- `answer(credential, operation, submission)` authorizes the auth session through the principal
+  boundary (`LocalIdentity.authorize`), builds the operation from the authenticated principal, keeps
+  only the submission's typed members, and calls the stage. The decider's kind and id are the
+  authenticated principal's, never a submission's claim.
+- An unreachable route turns both controls off; absent enforcement, a shown scope that does not match
+  the recorded digest, or an authoritative clock whose uncertainty reaches the deadline turns approval
+  off. Each answers `unavailable` with its typed reason (`APPROVAL_CONTROL_REASONS`). A failed append
+  is the stage's `unavailable`, never a receipt, and a passed deadline its typed denial.
+- `reconcile(credential, operation, request)` looks a lost outcome up through `lookupAnswer`; it never
+  answers again, and a resent operation gets its original receipt.
+- `approver(operation)` is the authentication stages B and C check with, from the auth sessions the
+  boundary still authorizes.
+
+A resolution and what issuance then did are separate history items, so a historical approval is never
+shown as a current permission. `currentRevision(envelope)` holds each of this part's kinds to its
+committed schema: a record at another contract revision is never folded into current authority, the
+stages answer calls on it with `unsupported-revision`, and the mediator does not list it.
+
+Every C0 surface (rich, plain and headless) renders `ApprovalView` and runs `testkit`'s
+`approvalViewSuite` through its own adapter.

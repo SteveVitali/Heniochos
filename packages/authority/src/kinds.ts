@@ -33,6 +33,18 @@ export const AUTHORITY_EVENT_SCHEMAS = Object.freeze({
 } as const);
 
 /**
+ * REQ-ARCH-815 (T62; X2:438's g6; approval-contract.md:345): whether a committed record of one of
+ * `authority`'s own kinds is at the current contract revision, its envelope naming that kind's committed
+ * body schema exactly. A record at any other revision is never folded into current authority, and the
+ * stages answer every call on it with the typed `unsupported-revision` outcome. Other kinds are not judged here.
+ */
+export function currentRevision(e: { readonly kind: string; readonly schema?: { readonly id?: unknown; readonly digest?: unknown } }): boolean {
+  if (!Object.hasOwn(AUTHORITY_EVENT_SCHEMAS, e.kind)) return true;
+  const s = AUTHORITY_EVENT_SCHEMAS[e.kind as keyof typeof AUTHORITY_EVENT_SCHEMAS];
+  return e.schema?.id === s.id && e.schema?.digest === s.digest;
+}
+
+/**
  * The committed schemas admission names (T49; ADR-186): the adopted v4 body `authority.grants.bound`
  * carries, the probe report its `enforcement.probe` reference is to, and the egress preset and grant
  * preset documents its `presets` references (T56); a test holds each equal to the committed file.

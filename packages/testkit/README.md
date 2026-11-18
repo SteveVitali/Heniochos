@@ -338,3 +338,14 @@ none (`absent`), one never minted (`forged`), the minted one with its digest rep
 single-use one presented twice (`reused`). `createStandInAuthority` is the stand-in the enforcement points'
 suites mint and check with, and `standInDecisionDrafts` the stand-in of `authority`'s drafts builder that
 the gate's suite commits; `authority`'s suite holds its real guard, `verify` and drafts to both.
+
+`APPROVAL_VIEW_VECTORS` and `approvalViewSuite` hold every C0 surface that renders `contracts`'
+`ApprovalView` (rich, plain and headless) to one contract (ADR-218). Each `ApprovalViewVector` is a
+requirement in `authority`'s normal form, the exact scope lines `authority`'s `displayScope` gives it,
+and a view in a state the contract treats differently: pending, held on an uncertain clock, with no
+reachable route, with absent enforcement, and approved with a later dispatch refusal. A surface runs
+the suite through its own `ApprovalViewAdapter` (`show`, `input`, `authChanged`) and every
+`ViewCheck` must hold: the scope lines shown verbatim, deny one deliberate action, an approval only by
+an offered scope plus a separate confirmation, nothing from a stray Enter, a paste or navigation, typed
+holds shown and never approvable, history apart from the current state, and on an auth change controls
+off and preview text cleared until a reauthentication succeeds.

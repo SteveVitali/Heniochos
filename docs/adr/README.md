@@ -223,3 +223,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-215](ADR-215-the-macos-backend-as-the-sandbox-macos-subpath-and-its-spawn-environment.md) | The macOS backend is the `sandbox` package's `./macos` subpath, and its spawn environment (SD-095) | T61 | Accepted |
 | [ADR-216](ADR-216-the-macos-sbpl-profile-generator.md) | The macOS SBPL profile generator (SD-096) | T61 | Accepted |
 | [ADR-217](ADR-217-the-local-process-group-compute-fence.md) | The local process-group `ComputeFence` with `StopEvidence` (SD-097) | T61 | Accepted |
+| [ADR-218](ADR-218-policy-authoring-the-approval-mediator-and-the-approval-view-contract.md) | PolicyAuthoring, the ApprovalMediator and the ApprovalView contract (SD-119) | T62 | Accepted |

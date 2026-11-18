@@ -6,7 +6,7 @@
  * `Keystore` port. The privileged answer port is not declared here: it stays the trusted
  * mediator's own, and clients submit typed answers.
  */
-import type { APPROVAL_REVISION, AUTHORIZATION_REFUSALS } from "./vocabulary.js";
+import type { APPROVAL_CLASSES, APPROVAL_CONTROL_REASONS, APPROVAL_REVISION, APPROVAL_SCOPES, APPROVAL_VIEW_STATES, AUTHORIZATION_REFUSALS } from "./vocabulary.js";
 import type { CallOptions } from "../cancellation.js";
 import type {
   AnswerReceipt,
@@ -138,6 +138,40 @@ export interface ApprovalContinuation {
   lookupUse(use: UseKey, options?: CallOptions): Promise<ScopedLookup<CommittedUseReceipt>>;
   lookupUseOperation(operation: OperationRef, request: RequestCommitment, options?: CallOptions): Promise<ScopedLookup<CommittedUseReceipt>>;
 }
+
+// ---- The approval view contract (SD-119; REQ-SEC-609, -624 to -627; S7 §4.1, §5.2) ----
+
+/** One item of an approval's history, each its own committed record: a historical answer is never shown as a current permission. */
+export type ApprovalHistoryItem =
+  | { readonly kind: "answered"; readonly result: "approved" | "denied" | "system-denied"; readonly decider: string; readonly record: RecordRef }
+  | { readonly kind: "issued"; readonly record: RecordRef }
+  | { readonly kind: "dispatch-refused"; readonly code: string; readonly record: RecordRef };
+/**
+ * What every C0 surface renders for one approval (`APPROVAL_SURFACES`): the exact normalized scope, one
+ * canonical line each with its exclusions; deny as the initial action; the complete preview by reference,
+ * with its text only when an authorized read released it; the controls the trusted mediator enables now,
+ * with why one is off; and the history, item by item. The mediator builds it under one authenticated auth
+ * session generation. A surface holds no answer handle: it emits only an `ApprovalIntent`.
+ */
+export interface ApprovalView {
+  readonly approval: string;
+  readonly run: RunRef;
+  readonly effect: number;
+  readonly generation: number;
+  readonly state: (typeof APPROVAL_VIEW_STATES)[number];
+  readonly class: (typeof APPROVAL_CLASSES)[number];
+  readonly deadline: string;
+  readonly binding: `sha256:${string}`;
+  readonly scope: readonly string[];
+  readonly offered: readonly (typeof APPROVAL_SCOPES)[number][];
+  readonly preview: { readonly ref: ContentRef; readonly complete: true; readonly text?: string };
+  readonly controls: { readonly deny: boolean; readonly approve: boolean; readonly reason?: (typeof APPROVAL_CONTROL_REASONS)[number] };
+  readonly history: readonly ApprovalHistoryItem[];
+}
+/** A surface's one typed output: a deliberate deny, or a deliberate approval of one offered scope, each for the binding it showed. */
+export type ApprovalIntent =
+  | { readonly kind: "deny"; readonly approval: string; readonly binding: `sha256:${string}` }
+  | { readonly kind: "approve"; readonly approval: string; readonly binding: `sha256:${string}`; readonly scope: (typeof APPROVAL_SCOPES)[number] };
 
 // ---- The principal boundary (SD-110; REQ-PLAT-502, -505; L6 §3.1–§3.2) ----
 
