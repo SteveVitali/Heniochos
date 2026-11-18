@@ -186,3 +186,6 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-178](ADR-178-the-credential-path-lists-as-data-and-their-one-matcher.md) | The credential path lists as data, and their one matcher | T46 | Accepted |
 | [ADR-179](ADR-179-narrow-only-sandbox-settings-and-operator-settings-bound-at-admission.md) | Narrow-only sandbox settings layers, and settings bound at admission (OQ-07 #3) | T46 | Accepted |
 | [ADR-180](ADR-180-the-public-exechandle-crash-and-timeout-seam.md) | The public ExecHandle crash and timeout seam | T46 | Accepted |
+| [ADR-181](ADR-181-the-egress-policy-its-matcher-and-the-egress-enforcement-report.md) | The egress policy, its matcher and the egress enforcement report | T47 | Accepted |
+| [ADR-182](ADR-182-the-egress-presets-their-recorded-data-and-narrow-only-layering.md) | The egress presets, their recorded data, and narrow-only layering | T47 | Accepted |
+| [ADR-183](ADR-183-the-shared-host-vectors-hold-egress-and-authority-host-semantics-equal.md) | The shared host vectors hold egress and authority host semantics equal | T47 | Accepted |

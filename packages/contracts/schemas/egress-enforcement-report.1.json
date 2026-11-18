@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/egress-enforcement-report@1",
+  "type": "object",
+  "required": [
+    "enforcer",
+    "setter",
+    "modes"
+  ],
+  "properties": {
+    "enforcer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "setter": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "broker-hop"
+        },
+        {
+          "type": "string",
+          "const": "absent"
+        },
+        {
+          "type": "string",
+          "const": "all-or-nothing"
+        }
+      ]
+    },
+    "modes": {
+      "type": "object",
+      "required": [
+        "route",
+        "tunnel",
+        "inspect"
+      ],
+      "properties": {
+        "route": {
+          "type": "object",
+          "required": [
+            "available",
+            "methods",
+            "paths",
+            "query",
+            "injection",
+            "serverNamePinned"
+          ],
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "methods": {
+              "type": "boolean"
+            },
+            "paths": {
+              "type": "boolean"
+            },
+            "query": {
+              "type": "boolean"
+            },
+            "injection": {
+              "type": "boolean"
+            },
+            "serverNamePinned": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "tunnel": {
+          "type": "object",
+          "required": [
+            "available",
+            "methods",
+            "paths",
+            "query",
+            "injection",
+            "serverNamePinned"
+          ],
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "methods": {
+              "type": "boolean"
+            },
+            "paths": {
+              "type": "boolean"
+            },
+            "query": {
+              "type": "boolean"
+            },
+            "injection": {
+              "type": "boolean"
+            },
+            "serverNamePinned": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "inspect": {
+          "type": "object",
+          "required": [
+            "available",
+            "methods",
+            "paths",
+            "query",
+            "injection",
+            "serverNamePinned"
+          ],
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "methods": {
+              "type": "boolean"
+            },
+            "paths": {
+              "type": "boolean"
+            },
+            "query": {
+              "type": "boolean"
+            },
+            "injection": {
+              "type": "boolean"
+            },
+            "serverNamePinned": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

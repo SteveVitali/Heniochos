@@ -8332,3 +8332,121 @@ export type ProjectionCursor = {
 
 /** Schema `heniochos/replay-mode@1`. */
 export type ReplayMode = "counterfactual" | "counterfactual-gated" | "fork" | "inspect" | "resume" | "verify";
+
+/** Schema `heniochos/egress-http-rules@1`. */
+export type EgressHttpRules = {
+  readonly bodyBytes?: number;
+  readonly paths: {
+    readonly prefix?: readonly string[];
+    readonly exact?: readonly string[];
+    readonly templates?: readonly string[];
+  };
+  readonly methods: readonly ("DELETE" | "GET" | "HEAD" | "OPTIONS" | "PATCH" | "POST" | "PUT")[];
+  readonly query: "none" | {
+    readonly keys: readonly string[];
+  };
+};
+
+/** Schema `heniochos/egress-destination-rule@1`. */
+export type EgressDestinationRule = {
+  readonly http?: readonly EgressHttpRules[];
+  readonly credential?: {
+    readonly binding?: string & {
+      readonly identityKind: "binding";
+    };
+    readonly slot: string;
+  };
+  readonly id: string;
+  readonly match: {
+    readonly protocol: "http" | "https" | "tcp";
+    readonly host: string;
+    readonly port: number;
+  };
+  readonly from: {
+    readonly grant?: string;
+    readonly forbid?: string;
+    readonly preset?: string;
+  };
+  readonly mode: "inspect" | "tunnel";
+  readonly verdict: "ask" | "deny" | "permit";
+};
+
+/** Schema `heniochos/egress-route-rule@1`. */
+export type EgressRouteRule = {
+  readonly credential?: {
+    readonly binding?: string & {
+      readonly identityKind: "binding";
+    };
+    readonly slot: string;
+  };
+  readonly id: string;
+  readonly from: {
+    readonly grant?: string;
+    readonly preset?: string;
+  };
+  readonly upstream: {
+    readonly origin: string;
+    readonly tls: "loopback-plain" | "verify";
+  };
+  readonly http: readonly EgressHttpRules[];
+  readonly verdict: "ask" | "permit";
+};
+
+/** Schema `heniochos/egress-policy@1`. */
+export type EgressPolicy = {
+  readonly schema: "heniochos/egress-policy@1";
+  readonly version: number;
+  readonly placement: "base" | (string & {
+    readonly identityKind: "placement";
+  });
+  readonly routes: readonly EgressRouteRule[];
+  readonly grantSet: `sha256:${string}`;
+  readonly presets: readonly SchemaRef[];
+  readonly default: "deny";
+  readonly destinations: readonly EgressDestinationRule[];
+  readonly addresses: {
+    readonly literals: readonly string[];
+  };
+};
+
+/** Schema `heniochos/egress-preset@1`. */
+export type EgressPreset = {
+  readonly narrowedFrom?: `sha256:${string}`;
+  readonly id: string;
+  readonly digest: `sha256:${string}`;
+  readonly version: number;
+  readonly routes: readonly EgressRouteRule[];
+  readonly destinations: readonly EgressDestinationRule[];
+};
+
+/** Schema `heniochos/egress-enforcement-report@1`. */
+export type EgressEnforcementReport = {
+  readonly modes: {
+    readonly route: {
+      readonly paths: boolean;
+      readonly methods: boolean;
+      readonly available: boolean;
+      readonly query: boolean;
+      readonly injection: boolean;
+      readonly serverNamePinned: boolean;
+    };
+    readonly inspect: {
+      readonly paths: boolean;
+      readonly methods: boolean;
+      readonly available: boolean;
+      readonly query: boolean;
+      readonly injection: boolean;
+      readonly serverNamePinned: boolean;
+    };
+    readonly tunnel: {
+      readonly paths: boolean;
+      readonly methods: boolean;
+      readonly available: boolean;
+      readonly query: boolean;
+      readonly injection: boolean;
+      readonly serverNamePinned: boolean;
+    };
+  };
+  readonly enforcer: string;
+  readonly setter: "absent" | "all-or-nothing" | "broker-hop";
+};

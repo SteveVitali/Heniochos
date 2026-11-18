@@ -214,3 +214,4 @@ export {
   timingHost,
   timingRecord,
 } from "./timing.js";
+export { HOST_VECTORS, type HostVector } from "./vectors.js";

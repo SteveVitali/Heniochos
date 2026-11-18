@@ -8,6 +8,7 @@ section per piece:
 - **Conformance kits**: `StandaloneKit`, the stage runner and the `ConformanceReport`.
 - **Fixtures, oracles and timing**: the fixture contract, golden comparison, the oracles and mutants,
   the walk catalogue, the time basis and the timing record.
+- **Shared vectors**: data that two parts with no edge between them both run.
 
 This package contains no third-party proprietary material.
 
@@ -313,3 +314,10 @@ export const admitted = checkTimingClaim(record).ok;
 // A timeout ends the wait, not the target: it is never stop evidence.
 export const stop = acceptStopEvidence({ kind: "timeout", afterMs: 30_000 });
 ```
+
+## Shared vectors
+
+`HOST_VECTORS` is the one host-containment set that `authority`'s `contains` and `egress`'s host
+matcher both run (ADR-183). Each `HostVector` is a grant's host entry, a canonical request `host:port`
+and whether the grant holds it: a wildcard holds every depth below its domain but never the domain
+itself, an IP literal is never under a wildcard, and the port must be equal.

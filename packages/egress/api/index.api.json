@@ -1,0 +1,374 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/egress",
+  "entry": ".",
+  "exports": {
+    "ADDRESS_CLASSES": {
+      "kind": "const",
+      "signature": [
+        "const ADDRESS_CLASSES: readonly [",
+        "    \"loopback\",",
+        "    \"link-local\",",
+        "    \"metadata\",",
+        "    \"private\",",
+        "    \"cgnat\",",
+        "    \"ula\",",
+        "    \"own\"",
+        "];"
+      ],
+      "doc": "678c6dbc59bc5e6a"
+    },
+    "AddressClass": {
+      "kind": "type",
+      "signature": [
+        "type AddressClass = (typeof ADDRESS_CLASSES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CanonicalHost": {
+      "kind": "type",
+      "signature": [
+        "type CanonicalHost = {",
+        "    readonly kind: \"name\";",
+        "    readonly host: string;",
+        "} | {",
+        "    readonly kind: \"ip\";",
+        "    readonly host: string;",
+        "    readonly bytes: readonly number[];",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CompiledEndpoint": {
+      "kind": "interface",
+      "signature": [
+        "interface CompiledEndpoint {",
+        "    readonly route: EgressRouteRule;",
+        "    readonly literals: readonly string[];",
+        "}"
+      ],
+      "doc": "bd83e9174a417cb1"
+    },
+    "EGRESS_BASES": {
+      "kind": "const",
+      "signature": [
+        "const EGRESS_BASES: readonly [",
+        "    \"grant\",",
+        "    \"host_not_allowed\",",
+        "    \"method_not_allowed\",",
+        "    \"path_not_allowed\",",
+        "    \"path_refused\",",
+        "    \"query_not_allowed\",",
+        "    \"placeholder_misplaced\",",
+        "    \"credential_slot_mismatch\",",
+        "    \"approval_required\",",
+        "    \"default_deny\",",
+        "    \"forbid\",",
+        "    \"floor\",",
+        "    \"proxy_auth_required\",",
+        "    \"address_not_allowed\",",
+        "    \"misdirected\",",
+        "    \"tls_verification_failed\",",
+        "    \"plaintext_injection_refused\",",
+        "    \"body_too_large\",",
+        "    \"budget_exhausted\",",
+        "    \"budget_unavailable\",",
+        "    \"decider_unavailable\",",
+        "    \"upstream_unreachable\"",
+        "];"
+      ],
+      "doc": "b6b3833878795ffa"
+    },
+    "EGRESS_POLICY_SCHEMA": {
+      "kind": "const",
+      "signature": [
+        "const EGRESS_POLICY_SCHEMA = \"heniochos/egress-policy@1\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EGRESS_PRESETS": {
+      "kind": "const",
+      "signature": [
+        "const EGRESS_PRESETS: Readonly<Record<string, EgressPreset>>;"
+      ],
+      "doc": "e054840ab181904a"
+    },
+    "EGRESS_PRESET_IDS": {
+      "kind": "const",
+      "signature": [
+        "const EGRESS_PRESET_IDS: Readonly<{",
+        "    readonly none: \"heniochos/egress-preset/none@1\";",
+        "    readonly anthropicMessages: \"heniochos/egress-preset/model-provider/anthropic-messages@1\";",
+        "    readonly registryReadonly: \"heniochos/egress-preset/registry-readonly@1\";",
+        "    readonly codeHostReadonly: \"heniochos/egress-preset/code-host-readonly@1\";",
+        "}>;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EGRESS_REFUSALS": {
+      "kind": "const",
+      "signature": [
+        "const EGRESS_REFUSALS: Readonly<{",
+        "    readonly policy_invalid: \"permanent\";",
+        "    readonly config_invalid: \"permanent\";",
+        "    readonly widening_layer: \"permanent\";",
+        "    readonly layer_unknown: \"permanent\";",
+        "    readonly preset_unknown: \"permanent\";",
+        "    readonly digest_mismatch: \"permanent\";",
+        "    readonly feature_unavailable: \"permanent\";",
+        "    readonly enforcement_unavailable: \"permanent\";",
+        "}>;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EgressAdmission": {
+      "kind": "interface",
+      "signature": [
+        "interface EgressAdmission {",
+        "    readonly policy: EgressPolicy;",
+        "    readonly policyDigest: Digest;",
+        "    readonly reportDigest: Digest;",
+        "}"
+      ],
+      "doc": "c1409672bac5d287"
+    },
+    "EgressAdmissionRefusal": {
+      "kind": "interface",
+      "signature": [
+        "interface EgressAdmissionRefusal {",
+        "    readonly refusal: Refusal;",
+        "    readonly issues: readonly EgressIssue[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EgressBasis": {
+      "kind": "type",
+      "signature": [
+        "type EgressBasis = (typeof EGRESS_BASES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EgressDecision": {
+      "kind": "interface",
+      "signature": [
+        "interface EgressDecision {",
+        "    readonly verdict: \"permit\" | \"ask\" | \"deny\";",
+        "    readonly basis: EgressBasis;",
+        "    readonly rule?: string;",
+        "    readonly address?: AddressClass | \"unreadable\";",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EgressEndpoint": {
+      "kind": "interface",
+      "signature": [
+        "interface EgressEndpoint {",
+        "    readonly id: string;",
+        "    readonly class: \"provider\" | \"gateway\" | \"local\";",
+        "    readonly baseUrl: string;",
+        "    readonly dialect: string;",
+        "}"
+      ],
+      "doc": "2c83bbc006832687"
+    },
+    "EgressIssue": {
+      "kind": "interface",
+      "signature": [
+        "interface EgressIssue {",
+        "    readonly code: \"unenforceable_bound\" | \"backend_dimension_missing\";",
+        "    readonly rule: string;",
+        "    readonly mode?: EgressMode;",
+        "    readonly reason: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EgressMode": {
+      "kind": "type",
+      "signature": [
+        "type EgressMode = \"route\" | \"tunnel\" | \"inspect\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EgressRefusalCode": {
+      "kind": "type",
+      "signature": [
+        "type EgressRefusalCode = keyof typeof EGRESS_REFUSALS;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EgressRequest": {
+      "kind": "type",
+      "signature": [
+        "type EgressRequest = {",
+        "    readonly mode: \"route\";",
+        "    readonly route: string;",
+        "    readonly method: string;",
+        "    readonly path: string;",
+        "    readonly query?: readonly string[];",
+        "} | {",
+        "    readonly mode: \"tunnel\";",
+        "    readonly host: string;",
+        "    readonly port: number;",
+        "    readonly serverName?: string;",
+        "};"
+      ],
+      "doc": "204024289ef57fce"
+    },
+    "PresetLayer": {
+      "kind": "interface",
+      "signature": [
+        "interface PresetLayer {",
+        "    readonly scope: \"repository\" | \"definition\";",
+        "    readonly rules: Readonly<Record<string, null | {",
+        "        readonly verdict?: \"ask\" | \"deny\";",
+        "        readonly http?: readonly EgressHttpRules[];",
+        "    }>>;",
+        "}"
+      ],
+      "doc": "632bbeea55df68a5"
+    },
+    "ReachableModes": {
+      "kind": "type",
+      "signature": [
+        "type ReachableModes = Readonly<Record<string, readonly EgressMode[]>>;"
+      ],
+      "doc": "0cf4aa873f154d9c"
+    },
+    "addressClass": {
+      "kind": "function",
+      "signature": [
+        "function addressClass(address: string, own?: readonly string[]): AddressClass | \"unreadable\" | null;"
+      ],
+      "doc": "2585d4bcbeedce36"
+    },
+    "admitEgress": {
+      "kind": "function",
+      "signature": [
+        "function admitEgress(policy: EgressPolicy, report: EgressEnforcementReport, reach?: ReachableModes): Result<EgressAdmission, EgressAdmissionRefusal>;"
+      ],
+      "doc": "5857f3d3cd2b0cef"
+    },
+    "canonicalHost": {
+      "kind": "function",
+      "signature": [
+        "function canonicalHost(text: unknown): CanonicalHost | null;"
+      ],
+      "doc": "045389c6d0af45a9"
+    },
+    "checkAddresses": {
+      "kind": "function",
+      "signature": [
+        "function checkAddresses(policy: EgressPolicy | undefined, addresses: readonly string[], own?: readonly string[]): EgressDecision;"
+      ],
+      "doc": "ed8e3f03809894c1"
+    },
+    "checkEnforceability": {
+      "kind": "function",
+      "signature": [
+        "function checkEnforceability(policy: EgressPolicy, report: EgressEnforcementReport, reach?: ReachableModes): readonly EgressIssue[];"
+      ],
+      "doc": "24c8be7768782e7e"
+    },
+    "checkPolicy": {
+      "kind": "function",
+      "signature": [
+        "function checkPolicy(policy: EgressPolicy): Result<EgressPolicy, Refusal>;"
+      ],
+      "doc": "3091d7389588aef2"
+    },
+    "compileEndpoint": {
+      "kind": "function",
+      "signature": [
+        "function compileEndpoint(endpoint: EgressEndpoint, grant?: string): Result<CompiledEndpoint, Refusal>;"
+      ],
+      "doc": "7c43e8ecc33748f6"
+    },
+    "decide": {
+      "kind": "function",
+      "signature": [
+        "function decide(policy: EgressPolicy | undefined, request: EgressRequest): EgressDecision;"
+      ],
+      "doc": "3dbb6feebff7d100"
+    },
+    "hostWithin": {
+      "kind": "function",
+      "signature": [
+        "function hostWithin(rule: {",
+        "    readonly host: string;",
+        "    readonly port: number;",
+        "}, request: {",
+        "    readonly host: string;",
+        "    readonly port: number;",
+        "}, literals: readonly string[]): boolean;"
+      ],
+      "doc": "7755093427b5f0fe"
+    },
+    "narrowPreset": {
+      "kind": "function",
+      "signature": [
+        "function narrowPreset(preset: EgressPreset, layers: readonly PresetLayer[]): Result<EgressPreset, Refusal>;"
+      ],
+      "doc": "c18af2f6528c81a7"
+    },
+    "networkMode": {
+      "kind": "const",
+      "signature": [
+        "const networkMode: (policy: EgressPolicy | undefined) => \"none\" | \"broker\";"
+      ],
+      "doc": "45b7f41e356a975e"
+    },
+    "originOf": {
+      "kind": "function",
+      "signature": [
+        "function originOf(origin: unknown): {",
+        "    readonly host: string;",
+        "    readonly port: number;",
+        "    readonly protocol: \"https\" | \"http\";",
+        "} | null;"
+      ],
+      "doc": "9119b7b235fc990f"
+    },
+    "pathAdmitted": {
+      "kind": "function",
+      "signature": [
+        "function pathAdmitted(paths: EgressHttpRules[\"paths\"] | undefined, path: string): boolean;"
+      ],
+      "doc": "b1d49ee8beca2523"
+    },
+    "pathRefused": {
+      "kind": "const",
+      "signature": [
+        "const pathRefused: (p: string) => boolean;"
+      ],
+      "doc": "8908118bb9d15236"
+    },
+    "presetDocument": {
+      "kind": "function",
+      "signature": [
+        "function presetDocument(id: string, expected?: Digest): Result<EgressPreset, Refusal>;"
+      ],
+      "doc": "66f91307a3ded0fc"
+    },
+    "refusalClass": {
+      "kind": "const",
+      "signature": [
+        "const refusalClass: (r: Pick<Refusal, \"code\">) => \"transient\" | \"permanent\";"
+      ],
+      "doc": "274882e49a4d773c"
+    },
+    "ruleHost": {
+      "kind": "function",
+      "signature": [
+        "function ruleHost(text: unknown): CanonicalHost | {",
+        "    readonly kind: \"wildcard\";",
+        "    readonly domain: string;",
+        "} | null;"
+      ],
+      "doc": "044f0b7e6fd984d0"
+    }
+  },
+  "internal": {}
+}

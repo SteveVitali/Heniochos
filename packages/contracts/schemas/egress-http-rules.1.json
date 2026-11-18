@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/egress-http-rules@1",
+  "type": "object",
+  "required": [
+    "methods",
+    "paths",
+    "query"
+  ],
+  "properties": {
+    "methods": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "GET"
+          },
+          {
+            "type": "string",
+            "const": "HEAD"
+          },
+          {
+            "type": "string",
+            "const": "POST"
+          },
+          {
+            "type": "string",
+            "const": "PUT"
+          },
+          {
+            "type": "string",
+            "const": "PATCH"
+          },
+          {
+            "type": "string",
+            "const": "DELETE"
+          },
+          {
+            "type": "string",
+            "const": "OPTIONS"
+          }
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 7,
+      "uniqueItems": true
+    },
+    "paths": {
+      "type": "object",
+      "properties": {
+        "exact": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^/[^\\\\\\s?#{}]*$",
+            "maxLength": 2048
+          },
+          "maxItems": 256,
+          "uniqueItems": true
+        },
+        "prefix": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^/[^\\\\\\s?#{}]*$",
+            "maxLength": 2048
+          },
+          "maxItems": 256,
+          "uniqueItems": true
+        },
+        "templates": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?:/(?:[A-Za-z0-9._~@-]|%2F|\\{[a-z]{1,16}\\})+)+$",
+            "maxLength": 2048
+          },
+          "maxItems": 256,
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "query": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "type": "object",
+          "required": [
+            "keys"
+          ],
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9._~-]{1,64}$"
+              },
+              "maxItems": 64,
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "bodyBytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1073741824
+    }
+  },
+  "additionalProperties": false
+}

@@ -835,6 +835,24 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "HOST_VECTORS": {
+      "kind": "const",
+      "signature": [
+        "const HOST_VECTORS: readonly HostVector[];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "HostVector": {
+      "kind": "interface",
+      "signature": [
+        "interface HostVector {",
+        "    readonly grant: string;",
+        "    readonly request: string;",
+        "    readonly within: boolean;",
+        "}"
+      ],
+      "doc": "92406faf05584df5"
+    },
     "INDEX_COLUMNS": {
       "kind": "const",
       "signature": [
@@ -892,7 +910,7 @@
     "KIT_VERSION": {
       "kind": "const",
       "signature": [
-        "const KIT_VERSION = \"0.3.0\";"
+        "const KIT_VERSION = \"0.4.0\";"
       ],
       "doc": "9a8f045e2e4d364a"
     },

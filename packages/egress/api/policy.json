@@ -1,0 +1,7 @@
+{
+  "asyncExports": [],
+  "runtimes": ["node"],
+  "safetyDefaults": {
+    "egress": { "value": "deny", "ladder": ["deny"] }
+  }
+}
