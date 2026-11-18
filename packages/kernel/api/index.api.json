@@ -15,6 +15,22 @@
       ],
       "doc": "f9062d1a2f7e0d5d"
     },
+    "ClosingSchemas": {
+      "kind": "type",
+      "signature": [
+        "type ClosingSchemas = {",
+        "    readonly [K in \"ledger.step.closed\" | \"ledger.turn.closed\" | \"terminal\"]: SchemaRef;",
+        "};"
+      ],
+      "doc": "5e464174c96cd3ab"
+    },
+    "ClosureReserve": {
+      "kind": "type",
+      "signature": [
+        "type ClosureReserve = Omit<ClosureProfile, \"limits\" | \"transitions\">;"
+      ],
+      "doc": "4cd2db99af12a3e1"
+    },
     "FACT_CLASSES": {
       "kind": "const",
       "signature": [
@@ -35,9 +51,11 @@
         "type GuardFactory = (run: RunRef, seams: {",
         "    readonly sink: EventSink;",
         "    readonly meter: BudgetMeter;",
+        "    readonly policy: ExecutionEnvelopePolicy;",
+        "    readonly unpricedOverride?: RecordRef;",
         "}) => ExecutionGuard;"
       ],
-      "doc": "afd7ddfd535030a0"
+      "doc": "9b725196b86a0530"
     },
     "HANDLING": {
       "kind": "const",
@@ -226,6 +244,8 @@
         "    readonly envelope: ExecutionEnvelopePolicy;",
         "    readonly model: ModelRef;",
         "    readonly maxOutputTokens: number;",
+        "    readonly closure: ClosureReserve;",
+        "    readonly unpricedOverride?: RecordRef;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -234,7 +254,7 @@
       "kind": "interface",
       "signature": [
         "interface KernelDeps extends AmbientDeps {",
-        "    readonly ledger: Pick<Ledger, \"createRun\" | \"reader\">;",
+        "    readonly ledger: Pick<Ledger, \"createRun\" | \"reader\" | \"describe\">;",
         "    readonly strategy: ControlStrategy<unknown>;",
         "    readonly guard: GuardFactory;",
         "    readonly judge?: (run: RunRef) => ExecutionGuard;",
@@ -242,6 +262,7 @@
         "    readonly calls: CallRecorder;",
         "    readonly tools?: ToolDispatch;",
         "    readonly bound?: (request: ModelRequest) => Pick<CallBound, \"request\" | \"tariff\" | \"supported\" | \"contextWindow\">;",
+        "    readonly tariff?: (model: ModelRef) => TariffBound | undefined;",
         "    readonly credentials?: CredentialHandle;",
         "    readonly seams?: Partial<HostSeams>;",
         "}"
@@ -271,6 +292,13 @@
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "LIMIT_CHECKS": {
+      "kind": "const",
+      "signature": [
+        "const LIMIT_CHECKS: EffectiveExecutionEnvelope[\"toolBatch\"];"
+      ],
+      "doc": "aa7d2af3a6889f88"
     },
     "MessageProjection": {
       "kind": "type",
@@ -382,6 +410,16 @@
         "}"
       ],
       "doc": "14c0efcfb3145f53"
+    },
+    "admitClosure": {
+      "kind": "function",
+      "signature": [
+        "function admitClosure(reserve: ClosureReserve, store: StoreCapabilities, schemas: ClosingSchemas, table?: readonly {",
+        "    readonly kind: string;",
+        "    readonly maxBodyBytes: number | \"unknown\";",
+        "}[]): ClosureAdmission;"
+      ],
+      "doc": "3c405af44163c590"
     },
     "createKernel": {
       "kind": "function",

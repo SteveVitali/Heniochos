@@ -580,8 +580,8 @@
         "    readonly toolCall?: string;",
         "    readonly call: Ordinal;",
         "    readonly part: \"reasoning\" | \"text\" | \"tool_input\";",
-        "    readonly delta: string;",
         "    readonly after: EventSeq;",
+        "    readonly delta: string;",
         "};"
       ],
       "doc": "a8aa2d02de89348a"

@@ -29,7 +29,7 @@ import {
 } from "../run/vocabulary.js";
 import { ReservedAttributesSchema, eventCorrelation, ordinals } from "./envelope.js";
 import { planBinding } from "./compose.js";
-import { refusedOutcome } from "./control.js";
+import { effectiveExecutionEnvelope, refusedOutcome } from "./control.js";
 import { contentDigest, contentRef, digest, eventSeq, head, id, immutableRef, instant, literals, object, ordinal, recordRef, requestCommitment, runRef, safeUInt, schemaRef, scope, streamRef } from "./identity.js";
 import { accountRef, boundedVector } from "./accounting.js";
 import { reason } from "./outcomes.js";
@@ -288,6 +288,8 @@ export const RunHeaderSchema = object(
     forkOf: Type.Optional(object({ run: id("run"), before: eventSeq() })),
     continues: Type.Optional(object({ run: id("run") })),
     plan: Type.Optional(planBinding()),
+    // The envelope the run is admitted under, recorded on `ledger.run.created` (SD-128; T64).
+    effectiveEnvelope: Type.Optional(effectiveExecutionEnvelope()),
     grantsBound: Type.Optional(object({ schema: schemaRef(), payload: Type.Unknown() })),
     strategy: Type.Optional(object({ schema: schemaRef(), payload: Type.Unknown() })),
     start: Type.Union([Type.Literal("started"), object({ refused: refusedOutcome() })]),

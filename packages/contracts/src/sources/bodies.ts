@@ -26,7 +26,7 @@ import { CallEstimateSchema, ModelErrorSchema, ModelRefSchema, StopReasonSchema,
 import { EFFECT_CLASSES } from "../run/vocabulary.js";
 import { TOOL_ERROR_CLASSES } from "../harness/vocabulary.js";
 import { ResumeFactsSchema, WaitCountersSchema, WaitRecordSchema, leaseHolder, operationRef, takeoverReason } from "./run.js";
-import { DriverStopSchema } from "./control.js";
+import { DriverStopSchema, effectiveExecutionEnvelope } from "./control.js";
 import { ErasureScopeRefSchema } from "./custody.js";
 
 const label = () => Type.String({ minLength: 1, maxLength: 256, pattern: "^\\S+$" });
@@ -58,7 +58,8 @@ export const ToolObservabilitySchema = object({ otelType: literals(["function", 
  * (REQ-RUN-104) and the header links (T23, SD-058): a child's parent, a fork's source run and
  * exclusive source position (REQ-RUN-201: the fork holds the source's events before `before`), and
  * the run a rollover continues. Each linked run is in the same store scope. The run's task is captured
- * content, by reference in its `task` slot (T33; D-T23-5).
+ * content, by reference in its `task` slot (T33; D-T23-5). A kernel run records the envelope it is
+ * admitted under, every dimension a value or `not-enforced` (SD-128; T64; D-T23-5).
  */
 export const RunCreatedBodySchema = object(
   {
@@ -71,6 +72,7 @@ export const RunCreatedBodySchema = object(
     forkOf: Type.Optional(object({ run: id("run"), before: eventSeq() })),
     continues: Type.Optional(object({ run: id("run") })),
     task: Type.Optional(contentRef()),
+    effectiveEnvelope: Type.Optional(effectiveExecutionEnvelope()),
   },
   "heniochos/ledger/run-created@1",
 );

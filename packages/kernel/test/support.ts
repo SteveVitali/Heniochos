@@ -8,10 +8,10 @@
 // journal. Each fixture is synthetic; nothing reads the network, the home directory or a secret.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { type AccountRef, type EventEnvelope, type JsonObject, type Refusal, type RunRef, type StoreScope, check, kindTable, ok, refusal } from "@heniochos/contracts";
+import { type AccountRef, type EventEnvelope, type JsonObject, type RecordRef, type Refusal, type RunRef, type StoreScope, check, kindTable, ok, refusal } from "@heniochos/contracts";
 import type { ControlStrategy, Directive, Observation, RunEnv, RunSpec } from "@heniochos/contracts/harness";
 import type { ModelClient, ModelEvent, ModelRequest, UsageRecord } from "@heniochos/contracts/model";
-import type { AppendError, EventDraft, ExecutionEnvelopePolicy, Ledger, RunHeader, RunWriter } from "@heniochos/contracts/run";
+import type { AppendError, EventDraft, ExecutionEnvelopePolicy, JournalLimits, Ledger, RunHeader, RunWriter } from "@heniochos/contracts/run";
 import { type ExecutionGuard, createBudgetMeter, createExecutionGuard, createMemoryJournal, requestCommitter, resolveExecutionEnvelope } from "@heniochos/budget";
 import { createFakeDecisionPoint, createFakeLedger, sequentialIds, steppedClock } from "@heniochos/testkit";
 import { type CallRecorder, type KernelDefinition, type KernelDeps, KERNEL_SCHEMAS, createKernel } from "../src/index.js";
@@ -29,12 +29,24 @@ export const bytesBound: NonNullable<KernelDeps["bound"]> = (request) => ({
 });
 export const withBudget = (dims: Record<string, number>): ExecutionEnvelopePolicy => ({ ...POLICY, budget: { ...POLICY.budget, ...dims } }) as ExecutionEnvelopePolicy;
 export const STRATEGY_ID = "@heniochos/kernel-test#loop";
+/** The memory and SQLite stores' journal limits (T23, T24), as the store's descriptor states them. */
+export const LIMITS: JournalLimits = { maxEventsPerGroup: 64, maxMetadataBytesPerGroup: 262_144, maxEncryptedContentBytesPerGroup: 16_777_216, maxRecordBytes: 65_536 } as JournalLimits;
+const REF = { schema: { id: "heniochos/kernel-test/closure@1", digest: H("c") }, digest: H("d") };
+/** A closure reserve that covers the kernel's closing commit at the stores' record limit (three records). */
+export const RESERVE: KernelDefinition["closure"] = {
+  identity: REF,
+  serializer: REF,
+  ...{ maxAttempts: 3, maxFrontierSlots: 8, maxOpenEffects: 8, maxOpenChildren: 0, maxPendingApprovals: 4, maxPendingInputs: 1, maxResidualEntriesPerPage: 8, maxResidualPages: 2 },
+  terminalClasses: ["completed", "failed", "cancelled", "budget_exhausted", "refused"],
+  protected: { events: 16, metadataBytes: 3 * 65_536, contentBytes: 0, work: { scope: SCOPE, id: "acct-recovery" } },
+} as unknown as KernelDefinition["closure"];
 export const DEFINITION: KernelDefinition = {
   plan: { plan: { origin: SCOPE, erasureScope: "conv-1.content", epoch: 0, digest: `hmac-sha256:${"1".repeat(64)}`, digestDomain: "keyed-content@1", byteLength: 10 }, planDigest: H("2"), definitionDigest: "sdk-built", identified: false, bindings: {} } as unknown as KernelDefinition["plan"],
   strategy: { id: STRATEGY_ID, version: "1.0.0", knobs: { maxRounds: 2, mode: "plain" } } as KernelDefinition["strategy"],
   envelope: POLICY,
   model: { endpoint: "fixture-endpoint", model: "fixture-model" } as KernelDefinition["model"],
   maxOutputTokens: 256,
+  closure: RESERVE,
 };
 
 const schemaCache = new Map<string, unknown>();
@@ -52,7 +64,7 @@ export interface Logged {
   readonly payload: unknown;
   readonly scope?: unknown;
 }
-export interface TestLedger extends Pick<Ledger, "createRun"> {
+export interface TestLedger extends Pick<Ledger, "createRun" | "describe"> {
   readonly reader: ReturnType<typeof createFakeLedger>;
   readonly log: Logged[];
   readonly headers: RunHeader[];
@@ -60,6 +72,8 @@ export interface TestLedger extends Pick<Ledger, "createRun"> {
   readonly contents: unknown[];
   /** Fails the n-th append after the header (1-based) with `unavailable`. */
   failAppend?: number;
+  /** The journal limits the store's descriptor states (default: the stores'). */
+  limits?: JournalLimits;
 }
 const owner = (kind: string) => kindTable.find((k) => k.kind === kind);
 const appendError = (e: AppendError) => Object.assign(new Error(e.code), { error: e });
@@ -71,6 +85,7 @@ export function testLedger(): TestLedger {
     headers: [],
     contents: [],
     reader: fake,
+    describe: () => ({ capabilities: { limits: self.limits ?? LIMITS } }) as ReturnType<Ledger["describe"]>,
     async createRun(header, producers, _evidence, content) {
       self.headers.push(header);
       self.contents.push(content);
@@ -98,7 +113,7 @@ export function testLedger(): TestLedger {
         for (const d of group) self.log.push({ kind: d.kind, producer: owner(d.kind)?.owner ?? "?", payload: d.payload, ...(d.scope ? { scope: d.scope } : {}) });
         return receipt;
       };
-      const created = { specVersion: "heniochos/ledger@1", conversation: header.conversation, principal: header.principal, participantClass: header.participantClass };
+      const created = { specVersion: "heniochos/ledger@1", conversation: header.conversation, principal: header.principal, participantClass: header.participantClass, ...(header.effectiveEnvelope ? { effectiveEnvelope: header.effectiveEnvelope } : {}) };
       const d = (kind: string, id: string, payload: unknown) => ({ kind, schema: { id, digest: H("0") }, payload }) as EventDraft;
       const group = [
         d("ledger.run.created", "heniochos/ledger/run-created@1", created),
@@ -238,7 +253,7 @@ export function strategy(decide: Decide = toolLoop): ControlStrategy<unknown> & 
   } as unknown as ControlStrategy<unknown> & { readonly decided: Directive[] };
 }
 
-/** budget's guard over a memory journal, for `run`'s account; `views` keeps every guard it makes. */
+/** budget's guard over a memory journal, for `run`'s account, built from the envelope the kernel passes (else `policy`); `made` keeps every guard it makes, and `clock` is the guards' clock. */
 export function guards(policy: ExecutionEnvelopePolicy, ledger: TestLedger, id = "acct-subject") {
   const account = { scope: SCOPE, id } as AccountRef;
   const made: ExecutionGuard[] = [];
@@ -247,16 +262,19 @@ export function guards(policy: ExecutionEnvelopePolicy, ledger: TestLedger, id =
     { journal: createMemoryJournal({ stream: { kind: "control", ref: { scope: SCOPE, partition: "principal-1", domain: "accounting", stream: id } } as never }), commit: requestCommitter(new Uint8Array(32).fill(0x5a), 0), reader: ledger.reader },
   );
   const opened = meter.open({ scope: SCOPE, principal: "principal-1", id: `op-open-${id}` } as never);
-  return {
+  const self = {
     meter,
     made,
     opened,
-    factory: (run: RunRef, seams: { sink: RunWriter | Parameters<KernelDeps["guard"]>[1]["sink"] }) => {
-      const g = createExecutionGuard({ policy, run, account, principal: "principal-1", startedAt: 0 }, { meter, sink: seams.sink, reader: ledger.reader, clock: steppedClock(0, 1), ids: sequentialIds(`g-${id}`) });
+    clock: steppedClock(0, 1) as { now(): number },
+    factory: (run: RunRef, seams: { sink: RunWriter | Parameters<KernelDeps["guard"]>[1]["sink"]; policy?: ExecutionEnvelopePolicy; unpricedOverride?: RecordRef }) => {
+      const config = { policy: seams.policy ?? policy, run, account, principal: "principal-1", startedAt: 0, ...(seams.unpricedOverride ? { unpricedOverride: seams.unpricedOverride } : {}) };
+      const g = createExecutionGuard(config, { meter, sink: seams.sink, reader: ledger.reader, clock: self.clock, ids: sequentialIds(`g-${id}-${made.length}`) });
       made.push(g);
       return g;
     },
   };
+  return self;
 }
 
 export interface Rig {

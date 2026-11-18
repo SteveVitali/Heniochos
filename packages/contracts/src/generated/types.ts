@@ -942,6 +942,7 @@ export type RunHeader = {
       readonly identityKind: "run";
     };
   };
+  readonly effectiveEnvelope?: EffectiveExecutionEnvelope;
   readonly grantsBound?: {
     readonly schema: SchemaRef;
     readonly payload: {};
@@ -6927,9 +6928,9 @@ export type ContextEditReceipt = {
   readonly unresolved: readonly EffectRef[];
   readonly operation: OperationRef;
   readonly before: ContextPosition;
+  readonly after: ContextPosition;
   readonly recorded: EventRef;
   readonly op: "refresh_prefix" | "replace";
-  readonly after: ContextPosition;
   readonly createdHandles: readonly HandleBinding[];
   readonly stateManifest: ImmutableRef;
 };
@@ -6940,6 +6941,7 @@ export type ContextRewindReceipt = {
   readonly by: "operator" | "principal";
   readonly operation: OperationRef;
   readonly before: ContextPosition;
+  readonly after: ContextPosition;
   readonly recorded: EventRef;
   readonly to: ContextPosition;
   readonly suffix: {
@@ -6948,7 +6950,6 @@ export type ContextRewindReceipt = {
     readonly through: Head;
   };
   readonly op: "rewind";
-  readonly after: ContextPosition;
   readonly createdHandles: readonly HandleBinding[];
   readonly stateManifest: ImmutableRef;
   readonly settledSuffix: readonly {
@@ -7242,11 +7243,6 @@ export type RetryPolicy = {
 /** Schema `heniochos/execution-envelope-policy@1`. */
 export type ExecutionEnvelopePolicy = {
   readonly profile: string;
-  readonly retry: RetryPolicy;
-  readonly validation: {
-    readonly finalOutput?: SchemaRef;
-    readonly maxRepairAttempts: number;
-  };
   readonly budget: {
     readonly model_calls: "not-enforced" | number;
     readonly tool_calls: "not-enforced" | number;
@@ -7262,7 +7258,6 @@ export type ExecutionEnvelopePolicy = {
     readonly sandbox_ms: "not-enforced" | number;
     readonly recursion_depth: "not-enforced" | number;
   };
-  readonly onExhausted: "end" | "yield_to_principal";
   readonly guards: {
     readonly maxConsecutiveMalformed: number;
     readonly maxConsecutiveToolErrors: number;
@@ -7270,6 +7265,12 @@ export type ExecutionEnvelopePolicy = {
     readonly noProgressMs: number;
     readonly maxParallelCalls: number;
   };
+  readonly retry: RetryPolicy;
+  readonly validation: {
+    readonly finalOutput?: SchemaRef;
+    readonly maxRepairAttempts: number;
+  };
+  readonly onExhausted: "end" | "yield_to_principal";
   readonly timeouts: {
     readonly approvalDeadlineMs: number;
     readonly stepMs: number;
@@ -7286,21 +7287,6 @@ export type ExecutionEnvelopePolicy = {
 
 /** Schema `heniochos/execution-envelope-overrides@1`. */
 export type ExecutionEnvelopeOverrides = {
-  readonly retry?: {
-    readonly maxAttempts?: number;
-    readonly retryable?: readonly ("aborted" | "auth" | "content_policy" | "context_overflow" | "invalid_request" | "not_found" | "overloaded" | "permission" | "provider_error" | "quota_exhausted" | "rate_limited" | "timeout" | "transport" | "unknown")[];
-    readonly backoff?: {
-      readonly initialMs: number;
-      readonly factor: number;
-      readonly capMs: number;
-      readonly jitter: boolean;
-      readonly honorRetryAfter: boolean;
-    };
-  };
-  readonly validation?: {
-    readonly finalOutput?: SchemaRef;
-    readonly maxRepairAttempts?: number;
-  };
   readonly budget?: {
     readonly model_calls?: "not-enforced" | number;
     readonly tool_calls?: "not-enforced" | number;
@@ -7316,7 +7302,6 @@ export type ExecutionEnvelopeOverrides = {
     readonly sandbox_ms?: "not-enforced" | number;
     readonly recursion_depth?: "not-enforced" | number;
   };
-  readonly onExhausted?: "end" | "yield_to_principal";
   readonly guards?: {
     readonly maxConsecutiveMalformed?: number;
     readonly maxConsecutiveToolErrors?: number;
@@ -7324,6 +7309,22 @@ export type ExecutionEnvelopeOverrides = {
     readonly noProgressMs?: number;
     readonly maxParallelCalls?: number;
   };
+  readonly retry?: {
+    readonly maxAttempts?: number;
+    readonly retryable?: readonly ("aborted" | "auth" | "content_policy" | "context_overflow" | "invalid_request" | "not_found" | "overloaded" | "permission" | "provider_error" | "quota_exhausted" | "rate_limited" | "timeout" | "transport" | "unknown")[];
+    readonly backoff?: {
+      readonly initialMs: number;
+      readonly factor: number;
+      readonly capMs: number;
+      readonly jitter: boolean;
+      readonly honorRetryAfter: boolean;
+    };
+  };
+  readonly validation?: {
+    readonly finalOutput?: SchemaRef;
+    readonly maxRepairAttempts?: number;
+  };
+  readonly onExhausted?: "end" | "yield_to_principal";
   readonly timeouts?: {
     readonly approvalDeadlineMs?: number;
     readonly stepMs?: number;
@@ -7358,6 +7359,53 @@ export type RetryDecision = {
 } | {
   readonly kind: "retry";
   readonly delayMs: number;
+};
+
+/** Schema `heniochos/effective-execution-envelope@1`. */
+export type EffectiveExecutionEnvelope = {
+  readonly profile: string;
+  readonly budget: {
+    readonly model_calls: "not-enforced" | number;
+    readonly tool_calls: "not-enforced" | number;
+    readonly steps: "not-enforced" | number;
+    readonly spawns: "not-enforced" | number;
+    readonly input_tokens: "not-enforced" | number;
+    readonly output_tokens: "not-enforced" | number;
+    readonly total_tokens: "not-enforced" | number;
+    readonly ledger_events: "not-enforced" | number;
+    readonly cost_usd: "not-enforced" | Decimal;
+    readonly turn_wall_ms: "not-enforced" | number;
+    readonly run_wall_ms: "not-enforced" | number;
+    readonly sandbox_ms: "not-enforced" | number;
+    readonly recursion_depth: "not-enforced" | number;
+  };
+  readonly guards: {
+    readonly maxConsecutiveMalformed: number;
+    readonly maxConsecutiveToolErrors: number;
+    readonly maxIdenticalToolErrors: number;
+    readonly noProgressMs: number;
+    readonly maxParallelCalls: number;
+  };
+  readonly toolBatch: {
+    readonly model_calls: "after" | "before" | "both";
+    readonly tool_calls: "after" | "before" | "both";
+    readonly steps: "after" | "before" | "both";
+    readonly spawns: "after" | "before" | "both";
+    readonly input_tokens: "after" | "before" | "both";
+    readonly output_tokens: "after" | "before" | "both";
+    readonly total_tokens: "after" | "before" | "both";
+    readonly ledger_events: "after" | "before" | "both";
+    readonly cost_usd: "after" | "before" | "both";
+    readonly turn_wall_ms: "after" | "before" | "both";
+    readonly run_wall_ms: "after" | "before" | "both";
+    readonly sandbox_ms: "after" | "before" | "both";
+    readonly recursion_depth: "after" | "before" | "both";
+    readonly maxConsecutiveMalformed: "after" | "before" | "both";
+    readonly maxConsecutiveToolErrors: "after" | "before" | "both";
+    readonly maxIdenticalToolErrors: "after" | "before" | "both";
+    readonly noProgressMs: "after" | "before" | "both";
+    readonly maxParallelCalls: "after" | "before" | "both";
+  };
 };
 
 /** Schema `heniochos/flow-integrity@1`. */
@@ -7728,6 +7776,9 @@ export type StrategyDeclaration = {
     readonly validators?: readonly (string & {
       readonly identityKind: "component-instance";
     })[];
+    readonly codeIsolate?: boolean;
+    readonly subCalls?: boolean;
+    readonly children?: boolean;
     readonly tools: "exec" | "non-exec" | "none";
   };
   readonly knobs: readonly KnobSpec[];
@@ -7764,8 +7815,8 @@ export type Observation = {
 /** Schema `heniochos/strategy-context@1`. */
 export type StrategyContext = {
   readonly task?: PrincipalInput;
-  readonly tools: readonly string[];
   readonly budget: BudgetVector;
+  readonly tools: readonly string[];
   readonly knobs: {
     readonly [x: string]: {};
   };
@@ -7817,6 +7868,7 @@ export type RunCreatedBody = {
       readonly identityKind: "run";
     };
   };
+  readonly effectiveEnvelope?: EffectiveExecutionEnvelope;
   readonly principal: "unknown" | (string & {
     readonly identityKind: "principal";
   });
@@ -7956,8 +8008,8 @@ export type ModelCallDeltaBody = {
   readonly toolCall?: string;
   readonly call: Ordinal;
   readonly part: "reasoning" | "text" | "tool_input";
-  readonly delta: string;
   readonly after: EventSeq;
+  readonly delta: string;
 };
 
 /** Schema `heniochos/budget-account-opened@1`. */

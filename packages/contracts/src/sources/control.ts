@@ -118,6 +118,25 @@ export const executionEnvelopePolicy = ($id?: string) =>
     $id,
   );
 export const ExecutionEnvelopePolicySchema = executionEnvelopePolicy("heniochos/execution-envelope-policy@1");
+const toolBatch = () => literals(["before", "after", "both"] as const);
+/**
+ * The envelope a run is admitted under, recorded at run start on `ledger.run.created` beside the
+ * plan's envelope (SD-128; REQ-KRN-112, REQ-POS-1115; K1 §5.5 rule 1): every budget dimension as a
+ * value or `not-enforced`, the loop-shape guards' thresholds, and for each limit whether it is checked
+ * before a tool batch runs, after its outcomes, or both (REQ-POS-502; gap MAP-F G-4). Bounded, so the
+ * record's size is derivable (ADR-105).
+ */
+export const effectiveExecutionEnvelope = ($id?: string) =>
+  object(
+    {
+      profile: label(),
+      budget: budget(),
+      guards: guards(),
+      toolBatch: object({ ...perDimension(toolBatch, toolBatch), maxConsecutiveMalformed: toolBatch(), maxConsecutiveToolErrors: toolBatch(), maxIdenticalToolErrors: toolBatch(), noProgressMs: toolBatch(), maxParallelCalls: toolBatch() }),
+    },
+    $id,
+  );
+export const EffectiveExecutionEnvelopeSchema = effectiveExecutionEnvelope("heniochos/effective-execution-envelope@1");
 /** U1 §5.1's per-field overrides of a profile: the policy's shape with every field optional, so an override names only what it changes. */
 export const executionEnvelopeOverrides = ($id?: string) =>
   object(
@@ -161,4 +180,5 @@ export const controlSources = {
   StepFailure: StepFailureSchema,
   AttemptInfo: AttemptInfoSchema,
   RetryDecision: RetryDecisionSchema,
+  EffectiveExecutionEnvelope: EffectiveExecutionEnvelopeSchema,
 } as const;

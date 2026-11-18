@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.27.6",
+  "version": "0.28.0",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -144,7 +144,7 @@
     "heniochos/context/message-appended@1": "c366c51fb158e704",
     "heniochos/control-outcome@1": "cadbee36b93bfc39",
     "heniochos/control-ref@1": "e402ee487a8456b9",
-    "heniochos/control-strategy@1": "2cdb7eb29984eacd",
+    "heniochos/control-strategy@1": "687ab8fc828940ff",
     "heniochos/conversation@1": "6feac945ebb1c2a2",
     "heniochos/coordination/belief-claim@1": "a9a1371d7199fecb",
     "heniochos/coordination/delegation-task-contract@1": "c895e7ed814af7cc",
@@ -178,6 +178,7 @@
     "heniochos/effect-state@1": "0ff5fca07408de2b",
     "heniochos/effect-ticket@1": "01611bc0857b6c79",
     "heniochos/effect-view@1": "e128c922afea253d",
+    "heniochos/effective-execution-envelope@1": "cd73e38d2d082977",
     "heniochos/egress-broker-lifecycle@1": "c6093acc95c2ab03",
     "heniochos/egress-destination-rule@1": "aeb7334055504c5e",
     "heniochos/egress-enforcement-report@1": "482725e57adf6c83",
@@ -259,7 +260,7 @@
     "heniochos/ledger/maintenance-fence-released@1": "b076f52641a04107",
     "heniochos/ledger/maintenance-fence-taken@1": "4bdecfc56a259527",
     "heniochos/ledger/migration-step-applied@1": "928ccf2aac16e9f8",
-    "heniochos/ledger/run-created@1": "aaaab6ad80c4bde0",
+    "heniochos/ledger/run-created@1": "afe5a8f6be40904f",
     "heniochos/ledger/run-parked@1": "8da1d0a3d06ca43d",
     "heniochos/ledger/run-resumed@1": "b1ddf05512bb78ff",
     "heniochos/ledger/run-started@1": "86b616b76d2ccaf3",
@@ -343,7 +344,7 @@
     "heniochos/run-class@1": "43bb6e91c734b457",
     "heniochos/run-completed-reason@1": "8783cd4a006a0faf",
     "heniochos/run-failed-reason@1": "c59c06d132363c2c",
-    "heniochos/run-header@1": "38e0385f2f29c318",
+    "heniochos/run-header@1": "9512857f233d3398",
     "heniochos/run-identity@1": "5d209972b73f6022",
     "heniochos/run-outcome@1": "d3220bdd8752551a",
     "heniochos/run-ref@1": "2912e6b6db0e8dff",
@@ -5154,6 +5155,96 @@
       "settled_unknown",
       "unresolved"
     ],
+    "heniochos/effective-execution-envelope@1#/properties/toolBatch/properties/cost_usd": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/effective-execution-envelope@1#/properties/toolBatch/properties/input_tokens": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/effective-execution-envelope@1#/properties/toolBatch/properties/ledger_events": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/effective-execution-envelope@1#/properties/toolBatch/properties/maxConsecutiveMalformed": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/effective-execution-envelope@1#/properties/toolBatch/properties/maxConsecutiveToolErrors": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/effective-execution-envelope@1#/properties/toolBatch/properties/maxIdenticalToolErrors": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/effective-execution-envelope@1#/properties/toolBatch/properties/maxParallelCalls": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/effective-execution-envelope@1#/properties/toolBatch/properties/model_calls": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/effective-execution-envelope@1#/properties/toolBatch/properties/noProgressMs": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/effective-execution-envelope@1#/properties/toolBatch/properties/output_tokens": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/effective-execution-envelope@1#/properties/toolBatch/properties/recursion_depth": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/effective-execution-envelope@1#/properties/toolBatch/properties/run_wall_ms": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/effective-execution-envelope@1#/properties/toolBatch/properties/sandbox_ms": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/effective-execution-envelope@1#/properties/toolBatch/properties/spawns": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/effective-execution-envelope@1#/properties/toolBatch/properties/steps": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/effective-execution-envelope@1#/properties/toolBatch/properties/tool_calls": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/effective-execution-envelope@1#/properties/toolBatch/properties/total_tokens": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/effective-execution-envelope@1#/properties/toolBatch/properties/turn_wall_ms": [
+      "after",
+      "before",
+      "both"
+    ],
     "heniochos/egress-broker-lifecycle@1#/properties/state": [
       "crashed",
       "ready",
@@ -6732,6 +6823,96 @@
     "heniochos/ledger/maintenance-fence-taken@1#/properties/purpose": [
       "migration"
     ],
+    "heniochos/ledger/run-created@1#/properties/effectiveEnvelope/properties/toolBatch/properties/cost_usd": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@1#/properties/effectiveEnvelope/properties/toolBatch/properties/input_tokens": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@1#/properties/effectiveEnvelope/properties/toolBatch/properties/ledger_events": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@1#/properties/effectiveEnvelope/properties/toolBatch/properties/maxConsecutiveMalformed": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@1#/properties/effectiveEnvelope/properties/toolBatch/properties/maxConsecutiveToolErrors": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@1#/properties/effectiveEnvelope/properties/toolBatch/properties/maxIdenticalToolErrors": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@1#/properties/effectiveEnvelope/properties/toolBatch/properties/maxParallelCalls": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@1#/properties/effectiveEnvelope/properties/toolBatch/properties/model_calls": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@1#/properties/effectiveEnvelope/properties/toolBatch/properties/noProgressMs": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@1#/properties/effectiveEnvelope/properties/toolBatch/properties/output_tokens": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@1#/properties/effectiveEnvelope/properties/toolBatch/properties/recursion_depth": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@1#/properties/effectiveEnvelope/properties/toolBatch/properties/run_wall_ms": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@1#/properties/effectiveEnvelope/properties/toolBatch/properties/sandbox_ms": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@1#/properties/effectiveEnvelope/properties/toolBatch/properties/spawns": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@1#/properties/effectiveEnvelope/properties/toolBatch/properties/steps": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@1#/properties/effectiveEnvelope/properties/toolBatch/properties/tool_calls": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@1#/properties/effectiveEnvelope/properties/toolBatch/properties/total_tokens": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@1#/properties/effectiveEnvelope/properties/toolBatch/properties/turn_wall_ms": [
+      "after",
+      "before",
+      "both"
+    ],
     "heniochos/ledger/run-created@1#/properties/participantClass": [
       "hosted",
       "native"
@@ -8222,6 +8403,96 @@
       "unresolved_effects",
       "verification_failed",
       "verification_unavailable"
+    ],
+    "heniochos/run-header@1#/properties/effectiveEnvelope/properties/toolBatch/properties/cost_usd": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/run-header@1#/properties/effectiveEnvelope/properties/toolBatch/properties/input_tokens": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/run-header@1#/properties/effectiveEnvelope/properties/toolBatch/properties/ledger_events": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/run-header@1#/properties/effectiveEnvelope/properties/toolBatch/properties/maxConsecutiveMalformed": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/run-header@1#/properties/effectiveEnvelope/properties/toolBatch/properties/maxConsecutiveToolErrors": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/run-header@1#/properties/effectiveEnvelope/properties/toolBatch/properties/maxIdenticalToolErrors": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/run-header@1#/properties/effectiveEnvelope/properties/toolBatch/properties/maxParallelCalls": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/run-header@1#/properties/effectiveEnvelope/properties/toolBatch/properties/model_calls": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/run-header@1#/properties/effectiveEnvelope/properties/toolBatch/properties/noProgressMs": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/run-header@1#/properties/effectiveEnvelope/properties/toolBatch/properties/output_tokens": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/run-header@1#/properties/effectiveEnvelope/properties/toolBatch/properties/recursion_depth": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/run-header@1#/properties/effectiveEnvelope/properties/toolBatch/properties/run_wall_ms": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/run-header@1#/properties/effectiveEnvelope/properties/toolBatch/properties/sandbox_ms": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/run-header@1#/properties/effectiveEnvelope/properties/toolBatch/properties/spawns": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/run-header@1#/properties/effectiveEnvelope/properties/toolBatch/properties/steps": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/run-header@1#/properties/effectiveEnvelope/properties/toolBatch/properties/tool_calls": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/run-header@1#/properties/effectiveEnvelope/properties/toolBatch/properties/total_tokens": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/run-header@1#/properties/effectiveEnvelope/properties/toolBatch/properties/turn_wall_ms": [
+      "after",
+      "before",
+      "both"
     ],
     "heniochos/run-header@1#/properties/participantClass": [
       "hosted",
