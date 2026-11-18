@@ -1,5 +1,5 @@
 {
-  "asyncExports": [],
+  "asyncExports": ["connectBroker", "startEgressBroker", "upstreamFaultHop"],
   "runtimes": ["node"],
   "safetyDefaults": {
     "egress": { "value": "deny", "ladder": ["deny"] }

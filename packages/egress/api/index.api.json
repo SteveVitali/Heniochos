@@ -25,6 +25,235 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "BROKER_CHANNEL": {
+      "kind": "const",
+      "signature": [
+        "const BROKER_CHANNEL = \"heniochos/egress-broker@1\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "BROKER_ENFORCEMENT": {
+      "kind": "const",
+      "signature": [
+        "const BROKER_ENFORCEMENT: EgressEnforcementReport;"
+      ],
+      "doc": "47117c4ec9705bac"
+    },
+    "BROKER_LIMITS": {
+      "kind": "const",
+      "signature": [
+        "const BROKER_LIMITS: Readonly<{",
+        "    batch: 32;",
+        "    batchMs: 100;",
+        "    decideMs: 2000;",
+        "    renewalMs: 2000;",
+        "    refusalLoop: 3;",
+        "    bodyBytes: number;",
+        "    helloBytes: 16389;",
+        "}>;"
+      ],
+      "doc": "2d5f931612db5a61"
+    },
+    "BROKER_VERSION": {
+      "kind": "const",
+      "signature": [
+        "const BROKER_VERSION = \"0.2.0\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "BrokerChannel": {
+      "kind": "interface",
+      "signature": [
+        "interface BrokerChannel {",
+        "    send(message: unknown, callback?: (error: Error | null) => void): unknown;",
+        "    on(event: \"message\", listener: (message: unknown) => void): unknown;",
+        "    on(event: \"disconnect\", listener: () => void): unknown;",
+        "    off(event: \"message\", listener: (message: unknown) => void): unknown;",
+        "    off(event: \"disconnect\", listener: () => void): unknown;",
+        "}"
+      ],
+      "doc": "c28f9a8f7b5efb1b"
+    },
+    "BrokerClientDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface BrokerClientDeps {",
+        "    readonly append: (drafts: readonly EventDraft[]) => Promise<void>;",
+        "    readonly keyed: (text: string) => Promise<`hmac-sha256:${string}`>;",
+        "    readonly decider?: EgressDecider;",
+        "    readonly renew?: (placement: string) => Promise<string | null>;",
+        "    readonly interrupt?: (event: {",
+        "        readonly placement: string;",
+        "        readonly turn: string | null;",
+        "        readonly reason: EgressBasis;",
+        "        readonly count: number;",
+        "    }) => void;",
+        "    readonly appended?: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "BrokerDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface BrokerDeps {",
+        "    readonly network?: BrokerNetwork;",
+        "    readonly trust?: readonly string[];",
+        "    readonly own?: readonly string[];",
+        "    readonly leases?: BrokerLeases;",
+        "    readonly estimate?: (route: string, body: Uint8Array) => AccountVector | null;",
+        "    readonly wait?: (ms: number) => Promise<void>;",
+        "    readonly now?: () => number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "BrokerEndpoint": {
+      "kind": "type",
+      "signature": [
+        "type BrokerEndpoint = {",
+        "    readonly kind: \"loopback\";",
+        "    readonly host: \"127.0.0.1\";",
+        "    readonly port: number;",
+        "} | {",
+        "    readonly kind: \"unix\";",
+        "    readonly path: string;",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "BrokerLeases": {
+      "kind": "interface",
+      "signature": [
+        "interface BrokerLeases {",
+        "    reserve(lease: string, attempt: string, amount: AccountVector): Result<{",
+        "        readonly available: AccountVector;",
+        "    }, Refusal>;",
+        "    settle(lease: string, attempt: string, consumed: AccountVector): Result<unknown, Refusal>;",
+        "    hold(lease: string, attempt: string): Result<unknown, Refusal>;",
+        "}"
+      ],
+      "doc": "4175d08bd40bc8ba"
+    },
+    "BrokerNetwork": {
+      "kind": "interface",
+      "signature": [
+        "interface BrokerNetwork {",
+        "    resolve(host: string): Promise<readonly string[]>;",
+        "    connect(address: string, port: number): BrokerSocket;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "BrokerObservation": {
+      "kind": "interface",
+      "signature": [
+        "interface BrokerObservation {",
+        "    readonly seq: number;",
+        "    readonly placement?: string;",
+        "    readonly origin?: number;",
+        "    readonly mode: \"route\" | \"tunnel\";",
+        "    readonly rule?: string;",
+        "    readonly verdict: \"permit\" | \"ask\" | \"deny\";",
+        "    readonly basis: EgressBasis;",
+        "    readonly method?: (typeof METHODS)[number] | \"CONNECT\";",
+        "    readonly status: number;",
+        "    readonly bytes: {",
+        "        readonly request: number;",
+        "        readonly response: number;",
+        "    };",
+        "    readonly durationMs: number;",
+        "    readonly binding?: string;",
+        "    readonly scrubbed: number;",
+        "    readonly policyVersion?: number;",
+        "    readonly approval?: string;",
+        "    readonly target?: string;",
+        "    readonly lease?: {",
+        "        readonly id: string;",
+        "        readonly amount: AccountVector;",
+        "    };",
+        "    readonly refusals?: number;",
+        "    readonly turnInterrupted?: true;",
+        "}"
+      ],
+      "doc": "d76fe2efbfd0f070"
+    },
+    "BrokerRequest": {
+      "kind": "type",
+      "signature": [
+        "type BrokerRequest = {",
+        "    readonly op: \"start\";",
+        "    readonly listen: {",
+        "        readonly kind: \"loopback\";",
+        "    } | {",
+        "        readonly kind: \"unix\";",
+        "        readonly path: string;",
+        "    };",
+        "    readonly restarts?: number;",
+        "    readonly counter?: number;",
+        "} | {",
+        "    readonly op: \"load\";",
+        "    readonly placement: string;",
+        "    readonly token: string;",
+        "    readonly origin?: number;",
+        "    readonly unmetered?: true;",
+        "    readonly policy: EgressPolicy;",
+        "} | {",
+        "    readonly op: \"extend\";",
+        "    readonly effect: number;",
+        "    readonly policy: EgressPolicy;",
+        "} | {",
+        "    readonly op: \"turn\";",
+        "    readonly placement: string;",
+        "    readonly turn: string;",
+        "} | {",
+        "    readonly op: \"lease\";",
+        "    readonly placement: string;",
+        "    readonly lease: string;",
+        "} | {",
+        "    readonly op: \"flush\";",
+        "} | {",
+        "    readonly op: \"stop\";",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "BrokerServer": {
+      "kind": "interface",
+      "signature": [
+        "interface BrokerServer {",
+        "    readonly closed: Promise<void>;",
+        "    close(): void;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "BrokerSocket": {
+      "kind": "interface",
+      "signature": [
+        "interface BrokerSocket {",
+        "    readonly destroyed: boolean;",
+        "    destroy(): unknown;",
+        "}"
+      ],
+      "doc": "351d70667f2b3501"
+    },
+    "BrokerStart": {
+      "kind": "interface",
+      "signature": [
+        "interface BrokerStart {",
+        "    readonly listen?: {",
+        "        readonly kind: \"loopback\";",
+        "    } | {",
+        "        readonly kind: \"unix\";",
+        "        readonly path: string;",
+        "    };",
+        "    readonly restarts?: number;",
+        "    readonly counter?: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "CanonicalHost": {
       "kind": "type",
       "signature": [
@@ -79,6 +308,30 @@
       ],
       "doc": "b6b3833878795ffa"
     },
+    "EGRESS_EVENT_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const EGRESS_EVENT_SCHEMAS: Readonly<{",
+        "    readonly \"egress.request.decided\": {",
+        "        readonly id: \"heniochos/egress-request-decided@1\";",
+        "        readonly digest: \"sha256:bd47e46e4f02fce2966c4873a011e8afdd6fdee239adecd6eb5e46835552e1db\";",
+        "    };",
+        "    readonly \"egress.policy.loaded\": {",
+        "        readonly id: \"heniochos/egress-policy-loaded@1\";",
+        "        readonly digest: \"sha256:7e069d9506b4856ebc36b88cf688fd06c146babdbbe7f8dce9e7e6104f94013f\";",
+        "    };",
+        "    readonly \"egress.broker.lifecycle\": {",
+        "        readonly id: \"heniochos/egress-broker-lifecycle@1\";",
+        "        readonly digest: \"sha256:2dc774516ca0aa220e29c4f481f28cf981763cbc6564176dcf8e8d577f1e748b\";",
+        "    };",
+        "    readonly \"egress.journal.gap\": {",
+        "        readonly id: \"heniochos/egress-journal-gap@1\";",
+        "        readonly digest: \"sha256:670e3acb970b51bd1b443b2324f74d71d1345768ff0b6a833f0d49672b22bf91\";",
+        "    };",
+        "}>;"
+      ],
+      "doc": "4cb7595f68ba918d"
+    },
     "EGRESS_POLICY_SCHEMA": {
       "kind": "const",
       "signature": [
@@ -117,6 +370,7 @@
         "    readonly digest_mismatch: \"permanent\";",
         "    readonly feature_unavailable: \"permanent\";",
         "    readonly enforcement_unavailable: \"permanent\";",
+        "    readonly egress_unavailable: \"transient\";",
         "}>;"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -146,6 +400,57 @@
       "kind": "type",
       "signature": [
         "type EgressBasis = (typeof EGRESS_BASES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EgressBrokerHandle": {
+      "kind": "interface",
+      "signature": [
+        "interface EgressBrokerHandle {",
+        "    readonly endpoint: BrokerEndpoint;",
+        "    readonly enforcement: EgressEnforcementReport;",
+        "    readonly pid: number;",
+        "    state(): \"ready\" | \"unavailable\";",
+        "    load(placement: {",
+        "        readonly id: string;",
+        "        readonly origin?: number;",
+        "        readonly unmetered?: true;",
+        "    }, policy: EgressPolicy): Promise<Result<{",
+        "        readonly token: string;",
+        "        readonly version: number;",
+        "        readonly digest: Digest;",
+        "    }, Refusal>>;",
+        "    extend(effect: number, policy: EgressPolicy): Promise<Result<{",
+        "        readonly version: number;",
+        "        readonly digest: Digest;",
+        "    }, Refusal>>;",
+        "    turn(placement: string, turn: string): Promise<Result<void, Refusal>>;",
+        "    routeBase(placement: string, route: string): Result<string, Refusal>;",
+        "    flush(): Promise<void>;",
+        "    close(): Promise<void>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EgressDecider": {
+      "kind": "interface",
+      "signature": [
+        "interface EgressDecider {",
+        "    decide(facts: EgressRequestFacts): Promise<EgressVerdict>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EgressDeciderDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface EgressDeciderDeps {",
+        "    readonly point: DecisionPoint;",
+        "    readonly context: () => DecisionContext;",
+        "    readonly content: (value: JsonValue) => Promise<ContentRef>;",
+        "    readonly record: (decision: Decision, effect: ProposedEffect) => Promise<void>;",
+        "    readonly binding?: (facts: EgressRequestFacts) => string | undefined;",
+        "}"
       ],
       "doc": "8e2d0c61b0acc423"
     },
@@ -185,6 +490,13 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "EgressKind": {
+      "kind": "type",
+      "signature": [
+        "type EgressKind = keyof typeof EGRESS_EVENT_SCHEMAS;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "EgressMode": {
       "kind": "type",
       "signature": [
@@ -217,6 +529,37 @@
       ],
       "doc": "204024289ef57fce"
     },
+    "EgressRequestFacts": {
+      "kind": "interface",
+      "signature": [
+        "interface EgressRequestFacts {",
+        "    readonly placement: string;",
+        "    readonly origin?: number;",
+        "    readonly mode: \"route\" | \"tunnel\";",
+        "    readonly host: string;",
+        "    readonly port: number;",
+        "    readonly protocol: \"https\" | \"http\";",
+        "    readonly sni?: string;",
+        "}"
+      ],
+      "doc": "5a2da62375fd65cb"
+    },
+    "EgressVerdict": {
+      "kind": "type",
+      "signature": [
+        "type EgressVerdict = {",
+        "    readonly verdict: \"permit\";",
+        "    readonly binding?: string;",
+        "} | {",
+        "    readonly verdict: \"deny\";",
+        "    readonly basis: EgressBasis;",
+        "} | {",
+        "    readonly verdict: \"ask\";",
+        "    readonly approval: string;",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "PresetLayer": {
       "kind": "interface",
       "signature": [
@@ -237,6 +580,47 @@
       ],
       "doc": "0cf4aa873f154d9c"
     },
+    "UpstreamFaultHop": {
+      "kind": "interface",
+      "signature": [
+        "interface UpstreamFaultHop {",
+        "    readonly connect: BrokerNetwork[\"connect\"];",
+        "    readonly endpoint: {",
+        "        readonly host: \"127.0.0.1\";",
+        "        readonly port: number;",
+        "    };",
+        "    arm(...scripts: readonly UpstreamScript[]): void;",
+        "    readonly dialled: readonly string[];",
+        "    readonly received: readonly UpstreamSeen[];",
+        "    close(): Promise<void>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "UpstreamScript": {
+      "kind": "interface",
+      "signature": [
+        "interface UpstreamScript {",
+        "    readonly status: number;",
+        "    readonly headers?: Readonly<Record<string, string>>;",
+        "    readonly body?: string;",
+        "    readonly cut?: number;",
+        "}"
+      ],
+      "doc": "c750994009f2e41a"
+    },
+    "UpstreamSeen": {
+      "kind": "interface",
+      "signature": [
+        "interface UpstreamSeen {",
+        "    readonly method: string;",
+        "    readonly path: string;",
+        "    readonly headers: readonly string[];",
+        "    readonly body: number;",
+        "}"
+      ],
+      "doc": "acad2f41692d7ff4"
+    },
     "addressClass": {
       "kind": "function",
       "signature": [
@@ -250,6 +634,13 @@
         "function admitEgress(policy: EgressPolicy, report: EgressEnforcementReport, reach?: ReachableModes): Result<EgressAdmission, EgressAdmissionRefusal>;"
       ],
       "doc": "5857f3d3cd2b0cef"
+    },
+    "brokerLifecycleDraft": {
+      "kind": "const",
+      "signature": [
+        "const brokerLifecycleDraft: (body: EgressBrokerLifecycleBody) => EventDraft;"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "canonicalHost": {
       "kind": "function",
@@ -279,12 +670,36 @@
       ],
       "doc": "3091d7389588aef2"
     },
+    "clientHelloServerName": {
+      "kind": "function",
+      "signature": [
+        "function clientHelloServerName(b: Buffer): string | null | undefined;"
+      ],
+      "doc": "5ed8755903816c30"
+    },
     "compileEndpoint": {
       "kind": "function",
       "signature": [
         "function compileEndpoint(endpoint: EgressEndpoint, grant?: string): Result<CompiledEndpoint, Refusal>;"
       ],
       "doc": "7c43e8ecc33748f6"
+    },
+    "connectBroker": {
+      "kind": "function",
+      "signature": [
+        "function connectBroker(channel: BrokerChannel & {",
+        "    once?(event: \"exit\", listener: () => void): unknown;",
+        "}, start: BrokerStart, deps: BrokerClientDeps): Promise<Result<EgressBrokerHandle, Refusal>>;"
+      ],
+      "doc": "71884fab3d1f5aa5",
+      "async": true
+    },
+    "createEgressDecider": {
+      "kind": "function",
+      "signature": [
+        "function createEgressDecider(deps: EgressDeciderDeps): EgressDecider;"
+      ],
+      "doc": "432bf87676e1395c"
     },
     "decide": {
       "kind": "function",
@@ -305,6 +720,13 @@
         "}, literals: readonly string[]): boolean;"
       ],
       "doc": "7755093427b5f0fe"
+    },
+    "journalGapDraft": {
+      "kind": "const",
+      "signature": [
+        "const journalGapDraft: (body: EgressJournalGapBody) => EventDraft;"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "narrowPreset": {
       "kind": "function",
@@ -345,6 +767,13 @@
       ],
       "doc": "8908118bb9d15236"
     },
+    "policyLoadedDraft": {
+      "kind": "const",
+      "signature": [
+        "const policyLoadedDraft: (body: EgressPolicyLoadedBody) => EventDraft;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "presetDocument": {
       "kind": "function",
       "signature": [
@@ -357,7 +786,21 @@
       "signature": [
         "const refusalClass: (r: Pick<Refusal, \"code\">) => \"transient\" | \"permanent\";"
       ],
-      "doc": "274882e49a4d773c"
+      "doc": "df06bd78ad43fdeb"
+    },
+    "requestDecidedDraft": {
+      "kind": "const",
+      "signature": [
+        "const requestDecidedDraft: (body: EgressRequestDecidedBody) => EventDraft;"
+      ],
+      "doc": "d09366a4246d69fd"
+    },
+    "resolverStub": {
+      "kind": "const",
+      "signature": [
+        "const resolverStub: (table: Readonly<Record<string, readonly string[]>>) => BrokerNetwork[\"resolve\"];"
+      ],
+      "doc": "ec4fa38c6d084d09"
     },
     "ruleHost": {
       "kind": "function",
@@ -368,7 +811,65 @@
         "} | null;"
       ],
       "doc": "044f0b7e6fd984d0"
+    },
+    "serveBroker": {
+      "kind": "function",
+      "signature": [
+        "function serveBroker(channel: BrokerChannel, deps?: BrokerDeps): BrokerServer;"
+      ],
+      "doc": "11fa8e07b8b7c380"
+    },
+    "serverNamePinned": {
+      "kind": "const",
+      "signature": [
+        "const serverNamePinned: (r: {",
+        "    readonly host: string;",
+        "    readonly serverName?: string | undefined;",
+        "}) => boolean;"
+      ],
+      "doc": "9f50b97e6fdd1abd"
+    },
+    "startEgressBroker": {
+      "kind": "function",
+      "signature": [
+        "function startEgressBroker(start: BrokerStart, deps: BrokerClientDeps): Promise<Result<EgressBrokerHandle, Refusal>>;"
+      ],
+      "doc": "ea5fe6f7eb1d4ec7",
+      "async": true
+    },
+    "systemNetwork": {
+      "kind": "const",
+      "signature": [
+        "const systemNetwork: BrokerNetwork;"
+      ],
+      "doc": "550cf0fcb510b22c"
+    },
+    "upstreamFaultHop": {
+      "kind": "function",
+      "signature": [
+        "function upstreamFaultHop(options?: {",
+        "    readonly tls?: {",
+        "        readonly key: string;",
+        "        readonly cert: string;",
+        "    };",
+        "    readonly fallback?: UpstreamScript;",
+        "}): Promise<UpstreamFaultHop>;"
+      ],
+      "doc": "edcb418ab32e9ddb",
+      "async": true
     }
   },
-  "internal": {}
+  "internal": {
+    "METHODS": [
+      "const METHODS: readonly [",
+      "    \"GET\",",
+      "    \"HEAD\",",
+      "    \"POST\",",
+      "    \"PUT\",",
+      "    \"PATCH\",",
+      "    \"DELETE\",",
+      "    \"OPTIONS\"",
+      "];"
+    ]
+  }
 }

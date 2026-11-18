@@ -215,3 +215,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-207](ADR-207-structural-positions-for-policy-derived-scopes-in-authority-bodies.md) | Structural positions for policy-derived scopes in authority bodies | T56a (a run-time insert after T56) | Accepted |
 | [ADR-208](ADR-208-sd-117-approval-stage-a-the-binding-eligibility-and-the-answer-stage-refusal.md) | SD-117 — approval stage A: the binding, eligibility, the answer-stage refusal and operation dedupe | T57 | Accepted |
 | [ADR-209](ADR-209-sd-118-sd-078-approval-stages-b-and-c-the-scope-journal-and-standing-grants-in-run.md) | SD-118 and SD-078 — approval stages B and C, the scope journal, and standing grants in their run (OQ-09) | T58 | Accepted |
+| [ADR-210](ADR-210-sd-100-the-egress-broker-module-its-process-protocol-and-the-egress-decider.md) | SD-100 — the egress broker module, its process protocol and lifeline, and the EgressDecider | T59 | Accepted |
+| [ADR-211](ADR-211-sd-190-the-public-resolver-stub-and-scripted-upstream-fault-hop.md) | SD-190 — the public resolver stub and the scripted upstream fault hop (INJ-05a, INJ-10f) | T59 | Accepted |

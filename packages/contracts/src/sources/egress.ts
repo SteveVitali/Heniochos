@@ -8,7 +8,8 @@
  * what an egress enforcer states it can hold in each mode. Off the export map (ADR-023).
  */
 import { Type } from "typebox";
-import { ID_PATTERN, digest, id, literals, object } from "./identity.js";
+import { boundedVector } from "./accounting.js";
+import { ID_PATTERN, contentDigest, digest, eventSeq, id, literals, object, ordinal, safeUInt } from "./identity.js";
 
 const LABEL = "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?";
 const IPV4_OCTET = "(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])";
@@ -112,6 +113,86 @@ export const EgressEnforcementReportSchema = object(
   },
   "heniochos/egress-enforcement-report@1",
 );
+
+// ---- The broker's C0 records (T59; SD-100; REQ-SEC-423; S4 §4.5, §4.7) ----
+
+/** `egress.basis@1`, closed at @1 (S4:750–763); egress's `EGRESS_BASES` is held equal to it and to the registered domain. */
+const EGRESS_BASIS = [
+  "grant", "host_not_allowed", "method_not_allowed", "path_not_allowed", "path_refused", "query_not_allowed", "placeholder_misplaced", "credential_slot_mismatch",
+  "approval_required", "default_deny", "forbid", "floor", "proxy_auth_required", "address_not_allowed", "misdirected", "tls_verification_failed",
+  "plaintext_injection_refused", "body_too_large", "budget_exhausted", "budget_unavailable", "decider_unavailable", "upstream_unreachable",
+] as const;
+const placement = () => Type.Union([id("placement"), Type.Literal("base")]);
+const version = () => Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER });
+/**
+ * `egress.request.decided` (REQ-SEC-423; S4 §4.7): one request or tunnel the broker handled, numbered
+ * by the broker's own counter. A matched rule's host is structural and its rule id suffices; an
+ * unmatched target is attacker-chosen content and appears only as a keyed digest (`targetDigest`).
+ * No header value, body, secret value, placeholder or route token. A metered call names the lease it
+ * drew on and the amount it reserved, so the overshoot past a delayed renewal is recorded (REQ-SEC-413);
+ * the third same-reason refusal in a turn carries its count and the turn's interruption.
+ */
+export const EgressRequestDecidedBodySchema = object(
+  {
+    seq: eventSeq(),
+    placement: Type.Optional(placement()),
+    origin: Type.Optional(ordinal()),
+    mode: literals(["route", "tunnel"] as const),
+    rule: Type.Optional(ruleId()),
+    verdict: literals(["permit", "ask", "deny"] as const),
+    basis: literals(EGRESS_BASIS),
+    method: Type.Optional(literals(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "CONNECT"] as const)),
+    status: Type.Integer({ minimum: 100, maximum: 599 }),
+    bytes: object({ request: safeUInt(), response: safeUInt() }),
+    durationMs: safeUInt(),
+    binding: Type.Optional(id("binding")),
+    scrubbed: safeUInt(),
+    policyVersion: Type.Optional(version()),
+    approval: Type.Optional(id("approval")),
+    targetDigest: Type.Optional(contentDigest()),
+    lease: Type.Optional(object({ id: id("lease"), amount: boundedVector() })),
+    refusals: Type.Optional(Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER })),
+    turnInterrupted: Type.Optional(Type.Literal(true)),
+  },
+  "heniochos/egress-request-decided@1",
+);
+/**
+ * `egress.policy.loaded` (S4 §4.7): a placement's policy version the broker now holds; an extension
+ * names the effect it was authorized for, and a placement loaded without the lease gate on its model
+ * routes (a standalone adopter with no budget part) says so.
+ */
+export const EgressPolicyLoadedBodySchema = object(
+  {
+    placement: placement(),
+    version: version(),
+    grantSet: digest(),
+    policy: digest(),
+    presets: Type.Array(object({ id: presetId(), digest: digest() }), { maxItems: 64 }),
+    enforcement: digest(),
+    extension: Type.Optional(ordinal()),
+    unmeteredModelRoutes: Type.Optional(Type.Literal(true)),
+  },
+  "heniochos/egress-policy-loaded@1",
+);
+/** `egress.broker.lifecycle` (S4 §4.7, §4.10): the broker started, ready, restarted, stopped or crashed. */
+export const EgressBrokerLifecycleBodySchema = object(
+  {
+    state: literals(["started", "ready", "restarted", "stopped", "crashed"] as const),
+    version: Type.String({ pattern: "^[0-9]{1,9}\\.[0-9]{1,9}\\.[0-9]{1,9}$" }),
+    implementation: digest(),
+    restarts: safeUInt(),
+  },
+  "heniochos/egress-broker-lifecycle@1",
+);
+/** `egress.journal.gap` (S4 §4.5, §4.7): the range of the broker's counter whose records were never appended. */
+export const EgressJournalGapBodySchema = object({ fromSeq: eventSeq(), toSeq: eventSeq(), brokerCounter: eventSeq() }, "heniochos/egress-journal-gap@1");
+
+export const egressBodySources = {
+  EgressRequestDecidedBody: EgressRequestDecidedBodySchema,
+  EgressPolicyLoadedBody: EgressPolicyLoadedBodySchema,
+  EgressBrokerLifecycleBody: EgressBrokerLifecycleBodySchema,
+  EgressJournalGapBody: EgressJournalGapBodySchema,
+} as const;
 
 export const egressSources = {
   EgressHttpRules: EgressHttpRulesSchema,

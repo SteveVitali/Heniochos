@@ -151,6 +151,14 @@ export const STATED_DRAFTS = {
     scope: { effect: 1 },
     payload: { stage: "C", key: ISSUANCE_KEY, effect: 1, operation: { scope: content.origin, principal: "p-1", id: "op-2" }, request: { domain: "scoped-request@1", scope: content.origin, epoch: 1, digest: `hmac-sha256:${"f".repeat(64)}` }, attempt: 1, reason: "permit_invalidated" },
   },
+  "egress.request.decided": {
+    kind: "egress.request.decided",
+    schema: schema("heniochos/egress-request-decided@1"),
+    payload: { seq: 1, placement: "pl-1", origin: 1, mode: "route", rule: "model:anthropic", verdict: "permit", basis: "grant", method: "POST", status: 200, bytes: { request: 120, response: 340 }, durationMs: 4, scrubbed: 0, policyVersion: 1, lease: { id: "lease-1", amount: { model_calls: "1" } } },
+  },
+  "egress.policy.loaded": { kind: "egress.policy.loaded", schema: schema("heniochos/egress-policy-loaded@1"), payload: { placement: "pl-1", version: 1, grantSet: H("4"), policy: H("5"), presets: [{ id: "heniochos/egress-preset/model-provider/anthropic-messages@1", digest: H("6") }], enforcement: H("7") } },
+  "egress.broker.lifecycle": { kind: "egress.broker.lifecycle", schema: schema("heniochos/egress-broker-lifecycle@1"), payload: { state: "ready", version: "0.2.0", implementation: H("8"), restarts: 0 } },
+  "egress.journal.gap": { kind: "egress.journal.gap", schema: schema("heniochos/egress-journal-gap@1"), payload: { fromSeq: 3, toSeq: 4, brokerCounter: 5 } },
 } as const;
 
 /** An adopter's own kind, fully stated. */

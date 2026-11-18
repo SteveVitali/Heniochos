@@ -1,8 +1,8 @@
 # @heniochos/egress
 
 The egress part, its minimal C0 policy: what a run's sandboxed processes and model calls may reach,
-as data, and the matcher that decides each request. The broker that enforces it, resolves names and
-records `egress.request.decided` is a later slice (T59). Its one dependency is `@heniochos/contracts`.
+as data, and the matcher that decides each request; and the broker that enforces it (T59). Its one
+dependency is `@heniochos/contracts`.
 
 This package contains no third-party proprietary material.
 
@@ -56,3 +56,42 @@ the enforcer cannot hold is a typed issue, `unenforceable_bound` or `backend_dim
 rules on a destination reachable only by tunnel, a credential it cannot inject, a mode it lacks, a
 server name it cannot pin, raw TCP at C0, or an absent or all-or-nothing platform setter.
 `admitEgress` refuses any issue with `enforcement_unavailable`; nothing degrades to a silent no-op.
+
+## The broker (T59)
+
+The broker is the broker module of the one custody+broker sidecar child process, never on the
+orchestrator's event loop. `serveBroker(channel, deps)` answers `heniochos/egress-broker@1` frames on the
+child's IPC channel beside the keystore's custody module; a composition's sidecar entry hosts both, and
+`startEgressBroker` forks a standalone broker child under the spawn-environment contract. The channel is
+the lifeline: when it goes, the listener and every connection close, so no placement has network, and
+nothing falls back to a direct connection.
+
+- **Attribution.** One listener per run (a loopback port or a Unix socket). Each placement has its own
+  route token, in a route's path (`/<token>/<route id><path>`) or a tunnel's `Proxy-Authorization`; a
+  request without a known token is a 407 `proxy_auth_required`. An extension for an effect applies only
+  to that effect's placement.
+- **Decide before dial.** `decide` on the placement's checked policy; a tunnel miss or an `ask` goes to the
+  `EgressDecider` under a 2 s deadline (`decider_unavailable` otherwise); an `ask` is a 403
+  `approval_required` with `heniochos-approval: <id>`, never held. A permit resolves, has every address
+  re-checked by `checkAddresses` with the host's own addresses, and only then is dialled; a route
+  verifies its upstream's TLS, and a tunnel's ClientHello server name must equal its CONNECT host
+  (`serverNamePinned`, else `misdirected`). Route and tunnel modes; `BROKER_ENFORCEMENT` states what each holds.
+- **The EgressDecider.** `createEgressDecider` sends a miss to the injected `DecisionPoint` as
+  `ProposedEffect{origin:'egress', requires:[net.connect{host, port, protocol, sni, origin}]}`, with no
+  header value, body, path or query, and records the decision before the verdict returns.
+- **Policy versions.** `connectBroker`'s `load` records `egress.policy.loaded` before it pushes a version,
+  so a retry after an approval succeeds only once the new version is recorded and held.
+- **The lease gate.** A model route reserves its estimate on the placement's cost lease (budget's
+  `LeaseBroker`, taken structurally as `BrokerLeases`); a call the lease cannot cover after a 2 s renewal
+  wait gets the provider-shaped 403 with `heniochos-refusal`. The third same-reason refusal in a turn
+  interrupts it. A placement loaded `unmetered` (a standalone adopter with no budget part) is recorded so.
+- **Records.** `egress.request.decided` per handled request (batched, at most 32 or 100 ms),
+  `egress.policy.loaded`, `egress.broker.lifecycle` and `egress.journal.gap`, all audit and C0. An
+  unmatched target appears only as a keyed digest; no record carries a header value, a body, a secret,
+  a placeholder or a route token. `egress.participant.refusal_loop` is C1.
+- **SD-190.** `resolverStub` and `upstreamFaultHop` are the public seams for INJ-05a and INJ-10f: a stubbed
+  name in a refused range is refused exactly as a real one, and the scripted upstream serves a 529 with
+  `retry-after` or a stream cut mid-body. Its upstream is also an explicit local test endpoint.
+
+Out of scope here: the secret broker (credential classes, placeholders, the header strip and scrubbing,
+T60), the sidecar entry (T94), the full egress kit (T97) and the Linux relay (T109).

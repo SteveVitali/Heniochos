@@ -9622,3 +9622,71 @@ export type UseRefused = {
   readonly operation: OperationRef;
   readonly stage: "C";
 };
+
+/** Schema `heniochos/egress-request-decided@1`. */
+export type EgressRequestDecidedBody = {
+  readonly origin?: Ordinal;
+  readonly placement?: "base" | (string & {
+    readonly identityKind: "placement";
+  });
+  readonly rule?: string;
+  readonly method?: "CONNECT" | "DELETE" | "GET" | "HEAD" | "OPTIONS" | "PATCH" | "POST" | "PUT";
+  readonly binding?: string & {
+    readonly identityKind: "binding";
+  };
+  readonly approval?: string & {
+    readonly identityKind: "approval";
+  };
+  readonly policyVersion?: number;
+  readonly targetDigest?: `hmac-sha256:${string}`;
+  readonly lease?: {
+    readonly id: string & {
+      readonly identityKind: "lease";
+    };
+    readonly amount: {
+      readonly [x: string]: string;
+    };
+  };
+  readonly refusals?: number;
+  readonly turnInterrupted?: true;
+  readonly seq: EventSeq;
+  readonly basis: "address_not_allowed" | "approval_required" | "body_too_large" | "budget_exhausted" | "budget_unavailable" | "credential_slot_mismatch" | "decider_unavailable" | "default_deny" | "floor" | "forbid" | "grant" | "host_not_allowed" | "method_not_allowed" | "misdirected" | "path_not_allowed" | "path_refused" | "placeholder_misplaced" | "plaintext_injection_refused" | "proxy_auth_required" | "query_not_allowed" | "tls_verification_failed" | "upstream_unreachable";
+  readonly status: number;
+  readonly mode: "route" | "tunnel";
+  readonly bytes: {
+    readonly request: number;
+    readonly response: number;
+  };
+  readonly verdict: "ask" | "deny" | "permit";
+  readonly durationMs: number;
+  readonly scrubbed: number;
+};
+
+/** Schema `heniochos/egress-policy-loaded@1`. */
+export type EgressPolicyLoadedBody = {
+  readonly extension?: Ordinal;
+  readonly unmeteredModelRoutes?: true;
+  readonly version: number;
+  readonly placement: "base" | (string & {
+    readonly identityKind: "placement";
+  });
+  readonly policy: `sha256:${string}`;
+  readonly enforcement: `sha256:${string}`;
+  readonly grantSet: `sha256:${string}`;
+  readonly presets: readonly SchemaRef[];
+};
+
+/** Schema `heniochos/egress-broker-lifecycle@1`. */
+export type EgressBrokerLifecycleBody = {
+  readonly state: "crashed" | "ready" | "restarted" | "started" | "stopped";
+  readonly version: string;
+  readonly implementation: `sha256:${string}`;
+  readonly restarts: number;
+};
+
+/** Schema `heniochos/egress-journal-gap@1`. */
+export type EgressJournalGapBody = {
+  readonly fromSeq: EventSeq;
+  readonly toSeq: EventSeq;
+  readonly brokerCounter: EventSeq;
+};

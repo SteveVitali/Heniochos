@@ -3,7 +3,8 @@
  * §5.9; X1 §5), which `sandbox` and `hosting` implement and recovery calls before acting on an
  * in-doubt effect after a takeover; and the `ExecHandle` seam with its capability record and the
  * spawn-environment contract with `PlacementCredentials` (SD-034, SD-176; ADR-054, ADR-055); and
- * the egress enforcer's per-mode enforcement report (SD-099; ADR-181); and the workspace manifest
+ * the egress enforcer's per-mode enforcement report (SD-099; ADR-181) and the broker's four C0 record
+ * bodies (SD-100; T59); and the workspace manifest
  * with its materialised record (SD-092; ADR-184, ADR-185); and the probe report with its dimension,
  * prerequisite and custody-target vocabularies (SD-090, SD-113; ADR-188).
  */
@@ -16,7 +17,11 @@ export { CUSTODY_TARGETS, type CustodyTarget, PREREQUISITES, PROBE_DIMENSIONS, t
 export type {
   Command,
   DimensionProbe,
+  EgressBrokerLifecycleBody,
   EgressEnforcementReport,
+  EgressJournalGapBody,
+  EgressPolicyLoadedBody,
+  EgressRequestDecidedBody,
   ExecCompletion,
   ExecRequest,
   FileEntry,

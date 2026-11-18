@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/egress-policy-loaded@1",
+  "type": "object",
+  "required": [
+    "placement",
+    "version",
+    "grantSet",
+    "policy",
+    "presets",
+    "enforcement"
+  ],
+  "properties": {
+    "placement": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        {
+          "type": "string",
+          "const": "base"
+        }
+      ]
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "grantSet": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "policy": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "presets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "digest"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^heniochos/egress-preset/[a-z][a-z0-9-]{0,63}(?:/[a-z][a-z0-9-]{0,63})?@[1-9][0-9]{0,8}$"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "maxItems": 64
+    },
+    "enforcement": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "extension": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "unmeteredModelRoutes": {
+      "type": "boolean",
+      "const": true
+    }
+  },
+  "additionalProperties": false
+}
