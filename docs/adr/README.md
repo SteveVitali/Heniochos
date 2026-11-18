@@ -45,3 +45,8 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-037](ADR-037-kindspec-and-the-generated-kind-table.md) | The KindSpec shape and the generated kind table | T5 | Accepted |
 | [ADR-038](ADR-038-glossary-as-data-and-the-banned-forms-lint.md) | The glossary as data and the banned-forms lint | T5 | Accepted |
 | [ADR-039](ADR-039-glossary-lint-target-set.md) | The glossary lint's target set | T5 | Accepted |
+| [ADR-040](ADR-040-api-reports-version-bump-rule-and-breaking-change-classifier.md) | API reports, the version-bump rule and the breaking-change classifier | T6 | Accepted |
+| [ADR-041](ADR-041-declaration-census-and-contracts-entry-rule.md) | The declaration census and the contracts entry rule | T6 | Accepted |
+| [ADR-042](ADR-042-deprecation-record-registry-and-lint.md) | The deprecation record, its generated registry and its lint | T6 | Accepted |
+| [ADR-043](ADR-043-schema-id-versioning-and-apiversion-retirement.md) | Schema-id versioning and the apiVersion retirement cycle | T6 | Accepted |
+| [ADR-044](ADR-044-release-gate-framework-and-gate-arming.md) | The release-gate framework and how each gate arms | T6 | Accepted |

@@ -14,7 +14,8 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "api"
   ],
   "engines": {
     "node": ">=24.0.0"
