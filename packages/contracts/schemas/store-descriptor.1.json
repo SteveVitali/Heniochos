@@ -1,0 +1,362 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/store-descriptor@1",
+  "type": "object",
+  "required": [
+    "store",
+    "epoch",
+    "createdAt",
+    "recoveryHold",
+    "profile",
+    "capabilities"
+  ],
+  "properties": {
+    "store": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+    },
+    "epoch": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "createdAt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+    },
+    "restoredFrom": {
+      "type": "object",
+      "required": [
+        "store",
+        "epoch",
+        "head"
+      ],
+      "properties": {
+        "store": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "head": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "seq",
+                "hash"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "empty"
+                },
+                "seq": {
+                  "type": "number",
+                  "const": 0
+                },
+                "hash": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "seq",
+                "hash"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "committed"
+                },
+                "seq": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "hash": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "recoveryHold": {
+      "type": "boolean"
+    },
+    "profile": {
+      "type": "object",
+      "required": [
+        "schema",
+        "digest"
+      ],
+      "properties": {
+        "schema": {
+          "type": "object",
+          "required": [
+            "id",
+            "digest"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "capabilities": {
+      "type": "object",
+      "required": [
+        "atomicFencedAppend",
+        "multiStreamAtomicCommit",
+        "conditionalControlAppend",
+        "durableOperationDedupe",
+        "uniqueEffectSlot",
+        "atomicCursorPosting",
+        "durability",
+        "limits",
+        "migration",
+        "content"
+      ],
+      "properties": {
+        "atomicFencedAppend": {
+          "type": "boolean",
+          "const": true
+        },
+        "multiStreamAtomicCommit": {
+          "type": "boolean"
+        },
+        "conditionalControlAppend": {
+          "type": "boolean"
+        },
+        "durableOperationDedupe": {
+          "type": "boolean"
+        },
+        "uniqueEffectSlot": {
+          "type": "boolean"
+        },
+        "atomicCursorPosting": {
+          "type": "boolean"
+        },
+        "durability": {
+          "type": "object",
+          "required": [
+            "mode",
+            "evidence"
+          ],
+          "properties": {
+            "mode": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "sqlite-wal-full"
+                },
+                {
+                  "type": "string",
+                  "const": "sqlite-wal-full-fullfsync"
+                },
+                {
+                  "type": "string",
+                  "const": "pg-synchronous-commit"
+                }
+              ]
+            },
+            "evidence": {
+              "type": "object",
+              "required": [
+                "schema",
+                "digest"
+              ],
+              "properties": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "digest"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+                    },
+                    "digest": {
+                      "type": "string",
+                      "pattern": "^sha256:[0-9a-f]{64}$"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "limits": {
+          "type": "object",
+          "required": [
+            "maxEventsPerGroup",
+            "maxMetadataBytesPerGroup",
+            "maxEncryptedContentBytesPerGroup",
+            "maxRecordBytes"
+          ],
+          "properties": {
+            "maxEventsPerGroup": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "maxMetadataBytesPerGroup": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "maxEncryptedContentBytesPerGroup": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "maxRecordBytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false
+        },
+        "migration": {
+          "type": "object",
+          "required": [
+            "mode",
+            "minWriter",
+            "minReader"
+          ],
+          "properties": {
+            "mode": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "maintenance-fence-drain"
+                },
+                {
+                  "type": "string",
+                  "const": "expand-only"
+                }
+              ]
+            },
+            "minWriter": {
+              "type": "object",
+              "required": [
+                "id",
+                "digest"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "minReader": {
+              "type": "object",
+              "required": [
+                "id",
+                "digest"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "content": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "inline"
+              ],
+              "properties": {
+                "inline": {
+                  "type": "boolean",
+                  "const": true
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "inline",
+                "objectThresholdBytes",
+                "uploadBeforeCommit"
+              ],
+              "properties": {
+                "inline": {
+                  "type": "boolean",
+                  "const": false
+                },
+                "objectThresholdBytes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "uploadBeforeCommit": {
+                  "type": "boolean",
+                  "const": true
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/effect-state@1",
+  "anyOf": [
+    {
+      "type": "string",
+      "const": "intended"
+    },
+    {
+      "type": "string",
+      "const": "pending_approval"
+    },
+    {
+      "type": "string",
+      "const": "permitted"
+    },
+    {
+      "type": "string",
+      "const": "dispatched"
+    },
+    {
+      "type": "string",
+      "const": "accepted"
+    },
+    {
+      "type": "string",
+      "const": "awaiting_input"
+    },
+    {
+      "type": "string",
+      "const": "in_doubt"
+    },
+    {
+      "type": "string",
+      "const": "settled_denied"
+    },
+    {
+      "type": "string",
+      "const": "settled"
+    },
+    {
+      "type": "string",
+      "const": "settled_unknown"
+    },
+    {
+      "type": "string",
+      "const": "resolved"
+    },
+    {
+      "type": "string",
+      "const": "unresolved"
+    },
+    {
+      "type": "string",
+      "const": "abandoned"
+    }
+  ]
+}

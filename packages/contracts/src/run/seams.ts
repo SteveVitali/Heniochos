@@ -1,0 +1,76 @@
+/**
+ * The Run-plane seam interfaces (SD-031; ADR-050; spec §4.1, U1 §5.5 and §5.9, R2 §3.3, R3 §5.8,
+ * X3 §5.1). A JSON Schema cannot state a method, so each seam is declared here over the generated
+ * types of the records it carries (ADR-023). The `ledger` part implements them; `effects`, `budget`,
+ * drivers and hosting adapters receive them injected.
+ */
+import type { CallOptions } from "../cancellation.js";
+import type {
+  AppendReceipt,
+  EventDraft,
+  EventEnvelope,
+  EventRef,
+  EventSeq,
+  FeatureRequirement,
+  Head,
+  Instant,
+  LeaseStatus,
+  RunRef,
+  StoreAdmission,
+  StoreDescriptor,
+  StoreScope,
+  WriterFence,
+} from "../generated/types.js";
+import type { EventStream } from "../streams.js";
+
+/**
+ * The minimal append seam: a borrowed capability to append to one stream, what `budget`, hosting
+ * adapters and observers need. It holds no fence and owns no lifecycle.
+ */
+export interface EventSink {
+  /** Appends `group` as one atomic commit group; resolves only once the commit is durable, so nothing observes it first. */
+  append(group: readonly EventDraft[], options?: CallOptions): Promise<AppendReceipt>;
+}
+
+/**
+ * The fenced writer of one run: an `EventSink` that also owns the run's writer fence and head, what
+ * the effect gate and drivers need. A part never hands it to an untrusted renderer or plugin; it
+ * hands a separate `EventSink` instead.
+ */
+export interface RunWriter extends EventSink {
+  readonly run: RunRef;
+  readonly fence: WriterFence;
+  /** The committed head after the last durable append. */
+  readonly head: Head;
+}
+
+/** Reads of one store scope. A read-only reader never confers writer authority. */
+export interface LedgerReader {
+  readonly scope: StoreScope;
+  head(run: RunRef, options?: CallOptions): Promise<Head>;
+  /** Committed events after `after` and up to `until`, in position order, optionally of the given kinds only. */
+  events(run: RunRef, options?: CallOptions & { readonly after?: EventSeq; readonly until?: EventSeq; readonly kinds?: readonly string[] }): EventStream<EventEnvelope>;
+  get(ref: EventRef, options?: CallOptions): Promise<EventEnvelope | undefined>;
+}
+
+/**
+ * A run's lease, kept by the ledger beside the writer fence. Renewal is conditional on the fence and
+ * is never an event. Expiry permits a takeover; it never revokes the lease or proves a stop.
+ */
+export interface RunLease {
+  readonly fence: WriterFence;
+  readonly expiresAt: Instant;
+  renew(options?: CallOptions): Promise<LeaseStatus>;
+  /** A clean stop: the next process may take over at once. */
+  release(options?: CallOptions): Promise<void>;
+  /** Registers an observer of loss; returns its unsubscribe function. */
+  onLost(observer: (why: Extract<LeaseStatus, { readonly kind: "lost" }>["why"]) => void): () => void;
+  /** The pre-dispatch check: an effect dispatches only when the lease is `held` with at least `minRemainingMs` left. */
+  assertDispatchable(minRemainingMs: number, options?: CallOptions): Promise<LeaseStatus>;
+}
+
+/** A store's declared capabilities and its feature admission: a feature needing a capability the store lacks is refused, never weakened. */
+export interface StoreProfile {
+  describe(): StoreDescriptor;
+  admit(requirement: FeatureRequirement): StoreAdmission;
+}

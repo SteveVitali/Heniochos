@@ -15,7 +15,7 @@ import { contentRef, immutableRef, literals, object, recordRef, schemaRef } from
 export const RunOutcomeSchema = Type.Union(literals(RUN_OUTCOMES).anyOf, { $id: "heniochos/run-outcome@1" });
 
 /** X1:40: a code within a registered reason schema, with an optional reference to encrypted details. */
-const reason = ($id?: string) => object({ code: Type.String({ minLength: 1, maxLength: 256 }), schema: schemaRef(), detailsRef: Type.Optional(contentRef()) }, $id);
+export const reason = ($id?: string) => object({ code: Type.String({ minLength: 1, maxLength: 256 }), schema: schemaRef(), detailsRef: Type.Optional(contentRef()) }, $id);
 export const ReasonSchema = reason("heniochos/reason@1");
 
 /** X1:516 `OutcomeCause`. */

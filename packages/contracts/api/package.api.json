@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -12,7 +12,9 @@
     "node"
   ],
   "entries": [
-    "."
+    ".",
+    "./compute",
+    "./run"
   ],
   "asyncExports": [
     "abortable",
@@ -20,11 +22,17 @@
   ],
   "schemas": {
     "heniochos/accounting/quantity@1": "fb10dab74082c699",
+    "heniochos/append-receipt@1": "5863fa44eefa527a",
+    "heniochos/attempt-ref@1": "f3a1559aa6f008f2",
     "heniochos/auth-session@1": "f61ebe377c84b2a0",
+    "heniochos/closure-admission@1": "ecdb336dac18d7eb",
+    "heniochos/closure-demand@1": "5bdc9712cee8e147",
+    "heniochos/closure-profile@1": "3c1964999260681f",
     "heniochos/code/code-cell@1": "a68ab1f5e121b341",
     "heniochos/connection@1": "841bd306bda0a639",
     "heniochos/content-digest@1": "c5d2501c0410d370",
     "heniochos/content-ref@1": "81069391b5ed4e97",
+    "heniochos/control-outcome@1": "cadbee36b93bfc39",
     "heniochos/control-ref@1": "e402ee487a8456b9",
     "heniochos/conversation@1": "6feac945ebb1c2a2",
     "heniochos/coordination/belief-claim@1": "a9a1371d7199fecb",
@@ -33,22 +41,37 @@
     "heniochos/diagnostic@1": "1b3278bbcb7fee45",
     "heniochos/digest@1": "58b9718c36951d23",
     "heniochos/documents/json-value@1": "90d6fde03ab5e636",
+    "heniochos/effect-class@1": "fcf6bdd8369bfae0",
+    "heniochos/effect-ref@1": "d772e896d1215f4a",
+    "heniochos/effect-settlement@1": "a92e1d043827f50c",
+    "heniochos/effect-spec@1": "e7bba4a96b23578e",
+    "heniochos/effect-state@1": "0ff5fca07408de2b",
     "heniochos/error@1": "b4c75af542cbe706",
+    "heniochos/event-draft@1": "169410538d6cba55",
     "heniochos/event-envelope@1": "0e562fa64d61ae92",
     "heniochos/event-ref@1": "8ad32c66ab367b53",
     "heniochos/event-seq@1": "bfe24c938eafafca",
     "heniochos/experiments/experiment-cell@1": "f48037115f276622",
+    "heniochos/feature-requirement@1": "289055ebbf9bce08",
+    "heniochos/fence-target@1": "f1bc787d85ab6714",
     "heniochos/glossary-form@1": "17c13fd030f1f453",
     "heniochos/glossary-term@1": "0c1bc92f85325081",
     "heniochos/head@1": "4f5e27c1ba276b47",
+    "heniochos/holder-generation@1": "5beef59d7023d88f",
+    "heniochos/idempotency-mode@1": "a4d6a268465c0259",
     "heniochos/identity/store-scope@1": "ce9c43e980bdcd26",
     "heniochos/immutable-ref@1": "473dbb0e18e92560",
     "heniochos/improvement/promotion-claim@1": "0ccd2bd9b7b69afd",
     "heniochos/instant@1": "779c2f5c40356faa",
     "heniochos/issue@1": "9a30ee9bbfeb3091",
+    "heniochos/journal-limits@1": "04149766f1ace47f",
     "heniochos/kind-migration@1": "0dc212a02c2a9e20",
     "heniochos/kind-spec@1": "3218241bdf30ee84",
+    "heniochos/lease-status@1": "0069bff810acb593",
     "heniochos/open-subject@1": "9b6377978b8aad62",
+    "heniochos/operation-lookup@1": "3949a01e317a6e0a",
+    "heniochos/operation-receipt@1": "6d364ecf3e07ed25",
+    "heniochos/operation-ref@1": "d1e20a9e87284afb",
     "heniochos/ordinal@1": "44f3c15d09b430a9",
     "heniochos/origin-bytes@1": "b57da9d6902a662b",
     "heniochos/origin-event@1": "3e09d1a0202d6339",
@@ -59,6 +82,7 @@
     "heniochos/recovery-ref@1": "be38c70cdf93ed63",
     "heniochos/refusal@1": "30f7f8c4794c69aa",
     "heniochos/registry-entry@1": "f5042f4e3aa6fb0f",
+    "heniochos/request-binding@1": "4dd020af5027d10f",
     "heniochos/request-commitment@1": "4aa813925a842fe8",
     "heniochos/reserved-attributes@1": "81c339198a7c03c6",
     "heniochos/run-class@1": "43bb6e91c734b457",
@@ -67,6 +91,11 @@
     "heniochos/run-ref@1": "2912e6b6db0e8dff",
     "heniochos/schema-ref@1": "242dde8357085c85",
     "heniochos/step@1": "e5d9825882adf1ba",
+    "heniochos/stop-evidence@1": "89669737fa459b82",
+    "heniochos/stop-result@1": "cc1670089e49c84b",
+    "heniochos/store-admission@1": "07ae55717d0c0085",
+    "heniochos/store-capabilities@1": "fa4e13a2082d9893",
+    "heniochos/store-descriptor@1": "ca71a4b23fc1552a",
     "heniochos/stream-ref@1": "0ebd4722b40eeb00",
     "heniochos/terminal-subject@1": "d8e0dcee9af8b099",
     "heniochos/testkit/evidence-outcome@1": "b45f7a30ca574113",
@@ -130,6 +159,71 @@
       "unresolved",
       "unsupported"
     ],
+    "heniochos/closure-admission@1#/anyOf/1/properties/code": [
+      "closure_frontier_over_cap",
+      "closure_group_over_limit",
+      "closure_limits_exceed_store",
+      "closure_maximum_unknown",
+      "closure_reserve_exceeded",
+      "closure_residual_over_limit",
+      "closure_transition_undeclared",
+      "closure_transitions_incomplete"
+    ],
+    "heniochos/closure-profile@1#/properties/terminalClasses/items": [
+      "budget_exhausted",
+      "cancelled",
+      "completed",
+      "failed",
+      "refused"
+    ],
+    "heniochos/control-outcome@1#/anyOf/0/properties/receipt/properties/accepted/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/control-outcome@1#/anyOf/0/properties/receipt/properties/binding/properties/target/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/control-outcome@1#/anyOf/0/properties/receipt/properties/targets/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/control-outcome@1#/anyOf/1/properties/fence/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
     "heniochos/control-ref@1#/properties/domain": [
       "accounting",
       "authority",
@@ -153,6 +247,172 @@
       "error",
       "info",
       "warn"
+    ],
+    "heniochos/effect-class@1#": [
+      "compensable",
+      "idempotent",
+      "irreversible",
+      "observe",
+      "pure"
+    ],
+    "heniochos/effect-settlement@1#/anyOf/0/properties/settled/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/effect-settlement@1#/anyOf/0/properties/state": [
+      "settled",
+      "settled_unknown"
+    ],
+    "heniochos/effect-settlement@1#/anyOf/1/properties/settled/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/effect-settlement@1#/anyOf/1/properties/state": [
+      "abandoned",
+      "settled_denied"
+    ],
+    "heniochos/effect-spec@1#/properties/boundary": [
+      "external",
+      "host",
+      "none",
+      "workspace"
+    ],
+    "heniochos/effect-spec@1#/properties/class": [
+      "compensable",
+      "idempotent",
+      "irreversible",
+      "observe",
+      "pure"
+    ],
+    "heniochos/effect-spec@1#/properties/compensation/properties/from": [
+      "key",
+      "preimage",
+      "result",
+      "snapshot"
+    ],
+    "heniochos/effect-spec@1#/properties/idempotency": [
+      "key",
+      "natural",
+      "none",
+      "precondition"
+    ],
+    "heniochos/effect-spec@1#/properties/probe/properties/by": [
+      "args",
+      "handle",
+      "key"
+    ],
+    "heniochos/effect-spec@1#/properties/probe/properties/consistency": [
+      "eventual",
+      "read-your-writes"
+    ],
+    "heniochos/effect-state@1#": [
+      "abandoned",
+      "accepted",
+      "awaiting_input",
+      "dispatched",
+      "in_doubt",
+      "intended",
+      "pending_approval",
+      "permitted",
+      "resolved",
+      "settled",
+      "settled_denied",
+      "settled_unknown",
+      "unresolved"
+    ],
+    "heniochos/event-draft@1#/properties/attrs/properties/provenance/anyOf/2/properties/sources/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/event-draft@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/0/properties/basis": [
+      "derived",
+      "estimated",
+      "measured",
+      "reported"
+    ],
+    "heniochos/event-draft@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/0/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/event-draft@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/1/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/event-draft@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/1/properties/reason": [
+      "not_captured",
+      "not_reported",
+      "scope_gap"
+    ],
+    "heniochos/event-draft@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/2/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/event-draft@1#/properties/attrs/properties/resource/anyOf/2/properties/quantities/patternProperties/^[A-Za-z0-9][A-Za-z0-9._~0:-]{0,127}$/anyOf/2/properties/reason": [
+      "aborted",
+      "inconsistent",
+      "suspect_zero",
+      "unresolved",
+      "unsupported"
+    ],
+    "heniochos/event-draft@1#/properties/causes/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
     ],
     "heniochos/event-envelope@1#/properties/attrs/properties/provenance/anyOf/2/properties/sources/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
@@ -244,6 +504,20 @@
       "scheduler",
       "trace"
     ],
+    "heniochos/feature-requirement@1#/properties/needs/items": [
+      "atomicCursorPosting",
+      "atomicFencedAppend",
+      "conditionalControlAppend",
+      "durableOperationDedupe",
+      "multiStreamAtomicCommit",
+      "uniqueEffectSlot"
+    ],
+    "heniochos/idempotency-mode@1#": [
+      "key",
+      "natural",
+      "none",
+      "precondition"
+    ],
     "heniochos/improvement/promotion-claim@1#": [
       "cost",
       "fix",
@@ -291,6 +565,106 @@
       "C3",
       "unknown"
     ],
+    "heniochos/lease-status@1#/anyOf/2/properties/why": [
+      "superseded",
+      "unavailable"
+    ],
+    "heniochos/operation-lookup@1#/anyOf/0/properties/receipt/properties/accepted/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/operation-lookup@1#/anyOf/0/properties/receipt/properties/binding/properties/target/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/operation-lookup@1#/anyOf/0/properties/receipt/properties/targets/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/operation-lookup@1#/anyOf/1/properties/fence/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/operation-lookup@1#/anyOf/5/properties/tombstone/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/operation-receipt@1#/properties/accepted/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/operation-receipt@1#/properties/binding/properties/target/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/operation-receipt@1#/properties/targets/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
     "heniochos/outcome@1#/anyOf/0/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
       "authority",
@@ -331,6 +705,18 @@
       "action",
       "feature",
       "method"
+    ],
+    "heniochos/request-binding@1#/properties/target/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
     ],
     "heniochos/reserved-attributes@1#/properties/provenance/anyOf/2/properties/sources/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
@@ -436,6 +822,194 @@
       "completed",
       "failed",
       "refused"
+    ],
+    "heniochos/stop-evidence@1#/properties/externalEffects/items/anyOf/0/properties/proof/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/stop-evidence@1#/properties/externalEffects/items/anyOf/1/properties/proof/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/stop-evidence@1#/properties/keyReleaseProof/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/stop-evidence@1#/properties/mechanism": [
+      "process-tree",
+      "provider-stop",
+      "target-expiry",
+      "target-generation"
+    ],
+    "heniochos/stop-evidence@1#/properties/proof/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/stop-result@1#/anyOf/0/properties/evidence/properties/externalEffects/items/anyOf/0/properties/proof/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/stop-result@1#/anyOf/0/properties/evidence/properties/externalEffects/items/anyOf/1/properties/proof/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/stop-result@1#/anyOf/0/properties/evidence/properties/keyReleaseProof/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/stop-result@1#/anyOf/0/properties/evidence/properties/mechanism": [
+      "process-tree",
+      "provider-stop",
+      "target-expiry",
+      "target-generation"
+    ],
+    "heniochos/stop-result@1#/anyOf/0/properties/evidence/properties/proof/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/stop-result@1#/anyOf/1/properties/evidence/properties/externalEffects/items/anyOf/0/properties/proof/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/stop-result@1#/anyOf/1/properties/evidence/properties/externalEffects/items/anyOf/1/properties/proof/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/stop-result@1#/anyOf/1/properties/evidence/properties/keyReleaseProof/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/stop-result@1#/anyOf/1/properties/evidence/properties/mechanism": [
+      "process-tree",
+      "provider-stop",
+      "target-expiry",
+      "target-generation"
+    ],
+    "heniochos/stop-result@1#/anyOf/1/properties/evidence/properties/proof/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/store-admission@1#/anyOf/1/properties/missing/items": [
+      "atomicCursorPosting",
+      "atomicFencedAppend",
+      "conditionalControlAppend",
+      "durableOperationDedupe",
+      "multiStreamAtomicCommit",
+      "uniqueEffectSlot"
+    ],
+    "heniochos/store-capabilities@1#/properties/durability/properties/mode": [
+      "pg-synchronous-commit",
+      "sqlite-wal-full",
+      "sqlite-wal-full-fullfsync"
+    ],
+    "heniochos/store-capabilities@1#/properties/migration/properties/mode": [
+      "expand-only",
+      "maintenance-fence-drain"
+    ],
+    "heniochos/store-descriptor@1#/properties/capabilities/properties/durability/properties/mode": [
+      "pg-synchronous-commit",
+      "sqlite-wal-full",
+      "sqlite-wal-full-fullfsync"
+    ],
+    "heniochos/store-descriptor@1#/properties/capabilities/properties/migration/properties/mode": [
+      "expand-only",
+      "maintenance-fence-drain"
     ],
     "heniochos/stream-ref@1#/anyOf/1/properties/ref/properties/domain": [
       "accounting",

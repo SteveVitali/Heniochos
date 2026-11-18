@@ -13,13 +13,14 @@ export const contractsSubpaths = [".", "./run", "./engine", "./compute", "./comp
 
 export type ContractsSubpath = (typeof contractsSubpaths)[number];
 
-/** Each cross-plane seam type and the subpath that declares it (spec §4.1 and §2.2; U1 §3.5 and §5.5). */
+/** Each cross-plane seam type and the subpath that declares it (spec §4.1, §2.2 and §2.9; U1 §3.5 and §5.5). */
 export const seamTypeHomes: Readonly<Record<string, ContractsSubpath>> = Object.freeze({
   EventSink: "./run",
   RunWriter: "./run",
   Ledger: "./run",
   LedgerReader: "./run",
   RunLease: "./run",
+  StoreProfile: "./run",
   EffectGate: "./run",
   BudgetMeter: "./run",
   ModelClient: "./model",

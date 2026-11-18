@@ -3942,7 +3942,7 @@
       "signature": [
         "const seamTypeHomes: Readonly<Record<string, ContractsSubpath>>;"
       ],
-      "doc": "61520348b25f4058"
+      "doc": "406f5083d0eeb2c2"
     },
     "settleOnAbort": {
       "kind": "const",
