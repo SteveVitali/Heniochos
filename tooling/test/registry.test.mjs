@@ -42,7 +42,8 @@ describe("every generated entry traces to its source row", () => {
     const traces = (k, s) => {
       if (s.startsWith(SOURCES.spec)) return at(s).includes(`\`${k.kind}\``);
       if (s.startsWith(`${KIND_FIELDS}:`)) return at(s).includes(`"kind": "${k.kind}"`);
-      if (s.startsWith("packages/")) return JSON.parse(text(s.slice(0, s.lastIndexOf(":")))).$id.startsWith(`${JSON.parse(text(KIND_FIELDS)).kinds.find((e) => e.kind === k.kind).body}@`);
+      // A body schema of the kind, or (T56a) the capability kinds its structural positions were checked against.
+      if (s.startsWith("packages/")) return ((id) => id.startsWith(`${JSON.parse(text(KIND_FIELDS)).kinds.find((e) => e.kind === k.kind).body}@`) || (k.structuralPositions !== undefined && id === "heniochos/capability-kind@1"))(JSON.parse(text(s.slice(0, s.lastIndexOf(":")))).$id);
       return at(s).startsWith(`${k.kind},`);
     };
     for (const k of r.kinds) for (const s of k.sources) expect(traces(k, s), s).toBe(true);

@@ -2,12 +2,15 @@
  * The kind registry runtime (SD-055; ADR-103; REQ-RUN-106, REQ-RUN-211, REQ-RUN-213, REQ-RUN-223;
  * R2 §3.3 `KindSpec`). It loads T5's generated kind table as it is, entry by entry, and admits a kind
  * only when its owner, versions, durability, retention, closed content slots, body cap, tier and
- * intent are all stated (D-T5-4). Each other entry stays registered but is refused at load with a
+ * intent are all stated (D-T5-4), with any structural positions well formed and only on REQ-SEC-223's
+ * six authority kinds (T56a; ADR-207). Each other entry stays registered but is refused at load with a
  * typed reason, so an append of it is refused too. An adopter's own `_<owner>.<noun>.<verb>` kinds
  * are registered locally with the same fields (REQ-RUN-215). Only an exact registered entry admits a
  * write (spec D.2): `admit` applies T5's exact-entry admission first.
  */
 import { type KindSpec, type Refusal, type Result, admitKind, err, identifierPatterns, kindTable, ok, partIds, refusal } from "@heniochos/contracts";
+import { AUTHORITY_EVENT_KINDS } from "@heniochos/contracts/authority";
+import { parsePosition } from "./append.js";
 import { mustAudit, taxonomyOf } from "./taxonomy.js";
 
 export type Tier = "C0" | "C1" | "C2" | "C3";
@@ -24,6 +27,8 @@ export interface LoadedKind {
   readonly durability: "durable" | "ephemeral";
   readonly retention: Retention;
   readonly contentSlots: readonly string[];
+  /** The structural positions its entry declares (T56a; ADR-207), each skipping the content-field name check at that exact member; empty when it states none. */
+  readonly structuralPositions: readonly string[];
   readonly maxBodyBytes: number;
   readonly tier: Tier;
   readonly intent: boolean;
@@ -84,6 +89,16 @@ function load(spec: KindSpec, tier: Tier, extension: boolean): Result<LoadedKind
   if (!versions.every((v, i) => Number.isSafeInteger(v) && v >= 1 && (i === 0 || v > (versions[i - 1] as number)))) return no("kind_spec_invalid", "versions are increasing positive integers", ["versions"]);
   const slots = spec.contentSlots as readonly string[];
   if (!slots.every((s) => FIELD.test(s)) || new Set(slots).size !== slots.length) return no("kind_spec_invalid", "content slots are a closed list of distinct field names", ["contentSlots"]);
+  // The table and extensions options bypass the generator, so the loader checks the positions itself (ADR-207).
+  const positions: unknown = spec.structuralPositions ?? [];
+  if (!Array.isArray(positions)) return no("kind_spec_invalid", "structural positions are a closed list of body positions", ["structuralPositions"]);
+  if (positions.length > 0 && !(AUTHORITY_EVENT_KINDS as readonly string[]).includes(spec.kind)) return no("kind_spec_invalid", "only REQ-SEC-223's six authority kinds declare structural positions", ["structuralPositions"]);
+  for (const [i, p] of positions.entries()) {
+    const tokens = parsePosition(p);
+    if (tokens === null) return no("kind_spec_invalid", "a structural position is a JSON Pointer to one member, never empty or the whole body", ["structuralPositions", i]);
+    if (positions.indexOf(p) !== i) return no("kind_spec_invalid", "structural positions are distinct", ["structuralPositions", i]);
+    if (tokens.some((t) => slots.includes(t))) return no("kind_spec_invalid", "no segment of a structural position is a declared content slot", ["structuralPositions", i]);
+  }
   const maxBodyBytes = spec.maxBodyBytes as number;
   if (!Number.isSafeInteger(maxBodyBytes) || maxBodyBytes < 2) return no("kind_spec_invalid", "the body cap is a byte count of at least an empty object's", ["maxBodyBytes"]);
   if (!RETENTIONS.includes(spec.retention) || (spec.durability === "durable" && spec.retention === "none")) return no("retention_invalid", "a durable kind keeps one of replay, audit, eval or debug retention", ["retention"]);
@@ -92,7 +107,7 @@ function load(spec: KindSpec, tier: Tier, extension: boolean): Result<LoadedKind
   const kindTier = spec.tier as Tier;
   if (TIERS.indexOf(kindTier) > TIERS.indexOf(tier)) return no("tier_above_registry", `the kind starts at ${kindTier}, above the registry's ${tier}`, ["tier"]);
   if (kindTier === "C0" && taxonomyOf(spec.kind)?.c0 === false) return no("outside_c0_taxonomy", "the kind's family starts at C1, outside the C0 taxonomy", ["tier"]);
-  return ok({ spec, kind: spec.kind, ownerPart, versions, durability: spec.durability as LoadedKind["durability"], retention: spec.retention as Retention, contentSlots: slots, maxBodyBytes, tier: kindTier, intent: spec.intent });
+  return ok({ spec, kind: spec.kind, ownerPart, versions, durability: spec.durability as LoadedKind["durability"], retention: spec.retention as Retention, contentSlots: slots, structuralPositions: positions as readonly string[], maxBodyBytes, tier: kindTier, intent: spec.intent });
 }
 
 /**

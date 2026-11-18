@@ -176,6 +176,21 @@ export const CREDENTIAL_LISTS = ["heniochos/credential-stores@1", "heniochos/cre
 export const GRANTS_BOUND_LIMITS = { policyDigests: 5, presets: 256, admissionOutcomes: 4096, standingImports: 0 } as const;
 
 /**
+ * REQ-SEC-223's six authority event kinds, by exact name (S3:1463). One list for every part that reads
+ * it: only these kinds may declare structural positions in their kind-table entry (T56a; ADR-207),
+ * which `ledger`'s loader checks and `authority`'s `AUTHORITY_KINDS` is held equal to. The kind table
+ * has more `authority.*` kinds, so a prefix is never the test.
+ */
+export const AUTHORITY_EVENT_KINDS = Object.freeze([
+  "authority.grants.bound",
+  "authority.decision.recorded",
+  "authority.approval.requested",
+  "authority.approval.resolved",
+  "authority.grant.issued",
+  "authority.grant.revoked",
+] as const);
+
+/**
  * The read-only command forms (Amendment 1, A-14; spec §8.1): K3's `shell` classifier allowlist
  * (docs/design/K3_tools_aci.md:1249, AC-K3-15 at :1289), in its order, as argv forms. `argv` is the
  * words a call's argv starts with, and `without` the words that take a call out of the form. One list

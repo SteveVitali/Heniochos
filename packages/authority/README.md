@@ -127,7 +127,7 @@ The per-run grant table lives inside the package and has no exported mutator. Ot
 only by approval minting, derivation, self-narrowing and revocation, each recorded before it takes
 effect, so a grant matches only once its ledger record exists.
 
-`AUTHORITY_KINDS` lists the six authority kinds, each durable with audit retention.
+`AUTHORITY_KINDS` lists the six authority kinds, each durable with audit retention; a test holds its keys equal to `contracts`' `AUTHORITY_EVENT_KINDS`.
 `authority.approval.requested` and `authority.grant.revoked` take this part's bodies
 (`AUTHORITY_EVENT_SCHEMAS`; drafts by `approvalRequestedDraft` and `grantRevokedDraft`); the other
 four take the adopted `approval-continuation@4` bodies. `checkAuthorityBody` finds a free-text

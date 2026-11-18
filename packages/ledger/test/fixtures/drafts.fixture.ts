@@ -78,8 +78,13 @@ export const STATED_DRAFTS = {
       floorDigest: H("4"),
       policyDigests: [H("8")],
       presets: [],
-      // A request scope with a path or cwd member is refused inline at append (CONTENT_FIELDS, REQ-RUN-223): an OPEN finding of T55's (ADR-204).
-      admissionOutcomes: [{ request: { kind: "net.fetch", scope: { hosts: ["api.example.com:443"], methods: ["GET"] }, required: true }, outcome: "granted-permit", grant: { scope: content.origin, id: "g-1" } }],
+      // The definition layer's requests: `fs.read` and `fs.write` scopes with `paths`, and an `exec` scope with `cwd`, held inline at the kind's structural positions (T56a; ADR-207).
+      admissionOutcomes: [
+        { request: { kind: "fs.read", scope: { paths: { include: ["/work/**"], except: ["/work/build/**"] } }, required: true }, outcome: "granted-permit", grant: { scope: content.origin, id: "g-1" } },
+        { request: { kind: "fs.write", scope: { paths: { include: ["/work/out/**"], except: [] }, mode: "modify" }, required: false }, outcome: "granted-ask", grant: { scope: content.origin, id: "g-2" } },
+        { request: { kind: "exec", scope: { program: "git", commands: [[["git"], ["status"]]], cwd: { include: ["/work"], except: [] }, network: "none", pty: false }, required: true }, outcome: "granted-permit", grant: { scope: content.origin, id: "g-3" } },
+        { request: { kind: "net.fetch", scope: { hosts: ["api.example.com:443"], methods: ["GET"] }, required: false }, outcome: "dropped" },
+      ],
       enforcement: { probe: { schema: { id: "heniochos/probe-report@1", digest: H("9") }, digest: H("a") }, profileDigest: H("b"), egressDigest: H("c") },
       mode: "interactive",
       standingImports: [],

@@ -30,6 +30,13 @@ export const KindSpecSchema = object(
     tier: literals(["C0", "C1", "C2", "C3", "unknown"] as const),
     intent: unknownOr(Type.Boolean()),
     sources: sources(),
+    /**
+     * The body positions of the policy-derived scope members the ledger's content-field name check
+     * skips (T56a; ADR-207): each a JSON Pointer (RFC 6901) to the colliding member itself, its only
+     * wildcard `*` for one array index. Only REQ-SEC-223's six authority kinds state it; a kind without
+     * it has none. The binary, inline-media and slot checks still run on each member's value.
+     */
+    structuralPositions: Type.Optional(Type.Array(Type.String({ pattern: "^(?:/(?:[^~/]|~[01])+)+$" }), { minItems: 1, uniqueItems: true })),
   },
   "heniochos/kind-spec@1",
 );

@@ -21,6 +21,7 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { REPO_ROOT, finding, parseCsvRecords } from "../lib/common.mjs";
 import { maxEncodedBytes } from "./bound.mjs";
+import { checkStructuralPositions } from "./positions.mjs";
 
 export const SOURCES = {
   events: "docs/design/X1_artifacts/event-registry.csv",
@@ -91,7 +92,7 @@ const plain = (cell) => cell.replace(/\*/g, "").trim();
 
 const RETENTION = ["replay", "audit", "eval", "debug", "none"];
 const TIERS = ["C0", "C1", "C2", "C3"];
-const STATED = ["kind", "versions", "body", "retention", "contentSlots", "tier", "intent", "basis", "owner", "streams"];
+const STATED = ["kind", "versions", "body", "retention", "contentSlots", "tier", "intent", "basis", "owner", "streams", "structuralPositions"];
 const FIELD = /^[a-z][a-zA-Z0-9]*$/;
 const BODY = /^heniochos\/([a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*)$/;
 
@@ -107,10 +108,18 @@ function committedSchema(root, name, major) {
   return null;
 }
 
+/** The `capability@2` kinds, from the committed `heniochos/capability-kind@1` schema's constants: { path, kinds }. */
+function capabilityKinds(root) {
+  const found = committedSchema(root, "capability-kind", 1);
+  if (!found) throw new Error("kind-fields capability-kinds-missing");
+  return { path: found.path, kinds: found.schema.anyOf.map((b) => b.const) };
+}
+
 /**
  * Merges the stated fields of `KIND_FIELDS` into `kinds` (in place). Each entry names a registered
  * kind once and states every field; `maxBodyBytes` is the largest bound of its versions' committed,
  * bounded body schemas. A malformed entry throws with its location, so regeneration fails loudly.
+ * An entry's optional `structuralPositions` is checked against those schemas (T56a; ADR-207).
  */
 export function applyKindFields(root, kinds, partIds) {
   if (!existsSync(join(root, KIND_FIELDS))) return;
@@ -141,6 +150,7 @@ export function applyKindFields(root, kinds, partIds) {
     if (e.streams !== undefined && (spec.streams !== UNKNOWN || !Array.isArray(e.streams) || !e.streams.length || !e.streams.every((x, i) => STREAMS.has(x) && e.streams.indexOf(x) === i))) fail("streams-invalid");
     let maxBodyBytes = 0;
     const files = [];
+    const schemas = [];
     for (const v of e.versions) {
       const found = committedSchema(root, body[1], v);
       if (!found) fail(`body-schema-missing ${e.body}@${v}`);
@@ -148,8 +158,14 @@ export function applyKindFields(root, kinds, partIds) {
       if (r.bound === null) fail(`body-unbounded ${e.body}@${v} ${r.at}`);
       maxBodyBytes = Math.max(maxBodyBytes, r.bound);
       files.push(`${found.path}:1`);
+      schemas.push({ id: `${e.body}@${v}`, schema: found.schema });
     }
-    Object.assign(spec, { ...(e.owner ? { owner: e.owner } : {}), ...(e.streams ? { streams: [...STREAMS].filter((x) => e.streams.includes(x)) } : {}), versions: e.versions, retention: e.retention, contentSlots: e.contentSlots, maxBodyBytes, tier: e.tier, intent: e.intent, sources: [...spec.sources, at, ...files] });
+    // Positions are checked against every version's body and the capability kinds, which the sources then name too (ADR-207).
+    const capability = e.structuralPositions === undefined ? null : capabilityKinds(root);
+    const positions = capability && checkStructuralPositions(e, schemas, capability.kinds);
+    if (positions) fail(positions);
+    if (capability) files.push(`${capability.path}:1`);
+    Object.assign(spec, { ...(e.owner ? { owner: e.owner } : {}), ...(e.streams ? { streams: [...STREAMS].filter((x) => e.streams.includes(x)) } : {}), versions: e.versions, retention: e.retention, contentSlots: e.contentSlots, maxBodyBytes, tier: e.tier, intent: e.intent, sources: [...spec.sources, at, ...files], ...(e.structuralPositions ? { structuralPositions: e.structuralPositions } : {}) });
   }
 }
 

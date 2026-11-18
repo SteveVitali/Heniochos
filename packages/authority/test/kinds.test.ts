@@ -7,7 +7,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { type ContentRef, check, digest, kindTable } from "@heniochos/contracts";
-import { DECISION_BASES } from "@heniochos/contracts/authority";
+import { AUTHORITY_EVENT_KINDS, DECISION_BASES } from "@heniochos/contracts/authority";
 import { AUTHORITY_EVENT_SCHEMAS, AUTHORITY_KINDS, checkAuthorityBody } from "@heniochos/authority";
 import { describe, expect, it } from "vitest";
 
@@ -25,7 +25,8 @@ const REQUESTED = {
   argsDigest: `hmac-sha256:${"d".repeat(64)}`,
   offeredScopes: ["once", "run"],
 };
-const SIX = ["authority.grants.bound", "authority.decision.recorded", "authority.approval.requested", "authority.approval.resolved", "authority.grant.issued", "authority.grant.revoked"];
+// REQ-SEC-223's six, the one list in contracts that ledger's loader also reads (T56a; ADR-207); `AUTHORITY_KINDS`' keys are held equal to it.
+const SIX: readonly string[] = AUTHORITY_EVENT_KINDS;
 
 describe("the authority kinds (AC6, REQ-SEC-223)", () => {
   it("lists REQ-SEC-223's six kinds, each registered durable, and states audit retention wherever its fields are stated", () => {

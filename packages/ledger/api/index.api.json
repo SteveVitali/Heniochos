@@ -642,6 +642,7 @@
         "    readonly durability: \"durable\" | \"ephemeral\";",
         "    readonly retention: Retention;",
         "    readonly contentSlots: readonly string[];",
+        "    readonly structuralPositions: readonly string[];",
         "    readonly maxBodyBytes: number;",
         "    readonly tier: Tier;",
         "    readonly intent: boolean;",
@@ -1401,9 +1402,10 @@
       "signature": [
         "function checkMetadataBody(body: unknown, slots: readonly string[], options?: {",
         "    readonly opaque?: boolean;",
+        "    readonly positions?: readonly string[];",
         "}): readonly Refusal[];"
       ],
-      "doc": "41cdc8cd714a48a3"
+      "doc": "8e6e8a5f059af8e5"
     },
     "conversationScope": {
       "kind": "const",

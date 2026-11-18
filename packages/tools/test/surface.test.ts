@@ -18,7 +18,9 @@ const sources = readdirSync(root("packages/tools/src")).filter((f) => f.endsWith
 describe("the tools part's surface", () => {
   it("imports contracts and node built-ins only, and follows the package template", () => {
     const m = JSON.parse(read("packages/tools/package.json"));
-    expect(m.peerDependencies).toEqual({ "@heniochos/contracts": "^0.26.0" });
+    // The peer covers exactly contracts' compatibility unit, 0.y before 1.0 (ADR-052), derived from its version, never pinned.
+    const unit = (JSON.parse(read("packages/contracts/package.json")).version as string).split(".").slice(0, 2).join(".");
+    expect(m.peerDependencies).toEqual({ "@heniochos/contracts": `^${unit}.0` });
     expect(m.dependencies).toBeUndefined();
     expect(Object.keys(m.devDependencies).sort()).toEqual(["@heniochos/contracts", "@heniochos/testkit"]);
     expect(m.scripts.test).toBe("vitest run");

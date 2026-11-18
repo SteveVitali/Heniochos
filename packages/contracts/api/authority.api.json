@@ -71,6 +71,20 @@
       ],
       "doc": "c11d02fd87f42d20"
     },
+    "AUTHORITY_EVENT_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const AUTHORITY_EVENT_KINDS: readonly [",
+        "    \"authority.grants.bound\",",
+        "    \"authority.decision.recorded\",",
+        "    \"authority.approval.requested\",",
+        "    \"authority.approval.resolved\",",
+        "    \"authority.grant.issued\",",
+        "    \"authority.grant.revoked\"",
+        "];"
+      ],
+      "doc": "684cd0ad23bf5ec3"
+    },
     "AUTHORIZATION_REFUSALS": {
       "kind": "const",
       "signature": [
