@@ -1,0 +1,8 @@
+{
+  "$comment": "The targets C0 advertises (spec §3.7): macOS 14.4 on the named host's arm64, on each supported Node line (the verified toolchain archives), with the npm inside that line's archive and the verified pnpm. Linux stays a declared, unverified tier until LV-12; Windows refuses. A target this host cannot run is recorded not-run, never pass (SD-006, ADR-006).",
+  "installers": ["npm", "pnpm"],
+  "targets": [
+    { "id": "macos-14.4-arm64-node24", "os": "darwin", "arch": "arm64", "osVersion": "14.4", "nodeLine": 24 },
+    { "id": "macos-14.4-arm64-node26", "os": "darwin", "arch": "arm64", "osVersion": "14.4", "nodeLine": 26 }
+  ]
+}

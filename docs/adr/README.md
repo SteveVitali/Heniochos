@@ -6,3 +6,14 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 
 | ADR | Title | Ticket | Status |
 |---|---|---|---|
+| [ADR-001](ADR-001-workspace-layout-and-package-template.md) | Workspace layout and the package template | T1 | Accepted |
+| [ADR-002](ADR-002-build-tooling-outside-the-product-graph.md) | Build tooling lives outside the product package graph and the composition census | T1 | Accepted |
+| [ADR-003](ADR-003-toolchain-archives-in-the-worktree.md) | The toolchain is installed inside the worktree from official archives | T1 | Accepted |
+| [ADR-004](ADR-004-node-line-matrix.md) | The Node-line test matrix | T1 | Accepted |
+| [ADR-005](ADR-005-toolchain-archive-verification.md) | Toolchain archive verification | T1 | Accepted |
+| [ADR-006](ADR-006-pack-all-and-empty-cache-install-harness.md) | The pack-all and empty-cache install harness | T1 | Accepted |
+| [ADR-007](ADR-007-lv11-entry-point-registry-and-record.md) | The one LV-11 entry point, its check registry and the check-result record | T1 | Accepted |
+| [ADR-008](ADR-008-location-only-findings.md) | Location-only findings in the check-result record | T1 | Accepted |
+| [ADR-009](ADR-009-import-and-api-scanner.md) | The static import and API scanner over package-graph.csv | T1 | Accepted |
+| [ADR-010](ADR-010-lifecycle-scripts-disabled.md) | Lifecycle scripts are disabled in the workspace configuration | T1 | Accepted |
+| [ADR-011](ADR-011-release-age-floor-check-and-lock-times.md) | The release-age floor check and the recorded lock times | T1 | Accepted |

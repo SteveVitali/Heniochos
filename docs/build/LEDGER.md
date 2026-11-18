@@ -15,26 +15,26 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   NOT_STARTED        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextTicket:      SETUP
-lastCompleted:   (none)
+projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
+nextTicket:      T2
+lastCompleted:   T1
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
 pauseRequested:  false
-returnPass:      (none)             # comma-separated ticket ids only
+returnPass:      HUMAN-H1             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   docs/2_canonical_spec.md
 memoryRoot:      docs/build
 dispatchTarget:  subagent
-buildWorktree:   (set at SETUP)
-buildBranchBase: (set at SETUP)
-pinnedBaseSha:   (set at SETUP)
-chainTip:        (set at SETUP; advances per completed chained ticket)
-benchmarkSet:    PENDING_CREATE
-autonomy:        (set by orchestrate-build)
+buildWorktree:   /Users/stevenvitali/Heniochos-heniochos-spec1
+buildBranchBase: stevenvitali/heniochos-spec1
+pinnedBaseSha:   1ee692c49ccce03f8f766096aee49ff2664f5f79
+chainTip:        stevenvitali/heniochos-spec1-t1
+benchmarkSet:    NONE (no ticket carries a repeat-scored metric)
+autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/xhigh
-updatedAt:       2026-11-12T03:50:36Z
+updatedAt:       2026-11-12T05:13:00Z
 ```
 
 ## OPEN FINDINGS
@@ -51,11 +51,14 @@ updatedAt:       2026-11-12T03:50:36Z
 | 2026-11-11T19:01:26Z | SETUP | build authorization (DECISIONS, Q-23 build-authorization addendum) | items: decompose-spec (seed, the hand-off run line); build-memory init; orchestrate-build over this chain; implement-spec for every implementation ticket of Round 1; at the end, update the founding PR #1 for the operator's review | "Ok, I authohrize all of this in advance. Proceed. At the end we should update the founding PR for the code repo and I'll review before we merge" (Claude Code session) | recorder's reading: covers running the named skills over this chain, including the build's own dependency installs inside the build worktree; it does NOT cover any gate disposition (GATE-G1, GATE-G2, GATE-ACCEPT stay the operator's), any paid job's release (Q-57, per gate, with a provider-side spend limit), any runner push (Q-58), any account, publication, Docker repair, merge, or push other than a fast-forward of program/wave-1; expires: GATE-ACCEPT; voided-by: the operator's revocation, or any spec change other than Amendment 1 (a1-amendment-record.md) | pre-authorization |
 | 2026-11-11T21:41:28Z | T108 | OQ-18 (the 1b planning run) | item: decompose-spec mode=extend for Round 1b (the 14 skeletons T108–T121), run after the operator dispositions GATE-G1 | "Yes, covered (Recommended)" — option text: "Record a pre-authorization for the round-1b extend run; it runs after you disposition the first gate's readout. (The gate itself still pauses for your decision.)" (Claude Code session, AskUserQuestion) | recorder's reading: the extend run itself is pre-authorized; GATE-G1's disposition is not; expires: GATE-G2; voided-by: GATE-G1 dispositioned other than PASSED, the operator's revocation, or any spec change other than Amendment 1 | pre-authorization |
 | 2026-11-12T03:10:59Z | SETUP | build authorization; OQ-18 (the 1b planning run) | items: the two pre-authorization rows above (2026-11-11T19:01:26Z and 2026-11-11T21:41:28Z) across the Amendment 1 erratum (dac1548; spec SHA256 134431b2…8bfa) | "Yes, both stay (Recommended)" — option text: "Record your words as a confirmation row in the build ledger: the erratum does not void either pre-authorization; any further spec change still does. The build proceeds." (Claude Code AskUserQuestion, 2026-11-12T03:10:59Z) | recorder's reading: both rows stay in force across the erratum (the corrections from the contract reviews, A-20 and A-21); their own voided-by wording is unchanged, and any further spec change still voids them | confirmation |
+| 2026-11-12T04:54:39Z | T1 | T1 blocker: a confidentiality-sweep match inside a lockfile integrity hash | item: how the sweep treats lockfile hash tokens | "Mask lockfile hashes (Recommended)" — option text: "I amend the sweep so that, in lockfiles only (pnpm-lock.yaml, package-lock.json, yarn.lock, Cargo.lock), a match lying entirely inside an integrity/checksum hash token is ignored; package names, URLs and every other file stay fully swept. Tested against a private dummy term list (I never open the real one). T1 drops its version override and keeps vitest's exact pin. Recorded in DECISIONS with a generic reason." (Claude Code AskUserQuestion) | recorder's reading: the sweep masks integrity/checksum hash tokens in lockfiles only (DECISIONS Q-23 2026-11-12 T1 rulings addendum); T1 drops its dependency override | decision |
+| 2026-11-12T04:54:39Z | T1 | T1 toolchain scope (extends OQ-16 A) | item: Node v26.13.0 and a pinned pnpm through the verified installer | "Yes, install both (Recommended)" — option text: "Add the official Node v26.13.0 archive (checksum-verified, past the release-age floor) and a pinned pnpm (from the npm registry under the floor) to T1's toolchain manifest, inside the worktree. Closes T1's REQ-PLAT-112 gap now instead of deferring it." (Claude Code AskUserQuestion) | recorder's reading: T1 adds both to its toolchain manifest, inside the worktree, checksum-verified and past the floor; no D-T1-4 deferral for them | decision |
 
 ## RETURN PASS
 
 | ticket | gates | what the operator must do | re-run line |
 |---|---|---|---|
+| HUMAN-H1 | operator work, trigger SETUP (blocks nothing) | Record Q-57's round-1 funding and its conditions per the marker checklist (spec §3.8; DECISIONS Q-57); ticks come from the operator's words | n/a (operator work; no implement-spec run) |
 
 ## PHASE LOG — Round 1
 
@@ -68,3 +71,5 @@ updatedAt:       2026-11-12T03:50:36Z
      round sets blockedOn. -->
 
 - 2026-11-12 — ROUND1 round — Ledger created by decompose-spec from `docs/2_canonical_spec.md` (SHA256 134431b262833d70ee108ea6a8931792b4c15e53ccd96f0d32c1a9aab8228bfa, Amendment 1 with its erratum); 148 chain rows: 121 implementation tickets (107 in 1a through GATE-G1, 14 skeletons in 1b), 16 HUMAN, 2 GATE, 9 tail; tail=full; plan revisable at run time.
+- 2026-11-12 — SETUP done — branch stevenvitali/heniochos-spec1 · PR none (local chain; rolls into #1) · base 1ee692c · worktree /Users/stevenvitali/Heniochos-heniochos-spec1 from the seed commit; autonomy=auto; dispatch subagent (Claude Code general-purpose, opus/xhigh, held and verified); docs-only baseline green; no benchmark set (no repeat-scored metric); HUMAN-H1 to RETURN PASS (blocks nothing) · **Verify:** check-build-memory exit 0 (plain and --planning); plan check 0 violations · **Deferrals:** none · **Deviations:** no per-ticket push or PR (operator: the founding PR #1 is reviewed at the end; program/wave-1 is fast-forwarded at ticket boundaries) · chainTip → stevenvitali/heniochos-spec1 · next → T1 · ci: none-declared (locally-green) · harness: claude-code/claude-opus-5-5/xhigh
+- 2026-11-12 — T1 done — branch stevenvitali/heniochos-spec1-t1 · PR local (rolls into #1) · base 7a3dd1b · pnpm workspace with Turborepo and Vitest; the committed release-age floor and lifecycle scripts off; the package template (compiled JS plus .d.ts); the Node v24/v26 matrix; the verified installer for Node v24, Node v26, pnpm and Rust inside the worktree (OQ-16 A as extended by the 2026-11-12T04:54:39Z ruling); the import and API scanner over package-graph.csv; the pack-all and empty-cache install harness; the LV-11 entry point, registry and location-only check-result record; ADR-001 to ADR-011 · **Verify:** tooling 49/49 and template 2/2 on v24.22.2 and v26.13.0; pnpm lv11 6/6; harness 4/4 cells; build and typecheck green; 28 of 29 targeted mutants killed, the survivor covered; both sweeps clean · **Deferrals:** opened D-T1-1, D-T1-2, D-T1-3; closed none · **Deviations:** size about 1,140 code and config lines plus about 570 test lines against 1,050 (no split, the coordinator's direction); TypeScript 6.0.3 over 7.0.2 (ADR-001) · chainTip → stevenvitali/heniochos-spec1-t1 · next → T2 · ci: none-declared (locally-green) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/xhigh

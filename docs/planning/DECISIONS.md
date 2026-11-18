@@ -1050,3 +1050,24 @@ Pending. Proposed by X5 (Open questions 2, proposed §Q row X5-Q2; T1 OQ9), pres
 - **Operator's answer** (Claude Code AskUserQuestion, 2026-11-12T03:10:59Z): "Yes, both stay (Recommended)". The option text read: "Record your words as a confirmation row in the build ledger: the erratum does not void either pre-authorization; any further spec change still does. The build proceeds."
 - **Where it is recorded.** A `confirmation` row in `docs/build/LEDGER.md` GATE DECISIONS. Both rows' own wording is unchanged.
 - **The decomposition is complete.** It has 148 chain rows. Its review record is `docs/planning/reviews/2026-11-12_decomposition/`.
+
+## Q-23 — 2026-11-12 build rulings on T1: the lockfile sweep rule and the toolchain scope (addendum)
+
+**Recorded** 2026-11-12T04:55:41Z, by the coordinator. The operator answered at 2026-11-12T04:54:39Z via Claude Code AskUserQuestion.
+
+### 1. The confidentiality sweep in lockfiles
+
+- **What happened.** The confidentiality sweep matched a term inside a computed integrity hash in a generated lockfile. That is a chance match, not a reference.
+- **Operator's answer:** "Mask lockfile hashes (Recommended)" — option text: "I amend the sweep so that, in lockfiles only (pnpm-lock.yaml, package-lock.json, yarn.lock, Cargo.lock), a match lying entirely inside an integrity/checksum hash token is ignored; package names, URLs and every other file stay fully swept. Tested against a private dummy term list (I never open the real one). T1 drops its version override and keeps vitest's exact pin. Recorded in DECISIONS with a generic reason."
+- **What changed.** `docs/planning/tools/confidentiality-sweep.sh` now masks integrity and checksum hash tokens before matching, in lockfiles only (`pnpm-lock.yaml`, `package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`, `Cargo.lock`). The masked forms are:
+  - `sha1-`, `sha256-`, `sha384-` and `sha512-` base64 values;
+  - quoted or `#`-prefixed hex digests of 40–128 characters.
+- **What stays fully swept.** Package names, versions and URLs, every other file, and the path, commit-message, ref and staged-diff surfaces. The staged-diff surface now reports lockfile lines separately.
+- **Testing.** The change was tested against a private dummy term list. On the real list, run as the sweep process only, the lockfile that had tripped the sweep is clean, and the old sweep still reports its one location.
+- **Why the reason stays generic.** The record gives no reason that would narrow the matched term.
+- **Forward.** The build's own REQ-SCOPE-103 check, when it lands, applies the same lockfile rule.
+
+### 2. The toolchain scope (extends OQ-16 A)
+
+- **Operator's answer:** "Yes, install both (Recommended)" — option text: "Add the official Node v26.13.0 archive (checksum-verified, past the release-age floor) and a pinned pnpm (from the npm registry under the floor) to T1's toolchain manifest, inside the worktree. Closes T1's REQ-PLAT-112 gap now instead of deferring it."
+- **What changed.** T1's verified installer also installs the official Node v26.13.0 archive and a pinned pnpm, inside the build worktree. Each is checksum-verified and past the release-age floor; pnpm is verified against its registry-published integrity.

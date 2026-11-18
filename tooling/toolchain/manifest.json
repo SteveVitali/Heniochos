@@ -1,0 +1,49 @@
+{
+  "$comment": "The build's declared toolchain (OQ-16 A, extended by the 2026-11-12 T1 ruling; REQ-PLAT-112; ADR-003, ADR-005). Each asset is an official release archive, pinned by the checksum its project publishes (sha256 for Node and Rust, the npm registry's sha512 integrity for pnpm), with its publish instant recorded from the official source; it installs under .toolchain/<id> inside the checkout.",
+  "assets": [
+    {
+      "id": "node-v24",
+      "kind": "node",
+      "version": "24.22.2",
+      "platform": "darwin-arm64",
+      "archive": "node-v24.22.2-darwin-arm64.tar.gz",
+      "url": "https://nodejs.org/dist/v24.22.2/node-v24.22.2-darwin-arm64.tar.gz",
+      "checksumsUrl": "https://nodejs.org/dist/v24.22.2/SHASUMS256.txt",
+      "checksum": "aa9549349e47dffaa42dcf95d6e06ade8c4bdafc980979883b88767670df385a",
+      "publishedAt": "2026-10-27T23:38:09Z"
+    },
+    {
+      "id": "node-v26",
+      "kind": "node",
+      "version": "26.13.0",
+      "platform": "darwin-arm64",
+      "archive": "node-v26.13.0-darwin-arm64.tar.gz",
+      "url": "https://nodejs.org/dist/v26.13.0/node-v26.13.0-darwin-arm64.tar.gz",
+      "checksumsUrl": "https://nodejs.org/dist/v26.13.0/SHASUMS256.txt",
+      "checksum": "d38bd5e5a2ddce6bbb5ce45e46e208337da4d51fffe611e567fd32073d6439f6",
+      "publishedAt": "2026-10-28T01:15:49Z"
+    },
+    {
+      "id": "pnpm",
+      "kind": "pnpm",
+      "version": "10.32.1",
+      "platform": "node",
+      "archive": "pnpm-10.32.1.tgz",
+      "url": "https://registry.npmjs.org/pnpm/-/pnpm-10.32.1.tgz",
+      "checksumsUrl": "https://registry.npmjs.org/pnpm/10.32.1",
+      "checksum": "sha512-pwaTjw6JrBRWtlY+q07fHR+vM2jRGR/FxZeQ6W3JGORFarLmfWE94QQ9LoyB+HMD5rQNT/7KnfFe8a1Wc0jyvg==",
+      "publishedAt": "2026-03-11T01:37:53.818Z"
+    },
+    {
+      "id": "rust",
+      "kind": "rust",
+      "version": "1.99.1",
+      "platform": "aarch64-apple-darwin",
+      "archive": "rust-1.99.1-aarch64-apple-darwin.tar.xz",
+      "url": "https://static.rust-lang.org/dist/rust-1.99.1-aarch64-apple-darwin.tar.xz",
+      "checksumsUrl": "https://static.rust-lang.org/dist/rust-1.99.1-aarch64-apple-darwin.tar.xz.sha256",
+      "checksum": "30976378b6aaefd1861ba475905c6ba22a44c981418ce52285006af26337f98c",
+      "publishedAt": "2026-10-15T17:39:34Z"
+    }
+  ]
+}

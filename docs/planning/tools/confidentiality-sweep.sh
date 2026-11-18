@@ -25,11 +25,27 @@ done
 hits=0
 report() { echo "HIT $*"; hits=1; }
 
+# Lockfiles (operator ruling, DECISIONS Q-23 2026-11-12 sweep addendum): integrity and checksum hashes are computed,
+# opaque values, so a term match lying wholly inside one is a chance match. In lockfiles only, those tokens are masked
+# before matching; package names, versions, URLs and every other file and surface stay fully swept.
+LOCK_RE='(^|/)(pnpm-lock\.yaml|package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|Cargo\.lock)$'
+LOCK_SPEC=(':(glob)**/pnpm-lock.yaml' ':(glob)**/package-lock.json' ':(glob)**/npm-shrinkwrap.json' ':(glob)**/yarn.lock' ':(glob)**/Cargo.lock')
+EXCL_SPEC=(); for s in "${LOCK_SPEC[@]}"; do EXCL_SPEC+=(":(exclude,glob)${s#:(glob)}"); done
+mask_hashes() {
+  sed -E -e 's#(sha1|sha256|sha384|sha512)-[A-Za-z0-9+/]{16,}={0,2}#\1-MASKED#g' \
+         -e 's#"[0-9a-f]{40,128}"#"MASKED"#g' -e "s#'[0-9a-f]{40,128}'#'MASKED'#g" -e 's@#[0-9a-f]{40,128}@#MASKED@g'
+}
+
 # 1. Contents of tracked files and untracked-but-not-ignored files (what the next commit could add).
 while IFS= read -r -d '' f; do
   [ -f "$f" ] || continue
-  while IFS= read -r ln; do report "content $f:$ln"; done \
-    < <(grep -niaf "$pat" -- "$f" | cut -d: -f1)
+  if printf '%s\n' "$f" | grep -Eq "$LOCK_RE"; then
+    while IFS= read -r ln; do report "content $f:$ln"; done \
+      < <(mask_hashes < "$f" | grep -niaf "$pat" | cut -d: -f1)
+  else
+    while IFS= read -r ln; do report "content $f:$ln"; done \
+      < <(grep -niaf "$pat" -- "$f" | cut -d: -f1)
+  fi
 done < <(git ls-files -z --cached --others --exclude-standard)
 
 # 2. File and directory paths.
@@ -48,8 +64,10 @@ done < <(git for-each-ref --format='%(refname)' refs/tags)
 
 # 4. Optional pre-commit mode: added lines of the staged diff.
 if [ "${1:-}" = "--staged" ]; then
-  n=$(git diff --cached -U0 | grep '^+' | grep -v '^+++' | grep -cif "$pat" || true)
+  n=$(git diff --cached -U0 -- . "${EXCL_SPEC[@]}" | grep '^+' | grep -v '^+++' | grep -cif "$pat" || true)
+  m=$(git diff --cached -U0 -- "${LOCK_SPEC[@]}" | grep '^+' | grep -v '^+++' | mask_hashes | grep -cif "$pat" || true)
   [ "${n:-0}" -gt 0 ] && report "staged-diff added-lines=$n"
+  [ "${m:-0}" -gt 0 ] && report "staged-diff lockfile added-lines=$m"
 fi
 
 # 5. local-only-docs must never be tracked.
