@@ -4,7 +4,10 @@
  * exactly: T31's `presence_verifier_not_admitted` and `operator_setting_mid_run`, T30's
  * `widening_layer` and `layer_unknown`, T10's spawn-guard codes and the `unauthorized` and
  * `stale_fence` of the compute seam, and `not_admitted`, the code part of `trust/not_admitted`, for an
- * admission this sandbox did not record. Each code is transient (a retry may succeed) or permanent; a code
+ * admission this sandbox did not record. The workspace codes are S2 §5.8's, with T31's
+ * `feature_unavailable` for a later slice, `forbidden` (the code part of `engine/forbidden`) for the
+ * floor's unattended rule, and the gate's `recovery_required` (T37) for a materialisation in doubt
+ * (ADR-184, ADR-185). Each code is transient (a retry may succeed) or permanent; a code
  * this table does not know, a backend's own included, reads as permanent, so nothing retries blind.
  */
 import { type Refusal, digest, refusal, unwrap } from "@heniochos/contracts";
@@ -44,6 +47,15 @@ export const SANDBOX_REFUSALS = Object.freeze({
   secret_in_environment: "permanent",
   env_name_conflict: "permanent",
   not_recorded: "transient",
+  manifest_invalid: "permanent",
+  secret_in_manifest: "permanent",
+  path_escape: "permanent",
+  entry_unreachable: "permanent",
+  exclusion_conflict: "permanent",
+  feature_unavailable: "permanent",
+  forbidden: "permanent",
+  recovery_required: "transient",
+  workspace_partial: "permanent",
 } as const);
 export type SandboxRefusalCode = keyof typeof SANDBOX_REFUSALS;
 

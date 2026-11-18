@@ -8450,3 +8450,88 @@ export type EgressEnforcementReport = {
   readonly enforcer: string;
   readonly setter: "absent" | "all-or-nothing" | "broker-hop";
 };
+
+/** Schema `heniochos/workspace-manifest@1`. */
+export type WorkspaceManifest = {
+  readonly root?: string;
+  readonly environment?: {
+    readonly [x: string]: {
+      readonly description?: string;
+      readonly value: string;
+    };
+  };
+  readonly base?: {
+    readonly image: string;
+  } | {
+    readonly snapshot: string;
+  } | {
+    readonly template: string;
+  };
+  readonly exclude?: readonly string[];
+  readonly restoreScope?: {
+    readonly exclude: readonly string[];
+  };
+  readonly schema: "heniochos/workspace-manifest@1";
+  readonly entries: {
+    readonly [x: string]: {
+      readonly kind: "archive";
+      readonly ref: ContentRef;
+    } | {
+      readonly kind: "mount";
+      readonly ref: {
+        readonly kind: "bucket-gateway";
+        readonly prefix: string;
+        readonly route: string & {
+          readonly identityKind: "route";
+        };
+      } | {
+        readonly kind: "provider-volume";
+        readonly name: string;
+      };
+      readonly readOnly: boolean;
+    } | {
+      readonly kind: "worktree";
+      readonly base: string;
+      readonly repo: string;
+      readonly branch: string;
+    } | {
+      readonly mode?: number;
+      readonly kind: "dir";
+    } | {
+      readonly mode?: number;
+      readonly kind: "file";
+      readonly content: {
+        readonly blob: ContentRef;
+      } | {
+        readonly text: string;
+      };
+    } | {
+      readonly readOnly?: boolean;
+      readonly kind: "local";
+      readonly src: string;
+      readonly select: "all" | "git-tracked";
+    } | {
+      readonly route?: string & {
+        readonly identityKind: "route";
+      };
+      readonly subpath?: string;
+      readonly kind: "git";
+      readonly ref: string;
+      readonly repo: string;
+    };
+  };
+};
+
+/** Schema `heniochos/workspace-materialized@1`. */
+export type WorkspaceMaterializedBody = {
+  readonly entries: readonly `sha256:${string}`[];
+  readonly placement: string & {
+    readonly identityKind: "placement";
+  };
+  readonly key: `sha256:${string}`;
+  readonly mode: "bind" | "copy";
+  readonly workspaceManifest: `sha256:${string}`;
+  readonly included: number;
+  readonly excluded: number;
+  readonly tree: `sha256:${string}`;
+};

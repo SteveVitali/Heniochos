@@ -391,6 +391,8 @@
     {"name": "WaitCounters", "users": ["ledger", "budget", "kernel"], "use": "ledger-payload"},
     {"name": "WaitRecord", "users": ["ledger", "effects", "kernel"], "use": "ledger-payload"},
     {"name": "WinningApproval", "users": ["authority", "effects", "identity"], "use": "ledger-payload"},
+    {"name": "WorkspaceManifest", "users": ["sandbox", "compose", "kernel"], "use": "document"},
+    {"name": "WorkspaceMaterializedBody", "users": ["sandbox", "ledger", "trace"], "use": "ledger-payload"},
     {"name": "WorkspacePath", "users": ["sandbox", "tools", "effects"], "use": "process-boundary"},
     {"name": "WriteFileResult", "users": ["sandbox", "tools"], "use": "seam"},
     {"name": "WriteSet", "users": ["sandbox", "tools", "effects"], "use": "process-boundary"},

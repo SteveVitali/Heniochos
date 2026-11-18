@@ -189,3 +189,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-181](ADR-181-the-egress-policy-its-matcher-and-the-egress-enforcement-report.md) | The egress policy, its matcher and the egress enforcement report | T47 | Accepted |
 | [ADR-182](ADR-182-the-egress-presets-their-recorded-data-and-narrow-only-layering.md) | The egress presets, their recorded data, and narrow-only layering | T47 | Accepted |
 | [ADR-183](ADR-183-the-shared-host-vectors-hold-egress-and-authority-host-semantics-equal.md) | The shared host vectors hold egress and authority host semantics equal | T47 | Accepted |
+| [ADR-184](ADR-184-the-workspace-manifest-c0-slice-its-digest-layers-and-default-exclusions.md) | The workspace manifest's C0 slice, its digest, its layers and the default exclusions | T48 | Accepted |
+| [ADR-185](ADR-185-workspace-materialize-one-idempotent-effect-through-the-effect-gate.md) | workspace.materialize, one idempotent effect through the EffectGate seam | T48 | Accepted |

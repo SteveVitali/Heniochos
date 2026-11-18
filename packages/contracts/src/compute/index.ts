@@ -3,7 +3,8 @@
  * §5.9; X1 §5), which `sandbox` and `hosting` implement and recovery calls before acting on an
  * in-doubt effect after a takeover; and the `ExecHandle` seam with its capability record and the
  * spawn-environment contract with `PlacementCredentials` (SD-034, SD-176; ADR-054, ADR-055); and
- * the egress enforcer's per-mode enforcement report (SD-099; ADR-181).
+ * the egress enforcer's per-mode enforcement report (SD-099; ADR-181); and the workspace manifest
+ * with its materialised record (SD-092; ADR-184, ADR-185).
  */
 import type { CallOptions } from "../cancellation.js";
 import type { FenceTarget, HolderGeneration, StopResult } from "../generated/types.js";
@@ -21,6 +22,8 @@ export type {
   SpawnEnvironment,
   SpawnEnvironmentRecord,
   SpawnGuardVerdict,
+  WorkspaceManifest,
+  WorkspaceMaterializedBody,
   WorkspacePath,
   WriteSet,
 } from "../generated/types.js";

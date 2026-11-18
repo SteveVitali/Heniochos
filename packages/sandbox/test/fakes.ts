@@ -2,10 +2,16 @@
 // with a scripted spawner that starts no process unless a test passes its own), a recorder, a
 // `ComputeFence` fake through T9's seam, and fixture records. Fixture ids are fictitious; no fixture
 // reads the host's user, home or host name. Only public entry points are imported, so the kit can use it.
-import type { Digest, Id, RecordRef, Refusal, RunRef } from "@heniochos/contracts";
-import { CREDENTIAL_LISTS, type Authorization, type SandboxProfile } from "@heniochos/contracts/authority";
-import type { Command, ComputeFence, ExecHandle, ExecRequest, ExecResult, FileEntry, HolderGeneration, SandboxCapabilities } from "@heniochos/contracts/compute";
-import { PROBE_DIMENSIONS, type DimensionProbe, type ProbeDimension, type ProbeReport, type SandboxFact, type SandboxProvider, type SandboxSessionRef, capabilitiesDigest, profileDigest } from "@heniochos/sandbox";
+// T48 adds a stand-in of the `EffectGate` seam over a durable log, the materialise deps, and seeded
+// per-test temporary directories (ADR-185).
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { type Digest, type Id, type RecordRef, type Refusal, type Result, type RunRef, err, ok } from "@heniochos/contracts";
+import { CREDENTIAL_LISTS, type Authorization, type DecisionContext, type LabeledRef, type SandboxProfile } from "@heniochos/contracts/authority";
+import type { Command, ComputeFence, ExecHandle, ExecRequest, ExecResult, FileEntry, HolderGeneration, SandboxCapabilities, WorkspaceMaterializedBody } from "@heniochos/contracts/compute";
+import type { DispatchPermit, EffectGate, EffectOutcome, EffectProposal, EffectView, RecoveryPlan, RecoveryReport } from "@heniochos/contracts/run";
+import { type MaterializeDeps, PROBE_DIMENSIONS, type DimensionProbe, type ProbeDimension, type ProbeReport, type SandboxAdmission, type SandboxFact, type SandboxProvider, type SandboxSessionRef, capabilitiesDigest, createSandbox, profileDigest } from "@heniochos/sandbox";
 
 export const SCOPE = { deployment: "fixture", tenant: "fixture", store: "fixture", storeEpoch: 0 } as RunRef["scope"];
 export const RUN = { scope: SCOPE, run: "run-sandbox-1" } as RunRef;
@@ -140,3 +146,128 @@ export function fakeProvider(options: FakeProviderOptions = {}): FakeProvider {
 }
 
 export const decode = (s: ReadableStream<Uint8Array>) => new Response(s).text();
+
+/** A per-test temporary directory seeded with `files` (relative path to text); `drop` deletes it. Nothing outside it is read or written. */
+export function tempTree(files: Readonly<Record<string, string>> = {}): { readonly dir: string; drop(): void } {
+  const dir = mkdtempSync(join(tmpdir(), "heniochos-t48-"));
+  for (const [p, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, p)), { recursive: true });
+    writeFileSync(join(dir, p), text);
+  }
+  return { dir, drop: () => rmSync(dir, { recursive: true, force: true }) };
+}
+/** Every file under `dir` with its text, by relative path. */
+export function treeOf(dir: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  const walk = (rel: string) => {
+    for (const name of readdirSync(join(dir, rel)).sort()) {
+      const p = rel ? `${rel}/${name}` : name;
+      if (statSync(join(dir, p)).isDirectory()) walk(p);
+      else out[p] = readFileSync(join(dir, p), "utf8");
+    }
+  };
+  walk("");
+  return out;
+}
+
+/** What survives a process loss of a stand-in gate: its intents with their recorded plans, markers and settles. */
+export interface GateLog {
+  readonly intents: { readonly effect: number; readonly proposal: EffectProposal; readonly plan: RecoveryPlan }[];
+  readonly markers: { readonly effect: number; readonly attempt: number }[];
+  readonly settles: { readonly effect: number; readonly outcome: EffectOutcome }[];
+}
+export const gateLog = (): GateLog => ({ intents: [], markers: [], settles: [] });
+/**
+ * A stand-in of T37's gate over a durable log, held to the `contracts/run` `EffectGate` seam type
+ * (`effects` is no edge of `sandbox`): begin, dispatch, settle, view and run, and `recover`'s branch
+ * for an attempt in doubt by its recorded plan (re-execute under the durable cap, else settle
+ * `tool_error{crash_loop}`). With `crash`, the process is lost after the marker: the attempt's hard
+ * stop is aborted, and nothing settles.
+ */
+export function standInGate(log: GateLog, options: { readonly crash?: boolean; readonly maxAttempts?: number } = {}): EffectGate {
+  const plan: RecoveryPlan = { delivery: "at-least-once", onDoubt: "reexecute", onUnknown: "surface", maxAttempts: options.maxAttempts ?? 3 };
+  const no = (code: string) => err({ kind: "refused", code, reason: code } as Refusal);
+  const tool = (e: number) => log.intents.find((i) => i.effect === e)?.proposal.tool.id as EffectOutcome["tool"];
+  const attempts = (e: number) => log.markers.filter((m) => m.effect === e).length;
+  const settled = (e: number) => log.settles.find((s) => s.effect === e);
+  const view = (e: number): Result<EffectView, Refusal> =>
+    log.intents.some((i) => i.effect === e) ? ok({ effect: { run: RUN, ordinal: e }, state: settled(e) ? "settled" : attempts(e) ? "dispatched" : "intended", outcome: settled(e)?.outcome ?? { kind: "unknown", tool: tool(e), reason: "not_settled" }, attempts: attempts(e) } as EffectView) : no("effect_unknown");
+  const mark = (e: number, kill: boolean): DispatchPermit => {
+    const attempt = attempts(e) + 1;
+    log.markers.push({ effect: e, attempt });
+    const stop = new AbortController();
+    if (kill) stop.abort(new Error("killed after the marker"));
+    return { effect: e, attempt, key: sha("7"), fence: { holder: "holder-1", generation: 1 }, deadline: "1970-01-01T00:01:00.000Z", signal: new AbortController().signal, kill: stop.signal } as unknown as DispatchPermit;
+  };
+  const settle = (e: number, outcome: EffectOutcome) => (settled(e) ? no("effect_settled") : (log.settles.push({ effect: e, outcome }), view(e)));
+  const begin = (proposal: EffectProposal) => {
+    const effect = log.intents.length + 1;
+    log.intents.push({ effect, proposal, plan });
+    return effect;
+  };
+  const failed = (e: number): EffectOutcome => ({ kind: "unknown", tool: tool(e), reason: "executor_failed" });
+  const gate = {
+    begin: async (proposal: EffectProposal) => ok({ plan, effect: { run: RUN, ordinal: begin(proposal) }, key: sha("7"), verdict: "permit", folded: false }),
+    dispatch: async (ticket: { readonly effect: { readonly ordinal: number } }) => ok(mark(ticket.effect.ordinal, false)),
+    settle: async (e: number, outcome: EffectOutcome) => settle(e, outcome),
+    view: async (e: number) => view(e),
+    async run(proposal: EffectProposal, _context: DecisionContext, exec: (permit: DispatchPermit) => Promise<EffectOutcome>) {
+      const e = begin(proposal);
+      const outcome = await exec(mark(e, options.crash === true)).catch(() => failed(e));
+      if (options.crash) throw new Error("the process was lost between the marker and the settle");
+      return settle(e, outcome);
+    },
+    async recover(request: { readonly actions: { execute(effect: never, permit: DispatchPermit): Promise<EffectOutcome> } }) {
+      for (const { effect: e } of log.intents.filter((i) => !settled(i.effect) && attempts(i.effect) > 0)) {
+        if (attempts(e) >= plan.maxAttempts) settle(e, { kind: "tool_error", tool: tool(e), errorClass: "resource_limit", reason: "crash_loop" });
+        else settle(e, await request.actions.execute({ effect: e, attempt: attempts(e) } as never, mark(e, false)).catch(() => failed(e)));
+      }
+      return ok({} as RecoveryReport);
+    },
+    wave: async () => no("unsupported"),
+    resolve: async () => no("unsupported"),
+    answer: async () => no("unsupported"),
+    close: async () => no("unsupported"),
+    stopped: undefined,
+  };
+  return gate as unknown as EffectGate;
+}
+
+export const SESSION: SandboxSessionRef = { backend: "fixture.os-sandbox", provider: "fixture-placement-1", run: RUN, placement: "placement-1" as Id<"placement">, fence: FENCE };
+const contentRef = (d: string) => ({ digest: `hmac-sha256:${d.slice(-64)}`, origin: SCOPE, erasureScope: "conversation-1", epoch: 0, digestDomain: "keyed-content@1", byteLength: 1 });
+/** A decision context: attended unless `residency` says otherwise. */
+export const decisionContext = (residency: DecisionContext["residency"] = "attached"): DecisionContext =>
+  ({ run: RUN, principal: "principal-1", residency, approverEligibility: residency === "unattended" ? "unattended-deny" : "human", generation: { storeEpoch: 0, session: 0, placement: 0, principalPolicy: 0, grants: 0, writer: 1, scopeFreeze: 0 }, evaluatedAt: "1970-01-01T00:00:00.000Z", policy: { id: "policy-1", digest: sha("8") }, budgetAccount: { kind: "run", run: RUN }, taintFacts: [] }) as unknown as DecisionContext;
+
+/**
+ * The materialise deps over a stand-in gate: an admission over `admitted` with the operator layer's
+ * `include`, a recorder, and `prior`, which finds an earlier intent by the key its arguments carry and
+ * the latest recorded fact under that key, as a composer reads them from the run's records.
+ */
+export async function materializeDeps(o: { readonly log: GateLog; readonly crash?: boolean; readonly maxAttempts?: number; readonly residency?: DecisionContext["residency"]; readonly include?: readonly string[]; readonly home?: string; readonly admitted?: SandboxProfile; readonly facts?: SandboxFact[] }) {
+  const facts = o.facts ?? [];
+  const record = async (fact: SandboxFact) => (facts.push(fact), recordRef(facts.length));
+  const sandbox = createSandbox({ run: RUN }, { record, macos: fakeProvider(), platform: () => PLATFORM, clock: CLOCK });
+  const admission = (await sandbox.admit(o.admitted ?? profile(), o.include ? { operator: { digest: sha("9"), workspaceInclude: o.include } } : {})) as SandboxAdmission;
+  const proposals: EffectProposal[] = [];
+  const bodies = () => facts.flatMap((f) => (f.kind === "materialized" ? [f.body] : []));
+  const deps: MaterializeDeps = {
+    gate: standInGate(o.log, { ...(o.crash ? { crash: true } : {}), ...(o.maxAttempts ? { maxAttempts: o.maxAttempts } : {}) }),
+    context: decisionContext(o.residency),
+    admission,
+    ...(o.home ? { roots: { home: o.home } } : {}),
+    record,
+    propose: async (intent) => {
+      const p = { origin: "kernel", tool: { id: intent.tool, version: "1" }, args: contentRef(intent.key), timeoutMs: 60_000, requirements: [], preview: contentRef(intent.key), mediation: { origin: "mediated", placement: "host", coverage: [], completeness: "complete", missing: [] }, spec: intent.spec } as unknown as EffectProposal;
+      proposals.push(p);
+      return p;
+    },
+    result: async (body) => ({ content: contentRef(body.tree), label: contentRef(body.tree) }) as unknown as LabeledRef,
+    prior: async (key) => {
+      const i = o.log.intents.find((x) => x.proposal.args.digest === contentRef(key).digest);
+      const body = bodies().filter((b) => b.key === key).at(-1);
+      return i ? { effect: i.effect, ...(body ? { body } : {}) } : undefined;
+    },
+  };
+  return { deps, facts, proposals, bodies: bodies as () => WorkspaceMaterializedBody[] };
+}

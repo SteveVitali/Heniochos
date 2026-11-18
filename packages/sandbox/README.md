@@ -94,6 +94,38 @@ record. A change after admission is refused: `operator_setting_mid_run` for the 
 and after empty and `.` segments are dropped and `..` is resolved, so no other spelling of a path
 escapes its pattern.
 
+## Workspace manifest
+
+`loadWorkspaceManifest(doc)` loads `heniochos/workspace-manifest@1`, the data-only description of a
+placement's starting workspace, and returns it frozen with its digest. The plan carries that digest as
+`bindings.sandbox.workspaceManifest`, so two plans whose workspaces differ have different digests.
+C0 serves `dir`, `file` and `local` entries. A `git`, `worktree`, `archive` or `mount` entry, a base,
+a blob and the `git-tracked` selection each refuse `feature_unavailable` by name. A credential-shaped
+value refuses the workspace manifest (`secret_in_manifest`), and so does an unknown key
+(`manifest_invalid`), a path that escapes (`path_escape`) or an entry its own exclusions name
+(`exclusion_conflict`).
+
+`narrowWorkspace(base, layers)` applies definition and repository layers by scope, never by order. A
+layer may drop entries, mark them read-only, drop environment names and add exclusions. Anything
+else refuses the layer, `widening_layer`, at the member's path.
+
+`materializeWorkspace(request, deps)` is `workspace.materialize`, one `idempotent` effect through
+the injected `EffectGate`, keyed by the workspace manifest's digest and the sandbox session (its
+placement, not its holder generation). The same workspace manifest in the same sandbox session is one
+effect. Its fact, the `sandbox.workspace.materialized` body, records each entry's digest, the tree
+digest and how many paths were excluded or let in. The tree is built beside the root and moved into
+place only after the fact is recorded. An earlier effect under the key that is not settled refuses
+`recovery_required`, and recovery re-runs it with `rematerialize` by its recorded plan. One that
+settled any other way than `ok` refuses `workspace_partial`. A partial tree is never used.
+
+Every copy applies both credential lists (and the workspace manifest's own exclusions): an excluded
+path is skipped and counted. Where a `local` entry is bound instead of copied, each excluded path
+becomes a read forbid, and `bindProfile(profile, forbids)` adds them to the profile; a bind whose
+admitted profile lacks one refuses `exclusion_conflict`. Only the operator layer's `workspace.include`
+lets an excluded path in. An entry that names one without it refuses `credential_path_forbidden`, and
+in an unattended run the floor refuses `workspace.include` itself (`forbidden`), before anything is
+proposed.
+
 ## Support statement
 
 `supportStatement(legs)` claims only platforms whose live legs passed:

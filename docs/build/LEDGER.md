@@ -16,8 +16,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextTicket:      T48
-lastCompleted:   T47
+nextTicket:      T49
+lastCompleted:   T48
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
 pauseRequested:  false
 returnPass:      HUMAN-H1             # comma-separated ticket ids only
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/Heniochos-heniochos-spec1
 buildBranchBase: stevenvitali/heniochos-spec1
 pinnedBaseSha:   1ee692c49ccce03f8f766096aee49ff2664f5f79
-chainTip:        stevenvitali/heniochos-spec1-t47
+chainTip:        stevenvitali/heniochos-spec1-t48
 benchmarkSet:    NONE (no ticket carries a repeat-scored metric)
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/xhigh
-updatedAt:       2026-11-15T22:45:44Z
+updatedAt:       2026-11-15T23:37:17Z
 ```
 
 ## OPEN FINDINGS
@@ -144,3 +144,4 @@ updatedAt:       2026-11-15T22:45:44Z
 - 2026-11-15 — T47 pause — branch stevenvitali/heniochos-spec1-t47 (not yet created) · PR local (rolls into #1) · base ef4bac3 · operator-requested pause at the T46 boundary: the operator asked for a safe pause and a resume prompt for a fresh Claude Code session (the 2026-11-15T20:32:56Z addendum to docs/planning/reviews/2026-11-15_build_pause_handoff.md, with docs/planning/reviews/2026-11-15_build_resume_prompt_claude_code.txt beside it) · **Verify:** T46 landed and program/wave-1 = ef4bac3; the worktree is clean on the chain tip, with no stash and no live subagent · **Deferrals:** none · **Deviations:** none · chainTip → stevenvitali/heniochos-spec1-t46 (unchanged) · next → T47 · harness: devin/claude-opus-5-5-xhigh
 - 2026-11-15 — T47 harness-switch — devin/claude-opus-5-5-xhigh → claude-code/claude-opus-5-5/xhigh · reason: the operator moved the coordinator role from the Devin session to a fresh Claude Code session at the T46 boundary · operator: "Continue the work that is in progress and when you're able, come to a safe pause point. Then I want you to write out complete robust resume prompt for our old claude session so it can pick up where you left off" / "Minor amendment. We're going to bootstrap context and resume from a totally fresh Claude Code session, not the one we were in earlier. Not sure if that changes the substance of the reesume prompt you're drafting, but FYI" / "check progress" (2026-11-15, Devin session mutual-pluto) · chainTip → stevenvitali/heniochos-spec1-t46 (unchanged) · next → T47
 - 2026-11-15 — T47 done — branch stevenvitali/heniochos-spec1-t47 · PR local (rolls into #1) · base da0731f · the minimal C0 egress policy (egress 0.1.0, contracts only; contracts 0.25.1 additive with the six egress records; testkit 0.4.0 with HOST_VECTORS): heniochos/egress-policy@1 deny by default, no allow-all or global wildcard; decide with exact host:port, explicit wildcards and IP literals only by grant, canonical ASCII hosts, deny over ask over permit in any order, route HTTP rules as spelled and the tunnel server-name pin, every decision with its egress.basis@1; checkAddresses over the seven resolved-address classes; the none, Anthropic and registry-readonly presets with digests (npm only, GET and HEAD on the recorded read forms, minting paths excluded structurally), code-host-readonly feature_unavailable; narrow-only layers by scope; model endpoints compiled to routes; the egress enforceability issues and admitEgress; 15 kit cases; D-T29-6 closed; ADR-181 to ADR-183 · **Verify:** final gate under the coordinator ruling: typecheck pass; TURBO_FORCE test:matrix pass on v24.22.2 and v26.13.0 (egress 25, tooling 481); LV-11 53/62 pass, 8 not-run, only scope-104 corpus-not-supplied red; two earlier v26 schema-pipeline timeouts under external load recorded; api no drift, semver pass; glossary clean; both sweeps clean · **Deferrals:** opened D-T47-1 to D-T47-4; closed D-T29-6 · **Deviations:** refused address classes as matcher rules, http a list, server name from the origin (ADR-181); structural minting-path exclusion (ADR-182); size about 1,100 source and test lines against 850, an overrun · chainTip → stevenvitali/heniochos-spec1-t47 · next → T48 · ci: none-declared (locally-green) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/xhigh
+- 2026-11-15 — T48 done — branch stevenvitali/heniochos-spec1-t48 · PR local (rolls into #1) · base ca9a70b · the C0 workspace manifest slice (contracts 0.25.2 additive: heniochos/workspace-manifest@1 and heniochos/workspace-materialized@1; sandbox 0.2.0): dir, file and local entries, later kinds, base, blob and git-tracked refused feature_unavailable; the digest in the plan's existing bindings.sandbox.workspaceManifest slot; narrow-only definition and repository layers by scope; workspace.materialize, one idempotent effect through the EffectGate seam keyed by the manifest digest and the sandbox session (not its fence), built in staging, recorded as sandbox.workspace.materialized (fields stated, maxBodyBytes 19425), then moved into place; never repeated, recovery_required while open, workspace_partial otherwise; both credential lists on every copy, read forbids under bind; workspace.include only from the operator layer, forbidden unattended at materialisation; 3 kit cases; ADR-184, ADR-185 · **Verify:** typecheck pass; TURBO_FORCE test:matrix pass on v24.22.2 and v26.13.0 (sandbox 64, tooling 481; schema-pipeline regeneration case 25.8 s and 24.1 s), started at load 4.96; LV-11 53/62 pass, 8 not-run, only scope-104 corpus-not-supplied red, started at load 9.73; api, schemas and registry no drift; semver pass; glossary clean; both sweeps clean; ten mutants caught · **Deferrals:** opened D-T48-1 to D-T48-4; closed none · **Deviations:** ContentRef in place of ArtifactRef, git-tracked refused at C0, the unattended rule applied at materialisation with floor@1 unchanged, the gate in tests a stand-in of the seam type, the kill through the gate's own fold; size overrun (about 1,020 lines of source and tests against 480) · chainTip → stevenvitali/heniochos-spec1-t48 · next → T49 · ci: none-declared (locally-green) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/xhigh

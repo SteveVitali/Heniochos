@@ -5,11 +5,13 @@
  * `SandboxProvider` interface; admission against each backend's capability record and a
  * per-dimension probe under the real profile; typed refusals, each transient or permanent; narrow-only
  * settings layers; the support statement and platform dispatch; the two credential path lists as
- * data; and the `ExecHandle` crash and timeout seam. The backends are satellites: the macOS backend
- * and its process-group fence (T61), and the Linux helper (T108, T109).
+ * data; the `ExecHandle` crash and timeout seam; and the workspace manifest's C0 slice with its one
+ * materialise effect through the `EffectGate` (SD-092; REQ-SEC-516, -517, -518). The backends are
+ * satellites: the macOS backend and its process-group fence (T61), and the Linux helper (T108, T109).
  */
 export { CREDENTIAL_PATH_LISTS, type CredentialListId, type CredentialRoots, HENIOCHOS_STORES, matchesCredentialList } from "./credentials.js";
 export { type ExecFault, type InjectedExecHandle, type InjectedFault, KILL_BOUNDARIES, injectExecFaults } from "./inject.js";
+export { MATERIALIZE_SPEC, MATERIALIZE_TOOL, type MaterializeDeps, type MaterializeIntent, type MaterializeRequest, materializationKey, materializeWorkspace, rematerialize } from "./materialize.js";
 export { SETTINGS_SCOPES, type SandboxSettings, type SettingsInput, type SettingsLayer, narrowProfile, resolveSettings } from "./layers.js";
 export {
   type BackendPolicy,
@@ -42,3 +44,17 @@ export {
   createSandbox,
 } from "./sandbox.js";
 export { type LegEvidence, type PlatformFacts, type PlatformSupport, type SupportStatement, dispatchPlatform, platformsClaimed, supportStatement } from "./support.js";
+export {
+  C0_ENTRY_KINDS,
+  type LoadedWorkspace,
+  type ReadForbid,
+  type ScanOptions,
+  WORKSPACE_LAYERS,
+  WORKSPACE_MANIFEST_SCHEMA,
+  type WorkspaceLayer,
+  type WorkspaceScan,
+  bindProfile,
+  loadWorkspaceManifest,
+  narrowWorkspace,
+  scanWorkspace,
+} from "./workspace.js";

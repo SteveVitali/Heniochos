@@ -22,6 +22,17 @@
       ],
       "doc": "49068f63fc823537"
     },
+    "C0_ENTRY_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const C0_ENTRY_KINDS: readonly [",
+        "    \"dir\",",
+        "    \"file\",",
+        "    \"local\"",
+        "];"
+      ],
+      "doc": "db5c98fddc7a9aa6"
+    },
     "CREDENTIAL_PATH_LISTS": {
       "kind": "const",
       "signature": [
@@ -156,6 +167,76 @@
       ],
       "doc": "046b1a94231387d0"
     },
+    "LoadedWorkspace": {
+      "kind": "interface",
+      "signature": [
+        "interface LoadedWorkspace {",
+        "    readonly doc: WorkspaceManifest;",
+        "    readonly digest: Digest;",
+        "}"
+      ],
+      "doc": "679a075cbe944c27"
+    },
+    "MATERIALIZE_SPEC": {
+      "kind": "const",
+      "signature": [
+        "const MATERIALIZE_SPEC: EffectSpec;"
+      ],
+      "doc": "19f0331cc8679ad0"
+    },
+    "MATERIALIZE_TOOL": {
+      "kind": "const",
+      "signature": [
+        "const MATERIALIZE_TOOL = \"workspace.materialize\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "MaterializeDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface MaterializeDeps {",
+        "    readonly gate: EffectGate;",
+        "    readonly context: DecisionContext;",
+        "    readonly admission: SandboxAdmission;",
+        "    readonly roots?: CredentialRoots;",
+        "    readonly record: SandboxRecorder;",
+        "    propose(intent: MaterializeIntent): Promise<EffectProposal>;",
+        "    result(body: WorkspaceMaterializedBody): Promise<LabeledRef>;",
+        "    prior(key: Digest): Promise<{",
+        "        readonly effect: number;",
+        "        readonly body?: WorkspaceMaterializedBody;",
+        "    } | undefined>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "MaterializeIntent": {
+      "kind": "interface",
+      "signature": [
+        "interface MaterializeIntent {",
+        "    readonly tool: typeof MATERIALIZE_TOOL;",
+        "    readonly spec: EffectSpec;",
+        "    readonly workspaceManifest: Digest;",
+        "    readonly key: Digest;",
+        "    readonly placement: SandboxSessionRef[\"placement\"];",
+        "    readonly root: string;",
+        "    readonly mode: MaterializeRequest[\"mode\"];",
+        "}"
+      ],
+      "doc": "d7d4672c33d24ca8"
+    },
+    "MaterializeRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface MaterializeRequest {",
+        "    readonly workspace: LoadedWorkspace;",
+        "    readonly session: SandboxSessionRef;",
+        "    readonly root: string;",
+        "    readonly mode: \"copy\" | \"bind\";",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "OperatorBinding": {
       "kind": "interface",
       "signature": [
@@ -259,6 +340,16 @@
       ],
       "doc": "1f5ebe931fac7fd3"
     },
+    "ReadForbid": {
+      "kind": "type",
+      "signature": [
+        "type ReadForbid = {",
+        "    readonly path: string;",
+        "    readonly match: \"exact\" | \"subtree\";",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "SANDBOX_FEATURES": {
       "kind": "const",
       "signature": [
@@ -315,6 +406,15 @@
         "    readonly secret_in_environment: \"permanent\";",
         "    readonly env_name_conflict: \"permanent\";",
         "    readonly not_recorded: \"transient\";",
+        "    readonly manifest_invalid: \"permanent\";",
+        "    readonly secret_in_manifest: \"permanent\";",
+        "    readonly path_escape: \"permanent\";",
+        "    readonly entry_unreachable: \"permanent\";",
+        "    readonly exclusion_conflict: \"permanent\";",
+        "    readonly feature_unavailable: \"permanent\";",
+        "    readonly forbidden: \"permanent\";",
+        "    readonly recovery_required: \"transient\";",
+        "    readonly workspace_partial: \"permanent\";",
         "}>;"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -424,9 +524,12 @@
         "    readonly mode: (typeof WEAKER_MODES)[number] | \"invalid\";",
         "    readonly acknowledged: boolean;",
         "    readonly refusal: Refusal;",
+        "} | {",
+        "    readonly kind: \"materialized\";",
+        "    readonly body: WorkspaceMaterializedBody;",
         "};"
       ],
-      "doc": "54403230f540a23d"
+      "doc": "918c47addd23a853"
     },
     "SandboxHandle": {
       "kind": "interface",
@@ -506,6 +609,19 @@
       ],
       "doc": "2adf2ab33aca7451"
     },
+    "ScanOptions": {
+      "kind": "interface",
+      "signature": [
+        "interface ScanOptions {",
+        "    readonly roots?: CredentialRoots;",
+        "    readonly include?: readonly string[];",
+        "    readonly into?: string;",
+        "    readonly bind?: boolean;",
+        "    readonly signal?: AbortSignal;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "SettingsInput": {
       "kind": "interface",
       "signature": [
@@ -542,6 +658,53 @@
         "}"
       ],
       "doc": "21beeee32c96bfd0"
+    },
+    "WORKSPACE_LAYERS": {
+      "kind": "const",
+      "signature": [
+        "const WORKSPACE_LAYERS: readonly [",
+        "    \"definition\",",
+        "    \"repository\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "WORKSPACE_MANIFEST_SCHEMA": {
+      "kind": "const",
+      "signature": [
+        "const WORKSPACE_MANIFEST_SCHEMA = \"heniochos/workspace-manifest@1\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "WorkspaceLayer": {
+      "kind": "interface",
+      "signature": [
+        "interface WorkspaceLayer {",
+        "    readonly scope: (typeof WORKSPACE_LAYERS)[number];",
+        "    readonly workspace: unknown;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "WorkspaceScan": {
+      "kind": "interface",
+      "signature": [
+        "interface WorkspaceScan {",
+        "    readonly entries: readonly Digest[];",
+        "    readonly tree: Digest;",
+        "    readonly excluded: number;",
+        "    readonly included: number;",
+        "    readonly forbids: readonly ReadForbid[];",
+        "}"
+      ],
+      "doc": "93151322ea850758"
+    },
+    "bindProfile": {
+      "kind": "function",
+      "signature": [
+        "function bindProfile(profile: SandboxProfile, forbids: readonly ReadForbid[]): SandboxProfile;"
+      ],
+      "doc": "2cd0324a23ac9bcf"
     },
     "capabilitiesDigest": {
       "kind": "const",
@@ -598,6 +761,13 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "loadWorkspaceManifest": {
+      "kind": "function",
+      "signature": [
+        "function loadWorkspaceManifest(input: unknown): Result<LoadedWorkspace, Refusal>;"
+      ],
+      "doc": "6cffc4d61dc68b31"
+    },
     "matchesCredentialList": {
       "kind": "function",
       "signature": [
@@ -605,12 +775,34 @@
       ],
       "doc": "e6331c69979b85f8"
     },
+    "materializationKey": {
+      "kind": "function",
+      "signature": [
+        "function materializationKey(workspaceManifest: Digest, session: SandboxSessionRef): Digest;"
+      ],
+      "doc": "3d3014c3d53d7c8c"
+    },
+    "materializeWorkspace": {
+      "kind": "function",
+      "signature": [
+        "function materializeWorkspace(request: MaterializeRequest, deps: MaterializeDeps): Promise<Result<WorkspaceMaterializedBody, Refusal>>;"
+      ],
+      "doc": "9ebea6210c9d05bc",
+      "async": true
+    },
     "narrowProfile": {
       "kind": "function",
       "signature": [
         "function narrowProfile(profile: SandboxProfile, settings: SandboxSettings): SandboxProfile;"
       ],
       "doc": "991324b36380d048"
+    },
+    "narrowWorkspace": {
+      "kind": "function",
+      "signature": [
+        "function narrowWorkspace(base: LoadedWorkspace, layers: readonly WorkspaceLayer[]): Result<LoadedWorkspace, Refusal>;"
+      ],
+      "doc": "84cb4b50b1e3da9f"
     },
     "platformsClaimed": {
       "kind": "function",
@@ -636,12 +828,28 @@
       ],
       "doc": "211697e135a9516a"
     },
+    "rematerialize": {
+      "kind": "const",
+      "signature": [
+        "const rematerialize: (request: MaterializeRequest, deps: MaterializeDeps, permit: DispatchPermit) => Promise<EffectOutcome>;"
+      ],
+      "doc": "c90577e0a8eae547",
+      "async": true
+    },
     "resolveSettings": {
       "kind": "function",
       "signature": [
         "function resolveSettings(layers: readonly SettingsLayer[]): Result<SandboxSettings, Refusal>;"
       ],
       "doc": "8ce8a4495766dd1a"
+    },
+    "scanWorkspace": {
+      "kind": "function",
+      "signature": [
+        "function scanWorkspace(w: LoadedWorkspace, options?: ScanOptions): Promise<Result<WorkspaceScan, Refusal>>;"
+      ],
+      "doc": "c2d0ca93a9013453",
+      "async": true
     },
     "supportStatement": {
       "kind": "function",
