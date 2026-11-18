@@ -134,3 +134,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-126](ADR-126-the-compile-time-credential-refusal-and-its-keyed-fingerprint-hook.md) | The compile-time credential refusal at `toPlan()` and its keyed-fingerprint hook (SD-201) | T27 | Accepted |
 | [ADR-127](ADR-127-delivery-records-recovery-plans-and-the-key-rule.md) | The delivery record, the recovery plan and the key's input and exclusion rule (SD-067) | T28 | Accepted |
 | [ADR-128](ADR-128-the-attempt-cap-over-the-durable-dispatch-marker-count.md) | The attempt cap over the durable dispatch-marker count, and the failure classes (SD-197) | T28 | Accepted |
+| [ADR-129](ADR-129-capability-2-scope-normal-forms-and-the-one-containment-function.md) | The `capability@2` scope normal forms and the one containment function (SD-104) | T29 | Accepted |
+| [ADR-130](ADR-130-the-exec-decomposition-grammar-literal-extraction-and-parser-admission.md) | The exec decomposition grammar, literal extraction, the interpreter list and parser admission (SD-105) | T29 | Accepted |

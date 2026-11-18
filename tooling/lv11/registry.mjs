@@ -90,4 +90,7 @@ export default [
   // T26: the composition census over every published composition, its missing-binder mutants and the
   // production call site of every registered entry (ADR-123). Not-run until a composition lands.
   { id: "krn-224.composition-census", requirements: ["REQ-KRN-224", "REQ-ARCH-917", "REQ-PLAT-408", "REQ-SCOPE-301"], decisions: ["SD-046"], module: "../kits/census.mjs", export: "compositionCensusCheck" },
+  // T29: the exec parser's production admission (ADR-130): its recorded differential, adversarial and
+  // forbid-through-opacity sets, run as the authority kit's cases. Not-run until the authority part lands.
+  { id: "plat-229.parser-admission", requirements: ["REQ-PLAT-228", "REQ-PLAT-229"], decisions: ["SD-105"], module: "../kits/parser-admission.mjs", export: "parserAdmissionCheck" },
 ];

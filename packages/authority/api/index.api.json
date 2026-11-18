@@ -1,0 +1,374 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/authority",
+  "entry": ".",
+  "exports": {
+    "ArgvPattern": {
+      "kind": "type",
+      "signature": [
+        "type ArgvPattern = readonly (readonly string[])[];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CAPABILITY_V1_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const CAPABILITY_V1_KINDS: readonly string[];"
+      ],
+      "doc": "2808a6993c784dca"
+    },
+    "CAPABILITY_VOCABULARY": {
+      "kind": "const",
+      "signature": [
+        "const CAPABILITY_VOCABULARY: \"heniochos/capability@2\";"
+      ],
+      "doc": "dc21207ab047c2f4"
+    },
+    "CONDITION_MEMBERS": {
+      "kind": "const",
+      "signature": [
+        "const CONDITION_MEMBERS: readonly [",
+        "    \"match\",",
+        "    \"regex\",",
+        "    \"regexp\",",
+        "    \"pattern\",",
+        "    \"conditions\",",
+        "    \"when\"",
+        "];"
+      ],
+      "doc": "852af373b269fc9f"
+    },
+    "CONTAINMENT_VERSION": {
+      "kind": "const",
+      "signature": [
+        "const CONTAINMENT_VERSION = \"heniochos/scope-containment@1\";"
+      ],
+      "doc": "596d09656442176d"
+    },
+    "EXEC_INTERPRETERS": {
+      "kind": "const",
+      "signature": [
+        "const EXEC_INTERPRETERS: readonly string[];"
+      ],
+      "doc": "f1a88fa72a748127"
+    },
+    "EXEC_JOINERS": {
+      "kind": "const",
+      "signature": [
+        "const EXEC_JOINERS: readonly [",
+        "    \"&&\",",
+        "    \"||\",",
+        "    \";\",",
+        "    \"|\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EXEC_LIMITS": {
+      "kind": "const",
+      "signature": [
+        "const EXEC_LIMITS: Readonly<{",
+        "    maxLength: 16384;",
+        "    maxWords: 1024;",
+        "    maxCommands: 64;",
+        "    maxWordLength: 4096;",
+        "}>;"
+      ],
+      "doc": "f407ad2f769b5a99"
+    },
+    "EXEC_PARSER_VERSION": {
+      "kind": "const",
+      "signature": [
+        "const EXEC_PARSER_VERSION = \"heniochos/exec-parser@1\";"
+      ],
+      "doc": "785a3809c1ea4da3"
+    },
+    "EXEC_VERDICTS": {
+      "kind": "const",
+      "signature": [
+        "const EXEC_VERDICTS: readonly [",
+        "    \"permit\",",
+        "    \"ask\",",
+        "    \"deny\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EXEC_WRAPPERS": {
+      "kind": "const",
+      "signature": [
+        "const EXEC_WRAPPERS: readonly string[];"
+      ],
+      "doc": "21117a12a6673a43"
+    },
+    "ExecCommands": {
+      "kind": "type",
+      "signature": [
+        "type ExecCommands = \"opaque\" | readonly ArgvPattern[];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ExecDecomposition": {
+      "kind": "type",
+      "signature": [
+        "type ExecDecomposition = {",
+        "    readonly kind: \"commands\";",
+        "    readonly parser: typeof EXEC_PARSER_VERSION;",
+        "    readonly commands: readonly (readonly string[])[];",
+        "    readonly joiners: readonly ExecJoiner[];",
+        "} | {",
+        "    readonly kind: \"opaque\";",
+        "    readonly parser: typeof EXEC_PARSER_VERSION;",
+        "    readonly cause: OpaqueCause;",
+        "    readonly detail: string;",
+        "    readonly at: number;",
+        "    readonly source: string | readonly string[];",
+        "};"
+      ],
+      "doc": "e58262540bfe8816"
+    },
+    "ExecJoiner": {
+      "kind": "type",
+      "signature": [
+        "type ExecJoiner = (typeof EXEC_JOINERS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ExecMatcher": {
+      "kind": "interface",
+      "signature": [
+        "interface ExecMatcher {",
+        "    readonly rules: readonly ExecRule[];",
+        "    match(command: string | readonly string[]): ExecRuleMatch;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ExecMatcherConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface ExecMatcherConfig {",
+        "    readonly rules: readonly ExecRule[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ExecRule": {
+      "kind": "interface",
+      "signature": [
+        "interface ExecRule {",
+        "    readonly commands: ExecCommands;",
+        "    readonly verdict: ExecVerdict;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ExecRuleMatch": {
+      "kind": "type",
+      "signature": [
+        "type ExecRuleMatch = {",
+        "    readonly kind: \"matched\";",
+        "    readonly verdict: ExecVerdict;",
+        "    readonly via: \"prefix\" | \"opaque\" | \"literal\" | \"limit\";",
+        "    readonly rules: readonly number[];",
+        "} | {",
+        "    readonly kind: \"unmatched\";",
+        "    readonly commands: readonly number[] | \"opaque\";",
+        "};"
+      ],
+      "doc": "5f41ad009e1c7527"
+    },
+    "ExecVerdict": {
+      "kind": "type",
+      "signature": [
+        "type ExecVerdict = (typeof EXEC_VERDICTS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LITERAL_LIMITS": {
+      "kind": "const",
+      "signature": [
+        "const LITERAL_LIMITS: Readonly<{",
+        "    maxLength: 1048576;",
+        "    maxWords: 65536;",
+        "    maxDepth: 4;",
+        "}>;"
+      ],
+      "doc": "4b3cb623e6f5dfd9"
+    },
+    "MONITOR_VERSION_PARTS": {
+      "kind": "const",
+      "signature": [
+        "const MONITOR_VERSION_PARTS: MonitorVersionParts;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "MonitorVersionParts": {
+      "kind": "interface",
+      "signature": [
+        "interface MonitorVersionParts {",
+        "    readonly vocabulary: string;",
+        "    readonly containment: string;",
+        "    readonly parser: string;",
+        "    readonly [part: string]: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "OPAQUE_CAUSES": {
+      "kind": "const",
+      "signature": [
+        "const OPAQUE_CAUSES: readonly [",
+        "    \"unsupported\",",
+        "    \"error\",",
+        "    \"limit\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "OpaqueCause": {
+      "kind": "type",
+      "signature": [
+        "type OpaqueCause = (typeof OPAQUE_CAUSES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SCOPE_REFUSALS": {
+      "kind": "const",
+      "signature": [
+        "const SCOPE_REFUSALS: readonly [",
+        "    \"capability_kind_unknown\",",
+        "    \"capability_invalid\",",
+        "    \"scope_free_text\",",
+        "    \"scope_condition_c1\",",
+        "    \"scope_invalid\",",
+        "    \"attenuation_widens\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "admitCapabilityKind": {
+      "kind": "function",
+      "signature": [
+        "function admitCapabilityKind(kind: unknown): Result<CapabilityKind, Refusal>;"
+      ],
+      "doc": "573de56d4de69a21"
+    },
+    "attenuate": {
+      "kind": "function",
+      "signature": [
+        "function attenuate(parent: CapabilityRequirement, child: CapabilityRequirement): Result<CapabilityRequirement, Refusal>;"
+      ],
+      "doc": "700b9610807ad55d"
+    },
+    "commandsWithin": {
+      "kind": "const",
+      "signature": [
+        "const commandsWithin: (outer: ExecCommands, inner: ExecCommands) => boolean;"
+      ],
+      "doc": "f0e945922a1e28fa"
+    },
+    "contains": {
+      "kind": "function",
+      "signature": [
+        "function contains(outer: CapabilityRequirement, inner: CapabilityRequirement): boolean;"
+      ],
+      "doc": "6a5b5e2bef7c5e53"
+    },
+    "createExecMatcher": {
+      "kind": "function",
+      "signature": [
+        "function createExecMatcher(config: ExecMatcherConfig, _deps?: object): ExecMatcher;"
+      ],
+      "doc": "51d3e98e41ef1144"
+    },
+    "decomposeArgv": {
+      "kind": "function",
+      "signature": [
+        "function decomposeArgv(argv: readonly string[]): ExecDecomposition;"
+      ],
+      "doc": "09a7d78847db64e9"
+    },
+    "decomposeCommand": {
+      "kind": "function",
+      "signature": [
+        "function decomposeCommand(script: string): ExecDecomposition;"
+      ],
+      "doc": "6c86f968dd5356a5"
+    },
+    "execCommands": {
+      "kind": "function",
+      "signature": [
+        "function execCommands(d: ExecDecomposition): ExecCommands;"
+      ],
+      "doc": "364978e8bc72f281"
+    },
+    "fromCapabilityV1": {
+      "kind": "function",
+      "signature": [
+        "function fromCapabilityV1(value: unknown): Result<readonly CapabilityRequirement[], Refusal>;"
+      ],
+      "doc": "3fc35caadc317d92"
+    },
+    "indirectionOf": {
+      "kind": "function",
+      "signature": [
+        "function indirectionOf(token: string): \"interpreter\" | \"wrapper\" | null;"
+      ],
+      "doc": "82327b9f3919b8b4"
+    },
+    "literalWords": {
+      "kind": "function",
+      "signature": [
+        "function literalWords(script: string): {",
+        "    readonly runs: readonly (readonly string[])[];",
+        "    readonly truncated: boolean;",
+        "};"
+      ],
+      "doc": "0cda3553e8f332c7"
+    },
+    "matchExecRules": {
+      "kind": "function",
+      "signature": [
+        "function matchExecRules(d: ExecDecomposition, rules: readonly ExecRule[]): Result<ExecRuleMatch, Refusal>;"
+      ],
+      "doc": "c4680f0cea9ad3b7"
+    },
+    "monitorVersionDigest": {
+      "kind": "function",
+      "signature": [
+        "function monitorVersionDigest(parts?: MonitorVersionParts): Result<Digest, Refusal>;"
+      ],
+      "doc": "e2a78aba2d618af5"
+    },
+    "normalizeCapability": {
+      "kind": "function",
+      "signature": [
+        "function normalizeCapability(value: unknown): Result<CapabilityRequirement, Refusal>;"
+      ],
+      "doc": "fba52fba4796a29f"
+    },
+    "normalizeCommands": {
+      "kind": "function",
+      "signature": [
+        "function normalizeCommands(v: unknown): Result<ExecCommands, Refusal>;"
+      ],
+      "doc": "361d73d94774cf4b"
+    },
+    "planAuthorityBinding": {
+      "kind": "function",
+      "signature": [
+        "function planAuthorityBinding(policyDigest: Digest): ResolvedPlan[\"bindings\"][\"authority\"];"
+      ],
+      "doc": "07a4ca29226868ae"
+    },
+    "prefixMatches": {
+      "kind": "const",
+      "signature": [
+        "const prefixMatches: (p: ArgvPattern, argv: readonly string[]) => boolean;"
+      ],
+      "doc": "0a936966d17a7849"
+    }
+  },
+  "internal": {}
+}

@@ -31,6 +31,7 @@ export const NOT_RUN_CLASSES = Object.freeze({
   "no-generator-armed": "blocked",
   "no-product-package-landed": "blocked",
   "nothing-landed": "blocked",
+  "parser-not-landed": "blocked",
   "standalone-part-not-landed": "blocked",
 });
 
