@@ -6,8 +6,9 @@
  * per-dimension probe under the real profile; typed refusals, each transient or permanent; narrow-only
  * settings layers; the support statement and platform dispatch; the two credential path lists as
  * data; the `ExecHandle` crash and timeout seam; and the workspace manifest's C0 slice with its one
- * materialise effect through the `EffectGate` (SD-092; REQ-SEC-516, -517, -518). The backends are
- * satellites: the macOS backend and its process-group fence (T61), and the Linux helper (T108, T109).
+ * materialise effect through the `EffectGate` (SD-092; REQ-SEC-516, -517, -518). The macOS backend and its
+ * process-group fence are the `./macos` subpath (T61; ADR-215), outside these modules; the Linux helper is a
+ * satellite (T108, T109).
  */
 export { CREDENTIAL_PATH_LISTS, type CredentialListId, type CredentialRoots, HENIOCHOS_STORES, matchesCredentialList } from "./credentials.js";
 export { type ExecFault, type InjectedExecHandle, type InjectedFault, KILL_BOUNDARIES, injectExecFaults } from "./inject.js";

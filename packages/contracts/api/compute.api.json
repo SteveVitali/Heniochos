@@ -509,6 +509,23 @@
       ],
       "doc": "3c0ad5c1a0ac0294"
     },
+    "SandboxFenceAppliedBody": {
+      "kind": "type",
+      "signature": [
+        "type SandboxFenceAppliedBody = {",
+        "    readonly previous: HolderGeneration;",
+        "    readonly method: \"process-group\";",
+        "    readonly confirmed: boolean;",
+        "    readonly placements: readonly (string & {",
+        "        readonly identityKind: \"placement\";",
+        "    })[];",
+        "    readonly ms: number;",
+        "    readonly stopped: number;",
+        "    readonly unaccounted: number;",
+        "};"
+      ],
+      "doc": "f16b437014d24e01"
+    },
     "SecretRef": {
       "kind": "type",
       "signature": [

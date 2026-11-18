@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.27.4",
+  "version": "0.27.5",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -352,6 +352,7 @@
     "heniochos/run-spec@1": "b39bd5b227c8f3c4",
     "heniochos/same-key-rewrap@1": "039b99a1c61d7e9c",
     "heniochos/sandbox-capabilities@1": "fef5de0f04dc318c",
+    "heniochos/sandbox-fence-applied@1": "5dbc3ae96fbdd812",
     "heniochos/sandbox-profile@1": "890994a8b520e0c5",
     "heniochos/schema-ref@1": "242dde8357085c85",
     "heniochos/scope-freeze@1": "f3c54d72b0c3f26e",
@@ -10095,7 +10096,9 @@
     "sandbox.exec.completed": "unknown",
     "sandbox.exec.output_delta": "unknown",
     "sandbox.exec.started": "unknown",
-    "sandbox.fence.applied": "unknown",
+    "sandbox.fence.applied": [
+      1
+    ],
     "sandbox.port.exposed": "unknown",
     "sandbox.probe.recorded": "unknown",
     "sandbox.residue.found": "unknown",

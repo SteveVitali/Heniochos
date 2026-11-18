@@ -168,6 +168,8 @@ export const STATED_DRAFTS = {
   "secrets.placement.minted": { kind: "secrets.placement.minted", schema: schema("heniochos/secrets-placement-minted@1"), scope: { effect: 1 }, payload: { placement: "pl-1", origin: 1, bindings: [{ binding: "bnd-1", secret: "PROVIDER_API_KEY", route: "model:anthropic" }], expiresAt: "2030-01-01T00:00:00.000Z" } },
   "secrets.placement.revoked": { kind: "secrets.placement.revoked", schema: schema("heniochos/secrets-placement-revoked@1"), payload: { placement: "pl-1", cause: "settled" } },
   "secrets.reflection.scrubbed": { kind: "secrets.reflection.scrubbed", schema: schema("heniochos/secrets-reflection-scrubbed@1"), payload: { seq: 2, placement: "pl-1", binding: "bnd-1", location: "response-body", count: 1, reflection: 3, bindingRevoked: true } },
+  // T61's local fence body, under producer `sandbox`: the previous fence and counts, never a path or process id.
+  "sandbox.fence.applied": { kind: "sandbox.fence.applied", schema: schema("heniochos/sandbox-fence-applied@1"), payload: { previous: { holder: "holder-1", generation: 1 }, placements: ["pl-1"], method: "process-group", stopped: 1, unaccounted: 0, confirmed: true, ms: 12 } },
 } as const;
 
 /** An adopter's own kind, fully stated. */

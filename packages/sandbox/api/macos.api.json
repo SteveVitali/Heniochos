@@ -1,0 +1,475 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/sandbox",
+  "entry": "./macos",
+  "exports": {
+    "BuiltEnvironment": {
+      "kind": "interface",
+      "signature": [
+        "interface BuiltEnvironment {",
+        "    readonly env: Readonly<Record<string, string>>;",
+        "    readonly record: SpawnEnvironmentRecord;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "Execution": {
+      "kind": "interface",
+      "signature": [
+        "interface Execution {",
+        "    readonly id: string;",
+        "    readonly placement: string;",
+        "    readonly holder: string;",
+        "    readonly generation: number;",
+        "    readonly at: number;",
+        "    readonly pgid?: number;",
+        "    readonly startedAt?: number;",
+        "    readonly exited: boolean;",
+        "}"
+      ],
+      "doc": "e0b8d0997baba4c2"
+    },
+    "FENCE_REASONS": {
+      "kind": "const",
+      "signature": [
+        "const FENCE_REASONS: Readonly<{",
+        "    id: \"heniochos/sandbox/fence-residual@1\";",
+        "    digest: `sha256:${string}`;",
+        "}>;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FENCE_RESIDUALS": {
+      "kind": "const",
+      "signature": [
+        "const FENCE_RESIDUALS: readonly [",
+        "    \"start_unrecorded\",",
+        "    \"descendant_outside_group\",",
+        "    \"group_survived\",",
+        "    \"registry_unreadable\",",
+        "    \"table_unreadable\",",
+        "    \"target_invalid\",",
+        "    \"stop_unrecorded\"",
+        "];"
+      ],
+      "doc": "218712038e2a808f"
+    },
+    "FenceDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface FenceDeps {",
+        "    readonly registry: FenceRegistry;",
+        "    readonly record: FenceRecorder;",
+        "    readonly clock: {",
+        "        now(): number;",
+        "    };",
+        "    readonly processes?: () => Promise<readonly ProcessRow[] | null>;",
+        "    readonly pause?: (ms: number) => Promise<void>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FenceRecorder": {
+      "kind": "type",
+      "signature": [
+        "type FenceRecorder = (body: SandboxFenceAppliedBody) => Promise<RecordRef>;"
+      ],
+      "doc": "ea7f0e2eeb544fcc",
+      "async": true
+    },
+    "FenceRegistry": {
+      "kind": "class",
+      "signature": [
+        "class FenceRegistry {",
+        "    readonly dir: string;",
+        "    constructor(dir: string);",
+        "    file(run: RunRef): string;",
+        "    append(run: RunRef, line: Line): void;",
+        "    read(run: RunRef): readonly Execution[] | null;",
+        "}"
+      ],
+      "doc": "044c45ed714ac84f"
+    },
+    "FenceResidual": {
+      "kind": "type",
+      "signature": [
+        "type FenceResidual = (typeof FENCE_RESIDUALS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "HelperState": {
+      "kind": "type",
+      "signature": [
+        "type HelperState = {",
+        "    readonly state: \"present\";",
+        "} | {",
+        "    readonly state: \"missing\" | \"untrusted\";",
+        "    readonly reason: string;",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "KEYCHAIN_SERVICES": {
+      "kind": "const",
+      "signature": [
+        "const KEYCHAIN_SERVICES: Readonly<{",
+        "    names: string[];",
+        "    prefixes: string[];",
+        "}>;"
+      ],
+      "doc": "3a0949f21ca19200"
+    },
+    "LocalRoots": {
+      "kind": "interface",
+      "signature": [
+        "interface LocalRoots extends CredentialRoots {",
+        "    readonly home: string;",
+        "    readonly admission: string;",
+        "    readonly state: string;",
+        "}"
+      ],
+      "doc": "87496e24d4816a1b"
+    },
+    "MACOS_BACKEND_ID": {
+      "kind": "const",
+      "signature": [
+        "const MACOS_BACKEND_ID = \"sandbox.macos-seatbelt\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "MACOS_BACKEND_VERSION": {
+      "kind": "const",
+      "signature": [
+        "const MACOS_BACKEND_VERSION = \"0.4.1\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "MACOS_CAPABILITIES": {
+      "kind": "const",
+      "signature": [
+        "const MACOS_CAPABILITIES: SandboxCapabilities;"
+      ],
+      "doc": "4652b38f1351b187"
+    },
+    "MacosBackend": {
+      "kind": "interface",
+      "signature": [
+        "interface MacosBackend extends SandboxProvider {",
+        "    readonly warnings: readonly StartupWarning[];",
+        "    support(): MacosSupportEntry;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "MacosBackendConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface MacosBackendConfig {",
+        "    readonly roots: LocalRoots;",
+        "    readonly temp: string;",
+        "    readonly variant?: ProfileVariant;",
+        "    readonly system?: readonly string[];",
+        "    readonly importedSecrets?: readonly string[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "MacosBackendDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface MacosBackendDeps {",
+        "    readonly record: FenceRecorder;",
+        "    readonly fingerprints?: () => RegisteredFingerprints | undefined;",
+        "    readonly environment?: OrchestratorEnvironment;",
+        "    readonly facts?: () => MacosFacts;",
+        "    readonly helper?: () => HelperState;",
+        "    readonly evidence?: LegEvidence;",
+        "    readonly warn?: (warning: StartupWarning) => void;",
+        "    readonly clock?: {",
+        "        now(): number;",
+        "    };",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "MacosFacts": {
+      "kind": "interface",
+      "signature": [
+        "interface MacosFacts extends PlatformFacts {",
+        "    readonly build?: string;",
+        "    readonly kernel: string;",
+        "}"
+      ],
+      "doc": "e26a115a3784b3a9"
+    },
+    "MacosSupportEntry": {
+      "kind": "type",
+      "signature": [
+        "type MacosSupportEntry = {",
+        "    readonly platform: string;",
+        "    readonly status: \"claimed\" | \"pending\" | \"declared-unverified\";",
+        "    readonly version: string | null;",
+        "    readonly legs: readonly {",
+        "        readonly leg: string;",
+        "        readonly outcome: string;",
+        "    }[];",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "OUTPUT_LIMIT": {
+      "kind": "const",
+      "signature": [
+        "const OUTPUT_LIMIT: number;"
+      ],
+      "doc": "c76d6c3121be245f"
+    },
+    "OrchestratorEnvironment": {
+      "kind": "type",
+      "signature": [
+        "type OrchestratorEnvironment = Record<string, string | undefined>;"
+      ],
+      "doc": "c76668f9d2f92072"
+    },
+    "PROCESS_TABLE": {
+      "kind": "const",
+      "signature": [
+        "const PROCESS_TABLE = \"/bin/ps\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "PROFILE_VARIANTS": {
+      "kind": "const",
+      "signature": [
+        "const PROFILE_VARIANTS: readonly [",
+        "    \"workspace\",",
+        "    \"read-only-workspace\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ProcessRow": {
+      "kind": "interface",
+      "signature": [
+        "interface ProcessRow {",
+        "    readonly pid: number;",
+        "    readonly ppid: number;",
+        "    readonly pgid: number;",
+        "    readonly started: number;",
+        "}"
+      ],
+      "doc": "eb9862c2b6b7da92"
+    },
+    "ProfileVariant": {
+      "kind": "type",
+      "signature": [
+        "type ProfileVariant = (typeof PROFILE_VARIANTS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "RenderOptions": {
+      "kind": "interface",
+      "signature": [
+        "interface RenderOptions {",
+        "    readonly roots: LocalRoots;",
+        "    readonly runTemp: string;",
+        "    readonly variant?: ProfileVariant;",
+        "    readonly system?: readonly string[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SANDBOX_EXEC": {
+      "kind": "const",
+      "signature": [
+        "const SANDBOX_EXEC = \"/usr/bin/sandbox-exec\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SYSTEM_READ_PATHS": {
+      "kind": "const",
+      "signature": [
+        "const SYSTEM_READ_PATHS: readonly string[];"
+      ],
+      "doc": "2d2e8d9456af91d6"
+    },
+    "StartupWarning": {
+      "kind": "interface",
+      "signature": [
+        "interface StartupWarning {",
+        "    readonly code: \"helper_missing\" | \"os_unsupported\";",
+        "    readonly message: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "buildEnvironment": {
+      "kind": "function",
+      "signature": [
+        "function buildEnvironment(placement: string, environment: SpawnEnvironment, fingerprints?: RegisteredFingerprints): BuiltEnvironment | Refusal;"
+      ],
+      "doc": "c045c6c5aa9d16dd"
+    },
+    "canonical": {
+      "kind": "function",
+      "signature": [
+        "function canonical(path: string): string;"
+      ],
+      "doc": "8a46fb2917d15644"
+    },
+    "checkHelper": {
+      "kind": "function",
+      "signature": [
+        "function checkHelper(stat?: typeof statSync): HelperState;"
+      ],
+      "doc": "aed1fc4704ac9525"
+    },
+    "createMacosBackend": {
+      "kind": "function",
+      "signature": [
+        "function createMacosBackend(config: MacosBackendConfig, deps: MacosBackendDeps): MacosBackend;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "createProcessGroupFence": {
+      "kind": "function",
+      "signature": [
+        "function createProcessGroupFence(deps: FenceDeps): ComputeFence;"
+      ],
+      "doc": "c4aef7110d9d1a5f"
+    },
+    "importedPresent": {
+      "kind": "const",
+      "signature": [
+        "const importedPresent: (names: readonly string[], environment: OrchestratorEnvironment) => readonly string[];"
+      ],
+      "doc": "223478d105c5d45c"
+    },
+    "macosFacts": {
+      "kind": "function",
+      "signature": [
+        "function macosFacts(read?: (path: string) => string): MacosFacts;"
+      ],
+      "doc": "b373d4c93e44fbf4"
+    },
+    "renderProfile": {
+      "kind": "function",
+      "signature": [
+        "function renderProfile(profile: SandboxProfile, options: RenderOptions): Result<string, Refusal>;"
+      ],
+      "doc": "3b094641ed3514b4"
+    },
+    "spawnGuard": {
+      "kind": "function",
+      "signature": [
+        "function spawnGuard(fingerprints?: () => RegisteredFingerprints | undefined): SpawnGuard;"
+      ],
+      "doc": "87a5617a13aef04b"
+    },
+    "startupWarnings": {
+      "kind": "function",
+      "signature": [
+        "function startupWarnings(facts: PlatformFacts, helper: HelperState): readonly StartupWarning[];"
+      ],
+      "doc": "8f32547f39592f2f"
+    },
+    "supportEntry": {
+      "kind": "function",
+      "signature": [
+        "function supportEntry(facts: PlatformFacts, evidence?: LegEvidence): MacosSupportEntry;"
+      ],
+      "doc": "76b6608246ee4c5e"
+    },
+    "takeImportedSecrets": {
+      "kind": "function",
+      "signature": [
+        "function takeImportedSecrets(names: readonly string[], environment: OrchestratorEnvironment): ReadonlyMap<string, string>;"
+      ],
+      "doc": "6c350883c71bbb28"
+    }
+  },
+  "internal": {
+    "CredentialRoots": [
+      "interface CredentialRoots {",
+      "    readonly home?: string;",
+      "    readonly heniochos?: Readonly<Partial<Record<(typeof HENIOCHOS_STORES)[number], string>>>;",
+      "}"
+    ],
+    "HENIOCHOS_STORES": [
+      "const HENIOCHOS_STORES: readonly [",
+      "    \"custody\",",
+      "    \"keystore\",",
+      "    \"secrets\"",
+      "];"
+    ],
+    "LegEvidence": [
+      "interface LegEvidence {",
+      "    readonly \"LV-03\"?: EvidenceOutcome;",
+      "    readonly \"LV-12\"?: {",
+      "        readonly outcome: EvidenceOutcome;",
+      "        readonly image: string;",
+      "        readonly mode: \"full\" | \"partial\";",
+      "    };",
+      "    readonly \"LV-14\"?: EvidenceOutcome | \"engine-start-failed\";",
+      "}"
+    ],
+    "Line": [
+      "type Line = {",
+      "    readonly e: \"starting\";",
+      "    readonly id: string;",
+      "    readonly placement: string;",
+      "    readonly holder: string;",
+      "    readonly generation: number;",
+      "    readonly at: number;",
+      "} | {",
+      "    readonly e: \"started\";",
+      "    readonly id: string;",
+      "    readonly pgid: number;",
+      "    readonly at: number;",
+      "} | {",
+      "    readonly e: \"exited\";",
+      "    readonly id: string;",
+      "    readonly at: number;",
+      "};"
+    ],
+    "PlatformFacts": [
+      "interface PlatformFacts {",
+      "    readonly os: string;",
+      "    readonly arch: string;",
+      "    readonly version?: string;",
+      "}"
+    ],
+    "SandboxCreateRequest": [
+      "interface SandboxCreateRequest {",
+      "    readonly run: RunRef;",
+      "    readonly placement: Id<\"placement\">;",
+      "    readonly fence: HolderGeneration;",
+      "    readonly profile: SandboxProfile;",
+      "}"
+    ],
+    "SandboxProvider": [
+      "interface SandboxProvider {",
+      "    readonly capabilities: SandboxCapabilities;",
+      "    readonly access: \"file-only\" | \"execution-capable\";",
+      "    probe(profile: SandboxProfile, options?: CallOptions): Promise<ProbeReport>;",
+      "    create(request: SandboxCreateRequest, options?: CallOptions): Promise<SandboxSessionRef | Refusal>;",
+      "    setup(reference: SandboxSessionRef, request: SandboxCreateRequest, options?: CallOptions): Promise<ExecHandle | Refusal>;",
+      "    resume(reference: SandboxSessionRef, options?: CallOptions): Promise<ExecHandle | Refusal>;",
+      "    list(by: {",
+      "        readonly run: RunRef;",
+      "    }, options?: CallOptions): EventStream<SandboxSessionRef>;",
+      "    readonly fence: ComputeFence;",
+      "    deleteSnapshot(snapshot: string, options?: CallOptions): Promise<Refusal>;",
+      "}"
+    ],
+    "SandboxSessionRef": [
+      "interface SandboxSessionRef {",
+      "    readonly backend: string;",
+      "    readonly provider: string;",
+      "    readonly run: RunRef;",
+      "    readonly placement: Id<\"placement\">;",
+      "    readonly fence: HolderGeneration;",
+      "}"
+    ]
+  }
+}

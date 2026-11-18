@@ -7,9 +7,9 @@ and refuses, with a typed snake_case code, everything C0 cannot enforce. It depe
 `@heniochos/contracts` only and holds no approval authority: it never decides, asks or approves, and it
 enforces only the policy it is given.
 
-The backends are satellites. The macOS backend, with its profile generator and its process-group
-`ComputeFence`, is T61's; the Linux exec-boundary helper is T108's and T109's. This package dispatches
-to them and implements none of them.
+The backends sit outside the core's own modules. The macOS backend, with its profile generator and its
+process-group `ComputeFence`, is T61's `./macos` subpath of this package (below). The Linux
+exec-boundary helper is T108's and T109's satellite. The core dispatches to them and implements neither.
 
 ## Adopting it
 
@@ -154,3 +154,56 @@ named boundary: `before-spawn`, `running` (a hard stop at the next timer turn af
 issued), or `after-exit` (the outcome is lost). Each kill is reported as the `SIGKILL` exit. A fault
 can instead ignore the caller's first cooperative stop. A hard stop is never ignored, and every
 applied fault is listed in `injected`.
+
+## The macOS backend (`@heniochos/sandbox/macos`)
+
+T61's default-on macOS backend is this package's `./macos` subpath (ADR-215 to ADR-217).
+`createMacosBackend` is the `SandboxProvider` that `createSandbox` dispatches macOS to. The subpath
+needs only Node's built-ins and the system's `/usr/bin/sandbox-exec`, so it is a subpath of the core
+rather than a satellite (REQ-DX-100). The core's own modules still start no process.
+
+### Adopting it
+
+```ts
+import { createSandbox } from "@heniochos/sandbox";
+import { createMacosBackend, spawnGuard, takeImportedSecrets } from "@heniochos/sandbox/macos";
+
+const imported = takeImportedSecrets(["PROVIDER_API_KEY"], process.env); // before anything is spawned
+const backend = createMacosBackend(
+  { roots: { home, admission, state, heniochos: { custody, keystore, secrets } }, temp, importedSecrets: ["PROVIDER_API_KEY"] },
+  { record: recordFenceApplied, fingerprints: () => registered },  // the run's sink; the broker's keyed fingerprints
+);
+const sandbox = createSandbox({ run }, { record, macos: backend, guard: spawnGuard(() => registered) });
+```
+
+### What it enforces
+
+- **Every command under `/usr/bin/sandbox-exec`**, by that fixed path and with no other route. If the
+  helper is missing, not root-owned or writable by another user, the backend warns at startup, its
+  probe reports no enforcement, and a command is refused `enforcement_unavailable`. It is never run
+  unwrapped.
+- **A generated deny-default profile** (`renderProfile`) per placement, from the compiled
+  `heniochos/sandbox-profile@1`:
+  - Reads are allowed only under the profile's read allows, the run temp and the system read-only
+    paths. A read outside them is denied in the box. The handle's own read refuses it as the ask it is,
+    since a placement has no approval channel.
+  - Writes are allowed only under the profile's write allows and the run temp, less its write denials:
+    REQ-SEC-104's protected set and the bound workspace's forbids. The `read-only-workspace` variant
+    writes only the run temp.
+  - Both credential lists are never reachable, matched without regard to case. Neither are the custody,
+    keystore and secrets directories, the admission records, the backend's own state or the keychain
+    services.
+  - Outbound network reaches only the broker's loopback port and granted Unix-socket paths.
+- **An explicit spawn environment** (`buildEnvironment`): the allowlist plus the placement's
+  placeholders, never the parent's environment. Both sets of names are recorded. A bound secret, by the
+  run's keyed fingerprint, or a credential-shaped value refuses the placement, with no exception at C0.
+- **The start-up probe**: a no-op under the real profile. It reports the enforcement level, the
+  platform facts (the macOS version and build, the kernel, the support entry's tier) and each custody
+  target.
+- **The process-group fence** (`createProcessGroupFence`, the backend's `fence`). It stops a previous
+  holder generation's process groups, records `sandbox.fence.applied`, and confirms only a stop it
+  observed. A process that left its group, or a start with no recorded group, holds the stop.
+
+The support statement names macOS 14.4 on arm64 only, claimed once LV-03 passes. Every other macOS
+release is a declared, unverified tier. The Linux helper is `sandbox-linux`'s, behind the `sandbox-local` satellite
+(T108, T109), and Windows is refused by the core.

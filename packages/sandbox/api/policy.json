@@ -1,5 +1,5 @@
 {
-  "asyncExports": ["SandboxRecorder", "materializeWorkspace", "rematerialize", "scanWorkspace"],
+  "asyncExports": ["FenceRecorder", "SandboxRecorder", "materializeWorkspace", "rematerialize", "scanWorkspace"],
   "runtimes": ["node"],
   "safetyDefaults": {
     "network": { "value": "none", "ladder": ["none", "broker"] },
