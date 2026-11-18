@@ -224,3 +224,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-216](ADR-216-the-macos-sbpl-profile-generator.md) | The macOS SBPL profile generator (SD-096) | T61 | Accepted |
 | [ADR-217](ADR-217-the-local-process-group-compute-fence.md) | The local process-group `ComputeFence` with `StopEvidence` (SD-097) | T61 | Accepted |
 | [ADR-218](ADR-218-policy-authoring-the-approval-mediator-and-the-approval-view-contract.md) | PolicyAuthoring, the ApprovalMediator and the ApprovalView contract (SD-119) | T62 | Accepted |
+| [ADR-219](ADR-219-sd-120-revalidate-resume-time-authority-and-the-recovery-operations.md) | SD-120 — revalidate, resume-time authority and the recovery operations | T63 | Accepted |

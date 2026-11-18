@@ -5,13 +5,14 @@
  * recorded context facts. It reads no clock but `context.evaluatedAt`, does no I/O, calls no model and
  * runs no user code; a fault inside it is a deny with basis `monitor-fault`.
  *
- * Steps 0–9: guard, normalise, empty, floor, budget, fidelity, match, combine, class rules, emit. The
+ * Steps 0–9: guard, normalise, empty, floor, budget, fidelity, match, combine, class rules (with a
+ * `repeatOf` proposal's fence and fresh review, T63), emit. The
  * requirements are evaluated in canonical order, so neither rule order nor requirement order changes a
  * decision. The integrity facts (REQ-SEC-239) and an advisory risk input (REQ-SCOPE-323) are recorded
  * with every decision; no C0 rule reads the integrity facts, and the advisory input only raises the
  * required approval.
  */
-import { type Digest, canonicalize, digest } from "@heniochos/contracts";
+import { type Digest, type RecordRef, canonicalize, digest } from "@heniochos/contracts";
 import {
   APPROVAL_CLASSES,
   type CapabilityKind,
@@ -51,6 +52,8 @@ export interface DecideFacts {
   readonly compensation?: readonly CapabilityRequirement[];
   /** An `exec` call's command as given, which the floor and forbids read through opacity (S3 §4.6 rule 3). */
   readonly command?: string | readonly string[];
+  /** A `repeatOf` proposal's fence (REQ-SEC-635; spec §5.2): the committed stop evidence for the repeated `unknown` effect's last attempt. */
+  readonly repeatFence?: RecordRef;
 }
 export interface DecideInput {
   readonly effect: ProposedEffect;
@@ -219,6 +222,11 @@ function evaluate(input: DecideInput, integrity: IntegrityFacts, inputDigest: Di
     if (!permitted) cls = "irreversible";
   }
   if (j.verdict === "deny") return deny(j.basis, cls, req, { ...(j.code ? { code: j.code } : {}), ...(j.rule ? { rule: j.rule } : {}) });
+  // 8b. A repeat of an unresolved unknown effect (REQ-SEC-635): denied until its last attempt is fenced, and a compensable or irreversible one needs fresh principal review.
+  if (effect.repeatOf !== undefined) {
+    if (typeof facts.repeatFence?.hash !== "string") return deny("revalidation-failed", cls, req, { code: "stop_evidence_unrecorded" });
+    if ((cls === "compensable" || cls === "irreversible") && j.verdict === "permit") j = { ...j, verdict: "ask", class: "principal" };
+  }
   const weaken = req.list.some((r) => r.kind === "sandbox.weaken");
   const raise = facts.advisory ? ADVISORY[facts.advisory.risk] : undefined;
   if (j.verdict === "permit" && raise) j = { ...j, verdict: "ask", class: raise };

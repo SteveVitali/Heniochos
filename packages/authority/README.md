@@ -355,7 +355,7 @@ and the authority service alone commits a policy.
 ## The approval mediator and the approval view
 
 `createApprovalMediator(deps)` is the one trusted holder of a run's answer handle. It builds the run's
-stage A itself from the stage's deps, so no caller holds the stage, and it has five members:
+stage A itself from the stage's deps, so no caller holds the stage, and it has six members:
 
 - `list(credential)` and `watch(credential)` give the run's approvals as `contracts`' `ApprovalView`:
   the exact scope (`displayScope` of the proposing step's requirements, when they digest to the
@@ -374,6 +374,8 @@ stage A itself from the stage's deps, so no caller holds the stage, and it has f
   answers again, and a resent operation gets its original receipt.
 - `approver(operation)` is the authentication stages B and C check with, from the auth sessions the
   boundary still authorizes.
+- `resume` is the system-only slice the revalidator works through (below): the recorded approvals,
+  stage A's re-decision, its deadline denial and its `resume-invalidated` denial. It answers nothing.
 
 A resolution and what issuance then did are separate history items, so a historical approval is never
 shown as a current permission. `currentRevision(envelope)` holds each of this part's kinds to its
@@ -382,3 +384,32 @@ stages answer calls on it with `unsupported-revision`, and the mediator does not
 
 Every C0 surface (rich, plain and headless) renders `ApprovalView` and runs `testkit`'s
 `approvalViewSuite` through its own adapter.
+
+## Revalidation and resume-time authority
+
+`createRevalidator(deps)` implements `contracts`' `Revalidator`, the one path by which a re-dispatch, a
+resume or a compensation regains current authority. Every permit it returns is a decision made now:
+`decide` against the current grants, floor and facts, or the decision point's `approved` decision for an
+answer that still covers the call. A recorded permit only names the call it bound; presented for
+another effect, other arguments or other requirements it is denied `binding_changed`, and its
+authorization is never returned.
+
+A `pending-approval` request is answered from the run's committed records, never by re-running the
+effect, and must cite the request recorded for exactly that call (`approval_unknown` otherwise). An
+approved answer is honoured only if stage A's re-decision passes. An unanswered request stays pending,
+as its recorded ask with its original deadline, only while that deadline is ahead, a channel is bound
+and the resume is attended; otherwise stage A records its typed system denial, `resume-invalidated`
+(past the deadline, the deadline's), and the deny names that record. `resumeApprovals` applies the same
+rule to every unanswered approval of a resumed run.
+
+`decide` denies a `repeatOf` proposal (`stop_evidence_unrecorded`) until the repeated effect's last
+attempt is fenced (`DecideFacts.repeatFence`), and a fenced compensable or irreversible repeat needs a
+principal's fresh review, which an unattended run cannot give. `unknownPolicy(residency)` is the
+default for the gate's `onUnknown`: an unattended run's external unknown fails its continuation.
+
+`createRecoveryOperations(deps)` serves the five operations of `RECOVERY_OPERATIONS` (cancel,
+compensation, undo, unknown attestation and unpark) as typed requests, each authorized now through the
+principal boundary and none an approval. Each answers the record its owning part commits: the
+`cancelled` terminal outcome, a compensation's or an undo's own current decision as a new effect, a
+resolution `by: principal` with its evidence (none for leave-unknown), or the unpark body. No operation
+dispatches or retries an effect, and a repeated operation id answers its first record.
