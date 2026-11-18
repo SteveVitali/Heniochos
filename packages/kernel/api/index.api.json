@@ -1,0 +1,456 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/kernel",
+  "entry": ".",
+  "exports": {
+    "CallRecorder": {
+      "kind": "interface",
+      "signature": [
+        "interface CallRecorder {",
+        "    requested(request: ModelRequest, start: Extract<ModelEvent, {",
+        "        type: \"start\";",
+        "    }>, credentialMode?: CredentialHandle[\"kind\"]): Promise<Result<EventDraft, Refusal>>;",
+        "    ended(request: ModelRequest, end: ModelEnd): Promise<Result<EventDraft, Refusal>>;",
+        "}"
+      ],
+      "doc": "f9062d1a2f7e0d5d"
+    },
+    "FACT_CLASSES": {
+      "kind": "const",
+      "signature": [
+        "const FACT_CLASSES: readonly (\"model.stop.end_turn\" | \"model.stop.stop_sequence\" | \"model.stop.tool_use\" | \"model.stop.max_tokens\" | \"model.stop.refusal\" | \"model.stop.content_filter\" | \"model.stop.unknown\" | \"model.stop.unsupported\" | \"model.error.retryable\" | \"model.retry.abandoned\" | \"model.error.non_retryable\" | \"model.error.context_overflow\" | \"budget.unpriced\" | \"strategy.finish\" | \"strategy.give_up\" | \"strategy.threw\" | \"strategy.invalid_directive\" | \"strategy.yield_turn\" | \"strategy.await_input\" | \"strategy.model_step\" | \"strategy.dispatch\" | \"strategy.invoke\" | \"strategy.validate\" | \"strategy.compact\" | \"guard.admit\" | \"guard.stop\" | \"guard.meter_unavailable\" | \"verify.passed\" | \"verify.failed\" | \"verify.unavailable\" | \"authority.permit\" | \"authority.deny\" | \"authority.ask\" | \"authority.denied_at_admission\" | \"sandbox.completed\" | \"sandbox.refused\" | \"sandbox.probe_none\" | \"sandbox.lost\" | \"effects.unknown\" | \"tools.outcome\" | \"seam.fault\" | \"ledger.append_failed\" | \"ledger.schema_newer\" | \"ledger.code_differs\" | \"ledger.replay_diverged\" | \"ledger.event_ceiling\" | \"principal.input\" | \"principal.cancel\" | \"principal.close_idle\" | \"coordination.child_terminal\" | \"coordination.parent_stopped\" | \"coordination.carve_refused\" | \"admission.unsupported_requirement\" | \"admission.definition_invalid\" | \"admission.budget_unpriced\" | \"admission.budget_insufficient\" | \"process.lost\")[];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FactClass": {
+      "kind": "type",
+      "signature": [
+        "type FactClass = keyof typeof HANDLING;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "GuardFactory": {
+      "kind": "type",
+      "signature": [
+        "type GuardFactory = (run: RunRef, seams: {",
+        "    readonly sink: EventSink;",
+        "    readonly meter: BudgetMeter;",
+        "}) => ExecutionGuard;"
+      ],
+      "doc": "afd7ddfd535030a0"
+    },
+    "HANDLING": {
+      "kind": "const",
+      "signature": [
+        "const HANDLING: Readonly<{",
+        "    \"model.stop.end_turn\": Handling;",
+        "    \"model.stop.stop_sequence\": Handling;",
+        "    \"model.stop.tool_use\": Handling;",
+        "    \"model.stop.max_tokens\": Handling;",
+        "    \"model.stop.refusal\": Handling;",
+        "    \"model.stop.content_filter\": Handling;",
+        "    \"model.stop.unknown\": Handling;",
+        "    \"model.stop.unsupported\": Handling;",
+        "    \"model.error.retryable\": Handling;",
+        "    \"model.retry.abandoned\": Handling;",
+        "    \"model.error.non_retryable\": Handling;",
+        "    \"model.error.context_overflow\": Handling;",
+        "    \"budget.unpriced\": Handling;",
+        "    \"strategy.finish\": Handling;",
+        "    \"strategy.give_up\": Handling;",
+        "    \"strategy.threw\": Handling;",
+        "    \"strategy.invalid_directive\": Handling;",
+        "    \"strategy.yield_turn\": Handling;",
+        "    \"strategy.await_input\": Handling;",
+        "    \"strategy.model_step\": Handling;",
+        "    \"strategy.dispatch\": Handling;",
+        "    \"strategy.invoke\": Handling;",
+        "    \"strategy.validate\": Handling;",
+        "    \"strategy.compact\": Handling;",
+        "    \"guard.admit\": Handling;",
+        "    \"guard.stop\": Handling;",
+        "    \"guard.meter_unavailable\": Handling;",
+        "    \"verify.passed\": Handling;",
+        "    \"verify.failed\": Handling;",
+        "    \"verify.unavailable\": Handling;",
+        "    \"authority.permit\": Handling;",
+        "    \"authority.deny\": Handling;",
+        "    \"authority.ask\": Handling;",
+        "    \"authority.denied_at_admission\": Handling;",
+        "    \"sandbox.completed\": Handling;",
+        "    \"sandbox.refused\": Handling;",
+        "    \"sandbox.probe_none\": Handling;",
+        "    \"sandbox.lost\": Handling;",
+        "    \"effects.unknown\": Handling;",
+        "    \"tools.outcome\": Handling;",
+        "    \"seam.fault\": Handling;",
+        "    \"ledger.append_failed\": Handling;",
+        "    \"ledger.schema_newer\": Handling;",
+        "    \"ledger.code_differs\": Handling;",
+        "    \"ledger.replay_diverged\": Handling;",
+        "    \"ledger.event_ceiling\": Handling;",
+        "    \"principal.input\": Handling;",
+        "    \"principal.cancel\": Handling;",
+        "    \"principal.close_idle\": Handling;",
+        "    \"coordination.child_terminal\": Handling;",
+        "    \"coordination.parent_stopped\": Handling;",
+        "    \"coordination.carve_refused\": Handling;",
+        "    \"admission.unsupported_requirement\": Handling;",
+        "    \"admission.definition_invalid\": Handling;",
+        "    \"admission.budget_unpriced\": Handling;",
+        "    \"admission.budget_insufficient\": Handling;",
+        "    \"process.lost\": Handling;",
+        "}>;"
+      ],
+      "doc": "9c383a630f920555"
+    },
+    "HOST_SEAMS": {
+      "kind": "const",
+      "signature": [
+        "const HOST_SEAMS: {",
+        "    readonly [K in SeamName]: string;",
+        "};"
+      ],
+      "doc": "e21c3ee43f8c88c7"
+    },
+    "Handling": {
+      "kind": "type",
+      "signature": [
+        "type Handling = {",
+        "    readonly rows: readonly number[];",
+        "    readonly next: Transition;",
+        "} | {",
+        "    readonly rows: readonly number[];",
+        "    readonly end: TerminalOutcome;",
+        "};"
+      ],
+      "doc": "b10111cb85f04a3a"
+    },
+    "HostSeams": {
+      "kind": "interface",
+      "signature": [
+        "interface HostSeams {",
+        "    prepareRequest(request: ModelRequest, at: StepView): Awaitable<\"use\" | {",
+        "        readonly replace: ModelRequest;",
+        "    }>;",
+        "    finishTurn(at: TurnView): Awaitable<\"end\" | \"continue\">;",
+        "    decideRetry(failure: StepFailure, attempt: AttemptInfo): Awaitable<RetryDecision>;",
+        "    afterOutcome(outcome: CallOutcome): Awaitable<void>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "KERNEL_PRODUCERS": {
+      "kind": "const",
+      "signature": [
+        "const KERNEL_PRODUCERS: readonly [",
+        "    {",
+        "        readonly part: \"ledger\";",
+        "    },",
+        "    {",
+        "        readonly part: \"compose\";",
+        "    },",
+        "    {",
+        "        readonly part: \"kernel\";",
+        "    },",
+        "    {",
+        "        readonly part: \"model\";",
+        "    },",
+        "    {",
+        "        readonly part: \"budget\";",
+        "    }",
+        "];"
+      ],
+      "doc": "da7a67e867fe09b8"
+    },
+    "KERNEL_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const KERNEL_SCHEMAS: Readonly<{",
+        "    \"kernel.strategy.bound\": {",
+        "        id: string;",
+        "        digest: `sha256:${string}`;",
+        "    };",
+        "    \"kernel.seam.faulted\": {",
+        "        id: string;",
+        "        digest: `sha256:${string}`;",
+        "    };",
+        "    \"kernel.retry.scheduled\": {",
+        "        id: string;",
+        "        digest: `sha256:${string}`;",
+        "    };",
+        "    \"kernel.retry.abandoned\": {",
+        "        id: string;",
+        "        digest: `sha256:${string}`;",
+        "    };",
+        "    \"ledger.turn.opened\": {",
+        "        id: string;",
+        "        digest: `sha256:${string}`;",
+        "    };",
+        "    \"ledger.turn.closed\": {",
+        "        id: string;",
+        "        digest: `sha256:${string}`;",
+        "    };",
+        "    \"ledger.step.opened\": {",
+        "        id: string;",
+        "        digest: `sha256:${string}`;",
+        "    };",
+        "    \"ledger.step.closed\": {",
+        "        id: string;",
+        "        digest: `sha256:${string}`;",
+        "    };",
+        "    terminal: {",
+        "        id: string;",
+        "        digest: `sha256:${string}`;",
+        "    };",
+        "}>;"
+      ],
+      "doc": "386c3e1afc0e1b06"
+    },
+    "Kernel": {
+      "kind": "interface",
+      "signature": [
+        "interface Kernel extends Participant {",
+        "    readonly participantClass: \"native\";",
+        "    start(spec: RunSpec, env: RunEnv): KernelRunHandle;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "KernelDefinition": {
+      "kind": "interface",
+      "signature": [
+        "interface KernelDefinition {",
+        "    readonly plan: PlanBinding;",
+        "    readonly strategy: StrategyBinding;",
+        "    readonly envelope: ExecutionEnvelopePolicy;",
+        "    readonly model: ModelRef;",
+        "    readonly maxOutputTokens: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "KernelDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface KernelDeps extends AmbientDeps {",
+        "    readonly ledger: Pick<Ledger, \"createRun\" | \"reader\">;",
+        "    readonly strategy: ControlStrategy<unknown>;",
+        "    readonly guard: GuardFactory;",
+        "    readonly judge?: (run: RunRef) => ExecutionGuard;",
+        "    readonly project: MessageProjection;",
+        "    readonly calls: CallRecorder;",
+        "    readonly tools?: ToolDispatch;",
+        "    readonly bound?: (request: ModelRequest) => Pick<CallBound, \"request\" | \"tariff\" | \"supported\" | \"contextWindow\">;",
+        "    readonly credentials?: CredentialHandle;",
+        "    readonly seams?: Partial<HostSeams>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "KernelExit": {
+      "kind": "type",
+      "signature": [
+        "type KernelExit = {",
+        "    readonly kind: \"ended\";",
+        "    readonly outcome: TerminalOutcome;",
+        "    readonly refusal?: Refusal;",
+        "} | {",
+        "    readonly kind: \"suspended\";",
+        "    readonly stop: DriverStop;",
+        "    readonly error?: AppendError;",
+        "};"
+      ],
+      "doc": "e8e1d7389e434f1f"
+    },
+    "KernelRunHandle": {
+      "kind": "interface",
+      "signature": [
+        "interface KernelRunHandle extends RunHandle {",
+        "    readonly exit: Promise<KernelExit>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "MessageProjection": {
+      "kind": "type",
+      "signature": [
+        "type MessageProjection = (view: ProjectionView) => Pick<ModelRequest, \"system\" | \"messages\"> & Partial<Pick<ModelRequest, \"tools\" | \"reasoning\" | \"cache\">>;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ProjectionView": {
+      "kind": "interface",
+      "signature": [
+        "interface ProjectionView {",
+        "    readonly run: RunRef;",
+        "    readonly spec: RunSpec;",
+        "    readonly turn: number;",
+        "    readonly step: number;",
+        "    readonly directive: ModelStep;",
+        "    readonly history: readonly StepRecord[];",
+        "}"
+      ],
+      "doc": "c081620113157bec"
+    },
+    "REQUIRED_SEAMS": {
+      "kind": "const",
+      "signature": [
+        "const REQUIRED_SEAMS: readonly [",
+        "    \"sink\",",
+        "    \"decide\",",
+        "    \"budget\",",
+        "    \"model\"",
+        "];"
+      ],
+      "doc": "e32a8d4b0c53da65"
+    },
+    "SeamName": {
+      "kind": "type",
+      "signature": [
+        "type SeamName = keyof HostSeams;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "StepRecord": {
+      "kind": "interface",
+      "signature": [
+        "interface StepRecord {",
+        "    readonly response: readonly ModelEvent[];",
+        "    readonly outcomes: readonly CallOutcome[];",
+        "}"
+      ],
+      "doc": "d5e422b0e93dc742"
+    },
+    "StepView": {
+      "kind": "interface",
+      "signature": [
+        "interface StepView {",
+        "    readonly run: RunRef;",
+        "    readonly turn: number;",
+        "    readonly step: number;",
+        "}"
+      ],
+      "doc": "f53fdd24f3c793d1"
+    },
+    "TRANSITIONS": {
+      "kind": "const",
+      "signature": [
+        "const TRANSITIONS: readonly [",
+        "    \"decide\",",
+        "    \"step\",",
+        "    \"dispatch\",",
+        "    \"validate\",",
+        "    \"compact\",",
+        "    \"truncate\",",
+        "    \"retry\",",
+        "    \"finish\",",
+        "    \"close_turn\",",
+        "    \"continue\",",
+        "    \"await_decision\",",
+        "    \"driver_stop\",",
+        "    \"outcome\"",
+        "];"
+      ],
+      "doc": "4b47b2fb0c885768"
+    },
+    "ToolDispatch": {
+      "kind": "type",
+      "signature": [
+        "type ToolDispatch = (directive: Extract<Directive, {",
+        "    kind: \"dispatch\" | \"invoke\";",
+        "}>, proposed: readonly ToolCall[], env: RunEnv) => Promise<readonly CallOutcome[]>;"
+      ],
+      "doc": "8ddce873e3b1d210",
+      "async": true
+    },
+    "Transition": {
+      "kind": "type",
+      "signature": [
+        "type Transition = (typeof TRANSITIONS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "TurnView": {
+      "kind": "interface",
+      "signature": [
+        "interface TurnView {",
+        "    readonly run: RunRef;",
+        "    readonly turn: number;",
+        "    readonly steps: number;",
+        "    readonly outcome: TurnOutcome;",
+        "}"
+      ],
+      "doc": "14c0efcfb3145f53"
+    },
+    "createKernel": {
+      "kind": "function",
+      "signature": [
+        "function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "defaultSeams": {
+      "kind": "function",
+      "signature": [
+        "function defaultSeams(policy: RetryPolicy): HostSeams;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "directiveFact": {
+      "kind": "const",
+      "signature": [
+        "const directiveFact: (d: Directive) => FactClass;"
+      ],
+      "doc": "1f6ede46853a3619"
+    },
+    "errorFact": {
+      "kind": "function",
+      "signature": [
+        "function errorFact(error: ModelError, policy: RetryPolicy): FactClass;"
+      ],
+      "doc": "e4b8bf862c3f1f4e"
+    },
+    "handle": {
+      "kind": "function",
+      "signature": [
+        "function handle(fact: string): Handling;"
+      ],
+      "doc": "3f795be4e090208e"
+    },
+    "policyRetry": {
+      "kind": "function",
+      "signature": [
+        "function policyRetry(policy: RetryPolicy): HostSeams[\"decideRetry\"];"
+      ],
+      "doc": "535940931f098514"
+    },
+    "stopFact": {
+      "kind": "function",
+      "signature": [
+        "function stopFact(stop: StopReason): FactClass;"
+      ],
+      "doc": "30180682f6dc5df7"
+    }
+  },
+  "internal": {
+    "Awaitable": [
+      "type Awaitable<T> = T | Promise<T>;"
+    ],
+    "ModelEnd": [
+      "type ModelEnd = Extract<ModelEvent, {",
+      "    type: \"finish\" | \"error\" | \"aborted\";",
+      "}>;"
+    ],
+    "ModelStep": [
+      "type ModelStep = Extract<Directive, {",
+      "    kind: \"model_step\";",
+      "}>;"
+    ],
+    "ToolCall": [
+      "type ToolCall = Extract<ModelEvent, {",
+      "    type: \"tool_call\";",
+      "}>;"
+    ]
+  }
+}

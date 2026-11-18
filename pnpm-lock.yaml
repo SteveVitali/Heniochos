@@ -98,6 +98,18 @@ importers:
         specifier: workspace:*
         version: link:../testkit
 
+  packages/kernel:
+    devDependencies:
+      '@heniochos/budget':
+        specifier: workspace:*
+        version: link:../budget
+      '@heniochos/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@heniochos/testkit':
+        specifier: workspace:*
+        version: link:../testkit
+
   packages/keystore:
     devDependencies:
       '@heniochos/contracts':

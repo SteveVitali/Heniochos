@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/ledger/turn-closed@1",
+  "type": "object",
+  "required": [
+    "turn",
+    "outcome"
+  ],
+  "properties": {
+    "turn": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "outcome": {
+      "type": "object",
+      "required": [
+        "kind",
+        "maxTokensHit"
+      ],
+      "properties": {
+        "kind": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "idle"
+            },
+            {
+              "type": "string",
+              "const": "awaiting_input"
+            },
+            {
+              "type": "string",
+              "const": "awaiting_decision"
+            },
+            {
+              "type": "string",
+              "const": "suspended"
+            },
+            {
+              "type": "string",
+              "const": "run_ended"
+            }
+          ]
+        },
+        "maxTokensHit": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "directive": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "yield_turn"
+            },
+            {
+              "type": "string",
+              "const": "await_input"
+            },
+            {
+              "type": "string",
+              "const": "finish"
+            },
+            {
+              "type": "string",
+              "const": "give_up"
+            }
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^\\S+$"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,51 @@
+import { GUARDED, NETWORK_BLOCKED } from "./no-network.js";
+import { readFileSync, readdirSync } from "node:fs";
+import http from "node:http";
+import net from "node:net";
+import { fileURLToPath } from "node:url";
+import { digest, kindTable } from "@heniochos/contracts";
+import { describe, expect, it } from "vitest";
+import { KERNEL_SCHEMAS } from "../src/index.js";
+import { committedSchema } from "./support.js";
+
+const root = (p: string) => fileURLToPath(new URL(`../../../${p}`, import.meta.url));
+const read = (p: string) => readFileSync(root(p), "utf8");
+const manifest = JSON.parse(read("packages/kernel/package.json")) as Record<string, Record<string, string>>;
+
+describe("the kernel's surface (AC1, AC2)", () => {
+  it("links no provider, sandbox or store: its runtime edges are contracts and budget, and its source imports nothing else", () => {
+    expect(Object.keys({ ...manifest["dependencies"], ...manifest["peerDependencies"] }).sort()).toEqual(["@heniochos/budget", "@heniochos/contracts"]);
+    for (const file of readdirSync(root("packages/kernel/src"))) {
+      const specifiers = [...read(`packages/kernel/src/${file}`).matchAll(/from "([^"]+)"/gu)].map((m) => m[1] as string);
+      for (const s of specifiers) expect(s, `${file}: ${s}`).toMatch(/^(?:\.\/|@heniochos\/contracts(?:\/[a-z]+)?$|@heniochos\/budget$)/u);
+    }
+  });
+
+  it("is imported by no part: no other package declares it", () => {
+    for (const dir of readdirSync(root("packages"))) {
+      if (dir === "kernel") continue;
+      let m: Record<string, Record<string, string> | undefined>;
+      try {
+        m = JSON.parse(read(`packages/${dir}/package.json`));
+      } catch {
+        continue;
+      }
+      for (const field of ["dependencies", "peerDependencies", "optionalDependencies", "devDependencies"]) expect(Object.keys(m[field] ?? {}), `${dir} ${field}`).not.toContain("@heniochos/kernel");
+    }
+  });
+
+  it("names each draft's committed body schema by its digest, and every kind it appends is stated", () => {
+    for (const [kind, ref] of Object.entries(KERNEL_SCHEMAS)) {
+      expect(digest(committedSchema(ref.id) as never), kind).toEqual({ ok: true, value: ref.digest });
+      if (kind !== "terminal") expect(kindTable.find((k) => k.kind === kind)?.maxBodyBytes, kind).toEqual(expect.any(Number));
+    }
+    for (const kind of ["kernel.interrupt.applied", "kernel.strategy.bound", "ledger.step.opened"]) expect(kindTable.find((k) => k.kind === kind)).toMatchObject({ versions: [1], tier: "C0", intent: false });
+  });
+
+  it("runs every test file behind the no-network guard", () => {
+    expect(GUARDED).toEqual(["request", "get", "request", "get", "connect", "createConnection", "connect"]);
+    expect(() => http.get("http://example.invalid")).toThrow(NETWORK_BLOCKED);
+    expect(() => net.connect(80, "example.invalid")).toThrow(NETWORK_BLOCKED);
+    for (const file of readdirSync(root("packages/kernel/test")).filter((f) => f.endsWith(".test.ts"))) expect(read(`packages/kernel/test/${file}`).split("\n")[0], file).toMatch(/^import .*"\.\/no-network\.js";$/u);
+  });
+});

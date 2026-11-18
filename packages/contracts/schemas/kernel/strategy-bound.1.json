@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/kernel/strategy-bound@1",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "family",
+    "knobsHash",
+    "knobs"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*#[A-Za-z_$][A-Za-z0-9_$]*$",
+      "maxLength": 256
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$",
+      "maxLength": 64
+    },
+    "family": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "tool-loop"
+        },
+        {
+          "type": "string",
+          "const": "verify-retry"
+        },
+        {
+          "type": "string",
+          "const": "plan-execute"
+        },
+        {
+          "type": "string",
+          "const": "state-graph"
+        },
+        {
+          "type": "string",
+          "const": "code-mode"
+        }
+      ]
+    },
+    "knobsHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "knobs": {
+      "type": "object",
+      "patternProperties": {
+        "^_?[a-z][a-zA-Z0-9]{0,63}$": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 128
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "maxProperties": 32
+    }
+  },
+  "additionalProperties": false
+}

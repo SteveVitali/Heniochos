@@ -569,6 +569,16 @@
       ],
       "doc": "7718f186c0a62f58"
     },
+    "InterruptAppliedBody": {
+      "kind": "type",
+      "signature": [
+        "type InterruptAppliedBody = {",
+        "    readonly target: \"child\" | \"stream\" | \"tool\";",
+        "    readonly stop: \"cooperative\" | \"hard\";",
+        "};"
+      ],
+      "doc": "1a2f63008f89d363"
+    },
     "MemoryAcceptance": {
       "kind": "type",
       "signature": [
@@ -660,6 +670,29 @@
       ],
       "doc": "252319d1b8bfe3db"
     },
+    "RetryAbandonedBody": {
+      "kind": "type",
+      "signature": [
+        "type RetryAbandonedBody = {",
+        "    readonly call: Ordinal;",
+        "    readonly attempt: Ordinal;",
+        "    readonly errorClass: \"aborted\" | \"auth\" | \"content_policy\" | \"context_overflow\" | \"invalid_request\" | \"not_found\" | \"overloaded\" | \"permission\" | \"provider_error\" | \"quota_exhausted\" | \"rate_limited\" | \"timeout\" | \"transport\" | \"unknown\";",
+        "};"
+      ],
+      "doc": "0d83df7c8ec5dd29"
+    },
+    "RetryScheduledBody": {
+      "kind": "type",
+      "signature": [
+        "type RetryScheduledBody = {",
+        "    readonly call: Ordinal;",
+        "    readonly attempt: Ordinal;",
+        "    readonly errorClass: \"aborted\" | \"auth\" | \"content_policy\" | \"context_overflow\" | \"invalid_request\" | \"not_found\" | \"overloaded\" | \"permission\" | \"provider_error\" | \"quota_exhausted\" | \"rate_limited\" | \"timeout\" | \"transport\" | \"unknown\";",
+        "    readonly delayMs: number;",
+        "};"
+      ],
+      "doc": "d4f592a170415311"
+    },
     "Revocation": {
       "kind": "type",
       "signature": [
@@ -748,6 +781,17 @@
       ],
       "doc": "93ab1d004a4791f4"
     },
+    "SeamFaultedBody": {
+      "kind": "type",
+      "signature": [
+        "type SeamFaultedBody = {",
+        "    readonly errorClass: string;",
+        "    readonly seam: string;",
+        "    readonly fault: \"malformed\" | \"threw\";",
+        "};"
+      ],
+      "doc": "08be6cc2e7b49ade"
+    },
     "SelectedImport": {
       "kind": "type",
       "signature": [
@@ -798,6 +842,23 @@
       ],
       "doc": "eabb5b6778f0accf"
     },
+    "StepOpenedBody": {
+      "kind": "type",
+      "signature": [
+        "type StepOpenedBody = {",
+        "    readonly turn: Ordinal;",
+        "    readonly step: Ordinal;",
+        "    readonly directive: {",
+        "        readonly modelRole?: string;",
+        "        readonly kind: \"model_step\";",
+        "        readonly purpose: \"compaction\" | \"judge\" | \"main\" | \"plan\" | \"retry\" | \"subcall\" | \"tool\" | \"validation\";",
+        "        readonly need: ContextNeed;",
+        "        readonly toolset: \"all\" | \"none\" | readonly string[];",
+        "    };",
+        "};"
+      ],
+      "doc": "afc28650417c5340"
+    },
     "StopKind": {
       "kind": "type",
       "signature": [
@@ -817,6 +878,21 @@
         "};"
       ],
       "doc": "ef61e6105bd59a00"
+    },
+    "StrategyBoundBody": {
+      "kind": "type",
+      "signature": [
+        "type StrategyBoundBody = {",
+        "    readonly id: `${string}#${string}`;",
+        "    readonly version: string;",
+        "    readonly knobsHash: `sha256:${string}`;",
+        "    readonly knobs: {",
+        "        readonly [x: string]: boolean | null | number | string;",
+        "    };",
+        "    readonly family: \"code-mode\" | \"plan-execute\" | \"state-graph\" | \"tool-loop\" | \"verify-retry\";",
+        "};"
+      ],
+      "doc": "953f43d4ae95f86d"
     },
     "StrategyContext": {
       "kind": "type",

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/kernel/interrupt-applied@1",
+  "type": "object",
+  "required": [
+    "target",
+    "stop"
+  ],
+  "properties": {
+    "target": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "stream"
+        },
+        {
+          "type": "string",
+          "const": "tool"
+        },
+        {
+          "type": "string",
+          "const": "child"
+        }
+      ]
+    },
+    "stop": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "hard"
+        },
+        {
+          "type": "string",
+          "const": "cooperative"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}

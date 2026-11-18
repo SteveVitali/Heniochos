@@ -8599,3 +8599,80 @@ export type ErasureAppliedBody = {
   readonly completion: "applied" | "boundary-qualified" | "complete" | "escrow-pending";
   readonly residuals: readonly ("ledger-backup-unverified" | "ledger-backup-violated" | "platform-exclusion-unobserved" | "ratchet-pending" | "wal-not-truncated")[];
 };
+
+/** Schema `heniochos/kernel/strategy-bound@1`. */
+export type StrategyBoundBody = {
+  readonly id: `${string}#${string}`;
+  readonly version: string;
+  readonly knobsHash: `sha256:${string}`;
+  readonly knobs: {
+    readonly [x: string]: boolean | null | number | string;
+  };
+  readonly family: "code-mode" | "plan-execute" | "state-graph" | "tool-loop" | "verify-retry";
+};
+
+/** Schema `heniochos/kernel/seam-faulted@1`. */
+export type SeamFaultedBody = {
+  readonly errorClass: string;
+  readonly seam: string;
+  readonly fault: "malformed" | "threw";
+};
+
+/** Schema `heniochos/kernel/retry-scheduled@1`. */
+export type RetryScheduledBody = {
+  readonly call: Ordinal;
+  readonly attempt: Ordinal;
+  readonly errorClass: "aborted" | "auth" | "content_policy" | "context_overflow" | "invalid_request" | "not_found" | "overloaded" | "permission" | "provider_error" | "quota_exhausted" | "rate_limited" | "timeout" | "transport" | "unknown";
+  readonly delayMs: number;
+};
+
+/** Schema `heniochos/kernel/retry-abandoned@1`. */
+export type RetryAbandonedBody = {
+  readonly call: Ordinal;
+  readonly attempt: Ordinal;
+  readonly errorClass: "aborted" | "auth" | "content_policy" | "context_overflow" | "invalid_request" | "not_found" | "overloaded" | "permission" | "provider_error" | "quota_exhausted" | "rate_limited" | "timeout" | "transport" | "unknown";
+};
+
+/** Schema `heniochos/kernel/interrupt-applied@1`. */
+export type InterruptAppliedBody = {
+  readonly target: "child" | "stream" | "tool";
+  readonly stop: "cooperative" | "hard";
+};
+
+/** Schema `heniochos/ledger/turn-opened@1`. */
+export type TurnOpenedBody = {
+  readonly turn: Ordinal;
+  readonly trigger: "continue" | "input" | "task";
+};
+
+/** Schema `heniochos/ledger/turn-closed@1`. */
+export type TurnClosedBody = {
+  readonly directive?: {
+    readonly reason?: string;
+    readonly kind: "await_input" | "finish" | "give_up" | "yield_turn";
+  };
+  readonly turn: Ordinal;
+  readonly outcome: TurnOutcome;
+};
+
+/** Schema `heniochos/ledger/step-opened@1`. */
+export type StepOpenedBody = {
+  readonly turn: Ordinal;
+  readonly step: Ordinal;
+  readonly directive: {
+    readonly modelRole?: string;
+    readonly kind: "model_step";
+    readonly purpose: "compaction" | "judge" | "main" | "plan" | "retry" | "subcall" | "tool" | "validation";
+    readonly need: ContextNeed;
+    readonly toolset: "all" | "none" | readonly string[];
+  };
+};
+
+/** Schema `heniochos/ledger/step-closed@1`. */
+export type StepClosedBody = {
+  readonly turn: Ordinal;
+  readonly step: Ordinal;
+  readonly stop: "compaction" | "content_filter" | "context_window_exceeded" | "end_turn" | "error" | "max_tokens" | "paused" | "refusal" | "stop_sequence" | "tool_use" | "unknown";
+  readonly proposed: number;
+  readonly truncated: boolean;
+};

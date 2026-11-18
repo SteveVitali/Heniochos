@@ -7,7 +7,9 @@
 // runner), requires the census to pass and every mutant to fail, and checks statically that every
 // registered entry has a production call site: a reference to the named export, imported from its
 // module, in a source file reachable from the composition's `src/index.ts`. Until a composition lands,
-// the gate is not-run; it is never a pass.
+// the gate is not-run; it is never a pass. A composition that is not yet published (`private`) may land
+// before its census (the kernel's is T90's; ADR-193): it is listed, never run or passed, and with no
+// census to run the gate is not-run `census-not-landed`. A published composition without one fails.
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import ts from "typescript";
@@ -92,10 +94,13 @@ export const compositionCensusCheck = {
     if (compositions.length === 0) return { notRun: "composition-not-landed", details: { compositions: 0 } };
     const findings = [];
     const details = {};
+    const pending = compositions.filter((m) => m.private && !existsSync(join(m.dir, CENSUS))).map((m) => m.name);
+    if (pending.length === compositions.length) return { notRun: "census-not-landed", details: { compositions: compositions.length, pending } };
+    if (pending.length) details.pending = pending;
     for (const m of compositions) {
       const path = `${m.rel}/${CENSUS}`;
       if (!existsSync(join(m.dir, CENSUS))) {
-        findings.push(finding("REQ-ARCH-917", "census-missing", `${m.rel}/package.json`));
+        if (!m.private) findings.push(finding("REQ-ARCH-917", "census-missing", `${m.rel}/package.json`));
         continue;
       }
       const r = runCompositionCensus({ root, member: m, workspace });

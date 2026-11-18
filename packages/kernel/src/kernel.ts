@@ -1,0 +1,430 @@
+/**
+ * `createKernel` (SD-126, SD-127; ADR-191 to ADR-193; spec §9.6; K1 §3.1–§3.8): the kernel's loop
+ * driver as a native `Participant`, C0 core. It links no provider, sandbox or store: every part arrives
+ * injected, typed by `contracts` seams or `budget`'s `ExecutionGuard`.
+ * - **The header.** A run opens through the injected `Ledger` seam's `createRun` with the `RunHeader`
+ *   the kernel states: `ledger.run.created`, `compose.plan.bound` at seq 2 with the definition's
+ *   `PlanBinding`, `kernel.strategy.bound`, then `ledger.run.started` or the refusal (ADR-112). Every
+ *   later group goes through the `RunWriter` it returns, each draft under its kind's registry owner.
+ * - **The loop** (K1 §3.3 B). Per turn: the guard admits it; then the pure strategy decides on typed
+ *   observations, and the handling table maps each fact to a transition or a terminal outcome. A
+ *   `model_step` is the only stochastic operation: the guard admits the step and the call before the
+ *   model is pulled, `model.call.requested` commits from `start` before the next pull (ADR-167), and
+ *   the facts the run appended are folded back into the strategy through the ledger's reader.
+ * - **Exits.** Exactly one terminal lifecycle event per run, after the turn's one `ledger.turn.closed`.
+ *   A refused or lost append is a driver stop, never a terminal: the run stays suspended.
+ */
+import { type AmbientDeps, type EventSeq, type JsonValue, type Refusal, RefusedError, type Result, type RunRef, ambient, canonicalize, digest, refusal, requireSeams, validateConfig } from "@heniochos/contracts";
+import type { CallOutcome, ControlStrategy, Directive, Observation, Participant, RunEnv, RunHandle, RunSpec, StepOpenedBody, StrategyBinding, StrategyBoundBody } from "@heniochos/contracts/harness";
+import { type CredentialHandle, type ModelEvent, type ModelRef, type ModelRequest, checkPurpose } from "@heniochos/contracts/model";
+import type { AppendError, AttemptInfo, BudgetMeter, DriverStop, EventDraft, EventSink, ExecutionEnvelopePolicy, Ledger, PlanBinding, RunHeader, RunWriter, TerminalOutcome, TurnOutcome } from "@heniochos/contracts/run";
+import type { Admission, CallBound, ExecutionGuard } from "@heniochos/budget";
+import { type HostSeams, type SeamResult, callSeam, defaultSeams } from "./seams.js";
+import { type Handling, directiveFact, errorFact, handle, stopFact } from "./table.js";
+
+const PART = "kernel";
+const schema = (id: string, hex: string) => ({ id, digest: `sha256:${hex}` as const });
+/** Each draft's committed body schema, by kind; a test holds each digest equal to the committed file. */
+export const KERNEL_SCHEMAS = Object.freeze({
+  "kernel.strategy.bound": schema("heniochos/kernel/strategy-bound@1", "cf71df5f276a8fdec4818280e1e41a28cc612a0a04d86f3d379d021ca60e7ea6"),
+  "kernel.seam.faulted": schema("heniochos/kernel/seam-faulted@1", "b27b42af8d8c9ff05710637489cc3b1f1e82c33fbdfd7f732a438856cdbbda50"),
+  "kernel.retry.scheduled": schema("heniochos/kernel/retry-scheduled@1", "a3c5fa1d77b4c26ba7d2c3a930a896253e1b4f7716ba2ee625fd33da36deba5b"),
+  "kernel.retry.abandoned": schema("heniochos/kernel/retry-abandoned@1", "a5b9c86c776a0d64db7f12a3de017ad28596637455a3c7e69fa456a4581b4d82"),
+  "ledger.turn.opened": schema("heniochos/ledger/turn-opened@1", "02a63bf78488029fd62030499af844ad2968e9e6db7e5447a15df0a904da81ed"),
+  "ledger.turn.closed": schema("heniochos/ledger/turn-closed@1", "2f24df45f0e6332e84f6c11529d1911aa2108709c146e8325e8d006843012c20"),
+  "ledger.step.opened": schema("heniochos/ledger/step-opened@1", "ca8a4c4697344a4cb56ff745f48cc6992d13e7505f8a6585a8992b5189a64ee5"),
+  "ledger.step.closed": schema("heniochos/ledger/step-closed@1", "137abd4ff764b634da42f930ba5327ab1bda9b9f6aba88de1c3966b8f8c9abfc"),
+  terminal: schema("heniochos/terminal-outcome@1", "8fc73e879affd1d32c43c5c8a9689f74f36a5a134d66492db545da6d8087f9b4"),
+});
+/** The producers a kernel run's writer appends under, one per owning part of the kinds the run carries (ADR-103). */
+export const KERNEL_PRODUCERS = Object.freeze([{ part: "ledger" }, { part: "compose" }, { part: "kernel" }, { part: "model" }, { part: "budget" }] as const);
+/** The `RunEnv` seams a kernel run requires; a run missing one is refused, naming it. */
+export const REQUIRED_SEAMS = Object.freeze(["sink", "decide", "budget", "model"] as const);
+
+export interface KernelDefinition {
+  readonly plan: PlanBinding;
+  readonly strategy: StrategyBinding;
+  readonly envelope: ExecutionEnvelopePolicy;
+  readonly model: ModelRef;
+  readonly maxOutputTokens: number;
+}
+type ModelStep = Extract<Directive, { kind: "model_step" }>;
+type ToolCall = Extract<ModelEvent, { type: "tool_call" }>;
+type ModelEnd = Extract<ModelEvent, { type: "finish" | "error" | "aborted" }>;
+/** One completed step as the projection sees it: the response's events and the outcomes of its calls. */
+export interface StepRecord {
+  readonly response: readonly ModelEvent[];
+  readonly outcomes: readonly CallOutcome[];
+}
+/** The message projection's input (REQ-POS-300): the run, its spec, the step's directive and the steps so far. */
+export interface ProjectionView {
+  readonly run: RunRef;
+  readonly spec: RunSpec;
+  readonly turn: number;
+  readonly step: number;
+  readonly directive: ModelStep;
+  readonly history: readonly StepRecord[];
+}
+export type MessageProjection = (view: ProjectionView) => Pick<ModelRequest, "system" | "messages"> & Partial<Pick<ModelRequest, "tools" | "reasoning" | "cache">>;
+/** The model plane's builders of its own records (ADR-103: `model` is the sole writer of model attempts); `model`'s payload builders, bound by the composition. */
+export interface CallRecorder {
+  requested(request: ModelRequest, start: Extract<ModelEvent, { type: "start" }>, credentialMode?: CredentialHandle["kind"]): Promise<Result<EventDraft, Refusal>>;
+  ended(request: ModelRequest, end: ModelEnd): Promise<Result<EventDraft, Refusal>>;
+}
+/** A run's execution guard, over its writer and the run's meter; the composition binds the policy, account and reader. */
+export type GuardFactory = (run: RunRef, seams: { readonly sink: EventSink; readonly meter: BudgetMeter }) => ExecutionGuard;
+/** Executes a dispatch or invoke directive's calls through the run's decision point, effect gate and exec handle: one outcome per call. */
+export type ToolDispatch = (directive: Extract<Directive, { kind: "dispatch" | "invoke" }>, proposed: readonly ToolCall[], env: RunEnv) => Promise<readonly CallOutcome[]>;
+export interface KernelDeps extends AmbientDeps {
+  /** The Run plane's ledger: the kernel opens each run through it and reads its committed facts back. */
+  readonly ledger: Pick<Ledger, "createRun" | "reader">;
+  readonly strategy: ControlStrategy<unknown>;
+  readonly guard: GuardFactory;
+  /** Judge spend's own guard, over the judge's account and its own stream, never the subject run's; a judge step without one is not admissible (REQ-KRN-133). */
+  readonly judge?: (run: RunRef) => ExecutionGuard;
+  readonly project: MessageProjection;
+  readonly calls: CallRecorder;
+  readonly tools?: ToolDispatch;
+  /** The rendered request's admission bound: its token estimate, tariff and route enforcement (T64 binds the conservative estimate); without it, an enforced token or cost ceiling refuses the call. */
+  readonly bound?: (request: ModelRequest) => Pick<CallBound, "request" | "tariff" | "supported" | "contextWindow">;
+  readonly credentials?: CredentialHandle;
+  readonly seams?: Partial<HostSeams>;
+}
+/** How the kernel stopped driving a run: its one terminal outcome, or a driver stop that leaves it suspended. */
+export type KernelExit = { readonly kind: "ended"; readonly outcome: TerminalOutcome; readonly refusal?: Refusal } | { readonly kind: "suspended"; readonly stop: DriverStop; readonly error?: AppendError };
+export interface KernelRunHandle extends RunHandle {
+  readonly exit: Promise<KernelExit>;
+}
+export interface Kernel extends Participant {
+  readonly participantClass: "native";
+  start(spec: RunSpec, env: RunEnv): KernelRunHandle;
+}
+
+const CONFIG = {
+  type: "object",
+  required: ["plan", "strategy", "envelope", "model", "maxOutputTokens"],
+  additionalProperties: false,
+  properties: { plan: { type: "object", required: ["planDigest"] }, strategy: { type: "object", required: ["id", "version", "knobs"] }, envelope: { type: "object", required: ["retry"] }, model: { type: "object" }, maxOutputTokens: { type: "integer", minimum: 1 } },
+};
+const KNOB = /^_?[a-z][a-zA-Z0-9]{0,63}$/u;
+const LABEL64 = /^\S{1,64}$/u;
+const scalar = (v: unknown) => v === null || typeof v === "boolean" || (typeof v === "number" && Number.isFinite(v)) || (typeof v === "string" && v.length <= 128);
+/** The strategy binding's recorded body, or null when it is not the bound strategy's or its knobs are not bounded scalars (`refused/definition_invalid`). */
+function strategyBody(binding: StrategyBinding, strategy: ControlStrategy<unknown>): StrategyBoundBody | null {
+  const knobs = Object.entries(binding.knobs);
+  if (binding.id !== strategy.id || binding.version !== strategy.version || knobs.length > 32 || !knobs.every(([k, v]) => KNOB.test(k) && scalar(v))) return null;
+  const h = digest(binding.knobs as JsonValue);
+  return h.ok ? ({ id: binding.id, version: binding.version, family: strategy.family, knobsHash: h.value, knobs: binding.knobs } as StrategyBoundBody) : null;
+}
+/** A strategy's directive is executable as recorded: a known kind, a model step with a closed purpose, a bounded tool set and no declared final output at C0. */
+function wellFormed(d: unknown): d is Directive {
+  if (typeof d !== "object" || d === null) return false;
+  const x = d as Record<string, unknown>;
+  if (x["kind"] === "finish") return ["answered", "submitted", "plan_complete"].includes(x["reason"] as string);
+  if (x["kind"] === "dispatch") return Array.isArray(x["calls"]) && x["calls"].length > 0 && x["calls"].every((n) => Number.isSafeInteger(n) && n >= 1);
+  if (x["kind"] === "give_up") return typeof (x["reason"] as { code?: unknown } | undefined)?.code === "string";
+  if (x["kind"] === "invoke") return typeof (x["call"] as { tool?: unknown } | undefined)?.tool === "string" && typeof (x["call"] as { args?: unknown }).args === "object";
+  if (x["kind"] !== "model_step") return typeof x["kind"] === "string" && Object.hasOwn(STRATEGY_KINDS, x["kind"]);
+  const t = x["toolset"];
+  return checkPurpose(x["purpose"]).ok && typeof x["need"] === "object" && x["output"] === undefined && (t === "all" || t === "none" || (Array.isArray(t) && t.length >= 1 && t.length <= 64 && t.every((n) => typeof n === "string" && LABEL64.test(n))));
+}
+const STRATEGY_KINDS = { dispatch: 1, invoke: 1, validate: 1, compact: 1, await_input: 1, yield_turn: 1, finish: 1, give_up: 1 };
+const draft = (kind: Exclude<keyof typeof KERNEL_SCHEMAS, "terminal">, payload: object, scope?: { turn: number; step?: number }): EventDraft => ({ kind, schema: KERNEL_SCHEMAS[kind], ...(scope ? { scope } : {}), payload }) as EventDraft;
+const terminalDraft = (o: TerminalOutcome): EventDraft => ({ kind: `ledger.run.${o.kind}`, schema: KERNEL_SCHEMAS.terminal, payload: o }) as EventDraft;
+const withDetail = (o: TerminalOutcome, detail: { errorClass?: string; seam?: string }): TerminalOutcome => (o.kind === "failed" ? ({ ...o, ...(o.errorClass ? {} : detail.errorClass ? { errorClass: detail.errorClass } : {}), ...(detail.seam ? { seam: detail.seam } : {}) } as TerminalOutcome) : o);
+type LoopEnv = RunEnv & Required<Pick<RunEnv, (typeof REQUIRED_SEAMS)[number]>>;
+/** A usage record's purpose tag: an attempt's own, or an aggregate's single known purpose. */
+const purposeOf = (u: NonNullable<ModelEnd["usage"]>): unknown => (u.attribution.kind === "attempt" ? u.attribution.purpose : u.attribution.kind === "aggregate" && u.attribution.purposes.kind === "known" && u.attribution.purposes.values.length === 1 ? u.attribution.purposes.values[0] : undefined);
+const failure = (reason: string, errorClass: string): TerminalOutcome => ({ kind: "failed", reason, cause: "unknown", errorClass }) as TerminalOutcome;
+
+/** A stop of the drive: a terminal outcome with the drafts recorded before it, or a driver stop. */
+class Stop {
+  constructor(readonly exit: { readonly outcome: TerminalOutcome; readonly before: readonly EventDraft[]; readonly refusal?: Refusal } | { readonly suspended: DriverStop; readonly error?: AppendError }) {}
+}
+const ended = (outcome: TerminalOutcome, before: readonly EventDraft[] = []) => new Stop({ outcome, before });
+/** The outcome a handling row gives a fact, or the stop it implies. */
+const ending = (h: Handling, detail: { errorClass?: string; seam?: string } = {}, before: readonly EventDraft[] = []) => ("end" in h ? ended(withDetail(h.end, detail), before) : ended(failure("internal", "unhandled_transition"), before));
+
+export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel {
+  const def = validateConfig<KernelDefinition>(PART, CONFIG, config);
+  requireSeams(PART, deps, ["ledger", "strategy", "guard", "project", "calls"]);
+  const { clock, ids, random } = ambient(deps);
+  const seams: HostSeams = { ...defaultSeams(def.envelope.retry), ...deps.seams };
+  const strategy = deps.strategy;
+
+  async function drive(run: RunRef, spec: RunSpec, env: RunEnv): Promise<KernelExit> {
+    const missing = REQUIRED_SEAMS.find((n) => env[n] == null);
+    const body = strategyBody(def.strategy, strategy);
+    const refusedBy = missing
+      ? { outcome: handle("admission.unsupported_requirement"), refusal: refusal("seam_missing", `the run env has no ${missing}`, ["env", missing]) }
+      : body === null
+        ? { outcome: handle("admission.definition_invalid"), refusal: refusal("definition_invalid", "the strategy binding is not the bound strategy's, or a knob is not a bounded scalar", ["strategy"]) }
+        : undefined;
+    const outcome = refusedBy && "end" in refusedBy.outcome ? (refusedBy.outcome.end as Extract<TerminalOutcome, { kind: "refused" }>) : undefined;
+    const header: RunHeader = {
+      run: run.run as NonNullable<RunHeader["run"]>,
+      conversation: spec.conversation.conversation,
+      principal: spec.principal,
+      participantClass: "native",
+      plan: def.plan,
+      ...(body ? { strategy: { schema: KERNEL_SCHEMAS["kernel.strategy.bound"], payload: body } } : {}),
+      start: outcome ? { refused: outcome } : "started",
+    };
+    let opened: Awaited<ReturnType<KernelDeps["ledger"]["createRun"]>>;
+    try {
+      // The task is captured content, sealed into the run's erasure scope in the header's own commit (T33; ADR-142).
+      const task = spec.task ? canonicalize(spec.task as JsonValue) : undefined;
+      opened = await deps.ledger.createRun(header, KERNEL_PRODUCERS, undefined, task?.ok ? { task: { bytes: new TextEncoder().encode(task.value), mediaType: "application/json" } } : undefined);
+    } catch {
+      return { kind: "suspended", stop: "ledger_unavailable" };
+    }
+    if (!opened.ok) return { kind: "suspended", stop: opened.error.code === "superseded" ? "superseded" : "ledger_unavailable", error: opened.error };
+    if (outcome && refusedBy) return { kind: "ended", outcome, refusal: refusedBy.refusal };
+    return loop(run, spec, env as LoopEnv, opened.value);
+  }
+
+  async function loop(run: RunRef, spec: RunSpec, env: LoopEnv, w: RunWriter): Promise<KernelExit> {
+    let guard: ExecutionGuard;
+    let judge: ExecutionGuard | undefined;
+    try {
+      guard = deps.guard(run, { sink: w, meter: env.budget });
+      judge = deps.judge?.(run);
+    } catch {
+      return close(w, ending(handle("guard.meter_unavailable"), { errorClass: "guard_unbuilt" }), false);
+    }
+    let cursor: EventSeq | undefined = w.head.kind === "committed" ? w.head.seq : undefined;
+    let state: unknown;
+    let turn = 0;
+    let open = false;
+    let step = 0;
+    let call = 0;
+    let maxTokensHit = false;
+    let last: Observation["last"];
+    let outcomes: CallOutcome[] = [];
+    let proposed: readonly ToolCall[] = [];
+    const history: StepRecord[] = [];
+
+    const commit = async (group: readonly EventDraft[]): Promise<void> => {
+      try {
+        await w.append(group);
+      } catch (e) {
+        const error = (e as { error?: AppendError }).error;
+        throw new Stop({ suspended: error?.code === "superseded" ? "superseded" : "ledger_unavailable", ...(error ? { error } : {}) });
+      }
+      const facts = [];
+      try {
+        for await (const e of deps.ledger.reader.events(run, cursor === undefined ? {} : { after: cursor })) facts.push(e);
+      } catch {
+        throw new Stop({ suspended: "ledger_unavailable" });
+      }
+      for (const e of facts) {
+        cursor = e.seq;
+        try {
+          state = strategy.reduce(state, e);
+        } catch {
+          throw ending(handle("strategy.threw"), { errorClass: "reduce_threw" });
+        }
+      }
+    };
+    const guarded = async (g: ExecutionGuard, f: (g: ExecutionGuard) => Promise<Admission>, before: readonly EventDraft[] = []): Promise<void> => {
+      let a: Admission;
+      try {
+        a = await f(g);
+      } catch {
+        throw ending(handle("guard.meter_unavailable"), {}, before);
+      }
+      if (a.verdict === "stop") throw ended(a.outcome, before);
+      if (a.verdict !== "admit") throw ending(handle(`guard.${a.verdict}`), {}, before);
+    };
+    const seam = async <T>(r: Promise<SeamResult<T>>, before: readonly EventDraft[] = []): Promise<T> => {
+      const v = await r;
+      if (v.ok) return v.value;
+      const faulted = draft("kernel.seam.faulted", { seam: v.seam, fault: v.fault, errorClass: v.errorClass }, { turn });
+      throw ending(handle("seam.fault"), { seam: v.seam, errorClass: v.errorClass }, [...before, faulted]);
+    };
+    const remaining = async () => {
+      try {
+        return (await guard.view()).remaining;
+      } catch {
+        throw ending(handle("guard.meter_unavailable"));
+      }
+    };
+    const observe = async (outcome: CallOutcome, g: ExecutionGuard) => {
+      await seam(callSeam(seams, "afterOutcome", outcome));
+      await guarded(g, (x) => x.onToolOutcome(outcome));
+    };
+    const turnOutcome = (kind: TurnOutcome["kind"]): TurnOutcome => ({ kind, maxTokensHit });
+    const closeTurn = (kind: TurnOutcome["kind"], d?: Directive): EventDraft => {
+      const reason = d?.kind === "finish" ? d.reason : d?.kind === "give_up" ? d.reason.code.slice(0, 256).replace(/\s/gu, "_") : undefined;
+      return draft("ledger.turn.closed", { turn, outcome: turnOutcome(kind), ...(d && (d.kind === "finish" || d.kind === "give_up" || d.kind === "yield_turn" || d.kind === "await_input") ? { directive: { kind: d.kind, ...(reason ? { reason } : {}) } } : {}) }, { turn });
+    };
+
+    /** One model step (K1 §3.6): admitted, opened with its directive, called with retries the retry seam decides, closed. */
+    async function modelStep(d: ModelStep): Promise<void> {
+      const g = d.purpose === "judge" ? judge : guard;
+      if (!g) throw ending(handle("strategy.invalid_directive"), { errorClass: "judge_budget_unbound" });
+      await guarded(g, (x) => x.admit({ kind: "step" }));
+      step += 1;
+      call += 1;
+      const directive: StepOpenedBody["directive"] = { kind: "model_step", purpose: d.purpose, need: d.need, toolset: d.toolset, ...(d.modelRole ? { modelRole: d.modelRole } : {}) };
+      await commit([draft("ledger.step.opened", { turn, step, directive }, { turn, step })]);
+      const startedAt = clock.now();
+      for (let attempt = 1; ; attempt += 1) {
+        const purpose = attempt > 1 ? "retry" : d.purpose;
+        const base: ModelRequest = { call, attempt, model: def.model, purpose, output: { maxTokens: def.maxOutputTokens }, ...deps.project({ run, spec, turn, step, directive: d, history }) } as ModelRequest;
+        const prepared = await seam(callSeam(seams, "prepareRequest", base, { run, turn, step }));
+        const request = prepared === "use" ? base : prepared.replace;
+        // An id the guard records on `budget.usage.consumed`: unique per run, call and attempt.
+        const attemptId = `${run.run}:${call}:${attempt}`;
+        await guarded(g, (x) => x.beforeModelCall({ ...deps.bound?.(request), attempt: attemptId, purpose, output: request.output.maxTokens }));
+        const events: ModelEvent[] = [];
+        let sent = false;
+        try {
+          for await (const e of env.model.stream(request, { capture: { requestBody: "digest", raw: false }, ...(deps.credentials ? { credentials: deps.credentials } : {}) })) {
+            if (e.type === "start") {
+              // Committed before the next pull, which is what dispatches the request (ADR-167; D-T44-8).
+              const rec = await deps.calls.requested(request, e, deps.credentials?.kind);
+              if (!rec.ok) throw ending(handle("model.record_refused"));
+              await commit([rec.value]);
+              sent = true;
+            }
+            events.push(e);
+          }
+        } catch (e) {
+          if (e instanceof Stop) throw e;
+          events.push({ type: "error", error: { class: "unknown", retryable: false } });
+        }
+        const end = events.at(-1) as ModelEnd | undefined;
+        if (!end || !["finish", "error", "aborted"].includes(end.type)) throw ending(handle("model.stream_unterminated"));
+        // Every usage record carries a closed purpose tag (REQ-KRN-133); an untagged one is a fact no row maps.
+        if (end.usage && !checkPurpose(purposeOf(end.usage)).ok) throw ending(handle("model.usage_untagged"));
+        const rec = await deps.calls.ended(request, end);
+        if (!rec.ok) throw ending(handle("model.record_refused"));
+        await commit([rec.value]);
+        await guarded(g, (x) => x.afterResponse(attemptId, end.usage));
+        if (end.type === "finish") {
+          const calls = events.filter((e): e is ToolCall => e.type === "tool_call");
+          const truncated = end.stop === "max_tokens";
+          const closed = draft("ledger.step.closed", { turn, step, stop: end.stop, proposed: calls.length, truncated }, { turn, step });
+          const h = handle(stopFact(end.stop));
+          if ("end" in h) throw ending(h, { errorClass: end.stop }, [closed]);
+          await commit([closed]);
+          last = { stop: end.stop, proposed: calls.length, truncated };
+          proposed = h.next === "truncate" ? [] : calls;
+          outcomes = h.next === "truncate" ? calls.map((): CallOutcome => ({ kind: "rejected", rejection: "truncated_arguments", errors: [] })) : [];
+          if (h.next === "truncate") maxTokensHit = true;
+          history.push({ response: events, outcomes });
+          for (const o of outcomes) await observe(o, g);
+          return;
+        }
+        const error = end.type === "error" ? end.error : ({ class: "aborted", retryable: false } as const);
+        const closed = draft("ledger.step.closed", { turn, step, stop: "error", proposed: 0, truncated: false }, { turn, step });
+        const fact = errorFact(error, def.envelope.retry);
+        if (fact !== "model.error.retryable") throw ending(handle(fact), { errorClass: error.class }, [closed]);
+        const decision = await seam(callSeam(seams, "decideRetry", { class: error.class, ...(error.retryAfterMs !== undefined ? { retryAfterMs: error.retryAfterMs } : {}), dispatch: sent ? "sent" : "not-sent" }, { attempt: attempt as AttemptInfo["attempt"], elapsedMs: clock.now() - startedAt, jitter: Math.min(random.next(), 0.999999) }), [closed]);
+        if (decision.kind === "give_up") throw ending(handle("model.retry.abandoned"), { errorClass: error.class }, [draft("kernel.retry.abandoned", { call, attempt, errorClass: error.class }, { turn, step }), closed]);
+        await commit([draft("kernel.retry.scheduled", { call, attempt: attempt + 1, delayMs: decision.delayMs, errorClass: error.class }, { turn, step })]);
+        if (decision.delayMs > 0) await new Promise((r) => setTimeout(r, decision.delayMs));
+      }
+    }
+
+    /** A dispatch or invoke directive, through the bound tool dispatch; one outcome per call, each observed. */
+    async function dispatch(d: Extract<Directive, { kind: "dispatch" | "invoke" }>): Promise<void> {
+      const calls = d.kind === "dispatch" ? d.calls.map((n) => proposed[n - 1]) : [];
+      if (!deps.tools || calls.some((c) => c === undefined)) throw ending(handle("strategy.invalid_directive"), { errorClass: deps.tools ? "call_not_proposed" : "tools_unbound" });
+      let got: readonly CallOutcome[];
+      try {
+        got = await deps.tools(d, calls as ToolCall[], env);
+      } catch {
+        throw ending(handle("tools.dispatch_threw"));
+      }
+      if (got.length !== (d.kind === "dispatch" ? calls.length : 1)) throw ending(handle("tools.outcome_count"));
+      outcomes = [...got];
+      last = undefined;
+      proposed = [];
+      const prior = history.at(-1);
+      if (prior) history[history.length - 1] = { response: prior.response, outcomes: [...prior.outcomes, ...outcomes] };
+      for (const o of outcomes) await observe(o, guard);
+    }
+
+    try {
+      const budget = await remaining();
+      try {
+        state = strategy.init({ ...(spec.task ? { task: spec.task } : {}), tools: [], knobs: def.strategy.knobs, budget });
+      } catch {
+        throw ending(handle("strategy.threw"), { errorClass: "init_threw" });
+      }
+      for (let trigger: "task" | "continue" = "task"; ; trigger = "continue") {
+        await guarded(guard, (x) => x.admit({ kind: "turn" }));
+        turn += 1;
+        maxTokensHit = false;
+        await commit([draft("ledger.turn.opened", { turn, trigger }, { turn })]);
+        open = true;
+        for (;;) {
+          const observation = { ...(last ? { last } : {}), outcomes, validations: [], budget: await remaining(), turn: { turn, step: step + 1 }, inputs: [] } as unknown as Observation;
+          let d: unknown;
+          try {
+            d = strategy.decide(state, observation);
+          } catch {
+            throw ending(handle("strategy.threw"), { errorClass: "decide_threw" });
+          }
+          if (!wellFormed(d)) throw ending(handle("strategy.invalid_directive"), { errorClass: "directive_malformed" });
+          const h = handle(directiveFact(d));
+          if ("end" in h) throw ending(h, { errorClass: d.kind === "give_up" ? d.reason.code.slice(0, 256).replace(/\s/gu, "_") : d.kind }, [closeTurn("run_ended", d)]);
+          if (h.next === "step") await modelStep(d as ModelStep);
+          else if (h.next === "dispatch") await dispatch(d as Extract<Directive, { kind: "dispatch" | "invoke" }>);
+          else if (h.next === "finish" && d.kind === "finish") {
+            const done: TerminalOutcome = { kind: "completed", reason: d.reason, cause: "subject", verification: { required: false, status: "not-run" }, ...(d.result ? { result: d.result } : {}) };
+            throw ended(done, [closeTurn("run_ended", d)]);
+          } else if (h.next === "close_turn") {
+            const kind = d.kind === "await_input" ? "awaiting_input" : "idle";
+            const next = await seam(callSeam(seams, "finishTurn", { run, turn, steps: step, outcome: turnOutcome(kind) }));
+            if (next === "end") throw ended({ kind: "completed", reason: "answered", cause: "subject", verification: { required: false, status: "not-run" } }, [closeTurn("run_ended", d)]);
+            await commit([closeTurn(kind, d)]);
+            open = false;
+            break;
+          } else throw ending(handle("strategy.invalid_directive"), { errorClass: `${d.kind}_unbound` });
+        }
+      }
+    } catch (e) {
+      const stop = e instanceof Stop ? e : ended(failure("internal", "kernel_exception"));
+      return close(w, stop, open && !("outcome" in stop.exit && stop.exit.before.some((x) => x.kind === "ledger.turn.closed")) ? [closeTurn("run_ended")] : []);
+    }
+  }
+
+  /** Records a stop: the drafts before it, the open turn's close, and the run's one terminal event, in one group; or the driver stop. */
+  async function close(w: RunWriter, stop: Stop, closing: readonly EventDraft[] | false): Promise<KernelExit> {
+    if ("suspended" in stop.exit) return { kind: "suspended", stop: stop.exit.suspended, ...(stop.exit.error ? { error: stop.exit.error } : {}) };
+    const { outcome, before } = stop.exit;
+    try {
+      await w.append([...before, ...(closing || []), terminalDraft(outcome)]);
+    } catch (x) {
+      const error = (x as { error?: AppendError }).error;
+      return { kind: "suspended", stop: error?.code === "superseded" ? "superseded" : "ledger_unavailable", ...(error ? { error } : {}) };
+    }
+    return { kind: "ended", outcome };
+  }
+
+  const refuse = async (): Promise<never> => {
+    throw new RefusedError(PART, refusal("feature_unavailable", "steering, follow-up and cancellation are the loop-control slice (T65)"));
+  };
+  return {
+    participantClass: "native",
+    start(spec, env) {
+      const run: RunRef = { scope: spec.conversation.scope, run: ids.next() } as RunRef;
+      const exit = drive(run, spec, env).catch((): KernelExit => ({ kind: "suspended", stop: "crashed" }));
+      return {
+        run,
+        exit,
+        done: exit.then((x) => (x.kind === "ended" ? x.outcome : new Promise<TerminalOutcome>(() => undefined))),
+        send: refuse,
+        cancel: refuse,
+        events: (after, options) => deps.ledger.reader.events(run, { ...options, ...(after !== undefined ? { after } : {}) }),
+      };
+    },
+    resume() {
+      throw new RefusedError(PART, refusal("feature_unavailable", "resume is the durability slice (T78)"));
+    },
+  };
+}
+

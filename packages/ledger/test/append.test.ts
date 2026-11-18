@@ -49,7 +49,8 @@ describe("the registry at append (AC2)", () => {
 
   it("refuses an unregistered, unloaded, namespace or `kernel.directive.issued` kind (REQ-RUN-212)", () => {
     expect(reason(validateDraft({ ...requested, kind: "kernel.directive.issued" }, ctx({ producer: { part: "kernel" } })))).toBe("unknown_kind/rejected_event");
-    expect(reason(validateDraft({ ...requested, kind: "ledger.turn.opened" }, ctx({ producer: { part: "ledger" } })))).toBe("unknown_kind/kind_unloaded");
+    // Every ledger kind its owner has not stated yet, read from the table rather than pinned (BM-TEST-01).
+    for (const k of kindTable.filter((x) => x.owner === "ledger" && x.versions === "unknown")) expect(reason(validateDraft({ ...requested, kind: k.kind }, ctx({ producer: { part: "ledger" } }))), k.kind).toBe("unknown_kind/kind_unloaded");
     expect(reason(validateDraft({ ...requested, kind: "model.call" }, ctx()))).toBe("unknown_kind/namespace_only");
     expect(reason(validateDraft({ ...requested, kind: "model.call.*" }, ctx()))).toBe("unknown_kind/wildcard");
     expect(reason(validateDraft({ ...requested, kind: "model.call.invented" }, ctx()))).toBe("unknown_kind/unregistered");
