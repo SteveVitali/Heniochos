@@ -5,7 +5,7 @@ import "./no-network.js";
 // the run (a resume) reads the same counters.
 import type { CallOutcome } from "@heniochos/contracts/harness";
 import { describe, expect, it } from "vitest";
-import { DEFINITION, POLICY, RUN, type Turn, kinds, payloadsOf, rig, runKernel } from "./support.js";
+import { DEFINITION, POLICY, RUN, type Turn, kinds, payloadsOf, plane, rig, runKernel } from "./support.js";
 
 type Outcome = (tool: string, n: number) => CallOutcome;
 const CLASSES = ["execution_failed", "output_invalid", "precondition_failed", "provider_unavailable", "remote_protocol_error", "sandbox_refused", "resource_limit"];
@@ -15,7 +15,7 @@ const invalidArguments: Outcome = (tool) => ({ kind: "rejected", tool, rejection
 /** A model that proposes one call each step, and a dispatch answering the n-th call with `outcome`. */
 const looping = (outcome: Outcome, turns: readonly Turn[] = Array.from({ length: 12 }, () => ({ calls: ["edit"] }))) => {
   let n = 0;
-  return { turns, tools: async (_d: unknown, p: readonly { name: string }[]) => p.map((c) => outcome(c.name, (n += 1))) };
+  return { turns, tools: plane((tool) => outcome(tool, (n += 1))) };
 };
 const failedBy = (reason: string, guard?: string) => ({ kind: "ended", outcome: { kind: "failed", reason, cause: "subject", ...(guard ? { guard } : {}) } });
 
@@ -47,7 +47,7 @@ describe("each loop-shape guard trips at its finite default (AC6; REQ-KRN-116)",
   it("the no-progress window ends the run failed/no_progress, checked after the batch", async () => {
     let now = 0;
     const { turns } = looping(toolError(() => "resource_limit"));
-    const r = await rig(turns, { tools: async (_d, p) => ((now += POLICY.guards.noProgressMs + 1), p.map((c) => toolError(() => "resource_limit")(c.name, 1))) });
+    const r = await rig(turns, { tools: plane((tool) => ((now += POLICY.guards.noProgressMs + 1), toolError(() => "resource_limit")(tool, 1))) });
     r.subject.clock = { now: () => now };
     const { exit } = await runKernel(r);
     expect(exit).toMatchObject(failedBy("no_progress"));
@@ -70,15 +70,15 @@ describe("the counters are ledger-derived (AC6; D-T43-9)", () => {
     const { turns } = looping(toolError(() => "execution_failed"));
     let n = 0;
     const r = await rig(turns, {
-      tools: async (_d, p) => {
+      tools: plane(async (tool) => {
         // Each batch runs after its step's response was charged, so the guard's last record holds every earlier outcome.
         if ((n += 1) > 1) {
           const live = await r.subject.made[0]!.view();
           const fresh = await r.subject.factory(RUN, { sink: r.ledger.reader.sink(RUN), policy: POLICY }).view();
           seen.push([{ ...fresh.counters, steps: fresh.consumed.steps }, { ...live.counters, steps: live.consumed.steps }]);
         }
-        return p.map((c) => toolError(() => "execution_failed")(c.name, n));
-      },
+        return toolError(() => "execution_failed")(tool, n);
+      }),
     });
     await runKernel(r, DEFINITION);
     expect(seen.length).toBeGreaterThan(0);

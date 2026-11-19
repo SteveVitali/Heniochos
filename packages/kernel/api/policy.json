@@ -1,4 +1,4 @@
 {
-  "asyncExports": ["ToolDispatch"],
+  "asyncExports": ["Materialize"],
   "runtimes": ["node"]
 }

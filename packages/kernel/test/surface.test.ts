@@ -12,12 +12,18 @@ const root = (p: string) => fileURLToPath(new URL(`../../../${p}`, import.meta.u
 const read = (p: string) => readFileSync(root(p), "utf8");
 const manifest = JSON.parse(read("packages/kernel/package.json")) as Record<string, Record<string, string>>;
 
+/** The kernel's row of the spec artifact `package-graph.csv`: the parts it may depend on (T8's graph rules). */
+const GRAPH = (read("docs/2_canonical_spec_artifacts/package-graph.csv").split("\n").find((l) => l.startsWith("kernel,")) ?? "").split(",")[6]?.split(";") ?? [];
+
 describe("the kernel's surface (AC1, AC2)", () => {
-  it("links no provider, sandbox or store: its runtime edges are contracts and budget, and its source imports nothing else", () => {
-    expect(Object.keys({ ...manifest["dependencies"], ...manifest["peerDependencies"] }).sort()).toEqual(["@heniochos/budget", "@heniochos/contracts"]);
+  it("links no provider, sandbox or store: its runtime edges and its source imports lie within its package-graph.csv row", () => {
+    expect(GRAPH).toContain("contracts");
+    for (const part of ["authority", "sandbox", "ledger", "effects", "model"]) expect(GRAPH).not.toContain(part);
+    const allowed = GRAPH.map((p) => `@heniochos/${p}`);
+    for (const edge of Object.keys({ ...manifest["dependencies"], ...manifest["peerDependencies"] })) expect(allowed, edge).toContain(edge);
     for (const file of readdirSync(root("packages/kernel/src"))) {
       const specifiers = [...read(`packages/kernel/src/${file}`).matchAll(/from "([^"]+)"/gu)].map((m) => m[1] as string);
-      for (const s of specifiers) expect(s, `${file}: ${s}`).toMatch(/^(?:\.\/|@heniochos\/contracts(?:\/[a-z]+)?$|@heniochos\/budget$)/u);
+      for (const s of specifiers) expect(s.startsWith("./") || allowed.includes(s.replace(/^(@heniochos\/contracts)\/[a-z]+$/u, "$1")), `${file}: ${s}`).toBe(true);
     }
   });
 

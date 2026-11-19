@@ -96,4 +96,7 @@ export default [
   // T38: the deterministic shell's components read only recorded inputs: no wall clock, unseeded
   // randomness, unrecorded file or network (ADR-157). T106 reports it over the composed build.
   { id: "run-446.deterministic-shell", requirements: ["REQ-RUN-446"], decisions: ["SD-070"], module: "../scan/shell.mjs", export: "deterministicShellCheck" },
+  // T64a: REQ-POS-221's property over the committed API reports: a capability is obtainable only from the
+  // authority broker, and testkit's stand-ins only through dev edges (ADR-221). T106 re-reads it on LV-11.
+  { id: "pos-221.capability-broker", requirements: ["REQ-POS-221"], module: "../api/capabilities.mjs", export: "capabilityBrokerCheck" },
 ];

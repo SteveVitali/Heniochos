@@ -3,13 +3,13 @@
 // cases. The records the bare loop sends through the seams validate too.
 import { readFileSync, readdirSync } from "node:fs";
 import { RefusedError, type Refusal, type RunRef, type StoreScope, validator } from "@heniochos/contracts";
-import type { DecisionContext, DecisionPoint, ProposedEffect } from "@heniochos/contracts/authority";
-import type { ExecHandle, ExecRequest } from "@heniochos/contracts/compute";
+import type { DecisionContext, DecisionPoint, ProposedEffect, SandboxProfile } from "@heniochos/contracts/authority";
+import type { ExecHandle, ExecRequest, ProbeReport, SandboxCapabilities } from "@heniochos/contracts/compute";
 import type { Scorer } from "@heniochos/contracts/measurement";
 import { DEFAULT_RETRYABLE_CLASSES, type ModelClient, type ModelEvent, type ModelRequest } from "@heniochos/contracts/model";
 import type { BudgetMeter, EventSink, LedgerReader, OperationRef } from "@heniochos/contracts/run";
 import { describe, expect, expectTypeOf, it } from "vitest";
-import { type FakeLedger, createBareLoop, createFakeBudget, createFakeDecisionPoint, createFakeExec, createFakeLedger, createFakeModel, createFakeScorer, createLoopFixture, seededRandom, sequentialIds, steppedClock } from "../src/index.js";
+import { type FakeLedger, createBareLoop, createFakeBudget, createFakeDecisionPoint, createFakeExec, createFakeLedger, createFakeModel, createFakeProbe, createFakeScorer, createLoopFixture, seededRandom, sequentialIds, steppedClock } from "../src/index.js";
 
 const SCHEMAS = new URL("../../contracts/schemas/", import.meta.url);
 const compiled = new Map<string, ReturnType<typeof validator>>();
@@ -155,6 +155,23 @@ describe("the fake ExecHandle", () => {
     await exec.close();
     await exec.close();
     expect(refused(await exec.exec({ kind: "argv", argv: ["echo"] }, req()))).toBe("handle_closed");
+  }, HEAVY);
+});
+
+describe("the fake enforcement probe (HOST-03a's seam; T64a)", () => {
+  it("is the backend shape admission binds, and each report validates and carries its configured level for the profile it was given", async () => {
+    expectTypeOf(createFakeProbe).returns.toMatchTypeOf<{ readonly capabilities: SandboxCapabilities; probe(profile: SandboxProfile): Promise<ProbeReport> }>();
+    expect(() => createFakeProbe({ level: "some" } as never)).toThrow(RefusedError);
+    const profile = { fs: { forbid: [] } } as unknown as SandboxProfile;
+    for (const level of ["full", "partial", "none"] as const) {
+      const p = createFakeProbe({ level }, deps());
+      const report = await p.probe(profile);
+      expect(issues("probe-report", report), level).toEqual([]);
+      expect([report.level, p.probed]).toEqual([level, [profile]]);
+      const states = Object.values(report.dimensions).map((d) => d.state);
+      expect(states.every((s) => s === "enforced"), level).toBe(level === "full");
+      expect(states.every((s) => s === "none"), level).toBe(level === "none");
+    }
   }, HEAVY);
 });
 

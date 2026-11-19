@@ -127,6 +127,9 @@ importers:
       '@heniochos/testkit':
         specifier: workspace:*
         version: link:../testkit
+      '@heniochos/tools':
+        specifier: workspace:*
+        version: link:../tools
 
   packages/keystore:
     devDependencies:

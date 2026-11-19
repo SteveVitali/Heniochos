@@ -71,6 +71,18 @@
       },
       "additionalProperties": false,
       "maxProperties": 32
+    },
+    "mode": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "read-only"
+        },
+        {
+          "type": "string",
+          "const": "plan"
+        }
+      ]
     }
   },
   "additionalProperties": false

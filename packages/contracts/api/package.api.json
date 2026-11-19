@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.28.0",
+  "version": "0.29.0",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -247,7 +247,7 @@
     "heniochos/kernel/retry-abandoned@1": "17c94c4ad6418d63",
     "heniochos/kernel/retry-scheduled@1": "2c35f4d3d372f980",
     "heniochos/kernel/seam-faulted@1": "d72837e1c418c4ca",
-    "heniochos/kernel/strategy-bound@1": "fc185936674210b4",
+    "heniochos/kernel/strategy-bound@1": "cdffdfeb57ffcc35",
     "heniochos/key-destruction-proof@1": "72c780bc093bb9eb",
     "heniochos/kind-migration@1": "0dc212a02c2a9e20",
     "heniochos/kind-spec@1": "7523c4fcdf35c8f1",
@@ -6679,6 +6679,10 @@
       "state-graph",
       "tool-loop",
       "verify-retry"
+    ],
+    "heniochos/kernel/strategy-bound@1#/properties/mode": [
+      "plan",
+      "read-only"
     ],
     "heniochos/key-destruction-proof@1#/properties/effectiveKeys/items/properties/destroyed/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",

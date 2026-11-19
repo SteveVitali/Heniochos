@@ -8655,6 +8655,7 @@ export type ErasureAppliedBody = {
 
 /** Schema `heniochos/kernel/strategy-bound@1`. */
 export type StrategyBoundBody = {
+  readonly mode?: "plan" | "read-only";
   readonly id: `${string}#${string}`;
   readonly version: string;
   readonly knobsHash: `sha256:${string}`;

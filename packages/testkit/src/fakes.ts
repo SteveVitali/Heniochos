@@ -1,7 +1,8 @@
 /**
  * In-memory fakes of the run seams (SD-047; spec §4.4; K7 §6.3 and §6.4 S2). Each implements its
  * `contracts` declaration and never redeclares it: `EventSink` and `LedgerReader` (T9), `ModelClient`
- * (T12), `ExecHandle` (T10), `DecisionPoint` (T11), `BudgetMeter` (T10) and `Scorer` (T12).
+ * (T12), `ExecHandle` (T10), `DecisionPoint` (T11), `BudgetMeter` (T10) and `Scorer` (T12); and the
+ * enforcement probe run admission binds, over `contracts/compute`'s probe report (T64a).
  *
  * Each fake is made by the factory convention, `createFakeX(config, deps)`. `config` is JSON data
  * checked against the fake's published shape. `deps` holds seams and the ambient clock, ids and
@@ -48,8 +49,8 @@ import {
   unwrap,
   validateConfig,
 } from "@heniochos/contracts";
-import type { CapabilityRequirement, Decision, DecisionPoint, GenerationTuple, ProposedEffect } from "@heniochos/contracts/authority";
-import type { ExecHandle, FileEntry, HolderGeneration, SandboxCapabilities } from "@heniochos/contracts/compute";
+import type { CapabilityRequirement, Decision, DecisionPoint, GenerationTuple, ProposedEffect, SandboxProfile } from "@heniochos/contracts/authority";
+import type { DimensionProbe, ExecHandle, FileEntry, HolderGeneration, ProbeReport, SandboxCapabilities } from "@heniochos/contracts/compute";
 import type { Scorer } from "@heniochos/contracts/measurement";
 import { DEFAULT_RETRYABLE_CLASSES, type CostRecord, type ModelCapabilities, type ModelClient, type ModelError, type ModelEvent, type ModelRequest, type UsageRecord } from "@heniochos/contracts/model";
 import type { BudgetMeter, ControlOutcome, EventSink, LedgerReader, OperationRef } from "@heniochos/contracts/run";
@@ -331,6 +332,41 @@ export function createFakeExec(config: FakeExecConfig, deps: AmbientDeps = {}): 
       }
     },
     close: handle.close,
+  };
+}
+
+// ---- The enforcement probe ----
+
+export interface FakeProbeConfig {
+  /** The level every probe reports: `none` (no usable enforcement, every dimension missing its helper), `partial` (network unenforced) or `full`. */
+  readonly level: ProbeReport["level"];
+}
+/**
+ * A sandbox backend's capability record and enforcement probe, the shape admission binds (`authority`'s
+ * `EnforcementBackend`; HOST-03a's seam fake), over the emulated workspace's record. It runs nothing: each
+ * probe reports the configured level for the profile it was given, which it keeps for inspection.
+ */
+export interface FakeProbe {
+  readonly capabilities: SandboxCapabilities;
+  probe(profile: SandboxProfile): Promise<ProbeReport>;
+  readonly probed: readonly SandboxProfile[];
+}
+const LEVELS = ["full", "partial", "none"];
+
+export function createFakeProbe(config: FakeProbeConfig, deps: AmbientDeps = {}): FakeProbe {
+  const c = validateConfig<FakeProbeConfig>(PART, shape(["level"], { level: { enum: LEVELS } }), config);
+  const { clock } = ambient(deps);
+  const probed: SandboxProfile[] = [];
+  const missing: DimensionProbe = { state: "none", prerequisite: "helper_missing" };
+  const dimension = (d: string): DimensionProbe => (c.level === "none" ? missing : c.level === "partial" && d === "net" ? { state: "partial", prerequisite: "helper_missing" } : { state: "enforced" });
+  return {
+    capabilities: FAKE_SANDBOX,
+    probed,
+    async probe(profile) {
+      probed.push(profile);
+      const dimensions = Object.fromEntries(["env", "fsRead", "fsWrite", "net", "proc"].map((d) => [d, dimension(d)])) as ProbeReport["dimensions"];
+      return { at: iso(clock.now()), level: c.level, profile: hash(profile), capabilities: hash(FAKE_SANDBOX), backend: FAKE_SANDBOX.backend.id, facts: {}, dimensions };
+    },
   };
 }
 

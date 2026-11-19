@@ -3,6 +3,36 @@
   "package": "@heniochos/kernel",
   "entry": ".",
   "exports": {
+    "AdmissionAnswer": {
+      "kind": "type",
+      "signature": [
+        "type AdmissionAnswer = {",
+        "    readonly kind: \"admitted\";",
+        "    readonly probes: readonly ProbeReport[];",
+        "    readonly grantsBound?: {",
+        "        readonly schema: SchemaRef;",
+        "        readonly payload: GrantsBoundBodyV4;",
+        "    };",
+        "} | {",
+        "    readonly kind: \"refused\";",
+        "    readonly cause: \"denied\" | \"enforcement_unavailable\" | \"definition_invalid\" | \"unsupported_requirement\";",
+        "    readonly refusal: Refusal;",
+        "};"
+      ],
+      "doc": "67c4cfffb48be640"
+    },
+    "AdmissionRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface AdmissionRequest {",
+        "    readonly run: RunRef;",
+        "    readonly spec: RunSpec;",
+        "    readonly mode?: RunMode;",
+        "    readonly sink: EventSink;",
+        "}"
+      ],
+      "doc": "898b2212946c185e"
+    },
     "CallRecorder": {
       "kind": "interface",
       "signature": [
@@ -31,10 +61,20 @@
       ],
       "doc": "4cd2db99af12a3e1"
     },
+    "DecisionInputs": {
+      "kind": "interface",
+      "signature": [
+        "interface DecisionInputs {",
+        "    context(run: RunRef, effect: ProposedEffect): Awaitable<DecisionContext>;",
+        "    facts?(effect: ProposedEffect, facts: ProposalFacts): void;",
+        "}"
+      ],
+      "doc": "0c7c726489cd73bb"
+    },
     "FACT_CLASSES": {
       "kind": "const",
       "signature": [
-        "const FACT_CLASSES: readonly (\"model.stop.end_turn\" | \"model.stop.stop_sequence\" | \"model.stop.tool_use\" | \"model.stop.max_tokens\" | \"model.stop.refusal\" | \"model.stop.content_filter\" | \"model.stop.unknown\" | \"model.stop.unsupported\" | \"model.error.retryable\" | \"model.retry.abandoned\" | \"model.error.non_retryable\" | \"model.error.context_overflow\" | \"budget.unpriced\" | \"strategy.finish\" | \"strategy.give_up\" | \"strategy.threw\" | \"strategy.invalid_directive\" | \"strategy.yield_turn\" | \"strategy.await_input\" | \"strategy.model_step\" | \"strategy.dispatch\" | \"strategy.invoke\" | \"strategy.validate\" | \"strategy.compact\" | \"guard.admit\" | \"guard.stop\" | \"guard.meter_unavailable\" | \"verify.passed\" | \"verify.failed\" | \"verify.unavailable\" | \"authority.permit\" | \"authority.deny\" | \"authority.ask\" | \"authority.denied_at_admission\" | \"sandbox.completed\" | \"sandbox.refused\" | \"sandbox.probe_none\" | \"sandbox.lost\" | \"effects.unknown\" | \"tools.outcome\" | \"seam.fault\" | \"ledger.append_failed\" | \"ledger.schema_newer\" | \"ledger.code_differs\" | \"ledger.replay_diverged\" | \"ledger.event_ceiling\" | \"principal.input\" | \"principal.cancel\" | \"principal.close_idle\" | \"coordination.child_terminal\" | \"coordination.parent_stopped\" | \"coordination.carve_refused\" | \"admission.unsupported_requirement\" | \"admission.definition_invalid\" | \"admission.budget_unpriced\" | \"admission.budget_insufficient\" | \"process.lost\")[];"
+        "const FACT_CLASSES: readonly (\"model.stop.end_turn\" | \"model.stop.stop_sequence\" | \"model.stop.tool_use\" | \"model.stop.max_tokens\" | \"model.stop.refusal\" | \"model.stop.content_filter\" | \"model.stop.unknown\" | \"model.stop.unsupported\" | \"model.error.retryable\" | \"model.retry.abandoned\" | \"model.error.non_retryable\" | \"model.error.context_overflow\" | \"budget.unpriced\" | \"strategy.finish\" | \"strategy.give_up\" | \"strategy.threw\" | \"strategy.invalid_directive\" | \"strategy.yield_turn\" | \"strategy.await_input\" | \"strategy.model_step\" | \"strategy.dispatch\" | \"strategy.invoke\" | \"strategy.validate\" | \"strategy.compact\" | \"guard.admit\" | \"guard.stop\" | \"guard.meter_unavailable\" | \"verify.passed\" | \"verify.failed\" | \"verify.unavailable\" | \"authority.permit\" | \"authority.deny\" | \"authority.ask\" | \"authority.denied_at_admission\" | \"authority.fault\" | \"sandbox.completed\" | \"sandbox.refused\" | \"sandbox.probe_none\" | \"sandbox.lost\" | \"effects.unknown\" | \"tools.outcome\" | \"seam.fault\" | \"ledger.append_failed\" | \"ledger.schema_newer\" | \"ledger.code_differs\" | \"ledger.replay_diverged\" | \"ledger.event_ceiling\" | \"principal.input\" | \"principal.cancel\" | \"principal.close_idle\" | \"coordination.child_terminal\" | \"coordination.parent_stopped\" | \"coordination.carve_refused\" | \"admission.unsupported_requirement\" | \"admission.definition_invalid\" | \"admission.budget_unpriced\" | \"admission.budget_insufficient\" | \"process.lost\")[];"
       ],
       "doc": "8e2d0c61b0acc423"
     },
@@ -95,6 +135,7 @@
         "    \"authority.deny\": Handling;",
         "    \"authority.ask\": Handling;",
         "    \"authority.denied_at_admission\": Handling;",
+        "    \"authority.fault\": Handling;",
         "    \"sandbox.completed\": Handling;",
         "    \"sandbox.refused\": Handling;",
         "    \"sandbox.probe_none\": Handling;",
@@ -176,6 +217,12 @@
         "    },",
         "    {",
         "        readonly part: \"budget\";",
+        "    },",
+        "    {",
+        "        readonly part: \"authority\";",
+        "    },",
+        "    {",
+        "        readonly part: \"sandbox\";",
         "    }",
         "];"
       ],
@@ -235,6 +282,16 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "KernelAdmission": {
+      "kind": "interface",
+      "signature": [
+        "interface KernelAdmission {",
+        "    admit(request: AdmissionRequest): Promise<AdmissionAnswer>;",
+        "    recorded?(run: RunRef, outcome: Result<RecordRef, Refusal>): void;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "KernelDefinition": {
       "kind": "interface",
       "signature": [
@@ -246,6 +303,7 @@
         "    readonly maxOutputTokens: number;",
         "    readonly closure: ClosureReserve;",
         "    readonly unpricedOverride?: RecordRef;",
+        "    readonly mode?: RunMode;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -260,7 +318,11 @@
         "    readonly judge?: (run: RunRef) => ExecutionGuard;",
         "    readonly project: MessageProjection;",
         "    readonly calls: CallRecorder;",
-        "    readonly tools?: ToolDispatch;",
+        "    readonly tools?: ToolPlane;",
+        "    readonly decisions?: DecisionInputs;",
+        "    readonly admission?: KernelAdmission;",
+        "    readonly materialize?: Materialize;",
+        "    readonly registry?: ToolRegistry;",
         "    readonly bound?: (request: ModelRequest) => Pick<CallBound, \"request\" | \"tariff\" | \"supported\" | \"contextWindow\">;",
         "    readonly tariff?: (model: ModelRef) => TariffBound | undefined;",
         "    readonly credentials?: CredentialHandle;",
@@ -280,6 +342,9 @@
         "    readonly kind: \"suspended\";",
         "    readonly stop: DriverStop;",
         "    readonly error?: AppendError;",
+        "} | {",
+        "    readonly kind: \"awaiting_decision\";",
+        "    readonly approval: string;",
         "};"
       ],
       "doc": "e8e1d7389e434f1f"
@@ -300,12 +365,56 @@
       ],
       "doc": "aa7d2af3a6889f88"
     },
+    "MODE_CEILING": {
+      "kind": "const",
+      "signature": [
+        "const MODE_CEILING = \"observe\";"
+      ],
+      "doc": "5e814c52d9206df1"
+    },
+    "Materialize": {
+      "kind": "type",
+      "signature": [
+        "type Materialize = (placement: string) => Promise<Refusal | null>;"
+      ],
+      "doc": "82033852f053ef18",
+      "async": true
+    },
     "MessageProjection": {
       "kind": "type",
       "signature": [
         "type MessageProjection = (view: ProjectionView) => Pick<ModelRequest, \"system\" | \"messages\"> & Partial<Pick<ModelRequest, \"tools\" | \"reasoning\" | \"cache\">>;"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "Permit": {
+      "kind": "interface",
+      "signature": [
+        "interface Permit {",
+        "    readonly effect: ProposedEffect;",
+        "    readonly authorization: Authorization;",
+        "    readonly exec?: ExecHandle;",
+        "}"
+      ],
+      "doc": "0160e3c323798bd9"
+    },
+    "PlaneCall": {
+      "kind": "interface",
+      "signature": [
+        "interface PlaneCall {",
+        "    readonly directive: Extract<Directive, {",
+        "        kind: \"dispatch\" | \"invoke\";",
+        "    }>;",
+        "    readonly proposed?: ToolCall;",
+        "    readonly tool: string;",
+        "    readonly at: {",
+        "        readonly run: RunRef;",
+        "        readonly turn: number;",
+        "        readonly step: number;",
+        "    };",
+        "}"
+      ],
+      "doc": "9ac06cc340dcbcc3"
     },
     "ProjectionView": {
       "kind": "interface",
@@ -321,6 +430,30 @@
       ],
       "doc": "c081620113157bec"
     },
+    "Proposal": {
+      "kind": "type",
+      "signature": [
+        "type Proposal = {",
+        "    readonly effect: ProposedEffect;",
+        "    readonly tool: string;",
+        "    readonly command?: Command;",
+        "    readonly facts?: ProposalFacts;",
+        "} | {",
+        "    readonly outcome: CallOutcome;",
+        "};"
+      ],
+      "doc": "d15cd8e5ef581771"
+    },
+    "ProposalFacts": {
+      "kind": "type",
+      "signature": [
+        "type ProposalFacts = {",
+        "    readonly command?: string | readonly string[];",
+        "    readonly [fact: string]: unknown;",
+        "};"
+      ],
+      "doc": "8cc0faf5916454a0"
+    },
     "REQUIRED_SEAMS": {
       "kind": "const",
       "signature": [
@@ -332,6 +465,20 @@
         "];"
       ],
       "doc": "e32a8d4b0c53da65"
+    },
+    "RUN_MODES": {
+      "kind": "const",
+      "signature": [
+        "const RUN_MODES: readonly RunMode[];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "RunMode": {
+      "kind": "type",
+      "signature": [
+        "type RunMode = NonNullable<StrategyBoundBody[\"mode\"]>;"
+      ],
+      "doc": "bf702a9912456755"
     },
     "SeamName": {
       "kind": "type",
@@ -382,15 +529,16 @@
       ],
       "doc": "4b47b2fb0c885768"
     },
-    "ToolDispatch": {
-      "kind": "type",
+    "ToolPlane": {
+      "kind": "interface",
       "signature": [
-        "type ToolDispatch = (directive: Extract<Directive, {",
-        "    kind: \"dispatch\" | \"invoke\";",
-        "}>, proposed: readonly ToolCall[], env: RunEnv) => Promise<readonly CallOutcome[]>;"
+        "interface ToolPlane {",
+        "    propose(call: PlaneCall): Awaitable<Proposal>;",
+        "    execute(call: PlaneCall, permit: Permit): Promise<CallOutcome>;",
+        "    refused(call: PlaneCall, why: Refusal): Awaitable<CallOutcome>;",
+        "}"
       ],
-      "doc": "8ddce873e3b1d210",
-      "async": true
+      "doc": "f5013db08f6173a0"
     },
     "Transition": {
       "kind": "type",
@@ -420,6 +568,13 @@
         "}[]): ClosureAdmission;"
       ],
       "doc": "3c405af44163c590"
+    },
+    "budgetExtension": {
+      "kind": "const",
+      "signature": [
+        "const budgetExtension: (dimension: BudgetDimension, by: Decimal) => CapabilityRequirement;"
+      ],
+      "doc": "3a8c07120e5fbb2e"
     },
     "createKernel": {
       "kind": "function",
@@ -472,7 +627,10 @@
     }
   },
   "internal": {
-    "Awaitable": [
+    "Awaitable (dist/seams.d.ts)": [
+      "type Awaitable<T> = T | Promise<T>;"
+    ],
+    "Awaitable (dist/wiring.d.ts)": [
       "type Awaitable<T> = T | Promise<T>;"
     ],
     "ModelEnd": [
