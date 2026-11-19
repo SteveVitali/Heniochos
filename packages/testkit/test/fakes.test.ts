@@ -2,6 +2,7 @@
 // against the committed `contracts` schema of that record, and each meets its documented contract
 // cases. The records the bare loop sends through the seams validate too.
 import { readFileSync, readdirSync } from "node:fs";
+import ts from "typescript";
 import { RefusedError, type Refusal, type RunRef, type StoreScope, validator } from "@heniochos/contracts";
 import type { DecisionContext, DecisionPoint, ProposedEffect, SandboxProfile } from "@heniochos/contracts/authority";
 import type { ExecHandle, ExecRequest, ProbeReport, SandboxCapabilities } from "@heniochos/contracts/compute";
@@ -43,7 +44,18 @@ describe("each fake is its contracts seam (type test)", () => {
     expectTypeOf(createFakeBudget).returns.toEqualTypeOf<BudgetMeter>();
     expectTypeOf(createFakeScorer).returns.toEqualTypeOf<Scorer>();
     const src = new URL("../src/", import.meta.url);
-    for (const file of readdirSync(src)) expect(readFileSync(new URL(file, src), "utf8"), file).not.toMatch(/^\s*(export\s+)?(interface|type|class)\s+(EventSink|LedgerReader|RunWriter|ModelClient|ExecHandle|DecisionPoint|BudgetMeter|Scorer)\b/m);
+    // Read from the syntax tree, so a reformat or an inline `type` import cannot pass or fail it.
+    const SEAMS = new Set(["EventSink", "LedgerReader", "RunWriter", "ModelClient", "ExecHandle", "DecisionPoint", "BudgetMeter", "Scorer"]);
+    for (const file of readdirSync(src)) {
+      const source = ts.createSourceFile(file, readFileSync(new URL(file, src), "utf8"), ts.ScriptTarget.Latest, true);
+      const declared: string[] = [];
+      const visit = (node: ts.Node): void => {
+        if ((ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node) || ts.isClassDeclaration(node)) && node.name !== undefined && SEAMS.has(node.name.text)) declared.push(node.name.text);
+        ts.forEachChild(node, visit);
+      };
+      visit(source);
+      expect(declared, file).toEqual([]);
+    }
   });
 
   it("each factory refuses invalid configuration and a missing seam at construction", () => {

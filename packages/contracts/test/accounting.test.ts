@@ -114,8 +114,9 @@ describe("exact quantities typed by T3 dimension (AC2; D-T3-4)", () => {
     compare(input, output);
     // @ts-expect-error dollars and euros are never summed
     addMoney(usd, eur);
+    const moneyQuantity = { dimension: "money", state: "known", value: usd, basis: "derived", evidence: [] } as const;
     // @ts-expect-error a token quantity cannot hold money
-    const wrong: QuantityOf<"input_tokens"> = { dimension: "money", state: "known", value: usd, basis: "derived", evidence: [] };
+    const wrong: QuantityOf<"input_tokens"> = moneyQuantity;
     expect(wrong).toBeDefined();
     expectTypeOf<Extract<QuantityOf<"money">, { readonly state: "known" }>["value"]>().toEqualTypeOf<Money>();
     expectTypeOf<Extract<QuantityOf<"steps">, { readonly state: "known" }>["value"]>().toEqualTypeOf<string>();

@@ -37,7 +37,7 @@ describe("the keyed-fingerprint half of the compile-time refusal (AC2)", () => {
     const src = (pkg: string) => readdirSync(new URL(`../../${pkg}/src/`, import.meta.url)).filter((f) => f.endsWith(".ts")).map((f) => [f, readFileSync(new URL(`../../${pkg}/src/${f}`, import.meta.url), "utf8")] as const);
     expect(src("egress").filter(([, t]) => /findCredentials|credentialPatterns/u.test(t)).map(([f]) => f)).toEqual([]);
     const parts = readdirSync(new URL("../../", import.meta.url)).filter((p) => p !== "contracts" && readdirSync(new URL(`../../${p}/`, import.meta.url)).includes("src"));
-    expect(parts.flatMap((p) => src(p).filter(([, t]) => t.includes('"credential_value"')).map(([f]) => `${p}/${f}`)).sort()).toEqual(["compose/issues.ts", "compose/secrets.ts"]);
+    expect(parts.flatMap((p) => src(p).filter(([, t]) => /(["'`])credential_value\1/u.test(t)).map(([f]) => `${p}/${f}`)).sort()).toEqual(["compose/issues.ts", "compose/secrets.ts"]);
   });
   it("holds plans to SecretRef names: the plan schema's secrets are the reference-name grammar, and a value there is refused at compile", () => {
     expect(schema("plan").properties["bindings"]!.properties["secrets"]!.items.pattern).toBe(SECRET_NAME_PATTERN);

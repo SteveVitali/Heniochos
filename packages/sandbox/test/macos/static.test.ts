@@ -49,6 +49,37 @@ export function spawnFindings(files: ReadonlyMap<string, string>): string[] {
 
 const sources = (): Map<string, string> => new Map(readdirSync(SRC).filter((f) => f.endsWith(".ts")).map((f) => [f, readFileSync(join(SRC, f), "utf8")]));
 
+/**
+ * `text` without its whitespace and its trailing commas (a comma before `)`, `]` or `}`), with each kept
+ * character's offset in `text`: a read that a reformat cannot change (T65a, BM-TEST-01).
+ */
+function squeeze(text: string): { text: string; at: number[] } {
+  const isSpace = (c: string | undefined): boolean => c !== undefined && /\s/u.test(c);
+  const chars: string[] = [];
+  const at: number[] = [];
+  for (let i = 0; i < text.length; i++) {
+    if (isSpace(text[i])) continue;
+    if (text[i] === ",") {
+      let next = i + 1;
+      while (isSpace(text[next])) next++;
+      if (text[next] !== undefined && ")]}".includes(text[next] as string)) continue;
+    }
+    chars.push(text[i] as string);
+    at.push(i);
+  }
+  return { text: chars.join(""), at };
+}
+/** `text` with its first occurrence of `from`, read squeezed, replaced by `to`; null when there is none. */
+function replaceSqueezed(text: string, from: string, to: string): string | null {
+  const anchor = squeeze(from).text;
+  const body = squeeze(text);
+  const start = body.text.indexOf(anchor);
+  if (start < 0) return null;
+  const first = body.at[start] ?? 0;
+  const last = body.at[start + anchor.length - 1] ?? 0;
+  return text.slice(0, first) + to + text.slice(last + 1);
+}
+
 describe("no spawn path bypasses sandbox-exec (AC3, static)", () => {
   it("finds no finding over the package source", () => {
     expect(spawnFindings(sources())).toEqual([]);
@@ -56,13 +87,13 @@ describe("no spawn path bypasses sandbox-exec (AC3, static)", () => {
   it("runs every placement command through runSandboxed with the rendered profile, and the probe's no-op too", () => {
     const backend = sources().get("backend.ts") as string;
     expect(backend.match(/runSandboxed\(/gu)?.length).toBe(2);
-    expect(sources().get("spawn.ts")).toContain('spawn(SANDBOX_EXEC, ["-p", run.profile, "--", ...run.argv]');
+    expect(squeeze(sources().get("spawn.ts") ?? "").text).toContain(squeeze('spawn(SANDBOX_EXEC, ["-p", run.profile, "--", ...run.argv]').text);
   });
   const mutate = (file: string, from: string, to: string) => {
     const files = sources();
-    const text = files.get(file) as string;
-    expect(text).toContain(from);
-    files.set(file, text.replace(from, to));
+    const mutated = replaceSqueezed(files.get(file) as string, from, to);
+    expect(mutated, `${file} contains ${from}`).not.toBeNull();
+    files.set(file, mutated ?? "");
     return spawnFindings(files);
   };
   it.each([

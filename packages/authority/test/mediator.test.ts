@@ -118,7 +118,7 @@ describe("approvals through list, watch and answer, as the authenticated princip
     const mediator = readFileSync(`${SRC}mediator.ts`, "utf8");
     const deps = /export interface ApprovalMediatorDeps[^{]*\{([\s\S]*?)\n\}/u.exec(mediator)?.[1] ?? "";
     expect([...deps.matchAll(/^ {2}readonly (\w+)\??:/gmu)].map((x) => x[1])).toEqual(["identity", "proposed", "issuance", "channel", "uncertainty", "enforcement", "wake"]);
-    expect([...mediator.matchAll(/^import .* from "([^"]+)";$/gmu)].map((x) => x[1]).filter((f) => !f?.startsWith("./"))).toEqual(["@heniochos/contracts", "@heniochos/contracts/authority", "@heniochos/contracts/run"]);
+    expect([...mediator.matchAll(/^import\b[^;]*?\bfrom "([^"]+)";$/gmu)].map((x) => x[1]).filter((f) => !f?.startsWith("./"))).toEqual(["@heniochos/contracts", "@heniochos/contracts/authority", "@heniochos/contracts/run"]);
   });
 });
 

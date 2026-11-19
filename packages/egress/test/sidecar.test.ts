@@ -76,7 +76,7 @@ describe("no authority-bearing component in a sandbox: the broker's half (AC8, R
     const src = new URL("../src/", import.meta.url);
     const text = [...readdirSync(src).map((f) => readFileSync(new URL(f, src), "utf8")), readFileSync(new URL("../child/broker-child.mjs", import.meta.url), "utf8")].join("\n");
     expect(text.match(/(?<![.\w])(?:fork|spawn|spawnSync|exec|execSync|execFile|execFileSync)\(/gu)).toEqual(["fork("]);
-    expect(text).toMatch(/fork\(new URL\("\.\.\/child\/broker-child\.mjs", import\.meta\.url\), \[\], \{ env: \{\}, execArgv: \[\]/u);
+    expect(text).toMatch(/fork\(\s*new URL\(\s*"\.\.\/child\/broker-child\.mjs",\s*import\.meta\.url\s*\),\s*\[\],\s*\{\s*env:\s*\{\},\s*execArgv:\s*\[\]/u);
     expect(text).not.toMatch(/sandbox-exec|@heniochos\/sandbox|SandboxProfile/u);
   });
   it("at run time: the broker child runs the plain Node binary under the orchestrator, with no sandbox launcher in its ancestry", async () => {

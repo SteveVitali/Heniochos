@@ -13,11 +13,20 @@ import { manifest, workspace } from "./graph-fixtures.mjs";
 const MODULE = readFileSync(join(REPO_ROOT, "tooling/test/fixtures/census/census.ts"), "utf8");
 const SRC = 'import { codingTools } from "@heniochos/tools";\nimport { progress } from "@heniochos/trace";\nimport { wire } from "./wire.js";\nexport const compose = () => wire(codingTools);\nexport { progress };\n';
 const WIRE = 'import { progress } from "@heniochos/trace";\nexport const wire = (t: unknown) => [t, progress];\n';
+/**
+ * The census fixture with its mode set. The declaration is found exactly once, whatever its layout and
+ * whether or not it carries its `: string` annotation, so a mutation never runs vacuously (T65a).
+ */
+const withMode = (mode) => {
+  const declaration = /const MODE(?:\s*:\s*string)?\s*=\s*"pass"\s*;/gu;
+  expect(MODULE.match(declaration), "the census fixture declares its mode once").toHaveLength(1);
+  return MODULE.replace(declaration, `const MODE: string = ${JSON.stringify(mode)};`);
+};
 /** A workspace with `contracts` and one composition (`reference-agent`) carrying the census module in `mode`, or none. */
 const tree = ({ mode = "pass", census = true, src = SRC } = {}) =>
   workspace({
     contracts: {},
-    "reference-agent": { manifest: manifest("reference-agent", { peerDependencies: undefined, devDependencies: undefined }), files: { "src/index.ts": src, "src/wire.ts": WIRE, ...(census ? { [CENSUS]: MODULE.replace('const MODE: string = "pass";', `const MODE: string = ${JSON.stringify(mode)};`) } : {}) } },
+    "reference-agent": { manifest: manifest("reference-agent", { peerDependencies: undefined, devDependencies: undefined }), files: { "src/index.ts": src, "src/wire.ts": WIRE, ...(census ? { [CENSUS]: withMode(mode) } : {}) } },
   });
 const check = (root) => compositionCensusCheck.run({ root, workspace: REPO_ROOT });
 const codes = (r) => r.findings?.map((f) => `${f.rule} ${f.code}`) ?? [`not-run ${r.notRun}`];

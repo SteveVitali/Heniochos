@@ -60,7 +60,7 @@ describe("the accounting functions are pure contract functions in contracts (AC8
   it("every refusal and violation code the modules emit is in ACCOUNTING_REFUSAL_CODES, and every listed code is emitted", async () => {
     const { ACCOUNTING_REFUSAL_CODES } = await import("../src/index.js");
     const text = MODULES.map((f) => readFileSync(`${PACKAGE_DIR}${f}`, "utf8")).join("\n");
-    const emitted = new Set([...text.matchAll(/refusal\("([a-z_]+)"/gu), ...text.matchAll(/"contracts\/([a-z_]+)"/gu), ...text.matchAll(/`contracts\/\$\{r\.code\}`/gu)].map((m) => m[1]).filter((c): c is string => c !== undefined));
+    const emitted = new Set([...text.matchAll(/refusal\(\s*"([a-z_]+)"/gu), ...text.matchAll(/"contracts\/([a-z_]+)"/gu), ...text.matchAll(/`contracts\/\$\{r\.code\}`/gu)].map((m) => m[1]).filter((c): c is string => c !== undefined));
     expect([...emitted].filter((c) => !(ACCOUNTING_REFUSAL_CODES as readonly string[]).includes(c))).toEqual([]);
     expect(ACCOUNTING_REFUSAL_CODES.filter((c) => !emitted.has(c))).toEqual([]);
   });

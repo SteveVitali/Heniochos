@@ -230,7 +230,9 @@ describe("the runtime guard across T10's dimensions (AC2; D-T10-1)", () => {
     expect(thrown(() => addQuantity(bogus, bogus))).toBe("contracts/quantity_malformed");
     expect(thrown(() => subtractQuantity(sample("steps", "1") as QuantityOf<"steps">, sample("steps", "2") as QuantityOf<"steps">))).toBe("contracts/count_negative");
     expect(subtractQuantity(sample("money", "1") as QuantityOf<"money">, sample("money", "2") as QuantityOf<"money">)).toMatchObject({ value: usd("-1") });
+    const tokens = sample("input_tokens") as QuantityOf<"input_tokens">;
+    const calls = sample("model_calls") as QuantityOf<"model_calls">;
     // @ts-expect-error: tokens plus calls does not type-check (T10's QuantityBinary)
-    expect(() => addQuantity(sample("input_tokens") as QuantityOf<"input_tokens">, sample("model_calls") as QuantityOf<"model_calls">)).toThrow(ContractViolation);
+    expect(() => addQuantity(tokens, calls)).toThrow(ContractViolation);
   });
 });

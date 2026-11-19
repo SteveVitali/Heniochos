@@ -4,6 +4,7 @@
 import "./no-network.js";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import ts from "typescript";
 import type { ModelRequest } from "@heniochos/contracts/model";
 import { ANTHROPIC_WIRE, WIRE_VERSION, checkAnthropicRequest, createWireBackend, renderAnthropicRequest, serverSentEvents } from "@heniochos/model/wire";
 import { describe, expect, it } from "vitest";
@@ -68,7 +69,19 @@ describe("the wire backend renders what its sources state (REQ-KRN-312, -314)", 
   });
   it("cites a recorded source for every wire table value", () => {
     const text = readFileSync(join(import.meta.dirname, "..", "src", "wire.ts"), "utf8");
-    const table = text.slice(text.indexOf("export const ANTHROPIC_WIRE = "), text.indexOf("export const ANTHROPIC_WIRE_EVENTS"));
-    for (const line of table.split("\n").filter((l) => /^\s{2}[a-zA-Z]+: /u.test(l))) expect(/(run\.mjs|sheet|S4):?\d/u.test(line) || /run\.mjs|sheet|S4/u.test(table.slice(Math.max(0, table.indexOf(line) - 200), table.indexOf(line))), line).toBe(true);
+    // Each property of the table cites its source in a comment attached to it: the JSDoc above it, or the
+    // comment after its comma. They are read from the syntax tree, so the table's layout does not matter.
+    const source = ts.createSourceFile("wire.ts", text, ts.ScriptTarget.Latest, true);
+    const declaration = source.statements.filter(ts.isVariableStatement).flatMap((s) => [...s.declarationList.declarations]).find((d) => d.name.getText(source) === "ANTHROPIC_WIRE");
+    const frozen = declaration?.initializer;
+    const table = frozen !== undefined && ts.isCallExpression(frozen) ? frozen.arguments[0] : undefined;
+    if (table === undefined || !ts.isObjectLiteralExpression(table)) throw new Error("ANTHROPIC_WIRE is not a frozen object literal");
+    expect(table.properties.length).toBeGreaterThan(0);
+    for (const property of table.properties) {
+      const comma = /^\s*,?/u.exec(text.slice(property.end))?.[0].length ?? 0;
+      const ranges = [...(ts.getLeadingCommentRanges(text, property.getFullStart()) ?? []), ...(ts.getTrailingCommentRanges(text, property.end + comma) ?? [])];
+      const cited = ranges.some((r) => /run\.mjs|sheet|S4/u.test(text.slice(r.pos, r.end)));
+      expect(cited, property.getText(source).slice(0, 40)).toBe(true);
+    }
   });
 });

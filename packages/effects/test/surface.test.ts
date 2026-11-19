@@ -5,6 +5,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DELIVERY_MODES, EFFECT_CLASSES } from "@heniochos/contracts/run";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
@@ -109,7 +110,17 @@ describe("an edit's pre-image is used only by explicit undo, rewind or opt-in co
     const mentions = readdirSync(join(ROOT, "packages")).flatMap((p) => { try { return files(`packages/${p}/src`); } catch { return []; } }).filter((f) => /preimage/u.test(read(f)));
     // The vocabularies declare it; the gate's marker draft writes it from the preparation; nothing else names it.
     expect(mentions.filter((f) => !f.startsWith("packages/contracts/src/")).sort()).toEqual(["packages/effects/src/drafts.ts", "packages/effects/src/gate.ts"]);
-    expect(read("packages/effects/src/gate.ts").split("\n").filter((l) => /preimage/u.test(l)).every((l) => /markerDraft\(/u.test(l))).toBe(true);
+    const gate = read("packages/effects/src/gate.ts");
+    const source = ts.createSourceFile("gate.ts", gate, ts.ScriptTarget.Latest, true);
+    const drafts: ts.CallExpression[] = [];
+    const visit = (node: ts.Node): void => {
+      if (ts.isCallExpression(node) && /(?:^|\.)markerDraft$/u.test(node.expression.getText(source))) drafts.push(node);
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
+    const uses = [...gate.matchAll(/preimage/gu)].map((m) => m.index ?? -1);
+    expect(uses.length).toBeGreaterThan(0);
+    expect(uses.every((at) => drafts.some((d) => d.getStart(source) <= at && at < d.end))).toBe(true);
     expect(read("packages/effects/src/fold.ts")).not.toMatch(/preimage/u);
   });
 });

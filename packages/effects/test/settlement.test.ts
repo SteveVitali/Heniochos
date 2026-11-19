@@ -174,7 +174,7 @@ describe("the durable attempt cap settles typed (AC3, REQ-RUN-341)", () => {
   it("has no second cap: every cap decision in the gate is T28's admitAttempt over the durable count", () => {
     const gate = readFileSync(new URL("../src/gate.ts", import.meta.url), "utf8");
     expect(gate).not.toMatch(/[<>]=?\s*[\w.?]*maxAttempts|maxAttempts\s*[<>]/u);
-    expect(gate.match(/admitAttempt\(reader, run, effect/gu)?.length).toBe(2);
+    expect(gate.match(/admitAttempt\(\s*reader,\s*run,\s*effect/gu)?.length).toBe(2);
   });
 });
 

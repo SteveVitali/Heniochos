@@ -105,10 +105,40 @@ function guard(files: Readonly<Record<string, string>>) {
 }
 
 /** `files` with `from` replaced once in `file`, failing when `from` is not there (a mutation never runs vacuously). */
+/**
+ * `text` without its whitespace and its trailing commas (a comma before `)`, `]` or `}`), with each kept
+ * character's offset in `text`: a read that a reformat cannot change (T65a, BM-TEST-01).
+ */
+function squeeze(text: string): { text: string; at: number[] } {
+  const isSpace = (c: string | undefined): boolean => c !== undefined && /\s/u.test(c);
+  const chars: string[] = [];
+  const at: number[] = [];
+  for (let i = 0; i < text.length; i++) {
+    if (isSpace(text[i])) continue;
+    if (text[i] === ",") {
+      let next = i + 1;
+      while (isSpace(text[next])) next++;
+      if (text[next] !== undefined && ")]}".includes(text[next] as string)) continue;
+    }
+    chars.push(text[i] as string);
+    at.push(i);
+  }
+  return { text: chars.join(""), at };
+}
+/** `text` with its first occurrence of `from`, read squeezed, replaced by `to`; null when there is none. */
+function replaceSqueezed(text: string, from: string, to: string): string | null {
+  const anchor = squeeze(from).text;
+  const body = squeeze(text);
+  const start = body.text.indexOf(anchor);
+  if (start < 0) return null;
+  const first = body.at[start] ?? 0;
+  const last = body.at[start + anchor.length - 1] ?? 0;
+  return text.slice(0, first) + to + text.slice(last + 1);
+}
 function mutate(file: string, from: string, to: string): Record<string, string> {
-  const text = FILES[file] ?? "";
-  expect(text.includes(from), `${file} contains ${from}`).toBe(true);
-  return { ...FILES, [file]: text.replace(from, to) };
+  const mutated = replaceSqueezed(FILES[file] ?? "", from, to);
+  expect(mutated !== null, `${file} contains ${from}`).toBe(true);
+  return { ...FILES, [file]: mutated ?? "" };
 }
 
 describe("the documents kit's parser deadlines (T34a)", () => {

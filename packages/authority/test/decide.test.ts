@@ -48,7 +48,7 @@ describe("decide is pure, total and deterministic (AC1, REQ-SEC-203)", () => {
       const src = readFileSync(fileURLToPath(new URL(`../src/${f}`, import.meta.url)), "utf8");
       const specifiers = [...src.matchAll(/(?:from|import)\s*\(?\s*"([^"]+)"/gu)].map((m) => m[1] as string);
       expect(specifiers.filter((s) => !s.startsWith("./") && !s.startsWith("@heniochos/contracts")), f).toEqual([]);
-      expect(src, f).not.toMatch(/Date\.now|new Date\(|Math\.random|performance\.|process\.|globalThis|fetch\(|setTimeout|setInterval|eval\(|new Function|import\(/u);
+      expect(src, f).not.toMatch(/Date\s*\.\s*now|new\s+Date\s*\(|Math\s*\.\s*random|performance\s*\.|process\s*\.|globalThis|fetch\s*\(|setTimeout|setInterval|eval\s*\(|new\s+Function|import\s*\(/u);
     }
   });
 });

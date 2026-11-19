@@ -128,12 +128,40 @@ function guard(files, list = WHOLE_TREE) {
   return { findings, records };
 }
 
-/** `FILES` with each [from, to] replaced in `file`, each `from` found exactly once (a mutation never runs vacuously). */
+/**
+ * `text` without its whitespace and its trailing commas (a comma before `)`, `]` or `}`), with each kept
+ * character's offset in `text`: a read that a reformat cannot change (T65a, BM-TEST-01).
+ */
+function squeeze(text) {
+  const isSpace = (c) => c !== undefined && /\s/u.test(c);
+  const chars = [];
+  const at = [];
+  for (let i = 0; i < text.length; i++) {
+    if (isSpace(text[i])) continue;
+    if (text[i] === ",") {
+      let next = i + 1;
+      while (isSpace(text[next])) next++;
+      if (text[next] !== undefined && ")]}".includes(text[next])) continue;
+    }
+    chars.push(text[i]);
+    at.push(i);
+  }
+  return { text: chars.join(""), at };
+}
+/**
+ * `FILES` with each [from, to] replaced in `file`, each `from` found exactly once (a mutation never runs
+ * vacuously). `from` is matched with whitespace and trailing commas ignored, so its layout does not matter.
+ */
 function mutate(file, ...edits) {
   let text = FILES[file] ?? "";
   for (const [from, to] of edits) {
-    expect(text.split(from).length - 1, `${file} holds ${from} once`).toBe(1);
-    text = text.replace(from, () => to);
+    const anchor = squeeze(from).text;
+    const body = squeeze(text);
+    const starts = [];
+    for (let i = body.text.indexOf(anchor); i >= 0; i = body.text.indexOf(anchor, i + 1)) starts.push(i);
+    expect(starts.length, `${file} holds ${from} once`).toBe(1);
+    const [start] = starts;
+    text = text.slice(0, body.at[start]) + to + text.slice(body.at[start + anchor.length - 1] + 1);
   }
   return { ...FILES, [file]: text };
 }
@@ -172,7 +200,7 @@ describe("the whole-tree bound and its closed list (ADR-214)", () => {
       ["drop the bound from one listed case", mutate("api-report.test.mjs", ["}, WHOLE_TREE_TIMEOUT_MS);", "});"]), [`listed-without-bound ${at(api)}`]],
       ["give an unlisted case the bound", mutate(SN, ["}, 120_000);", "}, WHOLE_TREE_TIMEOUT_MS);"]), [`unlisted-with-bound ${fixture}`]],
       ["give an unlisted case a 300,000 ms literal", mutate(SN, ["}, 120_000);", "}, 300_000);"]), [`unlisted-above-default ${fixture}`]],
-      ["give an unlisted hook the bound", mutate("helpers.mjs", ['import { afterAll } from "vitest";', 'import { afterAll } from "vitest";\nimport { WHOLE_TREE_TIMEOUT_MS } from "./whole-tree.mjs";'], ["recursive: true, force: true }); });", "recursive: true, force: true }); }, WHOLE_TREE_TIMEOUT_MS);"]), ["unlisted-with-bound helpers.mjs › afterAll"]],
+      ["give an unlisted hook the bound", mutate("helpers.mjs", ['import { afterAll } from "vitest";', 'import { afterAll } from "vitest";\nimport { WHOLE_TREE_TIMEOUT_MS } from "./whole-tree.mjs";'], ["afterAll(() => {", "afterAll(() => {}, WHOLE_TREE_TIMEOUT_MS);\nafterAll(() => {"]), ["unlisted-with-bound helpers.mjs › afterAll"]],
       ["rename a listed case's title", mutate("census.test.mjs", ['it("passes over the real tree, whose baseline', 'it("passes over the renamed tree, whose baseline']), [`entry-matches-none ${at(census)}`, `unlisted-with-bound ${at(census, census.title.replace("real", "renamed"))}`]],
       ["alias the constant on an unlisted case", mutate(SN, ['const C = "packages/contracts";', 'const C = "packages/contracts";\nconst LONG = WHOLE_TREE_TIMEOUT_MS;'], ["}, 120_000);", "}, LONG);"]), [`unlisted-with-bound ${fixture}`]],
       ["give a listed hook's describe the bound and drop the hook's own", mutate("schema-pipeline.test.mjs", ['describe("on a built copy of contracts", () => {', 'describe("on a built copy of contracts", { timeout: WHOLE_TREE_TIMEOUT_MS }, () => {'], ["      build(root);\n    }, WHOLE_TREE_TIMEOUT_MS);", "      build(root);\n    });"]), [`listed-without-bound ${at(hook)}`]],

@@ -10,6 +10,7 @@ import { type EventEnvelope, type RunRef, digest } from "@heniochos/contracts";
 import type { ExecutionEnvelopePolicy, TriggerSpec, WaitRecord } from "@heniochos/contracts/run";
 import { WAIT_SCHEMAS, admitTrigger, approvalWait, createLedger, longHitl, readWaits, recordStop, suspendedDraft, testKeystore } from "@heniochos/ledger";
 import { openSqliteStore } from "@heniochos/ledger/sqlite";
+import ts from "typescript";
 import { afterAll, describe, expect, it } from "vitest";
 import { COUNTERS, HEADER, PRODUCERS, SCOPE, approvalDraft, rig } from "./fixtures/waits.fixture.js";
 
@@ -38,8 +39,13 @@ describe("C0 trigger admission (REQ-RUN-603, REQ-ARCH-220)", () => {
     for (const f of ["waits.ts", "sweep.ts"]) {
       const src = readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
       expect(src, f).not.toMatch(/\b(setTimeout|setInterval|setImmediate|queueMicrotask)\b/);
-      expect(src, f).not.toMatch(/^(?:export )?(?:const|let|var) \w+(?:: [^=]+)? = (?:new (?:Map|Set|WeakMap|Array)\b|\[\s*\])/m);
-      expect(src, f).not.toMatch(/^let /m);
+      // Module-level declarations, read from the syntax tree so that a wrapped declaration still counts.
+      const statements = ts.createSourceFile(f, src, ts.ScriptTarget.Latest, true).statements.filter(ts.isVariableStatement);
+      const bare = (e: ts.Expression): ts.Expression => (ts.isAsExpression(e) || ts.isSatisfiesExpression(e) || ts.isParenthesizedExpression(e) ? bare(e.expression) : e);
+      const isCollection = (e: ts.Expression): boolean => (ts.isNewExpression(e) && ts.isIdentifier(e.expression) && ["Map", "Set", "WeakMap", "Array"].includes(e.expression.text)) || (ts.isArrayLiteralExpression(e) && e.elements.length === 0);
+      const collections = statements.flatMap((s) => [...s.declarationList.declarations]).filter((d) => d.initializer !== undefined && isCollection(bare(d.initializer)));
+      expect(collections.map((d) => d.name.getText()), f).toEqual([]);
+      expect(statements.filter((s) => (s.declarationList.flags & ts.NodeFlags.Let) !== 0).length, f).toBe(0);
     }
   });
 });

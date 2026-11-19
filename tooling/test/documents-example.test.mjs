@@ -52,7 +52,7 @@ describe("the documents example's declared deadline (ADR-214)", () => {
     const text = read(EXAMPLE);
     const [declared] = /deadlineMs: [\d_]+/.exec(text) ?? [""];
     expect(declared, "the example states its deadline").not.toBe("");
-    expect(check(text.replace(`, ${declared}`, ""))).toEqual(["the parser states no literal deadlineMs of its own"]);
+    expect(check(text.replace(new RegExp(`,\\s*${declared}`), ""))).toEqual(["the parser states no literal deadlineMs of its own"]);
     expect(check(text.replace(declared, `deadlineMs: ${DEFAULT}`))).toEqual(["the parser's deadlineMs is the declared default"]);
     expect(check(text.replace(declared, "deadlineMs: 25_000"))).toEqual([`2 parses at 25000 ms leave ${CAP - 50_000} ms under the ${CAP} ms cap, below ${MARGIN_MS}`]);
     expect(check(text.replace(declared, "deadlineMs: 60_001"))).toEqual(["the parser's deadlineMs is outside the knob's range"]);
