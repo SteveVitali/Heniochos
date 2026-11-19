@@ -34,8 +34,14 @@ const LATE = refusal(
   "the work ran past its deadline and its worker was terminated",
 );
 const UNCOPIED = refusal("work_failed", "the work's input is not plain data a worker can receive");
+/**
+ * The rejection for an abort: the caller's reason when it is an `Error` (an abort or timeout
+ * `DOMException` is one), otherwise an `Error` that carries it as its cause (ADR-230).
+ */
+const abortError = (reason: unknown): Error =>
+  reason instanceof Error ? reason : new Error("the work was aborted", { cause: reason });
 
-/** Runs `job` in a fresh worker under `deadlineMs`; on abort, rejects with the caller's `signal.reason`. */
+/** Runs `job` in a fresh worker under `deadlineMs`; on abort, rejects with the caller's `signal.reason` (`abortError`). */
 export function runBounded<F = Refusal>(
   job: Job,
   deadlineMs: number,
@@ -43,7 +49,7 @@ export function runBounded<F = Refusal>(
 ): Promise<Result<JsonValue, F | Refusal>> {
   const signal = callSignal(options);
   if (signal?.aborted) {
-    return Promise.reject(signal.reason);
+    return Promise.reject(abortError(signal.reason));
   }
   return new Promise((resolve, reject) => {
     // A clean start: no inherited execution flags or preloads, an empty environment, its output captured.
@@ -74,7 +80,7 @@ export function runBounded<F = Refusal>(
       worker.on("error", () => undefined);
       void worker.terminate().then(settle, settle);
     };
-    const aborted = () => finish(() => reject(signal?.reason));
+    const aborted = () => finish(() => reject(abortError(signal?.reason)));
     signal?.addEventListener("abort", aborted, { once: true });
     worker.once(
       "online",

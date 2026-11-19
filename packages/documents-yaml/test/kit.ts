@@ -26,7 +26,7 @@ async function adopt(): Promise<KitAdoption> {
     throw new Error("the frontmatter reads");
   }
   const { name, description } = parsed.value as { readonly [k: string]: JsonValue };
-  const listing = `Skill ${String(name)}: ${String(description)}`;
+  const listing = `Skill ${String(name as string)}: ${String(description as string)}`;
   return {
     attach: {
       beforeModel: async (r: ModelRequest) => ({
