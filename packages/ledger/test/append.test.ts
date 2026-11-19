@@ -184,13 +184,11 @@ describe("the registry at append (AC2)", () => {
   });
 
   it("refuses a version the kind does not register, naming a newer one", () => {
+    // One past the kind's newest registered version, derived from the kind table, never pinned.
+    const versions = kindTable.find((k) => k.kind === "model.call.requested")?.versions as number[];
+    const newer = `heniochos/model/call-requested@${Math.max(...versions) + 1}`;
     expect(
-      reason(
-        validateDraft(
-          { ...requested, schema: { id: "heniochos/model/call-requested@2", digest: H("a") } },
-          ctx(),
-        ),
-      ),
+      reason(validateDraft({ ...requested, schema: { id: newer, digest: H("a") } }, ctx())),
     ).toBe("version_unsupported/version_newer");
     expect(
       reason(
