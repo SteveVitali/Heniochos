@@ -49,8 +49,11 @@ const loaded = (d: unknown): LoadedWorkspace => {
   return r.value;
 };
 const drops: (() => void)[] = [];
-const temp = (files: Record<string, string>) =>
-  ((t) => (drops.push(t.drop), t.dir))(tempTree(files));
+const temp = (files: Record<string, string>) => {
+  const t = tempTree(files);
+  drops.push(() => t.drop());
+  return t.dir;
+};
 afterEach(() => drops.splice(0).forEach((d) => d()));
 
 describe("heniochos/workspace-manifest@1, the C0 slice (AC1)", () => {

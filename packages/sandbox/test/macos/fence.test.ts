@@ -120,7 +120,7 @@ describe("the local process-group fence (AC7)", () => {
         stopped: 1,
         unaccounted: 0,
         confirmed: true,
-        ms: expect.any(Number),
+        ms: expect.any(Number) as unknown,
       },
     ]);
     expect(alive(pgid)).toBe(false);

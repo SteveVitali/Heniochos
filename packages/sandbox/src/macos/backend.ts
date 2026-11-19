@@ -17,6 +17,7 @@
  */
 import { createHash, randomUUID } from "node:crypto";
 import {
+  type Dirent,
   closeSync,
   constants,
   existsSync,
@@ -199,6 +200,17 @@ function canonicalProfile(p: SandboxProfile): SandboxProfile {
 }
 const matches = (rules: readonly Rule[] | undefined, path: string) =>
   (rules ?? []).some((r) => (r.match === "exact" ? path === r.path : within(path, r.path)));
+
+/** A directory entry's kind, as a workspace listing reports it. */
+const entryKind = (e: Dirent): "directory" | "file" | "symlink" | "other" => {
+  if (e.isDirectory()) {
+    return "directory";
+  }
+  if (e.isFile()) {
+    return "file";
+  }
+  return e.isSymbolicLink() ? "symlink" : "other";
+};
 
 export function createMacosBackend(
   config: MacosBackendConfig,
@@ -587,13 +599,7 @@ export function createMacosBackend(
               continue;
             }
             const s = lstatSync(p);
-            const kind = e.isDirectory()
-              ? "directory"
-              : e.isFile()
-                ? "file"
-                : e.isSymbolicLink()
-                  ? "symlink"
-                  : "other";
+            const kind = entryKind(e);
             const digestOk =
               options?.digests === true && kind === "file" && decide(p, "read") === null;
             yield {

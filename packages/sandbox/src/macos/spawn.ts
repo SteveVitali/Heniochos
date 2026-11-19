@@ -65,12 +65,12 @@ export function runSandboxed(run: SandboxedRun): Promise<SandboxedOutcome> {
       stdio: ["ignore", "pipe", "pipe"],
     });
     const chunks: [Buffer[], Buffer[]] = [[], []];
-    const sizes = [0, 0];
+    const sizes: [number, number] = [0, 0];
     const keep = (i: 0 | 1) => (b: Buffer) => {
-      if (sizes[i]! < OUTPUT_LIMIT) {
-        chunks[i].push(b.subarray(0, OUTPUT_LIMIT - sizes[i]!));
+      if (sizes[i] < OUTPUT_LIMIT) {
+        chunks[i].push(b.subarray(0, OUTPUT_LIMIT - sizes[i]));
       }
-      sizes[i]! += b.length;
+      sizes[i] += b.length;
     };
     child.stdout?.on("data", keep(0));
     child.stderr?.on("data", keep(1));

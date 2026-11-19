@@ -285,7 +285,10 @@ export function createSandbox(config: SandboxConfig, deps: SandboxDeps): Sandbox
     profile: SandboxProfile,
     options: AdmitOptions = {},
   ): Promise<SandboxAdmission | Refusal> {
-    const weak = Array.isArray(profile?.extensions) ? profile.extensions[0] : undefined;
+    const extensions: NonNullable<SandboxProfile["extensions"]> = Array.isArray(profile?.extensions)
+      ? profile.extensions
+      : [];
+    const weak = extensions[0];
     if (weak) {
       return refuseWeakening(weak.mode, false, ["profile", "extensions", 0]);
     }

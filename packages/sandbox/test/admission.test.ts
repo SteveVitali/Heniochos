@@ -6,7 +6,7 @@
 // weaker mode, an unsandboxed command among them, is refused in both branches of INJ-04f, recorded on
 // the run before the answer, with nothing run. Settings appear only in the admission record.
 import { readFileSync } from "node:fs";
-import { type Refusal, RefusedError, validator } from "@heniochos/contracts";
+import { type JsonObject, type Refusal, RefusedError, validator } from "@heniochos/contracts";
 import {
   PRESENCE_VERIFIER_NOT_ADMITTED,
   type SandboxProfile,
@@ -41,7 +41,7 @@ const schema = validator(
       new URL("../../contracts/schemas/sandbox-capabilities.1.json", import.meta.url),
       "utf8",
     ),
-  ),
+  ) as JsonObject,
 );
 const sandboxOver = (
   backend: SandboxProvider,

@@ -10,6 +10,7 @@ import { dirname, join } from "node:path";
 import {
   type Digest,
   type Id,
+  type JsonObject,
   type RecordRef,
   type RunRef,
   fakeCredential,
@@ -158,7 +159,7 @@ export function fenceLedger() {
       {
         kind: "sandbox.fence.applied",
         schema: { id: "heniochos/sandbox-fence-applied@1", digest: sha("f") },
-        payload: JSON.parse(JSON.stringify(body)),
+        payload: JSON.parse(JSON.stringify(body)) as JsonObject,
       },
     ]);
     return { stream: { kind: "run", ref: RUN }, seq: r.last, hash: r.head.hash } as RecordRef;

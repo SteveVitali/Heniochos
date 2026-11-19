@@ -42,7 +42,7 @@ function fixture() {
     "src/c.ts": "c\n",
     "src/.env": `KEY=${fakeCredential("anthropic-api-key", 6)}\n`,
   });
-  drops.push(t.drop);
+  drops.push(() => t.drop());
   const r = loadWorkspaceManifest({
     schema: "heniochos/workspace-manifest@1",
     entries: {
@@ -170,7 +170,7 @@ describe("workspace.materialize, one effect per manifest and sandbox session (AC
   it("refuses a root that already holds files, and a bind whose admitted profile lacks the read forbids", async () => {
     const { dir, request } = fixture();
     const busy = tempTree({ "x.txt": "x\n" });
-    drops.push(busy.drop);
+    drops.push(() => busy.drop());
     const m = await materializeDeps({ log: gateLog() });
     expect(await materializeWorkspace({ ...request(), root: busy.dir }, m.deps)).toMatchObject({
       ok: false,
@@ -195,7 +195,7 @@ describe("workspace.materialize, one effect per manifest and sandbox session (AC
 describe("workspace.include and the floor (AC3)", () => {
   const named = () => {
     const t = tempTree({ "project/.env": `KEY=${fakeCredential("anthropic-api-key", 7)}\n` });
-    drops.push(t.drop);
+    drops.push(() => t.drop());
     const w = loadWorkspaceManifest({
       schema: "heniochos/workspace-manifest@1",
       entries: { ".env": { kind: "local", src: join(t.dir, "project", ".env"), select: "all" } },

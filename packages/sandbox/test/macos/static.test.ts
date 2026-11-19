@@ -52,10 +52,12 @@ export function spawnFindings(files: ReadonlyMap<string, string>): string[] {
           out.push(`${name}: a whole-module process import`);
         } else {
           for (const e of b.elements) {
-            (e.propertyName ?? e.name).text === "spawn" ||
-            (e.propertyName ?? e.name).text === "execFile"
-              ? starters.add(e.name.text)
-              : out.push(`${name}: imports ${(e.propertyName ?? e.name).text}`);
+            const imported = (e.propertyName ?? e.name).text;
+            if (imported === "spawn" || imported === "execFile") {
+              starters.add(e.name.text);
+            } else {
+              out.push(`${name}: imports ${imported}`);
+            }
           }
         }
       }
