@@ -47,6 +47,7 @@ import {
   type AmbientDeps,
   type Digest,
   type RecordRef,
+  HeniochosError,
   type Refusal,
   RefusedError,
   ambient,
@@ -195,6 +196,12 @@ const sameScope = (a: object, b: object) =>
     (k) => (a as Record<string, unknown>)[k] === (b as Record<string, unknown>)[k],
   );
 const isRefusal = (v: unknown): v is Refusal => (v as Refusal | null)?.kind === "refused";
+/** Unwinds a custody transaction on a refusal, so the transaction rolls back; its caller returns the refusal (ADR-231). */
+class CustodyStop extends HeniochosError {
+  constructor(readonly refusal: Refusal) {
+    super("keystore/custody_stopped", "a custody transaction stopped on a refusal");
+  }
+}
 
 /** A root directory: created 0700 when absent; refused when it is not a directory or others can reach it. */
 function protectedDir(path: string): string {
@@ -726,14 +733,11 @@ export function openCustody(
     if (state !== "blocked" && row.wal !== "truncated") {
       residuals.push("wal-not-truncated");
     }
+    const qualified: ReceiptStatus = residuals.some((r) => r.startsWith("ledger-backup"))
+      ? "escrow-pending"
+      : "boundary-qualified";
     const status: ReceiptStatus =
-      state === "blocked"
-        ? "blocked"
-        : state === "applied"
-          ? "applied"
-          : residuals.some((r) => r.startsWith("ledger-backup"))
-            ? "escrow-pending"
-            : "boundary-qualified";
+      state === "blocked" ? "blocked" : state === "applied" ? "applied" : qualified;
     const { scope, erasureScope } = JSON.parse(String(row.subject)) as ErasureScopeRef;
     const key = typeof row.key === "string" ? { key: row.key } : {};
     const facts = {
@@ -790,9 +794,11 @@ export function openCustody(
           ];
           const key = unwrapRow(row, cls, subject);
           if (!key) {
-            throw refusal(
-              "key_unwrap_failed",
-              "a live row does not unwrap under the KEK, so the ratchet stops before any key is lost",
+            throw new CustodyStop(
+              refusal(
+                "key_unwrap_failed",
+                "a live row does not unwrap under the KEK, so the ratchet stops before any key is lost",
+              ),
             );
           }
           q.rewrap.run(wrapKey(next, { id, class: cls, subject, epoch: to }, key), to, id);
@@ -810,8 +816,8 @@ export function openCustody(
       }
     } catch (e) {
       zeroize(next);
-      if (isRefusal(e)) {
-        return e;
+      if (e instanceof CustodyStop) {
+        return e.refusal;
       }
       throw e;
     }

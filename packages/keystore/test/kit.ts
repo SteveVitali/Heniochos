@@ -56,7 +56,7 @@ const placesFiles =
       const ks = createKeystore({
         dir: roots.dir,
         custodyDir: roots.custodyDir,
-        [key]: join(roots.root, String(value)),
+        [key]: join(roots.root, String(value as string)),
       });
       await ks.seal(scopeOf("conv-knob"), 0, text("knob"));
       await ks.close();
@@ -68,7 +68,7 @@ const placesFiles =
 const constructs =
   (key: "backup" | "provider"): Observe =>
   async (_ctx, value) =>
-    refusedAs({ [key]: String(value) }) ?? "constructed";
+    refusedAs({ [key]: String(value as string) }) ?? "constructed";
 
 export const kit: StandaloneKit<KeystoreConfig, KeystoreDeps> = {
   part: "keystore",

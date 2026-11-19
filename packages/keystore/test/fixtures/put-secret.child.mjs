@@ -19,4 +19,4 @@ const has = await keystore.secrets.has(name);
 process.stdout.write(
   `${JSON.stringify({ put: put.kind, has: has.kind, pids: [process.pid, child.pid] })}\n`,
 );
-setInterval(() => {}, 1 << 30);
+setInterval(() => undefined, 1 << 30);
