@@ -16,6 +16,13 @@
       "dependsOn": ["^build", "build"],
       "inputs": ["src/**", "test/**", "package.json", "tsconfig*.json"]
     },
+    "lint": {
+      "dependsOn": ["^build", "build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/eslint.config.mjs", "$TURBO_ROOT$/tooling/eslint/**"]
+    },
+    "//#lint:tooling": {
+      "inputs": ["tooling/**", "examples/**", "eslint.config.mjs"]
+    },
     "test": {
       "dependsOn": ["build"],
       "inputs": ["src/**", "test/**", "package.json", "tsconfig*.json"]
@@ -25,6 +32,10 @@
       "inputs": [
         "tooling/**",
         "package.json",
+        "eslint.config.mjs",
+        ".prettierrc.json",
+        ".prettierignore",
+        ".editorconfig",
         "LICENSE",
         "NOTICE",
         "CONTRIBUTING.md",

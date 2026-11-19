@@ -9,6 +9,11 @@
   "scripts": {
     "build": "node tooling/bin/turbo.mjs run build",
     "typecheck": "node tooling/bin/turbo.mjs run typecheck",
+    "lint": "node tooling/bin/turbo.mjs run lint lint:tooling",
+    "lint:tooling": "eslint --max-warnings=0 --ignore-pattern \"tooling/package-template/**\" eslint.config.mjs tooling examples",
+    "lint:fix": "node tooling/bin/turbo.mjs run lint lint:tooling --force --continue -- --fix",
+    "format": "prettier --write --cache \"packages/**/*.{ts,mts,cts,mjs,cjs,js}\" \"tooling/**/*.{ts,mts,cts,mjs,cjs,js}\" \"examples/**/*.{ts,mts,cts,mjs,cjs,js}\" eslint.config.mjs",
+    "format:check": "prettier --check --cache \"packages/**/*.{ts,mts,cts,mjs,cjs,js}\" \"tooling/**/*.{ts,mts,cts,mjs,cjs,js}\" \"examples/**/*.{ts,mts,cts,mjs,cjs,js}\" eslint.config.mjs",
     "test": "node tooling/bin/turbo.mjs run test test:tooling",
     "test:tooling": "vitest run --config tooling/vitest.config.mjs",
     "test:matrix": "node tooling/matrix/node-lines.mjs",
@@ -28,9 +33,14 @@
     "semver": "node tooling/api/semver.mjs"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@types/node": "24.19.2",
+    "eslint": "10.14.0",
+    "globals": "17.14.0",
+    "prettier": "3.9.10",
     "turbo": "2.11.10",
     "typescript": "6.0.3",
+    "typescript-eslint": "8.72.2",
     "vitest": "5.1.0",
     "yaml": "2.9.1"
   }
