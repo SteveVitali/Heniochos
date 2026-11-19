@@ -155,7 +155,7 @@ function identityDiagnostics(dir, names) {
   const config = ts.getParsedCommandLineOfConfigFile(
     join(dir, "tsconfig.json"),
     {},
-    { ...ts.sys, onUnRecoverableConfigFileDiagnostic() {} },
+    { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => undefined },
   );
   const probe = join(dir, "src", "__identity__.ts");
   const text = [

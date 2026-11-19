@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import YAML from "yaml";
 import { REPO_ROOT, readJson, run } from "../lib/common.mjs";
 import { canonicalJson, jsonDigest } from "../lib/canonical.mjs";
-import { POLICY_FILE, TRUSTED_POLICY_DIGEST, frozenLockGate } from "../admission/admit.mjs";
+import { TRUSTED_POLICY_DIGEST, frozenLockGate } from "../admission/admit.mjs";
 import { AUDIT_DIR, readAuditStore, writeAudit } from "../admission/audit.mjs";
 import { auditStoreCheck, checkPlacement, releaseAgeCheck } from "../admission/checks.mjs";
 import { resolveClosure } from "../admission/closure.mjs";
@@ -42,7 +42,14 @@ describe("canonical JSON and the YAML subset, dependency-free", () => {
     });
     expect(canonicalJson(sample)).toBe(C.canonicalize(sample).value);
     expect(jsonDigest(sample)).toBe(C.digest(sample).value);
-    for (const bad of [2 ** 53, Number.NaN, { a: undefined }, [1, , 2], new Date(0), "\ud800"]) {
+    for (const bad of [
+      2 ** 53,
+      Number.NaN,
+      { a: undefined },
+      Object.assign(Array(3), { 0: 1, 2: 2 }),
+      new Date(0),
+      "\ud800",
+    ]) {
       expect(() => canonicalJson(bad)).toThrow(TypeError);
     }
   });

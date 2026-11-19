@@ -19,7 +19,12 @@ const isZip = (b) =>
 const isTar = (b) => b.length >= 512 && b.subarray(257, 262).toString("latin1") === "ustar";
 
 /** The archive kind of a buffer, or null when it is not one this module expands. */
-export const archiveKind = (b) => (isGzip(b) ? "gzip" : isZip(b) ? "zip" : isTar(b) ? "tar" : null);
+export const archiveKind = (b) => {
+  if (isGzip(b)) {
+    return "gzip";
+  }
+  return isZip(b) ? "zip" : isTar(b) ? "tar" : null;
+};
 
 function parseZip(buf) {
   let end = -1;

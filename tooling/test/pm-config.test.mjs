@@ -52,7 +52,9 @@ describe("release-age floor (REQ-PLAT-105)", () => {
   it("fails when the setting is removed, lowered, or met by an unnamed exception", () => {
     expect(codes(checkPmConfig(fixtureRoot(), NOW))).toEqual([]);
     expect(
-      codes(checkPmConfig(fixtureRoot({ workspace: ({ minimumReleaseAge, ...ws }) => ws }), NOW)),
+      codes(
+        checkPmConfig(fixtureRoot({ workspace: ({ minimumReleaseAge: _, ...ws }) => ws }), NOW),
+      ),
     ).toEqual(["floor-absent"]);
     expect(
       codes(
@@ -135,7 +137,7 @@ describe("release-age floor (REQ-PLAT-105)", () => {
 describe("lifecycle scripts off (SD-174)", () => {
   it("flags a configuration that re-enables lifecycle scripts", () => {
     expect(
-      codes(checkPmConfig(fixtureRoot({ workspace: ({ ignoreScripts, ...ws }) => ws }), NOW)),
+      codes(checkPmConfig(fixtureRoot({ workspace: ({ ignoreScripts: _, ...ws }) => ws }), NOW)),
     ).toEqual(["lifecycle-scripts-enabled"]);
     expect(
       codes(

@@ -121,7 +121,7 @@ describe("toolchain installer (REQ-PLAT-112)", () => {
       ok: false,
       code: "inside-release-age-floor",
     });
-    const { advisory, ...incomplete } = review;
+    const { advisory: _advisory, ...incomplete } = review;
     expect(
       await verifyAsset(rootWith([incomplete]), asset, fixtureFetch(), after(3)),
     ).toMatchObject({ ok: false, code: "inside-release-age-floor" });

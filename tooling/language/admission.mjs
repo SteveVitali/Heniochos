@@ -112,15 +112,17 @@ export function checkAdmissions(root, admissions, rows) {
       const adr = adrFile(root, e.adr);
       const body = adr ? readFileSync(adr, "utf8") : "";
       const row = rows.get(e.package);
+      const placement =
+        kind === "nativeHelpers" && row?.kind !== "satellite"
+          ? "admission-not-satellite"
+          : kind === "interopEdges" && row?.tier === "C0"
+            ? "interop-edge-at-c0"
+            : null;
       const code = !/^- \*\*Status:\*\* Accepted\b/m.test(body)
         ? "admission-adr-missing"
         : !body.includes(e.package)
           ? "admission-adr-unbound"
-          : kind === "nativeHelpers" && row?.kind !== "satellite"
-            ? "admission-not-satellite"
-            : kind === "interopEdges" && row?.tier === "C0"
-              ? "interop-edge-at-c0"
-              : null;
+          : placement;
       if (code) {
         F(code);
       } else {

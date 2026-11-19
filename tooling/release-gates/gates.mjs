@@ -76,6 +76,25 @@ const exampleRoots = (root) =>
     (d) => existsSync(d),
   );
 
+/** The finding an example's import earns, or null: unresolvable, relative outside the example, or an unknown or non-public workspace subpath. */
+function exampleImportCode(members, dir, file, s) {
+  if (s == null) {
+    return "example-import-unresolvable";
+  }
+  if (s.startsWith(".") || s.startsWith("/") || s.startsWith("file:")) {
+    const target = s.startsWith("file:") ? fileURLToPath(s) : resolve(dirname(file), s);
+    return isInside(dir, target) ? null : "example-relative-import";
+  }
+  const pkg = packageOf(s);
+  if (!pkg?.startsWith(`${SCOPE}/`)) {
+    return null;
+  }
+  if (!members.has(pkg)) {
+    return "example-package-unknown";
+  }
+  return members.get(pkg).has(`.${s.slice(pkg.length)}`) ? null : "example-non-public-import";
+}
+
 export function checkExamples(root) {
   const members = new Map(
     listMembers(root).map((m) => [m.name, new Set(entryPoints(m.manifest).map((e) => e.entry))]),
@@ -86,23 +105,9 @@ export function checkExamples(root) {
     for (const file of walk(dir).filter((f) => CODE_FILE.test(f) && !f.endsWith(".d.ts"))) {
       files += 1;
       for (const imp of scanSource(readFileSync(file, "utf8"), file).imports) {
-        const F = (code) => findings.push(finding(R, code, rel(root, file), imp.line, imp.column));
-        const s = imp.specifier;
-        if (s == null) {
-          F("example-import-unresolvable");
-        } else if (s.startsWith(".") || s.startsWith("/") || s.startsWith("file:")) {
-          if (
-            !isInside(dir, s.startsWith("file:") ? fileURLToPath(s) : resolve(dirname(file), s))
-          ) {
-            F("example-relative-import");
-          }
-        } else if (packageOf(s)?.startsWith(`${SCOPE}/`)) {
-          const pkg = packageOf(s);
-          if (!members.has(pkg)) {
-            F("example-package-unknown");
-          } else if (!members.get(pkg).has(`.${s.slice(pkg.length)}`)) {
-            F("example-non-public-import");
-          }
+        const code = exampleImportCode(members, dir, file, imp.specifier);
+        if (code) {
+          findings.push(finding(R, code, rel(root, file), imp.line, imp.column));
         }
       }
     }

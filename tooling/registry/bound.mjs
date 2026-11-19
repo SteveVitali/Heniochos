@@ -68,7 +68,8 @@ export function patternBytes(pattern) {
       i += src.startsWith("(?:", i) ? 3 : 1;
       const alts = [seq()];
       while (src[i] === "|") {
-        ((i += 1), alts.push(seq()));
+        i += 1;
+        alts.push(seq());
       }
       if (src[i] !== ")") {
         throw new Error("group");

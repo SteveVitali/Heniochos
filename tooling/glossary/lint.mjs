@@ -324,13 +324,10 @@ export function lintItems(items, { modes, baseline = [] }) {
         const allowed = rule.allow
           ? [...text.matchAll(rule.allow)].map((a) => [a.index, a.index + a[0].length])
           : [];
-        for (const hit of text.matchAll(rule.pattern)) {
-          if (allowed.some(([s, e]) => hit.index >= s && hit.index < e)) {
-            continue;
-          }
-          if (baseline.some((b) => covers(b, rule.label, raw))) {
-            continue;
-          }
+        const excused = (hit) =>
+          allowed.some(([s, e]) => hit.index >= s && hit.index < e) ||
+          baseline.some((b) => covers(b, rule.label, raw));
+        for (const hit of [...text.matchAll(rule.pattern)].filter((h) => !excused(h))) {
           out.push(
             finding(R, rule.code, item.path, line, item.kind === "doc" ? hit.index + 1 : null),
           );

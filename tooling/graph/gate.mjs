@@ -309,30 +309,25 @@ function taggedExports(root, m) {
       const checker = program.getTypeChecker();
       const sf = program.getSourceFile(dts);
       const moduleSymbol = sf && checker.getSymbolAtLocation(sf);
-      for (const s of moduleSymbol ? checker.getExportsOfModule(moduleSymbol) : []) {
-        for (const d of (s.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(s) : s)
-          .declarations ?? []) {
-          const tags = ts.getJSDocTags(d).map((t) => t.tagName.text);
-          const where = d.getSourceFile();
-          const { line, character } = where.getLineAndCharacterOfPosition(d.getStart(where));
-          const F = (code) => {
-            const f = finding(
-              "REQ-DX-162",
-              code,
-              rel(root, where.fileName),
-              line + 1,
-              character + 1,
-            );
-            if (!out.some((o) => o.code === f.code && o.path === f.path && o.line === f.line)) {
-              out.push(f);
-            }
-          };
-          if (tags.includes("internal")) {
-            F("internal.exported");
+      const declarations = (moduleSymbol ? checker.getExportsOfModule(moduleSymbol) : []).flatMap(
+        (s) =>
+          (s.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(s) : s).declarations ?? [],
+      );
+      for (const d of declarations) {
+        const tags = ts.getJSDocTags(d).map((t) => t.tagName.text);
+        const where = d.getSourceFile();
+        const { line, character } = where.getLineAndCharacterOfPosition(d.getStart(where));
+        const F = (code) => {
+          const f = finding("REQ-DX-162", code, rel(root, where.fileName), line + 1, character + 1);
+          if (!out.some((o) => o.code === f.code && o.path === f.path && o.line === f.line)) {
+            out.push(f);
           }
-          if (tags.includes("experimental") && !entry.startsWith("./experimental")) {
-            F("experimental.outside-subpath");
-          }
+        };
+        if (tags.includes("internal")) {
+          F("internal.exported");
+        }
+        if (tags.includes("experimental") && !entry.startsWith("./experimental")) {
+          F("experimental.outside-subpath");
         }
       }
     }

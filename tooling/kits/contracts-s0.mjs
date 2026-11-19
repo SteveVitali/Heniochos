@@ -73,22 +73,24 @@ function manifestFindings(root, dir) {
   return out;
 }
 
+/** The finding code for one import specifier of `file`, or null when the import is allowed. */
+function importCode(dir, file, s) {
+  if (s == null) {
+    return "non-literal-import";
+  }
+  if (s.startsWith(".")) {
+    return isInside(dir, resolve(dirname(file), s)) ? null : "relative-import-leaves-package";
+  }
+  if (ALLOWED.test(s)) {
+    return null;
+  }
+  return isBuiltin(s) ? "io-import" : "dependency-import";
+}
+
 function importFindings(root, dir, file, text) {
   const out = [];
   for (const imp of scanSource(text, file).imports) {
-    const s = imp.specifier;
-    const code =
-      s == null
-        ? "non-literal-import"
-        : s.startsWith(".")
-          ? isInside(dir, resolve(dirname(file), s))
-            ? null
-            : "relative-import-leaves-package"
-          : ALLOWED.test(s)
-            ? null
-            : isBuiltin(s)
-              ? "io-import"
-              : "dependency-import";
+    const code = importCode(dir, file, imp.specifier);
     if (code) {
       out.push(finding(R, code, rel(root, file), imp.line, imp.column));
     }

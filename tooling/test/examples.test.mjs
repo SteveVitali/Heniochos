@@ -125,15 +125,16 @@ describe("rule R9: the example index (REQ-DX-150)", () => {
   });
 
   it("checks a planned row's packages too: a composition, an unknown package, none of its own part", () => {
-    const root = tree((r) =>
-      r.part === "evals"
-        ? { ...r, packages: "sdk;evals" }
-        : r.part === "verify"
-          ? { ...r, packages: "nope;verify" }
-          : r.part === "strategies"
-            ? { ...r, packages: "" }
-            : r,
-    );
+    const root = tree((r) => {
+      if (r.part === "evals") {
+        return { ...r, packages: "sdk;evals" };
+      }
+      return r.part === "verify"
+        ? { ...r, packages: "nope;verify" }
+        : r.part === "strategies"
+          ? { ...r, packages: "" }
+          : r;
+    });
     expect(codes(root)).toEqual([
       `r9.unknown-package ${EXAMPLE_INDEX}:${indexLine(root, "verify")}`,
       `r9.example-imports-no-own-package ${EXAMPLE_INDEX}:${indexLine(root, "strategies")}`,
