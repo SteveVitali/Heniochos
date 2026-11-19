@@ -199,7 +199,6 @@ const CONFIG = {
   },
 };
 
-const dec = (n: number | bigint): Decimal => ({ coefficient: BigInt(n).toString(), scale: 0 });
 const plus = (a: Decimal, b: Decimal): Decimal => unwrap(addDecimal(a, b), PART);
 const minus = (a: Decimal, b: Decimal): Decimal => unwrap(subtractDecimal(a, b), PART);
 const above = (a: Decimal, b: Decimal): boolean => compareDecimal(a, b) === "greater";

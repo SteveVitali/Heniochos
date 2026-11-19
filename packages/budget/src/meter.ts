@@ -329,14 +329,17 @@ const METHOD: Record<string, string> = {
   reconcile: "reconcile",
   release: "settle",
 };
-const methodOf = (e: JournalEntry): string =>
-  e.kind === "budget.account.opened"
-    ? "open"
-    : e.kind === "budget.reservation.held"
-      ? "hold"
-      : e.body.kind === "reserve" && e.body.pool !== "work"
-        ? "reserveClosure"
-        : (METHOD[e.body.kind] as string);
+const methodOf = (e: JournalEntry): string => {
+  if (e.kind === "budget.account.opened") {
+    return "open";
+  }
+  if (e.kind === "budget.reservation.held") {
+    return "hold";
+  }
+  return e.body.kind === "reserve" && e.body.pool !== "work"
+    ? "reserveClosure"
+    : (METHOD[e.body.kind] as string);
+};
 
 /** Folds one committed entry of this account into the book: the meter's only state change. */
 function apply(b: Book, { entry, record }: CommittedEntry, stream: RecordRef["stream"]): void {
@@ -779,7 +782,8 @@ export function createBudgetMeter(config: BudgetMeterConfig, deps: BudgetMeterDe
         return { refuse: "cursor_mismatch" };
       }
       const n = adv.through.head.seq - adv.from.head.seq;
-      const suffix = Array.isArray(adv.suffix) ? adv.suffix : [];
+      // Read as `unknown`, so the check does not widen the declared suffix to `any[]`.
+      const suffix = Array.isArray(adv.suffix as unknown) ? adv.suffix : [];
       const contiguous =
         suffix.length === n &&
         suffix.every(
@@ -1034,7 +1038,7 @@ async function committedAsNamed(
     until: until as never,
   })) {
     const want = suffix[i];
-    if (!want || e.seq !== want.seq || e.hash !== want.hash) {
+    if (e.seq !== want?.seq || e.hash !== want.hash) {
       return false;
     }
     i += 1;

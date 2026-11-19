@@ -296,7 +296,7 @@ for (const store of STORES) {
           ...r.ledger.describe(),
           capabilities: { ...r.ledger.describe().capabilities, conditionalControlAppend: false },
         }),
-        admit: r.ledger.admit,
+        admit: r.ledger.admit.bind(r.ledger),
       };
       expect(
         thrown(() => createLedgerJournal({ stream: ACCOUNTING }, { ...deps, store: lacking })),
