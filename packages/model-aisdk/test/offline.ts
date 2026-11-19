@@ -69,10 +69,12 @@ async function offlineRun(
   }
   const replay = replayExchanges(exchanges);
   const reached: string[] = [];
-  const spy = (async (input: string | URL | Request, init?: RequestInit) => (
-    reached.push(`${init?.method ?? "GET"} ${String(input)}`),
-    replay.fetch(input, init)
-  )) as typeof fetch;
+  const spy = (async (input: string | URL | Request, init?: RequestInit) =>
+    // The provider layer fetches by URL string, never by a `Request`.
+    (
+      reached.push(`${init?.method ?? "GET"} ${String(input as string | URL)}`),
+      replay.fetch(input, init)
+    )) as typeof fetch;
   const t = offlineTransport(p.value, spy);
   const client = createModelClient(
     {
