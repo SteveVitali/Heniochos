@@ -100,9 +100,11 @@ export function bindOperatorLayer(
       ]),
     );
   }
+  // Checked an array above; the record checks alone type its entries `any`.
+  const lifted: BoundFloor["lifted"] = floor.lifted;
   const body = {
     holder: { kind: holder.kind, id: holder.id },
-    floor: { digest: floor.digest, lifted: floor.lifted.map((l) => ({ ...l })) },
+    floor: { digest: floor.digest, lifted: lifted.map((l) => ({ ...l })) },
     workspaceInclude: include,
     direct,
   };

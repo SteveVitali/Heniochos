@@ -193,7 +193,7 @@ interface Approval {
   readonly request: ApprovalRequested;
   resolved?: { readonly body: ApprovalResolved; readonly record: RecordRef };
 }
-interface Result_ {
+interface ApprovalResult {
   readonly pending?: EventEnvelope;
   readonly result: EventEnvelope;
   readonly grant?: EventEnvelope;
@@ -246,7 +246,7 @@ export function createApprovalContinuation(
   const markers = new Map<string, EventEnvelope>();
   const bound: EventEnvelope[] = [];
   let firstIntent: number | undefined;
-  const results = new Map<string, Result_>();
+  const results = new Map<string, ApprovalResult>();
   const pendings = new Map<string, EventEnvelope>();
   const refusals = new Map<string, EventEnvelope>(); // use refusals, by operation
   const commands = new Map<string, UseCommand>(); // dispatched uses' commands, by effect and attempt (C0: the C group records no command)
@@ -296,7 +296,8 @@ export function createApprovalContinuation(
       return;
     }
     if (e.kind === INTENDED && e.scope.effect !== undefined) {
-      (intents.set(e.scope.effect, e), (firstIntent ??= e.seq));
+      intents.set(e.scope.effect, e);
+      firstIntent ??= e.seq;
     } else if (e.kind === BOUND) {
       bound.push(e);
     } else if (e.kind === DISPATCHED && e.scope.effect !== undefined) {
@@ -310,7 +311,8 @@ export function createApprovalContinuation(
           floorDigest: p.floorDigest as Digest,
         });
       } else if (p.verdict === "permit" && p.basis === "revalidated") {
-        (uses.push(e), consumed.add(id));
+        uses.push(e);
+        consumed.add(id);
       }
     } else if (
       e.kind === REQUESTED &&
@@ -365,10 +367,12 @@ export function createApprovalContinuation(
         after: seen as never,
         kinds: RUN_KINDS,
       })) {
-        (foldRun(e), (seen = e.seq));
+        foldRun(e);
+        seen = e.seq;
       }
       for await (const e of deps.journal.read(stream, { ...options, after: jseen as never })) {
-        (foldJournal(e), (jseen = e.seq));
+        foldJournal(e);
+        jseen = e.seq;
       }
       return true;
     } catch {
@@ -378,7 +382,7 @@ export function createApprovalContinuation(
   const authenticate = (operation: OperationRef): Approver | undefined => {
     try {
       const a = deps.approver(operation);
-      return a && a.principal === operation?.principal ? a : undefined;
+      return a?.principal === operation?.principal ? a : undefined;
     } catch {
       return undefined;
     }
@@ -661,8 +665,7 @@ export function createApprovalContinuation(
     // The answer binds the principal who gave it and their eligibility now, never at answer time only.
     const who = authenticate(b.operation);
     if (
-      !who ||
-      who.principal !== b.decider.id ||
+      who?.principal !== b.decider.id ||
       who.kind !== b.decider.kind ||
       !eligibleAnswer(
         b.class,
@@ -850,7 +853,7 @@ export function createApprovalContinuation(
     }
     const k = v4Key(command.key) as string;
     const { a } = approvedOf(k) as NonNullable<ReturnType<typeof approvedOf>>;
-    const r = results.get(k) as Result_;
+    const r = results.get(k) as ApprovalResult;
     const issued = r.result.payload as unknown as IssuanceIssued;
     const no = (code: string): Checked => ({ ok: false, code });
     const ordinal = command.target.effect.ordinal;
@@ -868,8 +871,7 @@ export function createApprovalContinuation(
     const b0 = bound[0];
     if (
       bound.length !== 1 ||
-      !b0 ||
-      b0.seq !== header.seq ||
+      b0?.seq !== header.seq ||
       b0.hash !== header.hash ||
       (firstIntent !== undefined && firstIntent < b0.seq)
     ) {
@@ -978,7 +980,7 @@ export function createApprovalContinuation(
   ): CommittedUseReceipt | undefined {
     const k = v4Key(use?.issuance);
     const view = k ? viewOf(k) : undefined;
-    if (!view || view.state !== "issued") {
+    if (view?.state !== "issued") {
       return undefined;
     }
     const issued = view.result as unknown as {
@@ -1107,7 +1109,8 @@ export function createApprovalContinuation(
         await commit(
           [
             useRefusedDraft({
-              key: JSON.parse(k),
+              // `k` is the key's own canonical text (`v4Key`).
+              key: JSON.parse(k) as UseRefused["key"],
               effect: command.target.effect.ordinal,
               operation,
               request: command.request,

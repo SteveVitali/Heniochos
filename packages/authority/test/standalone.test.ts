@@ -75,7 +75,7 @@ describe("standalone authority deciding a tool with no explicit policy (AC6; REQ
       expect(decision).toMatchObject({
         verdict: "deny",
         reason: { code: "default_deny" },
-        record: expect.any(Object),
+        record: expect.any(Object) as unknown,
       });
       expect(record).toMatchObject({ verdict: "deny", basis: "default-deny", grantIds: [] });
     }
@@ -84,7 +84,7 @@ describe("standalone authority deciding a tool with no explicit policy (AC6; REQ
   it("asks, and never permits, with an approval channel bound in an interactive session", async () => {
     for (const requirement of [R.fetch(), R.read(), R.write()]) {
       const { decision, record } = await standalone(FACTS, context(), requirement);
-      expect(decision).toMatchObject({ verdict: "ask", approval: expect.any(String) });
+      expect(decision).toMatchObject({ verdict: "ask", approval: expect.any(String) as unknown });
       expect(record).toMatchObject({ verdict: "ask", basis: "default-ask", grantIds: [] });
     }
   });

@@ -248,7 +248,11 @@ export function denyViews(d: ExecDecomposition): {
     }
   }
   if (d.kind === "opaque") {
-    typeof d.source === "string" ? lex(d.source, 0, st) : behind(d.source);
+    if (typeof d.source === "string") {
+      lex(d.source, 0, st);
+    } else {
+      behind(d.source);
+    }
   }
   return {
     direct: d.kind === "commands" ? d.commands : [],
@@ -271,9 +275,11 @@ const strictest = (vs: readonly ExecVerdict[]) =>
 /** Each rule with its commands in normal form, or `exec_rule_invalid` at the first malformed one. */
 function checkRules(rules: readonly ExecRule[]): Result<readonly ExecRule[], Refusal> {
   const out: ExecRule[] = [];
-  for (const [n, r] of (Array.isArray(rules) ? rules : [null]).entries()) {
+  const listed: readonly (Partial<ExecRule> | null)[] = Array.isArray(rules) ? rules : [null];
+  for (const [n, r] of listed.entries()) {
     const commands = normalizeCommands(r?.commands);
-    if (!commands.ok || !EXEC_VERDICTS.includes(r?.verdict)) {
+    const verdict = r?.verdict;
+    if (!commands.ok || verdict === undefined || !EXEC_VERDICTS.includes(verdict)) {
       return err(
         refusal(
           "exec_rule_invalid",
@@ -282,7 +288,7 @@ function checkRules(rules: readonly ExecRule[]): Result<readonly ExecRule[], Ref
         ),
       );
     }
-    out.push(Object.freeze({ commands: commands.value, verdict: r.verdict }));
+    out.push(Object.freeze({ commands: commands.value, verdict }));
   }
   return ok(out);
 }
@@ -305,14 +311,15 @@ export function matchExecRules(
   const denies = [...checked.keys()].filter((n) => checked[n]?.verdict === "deny");
   if (denies.length > 0) {
     const v = denyViews(d);
-    const how = (r: ExecRule) =>
-      r.commands === "opaque"
-        ? "opaque"
-        : r.commands.some((p) => v.direct.some((c) => prefixMatches(p, c)))
-          ? "prefix"
-          : r.commands.some((p) => v.through.some((run) => anywhere(p, run)))
-            ? "literal"
-            : null;
+    const how = (r: ExecRule): "opaque" | "prefix" | "literal" | null => {
+      if (r.commands === "opaque") {
+        return "opaque";
+      }
+      if (r.commands.some((p) => v.direct.some((c) => prefixMatches(p, c)))) {
+        return "prefix";
+      }
+      return r.commands.some((p) => v.through.some((run) => anywhere(p, run))) ? "literal" : null;
+    };
     const hits: { readonly n: number; readonly via: "opaque" | "prefix" | "literal" }[] = [];
     for (const n of denies) {
       const via = how(checked[n] as ExecRule);

@@ -11,7 +11,6 @@ import { fileURLToPath } from "node:url";
 import type { RecordRef } from "@heniochos/contracts";
 import type {
   CapabilityRequirement,
-  IssuanceView,
   ProposedEffect,
   UseCommand,
 } from "@heniochos/contracts/authority";

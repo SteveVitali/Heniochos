@@ -258,7 +258,7 @@ export async function refuseWeakening(
   record: WeakeningRecorder,
 ): Promise<WeakeningOutcome> {
   const fact = Object.freeze(weakening(request));
-  let ref: RecordRef | null = null;
+  let ref: RecordRef | null;
   try {
     const r = typeof record === "function" ? await record(fact) : null;
     ref = isRecordRef(r) ? r : null;

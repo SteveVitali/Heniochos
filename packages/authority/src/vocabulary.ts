@@ -67,7 +67,7 @@ export function admitCapabilityKind(kind: unknown): Result<CapabilityKind, Refus
 export function fromCapabilityV1(
   value: unknown,
 ): Result<readonly CapabilityRequirement[], Refusal> {
-  const kind =
+  const kind: unknown =
     typeof value === "object" && value !== null
       ? Object.getOwnPropertyDescriptor(value, "kind")?.value
       : undefined;
@@ -85,7 +85,7 @@ export function fromCapabilityV1(
   }
   const exec = normalizeCapability({
     kind: "exec",
-    scope: Object.getOwnPropertyDescriptor(value, "scope")?.value,
+    scope: Object.getOwnPropertyDescriptor(value, "scope")?.value as unknown,
   });
   if (!exec.ok) {
     return exec;

@@ -99,8 +99,7 @@ export function checkEnforceability(
     const report = e.backend?.reports[c.placement];
     const fitting =
       record !== undefined &&
-      report !== undefined &&
-      report.backend === record.backend.id &&
+      report?.backend === record.backend.id &&
       report.capabilities === digestOf(record) &&
       report.profile === digestOf(c.profile);
     for (const d of PROBE_DIMENSIONS) {
@@ -113,13 +112,16 @@ export function checkEnforceability(
       ) {
         continue;
       }
-      const why = !record
-        ? "no sandbox backend is bound, so no profile can be enforced"
-        : !fitting
-          ? "the probe report is not for this backend, record and profile"
-          : record.isolation === "none"
-            ? "an unconfined executor is never a sandbox"
-            : `the probe reports ${d} ${p?.state ?? "unknown"}${p && p.state !== "enforced" ? ` (${p.prerequisite})` : ""}`;
+      let why: string;
+      if (!record) {
+        why = "no sandbox backend is bound, so no profile can be enforced";
+      } else if (!fitting) {
+        why = "the probe report is not for this backend, record and profile";
+      } else if (record.isolation === "none") {
+        why = "an unconfined executor is never a sandbox";
+      } else {
+        why = `the probe reports ${d} ${p?.state ?? "unknown"}${p && p.state !== "enforced" ? ` (${p.prerequisite})` : ""}`;
+      }
       at({
         code: "backend_dimension_missing",
         rule: "backend",

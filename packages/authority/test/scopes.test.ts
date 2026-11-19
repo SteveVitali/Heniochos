@@ -150,9 +150,8 @@ describe("reflexive, transitive, and attenuation never widens (AC2)", () => {
           }
           for (let m = 0; m < 10; m++) {
             const req = narrow(r, capability(r, k));
-            if (contains(a.value, req)) {
-              expect(contains(parent, req), JSON.stringify([parent, child, req])).toBe(true);
-            }
+            const isHeld = !contains(a.value, req) || contains(parent, req);
+            expect(isHeld, JSON.stringify([parent, child, req])).toBe(true);
           }
           for (let m = 0; m < 5; m++) {
             const req = narrow(r, child);

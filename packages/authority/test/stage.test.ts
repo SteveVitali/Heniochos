@@ -111,7 +111,7 @@ describe("the recorded ask and awaiting_decision (AC1; REQ-ARCH-119, REQ-SEC-217
           kind: "hitl_response",
           approval: d.approval,
           effect: 1,
-          request: { seq: 3, hash: expect.any(String) },
+          request: { seq: 3, hash: expect.any(String) as unknown },
         },
         tier: "wait",
         ttl: { kind: "deadline", at: iso(DEADLINE) },

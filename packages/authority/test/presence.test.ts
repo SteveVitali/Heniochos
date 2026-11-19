@@ -190,7 +190,7 @@ describe("weaker modes, unsandboxed commands and provenance exceptions (AC6; REQ
       async () => Promise.reject(new Error("store unavailable")),
     );
     expect(failing).toEqual({
-      refusal: expect.objectContaining({ code: PRESENCE_VERIFIER_NOT_ADMITTED }),
+      refusal: expect.objectContaining({ code: PRESENCE_VERIFIER_NOT_ADMITTED }) as unknown,
       record: null,
     });
   });

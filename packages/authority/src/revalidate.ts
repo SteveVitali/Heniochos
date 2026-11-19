@@ -218,7 +218,7 @@ export function createRevalidator(deps: RevalidatorDeps): Result<Revalidator, Re
       (now.verdict === "ask" &&
         now.approval === x.approval &&
         RANK[now.class] <= RANK[x.request.approvalClass]);
-    let channel = false;
+    let channel: boolean;
     try {
       channel = deps.channel() === true;
     } catch {

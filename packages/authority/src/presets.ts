@@ -436,7 +436,7 @@ export function mediationContext(
   if (contract === undefined) {
     return ok({ residency: "unattended", approverEligibility: "unattended-deny" });
   }
-  const classes = Array.isArray(contract?.classes) ? contract.classes : [];
+  const classes: readonly string[] = Array.isArray(contract?.classes) ? contract.classes : [];
   if (classes.includes("human-interactive")) {
     return err(
       refusal(

@@ -208,7 +208,7 @@ function checkConfig(config: AuthorityConfig, deps: AuthorityDeps): Refusal | nu
       ]);
     }
   }
-  const roots = Array.isArray(config?.roots) ? config.roots : [];
+  const roots: readonly ProtectedRoot[] = Array.isArray(config?.roots) ? config.roots : [];
   for (const [i, r] of roots.entries()) {
     if (!absolute(r?.root) || !["keystore", "custody", "secrets"].includes(r?.purpose)) {
       return refusal(
@@ -456,7 +456,8 @@ export function createAuthority(
     const cache = new Map<string, { compiled: CompiledAuthority; probe: Digest }>();
     let compiles = 0;
     let issues: readonly EnforceabilityIssue[] = [];
-    let ceiling: readonly Grant[] | undefined;
+    // `compileView` reads it before the grant table exists, so it starts undefined.
+    let ceiling: readonly Grant[] | undefined = undefined;
     const presets = placements.flatMap((p) => p.presets ?? []);
     const compileView = (v: GrantSetView): Result<CompiledAuthority, Refusal> => {
       const key = `${v.version}:${v.digest}`;
@@ -466,8 +467,8 @@ export function createAuthority(
       }
       const c = compileAuthority(v, { placements, roots, broker });
       if (c.ok) {
-        ((compiles += 1),
-          cache.set(key, { compiled: c.value, probe: unwrap(digest([]), "authority") }));
+        compiles += 1;
+        cache.set(key, { compiled: c.value, probe: unwrap(digest([]), "authority") });
       }
       return c;
     };

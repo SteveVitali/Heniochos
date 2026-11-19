@@ -199,7 +199,7 @@ function judge(r: CapabilityRequirement, run: Run): Judged {
     return { verdict: "deny", basis: "floor", rule: floor, grants: [] };
   }
   for (const f of run.view.forbids()) {
-    if (f.floor || !f.capability || f.capability.kind !== r.kind) {
+    if (f.floor || f.capability?.kind !== r.kind) {
       continue;
     }
     if (

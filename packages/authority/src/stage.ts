@@ -526,7 +526,7 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
   function authenticate(operation: OperationRef): Approver | undefined {
     try {
       const a = deps.approver(operation);
-      return a && a.principal === operation?.principal ? a : undefined;
+      return a?.principal === operation?.principal ? a : undefined;
     } catch {
       return undefined;
     }
