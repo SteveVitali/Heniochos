@@ -33,6 +33,50 @@
       ],
       "doc": "898b2212946c185e"
     },
+    "AppliedInput": {
+      "kind": "interface",
+      "signature": [
+        "interface AppliedInput {",
+        "    readonly turn: number;",
+        "    readonly step: number;",
+        "    readonly whenBusy: \"steer\" | \"follow_up\";",
+        "    readonly input: ContentRef;",
+        "}"
+      ],
+      "doc": "f5c552aab9e9e27d"
+    },
+    "ApprovalWaits": {
+      "kind": "interface",
+      "signature": [
+        "interface ApprovalWaits {",
+        "    suspend(run: RunRef, ask: Ask): Promise<Result<EventDraft, Refusal>>;",
+        "    answered?(run: RunRef, approval: string, options?: CallOptions): Promise<void>;",
+        "    readonly revalidator: Revalidator;",
+        "}"
+      ],
+      "doc": "e19105527a8714cd"
+    },
+    "Ask": {
+      "kind": "type",
+      "signature": [
+        "type Ask = Extract<Decision, {",
+        "    readonly verdict: \"ask\";",
+        "}>;"
+      ],
+      "doc": "abc42f4ca15e4361"
+    },
+    "Bounded": {
+      "kind": "type",
+      "signature": [
+        "type Bounded<T> = {",
+        "    readonly kind: \"done\";",
+        "    readonly value: T;",
+        "} | {",
+        "    readonly kind: \"timeout\" | \"cancelled\";",
+        "};"
+      ],
+      "doc": "4516de48cba9d077"
+    },
     "CallRecorder": {
       "kind": "interface",
       "signature": [
@@ -60,6 +104,13 @@
         "type ClosureReserve = Omit<ClosureProfile, \"limits\" | \"transitions\">;"
       ],
       "doc": "4cd2db99af12a3e1"
+    },
+    "DEFAULT_RETRY_LIMITS": {
+      "kind": "const",
+      "signature": [
+        "const DEFAULT_RETRY_LIMITS: RetryLimits;"
+      ],
+      "doc": "4f61c224da88abe6"
     },
     "DecisionInputs": {
       "kind": "interface",
@@ -193,11 +244,21 @@
         "        readonly replace: ModelRequest;",
         "    }>;",
         "    finishTurn(at: TurnView): Awaitable<\"end\" | \"continue\">;",
-        "    decideRetry(failure: StepFailure, attempt: AttemptInfo): Awaitable<RetryDecision>;",
+        "    decideRetry(failure: StepFailure, attempt: AttemptInfo, counts: RetryCounts): Awaitable<RetryDecision>;",
         "    afterOutcome(outcome: CallOutcome): Awaitable<void>;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "InputPort": {
+      "kind": "interface",
+      "signature": [
+        "interface InputPort {",
+        "    capture(run: RunRef, content: ContentInput): Promise<ContentRef>;",
+        "    readonly commit: RequestCommitter;",
+        "}"
+      ],
+      "doc": "3ff9b8d9802f111a"
     },
     "KERNEL_PRODUCERS": {
       "kind": "const",
@@ -245,6 +306,18 @@
         "        digest: `sha256:${string}`;",
         "    };",
         "    \"kernel.retry.abandoned\": {",
+        "        id: string;",
+        "        digest: `sha256:${string}`;",
+        "    };",
+        "    \"kernel.interrupt.applied\": {",
+        "        id: string;",
+        "        digest: `sha256:${string}`;",
+        "    };",
+        "    \"ledger.input.received\": {",
+        "        id: string;",
+        "        digest: `sha256:${string}`;",
+        "    };",
+        "    \"ledger.input.steered\": {",
         "        id: string;",
         "        digest: `sha256:${string}`;",
         "    };",
@@ -304,6 +377,7 @@
         "    readonly closure: ClosureReserve;",
         "    readonly unpricedOverride?: RecordRef;",
         "    readonly mode?: RunMode;",
+        "    readonly stopGraceMs?: number;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -327,6 +401,10 @@
         "    readonly tariff?: (model: ModelRef) => TariffBound | undefined;",
         "    readonly credentials?: CredentialHandle;",
         "    readonly seams?: Partial<HostSeams>;",
+        "    readonly timer?: Timer;",
+        "    readonly inputs?: InputPort;",
+        "    readonly approvals?: ApprovalWaits;",
+        "    readonly output?: OutputCheck;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -387,6 +465,14 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "OutputCheck": {
+      "kind": "type",
+      "signature": [
+        "type OutputCheck = (schema: SchemaRef, response: readonly ModelEvent[]) => Promise<FinalOutput>;"
+      ],
+      "doc": "95c3225b0f4e0f7b",
+      "async": true
+    },
     "Permit": {
       "kind": "interface",
       "signature": [
@@ -394,9 +480,10 @@
         "    readonly effect: ProposedEffect;",
         "    readonly authorization: Authorization;",
         "    readonly exec?: ExecHandle;",
+        "    readonly spawn?: Spawner;",
         "}"
       ],
-      "doc": "0160e3c323798bd9"
+      "doc": "2a06b70e3acf7541"
     },
     "PlaneCall": {
       "kind": "interface",
@@ -426,6 +513,7 @@
         "    readonly step: number;",
         "    readonly directive: ModelStep;",
         "    readonly history: readonly StepRecord[];",
+        "    readonly inputs: readonly AppliedInput[];",
         "}"
       ],
       "doc": "c081620113157bec"
@@ -473,12 +561,38 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "RetryCounts": {
+      "kind": "interface",
+      "signature": [
+        "interface RetryCounts {",
+        "    readonly timeouts: number;",
+        "}"
+      ],
+      "doc": "313541afa08e9263"
+    },
+    "RetryLimits": {
+      "kind": "interface",
+      "signature": [
+        "interface RetryLimits {",
+        "    readonly retryAfterCapMs: number;",
+        "    readonly maxTimeoutRetries: number;",
+        "}"
+      ],
+      "doc": "21582c5880ef2990"
+    },
     "RunMode": {
       "kind": "type",
       "signature": [
         "type RunMode = NonNullable<StrategyBoundBody[\"mode\"]>;"
       ],
       "doc": "bf702a9912456755"
+    },
+    "STOP_GRACE_MS": {
+      "kind": "const",
+      "signature": [
+        "const STOP_GRACE_MS = 5000;"
+      ],
+      "doc": "a6d60c84a1364891"
     },
     "SeamName": {
       "kind": "type",
@@ -529,12 +643,21 @@
       ],
       "doc": "4b47b2fb0c885768"
     },
+    "Timer": {
+      "kind": "interface",
+      "signature": [
+        "interface Timer {",
+        "    sleep(ms: number, signal?: AbortSignal): Promise<void>;",
+        "}"
+      ],
+      "doc": "33f9985d1b870d1a"
+    },
     "ToolPlane": {
       "kind": "interface",
       "signature": [
         "interface ToolPlane {",
         "    propose(call: PlaneCall): Awaitable<Proposal>;",
-        "    execute(call: PlaneCall, permit: Permit): Promise<CallOutcome>;",
+        "    execute(call: PlaneCall, permit: Permit, options?: CallOptions): Promise<CallOutcome>;",
         "    refused(call: PlaneCall, why: Refusal): Awaitable<CallOutcome>;",
         "}"
       ],
@@ -568,6 +691,14 @@
         "}[]): ClosureAdmission;"
       ],
       "doc": "3c405af44163c590"
+    },
+    "bounded": {
+      "kind": "function",
+      "signature": [
+        "function bounded<T>(timer: Timer, work: Promise<T>, ms: number, cancel?: AbortSignal): Promise<Bounded<T>>;"
+      ],
+      "doc": "ef379f2a1b4580e9",
+      "async": true
     },
     "budgetExtension": {
       "kind": "const",
@@ -611,12 +742,26 @@
       ],
       "doc": "3f795be4e090208e"
     },
+    "hostTimer": {
+      "kind": "const",
+      "signature": [
+        "const hostTimer: Timer;"
+      ],
+      "doc": "c1b05e11e5a9beb0"
+    },
+    "noRetry": {
+      "kind": "const",
+      "signature": [
+        "const noRetry: (failure: StepFailure, attempt: AttemptInfo, counts: RetryCounts) => RetryDecision;"
+      ],
+      "doc": "4ff467793fe30a5d"
+    },
     "policyRetry": {
       "kind": "function",
       "signature": [
-        "function policyRetry(policy: RetryPolicy): HostSeams[\"decideRetry\"];"
+        "function policyRetry(policy: RetryPolicy, limits?: RetryLimits): HostSeams[\"decideRetry\"];"
       ],
-      "doc": "535940931f098514"
+      "doc": "41bb559ba4a8dc97"
     },
     "stopFact": {
       "kind": "function",

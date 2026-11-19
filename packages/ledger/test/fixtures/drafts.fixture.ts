@@ -170,6 +170,15 @@ export const STATED_DRAFTS = {
   "secrets.reflection.scrubbed": { kind: "secrets.reflection.scrubbed", schema: schema("heniochos/secrets-reflection-scrubbed@1"), payload: { seq: 2, placement: "pl-1", binding: "bnd-1", location: "response-body", count: 1, reflection: 3, bindingRevoked: true } },
   // T61's local fence body, under producer `sandbox`: the previous fence and counts, never a path or process id.
   "sandbox.fence.applied": { kind: "sandbox.fence.applied", schema: schema("heniochos/sandbox-fence-applied@1"), payload: { previous: { holder: "holder-1", generation: 1 }, placements: ["pl-1"], method: "process-group", stopped: 1, unaccounted: 0, confirmed: true, ms: 12 } },
+  // T65's loop-control bodies: the retry revisions under producer `kernel`, the inputs under `ledger` (the input itself by reference).
+  "kernel.retry.scheduled": { kind: "kernel.retry.scheduled", schema: schema("heniochos/kernel/retry-scheduled@2"), scope: { turn: 1, step: 1 }, payload: { call: 1, attempt: 2, delayMs: 900_000, errorClass: "overloaded", retryAfterMs: 1_200_000, decision: { by: "hook", policy: { kind: "retry", delayMs: 900_000 } } } },
+  "kernel.retry.abandoned": { kind: "kernel.retry.abandoned", schema: schema("heniochos/kernel/retry-abandoned@2"), scope: { turn: 1, step: 1 }, payload: { call: 1, attempt: 3, errorClass: "timeout", decision: { by: "policy" } } },
+  "ledger.input.received": {
+    kind: "ledger.input.received",
+    schema: schema("heniochos/ledger/input-received@1"),
+    payload: { operationId: "op-1", principal: "principal-1", whenBusy: "steer", input: content, request: { domain: "scoped-request@1", scope: content.origin, epoch: 0, digest: `hmac-sha256:${"7".repeat(64)}` } },
+  },
+  "ledger.input.steered": { kind: "ledger.input.steered", schema: schema("heniochos/ledger/input-steered@1"), payload: { operationId: "op-1", turn: 1, step: 2 } },
 } as const;
 
 /** An adopter's own kind, fully stated. */

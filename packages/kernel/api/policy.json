@@ -1,4 +1,4 @@
 {
-  "asyncExports": ["Materialize"],
+  "asyncExports": ["Materialize", "OutputCheck", "bounded"],
   "runtimes": ["node"]
 }

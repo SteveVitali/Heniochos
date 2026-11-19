@@ -6,9 +6,13 @@
  * admission (T64; SD-128; ADR-220) refuses in the header, records the effective envelope and admits the
  * run's closure. Its authority and sandbox seams (T64a; ADR-221, ADR-222) admit through the injected
  * admission seam, decide every effect through the run's decision point and run every command through
- * `ExecHandle`. No part depends on the kernel, and it links no provider, sandbox or store.
+ * `ExecHandle`. Its loop control (T65; SD-129, SD-130; ADR-223 to ADR-225) adds the bounded retry
+ * policy, the envelope's deadlines, output validation, principal input and the steering queue,
+ * cancellation, and the durable approval wait. No part depends on the kernel, and it links no
+ * provider, sandbox or store.
  */
 export {
+  type AppliedInput,
   type CallRecorder,
   type GuardFactory,
   KERNEL_PRODUCERS,
@@ -21,11 +25,13 @@ export {
   type MessageProjection,
   type ProjectionView,
   REQUIRED_SEAMS,
+  STOP_GRACE_MS,
   type StepRecord,
   createKernel,
 } from "./kernel.js";
+export { type ApprovalWaits, type Ask, type Bounded, type InputPort, type OutputCheck, type Timer, bounded, hostTimer } from "./control.js";
 export { type ClosingSchemas, type ClosureReserve, LIMIT_CHECKS, admitClosure } from "./admission.js";
-export { HOST_SEAMS, type HostSeams, type SeamName, type StepView, type TurnView, defaultSeams, policyRetry } from "./seams.js";
+export { DEFAULT_RETRY_LIMITS, HOST_SEAMS, type HostSeams, type RetryCounts, type RetryLimits, type SeamName, type StepView, type TurnView, defaultSeams, noRetry, policyRetry } from "./seams.js";
 export { FACT_CLASSES, type FactClass, HANDLING, type Handling, TRANSITIONS, type Transition, directiveFact, errorFact, handle, stopFact } from "./table.js";
 export {
   type AdmissionAnswer,

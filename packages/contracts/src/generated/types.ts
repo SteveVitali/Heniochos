@@ -9849,3 +9849,59 @@ export type SandboxFenceAppliedBody = {
   readonly stopped: number;
   readonly unaccounted: number;
 };
+
+/** Schema `heniochos/kernel/retry-scheduled@2`. */
+export type RetryScheduledBodyV2 = {
+  readonly retryAfterMs?: number;
+  readonly call: Ordinal;
+  readonly attempt: Ordinal;
+  readonly errorClass: "aborted" | "auth" | "content_policy" | "context_overflow" | "invalid_request" | "not_found" | "overloaded" | "permission" | "provider_error" | "quota_exhausted" | "rate_limited" | "timeout" | "transport" | "unknown";
+  readonly decision: {
+    readonly by: "policy";
+  } | {
+    readonly policy: {
+      readonly delayMs?: number;
+      readonly kind: "give_up" | "retry";
+    };
+    readonly by: "hook";
+  };
+  readonly delayMs: number;
+};
+
+/** Schema `heniochos/kernel/retry-abandoned@2`. */
+export type RetryAbandonedBodyV2 = {
+  readonly call: Ordinal;
+  readonly attempt: Ordinal;
+  readonly errorClass: "aborted" | "auth" | "content_policy" | "context_overflow" | "invalid_request" | "not_found" | "overloaded" | "permission" | "provider_error" | "quota_exhausted" | "rate_limited" | "timeout" | "transport" | "unknown";
+  readonly decision: {
+    readonly by: "policy";
+  } | {
+    readonly policy: {
+      readonly delayMs?: number;
+      readonly kind: "give_up" | "retry";
+    };
+    readonly by: "hook";
+  };
+};
+
+/** Schema `heniochos/ledger/input-received@1`. */
+export type InputReceivedBody = {
+  readonly principal: string & {
+    readonly identityKind: "principal";
+  };
+  readonly request: RequestCommitment;
+  readonly input: ContentRef;
+  readonly operationId: string & {
+    readonly identityKind: "operation";
+  };
+  readonly whenBusy: "follow_up" | "steer";
+};
+
+/** Schema `heniochos/ledger/input-steered@1`. */
+export type InputSteeredBody = {
+  readonly turn: Ordinal;
+  readonly step: Ordinal;
+  readonly operationId: string & {
+    readonly identityKind: "operation";
+  };
+};

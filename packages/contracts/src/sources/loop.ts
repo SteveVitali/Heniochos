@@ -12,7 +12,7 @@ import { identifierPatterns } from "../identifiers.js";
 import { semver } from "./compose.js";
 import { contextNeed } from "./calls.js";
 import { TurnOutcomeSchema } from "./control.js";
-import { digest, literals, object, ordinal, safeUInt } from "./identity.js";
+import { contentRef, digest, id, literals, object, ordinal, requestCommitment, safeUInt } from "./identity.js";
 import { ModelErrorClassSchema, StopReasonSchema, UsagePurposeSchema } from "./model.js";
 import { StrategyDeclarationSchema } from "./strategy.js";
 
@@ -88,4 +88,40 @@ export const loopBodySources = {
   TurnClosedBody: TurnClosedBodySchema,
   StepOpenedBody: StepOpenedBodySchema,
   StepClosedBody: StepClosedBodySchema,
+} as const;
+
+// ---- T65's loop-control bodies (SD-129, SD-130), registered after every other source ----
+
+/**
+ * Who decided a retry (REQ-POS-202, REQ-POS-402): the execution envelope's default policy, or a host hook
+ * with the policy's own decision beside it (its kind, and its delay when it retries), so a modified
+ * decision reads from the record. The policy's decision is one object, not `RetryDecision`'s union, so
+ * no other subpath's report changes (T65; ADR-223).
+ */
+const decidedBy = () =>
+  Type.Union([object({ by: Type.Literal("policy") }), object({ by: Type.Literal("hook"), policy: object({ kind: literals(["retry", "give_up"] as const), delayMs: Type.Optional(safeUInt()) }) })]);
+/** `kernel.retry.scheduled`, revision 2 (REQ-KRN-117, REQ-POS-402): revision 1's members, the provider's retry-after as sent, and who decided. */
+export const RetryScheduledBodyV2Schema = object(
+  { call: ordinal(), attempt: ordinal(), delayMs: safeUInt(), errorClass: Type.Union(ModelErrorClassSchema.anyOf), retryAfterMs: Type.Optional(safeUInt()), decision: decidedBy() },
+  "heniochos/kernel/retry-scheduled@2",
+);
+/** `kernel.retry.abandoned`, revision 2: revision 1's members and who decided to give up. */
+export const RetryAbandonedBodyV2Schema = object({ call: ordinal(), attempt: ordinal(), errorClass: Type.Union(ModelErrorClassSchema.anyOf), decision: decidedBy() }, "heniochos/kernel/retry-abandoned@2");
+/**
+ * `ledger.input.received` (REQ-KRN-121, REQ-POS-400; K1 §7.1 family 3): one principal input admitted. Its
+ * item id is its operation id, so the first admission wins; the input itself is captured content, by
+ * reference only; `request` is the scoped commitment a resubmission is matched on.
+ */
+export const InputReceivedBodySchema = object(
+  { operationId: id("operation"), principal: id("principal"), whenBusy: literals(["steer", "follow_up"] as const), input: contentRef(), request: requestCommitment() },
+  "heniochos/ledger/input-received@1",
+);
+/** `ledger.input.steered` (REQ-KRN-121): a steer input applied at the step boundary inside its turn, recorded before that step's model request. */
+export const InputSteeredBodySchema = object({ operationId: id("operation"), turn: ordinal(), step: ordinal() }, "heniochos/ledger/input-steered@1");
+
+export const loopControlBodySources = {
+  RetryScheduledBodyV2: RetryScheduledBodyV2Schema,
+  RetryAbandonedBodyV2: RetryAbandonedBodyV2Schema,
+  InputReceivedBody: InputReceivedBodySchema,
+  InputSteeredBody: InputSteeredBodySchema,
 } as const;
