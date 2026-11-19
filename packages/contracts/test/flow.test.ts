@@ -188,8 +188,13 @@ describe("assembly, final output, concurrency and stop kinds (AC4; SD-179, SD-18
     ]) {
       expect(valid(calls.AssemblySegmentSchema, bad), JSON.stringify(bad)).toBe(false);
     }
+    // The record names a need by its view: every `ContextNeed` view validates, and nothing else does.
+    const views = calls.ContextNeedSchema.anyOf.map((b) => b.properties.view.const as string);
+    for (const need of views) {
+      expect(valid(calls.AssemblyRecordSchema, { ...assembly, need }), need).toBe(true);
+    }
     for (const bad of [
-      { ...assembly, need: "metadata_only" },
+      { ...assembly, need: "rewind" },
       { ...assembly, bySource: { repo: count } },
       { ...assembly, tiers: { ...assembly.tiers, volatile: undefined } },
     ]) {
