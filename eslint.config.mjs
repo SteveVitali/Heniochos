@@ -49,6 +49,9 @@ const RULES = {
   "@typescript-eslint/consistent-type-imports": ["error", { fixStyle: "inline-type-imports" }],
   "@typescript-eslint/no-import-type-side-effects": "error",
   "@typescript-eslint/prefer-nullish-coalescing": ["error", { ignorePrimitives: true }],
+  // An empty interface over one type names a schema shape; as an alias it failed TS7056 (T65b).
+  // Narrowed by the operator's answer, GATE DECISIONS 2026-11-19T15:09:38Z.
+  "@typescript-eslint/no-empty-object-type": ["error", { allowInterfaces: "with-single-extends" }],
   "@typescript-eslint/naming-convention": [
     "error",
     { selector: "default", format: ["camelCase"], leadingUnderscore: "allow" },
