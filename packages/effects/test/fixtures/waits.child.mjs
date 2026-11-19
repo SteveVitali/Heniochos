@@ -19,7 +19,7 @@ import { localHost, openSqliteStore } from "@heniochos/ledger/sqlite";
 const [path, inputJson] = process.argv.slice(2);
 const input = JSON.parse(inputJson);
 const say = (o) => process.stdout.write(`${JSON.stringify(o)}\n`);
-const hang = () => new Promise(() => setInterval(() => {}, 1 << 30));
+const hang = () => new Promise(() => setInterval(() => undefined, 1 << 30));
 const hex = (c) => c.repeat(64);
 const utf8 = (s) => new TextEncoder().encode(s);
 const fail = (code) => {

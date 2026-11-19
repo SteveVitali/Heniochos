@@ -23,7 +23,6 @@ import type {
   EffectGate,
   EffectProposal,
   EffectSpec,
-  EventDraft,
   LeasedRun,
 } from "@heniochos/contracts/run";
 import { type EffectGateConfig, createEffectGate } from "@heniochos/effects";
@@ -152,7 +151,7 @@ export function decisions(verdict: Decision["verdict"] = "permit"): ScriptedDeci
     calls: { decide: 0, revalidate: 0 },
     decide: async (e) => (
       (d.calls.decide += 1),
-      d.hang ? new Promise<Decision>(() => {}) : answer(d.verdict, e)
+      d.hang ? new Promise<Decision>(() => undefined) : answer(d.verdict, e)
     ),
     revalidate: async (_ref, e) => (
       (d.calls.revalidate += 1),
@@ -239,7 +238,7 @@ export async function gateRig(
       {
         clock: time.clock,
         fault: (p) => {
-          if (o.fault && p === o.fault.point) {
+          if (o.fault?.point === p) {
             throw new Error("injected fault");
           }
         },

@@ -119,11 +119,13 @@ async function recover(
             opt?.kinds?.includes("effects.effect.intended") && log.push("fold"),
             t.events(run, opt)
           )
-        : Reflect.get(t, k),
+        : (Reflect.get(t, k) as unknown),
   });
   const lease = new Proxy(leased.lease, {
     get: (t, k) =>
-      k === "renew" ? (opt?: never) => (log.push("acquire"), t.renew(opt)) : Reflect.get(t, k),
+      k === "renew"
+        ? (opt?: never) => (log.push("acquire"), t.renew(opt))
+        : (Reflect.get(t, k) as unknown),
   }) as RunLease;
   const f =
     o.fence === "none"

@@ -250,7 +250,7 @@ describe("dispatch: the marker before the action, after the re-checks (AC3, AC11
     const asked: number[] = [];
     const lease = {
       ...r.writer.lease,
-      onLost: r.writer.lease.onLost,
+      onLost: r.writer.lease.onLost.bind(r.writer.lease),
       assertDispatchable: async (min: number) => (
         asked.push(min),
         r.writer.lease.assertDispatchable(min)
@@ -300,7 +300,7 @@ describe("pre-images on the marker as content (AC4, REQ-RUN-328)", () => {
 describe("settle, resolve and visibility (AC5, REQ-RUN-102, REQ-RUN-302, REQ-RUN-303)", () => {
   it("settles and resolves once, never re-dispatches a settled effect, and shows unknown until the settle commits", async () => {
     const r = await gateRig();
-    let release: () => void = () => {};
+    let release: () => void = () => undefined;
     const gate0 = r.gate();
     const slow = {
       ...r.writer,

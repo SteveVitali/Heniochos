@@ -19,7 +19,7 @@ import {
 import type { StoreAdapter } from "@heniochos/ledger";
 import { openSqliteStore } from "@heniochos/ledger/sqlite";
 import { afterAll, describe, expect, it } from "vitest";
-import { cref, gateRig, proposal, spec } from "./fixtures/gate.fixture.js";
+import { gateRig, proposal, spec } from "./fixtures/gate.fixture.js";
 import { SCOPE } from "./fixtures/ledger.fixture.js";
 
 const dir = mkdtempSync(join(tmpdir(), "heniochos-t37-stores-"));

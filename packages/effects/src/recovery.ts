@@ -50,6 +50,7 @@ export const RECOVERY_TABLE: Readonly<Partial<Record<EffectState, Row>>> = Objec
 
 const REEXECUTABLE: readonly string[] = ["pure", "observe", "idempotent"];
 /** Whether `c` is delivered at most once: `compensable`, `irreversible`, or a class this vocabulary does not know. */
+// eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents -- the public signature names the vocabulary beside any other class
 export const atMostOnce = (c: EffectClass | string): boolean => !REEXECUTABLE.includes(c);
 
 /** One effect's action. An at-most-once effect whose plan says recompute or re-execute (no derived plan does) is read as surfaced. */

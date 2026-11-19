@@ -212,7 +212,7 @@ export const cancelledTerminal = (): EventDraft =>
 /** The decision point, whose `ask` carries a deadline `askMs` after the rig's clock (the approval's recorded instant). */
 function deciding(time: FixtureTime, askMs: () => number): ReturnType<typeof decisions> {
   const d = decisions();
-  const base = d.decide;
+  const base = d.decide.bind(d);
   d.decide = async (e: ProposedEffect, c: DecisionContext) => {
     const out = (await base(e, c)) as Decision & { deadline?: string };
     return out.verdict === "ask"
