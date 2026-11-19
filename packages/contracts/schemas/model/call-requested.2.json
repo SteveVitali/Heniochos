@@ -1,0 +1,507 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/model/call-requested@2",
+  "type": "object",
+  "required": [
+    "call",
+    "attempt",
+    "purpose",
+    "model",
+    "endpointClass",
+    "dialect",
+    "adapter",
+    "params",
+    "endpoint",
+    "estimate",
+    "strict",
+    "request",
+    "assembly"
+  ],
+  "properties": {
+    "call": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "purpose": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "main"
+        },
+        {
+          "type": "string",
+          "const": "plan"
+        },
+        {
+          "type": "string",
+          "const": "validation"
+        },
+        {
+          "type": "string",
+          "const": "subcall"
+        },
+        {
+          "type": "string",
+          "const": "compaction"
+        },
+        {
+          "type": "string",
+          "const": "retry"
+        },
+        {
+          "type": "string",
+          "const": "judge"
+        },
+        {
+          "type": "string",
+          "const": "tool"
+        }
+      ]
+    },
+    "model": {
+      "type": "object",
+      "required": [
+        "endpoint",
+        "model"
+      ],
+      "properties": {
+        "endpoint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^\\S+$"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^\\S+$"
+        },
+        "snapshot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^\\S+$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "endpointClass": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "provider"
+        },
+        {
+          "type": "string",
+          "const": "gateway"
+        },
+        {
+          "type": "string",
+          "const": "local"
+        }
+      ]
+    },
+    "product": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^\\S+$"
+    },
+    "dialect": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "anthropic-messages"
+        },
+        {
+          "type": "string",
+          "const": "openai-responses"
+        },
+        {
+          "type": "string",
+          "const": "openai-chat"
+        },
+        {
+          "type": "string",
+          "const": "gemini"
+        }
+      ]
+    },
+    "adapter": {
+      "type": "object",
+      "required": [
+        "kind",
+        "version",
+        "implDigest"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "pattern": "^(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*#[A-Za-z_$][A-Za-z0-9_$]*$",
+          "maxLength": 256
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$",
+          "maxLength": 64
+        },
+        "implDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "params": {
+      "type": "object",
+      "required": [
+        "stream"
+      ],
+      "properties": {
+        "maxTokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "topP": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "stopSequences": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "reasoningLevel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^\\S+$"
+        },
+        "stream": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "endpoint": {
+      "type": "object",
+      "required": [
+        "host",
+        "port"
+      ],
+      "properties": {
+        "host": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 253,
+          "pattern": "^[A-Za-z0-9.:[\\]-]+$"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        }
+      },
+      "additionalProperties": false
+    },
+    "estimate": {
+      "type": "object",
+      "required": [
+        "inputTokens",
+        "outputCap",
+        "cost"
+      ],
+      "properties": {
+        "inputTokens": {
+          "type": "object",
+          "required": [
+            "value",
+            "method",
+            "errorBound"
+          ],
+          "properties": {
+            "value": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]*)$",
+              "maxLength": 128
+            },
+            "method": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "provider_count"
+                },
+                {
+                  "type": "string",
+                  "const": "local_tokenizer"
+                },
+                {
+                  "type": "string",
+                  "const": "heuristic"
+                }
+              ]
+            },
+            "errorBound": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]*)$",
+              "maxLength": 128
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputCap": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)$",
+          "maxLength": 128
+        },
+        "cost": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "upperBound",
+                "priceRecord"
+              ],
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "const": "bounded"
+                },
+                "upperBound": {
+                  "type": "object",
+                  "required": [
+                    "currency",
+                    "amount"
+                  ],
+                  "properties": {
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    },
+                    "amount": {
+                      "type": "object",
+                      "required": [
+                        "coefficient",
+                        "scale"
+                      ],
+                      "properties": {
+                        "coefficient": {
+                          "type": "string",
+                          "pattern": "^(?:0|-?[1-9][0-9]{0,127})$"
+                        },
+                        "scale": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 18
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "priceRecord": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "const": "unpriced"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "const": "free"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "strict": {
+      "type": "object",
+      "required": [
+        "requested",
+        "applied"
+      ],
+      "properties": {
+        "requested": {
+          "type": "boolean"
+        },
+        "applied": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "const": "unknown"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "request": {
+      "type": "object",
+      "required": [
+        "origin",
+        "erasureScope",
+        "epoch",
+        "digest",
+        "digestDomain",
+        "byteLength"
+      ],
+      "properties": {
+        "origin": {
+          "type": "object",
+          "required": [
+            "deployment",
+            "tenant",
+            "store",
+            "storeEpoch"
+          ],
+          "properties": {
+            "deployment": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "tenant": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "store": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "storeEpoch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false
+        },
+        "erasureScope": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+        },
+        "digestDomain": {
+          "type": "string",
+          "const": "keyed-content@1"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    },
+    "effectCeiling": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "pure"
+        },
+        {
+          "type": "string",
+          "const": "observe"
+        },
+        {
+          "type": "string",
+          "const": "idempotent"
+        },
+        {
+          "type": "string",
+          "const": "compensable"
+        },
+        {
+          "type": "string",
+          "const": "irreversible"
+        }
+      ]
+    },
+    "credentialMode": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "brokered"
+        },
+        {
+          "type": "string",
+          "const": "direct"
+        }
+      ]
+    },
+    "assembly": {
+      "type": "object",
+      "required": [
+        "digest",
+        "digestDomain",
+        "byteLength"
+      ],
+      "properties": {
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "digestDomain": {
+          "type": "string",
+          "const": "structural@1"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -523,3 +523,17 @@ export const ErasureAppliedBodySchema = object(
 );
 /** Registered after every other source, so no earlier type's printed form changes. */
 export const erasureBodySources = { ErasureAppliedBody: ErasureAppliedBodySchema } as const;
+
+/**
+ * `model.call.requested`, revision 2 (T66; SD-133; K2 §3.6, REQ-KRN-504): revision 1's members and the
+ * request's assembly by structural reference, the stored assembly holding the `AssemblyRecord` and
+ * every segment, so the record rides on the call and the request body stays its request-body chunks.
+ * Usage and cost ride on `model.call.completed` the same way. Registered after every other source.
+ */
+export const ModelCallRequestedBodyV2Schema = object(
+  { ...ModelCallRequestedBodySchema.properties, assembly: structural() },
+  "heniochos/model/call-requested@2",
+);
+export const assemblyBodySources = {
+  ModelCallRequestedBodyV2: ModelCallRequestedBodyV2Schema,
+} as const;

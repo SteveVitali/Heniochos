@@ -139,6 +139,9 @@ export interface PrepareDeps {
 export interface RenderedItem {
   readonly item: TranscriptItem;
   readonly text: string;
+  /** The bytes the item renders as: its recorded bytes, or the placeholder's; and the blob that holds them (T66). */
+  readonly bytes: Uint8Array;
+  readonly ref: ArtifactRef;
   readonly placeholder?: Placeholder["reason"];
 }
 const READ_REFUSALS = {
@@ -188,8 +191,9 @@ export async function prepareHistory(
     text: string,
     p: Placeholder["reason"],
   ): Promise<Result<true, Refusal>> => {
+    const bytes = new TextEncoder().encode(text);
     const captured = await deps.capture(
-      { bytes: new TextEncoder().encode(text), mediaType: "text/plain", class: "content" },
+      { bytes, mediaType: "text/plain", class: "content" },
       options,
     );
     if (!captured.ok) {
@@ -204,7 +208,7 @@ export async function prepareHistory(
       replacement: captured.value.ref,
       reason: p,
     } as ContextEdit);
-    items.push({ item, text, placeholder: p });
+    items.push({ item, text, bytes, ref: captured.value.ref, placeholder: p });
     return ok(true);
   };
   for (const { item, ref } of liveContent(view)) {
@@ -215,7 +219,7 @@ export async function prepareHistory(
       const text = decoder.decode(read.bytes);
       const spans = findCredentials(text, deps.patterns ?? credentialPatterns);
       if (spans.length === 0) {
-        items.push({ item, text });
+        items.push({ item, text, bytes: read.bytes, ref: ref as ArtifactRef });
       } else {
         placed = await place(item, redactSpans(text, spans), "credential_pattern");
       }

@@ -109,6 +109,19 @@ export function contentStore() {
       };
       walk(payload);
     },
+    /** A blob's bytes by digest, staged or committed, or `undefined` (T66's harness compares the bytes it records). */
+    peek(digest: string): Uint8Array | undefined {
+      return blobs.get(digest)?.bytes;
+    },
+    /** Stores a structural artifact's bytes under its own reference, staged like a capture (T66's stored assembly). */
+    put(ref: ArtifactRef, bytes: Uint8Array): void {
+      blobs.set(ref.digest, {
+        bytes,
+        mediaType: "application/json",
+        committed: false,
+        state: "ok",
+      });
+    },
     set(ref: ArtifactRef, state: BlobState): void {
       const b = blobs.get(ref.digest);
       if (b) {

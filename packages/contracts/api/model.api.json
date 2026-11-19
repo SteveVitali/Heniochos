@@ -660,6 +660,37 @@
       ],
       "doc": "bbc8bd5d46410ce5"
     },
+    "ModelCallRequestedBodyV2": {
+      "kind": "type",
+      "signature": [
+        "type ModelCallRequestedBodyV2 = {",
+        "    readonly product?: string;",
+        "    readonly effectCeiling?: \"compensable\" | \"idempotent\" | \"irreversible\" | \"observe\" | \"pure\";",
+        "    readonly credentialMode?: \"brokered\" | \"direct\";",
+        "    readonly call: Ordinal;",
+        "    readonly request: ContentRef;",
+        "    readonly attempt: Ordinal;",
+        "    readonly endpoint: ModelEndpoint;",
+        "    readonly model: ModelRef;",
+        "    readonly purpose: \"compaction\" | \"judge\" | \"main\" | \"plan\" | \"retry\" | \"subcall\" | \"tool\" | \"validation\";",
+        "    readonly dialect: \"anthropic-messages\" | \"gemini\" | \"openai-chat\" | \"openai-responses\";",
+        "    readonly strict: {",
+        "        readonly requested: boolean;",
+        "        readonly applied: \"unknown\" | boolean;",
+        "    };",
+        "    readonly adapter: {",
+        "        readonly kind: `${string}#${string}`;",
+        "        readonly version: string;",
+        "        readonly implDigest: `sha256:${string}`;",
+        "    };",
+        "    readonly estimate: CallEstimate;",
+        "    readonly endpointClass: \"gateway\" | \"local\" | \"provider\";",
+        "    readonly params: ModelCallParams;",
+        "    readonly assembly: StructuralRef;",
+        "};"
+      ],
+      "doc": "a146952308d6a5e1"
+    },
     "ModelCallTiming": {
       "kind": "type",
       "signature": [

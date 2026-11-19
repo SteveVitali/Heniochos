@@ -9905,3 +9905,30 @@ export type InputSteeredBody = {
     readonly identityKind: "operation";
   };
 };
+
+/** Schema `heniochos/model/call-requested@2`. */
+export type ModelCallRequestedBodyV2 = {
+  readonly product?: string;
+  readonly effectCeiling?: "compensable" | "idempotent" | "irreversible" | "observe" | "pure";
+  readonly credentialMode?: "brokered" | "direct";
+  readonly call: Ordinal;
+  readonly request: ContentRef;
+  readonly attempt: Ordinal;
+  readonly endpoint: ModelEndpoint;
+  readonly model: ModelRef;
+  readonly purpose: "compaction" | "judge" | "main" | "plan" | "retry" | "subcall" | "tool" | "validation";
+  readonly dialect: "anthropic-messages" | "gemini" | "openai-chat" | "openai-responses";
+  readonly strict: {
+    readonly requested: boolean;
+    readonly applied: "unknown" | boolean;
+  };
+  readonly adapter: {
+    readonly kind: `${string}#${string}`;
+    readonly version: string;
+    readonly implDigest: `sha256:${string}`;
+  };
+  readonly estimate: CallEstimate;
+  readonly endpointClass: "gateway" | "local" | "provider";
+  readonly params: ModelCallParams;
+  readonly assembly: StructuralRef;
+};

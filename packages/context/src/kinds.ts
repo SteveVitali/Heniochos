@@ -49,7 +49,16 @@ export const CONTEXT_REFUSALS = Object.freeze({
   content_unavailable: "the content read was refused (for example, the keystore is unavailable)",
   content_ref_invalid: "a placeholder is captured content, referenced by a keyed content reference",
   feature_unavailable:
-    "a later slice: rewind and omit, fork lineage folding, extension-kind bindings, reading `in` and `proc` handles",
+    "a later slice: rewind and omit, fork lineage folding, extension-kind bindings, reading `in` and `proc` handles, assembly views other than `full`",
+  edits_pending:
+    "a history item renders as a placeholder whose edit is not committed: commit `prepareHistory`'s edits first",
+  prefix_unstable:
+    "within an epoch a request's non-volatile chunks extend the last request's; any other change needs a recorded compaction or edit",
+  surface_unbound: "no recorded tool surface is the one the stable tier renders",
+  tool_change_unrecorded:
+    "a tool-set change this dialect cannot render append-only needs a recorded `refresh_prefix` edit first",
+  request_unreadable:
+    "a recorded request's assembly or request-body chunks do not read back as the segments name them",
 });
 export type ContextRefusalCode = keyof typeof CONTEXT_REFUSALS;
 /** The schema of the reason codes a typed resolution names (`heniochos/context/reason-codes@1`). */

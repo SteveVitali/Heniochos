@@ -42,6 +42,21 @@ export const STATED_DRAFTS = {
       request: content,
     },
   },
+  // T66's revision 2: revision 1's members and the request's stored assembly by structural reference.
+  "model.call.requested@2": {
+    kind: "model.call.requested",
+    schema: schema("heniochos/model/call-requested@2"),
+    scope: { turn: 1, step: 1 },
+    payload: {
+      call: 1,
+      purpose: "main",
+      model: { endpoint: "anthropic", model: "m-1" },
+      params: { maxTokens: 1024, temperature: 0.2, stopSequences: 1, stream: true },
+      endpoint: { host: "api.example.com", port: 443 },
+      request: content,
+      assembly: { digest: H("c"), digestDomain: "structural@1", byteLength: 4096 },
+    },
+  },
   "model.call.completed": {
     kind: "model.call.completed",
     schema: schema("heniochos/model/call-completed@1"),

@@ -237,3 +237,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-229](ADR-229-the-kernel-stop-is-a-heniochos-error.md) | The kernel's drive stop is a HeniochosError | T65c | Accepted |
 | [ADR-230](ADR-230-documents-yaml-error-family-and-abort-rejection.md) | documents-yaml's parse stop is a HeniochosError, and an abort rejects with an Error | T65c | Accepted |
 | [ADR-231](ADR-231-keystore-custody-stop.md) | The keystore ratchet unwinds its transaction with a HeniochosError | T65c | Accepted |
+| [ADR-232](ADR-232-the-context-assembler.md) | SD-133, the context assembler over the `AssemblyRecord` | T66 | Accepted |

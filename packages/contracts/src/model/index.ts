@@ -62,6 +62,7 @@ export type {
   ModelCallFailedBody,
   ModelCallParams,
   ModelCallRequestedBody,
+  ModelCallRequestedBodyV2,
   ModelCallTiming,
   ModelCapabilities,
   ModelEndpoint,
