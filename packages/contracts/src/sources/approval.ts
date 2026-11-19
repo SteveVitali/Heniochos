@@ -11,11 +11,36 @@
  * The answer port stays private: the public `answer` takes a typed submission. Off the export map (ADR-023).
  */
 import { type TProperties, type TSchema, Type } from "typebox";
-import { APPROVAL_CLASSES, APPROVAL_REVISION, CAPABILITY_KINDS, DECISION_BASES, GRANTS_BOUND_LIMITS, GRANT_SET_VOCABULARIES, SUBMISSION_REFUSALS, WEAKER_MODES } from "../authority/vocabulary.js";
+import {
+  APPROVAL_CLASSES,
+  APPROVAL_REVISION,
+  CAPABILITY_KINDS,
+  DECISION_BASES,
+  GRANTS_BOUND_LIMITS,
+  GRANT_SET_VOCABULARIES,
+  SUBMISSION_REFUSALS,
+  WEAKER_MODES,
+} from "../authority/vocabulary.js";
 import { identifierPatterns } from "../identifiers.js";
 import { EFFECT_CLASSES } from "../run/vocabulary.js";
 import { SCOPE_BOUNDS, anyScope, byKind, generationTuple, presenceProof } from "./authority.js";
-import { WriterFenceSchema, contentDigest, contentRef, digest, id, immutableRef, instant, literals, object, ordinal, recordRef, requestCommitment, runRef, safeUInt, scope } from "./identity.js";
+import {
+  WriterFenceSchema,
+  contentDigest,
+  contentRef,
+  digest,
+  id,
+  immutableRef,
+  instant,
+  literals,
+  object,
+  ordinal,
+  recordRef,
+  requestCommitment,
+  runRef,
+  safeUInt,
+  scope,
+} from "./identity.js";
 import { reason } from "./outcomes.js";
 import { effectRef, operationRef } from "./run.js";
 import { factored, part } from "./shared.js";
@@ -26,7 +51,9 @@ const rec = part("RecordRef", () => recordRef());
 const q = <K extends string>(kind: K) => object({ scope: sc(), id: id(kind) });
 /** A reference to one committed event of the named kind. */
 const ev = <K extends string>(kind: K) => object({ kind: Type.Literal(kind), record: rec() });
-const anyEvent = part("EventRef", () => object({ kind: Type.String({ pattern: identifierPatterns.eventKind }), record: rec() }));
+const anyEvent = part("EventRef", () =>
+  object({ kind: Type.String({ pattern: identifierPatterns.eventKind }), record: rec() }),
+);
 const enc = part("ContentRef", () => contentRef());
 const ref = part("ImmutableRef", () => immutableRef());
 const why = part("Reason", () => reason());
@@ -35,8 +62,10 @@ const run = part("RunRef", () => runRef());
 const op = part("OperationRef", () => operationRef());
 const req = part("RequestCommitment", () => requestCommitment());
 const gen = part("GenerationTuple", () => generationTuple());
-const union = <const T extends TSchema[]>(members: [...T], $id?: string) => Type.Union(members, $id ? { $id } : {});
-const commitGroup = <S extends string>(stage: S) => object({ stage: Type.Literal(stage), scope: sc(), commit: id("commit") });
+const union = <const T extends TSchema[]>(members: [...T], $id?: string) =>
+  Type.Union(members, $id ? { $id } : {});
+const commitGroup = <S extends string>(stage: S) =>
+  object({ stage: Type.Literal(stage), scope: sc(), commit: id("commit") });
 const idOf = (name: string) => `heniochos/approval-continuation/${name}@1`;
 
 const RESOLVED = "authority.approval.resolved";
@@ -70,16 +99,36 @@ const effectBindingOf = ($id?: string) =>
     },
     $id,
   );
-const issuanceKeyOf = ($id?: string) => object({ approval: q("approval"), winningAnswer: q("answer"), ordinal: Type.Literal(1) }, $id);
-const selectionOnceOf = () => object({ kind: Type.Literal("once"), exact: effectBinding(), scope: enc() });
-const selectionRunOf = () => object({ kind: Type.Literal("run"), run: run(), scope: enc(), offeredPattern: enc() });
-const selectionStandingOf = () => object({ kind: Type.Literal("standing"), principal: q("principal"), toolIdentity: ref(), pattern: enc(), scope: enc(), offeredPattern: enc() });
-const selectionOf = ($id?: string) => union([selectionOnce(), selectionRun(), selectionStanding()], $id);
+const issuanceKeyOf = ($id?: string) =>
+  object({ approval: q("approval"), winningAnswer: q("answer"), ordinal: Type.Literal(1) }, $id);
+const selectionOnceOf = () =>
+  object({ kind: Type.Literal("once"), exact: effectBinding(), scope: enc() });
+const selectionRunOf = () =>
+  object({ kind: Type.Literal("run"), run: run(), scope: enc(), offeredPattern: enc() });
+const selectionStandingOf = () =>
+  object({
+    kind: Type.Literal("standing"),
+    principal: q("principal"),
+    toolIdentity: ref(),
+    pattern: enc(),
+    scope: enc(),
+    offeredPattern: enc(),
+  });
+const selectionOf = ($id?: string) =>
+  union([selectionOnce(), selectionRun(), selectionStanding()], $id);
 const presenceOf = ($id?: string) =>
   union(
     [
       object({ kind: Type.Literal("not-required"), eligibility: ref() }),
-      object({ kind: Type.Literal("consumed"), verified: ev("approval.presence.verified"), consumption: ev("approval.presence.consumed"), challenge: q("challenge"), sessionGeneration: safeUInt(), principal: q("principal"), surface: ref() }),
+      object({
+        kind: Type.Literal("consumed"),
+        verified: ev("approval.presence.verified"),
+        consumption: ev("approval.presence.consumed"),
+        challenge: q("challenge"),
+        sessionGeneration: safeUInt(),
+        principal: q("principal"),
+        surface: ref(),
+      }),
     ],
     $id,
   );
@@ -111,7 +160,14 @@ const winningApprovalOf = ($id?: string) =>
 
 // ---- A: resolution and the public answer receipt ----
 
-const approvedOf = () => object({ schema: Type.Literal(APPROVAL_REVISION), result: Type.Literal("approved"), winner: winningApproval(), issuance: issuanceKey(), initialIssuance: Type.Literal("pending") });
+const approvedOf = () =>
+  object({
+    schema: Type.Literal(APPROVAL_REVISION),
+    result: Type.Literal("approved"),
+    winner: winningApproval(),
+    issuance: issuanceKey(),
+    initialIssuance: Type.Literal("pending"),
+  });
 const deniedOf = () =>
   object({
     schema: Type.Literal(APPROVAL_REVISION),
@@ -132,8 +188,18 @@ const answerReceiptOf = ($id?: string) => union([approved(), denied()], $id);
 const resolutionBodyOf = ($id?: string) =>
   union(
     [
-      object({ stage: Type.Literal("A"), resolution: Type.Literal("approved"), receipt: approved(), pending: ev("authority.issuance.pending") }),
-      object({ stage: Type.Literal("A"), resolution: Type.Literal("denied"), receipt: denied(), decision: ev(DECISION) }),
+      object({
+        stage: Type.Literal("A"),
+        resolution: Type.Literal("approved"),
+        receipt: approved(),
+        pending: ev("authority.issuance.pending"),
+      }),
+      object({
+        stage: Type.Literal("A"),
+        resolution: Type.Literal("denied"),
+        receipt: denied(),
+        decision: ev(DECISION),
+      }),
       object({
         stage: Type.Literal("A"),
         resolution: Type.Literal("system-denied"),
@@ -147,7 +213,18 @@ const resolutionBodyOf = ($id?: string) =>
     ],
     $id,
   );
-const pendingIssuanceOf = ($id?: string) => object({ stage: Type.Literal("A"), key: issuanceKey(), winner: winningApproval(), answerReceipt: ev(RESOLVED), selection: selection(), originalDeadline: instant() }, $id);
+const pendingIssuanceOf = ($id?: string) =>
+  object(
+    {
+      stage: Type.Literal("A"),
+      key: issuanceKey(),
+      winner: winningApproval(),
+      answerReceipt: ev(RESOLVED),
+      selection: selection(),
+      originalDeadline: instant(),
+    },
+    $id,
+  );
 /** The public, typed answer submission. Its principal is the authenticated session's, never a member. */
 const submissionOf = ($id?: string) =>
   object(
@@ -155,7 +232,11 @@ const submissionOf = ($id?: string) =>
       approval: q("approval"),
       binding: digest(),
       request: req(),
-      choice: object({ approve: Type.Boolean(), scope: literals(["once", "run", "standing"] as const), pattern: Type.Optional(enc()) }),
+      choice: object({
+        approve: Type.Boolean(),
+        scope: literals(["once", "run", "standing"] as const),
+        pattern: Type.Optional(enc()),
+      }),
       presence: Type.Optional(presenceProof()),
     },
     $id,
@@ -177,7 +258,16 @@ const issuedBase = () => ({
 /** The admitted once-egress entitlement: the exact refused connection, its refusal, the origin effect and the new retry identity. */
 const egressRetryBindingOf = ($id?: string) =>
   object(
-    { refusedConnection: q("egress"), refusal: anyEvent(), originEffect: effect(), retryIdentity: q("retry"), target: effectBinding(), destination: enc(), request: req(), originalDeadline: instant() },
+    {
+      refusedConnection: q("egress"),
+      refusal: anyEvent(),
+      originEffect: effect(),
+      retryIdentity: q("retry"),
+      target: effectBinding(),
+      destination: enc(),
+      request: req(),
+      originalDeadline: instant(),
+    },
     $id,
   );
 const onceAuthorizationOf = ($id?: string) =>
@@ -190,7 +280,10 @@ const onceAuthorizationOf = ($id?: string) =>
       target: effectBinding(),
       scope: enc(),
       singleUse: Type.Literal(true),
-      entitlement: union([object({ kind: Type.Literal("effect-dispatch") }), object({ kind: Type.Literal("egress-retry"), binding: egressRetryBinding() })]),
+      entitlement: union([
+        object({ kind: Type.Literal("effect-dispatch") }),
+        object({ kind: Type.Literal("egress-retry"), binding: egressRetryBinding() }),
+      ]),
       extensions: Type.Array(ref()),
       generations: gen(),
       expiresAt: instant(),
@@ -215,11 +308,42 @@ const grantAuthorizationOf = <K extends TSchema>(kind: K, $id?: string) =>
     $id,
   );
 const atomicGrantCarveOf = ($id?: string) =>
-  object({ matchedAsk: q("grant"), matchedAskRevision: ref(), committedExceptRevision: ref(), except: enc(), mintedGrant: q("grant"), issuanceEvent: ev("authority.grant.issued") }, $id);
-const issuedOnceOf = () => object({ ...issuedBase(), scopeKind: Type.Literal("once"), selection: selectionOnce(), authorization: onceAuthorization() });
-const issuedRunOf = () => object({ ...issuedBase(), scopeKind: Type.Literal("run"), selection: selectionRun(), authorization: grantAuthorizationRun(), grant: ref(), carve: atomicGrantCarve() });
+  object(
+    {
+      matchedAsk: q("grant"),
+      matchedAskRevision: ref(),
+      committedExceptRevision: ref(),
+      except: enc(),
+      mintedGrant: q("grant"),
+      issuanceEvent: ev("authority.grant.issued"),
+    },
+    $id,
+  );
+const issuedOnceOf = () =>
+  object({
+    ...issuedBase(),
+    scopeKind: Type.Literal("once"),
+    selection: selectionOnce(),
+    authorization: onceAuthorization(),
+  });
+const issuedRunOf = () =>
+  object({
+    ...issuedBase(),
+    scopeKind: Type.Literal("run"),
+    selection: selectionRun(),
+    authorization: grantAuthorizationRun(),
+    grant: ref(),
+    carve: atomicGrantCarve(),
+  });
 const issuedStandingOf = () =>
-  object({ ...issuedBase(), scopeKind: Type.Literal("standing"), selection: selectionStanding(), authorization: grantAuthorizationStanding(), grant: ref(), carve: atomicGrantCarve() });
+  object({
+    ...issuedBase(),
+    scopeKind: Type.Literal("standing"),
+    selection: selectionStanding(),
+    authorization: grantAuthorizationStanding(),
+    grant: ref(),
+    carve: atomicGrantCarve(),
+  });
 /** Once carries no grant or carve; run and standing require both. */
 const issuedOf = ($id?: string) => union([issuedOnce(), issuedRun(), issuedStanding()], $id);
 const decisionFactsFields = () => ({
@@ -235,7 +359,8 @@ const decisionFactsFields = () => ({
 });
 const decisionFactsOf = ($id?: string) => object(decisionFactsFields(), $id);
 /** An actually evaluated denial with its exact facts; without trustworthy facts the branch is `not-evaluated` and names no decision. */
-const currentDenialOf = ($id?: string) => object({ kind: Type.Literal("evaluated"), facts: decisionFacts(), decision: ev(DECISION) }, $id);
+const currentDenialOf = ($id?: string) =>
+  object({ kind: Type.Literal("evaluated"), facts: decisionFacts(), decision: ev(DECISION) }, $id);
 const notEvaluatedOf = () => object({ kind: Type.Literal("not-evaluated"), reason: why() });
 const issuanceRefusalOf = ($id?: string) =>
   object(
@@ -257,12 +382,30 @@ const issuanceRefusalOf = ($id?: string) =>
 // ---- C: current use, ordinary dispatch and negative stages ----
 
 /** The inherited use refusals (source-owned, opaque), plus exactly the two v4 refinements (`qualified-value-overlays.csv`). */
-const v4UseRefusalOf = ($id?: string) => union([why(), Type.Literal("standing-import-invalid"), Type.Literal("standing-import-unavailable")], $id);
+const v4UseRefusalOf = ($id?: string) =>
+  union(
+    [why(), Type.Literal("standing-import-invalid"), Type.Literal("standing-import-unavailable")],
+    $id,
+  );
 const standingCurrentGuardOf = ($id?: string) =>
   object(
     {
-      originPolicy: object({ originGrant: q("grant"), policy: ref(), status: Type.Literal("active"), expiresAt: instant(), revocationGeneration: safeUInt(), checkedAt: instant() }),
-      heldGrant: object({ grant: q("grant"), holder: run(), grantSet: ref(), status: Type.Literal("active"), expiresAt: instant(), checkedAt: instant() }),
+      originPolicy: object({
+        originGrant: q("grant"),
+        policy: ref(),
+        status: Type.Literal("active"),
+        expiresAt: instant(),
+        revocationGeneration: safeUInt(),
+        checkedAt: instant(),
+      }),
+      heldGrant: object({
+        grant: q("grant"),
+        holder: run(),
+        grantSet: ref(),
+        status: Type.Literal("active"),
+        expiresAt: instant(),
+        checkedAt: instant(),
+      }),
       serialization: object({ commitGroup: commitGroup("C"), generations: gen() }),
     },
     $id,
@@ -275,14 +418,27 @@ const qualifiedSourceGrantOf = ($id?: string) =>
       mode: literals(["permit", "ask"] as const),
       approvalClass: Type.Optional(literals(APPROVAL_CLASSES)),
       issuer: literals(["operator", "user", "authority"] as const),
-      origin: literals(["operator-policy", "user-policy", "preset", "definition-request", "approval", "parent", "self-narrowing"] as const),
+      origin: literals([
+        "operator-policy",
+        "user-policy",
+        "preset",
+        "definition-request",
+        "approval",
+        "parent",
+        "self-narrowing",
+      ] as const),
       uses: Type.Optional(safeUInt()),
       expiresAt: Type.Optional(instant()),
       holder: id("run"),
       id: q("grant"),
       parent: Type.Optional(q("grant")),
       scope: Type.Union([anyScope(), enc()]),
-      provenance: object({ policyDigest: Type.Optional(digest()), ruleId: Type.Optional(Type.String({ minLength: 1, maxLength: 256 })), approvalId: Type.Optional(q("approval")), decision: Type.Optional(anyEvent()) }),
+      provenance: object({
+        policyDigest: Type.Optional(digest()),
+        ruleId: Type.Optional(Type.String({ minLength: 1, maxLength: 256 })),
+        approvalId: Type.Optional(q("approval")),
+        decision: Type.Optional(anyEvent()),
+      }),
     },
     $id,
   );
@@ -309,39 +465,97 @@ const standingGrantBindingOf = ($id?: string) =>
   union(
     [
       object({ kind: Type.Literal("origin-held"), grant: q("grant") }),
-      object({ kind: Type.Literal("receiving-run"), originGrant: q("grant"), grant: q("grant"), admission: ev("authority.grants.bound"), binding: standingImportBinding() }),
+      object({
+        kind: Type.Literal("receiving-run"),
+        originGrant: q("grant"),
+        grant: q("grant"),
+        admission: ev("authority.grants.bound"),
+        binding: standingImportBinding(),
+      }),
     ],
     $id,
   );
-const useKeyOf = ($id?: string) => object({ issuance: issuanceKey(), effect: effect(), intent: anyEvent(), attempt: ordinal(), round: safeUInt() }, $id);
+const useKeyOf = ($id?: string) =>
+  object(
+    {
+      issuance: issuanceKey(),
+      effect: effect(),
+      intent: anyEvent(),
+      attempt: ordinal(),
+      round: safeUInt(),
+    },
+    $id,
+  );
 /** A fresh per-dispatch authorization: `purpose:'dispatch'`, never B's historical issuance authorization. */
 const currentDispatchAuthorizationOf = ($id?: string) =>
-  object({ purpose: Type.Literal("dispatch"), id: q("authorization"), target: effectBinding(), generations: gen(), grantSet: ref(), extensions: Type.Array(ref()), expiresAt: instant() }, $id);
+  object(
+    {
+      purpose: Type.Literal("dispatch"),
+      id: q("authorization"),
+      target: effectBinding(),
+      generations: gen(),
+      grantSet: ref(),
+      extensions: Type.Array(ref()),
+      expiresAt: instant(),
+    },
+    $id,
+  );
 const standingApprovalUseOf = ($id?: string) =>
   object(
-    { kind: Type.Literal("approval-standing"), use: useKey(), issued: issuedStanding(), grant: q("grant"), grantBinding: standingGrantBinding(), authorization: currentDispatchAuthorization(), currentDecision: ev(DECISION) },
+    {
+      kind: Type.Literal("approval-standing"),
+      use: useKey(),
+      issued: issuedStanding(),
+      grant: q("grant"),
+      grantBinding: standingGrantBinding(),
+      authorization: currentDispatchAuthorization(),
+      currentDecision: ev(DECISION),
+    },
     $id,
   );
 /** S3's grant request (kind, scope, required, optional weaker mode) and what admission made of it; `grant` only for the granted outcomes. */
 const grantAdmissionOutcomeOf = ($id?: string) =>
   object(
-    { request: byKind({ required: Type.Boolean(), weaker: Type.Optional(literals(WEAKER_MODES)) }, undefined, true), outcome: literals(["granted-permit", "granted-ask", "dropped", "refused"] as const), grant: Type.Optional(q("grant")) },
+    {
+      request: byKind(
+        { required: Type.Boolean(), weaker: Type.Optional(literals(WEAKER_MODES)) },
+        undefined,
+        true,
+      ),
+      outcome: literals(["granted-permit", "granted-ask", "dropped", "refused"] as const),
+      grant: Type.Optional(q("grant")),
+    },
     $id,
   );
-const boundedRef = () => object({ schema: object({ id: Type.String({ pattern: identifierPatterns.schemaId, maxLength: SCOPE_BOUNDS.label }), digest: digest() }), digest: digest() });
+const boundedRef = () =>
+  object({
+    schema: object({
+      id: Type.String({ pattern: identifierPatterns.schemaId, maxLength: SCOPE_BOUNDS.label }),
+      digest: digest(),
+    }),
+    digest: digest(),
+  });
 const grantsBoundBodyOf = ($id?: string) =>
   object(
     {
       grantSetDigest: digest(),
       version: Type.Literal(1),
-      vocabularies: object({ capability: Type.Literal(GRANT_SET_VOCABULARIES.capability), policy: Type.Literal(GRANT_SET_VOCABULARIES.policy), floor: Type.Literal(GRANT_SET_VOCABULARIES.floor) }),
+      vocabularies: object({
+        capability: Type.Literal(GRANT_SET_VOCABULARIES.capability),
+        policy: Type.Literal(GRANT_SET_VOCABULARIES.policy),
+        floor: Type.Literal(GRANT_SET_VOCABULARIES.floor),
+      }),
       floorDigest: digest(),
       policyDigests: Type.Array(digest(), { maxItems: GRANTS_BOUND_LIMITS.policyDigests }),
       presets: Type.Array(boundedRef(), { maxItems: GRANTS_BOUND_LIMITS.presets }),
-      admissionOutcomes: Type.Array(grantAdmissionOutcome(), { maxItems: GRANTS_BOUND_LIMITS.admissionOutcomes }),
+      admissionOutcomes: Type.Array(grantAdmissionOutcome(), {
+        maxItems: GRANTS_BOUND_LIMITS.admissionOutcomes,
+      }),
       enforcement: object({ probe: boundedRef(), profileDigest: digest(), egressDigest: digest() }),
       mode: literals(["interactive", "unattended"] as const),
-      standingImports: Type.Array(standingImportBinding(), { maxItems: GRANTS_BOUND_LIMITS.standingImports }),
+      standingImports: Type.Array(standingImportBinding(), {
+        maxItems: GRANTS_BOUND_LIMITS.standingImports,
+      }),
     },
     $id,
   );
@@ -354,9 +568,20 @@ const approvalUseOf = ($id?: string) =>
         issued: issuedOnce(),
         authorization: onceAuthorization(),
         currentDecision: ev(DECISION),
-        consumption: object({ authorization: q("authorization"), use: useKey(), marker: ev(DISPATCHED) }),
+        consumption: object({
+          authorization: q("authorization"),
+          use: useKey(),
+          marker: ev(DISPATCHED),
+        }),
       }),
-      object({ kind: Type.Literal("approval-run"), use: useKey(), issued: issuedRun(), grant: q("grant"), authorization: currentDispatchAuthorization(), currentDecision: ev(DECISION) }),
+      object({
+        kind: Type.Literal("approval-run"),
+        use: useKey(),
+        issued: issuedRun(),
+        grant: q("grant"),
+        authorization: currentDispatchAuthorization(),
+        currentDecision: ev(DECISION),
+      }),
       standingApprovalUse(),
     ],
     $id,
@@ -365,8 +590,16 @@ const approvalUseOf = ($id?: string) =>
 const ordinaryUseOf = ($id?: string) =>
   union(
     [
-      object({ kind: Type.Literal("ordinary-mediated"), decision: ev(DECISION), authorization: currentDispatchAuthorization() }),
-      object({ kind: Type.Literal("ordinary-caller-declared"), decision: ev(DECISION), enforcedAuthority: Type.Literal(false) }),
+      object({
+        kind: Type.Literal("ordinary-mediated"),
+        decision: ev(DECISION),
+        authorization: currentDispatchAuthorization(),
+      }),
+      object({
+        kind: Type.Literal("ordinary-caller-declared"),
+        decision: ev(DECISION),
+        enforcedAuthority: Type.Literal(false),
+      }),
     ],
     $id,
   );
@@ -382,16 +615,29 @@ const dispatchBodyOf = ($id?: string) =>
       round: safeUInt(),
       preparation: union([
         object({ kind: Type.Literal("none") }),
-        object({ kind: Type.Literal("precondition"), pre: digest(), post: Type.Optional(digest()) }),
+        object({
+          kind: Type.Literal("precondition"),
+          pre: digest(),
+          post: Type.Optional(digest()),
+        }),
         object({ kind: Type.Literal("preimage"), preimage: enc() }),
-        object({ kind: Type.Literal("precondition-and-preimage"), pre: digest(), post: Type.Optional(digest()), preimage: enc() }),
+        object({
+          kind: Type.Literal("precondition-and-preimage"),
+          pre: digest(),
+          post: Type.Optional(digest()),
+          preimage: enc(),
+        }),
       ]),
       marker: ev(DISPATCHED),
       authority: union([ordinaryUse(), approvalUse()]),
     },
     $id,
   );
-const useCommandOf = ($id?: string) => object({ operation: op(), request: req(), key: issuanceKey(), use: useKey(), target: effectBinding() }, $id);
+const useCommandOf = ($id?: string) =>
+  object(
+    { operation: op(), request: req(), key: issuanceKey(), use: useKey(), target: effectBinding() },
+    $id,
+  );
 const useRefusedOf = () =>
   object({
     command: useCommand(),
@@ -404,7 +650,20 @@ const useRefusedOf = () =>
     refusal: ev("authority.authorization.use_refused"),
   });
 const committedUseReceiptOf = ($id?: string) =>
-  union([object({ command: useCommand(), result: Type.Literal("dispatched"), use: useKey(), marker: ev(DISPATCHED), authority: approvalUse(), target: effectBinding() }), useRefused()], $id);
+  union(
+    [
+      object({
+        command: useCommand(),
+        result: Type.Literal("dispatched"),
+        use: useKey(),
+        marker: ev(DISPATCHED),
+        authority: approvalUse(),
+        target: effectBinding(),
+      }),
+      useRefused(),
+    ],
+    $id,
+  );
 const useRefusalBodyOf = ($id?: string) =>
   union(
     [
@@ -414,7 +673,14 @@ const useRefusalBodyOf = ($id?: string) =>
         requestedTarget: effectBinding(),
         operation: op(),
         request: req(),
-        reason: literals(["issuance-not-visible", "issuance-not-found", "issuance-pending", "issuance-refused", "binding-mismatch", "unsupported-revision"] as const),
+        reason: literals([
+          "issuance-not-visible",
+          "issuance-not-found",
+          "issuance-pending",
+          "issuance-refused",
+          "binding-mismatch",
+          "unsupported-revision",
+        ] as const),
         refusal: ev("authority.authorization.use_refused"),
       }),
       object({ stage: Type.Literal("C"), receipt: useRefused() }),
@@ -426,33 +692,101 @@ const useRefusalBodyOf = ($id?: string) =>
 
 const none = () => ({ consumptionKind: Type.Literal("none") });
 /** `none` has no consumed member; `source-grants` names exactly the grants consumed in the same transaction. */
-const sourceGrants = () => ({ consumptionKind: Type.Literal("source-grants"), consumed: Type.Array(q("grant"), { minItems: 1 }) });
-const enforced = <F extends TProperties>(fields: F) => object({ ...decisionFactsFields(), authorityKind: Type.Literal("enforced"), ...fields });
-const phase = <P extends string, V extends string>(p: P, v: V) => ({ phase: Type.Literal(p), verdict: Type.Literal(v) });
-const ordinaryDispatch = () => ({ ...phase("ordinary-dispatch", "permit"), authorization: currentDispatchAuthorization(), grants: Type.Array(q("grant")), marker: ev(DISPATCHED) });
-const runUse = () => ({ ...phase("approval-use", "permit"), scopeKind: Type.Literal("run"), use: useKey(), authorization: currentDispatchAuthorization(), marker: ev(DISPATCHED) });
-const standingUse = () => ({ ...runUse(), scopeKind: Type.Literal("standing"), standingCurrent: standingCurrentGuard() });
+const sourceGrants = () => ({
+  consumptionKind: Type.Literal("source-grants"),
+  consumed: Type.Array(q("grant"), { minItems: 1 }),
+});
+const enforced = <F extends TProperties>(fields: F) =>
+  object({ ...decisionFactsFields(), authorityKind: Type.Literal("enforced"), ...fields });
+const phase = <P extends string, V extends string>(p: P, v: V) => ({
+  phase: Type.Literal(p),
+  verdict: Type.Literal(v),
+});
+const ordinaryDispatch = () => ({
+  ...phase("ordinary-dispatch", "permit"),
+  authorization: currentDispatchAuthorization(),
+  grants: Type.Array(q("grant")),
+  marker: ev(DISPATCHED),
+});
+const runUse = () => ({
+  ...phase("approval-use", "permit"),
+  scopeKind: Type.Literal("run"),
+  use: useKey(),
+  authorization: currentDispatchAuthorization(),
+  marker: ev(DISPATCHED),
+});
+const standingUse = () => ({
+  ...runUse(),
+  scopeKind: Type.Literal("standing"),
+  standingCurrent: standingCurrentGuard(),
+});
 /** Every branch is phase-exact, so no issuance or ordinary-admission permit reads as a dispatch permit. */
 const enforcedDecisionBodyOf = ($id?: string) =>
   union(
     [
       enforced({ ...none(), ...phase("initial", "ask"), approval: q("approval") }),
       enforced({ ...none(), ...phase("initial", "deny"), reason: why() }),
-      enforced({ ...none(), ...phase("ordinary-admission", "permit"), authorization: currentDispatchAuthorization() }),
-      enforced({ ...none(), ...phase("resolution-denial", "deny"), approval: q("approval"), reason: why() }),
-      enforced({ ...none(), ...phase("issuance", "permit"), scopeKind: Type.Literal("once"), key: issuanceKey(), result: ev(ISSUED), authorization: onceAuthorization() }),
-      enforced({ ...none(), ...phase("issuance", "permit"), scopeKind: Type.Literal("run"), key: issuanceKey(), result: ev(ISSUED), authorization: grantAuthorizationRun() }),
-      enforced({ ...none(), ...phase("issuance", "permit"), scopeKind: Type.Literal("standing"), key: issuanceKey(), result: ev(ISSUED), authorization: grantAuthorizationStanding() }),
+      enforced({
+        ...none(),
+        ...phase("ordinary-admission", "permit"),
+        authorization: currentDispatchAuthorization(),
+      }),
+      enforced({
+        ...none(),
+        ...phase("resolution-denial", "deny"),
+        approval: q("approval"),
+        reason: why(),
+      }),
+      enforced({
+        ...none(),
+        ...phase("issuance", "permit"),
+        scopeKind: Type.Literal("once"),
+        key: issuanceKey(),
+        result: ev(ISSUED),
+        authorization: onceAuthorization(),
+      }),
+      enforced({
+        ...none(),
+        ...phase("issuance", "permit"),
+        scopeKind: Type.Literal("run"),
+        key: issuanceKey(),
+        result: ev(ISSUED),
+        authorization: grantAuthorizationRun(),
+      }),
+      enforced({
+        ...none(),
+        ...phase("issuance", "permit"),
+        scopeKind: Type.Literal("standing"),
+        key: issuanceKey(),
+        result: ev(ISSUED),
+        authorization: grantAuthorizationStanding(),
+      }),
       enforced({ ...none(), ...phase("issuance", "deny"), key: issuanceKey(), reason: why() }),
-      enforced({ ...none(), ...phase("approval-use", "permit"), scopeKind: Type.Literal("once"), use: useKey(), authorization: onceAuthorization(), marker: ev(DISPATCHED) }),
-      enforced({ ...none(), ...phase("approval-use", "deny"), use: useKey(), reason: v4UseRefusal() }),
+      enforced({
+        ...none(),
+        ...phase("approval-use", "permit"),
+        scopeKind: Type.Literal("once"),
+        use: useKey(),
+        authorization: onceAuthorization(),
+        marker: ev(DISPATCHED),
+      }),
+      enforced({
+        ...none(),
+        ...phase("approval-use", "deny"),
+        use: useKey(),
+        reason: v4UseRefusal(),
+      }),
       enforced({ ...none(), ...ordinaryDispatch() }),
       enforced({ ...sourceGrants(), ...ordinaryDispatch() }),
       enforced({ ...none(), ...runUse() }),
       enforced({ ...sourceGrants(), ...runUse() }),
       enforced({ ...none(), ...standingUse() }),
       enforced({ ...sourceGrants(), ...standingUse() }),
-      enforced({ ...phase("recovery", "permit"), consumption: union([object(none()), object(sourceGrants())]), recovery: ref() }),
+      enforced({
+        ...phase("recovery", "permit"),
+        consumption: union([object(none()), object(sourceGrants())]),
+        recovery: ref(),
+      }),
       enforced({ ...none(), ...phase("recovery", "deny"), recovery: ref() }),
     ],
     $id,
@@ -463,10 +797,22 @@ const callerBase = () => ({
   enforcedAuthority: Type.Literal(false),
   target: effectBinding(),
   recordedAt: instant(),
-  provenance: object({ kind: Type.Literal("local-caller"), by: Type.String({ pattern: "^_?[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9_-]*)+$", maxLength: 256 }), port: q("caller-port"), input: enc() }),
+  provenance: object({
+    kind: Type.Literal("local-caller"),
+    by: Type.String({ pattern: "^_?[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9_-]*)+$", maxLength: 256 }),
+    port: q("caller-port"),
+    input: enc(),
+  }),
 });
 /** Only its declared members: no monitor, grant set, decider, generations, approval key, authorization or consumption. */
-const callerDecisionBodyOf = ($id?: string) => union([object({ ...callerBase(), verdict: Type.Literal("permit") }), object({ ...callerBase(), verdict: Type.Literal("deny"), reason: enc() })], $id);
+const callerDecisionBodyOf = ($id?: string) =>
+  union(
+    [
+      object({ ...callerBase(), verdict: Type.Literal("permit") }),
+      object({ ...callerBase(), verdict: Type.Literal("deny"), reason: enc() }),
+    ],
+    $id,
+  );
 const presenceConsumedBodyOf = ($id?: string) =>
   object(
     {
@@ -506,14 +852,18 @@ const grantIssuedBodyOf = ($id?: string) =>
         origin: Type.Literal("nonapproval"),
         grant: ref(),
         sourceOrigin: ref(),
-        ancestry: union([object({ kind: Type.Literal("root") }), object({ kind: Type.Literal("derived"), parent: q("grant") })]),
+        ancestry: union([
+          object({ kind: Type.Literal("root") }),
+          object({ kind: Type.Literal("derived"), parent: q("grant") }),
+        ]),
         version: ref(),
       }),
     ],
     $id,
   );
 
-const grantAuthorizationAnyOf = ($id?: string) => grantAuthorizationOf(literals(["run", "standing"] as const), $id);
+const grantAuthorizationAnyOf = ($id?: string) =>
+  grantAuthorizationOf(literals(["run", "standing"] as const), $id);
 const decisionBodyOf = ($id?: string) => union([enforcedDecisionBody(), callerDecisionBody()], $id);
 // Named shapes: an interface keeps each reused shape one name in the emitted declarations, which would otherwise repeat it in full.
 export interface TIssuanceKey extends ReturnType<typeof issuanceKeyOf> {}
@@ -549,7 +899,9 @@ export interface TOnceAuthorization extends ReturnType<typeof onceAuthorizationO
 export interface TIssuedOnce extends ReturnType<typeof issuedOnceOf> {}
 export interface TIssuedRun extends ReturnType<typeof issuedRunOf> {}
 export interface TIssuedStanding extends ReturnType<typeof issuedStandingOf> {}
-export interface TCurrentDispatchAuthorization extends ReturnType<typeof currentDispatchAuthorizationOf> {}
+export interface TCurrentDispatchAuthorization extends ReturnType<
+  typeof currentDispatchAuthorizationOf
+> {}
 export interface TUseKey extends ReturnType<typeof useKeyOf> {}
 export interface TQualifiedSourceGrant extends ReturnType<typeof qualifiedSourceGrantOf> {}
 export interface TStandingImportBinding extends ReturnType<typeof standingImportBindingOf> {}
@@ -564,19 +916,32 @@ const effectBinding = part("EffectBinding", (): TEffectBinding => effectBindingO
 const winningApproval = part("WinningApproval", (): TWinningApproval => winningApprovalOf());
 const approved = part("ApprovedReceipt", (): TApprovedReceipt => approvedOf());
 const denied = part("DeniedReceipt", (): TDeniedReceipt => deniedOf());
-const onceAuthorization = part("OnceAuthorization", (): TOnceAuthorization => onceAuthorizationOf());
+const onceAuthorization = part("OnceAuthorization", (): TOnceAuthorization =>
+  onceAuthorizationOf(),
+);
 const issuedOnce = part("IssuedOnce", (): TIssuedOnce => issuedOnceOf());
 const issuedRun = part("IssuedRun", (): TIssuedRun => issuedRunOf());
 const issuedStanding = part("IssuedStanding", (): TIssuedStanding => issuedStandingOf());
-const currentDispatchAuthorization = part("CurrentDispatchAuthorization", (): TCurrentDispatchAuthorization => currentDispatchAuthorizationOf());
+const currentDispatchAuthorization = part(
+  "CurrentDispatchAuthorization",
+  (): TCurrentDispatchAuthorization => currentDispatchAuthorizationOf(),
+);
 const useKey = part("UseKey", (): TUseKey => useKeyOf());
-const qualifiedSourceGrant = part("QualifiedSourceGrant", (): TQualifiedSourceGrant => qualifiedSourceGrantOf());
-const standingImportBinding = part("StandingImportBinding", (): TStandingImportBinding => standingImportBindingOf());
+const qualifiedSourceGrant = part("QualifiedSourceGrant", (): TQualifiedSourceGrant =>
+  qualifiedSourceGrantOf(),
+);
+const standingImportBinding = part("StandingImportBinding", (): TStandingImportBinding =>
+  standingImportBindingOf(),
+);
 const approvalUse = part("ApprovalUse", (): TApprovalUse => approvalUseOf());
 const useCommand = part("UseCommand", (): TUseCommand => useCommandOf());
 const useRefused = part("UseRefused", (): TUseRefused => useRefusedOf());
-const enforcedDecisionBody = part("EnforcedDecisionBody", (): TEnforcedDecisionBody => enforcedDecisionBodyOf());
-const callerDecisionBody = part("CallerDecisionBody", (): TCallerDecisionBody => callerDecisionBodyOf());
+const enforcedDecisionBody = part("EnforcedDecisionBody", (): TEnforcedDecisionBody =>
+  enforcedDecisionBodyOf(),
+);
+const callerDecisionBody = part("CallerDecisionBody", (): TCallerDecisionBody =>
+  callerDecisionBodyOf(),
+);
 const selection = part("Selection", (): TSelection => selectionOf());
 const issued = part("Issued", (): TIssued => issuedOf());
 const issuanceKey = part("IssuanceKey", () => issuanceKeyOf());
@@ -595,48 +960,135 @@ const standingGrantBinding = part("StandingGrantBinding", () => standingGrantBin
 const standingApprovalUse = part("StandingApprovalUse", () => standingApprovalUseOf());
 const ordinaryUse = part("OrdinaryUse", () => ordinaryUseOf());
 const grantAdmissionOutcome = part("GrantAdmissionOutcome", () => grantAdmissionOutcomeOf());
-const grantAuthorizationRun = part("GrantAuthorizationRun", () => grantAuthorizationOf(Type.Literal("run")));
-const grantAuthorizationStanding = part("GrantAuthorizationStanding", () => grantAuthorizationOf(Type.Literal("standing")));
+const grantAuthorizationRun = part("GrantAuthorizationRun", () =>
+  grantAuthorizationOf(Type.Literal("run")),
+);
+const grantAuthorizationStanding = part("GrantAuthorizationStanding", () =>
+  grantAuthorizationOf(Type.Literal("standing")),
+);
 
 export const approvalSources = {
-  EffectBinding: factored("EffectBinding", effectBindingOf(idOf("effect-binding")) as TEffectBinding),
+  EffectBinding: factored(
+    "EffectBinding",
+    effectBindingOf(idOf("effect-binding")) as TEffectBinding,
+  ),
   IssuanceKey: factored("IssuanceKey", issuanceKeyOf(idOf("issuance-key")) as TIssuanceKey),
   Selection: factored("Selection", selectionOf(idOf("selection")) as TSelection),
   Presence: factored("Presence", presenceOf(idOf("presence")) as TPresence),
-  WinningApproval: factored("WinningApproval", winningApprovalOf(idOf("winning-approval")) as TWinningApproval),
-  AnswerReceipt: factored("AnswerReceipt", answerReceiptOf(idOf("answer-receipt")) as TAnswerReceipt),
-  ResolutionBody: factored("ResolutionBody", resolutionBodyOf(idOf("resolution-body")) as TResolutionBody),
-  PendingIssuance: factored("PendingIssuance", pendingIssuanceOf(idOf("pending-issuance")) as TPendingIssuance),
-  AuthenticatedSubmission: factored("AuthenticatedSubmission", submissionOf(idOf("authenticated-submission")) as TAuthenticatedSubmission),
-  EgressRetryBinding: factored("EgressRetryBinding", egressRetryBindingOf(idOf("egress-retry-binding")) as TEgressRetryBinding),
-  OnceAuthorization: factored("OnceAuthorization", onceAuthorizationOf(idOf("once-authorization")) as TOnceAuthorization),
-  GrantAuthorization: factored("GrantAuthorization", grantAuthorizationAnyOf(idOf("grant-authorization")) as TGrantAuthorization),
-  AtomicGrantCarve: factored("AtomicGrantCarve", atomicGrantCarveOf(idOf("atomic-grant-carve")) as TAtomicGrantCarve),
+  WinningApproval: factored(
+    "WinningApproval",
+    winningApprovalOf(idOf("winning-approval")) as TWinningApproval,
+  ),
+  AnswerReceipt: factored(
+    "AnswerReceipt",
+    answerReceiptOf(idOf("answer-receipt")) as TAnswerReceipt,
+  ),
+  ResolutionBody: factored(
+    "ResolutionBody",
+    resolutionBodyOf(idOf("resolution-body")) as TResolutionBody,
+  ),
+  PendingIssuance: factored(
+    "PendingIssuance",
+    pendingIssuanceOf(idOf("pending-issuance")) as TPendingIssuance,
+  ),
+  AuthenticatedSubmission: factored(
+    "AuthenticatedSubmission",
+    submissionOf(idOf("authenticated-submission")) as TAuthenticatedSubmission,
+  ),
+  EgressRetryBinding: factored(
+    "EgressRetryBinding",
+    egressRetryBindingOf(idOf("egress-retry-binding")) as TEgressRetryBinding,
+  ),
+  OnceAuthorization: factored(
+    "OnceAuthorization",
+    onceAuthorizationOf(idOf("once-authorization")) as TOnceAuthorization,
+  ),
+  GrantAuthorization: factored(
+    "GrantAuthorization",
+    grantAuthorizationAnyOf(idOf("grant-authorization")) as TGrantAuthorization,
+  ),
+  AtomicGrantCarve: factored(
+    "AtomicGrantCarve",
+    atomicGrantCarveOf(idOf("atomic-grant-carve")) as TAtomicGrantCarve,
+  ),
   Issued: factored("Issued", issuedOf(idOf("issued")) as TIssued),
-  DecisionFacts: factored("DecisionFacts", decisionFactsOf(idOf("decision-facts")) as TDecisionFacts),
-  CurrentDenial: factored("CurrentDenial", currentDenialOf(idOf("current-denial")) as TCurrentDenial),
-  IssuanceRefusal: factored("IssuanceRefusal", issuanceRefusalOf(idOf("issuance-refusal")) as TIssuanceRefusal),
+  DecisionFacts: factored(
+    "DecisionFacts",
+    decisionFactsOf(idOf("decision-facts")) as TDecisionFacts,
+  ),
+  CurrentDenial: factored(
+    "CurrentDenial",
+    currentDenialOf(idOf("current-denial")) as TCurrentDenial,
+  ),
+  IssuanceRefusal: factored(
+    "IssuanceRefusal",
+    issuanceRefusalOf(idOf("issuance-refusal")) as TIssuanceRefusal,
+  ),
   V4UseRefusal: factored("V4UseRefusal", v4UseRefusalOf(idOf("v4-use-refusal")) as TV4UseRefusal),
-  StandingCurrentGuard: factored("StandingCurrentGuard", standingCurrentGuardOf(idOf("standing-current-guard")) as TStandingCurrentGuard),
-  QualifiedSourceGrant: factored("QualifiedSourceGrant", qualifiedSourceGrantOf(idOf("qualified-source-grant")) as TQualifiedSourceGrant),
-  StandingImportBinding: factored("StandingImportBinding", standingImportBindingOf(idOf("standing-import-binding")) as TStandingImportBinding),
-  StandingGrantBinding: factored("StandingGrantBinding", standingGrantBindingOf(idOf("standing-grant-binding")) as TStandingGrantBinding),
+  StandingCurrentGuard: factored(
+    "StandingCurrentGuard",
+    standingCurrentGuardOf(idOf("standing-current-guard")) as TStandingCurrentGuard,
+  ),
+  QualifiedSourceGrant: factored(
+    "QualifiedSourceGrant",
+    qualifiedSourceGrantOf(idOf("qualified-source-grant")) as TQualifiedSourceGrant,
+  ),
+  StandingImportBinding: factored(
+    "StandingImportBinding",
+    standingImportBindingOf(idOf("standing-import-binding")) as TStandingImportBinding,
+  ),
+  StandingGrantBinding: factored(
+    "StandingGrantBinding",
+    standingGrantBindingOf(idOf("standing-grant-binding")) as TStandingGrantBinding,
+  ),
   UseKey: factored("UseKey", useKeyOf(idOf("use-key")) as TUseKey),
-  CurrentDispatchAuthorization: factored("CurrentDispatchAuthorization", currentDispatchAuthorizationOf(idOf("current-dispatch-authorization")) as TCurrentDispatchAuthorization),
-  StandingApprovalUse: factored("StandingApprovalUse", standingApprovalUseOf(idOf("standing-approval-use")) as TStandingApprovalUse),
-  GrantAdmissionOutcome: factored("GrantAdmissionOutcome", grantAdmissionOutcomeOf(idOf("grant-admission-outcome")) as TGrantAdmissionOutcome),
-  GrantsBoundBodyV4: factored("GrantsBoundBodyV4", grantsBoundBodyOf(idOf("grants-bound-body-v4")) as TGrantsBoundBodyV4),
+  CurrentDispatchAuthorization: factored(
+    "CurrentDispatchAuthorization",
+    currentDispatchAuthorizationOf(
+      idOf("current-dispatch-authorization"),
+    ) as TCurrentDispatchAuthorization,
+  ),
+  StandingApprovalUse: factored(
+    "StandingApprovalUse",
+    standingApprovalUseOf(idOf("standing-approval-use")) as TStandingApprovalUse,
+  ),
+  GrantAdmissionOutcome: factored(
+    "GrantAdmissionOutcome",
+    grantAdmissionOutcomeOf(idOf("grant-admission-outcome")) as TGrantAdmissionOutcome,
+  ),
+  GrantsBoundBodyV4: factored(
+    "GrantsBoundBodyV4",
+    grantsBoundBodyOf(idOf("grants-bound-body-v4")) as TGrantsBoundBodyV4,
+  ),
   ApprovalUse: factored("ApprovalUse", approvalUseOf(idOf("approval-use")) as TApprovalUse),
   OrdinaryUse: factored("OrdinaryUse", ordinaryUseOf(idOf("ordinary-use")) as TOrdinaryUse),
   DispatchBody: factored("DispatchBody", dispatchBodyOf(idOf("dispatch-body")) as TDispatchBody),
   UseCommand: factored("UseCommand", useCommandOf(idOf("use-command")) as TUseCommand),
-  CommittedUseReceipt: factored("CommittedUseReceipt", committedUseReceiptOf(idOf("committed-use-receipt")) as TCommittedUseReceipt),
-  UseRefusalBody: factored("UseRefusalBody", useRefusalBodyOf(idOf("use-refusal-body")) as TUseRefusalBody),
-  EnforcedDecisionBody: factored("EnforcedDecisionBody", enforcedDecisionBodyOf(idOf("enforced-decision-body")) as TEnforcedDecisionBody),
-  CallerDecisionBody: factored("CallerDecisionBody", callerDecisionBodyOf(idOf("caller-decision-body")) as TCallerDecisionBody),
+  CommittedUseReceipt: factored(
+    "CommittedUseReceipt",
+    committedUseReceiptOf(idOf("committed-use-receipt")) as TCommittedUseReceipt,
+  ),
+  UseRefusalBody: factored(
+    "UseRefusalBody",
+    useRefusalBodyOf(idOf("use-refusal-body")) as TUseRefusalBody,
+  ),
+  EnforcedDecisionBody: factored(
+    "EnforcedDecisionBody",
+    enforcedDecisionBodyOf(idOf("enforced-decision-body")) as TEnforcedDecisionBody,
+  ),
+  CallerDecisionBody: factored(
+    "CallerDecisionBody",
+    callerDecisionBodyOf(idOf("caller-decision-body")) as TCallerDecisionBody,
+  ),
   DecisionBody: factored("DecisionBody", decisionBodyOf(idOf("decision-body")) as TDecisionBody),
-  PresenceConsumedBody: factored("PresenceConsumedBody", presenceConsumedBodyOf(idOf("presence-consumed-body")) as TPresenceConsumedBody),
-  GrantIssuedBody: factored("GrantIssuedBody", grantIssuedBodyOf(idOf("grant-issued-body")) as TGrantIssuedBody),
+  PresenceConsumedBody: factored(
+    "PresenceConsumedBody",
+    presenceConsumedBodyOf(idOf("presence-consumed-body")) as TPresenceConsumedBody,
+  ),
+  GrantIssuedBody: factored(
+    "GrantIssuedBody",
+    grantIssuedBodyOf(idOf("grant-issued-body")) as TGrantIssuedBody,
+  ),
 } as const;
 
 /**
@@ -644,4 +1096,8 @@ export const approvalSources = {
  * from SR-08's named causes (T57). A `submission-refused` answer carries one as its `Reason`'s code, with
  * this schema as the reason's schema; registered after every other source so no earlier type reprints.
  */
-export const submissionSources = { SubmissionRefusal: Type.Union(literals(SUBMISSION_REFUSALS).anyOf, { $id: idOf("submission-refusal") }) } as const;
+export const submissionSources = {
+  SubmissionRefusal: Type.Union(literals(SUBMISSION_REFUSALS).anyOf, {
+    $id: idOf("submission-refusal"),
+  }),
+} as const;

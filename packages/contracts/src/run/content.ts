@@ -6,7 +6,14 @@
  * captures content (the model, tools, effects and governance parts) types against them.
  */
 import type { CallOptions } from "../cancellation.js";
-import type { ArtifactRef, ContentClass, ErasureScopeRef, LossEntry, RecordRef, Refusal } from "../generated/types.js";
+import type {
+  ArtifactRef,
+  ContentClass,
+  ErasureScopeRef,
+  LossEntry,
+  RecordRef,
+  Refusal,
+} from "../generated/types.js";
 
 /** Bytes to capture: their media type, and their class (absent or unknown reads as captured `content`). */
 export interface ContentInput {
@@ -21,7 +28,12 @@ export interface ContentInput {
  * the read, such as an unavailable keystore. A read never falls back to anything else.
  */
 export type ContentResult =
-  | { readonly state: "ok"; readonly bytes: Uint8Array; readonly mediaType: string; readonly losses: readonly LossEntry[] }
+  | {
+      readonly state: "ok";
+      readonly bytes: Uint8Array;
+      readonly mediaType: string;
+      readonly losses: readonly LossEntry[];
+    }
   | { readonly state: "erased"; readonly scope: ErasureScopeRef; readonly by: RecordRef }
   | { readonly state: "redacted"; readonly by: RecordRef; readonly replacement?: ArtifactRef }
   | { readonly state: "expired"; readonly by: RecordRef }

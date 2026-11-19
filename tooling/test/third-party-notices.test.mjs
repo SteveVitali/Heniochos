@@ -24,23 +24,54 @@ describe("third-party notices carried by packed packages (REQ-PLAT-203, REQ-PLAT
     const rules = trusted(REPO_ROOT).policy.rules.licence;
     const ledger = readLedger(REPO_ROOT);
     const installed = installedPackages(REPO_ROOT) ?? [];
-    const packages = [...new Set(ledger.entries.filter((e) => e.destination.shipped.some((p) => /third[-_]?party[-_]?notices?/i.test(p))).map((e) => e.destination.package))];
+    const packages = [
+      ...new Set(
+        ledger.entries
+          .filter((e) => e.destination.shipped.some((p) => /third[-_]?party[-_]?notices?/i.test(p)))
+          .map((e) => e.destination.package),
+      ),
+    ];
     expect(packages.length).toBeGreaterThan(0);
     const out = mkdtempSync(join(tmpdir(), "heniochos-notices-"));
     try {
       for (const name of packages) {
         const member = listMembers(REPO_ROOT).find((m) => m.name === name);
         const r = run(pnpmBin(), ["pack", "--pack-destination", out], { cwd: member.dir });
-        const tgz = r.stdout.trim().split("\n").reverse().find((l) => l.trim().endsWith(".tgz"))?.trim();
+        const tgz = r.stdout
+          .trim()
+          .split("\n")
+          .reverse()
+          .find((l) => l.trim().endsWith(".tgz"))
+          ?.trim();
         expect(r.status, name).toBe(0);
         const artifact = describeArtifact(tgz);
-        expect((await noticesCheck.run({ root: REPO_ROOT, artifacts: [artifact], now: new Date() })).findings, name).toEqual([]);
-        expect((await licenceAdmissionCheck.run({ root: REPO_ROOT, artifacts: [artifact], now: new Date() })).findings ?? [], name).toEqual([]);
+        expect(
+          (await noticesCheck.run({ root: REPO_ROOT, artifacts: [artifact], now: new Date() }))
+            .findings,
+          name,
+        ).toEqual([]);
+        expect(
+          (
+            await licenceAdmissionCheck.run({
+              root: REPO_ROOT,
+              artifacts: [artifact],
+              now: new Date(),
+            })
+          ).findings ?? [],
+          name,
+        ).toEqual([]);
         const files = new Map(extractArtifact(tgz).map((f) => [f.path, f.text ?? ""]));
         for (const e of ledger.entries.filter((x) => x.destination.package === name)) {
-          const pkg = installed.find((p) => p.manifest.name === e.upstream.artifact?.name && p.manifest.version === e.upstream.artifact?.version);
+          const pkg = installed.find(
+            (p) =>
+              p.manifest.name === e.upstream.artifact?.name &&
+              p.manifest.version === e.upstream.artifact?.version,
+          );
           expect(pkg, e.id).toBeTruthy();
-          const upstream = readFileSync(join(REPO_ROOT, dirname(pkg.path), e.upstream.path), "utf8");
+          const upstream = readFileSync(
+            join(REPO_ROOT, dirname(pkg.path), e.upstream.path),
+            "utf8",
+          );
           for (const p of e.destination.shipped) {
             const carried = files.get(p) ?? "";
             expect(squash(carried).includes(squash(upstream)), `${e.id} in ${p}`).toBe(true);

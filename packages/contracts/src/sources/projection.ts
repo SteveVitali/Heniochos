@@ -9,7 +9,8 @@ import { identifierPatterns } from "../identifiers.js";
 import { PROJECTION_DROPPABLE_FIELDS, REPLAY_MODES } from "../run/vocabulary.js";
 import { eventSeq, literals, object, runRef } from "./identity.js";
 
-const projectionId = () => Type.String({ pattern: "^P-[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", maxLength: 32 });
+const projectionId = () =>
+  Type.String({ pattern: "^P-[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", maxLength: 32 });
 const kind = () => Type.String({ pattern: identifierPatterns.eventKind, maxLength: 128 });
 
 /**
@@ -21,19 +22,33 @@ export const ProjectionDeclarationSchema = object(
   {
     id: projectionId(),
     schemaVersion: Type.Integer({ minimum: 1, maximum: 1_000_000 }),
-    sources: Type.Union([Type.Literal("all"), Type.Array(kind(), { minItems: 1, maxItems: 256, uniqueItems: true })]),
+    sources: Type.Union([
+      Type.Literal("all"),
+      Type.Array(kind(), { minItems: 1, maxItems: 256, uniqueItems: true }),
+    ]),
     ephemeral: Type.Boolean(),
-    drops: Type.Array(literals(PROJECTION_DROPPABLE_FIELDS), { maxItems: PROJECTION_DROPPABLE_FIELDS.length, uniqueItems: true }),
-    maxLagMs: Type.Union([Type.Literal("synchronous"), Type.Integer({ minimum: 0, maximum: 86_400_000 })]),
+    drops: Type.Array(literals(PROJECTION_DROPPABLE_FIELDS), {
+      maxItems: PROJECTION_DROPPABLE_FIELDS.length,
+      uniqueItems: true,
+    }),
+    maxLagMs: Type.Union([
+      Type.Literal("synchronous"),
+      Type.Integer({ minimum: 0, maximum: 86_400_000 }),
+    ]),
     rows: literals(["per-run", "per-step", "per-trial", "none"] as const),
     update: literals(["on-demand", "after-commit"] as const),
   },
   "heniochos/projection-declaration@1",
 );
 /** A projector's per-run cursor (REQ-RUN-240; R2 F17): the last position of `run` it applied; 0 before any. */
-export const ProjectionCursorSchema = object({ projection: projectionId(), run: runRef(), seq: Type.Union([Type.Literal(0), eventSeq()]) }, "heniochos/projection-cursor@1");
+export const ProjectionCursorSchema = object(
+  { projection: projectionId(), run: runRef(), seq: Type.Union([Type.Literal(0), eventSeq()]) },
+  "heniochos/projection-cursor@1",
+);
 /** `heniochos/replay-mode@1` (REQ-RUN-440). */
-export const ReplayModeSchema = Type.Union(literals(REPLAY_MODES).anyOf, { $id: "heniochos/replay-mode@1" });
+export const ReplayModeSchema = Type.Union(literals(REPLAY_MODES).anyOf, {
+  $id: "heniochos/replay-mode@1",
+});
 
 export const projectionSources = {
   ProjectionDeclaration: ProjectionDeclarationSchema,

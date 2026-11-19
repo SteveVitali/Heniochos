@@ -13,10 +13,24 @@ const trap = (label) => {
   return new Proxy(function () {}, { apply: refuse, construct: refuse });
 };
 globalThis.Function = trap("Function");
-for (const [fn, label] of [[function () {}, "Function"], [async function () {}, "AsyncFunction"], [function* () {}, "GeneratorFunction"], [async function* () {}, "AsyncGeneratorFunction"]]) {
+for (const [fn, label] of [
+  [function () {}, "Function"],
+  [async function () {}, "AsyncFunction"],
+  [function* () {}, "GeneratorFunction"],
+  [async function* () {}, "AsyncGeneratorFunction"],
+]) {
   Object.defineProperty(Object.getPrototypeOf(fn), "constructor", { value: trap(label) });
 }
 globalThis.eval = trap("eval");
-for (const key of ["runInThisContext", "runInNewContext", "runInContext", "compileFunction", "Script", "createContext"]) vm[key] = trap(`vm.${key}`);
+for (const key of [
+  "runInThisContext",
+  "runInNewContext",
+  "runInContext",
+  "compileFunction",
+  "Script",
+  "createContext",
+]) {
+  vm[key] = trap(`vm.${key}`);
+}
 syncBuiltinESMExports();
 globalThis.__codegen = reached;

@@ -19,7 +19,16 @@ import type { OpenRun, RunLedger } from "./ledger.js";
 import { type WaitFacts, type WaitView, readWaits, recordStop } from "./waits.js";
 
 /** `closed` is an advance of a run that is not open (terminal, or not in this store); a listing never reports it. */
-export type Standing = "closed" | "parked" | "lineage_parked" | "live" | "engine_bound" | "unproven" | "gate_refused" | "waiting" | "actionable";
+export type Standing =
+  | "closed"
+  | "parked"
+  | "lineage_parked"
+  | "live"
+  | "engine_bound"
+  | "unproven"
+  | "gate_refused"
+  | "waiting"
+  | "actionable";
 /** One open run as a listing reports it, with no client attached (REQ-PLAT-316). */
 export interface RunStanding {
   readonly run: RunRef;
@@ -32,7 +41,10 @@ export interface RunStanding {
   readonly waits: readonly WaitView[];
 }
 /** What the injected resume (T41's resumer, or a hand-rolled loop's) did with one run. */
-export type SweepOutcome = { readonly kind: "resumed"; readonly writer?: RunWriter } | { readonly kind: "parked" } | { readonly kind: "refused"; readonly code: string };
+export type SweepOutcome =
+  | { readonly kind: "resumed"; readonly writer?: RunWriter }
+  | { readonly kind: "parked" }
+  | { readonly kind: "refused"; readonly code: string };
 export interface SweeperDeps extends AmbientDeps {
   readonly ledger: Pick<RunLedger, "open" | "reader">;
   /** Resumes one run under its pinned code identity, taking its lease and fence (T41's `Resumer.resume`). */
@@ -42,9 +54,19 @@ export interface SweeperDeps extends AmbientDeps {
   /** The start-up and resume gate (SD-195; T84): a refused run is not advanced. */
   readonly gate?: ResumeGate;
 }
-export type AdvanceResult = { readonly advanced: SweepOutcome; readonly stop?: { readonly seq: number; readonly hash: string } } | { readonly skipped: Standing };
+export type AdvanceResult =
+  | {
+      readonly advanced: SweepOutcome;
+      readonly stop?: { readonly seq: number; readonly hash: string };
+    }
+  | { readonly skipped: Standing };
 export interface SweepReport {
-  readonly visited: readonly { readonly run: RunRef; readonly standing: Standing; readonly advanced?: SweepOutcome; readonly skipped?: "ancestor_held" | "bound_reached" }[];
+  readonly visited: readonly {
+    readonly run: RunRef;
+    readonly standing: Standing;
+    readonly advanced?: SweepOutcome;
+    readonly skipped?: "ancestor_held" | "bound_reached";
+  }[];
   readonly advanced: number;
   /** The bound stopped the sweep with actionable runs left. */
   readonly truncated: boolean;
@@ -63,37 +85,86 @@ export function createSweeper(deps: SweeperDeps): Sweeper {
     const open = await deps.ledger.open();
     const now = clock.now();
     const facts = new Map<string, { o: OpenRun; f: WaitFacts }>();
-    for (const o of open) facts.set(o.run.run, { o, f: await readWaits(reader, o.run, now, options) });
+    for (const o of open) {
+      facts.set(o.run.run, { o, f: await readWaits(reader, o.run, now, options) });
+    }
     const up = (id: string): string[] => {
       const chain: string[] = [];
-      for (let p = facts.get(id)?.f.parent; p && facts.has(p) && !chain.includes(p) && chain.length < 64; p = facts.get(p)?.f.parent) chain.push(p);
+      for (
+        let p = facts.get(id)?.f.parent;
+        p && facts.has(p) && !chain.includes(p) && chain.length < 64;
+        p = facts.get(p)?.f.parent
+      ) {
+        chain.push(p);
+      }
       return chain;
     };
     // A parked run holds its whole lineage: its ancestors and every run below it (R5 §3.3 step 2; REQ-RUN-610).
     const held = new Set<string>();
-    for (const [id, { f }] of facts) if (f.parked) for (const a of up(id)) held.add(a);
-    for (const id of facts.keys()) if (up(id).some((a) => facts.get(a)?.f.parked)) held.add(id);
+    for (const [id, { f }] of facts) {
+      if (f.parked) {
+        for (const a of up(id)) {
+          held.add(a);
+        }
+      }
+    }
+    for (const id of facts.keys()) {
+      if (up(id).some((a) => facts.get(a)?.f.parked)) {
+        held.add(id);
+      }
+    }
     const out: RunStanding[] = [];
     for (const [id, { o, f }] of facts) {
-      const standing: Standing =
-        f.parked ? "parked"
-        : held.has(id) ? "lineage_parked"
-        : o.lease === "live" ? "live"
-        : (await deps.bound?.(o.run)) ? "engine_bound"
-        : o.lease === "expired" ? "unproven"
-        : f.head && deps.gate && (await deps.gate.check({ run: o.run, moment: "start-up", head: { kind: "committed", ...f.head } } as never, options)).verdict !== "admit" ? "gate_refused"
-        : f.ready ? "actionable"
-        : "waiting";
-      out.push({ run: o.run, standing, lease: o.lease, depth: up(id).length, ...(f.parent ? { parent: f.parent } : {}), ...(f.parked ? { parked: f.parked } : {}), waits: f.waits });
+      const standing: Standing = f.parked
+        ? "parked"
+        : held.has(id)
+          ? "lineage_parked"
+          : o.lease === "live"
+            ? "live"
+            : (await deps.bound?.(o.run))
+              ? "engine_bound"
+              : o.lease === "expired"
+                ? "unproven"
+                : f.head &&
+                    deps.gate &&
+                    (
+                      await deps.gate.check(
+                        {
+                          run: o.run,
+                          moment: "start-up",
+                          head: { kind: "committed", ...f.head },
+                        } as never,
+                        options,
+                      )
+                    ).verdict !== "admit"
+                  ? "gate_refused"
+                  : f.ready
+                    ? "actionable"
+                    : "waiting";
+      out.push({
+        run: o.run,
+        standing,
+        lease: o.lease,
+        depth: up(id).length,
+        ...(f.parent ? { parent: f.parent } : {}),
+        ...(f.parked ? { parked: f.parked } : {}),
+        waits: f.waits,
+      });
     }
     // Roots before children; within a depth, by run id, so a sweep's order is reproducible.
-    return out.sort((a, b) => a.depth - b.depth || (a.run.run < b.run.run ? -1 : a.run.run > b.run.run ? 1 : 0));
+    return out.sort(
+      (a, b) => a.depth - b.depth || (a.run.run < b.run.run ? -1 : a.run.run > b.run.run ? 1 : 0),
+    );
   }
 
   async function step(s: RunStanding, options?: CallOptions): Promise<AdvanceResult> {
-    if (s.standing !== "actionable") return { skipped: s.standing };
+    if (s.standing !== "actionable") {
+      return { skipped: s.standing };
+    }
     const advanced = await deps.resume(s.run, options);
-    if (advanced.kind !== "resumed" || !advanced.writer) return { advanced };
+    if (advanced.kind !== "resumed" || !advanced.writer) {
+      return { advanced };
+    }
     const stop = await recordStop(advanced.writer, reader, options);
     return { advanced, ...(stop.ok && stop.value ? { stop: stop.value } : {}) };
   }
@@ -101,7 +172,9 @@ export function createSweeper(deps: SweeperDeps): Sweeper {
   return {
     list,
     async advance(run, options) {
-      const s = (await list(options)).find((x) => x.run.run === run.run && x.run.scope.store === run.scope.store);
+      const s = (await list(options)).find(
+        (x) => x.run.run === run.run && x.run.scope.store === run.scope.store,
+      );
       return s ? step(s, options) : { skipped: "closed" };
     },
     async sweep(options) {
@@ -114,9 +187,16 @@ export function createSweeper(deps: SweeperDeps): Sweeper {
       for (const s of all) {
         // A child is not advanced on its own when its parent cannot continue (R5 §3.3 step 3).
         const parent = s.parent === undefined ? undefined : all.find((x) => x.run.run === s.parent);
-        if (parent && (blocked.has(parent.run.run) || !["actionable", "waiting"].includes(parent.standing))) {
+        if (
+          parent &&
+          (blocked.has(parent.run.run) || !["actionable", "waiting"].includes(parent.standing))
+        ) {
           blocked.add(s.run.run);
-          visited.push({ run: s.run, standing: s.standing, ...(s.standing === "actionable" ? { skipped: "ancestor_held" as const } : {}) });
+          visited.push({
+            run: s.run,
+            standing: s.standing,
+            ...(s.standing === "actionable" ? { skipped: "ancestor_held" as const } : {}),
+          });
           continue;
         }
         if (s.standing === "actionable" && advanced >= options.limit) {
@@ -128,9 +208,13 @@ export function createSweeper(deps: SweeperDeps): Sweeper {
         const r = await step(s, options);
         if ("advanced" in r) {
           advanced += 1;
-          if (r.advanced.kind !== "resumed") blocked.add(s.run.run);
+          if (r.advanced.kind !== "resumed") {
+            blocked.add(s.run.run);
+          }
           visited.push({ run: s.run, standing: s.standing, advanced: r.advanced });
-        } else visited.push({ run: s.run, standing: s.standing });
+        } else {
+          visited.push({ run: s.run, standing: s.standing });
+        }
       }
       return { visited, advanced, truncated };
     },

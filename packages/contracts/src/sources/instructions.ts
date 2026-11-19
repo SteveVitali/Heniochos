@@ -16,7 +16,12 @@ const source = () => id("instruction-source");
 const origin = () => literals(["repository", "principal"] as const);
 const channel = () => Type.String({ pattern: "^[a-z0-9][a-z0-9._/-]{0,127}$" });
 /** A compile-time version binding (REQ-KRN-719): the subject, the channel it was resolved from and the exact version, never re-resolved on resume. */
-const versionBinding = () => object({ subject: literals(["prompt", "skill-catalogue", "memory-snapshot"] as const), channel: channel(), version: digest() });
+const versionBinding = () =>
+  object({
+    subject: literals(["prompt", "skill-catalogue", "memory-snapshot"] as const),
+    channel: channel(),
+    version: digest(),
+  });
 const ACTIONS = ["read", "write", "delete", "rename", "execute"] as const;
 
 /**
@@ -28,7 +33,14 @@ const ACTIONS = ["read", "write", "delete", "rename", "execute"] as const;
  */
 export const InstructionSetSchema = object(
   {
-    items: Type.Array(object({ item: instructionItem(), origin: origin(), integrity: Type.Union(FlowIntegritySchema.anyOf), label: contentRef() })),
+    items: Type.Array(
+      object({
+        item: instructionItem(),
+        origin: origin(),
+        integrity: Type.Union(FlowIntegritySchema.anyOf),
+        label: contentRef(),
+      }),
+    ),
     profile: immutableRef(),
     workspace: literals(["trusted", "untrusted", "unknown"] as const),
     bindings: Type.Array(versionBinding()),
@@ -41,7 +53,17 @@ export const InstructionDiscoveredBodySchema = object(
   {
     set: digest(),
     stored: contentRef(),
-    loaded: Type.Array(object({ id: source(), version: digest(), origin: origin(), required: Type.Boolean(), state: literals(["bound", "excluded"] as const), reason: Type.Optional(code()) }), { maxItems: 80 }),
+    loaded: Type.Array(
+      object({
+        id: source(),
+        version: digest(),
+        origin: origin(),
+        required: Type.Boolean(),
+        state: literals(["bound", "excluded"] as const),
+        reason: Type.Optional(code()),
+      }),
+      { maxItems: 80 },
+    ),
     bindings: Type.Array(versionBinding(), { maxItems: 16 }),
   },
   "heniochos/instruction/discovered@1",
@@ -52,20 +74,43 @@ export const InstructionSelectedBodySchema = object(
     set: digest(),
     action: literals(ACTIONS),
     targets: Type.Integer({ minimum: 1, maximum: 16 }),
-    selected: Type.Array(object({ id: source(), version: digest(), rank: safeUInt(), covers: Type.Array(Type.Integer({ minimum: 0, maximum: 15 }), { maxItems: 16 }) }), { maxItems: 80 }),
+    selected: Type.Array(
+      object({
+        id: source(),
+        version: digest(),
+        rank: safeUInt(),
+        covers: Type.Array(Type.Integer({ minimum: 0, maximum: 15 }), { maxItems: 16 }),
+      }),
+      { maxItems: 80 },
+    ),
   },
   "heniochos/instruction/selected@1",
 );
 /** `instruction.revealed`: already-bound bytes, named by the plan and set that bound them (REQ-KRN-705); it has no member for new content. */
-export const InstructionRevealedBodySchema = object({ plan: digest(), set: digest(), id: source(), version: digest(), content: contentRef() }, "heniochos/instruction/revealed@1");
+export const InstructionRevealedBodySchema = object(
+  { plan: digest(), set: digest(), id: source(), version: digest(), content: contentRef() },
+  "heniochos/instruction/revealed@1",
+);
 /** `instruction.change_observed`: changed, added or removed guidance, pending the next run and never applied to this one (REQ-KRN-705). */
 export const InstructionChangeObservedBodySchema = object(
-  { set: digest(), change: literals(["changed", "added", "removed"] as const), id: source(), bound: Type.Optional(digest()), pending: Type.Optional(contentRef()) },
+  {
+    set: digest(),
+    change: literals(["changed", "added", "removed"] as const),
+    id: source(),
+    bound: Type.Optional(digest()),
+    pending: Type.Optional(contentRef()),
+  },
   "heniochos/instruction/change-observed@1",
 );
 /** `instruction.suppressed`: a bound source withdrawn at once (revoked, expired or erased); a required one makes the next dependent use refuse. */
 export const InstructionSuppressedBodySchema = object(
-  { set: digest(), id: source(), version: digest(), reason: literals(["revoked", "expired", "erased"] as const), required: Type.Boolean() },
+  {
+    set: digest(),
+    id: source(),
+    version: digest(),
+    reason: literals(["revoked", "expired", "erased"] as const),
+    required: Type.Boolean(),
+  },
   "heniochos/instruction/suppressed@1",
 );
 

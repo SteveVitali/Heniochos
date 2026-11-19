@@ -8,7 +8,13 @@
  * it stopped waiting. The child is launched under the spawn-environment contract by its host; its
  * configuration and every secret arrive as frames, never as argv or environment.
  */
-import { type AmbientDeps, type Refusal, RefusedError, canonicalize, refusal } from "@heniochos/contracts";
+import {
+  type AmbientDeps,
+  type Refusal,
+  RefusedError,
+  canonicalize,
+  refusal,
+} from "@heniochos/contracts";
 import { type KeystoreConfig, admitConfig } from "./config.js";
 import { type Custody, type CustodyRequest, openCustody } from "./custody.js";
 import { zeroize } from "./hierarchy.js";
@@ -34,16 +40,35 @@ interface Frame {
   readonly request?: CustodyRequest;
   readonly result?: unknown;
 }
-const isFrame = (m: unknown): m is Frame => typeof m === "object" && m !== null && (m as Frame).channel === KEYSTORE_CHANNEL && typeof (m as Frame).id === "string";
-export const isRefusal = (v: unknown): v is Refusal => typeof v === "object" && v !== null && (v as Refusal).kind === "refused";
+const isFrame = (m: unknown): m is Frame =>
+  typeof m === "object" &&
+  m !== null &&
+  (m as Frame).channel === KEYSTORE_CHANNEL &&
+  typeof (m as Frame).id === "string";
+export const isRefusal = (v: unknown): v is Refusal =>
+  typeof v === "object" && v !== null && (v as Refusal).kind === "refused";
 /** Zero-fills the released key bytes a result carries. */
 export const scrub = (result: unknown): void => {
   const r = result as { dek?: unknown; mac?: unknown } | null;
-  for (const b of [r?.dek, r?.mac]) if (b instanceof Uint8Array) zeroize(b);
+  for (const b of [r?.dek, r?.mac]) {
+    if (b instanceof Uint8Array) {
+      zeroize(b);
+    }
+  }
 };
-const refusalOf = (e: unknown): Refusal => (e instanceof RefusedError ? e.refusal : refusal("custody_unavailable", "custody could not be opened"));
+const refusalOf = (e: unknown): Refusal =>
+  e instanceof RefusedError
+    ? e.refusal
+    : refusal("custody_unavailable", "custody could not be opened");
 const sameRoots = (a: KeystoreConfig, b: KeystoreConfig) => {
-  const key = (c: KeystoreConfig) => canonicalize({ dir: c.dir, custodyDir: c.custodyDir, provider: c.provider, backup: c.backup, workloadRoots: c.workloadRoots ?? [] });
+  const key = (c: KeystoreConfig) =>
+    canonicalize({
+      dir: c.dir,
+      custodyDir: c.custodyDir,
+      provider: c.provider,
+      backup: c.backup,
+      workloadRoots: c.workloadRoots ?? [],
+    });
   const [x, y] = [key(a), key(b)];
   return x.ok && y.ok && x.value === y.value;
 };
@@ -54,10 +79,18 @@ export function serveCustody(channel: CustodyChannel, deps: AmbientDeps = {}): C
   let done!: () => void;
   const closed = new Promise<void>((resolve) => (done = resolve));
   const answer = (req: CustodyRequest): unknown => {
-    if (req.op !== "open") return custody ? custody.core.handle(req) : refusal("custody_unavailable", "custody is not open");
+    if (req.op !== "open") {
+      return custody
+        ? custody.core.handle(req)
+        : refusal("custody_unavailable", "custody is not open");
+    }
     try {
-      const config = admitConfig(req["config"] as KeystoreConfig);
-      if (custody) return sameRoots(custody.config, config) ? { kind: "opened" } : refusal("custody_config_conflict", "this custody module is open over other roots");
+      const config = admitConfig(req.config as KeystoreConfig);
+      if (custody) {
+        return sameRoots(custody.config, config)
+          ? { kind: "opened" }
+          : refusal("custody_config_conflict", "this custody module is open over other roots");
+      }
       custody = { config, core: openCustody(config, deps, "sidecar") };
       return { kind: "opened" };
     } catch (e) {
@@ -65,7 +98,9 @@ export function serveCustody(channel: CustodyChannel, deps: AmbientDeps = {}): C
     }
   };
   const onMessage = (m: unknown) => {
-    if (!isFrame(m) || m.request === undefined) return;
+    if (!isFrame(m) || m.request === undefined) {
+      return;
+    }
     const result = answer(m.request);
     try {
       channel.send({ channel: KEYSTORE_CHANNEL, id: m.id, result }, () => scrub(result));
@@ -107,26 +142,41 @@ export function localTransport(config: KeystoreConfig, deps: AmbientDeps): Trans
 }
 
 /** Custody in the child at the other end of `channel`: opened by the first call's frame, bounded by `timeoutMs`, and failed closed when the channel goes (`onGone`). */
-export function channelTransport(channel: CustodyChannel, config: KeystoreConfig, timeoutMs: number, nextId: () => string, onGone: () => void): Transport {
+export function channelTransport(
+  channel: CustodyChannel,
+  config: KeystoreConfig,
+  timeoutMs: number,
+  nextId: () => string,
+  onGone: () => void,
+): Transport {
   const pending = new Map<string, (result: unknown) => void>();
   const abandoned = new Set<string>();
   let state: "idle" | "attached" | "gone" = "idle";
   let opened: Promise<unknown> | undefined;
   const onMessage = (m: unknown) => {
-    if (!isFrame(m) || !Object.hasOwn(m, "result")) return;
+    if (!isFrame(m) || !Object.hasOwn(m, "result")) {
+      return;
+    }
     const settle = pending.get(m.id);
-    if (settle) settle(m.result);
-    else if (abandoned.delete(m.id)) scrub(m.result);
+    if (settle) {
+      settle(m.result);
+    } else if (abandoned.delete(m.id)) {
+      scrub(m.result);
+    }
   };
   const gone = () => {
     state = "gone";
     channel.off("message", onMessage);
     channel.off("disconnect", gone);
-    for (const settle of [...pending.values()]) settle(refusal("custody_unavailable", "the custody child is gone"));
+    for (const settle of [...pending.values()]) {
+      settle(refusal("custody_unavailable", "the custody child is gone"));
+    }
     onGone();
   };
   const send = (request: CustodyRequest): Promise<unknown> => {
-    if (state === "gone") return Promise.resolve(refusal("custody_unavailable", "the custody child is gone"));
+    if (state === "gone") {
+      return Promise.resolve(refusal("custody_unavailable", "the custody child is gone"));
+    }
     if (state === "idle") {
       channel.on("message", onMessage);
       channel.on("disconnect", gone);
@@ -154,14 +204,18 @@ export function channelTransport(channel: CustodyChannel, config: KeystoreConfig
   return {
     async call(req) {
       opened ??= send({ op: "open", config }).then((r) => {
-        if (isRefusal(r)) opened = undefined;
+        if (isRefusal(r)) {
+          opened = undefined;
+        }
         return r;
       });
       const r = await opened;
       return isRefusal(r) ? r : send(req);
     },
     close() {
-      if (state !== "gone") gone();
+      if (state !== "gone") {
+        gone();
+      }
     },
   };
 }

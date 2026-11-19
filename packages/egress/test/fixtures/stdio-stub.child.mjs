@@ -8,7 +8,11 @@ import http from "node:http";
 
 const names = Object.keys(process.env);
 const status = await new Promise((resolve) => {
-  const req = http.request(`${process.env.STUB_API_URL}/v1/messages`, { method: "POST", headers: { "x-api-key": process.env.STUB_API_KEY } }, (res) => (res.resume(), resolve(res.statusCode)));
+  const req = http.request(
+    `${process.env.STUB_API_URL}/v1/messages`,
+    { method: "POST", headers: { "x-api-key": process.env.STUB_API_KEY } },
+    (res) => (res.resume(), resolve(res.statusCode)),
+  );
   req.on("error", () => resolve(0)).end("{}");
 });
 process.send({ status, argv: process.argv.length, names }, () => process.exit(0));

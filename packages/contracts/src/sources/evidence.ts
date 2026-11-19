@@ -17,13 +17,30 @@ export const mediationEvidence = ($id?: string) =>
   object(
     {
       origin: literals(MEDIATION_ORIGINS),
-      detectedBy: Type.Optional(literals(["protocol", "hook", "heuristic", "import", "native", "participant-report", "host-observed"] as const)),
+      detectedBy: Type.Optional(
+        literals([
+          "protocol",
+          "hook",
+          "heuristic",
+          "import",
+          "native",
+          "participant-report",
+          "host-observed",
+        ] as const),
+      ),
       placement: literals(PLACEMENTS),
       coverage: Type.Array(
         object({
           rule: Type.String({ minLength: 1, maxLength: 256 }),
           grade: literals(["host", "participant", "observe", "none", "unknown"] as const),
-          via: literals(["box", "broker", "decision-point", "meter", "participant", "none"] as const),
+          via: literals([
+            "box",
+            "broker",
+            "decision-point",
+            "meter",
+            "participant",
+            "none",
+          ] as const),
           placement: literals(PLACEMENTS),
           layer: literals(["engineered", "fixture-verified", "live-executed", "public"] as const),
           evidence: Type.Array(recordRef()),

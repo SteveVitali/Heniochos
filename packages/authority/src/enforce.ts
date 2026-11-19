@@ -20,14 +20,29 @@
  * per-call `human-interactive` weakening needs the presence verifier C0 does not have.
  */
 import { digest } from "@heniochos/contracts";
-import type { CapabilityKind, EgressPolicy, ProtectedRoot, SandboxProfile } from "@heniochos/contracts/authority";
-import { PROBE_DIMENSIONS, type ProbeDimension, type ProbeReport, type SandboxCapabilities } from "@heniochos/contracts/compute";
+import type {
+  CapabilityKind,
+  EgressPolicy,
+  ProtectedRoot,
+  SandboxProfile,
+} from "@heniochos/contracts/authority";
+import {
+  PROBE_DIMENSIONS,
+  type ProbeDimension,
+  type ProbeReport,
+  type SandboxCapabilities,
+} from "@heniochos/contracts/compute";
 import type { CompiledAuthority } from "./compile.js";
 import { custodyDenials, unprovenTargets } from "./custody.js";
 import type { Grant, GrantSetView } from "./grants.js";
 import { contains } from "./scopes.js";
 
-export const ENFORCEABILITY_CODES = ["unenforceable_forbid", "unenforceable_bound", "backend_dimension_missing", "widening_layer"] as const;
+export const ENFORCEABILITY_CODES = [
+  "unenforceable_forbid",
+  "unenforceable_bound",
+  "backend_dimension_missing",
+  "widening_layer",
+] as const;
 export type EnforceabilityIssueCode = (typeof ENFORCEABILITY_CODES)[number];
 /** One issue: its code, the rule or grant it names, the placement and dimension where it applies, and the competing grant that reaches the resource on another path. */
 export interface EnforceabilityIssue {
@@ -51,7 +66,10 @@ export interface EnforcementBackend {
   probe(profile: SandboxProfile): Promise<ProbeReport>;
 }
 export interface Enforcement {
-  readonly backend?: { readonly capabilities: SandboxCapabilities; readonly reports: Readonly<Record<string, ProbeReport>> };
+  readonly backend?: {
+    readonly capabilities: SandboxCapabilities;
+    readonly reports: Readonly<Record<string, ProbeReport>>;
+  };
   readonly roots: readonly ProtectedRoot[];
   readonly approvedSockets: readonly string[];
   readonly egress?: EgressCheck;
@@ -67,7 +85,11 @@ const capOf = (g: Grant) => ({ kind: g.kind, scope: g.scope }) as Parameters<typ
 const reached = (g: Grant) => ({ kind: g.kind, grant: g.id.id });
 
 /** Every issue of one compiled version against its backend, its egress enforcer and its admitted ceiling. */
-export function checkEnforceability(compiled: CompiledAuthority, view: GrantSetView, e: Enforcement): readonly EnforceabilityIssue[] {
+export function checkEnforceability(
+  compiled: CompiledAuthority,
+  view: GrantSetView,
+  e: Enforcement,
+): readonly EnforceabilityIssue[] {
   const issues: EnforceabilityIssue[] = compiled.issues.map((i) => ({ ...i }));
   const at = (i: EnforceabilityIssue) => void issues.push(i);
   const grants = view.grants();
@@ -75,42 +97,176 @@ export function checkEnforceability(compiled: CompiledAuthority, view: GrantSetV
   const record = e.backend?.capabilities;
   for (const c of compiled.placements) {
     const report = e.backend?.reports[c.placement];
-    const fitting = record !== undefined && report !== undefined && report.backend === record.backend.id && report.capabilities === digestOf(record) && report.profile === digestOf(c.profile);
+    const fitting =
+      record !== undefined &&
+      report !== undefined &&
+      report.backend === record.backend.id &&
+      report.capabilities === digestOf(record) &&
+      report.profile === digestOf(c.profile);
     for (const d of PROBE_DIMENSIONS) {
       const p = fitting ? report.dimensions[d] : undefined;
-      if (fitting && report.level !== "none" && record.isolation !== "none" && p?.state === "enforced") continue;
-      const why = !record ? "no sandbox backend is bound, so no profile can be enforced" : !fitting ? "the probe report is not for this backend, record and profile" : record.isolation === "none" ? "an unconfined executor is never a sandbox" : `the probe reports ${d} ${p?.state ?? "unknown"}${p && p.state !== "enforced" ? ` (${p.prerequisite})` : ""}`;
-      at({ code: "backend_dimension_missing", rule: "backend", placement: c.placement, dimension: d, reason: why });
+      if (
+        fitting &&
+        report.level !== "none" &&
+        record.isolation !== "none" &&
+        p?.state === "enforced"
+      ) {
+        continue;
+      }
+      const why = !record
+        ? "no sandbox backend is bound, so no profile can be enforced"
+        : !fitting
+          ? "the probe report is not for this backend, record and profile"
+          : record.isolation === "none"
+            ? "an unconfined executor is never a sandbox"
+            : `the probe reports ${d} ${p?.state ?? "unknown"}${p && p.state !== "enforced" ? ` (${p.prerequisite})` : ""}`;
+      at({
+        code: "backend_dimension_missing",
+        rule: "backend",
+        placement: c.placement,
+        dimension: d,
+        reason: why,
+      });
     }
-    for (const t of unprovenTargets(fitting ? report : undefined)) at({ code: "unenforceable_forbid", rule: `custody/${t}`, placement: c.placement, dimension: t, reason: "the probe does not assert this REQ-SEC-438 target unreachable" });
-    for (const r of custodyDenials(c.profile, e.roots, e.approvedSockets)) at({ code: "unenforceable_forbid", rule: `custody/${(r.path ?? []).join("/")}`, placement: c.placement, reason: r.reason });
-    if ([...c.egress.destinations, ...c.egress.routes].some((r) => r.verdict === "permit" || r.verdict === "ask")) {
-      if (!e.egress) at({ code: "backend_dimension_missing", rule: "egress", placement: c.placement, dimension: "net" satisfies ProbeDimension, reason: "the placement has egress rules and no egress enforcer is bound" });
-      else for (const i of e.egress(c.egress)) at({ code: i.code, rule: i.rule, placement: c.placement, dimension: "net", reason: i.reason });
+    for (const t of unprovenTargets(fitting ? report : undefined)) {
+      at({
+        code: "unenforceable_forbid",
+        rule: `custody/${t}`,
+        placement: c.placement,
+        dimension: t,
+        reason: "the probe does not assert this REQ-SEC-438 target unreachable",
+      });
+    }
+    for (const r of custodyDenials(c.profile, e.roots, e.approvedSockets)) {
+      at({
+        code: "unenforceable_forbid",
+        rule: `custody/${(r.path ?? []).join("/")}`,
+        placement: c.placement,
+        reason: r.reason,
+      });
+    }
+    if (
+      [...c.egress.destinations, ...c.egress.routes].some(
+        (r) => r.verdict === "permit" || r.verdict === "ask",
+      )
+    ) {
+      if (!e.egress) {
+        at({
+          code: "backend_dimension_missing",
+          rule: "egress",
+          placement: c.placement,
+          dimension: "net" satisfies ProbeDimension,
+          reason: "the placement has egress rules and no egress enforcer is bound",
+        });
+      } else {
+        for (const i of e.egress(c.egress)) {
+          at({
+            code: i.code,
+            rule: i.rule,
+            placement: c.placement,
+            dimension: "net",
+            reason: i.reason,
+          });
+        }
+      }
     }
   }
   if (record && compiled.placements.length > 0) {
     const en = record.enforcement;
-    for (const g of execs) if ((g.scope as { network?: string }).network === "none" && !en.net.denyAll) at({ code: "unenforceable_bound", rule: g.id.id, dimension: "net", reason: "a command without network needs a backend that denies all network" });
+    for (const g of execs) {
+      if ((g.scope as { network?: string }).network === "none" && !en.net.denyAll) {
+        at({
+          code: "unenforceable_bound",
+          rule: g.id.id,
+          dimension: "net",
+          reason: "a command without network needs a backend that denies all network",
+        });
+      }
+    }
     for (const g of grants.filter((x) => x.kind === "net.fetch" || x.kind === "net.connect")) {
-      if (en.net.brokerHop === "none") at({ code: "unenforceable_bound", rule: g.id.id, dimension: "net", reason: "a network grant needs a broker hop, and this backend's network is all-or-nothing" });
+      if (en.net.brokerHop === "none") {
+        at({
+          code: "unenforceable_bound",
+          rule: g.id.id,
+          dimension: "net",
+          reason:
+            "a network grant needs a broker hop, and this backend's network is all-or-nothing",
+        });
+      }
     }
     const competing = execs[0];
     if (competing) {
       for (const g of grants.filter((x) => x.kind === "fs.read" || x.kind === "fs.write")) {
         const confined = g.kind === "fs.read" ? en.fsRead.roots : en.fsWrite.roots;
-        if (!confined) at({ code: "unenforceable_bound", rule: g.id.id, dimension: g.kind === "fs.read" ? "fsRead" : "fsWrite", competing: reached(competing), reason: "a path rule granted beside a command the backend cannot confine to roots is not held on that path" });
+        if (!confined) {
+          at({
+            code: "unenforceable_bound",
+            rule: g.id.id,
+            dimension: g.kind === "fs.read" ? "fsRead" : "fsWrite",
+            competing: reached(competing),
+            reason:
+              "a path rule granted beside a command the backend cannot confine to roots is not held on that path",
+          });
+        }
       }
       const deniesBelow = en.fsRead.denyBelowRoot;
-      const reads = [...view.forbids().filter((f) => f.kind === "fs.read").map((f) => f.id), ...e.roots.map((r) => `root/${r.purpose}`)];
-      if (!deniesBelow) for (const id of reads) at({ code: "unenforceable_forbid", rule: id, dimension: "fsRead", competing: reached(competing), reason: "a command could read this path, and the backend cannot deny below a granted root" });
-      const writes = [...view.forbids().filter((f) => f.kind === "fs.write" || f.id === "floor/protected-paths").map((f) => f.id)];
-      if (!en.fsWrite.protectedPaths) for (const id of writes) at({ code: "unenforceable_forbid", rule: id, dimension: "fsWrite", competing: reached(competing), reason: "a command could write this path, and the backend cannot protect a path inside a writable root" });
+      const reads = [
+        ...view
+          .forbids()
+          .filter((f) => f.kind === "fs.read")
+          .map((f) => f.id),
+        ...e.roots.map((r) => `root/${r.purpose}`),
+      ];
+      if (!deniesBelow) {
+        for (const id of reads) {
+          at({
+            code: "unenforceable_forbid",
+            rule: id,
+            dimension: "fsRead",
+            competing: reached(competing),
+            reason:
+              "a command could read this path, and the backend cannot deny below a granted root",
+          });
+        }
+      }
+      const writes = [
+        ...view
+          .forbids()
+          .filter((f) => f.kind === "fs.write" || f.id === "floor/protected-paths")
+          .map((f) => f.id),
+      ];
+      if (!en.fsWrite.protectedPaths) {
+        for (const id of writes) {
+          at({
+            code: "unenforceable_forbid",
+            rule: id,
+            dimension: "fsWrite",
+            competing: reached(competing),
+            reason:
+              "a command could write this path, and the backend cannot protect a path inside a writable root",
+          });
+        }
+      }
     }
   }
-  if (e.ceiling) for (const g of grants) if (!e.ceiling.some((c) => contains(capOf(c), capOf(g)))) at({ code: "widening_layer", rule: g.id.id, reason: "the version holds a grant no admitted grant contains" });
+  if (e.ceiling) {
+    for (const g of grants) {
+      if (!e.ceiling.some((c) => contains(capOf(c), capOf(g)))) {
+        at({
+          code: "widening_layer",
+          rule: g.id.id,
+          reason: "the version holds a grant no admitted grant contains",
+        });
+      }
+    }
+  }
   return Object.freeze(issues.map((i) => Object.freeze(i)));
 }
 
 /** The K1 reason an issue refuses with (S3 §4.8's table): a policy that cannot be held is invalid; a backend that cannot hold it is unavailable. */
-export const causeOf = (code: EnforceabilityIssueCode): "definition_invalid" | "enforcement_unavailable" => (code === "unenforceable_forbid" || code === "widening_layer" ? "definition_invalid" : "enforcement_unavailable");
+export const causeOf = (
+  code: EnforceabilityIssueCode,
+): "definition_invalid" | "enforcement_unavailable" =>
+  code === "unenforceable_forbid" || code === "widening_layer"
+    ? "definition_invalid"
+    : "enforcement_unavailable";

@@ -11,7 +11,11 @@ import { cli, repo } from "./repo.mjs";
 
 const filler = (n) => Array.from({ length: n }, (_, i) => `filler line ${i + 1}`).join("\n");
 /** `count` filler lines with `text` as line `line`. */
-const at = (line, text, count = line + 2) => `${filler(count).split("\n").map((l, i) => (i + 1 === line ? text : l)).join("\n")}\n`;
+const at = (line, text, count = line + 2) =>
+  `${filler(count)
+    .split("\n")
+    .map((l, i) => (i + 1 === line ? text : l))
+    .join("\n")}\n`;
 
 function fixture() {
   const list = join(tempDir(), "terms.txt");
@@ -24,7 +28,10 @@ function fixture() {
     "seven.txt": `only ${digest.slice(0, 7)} here\n`,
     "b64.json": `{ "integrity": "sha256-${b64}" }\n`,
     "other.txt": `${"0".repeat(64)}\n`,
-    "docs/research/A1_artifacts/local-input-hashes.txt": at(41, `confidentiality-terms.txt sha256=${digest}`),
+    "docs/research/A1_artifacts/local-input-hashes.txt": at(
+      41,
+      `confidentiality-terms.txt sha256=${digest}`,
+    ),
     "docs/planning/DECISIONS.md": `${at(199, `prefix ${digest.slice(0, 16)}`, 199)}${digest.slice(0, 16)} one line off\n`,
     "docs/research/A1_inputs_and_obligations.md": at(81, `prefix ${digest.slice(0, 12)}`),
     "docs/planning/registers/observation-obligations.csv": at(25, `OBS-007,${digest}`),
@@ -51,19 +58,36 @@ describe("the REQ-ARCH-1504 term-list digest check (AC5)", () => {
     const r = cli("tooling/sweeps/confidentiality.mjs", ["--root", root], { env });
     expect(r.status).toBe(1);
     expect(r.output).toContain("REQ-ARCH-1504 term-list-digest full.txt:2:10");
-    for (let n = 6; n <= 64; n += 2) expect(r.output.toLowerCase()).not.toContain(digest.slice(0, n));
+    for (let n = 6; n <= 64; n += 2) {
+      expect(r.output.toLowerCase()).not.toContain(digest.slice(0, n));
+    }
     expect(r.output).not.toContain(Buffer.from(digest, "hex").toString("base64").slice(0, 10));
-    expect(termDigestCheck.run({ root, env: { CONF_TERMS_FLOOR: "2" } }).findings).toEqual([{ rule: "SD-007", code: "term-list-unreadable", path: "local-only-docs/confidentiality-terms.txt", line: null, column: null }]);
+    expect(termDigestCheck.run({ root, env: { CONF_TERMS_FLOOR: "2" } }).findings).toEqual([
+      {
+        rule: "SD-007",
+        code: "term-list-unreadable",
+        path: "local-only-docs/confidentiality-terms.txt",
+        line: null,
+        column: null,
+      },
+    ]);
   });
 
   it("lists exactly the exempt line by path and the three records by location that REQ-ARCH-1504 and Appendix B.4 name", () => {
-    expect(DIGEST_EXEMPTIONS.map(({ path, line, by, upTo }) => `${by} ${path}:${line} ${upTo}`)).toEqual([
+    expect(
+      DIGEST_EXEMPTIONS.map(({ path, line, by, upTo }) => `${by} ${path}:${line} ${upTo}`),
+    ).toEqual([
       "path docs/research/A1_artifacts/local-input-hashes.txt:41 64",
       "location docs/planning/DECISIONS.md:199 16",
       "location docs/research/A1_inputs_and_obligations.md:81 16",
       "location docs/planning/registers/observation-obligations.csv:25 16",
     ]);
-    expect(Object.isFrozen(DIGEST_EXEMPTIONS) && DIGEST_EXEMPTIONS.every(Object.isFrozen)).toBe(true);
-    expect(registry.find((e) => e.id === "arch-1504.term-list-digest")).toMatchObject({ requirements: ["REQ-ARCH-1504"], decisions: ["SD-007", "SD-008"] });
+    expect(Object.isFrozen(DIGEST_EXEMPTIONS) && DIGEST_EXEMPTIONS.every(Object.isFrozen)).toBe(
+      true,
+    );
+    expect(registry.find((e) => e.id === "arch-1504.term-list-digest")).toMatchObject({
+      requirements: ["REQ-ARCH-1504"],
+      decisions: ["SD-007", "SD-008"],
+    });
   });
 });

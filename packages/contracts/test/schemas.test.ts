@@ -3,15 +3,37 @@
 // public type (since T3 the public type is derived from the source by the pipeline).
 import type { Static } from "typebox";
 import { describe, expect, expectTypeOf, it } from "vitest";
-import { type Diagnostic, type Issue, type JsonSchema, RefusedError, type Refusal, checkIJson, isIdentifier, isSchema2020, refusal, validator as engine } from "../src/index.js";
-import { DiagnosticSchema, ErrorJsonSchema, IssueSchema, RefusalSchema, declaredSchemaSources, schemaSources } from "../src/schemas.js";
+import {
+  type Diagnostic,
+  type Issue,
+  type JsonSchema,
+  RefusedError,
+  type Refusal,
+  checkIJson,
+  isIdentifier,
+  isSchema2020,
+  refusal,
+  validator as engine,
+} from "../src/index.js";
+import {
+  DiagnosticSchema,
+  ErrorJsonSchema,
+  IssueSchema,
+  RefusalSchema,
+  declaredSchemaSources,
+  schemaSources,
+} from "../src/schemas.js";
 
 const all: object[] = [...Object.values(schemaSources), ...declaredSchemaSources];
 
 /** The sources are TypeBox values; the engine takes them as the plain JSON Schema they are. */
 const validator = (s: object) => engine(s as unknown as JsonSchema);
 const idOf = (s: object) => (s as { $id?: unknown }).$id;
-type DeepMutable<T> = T extends readonly (infer U)[] ? DeepMutable<U>[] : T extends object ? { -readonly [K in keyof T]: DeepMutable<T[K]> } : T;
+type DeepMutable<T> = T extends readonly (infer U)[]
+  ? DeepMutable<U>[]
+  : T extends object
+    ? { -readonly [K in keyof T]: DeepMutable<T[K]> }
+    : T;
 
 describe("schema sources", () => {
   it("bind to the public types", () => {
@@ -32,11 +54,29 @@ describe("schema sources", () => {
 
   it("accept the values the API produces", () => {
     const issues = checkIJson({ n: 1n });
-    const error = new RefusedError("ledger", refusal("store_missing", "the store seam is required", ["deps", "store"]), { cause: new TypeError("x") });
+    const error = new RefusedError(
+      "ledger",
+      refusal("store_missing", "the store seam is required", ["deps", "store"]),
+      { cause: new TypeError("x") },
+    );
     expect(validator(RefusalSchema)(error.refusal).ok).toBe(true);
     expect(validator(ErrorJsonSchema)(JSON.parse(JSON.stringify(error))).ok).toBe(true);
     expect(validator(IssueSchema)(issues.ok ? null : issues.error[0]).ok).toBe(true);
-    expect(validator(DiagnosticSchema)({ code: "ledger/slow_append", part: "ledger", level: "warn", message: "m" }).ok).toBe(true);
-    expect(validator(DiagnosticSchema)({ code: "ledger/slow_append", part: "ledger", level: "loud", message: "m" }).ok).toBe(false);
+    expect(
+      validator(DiagnosticSchema)({
+        code: "ledger/slow_append",
+        part: "ledger",
+        level: "warn",
+        message: "m",
+      }).ok,
+    ).toBe(true);
+    expect(
+      validator(DiagnosticSchema)({
+        code: "ledger/slow_append",
+        part: "ledger",
+        level: "loud",
+        message: "m",
+      }).ok,
+    ).toBe(false);
   });
 });

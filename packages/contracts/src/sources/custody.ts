@@ -10,16 +10,31 @@
  */
 import { Type } from "typebox";
 import { CREDENTIAL_LISTS, WEAKER_MODES } from "../authority/vocabulary.js";
-import { contentDigest, contentRef, digest, head, id, immutableRef, instant, literals, object, recordRef, safeUInt, scope } from "./identity.js";
+import {
+  contentDigest,
+  contentRef,
+  digest,
+  head,
+  id,
+  immutableRef,
+  instant,
+  literals,
+  object,
+  recordRef,
+  safeUInt,
+  scope,
+} from "./identity.js";
 import { reason } from "./outcomes.js";
 import { operationRef, stopEvidence } from "./run.js";
 
 const text = (maxLength = 256) => Type.String({ minLength: 1, maxLength });
 const evidence = () => Type.Array(recordRef(), { minItems: 1 });
-const absolutePath = () => Type.String({ minLength: 1, maxLength: 4096, pattern: "^/[^\\u0000]*$" });
+const absolutePath = () =>
+  Type.String({ minLength: 1, maxLength: 4096, pattern: "^/[^\\u0000]*$" });
 
 /** One erasure domain: a store's erasure scope, whose epochs name its keys. */
-const erasureScopeRef = ($id?: string) => object({ scope: scope(), erasureScope: id("erasure-scope") }, $id);
+const erasureScopeRef = ($id?: string) =>
+  object({ scope: scope(), erasureScope: id("erasure-scope") }, $id);
 /**
  * X1's `ScopeFreeze`: the epoch frozen and every holder, registered copy and in-flight reservation
  * it must quiesce. A freeze is irreversible for its epoch (`freezeAdvances`): no state unfreezes it.
@@ -49,8 +64,18 @@ const keyDestructionProof = ($id?: string) =>
       scope: scope(),
       erasureScope: id("erasure-scope"),
       epoch: safeUInt(),
-      holders: Type.Array(object({ holder: id("key-holder"), stopped: recordRef(), released: recordRef() }), { minItems: 1 }),
-      effectiveKeys: Type.Array(object({ key: id("key"), path: literals(["scope-key", "wrapping-key", "root-key"] as const), destroyed: recordRef() }), { minItems: 1 }),
+      holders: Type.Array(
+        object({ holder: id("key-holder"), stopped: recordRef(), released: recordRef() }),
+        { minItems: 1 },
+      ),
+      effectiveKeys: Type.Array(
+        object({
+          key: id("key"),
+          path: literals(["scope-key", "wrapping-key", "root-key"] as const),
+          destroyed: recordRef(),
+        }),
+        { minItems: 1 },
+      ),
       rootExclusion: object({ observed: Type.Literal(true), evidence: evidence() }),
     },
     $id,
@@ -64,7 +89,9 @@ export const ErasureStatusSchema = object(
     destroyedKeys: Type.Array(recordRef()),
     ciphertextCleanup: Type.Array(recordRef()),
     escrow: literals(["none-verified", "pending", "unknown"] as const),
-    residual: Type.Array(object({ kind: text(), evidence: Type.Array(recordRef()), reason: reason() })),
+    residual: Type.Array(
+      object({ kind: text(), evidence: Type.Array(recordRef()), reason: reason() }),
+    ),
   },
   "heniochos/erasure-status@1",
 );
@@ -75,8 +102,21 @@ export const ErasureStatusSchema = object(
  */
 export const RedactionSchema = Type.Union(
   [
-    object({ keying: Type.Literal("shared"), claim: Type.Literal("partial"), item: contentRef(), accessDenied: recordRef(), cleanup: literals(["best-effort", "none"] as const), residual: Type.Array(reason(), { minItems: 1 }) }),
-    object({ keying: Type.Literal("independent"), claim: Type.Literal("erased"), item: contentRef(), independentFromFirstWrite: recordRef(), proof: keyDestructionProof() }),
+    object({
+      keying: Type.Literal("shared"),
+      claim: Type.Literal("partial"),
+      item: contentRef(),
+      accessDenied: recordRef(),
+      cleanup: literals(["best-effort", "none"] as const),
+      residual: Type.Array(reason(), { minItems: 1 }),
+    }),
+    object({
+      keying: Type.Literal("independent"),
+      claim: Type.Literal("erased"),
+      item: contentRef(),
+      independentFromFirstWrite: recordRef(),
+      proof: keyDestructionProof(),
+    }),
   ],
   { $id: "heniochos/redaction@1" },
 );
@@ -85,7 +125,13 @@ export const ProtectedRootSchema = object(
   {
     root: absolutePath(),
     purpose: literals(["keystore", "custody", "secrets"] as const),
-    backup: object({ excluded: Type.Literal(true), exclusion: Type.Union([object({ kind: Type.Literal("observed"), evidence: evidence() }), object({ kind: Type.Literal("unobserved") })]) }),
+    backup: object({
+      excluded: Type.Literal(true),
+      exclusion: Type.Union([
+        object({ kind: Type.Literal("observed"), evidence: evidence() }),
+        object({ kind: Type.Literal("unobserved") }),
+      ]),
+    }),
   },
   "heniochos/protected-root@1",
 );
@@ -94,7 +140,11 @@ export const ContentReleaseSchema = object(
   {
     plaintext: Type.Literal(true),
     recipient: id("recipient"),
-    selection: object({ kind: Type.Literal("immutable"), items: Type.Array(contentRef(), { minItems: 1 }), digest: digest() }),
+    selection: object({
+      kind: Type.Literal("immutable"),
+      items: Type.Array(contentRef(), { minItems: 1 }),
+      digest: digest(),
+    }),
     purpose: text(),
     principal: id("principal"),
     decision: recordRef(),
@@ -131,7 +181,13 @@ export const CopyAliasSchema = object(
   {
     reservation: copyReservation(),
     target: contentRef(),
-    verification: object({ sourcePlaintextDigest: contentRef(), targetPlaintextDigest: contentRef(), equal: Type.Literal(true), verifier: immutableRef(), evidence: recordRef() }),
+    verification: object({
+      sourcePlaintextDigest: contentRef(),
+      targetPlaintextDigest: contentRef(),
+      equal: Type.Literal(true),
+      verifier: immutableRef(),
+      evidence: recordRef(),
+    }),
     authenticatedBy: recordRef(),
     sourceHead: head(),
     targetVisible: recordRef(),
@@ -158,7 +214,8 @@ export const SameKeyRewrapSchema = object(
 
 // ---- SandboxProfile (SD-193) ----
 
-const pathRule = () => object({ path: absolutePath(), match: literals(["exact", "subtree"] as const) });
+const pathRule = () =>
+  object({ path: absolutePath(), match: literals(["exact", "subtree"] as const) });
 /**
  * One placement's compiled sandbox profile, stamped with the grant-set digest it was compiled from.
  * Every member but the identity is optional, and an absent member is its deny value: no `net` is no
@@ -171,8 +228,16 @@ export const SandboxProfileSchema = object(
     grantSet: digest(),
     fs: Type.Optional(
       object({
-        read: Type.Optional(object({ allow: Type.Array(pathRule()), deny: Type.Array(pathRule()), unmatched: literals(["deny", "ask"] as const) })),
-        write: Type.Optional(object({ allow: Type.Array(pathRule()), deny: Type.Array(pathRule()) })),
+        read: Type.Optional(
+          object({
+            allow: Type.Array(pathRule()),
+            deny: Type.Array(pathRule()),
+            unmatched: literals(["deny", "ask"] as const),
+          }),
+        ),
+        write: Type.Optional(
+          object({ allow: Type.Array(pathRule()), deny: Type.Array(pathRule()) }),
+        ),
         forbid: Type.Array(literals(CREDENTIAL_LISTS), { uniqueItems: true }),
       }),
     ),
@@ -181,14 +246,31 @@ export const SandboxProfileSchema = object(
         object({ mode: Type.Literal("none") }),
         object({
           mode: Type.Literal("broker"),
-          endpoints: Type.Array(Type.Union([object({ kind: Type.Literal("loopback"), host: literals(["127.0.0.1", "::1"] as const), port: Type.Integer({ minimum: 1, maximum: 65535 }) }), object({ kind: Type.Literal("unix"), path: absolutePath() })]), {
-            minItems: 1,
-          }),
+          endpoints: Type.Array(
+            Type.Union([
+              object({
+                kind: Type.Literal("loopback"),
+                host: literals(["127.0.0.1", "::1"] as const),
+                port: Type.Integer({ minimum: 1, maximum: 65535 }),
+              }),
+              object({ kind: Type.Literal("unix"), path: absolutePath() }),
+            ]),
+            {
+              minItems: 1,
+            },
+          ),
         }),
       ]),
     ),
     extensions: Type.Optional(
-      Type.Array(object({ authorization: recordRef(), mode: literals(WEAKER_MODES), paths: Type.Optional(Type.Array(pathRule())), socket: Type.Optional(absolutePath()) })),
+      Type.Array(
+        object({
+          authorization: recordRef(),
+          mode: literals(WEAKER_MODES),
+          paths: Type.Optional(Type.Array(pathRule())),
+          socket: Type.Optional(absolutePath()),
+        }),
+      ),
     ),
   },
   "heniochos/sandbox-profile@1",

@@ -36,6 +36,15 @@ node docs/planning/tools/budget-status.mjs [--plan ID=USD]     # Q-17 spend agai
 node docs/planning/tools/coordinator/{rows,order,csvcheck,landcheck,merge,regcheck}.mjs …   # coordinator helpers (see its README)
 ```
 
+In the build worktree, with its own `.toolchain/pnpm/bin/pnpm`:
+
+```sh
+pnpm format                   # Prettier over every code file, at a width of 100
+pnpm format:check             # the format gate: before every commit that changes code, and before any PR
+pnpm lint                     # ESLint with typescript-eslint over every package, the tooling and the examples
+pnpm lint:fix; pnpm format    # ESLint's automatic fixes, then the format again (lint:fix exits 1 while a finding remains)
+```
+
 ## Rules
 
 1. **Confidentiality.** `local-only-docs/` (gitignored) may be read for context. Never name, path, quote or cite the proprietary prior project it contains in any committed file. Generic lessons only, without attribution.
@@ -44,6 +53,10 @@ node docs/planning/tools/coordinator/{rows,order,csvcheck,landcheck,merge,regche
 4. **Spikes** are throwaway (`spikes/<UNIT>-<slug>/`), paid legs need Q-24 credentials, total paid spend is capped at about $150 (Q-17), and secrets never enter tracked files. Credentials live in the gitignored repo-root `.env` (names in `.env.example`; load with `node --env-file=.env …`). Never print or log their values.
 5. **Stamps** come from `date -u +%FT%TZ` at the moment of writing. History is append-only: accepted notes are frozen and amended by dated addenda.
 6. **Never** hand-edit generated files, run `decompose-spec`/`orchestrate-build`/`implement-spec`, push, publish, or open accounts or purchases without the operator's instruction.
+7. **Code style.** `docs/contributing/style.md` is the guide.
+   - `pnpm format:check` passes before every commit that changes code, and before any PR. From T66 on, `pnpm lint` passes too. Until then, the lint scope that T65b and T65c each name applies.
+   - The only ESLint directive allowed is `// eslint-disable-next-line <rule> -- <reason>`, never for the async and error-handling rules, and each one is listed in the PR body under `## Lint and format exceptions`.
+   - The style config is `eslint.config.mjs`, `.prettierrc.json`, `.prettierignore`, `.editorconfig`, `tooling/eslint/**`, `tooling/test/style-gate.test.mjs` and `tooling/test/eslint-rules.test.mjs`. A change that loosens it (a rule off or downgraded, a new ignore or override, a width change) needs the operator's own answer in GATE DECISIONS. A change that tightens it needs a contract that names it.
 
 ## Operational notes
 

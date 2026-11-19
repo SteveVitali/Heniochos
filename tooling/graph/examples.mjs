@@ -28,55 +28,110 @@ export function exampleImports(file) {
   const stack = [file];
   while (stack.length) {
     const f = stack.pop();
-    if (seen.has(f) || !existsSync(f) || !statSync(f).isFile()) continue;
+    if (seen.has(f) || !existsSync(f) || !statSync(f).isFile()) {
+      continue;
+    }
     seen.add(f);
     for (const { specifier: s } of scanSource(readFileSync(f, "utf8"), f).imports) {
-      if (s?.startsWith(".")) { const t = resolve(dirname(f), s); if (isInside(dir, t)) stack.push(t, t.replace(/\.js$/, ".ts")); }
-      else if (s && packageOf(s)?.startsWith(`${SCOPE}/`)) out.add(unscope(packageOf(s)));
+      if (s?.startsWith(".")) {
+        const t = resolve(dirname(f), s);
+        if (isInside(dir, t)) {
+          stack.push(t, t.replace(/\.js$/, ".ts"));
+        }
+      } else if (s && packageOf(s)?.startsWith(`${SCOPE}/`)) {
+        out.add(unscope(packageOf(s)));
+      }
     }
   }
   return out;
 }
 
 /** R9 over the tree at `root`: { findings, parts: { part → { status, reason? } } }. */
-export function checkExampleIndex(root, { graph = loadGraph(root), runExample = runExampleOnBareLoop } = {}) {
+export function checkExampleIndex(
+  root,
+  { graph = loadGraph(root), runExample = runExampleOnBareLoop } = {},
+) {
   const findings = [];
-  const F = (code, line = null, path = EXAMPLE_INDEX) => findings.push(finding(R, code, path, line));
+  const F = (code, line = null, path = EXAMPLE_INDEX) =>
+    findings.push(finding(R, code, path, line));
   const byPart = Map.groupBy(graph.rows, (r) => r.part);
-  const required = [...byPart].filter(([, rows]) => !rows.every(isComposition) && rows.some((r) => tierIndex(r.tier) <= tierIndex(BUILD_TIER))).map(([part, rows]) => ({ part, line: rows[0].line }));
+  const required = [...byPart]
+    .filter(
+      ([, rows]) =>
+        !rows.every(isComposition) && rows.some((r) => tierIndex(r.tier) <= tierIndex(BUILD_TIER)),
+    )
+    .map(([part, rows]) => ({ part, line: rows[0].line }));
   const path = join(root, EXAMPLE_INDEX);
   if (!existsSync(path)) {
     F("r9.index-missing");
-    return { findings, parts: Object.fromEntries(required.map((p) => [p.part, { status: "not-run", reason: "index-missing" }])) };
+    return {
+      findings,
+      parts: Object.fromEntries(
+        required.map((p) => [p.part, { status: "not-run", reason: "index-missing" }]),
+      ),
+    };
   }
   const rows = new Map();
   for (const { line, row } of parseCsvRecords(readFileSync(path, "utf8"))) {
     const own = byPart.get(row.part);
-    if (!own) { F("r9.unknown-part", line); continue; }
-    if (own.every(isComposition)) { F("r9.composition-row", line); continue; }
-    if (rows.has(row.part)) F("r9.duplicate-part", line);
+    if (!own) {
+      F("r9.unknown-part", line);
+      continue;
+    }
+    if (own.every(isComposition)) {
+      F("r9.composition-row", line);
+      continue;
+    }
+    if (rows.has(row.part)) {
+      F("r9.duplicate-part", line);
+    }
     rows.set(row.part, { line, row });
-    const declared = new Set((row.packages ?? "").split(";").map((s) => s.trim()).filter(Boolean));
+    const declared = new Set(
+      (row.packages ?? "")
+        .split(";")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    );
     let imported = declared;
     if (row.example) {
       const file = join(root, row.example);
-      if (!isInside(root, file) || !existsSync(file)) { F("r9.example-missing", line); continue; }
+      if (!isInside(root, file) || !existsSync(file)) {
+        F("r9.example-missing", line);
+        continue;
+      }
       imported = exampleImports(file);
-      if ([...imported].sort().join(";") !== [...declared].sort().join(";")) F("r9.index-drift", line);
+      if ([...imported].sort().join(";") !== [...declared].sort().join(";")) {
+        F("r9.index-drift", line);
+      }
     }
     const rowsOf = [...imported].map((p) => graph.row(p));
-    if (rowsOf.some((r) => !r)) F("r9.unknown-package", line);
-    if (rowsOf.some((r) => r && isComposition(r))) F("r9.example-imports-composition", line);
-    if (!rowsOf.some((r) => r?.part === row.part)) F("r9.example-imports-no-own-package", line);
+    if (rowsOf.some((r) => !r)) {
+      F("r9.unknown-package", line);
+    }
+    if (rowsOf.some((r) => r && isComposition(r))) {
+      F("r9.example-imports-composition", line);
+    }
+    if (!rowsOf.some((r) => r?.part === row.part)) {
+      F("r9.example-imports-no-own-package", line);
+    }
   }
   const parts = {};
   for (const { part, line } of required) {
     const entry = rows.get(part);
-    if (!entry) { F("r9.part-without-example", line, GRAPH_FILE); parts[part] = { status: "not-run", reason: "no-index-row" }; continue; }
-    if (!entry.row.example) { parts[part] = { status: "not-run", reason: "example-not-landed" }; continue; }
+    if (!entry) {
+      F("r9.part-without-example", line, GRAPH_FILE);
+      parts[part] = { status: "not-run", reason: "no-index-row" };
+      continue;
+    }
+    if (!entry.row.example) {
+      parts[part] = { status: "not-run", reason: "example-not-landed" };
+      continue;
+    }
     const result = runExample({ root, part, file: entry.row.example });
     parts[part] = result;
-    if (result.status === "fail") F("r9.example-run-failed", entry.line);
+    if (result.status === "fail") {
+      F("r9.example-run-failed", entry.line);
+    }
   }
   return { findings, parts };
 }
@@ -84,9 +139,16 @@ export function checkExampleIndex(root, { graph = loadGraph(root), runExample = 
 export const exampleIndexCheck = {
   run({ root, runExample }) {
     const { findings, parts } = checkExampleIndex(root, runExample ? { runExample } : {});
-    const counts = Object.values(parts).reduce((c, s) => ({ ...c, [s.status]: (c[s.status] ?? 0) + 1 }), {});
+    const counts = Object.values(parts).reduce(
+      (c, s) => ({ ...c, [s.status]: (c[s.status] ?? 0) + 1 }),
+      {},
+    );
     const details = { parts, counts };
-    if (findings.length) return { findings, details };
-    return Object.values(parts).every((s) => s.status === "pass") ? { findings, details } : { notRun: "example-not-run", details };
+    if (findings.length) {
+      return { findings, details };
+    }
+    return Object.values(parts).every((s) => s.status === "pass")
+      ? { findings, details }
+      : { notRun: "example-not-run", details };
   },
 };

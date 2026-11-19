@@ -7,11 +7,37 @@
  * schema pipeline (ADR-023).
  */
 import { Type } from "typebox";
-import { EFFECT_CLASSES, EFFECT_STATES, MEDIATION_ORIGINS, RECOVERY_ACTIONS, RECOVERY_STEPS, UNKNOWN_POLICIES } from "../run/vocabulary.js";
+import {
+  EFFECT_CLASSES,
+  EFFECT_STATES,
+  MEDIATION_ORIGINS,
+  RECOVERY_ACTIONS,
+  RECOVERY_STEPS,
+  UNKNOWN_POLICIES,
+} from "../run/vocabulary.js";
 import { ProposedEffectSchema } from "./authority.js";
 import { CallOutcomeSchema } from "./calls.js";
-import { contentRef, digest, id, instant, literals, object, ordinal, recordRef, runRef, safeUInt } from "./identity.js";
-import { EffectDeliverySchema, EffectSpecSchema, EffectStateSchema, RecoveryPlanSchema, effectRef, stopEvidence, takeoverReason } from "./run.js";
+import {
+  contentRef,
+  digest,
+  id,
+  instant,
+  literals,
+  object,
+  ordinal,
+  recordRef,
+  runRef,
+  safeUInt,
+} from "./identity.js";
+import {
+  EffectDeliverySchema,
+  EffectSpecSchema,
+  EffectStateSchema,
+  RecoveryPlanSchema,
+  effectRef,
+  stopEvidence,
+  takeoverReason,
+} from "./run.js";
 
 const ORDINAL = "[1-9][0-9]{0,15}";
 /** The text form of an effect's ordinal, `e<n>`: the key of its intent, its settle and its resolve. */
@@ -19,7 +45,14 @@ const effectSlot = () => Type.String({ pattern: `^e${ORDINAL}$` });
 /** One attempt's marker slot, `e<n>.a<k>` (REQ-RUN-356, round 0 at C0). */
 const attemptSlot = () => Type.String({ pattern: `^e${ORDINAL}\\.a${ORDINAL}$` });
 const code = () => Type.String({ pattern: "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$", maxLength: 64 });
-const tool = () => object({ id: id("tool"), version: Type.String({ pattern: "^(?:0|[1-9][0-9]{0,8})\\.(?:0|[1-9][0-9]{0,8})\\.(?:0|[1-9][0-9]{0,8})(?:-[0-9A-Za-z.-]{1,64})?$" }) });
+const tool = () =>
+  object({
+    id: id("tool"),
+    version: Type.String({
+      pattern:
+        "^(?:0|[1-9][0-9]{0,8})\\.(?:0|[1-9][0-9]{0,8})\\.(?:0|[1-9][0-9]{0,8})(?:-[0-9A-Za-z.-]{1,64})?$",
+    }),
+  });
 const fence = () => Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER });
 
 /**
@@ -36,12 +69,21 @@ const outcomeOf = ($id?: string) =>
     [
       ok,
       toolError,
-      object({ kind: Type.Literal("tool_error"), tool: id("tool"), errorClass: Type.Literal("resource_limit"), reason: Type.Literal("crash_loop") }),
+      object({
+        kind: Type.Literal("tool_error"),
+        tool: id("tool"),
+        errorClass: Type.Literal("resource_limit"),
+        reason: Type.Literal("crash_loop"),
+      }),
       timeout,
       cancelled,
       object({ kind: Type.Literal("denied"), tool: id("tool") }),
       object({ kind: Type.Literal("unknown"), tool: id("tool"), reason: code() }),
-      object({ kind: Type.Literal("abandoned"), tool: id("tool"), reason: literals(["cancelled", "approval_expired", "recheck_denied", "run_ended"] as const) }),
+      object({
+        kind: Type.Literal("abandoned"),
+        tool: id("tool"),
+        reason: literals(["cancelled", "approval_expired", "recheck_denied", "run_ended"] as const),
+      }),
     ],
     $id ? { $id } : {},
   );
@@ -52,7 +94,14 @@ const outcome = (): TEffectOutcome => outcomeOf();
 
 const resolutionFields = {
   resolution: literals(["applied", "not_applied", "compensated", "unresolved"] as const),
-  by: literals(["probe", "late_result", "reexecution", "principal", "compensation", "run_close"] as const),
+  by: literals([
+    "probe",
+    "late_result",
+    "reexecution",
+    "principal",
+    "compensation",
+    "run_close",
+  ] as const),
   evidence: Type.Optional(recordRef()),
   result: Type.Optional(contentRef()),
 };
@@ -62,18 +111,18 @@ export const EffectResolutionSchema = object(resolutionFields, "heniochos/effect
 /** One tool call that passed intake, as the gate's caller proposes it: the decision point sees it with the ordinal the gate assigns. */
 const proposalOf = ($id?: string) =>
   object(
-  {
-    tool: tool(),
-    spec: object(EffectSpecSchema.properties),
-    args: contentRef(),
-    requirements: ProposedEffectSchema.properties.requirements,
-    origin: ProposedEffectSchema.properties.origin,
-    preview: contentRef(),
-    mediation: ProposedEffectSchema.properties.mediation,
-    timeoutMs: Type.Integer({ minimum: 1, maximum: 86_400_000 }),
-    parent: Type.Optional(ordinal()),
-    repeatOf: Type.Optional(ordinal()),
-  },
+    {
+      tool: tool(),
+      spec: object(EffectSpecSchema.properties),
+      args: contentRef(),
+      requirements: ProposedEffectSchema.properties.requirements,
+      origin: ProposedEffectSchema.properties.origin,
+      preview: contentRef(),
+      mediation: ProposedEffectSchema.properties.mediation,
+      timeoutMs: Type.Integer({ minimum: 1, maximum: 86_400_000 }),
+      parent: Type.Optional(ordinal()),
+      repeatOf: Type.Optional(ordinal()),
+    },
     $id,
   );
 export interface TEffectProposal extends ReturnType<typeof proposalOf> {}
@@ -81,12 +130,26 @@ export const EffectProposalSchema: TEffectProposal = proposalOf("heniochos/effec
 
 /** What `begin` returns: the effect, its key and recorded plan, the decision's verdict, and whether its first marker folded into the decide group. */
 export const EffectTicketSchema = object(
-  { effect: effectRef(), key: digest(), plan: object(RecoveryPlanSchema.properties), verdict: literals(["permit", "ask", "deny"] as const), folded: Type.Boolean() },
+  {
+    effect: effectRef(),
+    key: digest(),
+    plan: object(RecoveryPlanSchema.properties),
+    verdict: literals(["permit", "ask", "deny"] as const),
+    folded: Type.Boolean(),
+  },
   "heniochos/effect-ticket@1",
 );
 
 /** The fold's view of one effect: its state, its durable attempt count, and its outcome, `unknown` until a settle has committed. */
-export const EffectViewSchema = object({ effect: effectRef(), state: Type.Union(EffectStateSchema.anyOf), attempts: safeUInt(), outcome: outcome() }, "heniochos/effect-view@1");
+export const EffectViewSchema = object(
+  {
+    effect: effectRef(),
+    state: Type.Union(EffectStateSchema.anyOf),
+    attempts: safeUInt(),
+    outcome: outcome(),
+  },
+  "heniochos/effect-view@1",
+);
 
 /** `effects.effect.intended` (CG-1): the authoritative arguments by reference, the tool, and T28's delivery record with its recovery plan. */
 export const EffectIntendedBodySchema = object(
@@ -116,11 +179,19 @@ export const EffectDispatchedBodySchema = object(
 );
 /** `effects.effect.settled` (CG-4): the one outcome, the attempt it settles (none for a deny or an abandon), and who observed it. */
 export const EffectSettledBodySchema = object(
-  { correlationId: effectSlot(), attempt: Type.Optional(ordinal()), outcome: outcome(), mediation: literals(MEDIATION_ORIGINS) },
+  {
+    correlationId: effectSlot(),
+    attempt: Type.Optional(ordinal()),
+    outcome: outcome(),
+    mediation: literals(MEDIATION_ORIGINS),
+  },
   "heniochos/effect-settled@1",
 );
 /** `effects.effect.resolved` (CG-5): the one resolution of a settled `unknown`. */
-export const EffectResolvedBodySchema = object({ correlationId: effectSlot(), ...resolutionFields }, "heniochos/effect-resolved@1");
+export const EffectResolvedBodySchema = object(
+  { correlationId: effectSlot(), ...resolutionFields },
+  "heniochos/effect-resolved@1",
+);
 
 /**
  * What one in-doubt recovery did (SD-072; ADR-159; R3 §6.2; REQ-RUN-340), for the kernel (T41, T51)
@@ -136,31 +207,44 @@ export const EffectResolvedBodySchema = object({ correlationId: effectSlot(), ..
  */
 const recoveryReport = ($id?: string) =>
   object(
-  {
-    run: runRef(),
-    steps: Type.Array(literals(RECOVERY_STEPS), { maxItems: RECOVERY_STEPS.length }),
-    takeover: object({ fence: fence(), previousFence: fence(), reason: takeoverReason() }),
-    stop: Type.Union([object({ kind: Type.Literal("confirmed"), evidence: stopEvidence({ confirmed: true }) }), object({ kind: Type.Literal("unproven"), reason: code() })]),
-    effects: Type.Array(
-      object({
-        effect: ordinal(),
-        tool: id("tool"),
-        class: literals(EFFECT_CLASSES),
-        key: digest(),
-        found: literals(EFFECT_STATES),
-        action: literals(RECOVERY_ACTIONS),
-        state: literals(EFFECT_STATES),
-        attempts: safeUInt(),
-        reason: Type.Optional(code()),
-      }),
-    ),
-    interrupted: Type.Array(object({ effect: ordinal(), tool: id("tool"), attempt: ordinal(), key: digest() })),
-    unknown: Type.Array(object({ effect: ordinal(), policy: literals(UNKNOWN_POLICIES), refused: Type.Optional(code()) })),
-    held: Type.Array(ordinal()),
-    end: Type.Optional(object({ kind: Type.Literal("failed"), reason: Type.Literal("unresolved_effects") })),
-    successClosure: literals(["admissible", "refused"] as const),
-    halted: Type.Optional(Type.Literal("guard")),
-  },
+    {
+      run: runRef(),
+      steps: Type.Array(literals(RECOVERY_STEPS), { maxItems: RECOVERY_STEPS.length }),
+      takeover: object({ fence: fence(), previousFence: fence(), reason: takeoverReason() }),
+      stop: Type.Union([
+        object({ kind: Type.Literal("confirmed"), evidence: stopEvidence({ confirmed: true }) }),
+        object({ kind: Type.Literal("unproven"), reason: code() }),
+      ]),
+      effects: Type.Array(
+        object({
+          effect: ordinal(),
+          tool: id("tool"),
+          class: literals(EFFECT_CLASSES),
+          key: digest(),
+          found: literals(EFFECT_STATES),
+          action: literals(RECOVERY_ACTIONS),
+          state: literals(EFFECT_STATES),
+          attempts: safeUInt(),
+          reason: Type.Optional(code()),
+        }),
+      ),
+      interrupted: Type.Array(
+        object({ effect: ordinal(), tool: id("tool"), attempt: ordinal(), key: digest() }),
+      ),
+      unknown: Type.Array(
+        object({
+          effect: ordinal(),
+          policy: literals(UNKNOWN_POLICIES),
+          refused: Type.Optional(code()),
+        }),
+      ),
+      held: Type.Array(ordinal()),
+      end: Type.Optional(
+        object({ kind: Type.Literal("failed"), reason: Type.Literal("unresolved_effects") }),
+      ),
+      successClosure: literals(["admissible", "refused"] as const),
+      halted: Type.Optional(Type.Literal("guard")),
+    },
     $id,
   );
 export interface TRecoveryReport extends ReturnType<typeof recoveryReport> {}

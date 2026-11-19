@@ -10,6 +10,8 @@ describe("package template", () => {
 
   it("runs on the Node line the matrix selected", () => {
     const selected = process.env.HENIOCHOS_NODE_VERSION;
-    if (selected) expect(process.version).toBe(selected);
+    if (selected) {
+      expect(process.version).toBe(selected);
+    }
   });
 });

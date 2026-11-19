@@ -16,28 +16,97 @@
  *   backend's state root, outside every workspace and unreadable to the box (REQ-PLAT-314).
  */
 import { createHash, randomUUID } from "node:crypto";
-import { closeSync, constants, existsSync, fstatSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, readdirSync, realpathSync, rmSync, writeFileSync, writeSync } from "node:fs";
+import {
+  closeSync,
+  constants,
+  existsSync,
+  fstatSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  openSync,
+  readFileSync,
+  readSync,
+  readdirSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+  writeSync,
+} from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
-import { type CallOptions, type Digest, type Id, type Refusal, type RegisteredFingerprints, type RunRef, RefusedError, digest, refusal, unwrap } from "@heniochos/contracts";
+import {
+  type CallOptions,
+  type Digest,
+  type Id,
+  type Refusal,
+  type RegisteredFingerprints,
+  type RunRef,
+  RefusedError,
+  digest,
+  refusal,
+  unwrap,
+} from "@heniochos/contracts";
 import type { SandboxProfile } from "@heniochos/contracts/authority";
-import { CUSTODY_TARGETS, type Command, type DimensionProbe, type ExecHandle, type ExecRequest, type ExecResult, type FileEntry, PROBE_DIMENSIONS, type ProbeReport, type SandboxCapabilities, type WriteSet } from "@heniochos/contracts/compute";
+import {
+  CUSTODY_TARGETS,
+  type Command,
+  type DimensionProbe,
+  type ExecHandle,
+  type ExecRequest,
+  type ExecResult,
+  type FileEntry,
+  PROBE_DIMENSIONS,
+  type ProbeReport,
+  type SandboxCapabilities,
+  type WriteSet,
+} from "@heniochos/contracts/compute";
 import { matchesCredentialList } from "../credentials.js";
-import { type SandboxProvider, type SandboxSessionRef, capabilitiesDigest, profileDigest } from "../provider.js";
+import {
+  type SandboxProvider,
+  type SandboxSessionRef,
+  capabilitiesDigest,
+  profileDigest,
+} from "../provider.js";
 import type { SandboxRefusalCode } from "../refusals.js";
 import { type LegEvidence, dispatchPlatform } from "../support.js";
 import { type OrchestratorEnvironment, buildEnvironment, importedPresent } from "./environment.js";
 import { type FenceRecorder, FenceRegistry, createProcessGroupFence } from "./fence.js";
-import { type HelperState, type MacosFacts, type MacosSupportEntry, type StartupWarning, checkHelper, macosFacts, startupWarnings, supportEntry } from "./host.js";
-import { type LocalRoots, type ProfileVariant, SYSTEM_READ_PATHS, renderProfile, within } from "./profile.js";
+import {
+  type HelperState,
+  type MacosFacts,
+  type MacosSupportEntry,
+  type StartupWarning,
+  checkHelper,
+  macosFacts,
+  startupWarnings,
+  supportEntry,
+} from "./host.js";
+import {
+  type LocalRoots,
+  type ProfileVariant,
+  SYSTEM_READ_PATHS,
+  renderProfile,
+  within,
+} from "./profile.js";
 import { runSandboxed } from "./spawn.js";
 
 export const MACOS_BACKEND_ID = "sandbox.macos-seatbelt";
 export const MACOS_BACKEND_VERSION = "0.4.1";
 /** What the backend claims; the probe, under each real profile, decides. */
 export const MACOS_CAPABILITIES: SandboxCapabilities = Object.freeze({
-  backend: { id: MACOS_BACKEND_ID as Id<"backend">, version: MACOS_BACKEND_VERSION, location: "local" },
+  backend: {
+    id: MACOS_BACKEND_ID as Id<"backend">,
+    version: MACOS_BACKEND_VERSION,
+    location: "local",
+  },
   isolation: "os-sandbox",
-  enforcement: { env: { allowlistOnly: true }, fsRead: { roots: true, denyBelowRoot: true }, fsWrite: { roots: true, protectedPaths: true }, net: { denyAll: true, brokerHop: "loopback" }, proc: { killTree: true, noNewPrivs: true } },
+  enforcement: {
+    env: { allowlistOnly: true },
+    fsRead: { roots: true, denyBelowRoot: true },
+    fsWrite: { roots: true, protectedPaths: true },
+    net: { denyAll: true, brokerHop: "loopback" },
+    proc: { killTree: true, noNewPrivs: true },
+  },
   features: { fence: "process-group", snapshot: [], writeSet: "digest-diff", pty: false },
 } as const) as SandboxCapabilities;
 
@@ -73,12 +142,23 @@ export interface MacosBackend extends SandboxProvider {
 }
 
 type Rule = { readonly path: string; readonly match: "exact" | "subtree" };
-type Stored = { readonly reference: SandboxSessionRef; readonly profile: SandboxProfile; readonly runTemp: string };
-const refuse = (code: SandboxRefusalCode, reason: string, path: readonly (string | number)[] = []): Refusal => refusal(code, reason, path);
-const isRefusal = (x: unknown): x is Refusal => typeof x === "object" && x !== null && (x as { kind?: unknown }).kind === "refused";
+type Stored = {
+  readonly reference: SandboxSessionRef;
+  readonly profile: SandboxProfile;
+  readonly runTemp: string;
+};
+const refuse = (
+  code: SandboxRefusalCode,
+  reason: string,
+  path: readonly (string | number)[] = [],
+): Refusal => refusal(code, reason, path);
+const isRefusal = (x: unknown): x is Refusal =>
+  typeof x === "object" && x !== null && (x as { kind?: unknown }).kind === "refused";
 const hex = (v: unknown) => unwrap(digest(v), "sandbox").slice("sha256:".length);
-const sha = (b: Uint8Array): Digest => `sha256:${createHash("sha256").update(b).digest("hex")}` as Digest;
-const bytes = (b: Uint8Array): ReadableStream<Uint8Array> => new ReadableStream({ start: (c) => (b.length && c.enqueue(b), c.close()) });
+const sha = (b: Uint8Array): Digest =>
+  `sha256:${createHash("sha256").update(b).digest("hex")}` as Digest;
+const bytes = (b: Uint8Array): ReadableStream<Uint8Array> =>
+  new ReadableStream({ start: (c) => (b.length && c.enqueue(b), c.close()) });
 
 /** A path with its existing prefix resolved through every link, so that Seatbelt's canonical path and the rule agree. */
 export function canonical(path: string): string {
@@ -90,20 +170,59 @@ export function canonical(path: string): string {
     return parent === p ? p : join(canonical(parent), basename(p));
   }
 }
-const canonicalRules = (rules: readonly Rule[] | undefined) => rules?.map((r) => ({ ...r, path: canonical(r.path) }));
+const canonicalRules = (rules: readonly Rule[] | undefined) =>
+  rules?.map((r) => ({ ...r, path: canonical(r.path) }));
 /** The profile with every rule path canonical, for rendering and for the handle's own reading; its digest stays the admitted one's. */
 function canonicalProfile(p: SandboxProfile): SandboxProfile {
   const fs = p.fs;
-  if (!fs) return p;
-  const read = fs.read ? { ...fs.read, allow: canonicalRules(fs.read.allow) ?? [], deny: canonicalRules(fs.read.deny) ?? [] } : undefined;
-  const write = fs.write ? { ...fs.write, allow: canonicalRules(fs.write.allow) ?? [], deny: canonicalRules(fs.write.deny) ?? [] } : undefined;
-  return { ...p, fs: { ...fs, ...(read ? { read } : {}), ...(write ? { write } : {}) } } as SandboxProfile;
+  if (!fs) {
+    return p;
+  }
+  const read = fs.read
+    ? {
+        ...fs.read,
+        allow: canonicalRules(fs.read.allow) ?? [],
+        deny: canonicalRules(fs.read.deny) ?? [],
+      }
+    : undefined;
+  const write = fs.write
+    ? {
+        ...fs.write,
+        allow: canonicalRules(fs.write.allow) ?? [],
+        deny: canonicalRules(fs.write.deny) ?? [],
+      }
+    : undefined;
+  return {
+    ...p,
+    fs: { ...fs, ...(read ? { read } : {}), ...(write ? { write } : {}) },
+  } as SandboxProfile;
 }
-const matches = (rules: readonly Rule[] | undefined, path: string) => (rules ?? []).some((r) => (r.match === "exact" ? path === r.path : within(path, r.path)));
+const matches = (rules: readonly Rule[] | undefined, path: string) =>
+  (rules ?? []).some((r) => (r.match === "exact" ? path === r.path : within(path, r.path)));
 
-export function createMacosBackend(config: MacosBackendConfig, deps: MacosBackendDeps): MacosBackend {
-  if (!deps || typeof deps.record !== "function") throw new RefusedError("sandbox", refuse("config_invalid", "the backend needs the fence's recorder", ["deps", "record"]));
-  const roots: LocalRoots = { ...config.roots, home: canonical(config.roots.home), admission: canonical(config.roots.admission), state: canonical(config.roots.state), ...(config.roots.heniochos ? { heniochos: Object.fromEntries(Object.entries(config.roots.heniochos).map(([k, v]) => [k, canonical(v as string)])) } : {}) };
+export function createMacosBackend(
+  config: MacosBackendConfig,
+  deps: MacosBackendDeps,
+): MacosBackend {
+  if (!deps || typeof deps.record !== "function") {
+    throw new RefusedError(
+      "sandbox",
+      refuse("config_invalid", "the backend needs the fence's recorder", ["deps", "record"]),
+    );
+  }
+  const roots: LocalRoots = {
+    ...config.roots,
+    home: canonical(config.roots.home),
+    admission: canonical(config.roots.admission),
+    state: canonical(config.roots.state),
+    ...(config.roots.heniochos
+      ? {
+          heniochos: Object.fromEntries(
+            Object.entries(config.roots.heniochos).map(([k, v]) => [k, canonical(v as string)]),
+          ),
+        }
+      : {}),
+  };
   const temp = canonical(config.temp);
   const system = config.system ?? SYSTEM_READ_PATHS;
   const variant = config.variant ?? "workspace";
@@ -116,80 +235,257 @@ export function createMacosBackend(config: MacosBackendConfig, deps: MacosBacken
   const placements = join(roots.state, "placements");
   const protectedRoots = [roots.admission, roots.state];
   const warnings = startupWarnings(factsOf(), helperOf());
-  for (const w of warnings) deps.warn?.(w);
+  for (const w of warnings) {
+    deps.warn?.(w);
+  }
 
   const keyOf = (run: RunRef, placement: string) => hex({ run, placement }).slice(0, 32);
-  const render = (profile: SandboxProfile, runTemp: string) => renderProfile(canonicalProfile(profile), { roots, runTemp, variant, system });
+  const render = (profile: SandboxProfile, runTemp: string) =>
+    renderProfile(canonicalProfile(profile), { roots, runTemp, variant, system });
 
   function handle(stored: Stored, rendered: string): ExecHandle {
     const { reference, runTemp } = stored;
     const profile = canonicalProfile(stored.profile);
     const read = profile.fs?.read;
     const write = profile.fs?.write;
-    const workspace = write?.allow.find((r) => r.match === "subtree")?.path ?? read?.allow.find((r) => r.match === "subtree")?.path ?? runTemp;
-    const reachable = [...new Set([...(read?.allow ?? []), ...(write?.allow ?? [])].filter((r) => r.match === "subtree").map((r) => r.path).concat(runTemp))];
+    const workspace =
+      write?.allow.find((r) => r.match === "subtree")?.path ??
+      read?.allow.find((r) => r.match === "subtree")?.path ??
+      runTemp;
+    const reachable = [
+      ...new Set(
+        [...(read?.allow ?? []), ...(write?.allow ?? [])]
+          .filter((r) => r.match === "subtree")
+          .map((r) => r.path)
+          .concat(runTemp),
+      ),
+    ];
     let closed = false;
     const gone = () => refuse("handle_closed", "the handle is closed");
 
     /** The profile's reading of one canonical path, for the handle's own reads and writes. */
     function decide(path: string, mode: "read" | "write"): Refusal | null {
-      if (matchesCredentialList("heniochos/credential-stores@1", path, roots) || reachable.some((r) => within(path, r) && path !== r && matchesCredentialList("heniochos/credential-files@1", path.slice(r === "/" ? 1 : r.length + 1))))
-        return refuse("credential_path_forbidden", "the path is on a credential list, a read and write forbid in every profile", [mode, "forbid"]);
-      if (protectedRoots.some((r) => within(path, r))) return refuse("forbidden", "admission state and the backend's own state are never reachable from a placement", [mode, "protected"]);
-      if (mode === "read") {
-        if (matches(read?.deny, path)) return refuse("unauthorized", "the profile denies this read", ["read", "deny"]);
-        if (matches(read?.allow, path) || within(path, runTemp) || system.some((s) => within(path, s))) return null;
-        return read?.unmatched === "ask" ? refuse("unauthorized", "the C0 fs.read preset asks for this path, and a placement has no approval channel: the ask is a typed deny", ["read", "ask"]) : refuse("unauthorized", "the profile allows no read here", ["read", "deny"]);
+      if (
+        matchesCredentialList("heniochos/credential-stores@1", path, roots) ||
+        reachable.some(
+          (r) =>
+            within(path, r) &&
+            path !== r &&
+            matchesCredentialList(
+              "heniochos/credential-files@1",
+              path.slice(r === "/" ? 1 : r.length + 1),
+            ),
+        )
+      ) {
+        return refuse(
+          "credential_path_forbidden",
+          "the path is on a credential list, a read and write forbid in every profile",
+          [mode, "forbid"],
+        );
       }
-      if (variant === "read-only-workspace" && !within(path, runTemp)) return refuse("unauthorized", "the read-only-workspace profile allows writes only to the run temp", ["write", "read-only-workspace"]);
-      if (matches(write?.deny, path)) return refuse("unauthorized", "the profile denies this write", ["write", "deny"]);
-      return matches(write?.allow, path) || within(path, runTemp) ? null : refuse("unauthorized", "the profile allows no write here", ["write", "deny"]);
+      if (protectedRoots.some((r) => within(path, r))) {
+        return refuse(
+          "forbidden",
+          "admission state and the backend's own state are never reachable from a placement",
+          [mode, "protected"],
+        );
+      }
+      if (mode === "read") {
+        if (matches(read?.deny, path)) {
+          return refuse("unauthorized", "the profile denies this read", ["read", "deny"]);
+        }
+        if (
+          matches(read?.allow, path) ||
+          within(path, runTemp) ||
+          system.some((s) => within(path, s))
+        ) {
+          return null;
+        }
+        return read?.unmatched === "ask"
+          ? refuse(
+              "unauthorized",
+              "the C0 fs.read preset asks for this path, and a placement has no approval channel: the ask is a typed deny",
+              ["read", "ask"],
+            )
+          : refuse("unauthorized", "the profile allows no read here", ["read", "deny"]);
+      }
+      if (variant === "read-only-workspace" && !within(path, runTemp)) {
+        return refuse(
+          "unauthorized",
+          "the read-only-workspace profile allows writes only to the run temp",
+          ["write", "read-only-workspace"],
+        );
+      }
+      if (matches(write?.deny, path)) {
+        return refuse("unauthorized", "the profile denies this write", ["write", "deny"]);
+      }
+      return matches(write?.allow, path) || within(path, runTemp)
+        ? null
+        : refuse("unauthorized", "the profile allows no write here", ["write", "deny"]);
     }
-    const locate = (path: string): string | Refusal => (typeof path !== "string" || path === "" || path.includes("\u0000") ? refuse("invalid_params", "a path is a non-empty string", ["path"]) : canonical(isAbsolute(path) ? path : join(workspace, path)));
+    const locate = (path: string): string | Refusal =>
+      typeof path !== "string" || path === "" || path.includes("\u0000")
+        ? refuse("invalid_params", "a path is a non-empty string", ["path"])
+        : canonical(isAbsolute(path) ? path : join(workspace, path));
     /** Each regular file the box may write under the writable roots, by canonical path: its digest and mode (the digest-diff write set). A file it may not write, a credential file among them, is never read. */
     const snapshot = (): Map<string, { d: Digest; m: number }> => {
       const out = new Map<string, { d: Digest; m: number }>();
       const walk = (dir: string) => {
         for (const e of readdirSync(dir, { withFileTypes: true })) {
           const p = join(dir, e.name);
-          if (e.isDirectory()) walk(p);
-          else if (e.isFile() && decide(p, "write") === null) out.set(p, { d: sha(readFileSync(p)), m: lstatSync(p).mode & 0o7777 });
+          if (e.isDirectory()) {
+            walk(p);
+          } else if (e.isFile() && decide(p, "write") === null) {
+            out.set(p, { d: sha(readFileSync(p)), m: lstatSync(p).mode & 0o7777 });
+          }
         }
       };
-      if (variant === "workspace") for (const r of write?.allow ?? []) if (r.match === "subtree" && existsSync(r.path)) walk(r.path);
+      if (variant === "workspace") {
+        for (const r of write?.allow ?? []) {
+          if (r.match === "subtree" && existsSync(r.path)) {
+            walk(r.path);
+          }
+        }
+      }
       return out;
     };
-    const diff = (before: Map<string, { d: Digest; m: number }>, after: Map<string, { d: Digest; m: number }>): WriteSet => {
+    const diff = (
+      before: Map<string, { d: Digest; m: number }>,
+      after: Map<string, { d: Digest; m: number }>,
+    ): WriteSet => {
       const rel = (p: string) => relative(workspace, p);
-      const pick = (f: (p: string) => boolean, from: Map<string, unknown>) => [...from.keys()].filter(f).map(rel).sort();
-      return { method: "digest-diff", created: pick((p) => !before.has(p), after), deleted: pick((p) => !after.has(p), before), modified: pick((p) => before.has(p) && before.get(p)?.d !== after.get(p)?.d, after), modeChanged: pick((p) => before.has(p) && before.get(p)?.m !== after.get(p)?.m, after) };
+      const pick = (f: (p: string) => boolean, from: Map<string, unknown>) =>
+        [...from.keys()].filter(f).map(rel).sort();
+      return {
+        method: "digest-diff",
+        created: pick((p) => !before.has(p), after),
+        deleted: pick((p) => !after.has(p), before),
+        modified: pick((p) => before.has(p) && before.get(p)?.d !== after.get(p)?.d, after),
+        modeChanged: pick((p) => before.has(p) && before.get(p)?.m !== after.get(p)?.m, after),
+      };
     };
 
-    async function exec(command: Command, request: ExecRequest, options?: CallOptions): Promise<ExecResult> {
-      if (closed) return gone();
+    async function exec(
+      command: Command,
+      request: ExecRequest,
+      options?: CallOptions,
+    ): Promise<ExecResult> {
+      if (closed) {
+        return gone();
+      }
       const helper = helperOf();
-      if (helper.state !== "present") return refuse("enforcement_unavailable", `${helper.reason}; the command is refused and never run unwrapped`, ["helper", helper.state]);
+      if (helper.state !== "present") {
+        return refuse(
+          "enforcement_unavailable",
+          `${helper.reason}; the command is refused and never run unwrapped`,
+          ["helper", helper.state],
+        );
+      }
       const left = importedPresent(imported, environment);
-      if (left.length) return refuse("secret_in_environment", `${left.join(", ")} is still in the orchestrator's environment; imported secrets leave it before anything is spawned`, ["environment", ...left]);
-      if (request?.fence?.holder !== reference.fence.holder || request.fence.generation !== reference.fence.generation) return refuse("stale_fence", "the request's holder generation is not this placement's", ["request", "fence"]);
-      const built = buildEnvironment(reference.placement, request.environment, deps.fingerprints?.());
-      if (isRefusal(built)) return built;
-      const argv = command?.kind === "argv" ? command.argv : command?.kind === "shell" ? ["/bin/sh", "-c", command.script] : [];
-      if (argv.length === 0 || !argv.every((a) => typeof a === "string" && !a.includes("\u0000")) || argv[0] === "") return refuse("invalid_params", "a command is a non-empty argv or a shell script", ["command"]);
-      if (!Number.isSafeInteger(request.timeoutMs) || request.timeoutMs < 1) return refuse("invalid_params", "a command has a positive whole-millisecond timeout", ["request", "timeoutMs"]);
-      if (request.writeSet === "watch") return refuse("capability_unsupported", "this backend's write set is a digest diff", ["request", "writeSet"]);
-      const cwd = request.cwd !== undefined ? locate(request.cwd) : decide(workspace, "read") === null ? workspace : runTemp;
-      if (isRefusal(cwd)) return cwd;
+      if (left.length) {
+        return refuse(
+          "secret_in_environment",
+          `${left.join(", ")} is still in the orchestrator's environment; imported secrets leave it before anything is spawned`,
+          ["environment", ...left],
+        );
+      }
+      if (
+        request?.fence?.holder !== reference.fence.holder ||
+        request.fence.generation !== reference.fence.generation
+      ) {
+        return refuse("stale_fence", "the request's holder generation is not this placement's", [
+          "request",
+          "fence",
+        ]);
+      }
+      const built = buildEnvironment(
+        reference.placement,
+        request.environment,
+        deps.fingerprints?.(),
+      );
+      if (isRefusal(built)) {
+        return built;
+      }
+      const argv =
+        command?.kind === "argv"
+          ? command.argv
+          : command?.kind === "shell"
+            ? ["/bin/sh", "-c", command.script]
+            : [];
+      if (
+        argv.length === 0 ||
+        !argv.every((a) => typeof a === "string" && !a.includes("\u0000")) ||
+        argv[0] === ""
+      ) {
+        return refuse("invalid_params", "a command is a non-empty argv or a shell script", [
+          "command",
+        ]);
+      }
+      if (!Number.isSafeInteger(request.timeoutMs) || request.timeoutMs < 1) {
+        return refuse("invalid_params", "a command has a positive whole-millisecond timeout", [
+          "request",
+          "timeoutMs",
+        ]);
+      }
+      if (request.writeSet === "watch") {
+        return refuse("capability_unsupported", "this backend's write set is a digest diff", [
+          "request",
+          "writeSet",
+        ]);
+      }
+      const cwd =
+        request.cwd !== undefined
+          ? locate(request.cwd)
+          : decide(workspace, "read") === null
+            ? workspace
+            : runTemp;
+      if (isRefusal(cwd)) {
+        return cwd;
+      }
       const where = decide(cwd, "read");
-      if (where) return { ...where, path: ["request", "cwd", ...(where.path ?? [])] };
+      if (where) {
+        return { ...where, path: ["request", "cwd", ...(where.path ?? [])] };
+      }
       const before = request.writeSet === "diff" ? snapshot() : null;
       const id = randomUUID();
-      registry.append(reference.run, { e: "starting", id, placement: reference.placement, holder: reference.fence.holder, generation: reference.fence.generation, at: Date.now() });
-      const outcome = await runSandboxed({ profile: rendered, argv, env: built.env, cwd, timeoutMs: request.timeoutMs, signal: options?.signal, started: (pgid) => registry.append(reference.run, { e: "started", id, pgid, at: Date.now() }) });
+      registry.append(reference.run, {
+        e: "starting",
+        id,
+        placement: reference.placement,
+        holder: reference.fence.holder,
+        generation: reference.fence.generation,
+        at: Date.now(),
+      });
+      const outcome = await runSandboxed({
+        profile: rendered,
+        argv,
+        env: built.env,
+        cwd,
+        timeoutMs: request.timeoutMs,
+        signal: options?.signal,
+        started: (pgid) =>
+          registry.append(reference.run, { e: "started", id, pgid, at: Date.now() }),
+      });
       registry.append(reference.run, { e: "exited", id, at: Date.now() });
-      if (outcome.kind === "failed") return refuse("enforcement_unavailable", `the fixed helper could not start (${outcome.reason}); nothing ran`, ["helper", "spawn"]);
+      if (outcome.kind === "failed") {
+        return refuse(
+          "enforcement_unavailable",
+          `the fixed helper could not start (${outcome.reason}); nothing ran`,
+          ["helper", "spawn"],
+        );
+      }
       const writeSet = before ? diff(before, snapshot()) : undefined;
-      return { kind: "completed", completion: { ms: outcome.ms, environment: built.record, exit: outcome.exit, ...(writeSet ? { writeSet } : {}) }, stdout: bytes(outcome.stdout), stderr: bytes(outcome.stderr) };
+      return {
+        kind: "completed",
+        completion: {
+          ms: outcome.ms,
+          environment: built.record,
+          exit: outcome.exit,
+          ...(writeSet ? { writeSet } : {}),
+        },
+        stdout: bytes(outcome.stdout),
+        stderr: bytes(outcome.stderr),
+      };
     }
 
     return {
@@ -197,11 +493,17 @@ export function createMacosBackend(config: MacosBackendConfig, deps: MacosBacken
       capabilities: MACOS_CAPABILITIES,
       exec,
       async readFile(path, options) {
-        if (closed) return gone();
+        if (closed) {
+          return gone();
+        }
         const at = locate(path);
-        if (isRefusal(at)) return at;
+        if (isRefusal(at)) {
+          return at;
+        }
         const no = decide(at, "read");
-        if (no) return no;
+        if (no) {
+          return no;
+        }
         let fd: number;
         try {
           fd = openSync(at, constants.O_RDONLY | constants.O_NOFOLLOW);
@@ -215,7 +517,9 @@ export function createMacosBackend(config: MacosBackendConfig, deps: MacosBacken
           let n = 0;
           while (n < max) {
             const got = readSync(fd, buf, n, max - n, n);
-            if (got === 0) break;
+            if (got === 0) {
+              break;
+            }
             n += got;
           }
           return { kind: "read", bytes: buf.subarray(0, n), truncated: n < size };
@@ -224,18 +528,34 @@ export function createMacosBackend(config: MacosBackendConfig, deps: MacosBacken
         }
       },
       async writeFile(path, data, options) {
-        if (closed) return gone();
+        if (closed) {
+          return gone();
+        }
         const at = locate(path);
-        if (isRefusal(at)) return at;
+        if (isRefusal(at)) {
+          return at;
+        }
         const no = decide(at, "write");
-        if (no) return no;
+        if (no) {
+          return no;
+        }
         if (options?.expectPre !== undefined) {
           const pre = existsSync(at) ? sha(readFileSync(at)) : null;
-          if (pre !== options.expectPre) return refusal("digest_mismatch", "the file's pre-image differs from the expected one; nothing was written", ["expectPre"]);
+          if (pre !== options.expectPre) {
+            return refusal(
+              "digest_mismatch",
+              "the file's pre-image differs from the expected one; nothing was written",
+              ["expectPre"],
+            );
+          }
         }
         let fd: number;
         try {
-          fd = openSync(at, constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW, options?.mode ?? 0o644);
+          fd = openSync(
+            at,
+            constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW,
+            options?.mode ?? 0o644,
+          );
         } catch {
           return refuse("entry_unreachable", "no writable file can be at that path", ["path"]);
         }
@@ -247,24 +567,51 @@ export function createMacosBackend(config: MacosBackendConfig, deps: MacosBacken
         return { kind: "written", post: sha(data) };
       },
       async *list(path, options) {
-        if (closed) throw new RefusedError("sandbox", gone());
+        if (closed) {
+          throw new RefusedError("sandbox", gone());
+        }
         const at = locate(path);
-        if (isRefusal(at)) throw new RefusedError("sandbox", at);
+        if (isRefusal(at)) {
+          throw new RefusedError("sandbox", at);
+        }
         const no = decide(at, "read");
-        if (no) throw new RefusedError("sandbox", no);
+        if (no) {
+          throw new RefusedError("sandbox", no);
+        }
         const walk = function* (dir: string): Generator<FileEntry> {
-          for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+          for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) =>
+            a.name < b.name ? -1 : 1,
+          )) {
             const p = join(dir, e.name);
-            if (protectedRoots.some((r) => within(p, r))) continue;
+            if (protectedRoots.some((r) => within(p, r))) {
+              continue;
+            }
             const s = lstatSync(p);
-            const kind = e.isDirectory() ? "directory" : e.isFile() ? "file" : e.isSymbolicLink() ? "symlink" : "other";
-            const digestOk = options?.digests === true && kind === "file" && decide(p, "read") === null;
-            yield { path: relative(workspace, p) || ".", kind, size: s.size, mode: s.mode & 0o7777, ...(digestOk ? { digest: sha(readFileSync(p)) } : {}) };
-            if (kind === "directory" && options?.recursive === true) yield* walk(p);
+            const kind = e.isDirectory()
+              ? "directory"
+              : e.isFile()
+                ? "file"
+                : e.isSymbolicLink()
+                  ? "symlink"
+                  : "other";
+            const digestOk =
+              options?.digests === true && kind === "file" && decide(p, "read") === null;
+            yield {
+              path: relative(workspace, p) || ".",
+              kind,
+              size: s.size,
+              mode: s.mode & 0o7777,
+              ...(digestOk ? { digest: sha(readFileSync(p)) } : {}),
+            };
+            if (kind === "directory" && options?.recursive === true) {
+              yield* walk(p);
+            }
           }
         };
         for (const e of walk(at)) {
-          if (options?.signal?.aborted) return;
+          if (options?.signal?.aborted) {
+            return;
+          }
           yield e;
         }
       },
@@ -274,7 +621,8 @@ export function createMacosBackend(config: MacosBackendConfig, deps: MacosBacken
     };
   }
 
-  const stateFile = (run: RunRef, placement: string) => join(placements, `${keyOf(run, placement)}.json`);
+  const stateFile = (run: RunRef, placement: string) =>
+    join(placements, `${keyOf(run, placement)}.json`);
   const provider: MacosBackend = {
     capabilities: MACOS_CAPABILITIES,
     access: "execution-capable",
@@ -286,22 +634,51 @@ export function createMacosBackend(config: MacosBackendConfig, deps: MacosBacken
       const entry = supportEntry(facts, deps.evidence);
       let dimension: DimensionProbe = { state: "enforced" };
       let note = "noop-passed";
-      if (isRefusal(dispatchPlatform(facts, { macos: provider }))) [dimension, note] = [{ state: "none", prerequisite: "os_unsupported" }, "platform-refused"];
-      else if (helper.state !== "present") [dimension, note] = [{ state: "none", prerequisite: "helper_missing" }, `helper-${helper.state}`];
-      else {
+      if (isRefusal(dispatchPlatform(facts, { macos: provider }))) {
+        [dimension, note] = [{ state: "none", prerequisite: "os_unsupported" }, "platform-refused"];
+      } else if (helper.state !== "present") {
+        [dimension, note] = [
+          { state: "none", prerequisite: "helper_missing" },
+          `helper-${helper.state}`,
+        ];
+      } else {
         const dir = canonical(mkdtempSync(join(temp, "probe-")));
         try {
           const rendered = render(profile, dir);
-          const r = rendered.ok ? await runSandboxed({ profile: rendered.value, argv: ["/usr/bin/true"], env: {}, cwd: dir, timeoutMs: 10_000, signal: options?.signal, started: () => undefined }) : null;
-          if (!rendered.ok) [dimension, note] = [{ state: "none", prerequisite: "helper_missing" }, `profile-refused-${rendered.error.code}`];
-          else if (r?.kind !== "ran" || r.exit.kind !== "code" || r.exit.code !== 0) [dimension, note] = [{ state: "none", prerequisite: "helper_missing" }, "noop-failed"];
+          const r = rendered.ok
+            ? await runSandboxed({
+                profile: rendered.value,
+                argv: ["/usr/bin/true"],
+                env: {},
+                cwd: dir,
+                timeoutMs: 10_000,
+                signal: options?.signal,
+                started: () => undefined,
+              })
+            : null;
+          if (!rendered.ok) {
+            [dimension, note] = [
+              { state: "none", prerequisite: "helper_missing" },
+              `profile-refused-${rendered.error.code}`,
+            ];
+          } else if (r?.kind !== "ran" || r.exit.kind !== "code" || r.exit.code !== 0) {
+            [dimension, note] = [{ state: "none", prerequisite: "helper_missing" }, "noop-failed"];
+          }
         } finally {
           rmSync(dir, { recursive: true, force: true });
         }
       }
       const held = dimension.state === "enforced";
-      const configured: Partial<Record<(typeof CUSTODY_TARGETS)[number], boolean>> = { custodyDirectory: Boolean(roots.heniochos?.custody), keystore: Boolean(roots.heniochos?.keystore) };
-      const custody = Object.fromEntries(CUSTODY_TARGETS.map((t) => [t, held && configured[t] !== false ? "unreachable" : "reachable"]));
+      const configured: Partial<Record<(typeof CUSTODY_TARGETS)[number], boolean>> = {
+        custodyDirectory: Boolean(roots.heniochos?.custody),
+        keystore: Boolean(roots.heniochos?.keystore),
+      };
+      const custody = Object.fromEntries(
+        CUSTODY_TARGETS.map((t) => [
+          t,
+          held && configured[t] !== false ? "unreachable" : "reachable",
+        ]),
+      );
       const report = {
         backend: MACOS_BACKEND_ID,
         capabilities: capabilitiesDigest(MACOS_CAPABILITIES),
@@ -309,45 +686,85 @@ export function createMacosBackend(config: MacosBackendConfig, deps: MacosBacken
         at: new Date(clock.now()).toISOString(),
         level: held ? "full" : "none",
         dimensions: Object.fromEntries(PROBE_DIMENSIONS.map((d) => [d, dimension])),
-        facts: { os: facts.os, arch: facts.arch, version: facts.version ?? "unknown", build: facts.build ?? "unknown", kernel: facts.kernel, helper: helper.state, platform: entry.platform, tier: entry.status, probe: note },
+        facts: {
+          os: facts.os,
+          arch: facts.arch,
+          version: facts.version ?? "unknown",
+          build: facts.build ?? "unknown",
+          kernel: facts.kernel,
+          helper: helper.state,
+          platform: entry.platform,
+          tier: entry.status,
+          probe: note,
+        },
         custody,
       };
       return report as unknown as ProbeReport;
     },
     async create(request) {
-      return { backend: MACOS_BACKEND_ID, provider: `macos-${randomUUID()}`, run: request.run, placement: request.placement, fence: request.fence };
+      return {
+        backend: MACOS_BACKEND_ID,
+        provider: `macos-${randomUUID()}`,
+        run: request.run,
+        placement: request.placement,
+        fence: request.fence,
+      };
     },
     async setup(reference, request) {
-      const runTemp = join(temp, hex(reference.run).slice(0, 32), keyOf(reference.run, reference.placement));
+      const runTemp = join(
+        temp,
+        hex(reference.run).slice(0, 32),
+        keyOf(reference.run, reference.placement),
+      );
       mkdirSync(runTemp, { recursive: true, mode: 0o700 });
       const rendered = render(request.profile, canonical(runTemp));
-      if (!rendered.ok) return rendered.error;
+      if (!rendered.ok) {
+        return rendered.error;
+      }
       const stored: Stored = { reference, profile: request.profile, runTemp: canonical(runTemp) };
       mkdirSync(placements, { recursive: true, mode: 0o700 });
-      writeFileSync(stateFile(reference.run, reference.placement), JSON.stringify(stored), { mode: 0o600 });
+      writeFileSync(stateFile(reference.run, reference.placement), JSON.stringify(stored), {
+        mode: 0o600,
+      });
       return handle(stored, rendered.value);
     },
     async resume(reference) {
       let stored: Stored;
       try {
-        stored = JSON.parse(readFileSync(stateFile(reference.run, reference.placement), "utf8")) as Stored;
+        stored = JSON.parse(
+          readFileSync(stateFile(reference.run, reference.placement), "utf8"),
+        ) as Stored;
       } catch {
-        return refuse("not_admitted", "no placement of this backend has that reference", ["reference"]);
+        return refuse("not_admitted", "no placement of this backend has that reference", [
+          "reference",
+        ]);
       }
-      if (stored.reference.provider !== reference.provider) return refuse("not_admitted", "the reference is not the recorded placement's", ["reference", "provider"]);
+      if (stored.reference.provider !== reference.provider) {
+        return refuse("not_admitted", "the reference is not the recorded placement's", [
+          "reference",
+          "provider",
+        ]);
+      }
       const rendered = render(stored.profile, stored.runTemp);
       return rendered.ok ? handle(stored, rendered.value) : rendered.error;
     },
     async *list(by) {
       const run = hex(by.run);
-      const files = existsSync(placements) ? readdirSync(placements).filter((f) => f.endsWith(".json")).sort() : [];
+      const files = existsSync(placements)
+        ? readdirSync(placements)
+            .filter((f) => f.endsWith(".json"))
+            .sort()
+        : [];
       for (const f of files) {
         const stored = JSON.parse(readFileSync(join(placements, f), "utf8")) as Stored;
-        if (hex(stored.reference.run) === run) yield stored.reference;
+        if (hex(stored.reference.run) === run) {
+          yield stored.reference;
+        }
       }
     },
     fence: createProcessGroupFence({ registry, record: deps.record, clock }),
-    deleteSnapshot: async () => refuse("capability_unsupported", "this backend keeps no snapshot", ["snapshot"]),
+    deleteSnapshot: async () =>
+      refuse("capability_unsupported", "this backend keeps no snapshot", ["snapshot"]),
   };
   return provider;
 }

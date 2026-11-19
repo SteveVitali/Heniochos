@@ -14,18 +14,36 @@ export interface GlossaryMode {
   readonly forms: readonly string[];
 }
 
-export const glossaryModes: { readonly modelFacing: GlossaryMode; readonly authority: GlossaryMode; readonly sources: readonly string[] } = Object.freeze({
+export const glossaryModes: {
+  readonly modelFacing: GlossaryMode;
+  readonly authority: GlossaryMode;
+  readonly sources: readonly string[];
+} = Object.freeze({
   modelFacing: Object.freeze({
     term: "model-facing mode",
-    definition: "A named set of instructions given to the model, such as plan or execute. It changes prompt text only: it permits, denies and restricts no effect, and grants no capability.",
-    forms: Object.freeze(["model-facing mode", "prompt mode", "instruction mode", "instructions mode"]),
+    definition:
+      "A named set of instructions given to the model, such as plan or execute. It changes prompt text only: it permits, denies and restricts no effect, and grants no capability.",
+    forms: Object.freeze([
+      "model-facing mode",
+      "prompt mode",
+      "instruction mode",
+      "instructions mode",
+    ]),
   }),
   authority: Object.freeze({
     term: "authority profile",
-    definition: "A named policy that `authority` evaluates and enforces on a run's proposed effects. It is the only kind of mode that permits, denies or restricts an effect.",
+    definition:
+      "A named policy that `authority` evaluates and enforces on a run's proposed effects. It is the only kind of mode that permits, denies or restricts an effect.",
     forms: Object.freeze(["authority profile", "permission mode", "authority mode"]),
   }),
-  sources: Object.freeze(["docs/research/P5_batteries_harness_libraries.md:470", "docs/research/P5_batteries_harness_libraries.md:724"]),
+  sources: Object.freeze([
+    "docs/research/P5_batteries_harness_libraries.md:470",
+    "docs/research/P5_batteries_harness_libraries.md:724",
+  ]),
 });
 
-export const glossary = Object.freeze({ terms: glossaryTerms, forms: glossaryForms, modes: glossaryModes });
+export const glossary = Object.freeze({
+  terms: glossaryTerms,
+  forms: glossaryForms,
+  modes: glossaryModes,
+});

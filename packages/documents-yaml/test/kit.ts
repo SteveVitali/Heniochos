@@ -8,7 +8,12 @@
 // CI-11a runs it from a transpiled copy, so it imports only public entry points (S1).
 import type { JsonValue } from "@heniochos/contracts";
 import type { ModelRequest } from "@heniochos/contracts/model";
-import { YAML_DEFAULTS, YAML_PARSER_KNOBS, type YamlParserConfig, createYamlParser } from "@heniochos/documents-yaml";
+import {
+  YAML_DEFAULTS,
+  YAML_PARSER_KNOBS,
+  type YamlParserConfig,
+  createYamlParser,
+} from "@heniochos/documents-yaml";
 import type { KitAdoption, KnobCase, LimitCase, Scenario, StandaloneKit } from "@heniochos/testkit";
 import { TEST_BOUNDS, withTestDeadline } from "./bounds.js";
 import { DOCUMENTS_CASES } from "./cases.js";
@@ -17,25 +22,47 @@ import { FRONTMATTER, FRONTMATTER_BOUNDS, LARGE } from "./fixtures/documents.fix
 /** The smallest adopter: the skill's name and description, read inertly, join the loop's system prompt. */
 async function adopt(): Promise<KitAdoption> {
   const parsed = await createYamlParser(TEST_BOUNDS).parse(FRONTMATTER);
-  if (!parsed.ok) throw new Error("the frontmatter reads");
+  if (!parsed.ok) {
+    throw new Error("the frontmatter reads");
+  }
   const { name, description } = parsed.value as { readonly [k: string]: JsonValue };
   const listing = `Skill ${String(name)}: ${String(description)}`;
-  return { attach: { beforeModel: async (r: ModelRequest) => ({ ...r, system: [...r.system, { type: "text", text: listing }] }) } };
+  return {
+    attach: {
+      beforeModel: async (r: ModelRequest) => ({
+        ...r,
+        system: [...r.system, { type: "text", text: listing }],
+      }),
+    },
+  };
 }
 
 /** A cap's fires test: the frontmatter trips it below its own size, depth or node count and reads at and above it. */
 const cap = (name: "maxBytes" | "maxDepth" | "maxNodes", boundary: number): LimitCase => ({
   name,
   boundary,
-  fires: async (_ctx, value) => !(await createYamlParser(withTestDeadline({ [name]: value })).parse(FRONTMATTER)).ok,
+  fires: async (_ctx, value) =>
+    !(await createYamlParser(withTestDeadline({ [name]: value })).parse(FRONTMATTER)).ok,
 });
-const LIMITS: readonly LimitCase[] = [cap("maxBytes", FRONTMATTER_BOUNDS.bytes), cap("maxDepth", FRONTMATTER_BOUNDS.depth), cap("maxNodes", FRONTMATTER_BOUNDS.nodes)];
+const LIMITS: readonly LimitCase[] = [
+  cap("maxBytes", FRONTMATTER_BOUNDS.bytes),
+  cap("maxDepth", FRONTMATTER_BOUNDS.depth),
+  cap("maxNodes", FRONTMATTER_BOUNDS.nodes),
+];
 /** The deadline's effect test: a large input is terminated at one millisecond and read with room. */
 const KNOBS: readonly KnobCase[] = [
   {
     name: "deadlineMs",
     values: [1, 30_000],
-    observe: async (_ctx, value) => ((r) => (r.ok ? "read" : r.error.code))(await createYamlParser({ ...YAML_DEFAULTS, maxBytes: 1_000_000, maxNodes: 100_000, deadlineMs: Number(value) }).parse(LARGE)),
+    observe: async (_ctx, value) =>
+      ((r) => (r.ok ? "read" : r.error.code))(
+        await createYamlParser({
+          ...YAML_DEFAULTS,
+          maxBytes: 1_000_000,
+          maxNodes: 100_000,
+          deadlineMs: Number(value),
+        }).parse(LARGE),
+      ),
   },
 ];
 
@@ -43,8 +70,23 @@ const KNOBS: readonly KnobCase[] = [
 const REGISTERED: Scenario = {
   id: "runs-an-effect-test-for-every-knob",
   run: async () => [
-    { name: "each knob's effect test is registered and is an S4 case of this kit", holds: YAML_PARSER_KNOBS.knobs.every((k) => YAML_PARSER_KNOBS.effectTests.includes(k.effectTest) && [...LIMITS, ...KNOBS].some((c) => c.name === k.name)) },
-    { name: "the kit configures exactly the declared knobs", holds: Object.keys(YAML_DEFAULTS).sort().join() === YAML_PARSER_KNOBS.knobs.map((k) => k.name).sort().join() },
+    {
+      name: "each knob's effect test is registered and is an S4 case of this kit",
+      holds: YAML_PARSER_KNOBS.knobs.every(
+        (k) =>
+          YAML_PARSER_KNOBS.effectTests.includes(k.effectTest) &&
+          [...LIMITS, ...KNOBS].some((c) => c.name === k.name),
+      ),
+    },
+    {
+      name: "the kit configures exactly the declared knobs",
+      holds:
+        Object.keys(YAML_DEFAULTS).sort().join() ===
+        YAML_PARSER_KNOBS.knobs
+          .map((k) => k.name)
+          .sort()
+          .join(),
+    },
   ],
 };
 

@@ -41,8 +41,14 @@ const FAMILIES: readonly (readonly [RegExp, string, boolean])[] = [
 
 /** The family of `kind` and its C0 admission, or null for an extension kind or one outside R1's families. */
 export function taxonomyOf(kind: string): Family | null {
-  if (kind.startsWith("_")) return null;
-  for (const [pattern, family, c0] of FAMILIES) if (pattern.test(kind)) return { family, c0 };
+  if (kind.startsWith("_")) {
+    return null;
+  }
+  for (const [pattern, family, c0] of FAMILIES) {
+    if (pattern.test(kind)) {
+      return { family, c0 };
+    }
+  }
   return null;
 }
 
@@ -51,4 +57,7 @@ export function taxonomyOf(kind: string): Family | null {
  * retention. Retention durations are deployment policy (R2 §7, L6), so no other class is known to
  * keep a record at least as long as `audit`.
  */
-export const mustAudit = (kind: string): boolean => /^(?:authority\.(?:decision|approval)\.|approval\.|effects\.effect\.(?:settled|resolved)$)/u.test(kind);
+export const mustAudit = (kind: string): boolean =>
+  /^(?:authority\.(?:decision|approval)\.|approval\.|effects\.effect\.(?:settled|resolved)$)/u.test(
+    kind,
+  );

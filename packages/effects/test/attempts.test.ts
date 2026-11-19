@@ -22,16 +22,26 @@ const CHILD = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "attempt
 const dir = mkdtempSync(join(tmpdir(), "heniochos-t28-attempts-"));
 const children: ChildProcess[] = [];
 afterAll(() => {
-  for (const c of children) if (c.exitCode === null && c.signalCode === null) c.kill("SIGKILL");
+  for (const c of children) {
+    if (c.exitCode === null && c.signalCode === null) {
+      c.kill("SIGKILL");
+    }
+  }
   rmSync(dir, { recursive: true, force: true });
 });
 
 /** Runs one child attempt and resolves with its first report line; the child is left running. */
 function attempt(path: string, run: string) {
-  const c = spawn(process.execPath, [CHILD, path, JSON.stringify(SCOPE), run], { stdio: ["ignore", "pipe", "inherit"] });
+  const c = spawn(process.execPath, [CHILD, path, JSON.stringify(SCOPE), run], {
+    stdio: ["ignore", "pipe", "inherit"],
+  });
   children.push(c);
   const exited = new Promise<void>((resolve) => c.once("exit", () => resolve()));
-  const line = new Promise<Record<string, unknown>>((resolve) => createInterface({ input: c.stdout as NodeJS.ReadableStream }).once("line", (l) => resolve(JSON.parse(l) as Record<string, unknown>)));
+  const line = new Promise<Record<string, unknown>>((resolve) =>
+    createInterface({ input: c.stdout as NodeJS.ReadableStream }).once("line", (l) =>
+      resolve(JSON.parse(l) as Record<string, unknown>),
+    ),
+  );
   return { child: c, line, exited };
 }
 
@@ -44,7 +54,7 @@ describe("the attempt cap over the durable count, with real kills (AC4, AC6, AC8
       const a = attempt(path, run);
       const r = await a.line;
       reports.push(r);
-      run = String(r["run"]);
+      run = String(r.run);
       a.child.kill("SIGKILL");
       await a.exited;
       expect(a.child.signalCode).toBe("SIGKILL");
@@ -53,12 +63,12 @@ describe("the attempt cap over the durable count, with real kills (AC4, AC6, AC8
     const capped = await last.line;
     await last.exited;
 
-    expect(reports.map((r) => r["attempt"])).toEqual([1, 2, 3]);
-    expect(capped["capped"]).toBe(3);
-    const fences = [...reports.map((r) => Number(r["fence"])), Number(capped["fence"])];
+    expect(reports.map((r) => r.attempt)).toEqual([1, 2, 3]);
+    expect(capped.capped).toBe(3);
+    const fences = [...reports.map((r) => Number(r.fence)), Number(capped.fence)];
     expect(fences.every((f, i) => i === 0 || f > (fences[i - 1] as number))).toBe(true);
     const key = effectKey({ runId: run, effect: 1 });
-    expect(key.ok && reports.every((r) => r["key"] === key.value)).toBe(true);
+    expect(key.ok && reports.every((r) => r.key === key.value)).toBe(true);
 
     const store = openSqliteStore({ scope: SCOPE, path });
     try {

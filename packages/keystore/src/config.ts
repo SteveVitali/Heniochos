@@ -5,7 +5,13 @@
  * outside every workload root. Opening the roots is the first call's (so construction does no I/O).
  */
 import { isAbsolute, relative, resolve, sep } from "node:path";
-import { type ContentRef, type JsonSchema, RefusedError, refusal, validateConfig } from "@heniochos/contracts";
+import {
+  type ContentRef,
+  type JsonSchema,
+  RefusedError,
+  refusal,
+  validateConfig,
+} from "@heniochos/contracts";
 import type { ErasureScopeRef } from "@heniochos/contracts/authority";
 
 export const PART = "keystore";
@@ -25,10 +31,17 @@ export const CUSTODY_PROVIDERS = Object.freeze({
   "windows-dpapi": { holds: ["kek"], tier: "C1" },
   kms: { holds: ["kek"], tier: "C1" },
   "env-import": { holds: ["secret"], tier: "C0" },
-} as const satisfies Record<string, { readonly holds: readonly KeyClass[]; readonly tier: "C0" | "C1" | "none" }>);
+} as const satisfies Record<
+  string,
+  { readonly holds: readonly KeyClass[]; readonly tier: "C0" | "C1" | "none" }
+>);
 export type CustodyProvider = keyof typeof CUSTODY_PROVIDERS;
 /** The backup profiles (REQ-SEC-432): `no-escrow` at C0; `recovery-key` and `kms` are C1 opt-ins. There is no `os-backup` profile. */
-export const BACKUP_PROFILES = Object.freeze({ "no-escrow": "C0", "recovery-key": "C1", kms: "C1" } as const);
+export const BACKUP_PROFILES = Object.freeze({
+  "no-escrow": "C0",
+  "recovery-key": "C1",
+  kms: "C1",
+} as const);
 export type BackupProfile = keyof typeof BACKUP_PROFILES;
 /** The largest secret value the keystore wraps. */
 export const MAX_SECRET_BYTES = 16_384;
@@ -76,19 +89,37 @@ const CONFIG_SCHEMA = {
   },
 } as const satisfies JsonSchema;
 
-const refuse = (code: string, reason: string, path: readonly (string | number)[]) => new RefusedError(PART, refusal(code, reason, path));
+const refuse = (code: string, reason: string, path: readonly (string | number)[]) =>
+  new RefusedError(PART, refusal(code, reason, path));
 const ID_RE = new RegExp(ID, "u");
 /** Whether `v` is a safe, non-negative epoch. */
 export const isEpoch = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) >= 0;
 /** Whether `v` has the shape of an `ErasureScopeRef`: a store scope's three ids and epoch, and an erasure-scope id. */
 export function isScopeRef(v: unknown): v is ErasureScopeRef {
-  const s = v as { readonly scope?: Readonly<Record<string, unknown>>; readonly erasureScope?: unknown } | null;
-  return typeof s?.erasureScope === "string" && ID_RE.test(s.erasureScope) && ["deployment", "tenant", "store"].every((k) => typeof s.scope?.[k] === "string" && ID_RE.test(s.scope[k] as string)) && isEpoch(s.scope?.["storeEpoch"]);
+  const s = v as {
+    readonly scope?: Readonly<Record<string, unknown>>;
+    readonly erasureScope?: unknown;
+  } | null;
+  return (
+    typeof s?.erasureScope === "string" &&
+    ID_RE.test(s.erasureScope) &&
+    ["deployment", "tenant", "store"].every(
+      (k) => typeof s.scope?.[k] === "string" && ID_RE.test(s.scope[k] as string),
+    ) &&
+    isEpoch(s.scope?.storeEpoch)
+  );
 }
 /** Whether `v` has the shape of a keyed `ContentRef`. */
 export const isContentRef = (v: unknown): v is ContentRef => {
   const r = v as Partial<Record<keyof ContentRef, unknown>> | null;
-  return isScopeRef({ scope: r?.origin, erasureScope: r?.erasureScope }) && isEpoch(r?.epoch) && isEpoch(r?.byteLength) && r?.digestDomain === "keyed-content@1" && typeof r.digest === "string" && /^hmac-sha256:[0-9a-f]{64}$/u.test(r.digest);
+  return (
+    isScopeRef({ scope: r?.origin, erasureScope: r?.erasureScope }) &&
+    isEpoch(r?.epoch) &&
+    isEpoch(r?.byteLength) &&
+    r?.digestDomain === "keyed-content@1" &&
+    typeof r.digest === "string" &&
+    /^hmac-sha256:[0-9a-f]{64}$/u.test(r.digest)
+  );
 };
 /** Whether `inner` is `outer` or lies inside it. */
 export const within = (outer: string, inner: string): boolean => {
@@ -96,10 +127,26 @@ export const within = (outer: string, inner: string): boolean => {
   return r === "" || (r !== ".." && !r.startsWith(`..${sep}`) && !isAbsolute(r));
 };
 /** Refuses roots that overlap each other or a workload root (`custody_root_overlap`, `custody_root_in_workload`). */
-export function checkRoots(dir: string, custodyDir: string, workloadRoots: readonly string[]): void {
-  if (within(dir, custodyDir) || within(custodyDir, dir)) throw refuse("custody_root_overlap", "the keystore and custody directories lie apart, so a copy of one never carries the other", ["config", "custodyDir"]);
+export function checkRoots(
+  dir: string,
+  custodyDir: string,
+  workloadRoots: readonly string[],
+): void {
+  if (within(dir, custodyDir) || within(custodyDir, dir)) {
+    throw refuse(
+      "custody_root_overlap",
+      "the keystore and custody directories lie apart, so a copy of one never carries the other",
+      ["config", "custodyDir"],
+    );
+  }
   for (const [i, w] of workloadRoots.map((p) => resolve(p)).entries()) {
-    if ([dir, custodyDir].some((r) => within(w, r) || within(r, w))) throw refuse("custody_root_in_workload", "keys and custody roots lie outside every path a workload can reach", ["config", "workloadRoots", i]);
+    if ([dir, custodyDir].some((r) => within(w, r) || within(r, w))) {
+      throw refuse(
+        "custody_root_in_workload",
+        "keys and custody roots lie outside every path a workload can reach",
+        ["config", "workloadRoots", i],
+      );
+    }
   }
 }
 
@@ -107,19 +154,44 @@ export function checkRoots(dir: string, custodyDir: string, workloadRoots: reado
 export function admitConfig(config: KeystoreConfig): KeystoreConfig {
   const c = validateConfig<KeystoreConfig>(PART, CONFIG_SCHEMA, config);
   const provider = c.provider ?? "kek-file";
-  const p = Object.hasOwn(CUSTODY_PROVIDERS, provider) ? CUSTODY_PROVIDERS[provider as CustodyProvider] : undefined;
-  if (!p) throw refuse("custody_provider_not_admitted", "not a custody provider", ["config", "provider"]);
-  if (!(p.holds as readonly string[]).includes("kek")) throw refuse("custody_class_restricted", "this provider holds provider keys only, never the KEK, so it cannot be the custody root", ["config", "provider"]);
+  const p = Object.hasOwn(CUSTODY_PROVIDERS, provider)
+    ? CUSTODY_PROVIDERS[provider as CustodyProvider]
+    : undefined;
+  if (!p) {
+    throw refuse("custody_provider_not_admitted", "not a custody provider", ["config", "provider"]);
+  }
+  if (!(p.holds as readonly string[]).includes("kek")) {
+    throw refuse(
+      "custody_class_restricted",
+      "this provider holds provider keys only, never the KEK, so it cannot be the custody root",
+      ["config", "provider"],
+    );
+  }
   if (p.tier !== "C0") {
-    const why = p.tier === "none" ? "the macOS file-based login keychain is no custody provider: it is a file in OS backups by design (REQ-SEC-433)" : "a C1 custody provider, not admitted at C0";
+    const why =
+      p.tier === "none"
+        ? "the macOS file-based login keychain is no custody provider: it is a file in OS backups by design (REQ-SEC-433)"
+        : "a C1 custody provider, not admitted at C0";
     throw refuse("custody_provider_not_admitted", why, ["config", "provider"]);
   }
   const backup = c.backup ?? "no-escrow";
   if (backup !== "no-escrow") {
-    const why = backup === "os-backup" ? "there is no os-backup profile: no custody provider is backed up by the OS (REQ-SEC-432)" : Object.hasOwn(BACKUP_PROFILES, backup) ? "an escrow profile of C1, not admitted at C0" : "not a backup profile";
+    const why =
+      backup === "os-backup"
+        ? "there is no os-backup profile: no custody provider is backed up by the OS (REQ-SEC-432)"
+        : Object.hasOwn(BACKUP_PROFILES, backup)
+          ? "an escrow profile of C1, not admitted at C0"
+          : "not a backup profile";
     throw refuse("backup_profile_not_admitted", why, ["config", "backup"]);
   }
   const [dir, custodyDir] = [resolve(c.dir), resolve(c.custodyDir)];
   checkRoots(dir, custodyDir, c.workloadRoots ?? []);
-  return Object.freeze({ ...c, dir, custodyDir, provider, backup, custody: c.custody ?? "in-process" });
+  return Object.freeze({
+    ...c,
+    dir,
+    custodyDir,
+    provider,
+    backup,
+    custody: c.custody ?? "in-process",
+  });
 }

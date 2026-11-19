@@ -18,7 +18,15 @@ const throws = (f) => {
   }
 };
 process.on("message", (m) => {
-  if (m?.probe === "network") process.send({ probe: "network", connect: throws(() => net.connect(443, "198.51.100.7")), lookup: throws(() => dns.lookup("api.example.com", () => undefined)), argv: process.argv.length, execArgv: process.execArgv.length });
+  if (m?.probe === "network") {
+    process.send({
+      probe: "network",
+      connect: throws(() => net.connect(443, "198.51.100.7")),
+      lookup: throws(() => dns.lookup("api.example.com", () => undefined)),
+      argv: process.argv.length,
+      execArgv: process.execArgv.length,
+    });
+  }
 });
 await server.closed;
 process.exit(0);

@@ -12,11 +12,18 @@ const SECRET = fakeCredential("anthropic-api-key", 60);
 const upstream = http.createServer((req, res) =>
   req.resume().on("end", () => {
     const slot = String(req.headers["x-api-key"]);
-    res.writeHead(slot === SECRET ? 200 : 401, { "x-echo": slot }).end(JSON.stringify({ echo: slot }));
+    res
+      .writeHead(slot === SECRET ? 200 : 401, { "x-echo": slot })
+      .end(JSON.stringify({ echo: slot }));
   }),
 );
 await new Promise((resolve) => upstream.listen(0, "127.0.0.1", resolve));
-const custody = { resolve: async (ref) => (ref.name === "PROVIDER_API_KEY" ? { value: new Uint8Array(Buffer.from(SECRET)), custody: "keystore" } : { kind: "refused", code: "secret_unavailable", reason: "no such secret" }) };
+const custody = {
+  resolve: async (ref) =>
+    ref.name === "PROVIDER_API_KEY"
+      ? { value: new Uint8Array(Buffer.from(SECRET)), custody: "keystore" }
+      : { kind: "refused", code: "secret_unavailable", reason: "no such secret" },
+};
 const server = serveBroker(process, { secrets: custody });
 process.send({ fixture: "upstream", port: upstream.address().port });
 await server.closed;

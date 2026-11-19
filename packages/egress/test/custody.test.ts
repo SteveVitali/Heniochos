@@ -21,15 +21,52 @@ const ORCHESTRATOR = fileURLToPath(new URL("./fixtures/orchestrator.child.mjs", 
 describe("no long-lived secret in the orchestrator (AC1)", () => {
   it("a census over the orchestrator's memory, environment, arguments, frames, events, records and content finds the provider key nowhere", async () => {
     const dir = tempDir("census");
-    const child: ChildProcess = fork(ORCHESTRATOR, [], { env: {}, execArgv: [], serialization: "advanced", stdio: ["ignore", "ignore", "ignore", "ipc"] });
-    onTeardown(() => (child.exitCode === null && child.signalCode === null ? child.kill("SIGKILL") : undefined));
-    const report = await new Promise<{ snapshot: string; steps: boolean[]; frames: unknown[]; drafts: unknown[]; contents: unknown[]; answer: { status: number; body: string; headers: Record<string, string> }; argv: number; execArgv: number; names: string[] }>((resolve) => (child.once("message", (m) => resolve(m as never)), child.send({ dir })));
+    const child: ChildProcess = fork(ORCHESTRATOR, [], {
+      env: {},
+      execArgv: [],
+      serialization: "advanced",
+      stdio: ["ignore", "ignore", "ignore", "ipc"],
+    });
+    onTeardown(() =>
+      child.exitCode === null && child.signalCode === null ? child.kill("SIGKILL") : undefined,
+    );
+    const report = await new Promise<{
+      snapshot: string;
+      steps: boolean[];
+      frames: unknown[];
+      drafts: unknown[];
+      contents: unknown[];
+      answer: { status: number; body: string; headers: Record<string, string> };
+      argv: number;
+      execArgv: number;
+      names: string[];
+    }>((resolve) => (child.once("message", (m) => resolve(m as never)), child.send({ dir })));
     const heap = readFileSync(report.snapshot);
     // A heap snapshot holds every flat string (all an IPC frame, an HTTP answer or the environment can deliver) but no buffer contents, so the frames are searched as bytes too.
-    const recorded = JSON.stringify([report.frames, report.drafts, report.contents, report.answer], (_k, v: unknown) => (v instanceof Uint8Array ? Buffer.from(v).toString("latin1") : v));
-    expect([report.steps.every(Boolean), report.answer.status, report.answer.body.includes(SCRUBBED), report.answer.headers["x-echo"] === SCRUBBED]).toEqual([true, 200, true, true]);
-    expect([heap.length > 1_000_000, heap.includes("heniochos-ph-"), heap.includes(SECRET)]).toEqual([true, true, false]);
-    expect([recorded.includes(SECRET), recorded.includes("secrets.bindings.bound"), recorded.includes("secrets.placement.minted")]).toEqual([false, true, true]);
-    expect([report.argv, report.execArgv, report.names.filter((n) => n !== "__CF_USER_TEXT_ENCODING")]).toEqual([2, 0, []]);
+    const recorded = JSON.stringify(
+      [report.frames, report.drafts, report.contents, report.answer],
+      (_k, v: unknown) => (v instanceof Uint8Array ? Buffer.from(v).toString("latin1") : v),
+    );
+    expect([
+      report.steps.every(Boolean),
+      report.answer.status,
+      report.answer.body.includes(SCRUBBED),
+      report.answer.headers["x-echo"] === SCRUBBED,
+    ]).toEqual([true, 200, true, true]);
+    expect([
+      heap.length > 1_000_000,
+      heap.includes("heniochos-ph-"),
+      heap.includes(SECRET),
+    ]).toEqual([true, true, false]);
+    expect([
+      recorded.includes(SECRET),
+      recorded.includes("secrets.bindings.bound"),
+      recorded.includes("secrets.placement.minted"),
+    ]).toEqual([false, true, true]);
+    expect([
+      report.argv,
+      report.execArgv,
+      report.names.filter((n) => n !== "__CF_USER_TEXT_ENCODING"),
+    ]).toEqual([2, 0, []]);
   });
 });

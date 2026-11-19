@@ -15,14 +15,31 @@ export function readWorkspace(root) {
 
 /** A workspace glob (`*`, `**`, `?`) as an anchored regular expression over slash-separated paths. */
 export const globToRegExp = (glob) =>
-  new RegExp(`^${glob.replace(/^\.\//, "").replace(/\/$/, "").split("/")
-    .map((s) => (s === "**" ? ".*" : s.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*").replace(/\?/g, "[^/]"))).join("/")}$`);
+  new RegExp(
+    `^${glob
+      .replace(/^\.\//, "")
+      .replace(/\/$/, "")
+      .split("/")
+      .map((s) =>
+        s === "**"
+          ? ".*"
+          : s
+              .replace(/[.+^${}()|[\]\\]/g, "\\$&")
+              .replace(/\*/g, "[^/]*")
+              .replace(/\?/g, "[^/]"),
+      )
+      .join("/")}$`,
+  );
 
 function packageDirs(root, dir = root, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (!entry.isDirectory() || SKIP.test(entry.name)) continue;
+    if (!entry.isDirectory() || SKIP.test(entry.name)) {
+      continue;
+    }
     const p = join(dir, entry.name);
-    if (existsSync(join(p, "package.json"))) out.push(p);
+    if (existsSync(join(p, "package.json"))) {
+      out.push(p);
+    }
     packageDirs(root, p, out);
   }
   return out;
@@ -38,6 +55,12 @@ export function listMembers(root) {
     .filter((m) => include.some((re) => re.test(m.rel)) && !exclude.some((re) => re.test(m.rel)))
     .map((m) => {
       const manifest = readJson(join(m.dir, "package.json"));
-      return { ...m, name: manifest.name, version: manifest.version, private: manifest.private === true, manifest };
+      return {
+        ...m,
+        name: manifest.name,
+        version: manifest.version,
+        private: manifest.private === true,
+        manifest,
+      };
     });
 }

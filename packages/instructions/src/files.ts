@@ -25,18 +25,31 @@ export interface InstructionFiles {
   /** A root's resolved path: it must be an existing directory. */
   root(path: string): Promise<Result<string, Refusal>>;
   /** One directory's entries below a resolved root, in byte order, never following a link; `undefined` when the directory does not exist. */
-  list(root: string, dir: readonly string[]): Promise<Result<readonly ListedEntry[] | undefined, Refusal>>;
+  list(
+    root: string,
+    dir: readonly string[],
+  ): Promise<Result<readonly ListedEntry[] | undefined, Refusal>>;
   /** A file's bytes, read only while it is still the file `identity` names. */
-  read(root: string, path: readonly string[], identity: string): Promise<Result<Uint8Array, Refusal>>;
+  read(
+    root: string,
+    path: readonly string[],
+    identity: string,
+  ): Promise<Result<Uint8Array, Refusal>>;
 }
 
 /** The key two names collide under: Unicode compatibility normalization, then case folding. */
 export const foldName = (name: string): string => name.normalize("NFKC").toLowerCase();
 /** A root-relative path's segments: never absolute, never an empty, `.` or `..` segment, a backslash or a NUL. */
 export function segments(path: string): Result<readonly string[], Refusal> {
-  if (path === "") return ok([]);
+  if (path === "") {
+    return ok([]);
+  }
   const parts = path.split("/");
-  if (parts.some((s) => s === "" || s === "." || s === ".." || /[\\\0]/u.test(s))) return err(refuse("path_escape", "a target is a root-relative path with no empty, `.` or `..` segment"));
+  if (parts.some((s) => s === "" || s === "." || s === ".." || /[\\\0]/u.test(s))) {
+    return err(
+      refuse("path_escape", "a target is a root-relative path with no empty, `.` or `..` segment"),
+    );
+  }
   return ok(parts);
 }
 const bytes = (a: string, b: string) => Buffer.compare(Buffer.from(a), Buffer.from(b));
@@ -50,7 +63,9 @@ export function nodeFiles(): InstructionFiles {
     async root(path) {
       try {
         const real = await realpath(path);
-        return (await lstat(real)).isDirectory() ? ok(real) : err(refuse("root_ambiguous", "a root is a directory"));
+        return (await lstat(real)).isDirectory()
+          ? ok(real)
+          : err(refuse("root_ambiguous", "a root is a directory"));
       } catch {
         return err(refuse("root_ambiguous", "a root is an existing directory"));
       }
@@ -61,26 +76,61 @@ export function nodeFiles(): InstructionFiles {
       try {
         names = (await readdir(at)).sort(bytes);
       } catch (e) {
-        return (e as { code?: string }).code === "ENOENT" ? ok(undefined) : err(refuse("source_changed", "a selected directory could not be listed"));
+        return (e as { code?: string }).code === "ENOENT"
+          ? ok(undefined)
+          : err(refuse("source_changed", "a selected directory could not be listed"));
       }
       const out: ListedEntry[] = [];
       for (const name of names) {
         const s = await lstat(join(at, name), { bigint: true }).catch(() => undefined);
-        if (!s) return err(refuse("source_changed", "a listed entry disappeared before it was inspected"));
-        const kind: EntryKind = s.isSymbolicLink() ? "link" : s.isDirectory() ? "directory" : s.isFile() ? "file" : "other";
-        const inside = kind === "link" ? await realpath(join(at, name)).then((p) => within(root, p), () => false) : undefined;
-        out.push({ name, kind, identity: identityOf(s), size: Number(s.size), ...(inside === undefined ? {} : { inside }) });
+        if (!s) {
+          return err(
+            refuse("source_changed", "a listed entry disappeared before it was inspected"),
+          );
+        }
+        const kind: EntryKind = s.isSymbolicLink()
+          ? "link"
+          : s.isDirectory()
+            ? "directory"
+            : s.isFile()
+              ? "file"
+              : "other";
+        const inside =
+          kind === "link"
+            ? await realpath(join(at, name)).then(
+                (p) => within(root, p),
+                () => false,
+              )
+            : undefined;
+        out.push({
+          name,
+          kind,
+          identity: identityOf(s),
+          size: Number(s.size),
+          ...(inside === undefined ? {} : { inside }),
+        });
       }
       return ok(out);
     },
     async read(root, path, identity) {
-      const handle = await open(join(root, ...path), constants.O_RDONLY | constants.O_NOFOLLOW).catch(() => undefined);
-      if (!handle) return err(refuse("source_changed", "the selected file could not be opened as a regular file"));
+      const handle = await open(
+        join(root, ...path),
+        constants.O_RDONLY | constants.O_NOFOLLOW,
+      ).catch(() => undefined);
+      if (!handle) {
+        return err(
+          refuse("source_changed", "the selected file could not be opened as a regular file"),
+        );
+      }
       try {
         const s = await handle.stat({ bigint: true });
-        if (identityOf(s) !== identity) return err(refuse("source_changed", "the file read is not the file selected"));
+        if (identityOf(s) !== identity) {
+          return err(refuse("source_changed", "the file read is not the file selected"));
+        }
         const data = await handle.readFile();
-        return BigInt(data.length) === s.size ? ok(new Uint8Array(data)) : err(refuse("source_changed", "the file changed while it was read"));
+        return BigInt(data.length) === s.size
+          ? ok(new Uint8Array(data))
+          : err(refuse("source_changed", "the file changed while it was read"));
       } finally {
         await handle.close();
       }

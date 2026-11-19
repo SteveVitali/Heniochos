@@ -12,15 +12,31 @@ import { identifierPatterns } from "../identifiers.js";
 import { contentRef, digest, eventRef, literals, object } from "./identity.js";
 
 /** `heniochos/immutable-ref@1` with its schema id bounded (256 characters). */
-const boundedImmutableRef = () => object({ schema: object({ id: Type.String({ pattern: identifierPatterns.schemaId, maxLength: 256 }), digest: digest() }), digest: digest() });
+const boundedImmutableRef = () =>
+  object({
+    schema: object({
+      id: Type.String({ pattern: identifierPatterns.schemaId, maxLength: 256 }),
+      digest: digest(),
+    }),
+    digest: digest(),
+  });
 
 /** The C0 edit (`heniochos/context-edit@1`'s members), with the refreshed tiers bounded. */
 const edit = () =>
   Type.Union([
-    object({ op: Type.Literal("replace"), item: contextItemRef(), replacement: contentRef(), reason: literals(["content_state", "credential_pattern", "redaction"] as const) }),
+    object({
+      op: Type.Literal("replace"),
+      item: contextItemRef(),
+      replacement: contentRef(),
+      reason: literals(["content_state", "credential_pattern", "redaction"] as const),
+    }),
     object({
       op: Type.Literal("refresh_prefix"),
-      tiers: Type.Array(literals(["stable", "context"] as const), { minItems: 1, maxItems: 2, uniqueItems: true }),
+      tiers: Type.Array(literals(["stable", "context"] as const), {
+        minItems: 1,
+        maxItems: 2,
+        uniqueItems: true,
+      }),
       binding: boundedImmutableRef(),
       reason: literals(["tool_set_change", "instruction_change"] as const),
     }),
@@ -31,7 +47,11 @@ const edit = () =>
  * E5), and the handles it binds, at most 8 (a C0 edit binds none; `omit` and `rewind` are C1).
  */
 export const ContextEditRecordedBodySchema = object(
-  { edit: edit(), epoch: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }), handles: Type.Array(handleBinding(), { maxItems: 8 }) },
+  {
+    edit: edit(),
+    epoch: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }),
+    handles: Type.Array(handleBinding(), { maxItems: 8 }),
+  },
   "heniochos/context/edit-recorded@1",
 );
 /**
@@ -43,12 +63,24 @@ export const ContextEditRecordedBodySchema = object(
 export const ContextMessageAppendedBodySchema = object(
   {
     purpose: Type.Union([
-      literals(["instructions", "deployment_facts", "skill_loaded", "rewind_receipt", "pin"] as const),
-      Type.Unsafe<`_${string}`>(Type.String({ pattern: "^_[a-z][a-z0-9]{0,31}(?:_[a-z0-9]{1,31}){0,3}$" })),
+      literals([
+        "instructions",
+        "deployment_facts",
+        "skill_loaded",
+        "rewind_receipt",
+        "pin",
+      ] as const),
+      Type.Unsafe<`_${string}`>(
+        Type.String({ pattern: "^_[a-z][a-z0-9]{0,31}(?:_[a-z0-9]{1,31}){0,3}$" }),
+      ),
     ]),
     role: literals(["system", "developer", "user"] as const),
     ref: contentRef(),
-    source: object({ path: Type.Optional(contentRef()), digest: Type.Optional(digest()), event: Type.Optional(eventRef()) }),
+    source: object({
+      path: Type.Optional(contentRef()),
+      digest: Type.Optional(digest()),
+      event: Type.Optional(eventRef()),
+    }),
     items: Type.Optional(Type.Array(contextItemRef(), { maxItems: 32 })),
   },
   "heniochos/context/message-appended@1",

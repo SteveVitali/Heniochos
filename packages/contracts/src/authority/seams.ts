@@ -6,7 +6,14 @@
  * `Keystore` port. The privileged answer port is not declared here: it stays the trusted
  * mediator's own, and clients submit typed answers.
  */
-import type { APPROVAL_CLASSES, APPROVAL_CONTROL_REASONS, APPROVAL_REVISION, APPROVAL_SCOPES, APPROVAL_VIEW_STATES, AUTHORIZATION_REFUSALS } from "./vocabulary.js";
+import type {
+  APPROVAL_CLASSES,
+  APPROVAL_CONTROL_REASONS,
+  APPROVAL_REVISION,
+  APPROVAL_SCOPES,
+  APPROVAL_VIEW_STATES,
+  AUTHORIZATION_REFUSALS,
+} from "./vocabulary.js";
 import type { CallOptions } from "../cancellation.js";
 import type {
   AnswerReceipt,
@@ -52,11 +59,23 @@ import type {
  * always carries its `Authorization`; history, receipts, imports and earlier approvals confer none.
  */
 export interface DecisionPoint {
-  decide(effect: ProposedEffect, context: DecisionContext, options?: CallOptions): Promise<Decision>;
+  decide(
+    effect: ProposedEffect,
+    context: DecisionContext,
+    options?: CallOptions,
+  ): Promise<Decision>;
   /** Re-decides against current generations, grants and arguments: an earlier permit or an accepted answer is never permission to send. */
-  revalidate(ref: Authorization, effect: ProposedEffect, why: "dispatch" | "resume" | "redispatch" | "compensation", options?: CallOptions): Promise<Decision>;
+  revalidate(
+    ref: Authorization,
+    effect: ProposedEffect,
+    why: "dispatch" | "resume" | "redispatch" | "compensation",
+    options?: CallOptions,
+  ): Promise<Decision>;
   /** Pure: whether `ref` binds exactly this effect and these generations. It never establishes current policy. */
-  verify(ref: Authorization, exact: { readonly effect: ProposedEffect; readonly generation: GenerationTuple }): boolean;
+  verify(
+    ref: Authorization,
+    exact: { readonly effect: ProposedEffect; readonly generation: GenerationTuple },
+  ): boolean;
 }
 
 /** The call an enforcement point is about to make: its run, and the effect and argument digest when the point knows them. */
@@ -72,7 +91,10 @@ export interface AuthorizationCall {
  * never establishes current policy, and `authority` implements it beside its `DecisionPoint`.
  */
 export interface AuthorizationGuard {
-  use(ref: Authorization | undefined, call: AuthorizationCall): (typeof AUTHORIZATION_REFUSALS)[number] | null;
+  use(
+    ref: Authorization | undefined,
+    call: AuthorizationCall,
+  ): (typeof AUTHORIZATION_REFUSALS)[number] | null;
 }
 
 /**
@@ -82,7 +104,12 @@ export interface AuthorizationGuard {
  * `authority` implements it over `DecisionPoint` (T63); recovery and the kernel receive it injected.
  */
 export interface Revalidator {
-  revalidate(request: RevalidationRequest, effect: ProposedEffect, context: DecisionContext, options?: CallOptions): Promise<Decision>;
+  revalidate(
+    request: RevalidationRequest,
+    effect: ProposedEffect,
+    context: DecisionContext,
+    options?: CallOptions,
+  ): Promise<Decision>;
 }
 
 /** A project's release policy or an operator's extension policy: distinct types. */
@@ -112,17 +139,27 @@ export type ScopedLookup<T> =
 export type AnswerCallResult =
   | { readonly kind: "committed"; readonly receipt: AnswerReceipt }
   | { readonly kind: "already-resolved"; readonly resolution: ResolutionRef }
-  | { readonly kind: "submission-refused"; readonly operation: OperationRef; readonly reason: Reason | "unsupported-revision" }
+  | {
+      readonly kind: "submission-refused";
+      readonly operation: OperationRef;
+      readonly reason: Reason | "unsupported-revision";
+    }
   | { readonly kind: "unavailable"; readonly operation: OperationRef; readonly reason: Reason };
 export type IssuanceResult = Issued | IssuanceRefusal;
 export type IssuanceView =
   | { readonly state: "pending"; readonly obligation: PendingIssuance }
   | { readonly state: "issued"; readonly result: Issued }
   | { readonly state: "refused"; readonly result: IssuanceRefusal };
-export type ContinueResult = IssuanceView | { readonly state: "unavailable"; readonly reason: Reason } | { readonly state: "unsupported-revision"; readonly required: ApprovalRevision };
+export type ContinueResult =
+  | IssuanceView
+  | { readonly state: "unavailable"; readonly reason: Reason }
+  | { readonly state: "unsupported-revision"; readonly required: ApprovalRevision };
 export type ConsumeResult =
   | { readonly kind: "committed"; readonly receipt: CommittedUseReceipt }
-  | { readonly kind: "pre-use-refused"; readonly refusal: UseRefusalBody & { readonly stage: "pre-use" } }
+  | {
+      readonly kind: "pre-use-refused";
+      readonly refusal: UseRefusalBody & { readonly stage: "pre-use" };
+    }
   | { readonly kind: "unavailable"; readonly operation: OperationRef; readonly reason: Reason };
 /**
  * The public approval surface. `answer` takes a typed submission whose principal is the
@@ -130,20 +167,37 @@ export type ConsumeResult =
  * key, never a client-built authority body. Lookups authorize current disclosure first and never dispatch.
  */
 export interface ApprovalContinuation {
-  answer(operation: OperationRef, submission: AuthenticatedSubmission, options?: CallOptions): Promise<AnswerCallResult>;
-  lookupAnswer(operation: OperationRef, request: RequestCommitment, options?: CallOptions): Promise<ScopedLookup<AnswerReceipt>>;
+  answer(
+    operation: OperationRef,
+    submission: AuthenticatedSubmission,
+    options?: CallOptions,
+  ): Promise<AnswerCallResult>;
+  lookupAnswer(
+    operation: OperationRef,
+    request: RequestCommitment,
+    options?: CallOptions,
+  ): Promise<ScopedLookup<AnswerReceipt>>;
   lookup(key: IssuanceKey, options?: CallOptions): Promise<ScopedLookup<IssuanceView>>;
   continue(key: IssuanceKey, options?: CallOptions): Promise<ContinueResult>;
   consume(command: UseCommand, options?: CallOptions): Promise<ConsumeResult>;
   lookupUse(use: UseKey, options?: CallOptions): Promise<ScopedLookup<CommittedUseReceipt>>;
-  lookupUseOperation(operation: OperationRef, request: RequestCommitment, options?: CallOptions): Promise<ScopedLookup<CommittedUseReceipt>>;
+  lookupUseOperation(
+    operation: OperationRef,
+    request: RequestCommitment,
+    options?: CallOptions,
+  ): Promise<ScopedLookup<CommittedUseReceipt>>;
 }
 
 // ---- The approval view contract (SD-119; REQ-SEC-609, -624 to -627; S7 §4.1, §5.2) ----
 
 /** One item of an approval's history, each its own committed record: a historical answer is never shown as a current permission. */
 export type ApprovalHistoryItem =
-  | { readonly kind: "answered"; readonly result: "approved" | "denied" | "system-denied"; readonly decider: string; readonly record: RecordRef }
+  | {
+      readonly kind: "answered";
+      readonly result: "approved" | "denied" | "system-denied";
+      readonly decider: string;
+      readonly record: RecordRef;
+    }
   | { readonly kind: "issued"; readonly record: RecordRef }
   | { readonly kind: "dispatch-refused"; readonly code: string; readonly record: RecordRef };
 /**
@@ -165,13 +219,22 @@ export interface ApprovalView {
   readonly scope: readonly string[];
   readonly offered: readonly (typeof APPROVAL_SCOPES)[number][];
   readonly preview: { readonly ref: ContentRef; readonly complete: true; readonly text?: string };
-  readonly controls: { readonly deny: boolean; readonly approve: boolean; readonly reason?: (typeof APPROVAL_CONTROL_REASONS)[number] };
+  readonly controls: {
+    readonly deny: boolean;
+    readonly approve: boolean;
+    readonly reason?: (typeof APPROVAL_CONTROL_REASONS)[number];
+  };
   readonly history: readonly ApprovalHistoryItem[];
 }
 /** A surface's one typed output: a deliberate deny, or a deliberate approval of one offered scope, each for the binding it showed. */
 export type ApprovalIntent =
   | { readonly kind: "deny"; readonly approval: string; readonly binding: `sha256:${string}` }
-  | { readonly kind: "approve"; readonly approval: string; readonly binding: `sha256:${string}`; readonly scope: (typeof APPROVAL_SCOPES)[number] };
+  | {
+      readonly kind: "approve";
+      readonly approval: string;
+      readonly binding: `sha256:${string}`;
+      readonly scope: (typeof APPROVAL_SCOPES)[number];
+    };
 
 // ---- The principal boundary (SD-110; REQ-PLAT-502, -505; L6 §3.1–§3.2) ----
 
@@ -191,9 +254,11 @@ export interface ScopedPrincipalPort {
 
 // ---- Custody (SD-036; X1 §7) ----
 
-export type SealResult = { readonly kind: "sealed"; readonly ref: ContentRef; readonly ciphertext: Uint8Array } | Refusal;
+export type SealResult =
+  { readonly kind: "sealed"; readonly ref: ContentRef; readonly ciphertext: Uint8Array } | Refusal;
 export type OpenResult = { readonly kind: "opened"; readonly plaintext: Uint8Array } | Refusal;
-export type DestroyResult = { readonly kind: "destroyed"; readonly proof: KeyDestructionProof } | Refusal;
+export type DestroyResult =
+  { readonly kind: "destroyed"; readonly proof: KeyDestructionProof } | Refusal;
 /**
  * The separately injected custody port. Keys live outside ledger and blob backups and outside
  * workloads, and no call returns one. Content is sealed before its first durable write, and an
@@ -201,7 +266,12 @@ export type DestroyResult = { readonly kind: "destroyed"; readonly proof: KeyDes
  * all-holder and effective-key proof.
  */
 export interface Keystore {
-  seal(scope: ErasureScopeRef, epoch: number, plaintext: Uint8Array, options?: CallOptions): Promise<SealResult>;
+  seal(
+    scope: ErasureScopeRef,
+    epoch: number,
+    plaintext: Uint8Array,
+    options?: CallOptions,
+  ): Promise<SealResult>;
   open(ref: ContentRef, ciphertext: Uint8Array, options?: CallOptions): Promise<OpenResult>;
   destroy(freeze: ScopeFreeze, options?: CallOptions): Promise<DestroyResult>;
   close(): Promise<void>;

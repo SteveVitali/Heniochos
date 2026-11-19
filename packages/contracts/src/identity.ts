@@ -30,4 +30,7 @@ export interface StorageConnection {
  * stream. A terminal subject is frozen and is never one; facts after its terminal event go to its
  * recovery stream.
  */
-export type AppendTarget = { readonly kind: "run"; readonly subject: OpenSubject } | { readonly kind: "control"; readonly ref: ControlRef } | { readonly kind: "recovery"; readonly ref: RecoveryRef };
+export type AppendTarget =
+  | { readonly kind: "run"; readonly subject: OpenSubject }
+  | { readonly kind: "control"; readonly ref: ControlRef }
+  | { readonly kind: "recovery"; readonly ref: RecoveryRef };

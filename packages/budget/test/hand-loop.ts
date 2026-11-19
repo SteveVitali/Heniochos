@@ -6,7 +6,12 @@
 import type { CallOutcome } from "@heniochos/contracts/harness";
 import type { UsagePurpose, UsageRecord } from "@heniochos/contracts/model";
 import type { TerminalOutcome } from "@heniochos/contracts/run";
-import { type ExecutionGuard, type TariffBound, type TokenEstimate, turnBoundary } from "@heniochos/budget";
+import {
+  type ExecutionGuard,
+  type TariffBound,
+  type TokenEstimate,
+  turnBoundary,
+} from "@heniochos/budget";
 
 /** One tool call the script makes in a turn: its outcome, and how long it held the sandbox and the clock. */
 export interface ScriptedTool {
@@ -30,21 +35,31 @@ export interface LoopScript {
   readonly clock: { advance(ms: number): void };
 }
 /** The loop's typed exit. */
-export type LoopExit = { readonly kind: "completed"; readonly steps: number } | { readonly kind: "stopped"; readonly outcome: TerminalOutcome; readonly steps: number };
+export type LoopExit =
+  | { readonly kind: "completed"; readonly steps: number }
+  | { readonly kind: "stopped"; readonly outcome: TerminalOutcome; readonly steps: number };
 
-const stopsOn = (a: { readonly verdict: string; readonly outcome?: TerminalOutcome }): TerminalOutcome | undefined => (a.verdict === "stop" ? a.outcome : undefined);
+const stopsOn = (a: {
+  readonly verdict: string;
+  readonly outcome?: TerminalOutcome;
+}): TerminalOutcome | undefined => (a.verdict === "stop" ? a.outcome : undefined);
 
 /** Runs `script` under `guard` until the model answers with no tool call, or the guard stops it. */
 export async function runHandLoop(guard: ExecutionGuard, script: LoopScript): Promise<LoopExit> {
   let stopped: TerminalOutcome | undefined;
   // The host's typed exit: the adapter calls it at a stop, and the loop returns on its next check.
   const boundary = turnBoundary(guard, { stop: (outcome) => void (stopped ??= outcome) });
-  const exit = (steps: number): LoopExit => (stopped ? { kind: "stopped", outcome: stopped, steps } : { kind: "completed", steps });
+  const exit = (steps: number): LoopExit =>
+    stopped ? { kind: "stopped", outcome: stopped, steps } : { kind: "completed", steps };
   const opened = stopsOn(await guard.admit({ kind: "turn" }));
-  if (opened) return { kind: "stopped", outcome: opened, steps: 0 };
+  if (opened) {
+    return { kind: "stopped", outcome: opened, steps: 0 };
+  }
   for (let step = 1; ; step += 1) {
     const turn = script.turns[step - 1];
-    if (!turn) return exit(step - 1);
+    if (!turn) {
+      return exit(step - 1);
+    }
     const attempt = `call-${step}`;
     const request = script.request(step);
     const proceed = await boundary.before({
@@ -54,16 +69,33 @@ export async function runHandLoop(guard: ExecutionGuard, script: LoopScript): Pr
       ...(script.output !== undefined ? { output: script.output } : {}),
       ...(script.tariff ? { tariff: script.tariff } : {}),
     });
-    if (!proceed) return exit(step - 1);
-    script.clock.advance(turn.ms); // the model call itself
-    if (!(await boundary.after(attempt, turn.usage))) return exit(step);
-    for (const tool of turn.tools) {
-      const before = stopsOn(await guard.admit({ kind: "tool", tool: tool.outcome.tool ?? "unknown" }));
-      if (before) return { kind: "stopped", outcome: before, steps: step };
-      script.clock.advance(tool.ms ?? 0);
-      const after = stopsOn(await guard.onToolOutcome(tool.outcome, tool.sandboxMs !== undefined ? { sandboxMs: tool.sandboxMs } : undefined));
-      if (after) return { kind: "stopped", outcome: after, steps: step };
+    if (!proceed) {
+      return exit(step - 1);
     }
-    if (turn.tools.length === 0) return exit(step);
+    script.clock.advance(turn.ms); // the model call itself
+    if (!(await boundary.after(attempt, turn.usage))) {
+      return exit(step);
+    }
+    for (const tool of turn.tools) {
+      const before = stopsOn(
+        await guard.admit({ kind: "tool", tool: tool.outcome.tool ?? "unknown" }),
+      );
+      if (before) {
+        return { kind: "stopped", outcome: before, steps: step };
+      }
+      script.clock.advance(tool.ms ?? 0);
+      const after = stopsOn(
+        await guard.onToolOutcome(
+          tool.outcome,
+          tool.sandboxMs !== undefined ? { sandboxMs: tool.sandboxMs } : undefined,
+        ),
+      );
+      if (after) {
+        return { kind: "stopped", outcome: after, steps: step };
+      }
+    }
+    if (turn.tools.length === 0) {
+      return exit(step);
+    }
   }
 }

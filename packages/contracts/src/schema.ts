@@ -13,11 +13,16 @@ import { JSON_SCHEMA_2020_12, isSchema2020 } from "./validator.js";
 
 export type SchemaInput = JsonSchema | boolean | StandardJSONSchemaV1;
 
-const unconvertible = (reason: string, path?: readonly (string | number)[]): Result<never, Refusal> => err(refusal("schema_unconvertible", reason, path));
+const unconvertible = (
+  reason: string,
+  path?: readonly (string | number)[],
+): Result<never, Refusal> => err(refusal("schema_unconvertible", reason, path));
 
 const deepFreeze = <T>(v: T): T => {
   if (typeof v === "object" && v !== null) {
-    for (const child of Object.values(v)) deepFreeze(child);
+    for (const child of Object.values(v)) {
+      deepFreeze(child);
+    }
     Object.freeze(v);
   }
   return v;
@@ -32,11 +37,16 @@ const deepFreeze = <T>(v: T): T => {
  */
 export function normalizeSchema(input: SchemaInput): Result<JsonSchema, Refusal> {
   let raw: unknown = input;
-  if (typeof input === "boolean") raw = input ? {} : { not: {} };
-  else if (typeof input === "object" && input !== null && "~standard" in input) {
-    const props = (input as { readonly "~standard": unknown })["~standard"] as Partial<StandardJSONSchemaV1.Props> | null;
+  if (typeof input === "boolean") {
+    raw = input ? {} : { not: {} };
+  } else if (typeof input === "object" && input !== null && "~standard" in input) {
+    const props = (input as { readonly "~standard": unknown })[
+      "~standard"
+    ] as Partial<StandardJSONSchemaV1.Props> | null;
     const converter = props?.jsonSchema;
-    if (props?.version !== 1 || typeof converter?.input !== "function") return unconvertible("the schema offers no Standard JSON Schema converter");
+    if (props?.version !== 1 || typeof converter?.input !== "function") {
+      return unconvertible("the schema offers no Standard JSON Schema converter");
+    }
     try {
       raw = converter.input({ target: "draft-2020-12" });
     } catch {
@@ -44,11 +54,25 @@ export function normalizeSchema(input: SchemaInput): Result<JsonSchema, Refusal>
     }
   }
   const json = checkIJson(raw);
-  if (!json.ok) return unconvertible("the schema is not I-JSON data", json.error[0]?.path);
-  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return unconvertible("a JSON Schema document is an object or a boolean");
+  if (!json.ok) {
+    return unconvertible("the schema is not I-JSON data", json.error[0]?.path);
+  }
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+    return unconvertible("a JSON Schema document is an object or a boolean");
+  }
   const { $schema: dialect, ...body } = structuredClone(raw) as Record<string, unknown>;
-  if (dialect !== undefined && dialect !== JSON_SCHEMA_2020_12 && dialect !== `${JSON_SCHEMA_2020_12}#`) return unconvertible("the schema declares a dialect other than JSON Schema 2020-12", ["$schema"]);
+  if (
+    dialect !== undefined &&
+    dialect !== JSON_SCHEMA_2020_12 &&
+    dialect !== `${JSON_SCHEMA_2020_12}#`
+  ) {
+    return unconvertible("the schema declares a dialect other than JSON Schema 2020-12", [
+      "$schema",
+    ]);
+  }
   const schema = { $schema: JSON_SCHEMA_2020_12, ...body };
-  if (!isSchema2020(schema)) return unconvertible("the schema is not a valid JSON Schema 2020-12 document");
+  if (!isSchema2020(schema)) {
+    return unconvertible("the schema is not a valid JSON Schema 2020-12 document");
+  }
   return ok(deepFreeze(schema) as JsonSchema);
 }

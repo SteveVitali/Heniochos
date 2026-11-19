@@ -8,7 +8,12 @@
 export const PROBE_DIMENSIONS = ["fsRead", "fsWrite", "net", "proc", "env"] as const;
 export type ProbeDimension = (typeof PROBE_DIMENSIONS)[number];
 /** The prerequisites REQ-SEC-101 names: a probe that cannot establish a dimension names one of them. */
-export const PREREQUISITES = ["helper_missing", "user_namespaces_unavailable", "procfs_unavailable", "os_unsupported"] as const;
+export const PREREQUISITES = [
+  "helper_missing",
+  "user_namespaces_unavailable",
+  "procfs_unavailable",
+  "os_unsupported",
+] as const;
 export type Prerequisite = (typeof PREREQUISITES)[number];
 /**
  * What every compiled profile denies and the probe asserts unreachable (REQ-SEC-438; S4:1432): the
@@ -16,7 +21,15 @@ export type Prerequisite = (typeof PREREQUISITES)[number];
  * sockets (Linux), and other processes' memory and environment. A probe reports each on every
  * platform; where a target does not exist it is unreachable by construction.
  */
-export const CUSTODY_TARGETS = ["custodyDirectory", "keystore", "keychainServices", "sessionBus", "unixSockets", "processMemory", "processEnvironment"] as const;
+export const CUSTODY_TARGETS = [
+  "custodyDirectory",
+  "keystore",
+  "keychainServices",
+  "sessionBus",
+  "unixSockets",
+  "processMemory",
+  "processEnvironment",
+] as const;
 export type CustodyTarget = (typeof CUSTODY_TARGETS)[number];
 /**
  * The secret broker's vocabularies (SD-101, SD-102; ADR-212; REQ-SEC-401, -403, -447; S4 §3.3–§3.5,
@@ -27,7 +40,12 @@ export type CustodyTarget = (typeof CUSTODY_TARGETS)[number];
  * `secrets.bindings.bound` fits one store record of 65,536 bytes (ADR-212's cap, which a later ticket
  * reopens), and REQ-SEC-406's three reflections before a binding is revoked.
  */
-export const SECRET_CLASSES = ["provider-key", "service-token", "oauth-token-set", "run-capability"] as const;
+export const SECRET_CLASSES = [
+  "provider-key",
+  "service-token",
+  "oauth-token-set",
+  "run-capability",
+] as const;
 export const SECRET_NAME_PATTERN = "^[A-Z][A-Z0-9_]{0,127}$";
 export const SECRET_CUSTODY_KINDS = ["keystore", "macos-keychain", "env-import"] as const;
 export const SECRET_LIMITS = Object.freeze({ bindings: 16, reflections: 3 } as const);

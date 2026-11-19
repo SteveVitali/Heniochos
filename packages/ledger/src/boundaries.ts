@@ -9,10 +9,16 @@ import { type Refusal, refusal } from "@heniochos/contracts";
 import type { EventSink } from "@heniochos/contracts/run";
 
 /** One step of a producer's trace: an append began or became durable, or an external action started. */
-export type ActionStep = { readonly kind: "append" | "durable"; readonly group: number } | { readonly kind: "action"; readonly name: string };
+export type ActionStep =
+  | { readonly kind: "append" | "durable"; readonly group: number }
+  | { readonly kind: "action"; readonly name: string };
 
 /** A sink that records each append's start and durable return, and the producer's `action` calls. */
-export function traceActions(sink: EventSink): { readonly sink: EventSink; action(name: string): void; trace(): readonly ActionStep[] } {
+export function traceActions(sink: EventSink): {
+  readonly sink: EventSink;
+  action(name: string): void;
+  trace(): readonly ActionStep[];
+} {
   const steps: ActionStep[] = [];
   let groups = 0;
   return {
@@ -42,10 +48,25 @@ export function checkActionBoundaries(trace: readonly ActionStep[]): readonly Re
   for (const [i, s] of trace.entries()) {
     if (s.kind === "append") {
       pending.add(s.group);
-      if ((since += 1) > 1) out.push(refusal("group_split", "the events between two external actions are one commit group", [i]));
-    } else if (s.kind === "durable") pending.delete(s.group);
-    else {
-      if (pending.size) out.push(refusal("action_before_durable", "an external action starts only after the group before it is durable", [i]));
+      if ((since += 1) > 1) {
+        out.push(
+          refusal("group_split", "the events between two external actions are one commit group", [
+            i,
+          ]),
+        );
+      }
+    } else if (s.kind === "durable") {
+      pending.delete(s.group);
+    } else {
+      if (pending.size) {
+        out.push(
+          refusal(
+            "action_before_durable",
+            "an external action starts only after the group before it is durable",
+            [i],
+          ),
+        );
+      }
       since = 0;
     }
   }

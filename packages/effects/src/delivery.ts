@@ -15,11 +15,27 @@ export interface DeliveryInput extends KeyInput {
 }
 
 /** One intent's delivery record: its class under `heniochos/effect-class@1`, its mode and boundary, its key bound to the argument digest, and its recovery plan. */
-export function effectDelivery(input: DeliveryInput, policy: PlanPolicy = DEFAULT_PLAN_POLICY): Result<EffectDelivery, Refusal> {
+export function effectDelivery(
+  input: DeliveryInput,
+  policy: PlanPolicy = DEFAULT_PLAN_POLICY,
+): Result<EffectDelivery, Refusal> {
   const spec = checkEffectSpec(input.spec);
-  if (!spec.ok) return spec;
+  if (!spec.ok) {
+    return spec;
+  }
   const binding = bindKey({ runId: input.runId, effect: input.effect }, input.argsDigest);
-  if (!binding.ok) return binding;
+  if (!binding.ok) {
+    return binding;
+  }
   const { class: c, idempotency, boundary } = spec.value;
-  return ok(Object.freeze({ classVocabulary: EFFECT_CLASS_VOCABULARY, class: c, idempotency, boundary, ...binding.value, recovery: derivePlan(spec.value, policy) }));
+  return ok(
+    Object.freeze({
+      classVocabulary: EFFECT_CLASS_VOCABULARY,
+      class: c,
+      idempotency,
+      boundary,
+      ...binding.value,
+      recovery: derivePlan(spec.value, policy),
+    }),
+  );
 }

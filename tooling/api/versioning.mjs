@@ -21,7 +21,8 @@ export const parseSchemaId = (id) => {
 };
 
 /** The retirement date of a document `apiVersion`: one year after its record's `deprecated` date, or null without one. */
-export const apiVersionRetirement = (record) => (DATE.test(record?.deprecated ?? "") ? addMonths(record.deprecated, 12) : null);
+export const apiVersionRetirement = (record) =>
+  DATE.test(record?.deprecated ?? "") ? addMonths(record.deprecated, 12) : null;
 
 /** Findings over the package reports ([{ path, pkg }] with `path` the package report's location). */
 export function checkSchemaVersions(reports) {
@@ -30,11 +31,16 @@ export function checkSchemaVersions(reports) {
   for (const { path, pkg } of reports) {
     for (const id of Object.keys(pkg.schemas)) {
       const p = parseSchemaId(id);
-      if (p && p.major > 1 && !ids.has(`${p.name}@${p.major - 1}`)) out.push(finding(R, "schema-predecessor-missing", path));
+      if (p && p.major > 1 && !ids.has(`${p.name}@${p.major - 1}`)) {
+        out.push(finding(R, "schema-predecessor-missing", path));
+      }
     }
     for (const m of pkg.migrations) {
-      if (m.kind !== undefined) out.push(finding(R, "ledger-kind-migration", path));
-      else if (m.apiVersion === undefined) out.push(finding(R, "migration-subject-unknown", path));
+      if (m.kind !== undefined) {
+        out.push(finding(R, "ledger-kind-migration", path));
+      } else if (m.apiVersion === undefined) {
+        out.push(finding(R, "migration-subject-unknown", path));
+      }
     }
   }
   return out;

@@ -92,8 +92,27 @@ export {
   parseHook,
   parseRequirementIndex,
 } from "./coverage.js";
-export { EXIT_STATUSES, type ExitPlatform, type ExitStatus, type PlatformLegs, type RoundOneExit, renderRoundOneExit, roundOneExit } from "./exit.js";
-export { type BareLoop, type BareLoopConfig, type BareLoopDeps, type LoopAttachment, type LoopHooks, type LoopResult, type LoopSeams, type LoopTool, type ToolCall, createBareLoop } from "./loop.js";
+export {
+  EXIT_STATUSES,
+  type ExitPlatform,
+  type ExitStatus,
+  type PlatformLegs,
+  type RoundOneExit,
+  renderRoundOneExit,
+  roundOneExit,
+} from "./exit.js";
+export {
+  type BareLoop,
+  type BareLoopConfig,
+  type BareLoopDeps,
+  type LoopAttachment,
+  type LoopHooks,
+  type LoopResult,
+  type LoopSeams,
+  type LoopTool,
+  type ToolCall,
+  createBareLoop,
+} from "./loop.js";
 export {
   type FakeBudgetConfig,
   type FakeDecisionConfig,
@@ -121,8 +140,20 @@ export {
   sequentialIds,
   steppedClock,
 } from "./fakes.js";
-export { DEFAULT_TURNS, type LoopFixture, type LoopFixtureOptions, createLoopFixture } from "./fixture.js";
-export { type AdoptionCheck, type AdoptionFailure, LOOKUP_KINDS, type LookupFinding, type LookupKind, checkPlainLibrary } from "./adoption.js";
+export {
+  DEFAULT_TURNS,
+  type LoopFixture,
+  type LoopFixtureOptions,
+  createLoopFixture,
+} from "./fixture.js";
+export {
+  type AdoptionCheck,
+  type AdoptionFailure,
+  LOOKUP_KINDS,
+  type LookupFinding,
+  type LookupKind,
+  checkPlainLibrary,
+} from "./adoption.js";
 export {
   type ConformancePlan,
   type ConformancePlanBody,
@@ -148,7 +179,19 @@ export {
   summarise,
   validateConformanceReport,
 } from "./conformance.js";
-export { type FloorCase, type KitAdoption, type KitContext, type KnobCase, type LimitCase, type LiveLeg, type PolicyCase, type RunOptions, type Scenario, type StandaloneKit, runStandalone } from "./kit.js";
+export {
+  type FloorCase,
+  type KitAdoption,
+  type KitContext,
+  type KnobCase,
+  type LimitCase,
+  type LiveLeg,
+  type PolicyCase,
+  type RunOptions,
+  type Scenario,
+  type StandaloneKit,
+  runStandalone,
+} from "./kit.js";
 export {
   type AdmittedFixture,
   FIXTURE_SCHEMA,
@@ -162,7 +205,15 @@ export {
   admitFixture,
   fixtureDigest,
 } from "./bundle.js";
-export { type DifferenceRule, type GoldenComparison, type GoldenDifference, PROTECTED_CLASSES, type ProtectedClass, type ReviewedDifferences, compareGolden } from "./golden.js";
+export {
+  type DifferenceRule,
+  type GoldenComparison,
+  type GoldenDifference,
+  PROTECTED_CLASSES,
+  type ProtectedClass,
+  type ReviewedDifferences,
+  compareGolden,
+} from "./golden.js";
 export {
   CLASS_BOUNDS,
   type ClassObservation,
@@ -190,7 +241,15 @@ export {
   raceOracle,
   runMutants,
 } from "./oracles.js";
-export { APPROVAL_VIEW_VECTORS, type ApprovalViewAdapter, type ApprovalViewVector, type Reauthenticate, type SurfaceInput, type ViewCheck, approvalViewSuite } from "./approval-view.js";
+export {
+  APPROVAL_VIEW_VECTORS,
+  type ApprovalViewAdapter,
+  type ApprovalViewVector,
+  type Reauthenticate,
+  type SurfaceInput,
+  type ViewCheck,
+  approvalViewSuite,
+} from "./approval-view.js";
 export { type CatalogueWalk, WALK_CATALOGUE, type WalkBranch, checkWalkClaim } from "./walks.js";
 export {
   type ElapsedClaim,
@@ -218,5 +277,24 @@ export {
   timingHost,
   timingRecord,
 } from "./timing.js";
-export { AUTHORIZATION_VECTORS, type AuthorizationRefusal, type AuthorizationVector, type Presentation, STAND_IN_DECISION_SCHEMAS, type StandInAuthority, createStandInAuthority, standInDecisionDrafts } from "./authorization.js";
-export { CAPABILITY_VECTORS, CLASS_READING_VECTORS, type CapabilityDerivation, type CapabilityVector, EFFECT_CLASS_VECTORS, EFFECT_SPEC_VECTORS, type EffectClassVector, HOST_VECTORS, type HostVector } from "./vectors.js";
+export {
+  AUTHORIZATION_VECTORS,
+  type AuthorizationRefusal,
+  type AuthorizationVector,
+  type Presentation,
+  STAND_IN_DECISION_SCHEMAS,
+  type StandInAuthority,
+  createStandInAuthority,
+  standInDecisionDrafts,
+} from "./authorization.js";
+export {
+  CAPABILITY_VECTORS,
+  CLASS_READING_VECTORS,
+  type CapabilityDerivation,
+  type CapabilityVector,
+  EFFECT_CLASS_VECTORS,
+  EFFECT_SPEC_VECTORS,
+  type EffectClassVector,
+  HOST_VECTORS,
+  type HostVector,
+} from "./vectors.js";

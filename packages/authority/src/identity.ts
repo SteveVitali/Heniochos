@@ -22,14 +22,46 @@
  * Refusal codes are the code parts of the reserved `engine.rpc-error@1` values (`IDENTITY_REFUSALS`), so
  * the Engine relays each as `engine/<code>`.
  */
-import { type CallOptions, type Digest, type Id, type Refusal, type Result, type RunRef, type StoreScope, err, ok, refusal } from "@heniochos/contracts";
-import { type IdentityRecord, PRINCIPAL_ACTIONS, PRINCIPAL_METHODS, type PrincipalAuthSession, type PrincipalRef, type ScopedLookup, type ScopedPrincipalPort, type TenantRef } from "@heniochos/contracts/authority";
+import {
+  type CallOptions,
+  type Digest,
+  type Id,
+  type Refusal,
+  type Result,
+  type RunRef,
+  type StoreScope,
+  err,
+  ok,
+  refusal,
+} from "@heniochos/contracts";
+import {
+  type IdentityRecord,
+  PRINCIPAL_ACTIONS,
+  PRINCIPAL_METHODS,
+  type PrincipalAuthSession,
+  type PrincipalRef,
+  type ScopedLookup,
+  type ScopedPrincipalPort,
+  type TenantRef,
+} from "@heniochos/contracts/authority";
 import type { OperationRef } from "@heniochos/contracts/run";
 import type { BoundFloor } from "./floor.js";
-import { type OperatorLayer, type OperatorScopeHolder, type OperatorSettings, bindOperatorLayer } from "./operator.js";
+import {
+  type OperatorLayer,
+  type OperatorScopeHolder,
+  type OperatorSettings,
+  bindOperatorLayer,
+} from "./operator.js";
 
 /** The principal boundary's refusal codes: the code parts of `engine.rpc-error@1`'s `engine/not_authenticated`, `/forbidden`, `/method_not_found`, `/not_found`, `/invalid_params` and `/feature_unavailable`. A host's malformed configuration is `config_invalid`. */
-export const IDENTITY_REFUSALS = ["not_authenticated", "forbidden", "method_not_found", "not_found", "invalid_params", "feature_unavailable"] as const;
+export const IDENTITY_REFUSALS = [
+  "not_authenticated",
+  "forbidden",
+  "method_not_found",
+  "not_found",
+  "invalid_params",
+  "feature_unavailable",
+] as const;
 export type PrincipalAction = (typeof PRINCIPAL_ACTIONS)[number];
 
 /** The trusted local host C0 bootstraps through. It supplies opaque ids, its installation binding and the machine operator's designation; it reads them from host configuration, never from a workspace. */
@@ -90,33 +122,89 @@ export interface LocalIdentity {
 const ID = /^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$/u;
 const DIGEST = /^sha256:[0-9a-f]{64}$/u;
 const METHOD = /^([a-z][a-z0-9-]*)[./][A-Za-z][A-Za-z0-9-]*$/u;
-const REGISTERED: readonly PrincipalAction[] = PRINCIPAL_ACTIONS.filter((a) => Object.values(PRINCIPAL_METHODS).some((as: readonly string[]) => as.includes(a)));
+const REGISTERED: readonly PrincipalAction[] = PRINCIPAL_ACTIONS.filter((a) =>
+  Object.values(PRINCIPAL_METHODS).some((as: readonly string[]) => as.includes(a)),
+);
 const NOT_VISIBLE: ScopedLookup<never> = Object.freeze({ kind: "not-visible" });
-const isObject = (v: unknown): v is Readonly<Record<string, unknown>> => typeof v === "object" && v !== null && !Array.isArray(v);
-const sameScope = (a: unknown, b: StoreScope): boolean => isObject(a) && a["deployment"] === b.deployment && a["tenant"] === b.tenant && a["store"] === b.store && a["storeEpoch"] === b.storeEpoch;
-const config = (reason: string, path: readonly (string | number)[]) => err(refusal("config_invalid", reason, path));
+const isObject = (v: unknown): v is Readonly<Record<string, unknown>> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+const sameScope = (a: unknown, b: StoreScope): boolean =>
+  isObject(a) &&
+  a.deployment === b.deployment &&
+  a.tenant === b.tenant &&
+  a.store === b.store &&
+  a.storeEpoch === b.storeEpoch;
+const config = (reason: string, path: readonly (string | number)[]) =>
+  err(refusal("config_invalid", reason, path));
 
 /** Bootstraps the C0 local identity through the trusted local host. */
-export function bootstrapLocalIdentity(host: TrustedLocalHost, options: LocalIdentityOptions): Result<LocalIdentity, Refusal> {
-  if (!isObject(host) || (host["channel"] !== "in-process" && host["channel"] !== "trusted-stdio")) return err(refusal("not_authenticated", "C0 bootstraps only through the trusted local host, in process or over a trusted stdio composition; no network caller becomes the owner", ["host", "channel"]));
-  if (typeof host.ids !== "function" || !DIGEST.test(host.installation) || !ID.test(host.operator)) return config("the host supplies an id source, its installation binding and the operator's designation", ["host"]);
-  if (!isObject(options) || !Array.isArray(options.stores) || options.stores.length === 0 || typeof options.reader !== "function") return config("the identity takes the tenant's stores and a store reader", ["options"]);
+export function bootstrapLocalIdentity(
+  host: TrustedLocalHost,
+  options: LocalIdentityOptions,
+): Result<LocalIdentity, Refusal> {
+  if (!isObject(host) || (host.channel !== "in-process" && host.channel !== "trusted-stdio")) {
+    return err(
+      refusal(
+        "not_authenticated",
+        "C0 bootstraps only through the trusted local host, in process or over a trusted stdio composition; no network caller becomes the owner",
+        ["host", "channel"],
+      ),
+    );
+  }
+  if (
+    typeof host.ids !== "function" ||
+    !DIGEST.test(host.installation) ||
+    !ID.test(host.operator)
+  ) {
+    return config(
+      "the host supplies an id source, its installation binding and the operator's designation",
+      ["host"],
+    );
+  }
+  if (
+    !isObject(options) ||
+    !Array.isArray(options.stores) ||
+    options.stores.length === 0 ||
+    typeof options.reader !== "function"
+  ) {
+    return config("the identity takes the tenant's stores and a store reader", ["options"]);
+  }
   const minted = new Set<string>([host.operator]);
   const fresh = (): string | null => {
     const v = host.ids();
-    if (typeof v !== "string" || !ID.test(v) || minted.has(v)) return null;
+    if (typeof v !== "string" || !ID.test(v) || minted.has(v)) {
+      return null;
+    }
     minted.add(v);
     return v;
   };
   const [d, t, p, dev] = [fresh(), fresh(), fresh(), fresh()];
-  if (!d || !t || !p || !dev) return config("the id source gives a fresh, content-free identifier for each identity, none the operator's", ["host", "ids"]);
+  if (!d || !t || !p || !dev) {
+    return config(
+      "the id source gives a fresh, content-free identifier for each identity, none the operator's",
+      ["host", "ids"],
+    );
+  }
   const tenant: TenantRef = Object.freeze({ deployment: d, tenant: t } as TenantRef);
   const owner: PrincipalRef = Object.freeze({ ...tenant, principal: p } as PrincipalRef);
   const stores: StoreScope[] = [];
   for (const [i, s] of (options.stores as readonly unknown[]).entries()) {
-    const store = isObject(s) ? s["store"] : undefined;
-    const epoch = isObject(s) ? s["storeEpoch"] : undefined;
-    if (typeof store !== "string" || !ID.test(store) || typeof epoch !== "number" || !Number.isSafeInteger(epoch) || epoch < 0 || stores.some((x) => x.store === store)) return config("each store is a distinct id with a non-negative epoch", ["options", "stores", i]);
+    const store = isObject(s) ? s.store : undefined;
+    const epoch = isObject(s) ? s.storeEpoch : undefined;
+    if (
+      typeof store !== "string" ||
+      !ID.test(store) ||
+      typeof epoch !== "number" ||
+      !Number.isSafeInteger(epoch) ||
+      epoch < 0 ||
+      stores.some((x) => x.store === store)
+    ) {
+      return config("each store is a distinct id with a non-negative epoch", [
+        "options",
+        "stores",
+        i,
+      ]);
+    }
     stores.push(Object.freeze({ ...tenant, store, storeEpoch: epoch } as StoreScope));
   }
   const records: IdentityRecord[] = [
@@ -125,25 +213,54 @@ export function bootstrapLocalIdentity(host: TrustedLocalHost, options: LocalIde
     { kind: "principal", id: p, tenant, generation: 1, status: "active" },
     { kind: "device", id: dev, principal: owner, binding: host.installation, status: "active" },
   ].map((r) => Object.freeze(r) as IdentityRecord);
-  const operator: OperatorScopeHolder = Object.freeze({ kind: "machine-operator", id: host.operator });
+  const operator: OperatorScopeHolder = Object.freeze({
+    kind: "machine-operator",
+    id: host.operator,
+  });
   const opened = new WeakSet<object>();
 
   const authenticated = (c: unknown): Result<PrincipalAuthSession, Refusal> => {
-    if (isObject(c) && c["kind"] === "run") return err(refusal("forbidden", "an ordinary run credential is refused for every principal-control namespace and the receipt path", ["credential"]));
-    return isObject(c) && opened.has(c) ? ok(c as unknown as PrincipalAuthSession) : err(refusal("not_authenticated", "only an auth session this identity opened authenticates; a client-built copy does not", ["credential"]));
+    if (isObject(c) && c.kind === "run") {
+      return err(
+        refusal(
+          "forbidden",
+          "an ordinary run credential is refused for every principal-control namespace and the receipt path",
+          ["credential"],
+        ),
+      );
+    }
+    return isObject(c) && opened.has(c)
+      ? ok(c as unknown as PrincipalAuthSession)
+      : err(
+          refusal(
+            "not_authenticated",
+            "only an auth session this identity opened authenticates; a client-built copy does not",
+            ["credential"],
+          ),
+        );
   };
   const port = (session: PrincipalAuthSession, store: StoreScope): ScopedPrincipalPort => {
     const reader = options.reader(store);
-    const look = async <T>(visible: boolean, read: () => Promise<unknown>): Promise<ScopedLookup<T>> => {
-      if (!visible) return NOT_VISIBLE;
+    const look = async <T>(
+      visible: boolean,
+      read: () => Promise<unknown>,
+    ): Promise<ScopedLookup<T>> => {
+      if (!visible) {
+        return NOT_VISIBLE;
+      }
       const v = await read();
       return v === undefined ? NOT_VISIBLE : Object.freeze({ kind: "visible", value: v as T });
     };
     return Object.freeze({
       session,
       store,
-      run: <T>(ref: RunRef, o?: CallOptions) => look<T>(isObject(ref) && sameScope(ref.scope, store), () => reader.run(ref, o)),
-      receipt: <T>(op: OperationRef, o?: CallOptions) => look<T>(isObject(op) && sameScope(op.scope, store) && op.principal === session.subject.principal, () => reader.receipt(op, o)),
+      run: <T>(ref: RunRef, o?: CallOptions) =>
+        look<T>(isObject(ref) && sameScope(ref.scope, store), () => reader.run(ref, o)),
+      receipt: <T>(op: OperationRef, o?: CallOptions) =>
+        look<T>(
+          isObject(op) && sameScope(op.scope, store) && op.principal === session.subject.principal,
+          () => reader.receipt(op, o),
+        ),
     });
   };
 
@@ -154,32 +271,107 @@ export function bootstrapLocalIdentity(host: TrustedLocalHost, options: LocalIde
     stores: Object.freeze(stores),
     records: () => Object.freeze([...records]),
     openAuthSession: (ceiling) => {
-      const want = ceiling === undefined ? REGISTERED : Array.isArray(ceiling) && ceiling.every((a) => (REGISTERED as readonly unknown[]).includes(a)) ? REGISTERED.filter((a) => ceiling.includes(a)) : null;
-      if (!want) return err(refusal("invalid_params", "an auth session's ceiling lies within the registered principal actions", ["ceiling"]));
+      const want =
+        ceiling === undefined
+          ? REGISTERED
+          : Array.isArray(ceiling) &&
+              ceiling.every((a) => (REGISTERED as readonly unknown[]).includes(a))
+            ? REGISTERED.filter((a) => ceiling.includes(a))
+            : null;
+      if (!want) {
+        return err(
+          refusal(
+            "invalid_params",
+            "an auth session's ceiling lies within the registered principal actions",
+            ["ceiling"],
+          ),
+        );
+      }
       const id = fresh();
-      if (!id) return config("the id source gives a fresh identifier for the auth session", ["host", "ids"]);
-      const session = Object.freeze({ subject: owner, session: id, device: dev, kind: "human", generation: 1, ceiling: Object.freeze([...want]) } as PrincipalAuthSession);
-      records.push(Object.freeze({ kind: "session", id, principal: owner, device: dev, generation: 1, status: "active" } as IdentityRecord));
+      if (!id) {
+        return config("the id source gives a fresh identifier for the auth session", [
+          "host",
+          "ids",
+        ]);
+      }
+      const session = Object.freeze({
+        subject: owner,
+        session: id,
+        device: dev,
+        kind: "human",
+        generation: 1,
+        ceiling: Object.freeze([...want]),
+      } as PrincipalAuthSession);
+      records.push(
+        Object.freeze({
+          kind: "session",
+          id,
+          principal: owner,
+          device: dev,
+          generation: 1,
+          status: "active",
+        } as IdentityRecord),
+      );
       opened.add(session);
       return ok(session);
     },
     scope: (credential, store) => {
       const s = authenticated(credential);
-      if (!s.ok) return s;
-      if (typeof store !== "string") return err(refusal("invalid_params", "a public lookup first chooses one admitted store of the principal's tenant", ["store"]));
+      if (!s.ok) {
+        return s;
+      }
+      if (typeof store !== "string") {
+        return err(
+          refusal(
+            "invalid_params",
+            "a public lookup first chooses one admitted store of the principal's tenant",
+            ["store"],
+          ),
+        );
+      }
       const chosen = stores.find((x) => x.store === store);
-      return chosen ? ok(port(s.value, chosen)) : err(refusal("not_found", "no such store is visible", ["store"]));
+      return chosen
+        ? ok(port(s.value, chosen))
+        : err(refusal("not_found", "no such store is visible", ["store"]));
     },
     authorize: (credential, call) => {
       const s = authenticated(credential);
-      if (!s.ok) return s;
+      if (!s.ok) {
+        return s;
+      }
       const m = isObject(call) && typeof call.method === "string" ? METHOD.exec(call.method) : null;
-      const actions: readonly string[] | undefined = m && Object.hasOwn(PRINCIPAL_METHODS, m[1] as string) ? PRINCIPAL_METHODS[m[1] as keyof typeof PRINCIPAL_METHODS] : undefined;
-      if (!m || !actions || !actions.includes(call.action)) return err(refusal("method_not_found", "the closed principal-method registry has no such method and action", ["method"]));
-      if (!(s.value.ceiling as readonly string[]).includes(call.action)) return err(refusal("forbidden", "the auth session's ceiling does not reach this action", ["action"]));
-      return ok(Object.freeze({ subject: s.value.subject, session: s.value.session, generation: s.value.generation, method: call.method, action: call.action as PrincipalAction }));
+      const actions: readonly string[] | undefined =
+        m && Object.hasOwn(PRINCIPAL_METHODS, m[1] as string)
+          ? PRINCIPAL_METHODS[m[1] as keyof typeof PRINCIPAL_METHODS]
+          : undefined;
+      if (!m || !actions?.includes(call.action)) {
+        return err(
+          refusal(
+            "method_not_found",
+            "the closed principal-method registry has no such method and action",
+            ["method"],
+          ),
+        );
+      }
+      if (!(s.value.ceiling as readonly string[]).includes(call.action)) {
+        return err(
+          refusal("forbidden", "the auth session's ceiling does not reach this action", ["action"]),
+        );
+      }
+      return ok(
+        Object.freeze({
+          subject: s.value.subject,
+          session: s.value.session,
+          generation: s.value.generation,
+          method: call.method,
+          action: call.action as PrincipalAction,
+        }),
+      );
     },
-    pair: () => err(refusal("feature_unavailable", "pairing a device beyond the local host is C1", ["request"])),
+    pair: () =>
+      err(
+        refusal("feature_unavailable", "pairing a device beyond the local host is C1", ["request"]),
+      ),
     bindOperatorLayer: (floor, settings) => bindOperatorLayer(operator, floor, settings),
   };
   return ok(Object.freeze(identity));

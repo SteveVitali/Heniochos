@@ -11,13 +11,26 @@ import type { SlotContract } from "../generated/types.js";
 export const SLOT_KINDS = ["strategy", "chain", "provider", "decision", "observer"] as const;
 
 /** K7 §4.4's placement classes; placement follows trust, and in-process needs an admission at an exact implementation digest. */
-export const COMPONENT_PLACEMENTS = ["in-process", "component-host", "sandboxed-exec", "hosted-participant"] as const;
+export const COMPONENT_PLACEMENTS = [
+  "in-process",
+  "component-host",
+  "sandboxed-exec",
+  "hosted-participant",
+] as const;
 
 /** The most instances one plan's `compose.plan.resolved` lists (ADR-120): K7 §3.10's tens of components, with room; `compose` refuses a larger plan at assembly. */
 export const PLAN_INSTANCE_LIMIT = 256;
 
 /** The run seams a component may call, bound by the composer and never composed (K7 F5): the members of `RunEnv`. */
-export const RUN_SEAM_NAMES = ["sink", "decide", "budget", "model", "exec", "spawn", "effects"] as const;
+export const RUN_SEAM_NAMES = [
+  "sink",
+  "decide",
+  "budget",
+  "model",
+  "exec",
+  "spawn",
+  "effects",
+] as const;
 
 /** The refusal codes of the YAML parse seam (`YamlParser`; REQ-KRN-209, REQ-PLAT-227), a closed list. */
 export const YAML_REFUSAL_CODES = [
@@ -58,8 +71,21 @@ export const SLOT_KEYS = {
 
 const one = { min: 1, max: 1 } as const;
 const many = { min: 0, max: "many" } as const;
-const slot = (key: string, kind: SlotContract["kind"], cardinality: SlotContract["cardinality"], removable: boolean, defaulted?: SlotContract["default"]): SlotContract =>
-  Object.freeze({ key: key as SlotContract["key"], kind, cardinality, removable, owner: key.slice(0, key.indexOf("/")), ...(defaulted ? { default: defaulted } : {}) });
+const slot = (
+  key: string,
+  kind: SlotContract["kind"],
+  cardinality: SlotContract["cardinality"],
+  removable: boolean,
+  defaulted?: SlotContract["default"],
+): SlotContract =>
+  Object.freeze({
+    key: key as SlotContract["key"],
+    kind,
+    cardinality,
+    removable,
+    owner: key.slice(0, key.indexOf("/")),
+    ...(defaulted ? { default: defaulted } : {}),
+  });
 
 /**
  * The C0 slot catalogue (K7 §3.4 as U1 §5.3 amends it): each slot's kind, cardinality, default and

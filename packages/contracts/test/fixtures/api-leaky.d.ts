@@ -4,7 +4,9 @@ import type { Readable } from "node:stream";
 import type { EventEmitter } from "node:events";
 export declare function toolSchema(s: TSchema): void;
 export declare function body(): Readable;
-export interface Bus { readonly events: EventEmitter }
+export interface Bus {
+  readonly events: EventEmitter;
+}
 export declare function parse(): import("zod").ZodType;
 export declare function run(): import("effect").Effect<number>;
 export declare function decide(state: number): Promise<number>;

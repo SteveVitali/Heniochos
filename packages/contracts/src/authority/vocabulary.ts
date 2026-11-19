@@ -26,7 +26,13 @@ export const CAPABILITY_KINDS = [
 ] as const;
 
 /** `sandbox.weaker-mode@1`: each a named weakening that needs separately offered current authority. */
-export const WEAKER_MODES = ["none", "network-direct", "write-outside-roots", "unix-socket", "nested-weaker"] as const;
+export const WEAKER_MODES = [
+  "none",
+  "network-direct",
+  "write-outside-roots",
+  "unix-socket",
+  "nested-weaker",
+] as const;
 
 /** X1's candidate capabilities (XR-07): each needs a new revision, and no existing grant implies one. */
 export const CANDIDATE_CAPABILITIES = ["net.listen", "secret.use:selector-fill"] as const;
@@ -69,7 +75,14 @@ export const DECISION_GRANT_LIMIT = 128;
 export const APPROVAL_CLASSES = ["routine", "principal", "human-interactive"] as const;
 
 /** X1 §4.1: an admission's lifecycle. `held` is operational state, never a trust verdict. */
-export const ADMISSION_STATES = ["proposed", "held", "admitted", "superseded", "revoked", "quarantined"] as const;
+export const ADMISSION_STATES = [
+  "proposed",
+  "held",
+  "admitted",
+  "superseded",
+  "revoked",
+  "quarantined",
+] as const;
 
 /**
  * The placement refusals REQ-SEC-301 reserves (SD-051; ADR-108; S6 §3.6 `TrustIssue`), spelled
@@ -78,7 +91,12 @@ export const ADMISSION_STATES = ["proposed", "held", "admitted", "superseded", "
  * run. `compose` returns them as compile issues and never moves a placement instead. A later trust
  * code joins this list when its owner lands.
  */
-export const TRUST_REFUSAL_CODES = ["trust/not_admitted", "trust/digest_mismatch", "trust/revoked", "trust/scope"] as const;
+export const TRUST_REFUSAL_CODES = [
+  "trust/not_admitted",
+  "trust/digest_mismatch",
+  "trust/revoked",
+  "trust/scope",
+] as const;
 
 /** The approval family's schema and negotiated feature, exactly as adopted (spec §0.1 item 1). */
 export const APPROVAL_REVISION = "heniochos/approval-continuation@4";
@@ -99,7 +117,11 @@ export const APPROVAL_EVENT_BODIES = {
 } as const;
 
 /** The vocabularies a v4 grant-set header names (S3's `GrantSetView.vocabularies`); policy and floor are T30's. */
-export const GRANT_SET_VOCABULARIES = { capability: "heniochos/capability@2", policy: "heniochos/policy@1", floor: "heniochos/floor@1" } as const;
+export const GRANT_SET_VOCABULARIES = {
+  capability: "heniochos/capability@2",
+  policy: "heniochos/policy@1",
+  floor: "heniochos/floor@1",
+} as const;
 
 /** The scopes an approval may offer (S3 §3.9 `offeredScopes`, §4.7 table): once, the run, or standing. */
 export const APPROVAL_SCOPES = ["once", "run", "standing"] as const;
@@ -111,7 +133,12 @@ export const APPROVAL_SCOPES = ["once", "run", "standing"] as const;
  */
 export const APPROVER_KINDS = ["human", "human-interactive", "policy", "reviewer"] as const;
 /** What resolves an approval with no answer (S3:687 and the v4 `ResolutionBody`'s system-denied `decider`): its deadline, a resume that invalidated it, a cancellation, or the run ending. */
-export const SYSTEM_DECIDERS = ["deadline", "resume-invalidated", "cancelled", "run-terminal"] as const;
+export const SYSTEM_DECIDERS = [
+  "deadline",
+  "resume-invalidated",
+  "cancelled",
+  "run-terminal",
+] as const;
 
 /**
  * The v4 `SubmissionRefusal` union (SR-08, spec §8.1; REQ-ARCH-1403; FND-O2-109; T57): the named causes
@@ -121,7 +148,13 @@ export const SYSTEM_DECIDERS = ["deadline", "resume-invalidated", "cancelled", "
  * `binding-mismatch` of `UseRefusalBody`; `operation-conflict` is an operation id already committed
  * with another request (S7 §4.2; approval-contract.md:315).
  */
-export const SUBMISSION_REFUSALS = ["malformed-submission", "stale-submission", "ineligible-answerer", "answer-binding-mismatch", "operation-conflict"] as const;
+export const SUBMISSION_REFUSALS = [
+  "malformed-submission",
+  "stale-submission",
+  "ineligible-answerer",
+  "answer-binding-mismatch",
+  "operation-conflict",
+] as const;
 
 /**
  * The C0 surfaces that render the `ApprovalView` contract (SD-119; REQ-SEC-625; S7 §5.2): the rich and the
@@ -135,15 +168,32 @@ export const APPROVAL_VIEW_STATES = ["pending", "approved", "denied", "system-de
  * uncertain authoritative clock near the deadline, absent enforcement, a shown scope not bound to the
  * recorded requirement digest, or an authentication change. None is ever an approval.
  */
-export const APPROVAL_CONTROL_REASONS = ["already_resolved", "route_unavailable", "clock_uncertain", "enforcement_unavailable", "scope_unbound", "auth_changed"] as const;
+export const APPROVAL_CONTROL_REASONS = [
+  "already_resolved",
+  "route_unavailable",
+  "clock_uncertain",
+  "enforcement_unavailable",
+  "scope_unbound",
+  "auth_changed",
+] as const;
 
 /**
  * The use stage's pre-use refusals: the pre-use branch of the v4 `UseRefusalBody`
  * (approval-contract.md:282–291), which `authority`'s own C0 use-refusal body records unchanged (T58; ADR-209).
  */
-export const PRE_USE_REFUSALS = ["issuance-not-visible", "issuance-not-found", "issuance-pending", "issuance-refused", "binding-mismatch", "unsupported-revision"] as const;
+export const PRE_USE_REFUSALS = [
+  "issuance-not-visible",
+  "issuance-not-found",
+  "issuance-pending",
+  "issuance-refused",
+  "binding-mismatch",
+  "unsupported-revision",
+] as const;
 /** `V4UseRefusal`'s two refinements (qualified-value-overlays.csv): at C0 a standing import is refused `standing-import-unavailable` (OQ-09). */
-export const STANDING_IMPORT_REFUSALS = ["standing-import-invalid", "standing-import-unavailable"] as const;
+export const STANDING_IMPORT_REFUSALS = [
+  "standing-import-invalid",
+  "standing-import-unavailable",
+] as const;
 /**
  * The most grants one approval issuance mints (T58; ADR-209). A C0 cap with a reopen clause: the grant
  * table records one mint per change, so B's one transaction carries one minted grant, its carve and its
@@ -156,7 +206,14 @@ export const ISSUANCE_GRANT_LIMIT = 1;
  * Why a grant left the grant set (S3 §3.9 `authority.grant.revoked`; §3.10): revocation, expiry or use
  * exhaustion, and a run's own narrowing (S3 §5.4 drops grants, and every drop is recorded; ADR-133).
  */
-export const REVOCATION_CAUSES = ["operator", "parent_revoked", "expired", "exhausted", "participant_fidelity", "self-narrowing"] as const;
+export const REVOCATION_CAUSES = [
+  "operator",
+  "parent_revoked",
+  "expired",
+  "exhausted",
+  "participant_fidelity",
+  "self-narrowing",
+] as const;
 
 /** The most grants one `authority.grant.revoked` names in its cascade (S7 §3.4: 256 entries per set); a longer cascade takes more records. */
 export const GRANT_CASCADE_LIMIT = 256;
@@ -196,9 +253,22 @@ export const PRINCIPAL_METHODS = Object.freeze({
 });
 
 /** REQ-PLAT-500's six identity kinds (L6 §3.1): distinct opaque identities, each with explicit membership. */
-export const IDENTITY_KINDS = ["deployment", "tenant", "principal", "device", "session", "delegation"] as const;
+export const IDENTITY_KINDS = [
+  "deployment",
+  "tenant",
+  "principal",
+  "device",
+  "session",
+  "delegation",
+] as const;
 /** The finite status set of an identity record (L6 §3.3's lifecycle; an uninitialized identity has no record). */
-export const IDENTITY_STATUSES = ["active", "disabled", "recovery-hold", "erasure-pending", "tombstoned"] as const;
+export const IDENTITY_STATUSES = [
+  "active",
+  "disabled",
+  "recovery-hold",
+  "erasure-pending",
+  "tombstoned",
+] as const;
 
 /**
  * SD-111 (REQ-ARCH-1500, REQ-SEC-615, REQ-PLAT-522; L6:407): C0 admits no presence verifier, so the
@@ -210,7 +280,10 @@ export const IDENTITY_STATUSES = ["active", "disabled", "recovery-hold", "erasur
 export const PRESENCE_VERIFIER_NOT_ADMITTED = "presence_verifier_not_admitted";
 
 /** The two normative credential read-forbid lists (spec Appendix D.2), by name; each backend expands them. */
-export const CREDENTIAL_LISTS = ["heniochos/credential-stores@1", "heniochos/credential-files@1"] as const;
+export const CREDENTIAL_LISTS = [
+  "heniochos/credential-stores@1",
+  "heniochos/credential-files@1",
+] as const;
 
 /**
  * The bounds of `authority.grants.bound`'s body (T55; ADR-204), each from a cited source: at most one
@@ -221,7 +294,12 @@ export const CREDENTIAL_LISTS = ["heniochos/credential-stores@1", "heniochos/cre
  * `admit` refuses a body past `presets` before it records (T56): grant presets by id, egress presets
  * per placement.
  */
-export const GRANTS_BOUND_LIMITS = { policyDigests: 5, presets: 256, admissionOutcomes: 4096, standingImports: 0 } as const;
+export const GRANTS_BOUND_LIMITS = {
+  policyDigests: 5,
+  presets: 256,
+  admissionOutcomes: 4096,
+  standingImports: 0,
+} as const;
 
 /**
  * REQ-SEC-223's six authority event kinds, by exact name (S3:1463). One list for every part that reads
@@ -245,8 +323,31 @@ export const AUTHORITY_EVENT_KINDS = Object.freeze([
  * for both parts: `authority`'s `heniochos/preset/readonly-commands@1` permits from it, and `tools`'
  * classifier (T69) lowers to `observe` from it. Redirection, pipes and substitution are not argv forms.
  */
-export const READONLY_COMMAND_FORMS: readonly { readonly argv: readonly string[]; readonly without?: readonly string[] }[] = Object.freeze(
-  [["ls"], ["cat"], ["head"], ["tail"], ["wc"], ["git", "status"], ["git", "diff"], ["git", "log"], ["rg"], ["find"], ["pwd"], ["which"], ["echo"]].map((argv) => Object.freeze(argv[0] === "find" ? { argv: Object.freeze(argv), without: Object.freeze(["-exec", "-delete"]) } : { argv: Object.freeze(argv) })),
+export const READONLY_COMMAND_FORMS: readonly {
+  readonly argv: readonly string[];
+  readonly without?: readonly string[];
+}[] = Object.freeze(
+  [
+    ["ls"],
+    ["cat"],
+    ["head"],
+    ["tail"],
+    ["wc"],
+    ["git", "status"],
+    ["git", "diff"],
+    ["git", "log"],
+    ["rg"],
+    ["find"],
+    ["pwd"],
+    ["which"],
+    ["echo"],
+  ].map((argv) =>
+    Object.freeze(
+      argv[0] === "find"
+        ? { argv: Object.freeze(argv), without: Object.freeze(["-exec", "-delete"]) }
+        : { argv: Object.freeze(argv) },
+    ),
+  ),
 );
 
 /**

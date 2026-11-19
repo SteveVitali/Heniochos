@@ -37,20 +37,38 @@ export type IdentifierOrigin = "first-party" | "extension" | "any";
 const compiled = new Map<IdentifierKind, RegExp>();
 const grammar = (kind: IdentifierKind): RegExp => {
   let re = compiled.get(kind);
-  if (!re) compiled.set(kind, (re = new RegExp(identifierPatterns[kind], "u")));
+  if (!re) {
+    compiled.set(kind, (re = new RegExp(identifierPatterns[kind], "u")));
+  }
   return re;
 };
 
-const issue = (code: string, message: string): Result<never, Issue[]> => err([{ code, path: [], message }]);
+const issue = (code: string, message: string): Result<never, Issue[]> =>
+  err([{ code, path: [], message }]);
 
-export function validateIdentifier(kind: IdentifierKind, value: unknown, origin: IdentifierOrigin = "any"): Result<string, Issue[]> {
-  if (typeof value !== "string") return issue("not_a_string", `a ${kind} is a string`);
-  if (!Object.hasOwn(identifierPatterns, kind) || !grammar(kind).test(value)) return issue("grammar_mismatch", `the value does not follow the ${kind} grammar`);
+export function validateIdentifier(
+  kind: IdentifierKind,
+  value: unknown,
+  origin: IdentifierOrigin = "any",
+): Result<string, Issue[]> {
+  if (typeof value !== "string") {
+    return issue("not_a_string", `a ${kind} is a string`);
+  }
+  if (!Object.hasOwn(identifierPatterns, kind) || !grammar(kind).test(value)) {
+    return issue("grammar_mismatch", `the value does not follow the ${kind} grammar`);
+  }
   const extension = value.startsWith("_");
-  if (origin === "first-party" && extension) return issue("reserved_prefix", "the _ prefix is reserved for third-party extensions");
-  if (origin === "extension" && !extension) return issue("extension_prefix_missing", "a third-party extension identifier starts with _");
+  if (origin === "first-party" && extension) {
+    return issue("reserved_prefix", "the _ prefix is reserved for third-party extensions");
+  }
+  if (origin === "extension" && !extension) {
+    return issue("extension_prefix_missing", "a third-party extension identifier starts with _");
+  }
   return ok(value);
 }
 
-export const isIdentifier = (kind: IdentifierKind, value: unknown, origin: IdentifierOrigin = "any"): value is string =>
-  validateIdentifier(kind, value, origin).ok;
+export const isIdentifier = (
+  kind: IdentifierKind,
+  value: unknown,
+  origin: IdentifierOrigin = "any",
+): value is string => validateIdentifier(kind, value, origin).ok;

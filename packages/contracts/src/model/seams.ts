@@ -7,7 +7,22 @@
  * or dialect name; an unknown fact stays `unknown`.
  */
 import type { CallOptions, CommonCallOptions } from "../cancellation.js";
-import type { ArtifactRef, CallEstimate, ComponentIdentity, ContentRef, CostRecord, Digest, ModelCapabilities, ModelError, ModelRef, ModelRequest, ReasoningBlock, Refusal, StopReason, UsageRecord } from "../generated/types.js";
+import type {
+  ArtifactRef,
+  CallEstimate,
+  ComponentIdentity,
+  ContentRef,
+  CostRecord,
+  Digest,
+  ModelCapabilities,
+  ModelError,
+  ModelRef,
+  ModelRequest,
+  ReasoningBlock,
+  Refusal,
+  StopReason,
+  UsageRecord,
+} from "../generated/types.js";
 import type { JsonObject, JsonValue } from "../json.js";
 import type { Result } from "../result.js";
 import type { ContentInput, ContentResult } from "../run/content.js";
@@ -22,7 +37,12 @@ import type { EventStream } from "../streams.js";
  * dispatch, in the adopter's own process. A handle holds no secret value itself.
  */
 export type CredentialHandle =
-  | { readonly kind: "brokered"; readonly route: string; readonly baseUrl: string; readonly headers: Readonly<Record<string, string>> }
+  | {
+      readonly kind: "brokered";
+      readonly route: string;
+      readonly baseUrl: string;
+      readonly headers: Readonly<Record<string, string>>;
+    }
   | { readonly kind: "direct"; readonly mode: "standalone"; readonly source: DirectSecret };
 /** The credential mode every call records (`model.call.requested.credentialMode`; REQ-SEC-440). */
 export type CredentialMode = CredentialHandle["kind"];
@@ -38,8 +58,14 @@ export interface DirectSecret {
  * back for a replay. The `ledger` part's run content writer and reader implement it.
  */
 export interface CallContent {
-  request(segments: readonly Uint8Array[], options?: CallOptions): Promise<Result<{ readonly ref: ArtifactRef }, Refusal>>;
-  capture(input: ContentInput, options?: CallOptions): Promise<Result<{ readonly ref: ArtifactRef }, Refusal>>;
+  request(
+    segments: readonly Uint8Array[],
+    options?: CallOptions,
+  ): Promise<Result<{ readonly ref: ArtifactRef }, Refusal>>;
+  capture(
+    input: ContentInput,
+    options?: CallOptions,
+  ): Promise<Result<{ readonly ref: ArtifactRef }, Refusal>>;
   content(ref: ArtifactRef, options?: CallOptions): Promise<ContentResult>;
 }
 
@@ -69,18 +95,46 @@ export type ModelEvent =
       readonly dialect: string;
       readonly adapter: ComponentIdentity;
       /** The sent body's digest, and what the adapter added beyond the declared request (K4 F9; normally nothing). */
-      readonly request: { readonly digest: Digest; readonly ref?: ContentRef; readonly injected: readonly { readonly kind: string; readonly digest: Digest }[] };
+      readonly request: {
+        readonly digest: Digest;
+        readonly ref?: ContentRef;
+        readonly injected: readonly { readonly kind: string; readonly digest: Digest }[];
+      };
       readonly usage?: UsageRecord;
       readonly warnings: readonly { readonly code: string; readonly detail?: JsonObject }[];
     }
   | { readonly type: "text_delta"; readonly block: number; readonly delta: string }
-  | { readonly type: "text_end"; readonly block: number; readonly citations?: readonly JsonObject[] }
+  | {
+      readonly type: "text_end";
+      readonly block: number;
+      readonly citations?: readonly JsonObject[];
+    }
   | { readonly type: "reasoning_delta"; readonly block: number; readonly delta: string }
   | { readonly type: "reasoning_end"; readonly block: number; readonly reasoning: ReasoningBlock }
-  | { readonly type: "tool_input_delta"; readonly call: string; readonly name: string; readonly delta: string }
-  | { readonly type: "tool_call"; readonly call: string; readonly name: string; readonly argumentsJson: string; readonly parsed: JsonObject | { readonly malformed: string } }
-  | { readonly type: "provider_tool"; readonly call: string; readonly name: string; readonly input: JsonValue; readonly result?: JsonValue | ContentRef }
-  | { readonly type: "warning"; readonly warning: { readonly code: string; readonly detail?: JsonObject } }
+  | {
+      readonly type: "tool_input_delta";
+      readonly call: string;
+      readonly name: string;
+      readonly delta: string;
+    }
+  | {
+      readonly type: "tool_call";
+      readonly call: string;
+      readonly name: string;
+      readonly argumentsJson: string;
+      readonly parsed: JsonObject | { readonly malformed: string };
+    }
+  | {
+      readonly type: "provider_tool";
+      readonly call: string;
+      readonly name: string;
+      readonly input: JsonValue;
+      readonly result?: JsonValue | ContentRef;
+    }
+  | {
+      readonly type: "warning";
+      readonly warning: { readonly code: string; readonly detail?: JsonObject };
+    }
   | { readonly type: "raw"; readonly value: JsonValue }
   | {
       readonly type: "finish";
@@ -94,8 +148,18 @@ export type ModelEvent =
       readonly reasoningBlocks: number;
       readonly toolCalls: number;
     }
-  | { readonly type: "error"; readonly error: ModelError; readonly usage?: UsageRecord; readonly cost?: CostRecord }
-  | { readonly type: "aborted"; readonly by: "signal" | "timeout"; readonly usage: UsageRecord; readonly cost: CostRecord };
+  | {
+      readonly type: "error";
+      readonly error: ModelError;
+      readonly usage?: UsageRecord;
+      readonly cost?: CostRecord;
+    }
+  | {
+      readonly type: "aborted";
+      readonly by: "signal" | "timeout";
+      readonly usage: UsageRecord;
+      readonly cost: CostRecord;
+    };
 
 /** The seam every loop calls: capability facts, a pure pre-dispatch estimate, and one normalized stream per call. */
 export interface ModelClient {
@@ -103,5 +167,9 @@ export interface ModelClient {
   capabilities(model: ModelRef, options?: CommonCallOptions): Promise<ModelCapabilities | Refusal>;
   /** Pure: the input-token estimate and the cost bound the guard checks before dispatch. */
   estimate(request: ModelRequest): CallEstimate;
-  stream(request: ModelRequest, call: ModelCallOptions, options?: CommonCallOptions): EventStream<ModelEvent>;
+  stream(
+    request: ModelRequest,
+    call: ModelCallOptions,
+    options?: CommonCallOptions,
+  ): EventStream<ModelEvent>;
 }

@@ -8,17 +8,28 @@ import { type Refusal, type SchemaRef, digest, refusal } from "@heniochos/contra
 
 export const PART = "context";
 /** R1 family 9: the only kinds the context part writes (REQ-KRN-556). Each decides the transcript, so each keeps `replay` retention. */
-export const CONTEXT_KINDS = Object.freeze(["context.message.appended", "context.compaction.recorded", "context.edit.recorded"] as const);
+export const CONTEXT_KINDS = Object.freeze([
+  "context.message.appended",
+  "context.compaction.recorded",
+  "context.edit.recorded",
+] as const);
 export type ContextKind = (typeof CONTEXT_KINDS)[number];
 
-const schema = (id: string, hex: string): SchemaRef => Object.freeze({ id, digest: `sha256:${hex}` }) as SchemaRef;
+const schema = (id: string, hex: string): SchemaRef =>
+  Object.freeze({ id, digest: `sha256:${hex}` }) as SchemaRef;
 /**
  * The committed body schema of each kind the part builds at C0, by digest (a test holds each equal to
  * its committed file). `context.compaction.recorded`'s body is the compaction ticket's to bound (D-T52-1).
  */
 export const CONTEXT_SCHEMAS = Object.freeze({
-  "context.edit.recorded": schema("heniochos/context/edit-recorded@1", "6b1ba5807553e5e12218d552d1128023aea3da5d559465d47812bad13b9ac59c"),
-  "context.message.appended": schema("heniochos/context/message-appended@1", "d068ef1eed7770b9c3f9aa604f7287829b9e56c887c1f3a334fac9f7daca5c91"),
+  "context.edit.recorded": schema(
+    "heniochos/context/edit-recorded@1",
+    "6b1ba5807553e5e12218d552d1128023aea3da5d559465d47812bad13b9ac59c",
+  ),
+  "context.message.appended": schema(
+    "heniochos/context/message-appended@1",
+    "d068ef1eed7770b9c3f9aa604f7287829b9e56c887c1f3a334fac9f7daca5c91",
+  ),
 });
 
 /** The part's refusal codes and what each refuses. `feature_unavailable` and `content_missing` reuse other parts' codes. */
@@ -28,19 +39,35 @@ export const CONTEXT_REFUSALS = Object.freeze({
   handle_kind_unregistered: "the handle's kind is not registered to an owning part",
   handle_unbound: "the handle has no committed binding in the run's lineage",
   handle_ordinal_invalid: "a new binding's ordinal is not one more than its kind's lineage maximum",
-  handle_binding_invalid: "a content handle binds its committed blob; a live `proc` handle binds none",
+  handle_binding_invalid:
+    "a content handle binds its committed blob; a live `proc` handle binds none",
   edit_target_unknown: "a replace names an exact item of the transcript",
-  edit_not_on_boundary: "an edit lands on a step boundary, never between a model call and its result",
+  edit_not_on_boundary:
+    "an edit lands on a step boundary, never between a model call and its result",
   content_missing: "a referenced blob has no committed bytes, so assembly is refused",
   content_corrupt: "a referenced blob fails its authentication or digest, so assembly is refused",
   content_unavailable: "the content read was refused (for example, the keystore is unavailable)",
   content_ref_invalid: "a placeholder is captured content, referenced by a keyed content reference",
-  feature_unavailable: "a later slice: rewind and omit, fork lineage folding, extension-kind bindings, reading `in` and `proc` handles",
+  feature_unavailable:
+    "a later slice: rewind and omit, fork lineage folding, extension-kind bindings, reading `in` and `proc` handles",
 });
 export type ContextRefusalCode = keyof typeof CONTEXT_REFUSALS;
 /** The schema of the reason codes a typed resolution names (`heniochos/context/reason-codes@1`). */
 export const CONTEXT_REASONS: SchemaRef = Object.freeze({
   id: "heniochos/context/reason-codes@1",
-  digest: (digest([...Object.keys(CONTEXT_REFUSALS), "resumed", "sandbox_session_ended", "erased", "redacted", "expired"]) as { readonly value: SchemaRef["digest"] }).value,
+  digest: (
+    digest([
+      ...Object.keys(CONTEXT_REFUSALS),
+      "resumed",
+      "sandbox_session_ended",
+      "erased",
+      "redacted",
+      "expired",
+    ]) as { readonly value: SchemaRef["digest"] }
+  ).value,
 }) as SchemaRef;
-export const refuse = (code: ContextRefusalCode, reason: string, path?: readonly (string | number)[]): Refusal => refusal(code, reason, path);
+export const refuse = (
+  code: ContextRefusalCode,
+  reason: string,
+  path?: readonly (string | number)[],
+): Refusal => refusal(code, reason, path);

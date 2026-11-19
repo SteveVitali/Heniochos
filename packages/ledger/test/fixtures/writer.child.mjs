@@ -15,14 +15,43 @@ const [mode, path, scope, groups] = process.argv.slice(2);
 const say = (o) => process.stdout.write(`${JSON.stringify(o)}\n`);
 const lines = createInterface({ input: process.stdin });
 const signal = () => new Promise((resolve) => lines.once("line", resolve));
-const NOTE = { kind: "_t24.note.recorded", prefix: "_t24", owner: "_t24", category: "durable-event", durability: "durable", streams: ["run"], status: "adopter-registered", versions: [1], retention: "eval", contentSlots: [], maxBodyBytes: 256, tier: "C0", intent: false, sources: ["test"] };
-const note = (g, i) => ({ kind: NOTE.kind, schema: { id: "heniochos/t24/note@1", digest: `sha256:${"a".repeat(64)}` }, payload: { g, i } });
-const HEADER = { conversation: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b", principal: "unknown", participantClass: "native", start: "started" };
+const NOTE = {
+  kind: "_t24.note.recorded",
+  prefix: "_t24",
+  owner: "_t24",
+  category: "durable-event",
+  durability: "durable",
+  streams: ["run"],
+  status: "adopter-registered",
+  versions: [1],
+  retention: "eval",
+  contentSlots: [],
+  maxBodyBytes: 256,
+  tier: "C0",
+  intent: false,
+  sources: ["test"],
+};
+const note = (g, i) => ({
+  kind: NOTE.kind,
+  schema: { id: "heniochos/t24/note@1", digest: `sha256:${"a".repeat(64)}` },
+  payload: { g, i },
+});
+const HEADER = {
+  conversation: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+  principal: "unknown",
+  participantClass: "native",
+  start: "started",
+};
 
 if (mode === "lease") {
   const store = openSqliteStore({ scope: JSON.parse(scope), path });
-  const writer = await createLedger({ extensions: [NOTE] }, { store, host: localHost() }).createRun(HEADER, [{ part: "_t24" }]);
-  if (!writer.ok) throw new Error(`header refused: ${writer.error.code}`);
+  const writer = await createLedger({ extensions: [NOTE] }, { store, host: localHost() }).createRun(
+    HEADER,
+    [{ part: "_t24" }],
+  );
+  if (!writer.ok) {
+    throw new Error(`header refused: ${writer.error.code}`);
+  }
   say({ run: writer.value.run.run, pid: process.pid });
   await signal();
   await writer.value.lease.release();
@@ -38,8 +67,12 @@ if (mode === "lease") {
   say({ released: true });
 } else {
   const store = openSqliteStore({ scope: JSON.parse(scope), path });
-  const writer = await createLedger({ extensions: [NOTE] }, { store }).createRun(HEADER, [{ part: "_t24" }]);
-  if (!writer.ok) throw new Error(`header refused: ${writer.error.code}`);
+  const writer = await createLedger({ extensions: [NOTE] }, { store }).createRun(HEADER, [
+    { part: "_t24" },
+  ]);
+  if (!writer.ok) {
+    throw new Error(`header refused: ${writer.error.code}`);
+  }
   say({ ready: true, run: writer.value.run.run });
   await signal();
   const latencies = [];
@@ -48,7 +81,9 @@ if (mode === "lease") {
     const started = performance.now();
     const r = await writer.value.tryAppend([note(g, 0), note(g, 1), note(g, 2)]);
     latencies.push(performance.now() - started);
-    if (!r.ok) failures.push(r.error.code);
+    if (!r.ok) {
+      failures.push(r.error.code);
+    }
   }
   store.close();
   say({ done: true, latencies, failures });

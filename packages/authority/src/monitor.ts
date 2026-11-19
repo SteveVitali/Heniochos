@@ -15,10 +15,26 @@ export interface MonitorVersionParts {
   readonly parser: string;
   readonly [part: string]: string;
 }
-export const MONITOR_VERSION_PARTS: MonitorVersionParts = Object.freeze({ vocabulary: CAPABILITY_VOCABULARY, containment: CONTAINMENT_VERSION, parser: EXEC_PARSER_VERSION });
+export const MONITOR_VERSION_PARTS: MonitorVersionParts = Object.freeze({
+  vocabulary: CAPABILITY_VOCABULARY,
+  containment: CONTAINMENT_VERSION,
+  parser: EXEC_PARSER_VERSION,
+});
 
 /** The digest of the monitor-version parts as canonical JSON; it changes when any part's version does. */
-export function monitorVersionDigest(parts: MonitorVersionParts = MONITOR_VERSION_PARTS): Result<Digest, Refusal> {
-  for (const key of ["vocabulary", "containment", "parser"] as const) if (typeof parts?.[key] !== "string" || parts[key] === "") return err(refusal("monitor_part_missing", "monitorVersion names the vocabulary, containment and parser versions", [key]));
+export function monitorVersionDigest(
+  parts: MonitorVersionParts = MONITOR_VERSION_PARTS,
+): Result<Digest, Refusal> {
+  for (const key of ["vocabulary", "containment", "parser"] as const) {
+    if (typeof parts?.[key] !== "string" || parts[key] === "") {
+      return err(
+        refusal(
+          "monitor_part_missing",
+          "monitorVersion names the vocabulary, containment and parser versions",
+          [key],
+        ),
+      );
+    }
+  }
   return digest(parts);
 }

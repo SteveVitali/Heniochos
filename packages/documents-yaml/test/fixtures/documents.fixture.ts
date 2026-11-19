@@ -23,8 +23,12 @@ export const REFUSED: readonly (readonly [string, string])[] = [
   ["a: [1, 2", "yaml_syntax"],
 ];
 /** The value forms REQ-KRN-209 allows, as plain data: literals, a typed reference, a binding and a parameter placeholder. */
-export const VALUE_FORMS = 'title: "Report"\ncount: 3\nratio: 0.5\nenabled: true\nnothing: null\nmodel: {ref: "binding:model.default"}\nroot: "${params.repo_root}"\nwhen: 2026-01-01\nlist: [1, two, {three: 3}]\n';
+export const VALUE_FORMS =
+  'title: "Report"\ncount: 3\nratio: 0.5\nenabled: true\nnothing: null\nmodel: {ref: "binding:model.default"}\nroot: "${params.repo_root}"\nwhen: 2026-01-01\nlist: [1, two, {three: 3}]\n';
 /** A large flow sequence: within the size and node caps it is given, it takes far longer than a millisecond to read. */
 export const LARGE = `[${Array.from({ length: 40000 }, (_, i) => i).join(",")}]`;
 /** A schema whose regex backtracks exponentially on the value: unbounded, it would not finish. */
-export const RUNAWAY = { schema: { type: "string", pattern: "^(a+)+$" }, value: `${"a".repeat(40)}!` } as const;
+export const RUNAWAY = {
+  schema: { type: "string", pattern: "^(a+)+$" },
+  value: `${"a".repeat(40)}!`,
+} as const;

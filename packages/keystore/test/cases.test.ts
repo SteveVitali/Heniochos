@@ -5,10 +5,14 @@ import { KEYSTORE_CASES } from "./cases.js";
 
 describe("the keystore kit cases, in-process", () => {
   for (const c of KEYSTORE_CASES) {
-    it(c.id, async () => {
-      const checks = await c.run({} as never);
-      expect(checks.length).toBeGreaterThan(0);
-      expect(checks.filter((x) => !x.holds).map((x) => x.name)).toEqual([]);
-    }, 30_000);
+    it(
+      c.id,
+      async () => {
+        const checks = await c.run({} as never);
+        expect(checks.length).toBeGreaterThan(0);
+        expect(checks.filter((x) => !x.holds).map((x) => x.name)).toEqual([]);
+      },
+      30_000,
+    );
   }
 });

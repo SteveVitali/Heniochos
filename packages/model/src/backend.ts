@@ -6,8 +6,21 @@
  * the dispatch gate, the credential, the request digest, the normalized events and the records.
  * `providerOptions` keys are the backend's declared knobs; anything else is refused.
  */
-import { type JsonObject, type JsonValue, type Refusal, type Result, check, err, ok, refusal } from "@heniochos/contracts";
-import { type ComponentIdentity, type KnobRegistration, knobParity } from "@heniochos/contracts/compose";
+import {
+  type JsonObject,
+  type JsonValue,
+  type Refusal,
+  type Result,
+  check,
+  err,
+  ok,
+  refusal,
+} from "@heniochos/contracts";
+import {
+  type ComponentIdentity,
+  type KnobRegistration,
+  knobParity,
+} from "@heniochos/contracts/compose";
 import type { CallContent, ModelRequest } from "@heniochos/contracts/model";
 import type { ModelDialect, RawFailure } from "./dialects.js";
 
@@ -16,10 +29,27 @@ export type BackendPart =
   /** The message opened: the model the provider reported and the usage it sent so far (Anthropic `message_start`). */
   | { readonly type: "message"; readonly responseModel?: string; readonly usage?: JsonObject }
   /** A content block opened at the provider's index. `other` is a block the dialect does not map at C0. */
-  | { readonly type: "block"; readonly block: number; readonly kind: "text" | "reasoning" | "tool" | "other"; readonly call?: string; readonly name?: string; readonly input?: JsonValue; readonly label?: string }
-  | { readonly type: "text" | "reasoning" | "continuation" | "tool_input"; readonly block: number; readonly delta: string }
+  | {
+      readonly type: "block";
+      readonly block: number;
+      readonly kind: "text" | "reasoning" | "tool" | "other";
+      readonly call?: string;
+      readonly name?: string;
+      readonly input?: JsonValue;
+      readonly label?: string;
+    }
+  | {
+      readonly type: "text" | "reasoning" | "continuation" | "tool_input";
+      readonly block: number;
+      readonly delta: string;
+    }
   /** The message-level stop: the raw stop value, its detail and the usage sent with it (Anthropic `message_delta`). */
-  | { readonly type: "stop"; readonly raw?: string; readonly detail?: JsonObject; readonly usage?: JsonObject }
+  | {
+      readonly type: "stop";
+      readonly raw?: string;
+      readonly detail?: JsonObject;
+      readonly usage?: JsonObject;
+    }
   /** A provider or transport failure; `body` is the provider's error text, which the client redacts and captures. */
   | { readonly type: "failure"; readonly failure: RawFailure; readonly body?: string }
   /** A request the backend cannot carry, found before it sent anything. */
@@ -61,23 +91,54 @@ export interface ModelBackend {
 }
 
 /** A registration with no knobs: nothing in `providerOptions` is accepted. */
-export const NO_KNOBS: KnobRegistration = Object.freeze({ knobs: Object.freeze([]), readers: Object.freeze({}), effectTests: Object.freeze([]) });
+export const NO_KNOBS: KnobRegistration = Object.freeze({
+  knobs: Object.freeze([]),
+  readers: Object.freeze({}),
+  effectTests: Object.freeze([]),
+});
 
 /**
  * Reads `providerOptions` through a backend's knob registration (SD-087; REQ-KRN-312): every key a
  * declared knob, refused `knob_undeclared` otherwise; every value inside its knob's schema, refused
  * `knob_value_invalid` otherwise; each unset knob at its declared default. Nothing undeclared passes.
  */
-export function readProviderOptions(registration: KnobRegistration, options: ModelRequest["providerOptions"]): Result<JsonObject, Refusal> {
-  if (knobParity(registration).length > 0) return err(refusal("knob_registration_invalid", "a backend's knobs each have a reader and an effect test", ["knobs"]));
+export function readProviderOptions(
+  registration: KnobRegistration,
+  options: ModelRequest["providerOptions"],
+): Result<JsonObject, Refusal> {
+  if (knobParity(registration).length > 0) {
+    return err(
+      refusal(
+        "knob_registration_invalid",
+        "a backend's knobs each have a reader and an effect test",
+        ["knobs"],
+      ),
+    );
+  }
   const given = (options ?? {}) as JsonObject;
   const declared = new Map(registration.knobs.map((k) => [k.name, k]));
-  for (const key of Object.keys(given)) if (!declared.has(key)) return err(refusal("knob_undeclared", "every providerOptions key is a declared knob", ["providerOptions", key]));
+  for (const key of Object.keys(given)) {
+    if (!declared.has(key)) {
+      return err(
+        refusal("knob_undeclared", "every providerOptions key is a declared knob", [
+          "providerOptions",
+          key,
+        ]),
+      );
+    }
+  }
   const out: Record<string, JsonValue> = {};
   for (const k of registration.knobs) {
     const read = registration.readers[k.name] as (c: JsonObject) => JsonValue | undefined;
     const value = read(given);
-    if (value !== undefined && !check(k.schema, value).ok) return err(refusal("knob_value_invalid", "a knob's value is inside its declared schema", ["providerOptions", k.name]));
+    if (value !== undefined && !check(k.schema, value).ok) {
+      return err(
+        refusal("knob_value_invalid", "a knob's value is inside its declared schema", [
+          "providerOptions",
+          k.name,
+        ]),
+      );
+    }
     out[k.name] = value === undefined ? (k.default as JsonValue) : value;
   }
   return ok(out);

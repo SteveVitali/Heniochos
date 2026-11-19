@@ -11,11 +11,15 @@ export const PLAN_REPORTED_MEMBERS = ["hosted.participantVersion"] as const;
 
 type Hosted = NonNullable<ResolvedPlan["hosted"]>;
 /** A plan without its reported members: what the plan digest covers. */
-export type PlanBehavior = Omit<ResolvedPlan, "hosted"> & { readonly hosted?: Omit<Hosted, "participantVersion"> };
+export type PlanBehavior = Omit<ResolvedPlan, "hosted"> & {
+  readonly hosted?: Omit<Hosted, "participantVersion">;
+};
 
 /** Pure and total: the plan with each reported member removed, and every behaviour value kept exactly. */
 export function behaviorProjection(plan: ResolvedPlan): PlanBehavior {
-  if (plan.hosted === undefined) return plan;
+  if (plan.hosted === undefined) {
+    return plan;
+  }
   const { participantVersion: _reported, ...hosted } = plan.hosted;
   return { ...plan, hosted };
 }

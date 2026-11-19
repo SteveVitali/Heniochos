@@ -91,13 +91,24 @@ const SKILL = "name: pdf-forms\ndescription: Fill and check PDF forms\n";
 const HOSTILE = "name: !!js/function 'function () { return 1 }'\n";
 
 /** How the example runs against a hand-rolled loop (R9 runs it on testkit's bare loop). */
-export async function adopt(): Promise<{ readonly attach: { beforeModel(request: ModelRequest): Promise<ModelRequest> } }> {
+export async function adopt(): Promise<{
+  readonly attach: { beforeModel(request: ModelRequest): Promise<ModelRequest> };
+}> {
   const parser = createYamlParser({ ...YAML_DEFAULTS, maxBytes: 4096, deadlineMs: 20_000 });
   const skill = await parser.parse(SKILL);
   const hostile = await parser.parse(HOSTILE);
-  if (!skill.ok || hostile.ok || hostile.error.code !== "yaml_tag") throw new Error("the frontmatter reads, and the executable tag is refused");
+  if (!skill.ok || hostile.ok || hostile.error.code !== "yaml_tag") {
+    throw new Error("the frontmatter reads, and the executable tag is refused");
+  }
   const { name, description } = skill.value as { readonly [key: string]: JsonValue };
   const listing = `Available skill ${String(name)}: ${String(description)}`;
-  return { attach: { beforeModel: async (request) => ({ ...request, system: [...request.system, { type: "text", text: listing }] }) } };
+  return {
+    attach: {
+      beforeModel: async (request) => ({
+        ...request,
+        system: [...request.system, { type: "text", text: listing }],
+      }),
+    },
+  };
 }
 ```

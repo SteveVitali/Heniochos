@@ -46,9 +46,22 @@ export const RESOURCE_DIMENSIONS = Object.freeze({
  * ever written as `0`. Every evidence list names the records the state rests on (T3 §3.2).
  */
 export type Value<T> =
-  | { readonly state: "known"; readonly value: T; readonly basis: "measured" | "reported" | "derived" | "estimated"; readonly evidence: readonly RecordRef[] }
-  | { readonly state: "missing"; readonly reason: "not_reported" | "not_captured" | "scope_gap"; readonly evidence: readonly RecordRef[] }
-  | { readonly state: "unknown"; readonly reason: "suspect_zero" | "inconsistent" | "aborted" | "unresolved" | "unsupported"; readonly evidence: readonly RecordRef[] };
+  | {
+      readonly state: "known";
+      readonly value: T;
+      readonly basis: "measured" | "reported" | "derived" | "estimated";
+      readonly evidence: readonly RecordRef[];
+    }
+  | {
+      readonly state: "missing";
+      readonly reason: "not_reported" | "not_captured" | "scope_gap";
+      readonly evidence: readonly RecordRef[];
+    }
+  | {
+      readonly state: "unknown";
+      readonly reason: "suspect_zero" | "inconsistent" | "aborted" | "unresolved" | "unsupported";
+      readonly evidence: readonly RecordRef[];
+    };
 
 /** A quantity of exactly the dimension `D`: `QuantityOf<"input_tokens">` cannot hold output tokens or money. */
 export type QuantityOf<D extends Quantity["dimension"]> = Quantity & { readonly dimension: D };
@@ -60,10 +73,16 @@ export type MoneyIn<C extends string> = Money & { readonly currency: C };
  * The operand rule of every binary operation over quantities, which T34 implements: both operands
  * have the dimension of the first, so adding tokens to calls, or money to tokens, does not type-check.
  */
-export type QuantityBinary = <D extends Quantity["dimension"]>(a: QuantityOf<D>, b: QuantityOf<NoInfer<D>>) => QuantityOf<D>;
+export type QuantityBinary = <D extends Quantity["dimension"]>(
+  a: QuantityOf<D>,
+  b: QuantityOf<NoInfer<D>>,
+) => QuantityOf<D>;
 
 /** The comparison of two quantities of one dimension; a comparison involving `missing` or `unknown` is `unknown`, never an order. */
-export type QuantityComparison = <D extends Quantity["dimension"]>(a: QuantityOf<D>, b: QuantityOf<NoInfer<D>>) => "less" | "equal" | "greater" | "unknown";
+export type QuantityComparison = <D extends Quantity["dimension"]>(
+  a: QuantityOf<D>,
+  b: QuantityOf<NoInfer<D>>,
+) => "less" | "equal" | "greater" | "unknown";
 
 /** The operand rule of a binary operation over money: both amounts in the first one's currency. */
 export type MoneyBinary = <C extends string>(a: MoneyIn<C>, b: MoneyIn<NoInfer<C>>) => MoneyIn<C>;

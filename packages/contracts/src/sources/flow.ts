@@ -8,14 +8,27 @@
 import { Type } from "typebox";
 import { FLOW_INTEGRITY } from "../authority/vocabulary.js";
 import { authorization, generationTuple } from "./authority.js";
-import { contentRef, digest, head, id, immutableRef, instant, literals, object, recordRef, runRef } from "./identity.js";
+import {
+  contentRef,
+  digest,
+  head,
+  id,
+  immutableRef,
+  instant,
+  literals,
+  object,
+  recordRef,
+  runRef,
+} from "./identity.js";
 import { reason } from "./outcomes.js";
 import { effectRef } from "./run.js";
 
 const code = () => Type.String({ pattern: "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$", maxLength: 64 });
 const subject = () => literals(["instruction", "skill", "memory"] as const);
 
-export const FlowIntegritySchema = Type.Union(literals(FLOW_INTEGRITY).anyOf, { $id: "heniochos/flow-integrity@1" });
+export const FlowIntegritySchema = Type.Union(literals(FLOW_INTEGRITY).anyOf, {
+  $id: "heniochos/flow-integrity@1",
+});
 /**
  * S5's flow label as X1 converges it, in a joinable form: integrity, the reader policies whose
  * intersection may read (`unknown` permits none), coverage, and every origin edge (encrypted
@@ -25,29 +38,50 @@ export const flowLabel = ($id?: string) =>
   object(
     {
       integrity: Type.Union(FlowIntegritySchema.anyOf),
-      readers: Type.Union([object({ kind: Type.Literal("policies"), all: Type.Array(immutableRef(), { minItems: 1, uniqueItems: true }) }), object({ kind: Type.Literal("unknown") })]),
+      readers: Type.Union([
+        object({
+          kind: Type.Literal("policies"),
+          all: Type.Array(immutableRef(), { minItems: 1, uniqueItems: true }),
+        }),
+        object({ kind: Type.Literal("unknown") }),
+      ]),
       coverage: literals(["closed", "opaque"] as const),
-      sources: Type.Array(object({ provenance: contentRef(), generation: generationTuple() }), { minItems: 1 }),
+      sources: Type.Array(object({ provenance: contentRef(), generation: generationTuple() }), {
+        minItems: 1,
+      }),
     },
     $id,
   );
 export const FlowLabelSchema = flowLabel("heniochos/flow-label@1");
 /** Content with its label, the label encrypted at rest: never a plaintext label or a model-editable claim. */
-export const labeledRef = ($id?: string) => object({ content: contentRef(), label: contentRef() }, $id);
+export const labeledRef = ($id?: string) =>
+  object({ content: contentRef(), label: contentRef() }, $id);
 export const LabeledRefSchema = labeledRef("heniochos/labeled-ref@1");
 
 // ---- REQ-ARCH-216, C0 typing ----
 
 /** `instruction.revealed`: already-bound immutable bytes, named by the plan that bound them; it has no member for new content. */
-export const InstructionRevealSchema = object({ plan: digest(), item: immutableRef(), content: contentRef() }, "heniochos/instruction-reveal@1");
+export const InstructionRevealSchema = object(
+  { plan: digest(), item: immutableRef(), content: contentRef() },
+  "heniochos/instruction-reveal@1",
+);
 /** A new instruction, skill or memory version: it applies only through a recompiled plan and a new admitted binding. */
 export const BehaviorChangeSchema = object(
-  { subject: subject(), version: immutableRef(), recompile: object({ from: digest(), to: digest(), binding: recordRef() }) },
+  {
+    subject: subject(),
+    version: immutableRef(),
+    recompile: object({ from: digest(), to: digest(), binding: recordRef() }),
+  },
   "heniochos/behavior-change@1",
 );
 /** A current revocation: it withdraws versions from an active set and has no member that adds one, so it only narrows. */
 export const RevocationSchema = object(
-  { subject: subject(), prior: immutableRef(), withdrawn: Type.Array(immutableRef(), { minItems: 1, uniqueItems: true }), recorded: recordRef() },
+  {
+    subject: subject(),
+    prior: immutableRef(),
+    withdrawn: Type.Array(immutableRef(), { minItems: 1, uniqueItems: true }),
+    recorded: recordRef(),
+  },
   "heniochos/revocation@1",
 );
 /** Memory acceptance in one record: content with its copy lineage, the receipt and the channel's expected-base CAS together, or unreachable. */
@@ -76,7 +110,13 @@ export const SelectedImportSchema = object(
     inert: Type.Literal(true),
     loss: object({
       complete: Type.Literal(true),
-      fields: Type.Array(object({ pointer: Type.String({ pattern: "^(?:/[A-Za-z0-9_.@-]{1,128}){1,32}$" }), disposition: literals(["kept", "changed", "dropped"] as const), reason: Type.Optional(code()) })),
+      fields: Type.Array(
+        object({
+          pointer: Type.String({ pattern: "^(?:/[A-Za-z0-9_.@-]{1,128}){1,32}$" }),
+          disposition: literals(["kept", "changed", "dropped"] as const),
+          reason: Type.Optional(code()),
+        }),
+      ),
     }),
     secretNeeds: Type.Array(object({ name: Type.String({ pattern: "^[A-Z][A-Z0-9_]{0,127}$" }) })),
   },
@@ -95,15 +135,29 @@ export const RevalidationRequestSchema = object(
     effect: effectRef(),
     recorded: Type.Union([
       object({ kind: Type.Literal("permit"), authorization: authorization() }),
-      object({ kind: Type.Literal("pending-approval"), approval: id("approval"), binding: digest(), deadline: instant() }),
+      object({
+        kind: Type.Literal("pending-approval"),
+        approval: id("approval"),
+        binding: digest(),
+        deadline: instant(),
+      }),
       object({ kind: Type.Literal("none") }),
     ]),
   },
   "heniochos/revalidation-request@1",
 );
 /** One run's access check at engine start-up or before a resume, at its current head. */
-export const ResumeGateRequestSchema = object({ run: runRef(), moment: literals(["start-up", "resume"] as const), head: head() }, "heniochos/resume-gate-request@1");
-export const ResumeGateVerdictSchema = Type.Union([object({ verdict: Type.Literal("admit") }), object({ verdict: Type.Literal("refuse"), reason: reason() })], { $id: "heniochos/resume-gate-verdict@1" });
+export const ResumeGateRequestSchema = object(
+  { run: runRef(), moment: literals(["start-up", "resume"] as const), head: head() },
+  "heniochos/resume-gate-request@1",
+);
+export const ResumeGateVerdictSchema = Type.Union(
+  [
+    object({ verdict: Type.Literal("admit") }),
+    object({ verdict: Type.Literal("refuse"), reason: reason() }),
+  ],
+  { $id: "heniochos/resume-gate-verdict@1" },
+);
 
 export const flowSources = {
   FlowIntegrity: FlowIntegritySchema,

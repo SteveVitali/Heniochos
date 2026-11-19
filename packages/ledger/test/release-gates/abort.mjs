@@ -2,4 +2,5 @@
 // cancellable stream or handle: validation is synchronous, and the validating sink hands its call
 // options, abort signal included, to the inner sink. T23's writer and reader add the first scenario.
 export const abortScenarios = [];
-export const noAbortScenario = "T21 slice: no cancellable stream or handle until T23's writer and reader";
+export const noAbortScenario =
+  "T21 slice: no cancellable stream or handle until T23's writer and reader";

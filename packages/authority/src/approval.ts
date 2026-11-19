@@ -15,8 +15,22 @@
  *   presence, which C0 cannot verify, so it is refused `presence_verifier_not_admitted` (SD-111). Any
  *   route-eligible kind may deny. A `sandbox.weaken` ask needs `human-interactive` with scope `once`.
  */
-import { type ContentRef, type Digest, type Refusal, type Result, type RunRef, digest, err, ok, refusal } from "@heniochos/contracts";
-import { APPROVAL_CLASSES, APPROVAL_SCOPES, type APPROVER_KINDS } from "@heniochos/contracts/authority";
+import {
+  type ContentRef,
+  type Digest,
+  type Refusal,
+  type Result,
+  type RunRef,
+  digest,
+  err,
+  ok,
+  refusal,
+} from "@heniochos/contracts";
+import type {
+  APPROVAL_CLASSES,
+  APPROVAL_SCOPES,
+  APPROVER_KINDS,
+} from "@heniochos/contracts/authority";
 import type { DecisionContext } from "@heniochos/contracts/authority";
 import { checkApprovalClass, verifierNotAdmitted } from "./presence.js";
 
@@ -51,11 +65,12 @@ export interface ApprovalBindingFields {
 /** The binding's own domain, recorded in what it digests so no other record's digest can equal it. */
 export const APPROVAL_BINDING = "heniochos/authority/approval-binding@1";
 /** Who may answer `approve` per class (S3 §4.7 rule 1; S7 §4.3). Any route-eligible kind may answer `deny`. */
-export const APPROVER_ELIGIBILITY: Readonly<Record<ApprovalClass, readonly ApproverKind[]>> = Object.freeze({
-  routine: Object.freeze(["human", "human-interactive", "policy", "reviewer"] as const),
-  principal: Object.freeze(["human", "human-interactive"] as const),
-  "human-interactive": Object.freeze(["human-interactive"] as const),
-});
+export const APPROVER_ELIGIBILITY: Readonly<Record<ApprovalClass, readonly ApproverKind[]>> =
+  Object.freeze({
+    routine: Object.freeze(["human", "human-interactive", "policy", "reviewer"] as const),
+    principal: Object.freeze(["human", "human-interactive"] as const),
+    "human-interactive": Object.freeze(["human-interactive"] as const),
+  });
 
 /** The one digest an approval binds through (SD-117; REQ-SEC-610): every recorded field, canonical, in its own domain. */
 export function approvalBinding(f: ApprovalBindingFields): Result<Digest, Refusal> {
@@ -67,7 +82,14 @@ export function approvalBinding(f: ApprovalBindingFields): Result<Digest, Refusa
     effect: f.effect,
     args: f.argsDigest,
     requirements: f.requirementDigest,
-    preview: { origin: p?.origin, erasureScope: p?.erasureScope, epoch: p?.epoch, digest: p?.digest, digestDomain: p?.digestDomain, byteLength: p?.byteLength },
+    preview: {
+      origin: p?.origin,
+      erasureScope: p?.erasureScope,
+      epoch: p?.epoch,
+      digest: p?.digest,
+      digestDomain: p?.digestDomain,
+      byteLength: p?.byteLength,
+    },
     class: f.approvalClass,
     offeredScopes: [...(f.offeredScopes ?? [])],
     route: { principal: f.route?.principal, eligibility: f.route?.eligibility },
@@ -76,11 +98,30 @@ export function approvalBinding(f: ApprovalBindingFields): Result<Digest, Refusa
 }
 
 /** REQ-SEC-217: the preview an ask records covers the executed payload, byte for byte, or the ask is refused at creation. */
-export function checkPreview(preview: ContentRef, payload: ContentRef): Result<ContentRef, Refusal> {
+export function checkPreview(
+  preview: ContentRef,
+  payload: ContentRef,
+): Result<ContentRef, Refusal> {
   const shown = preview?.byteLength;
   const runs = payload?.byteLength;
-  if (!Number.isSafeInteger(shown) || !Number.isSafeInteger(runs)) return err(refusal("preview_incomplete", "a preview and the executed payload each record their byte length", ["preview"]));
-  return shown < runs ? err(refusal("preview_incomplete", "a preview is never a truncation of what executes: page it by reference instead", ["preview", "byteLength"])) : ok(preview);
+  if (!Number.isSafeInteger(shown) || !Number.isSafeInteger(runs)) {
+    return err(
+      refusal(
+        "preview_incomplete",
+        "a preview and the executed payload each record their byte length",
+        ["preview"],
+      ),
+    );
+  }
+  return shown < runs
+    ? err(
+        refusal(
+          "preview_incomplete",
+          "a preview is never a truncation of what executes: page it by reference instead",
+          ["preview", "byteLength"],
+        ),
+      )
+    : ok(preview);
 }
 
 /** What an answer chose: approve or deny, and for an approval the offered scope it selects. */
@@ -95,16 +136,48 @@ export interface AnswerChoice {
  * the presence verifier C0 does not admit, and a `sandbox.weaken` ask needs it with scope `once`.
  * The refusal's code is `ineligible`, `scope_not_once` or `presence_verifier_not_admitted`.
  */
-export function eligibleAnswer(approvalClass: ApprovalClass, approver: Approver, choice: AnswerChoice, route: ApprovalRoute, weaken = false): Result<Approver, Refusal> {
+export function eligibleAnswer(
+  approvalClass: ApprovalClass,
+  approver: Approver,
+  choice: AnswerChoice,
+  route: ApprovalRoute,
+  weaken = false,
+): Result<Approver, Refusal> {
   const human = approver?.kind === "human" || approver?.kind === "human-interactive";
-  const onRoute = human ? approver.principal === route?.principal : approver?.kind === "reviewer" ? route?.eligibility === "routine-reviewer" : approver?.kind === "policy";
-  if (!onRoute) return err(refusal("ineligible", "the answerer is not on this approval's route", ["approver"]));
-  if (!choice.approve) return ok(approver);
-  if (weaken && (approvalClass !== "human-interactive" || choice.scope !== "once")) return err(refusal("scope_not_once", "a sandbox.weaken ask is approved only as human-interactive with scope once", ["choice", "scope"]));
-  if (approver.kind === "human-interactive") return err(verifierNotAdmitted("a human-interactive answer", ["approver", "kind"]));
+  const onRoute = human
+    ? approver.principal === route?.principal
+    : approver?.kind === "reviewer"
+      ? route?.eligibility === "routine-reviewer"
+      : approver?.kind === "policy";
+  if (!onRoute) {
+    return err(refusal("ineligible", "the answerer is not on this approval's route", ["approver"]));
+  }
+  if (!choice.approve) {
+    return ok(approver);
+  }
+  if (weaken && (approvalClass !== "human-interactive" || choice.scope !== "once")) {
+    return err(
+      refusal(
+        "scope_not_once",
+        "a sandbox.weaken ask is approved only as human-interactive with scope once",
+        ["choice", "scope"],
+      ),
+    );
+  }
+  if (approver.kind === "human-interactive") {
+    return err(verifierNotAdmitted("a human-interactive answer", ["approver", "kind"]));
+  }
   if (!(APPROVER_ELIGIBILITY[approvalClass] ?? []).includes(approver.kind)) {
     const c = checkApprovalClass(approvalClass);
-    return err(c.ok ? refusal("ineligible", `a ${approver.kind} approver cannot approve a ${approvalClass} ask`, ["approver", "kind"]) : c.error);
+    return err(
+      c.ok
+        ? refusal(
+            "ineligible",
+            `a ${approver.kind} approver cannot approve a ${approvalClass} ask`,
+            ["approver", "kind"],
+          )
+        : c.error,
+    );
   }
   return ok(approver);
 }

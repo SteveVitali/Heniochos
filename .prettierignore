@@ -1,0 +1,31 @@
+# Prettier formats code only (T65a, ADR-226): .ts, .mts, .cts, .mjs, .cjs and .js under packages/,
+# tooling/ and examples/, and the root config modules. Loosening this file needs the operator's own
+# answer in GATE DECISIONS (docs/contributing/style.md).
+
+# Held to their generators' output by the drift gates, and to a digest.
+packages/contracts/src/generated/
+packages/contracts/src/standard-schema.ts
+
+# Program and build records, and throwaway spikes.
+docs/
+spikes/
+
+# Outputs, stores and caches.
+**/dist/
+**/node_modules/
+.toolchain/
+.pnpm-store/
+.pnpm-cache/
+.pnpm-state/
+.npm-cache/
+.turbo/
+
+# Data and documents, which are never formatted.
+*.json
+*.jsonc
+*.json5
+*.md
+*.mdx
+*.yaml
+*.yml
+*.csv

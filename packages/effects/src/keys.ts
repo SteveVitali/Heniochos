@@ -4,7 +4,15 @@
  * `{ runId, effect }`, so the key is the same across every attempt, writer, takeover and recovery of
  * one effect; a provider call id, an attempt number, a fence or any other member is refused by name.
  */
-import { type ContentDigest, type Digest, type Refusal, type Result, err, ok, refusal } from "@heniochos/contracts";
+import {
+  type ContentDigest,
+  type Digest,
+  type Refusal,
+  type Result,
+  err,
+  ok,
+  refusal,
+} from "@heniochos/contracts";
 import { type EffectDelivery, idempotencyKey } from "@heniochos/contracts/run";
 
 /** The only members a key input holds. */
@@ -22,9 +30,21 @@ const ARGS_DIGEST = /^hmac-sha256:[0-9a-f]{64}$/u;
  * attempt or fence can never enter a key.
  */
 export function effectKey(input: KeyInput): Result<Digest, Refusal> {
-  if (input === null || typeof input !== "object" || Array.isArray(input)) return err(refusal("key_input_invalid", "a key input is an object { runId, effect }", []));
-  const extra = Reflect.ownKeys(input).find((k) => typeof k !== "string" || !(KEY_INPUT_MEMBERS as readonly string[]).includes(k));
-  if (extra !== undefined) return err(refusal("key_input_excluded", "a key is derived from the run id and the effect ordinal only; call ids, attempts and fences never enter it", [String(extra)]));
+  if (input === null || typeof input !== "object" || Array.isArray(input)) {
+    return err(refusal("key_input_invalid", "a key input is an object { runId, effect }", []));
+  }
+  const extra = Reflect.ownKeys(input).find(
+    (k) => typeof k !== "string" || !(KEY_INPUT_MEMBERS as readonly string[]).includes(k),
+  );
+  if (extra !== undefined) {
+    return err(
+      refusal(
+        "key_input_excluded",
+        "a key is derived from the run id and the effect ordinal only; call ids, attempts and fences never enter it",
+        [String(extra)],
+      ),
+    );
+  }
   return idempotencyKey(input.runId, input.effect);
 }
 
@@ -33,7 +53,15 @@ export type KeyBinding = Pick<EffectDelivery, "key" | "argsDigest">;
 
 /** The key of `input`, bound to `argsDigest` (a keyed content digest, `hmac-sha256:`). */
 export function bindKey(input: KeyInput, argsDigest: ContentDigest): Result<KeyBinding, Refusal> {
-  if (typeof argsDigest !== "string" || !ARGS_DIGEST.test(argsDigest)) return err(refusal("args_digest_invalid", "an argument digest is a keyed content digest, hmac-sha256:<64 hex>", ["argsDigest"]));
+  if (typeof argsDigest !== "string" || !ARGS_DIGEST.test(argsDigest)) {
+    return err(
+      refusal(
+        "args_digest_invalid",
+        "an argument digest is a keyed content digest, hmac-sha256:<64 hex>",
+        ["argsDigest"],
+      ),
+    );
+  }
   const key = effectKey(input);
   return key.ok ? ok(Object.freeze({ key: key.value, argsDigest })) : key;
 }
@@ -44,10 +72,29 @@ export function bindKey(input: KeyInput, argsDigest: ContentDigest): Result<KeyB
  * other arguments is refused `key_args_mismatch` (R3 §4.4: reusing a key with different parameters
  * is an error).
  */
-export function checkKeyBinding(recorded: KeyBinding, presented: KeyInput & { readonly argsDigest: ContentDigest }): Result<KeyBinding, Refusal> {
+export function checkKeyBinding(
+  recorded: KeyBinding,
+  presented: KeyInput & { readonly argsDigest: ContentDigest },
+): Result<KeyBinding, Refusal> {
   const now = bindKey({ runId: presented.runId, effect: presented.effect }, presented.argsDigest);
-  if (!now.ok) return now;
-  if (now.value.key !== recorded.key) return err(refusal("key_mismatch", "the presented effect derives another key than the recorded one", ["key"]));
-  if (now.value.argsDigest !== recorded.argsDigest) return err(refusal("key_args_mismatch", "the key is bound to the intent's argument digest, and the presented arguments differ", ["argsDigest"]));
+  if (!now.ok) {
+    return now;
+  }
+  if (now.value.key !== recorded.key) {
+    return err(
+      refusal("key_mismatch", "the presented effect derives another key than the recorded one", [
+        "key",
+      ]),
+    );
+  }
+  if (now.value.argsDigest !== recorded.argsDigest) {
+    return err(
+      refusal(
+        "key_args_mismatch",
+        "the key is bound to the intent's argument digest, and the presented arguments differ",
+        ["argsDigest"],
+      ),
+    );
+  }
   return ok(recorded);
 }

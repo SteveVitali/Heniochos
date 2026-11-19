@@ -33,3 +33,19 @@ These are the terms every contribution to Heniochos is made under. Nothing is pu
 - Each package declares exactly one licence in its manifest, `"license": "Apache-2.0"`, and carries copies of the root `LICENSE` and `NOTICE`, listed in its `files`.
 - No directory inside a package carries a licence of its own. A component under other terms ships as a separately named package.
 - `node tooling/admission/project-licence.mjs --write` copies the root `LICENSE` and `NOTICE` into every workspace package. `pnpm lv11` runs the licence, notice, copied-source and project-licence checks.
+
+## Code style
+
+- **The guide.** `docs/contributing/style.md` is the code style guide. It covers layout, functions, naming, types, errors, comments and tests.
+- **The commands.**
+  - `pnpm format` formats every code file with Prettier at a width of 100, and `pnpm format:check` checks it.
+  - `pnpm lint` runs ESLint with typescript-eslint over every package and the tooling, and `pnpm lint:fix; pnpm format` applies its automatic fixes.
+  - `pnpm format:check` passes before every commit that changes code, and `pnpm lint` passes before a pull request opens.
+- **Exceptions.**
+  - The only ESLint directive allowed is a line comment, `// eslint-disable-next-line <rule> -- <reason>`. It never names a rule of the async and error-handling class, and it is never inline rule configuration.
+  - A `// prettier-ignore` is allowed only above an aligned table, with its reason.
+  - Each exception is listed in the pull request under `## Lint and format exceptions`. So is each new use of TypeScript's expect-error directive.
+- **Changing the configuration.** The configuration is `eslint.config.mjs`, `.prettierrc.json`, `.prettierignore`, `.editorconfig` and `tooling/eslint/`.
+  - A change that loosens the standard needs the project operator's own recorded answer. Loosening means a rule turned off or downgraded, a new ignore or override, or a width change.
+  - A change that tightens it needs a ticket that names it.
+  - No other ESLint or Prettier configuration file may exist anywhere in the tree.

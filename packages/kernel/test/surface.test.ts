@@ -10,48 +10,113 @@ import { committedSchema } from "./support.js";
 
 const root = (p: string) => fileURLToPath(new URL(`../../../${p}`, import.meta.url));
 const read = (p: string) => readFileSync(root(p), "utf8");
-const manifest = JSON.parse(read("packages/kernel/package.json")) as Record<string, Record<string, string>>;
+const manifest = JSON.parse(read("packages/kernel/package.json")) as Record<
+  string,
+  Record<string, string>
+>;
 
 /** The kernel's row of the spec artifact `package-graph.csv`: the parts it may depend on (T8's graph rules). */
-const GRAPH = (read("docs/2_canonical_spec_artifacts/package-graph.csv").split("\n").find((l) => l.startsWith("kernel,")) ?? "").split(",")[6]?.split(";") ?? [];
+const GRAPH =
+  (
+    read("docs/2_canonical_spec_artifacts/package-graph.csv")
+      .split("\n")
+      .find((l) => l.startsWith("kernel,")) ?? ""
+  )
+    .split(",")[6]
+    ?.split(";") ?? [];
 
 describe("the kernel's surface (AC1, AC2)", () => {
   it("links no provider, sandbox or store: its runtime edges and its source imports lie within its package-graph.csv row", () => {
     expect(GRAPH).toContain("contracts");
-    for (const part of ["authority", "sandbox", "ledger", "effects", "model"]) expect(GRAPH).not.toContain(part);
+    for (const part of ["authority", "sandbox", "ledger", "effects", "model"]) {
+      expect(GRAPH).not.toContain(part);
+    }
     const allowed = GRAPH.map((p) => `@heniochos/${p}`);
-    for (const edge of Object.keys({ ...manifest["dependencies"], ...manifest["peerDependencies"] })) expect(allowed, edge).toContain(edge);
+    for (const edge of Object.keys({
+      ...manifest.dependencies,
+      ...manifest.peerDependencies,
+    })) {
+      expect(allowed, edge).toContain(edge);
+    }
     for (const file of readdirSync(root("packages/kernel/src"))) {
-      const specifiers = [...read(`packages/kernel/src/${file}`).matchAll(/from "([^"]+)"/gu)].map((m) => m[1] as string);
-      for (const s of specifiers) expect(s.startsWith("./") || allowed.includes(s.replace(/^(@heniochos\/contracts)\/[a-z]+$/u, "$1")), `${file}: ${s}`).toBe(true);
+      const specifiers = [...read(`packages/kernel/src/${file}`).matchAll(/from "([^"]+)"/gu)].map(
+        (m) => m[1] as string,
+      );
+      for (const s of specifiers) {
+        expect(
+          s.startsWith("./") ||
+            allowed.includes(s.replace(/^(@heniochos\/contracts)\/[a-z]+$/u, "$1")),
+          `${file}: ${s}`,
+        ).toBe(true);
+      }
     }
   });
 
   it("is imported by no part: no other package declares it", () => {
     for (const dir of readdirSync(root("packages"))) {
-      if (dir === "kernel") continue;
+      if (dir === "kernel") {
+        continue;
+      }
       let m: Record<string, Record<string, string> | undefined>;
       try {
         m = JSON.parse(read(`packages/${dir}/package.json`));
       } catch {
         continue;
       }
-      for (const field of ["dependencies", "peerDependencies", "optionalDependencies", "devDependencies"]) expect(Object.keys(m[field] ?? {}), `${dir} ${field}`).not.toContain("@heniochos/kernel");
+      for (const field of [
+        "dependencies",
+        "peerDependencies",
+        "optionalDependencies",
+        "devDependencies",
+      ]) {
+        expect(Object.keys(m[field] ?? {}), `${dir} ${field}`).not.toContain("@heniochos/kernel");
+      }
     }
   });
 
   it("names each draft's committed body schema by its digest, and every kind it appends is stated", () => {
     for (const [kind, ref] of Object.entries(KERNEL_SCHEMAS)) {
-      expect(digest(committedSchema(ref.id) as never), kind).toEqual({ ok: true, value: ref.digest });
-      if (kind !== "terminal") expect(kindTable.find((k) => k.kind === kind)?.maxBodyBytes, kind).toEqual(expect.any(Number));
+      expect(digest(committedSchema(ref.id) as never), kind).toEqual({
+        ok: true,
+        value: ref.digest,
+      });
+      if (kind !== "terminal") {
+        expect(kindTable.find((k) => k.kind === kind)?.maxBodyBytes, kind).toEqual(
+          expect.any(Number),
+        );
+      }
     }
-    for (const kind of ["kernel.interrupt.applied", "kernel.strategy.bound", "ledger.step.opened"]) expect(kindTable.find((k) => k.kind === kind)).toMatchObject({ versions: [1], tier: "C0", intent: false });
+    for (const kind of [
+      "kernel.interrupt.applied",
+      "kernel.strategy.bound",
+      "ledger.step.opened",
+    ]) {
+      expect(kindTable.find((k) => k.kind === kind)).toMatchObject({
+        versions: [1],
+        tier: "C0",
+        intent: false,
+      });
+    }
   });
 
   it("runs every test file behind the no-network guard", () => {
-    expect(GUARDED).toEqual(["request", "get", "request", "get", "connect", "createConnection", "connect"]);
+    expect(GUARDED).toEqual([
+      "request",
+      "get",
+      "request",
+      "get",
+      "connect",
+      "createConnection",
+      "connect",
+    ]);
     expect(() => http.get("http://example.invalid")).toThrow(NETWORK_BLOCKED);
     expect(() => net.connect(80, "example.invalid")).toThrow(NETWORK_BLOCKED);
-    for (const file of readdirSync(root("packages/kernel/test")).filter((f) => f.endsWith(".test.ts"))) expect(read(`packages/kernel/test/${file}`).split("\n")[0], file).toMatch(/^import .*"\.\/no-network\.js";$/u);
+    for (const file of readdirSync(root("packages/kernel/test")).filter((f) =>
+      f.endsWith(".test.ts"),
+    )) {
+      expect(read(`packages/kernel/test/${file}`).split("\n")[0], file).toMatch(
+        /^import .*"\.\/no-network\.js";$/u,
+      );
+    }
   });
 });

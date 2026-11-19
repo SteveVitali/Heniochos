@@ -13,14 +13,91 @@
  * the typed settle on the attempt cap, `abandoned` with its reason and the per-wave cancellation
  * re-read, the closing group, and, after terminality, the recovery stream and recovery-work runs.
  */
-export { DELIVERY, type Delivery, EFFECT_CLASS_VOCABULARY, EFFECT_SPEC_REFUSALS, checkEffectSpec, classRank, effectiveClass, keyForwarding } from "./classes.js";
-export { DEFAULT_PLAN_POLICY, type PlanPolicy, derivePlan, mergePlans, planPolicy, resumePlan } from "./plan.js";
-export { KEY_INPUT_MEMBERS, type KeyBinding, type KeyInput, bindKey, checkKeyBinding, effectKey } from "./keys.js";
+export {
+  DELIVERY,
+  type Delivery,
+  EFFECT_CLASS_VOCABULARY,
+  EFFECT_SPEC_REFUSALS,
+  checkEffectSpec,
+  classRank,
+  effectiveClass,
+  keyForwarding,
+} from "./classes.js";
+export {
+  DEFAULT_PLAN_POLICY,
+  type PlanPolicy,
+  derivePlan,
+  mergePlans,
+  planPolicy,
+  resumePlan,
+} from "./plan.js";
+export {
+  KEY_INPUT_MEMBERS,
+  type KeyBinding,
+  type KeyInput,
+  bindKey,
+  checkKeyBinding,
+  effectKey,
+} from "./keys.js";
 export { type DeliveryInput, effectDelivery } from "./delivery.js";
-export { type AttemptCap, type AttemptCapConfig, type AttemptCapDeps, type AttemptVerdict, DISPATCHED_KIND, admitAttempt, attemptCount, createAttemptCap, nextAttempt } from "./attempts.js";
-export { type EffectFailure, FAILURE_CLASSES, type FailureClass, TOOL_ERROR_FAILURES, classifyFailure } from "./failures.js";
-export { DECISION_KIND, type EffectGateConfig, type EffectGateDeps, GATE_REFUSALS, createEffectGate } from "./gate.js";
-export { EFFECT_EVENT_SCHEMAS, intendedDraft, markerDraft, resolvedDraft, settledDraft } from "./drafts.js";
-export { APPROVAL_REQUESTED_KIND, EFFECT_WORDING, type EffectRecord, type EffectTable, FOLD_KINDS, TERMINAL_KINDS, foldEvent, stateOf, viewOf, wordingOf } from "./fold.js";
-export { RECOVERY_TABLE, type RecoveryAction, type StopState, atMostOnce, needsStop, recoveryAction, stopOf } from "./recovery.js";
-export { RECOVERY_WORK_REFUSALS, type RecoveryWork, type RecoveryWorkDeps, type RecoveryWorkRequest, admitRecoveryWork, reconcileWork } from "./terminal.js";
+export {
+  type AttemptCap,
+  type AttemptCapConfig,
+  type AttemptCapDeps,
+  type AttemptVerdict,
+  DISPATCHED_KIND,
+  admitAttempt,
+  attemptCount,
+  createAttemptCap,
+  nextAttempt,
+} from "./attempts.js";
+export {
+  type EffectFailure,
+  FAILURE_CLASSES,
+  type FailureClass,
+  TOOL_ERROR_FAILURES,
+  classifyFailure,
+} from "./failures.js";
+export {
+  DECISION_KIND,
+  type EffectGateConfig,
+  type EffectGateDeps,
+  GATE_REFUSALS,
+  createEffectGate,
+} from "./gate.js";
+export {
+  EFFECT_EVENT_SCHEMAS,
+  intendedDraft,
+  markerDraft,
+  resolvedDraft,
+  settledDraft,
+} from "./drafts.js";
+export {
+  APPROVAL_REQUESTED_KIND,
+  EFFECT_WORDING,
+  type EffectRecord,
+  type EffectTable,
+  FOLD_KINDS,
+  TERMINAL_KINDS,
+  foldEvent,
+  stateOf,
+  viewOf,
+  wordingOf,
+} from "./fold.js";
+export {
+  RECOVERY_TABLE,
+  type RecoveryAction,
+  type StopState,
+  atMostOnce,
+  needsStop,
+  recoveryAction,
+  stopOf,
+} from "./recovery.js";
+export {
+  RECOVERY_WORK_REFUSALS,
+  type RecoveryWork,
+  type RecoveryWorkDeps,
+  type RecoveryWorkRequest,
+  admitRecoveryWork,
+  reconcileWork,
+} from "./terminal.js";

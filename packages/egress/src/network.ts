@@ -27,7 +27,8 @@ export interface BrokerNetwork {
 }
 /** The host's own resolver and sockets. */
 export const systemNetwork: BrokerNetwork = {
-  resolve: async (host) => (await dns.promises.lookup(host, { all: true, verbatim: true })).map((a) => a.address),
+  resolve: async (host) =>
+    (await dns.promises.lookup(host, { all: true, verbatim: true })).map((a) => a.address),
   connect: (address, port) => net.connect({ host: address, port }),
 };
 /** SD-190's resolver stub: each name's addresses from `table`, an unknown name resolving to none; it never calls DNS. */
@@ -61,10 +62,19 @@ export interface UpstreamFaultHop {
   readonly received: readonly UpstreamSeen[];
   close(): Promise<void>;
 }
-const DEFAULT: UpstreamScript = { status: 200, headers: { "content-type": "application/json" }, body: "{}" };
+const DEFAULT: UpstreamScript = {
+  status: 200,
+  headers: { "content-type": "application/json" },
+  body: "{}",
+};
 
 /** Starts SD-190's scripted upstream hop on loopback, over TLS when given a key and certificate (never committed: a test makes them). */
-export async function upstreamFaultHop(options: { readonly tls?: { readonly key: string; readonly cert: string }; readonly fallback?: UpstreamScript } = {}): Promise<UpstreamFaultHop> {
+export async function upstreamFaultHop(
+  options: {
+    readonly tls?: { readonly key: string; readonly cert: string };
+    readonly fallback?: UpstreamScript;
+  } = {},
+): Promise<UpstreamFaultHop> {
   const scripts: UpstreamScript[] = [];
   const dialled: string[] = [];
   const received: UpstreamSeen[] = [];
@@ -73,16 +83,30 @@ export async function upstreamFaultHop(options: { readonly tls?: { readonly key:
     let body = 0;
     req.on("data", (d: Buffer) => (body += d.length));
     req.on("end", () => {
-      received.push(Object.freeze({ method: req.method ?? "", path: req.url ?? "", headers: Object.keys(req.headers).sort(), body }));
+      received.push(
+        Object.freeze({
+          method: req.method ?? "",
+          path: req.url ?? "",
+          headers: Object.keys(req.headers).sort(),
+          body,
+        }),
+      );
       const s = scripts.shift() ?? options.fallback ?? DEFAULT;
       const bytes = Buffer.from(s.body ?? "");
       res.writeHead(s.status, { ...s.headers, "content-length": String(bytes.length) });
-      if (s.cut === undefined) return void res.end(bytes);
+      if (s.cut === undefined) {
+        return void res.end(bytes);
+      }
       res.write(bytes.subarray(0, s.cut), () => res.socket?.destroy());
     });
   };
-  const server = options.tls ? https.createServer({ key: options.tls.key, cert: options.tls.cert }, answer) : http.createServer(answer);
-  server.on("connection", (s: net.Socket) => (sockets.add(s), s.on("close", () => sockets.delete(s))));
+  const server = options.tls
+    ? https.createServer({ key: options.tls.key, cert: options.tls.cert }, answer)
+    : http.createServer(answer);
+  server.on(
+    "connection",
+    (s: net.Socket) => (sockets.add(s), s.on("close", () => sockets.delete(s))),
+  );
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const port = (server.address() as net.AddressInfo).port;
   return {
@@ -91,27 +115,42 @@ export async function upstreamFaultHop(options: { readonly tls?: { readonly key:
     arm: (...s) => void scripts.push(...s),
     dialled,
     received,
-    close: () => new Promise<void>((resolve) => (sockets.forEach((s) => s.destroy()), server.close(() => resolve()))),
+    close: () =>
+      new Promise<void>(
+        (resolve) => (sockets.forEach((s) => s.destroy()), server.close(() => resolve())),
+      ),
   };
 }
 
 /** The server name of a TLS ClientHello at the start of `b`: the name, `null` when the bytes are not a ClientHello with one, or `undefined` while incomplete. */
 export function clientHelloServerName(b: Buffer): string | null | undefined {
-  if (b.length < 5) return undefined;
-  if (b[0] !== 0x16) return null;
+  if (b.length < 5) {
+    return undefined;
+  }
+  if (b[0] !== 0x16) {
+    return null;
+  }
   const end = 5 + b.readUInt16BE(3);
-  if (b.length < end) return end > 16_389 ? null : undefined;
+  if (b.length < end) {
+    return end > 16_389 ? null : undefined;
+  }
   try {
     let p = 5 + 4 + 2 + 32;
-    if (b[5] !== 0x01) return null;
+    if (b[5] !== 0x01) {
+      return null;
+    }
     p += 1 + b[p]!;
     p += 2 + b.readUInt16BE(p);
     p += 1 + b[p]!;
     const last = p + 2 + b.readUInt16BE(p);
     for (p += 2; p + 4 <= Math.min(last, end); p += 4 + b.readUInt16BE(p + 2)) {
-      if (b.readUInt16BE(p) !== 0) continue;
+      if (b.readUInt16BE(p) !== 0) {
+        continue;
+      }
       const len = b.readUInt16BE(p + 7);
-      return b[p + 6] === 0 && p + 9 + len <= end ? b.subarray(p + 9, p + 9 + len).toString("latin1") : null;
+      return b[p + 6] === 0 && p + 9 + len <= end
+        ? b.subarray(p + 9, p + 9 + len).toString("latin1")
+        : null;
     }
   } catch {
     // a short or malformed record is not a ClientHello with a server name

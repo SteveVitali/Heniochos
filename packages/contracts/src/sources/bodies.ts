@@ -21,11 +21,39 @@ import { semver } from "./compose.js";
 import { StructuralRefSchema } from "./content.js";
 import { eventCorrelation } from "./envelope.js";
 import { accountRef, boundedVector, decimal } from "./accounting.js";
-import { contentRef, digest, eventSeq, head, id, instant, literals, object, ordinal, recordRef, requestCommitment, runRef, safeUInt, streamRef } from "./identity.js";
-import { CallEstimateSchema, ModelErrorSchema, ModelRefSchema, StopReasonSchema, UsagePurposeSchema } from "./model.js";
+import {
+  contentRef,
+  digest,
+  eventSeq,
+  head,
+  id,
+  instant,
+  literals,
+  object,
+  ordinal,
+  recordRef,
+  requestCommitment,
+  runRef,
+  safeUInt,
+  streamRef,
+} from "./identity.js";
+import {
+  CallEstimateSchema,
+  ModelErrorSchema,
+  ModelRefSchema,
+  StopReasonSchema,
+  UsagePurposeSchema,
+} from "./model.js";
 import { EFFECT_CLASSES } from "../run/vocabulary.js";
 import { TOOL_ERROR_CLASSES } from "../harness/vocabulary.js";
-import { ResumeFactsSchema, WaitCountersSchema, WaitRecordSchema, leaseHolder, operationRef, takeoverReason } from "./run.js";
+import {
+  ResumeFactsSchema,
+  WaitCountersSchema,
+  WaitRecordSchema,
+  leaseHolder,
+  operationRef,
+  takeoverReason,
+} from "./run.js";
 import { DriverStopSchema, effectiveExecutionEnvelope } from "./control.js";
 import { ErasureScopeRefSchema } from "./custody.js";
 
@@ -45,13 +73,22 @@ export const ModelCallParamsSchema = object(
 );
 /** The endpoint the call went to (`server.address`, `server.port`). */
 export const ModelEndpointSchema = object(
-  { host: Type.String({ minLength: 1, maxLength: 253, pattern: "^[A-Za-z0-9.:[\\]-]+$" }), port: Type.Integer({ minimum: 1, maximum: 65535 }) },
+  {
+    host: Type.String({ minLength: 1, maxLength: 253, pattern: "^[A-Za-z0-9.:[\\]-]+$" }),
+    port: Type.Integer({ minimum: 1, maximum: 65535 }),
+  },
   "heniochos/model/endpoint@1",
 );
 /** Time to the first streamed chunk, in milliseconds; `unknown` when no chunk was timed, never zero. */
-export const ModelCallTimingSchema = object({ firstChunkMs: Type.Union([safeUInt(), Type.Literal("unknown")]) }, "heniochos/model/call-timing@1");
+export const ModelCallTimingSchema = object(
+  { firstChunkMs: Type.Union([safeUInt(), Type.Literal("unknown")]) },
+  "heniochos/model/call-timing@1",
+);
 /** K3's `ObservabilitySpec.otelType` per tool (`gen_ai.tool.type`). */
-export const ToolObservabilitySchema = object({ otelType: literals(["function", "extension", "datastore"] as const) }, "heniochos/tools/observability@1");
+export const ToolObservabilitySchema = object(
+  { otelType: literals(["function", "extension", "datastore"] as const) },
+  "heniochos/tools/observability@1",
+);
 
 /**
  * `ledger.run.created` (R2 §3.5 header, seq 1): the spec version the run was created under
@@ -77,7 +114,10 @@ export const RunCreatedBodySchema = object(
   "heniochos/ledger/run-created@1",
 );
 /** `ledger.run.started` (R2 §3.5 header, last): the run was admitted, under the writer fence it starts with. */
-export const RunStartedBodySchema = object({ fence: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }) }, "heniochos/ledger/run-started@1");
+export const RunStartedBodySchema = object(
+  { fence: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }) },
+  "heniochos/ledger/run-started@1",
+);
 const fence = (minimum: number) => Type.Integer({ minimum, maximum: Number.MAX_SAFE_INTEGER });
 /**
  * `ledger.run.resumed` (SD-061; R3 §5.3; REQ-RUN-331): a takeover, committed with the fence it raised
@@ -94,7 +134,9 @@ export const RunResumedBodySchema = object(
     previous: Type.Optional(leaseHolder()),
     holder: leaseHolder(),
     operator: Type.Optional(id("principal")),
-    resume: Type.Optional(Type.Object(ResumeFactsSchema.properties, { additionalProperties: false })),
+    resume: Type.Optional(
+      Type.Object(ResumeFactsSchema.properties, { additionalProperties: false }),
+    ),
   },
   "heniochos/ledger/run-resumed@1",
 );
@@ -108,7 +150,9 @@ export const RunParkedBodySchema = object(
     resumesWithoutProgress: ordinal(),
     maxResumesWithoutProgress: ordinal(),
     lastProgress: Type.Optional(object({ seq: eventSeq(), hash: digest() })),
-    lastError: Type.Optional(Type.String({ pattern: "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$", maxLength: 64 })),
+    lastError: Type.Optional(
+      Type.String({ pattern: "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$", maxLength: 64 }),
+    ),
   },
   "heniochos/ledger/run-parked@1",
 );
@@ -121,9 +165,14 @@ export const RunParkedBodySchema = object(
  */
 export const RunSuspendedBodySchema = object(
   {
-    waits: Type.Array(Type.Object(WaitRecordSchema.properties, { additionalProperties: false }), { maxItems: 16 }),
+    waits: Type.Array(Type.Object(WaitRecordSchema.properties, { additionalProperties: false }), {
+      maxItems: 16,
+    }),
     counters: Type.Object(WaitCountersSchema.properties, { additionalProperties: false }),
-    clock: object({ confirmedAt: instant(), uncertain: Type.Optional(object({ from: instant(), to: instant() })) }),
+    clock: object({
+      confirmedAt: instant(),
+      uncertain: Type.Optional(object({ from: instant(), to: instant() })),
+    }),
     driverStop: Type.Optional(Type.Union(DriverStopSchema.anyOf)),
     reconstructed: Type.Optional(Type.Literal(true)),
   },
@@ -133,9 +182,16 @@ export const RunSuspendedBodySchema = object(
  * The store-maintenance fence (D.3; X3 §5.1; REQ-ARCH-920): its generation, under which writers pause
  * for a migration. It names no writer fence or lease: the two fences never share a record (FND-O2-102).
  */
-export const MaintenanceFenceTakenBodySchema = object({ generation: fence(1), purpose: literals(["migration"] as const), drainMs: safeUInt() }, "heniochos/ledger/maintenance-fence-taken@1");
+export const MaintenanceFenceTakenBodySchema = object(
+  { generation: fence(1), purpose: literals(["migration"] as const), drainMs: safeUInt() },
+  "heniochos/ledger/maintenance-fence-taken@1",
+);
 export const MaintenanceFenceReleasedBodySchema = object(
-  { generation: fence(1), outcome: literals(["completed", "drain_timeout", "step_refused"] as const), steps: safeUInt() },
+  {
+    generation: fence(1),
+    outcome: literals(["completed", "drain_timeout", "step_refused"] as const),
+    steps: safeUInt(),
+  },
   "heniochos/ledger/maintenance-fence-released@1",
 );
 /**
@@ -144,15 +200,28 @@ export const MaintenanceFenceReleasedBodySchema = object(
  * (`generation`) or was a change every admitted older writer tolerates.
  */
 export const MigrationStepAppliedBodySchema = object(
-  { version: fence(1), from: safeUInt(), minWriter: fence(1), minReader: fence(1), fenced: Type.Boolean(), generation: Type.Optional(fence(1)) },
+  {
+    version: fence(1),
+    from: safeUInt(),
+    minWriter: fence(1),
+    minReader: fence(1),
+    fenced: Type.Boolean(),
+    generation: Type.Optional(fence(1)),
+  },
   "heniochos/ledger/migration-step-applied@1",
 );
-const structural = () => Type.Object(StructuralRefSchema.properties, { additionalProperties: false });
+const structural = () =>
+  Type.Object(StructuralRefSchema.properties, { additionalProperties: false });
 /** The adapter that rendered the call: its component kind, version and implementation digest (REQ-KRN-317), each bounded. */
 const adapter = () =>
   object({
-    kind: Type.Unsafe<`${string}#${string}`>(Type.String({ pattern: identifierPatterns.componentKind, maxLength: 256 })),
-    version: Type.String({ pattern: (semver() as unknown as { readonly pattern: string }).pattern, maxLength: 64 }),
+    kind: Type.Unsafe<`${string}#${string}`>(
+      Type.String({ pattern: identifierPatterns.componentKind, maxLength: 256 }),
+    ),
+    version: Type.String({
+      pattern: (semver() as unknown as { readonly pattern: string }).pattern,
+      maxLength: 64,
+    }),
     implDigest: digest(),
   });
 /**
@@ -176,7 +245,10 @@ export const ModelCallRequestedBodySchema = object(
     params: Type.Object(ModelCallParamsSchema.properties, { additionalProperties: false }),
     endpoint: Type.Object(ModelEndpointSchema.properties, { additionalProperties: false }),
     estimate: Type.Object(CallEstimateSchema.properties, { additionalProperties: false }),
-    strict: object({ requested: Type.Boolean(), applied: Type.Union([Type.Boolean(), Type.Literal("unknown")]) }),
+    strict: object({
+      requested: Type.Boolean(),
+      applied: Type.Union([Type.Boolean(), Type.Literal("unknown")]),
+    }),
     request: contentRef(),
     effectCeiling: Type.Optional(literals(EFFECT_CLASSES)),
     credentialMode: Type.Optional(literals(["brokered", "direct"] as const)),
@@ -244,7 +316,17 @@ export const ModelCallDeltaBodySchema = object(
 
 const revision = () => safeUInt();
 const step = <P extends Record<string, TSchema>>(properties: P, $id?: string) =>
-  object({ account: accountRef(), operation: operationRef(), request: requestCommitment(), before: revision(), revision: revision(), ...properties }, $id);
+  object(
+    {
+      account: accountRef(),
+      operation: operationRef(),
+      request: requestCommitment(),
+      before: revision(),
+      revision: revision(),
+      ...properties,
+    },
+    $id,
+  );
 const evidence = () => Type.Array(recordRef(), { minItems: 1, maxItems: 4 });
 const reservation = () => id("reservation");
 
@@ -257,7 +339,12 @@ export const BudgetAccountOpenedBodySchema = object(
     revision: Type.Literal(0),
     owner: runRef(),
     allocation: boundedVector(),
-    closure: object({ failure: boundedVector(), skip: boundedVector(), hold: boundedVector(), release: boundedVector() }),
+    closure: object({
+      failure: boundedVector(),
+      skip: boundedVector(),
+      hold: boundedVector(),
+      release: boundedVector(),
+    }),
   },
   "heniochos/budget-account-opened@1",
 );
@@ -268,16 +355,48 @@ export const BudgetAccountOpenedBodySchema = object(
  */
 export const BudgetAccountReconciledBodySchema = Type.Union(
   [
-    step({ kind: Type.Literal("reserve"), reservation: reservation(), owner: runRef(), binding: digest(), pool: literals(["work", "failure", "skip", "hold", "release"] as const), amount: boundedVector() }),
-    step({ kind: Type.Literal("account"), stream: streamRef(), from: head(), through: head(), records: safeUInt(), suffix: digest(), consumed: boundedVector(), overrun: boundedVector() }),
-    step({ kind: Type.Literal("reconcile"), reservation: reservation(), consumed: boundedVector(), unused: boundedVector(), evidence: evidence() }),
-    step({ kind: Type.Literal("release"), reservation: reservation(), released: boundedVector(), proof: evidence() }),
+    step({
+      kind: Type.Literal("reserve"),
+      reservation: reservation(),
+      owner: runRef(),
+      binding: digest(),
+      pool: literals(["work", "failure", "skip", "hold", "release"] as const),
+      amount: boundedVector(),
+    }),
+    step({
+      kind: Type.Literal("account"),
+      stream: streamRef(),
+      from: head(),
+      through: head(),
+      records: safeUInt(),
+      suffix: digest(),
+      consumed: boundedVector(),
+      overrun: boundedVector(),
+    }),
+    step({
+      kind: Type.Literal("reconcile"),
+      reservation: reservation(),
+      consumed: boundedVector(),
+      unused: boundedVector(),
+      evidence: evidence(),
+    }),
+    step({
+      kind: Type.Literal("release"),
+      reservation: reservation(),
+      released: boundedVector(),
+      proof: evidence(),
+    }),
   ],
   { $id: "heniochos/budget-account-reconciled@1" },
 );
 /** `budget.reservation.held`: an uncertain cost kept held until authoritative reconciliation (REQ-OBS-322). */
 export const BudgetReservationHeldBodySchema = step(
-  { reservation: reservation(), cause: literals(["abort", "crash", "lost-receipt", "erased-evidence", "inbox-expiry"] as const), held: boundedVector(), evidence: evidence() },
+  {
+    reservation: reservation(),
+    cause: literals(["abort", "crash", "lost-receipt", "erased-evidence", "inbox-expiry"] as const),
+    held: boundedVector(),
+    evidence: evidence(),
+  },
   "heniochos/budget-reservation-held@1",
 );
 
@@ -300,12 +419,31 @@ export const BudgetUsageConsumedBodySchema = object(
     reservation: Type.Optional(reservation()),
     child: Type.Optional(runRef()),
     purpose: Type.Union(UsagePurposeSchema.anyOf),
-    channel: literals(["provider", "gateway", "egress", "participant", "estimator", "local_meter"] as const),
+    channel: literals([
+      "provider",
+      "gateway",
+      "egress",
+      "participant",
+      "estimator",
+      "local_meter",
+    ] as const),
     accumulation: literals(["final", "cumulative", "incremental"] as const),
     observation: Type.Optional(recordRef()),
-    charged: object({ model_calls: safeUInt(), input_tokens: safeUInt(), output_tokens: safeUInt(), total_tokens: safeUInt(), cost_usd: Type.Union([decimal(), Type.Literal("unpriced")]) }),
-    basis: object({ input_tokens: tokenBasis(), output_tokens: tokenBasis(), cost_usd: literals(["priced", "unpriced"] as const) }),
-    cumulative: Type.Optional(object({ scope: id("usage-scope"), input_tokens: safeUInt(), output_tokens: safeUInt() })),
+    charged: object({
+      model_calls: safeUInt(),
+      input_tokens: safeUInt(),
+      output_tokens: safeUInt(),
+      total_tokens: safeUInt(),
+      cost_usd: Type.Union([decimal(), Type.Literal("unpriced")]),
+    }),
+    basis: object({
+      input_tokens: tokenBasis(),
+      output_tokens: tokenBasis(),
+      cost_usd: literals(["priced", "unpriced"] as const),
+    }),
+    cumulative: Type.Optional(
+      object({ scope: id("usage-scope"), input_tokens: safeUInt(), output_tokens: safeUInt() }),
+    ),
     counters: object({
       steps: safeUInt(),
       tool_calls: safeUInt(),
@@ -313,7 +451,14 @@ export const BudgetUsageConsumedBodySchema = object(
       spawns: safeUInt(),
       malformed: safeUInt(),
       toolErrors: safeUInt(),
-      identical: Type.Array(object({ tool: id("tool"), error: literals([...TOOL_ERROR_CLASSES, "denied", "timeout"] as const), count: safeUInt() }), { maxItems: 32 }),
+      identical: Type.Array(
+        object({
+          tool: id("tool"),
+          error: literals([...TOOL_ERROR_CLASSES, "denied", "timeout"] as const),
+          count: safeUInt(),
+        }),
+        { maxItems: 32 },
+      ),
     }),
   },
   "heniochos/budget-usage-consumed@1",
@@ -363,7 +508,16 @@ export const ErasureAppliedBodySchema = object(
     completion: literals(["applied", "escrow-pending", "boundary-qualified", "complete"] as const),
     receipt: digest(),
     ratchet: Type.Optional(object({ from: safeUInt(), to: safeUInt(), liveKeys: safeUInt() })),
-    residuals: Type.Array(literals(["ratchet-pending", "ledger-backup-unverified", "ledger-backup-violated", "platform-exclusion-unobserved", "wal-not-truncated"] as const), { maxItems: 5, uniqueItems: true }),
+    residuals: Type.Array(
+      literals([
+        "ratchet-pending",
+        "ledger-backup-unverified",
+        "ledger-backup-violated",
+        "platform-exclusion-unobserved",
+        "wal-not-truncated",
+      ] as const),
+      { maxItems: 5, uniqueItems: true },
+    ),
   },
   "heniochos/ledger/erasure-applied@1",
 );

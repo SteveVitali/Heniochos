@@ -8,12 +8,19 @@ import { ContractViolation } from "./errors.js";
 import type { OutcomeRecord, RunOutcome } from "./generated/types.js";
 
 /** REQ-ARCH-122's run outcomes (A3 §7.3), in its order. */
-export const RUN_OUTCOMES = ["completed", "failed", "cancelled", "budget_exhausted", "refused"] as const;
+export const RUN_OUTCOMES = [
+  "completed",
+  "failed",
+  "cancelled",
+  "budget_exhausted",
+  "refused",
+] as const;
 /** The outcome kinds, in X1's order. */
 export const OUTCOME_KINDS = ["scored", "not-scorable", "errored"] as const;
 
 /** True when `value` is one of the five run outcomes. */
-export const isRunOutcome = (value: unknown): value is RunOutcome => (RUN_OUTCOMES as readonly unknown[]).includes(value);
+export const isRunOutcome = (value: unknown): value is RunOutcome =>
+  (RUN_OUTCOMES as readonly unknown[]).includes(value);
 
 export interface OutcomeTally {
   readonly scored: number;
@@ -26,12 +33,23 @@ export interface OutcomeTally {
  * only. A value outside the vocabulary is the caller's unchecked input and throws `ContractViolation`.
  */
 export function tallyOutcomes(records: Iterable<OutcomeRecord>): OutcomeTally {
-  let scored = 0, notScorable = 0, errored = 0;
+  let scored = 0;
+  let notScorable = 0;
+  let errored = 0;
   for (const r of records) {
-    if (r.kind === "scored") scored++;
-    else if (r.kind === "not-scorable") notScorable++;
-    else if (r.kind === "errored") errored++;
-    else throw new ContractViolation("contracts/outcome_kind_unknown", "outcome-records-are-checked", "an outcome record is scored, not-scorable or errored");
+    if (r.kind === "scored") {
+      scored++;
+    } else if (r.kind === "not-scorable") {
+      notScorable++;
+    } else if (r.kind === "errored") {
+      errored++;
+    } else {
+      throw new ContractViolation(
+        "contracts/outcome_kind_unknown",
+        "outcome-records-are-checked",
+        "an outcome record is scored, not-scorable or errored",
+      );
+    }
   }
   return { scored, notScorable, errored };
 }

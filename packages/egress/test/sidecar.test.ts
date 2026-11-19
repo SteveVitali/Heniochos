@@ -16,21 +16,47 @@ import { httpRoute, keyed, onTeardown, policy, route, teardown } from "./support
 
 const CHILD = fileURLToPath(new URL("./fixtures/broker.child.mjs", import.meta.url));
 afterEach(teardown);
-const exited = (c: ChildProcess) => new Promise<void>((resolve) => (c.exitCode !== null || c.signalCode !== null ? resolve() : c.once("exit", () => resolve())));
-const out = (cmd: string, args: string[]) => spawnSync(cmd, args, { encoding: "utf8" }).stdout.trim();
+const exited = (c: ChildProcess) =>
+  new Promise<void>((resolve) =>
+    c.exitCode !== null || c.signalCode !== null ? resolve() : c.once("exit", () => resolve()),
+  );
+const out = (cmd: string, args: string[]) =>
+  spawnSync(cmd, args, { encoding: "utf8" }).stdout.trim();
 
 async function brokered() {
   const hop = await upstreamFaultHop();
   onTeardown(() => hop.close());
-  const child = fork(CHILD, [], { env: {}, execArgv: [], serialization: "advanced", stdio: ["ignore", "ignore", "ignore", "ipc"] });
-  onTeardown(() => (child.exitCode === null && child.signalCode === null ? child.kill("SIGKILL") : undefined));
+  const child = fork(CHILD, [], {
+    env: {},
+    execArgv: [],
+    serialization: "advanced",
+    stdio: ["ignore", "ignore", "ignore", "ipc"],
+  });
+  onTeardown(() =>
+    child.exitCode === null && child.signalCode === null ? child.kill("SIGKILL") : undefined,
+  );
   const drafts: EventDraft[] = [];
-  const r = await connectBroker(child as unknown as BrokerChannel, {}, { append: async (d) => void drafts.push(...d), keyed: async (t) => keyed(t) });
-  if (!r.ok) throw new Error(r.error.reason);
+  const r = await connectBroker(
+    child as unknown as BrokerChannel,
+    {},
+    { append: async (d) => void drafts.push(...d), keyed: async (t) => keyed(t) },
+  );
+  if (!r.ok) {
+    throw new Error(r.error.reason);
+  }
   const handle = r.value;
-  const loaded = await handle.load({ id: "pl-1", origin: 1 }, policy({ placement: "pl-1", routes: [httpRoute("local", `http://127.0.0.1:${hop.endpoint.port}`)], addresses: { literals: ["127.0.0.1"] } }));
+  const loaded = await handle.load(
+    { id: "pl-1", origin: 1 },
+    policy({
+      placement: "pl-1",
+      routes: [httpRoute("local", `http://127.0.0.1:${hop.endpoint.port}`)],
+      addresses: { literals: ["127.0.0.1"] },
+    }),
+  );
   const base = handle.routeBase("pl-1", "local");
-  if (!loaded.ok || !base.ok) throw new Error("the placement did not load");
+  if (!loaded.ok || !base.ok) {
+    throw new Error("the placement did not load");
+  }
   const port = handle.endpoint.kind === "loopback" ? handle.endpoint.port : 0;
   return { child, handle, hop, drafts, base: base.value, port };
 }
@@ -43,11 +69,39 @@ describe("the broker child (AC1, REQ-SEC-106, REQ-SEC-418)", () => {
     expect(b.handle.pid).toBe(b.child.pid);
     expect(b.handle.pid).not.toBe(process.pid);
     expect(Number(out("ps", ["-o", "ppid=", "-p", String(b.child.pid)]))).toBe(process.pid);
-    expect(out("lsof", ["-nP", "-a", "-p", String(b.child.pid), `-iTCP:${b.port}`, "-sTCP:LISTEN", "-t"])).toBe(String(b.child.pid));
-    expect(out("lsof", ["-nP", "-a", "-p", String(process.pid), `-iTCP:${b.port}`, "-sTCP:LISTEN", "-t"])).toBe("");
-    const probe = new Promise((resolve) => b.child.on("message", (m: { probe?: string }) => m?.probe && resolve(m)));
+    expect(
+      out("lsof", [
+        "-nP",
+        "-a",
+        "-p",
+        String(b.child.pid),
+        `-iTCP:${b.port}`,
+        "-sTCP:LISTEN",
+        "-t",
+      ]),
+    ).toBe(String(b.child.pid));
+    expect(
+      out("lsof", [
+        "-nP",
+        "-a",
+        "-p",
+        String(process.pid),
+        `-iTCP:${b.port}`,
+        "-sTCP:LISTEN",
+        "-t",
+      ]),
+    ).toBe("");
+    const probe = new Promise((resolve) =>
+      b.child.on("message", (m: { probe?: string }) => m?.probe && resolve(m)),
+    );
     b.child.send({ probe: "network" });
-    expect(await probe).toEqual({ probe: "network", connect: true, lookup: true, argv: 2, execArgv: 0 });
+    expect(await probe).toEqual({
+      probe: "network",
+      connect: true,
+      lookup: true,
+      argv: 2,
+      execArgv: 0,
+    });
   });
   it("killing it leaves no network: model routes fail with a typed transport error, and the upstream sees nothing", async () => {
     const b = await brokered();
@@ -55,18 +109,32 @@ describe("the broker child (AC1, REQ-SEC-106, REQ-SEC-418)", () => {
     await exited(b.child);
     await new Promise((resolve) => setImmediate(resolve));
     expect(b.handle.state()).toBe("unavailable");
-    expect(b.handle.routeBase("pl-1", "local")).toMatchObject({ ok: false, error: { code: "egress_unavailable" } });
-    expect(await b.handle.load({ id: "pl-1" }, policy({ placement: "pl-1", version: 2 }))).toMatchObject({ ok: false, error: { code: "egress_unavailable" } });
+    expect(b.handle.routeBase("pl-1", "local")).toMatchObject({
+      ok: false,
+      error: { code: "egress_unavailable" },
+    });
+    expect(
+      await b.handle.load({ id: "pl-1" }, policy({ placement: "pl-1", version: 2 })),
+    ).toMatchObject({ ok: false, error: { code: "egress_unavailable" } });
     await expect(route(b.base, "/v1/items")).rejects.toMatchObject({ code: "ECONNREFUSED" });
     expect(b.hop.received.length).toBe(0);
-    expect(b.drafts.filter((d) => d.kind === "egress.broker.lifecycle").map((d) => (d as unknown as { payload: { state: string } }).payload.state)).toEqual(["started", "ready", "crashed"]);
+    expect(
+      b.drafts
+        .filter((d) => d.kind === "egress.broker.lifecycle")
+        .map((d) => (d as unknown as { payload: { state: string } }).payload.state),
+    ).toEqual(["started", "ready", "crashed"]);
   });
   it("stops when its IPC lifeline goes, closing the listener", async () => {
     const b = await brokered();
     b.child.disconnect();
     await exited(b.child);
     expect(b.child.exitCode).toBe(0);
-    const refused = await new Promise((resolve) => net.connect(b.port, "127.0.0.1").on("error", (e: NodeJS.ErrnoException) => resolve(e.code)).on("connect", () => resolve("connected")));
+    const refused = await new Promise((resolve) =>
+      net
+        .connect(b.port, "127.0.0.1")
+        .on("error", (e: NodeJS.ErrnoException) => resolve(e.code))
+        .on("connect", () => resolve("connected")),
+    );
     expect(refused).toBe("ECONNREFUSED");
   });
 });
@@ -74,15 +142,26 @@ describe("the broker child (AC1, REQ-SEC-106, REQ-SEC-418)", () => {
 describe("no authority-bearing component in a sandbox: the broker's half (AC8, REQ-SEC-521)", () => {
   it("statically: egress creates one process, the broker child, by a plain fork with no wrapper or sandbox", () => {
     const src = new URL("../src/", import.meta.url);
-    const text = [...readdirSync(src).map((f) => readFileSync(new URL(f, src), "utf8")), readFileSync(new URL("../child/broker-child.mjs", import.meta.url), "utf8")].join("\n");
-    expect(text.match(/(?<![.\w])(?:fork|spawn|spawnSync|exec|execSync|execFile|execFileSync)\(/gu)).toEqual(["fork("]);
-    expect(text).toMatch(/fork\(new URL\("\.\.\/child\/broker-child\.mjs", import\.meta\.url\), \[\], \{ env: \{\}, execArgv: \[\]/u);
+    const text = [
+      ...readdirSync(src).map((f) => readFileSync(new URL(f, src), "utf8")),
+      readFileSync(new URL("../child/broker-child.mjs", import.meta.url), "utf8"),
+    ].join("\n");
+    expect(
+      text.match(/(?<![.\w])(?:fork|spawn|spawnSync|exec|execSync|execFile|execFileSync)\(/gu),
+    ).toEqual(["fork("]);
+    expect(text).toMatch(
+      /fork\(\s*new URL\(\s*"\.\.\/child\/broker-child\.mjs",\s*import\.meta\.url\s*\),\s*\[\],\s*\{\s*env:\s*\{\},\s*execArgv:\s*\[\]/u,
+    );
     expect(text).not.toMatch(/sandbox-exec|@heniochos\/sandbox|SandboxProfile/u);
   });
   it("at run time: the broker child runs the plain Node binary under the orchestrator, with no sandbox launcher in its ancestry", async () => {
     const b = await brokered();
     const args = out("ps", ["-o", "args=", "-p", String(b.child.pid)]);
     expect(args.startsWith(process.execPath)).toBe(true);
-    for (const pid of [b.child.pid!, process.pid]) expect(out("ps", ["-o", "args=", "-p", String(pid)])).not.toMatch(/sandbox-exec|bwrap|sandbox-linux/u);
+    for (const pid of [b.child.pid!, process.pid]) {
+      expect(out("ps", ["-o", "args=", "-p", String(pid)])).not.toMatch(
+        /sandbox-exec|bwrap|sandbox-linux/u,
+      );
+    }
   });
 });

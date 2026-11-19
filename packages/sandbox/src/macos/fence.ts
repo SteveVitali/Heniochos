@@ -21,14 +21,26 @@
 import { appendFileSync, closeSync, fsyncSync, mkdirSync, openSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type RecordRef, type RunRef, digest, unwrap } from "@heniochos/contracts";
-import type { ComputeFence, FenceTarget, HolderGeneration, SandboxFenceAppliedBody } from "@heniochos/contracts/compute";
+import type {
+  ComputeFence,
+  FenceTarget,
+  HolderGeneration,
+  SandboxFenceAppliedBody,
+} from "@heniochos/contracts/compute";
 import type { StopEvidence, StopResult } from "@heniochos/contracts/run";
 import { type ProcessRow, processTable, signalGroup } from "./spawn.js";
 
 /** Records the fence's stop on the run (the `sandbox.fence.applied` body) and returns the committed record. */
 export type FenceRecorder = (body: SandboxFenceAppliedBody) => Promise<RecordRef>;
 type Line =
-  | { readonly e: "starting"; readonly id: string; readonly placement: string; readonly holder: string; readonly generation: number; readonly at: number }
+  | {
+      readonly e: "starting";
+      readonly id: string;
+      readonly placement: string;
+      readonly holder: string;
+      readonly generation: number;
+      readonly at: number;
+    }
   | { readonly e: "started"; readonly id: string; readonly pgid: number; readonly at: number }
   | { readonly e: "exited"; readonly id: string; readonly at: number };
 /** One execution as the registry holds it. */
@@ -44,9 +56,20 @@ export interface Execution {
 }
 
 /** The residual reasons a held stop names. */
-export const FENCE_RESIDUALS = ["start_unrecorded", "descendant_outside_group", "group_survived", "registry_unreadable", "table_unreadable", "target_invalid", "stop_unrecorded"] as const;
+export const FENCE_RESIDUALS = [
+  "start_unrecorded",
+  "descendant_outside_group",
+  "group_survived",
+  "registry_unreadable",
+  "table_unreadable",
+  "target_invalid",
+  "stop_unrecorded",
+] as const;
 export type FenceResidual = (typeof FENCE_RESIDUALS)[number];
-export const FENCE_REASONS = Object.freeze({ id: "heniochos/sandbox/fence-residual@1", digest: unwrap(digest([...FENCE_RESIDUALS]), "sandbox") });
+export const FENCE_REASONS = Object.freeze({
+  id: "heniochos/sandbox/fence-residual@1",
+  digest: unwrap(digest([...FENCE_RESIDUALS]), "sandbox"),
+});
 /** How far a leader's table start time may sit from the recorded one, the table having second precision. */
 const START_SLACK_MS = 2_000;
 
@@ -78,7 +101,9 @@ export class FenceRegistry {
     }
     const byId = new Map<string, Execution>();
     for (const raw of text.split("\n")) {
-      if (!raw) continue;
+      if (!raw) {
+        continue;
+      }
       let l: Line;
       try {
         l = JSON.parse(raw) as Line;
@@ -86,9 +111,23 @@ export class FenceRegistry {
         return null;
       }
       const x = byId.get(l.id);
-      if (l.e === "starting") byId.set(l.id, { id: l.id, placement: l.placement, holder: l.holder, generation: l.generation, at: l.at, exited: false });
-      else if (!x) return null;
-      else byId.set(l.id, l.e === "started" ? { ...x, pgid: l.pgid, startedAt: l.at } : { ...x, exited: true });
+      if (l.e === "starting") {
+        byId.set(l.id, {
+          id: l.id,
+          placement: l.placement,
+          holder: l.holder,
+          generation: l.generation,
+          at: l.at,
+          exited: false,
+        });
+      } else if (!x) {
+        return null;
+      } else {
+        byId.set(
+          l.id,
+          l.e === "started" ? { ...x, pgid: l.pgid, startedAt: l.at } : { ...x, exited: true },
+        );
+      }
     }
     return [...byId.values()];
   }
@@ -98,9 +137,13 @@ const iso = (ms: number) => new Date(ms).toISOString();
 const descendants = (rows: readonly ProcessRow[], roots: ReadonlySet<number>): ProcessRow[] => {
   const out: ProcessRow[] = [];
   const seen = new Set(roots);
-  for (let grew = true; grew; ) {
+  for (let grew = true; grew;) {
     grew = false;
-    for (const r of rows) if (!seen.has(r.pid) && seen.has(r.ppid)) (seen.add(r.pid), out.push(r), (grew = true));
+    for (const r of rows) {
+      if (!seen.has(r.pid) && seen.has(r.ppid)) {
+        (seen.add(r.pid), out.push(r), (grew = true));
+      }
+    }
   }
   return out;
 };
@@ -124,26 +167,55 @@ export function createProcessGroupFence(deps: FenceDeps): ComputeFence {
       const t0 = deps.clock.now();
       const placements = [...(target?.placements ?? [])];
       const deadline = Date.parse(target?.deadline ?? "");
-      if (!placements.length || !Number.isFinite(deadline)) return { kind: "unsupported", reason: { schema: FENCE_REASONS, code: "target_invalid" } } as StopResult;
+      if (!placements.length || !Number.isFinite(deadline)) {
+        return {
+          kind: "unsupported",
+          reason: { schema: FENCE_REASONS, code: "target_invalid" },
+        } as StopResult;
+      }
       const residual: FenceResidual[] = [];
       const all = deps.registry.read(target.run);
-      if (!all) residual.push("registry_unreadable");
-      const mine = (all ?? []).filter((x) => x.holder === previous.holder && x.generation === previous.generation && (placements as readonly string[]).includes(x.placement) && !x.exited);
-      for (const x of mine) if (x.pgid === undefined) residual.push("start_unrecorded");
+      if (!all) {
+        residual.push("registry_unreadable");
+      }
+      const mine = (all ?? []).filter(
+        (x) =>
+          x.holder === previous.holder &&
+          x.generation === previous.generation &&
+          (placements as readonly string[]).includes(x.placement) &&
+          !x.exited,
+      );
+      for (const x of mine) {
+        if (x.pgid === undefined) {
+          residual.push("start_unrecorded");
+        }
+      }
       const rows = await table();
-      if (!rows) residual.push("table_unreadable");
+      if (!rows) {
+        residual.push("table_unreadable");
+      }
       // The recorded groups whose leader, if still present, is the recorded process.
       const groups = mine.flatMap((x) => {
-        if (x.pgid === undefined || !rows) return [];
+        if (x.pgid === undefined || !rows) {
+          return [];
+        }
         const leader = rows.find((r) => r.pid === x.pgid);
-        return leader && Math.abs(leader.started - (x.startedAt ?? x.at)) > START_SLACK_MS ? [] : [x.pgid];
+        return leader && Math.abs(leader.started - (x.startedAt ?? x.at)) > START_SLACK_MS
+          ? []
+          : [x.pgid];
       });
       let stopped = 0;
       for (const g of groups) {
         const members = new Set((rows ?? []).filter((r) => r.pgid === g).map((r) => r.pid));
-        if (!members.size) continue;
-        for (const _ of descendants(rows ?? [], members).filter((r) => r.pgid !== g)) residual.push("descendant_outside_group");
-        if (signalGroup(g, "SIGKILL")) stopped += 1;
+        if (!members.size) {
+          continue;
+        }
+        for (const _ of descendants(rows ?? [], members).filter((r) => r.pgid !== g)) {
+          residual.push("descendant_outside_group");
+        }
+        if (signalGroup(g, "SIGKILL")) {
+          stopped += 1;
+        }
       }
       // Observe: no recorded group keeps a member, until the deadline or the caller's abort.
       let alive = groups.filter((g) => signalGroup(g, 0));
@@ -151,27 +223,55 @@ export function createProcessGroupFence(deps: FenceDeps): ComputeFence {
         await pause(20);
         alive = alive.filter((g) => signalGroup(g, 0));
       }
-      for (const _ of alive) residual.push("group_survived");
+      for (const _ of alive) {
+        residual.push("group_survived");
+      }
       const confirmed = residual.length === 0;
-      const body: SandboxFenceAppliedBody = { previous: { holder: previous.holder, generation: previous.generation }, placements: placements as SandboxFenceAppliedBody["placements"], method: "process-group", stopped, unaccounted: residual.length, confirmed, ms: Math.max(0, Math.round(deps.clock.now() - t0)) };
+      const body: SandboxFenceAppliedBody = {
+        previous: { holder: previous.holder, generation: previous.generation },
+        placements: placements as SandboxFenceAppliedBody["placements"],
+        method: "process-group",
+        stopped,
+        unaccounted: residual.length,
+        confirmed,
+        ms: Math.max(0, Math.round(deps.clock.now() - t0)),
+      };
       let proof: RecordRef;
       try {
         proof = await deps.record(body);
       } catch {
-        return { kind: "unsupported", reason: { schema: FENCE_REASONS, code: "stop_unrecorded" } } as StopResult;
+        return {
+          kind: "unsupported",
+          reason: { schema: FENCE_REASONS, code: "stop_unrecorded" },
+        } as StopResult;
       }
       const evidence = {
-        subject: { holder: previous.holder, generation: previous.generation, placement: placements[0] },
+        subject: {
+          holder: previous.holder,
+          generation: previous.generation,
+          placement: placements[0],
+        },
         mechanism: "process-tree",
         observedAt: iso(deps.clock.now()),
         proof: [proof],
         coveredDescendants: [],
         keyHolders: [],
         keyReleaseProof: [],
-        residual: residual.map((code) => ({ reason: { schema: FENCE_REASONS, code }, holder: previous.holder })),
+        residual: residual.map((code) => ({
+          reason: { schema: FENCE_REASONS, code },
+          holder: previous.holder,
+        })),
         externalEffects: [],
       } as unknown as StopEvidence;
-      return (confirmed ? { kind: "confirmed", evidence } : { kind: "held", evidence, reasons: residual.map((code) => ({ schema: FENCE_REASONS, code })) }) as StopResult;
+      return (
+        confirmed
+          ? { kind: "confirmed", evidence }
+          : {
+              kind: "held",
+              evidence,
+              reasons: residual.map((code) => ({ schema: FENCE_REASONS, code })),
+            }
+      ) as StopResult;
     },
   };
 }

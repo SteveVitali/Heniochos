@@ -1,21 +1,44 @@
 // T36 AC2 (REQ-OBS-316): every T3 dimension is declared with one of the four kinds, and a seeded property
 // test per kind checks its combination and narrowing law.
 import { RESOURCE_DIMENSIONS } from "@heniochos/contracts";
-import { DIMENSION_KINDS, DIMENSION_LAWS, type DimensionKind, type ResourceDimensionName, combine, dimensionOf, isAdditive, narrows } from "@heniochos/budget";
+import {
+  DIMENSION_KINDS,
+  DIMENSION_LAWS,
+  type DimensionKind,
+  type ResourceDimensionName,
+  combine,
+  dimensionOf,
+  isAdditive,
+  narrows,
+} from "@heniochos/budget";
 import { seededRandom } from "@heniochos/testkit";
 import { describe, expect, it } from "vitest";
 
 const random = seededRandom(36);
-const big = (): bigint => BigInt(Math.floor(random.next() * 2 ** 40)) * 2n ** 30n + BigInt(Math.floor(random.next() * 2 ** 30));
-const of = (kind: DimensionKind) => (Object.keys(DIMENSION_LAWS) as ResourceDimensionName[]).filter((d) => DIMENSION_LAWS[d] === kind);
+const big = (): bigint =>
+  BigInt(Math.floor(random.next() * 2 ** 40)) * 2n ** 30n +
+  BigInt(Math.floor(random.next() * 2 ** 30));
+const of = (kind: DimensionKind) =>
+  (Object.keys(DIMENSION_LAWS) as ResourceDimensionName[]).filter(
+    (d) => DIMENSION_LAWS[d] === kind,
+  );
 const N = 200;
 
 describe("the dimension laws (AC2)", () => {
   it("declares every T3 dimension with exactly one of the four kinds, each kind used", () => {
     expect(Object.keys(DIMENSION_LAWS).sort()).toEqual(Object.keys(RESOURCE_DIMENSIONS).sort());
-    for (const k of Object.values(DIMENSION_LAWS)) expect(DIMENSION_KINDS).toContain(k);
-    for (const k of DIMENSION_KINDS) expect(of(k).length, k).toBeGreaterThan(0);
-    expect([DIMENSION_LAWS.depth, DIMENSION_LAWS.wall_ms, DIMENSION_LAWS.live_sandboxes, DIMENSION_LAWS.money]).toEqual(["path", "deadline", "gauge", "counter"]);
+    for (const k of Object.values(DIMENSION_LAWS)) {
+      expect(DIMENSION_KINDS).toContain(k);
+    }
+    for (const k of DIMENSION_KINDS) {
+      expect(of(k).length, k).toBeGreaterThan(0);
+    }
+    expect([
+      DIMENSION_LAWS.depth,
+      DIMENSION_LAWS.wall_ms,
+      DIMENSION_LAWS.live_sandboxes,
+      DIMENSION_LAWS.money,
+    ]).toEqual(["path", "deadline", "gauge", "counter"]);
   });
 
   it("a counter adds, exactly beyond 2^53, associatively and commutatively, and narrows to at most its parent", () => {
@@ -67,6 +90,12 @@ describe("the dimension laws (AC2)", () => {
   it("only counters are additive account keys; money is metered per currency", () => {
     expect(dimensionOf("money:USD")).toBe("money");
     expect(dimensionOf("dollars")).toBeUndefined();
-    expect([isAdditive("money:USD"), isAdditive("input_tokens"), isAdditive("depth"), isAdditive("live_sandboxes"), isAdditive("wall_ms")]).toEqual([true, true, false, false, false]);
+    expect([
+      isAdditive("money:USD"),
+      isAdditive("input_tokens"),
+      isAdditive("depth"),
+      isAdditive("live_sandboxes"),
+      isAdditive("wall_ms"),
+    ]).toEqual([true, true, false, false, false]);
   });
 });

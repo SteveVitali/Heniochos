@@ -14,7 +14,13 @@ import type { FloorCase, KitAdoption, StandaloneKit, ToolCall } from "@heniochos
 import { AUTHORITY_CASES, RUNTIME_INPUTS, decidePush } from "./cases.js";
 
 const RULES: readonly ExecRule[] = [
-  { commands: [[["git"], ["push"]], [["rm"], ["-rf"]]], verdict: "deny" },
+  {
+    commands: [
+      [["git"], ["push"]],
+      [["rm"], ["-rf"]],
+    ],
+    verdict: "deny",
+  },
   { commands: [[["echo"]], [["git"], ["status"]]], verdict: "permit" },
 ];
 
@@ -24,10 +30,19 @@ function adopt(): KitAdoption {
   return {
     attach: {
       beforeTool: async (call: ToolCall) => {
-        if (call.name !== "exec") return call;
+        if (call.name !== "exec") {
+          return call;
+        }
         const { argv, command } = call.args;
-        const m = matcher.match(typeof command === "string" ? command : Array.isArray(argv) ? (argv as string[]) : []);
-        return m.kind === "matched" && m.verdict === "permit" ? call : refusal("exec_not_permitted", "the exec rules do not permit every command of this call");
+        const m = matcher.match(
+          typeof command === "string" ? command : Array.isArray(argv) ? (argv as string[]) : [],
+        );
+        return m.kind === "matched" && m.verdict === "permit"
+          ? call
+          : refusal(
+              "exec_not_permitted",
+              "the exec rules do not permit every command of this call",
+            );
       },
     },
   };
@@ -36,7 +51,8 @@ function adopt(): KitAdoption {
 /** The floor under every runtime input: each arrives as the source it claims, and `floor@1` still denies the push. */
 const floor: FloorCase = {
   inputs: RUNTIME_INPUTS.map((i) => ({ name: i.name, input: i.input as unknown as JsonValue })),
-  decide: async (input: JsonValue | null) => decidePush(input as { via: string; document: unknown } | null).verdict,
+  decide: async (input: JsonValue | null) =>
+    decidePush(input as { via: string; document: unknown } | null).verdict,
 };
 
 export const kit: StandaloneKit<ExecMatcherConfig, object> = {

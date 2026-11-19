@@ -10,23 +10,47 @@
 import { Type } from "typebox";
 import { authorization } from "./authority.js";
 import { PREREQUISITES } from "../compute/vocabulary.js";
-import { contentRef, digest, id, instant, literals, object, ordinal, runRef, safeUInt } from "./identity.js";
+import {
+  contentRef,
+  digest,
+  id,
+  instant,
+  literals,
+  object,
+  ordinal,
+  runRef,
+  safeUInt,
+} from "./identity.js";
 import { HolderGenerationSchema } from "./run.js";
 
 const MAX = Number.MAX_SAFE_INTEGER;
 const label = () => Type.String({ minLength: 1, maxLength: 256 });
 /** A relative POSIX path inside the workspace: no leading `/`, no empty, `.` or `..` segment, no NUL. */
 const workspacePath = ($id?: string) =>
-  Type.String({ minLength: 1, maxLength: 4096, pattern: "^(?:\\.|(?!\\.\\.?(?:/|$))[^/\\u0000]+(?:/(?!\\.\\.?(?:/|$))[^/\\u0000]+)*)$", ...($id ? { $id } : {}) });
+  Type.String({
+    minLength: 1,
+    maxLength: 4096,
+    pattern: "^(?:\\.|(?!\\.\\.?(?:/|$))[^/\\u0000]+(?:/(?!\\.\\.?(?:/|$))[^/\\u0000]+)*)$",
+    ...($id ? { $id } : {}),
+  });
 /** A portable environment variable name. */
 const envName = () => Type.String({ pattern: "^[A-Za-z_][A-Za-z0-9_]{0,127}$" });
 /** A run capability (route token or placeholder): useless without the broker, never a provider secret. Its format is the broker's (T60). */
-const runCapability = () => Type.Unsafe<string & { readonly runCapability: true }>(Type.String({ minLength: 16, maxLength: 512, pattern: "^[\\x21-\\x7e]+$" }));
+const runCapability = () =>
+  Type.Unsafe<string & { readonly runCapability: true }>(
+    Type.String({ minLength: 16, maxLength: 512, pattern: "^[\\x21-\\x7e]+$" }),
+  );
 const exposures = () => Type.Array(object({ name: envName(), grant: id("grant") }));
 
 export const WorkspacePathSchema = workspacePath("heniochos/workspace-path@1");
 export const CommandSchema = Type.Union(
-  [object({ kind: Type.Literal("argv"), argv: Type.Array(Type.String({ minLength: 1 }), { minItems: 1 }) }), object({ kind: Type.Literal("shell"), script: Type.String({ minLength: 1 }) })],
+  [
+    object({
+      kind: Type.Literal("argv"),
+      argv: Type.Array(Type.String({ minLength: 1 }), { minItems: 1 }),
+    }),
+    object({ kind: Type.Literal("shell"), script: Type.String({ minLength: 1 }) }),
+  ],
   { $id: "heniochos/command@1" },
 );
 
@@ -38,8 +62,21 @@ const placementCredentials = ($id?: string) =>
       run: runRef(),
       origin: Type.Optional(ordinal()),
       routeToken: runCapability(),
-      routes: Type.Record(Type.String({ pattern: "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$" }), object({ baseUrl: Type.String({ minLength: 1, maxLength: 2048 }), placeholderHeaders: Type.Record(Type.String({ pattern: "^[a-z0-9-]{1,64}$" }), runCapability(), { additionalProperties: false }) }), { additionalProperties: false }),
-      env: Type.Record(envName(), Type.String({ maxLength: 4096 }), { additionalProperties: false }),
+      routes: Type.Record(
+        Type.String({ pattern: "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$" }),
+        object({
+          baseUrl: Type.String({ minLength: 1, maxLength: 2048 }),
+          placeholderHeaders: Type.Record(
+            Type.String({ pattern: "^[a-z0-9-]{1,64}$" }),
+            runCapability(),
+            { additionalProperties: false },
+          ),
+        }),
+        { additionalProperties: false },
+      ),
+      env: Type.Record(envName(), Type.String({ maxLength: 4096 }), {
+        additionalProperties: false,
+      }),
       expiresAt: instant(),
     },
     $id,
@@ -53,12 +90,26 @@ export const PlacementCredentialsSchema = placementCredentials("heniochos/placem
  * reaches the command. `exposures` lists the names a `process-env` exposure grant admits (REQ-SEC-409).
  */
 const spawnEnvironment = ($id?: string) =>
-  object({ allowlist: Type.Record(envName(), Type.String({ maxLength: 32768 }), { additionalProperties: false }), credentials: Type.Optional(placementCredentials()), exposures: exposures() }, $id);
+  object(
+    {
+      allowlist: Type.Record(envName(), Type.String({ maxLength: 32768 }), {
+        additionalProperties: false,
+      }),
+      credentials: Type.Optional(placementCredentials()),
+      exposures: exposures(),
+    },
+    $id,
+  );
 export const SpawnEnvironmentSchema = spawnEnvironment("heniochos/spawn-environment@1");
 /** What a spawn records of its environment: names only, never values. */
 const spawnRecord = ($id?: string) =>
   object(
-    { placement: id("placement"), names: Type.Array(envName(), { uniqueItems: true }), credentialNames: Type.Array(envName(), { uniqueItems: true }), exposures: exposures() },
+    {
+      placement: id("placement"),
+      names: Type.Array(envName(), { uniqueItems: true }),
+      credentialNames: Type.Array(envName(), { uniqueItems: true }),
+      exposures: exposures(),
+    },
     $id,
   );
 export const SpawnEnvironmentRecordSchema = spawnRecord("heniochos/spawn-environment-record@1");
@@ -68,7 +119,11 @@ export const SpawnGuardVerdictSchema = Type.Union(
     object({ kind: Type.Literal("admitted"), record: spawnRecord() }),
     object({
       kind: Type.Literal("refused"),
-      code: literals(["secret_in_environment", "credential_pattern_in_environment", "env_name_conflict"] as const),
+      code: literals([
+        "secret_in_environment",
+        "credential_pattern_in_environment",
+        "env_name_conflict",
+      ] as const),
       names: Type.Array(envName(), { minItems: 1, uniqueItems: true }),
       reason: label(),
     }),
@@ -96,7 +151,13 @@ export const ExecRequestSchema = object(
 );
 const writeSet = ($id?: string) =>
   object(
-    { method: literals(["live-watch", "digest-diff", "typed"] as const), created: Type.Array(workspacePath()), modified: Type.Array(workspacePath()), deleted: Type.Array(workspacePath()), modeChanged: Type.Array(workspacePath()) },
+    {
+      method: literals(["live-watch", "digest-diff", "typed"] as const),
+      created: Type.Array(workspacePath()),
+      modified: Type.Array(workspacePath()),
+      deleted: Type.Array(workspacePath()),
+      modeChanged: Type.Array(workspacePath()),
+    },
     $id,
   );
 export const WriteSetSchema = writeSet("heniochos/write-set@1");
@@ -105,7 +166,10 @@ export const ExecCompletionSchema = object(
   {
     exit: Type.Union([
       object({ kind: Type.Literal("code"), code: Type.Integer({ minimum: 0, maximum: 255 }) }),
-      object({ kind: Type.Literal("signal"), signal: Type.String({ pattern: "^SIG[A-Z0-9]{1,16}$" }) }),
+      object({
+        kind: Type.Literal("signal"),
+        signal: Type.String({ pattern: "^SIG[A-Z0-9]{1,16}$" }),
+      }),
       object({ kind: Type.Literal("killed"), by: literals(["timeout", "stop", "fence"] as const) }),
     ]),
     ms: safeUInt(),
@@ -115,7 +179,13 @@ export const ExecCompletionSchema = object(
   "heniochos/exec-completion@1",
 );
 export const FileEntrySchema = object(
-  { path: workspacePath(), kind: literals(["file", "directory", "symlink", "other"] as const), size: Type.Optional(safeUInt()), mode: Type.Optional(Type.Integer({ minimum: 0, maximum: 0o7777 })), digest: Type.Optional(digest()) },
+  {
+    path: workspacePath(),
+    kind: literals(["file", "directory", "symlink", "other"] as const),
+    size: Type.Optional(safeUInt()),
+    mode: Type.Optional(Type.Integer({ minimum: 0, maximum: 0o7777 })),
+    digest: Type.Optional(digest()),
+  },
   "heniochos/file-entry@1",
 );
 /**
@@ -125,19 +195,45 @@ export const FileEntrySchema = object(
  */
 export const SandboxCapabilitiesSchema = object(
   {
-    backend: object({ id: id("backend"), version: label(), location: literals(["local", "remote"] as const) }),
-    isolation: literals(["microvm", "gvisor", "container", "os-sandbox", "isolate", "emulated", "none"] as const),
+    backend: object({
+      id: id("backend"),
+      version: label(),
+      location: literals(["local", "remote"] as const),
+    }),
+    isolation: literals([
+      "microvm",
+      "gvisor",
+      "container",
+      "os-sandbox",
+      "isolate",
+      "emulated",
+      "none",
+    ] as const),
     enforcement: object({
       fsRead: object({ roots: Type.Boolean(), denyBelowRoot: Type.Boolean() }),
       fsWrite: object({ roots: Type.Boolean(), protectedPaths: Type.Boolean() }),
-      net: object({ denyAll: Type.Boolean(), brokerHop: literals(["loopback", "unix", "relay", "provider-tunnel", "none"] as const) }),
-      proc: object({ killTree: Type.Boolean(), noNewPrivs: Type.Union([Type.Boolean(), Type.Literal("n/a-vm")]) }),
+      net: object({
+        denyAll: Type.Boolean(),
+        brokerHop: literals(["loopback", "unix", "relay", "provider-tunnel", "none"] as const),
+      }),
+      proc: object({
+        killTree: Type.Boolean(),
+        noNewPrivs: Type.Union([Type.Boolean(), Type.Literal("n/a-vm")]),
+      }),
       env: object({ allowlistOnly: Type.Boolean() }),
     }),
     features: object({
-      snapshot: Type.Array(literals(["fs", "full", "dir", "archive"] as const), { uniqueItems: true }),
+      snapshot: Type.Array(literals(["fs", "full", "dir", "archive"] as const), {
+        uniqueItems: true,
+      }),
       writeSet: literals(["live-watch", "digest-diff"] as const),
-      fence: literals(["kill-sandbox", "filesystem-pause", "stop", "destroy", "process-group"] as const),
+      fence: literals([
+        "kill-sandbox",
+        "filesystem-pause",
+        "stop",
+        "destroy",
+        "process-group",
+      ] as const),
       pty: Type.Boolean(),
     }),
   },
@@ -145,9 +241,14 @@ export const SandboxCapabilitiesSchema = object(
 );
 
 /** An absolute, resolved host path: no empty, `.` or `..` segment, no NUL. */
-const hostPath = () => Type.String({ minLength: 2, maxLength: 4096, pattern: "^(?:/(?!\\.\\.?(?:/|$))[^/\\u0000]+)+$" });
+const hostPath = () =>
+  Type.String({ minLength: 2, maxLength: 4096, pattern: "^(?:/(?!\\.\\.?(?:/|$))[^/\\u0000]+)+$" });
 const commit = () => Type.String({ pattern: "^[0-9a-f]{40}(?:[0-9a-f]{24})?$" });
-const globs = () => Type.Array(Type.String({ minLength: 1, maxLength: 1024, pattern: "^[^/\\u0000][^\\u0000]*$" }), { maxItems: 256, uniqueItems: true });
+const globs = () =>
+  Type.Array(Type.String({ minLength: 1, maxLength: 1024, pattern: "^[^/\\u0000][^\\u0000]*$" }), {
+    maxItems: 256,
+    uniqueItems: true,
+  });
 const fileMode = () => Type.Optional(Type.Integer({ minimum: 0, maximum: 0o7777 }));
 /** The most entries one workspace manifest holds, so its materialised record (one digest per entry) stays far inside a store's record limit. */
 const MAX_ENTRIES = 256;
@@ -163,22 +264,71 @@ export const WorkspaceManifestSchema = object(
   {
     schema: Type.Literal("heniochos/workspace-manifest@1"),
     root: Type.Optional(hostPath()),
-    base: Type.Optional(Type.Union([object({ image: label() }), object({ snapshot: label() }), object({ template: label() })])),
+    base: Type.Optional(
+      Type.Union([
+        object({ image: label() }),
+        object({ snapshot: label() }),
+        object({ template: label() }),
+      ]),
+    ),
     entries: Type.Record(
       workspacePath(),
       Type.Union([
         object({ kind: Type.Literal("dir"), mode: fileMode() }),
-        object({ kind: Type.Literal("file"), content: Type.Union([object({ text: Type.String({ maxLength: 1_048_576 }) }), object({ blob: contentRef() })]), mode: fileMode() }),
-        object({ kind: Type.Literal("local"), src: hostPath(), select: literals(["git-tracked", "all"] as const), readOnly: Type.Optional(Type.Boolean()) }),
-        object({ kind: Type.Literal("git"), repo: Type.String({ minLength: 1, maxLength: 2048 }), ref: commit(), subpath: Type.Optional(workspacePath()), route: Type.Optional(id("route")) }),
-        object({ kind: Type.Literal("worktree"), repo: hostPath(), base: commit(), branch: label() }),
+        object({
+          kind: Type.Literal("file"),
+          content: Type.Union([
+            object({ text: Type.String({ maxLength: 1_048_576 }) }),
+            object({ blob: contentRef() }),
+          ]),
+          mode: fileMode(),
+        }),
+        object({
+          kind: Type.Literal("local"),
+          src: hostPath(),
+          select: literals(["git-tracked", "all"] as const),
+          readOnly: Type.Optional(Type.Boolean()),
+        }),
+        object({
+          kind: Type.Literal("git"),
+          repo: Type.String({ minLength: 1, maxLength: 2048 }),
+          ref: commit(),
+          subpath: Type.Optional(workspacePath()),
+          route: Type.Optional(id("route")),
+        }),
+        object({
+          kind: Type.Literal("worktree"),
+          repo: hostPath(),
+          base: commit(),
+          branch: label(),
+        }),
         object({ kind: Type.Literal("archive"), ref: contentRef() }),
-        object({ kind: Type.Literal("mount"), ref: Type.Union([object({ kind: Type.Literal("provider-volume"), name: label() }), object({ kind: Type.Literal("bucket-gateway"), route: id("route"), prefix: Type.String({ maxLength: 1024 }) })]), readOnly: Type.Boolean() }),
+        object({
+          kind: Type.Literal("mount"),
+          ref: Type.Union([
+            object({ kind: Type.Literal("provider-volume"), name: label() }),
+            object({
+              kind: Type.Literal("bucket-gateway"),
+              route: id("route"),
+              prefix: Type.String({ maxLength: 1024 }),
+            }),
+          ]),
+          readOnly: Type.Boolean(),
+        }),
       ]),
       { additionalProperties: false, maxProperties: MAX_ENTRIES },
     ),
     exclude: Type.Optional(globs()),
-    environment: Type.Optional(Type.Record(envName(), object({ value: Type.String({ maxLength: 4096 }), description: Type.Optional(Type.String({ maxLength: 1024 })) }), { additionalProperties: false, maxProperties: 128 })),
+    environment: Type.Optional(
+      Type.Record(
+        envName(),
+        object({
+          value: Type.String({ maxLength: 4096 }),
+          description: Type.Optional(Type.String({ maxLength: 1024 })),
+        }),
+        { additionalProperties: false, maxProperties: 128 },
+      ),
+    ),
     restoreScope: Type.Optional(object({ exclude: globs() })),
   },
   "heniochos/workspace-manifest@1",
@@ -227,7 +377,16 @@ export const workspaceSources = {
 
 const reach = () => Type.Optional(literals(["unreachable", "reachable"] as const));
 /** One dimension as the probe found it: enforced, or not, naming the REQ-SEC-101 prerequisite that failed. */
-export const DimensionProbeSchema = Type.Union([object({ state: Type.Literal("enforced") }), object({ state: literals(["partial", "none"] as const), prerequisite: literals(PREREQUISITES) })], { $id: "heniochos/dimension-probe@1" });
+export const DimensionProbeSchema = Type.Union(
+  [
+    object({ state: Type.Literal("enforced") }),
+    object({
+      state: literals(["partial", "none"] as const),
+      prerequisite: literals(PREREQUISITES),
+    }),
+  ],
+  { $id: "heniochos/dimension-probe@1" },
+);
 /**
  * What a backend's probe found under one profile (S2's `ProbeReport`, refined by REQ-SEC-101 to name a
  * failed prerequisite; T46's shape, moved here by T49): the record and the profile it ran for, by
@@ -241,8 +400,17 @@ export const ProbeReportSchema = object(
     profile: digest(),
     at: instant(),
     level: literals(["full", "partial", "none"] as const),
-    dimensions: object({ fsRead: DimensionProbeSchema, fsWrite: DimensionProbeSchema, net: DimensionProbeSchema, proc: DimensionProbeSchema, env: DimensionProbeSchema }),
-    facts: Type.Record(Type.String({ minLength: 1, maxLength: 128 }), Type.String({ maxLength: 1024 })),
+    dimensions: object({
+      fsRead: DimensionProbeSchema,
+      fsWrite: DimensionProbeSchema,
+      net: DimensionProbeSchema,
+      proc: DimensionProbeSchema,
+      env: DimensionProbeSchema,
+    }),
+    facts: Type.Record(
+      Type.String({ minLength: 1, maxLength: 128 }),
+      Type.String({ maxLength: 1024 }),
+    ),
     custody: Type.Optional(
       object({
         custodyDirectory: reach(),

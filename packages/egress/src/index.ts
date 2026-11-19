@@ -28,8 +28,27 @@ export {
   type EgressVerdict,
   serveBroker,
 } from "./broker.js";
-export { type BrokerClientDeps, type BrokerStart, type EgressBrokerHandle, type EgressDecider, type EgressDeciderDeps, connectBroker, createEgressDecider, startEgressBroker } from "./client.js";
-export { type BrokerNetwork, type BrokerSocket, type UpstreamFaultHop, type UpstreamScript, type UpstreamSeen, clientHelloServerName, resolverStub, systemNetwork, upstreamFaultHop } from "./network.js";
+export {
+  type BrokerClientDeps,
+  type BrokerStart,
+  type EgressBrokerHandle,
+  type EgressDecider,
+  type EgressDeciderDeps,
+  connectBroker,
+  createEgressDecider,
+  startEgressBroker,
+} from "./client.js";
+export {
+  type BrokerNetwork,
+  type BrokerSocket,
+  type UpstreamFaultHop,
+  type UpstreamScript,
+  type UpstreamSeen,
+  clientHelloServerName,
+  resolverStub,
+  systemNetwork,
+  upstreamFaultHop,
+} from "./network.js";
 export {
   EGRESS_EVENT_SCHEMAS,
   type EgressKind,
@@ -68,9 +87,25 @@ export {
   scrubHeaders,
   withinBinding,
 } from "./secrets.js";
-export { ADDRESS_CLASSES, type AddressClass, type CanonicalHost, addressClass, canonicalHost, hostWithin, ruleHost } from "./hosts.js";
+export {
+  ADDRESS_CLASSES,
+  type AddressClass,
+  type CanonicalHost,
+  addressClass,
+  canonicalHost,
+  hostWithin,
+  ruleHost,
+} from "./hosts.js";
 export { type CompiledEndpoint, type EgressEndpoint, compileEndpoint } from "./endpoints.js";
-export { type EgressAdmission, type EgressAdmissionRefusal, type EgressIssue, type EgressMode, type ReachableModes, admitEgress, checkEnforceability } from "./enforce.js";
+export {
+  type EgressAdmission,
+  type EgressAdmissionRefusal,
+  type EgressIssue,
+  type EgressMode,
+  type ReachableModes,
+  admitEgress,
+  checkEnforceability,
+} from "./enforce.js";
 export {
   EGRESS_BASES,
   EGRESS_POLICY_SCHEMA,
@@ -86,5 +121,11 @@ export {
   pathRefused,
   serverNamePinned,
 } from "./policy.js";
-export { EGRESS_PRESETS, EGRESS_PRESET_IDS, type PresetLayer, narrowPreset, presetDocument } from "./presets.js";
+export {
+  EGRESS_PRESETS,
+  EGRESS_PRESET_IDS,
+  type PresetLayer,
+  narrowPreset,
+  presetDocument,
+} from "./presets.js";
 export { EGRESS_REFUSALS, type EgressRefusalCode, refusalClass } from "./refusals.js";

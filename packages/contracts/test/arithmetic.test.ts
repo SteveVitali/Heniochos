@@ -53,7 +53,9 @@ interface Row {
   readonly mode?: RoundingMode;
   readonly float?: string;
 }
-const VECTORS = JSON.parse(readFileSync(`${PACKAGE_DIR}test/fixtures/decimal-vectors.json`, "utf8")) as Record<"add" | "subtract" | "multiply" | "divide" | "round", Row[]>;
+const VECTORS = JSON.parse(
+  readFileSync(`${PACKAGE_DIR}test/fixtures/decimal-vectors.json`, "utf8"),
+) as Record<"add" | "subtract" | "multiply" | "divide" | "round", Row[]>;
 /** Witnesses only: each says whether binary64 misses the exact result. None is an oracle. */
 const FLOAT_MISSES: Record<string, (exact: string) => boolean> = {
   "0.1 + 0.2": (e) => 0.1 + 0.2 !== Number(e),
@@ -66,12 +68,17 @@ const FLOAT_MISSES: Record<string, (exact: string) => boolean> = {
 };
 const D = (text: string): Decimal => {
   const r = parseDecimal(text);
-  if (!r.ok) throw new Error(`fixture decimal ${text}`);
+  if (!r.ok) {
+    throw new Error(`fixture decimal ${text}`);
+  }
   return r.value;
 };
-const text = (r: Result<Decimal, { code: string }>): string => (r.ok ? formatDecimal(r.value) : `refused:${r.error.code}`);
-const code = (r: Result<unknown, { code: string }>): string | undefined => (r.ok ? undefined : r.error.code);
-const valid = (schema: object, value: unknown) => check(schema, JSON.parse(JSON.stringify(value))).ok;
+const text = (r: Result<Decimal, { code: string }>): string =>
+  r.ok ? formatDecimal(r.value) : `refused:${r.error.code}`;
+const code = (r: Result<unknown, { code: string }>): string | undefined =>
+  r.ok ? undefined : r.error.code;
+const valid = (schema: object, value: unknown) =>
+  check(schema, JSON.parse(JSON.stringify(value))).ok;
 const usd = (t: string): MoneyIn<"USD"> => ({ currency: "USD", amount: D(t) });
 const thrown = (f: () => unknown): string | undefined => {
   try {
@@ -89,21 +96,33 @@ describe("golden decimal vectors, exact at their precision (AC2; D-T10-1)", () =
       it(`${op} ${row.a} ${row.b} = ${row.is}`, () => {
         const r = OPS[op](D(row.a as string), D(row.b as string));
         expect(text(r)).toBe(row.is);
-        if (r.ok) expect(valid(DecimalSchema, r.value)).toBe(true);
-        if (row.float) expect(FLOAT_MISSES[row.float]?.(row.is as string), `${row.float} would round`).toBe(true);
+        if (r.ok) {
+          expect(valid(DecimalSchema, r.value)).toBe(true);
+        }
+        if (row.float) {
+          expect(FLOAT_MISSES[row.float]?.(row.is as string), `${row.float} would round`).toBe(
+            true,
+          );
+        }
       });
     }
   }
   for (const row of VECTORS.divide) {
     it(`divide ${row.a} / ${row.b}${row.mode ? ` at ${row.scale} ${row.mode}` : ""}`, () => {
       const rounding = row.mode ? { scale: row.scale as number, mode: row.mode } : undefined;
-      expect(text(divideDecimal(D(row.a as string), D(row.b as string), rounding))).toBe(row.is ?? `refused:${row.refused}`);
+      expect(text(divideDecimal(D(row.a as string), D(row.b as string), rounding))).toBe(
+        row.is ?? `refused:${row.refused}`,
+      );
     });
   }
   for (const row of VECTORS.round) {
     it(`round ${row.d} to ${row.scale} ${row.mode}`, () => {
-      expect(text(roundDecimal(D(row.d as string), row.scale as number, row.mode as RoundingMode))).toBe(row.is);
-      if (row.float) expect(FLOAT_MISSES[row.float]?.(row.is as string)).toBe(true);
+      expect(
+        text(roundDecimal(D(row.d as string), row.scale as number, row.mode as RoundingMode)),
+      ).toBe(row.is);
+      if (row.float) {
+        expect(FLOAT_MISSES[row.float]?.(row.is as string)).toBe(true);
+      }
     });
   }
   it("every rounding mode is covered by a vector", () => {
@@ -136,7 +155,27 @@ describe("source precision is immutable and rounding happens only on request (AC
 
 describe("malformed decimals are refused with a typed error (AC2)", () => {
   it("decimal text: no exponent, sign, NaN, infinity, leading zero, bare point, negative zero or separator", () => {
-    for (const t of ["1e3", "1E-2", "NaN", "Infinity", "-Infinity", "+1", "01", "1.", ".5", "-0", "-0.00", "1,5", " 1", "1 ", "", "0x10", "١"]) expect(code(parseDecimal(t)), t).toBe("decimal_malformed");
+    for (const t of [
+      "1e3",
+      "1E-2",
+      "NaN",
+      "Infinity",
+      "-Infinity",
+      "+1",
+      "01",
+      "1.",
+      ".5",
+      "-0",
+      "-0.00",
+      "1,5",
+      " 1",
+      "1 ",
+      "",
+      "0x10",
+      "١",
+    ]) {
+      expect(code(parseDecimal(t)), t).toBe("decimal_malformed");
+    }
     expect(code(parseDecimal(`1.${"0".repeat(19)}`))).toBe("decimal_out_of_range");
     expect(code(parseDecimal("1".repeat(129)))).toBe("decimal_out_of_range");
     expect(code(parseDecimal(0.1 as unknown as string))).toBe("decimal_malformed");
@@ -160,10 +199,21 @@ describe("malformed decimals are refused with a typed error (AC2)", () => {
       expect(code(addDecimal(x as Decimal, D("1")))).toBe(c);
       expect(thrown(() => compareDecimal(x as Decimal, D("1")))).toBe(`contracts/${c}`);
     }
-    expect(thrown(() => formatDecimal({ coefficient: "01", scale: 0 }))).toBe("contracts/decimal_malformed");
+    expect(thrown(() => formatDecimal({ coefficient: "01", scale: 0 }))).toBe(
+      "contracts/decimal_malformed",
+    );
   });
   it("every refusal and violation code is in the closed accounting set", () => {
-    for (const c of ["decimal_malformed", "decimal_out_of_range", "decimal_inexact", "division_by_zero", "rounding_mode_unknown", "currency_mismatch", "conversion_unsupported", "dimension_mismatch"]) {
+    for (const c of [
+      "decimal_malformed",
+      "decimal_out_of_range",
+      "decimal_inexact",
+      "division_by_zero",
+      "rounding_mode_unknown",
+      "currency_mismatch",
+      "conversion_unsupported",
+      "dimension_mismatch",
+    ]) {
       expect(ACCOUNTING_REFUSAL_CODES).toContain(c);
     }
   });
@@ -174,24 +224,41 @@ describe("money: one currency, no silent conversion (AC2)", () => {
     const sum = addMoney(usd("0.10"), usd("0.20"));
     expect(sum).toEqual({ currency: "USD", amount: { coefficient: "30", scale: 2 } });
     expect(valid(MoneySchema, sum)).toBe(true);
-    expect(subtractMoney(usd("1.00"), usd("1.01"))).toEqual({ currency: "USD", amount: { coefficient: "-1", scale: 2 } });
+    expect(subtractMoney(usd("1.00"), usd("1.01"))).toEqual({
+      currency: "USD",
+      amount: { coefficient: "-1", scale: 2 },
+    });
     expect(compareMoney(usd("3.00"), usd("3"))).toBe("equal");
   });
   it("a currency mismatch throws a typed ContractViolation at run time, as it fails to type-check", () => {
     const eur = { currency: "EUR", amount: D("1") } as Money;
-    expect(thrown(() => addMoney(usd("1"), eur as MoneyIn<"USD">))).toBe("contracts/currency_mismatch");
-    expect(thrown(() => subtractMoney(usd("1"), eur as MoneyIn<"USD">))).toBe("contracts/currency_mismatch");
-    expect(thrown(() => compareMoney(usd("1"), eur as MoneyIn<"USD">))).toBe("contracts/currency_mismatch");
-    expect(thrown(() => addMoney(usd("1"), { currency: "usd", amount: D("1") } as MoneyIn<"USD">))).toBe("contracts/currency_malformed");
-    expect(thrown(() => addMoney(usd("1"), { currency: "USD", amount: 1 } as unknown as MoneyIn<"USD">))).toBe("contracts/decimal_malformed");
+    expect(thrown(() => addMoney(usd("1"), eur as MoneyIn<"USD">))).toBe(
+      "contracts/currency_mismatch",
+    );
+    expect(thrown(() => subtractMoney(usd("1"), eur as MoneyIn<"USD">))).toBe(
+      "contracts/currency_mismatch",
+    );
+    expect(thrown(() => compareMoney(usd("1"), eur as MoneyIn<"USD">))).toBe(
+      "contracts/currency_mismatch",
+    );
+    expect(
+      thrown(() => addMoney(usd("1"), { currency: "usd", amount: D("1") } as MoneyIn<"USD">)),
+    ).toBe("contracts/currency_malformed");
+    expect(
+      thrown(() => addMoney(usd("1"), { currency: "USD", amount: 1 } as unknown as MoneyIn<"USD">)),
+    ).toBe("contracts/decimal_malformed");
     // @ts-expect-error: dollars plus euros does not type-check (T10's MoneyBinary)
-    expect(() => addMoney(usd("1"), { currency: "EUR", amount: D("1") } as MoneyIn<"EUR">)).toThrow(ContractViolation);
+    expect(() => addMoney(usd("1"), { currency: "EUR", amount: D("1") } as MoneyIn<"EUR">)).toThrow(
+      ContractViolation,
+    );
   });
   it("C0 converts no currency: the same currency is the identity, any other is refused", () => {
     expect(convertMoney(usd("2.50"), "USD")).toEqual({ ok: true, value: usd("2.50") });
     expect(code(convertMoney(usd("2.50"), "EUR"))).toBe("conversion_unsupported");
     expect(code(convertMoney(usd("2.50"), "euro"))).toBe("currency_malformed");
-    expect(code(checkMoney({ currency: "USD", amount: D("1") }, ["EUR"]))).toBe("currency_unsupported");
+    expect(code(checkMoney({ currency: "USD", amount: D("1") }, ["EUR"]))).toBe(
+      "currency_unsupported",
+    );
     expect(code(checkMoney({ currency: "US", amount: D("1") }))).toBe("currency_malformed");
     expect(code(checkMoney({ amount: D("1") }))).toBe("money_malformed");
   });
@@ -199,38 +266,81 @@ describe("money: one currency, no silent conversion (AC2)", () => {
 
 const DIMENSIONS = Object.keys(RESOURCE_DIMENSIONS) as Quantity["dimension"][];
 const sample = (dimension: Quantity["dimension"], n = "1"): Quantity =>
-  (dimension === "money" ? { dimension, state: "known", value: usd(n), basis: "reported", evidence: [recordRef] } : { dimension, state: "known", value: n, basis: "measured", evidence: [recordRef] }) as unknown as Quantity;
+  (dimension === "money"
+    ? { dimension, state: "known", value: usd(n), basis: "reported", evidence: [recordRef] }
+    : {
+        dimension,
+        state: "known",
+        value: n,
+        basis: "measured",
+        evidence: [recordRef],
+      }) as unknown as Quantity;
 
 describe("the runtime guard across T10's dimensions (AC2; D-T10-1)", () => {
-  it("refuses add, subtract and compare across every ordered pair of different dimensions, with a typed error", () => {
-    expect(DIMENSIONS).toHaveLength(24);
-    let pairs = 0;
-    for (const a of DIMENSIONS) {
-      for (const b of DIMENSIONS) {
-        if (a === b) continue;
-        pairs += 1;
-        const [x, y] = [sample(a), sample(b)] as [QuantityOf<typeof a>, QuantityOf<typeof a>];
-        for (const op of [() => addQuantity(x, y), () => subtractQuantity(x, y), () => compareQuantity(x, y)]) expect(thrown(op), `${a} with ${b}`).toBe("contracts/dimension_mismatch");
+  it(
+    "refuses add, subtract and compare across every ordered pair of different dimensions, with a typed error",
+    () => {
+      expect(DIMENSIONS).toHaveLength(24);
+      let pairs = 0;
+      for (const a of DIMENSIONS) {
+        for (const b of DIMENSIONS) {
+          if (a === b) {
+            continue;
+          }
+          pairs += 1;
+          const [x, y] = [sample(a), sample(b)] as [QuantityOf<typeof a>, QuantityOf<typeof a>];
+          for (const op of [
+            () => addQuantity(x, y),
+            () => subtractQuantity(x, y),
+            () => compareQuantity(x, y),
+          ]) {
+            expect(thrown(op), `${a} with ${b}`).toBe("contracts/dimension_mismatch");
+          }
+        }
       }
-    }
-    expect(pairs).toBe(24 * 23);
-  }, HEAVY);
-  it("combines exactly within each dimension, and the result is a valid Quantity of that dimension", () => {
-    for (const d of DIMENSIONS) {
-      const [x, y] = [sample(d, "2"), sample(d, "3")] as [QuantityOf<typeof d>, QuantityOf<typeof d>];
-      const sum = addQuantity(x, y);
-      expect(sum.dimension).toBe(d);
-      expect(sum.state === "known" && (d === "money" ? sum.value : { amount: sum.value })).toEqual(d === "money" ? usd("5") : { amount: "5" });
-      expect(valid(QuantitySchema, sum)).toBe(true);
-      expect(compareQuantity(x, y)).toBe("less");
-    }
-  }, HEAVY);
+      expect(pairs).toBe(24 * 23);
+    },
+    HEAVY,
+  );
+  it(
+    "combines exactly within each dimension, and the result is a valid Quantity of that dimension",
+    () => {
+      for (const d of DIMENSIONS) {
+        const [x, y] = [sample(d, "2"), sample(d, "3")] as [
+          QuantityOf<typeof d>,
+          QuantityOf<typeof d>,
+        ];
+        const sum = addQuantity(x, y);
+        expect(sum.dimension).toBe(d);
+        expect(
+          sum.state === "known" && (d === "money" ? sum.value : { amount: sum.value }),
+        ).toEqual(d === "money" ? usd("5") : { amount: "5" });
+        expect(valid(QuantitySchema, sum)).toBe(true);
+        expect(compareQuantity(x, y)).toBe("less");
+      }
+    },
+    HEAVY,
+  );
   it("refuses a quantity with no T3 dimension, and a count driven below zero", () => {
     const bogus = { ...sample("steps"), dimension: "parsecs" } as unknown as QuantityOf<"steps">;
     expect(thrown(() => addQuantity(bogus, bogus))).toBe("contracts/quantity_malformed");
-    expect(thrown(() => subtractQuantity(sample("steps", "1") as QuantityOf<"steps">, sample("steps", "2") as QuantityOf<"steps">))).toBe("contracts/count_negative");
-    expect(subtractQuantity(sample("money", "1") as QuantityOf<"money">, sample("money", "2") as QuantityOf<"money">)).toMatchObject({ value: usd("-1") });
+    expect(
+      thrown(() =>
+        subtractQuantity(
+          sample("steps", "1") as QuantityOf<"steps">,
+          sample("steps", "2") as QuantityOf<"steps">,
+        ),
+      ),
+    ).toBe("contracts/count_negative");
+    expect(
+      subtractQuantity(
+        sample("money", "1") as QuantityOf<"money">,
+        sample("money", "2") as QuantityOf<"money">,
+      ),
+    ).toMatchObject({ value: usd("-1") });
+    const tokens = sample("input_tokens") as QuantityOf<"input_tokens">;
+    const calls = sample("model_calls") as QuantityOf<"model_calls">;
     // @ts-expect-error: tokens plus calls does not type-check (T10's QuantityBinary)
-    expect(() => addQuantity(sample("input_tokens") as QuantityOf<"input_tokens">, sample("model_calls") as QuantityOf<"model_calls">)).toThrow(ContractViolation);
+    expect(() => addQuantity(tokens, calls)).toThrow(ContractViolation);
   });
 });

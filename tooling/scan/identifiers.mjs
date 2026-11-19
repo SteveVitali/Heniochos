@@ -24,9 +24,24 @@ export function literalIdentifiers(text, fileName) {
     out.push({ kind, value: node.text, line: line + 1, column: character + 1 });
   };
   const visit = (node) => {
-    if (ts.isNewExpression(node) && ts.isIdentifier(node.expression) && ERROR_CLASSES.has(node.expression.text) && node.arguments?.[0] && ts.isStringLiteralLike(node.arguments[0])) add("errorCode", node.arguments[0]);
-    else if (ts.isPropertyAssignment(node) && (ts.isIdentifier(node.name) || ts.isStringLiteral(node.name)) && node.name.text === "$id" && ts.isStringLiteralLike(node.initializer)) add("schemaId", node.initializer);
-    else if (ts.isStringLiteralLike(node) && node.text.startsWith("HENIOCHOS_DEP_")) add("deprecationCode", node);
+    if (
+      ts.isNewExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      ERROR_CLASSES.has(node.expression.text) &&
+      node.arguments?.[0] &&
+      ts.isStringLiteralLike(node.arguments[0])
+    ) {
+      add("errorCode", node.arguments[0]);
+    } else if (
+      ts.isPropertyAssignment(node) &&
+      (ts.isIdentifier(node.name) || ts.isStringLiteral(node.name)) &&
+      node.name.text === "$id" &&
+      ts.isStringLiteralLike(node.initializer)
+    ) {
+      add("schemaId", node.initializer);
+    } else if (ts.isStringLiteralLike(node) && node.text.startsWith("HENIOCHOS_DEP_")) {
+      add("deprecationCode", node);
+    }
     ts.forEachChild(node, visit);
   };
   visit(sf);
@@ -38,10 +53,22 @@ export function checkIdentifiers(root, validate) {
   const rows = new Set(readGraph(root).map((r) => `${SCOPE}/${r.package}`));
   const out = [];
   for (const m of listMembers(root).filter((m) => rows.has(m.name))) {
-    for (const file of walk(join(m.dir, "src")).filter((f) => CODE_FILE.test(f) && !f.endsWith(".d.ts"))) {
+    for (const file of walk(join(m.dir, "src")).filter(
+      (f) => CODE_FILE.test(f) && !f.endsWith(".d.ts"),
+    )) {
       for (const id of literalIdentifiers(readFileSync(file, "utf8"), file)) {
         const r = validate(id.kind, id.value, "first-party");
-        if (!r.ok) out.push(finding("REQ-DX-132", `${id.kind}-${r.error[0].code.replaceAll("_", "-")}`, rel(root, file), id.line, id.column));
+        if (!r.ok) {
+          out.push(
+            finding(
+              "REQ-DX-132",
+              `${id.kind}-${r.error[0].code.replaceAll("_", "-")}`,
+              rel(root, file),
+              id.line,
+              id.column,
+            ),
+          );
+        }
       }
     }
   }
@@ -51,7 +78,9 @@ export function checkIdentifiers(root, validate) {
 export const identifiersCheck = {
   async run({ root }) {
     const entry = join(root, "packages", "contracts", "dist", "index.js");
-    if (!existsSync(entry)) throw new Error("contracts is not built");
+    if (!existsSync(entry)) {
+      throw new Error("contracts is not built");
+    }
     const { validateIdentifier } = await import(pathToFileURL(entry).href);
     return { findings: checkIdentifiers(root, validateIdentifier) };
   },

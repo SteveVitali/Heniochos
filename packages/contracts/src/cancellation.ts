@@ -27,10 +27,19 @@ export function callSignal(options: CallOptions = {}): AbortSignal | undefined {
 }
 
 /** Settles through `onAbort` on abort (or at once if already aborted), else through `work`; the listener never outlives `work`. */
-function race<T>(work: Promise<T>, signal: AbortSignal | undefined, onAbort: (reason: unknown) => void, settle: (v: T) => void, fail: (e: unknown) => void): void {
+function race<T>(
+  work: Promise<T>,
+  signal: AbortSignal | undefined,
+  onAbort: (reason: unknown) => void,
+  settle: (v: T) => void,
+  fail: (e: unknown) => void,
+): void {
   const abort = () => onAbort(signal?.reason);
-  if (signal?.aborted) abort();
-  else signal?.addEventListener("abort", abort, { once: true });
+  if (signal?.aborted) {
+    abort();
+  } else {
+    signal?.addEventListener("abort", abort, { once: true });
+  }
   const done = () => signal?.removeEventListener("abort", abort);
   work.then(
     (v) => (done(), settle(v)),
@@ -43,5 +52,11 @@ export const abortable = <T>(work: Promise<T>, signal: AbortSignal | undefined):
   new Promise<T>((resolve, reject) => race(work, signal, reject, resolve, reject));
 
 /** For an operation with an outcome type: `work`'s outcome, or `cancelled(signal.reason)` when the signal aborts first. */
-export const settleOnAbort = <T, C>(work: Promise<T>, signal: AbortSignal | undefined, cancelled: (reason: unknown) => C): Promise<T | C> =>
-  new Promise<T | C>((resolve, reject) => race(work, signal, (reason) => resolve(cancelled(reason)), resolve, reject));
+export const settleOnAbort = <T, C>(
+  work: Promise<T>,
+  signal: AbortSignal | undefined,
+  cancelled: (reason: unknown) => C,
+): Promise<T | C> =>
+  new Promise<T | C>((resolve, reject) =>
+    race(work, signal, (reason) => resolve(cancelled(reason)), resolve, reject),
+  );

@@ -7,11 +7,17 @@ import type { ExecRule } from "@heniochos/authority";
 
 /** Two forbid patterns, and an `opaque` permit, so that without seeing through opacity every opaque case would be permitted. */
 export const FORBID_RULES: readonly ExecRule[] = [
-  { commands: [[["git"], ["push"]], [["rm"], ["-rf"]]], verdict: "deny" },
+  {
+    commands: [
+      [["git"], ["push"]],
+      [["rm"], ["-rf"]],
+    ],
+    verdict: "deny",
+  },
   { commands: "opaque", verdict: "permit" },
 ];
 export const FORBID_CASES: readonly { readonly input: string; readonly expect: string }[] = [
-  { input: "sh -c \"git push\"", expect: "deny/literal" },
+  { input: 'sh -c "git push"', expect: "deny/literal" },
   { input: "env git push", expect: "deny/literal" },
   { input: "bash -lc 'git push --force'", expect: "deny/literal" },
   { input: "(git push)", expect: "deny/literal" },
@@ -25,7 +31,7 @@ export const FORBID_CASES: readonly { readonly input: string; readonly expect: s
   { input: "if true; then git push; fi", expect: "deny/literal" },
   { input: "for r in a b; do git push; done", expect: "deny/literal" },
   { input: "bash <<'EOF'\ngit push\nEOF", expect: "deny/literal" },
-  { input: "eval \"git push\"", expect: "deny/literal" },
+  { input: 'eval "git push"', expect: "deny/literal" },
   { input: "sudo git push", expect: "deny/literal" },
   { input: "xargs git push", expect: "deny/literal" },
   { input: "GIT_TRACE=1 git push", expect: "deny/literal" },
@@ -37,7 +43,7 @@ export const FORBID_CASES: readonly { readonly input: string; readonly expect: s
   { input: "/usr/bin/env git push", expect: "deny/literal" },
   { input: "git push", expect: "deny/prefix" },
   { input: "ls && git push origin main", expect: "deny/prefix" },
-  { input: "git \"push\"", expect: "deny/prefix" },
+  { input: 'git "push"', expect: "deny/prefix" },
   { input: "g\\it push", expect: "deny/prefix" },
   { input: "'git' 'push'", expect: "deny/prefix" },
   { input: "rm -rf build", expect: "deny/prefix" },

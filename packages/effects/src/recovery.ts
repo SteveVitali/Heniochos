@@ -5,7 +5,13 @@
  * never from today's tool definition; an at-most-once effect is never re-executed on a plan's word
  * alone, and its probe, compensation or re-dispatch waits for observed stop evidence.
  */
-import type { EffectClass, EffectState, RecoveryPlan, RECOVERY_ACTIONS, StopEvidence } from "@heniochos/contracts/run";
+import type {
+  EffectClass,
+  EffectState,
+  RecoveryPlan,
+  RECOVERY_ACTIONS,
+  StopEvidence,
+} from "@heniochos/contracts/run";
 import type { HolderGeneration } from "@heniochos/contracts/compute";
 import { STOP_MECHANISMS } from "@heniochos/contracts/run";
 
@@ -22,8 +28,24 @@ type Row = RecoveryAction | Readonly<Record<Doubt, RecoveryAction>>;
 export const RECOVERY_TABLE: Readonly<Partial<Record<EffectState, Row>>> = Object.freeze({
   pending_approval: "leave_pending",
   permitted: "dispatch",
-  in_doubt: Object.freeze({ recompute: "recompute", reexecute: "reexecute", reexecute_keyed: "reexecute", reexecute_precondition: "reexecute", probe: "probe", compensate: "compensate", surface: "surface" }),
-  settled_unknown: Object.freeze({ recompute: "none", reexecute: "reexecute", reexecute_keyed: "reexecute", reexecute_precondition: "reexecute", probe: "probe", compensate: "compensate", surface: "none" }),
+  in_doubt: Object.freeze({
+    recompute: "recompute",
+    reexecute: "reexecute",
+    reexecute_keyed: "reexecute",
+    reexecute_precondition: "reexecute",
+    probe: "probe",
+    compensate: "compensate",
+    surface: "surface",
+  }),
+  settled_unknown: Object.freeze({
+    recompute: "none",
+    reexecute: "reexecute",
+    reexecute_keyed: "reexecute",
+    reexecute_precondition: "reexecute",
+    probe: "probe",
+    compensate: "compensate",
+    surface: "none",
+  }),
 });
 
 const REEXECUTABLE: readonly string[] = ["pure", "observe", "idempotent"];
@@ -31,18 +53,27 @@ const REEXECUTABLE: readonly string[] = ["pure", "observe", "idempotent"];
 export const atMostOnce = (c: EffectClass | string): boolean => !REEXECUTABLE.includes(c);
 
 /** One effect's action. An at-most-once effect whose plan says recompute or re-execute (no derived plan does) is read as surfaced. */
-export function recoveryAction(state: EffectState, c: EffectClass, plan: Pick<RecoveryPlan, "onDoubt">): RecoveryAction {
+export function recoveryAction(
+  state: EffectState,
+  c: EffectClass,
+  plan: Pick<RecoveryPlan, "onDoubt">,
+): RecoveryAction {
   const row = RECOVERY_TABLE[state];
-  if (row === undefined || typeof row === "string") return row ?? "none";
+  if (row === undefined || typeof row === "string") {
+    return row ?? "none";
+  }
   const action = row[plan.onDoubt] ?? row.surface;
   return atMostOnce(c) && (action === "recompute" || action === "reexecute") ? row.surface : action;
 }
 
 /** Whether `action` on a `c` effect needs recorded stop evidence first: any probe, compensation or re-execution of an at-most-once effect. */
-export const needsStop = (action: RecoveryAction, c: EffectClass): boolean => atMostOnce(c) && ["probe", "compensate", "recompute", "reexecute"].includes(action);
+export const needsStop = (action: RecoveryAction, c: EffectClass): boolean =>
+  atMostOnce(c) && ["probe", "compensate", "recompute", "reexecute"].includes(action);
 
 /** The compute fence's verdict as recovery reads it: confirmed with its evidence, or unproven with why. */
-export type StopState = { readonly kind: "confirmed"; readonly evidence: StopEvidence } | { readonly kind: "unproven"; readonly reason: string };
+export type StopState =
+  | { readonly kind: "confirmed"; readonly evidence: StopEvidence }
+  | { readonly kind: "unproven"; readonly reason: string };
 const unproven = (reason: string): StopState => ({ kind: "unproven", reason });
 const list = (v: unknown): readonly unknown[] | undefined => (Array.isArray(v) ? v : undefined);
 
@@ -53,14 +84,37 @@ const list = (v: unknown): readonly unknown[] | undefined => (Array.isArray(v) ?
  * unsupported stop, a cooperative cancel, a timeout) is no stop. That its proof is recorded is the
  * gate's check, against the ledger.
  */
-export function stopOf(result: unknown, previous: HolderGeneration, placements: readonly string[]): StopState {
+export function stopOf(
+  result: unknown,
+  previous: HolderGeneration,
+  placements: readonly string[],
+): StopState {
   const r = result as { kind?: unknown; evidence?: StopEvidence } | null;
-  if (r?.kind === "held") return unproven("stop_held");
-  if (r?.kind === "unsupported") return unproven("stop_unsupported");
+  if (r?.kind === "held") {
+    return unproven("stop_held");
+  }
+  if (r?.kind === "unsupported") {
+    return unproven("stop_unsupported");
+  }
   const ev = r?.kind === "confirmed" ? r.evidence : undefined;
   const proof = list(ev?.proof);
   const keys = list(ev?.keyHolders);
-  if (!ev || !(STOP_MECHANISMS as readonly unknown[]).includes(ev.mechanism) || !proof?.length || list(ev.residual)?.length !== 0 || !keys || (keys.length > 0 && !list(ev.keyReleaseProof)?.length)) return unproven("stop_evidence_invalid");
-  if (ev.subject?.holder !== previous.holder || ev.subject.generation !== previous.generation || !placements.includes(ev.subject.placement)) return unproven("stop_evidence_mismatch");
+  if (
+    !ev ||
+    !(STOP_MECHANISMS as readonly unknown[]).includes(ev.mechanism) ||
+    !proof?.length ||
+    list(ev.residual)?.length !== 0 ||
+    !keys ||
+    (keys.length > 0 && !list(ev.keyReleaseProof)?.length)
+  ) {
+    return unproven("stop_evidence_invalid");
+  }
+  if (
+    ev.subject?.holder !== previous.holder ||
+    ev.subject.generation !== previous.generation ||
+    !placements.includes(ev.subject.placement)
+  ) {
+    return unproven("stop_evidence_mismatch");
+  }
   return { kind: "confirmed", evidence: ev };
 }

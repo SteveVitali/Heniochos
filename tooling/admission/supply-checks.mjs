@@ -15,16 +15,30 @@
 import { join } from "node:path";
 import { finding, readJson } from "../lib/common.mjs";
 import { jsonDigest } from "../lib/canonical.mjs";
-import { POLICY_FILE, TRUSTED_POLICY_DIGEST, collectAndAdmit, committedEvidence } from "./admit.mjs";
+import {
+  POLICY_FILE,
+  TRUSTED_POLICY_DIGEST,
+  collectAndAdmit,
+  committedEvidence,
+} from "./admit.mjs";
 import { LOCKFILE, expectedArtifacts } from "./closure.mjs";
 import { admitDistribution, releaseGate } from "./evaluate.mjs";
-import { admitExtensionInstall, checkInstallHooks, checkPmIsolation, installSteps, installedPackages, decideInstallStep } from "./install.mjs";
+import {
+  admitExtensionInstall,
+  checkInstallHooks,
+  checkPmIsolation,
+  installSteps,
+  installedPackages,
+  decideInstallStep,
+} from "./install.mjs";
 import { IDS } from "./schemas.mjs";
 
 /** The trusted policy's rules, or a finding when the committed policy is not the pinned one. */
 export function trusted(root) {
   const policy = readJson(join(root, POLICY_FILE));
-  return jsonDigest(policy) === TRUSTED_POLICY_DIGEST ? { policy } : { findings: [finding("REQ-PLAT-218", "admission.policy-untrusted", POLICY_FILE)] };
+  return jsonDigest(policy) === TRUSTED_POLICY_DIGEST
+    ? { policy }
+    : { findings: [finding("REQ-PLAT-218", "admission.policy-untrusted", POLICY_FILE)] };
 }
 
 const live = new Map();
@@ -32,12 +46,18 @@ const live = new Map();
 async function supplied(root) {
   let g;
   if (process.env.ADMISSION_LIVE === "1") {
-    if (!live.has(root)) live.set(root, collectAndAdmit(root));
+    if (!live.has(root)) {
+      live.set(root, collectAndAdmit(root));
+    }
     g = { evidence: "live", ...(await live.get(root)) };
-    if (!g.bundle) return { evidence: "live", collectorFindings: g.findings };
+    if (!g.bundle) {
+      return { evidence: "live", collectorFindings: g.findings };
+    }
   } else {
     g = { evidence: "committed", ...committedEvidence(root) };
-    if (!g.bundle || !g.bundle.evidence.some((r) => r.schema !== IDS.reading)) return null;
+    if (!g.bundle || !g.bundle.evidence.some((r) => r.schema !== IDS.reading)) {
+      return null;
+    }
     g.result = admitDistribution(g.bundle, g.policy, { ...g.opts, supply: true });
   }
   return { ...g, gate: releaseGate(g.bundle, g.policy, { ...g.opts, at: g.bundle.evaluatedAt }) };
@@ -47,50 +67,128 @@ async function supplied(root) {
 const supplyCheck = (rule, kinds) => ({
   async run({ root }) {
     const t = trusted(root);
-    if (t.findings) return { findings: t.findings };
+    if (t.findings) {
+      return { findings: t.findings };
+    }
     const s = await supplied(root);
-    if (!s) return { notRun: "evidence-not-collected" };
-    if (s.collectorFindings) return { findings: s.collectorFindings, details: { evidence: s.evidence } };
-    if (!s.result.ok) return { findings: [finding(rule, s.result.error.code.replace("supply-chain/", "admission."), POLICY_FILE)], details: { evidence: s.evidence } };
+    if (!s) {
+      return { notRun: "evidence-not-collected" };
+    }
+    if (s.collectorFindings) {
+      return { findings: s.collectorFindings, details: { evidence: s.evidence } };
+    }
+    if (!s.result.ok) {
+      return {
+        findings: [
+          finding(rule, s.result.error.code.replace("supply-chain/", "admission."), POLICY_FILE),
+        ],
+        details: { evidence: s.evidence },
+      };
+    }
     const where = expectedArtifacts(s.inputs);
     const results = s.result.value.supply.results.filter((r) => kinds.includes(r.kind));
     return {
-      findings: results.filter((r) => r.result !== "pass").map((r) => finding(rule, `${r.kind}.${r.code}`, ...(where.get(r.artifact) ?? [LOCKFILE, null]))),
-      details: { evidence: s.evidence, bundleDigest: jsonDigest(s.bundle), checked: results.length, decision: s.result.value.admission.decision },
+      findings: results
+        .filter((r) => r.result !== "pass")
+        .map((r) =>
+          finding(rule, `${r.kind}.${r.code}`, ...(where.get(r.artifact) ?? [LOCKFILE, null])),
+        ),
+      details: {
+        evidence: s.evidence,
+        bundleDigest: jsonDigest(s.bundle),
+        checked: results.length,
+        decision: s.result.value.admission.decision,
+      },
     };
   },
 });
 
 export const provenanceCheck = supplyCheck("REQ-PLAT-211", ["provenance"]);
-export const signaturesFeedsCheck = supplyCheck("REQ-PLAT-212", ["signature", "malware", "vulnerability"]);
+export const signaturesFeedsCheck = supplyCheck("REQ-PLAT-212", [
+  "signature",
+  "malware",
+  "vulnerability",
+]);
 
 export const releaseOutcomeCheck = {
   async run({ root }) {
     const t = trusted(root);
-    if (t.findings) return { findings: t.findings };
+    if (t.findings) {
+      return { findings: t.findings };
+    }
     const s = await supplied(root);
-    if (!s) return { notRun: "evidence-not-collected" };
-    if (s.collectorFindings) return { findings: s.collectorFindings, details: { evidence: s.evidence } };
+    if (!s) {
+      return { notRun: "evidence-not-collected" };
+    }
+    if (s.collectorFindings) {
+      return { findings: s.collectorFindings, details: { evidence: s.evidence } };
+    }
     const { outcome, cause } = s.gate;
-    return { findings: outcome === "release-admitted" ? [] : [finding("REQ-PLAT-220", `release.${cause}`, LOCKFILE)], details: { evidence: s.evidence, outcome, cause } };
+    return {
+      findings:
+        outcome === "release-admitted"
+          ? []
+          : [finding("REQ-PLAT-220", `release.${cause}`, LOCKFILE)],
+      details: { evidence: s.evidence, outcome, cause },
+    };
   },
 };
 
 export const installExecutionCheck = {
   run({ root, artifacts = [] }) {
     const t = trusted(root);
-    if (t.findings) return { findings: t.findings };
+    if (t.findings) {
+      return { findings: t.findings };
+    }
     const rules = t.policy.rules.install;
     const installed = installedPackages(root);
-    if (!installed) return { notRun: "closure-not-installed" };
+    if (!installed) {
+      return { notRun: "closure-not-installed" };
+    }
     // Every install step in the installed closure is refused with trust/install_script; none is run.
-    const refused = installed.flatMap((p) => installSteps(p.manifest, p.files, rules.installHooks).map((s) => ({ path: p.path, refusal: decideInstallStep({ ...s, package: p.id }).error })));
+    const refused = installed.flatMap((p) =>
+      installSteps(p.manifest, p.files, rules.installHooks).map((s) => ({
+        path: p.path,
+        refusal: decideInstallStep({ ...s, package: p.id }).error,
+      })),
+    );
     // The composed build's own packages, installed as an extension closure, are admitted: none needs a step.
     const file = new Map(artifacts.map((a) => [`npm:${a.name}@${a.version}`, a.file]));
-    const own = admitExtensionInstall({ installer: { name: "pnpm", version: readJson(join(root, "package.json")).packageManager?.split("@")[1] }, packages: artifacts.map((a) => ({ id: `npm:${a.name}@${a.version}`, manifest: a.manifest, files: a.entries.map((e) => e.replace(/^package\//, "")) })) }, rules);
+    const own = admitExtensionInstall(
+      {
+        installer: {
+          name: "pnpm",
+          version: readJson(join(root, "package.json")).packageManager?.split("@")[1],
+        },
+        packages: artifacts.map((a) => ({
+          id: `npm:${a.name}@${a.version}`,
+          manifest: a.manifest,
+          files: a.entries.map((e) => e.replace(/^package\//, "")),
+        })),
+      },
+      rules,
+    );
     return {
-      findings: [...refused.map((r) => finding("REQ-SEC-308", "install-step-refused", r.path)), ...(own.ok ? [] : own.refusals ? own.refusals.map((r) => finding("REQ-SEC-308", "packed-install-step", file.get(r.package))) : [finding("REQ-SEC-308", "installer-not-conformant", "package.json")])],
-      details: { installed: installed.length, refused: refused.map((r) => ({ package: r.refusal.package, hook: r.refusal.hook, code: r.refusal.code, reason: r.refusal.reason })), packed: artifacts.length },
+      findings: [
+        ...refused.map((r) => finding("REQ-SEC-308", "install-step-refused", r.path)),
+        ...(own.ok
+          ? []
+          : own.refusals
+            ? own.refusals.map((r) =>
+                finding("REQ-SEC-308", "packed-install-step", file.get(r.package)),
+              )
+            : [finding("REQ-SEC-308", "installer-not-conformant", "package.json")]),
+      ],
+      details: {
+        installed: installed.length,
+        refused: refused.map((r) => ({
+          package: r.refusal.package,
+          hook: r.refusal.hook,
+          code: r.refusal.code,
+          reason: r.refusal.reason,
+        })),
+        packed: artifacts.length,
+      },
     };
   },
 };
@@ -98,13 +196,20 @@ export const installExecutionCheck = {
 export const installHooksCheck = {
   run({ root, artifacts = [] }) {
     const t = trusted(root);
-    return t.findings ? { findings: t.findings } : { findings: checkInstallHooks(root, artifacts, t.policy.rules.install), details: { packed: artifacts.length } };
+    return t.findings
+      ? { findings: t.findings }
+      : {
+          findings: checkInstallHooks(root, artifacts, t.policy.rules.install),
+          details: { packed: artifacts.length },
+        };
   },
 };
 
 export const pmIsolationCheck = {
   run({ root }) {
     const t = trusted(root);
-    return t.findings ? { findings: t.findings } : { findings: checkPmIsolation(root, t.policy.rules.install) };
+    return t.findings
+      ? { findings: t.findings }
+      : { findings: checkPmIsolation(root, t.policy.rules.install) };
   },
 };

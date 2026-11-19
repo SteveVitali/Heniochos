@@ -9,20 +9,57 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type JsonSchema, fakeCredential, normalizeSchema, validator } from "@heniochos/contracts";
 import type { DispatchPermit } from "@heniochos/contracts/run";
-import { type LoadedWorkspace, type MaterializeRequest, bindProfile, loadWorkspaceManifest, materializationKey, materializeWorkspace, rematerialize, scanWorkspace } from "@heniochos/sandbox";
+import {
+  type LoadedWorkspace,
+  type MaterializeRequest,
+  bindProfile,
+  loadWorkspaceManifest,
+  materializationKey,
+  materializeWorkspace,
+  rematerialize,
+  scanWorkspace,
+} from "@heniochos/sandbox";
 import { afterEach, describe, expect, it } from "vitest";
 import { FENCE, SESSION, gateLog, materializeDeps, profile, tempTree, treeOf } from "./fakes.js";
 
-const bodyOk = ((n) => (n.ok ? validator(n.value) : () => ({ ok: false })))(normalizeSchema(JSON.parse(readFileSync(new URL("../../contracts/schemas/workspace-materialized.1.json", import.meta.url), "utf8")) as JsonSchema));
+const bodyOk = ((n) => (n.ok ? validator(n.value) : () => ({ ok: false })))(
+  normalizeSchema(
+    JSON.parse(
+      readFileSync(
+        new URL("../../contracts/schemas/workspace-materialized.1.json", import.meta.url),
+        "utf8",
+      ),
+    ) as JsonSchema,
+  ),
+);
 const drops: (() => void)[] = [];
 afterEach(() => drops.splice(0).forEach((d) => d()));
 /** A seeded source of three files and a fake credential, and a workspace manifest copying it beside a dir and a file entry. */
 function fixture() {
-  const t = tempTree({ "src/a.ts": "a\n", "src/b/b.ts": "b\n", "src/c.ts": "c\n", "src/.env": `KEY=${fakeCredential("anthropic-api-key", 6)}\n` });
+  const t = tempTree({
+    "src/a.ts": "a\n",
+    "src/b/b.ts": "b\n",
+    "src/c.ts": "c\n",
+    "src/.env": `KEY=${fakeCredential("anthropic-api-key", 6)}\n`,
+  });
   drops.push(t.drop);
-  const r = loadWorkspaceManifest({ schema: "heniochos/workspace-manifest@1", entries: { out: { kind: "dir" }, "README.md": { kind: "file", content: { text: "hi\n" } }, app: { kind: "local", src: join(t.dir, "src"), select: "all" } } });
-  if (!r.ok) throw new Error(r.error.code);
-  const request = (root = "ws", mode: MaterializeRequest["mode"] = "copy"): MaterializeRequest => ({ workspace: r.value as LoadedWorkspace, session: SESSION, root: join(t.dir, root), mode });
+  const r = loadWorkspaceManifest({
+    schema: "heniochos/workspace-manifest@1",
+    entries: {
+      out: { kind: "dir" },
+      "README.md": { kind: "file", content: { text: "hi\n" } },
+      app: { kind: "local", src: join(t.dir, "src"), select: "all" },
+    },
+  });
+  if (!r.ok) {
+    throw new Error(r.error.code);
+  }
+  const request = (root = "ws", mode: MaterializeRequest["mode"] = "copy"): MaterializeRequest => ({
+    workspace: r.value as LoadedWorkspace,
+    session: SESSION,
+    root: join(t.dir, root),
+    mode,
+  });
   return { dir: t.dir, request };
 }
 
@@ -34,44 +71,81 @@ describe("workspace.materialize, one effect per manifest and sandbox session (AC
     const first = await materializeWorkspace(request(), m.deps);
     const second = await materializeWorkspace(request(), m.deps);
     expect(first.ok && second.ok && second.value).toEqual(first.ok && first.value);
-    expect([log.intents.length, log.markers.length, log.settles.length, m.bodies().length]).toEqual([1, 1, 1, 1]);
+    expect([log.intents.length, log.markers.length, log.settles.length, m.bodies().length]).toEqual(
+      [1, 1, 1, 1],
+    );
     const body = m.bodies()[0];
     expect(bodyOk(JSON.parse(JSON.stringify(body))).ok).toBe(true);
-    expect(body).toMatchObject({ workspaceManifest: request().workspace.digest, key: materializationKey(request().workspace.digest, SESSION), mode: "copy", excluded: 1, included: 0 });
+    expect(body).toMatchObject({
+      workspaceManifest: request().workspace.digest,
+      key: materializationKey(request().workspace.digest, SESSION),
+      mode: "copy",
+      excluded: 1,
+      included: 0,
+    });
     const dry = await scanWorkspace(request().workspace);
-    expect(dry.ok && [body?.entries, body?.tree]).toEqual(dry.ok && [dry.value.entries, dry.value.tree]);
+    expect(dry.ok && [body?.entries, body?.tree]).toEqual(
+      dry.ok && [dry.value.entries, dry.value.tree],
+    );
     expect(body?.entries).toHaveLength(3);
-    expect(Object.keys(treeOf(request().root)).sort()).toEqual(["README.md", "app/a.ts", "app/b/b.ts", "app/c.ts"]);
-    expect(log.intents[0]?.proposal).toMatchObject({ tool: { id: "workspace.materialize" }, spec: { class: "idempotent", boundary: "workspace" } });
+    expect(Object.keys(treeOf(request().root)).sort()).toEqual([
+      "README.md",
+      "app/a.ts",
+      "app/b/b.ts",
+      "app/c.ts",
+    ]);
+    expect(log.intents[0]?.proposal).toMatchObject({
+      tool: { id: "workspace.materialize" },
+      spec: { class: "idempotent", boundary: "workspace" },
+    });
   });
 
   it("keeps its key across a new holder generation of the same sandbox session, and changes it with the manifest", () => {
     const { request } = fixture();
     const d = request().workspace.digest;
-    expect(materializationKey(d, { ...SESSION, fence: { ...FENCE, generation: 2 } })).toBe(materializationKey(d, SESSION));
-    expect(materializationKey(`sha256:${"0".repeat(64)}`, SESSION)).not.toBe(materializationKey(d, SESSION));
-    expect(materializationKey(d, { ...SESSION, placement: "placement-2" as never })).not.toBe(materializationKey(d, SESSION));
+    expect(materializationKey(d, { ...SESSION, fence: { ...FENCE, generation: 2 } })).toBe(
+      materializationKey(d, SESSION),
+    );
+    expect(materializationKey(`sha256:${"0".repeat(64)}`, SESSION)).not.toBe(
+      materializationKey(d, SESSION),
+    );
+    expect(materializationKey(d, { ...SESSION, placement: "placement-2" as never })).not.toBe(
+      materializationKey(d, SESSION),
+    );
   });
 
   it("after a kill between the marker and the settle, never uses the partial tree, and recovery re-materialises it by the recorded plan (AC5's branch)", async () => {
     const { dir, request } = fixture();
     const log = gateLog();
     const crashed = await materializeDeps({ log, crash: true });
-    await expect(materializeWorkspace(request(), crashed.deps)).rejects.toThrow(/lost between the marker and the settle/u);
+    await expect(materializeWorkspace(request(), crashed.deps)).rejects.toThrow(
+      /lost between the marker and the settle/u,
+    );
     expect([log.intents.length, log.markers.length, log.settles.length]).toEqual([1, 1, 0]);
     expect(Object.keys(treeOf(`${request().root}.materializing`))).toHaveLength(1);
     expect(existsSync(request().root)).toBe(false);
 
     const resumed = await materializeDeps({ log, facts: crashed.facts });
-    expect(await materializeWorkspace(request(), resumed.deps)).toMatchObject({ ok: false, error: { code: "recovery_required" } });
+    expect(await materializeWorkspace(request(), resumed.deps)).toMatchObject({
+      ok: false,
+      error: { code: "recovery_required" },
+    });
     expect([existsSync(request().root), log.intents.length]).toEqual([false, 1]);
-    await resumed.deps.gate.recover({ actions: { execute: (_e: unknown, permit: DispatchPermit) => rematerialize(request(), resumed.deps, permit) } } as never);
+    await resumed.deps.gate.recover({
+      actions: {
+        execute: (_e: unknown, permit: DispatchPermit) =>
+          rematerialize(request(), resumed.deps, permit),
+      },
+    } as never);
     expect(log.markers.map((x) => x.attempt)).toEqual([1, 2]);
     const served = await materializeWorkspace(request(), resumed.deps);
     expect(log.intents.length).toBe(1);
     expect(existsSync(`${request().root}.materializing`)).toBe(false);
 
-    const clean = await materializeWorkspace(request("clean"), (await materializeDeps({ log: gateLog() })).deps);
+    const clean = await materializeWorkspace(
+      request("clean"),
+      (await materializeDeps({ log: gateLog() })).deps,
+    );
     expect(served.ok && clean.ok && served.value.tree === clean.value.tree).toBe(true);
     expect(treeOf(request().root)).toEqual(treeOf(join(dir, "clean")));
   });
@@ -82,9 +156,14 @@ describe("workspace.materialize, one effect per manifest and sandbox session (AC
     const crashed = await materializeDeps({ log, crash: true, maxAttempts: 1 });
     await expect(materializeWorkspace(request(), crashed.deps)).rejects.toThrow();
     const resumed = await materializeDeps({ log, facts: crashed.facts, maxAttempts: 1 });
-    await resumed.deps.gate.recover({ actions: { execute: () => Promise.reject(new Error("must not re-execute")) } } as never);
+    await resumed.deps.gate.recover({
+      actions: { execute: () => Promise.reject(new Error("must not re-execute")) },
+    } as never);
     expect(log.settles[0]?.outcome).toMatchObject({ kind: "tool_error", reason: "crash_loop" });
-    expect(await materializeWorkspace(request(), resumed.deps)).toMatchObject({ ok: false, error: { code: "workspace_partial" } });
+    expect(await materializeWorkspace(request(), resumed.deps)).toMatchObject({
+      ok: false,
+      error: { code: "workspace_partial" },
+    });
     expect(existsSync(request().root)).toBe(false);
   });
 
@@ -93,11 +172,20 @@ describe("workspace.materialize, one effect per manifest and sandbox session (AC
     const busy = tempTree({ "x.txt": "x\n" });
     drops.push(busy.drop);
     const m = await materializeDeps({ log: gateLog() });
-    expect(await materializeWorkspace({ ...request(), root: busy.dir }, m.deps)).toMatchObject({ ok: false, error: { code: "config_invalid", path: ["request", "root"] } });
-    expect(await materializeWorkspace(request("ws", "bind"), m.deps)).toMatchObject({ ok: false, error: { code: "exclusion_conflict" } });
+    expect(await materializeWorkspace({ ...request(), root: busy.dir }, m.deps)).toMatchObject({
+      ok: false,
+      error: { code: "config_invalid", path: ["request", "root"] },
+    });
+    expect(await materializeWorkspace(request("ws", "bind"), m.deps)).toMatchObject({
+      ok: false,
+      error: { code: "exclusion_conflict" },
+    });
     expect(m.proposals).toHaveLength(0);
     const forbids = await scanWorkspace(request().workspace, { bind: true });
-    const bound = await materializeDeps({ log: gateLog(), admitted: bindProfile(profile(), forbids.ok ? forbids.value.forbids : []) });
+    const bound = await materializeDeps({
+      log: gateLog(),
+      admitted: bindProfile(profile(), forbids.ok ? forbids.value.forbids : []),
+    });
     const r = await materializeWorkspace(request("ws", "bind"), bound.deps);
     expect(r.ok && [r.value.mode, r.value.excluded]).toEqual(["bind", 1]);
     expect(Object.keys(treeOf(join(dir, "ws")))).toEqual(["README.md"]);
@@ -108,15 +196,31 @@ describe("workspace.include and the floor (AC3)", () => {
   const named = () => {
     const t = tempTree({ "project/.env": `KEY=${fakeCredential("anthropic-api-key", 7)}\n` });
     drops.push(t.drop);
-    const w = loadWorkspaceManifest({ schema: "heniochos/workspace-manifest@1", entries: { ".env": { kind: "local", src: join(t.dir, "project", ".env"), select: "all" } } });
-    if (!w.ok) throw new Error(w.error.code);
-    return { src: join(t.dir, "project", ".env"), request: { workspace: w.value, session: SESSION, root: join(t.dir, "ws"), mode: "copy" } as MaterializeRequest };
+    const w = loadWorkspaceManifest({
+      schema: "heniochos/workspace-manifest@1",
+      entries: { ".env": { kind: "local", src: join(t.dir, "project", ".env"), select: "all" } },
+    });
+    if (!w.ok) {
+      throw new Error(w.error.code);
+    }
+    return {
+      src: join(t.dir, "project", ".env"),
+      request: {
+        workspace: w.value,
+        session: SESSION,
+        root: join(t.dir, "ws"),
+        mode: "copy",
+      } as MaterializeRequest,
+    };
   };
 
   it("refuses an include request without workspace.include, and lets it in with it in an attended run", async () => {
     const { src, request } = named();
     const none = await materializeDeps({ log: gateLog() });
-    expect(await materializeWorkspace(request, none.deps)).toMatchObject({ ok: false, error: { code: "credential_path_forbidden" } });
+    expect(await materializeWorkspace(request, none.deps)).toMatchObject({
+      ok: false,
+      error: { code: "credential_path_forbidden" },
+    });
     expect(none.proposals).toHaveLength(0);
     const attended = await materializeDeps({ log: gateLog(), include: [src] });
     const r = await materializeWorkspace(request, attended.deps);
@@ -126,8 +230,15 @@ describe("workspace.include and the floor (AC3)", () => {
 
   it("refuses workspace.include by the floor in an unattended run, before anything is proposed or copied", async () => {
     const { src, request } = named();
-    const unattended = await materializeDeps({ log: gateLog(), include: [src], residency: "unattended" });
-    expect(await materializeWorkspace(request, unattended.deps)).toMatchObject({ ok: false, error: { code: "forbidden", path: ["admission", "operator", "workspaceInclude"] } });
+    const unattended = await materializeDeps({
+      log: gateLog(),
+      include: [src],
+      residency: "unattended",
+    });
+    expect(await materializeWorkspace(request, unattended.deps)).toMatchObject({
+      ok: false,
+      error: { code: "forbidden", path: ["admission", "operator", "workspaceInclude"] },
+    });
     expect([unattended.proposals.length, existsSync(request.root)]).toEqual([0, false]);
   });
 });

@@ -14,11 +14,33 @@
  * - **The mode** (A-11; REQ-POS-1306): read-only and plan runs keep only tools at or below `observe`
  *   through `effectClassToolset`, and the mode is recorded and handed to the admission seam.
  */
-import { type CallOptions, type Decimal, type RecordRef, type Refusal, RefusedError, type Result, type RunRef, type SchemaRef, refusal } from "@heniochos/contracts";
-import { type Authorization, type CapabilityRequirement, type DecisionContext, GRANTS_BOUND_LIMITS, type GrantsBoundBodyV4, type ProposedEffect } from "@heniochos/contracts/authority";
+import {
+  type CallOptions,
+  type Decimal,
+  type RecordRef,
+  type Refusal,
+  RefusedError,
+  type Result,
+  type RunRef,
+  type SchemaRef,
+  refusal,
+} from "@heniochos/contracts";
+import {
+  type Authorization,
+  type CapabilityRequirement,
+  type DecisionContext,
+  GRANTS_BOUND_LIMITS,
+  type GrantsBoundBodyV4,
+  type ProposedEffect,
+} from "@heniochos/contracts/authority";
 import type { Command, ExecHandle, ProbeReport } from "@heniochos/contracts/compute";
 import type { Spawner } from "@heniochos/contracts/coordination";
-import type { CallOutcome, Directive, RunSpec, StrategyBoundBody } from "@heniochos/contracts/harness";
+import type {
+  CallOutcome,
+  Directive,
+  RunSpec,
+  StrategyBoundBody,
+} from "@heniochos/contracts/harness";
 import type { ModelEvent } from "@heniochos/contracts/model";
 import { BUDGET_METERS, type BudgetDimension, type EventSink } from "@heniochos/contracts/run";
 import { type ToolRegistry, effectClassToolset, mangle } from "@heniochos/tools";
@@ -42,9 +64,19 @@ export interface PlaneCall {
   readonly at: { readonly run: RunRef; readonly turn: number; readonly step: number };
 }
 /** The facts the run's decision point reads for one proposal (D-T55-6): the plane's, and an exec call's command as given. Structurally `authority`'s `DecideFacts`. */
-export type ProposalFacts = { readonly command?: string | readonly string[]; readonly [fact: string]: unknown };
+export type ProposalFacts = {
+  readonly command?: string | readonly string[];
+  readonly [fact: string]: unknown;
+};
 /** One call as the plane proposes it: the effect the decision point decides, its tool and any command; or the typed outcome of a call that proposes none (an unknown tool, invalid arguments). */
-export type Proposal = { readonly effect: ProposedEffect; readonly tool: string; readonly command?: Command; readonly facts?: ProposalFacts } | { readonly outcome: CallOutcome };
+export type Proposal =
+  | {
+      readonly effect: ProposedEffect;
+      readonly tool: string;
+      readonly command?: Command;
+      readonly facts?: ProposalFacts;
+    }
+  | { readonly outcome: CallOutcome };
 /** A permitted call's means: its effect, its `Authorization`, for a command-requiring strategy the run's `ExecHandle` under it, and the run's `Spawner`, whose children a cancellation reaches (T65). */
 export interface Permit {
   readonly effect: ProposedEffect;
@@ -76,8 +108,17 @@ export interface AdmissionRequest {
 }
 /** The admission seam's answer: no profile, only the probe reports and the grants to record; or authority's typed refusal by its K1 reason. */
 export type AdmissionAnswer =
-  | { readonly kind: "admitted"; readonly probes: readonly ProbeReport[]; readonly grantsBound?: { readonly schema: SchemaRef; readonly payload: GrantsBoundBodyV4 } }
-  | { readonly kind: "refused"; readonly cause: "denied" | "enforcement_unavailable" | "definition_invalid" | "unsupported_requirement"; readonly refusal: Refusal };
+  | {
+      readonly kind: "admitted";
+      readonly probes: readonly ProbeReport[];
+      readonly grantsBound?: { readonly schema: SchemaRef; readonly payload: GrantsBoundBodyV4 };
+    }
+  | {
+      readonly kind: "refused";
+      readonly cause:
+        "denied" | "enforcement_unavailable" | "definition_invalid" | "unsupported_requirement";
+      readonly refusal: Refusal;
+    };
 export interface KernelAdmission {
   admit(request: AdmissionRequest): Promise<AdmissionAnswer>;
   /** After the header: the committed `authority.grants.bound`, or why it was not committed (authority's header seam settles with it). */
@@ -87,26 +128,57 @@ export interface KernelAdmission {
 export type Materialize = (placement: string) => Promise<Refusal | null>;
 
 /** A budget extension, requested as `capability@2`'s `budget.extend` over the dimension's meter (REQ-DX-151; K1 §5.5 rule 9). */
-export const budgetExtension = (dimension: BudgetDimension, by: Decimal): CapabilityRequirement => ({ kind: "budget.extend", scope: { dimension: BUDGET_METERS[dimension], by } }) as CapabilityRequirement;
+export const budgetExtension = (dimension: BudgetDimension, by: Decimal): CapabilityRequirement =>
+  ({
+    kind: "budget.extend",
+    scope: { dimension: BUDGET_METERS[dimension], by },
+  }) as CapabilityRequirement;
 
-/** The first `GRANTS_BOUND_LIMITS` bound the body passes, refused before the header commits (T56a; admit.ts:180's code). */
+/** The first `GRANTS_BOUND_LIMITS` bound the body passes, refused before the header commits (T56a; with the code authority's `admit` gives it). */
 export function grantsBoundIssue(payload: GrantsBoundBodyV4): Refusal | undefined {
   for (const [member, max] of Object.entries(GRANTS_BOUND_LIMITS)) {
     const v = (payload as unknown as Record<string, unknown>)[member];
-    if (!Array.isArray(v) || v.length > max) return refusal("bounds_exceeded", `authority.grants.bound holds at most ${max} ${member}`, ["grantsBound", member]);
+    if (!Array.isArray(v) || v.length > max) {
+      return refusal("bounds_exceeded", `authority.grants.bound holds at most ${max} ${member}`, [
+        "grantsBound",
+        member,
+      ]);
+    }
   }
   return undefined;
 }
 /** Why a command-requiring run is refused at admission (REQ-KRN-126): no probe report, or one reporting no enforcement; C0 records no weaker grant. */
 export function probeIssue(probes: readonly ProbeReport[] | undefined): Refusal | undefined {
   const at = probes?.findIndex((p) => p?.level === "none") ?? -1;
-  if (!probes?.length) return refusal("enforcement_unavailable", "a command-requiring run needs an enforcement probe, and the admission seam reported none", ["admission", "probes"]);
-  return at >= 0 ? refusal("enforcement_unavailable", "the sandbox's enforcement probe reports none, and C0 records no weaker grant", ["admission", "probes", at]) : undefined;
+  if (!probes?.length) {
+    return refusal(
+      "enforcement_unavailable",
+      "a command-requiring run needs an enforcement probe, and the admission seam reported none",
+      ["admission", "probes"],
+    );
+  }
+  return at >= 0
+    ? refusal(
+        "enforcement_unavailable",
+        "the sandbox's enforcement probe reports none, and C0 records no weaker grant",
+        ["admission", "probes", at],
+      )
+    : undefined;
 }
 /** The tools a read-only or plan run keeps: those at or below `observe` by declared class, by id and by surface name; none without a registry. */
-export function modeTools(registry: ToolRegistry | undefined): { readonly ids: ReadonlySet<string>; readonly names: ReadonlySet<string> } {
+export function modeTools(registry: ToolRegistry | undefined): {
+  readonly ids: ReadonlySet<string>;
+  readonly names: ReadonlySet<string>;
+} {
   const ids = new Set(registry ? effectClassToolset(registry, MODE_CEILING) : []);
-  return { ids, names: new Set((registry?.tools ?? []).filter((t) => ids.has(t.definition.id)).map((t) => mangle(t.definition.model.name))) };
+  return {
+    ids,
+    names: new Set(
+      (registry?.tools ?? [])
+        .filter((t) => ids.has(t.definition.id))
+        .map((t) => mangle(t.definition.model.name)),
+    ),
+  };
 }
 
 /** What one permit's handle measured: the commands' sandbox time, whether the backend was lost, and whether the sandbox killed a command. */
@@ -121,7 +193,13 @@ export interface ExecMeter {
  * throws marks the backend lost. `kill` is the kernel's hard stop: it reaches every command's signal, so
  * the sandbox kills it (K1 §5.10). The plane never closes the run's handle.
  */
-export function permitExec(inner: ExecHandle, authorization: Authorization, ready: () => Promise<Refusal | null>, meter: ExecMeter, kill?: AbortSignal): ExecHandle {
+export function permitExec(
+  inner: ExecHandle,
+  authorization: Authorization,
+  ready: () => Promise<Refusal | null>,
+  meter: ExecMeter,
+  kill?: AbortSignal,
+): ExecHandle {
   const watched = async <T>(f: () => Promise<T>): Promise<T> => {
     try {
       return await f();
@@ -135,19 +213,41 @@ export function permitExec(inner: ExecHandle, authorization: Authorization, read
     capabilities: inner.capabilities,
     async exec(command, request, options) {
       const held = await ready();
-      if (held) return held;
-      const signal = kill ? (options?.signal ? AbortSignal.any([options.signal, kill]) : kill) : options?.signal;
-      const r = await watched(() => inner.exec(command, { ...request, authorization }, { ...options, ...(signal ? { signal } : {}) }));
+      if (held) {
+        return held;
+      }
+      const signal = kill
+        ? options?.signal
+          ? AbortSignal.any([options.signal, kill])
+          : kill
+        : options?.signal;
+      const r = await watched(() =>
+        inner.exec(
+          command,
+          { ...request, authorization },
+          { ...options, ...(signal ? { signal } : {}) },
+        ),
+      );
       // A completion with no measured time hides spend: the backend is treated as lost, never as zero.
-      if (r.kind === "completed") Number.isSafeInteger(r.completion.ms) && r.completion.ms >= 0 ? (meter.ms += r.completion.ms) : (meter.lost = true);
-      if (r.kind === "completed" && r.completion.exit.kind === "killed") meter.killed = true;
+      if (r.kind === "completed") {
+        Number.isSafeInteger(r.completion.ms) && r.completion.ms >= 0
+          ? (meter.ms += r.completion.ms)
+          : (meter.lost = true);
+      }
+      if (r.kind === "completed" && r.completion.exit.kind === "killed") {
+        meter.killed = true;
+      }
       return r;
     },
-    readFile: async (path, options) => (await ready()) ?? watched(() => inner.readFile(path, options)),
-    writeFile: async (path, bytes, options) => (await ready()) ?? watched(() => inner.writeFile(path, bytes, options)),
+    readFile: async (path, options) =>
+      (await ready()) ?? watched(() => inner.readFile(path, options)),
+    writeFile: async (path, bytes, options) =>
+      (await ready()) ?? watched(() => inner.writeFile(path, bytes, options)),
     async *list(path, options) {
       const held = await ready();
-      if (held) throw new RefusedError("kernel", held);
+      if (held) {
+        throw new RefusedError("kernel", held);
+      }
       yield* inner.list(path, options);
     },
     close: async () => undefined,

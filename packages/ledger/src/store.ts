@@ -9,7 +9,15 @@
  * kept on its row beside the stream's writer fence (SD-061), and the store's maintenance fence on the
  * store's own record: the two fences never share a record (spec D.3).
  */
-import { type Digest, type EventEnvelope, type Head, type StoreScope, type StreamRef, digest, unwrap } from "@heniochos/contracts";
+import {
+  type Digest,
+  type EventEnvelope,
+  type Head,
+  type StoreScope,
+  type StreamRef,
+  digest,
+  unwrap,
+} from "@heniochos/contracts";
 import type { LeaseHolder, StoreDescriptor } from "@heniochos/contracts/run";
 
 /** A run's lease as its row holds it (R3 §5.2): its holder, and its expiry in milliseconds on the store's clock. */
@@ -40,8 +48,13 @@ export interface LeaseWrite {
   readonly force?: boolean;
 }
 /** A lease kept by its holder: renewed for `leaseMs`, or released. Conditional on the fence and the holder instance; never an event. */
-export type LeaseKeep = { readonly fence: number; readonly instance: string } & ({ readonly leaseMs: number } | { readonly release: true });
-export type KeepOutcome = { readonly kind: "kept"; readonly lease: LeaseRecord } | { readonly kind: "superseded"; readonly current: number } | { readonly kind: "refused"; readonly code: string };
+export type LeaseKeep = { readonly fence: number; readonly instance: string } & (
+  { readonly leaseMs: number } | { readonly release: true }
+);
+export type KeepOutcome =
+  | { readonly kind: "kept"; readonly lease: LeaseRecord }
+  | { readonly kind: "superseded"; readonly current: number }
+  | { readonly kind: "refused"; readonly code: string };
 /** The store-maintenance fence (X3 §5.1): its generation, and whether writers are fenced out. */
 export interface MaintenanceState {
   readonly generation: number;
@@ -113,7 +126,10 @@ export interface StoreAdapter {
   describe(): StoreDescriptor;
   state(stream: StreamRef): Promise<StreamState>;
   /** Committed records after `after` and up to `until`, in position order. */
-  read(stream: StreamRef, range?: { readonly after?: number; readonly until?: number }): AsyncIterable<EventEnvelope>;
+  read(
+    stream: StreamRef,
+    range?: { readonly after?: number; readonly until?: number },
+  ): AsyncIterable<EventEnvelope>;
   /** The committed record holding an intent key on `stream`. */
   intent(stream: StreamRef, key: string): Promise<EventEnvelope | undefined>;
   blob(digest: string): Promise<Uint8Array | undefined>;
@@ -126,7 +142,13 @@ export interface StoreAdapter {
    */
   commit(request: CommitRequest): Promise<CommitOutcome>;
   /** Raises a stream's fence from `expected` by one, by compare-and-set: the bare primitive under T25's takeover rules. */
-  raiseFence(stream: StreamRef, expected: number): Promise<{ readonly kind: "raised"; readonly fence: number } | { readonly kind: "conflict"; readonly current: number }>;
+  raiseFence(
+    stream: StreamRef,
+    expected: number,
+  ): Promise<
+    | { readonly kind: "raised"; readonly fence: number }
+    | { readonly kind: "conflict"; readonly current: number }
+  >;
   /** The store's clock, in milliseconds: every lease expiry is on it. */
   now(): number;
   /** Renews or releases a run's lease; refused `store_maintenance` while the store is fenced. */
@@ -139,11 +161,21 @@ export interface StoreAdapter {
 }
 
 /** Whether two lease records are the same lease state: the compare-and-set's comparison (absent equals `null`). */
-export const sameLease = (a: LeaseRecord | null | undefined, b: LeaseRecord | null | undefined): boolean =>
-  a == null || b == null ? a == null && b == null : a.holder.instance === b.holder.instance && a.expiresAt === b.expiresAt && a.released === b.released;
+export const sameLease = (
+  a: LeaseRecord | null | undefined,
+  b: LeaseRecord | null | undefined,
+): boolean =>
+  a == null || b == null
+    ? a == null && b == null
+    : a.holder.instance === b.holder.instance &&
+      a.expiresAt === b.expiresAt &&
+      a.released === b.released;
 
 /** The maintenance state a request moves the store to, or why it is refused: it takes the next generation, holds, or releases the current one. */
-export function movesMaintenance(now: MaintenanceState, m: MaintenanceState): MaintenanceState | string {
+export function movesMaintenance(
+  now: MaintenanceState,
+  m: MaintenanceState,
+): MaintenanceState | string {
   const take = m.fenced && !now.fenced && m.generation === now.generation + 1;
   const holdOrRelease = now.fenced && m.generation === now.generation;
   return take || holdOrRelease ? m : "maintenance_changed";
@@ -151,8 +183,12 @@ export function movesMaintenance(now: MaintenanceState, m: MaintenanceState): Ma
 
 /** A stream's key within its scope: its discriminant and its id. */
 export function streamKey(ref: StreamRef): string {
-  if (ref.kind === "run") return `run/${ref.ref.run}`;
-  if (ref.kind === "control") return `control/${ref.ref.partition}/${ref.ref.domain}/${ref.ref.stream}`;
+  if (ref.kind === "run") {
+    return `run/${ref.ref.run}`;
+  }
+  if (ref.kind === "control") {
+    return `control/${ref.ref.partition}/${ref.ref.domain}/${ref.ref.stream}`;
+  }
   return `recovery/${ref.ref.subject.run}/${ref.ref.stream}`;
 }
 
@@ -160,4 +196,5 @@ export function streamKey(ref: StreamRef): string {
 export const scopeOf = (ref: StreamRef): StoreScope => ref.ref.scope;
 
 /** A stream's empty head: position 0, hashed as the genesis of the stream's chain. Every store reports this one. */
-export const emptyHead = (ref: StreamRef): Head => ({ kind: "empty", seq: 0, hash: unwrap(digest({ genesis: ref }), "ledger") }) as Head;
+export const emptyHead = (ref: StreamRef): Head =>
+  ({ kind: "empty", seq: 0, hash: unwrap(digest({ genesis: ref }), "ledger") }) as Head;

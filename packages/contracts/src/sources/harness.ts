@@ -10,7 +10,22 @@
 import { Type } from "typebox";
 import { componentIdentity, planBinding } from "./compose.js";
 import { HANDLE_KINDS } from "../harness/vocabulary.js";
-import { contentRef, digest, eventRef, head, id, immutableRef, instant, literals, object, ordinal, recordRef, runRef, safeUInt, scope } from "./identity.js";
+import {
+  contentRef,
+  digest,
+  eventRef,
+  head,
+  id,
+  immutableRef,
+  instant,
+  literals,
+  object,
+  ordinal,
+  recordRef,
+  runRef,
+  safeUInt,
+  scope,
+} from "./identity.js";
 import { reason } from "./outcomes.js";
 import { effectRef, operationRef } from "./run.js";
 
@@ -18,36 +33,64 @@ const label = () => Type.String({ minLength: 1, maxLength: 256, pattern: "^\\S+$
 const position = () => Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER });
 
 export const principalInput = ($id?: string) =>
-  object({ parts: Type.Array(Type.Union([object({ kind: Type.Literal("text"), text: Type.String({ minLength: 1 }) }), object({ kind: Type.Literal("content"), ref: contentRef() })]), { minItems: 1 }) }, $id);
+  object(
+    {
+      parts: Type.Array(
+        Type.Union([
+          object({ kind: Type.Literal("text"), text: Type.String({ minLength: 1 }) }),
+          object({ kind: Type.Literal("content"), ref: contentRef() }),
+        ]),
+        { minItems: 1 },
+      ),
+    },
+    $id,
+  );
 /** What a principal sends a run: text, or captured content by reference. */
 export const PrincipalInputSchema = principalInput("heniochos/principal-input@1");
 /** What to run (A3 §5.2, R2's header inputs): the conversation, the principal, the task, the plan binding and correlation ids. */
 export const runSpec = ($id?: string) =>
   object(
-  {
-    conversation: object({ scope: scope(), conversation: id("conversation") }),
-    principal: Type.Union([id("principal"), Type.Literal("unknown")]),
-    task: Type.Optional(principalInput()),
-    plan: Type.Optional(planBinding()),
-    correlate: Type.Optional(object({ experiment: Type.Optional(id("experiment")), cell: Type.Optional(digest()), trial: Type.Optional(id("trial")), case: Type.Optional(id("case")) })),
-  },
-  $id,
-);
+    {
+      conversation: object({ scope: scope(), conversation: id("conversation") }),
+      principal: Type.Union([id("principal"), Type.Literal("unknown")]),
+      task: Type.Optional(principalInput()),
+      plan: Type.Optional(planBinding()),
+      correlate: Type.Optional(
+        object({
+          experiment: Type.Optional(id("experiment")),
+          cell: Type.Optional(digest()),
+          trial: Type.Optional(id("trial")),
+          case: Type.Optional(id("case")),
+        }),
+      ),
+    },
+    $id,
+  );
 export const RunSpecSchema = runSpec("heniochos/run-spec@1");
 
-export const contextItemRef = ($id?: string) => object({ event: eventRef(), item: position() }, $id);
+export const contextItemRef = ($id?: string) =>
+  object({ event: eventRef(), item: position() }, $id);
 /** One exact item within an event; an event-only selection is ambiguous and never valid. */
 export const ContextItemRefSchema = contextItemRef("heniochos/context-item-ref@1");
-export const contextPosition = ($id?: string) => object({ run: runRef(), head: head(), epoch: safeUInt(), boundary: eventRef() }, $id);
+export const contextPosition = ($id?: string) =>
+  object({ run: runRef(), head: head(), epoch: safeUInt(), boundary: eventRef() }, $id);
 export const ContextPositionSchema = contextPosition("heniochos/context-position@1");
 const C0_EDITS = ["replace", "refresh_prefix"] as const;
 /** The C0 edit subset: replace an exact item, or refresh the stable prefix. Rewind and omit are the C1 extension. */
 export const ContextEditSchema = Type.Union(
   [
-    object({ op: Type.Literal("replace"), item: contextItemRef(), replacement: contentRef(), reason: literals(["content_state", "credential_pattern", "redaction"] as const) }),
+    object({
+      op: Type.Literal("replace"),
+      item: contextItemRef(),
+      replacement: contentRef(),
+      reason: literals(["content_state", "credential_pattern", "redaction"] as const),
+    }),
     object({
       op: Type.Literal("refresh_prefix"),
-      tiers: Type.Array(literals(["stable", "context"] as const), { minItems: 1, uniqueItems: true }),
+      tiers: Type.Array(literals(["stable", "context"] as const), {
+        minItems: 1,
+        uniqueItems: true,
+      }),
       binding: immutableRef(),
       reason: literals(["tool_set_change", "instruction_change"] as const),
     }),
@@ -57,8 +100,11 @@ export const ContextEditSchema = Type.Union(
 
 // ---- Lineage-qualified handles (X1 §8; REQ-ARCH-215) ----
 
-export const HandleKindSchema = Type.Union(literals(HANDLE_KINDS).anyOf, { $id: "heniochos/handle-kind@1" });
-const handleId = ($id?: string) => object({ kind: Type.Union(HandleKindSchema.anyOf), ordinal: ordinal() }, $id);
+export const HandleKindSchema = Type.Union(literals(HANDLE_KINDS).anyOf, {
+  $id: "heniochos/handle-kind@1",
+});
+const handleId = ($id?: string) =>
+  object({ kind: Type.Union(HandleKindSchema.anyOf), ordinal: ordinal() }, $id);
 export const HandleIdSchema = handleId("heniochos/handle-id@1");
 /**
  * An off-context handle: its ordinal is monotonic per lineage and qualified by its origin run, so it
@@ -83,13 +129,27 @@ export const HandleBindingSchema = handleBinding("heniochos/handle-binding@1");
 export const HandleResolutionSchema = Type.Union(
   [
     object({ kind: Type.Literal("available"), binding: handleBinding(), content: contentRef() }),
-    object({ kind: Type.Literal("unavailable"), state: literals(["erased", "redacted", "expired", "missing", "unknown", "ended"] as const), reason: reason() }),
+    object({
+      kind: Type.Literal("unavailable"),
+      state: literals(["erased", "redacted", "expired", "missing", "unknown", "ended"] as const),
+      reason: reason(),
+    }),
   ],
   { $id: "heniochos/handle-resolution@1" },
 );
-const receipt = () => ({ before: contextPosition(), after: contextPosition(), recorded: eventRef(), createdHandles: Type.Array(handleBinding()), unresolved: Type.Array(effectRef()), stateManifest: immutableRef() });
+const receipt = () => ({
+  before: contextPosition(),
+  after: contextPosition(),
+  recorded: eventRef(),
+  createdHandles: Type.Array(handleBinding()),
+  unresolved: Type.Array(effectRef()),
+  stateManifest: immutableRef(),
+});
 /** An accepted edit's receipt: the positions before and after, the commit, the handles it created, unresolved work and the new state record. */
-export const ContextEditReceiptSchema = object({ operation: operationRef(), op: literals(C0_EDITS), ...receipt() }, "heniochos/context-edit-receipt@1");
+export const ContextEditReceiptSchema = object(
+  { operation: operationRef(), op: literals(C0_EDITS), ...receipt() },
+  "heniochos/context-edit-receipt@1",
+);
 /**
  * The rewind receipt's typing (X1 §8.1; the edit itself is ContextControl's C1 extension): it
  * enumerates every settled effect of the rewound suffix with its outcome, still applied and never
@@ -115,21 +175,31 @@ export const ContextRewindReceiptSchema = object(
 /** K5's `InstructionSource`, one item of the bound instruction manifest: paths, scope and text are captured content, never plaintext metadata. */
 export const instructionItem = ($id?: string) =>
   object(
-  {
-    id: id("instruction-source"),
-    version: immutableRef(),
-    path: contentRef(),
-    root: id("workspace-root"),
-    scope: object({ base: contentRef(), targets: contentRef(), actions: Type.Array(literals(["read", "write", "delete", "rename", "execute"] as const), { minItems: 1, uniqueItems: true }) }),
-    profile: immutableRef(),
-    content: contentRef(),
-    bytes: safeUInt(),
-    required: Type.Boolean(),
-    precedence: object({ sourceRank: safeUInt(), depth: safeUInt(), ordinal: safeUInt() }),
-    truncation: Type.Union([object({ state: Type.Literal("none"), originalBytes: safeUInt() }), object({ state: Type.Literal("excluded"), reason: reason(), originalBytes: safeUInt() })]),
-  },
-  $id,
-);
+    {
+      id: id("instruction-source"),
+      version: immutableRef(),
+      path: contentRef(),
+      root: id("workspace-root"),
+      scope: object({
+        base: contentRef(),
+        targets: contentRef(),
+        actions: Type.Array(literals(["read", "write", "delete", "rename", "execute"] as const), {
+          minItems: 1,
+          uniqueItems: true,
+        }),
+      }),
+      profile: immutableRef(),
+      content: contentRef(),
+      bytes: safeUInt(),
+      required: Type.Boolean(),
+      precedence: object({ sourceRank: safeUInt(), depth: safeUInt(), ordinal: safeUInt() }),
+      truncation: Type.Union([
+        object({ state: Type.Literal("none"), originalBytes: safeUInt() }),
+        object({ state: Type.Literal("excluded"), reason: reason(), originalBytes: safeUInt() }),
+      ]),
+    },
+    $id,
+  );
 export const InstructionItemSchema = instructionItem("heniochos/instruction-item@1");
 /** K5's `SkillVersion`, one entry of a run's pinned skills index: a qualified id, an immutable tree and what it asks for, never a grant. */
 export const SkillIndexItemSchema = object(
@@ -163,14 +233,26 @@ const requirementPredicate = () =>
   object({
     id: requirementId(),
     statement: contentRef(),
-    predicate: object({ kind: literals(["exact-equality", "schema", "assertion-group", "conjunction"] as const), definition: immutableRef() }),
-    oracle: object({ component: componentIdentity(), configDigest: digest(), instance: validatorInstance() }),
+    predicate: object({
+      kind: literals(["exact-equality", "schema", "assertion-group", "conjunction"] as const),
+      definition: immutableRef(),
+    }),
+    oracle: object({
+      component: componentIdentity(),
+      configDigest: digest(),
+      instance: validatorInstance(),
+    }),
     evidence: Type.Array(immutableRef()),
     trigger: literals(["post-effect", "pre-finish", "both"] as const),
     coverage: object({
       domain: contentRef(),
       exclusions: Type.Array(contentRef()),
-      adequacy: literals(["bounded-fixture", "reviewed-invariant", "formal", "unassessed"] as const),
+      adequacy: literals([
+        "bounded-fixture",
+        "reviewed-invariant",
+        "formal",
+        "unassessed",
+      ] as const),
       acceptedLimitations: Type.Array(contentRef()),
     }),
     freshness: object({ workspace: Type.Literal("exact-generation") }),
@@ -196,7 +278,11 @@ export const TaskContractSchema = object(
     ]),
     scope: object({ workspace: immutableRef(), exclusions: Type.Array(contentRef()) }),
     requirements: Type.Array(requirementPredicate()),
-    acceptance: object({ required: Type.Array(requirementId()), mode: Type.Literal("all"), class: literals(["verified", "unverified"] as const) }),
+    acceptance: object({
+      required: Type.Array(requirementId()),
+      mode: Type.Literal("all"),
+      class: literals(["verified", "unverified"] as const),
+    }),
     binding: object({ stopOn: Type.Array(validatorInstance()), aggregation: immutableRef() }),
     maxRounds: Type.Integer({ minimum: 1, maximum: 64 }),
   },

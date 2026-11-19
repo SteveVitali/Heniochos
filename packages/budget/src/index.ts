@@ -56,7 +56,16 @@ export {
   usageCharge,
   usageProvenance,
 } from "@heniochos/contracts/model";
-export { DIMENSION_KINDS, DIMENSION_LAWS, type DimensionKind, type ResourceDimensionName, combine, dimensionOf, isAdditive, narrows } from "./dimensions.js";
+export {
+  DIMENSION_KINDS,
+  DIMENSION_LAWS,
+  type DimensionKind,
+  type ResourceDimensionName,
+  combine,
+  dimensionOf,
+  isAdditive,
+  narrows,
+} from "./dimensions.js";
 export {
   type AccountingJournal,
   BUDGET_EVENT_SCHEMAS,
@@ -89,7 +98,15 @@ export {
   createBudgetMeter,
   requestCommitter,
 } from "./meter.js";
-export { type AccountingProjection, type ChargeLine, PROJECTED_DIMENSIONS, type ProjectedDimension, type ProjectionInput, type ScopeView, accountingProjection } from "./projection.js";
+export {
+  type AccountingProjection,
+  type ChargeLine,
+  PROJECTED_DIMENSIONS,
+  type ProjectedDimension,
+  type ProjectionInput,
+  type ScopeView,
+  accountingProjection,
+} from "./projection.js";
 export {
   ADMISSION_REFUSAL_CODES,
   ESTIMATE_BOUNDS,
@@ -139,4 +156,8 @@ export {
   createExecutionGuard,
   turnBoundary,
 } from "./guard.js";
-export { DEFAULT_EXECUTION_ENVELOPE, EXECUTION_ENVELOPE_PROFILES, resolveExecutionEnvelope } from "./profiles.js";
+export {
+  DEFAULT_EXECUTION_ENVELOPE,
+  EXECUTION_ENVELOPE_PROFILES,
+  resolveExecutionEnvelope,
+} from "./profiles.js";

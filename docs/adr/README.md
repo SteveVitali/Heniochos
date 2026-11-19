@@ -231,3 +231,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-223](ADR-223-sd-129-the-default-retry-policy-and-charged-attempts.md) | SD-129, the default retry policy and its charged, recorded attempts | T65 | Accepted |
 | [ADR-224](ADR-224-sd-130-principal-input-and-the-steering-queue.md) | SD-130, PrincipalInput (operationId, whenBusy) and the steering queue | T65 | Accepted |
 | [ADR-225](ADR-225-deadlines-cancellation-and-the-durable-approval-wait.md) | Deadlines, output validation, cancellation and the durable approval wait | T65 | Accepted |
+| [ADR-226](ADR-226-the-lint-and-format-toolchain.md) | The lint and format toolchain: ESLint with typescript-eslint, and Prettier | T65a | Accepted |
+| [ADR-227](ADR-227-the-reference-loops-are-measured-formatted.md) | The reference loops' "about 100 lines" is measured on formatted code, at 280 lines or fewer | T65a | Accepted |

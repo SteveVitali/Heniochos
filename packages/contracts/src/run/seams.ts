@@ -65,7 +65,14 @@ export interface LedgerReader {
   readonly scope: StoreScope;
   head(run: RunRef, options?: CallOptions): Promise<Head>;
   /** Committed events after `after` and up to `until`, in position order, optionally of the given kinds only. */
-  events(run: RunRef, options?: CallOptions & { readonly after?: EventSeq; readonly until?: EventSeq; readonly kinds?: readonly string[] }): EventStream<EventEnvelope>;
+  events(
+    run: RunRef,
+    options?: CallOptions & {
+      readonly after?: EventSeq;
+      readonly until?: EventSeq;
+      readonly kinds?: readonly string[];
+    },
+  ): EventStream<EventEnvelope>;
   get(ref: EventRef, options?: CallOptions): Promise<EventEnvelope | undefined>;
 }
 
@@ -92,11 +99,17 @@ export interface ScopeRefusal {
  */
 export interface ScopeJournal {
   readonly scope: StoreScope;
-  commit(groups: readonly ScopeGroup[], options?: CallOptions): Promise<Result<readonly AppendReceipt[], ScopeRefusal>>;
+  commit(
+    groups: readonly ScopeGroup[],
+    options?: CallOptions,
+  ): Promise<Result<readonly AppendReceipt[], ScopeRefusal>>;
   /** The stream's committed head (its empty head when it holds no record). */
   head(stream: StreamRef, options?: CallOptions): Promise<Head>;
   /** The stream's committed records after `after`, in position order. */
-  read(stream: StreamRef, options?: CallOptions & { readonly after?: EventSeq }): EventStream<EventEnvelope>;
+  read(
+    stream: StreamRef,
+    options?: CallOptions & { readonly after?: EventSeq },
+  ): EventStream<EventEnvelope>;
 }
 
 /**
@@ -110,7 +123,9 @@ export interface RunLease {
   /** A clean stop: the next process may take over at once. */
   release(options?: CallOptions): Promise<void>;
   /** Registers an observer of loss; returns its unsubscribe function. */
-  onLost(observer: (why: Extract<LeaseStatus, { readonly kind: "lost" }>["why"]) => void): () => void;
+  onLost(
+    observer: (why: Extract<LeaseStatus, { readonly kind: "lost" }>["why"]) => void,
+  ): () => void;
   /** The pre-dispatch check: an effect dispatches only when the lease is `held` with at least `minRemainingMs` left. */
   assertDispatchable(minRemainingMs: number, options?: CallOptions): Promise<LeaseStatus>;
 }
@@ -136,7 +151,12 @@ export interface Ledger extends StoreProfile {
    * records `evidence` (default: reported, completeness unknown). `content.task` is captured into the
    * run's erasure scope and referenced from `ledger.run.created`, in the header's own commit.
    */
-  createRun(header: RunHeader, producers: readonly ProducerRef[], evidence?: MediationEvidence, content?: RunContent): Promise<Result<RunWriter, AppendError>>;
+  createRun(
+    header: RunHeader,
+    producers: readonly ProducerRef[],
+    evidence?: MediationEvidence,
+    content?: RunContent,
+  ): Promise<Result<RunWriter, AppendError>>;
   /**
    * Takes `run` over (REQ-RUN-331): only when its lease expired on the store's clock, its holder
    * released it, its holder is a dead process on this host, or `request.force` names an operator. The
@@ -144,7 +164,11 @@ export interface Ledger extends StoreProfile {
    * (and a resume's `request.resume` facts, after its `request.unpark` recorded first in the same
    * group; T41); a live holder's lease is refused `held`, and a refusal writes nothing.
    */
-  acquire(run: RunRef, producers: readonly ProducerRef[], request?: LeaseRequest): Promise<Result<LeasedRun, TakeoverRefusal>>;
+  acquire(
+    run: RunRef,
+    producers: readonly ProducerRef[],
+    request?: LeaseRequest,
+  ): Promise<Result<LeasedRun, TakeoverRefusal>>;
 }
 
 /** A store's declared capabilities and its feature admission: a feature needing a capability the store lacks is refused, never weakened. */
@@ -158,7 +182,11 @@ export interface StoreProfile {
  * the failure, the durable attempt and the policy, so the kernel's default and a hand-rolled loop
  * decide alike. Only `policy.retryable` classes retry; the kernel never retries a side effect.
  */
-export type DecideRetry = (failure: StepFailure, attempt: AttemptInfo, policy: RetryPolicy) => RetryDecision;
+export type DecideRetry = (
+  failure: StepFailure,
+  attempt: AttemptInfo,
+  policy: RetryPolicy,
+) => RetryDecision;
 
 /**
  * The injected start-up and resume gate (SD-195; ADR-078): before the engine's start-up access to a

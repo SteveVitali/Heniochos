@@ -1,0 +1,5 @@
+# Mechanical commits that git blame looks through (T65a, ADR-226). Use: git config blame.ignoreRevsFile .git-blame-ignore-revs
+# style: format the tree with Prettier 3.9.10
+655eeb9944aea409e62ff88be1fb07f0d6821951
+# style: apply ESLint's automatic fixes
+959ee7fb616b1ceacc02562a865e8dbcbee57226

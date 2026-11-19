@@ -17,17 +17,43 @@ const DAY = 86_400_000;
 
 /** A copy of the fictitious workspace with the real toolchain pins, targets and package graph. */
 export function fixtureRoot() {
-  const root = copyFromRepo(tempDir(), "tooling/toolchain/manifest.json", "tooling/pack/targets.json", "docs/2_canonical_spec_artifacts/package-graph.csv", POLICY_FILE);
+  const root = copyFromRepo(
+    tempDir(),
+    "tooling/toolchain/manifest.json",
+    "tooling/pack/targets.json",
+    "docs/2_canonical_spec_artifacts/package-graph.csv",
+    POLICY_FILE,
+  );
   cpSync(join(REPO_ROOT, FIXTURE), root, { recursive: true });
   return root;
 }
 export const policy = () => readJson(join(REPO_ROOT, POLICY_FILE));
 export const reading = (a, publishedAt, x = {}) => ({
-  schema: IDS.reading, artifact: a.id, integrity: a.integrity, publishedAt, createdAt: null, modifiedAt: null, basis: "origin-tls", origin: "https://registry.npmjs.org",
-  sourceDigest: D("0"), collectedAt: before(3_600_000), collector: COLLECTOR, error: null, versions: [], ...x,
+  schema: IDS.reading,
+  artifact: a.id,
+  integrity: a.integrity,
+  publishedAt,
+  createdAt: null,
+  modifiedAt: null,
+  basis: "origin-tls",
+  origin: "https://registry.npmjs.org",
+  sourceDigest: D("0"),
+  collectedAt: before(3_600_000),
+  collector: COLLECTOR,
+  error: null,
+  versions: [],
+  ...x,
 });
 /** A bundle at AT where every artifact is 30 days old, except those `overrides` replace (id → readings). */
 export function bundle(closure, overrides = {}, extra = {}) {
-  const readings = closure.artifacts.flatMap((a) => overrides[a.id] ?? [reading(a, before(30 * DAY))]);
-  return bundleOf({ closure, readings, policyDigest: TRUSTED_POLICY_DIGEST, evaluatedAt: AT, ...extra });
+  const readings = closure.artifacts.flatMap(
+    (a) => overrides[a.id] ?? [reading(a, before(30 * DAY))],
+  );
+  return bundleOf({
+    closure,
+    readings,
+    policyDigest: TRUSTED_POLICY_DIGEST,
+    evaluatedAt: AT,
+    ...extra,
+  });
 }

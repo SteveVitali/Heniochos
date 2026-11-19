@@ -22,7 +22,8 @@ export const CENSUS = "test/census.ts";
 const COMPOSE = `${SCOPE}/compose`;
 
 /** The workspace's composition packages: [{ name, dir, rel }]. */
-export const compositionsOf = (inputs) => inputs.members.filter((m) => isComposition(inputs.graph.row(unscope(m.name) ?? "") ?? {}));
+export const compositionsOf = (inputs) =>
+  inputs.members.filter((m) => isComposition(inputs.graph.row(unscope(m.name) ?? "") ?? {}));
 
 /** Source files reachable from `<dir>/src/index.ts` through relative imports. */
 function reachable(dir) {
@@ -31,12 +32,21 @@ function reachable(dir) {
   const stack = existsSync(start) ? [start] : [];
   while (stack.length) {
     const file = stack.pop();
-    if (seen.has(file) || !existsSync(file) || !isInside(join(dir, "src"), file)) continue;
+    if (seen.has(file) || !existsSync(file) || !isInside(join(dir, "src"), file)) {
+      continue;
+    }
     seen.add(file);
     const sf = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
     for (const st of sf.statements) {
-      const spec = (ts.isImportDeclaration(st) || ts.isExportDeclaration(st)) && st.moduleSpecifier && ts.isStringLiteral(st.moduleSpecifier) ? st.moduleSpecifier.text : null;
-      if (spec?.startsWith(".")) stack.push(resolve(dirname(file), spec.replace(/\.js$/, ".ts")));
+      const spec =
+        (ts.isImportDeclaration(st) || ts.isExportDeclaration(st)) &&
+        st.moduleSpecifier &&
+        ts.isStringLiteral(st.moduleSpecifier)
+          ? st.moduleSpecifier.text
+          : null;
+      if (spec?.startsWith(".")) {
+        stack.push(resolve(dirname(file), spec.replace(/\.js$/, ".ts")));
+      }
     }
   }
   return [...seen];
@@ -47,14 +57,33 @@ function sitesIn(root, file, entry) {
   const sf = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
   const locals = new Set();
   for (const st of sf.statements) {
-    const named = ts.isImportDeclaration(st) && ts.isStringLiteral(st.moduleSpecifier) && st.moduleSpecifier.text === entry.module ? st.importClause?.namedBindings : undefined;
-    if (named && ts.isNamedImports(named) && !st.importClause.isTypeOnly) for (const el of named.elements) if ((el.propertyName ?? el.name).text === entry.export && !el.isTypeOnly) locals.add(el.name.text);
+    const named =
+      ts.isImportDeclaration(st) &&
+      ts.isStringLiteral(st.moduleSpecifier) &&
+      st.moduleSpecifier.text === entry.module
+        ? st.importClause?.namedBindings
+        : undefined;
+    if (named && ts.isNamedImports(named) && !st.importClause.isTypeOnly) {
+      for (const el of named.elements) {
+        if ((el.propertyName ?? el.name).text === entry.export && !el.isTypeOnly) {
+          locals.add(el.name.text);
+        }
+      }
+    }
   }
   const out = [];
   // A use is a value reference: not the import itself, a re-export, or a property name that merely shares the name.
-  const isUse = (node) => !ts.isImportSpecifier(node.parent) && !ts.isExportSpecifier(node.parent) && !(ts.isPropertyAccessExpression(node.parent) && node.parent.name === node) && !(ts.isPropertyAssignment(node.parent) && node.parent.name === node);
+  const isUse = (node) =>
+    !ts.isImportSpecifier(node.parent) &&
+    !ts.isExportSpecifier(node.parent) &&
+    !(ts.isPropertyAccessExpression(node.parent) && node.parent.name === node) &&
+    !(ts.isPropertyAssignment(node.parent) && node.parent.name === node);
   const visit = (node) => {
-    if (ts.isIdentifier(node) && locals.has(node.text) && isUse(node)) out.push(`${rel(root, file)}:${sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1}`);
+    if (ts.isIdentifier(node) && locals.has(node.text) && isUse(node)) {
+      out.push(
+        `${rel(root, file)}:${sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1}`,
+      );
+    }
     ts.forEachChild(node, visit);
   };
   visit(sf);
@@ -81,26 +110,53 @@ try {
 /** Runs one composition's census module in a fresh process over the built packages: { status: "ran", … } or { status: "fail", reason }. */
 export function runCompositionCensus({ root, member, workspace = root }) {
   const entries = mergedEntries(root, workspace);
-  if (!entries[COMPOSE] || !existsSync(entries[COMPOSE].js)) return { status: "fail", reason: "compose-not-built" };
+  if (!entries[COMPOSE] || !existsSync(entries[COMPOSE].js)) {
+    return { status: "fail", reason: "compose-not-built" };
+  }
   const main = join(member.dir, CENSUS);
-  const program = ts.createProgram([main], { noEmit: true, noLib: true, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, target: ts.ScriptTarget.ES2024, types: [] });
-  return runInChild({ program, main, urls: entryUrls(entries), body: BODY }) ?? { status: "fail", reason: "census-run-crashed" };
+  const program = ts.createProgram([main], {
+    noEmit: true,
+    noLib: true,
+    module: ts.ModuleKind.NodeNext,
+    moduleResolution: ts.ModuleResolutionKind.NodeNext,
+    target: ts.ScriptTarget.ES2024,
+    types: [],
+  });
+  return (
+    runInChild({ program, main, urls: entryUrls(entries), body: BODY }) ?? {
+      status: "fail",
+      reason: "census-run-crashed",
+    }
+  );
 }
 
 export const compositionCensusCheck = {
   async run({ root, workspace = root }) {
     const inputs = gateInputs(root);
     const compositions = compositionsOf(inputs);
-    if (compositions.length === 0) return { notRun: "composition-not-landed", details: { compositions: 0 } };
+    if (compositions.length === 0) {
+      return { notRun: "composition-not-landed", details: { compositions: 0 } };
+    }
     const findings = [];
     const details = {};
-    const pending = compositions.filter((m) => m.private && !existsSync(join(m.dir, CENSUS))).map((m) => m.name);
-    if (pending.length === compositions.length) return { notRun: "census-not-landed", details: { compositions: compositions.length, pending } };
-    if (pending.length) details.pending = pending;
+    const pending = compositions
+      .filter((m) => m.private && !existsSync(join(m.dir, CENSUS)))
+      .map((m) => m.name);
+    if (pending.length === compositions.length) {
+      return {
+        notRun: "census-not-landed",
+        details: { compositions: compositions.length, pending },
+      };
+    }
+    if (pending.length) {
+      details.pending = pending;
+    }
     for (const m of compositions) {
       const path = `${m.rel}/${CENSUS}`;
       if (!existsSync(join(m.dir, CENSUS))) {
-        if (!m.private) findings.push(finding("REQ-ARCH-917", "census-missing", `${m.rel}/package.json`));
+        if (!m.private) {
+          findings.push(finding("REQ-ARCH-917", "census-missing", `${m.rel}/package.json`));
+        }
         continue;
       }
       const r = runCompositionCensus({ root, member: m, workspace });
@@ -108,11 +164,28 @@ export const compositionCensusCheck = {
         findings.push(finding("REQ-KRN-224", r.reason, path));
         continue;
       }
-      if (!r.result.report.passed) findings.push(finding("REQ-KRN-224", "census-failed", path));
-      if (r.result.mutants.length === 0 || !r.result.mutants.every(Boolean)) findings.push(finding("REQ-ARCH-917", "mutant-survived", path));
+      if (!r.result.report.passed) {
+        findings.push(finding("REQ-KRN-224", "census-failed", path));
+      }
+      if (r.result.mutants.length === 0 || !r.result.mutants.every(Boolean)) {
+        findings.push(finding("REQ-ARCH-917", "mutant-survived", path));
+      }
       const entries = callSites(root, m.dir, r.registered);
-      for (const e of entries) if (e.callSites.length === 0) findings.push(finding("REQ-SCOPE-301", "entry-without-call-site", path));
-      details[m.name] = { composition: r.composition, passed: r.result.passed, mutants: r.result.mutants.length, entries: entries.map((e) => ({ entry: e.entry, class: e.class, callSites: e.callSites.length })) };
+      for (const e of entries) {
+        if (e.callSites.length === 0) {
+          findings.push(finding("REQ-SCOPE-301", "entry-without-call-site", path));
+        }
+      }
+      details[m.name] = {
+        composition: r.composition,
+        passed: r.result.passed,
+        mutants: r.result.mutants.length,
+        entries: entries.map((e) => ({
+          entry: e.entry,
+          class: e.class,
+          callSites: e.callSites.length,
+        })),
+      };
     }
     return { findings, details };
   },

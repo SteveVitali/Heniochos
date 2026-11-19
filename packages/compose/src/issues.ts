@@ -54,7 +54,8 @@ export const COMPOSE_ISSUE_CODES = [
   "model_authored_same_run",
 ] as const;
 
-export type ComposeIssueCode = (typeof COMPOSE_ISSUE_CODES)[number] | (typeof TRUST_REFUSAL_CODES)[number];
+export type ComposeIssueCode =
+  (typeof COMPOSE_ISSUE_CODES)[number] | (typeof TRUST_REFUSAL_CODES)[number];
 
 /**
  * The refusal codes of binding and assembly (ADR-120, ADR-121), a closed list. A refusal writes
@@ -80,4 +81,8 @@ export type AssemblyRefusalCode = (typeof ASSEMBLY_REFUSAL_CODES)[number];
 
 export type Path = readonly (string | number)[];
 
-export const issue = (code: ComposeIssueCode, path: Path, message: string): Issue => ({ code, path: [...path], message });
+export const issue = (code: ComposeIssueCode, path: Path, message: string): Issue => ({
+  code,
+  path: [...path],
+  message,
+});

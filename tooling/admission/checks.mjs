@@ -22,34 +22,65 @@ import { AUDIT_DIR, readAuditStore } from "./audit.mjs";
 import { buildClosure, checkClosure, readInputs } from "./closure.mjs";
 import { CATEGORIES, SCHEMAS } from "./schemas.mjs";
 
-const summary = (g) => (g.result?.ok
-  ? { closureDigest: jsonDigest(g.closure), bundleDigest: jsonDigest(g.bundle), decision: g.result.value.admission.decision, admissionDigest: jsonDigest(g.result.value.admission), newerInFloor: g.result.value.admission.newerInFloor }
-  : { closureDigest: jsonDigest(g.closure), refused: g.result?.error?.code ?? null });
+const summary = (g) =>
+  g.result?.ok
+    ? {
+        closureDigest: jsonDigest(g.closure),
+        bundleDigest: jsonDigest(g.bundle),
+        decision: g.result.value.admission.decision,
+        admissionDigest: jsonDigest(g.result.value.admission),
+        newerInFloor: g.result.value.admission.newerInFloor,
+      }
+    : { closureDigest: jsonDigest(g.closure), refused: g.result?.error?.code ?? null };
 
 export const closureCheck = {
   run({ root }) {
     const inputs = readInputs(root);
     const closure = buildClosure(inputs);
-    const categories = Object.fromEntries(CATEGORIES.map((c) => [c, closure.artifacts.filter((a) => a.categories.includes(c)).length]));
-    return { findings: checkClosure(inputs, closure), details: { closureDigest: jsonDigest(closure), lockDigest: closure.lockDigest, artifacts: closure.artifacts.length, categories, resolver: closure.resolver } };
+    const categories = Object.fromEntries(
+      CATEGORIES.map((c) => [c, closure.artifacts.filter((a) => a.categories.includes(c)).length]),
+    );
+    return {
+      findings: checkClosure(inputs, closure),
+      details: {
+        closureDigest: jsonDigest(closure),
+        lockDigest: closure.lockDigest,
+        artifacts: closure.artifacts.length,
+        categories,
+        resolver: closure.resolver,
+      },
+    };
   },
 };
 
 export const releaseAgeCheck = {
   async run({ root }) {
-    if (process.env.ADMISSION_LIVE === "1") { const g = await collectAndAdmit(root); return { findings: g.findings, details: { evidence: "live", ...summary(g) } }; }
+    if (process.env.ADMISSION_LIVE === "1") {
+      const g = await collectAndAdmit(root);
+      return { findings: g.findings, details: { evidence: "live", ...summary(g) } };
+    }
     const g = frozenLockGate(root);
-    return g.bundle ? { findings: g.findings, details: { evidence: "committed", ...summary(g) } } : { notRun: "evidence-not-collected", details: { closureDigest: jsonDigest(g.closure) } };
+    return g.bundle
+      ? { findings: g.findings, details: { evidence: "committed", ...summary(g) } }
+      : { notRun: "evidence-not-collected", details: { closureDigest: jsonDigest(g.closure) } };
   },
 };
 
 export const auditStoreCheck = {
   async run({ root }) {
     const { records, findings } = readAuditStore(root);
-    if (!records.length && !findings.length) return { notRun: "no-audit-records" };
-    const { validator } = await import(pathToFileURL(join(root, "packages", "contracts", "dist", "index.js")).href);
+    if (!records.length && !findings.length) {
+      return { notRun: "no-audit-records" };
+    }
+    const { validator } = await import(
+      pathToFileURL(join(root, "packages", "contracts", "dist", "index.js")).href
+    );
     const validators = new Map(Object.entries(SCHEMAS).map(([id, s]) => [id, validator(s)]));
-    for (const r of records) if (!validators.get(r.record.schema)(r.record).ok) findings.push(finding("REQ-PLAT-233", "audit-record-invalid", r.path));
+    for (const r of records) {
+      if (!validators.get(r.record.schema)(r.record).ok) {
+        findings.push(finding("REQ-PLAT-233", "audit-record-invalid", r.path));
+      }
+    }
     return { findings, details: { records: records.length, store: AUDIT_DIR } };
   },
 };
@@ -60,18 +91,48 @@ export function checkPlacement(root) {
   const rows = new Set(readGraph(root).map((r) => `${SCOPE}/${r.package}`));
   const out = [];
   for (const m of listMembers(root)) {
-    if (isInside(join(tooling, "admission"), m.dir)) out.push(finding("REQ-PLAT-218", "evaluator-is-workspace-member", rel(root, join(m.dir, "package.json"))));
-    if (!rows.has(m.name)) continue;
+    if (isInside(join(tooling, "admission"), m.dir)) {
+      out.push(
+        finding(
+          "REQ-PLAT-218",
+          "evaluator-is-workspace-member",
+          rel(root, join(m.dir, "package.json")),
+        ),
+      );
+    }
+    if (!rows.has(m.name)) {
+      continue;
+    }
     for (const file of walk(m.dir).filter((f) => CODE_FILE.test(f))) {
       for (const imp of scanSource(readFileSync(file, "utf8"), file).imports) {
         const s = imp.specifier ?? "";
-        const target = s.startsWith("file:") ? new URL(s).pathname : /^(\.|\/)/.test(s) ? resolve(dirname(file), s) : null;
-        if ((target && isInside(tooling, target)) || s === "heniochos-workspace" || s.startsWith("heniochos-workspace/")) out.push(finding("REQ-PLAT-218", "product-imports-build-tooling", rel(root, file), imp.line, imp.column));
+        const target = s.startsWith("file:")
+          ? new URL(s).pathname
+          : /^(\.|\/)/.test(s)
+            ? resolve(dirname(file), s)
+            : null;
+        if (
+          (target && isInside(tooling, target)) ||
+          s === "heniochos-workspace" ||
+          s.startsWith("heniochos-workspace/")
+        ) {
+          out.push(
+            finding(
+              "REQ-PLAT-218",
+              "product-imports-build-tooling",
+              rel(root, file),
+              imp.line,
+              imp.column,
+            ),
+          );
+        }
       }
     }
   }
   // A package manifest would make it a workspace member, packed and censused: it stays plain modules.
-  if (existsSync(join(tooling, "admission", "package.json"))) out.push(finding("REQ-PLAT-218", "evaluator-is-package", "tooling/admission/package.json"));
+  if (existsSync(join(tooling, "admission", "package.json"))) {
+    out.push(finding("REQ-PLAT-218", "evaluator-is-package", "tooling/admission/package.json"));
+  }
   return out;
 }
 

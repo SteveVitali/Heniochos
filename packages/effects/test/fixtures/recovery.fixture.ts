@@ -6,7 +6,16 @@
 import type { RecordRef, RunRef } from "@heniochos/contracts";
 import type { Revalidator } from "@heniochos/contracts/authority";
 import type { ComputeFence } from "@heniochos/contracts/compute";
-import type { EffectOutcome, EffectSpec, EventDraft, LedgerReader, RecoveryActions, ReservationHold, RunWriter, StopResult } from "@heniochos/contracts/run";
+import type {
+  EffectOutcome,
+  EffectSpec,
+  EventDraft,
+  LedgerReader,
+  RecoveryActions,
+  ReservationHold,
+  RunWriter,
+  StopResult,
+} from "@heniochos/contracts/run";
 import { cref, decisions, proposal, spec } from "./gate.fixture.js";
 import { PROBE, UNDO } from "./specs.fixture.js";
 
@@ -24,7 +33,8 @@ export const VARIANTS = {
 } as const satisfies Record<string, EffectSpec>;
 export type Variant = keyof typeof VARIANTS;
 export const VARIANT_NAMES = Object.keys(VARIANTS) as Variant[];
-export const ok = (tool: string): EffectOutcome => ({ kind: "ok", tool, result: { content: cref("7"), label: cref("8") } }) as EffectOutcome;
+export const ok = (tool: string): EffectOutcome =>
+  ({ kind: "ok", tool, result: { content: cref("7"), label: cref("8") } }) as EffectOutcome;
 export const PRE = { pre: `sha256:${"4".repeat(64)}`, post: `sha256:${"5".repeat(64)}` } as const;
 
 /** The external world the effects act on: how often each effect applied, the keys it saw and the compensations. */
@@ -55,32 +65,71 @@ export interface ActionLog {
  * The caller's recovery actions over `world`, for effects of the variants `of` names. A keyed effect
  * dedupes on the permit's key; a precondition effect reports `alreadyApplied` when the world shows it.
  */
-export function actions(world: World, of: (effect: number) => Variant, log: ActionLog = { calls: [] }, o: { readonly consistency?: "read-your-writes" | "eventual" } = {}): RecoveryActions {
+export function actions(
+  world: World,
+  of: (effect: number) => Variant,
+  log: ActionLog = { calls: [] },
+  o: { readonly consistency?: "read-your-writes" | "eventual" } = {},
+): RecoveryActions {
   return {
-    propose: (s) => ({ effect: { run: undefined, ordinal: s.effect }, args: s.intent.args, argsDigest: s.intent.delivery.argsDigest, requirements: [{ kind: "net.connect", scope: {} }], origin: "model", effectClass: s.intent.delivery.class, preview: cref("f"), mediation: { origin: "mediated" } }) as never,
+    propose: (s) =>
+      ({
+        effect: { run: undefined, ordinal: s.effect },
+        args: s.intent.args,
+        argsDigest: s.intent.delivery.argsDigest,
+        requirements: [{ kind: "net.connect", scope: {} }],
+        origin: "model",
+        effectClass: s.intent.delivery.class,
+        preview: cref("f"),
+        mediation: { origin: "mediated" },
+      }) as never,
     async execute(s, permit) {
       log.calls.push(`execute:${s.effect}:${permit.attempt}`);
       const v = of(s.effect);
-      if (v === "Ik" && world.hasKey(permit.key)) return ok(s.intent.tool.id);
-      if (v === "Ip" && world.applied(s.effect) > 0) return ok(s.intent.tool.id);
-      if (v !== "P" && v !== "O") world.apply(s.effect, permit.key);
+      if (v === "Ik" && world.hasKey(permit.key)) {
+        return ok(s.intent.tool.id);
+      }
+      if (v === "Ip" && world.applied(s.effect) > 0) {
+        return ok(s.intent.tool.id);
+      }
+      if (v !== "P" && v !== "O") {
+        world.apply(s.effect, permit.key);
+      }
       return ok(s.intent.tool.id);
     },
     probe(s) {
-      if (VARIANTS[of(s.effect)].probe === undefined) return undefined;
+      if (VARIANTS[of(s.effect)].probe === undefined) {
+        return undefined;
+      }
       return {
-        proposal: proposal(spec({ class: "observe", idempotency: "none" }), cref("c"), "acme-lookup"),
+        proposal: proposal(
+          spec({ class: "observe", idempotency: "none" }),
+          cref("c"),
+          "acme-lookup",
+        ),
         consistency: o.consistency ?? "read-your-writes",
         async run() {
           log.calls.push(`probe:${s.effect}`);
-          return { outcome: ok("acme-lookup"), verdict: world.applied(s.effect) > 0 ? { verdict: "applied", outcome: ok(s.intent.tool.id) } : { verdict: "not_applied" } };
+          return {
+            outcome: ok("acme-lookup"),
+            verdict:
+              world.applied(s.effect) > 0
+                ? { verdict: "applied", outcome: ok(s.intent.tool.id) }
+                : { verdict: "not_applied" },
+          };
         },
       };
     },
     compensation(s) {
-      if (VARIANTS[of(s.effect)].compensation === undefined) return undefined;
+      if (VARIANTS[of(s.effect)].compensation === undefined) {
+        return undefined;
+      }
       return {
-        proposal: proposal(spec({ class: "idempotent", idempotency: "key" }), cref("d"), "acme-undo"),
+        proposal: proposal(
+          spec({ class: "idempotent", idempotency: "key" }),
+          cref("d"),
+          "acme-undo",
+        ),
         async run() {
           log.calls.push(`compensate:${s.effect}`);
           world.compensate(s.effect);
@@ -91,34 +140,82 @@ export function actions(world: World, of: (effect: number) => Variant, log: Acti
   };
 }
 
-const reason = (code: string) => ({ code, schema: { id: "heniochos/t39-fixture/reason@1", digest: `sha256:${"6".repeat(64)}` } });
-export type FenceMode = "confirmed" | "unrecorded" | "invalid" | "mismatch" | "cooperative" | "held" | "throws";
+const reason = (code: string) => ({
+  code,
+  schema: { id: "heniochos/t39-fixture/reason@1", digest: `sha256:${"6".repeat(64)}` },
+});
+export type FenceMode =
+  "confirmed" | "unrecorded" | "invalid" | "mismatch" | "cooperative" | "held" | "throws";
 /**
  * The fence fake. `confirmed` commits its stop observation through `writer` and proves the stop with
  * that record; `unrecorded` proves it with a record that was never committed; `invalid` names a
  * cooperative cancel as its mechanism; `mismatch` stops another generation; `cooperative` can only
  * ask the previous holder to stop (`unsupported`); `held` leaves a holder unaccounted for.
  */
-export function fence(mode: FenceMode, writer: () => RunWriter, reader: LedgerReader, log: string[] = []): ComputeFence & { readonly log: string[] } {
+export function fence(
+  mode: FenceMode,
+  writer: () => RunWriter,
+  reader: LedgerReader,
+  log: string[] = [],
+): ComputeFence & { readonly log: string[] } {
   return {
     log,
     async stop(previous, target) {
       log.push(`fence:${previous.holder}:${previous.generation}`);
-      if (mode === "throws") throw new Error("fence down");
-      if (mode === "cooperative") return { kind: "unsupported", reason: reason("cooperative_only") } as unknown as StopResult;
-      const draft = { kind: "sandbox.fence.applied", schema: { id: "heniochos/t39-fixture/fence-applied@1", digest: `sha256:${"9".repeat(64)}` }, payload: { previousFence: previous.generation, method: "process-tree", stopped: 1, confirmed: true } } as unknown as EventDraft;
+      if (mode === "throws") {
+        throw new Error("fence down");
+      }
+      if (mode === "cooperative") {
+        return { kind: "unsupported", reason: reason("cooperative_only") } as unknown as StopResult;
+      }
+      const draft = {
+        kind: "sandbox.fence.applied",
+        schema: { id: "heniochos/t39-fixture/fence-applied@1", digest: `sha256:${"9".repeat(64)}` },
+        payload: {
+          previousFence: previous.generation,
+          method: "process-tree",
+          stopped: 1,
+          confirmed: true,
+        },
+      } as unknown as EventDraft;
       await writer().append([draft]);
       let ref: RecordRef | undefined;
-      for await (const e of reader.events(target.run as RunRef, { kinds: ["sandbox.fence.applied"] })) ref = { stream: e.stream, seq: e.seq, hash: e.hash } as RecordRef;
-      const proof = mode === "unrecorded" ? [{ ...(ref as RecordRef), seq: ((ref as RecordRef).seq as number) + 1000 }] : [ref];
-      const evidence = { subject: { placement: target.placements[0], holder: previous.holder, generation: mode === "mismatch" ? previous.generation + 1 : previous.generation }, mechanism: mode === "invalid" ? "cooperative-cancel" : "process-tree", observedAt: "2026-01-01T00:00:01.000Z", proof, coveredDescendants: [], keyHolders: [], keyReleaseProof: [], residual: mode === "held" ? [{ holder: "holder-x", reason: reason("descendant_unaccounted") }] : [], externalEffects: [] };
-      return (mode === "held" ? { kind: "held", evidence, reasons: [reason("descendant_unaccounted")] } : { kind: "confirmed", evidence }) as unknown as StopResult;
+      for await (const e of reader.events(target.run as RunRef, {
+        kinds: ["sandbox.fence.applied"],
+      })) {
+        ref = { stream: e.stream, seq: e.seq, hash: e.hash } as RecordRef;
+      }
+      const proof =
+        mode === "unrecorded"
+          ? [{ ...(ref as RecordRef), seq: ((ref as RecordRef).seq as number) + 1000 }]
+          : [ref];
+      const evidence = {
+        subject: {
+          placement: target.placements[0],
+          holder: previous.holder,
+          generation: mode === "mismatch" ? previous.generation + 1 : previous.generation,
+        },
+        mechanism: mode === "invalid" ? "cooperative-cancel" : "process-tree",
+        observedAt: "2026-01-01T00:00:01.000Z",
+        proof,
+        coveredDescendants: [],
+        keyHolders: [],
+        keyReleaseProof: [],
+        residual:
+          mode === "held" ? [{ holder: "holder-x", reason: reason("descendant_unaccounted") }] : [],
+        externalEffects: [],
+      };
+      return (mode === "held"
+        ? { kind: "held", evidence, reasons: [reason("descendant_unaccounted")] }
+        : { kind: "confirmed", evidence }) as unknown as StopResult;
     },
   };
 }
 
 /** T63's revalidate seam, scripted: it re-decides with `verdict` and records each request's purpose. */
-export function revalidator(verdict: "permit" | "deny" | "ask" = "permit"): Revalidator & { verdict: "permit" | "deny" | "ask"; readonly calls: string[] } {
+export function revalidator(
+  verdict: "permit" | "deny" | "ask" = "permit",
+): Revalidator & { verdict: "permit" | "deny" | "ask"; readonly calls: string[] } {
   const d: Revalidator & { verdict: "permit" | "deny" | "ask"; readonly calls: string[] } = {
     verdict,
     calls: [],
@@ -131,7 +228,10 @@ export function revalidator(verdict: "permit" | "deny" | "ask" = "permit"): Reva
 }
 
 /** The reservation hold, modelled on T36's meter: a held reservation's release is refused until a reconciliation. */
-export function reservations(): ReservationHold & { readonly held: Map<number, readonly RecordRef[]>; release(effect: number): "released" | "reservation_held" } {
+export function reservations(): ReservationHold & {
+  readonly held: Map<number, readonly RecordRef[]>;
+  release(effect: number): "released" | "reservation_held";
+} {
   const held = new Map<number, readonly RecordRef[]>();
   return {
     held,

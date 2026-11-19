@@ -7,7 +7,12 @@ import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { digest, kindTable } from "@heniochos/contracts";
 import { describe, expect, it } from "vitest";
-import { CONTEXT_KINDS, CONTEXT_REFUSALS, CONTEXT_SCHEMAS, HANDLE_KIND_OWNERS } from "../src/index.js";
+import {
+  CONTEXT_KINDS,
+  CONTEXT_REFUSALS,
+  CONTEXT_SCHEMAS,
+  HANDLE_KIND_OWNERS,
+} from "../src/index.js";
 import { committedSchema } from "./support.js";
 
 const root = (p: string) => fileURLToPath(new URL(`../../../${p}`, import.meta.url));
@@ -18,13 +23,23 @@ describe("the context part's surface", () => {
   it("imports contracts only, and follows the package template", () => {
     const m = JSON.parse(read("packages/context/package.json"));
     // The peer covers exactly contracts' compatibility unit, 0.y before 1.0 (ADR-052), derived from its version, never pinned.
-    const unit = (JSON.parse(read("packages/contracts/package.json")).version as string).split(".").slice(0, 2).join(".");
+    const unit = (JSON.parse(read("packages/contracts/package.json")).version as string)
+      .split(".")
+      .slice(0, 2)
+      .join(".");
     expect(m.peerDependencies).toEqual({ "@heniochos/contracts": `^${unit}.0` });
     expect(m.dependencies).toBeUndefined();
-    expect(Object.keys(m.devDependencies).sort()).toEqual(["@heniochos/contracts", "@heniochos/testkit"]);
+    expect(Object.keys(m.devDependencies).sort()).toEqual([
+      "@heniochos/contracts",
+      "@heniochos/testkit",
+    ]);
     expect(m.scripts.test).toBe("vitest run");
     expect(m.files).toEqual(expect.arrayContaining(["LICENSE", "NOTICE"]));
-    for (const f of sources) for (const [, spec] of read(`packages/context/src/${f}`).matchAll(/from "([^"]+)"/gu)) expect(spec, f).toMatch(/^(?:@heniochos\/contracts(?:\/[a-z]+)?|\.\/[a-z]+\.js)$/u);
+    for (const f of sources) {
+      for (const [, spec] of read(`packages/context/src/${f}`).matchAll(/from "([^"]+)"/gu)) {
+        expect(spec, f).toMatch(/^(?:@heniochos\/contracts(?:\/[a-z]+)?|\.\/[a-z]+\.js)$/u);
+      }
+    }
   });
 
   it("keeps no state outside its folds: no module-level variable or collection", () => {
@@ -36,25 +51,65 @@ describe("the context part's surface", () => {
   });
 
   it("writes family 9's three kinds only, each durable; each it states keeps replay retention under its committed schema", () => {
-    expect(kindTable.filter((k) => k.owner === "context").map((k) => k.kind).sort()).toEqual([...CONTEXT_KINDS].sort());
-    for (const kind of CONTEXT_KINDS) expect(kindTable.find((k) => k.kind === kind), kind).toMatchObject({ durability: "durable", streams: ["run"] });
+    expect(
+      kindTable
+        .filter((k) => k.owner === "context")
+        .map((k) => k.kind)
+        .sort(),
+    ).toEqual([...CONTEXT_KINDS].sort());
+    for (const kind of CONTEXT_KINDS) {
+      expect(
+        kindTable.find((k) => k.kind === kind),
+        kind,
+      ).toMatchObject({ durability: "durable", streams: ["run"] });
+    }
     for (const [kind, ref] of Object.entries(CONTEXT_SCHEMAS)) {
-      expect(digest(committedSchema(ref.id) as never), kind).toEqual({ ok: true, value: ref.digest });
-      expect(kindTable.find((k) => k.kind === kind), kind).toMatchObject({ retention: "replay", versions: [1], tier: "C0", intent: false, maxBodyBytes: expect.any(Number) });
-      expect((kindTable.find((k) => k.kind === kind)?.maxBodyBytes as number) <= 65_536, kind).toBe(true);
+      expect(digest(committedSchema(ref.id) as never), kind).toEqual({
+        ok: true,
+        value: ref.digest,
+      });
+      expect(
+        kindTable.find((k) => k.kind === kind),
+        kind,
+      ).toMatchObject({
+        retention: "replay",
+        versions: [1],
+        tier: "C0",
+        intent: false,
+        maxBodyBytes: expect.any(Number),
+      });
+      expect((kindTable.find((k) => k.kind === kind)?.maxBodyBytes as number) <= 65_536, kind).toBe(
+        true,
+      );
     }
   });
 
   it("names its refusals in snake_case and registers each first-party handle kind to an owning part", () => {
-    for (const code of Object.keys(CONTEXT_REFUSALS)) expect(code).toMatch(/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/u);
+    for (const code of Object.keys(CONTEXT_REFUSALS)) {
+      expect(code).toMatch(/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/u);
+    }
     expect(Object.keys(HANDLE_KIND_OWNERS).sort()).toEqual(["hist", "in", "out", "proc"]);
     expect(new Set(Object.values(HANDLE_KIND_OWNERS))).toEqual(new Set(["tools", "context"]));
   });
 
   it("runs every test file behind the no-network guard", () => {
-    expect(GUARDED).toEqual(["request", "get", "request", "get", "connect", "createConnection", "connect"]);
+    expect(GUARDED).toEqual([
+      "request",
+      "get",
+      "request",
+      "get",
+      "connect",
+      "createConnection",
+      "connect",
+    ]);
     expect(() => http.get("http://example.invalid")).toThrow(NETWORK_BLOCKED);
     expect(() => net.connect(80, "example.invalid")).toThrow(NETWORK_BLOCKED);
-    for (const file of readdirSync(root("packages/context/test")).filter((f) => f.endsWith(".test.ts"))) expect(read(`packages/context/test/${file}`).split("\n")[0], file).toMatch(/^import .*"\.\/no-network\.js";$/u);
+    for (const file of readdirSync(root("packages/context/test")).filter((f) =>
+      f.endsWith(".test.ts"),
+    )) {
+      expect(read(`packages/context/test/${file}`).split("\n")[0], file).toMatch(
+        /^import .*"\.\/no-network\.js";$/u,
+      );
+    }
   });
 });

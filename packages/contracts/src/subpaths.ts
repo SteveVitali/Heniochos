@@ -9,7 +9,18 @@
  * `node:crypto`'s hash functions.
  */
 
-export const contractsSubpaths = [".", "./run", "./engine", "./compute", "./compose", "./authority", "./model", "./harness", "./coordination", "./measurement"] as const;
+export const contractsSubpaths = [
+  ".",
+  "./run",
+  "./engine",
+  "./compute",
+  "./compose",
+  "./authority",
+  "./model",
+  "./harness",
+  "./coordination",
+  "./measurement",
+] as const;
 
 export type ContractsSubpath = (typeof contractsSubpaths)[number];
 

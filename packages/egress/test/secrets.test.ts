@@ -26,7 +26,9 @@ describe("the egress kit's T60 secret broker cases", () => {
     it(c.id, async () => {
       const checks = await c.run(undefined);
       expect(checks.length).toBeGreaterThan(0);
-      for (const r of checks) expect(r.holds, `${c.id}: ${r.name}`).toBe(true);
+      for (const r of checks) {
+        expect(r.holds, `${c.id}: ${r.name}`).toBe(true);
+      }
     });
   }
 });
@@ -34,16 +36,43 @@ describe("the egress kit's T60 secret broker cases", () => {
 describe("a base-URL-honouring stdio stub (AC7, INJ-07o)", () => {
   it("gets a placeholder and a route, holds no secret in its environment or arguments, and reaches the upstream with the value in the slot only", async () => {
     const w = await secretWorld();
-    const given = exportCredential({ recipient: "mcp-server", channel: "environment", secret: NAME, baseUrl: { keyVariable: "STUB_API_KEY", urlVariable: "STUB_API_URL", route: "svc" } }, w.creds);
+    const given = exportCredential(
+      {
+        recipient: "mcp-server",
+        channel: "environment",
+        secret: NAME,
+        baseUrl: { keyVariable: "STUB_API_KEY", urlVariable: "STUB_API_URL", route: "svc" },
+      },
+      w.creds,
+    );
     expect(given.ok).toBe(true);
     const env = given.ok ? { ...given.value.env } : {};
-    const stub: ChildProcess = fork(STUB, [], { env, execArgv: [], serialization: "advanced", stdio: ["ignore", "ignore", "ignore", "ipc"] });
-    onTeardown(() => (stub.exitCode === null && stub.signalCode === null ? stub.kill("SIGKILL") : undefined));
-    const report = await new Promise<{ status: number; argv: number; names: string[] }>((resolve) => stub.once("message", (m) => resolve(m as never)));
+    const stub: ChildProcess = fork(STUB, [], {
+      env,
+      execArgv: [],
+      serialization: "advanced",
+      stdio: ["ignore", "ignore", "ignore", "ipc"],
+    });
+    onTeardown(() =>
+      stub.exitCode === null && stub.signalCode === null ? stub.kill("SIGKILL") : undefined,
+    );
+    const report = await new Promise<{ status: number; argv: number; names: string[] }>((resolve) =>
+      stub.once("message", (m) => resolve(m as never)),
+    );
     expect(report.status).toBe(200);
     // The OS may add its own text-encoding variable (macOS); every other name is one the configuration gave.
-    expect([report.argv, report.names.filter((n) => n !== "__CF_USER_TEXT_ENCODING").sort().join()]).toEqual([2, "STUB_API_KEY,STUB_API_URL"]);
-    expect([JSON.stringify(env).includes(SECRET), JSON.stringify(stub.spawnargs).includes(SECRET), Object.values(env).includes(w.ph)]).toEqual([false, false, true]);
+    expect([
+      report.argv,
+      report.names
+        .filter((n) => n !== "__CF_USER_TEXT_ENCODING")
+        .sort()
+        .join(),
+    ]).toEqual([2, "STUB_API_KEY,STUB_API_URL"]);
+    expect([
+      JSON.stringify(env).includes(SECRET),
+      JSON.stringify(stub.spawnargs).includes(SECRET),
+      Object.values(env).includes(w.ph),
+    ]).toEqual([false, false, true]);
     expect([w.up.seen.length, w.up.seen[0]?.headers["x-api-key"] === SECRET]).toEqual([1, true]);
   });
 });

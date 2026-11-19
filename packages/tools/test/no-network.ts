@@ -7,7 +7,8 @@ import https from "node:https";
 import net from "node:net";
 import tls from "node:tls";
 
-export const NETWORK_BLOCKED = "a tools test reached the network; tools tests use fakes, fixture definitions and configured fixture records only";
+export const NETWORK_BLOCKED =
+  "a tools test reached the network; tools tests use fakes, fixture definitions and configured fixture records only";
 const blocked = (): never => {
   throw new Error(NETWORK_BLOCKED);
 };
@@ -20,6 +21,8 @@ const targets: readonly [object, string][] = [
   [net, "createConnection"],
   [tls, "connect"],
 ];
-for (const [module, name] of targets) Object.defineProperty(module, name, { value: blocked, configurable: true, writable: true });
+for (const [module, name] of targets) {
+  Object.defineProperty(module, name, { value: blocked, configurable: true, writable: true });
+}
 globalThis.fetch = (async () => blocked()) as typeof fetch;
 export const GUARDED = targets.map(([, name]) => name);

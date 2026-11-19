@@ -12,7 +12,14 @@
  * - **The final-output check** (K1 §5.9; T68's pipeline). It types a declared final output from the
  *   response that ends the run.
  */
-import type { CallOptions, ContentRef, Refusal, Result, RunRef, SchemaRef } from "@heniochos/contracts";
+import type {
+  CallOptions,
+  ContentRef,
+  Refusal,
+  Result,
+  RunRef,
+  SchemaRef,
+} from "@heniochos/contracts";
 import type { Decision, Revalidator } from "@heniochos/contracts/authority";
 import type { FinalOutput } from "@heniochos/contracts/harness";
 import type { ModelEvent } from "@heniochos/contracts/model";
@@ -27,7 +34,9 @@ export interface Timer {
 export const hostTimer: Timer = Object.freeze({
   sleep: (ms: number, signal?: AbortSignal) =>
     new Promise<void>((resolve) => {
-      if (signal?.aborted) return resolve();
+      if (signal?.aborted) {
+        return resolve();
+      }
       const done = () => (clearTimeout(t), signal?.removeEventListener("abort", done), resolve());
       const t = setTimeout(done, Math.max(0, ms));
       signal?.addEventListener("abort", done, { once: true });
@@ -51,16 +60,40 @@ export interface ApprovalWaits {
   readonly revalidator: Revalidator;
 }
 /** The final-output check (K1 §5.9; T68's pipeline): a declared final output's typing from the response that ends the run. */
-export type OutputCheck = (schema: SchemaRef, response: readonly ModelEvent[]) => Promise<FinalOutput>;
+export type OutputCheck = (
+  schema: SchemaRef,
+  response: readonly ModelEvent[],
+) => Promise<FinalOutput>;
 
 /** How a bounded wait ended: its work's value, the deadline, or the run's cancellation. */
-export type Bounded<T> = { readonly kind: "done"; readonly value: T } | { readonly kind: "timeout" | "cancelled" };
+export type Bounded<T> =
+  { readonly kind: "done"; readonly value: T } | { readonly kind: "timeout" | "cancelled" };
 /** `work`, raced against `ms` on `timer` (none when not finite) and against `cancel`; the timer's sleep is released when the race settles. */
-export async function bounded<T>(timer: Timer, work: Promise<T>, ms: number, cancel?: AbortSignal): Promise<Bounded<T>> {
+export async function bounded<T>(
+  timer: Timer,
+  work: Promise<T>,
+  ms: number,
+  cancel?: AbortSignal,
+): Promise<Bounded<T>> {
   const release = new AbortController();
   const racers: Promise<Bounded<T>>[] = [work.then((value) => ({ kind: "done", value }) as const)];
-  if (Number.isFinite(ms)) racers.push(timer.sleep(Math.max(0, ms), release.signal).then(() => ({ kind: "timeout" }) as const));
-  if (cancel) racers.push(new Promise((resolve) => (cancel.aborted ? resolve({ kind: "cancelled" }) : cancel.addEventListener("abort", () => resolve({ kind: "cancelled" }), { once: true, signal: release.signal }))));
+  if (Number.isFinite(ms)) {
+    racers.push(
+      timer.sleep(Math.max(0, ms), release.signal).then(() => ({ kind: "timeout" }) as const),
+    );
+  }
+  if (cancel) {
+    racers.push(
+      new Promise((resolve) =>
+        cancel.aborted
+          ? resolve({ kind: "cancelled" })
+          : cancel.addEventListener("abort", () => resolve({ kind: "cancelled" }), {
+              once: true,
+              signal: release.signal,
+            }),
+      ),
+    );
+  }
   try {
     return await Promise.race(racers);
   } finally {

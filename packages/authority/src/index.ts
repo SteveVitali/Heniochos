@@ -55,12 +55,74 @@
  * `createRecoveryOperations`, REQ-SEC-634's five typed operations under current authority, with
  * `unknownPolicy`, the unattended run's failing default for an external unknown.
  */
-export { CAPABILITY_V1_KINDS, CAPABILITY_VOCABULARY, admitCapabilityKind, fromCapabilityV1, planAuthorityBinding } from "./vocabulary.js";
-export { type ArgvPattern, CONDITION_MEMBERS, CONTAINMENT_VERSION, type ExecCommands, SCOPE_REFUSALS, attenuate, commandsWithin, contains, normalizeCapability, normalizeCommands, prefixMatches } from "./scopes.js";
-export { EXEC_JOINERS, EXEC_LIMITS, EXEC_PARSER_VERSION, type ExecDecomposition, type ExecJoiner, OPAQUE_CAUSES, type OpaqueCause, decomposeArgv, decomposeCommand, execCommands } from "./exec.js";
-export { EXEC_INTERPRETERS, EXEC_VERDICTS, EXEC_WRAPPERS, type ExecMatcher, type ExecMatcherConfig, type ExecRule, type ExecRuleMatch, type ExecVerdict, LITERAL_LIMITS, createExecMatcher, denyViews, indirectionOf, literalWords, matchExecRules } from "./literals.js";
-export { MONITOR_VERSION_PARTS, type MonitorVersionParts, monitorVersionDigest } from "./monitor.js";
-export { type BoundFloor, FLOOR_RULES, FLOOR_SCHEMA, type FloorChange, type FloorContext, type FloorMatch, type FloorProbe, type FloorRuleId, GIT_PUSH, GIT_REWRITE, PROTECTED_PATHS, bindFloor, matchFloor } from "./floor.js";
+export {
+  CAPABILITY_V1_KINDS,
+  CAPABILITY_VOCABULARY,
+  admitCapabilityKind,
+  fromCapabilityV1,
+  planAuthorityBinding,
+} from "./vocabulary.js";
+export {
+  type ArgvPattern,
+  CONDITION_MEMBERS,
+  CONTAINMENT_VERSION,
+  type ExecCommands,
+  SCOPE_REFUSALS,
+  attenuate,
+  commandsWithin,
+  contains,
+  normalizeCapability,
+  normalizeCommands,
+  prefixMatches,
+} from "./scopes.js";
+export {
+  EXEC_JOINERS,
+  EXEC_LIMITS,
+  EXEC_PARSER_VERSION,
+  type ExecDecomposition,
+  type ExecJoiner,
+  OPAQUE_CAUSES,
+  type OpaqueCause,
+  decomposeArgv,
+  decomposeCommand,
+  execCommands,
+} from "./exec.js";
+export {
+  EXEC_INTERPRETERS,
+  EXEC_VERDICTS,
+  EXEC_WRAPPERS,
+  type ExecMatcher,
+  type ExecMatcherConfig,
+  type ExecRule,
+  type ExecRuleMatch,
+  type ExecVerdict,
+  LITERAL_LIMITS,
+  createExecMatcher,
+  denyViews,
+  indirectionOf,
+  literalWords,
+  matchExecRules,
+} from "./literals.js";
+export {
+  MONITOR_VERSION_PARTS,
+  type MonitorVersionParts,
+  monitorVersionDigest,
+} from "./monitor.js";
+export {
+  type BoundFloor,
+  FLOOR_RULES,
+  FLOOR_SCHEMA,
+  type FloorChange,
+  type FloorContext,
+  type FloorMatch,
+  type FloorProbe,
+  type FloorRuleId,
+  GIT_PUSH,
+  GIT_REWRITE,
+  PROTECTED_PATHS,
+  bindFloor,
+  matchFloor,
+} from "./floor.js";
 export {
   type AdmissionFacts,
   type ApprovalClass,
@@ -109,7 +171,12 @@ export {
   type TrustedLocalHost,
   bootstrapLocalIdentity,
 } from "./identity.js";
-export { type OperatorLayer, type OperatorScopeHolder, type OperatorSettings, changeOperatorLayer } from "./operator.js";
+export {
+  type OperatorLayer,
+  type OperatorScopeHolder,
+  type OperatorSettings,
+  changeOperatorLayer,
+} from "./operator.js";
 export {
   PRESENCE_NEGATIVES,
   PROVENANCE_EXCEPTIONS,
@@ -124,13 +191,78 @@ export {
   refuseWeakening,
   resolvePresence,
 } from "./presence.js";
-export { type AdmissionRefusal, type Authority, type AuthorityConfig, type AuthorityDeps, type RunAdmission, type RunAuthority, createAuthority } from "./admit.js";
-export { type BrokerEndpoint, type CompileContext, type CompileIssue, type CompiledAuthority, type MonitorTable, PLACEMENT_KINDS, type PlacementCompile, type PlacementInput, type PlacementKind, compileAuthority } from "./compile.js";
-export { CUSTODY_PURPOSES, CUSTODY_TARGET_SOURCES, custodyDenials, unprovenTargets } from "./custody.js";
-export { ENFORCEABILITY_CODES, type EgressCheck, type EgressIssueInput, type Enforcement, type EnforcementBackend, type EnforceabilityIssue, type EnforceabilityIssueCode, checkEnforceability, causeOf } from "./enforce.js";
-export { type Basis, type DecideFacts, type DecideInput, type DecisionOutcome, type IntegrityFacts, type OfferedScope, decideEffect, integrityOf, normalizeRequirements } from "./decide.js";
-export { type ApprovedAsk, type AuthorityDecisions, DECIDE_VERSION, type DecisionPointConfig, type DecisionPointDeps, createDecisionPoint, decisionRecordedDraft, monitorVersionRecord, weakeningDecisionDraft } from "./point.js";
-export { APPROVAL_BINDING, APPROVER_ELIGIBILITY, type AnswerChoice, type ApprovalBindingFields, type ApprovalRoute, type Approver, type ApproverKind, approvalBinding, checkPreview, eligibleAnswer } from "./approval.js";
+export {
+  type AdmissionRefusal,
+  type Authority,
+  type AuthorityConfig,
+  type AuthorityDeps,
+  type RunAdmission,
+  type RunAuthority,
+  createAuthority,
+} from "./admit.js";
+export {
+  type BrokerEndpoint,
+  type CompileContext,
+  type CompileIssue,
+  type CompiledAuthority,
+  type MonitorTable,
+  PLACEMENT_KINDS,
+  type PlacementCompile,
+  type PlacementInput,
+  type PlacementKind,
+  compileAuthority,
+} from "./compile.js";
+export {
+  CUSTODY_PURPOSES,
+  CUSTODY_TARGET_SOURCES,
+  custodyDenials,
+  unprovenTargets,
+} from "./custody.js";
+export {
+  ENFORCEABILITY_CODES,
+  type EgressCheck,
+  type EgressIssueInput,
+  type Enforcement,
+  type EnforcementBackend,
+  type EnforceabilityIssue,
+  type EnforceabilityIssueCode,
+  checkEnforceability,
+  causeOf,
+} from "./enforce.js";
+export {
+  type Basis,
+  type DecideFacts,
+  type DecideInput,
+  type DecisionOutcome,
+  type IntegrityFacts,
+  type OfferedScope,
+  decideEffect,
+  integrityOf,
+  normalizeRequirements,
+} from "./decide.js";
+export {
+  type ApprovedAsk,
+  type AuthorityDecisions,
+  DECIDE_VERSION,
+  type DecisionPointConfig,
+  type DecisionPointDeps,
+  createDecisionPoint,
+  decisionRecordedDraft,
+  monitorVersionRecord,
+  weakeningDecisionDraft,
+} from "./point.js";
+export {
+  APPROVAL_BINDING,
+  APPROVER_ELIGIBILITY,
+  type AnswerChoice,
+  type ApprovalBindingFields,
+  type ApprovalRoute,
+  type Approver,
+  type ApproverKind,
+  approvalBinding,
+  checkPreview,
+  eligibleAnswer,
+} from "./approval.js";
 export {
   type ApprovalResolution,
   type ApprovalStage,
@@ -143,12 +275,58 @@ export {
   type SystemResolution,
   createApprovalStage,
 } from "./stage.js";
-export { PREVIEW_DIGESTS, type PolicyAuthoring, type PolicyAuthoringDeps, type PolicyPreview, type PolicyWrite, type PreviewBinding, createPolicyAuthoring, displayPolicy, displayScope } from "./authoring.js";
-export { type ApprovalMediator, type ApprovalMediatorDeps, createApprovalMediator } from "./mediator.js";
-export { type ApprovalContinuationStage, type ContinuationConfig, type ContinuationDeps, type UseDispatch, authorityJournal, createApprovalContinuation, standingGrants } from "./continuation.js";
-export { type RecordedApproval, type ResumeApprovals, type ResumedApprovals, type RevalidatorDeps, createRevalidator, resumeApprovals } from "./revalidate.js";
-export { RECOVERY_OPERATIONS, type RecoveryOperation, type RecoveryOperationRecord, type RecoveryOperationRequest, type RecoveryOperations, type RecoveryOperationsDeps, createRecoveryOperations, unknownPolicy } from "./operations.js";
-export { type CensusFinding, type CensusOptions, type ProxiedConnection, type RecomputeFinding, type RecordedDecision, census, recompute } from "./census.js";
+export {
+  PREVIEW_DIGESTS,
+  type PolicyAuthoring,
+  type PolicyAuthoringDeps,
+  type PolicyPreview,
+  type PolicyWrite,
+  type PreviewBinding,
+  createPolicyAuthoring,
+  displayPolicy,
+  displayScope,
+} from "./authoring.js";
+export {
+  type ApprovalMediator,
+  type ApprovalMediatorDeps,
+  createApprovalMediator,
+} from "./mediator.js";
+export {
+  type ApprovalContinuationStage,
+  type ContinuationConfig,
+  type ContinuationDeps,
+  type UseDispatch,
+  authorityJournal,
+  createApprovalContinuation,
+  standingGrants,
+} from "./continuation.js";
+export {
+  type RecordedApproval,
+  type ResumeApprovals,
+  type ResumedApprovals,
+  type RevalidatorDeps,
+  createRevalidator,
+  resumeApprovals,
+} from "./revalidate.js";
+export {
+  RECOVERY_OPERATIONS,
+  type RecoveryOperation,
+  type RecoveryOperationRecord,
+  type RecoveryOperationRequest,
+  type RecoveryOperations,
+  type RecoveryOperationsDeps,
+  createRecoveryOperations,
+  unknownPolicy,
+} from "./operations.js";
+export {
+  type CensusFinding,
+  type CensusOptions,
+  type ProxiedConnection,
+  type RecomputeFinding,
+  type RecordedDecision,
+  census,
+  recompute,
+} from "./census.js";
 export {
   BLANKET_MODES,
   C0_DEFAULT_PRESET,

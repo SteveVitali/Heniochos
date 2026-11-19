@@ -5,43 +5,175 @@ import type { ContentRef, KindSpec } from "@heniochos/contracts";
 
 export const H = (c: string) => `sha256:${c.repeat(64)}` as const;
 export const CONVERSATION = "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b";
-export const content: ContentRef = { origin: { deployment: "dep-1", tenant: "ten-1", store: "store-1", storeEpoch: 0 }, erasureScope: "conv-1", epoch: 1, digest: `hmac-sha256:${"e".repeat(64)}`, digestDomain: "keyed-content@1", byteLength: 2048 } as ContentRef;
+export const content: ContentRef = {
+  origin: { deployment: "dep-1", tenant: "ten-1", store: "store-1", storeEpoch: 0 },
+  erasureScope: "conv-1",
+  epoch: 1,
+  digest: `hmac-sha256:${"e".repeat(64)}`,
+  digestDomain: "keyed-content@1",
+  byteLength: 2048,
+} as ContentRef;
 export const media = { mediaType: "image/png", content };
 const schema = (id: string) => ({ id, digest: H("a") });
 
 const ISSUANCE_KEY = { approval: "ap-1", answer: "an-1", ordinal: 1 } as const;
 /** One conforming draft of each kind T21's input states, with the body its committed schema describes. */
 export const STATED_DRAFTS = {
-  "ledger.run.created": { kind: "ledger.run.created", schema: schema("heniochos/ledger/run-created@1"), payload: { specVersion: "heniochos/ledger@1", conversation: CONVERSATION, principal: "unknown", participantClass: "native" } },
+  "ledger.run.created": {
+    kind: "ledger.run.created",
+    schema: schema("heniochos/ledger/run-created@1"),
+    payload: {
+      specVersion: "heniochos/ledger@1",
+      conversation: CONVERSATION,
+      principal: "unknown",
+      participantClass: "native",
+    },
+  },
   "model.call.requested": {
     kind: "model.call.requested",
     schema: schema("heniochos/model/call-requested@1"),
     scope: { turn: 1, step: 1 },
-    payload: { call: 1, purpose: "main", model: { endpoint: "anthropic", model: "m-1" }, params: { maxTokens: 1024, temperature: 0.2, stopSequences: 1, stream: true }, endpoint: { host: "api.example.com", port: 443 }, request: content },
+    payload: {
+      call: 1,
+      purpose: "main",
+      model: { endpoint: "anthropic", model: "m-1" },
+      params: { maxTokens: 1024, temperature: 0.2, stopSequences: 1, stream: true },
+      endpoint: { host: "api.example.com", port: 443 },
+      request: content,
+    },
   },
-  "model.call.completed": { kind: "model.call.completed", schema: schema("heniochos/model/call-completed@1"), scope: { turn: 1, step: 1 }, payload: { call: 1, stop: "end_turn", timing: { firstChunkMs: 412 }, response: content } },
+  "model.call.completed": {
+    kind: "model.call.completed",
+    schema: schema("heniochos/model/call-completed@1"),
+    scope: { turn: 1, step: 1 },
+    payload: { call: 1, stop: "end_turn", timing: { firstChunkMs: 412 }, response: content },
+  },
   // T52's family 9 bodies: a C0 replace edit and a context-originated message, under producer `context`.
   "context.edit.recorded": {
     kind: "context.edit.recorded",
     schema: schema("heniochos/context/edit-recorded@1"),
-    payload: { edit: { op: "replace", item: { event: { run: { scope: content.origin, run: CONVERSATION }, seq: 2, hash: H("3") }, item: 1 }, replacement: content, reason: "credential_pattern" }, epoch: 1, handles: [] },
+    payload: {
+      edit: {
+        op: "replace",
+        item: {
+          event: { run: { scope: content.origin, run: CONVERSATION }, seq: 2, hash: H("3") },
+          item: 1,
+        },
+        replacement: content,
+        reason: "credential_pattern",
+      },
+      epoch: 1,
+      handles: [],
+    },
   },
-  "context.message.appended": { kind: "context.message.appended", schema: schema("heniochos/context/message-appended@1"), payload: { purpose: "instructions", role: "developer", ref: content, source: { digest: H("4") } } },
+  "context.message.appended": {
+    kind: "context.message.appended",
+    schema: schema("heniochos/context/message-appended@1"),
+    payload: {
+      purpose: "instructions",
+      role: "developer",
+      ref: content,
+      source: { digest: H("4") },
+    },
+  },
   // T53's instruction bodies, under producer `instructions` (the kinds' owner, not their `instruction` prefix).
-  "instruction.discovered": { kind: "instruction.discovered", schema: schema("heniochos/instruction/discovered@1"), payload: { set: H("5"), stored: content, loaded: [{ id: "src-1", version: H("6"), origin: "repository", required: true, state: "bound" }], bindings: [{ subject: "prompt", channel: "prompts/system", version: H("7") }] } },
-  "instruction.selected": { kind: "instruction.selected", schema: schema("heniochos/instruction/selected@1"), payload: { set: H("5"), action: "rename", targets: 2, selected: [{ id: "src-1", version: H("6"), rank: 0, covers: [0, 1] }] } },
-  "instruction.revealed": { kind: "instruction.revealed", schema: schema("heniochos/instruction/revealed@1"), payload: { plan: H("8"), set: H("5"), id: "src-1", version: H("6"), content } },
-  "instruction.change_observed": { kind: "instruction.change_observed", schema: schema("heniochos/instruction/change-observed@1"), payload: { set: H("5"), change: "changed", id: "src-1", bound: H("6"), pending: content } },
-  "instruction.suppressed": { kind: "instruction.suppressed", schema: schema("heniochos/instruction/suppressed@1"), payload: { set: H("5"), id: "src-1", version: H("6"), reason: "revoked", required: false } },
+  "instruction.discovered": {
+    kind: "instruction.discovered",
+    schema: schema("heniochos/instruction/discovered@1"),
+    payload: {
+      set: H("5"),
+      stored: content,
+      loaded: [
+        { id: "src-1", version: H("6"), origin: "repository", required: true, state: "bound" },
+      ],
+      bindings: [{ subject: "prompt", channel: "prompts/system", version: H("7") }],
+    },
+  },
+  "instruction.selected": {
+    kind: "instruction.selected",
+    schema: schema("heniochos/instruction/selected@1"),
+    payload: {
+      set: H("5"),
+      action: "rename",
+      targets: 2,
+      selected: [{ id: "src-1", version: H("6"), rank: 0, covers: [0, 1] }],
+    },
+  },
+  "instruction.revealed": {
+    kind: "instruction.revealed",
+    schema: schema("heniochos/instruction/revealed@1"),
+    payload: { plan: H("8"), set: H("5"), id: "src-1", version: H("6"), content },
+  },
+  "instruction.change_observed": {
+    kind: "instruction.change_observed",
+    schema: schema("heniochos/instruction/change-observed@1"),
+    payload: { set: H("5"), change: "changed", id: "src-1", bound: H("6"), pending: content },
+  },
+  "instruction.suppressed": {
+    kind: "instruction.suppressed",
+    schema: schema("heniochos/instruction/suppressed@1"),
+    payload: { set: H("5"), id: "src-1", version: H("6"), reason: "revoked", required: false },
+  },
   // T54's tools bodies, under producer `tools`: a surface with K3's otelType per tool, a rejected call, and the MCP connection facts.
   "tools.surface.recorded": {
     kind: "tools.surface.recorded",
     schema: schema("heniochos/tools/surface-recorded@1"),
-    payload: { surface: H("5"), registry: H("6"), reason: "initial", tools: [{ tool: "read", version: "1.0.0", surfaceName: "read", observability: { otelType: "function" }, strict: "requested" }], added: ["read"], removed: [], profileRules: [], declarations: { digest: H("7"), digestDomain: "structural@1", byteLength: 120 } },
+    payload: {
+      surface: H("5"),
+      registry: H("6"),
+      reason: "initial",
+      tools: [
+        {
+          tool: "read",
+          version: "1.0.0",
+          surfaceName: "read",
+          observability: { otelType: "function" },
+          strict: "requested",
+        },
+      ],
+      added: ["read"],
+      removed: [],
+      profileRules: [],
+      declarations: { digest: H("7"), digestDomain: "structural@1", byteLength: 120 },
+    },
   },
-  "tools.call.rejected": { kind: "tools.call.rejected", schema: schema("heniochos/tools/call-rejected@1"), payload: { surface: H("5"), surfaceName: "reed", rejection: "unknown_tool", errors: [], repairsTried: ["case-fold@1"], call: content } },
-  "tools.mcp.connected": { kind: "tools.mcp.connected", schema: schema("heniochos/tools/mcp-connected@1"), payload: { server: "fs", transport: "stdio", era: "modern", revision: "2026-07-28", serverInfo: content, capabilities: H("8"), listDigest: H("9"), excluded: [] } },
-  "tools.mcp.refused": { kind: "tools.mcp.refused", schema: schema("heniochos/tools/mcp-refused@1"), payload: { server: "remote", transport: "http", offered: [], supported: ["2026-07-28"], code: "transport_refused" } },
+  "tools.call.rejected": {
+    kind: "tools.call.rejected",
+    schema: schema("heniochos/tools/call-rejected@1"),
+    payload: {
+      surface: H("5"),
+      surfaceName: "reed",
+      rejection: "unknown_tool",
+      errors: [],
+      repairsTried: ["case-fold@1"],
+      call: content,
+    },
+  },
+  "tools.mcp.connected": {
+    kind: "tools.mcp.connected",
+    schema: schema("heniochos/tools/mcp-connected@1"),
+    payload: {
+      server: "fs",
+      transport: "stdio",
+      era: "modern",
+      revision: "2026-07-28",
+      serverInfo: content,
+      capabilities: H("8"),
+      listDigest: H("9"),
+      excluded: [],
+    },
+  },
+  "tools.mcp.refused": {
+    kind: "tools.mcp.refused",
+    schema: schema("heniochos/tools/mcp-refused@1"),
+    payload: {
+      server: "remote",
+      transport: "http",
+      offered: [],
+      supported: ["2026-07-28"],
+      code: "transport_refused",
+    },
+  },
   // T55's authority bodies, under producer `authority`: a permit decision linked to its intent by the effect ordinal, and the v4 admission header.
   "authority.decision.recorded": {
     kind: "authority.decision.recorded",
@@ -63,8 +195,17 @@ export const STATED_DRAFTS = {
       grantIds: ["g-1"],
       consumed: [],
       ruleIds: [],
-      integrity: { untrustedSinceTrustedInput: false, labels: { joined: "endorsed", endorsed: 1, untrusted: 0, unknown: 0 } },
-      monitorVersion: { vocabulary: "heniochos/capability@2", containment: "heniochos/scope-containment@1", parser: "heniochos/exec-parser@1", decide: "heniochos/authority-decide@1", digest: H("5") },
+      integrity: {
+        untrustedSinceTrustedInput: false,
+        labels: { joined: "endorsed", endorsed: 1, untrusted: 0, unknown: 0 },
+      },
+      monitorVersion: {
+        vocabulary: "heniochos/capability@2",
+        containment: "heniochos/scope-containment@1",
+        parser: "heniochos/exec-parser@1",
+        decide: "heniochos/authority-decide@1",
+        digest: H("5"),
+      },
       evaluatedAt: "2026-11-16T12:00:00.000Z",
       inputDigest: H("6"),
     },
@@ -75,18 +216,63 @@ export const STATED_DRAFTS = {
     payload: {
       grantSetDigest: H("7"),
       version: 1,
-      vocabularies: { capability: "heniochos/capability@2", policy: "heniochos/policy@1", floor: "heniochos/floor@1" },
+      vocabularies: {
+        capability: "heniochos/capability@2",
+        policy: "heniochos/policy@1",
+        floor: "heniochos/floor@1",
+      },
       floorDigest: H("4"),
       policyDigests: [H("8")],
       presets: [],
       // The definition layer's requests: `fs.read` and `fs.write` scopes with `paths`, and an `exec` scope with `cwd`, held inline at the kind's structural positions (T56a; ADR-207).
       admissionOutcomes: [
-        { request: { kind: "fs.read", scope: { paths: { include: ["/work/**"], except: ["/work/build/**"] } }, required: true }, outcome: "granted-permit", grant: { scope: content.origin, id: "g-1" } },
-        { request: { kind: "fs.write", scope: { paths: { include: ["/work/out/**"], except: [] }, mode: "modify" }, required: false }, outcome: "granted-ask", grant: { scope: content.origin, id: "g-2" } },
-        { request: { kind: "exec", scope: { program: "git", commands: [[["git"], ["status"]]], cwd: { include: ["/work"], except: [] }, network: "none", pty: false }, required: true }, outcome: "granted-permit", grant: { scope: content.origin, id: "g-3" } },
-        { request: { kind: "net.fetch", scope: { hosts: ["api.example.com:443"], methods: ["GET"] }, required: false }, outcome: "dropped" },
+        {
+          request: {
+            kind: "fs.read",
+            scope: { paths: { include: ["/work/**"], except: ["/work/build/**"] } },
+            required: true,
+          },
+          outcome: "granted-permit",
+          grant: { scope: content.origin, id: "g-1" },
+        },
+        {
+          request: {
+            kind: "fs.write",
+            scope: { paths: { include: ["/work/out/**"], except: [] }, mode: "modify" },
+            required: false,
+          },
+          outcome: "granted-ask",
+          grant: { scope: content.origin, id: "g-2" },
+        },
+        {
+          request: {
+            kind: "exec",
+            scope: {
+              program: "git",
+              commands: [[["git"], ["status"]]],
+              cwd: { include: ["/work"], except: [] },
+              network: "none",
+              pty: false,
+            },
+            required: true,
+          },
+          outcome: "granted-permit",
+          grant: { scope: content.origin, id: "g-3" },
+        },
+        {
+          request: {
+            kind: "net.fetch",
+            scope: { hosts: ["api.example.com:443"], methods: ["GET"] },
+            required: false,
+          },
+          outcome: "dropped",
+        },
       ],
-      enforcement: { probe: { schema: { id: "heniochos/probe-report@1", digest: H("9") }, digest: H("a") }, profileDigest: H("b"), egressDigest: H("c") },
+      enforcement: {
+        probe: { schema: { id: "heniochos/probe-report@1", digest: H("9") }, digest: H("a") },
+        profileDigest: H("b"),
+        egressDigest: H("c"),
+      },
       mode: "interactive",
       standingImports: [],
     },
@@ -102,15 +288,32 @@ export const STATED_DRAFTS = {
       scope: "once",
       approval: "ap-1",
       effect: 1,
-      requested: { stream: { kind: "run", ref: { scope: content.origin, run: CONVERSATION } }, seq: 3, hash: H("d") },
+      requested: {
+        stream: { kind: "run", ref: { scope: content.origin, run: CONVERSATION } },
+        seq: 3,
+        hash: H("d"),
+      },
       class: "routine",
       bindingDigest: H("e"),
       operation: { scope: content.origin, principal: "p-1", id: "op-1" },
-      request: { domain: "scoped-request@1", scope: content.origin, epoch: 1, digest: `hmac-sha256:${"f".repeat(64)}` },
+      request: {
+        domain: "scoped-request@1",
+        scope: content.origin,
+        epoch: 1,
+        digest: `hmac-sha256:${"f".repeat(64)}`,
+      },
       answerId: "an-1",
       decider: { kind: "human", id: "p-1" },
       policy: { schema: { id: "heniochos/policy@1", digest: H("1") }, digest: H("2") },
-      generations: { storeEpoch: 0, session: 1, principalPolicy: 1, grants: 1, writer: 1, scopeFreeze: 0, placement: 0 },
+      generations: {
+        storeEpoch: 0,
+        session: 1,
+        principalPolicy: 1,
+        grants: 1,
+        writer: 1,
+        scopeFreeze: 0,
+        placement: 0,
+      },
       deadline: "2026-11-16T12:15:00.000Z",
       processedAt: "2026-11-16T12:01:00.000Z",
     },
@@ -121,7 +324,18 @@ export const STATED_DRAFTS = {
     kind: "authority.issuance.pending",
     schema: schema("heniochos/authority/issuance-pending@1"),
     scope: { effect: 1 },
-    payload: { key: ISSUANCE_KEY, effect: 1, selectionDigest: H("3"), resolution: { stream: { kind: "run", ref: { scope: content.origin, run: CONVERSATION } }, seq: 5, hash: H("4") }, selection: { kind: "run", selected: content }, originalDeadline: "2026-11-16T12:15:00.000Z" },
+    payload: {
+      key: ISSUANCE_KEY,
+      effect: 1,
+      selectionDigest: H("3"),
+      resolution: {
+        stream: { kind: "run", ref: { scope: content.origin, run: CONVERSATION } },
+        seq: 5,
+        hash: H("4"),
+      },
+      selection: { kind: "run", selected: content },
+      originalDeadline: "2026-11-16T12:15:00.000Z",
+    },
   },
   "authority.issuance.issued": {
     kind: "authority.issuance.issued",
@@ -134,51 +348,223 @@ export const STATED_DRAFTS = {
       scopeKind: "run",
       grants: ["g-7"],
       authorization: { id: "au-1", singleUse: false, expiresAt: "2026-11-16T12:02:00.000Z" },
-      seal: { argsDigest: `hmac-sha256:${"5".repeat(64)}`, selection: H("6"), destination: H("7"), policy: H("8") },
-      current: { grantSetVersion: 1, grantSetDigest: H("9"), floorDigest: H("a"), enforcement: H("b"), fidelity: H("c"), basis: "revalidated", evaluatedAt: "2026-11-16T12:01:00.000Z" },
+      seal: {
+        argsDigest: `hmac-sha256:${"5".repeat(64)}`,
+        selection: H("6"),
+        destination: H("7"),
+        policy: H("8"),
+      },
+      current: {
+        grantSetVersion: 1,
+        grantSetDigest: H("9"),
+        floorDigest: H("a"),
+        enforcement: H("b"),
+        fidelity: H("c"),
+        basis: "revalidated",
+        evaluatedAt: "2026-11-16T12:01:00.000Z",
+      },
       originalDeadline: "2026-11-16T12:15:00.000Z",
     },
   },
-  "authority.issuance.refused": { kind: "authority.issuance.refused", schema: schema("heniochos/authority/issuance-refused@1"), scope: { effect: 1 }, payload: { key: ISSUANCE_KEY, effect: 1, selectionDigest: H("3"), code: "ineligible_principal" } },
+  "authority.issuance.refused": {
+    kind: "authority.issuance.refused",
+    schema: schema("heniochos/authority/issuance-refused@1"),
+    scope: { effect: 1 },
+    payload: {
+      key: ISSUANCE_KEY,
+      effect: 1,
+      selectionDigest: H("3"),
+      code: "ineligible_principal",
+    },
+  },
   "authority.grant.issued": {
     kind: "authority.grant.issued",
     schema: schema("heniochos/authority/grant-issued@1"),
-    payload: { store: content.origin, grant: "g-7", holder: CONVERSATION, kind: "fs.read", selected: content, scopeDigest: H("d"), key: ISSUANCE_KEY, carve: { ask: "g-2" }, version: 2, grantSetDigest: H("e"), scopeKind: "run" },
+    payload: {
+      store: content.origin,
+      grant: "g-7",
+      holder: CONVERSATION,
+      kind: "fs.read",
+      selected: content,
+      scopeDigest: H("d"),
+      key: ISSUANCE_KEY,
+      carve: { ask: "g-2" },
+      version: 2,
+      grantSetDigest: H("e"),
+      scopeKind: "run",
+    },
   },
   "authority.authorization.use_refused": {
     kind: "authority.authorization.use_refused",
     schema: schema("heniochos/authority/use-refused@1"),
     scope: { effect: 1 },
-    payload: { stage: "C", key: ISSUANCE_KEY, effect: 1, operation: { scope: content.origin, principal: "p-1", id: "op-2" }, request: { domain: "scoped-request@1", scope: content.origin, epoch: 1, digest: `hmac-sha256:${"f".repeat(64)}` }, attempt: 1, reason: "permit_invalidated" },
+    payload: {
+      stage: "C",
+      key: ISSUANCE_KEY,
+      effect: 1,
+      operation: { scope: content.origin, principal: "p-1", id: "op-2" },
+      request: {
+        domain: "scoped-request@1",
+        scope: content.origin,
+        epoch: 1,
+        digest: `hmac-sha256:${"f".repeat(64)}`,
+      },
+      attempt: 1,
+      reason: "permit_invalidated",
+    },
   },
   "egress.request.decided": {
     kind: "egress.request.decided",
     schema: schema("heniochos/egress-request-decided@1"),
-    payload: { seq: 1, placement: "pl-1", origin: 1, mode: "route", rule: "model:anthropic", verdict: "permit", basis: "grant", method: "POST", status: 200, bytes: { request: 120, response: 340 }, durationMs: 4, scrubbed: 0, policyVersion: 1, lease: { id: "lease-1", amount: { model_calls: "1" } } },
+    payload: {
+      seq: 1,
+      placement: "pl-1",
+      origin: 1,
+      mode: "route",
+      rule: "model:anthropic",
+      verdict: "permit",
+      basis: "grant",
+      method: "POST",
+      status: 200,
+      bytes: { request: 120, response: 340 },
+      durationMs: 4,
+      scrubbed: 0,
+      policyVersion: 1,
+      lease: { id: "lease-1", amount: { model_calls: "1" } },
+    },
   },
-  "egress.policy.loaded": { kind: "egress.policy.loaded", schema: schema("heniochos/egress-policy-loaded@1"), payload: { placement: "pl-1", version: 1, grantSet: H("4"), policy: H("5"), presets: [{ id: "heniochos/egress-preset/model-provider/anthropic-messages@1", digest: H("6") }], enforcement: H("7") } },
-  "egress.broker.lifecycle": { kind: "egress.broker.lifecycle", schema: schema("heniochos/egress-broker-lifecycle@1"), payload: { state: "ready", version: "0.2.0", implementation: H("8"), restarts: 0 } },
-  "egress.journal.gap": { kind: "egress.journal.gap", schema: schema("heniochos/egress-journal-gap@1"), payload: { fromSeq: 3, toSeq: 4, brokerCounter: 5 } },
+  "egress.policy.loaded": {
+    kind: "egress.policy.loaded",
+    schema: schema("heniochos/egress-policy-loaded@1"),
+    payload: {
+      placement: "pl-1",
+      version: 1,
+      grantSet: H("4"),
+      policy: H("5"),
+      presets: [
+        { id: "heniochos/egress-preset/model-provider/anthropic-messages@1", digest: H("6") },
+      ],
+      enforcement: H("7"),
+    },
+  },
+  "egress.broker.lifecycle": {
+    kind: "egress.broker.lifecycle",
+    schema: schema("heniochos/egress-broker-lifecycle@1"),
+    payload: { state: "ready", version: "0.2.0", implementation: H("8"), restarts: 0 },
+  },
+  "egress.journal.gap": {
+    kind: "egress.journal.gap",
+    schema: schema("heniochos/egress-journal-gap@1"),
+    payload: { fromSeq: 3, toSeq: 4, brokerCounter: 5 },
+  },
   // T60's secret broker bodies, under producer `egress`: the path prefix by reference, never a value or placeholder.
   "secrets.bindings.bound": {
     kind: "secrets.bindings.bound",
     schema: schema("heniochos/secrets-bindings-bound@1"),
-    payload: { bindings: [{ id: "bnd-1", grant: "grant-1", secret: { name: "PROVIDER_API_KEY", class: "provider-key" }, destination: { origin: "https://api.example.com", port: 443, pathPrefix: content, methods: ["GET", "POST"] }, slot: { header: "x-api-key", scheme: "raw" }, exposure: "header", custody: "keystore", outcome: "resolved" }] },
+    payload: {
+      bindings: [
+        {
+          id: "bnd-1",
+          grant: "grant-1",
+          secret: { name: "PROVIDER_API_KEY", class: "provider-key" },
+          destination: {
+            origin: "https://api.example.com",
+            port: 443,
+            pathPrefix: content,
+            methods: ["GET", "POST"],
+          },
+          slot: { header: "x-api-key", scheme: "raw" },
+          exposure: "header",
+          custody: "keystore",
+          outcome: "resolved",
+        },
+      ],
+    },
   },
-  "secrets.placement.minted": { kind: "secrets.placement.minted", schema: schema("heniochos/secrets-placement-minted@1"), scope: { effect: 1 }, payload: { placement: "pl-1", origin: 1, bindings: [{ binding: "bnd-1", secret: "PROVIDER_API_KEY", route: "model:anthropic" }], expiresAt: "2030-01-01T00:00:00.000Z" } },
-  "secrets.placement.revoked": { kind: "secrets.placement.revoked", schema: schema("heniochos/secrets-placement-revoked@1"), payload: { placement: "pl-1", cause: "settled" } },
-  "secrets.reflection.scrubbed": { kind: "secrets.reflection.scrubbed", schema: schema("heniochos/secrets-reflection-scrubbed@1"), payload: { seq: 2, placement: "pl-1", binding: "bnd-1", location: "response-body", count: 1, reflection: 3, bindingRevoked: true } },
+  "secrets.placement.minted": {
+    kind: "secrets.placement.minted",
+    schema: schema("heniochos/secrets-placement-minted@1"),
+    scope: { effect: 1 },
+    payload: {
+      placement: "pl-1",
+      origin: 1,
+      bindings: [{ binding: "bnd-1", secret: "PROVIDER_API_KEY", route: "model:anthropic" }],
+      expiresAt: "2030-01-01T00:00:00.000Z",
+    },
+  },
+  "secrets.placement.revoked": {
+    kind: "secrets.placement.revoked",
+    schema: schema("heniochos/secrets-placement-revoked@1"),
+    payload: { placement: "pl-1", cause: "settled" },
+  },
+  "secrets.reflection.scrubbed": {
+    kind: "secrets.reflection.scrubbed",
+    schema: schema("heniochos/secrets-reflection-scrubbed@1"),
+    payload: {
+      seq: 2,
+      placement: "pl-1",
+      binding: "bnd-1",
+      location: "response-body",
+      count: 1,
+      reflection: 3,
+      bindingRevoked: true,
+    },
+  },
   // T61's local fence body, under producer `sandbox`: the previous fence and counts, never a path or process id.
-  "sandbox.fence.applied": { kind: "sandbox.fence.applied", schema: schema("heniochos/sandbox-fence-applied@1"), payload: { previous: { holder: "holder-1", generation: 1 }, placements: ["pl-1"], method: "process-group", stopped: 1, unaccounted: 0, confirmed: true, ms: 12 } },
+  "sandbox.fence.applied": {
+    kind: "sandbox.fence.applied",
+    schema: schema("heniochos/sandbox-fence-applied@1"),
+    payload: {
+      previous: { holder: "holder-1", generation: 1 },
+      placements: ["pl-1"],
+      method: "process-group",
+      stopped: 1,
+      unaccounted: 0,
+      confirmed: true,
+      ms: 12,
+    },
+  },
   // T65's loop-control bodies: the retry revisions under producer `kernel`, the inputs under `ledger` (the input itself by reference).
-  "kernel.retry.scheduled": { kind: "kernel.retry.scheduled", schema: schema("heniochos/kernel/retry-scheduled@2"), scope: { turn: 1, step: 1 }, payload: { call: 1, attempt: 2, delayMs: 900_000, errorClass: "overloaded", retryAfterMs: 1_200_000, decision: { by: "hook", policy: { kind: "retry", delayMs: 900_000 } } } },
-  "kernel.retry.abandoned": { kind: "kernel.retry.abandoned", schema: schema("heniochos/kernel/retry-abandoned@2"), scope: { turn: 1, step: 1 }, payload: { call: 1, attempt: 3, errorClass: "timeout", decision: { by: "policy" } } },
+  "kernel.retry.scheduled": {
+    kind: "kernel.retry.scheduled",
+    schema: schema("heniochos/kernel/retry-scheduled@2"),
+    scope: { turn: 1, step: 1 },
+    payload: {
+      call: 1,
+      attempt: 2,
+      delayMs: 900_000,
+      errorClass: "overloaded",
+      retryAfterMs: 1_200_000,
+      decision: { by: "hook", policy: { kind: "retry", delayMs: 900_000 } },
+    },
+  },
+  "kernel.retry.abandoned": {
+    kind: "kernel.retry.abandoned",
+    schema: schema("heniochos/kernel/retry-abandoned@2"),
+    scope: { turn: 1, step: 1 },
+    payload: { call: 1, attempt: 3, errorClass: "timeout", decision: { by: "policy" } },
+  },
   "ledger.input.received": {
     kind: "ledger.input.received",
     schema: schema("heniochos/ledger/input-received@1"),
-    payload: { operationId: "op-1", principal: "principal-1", whenBusy: "steer", input: content, request: { domain: "scoped-request@1", scope: content.origin, epoch: 0, digest: `hmac-sha256:${"7".repeat(64)}` } },
+    payload: {
+      operationId: "op-1",
+      principal: "principal-1",
+      whenBusy: "steer",
+      input: content,
+      request: {
+        domain: "scoped-request@1",
+        scope: content.origin,
+        epoch: 0,
+        digest: `hmac-sha256:${"7".repeat(64)}`,
+      },
+    },
   },
-  "ledger.input.steered": { kind: "ledger.input.steered", schema: schema("heniochos/ledger/input-steered@1"), payload: { operationId: "op-1", turn: 1, step: 2 } },
+  "ledger.input.steered": {
+    kind: "ledger.input.steered",
+    schema: schema("heniochos/ledger/input-steered@1"),
+    payload: { operationId: "op-1", turn: 1, step: 2 },
+  },
 } as const;
 
 /** An adopter's own kind, fully stated. */
@@ -202,8 +588,19 @@ export const extension = (kind: string, over: Partial<KindSpec> = {}): KindSpec 
   }) as KindSpec;
 
 /** A hand-rolled loop's kinds: an npm-scope owner and a reverse-DNS owner. */
-export const EXTENSIONS: readonly KindSpec[] = [extension("_acme.plan.noted"), extension("_com.example.plan.noted", { versions: [1, 2, 3] })];
-export const extensionDraft = (kind: string, payload: unknown = { items: 3, labels: ["a", "b"], nested: { deep: [1, { x: true }] } }, version = 1) => ({ kind, schema: schema(`heniochos/acme/plan-noted@${version}`), payload });
+export const EXTENSIONS: readonly KindSpec[] = [
+  extension("_acme.plan.noted"),
+  extension("_com.example.plan.noted", { versions: [1, 2, 3] }),
+];
+export const extensionDraft = (
+  kind: string,
+  payload: unknown = { items: 3, labels: ["a", "b"], nested: { deep: [1, { x: true }] } },
+  version = 1,
+) => ({ kind, schema: schema(`heniochos/acme/plan-noted@${version}`), payload });
 
 /** The bare loop's own kinds (testkit's reference adopter), registered as a hand-rolled loop registers its `_<owner>` kinds. */
-export const BARE_LOOP_KINDS: readonly KindSpec[] = ["_app.model.completed", "_app.tool.completed", "_app.run.ended"].map((kind) => extension(kind, { contentSlots: [], maxBodyBytes: 16384 }));
+export const BARE_LOOP_KINDS: readonly KindSpec[] = [
+  "_app.model.completed",
+  "_app.tool.completed",
+  "_app.run.ended",
+].map((kind) => extension(kind, { contentSlots: [], maxBodyBytes: 16384 }));
