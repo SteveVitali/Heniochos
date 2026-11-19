@@ -58,7 +58,7 @@ const styled: Component<(r: ModelRequest) => ModelRequest> = {
   create: (config: JsonObject) => ({
     value: (r) => ({
       ...r,
-      system: [...r.system, { type: "text", text: String(config.style) }],
+      system: [...r.system, { type: "text", text: String(config.style as string) }],
     }),
     dispose: () => undefined,
   }),

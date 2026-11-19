@@ -118,13 +118,10 @@ export function stateOf(r: EffectRecord, live: boolean): EffectState {
   }
   if (r.settled) {
     const k = r.settled.outcome.kind;
-    return k === "denied"
-      ? "settled_denied"
-      : k === "abandoned"
-        ? "abandoned"
-        : k === "unknown"
-          ? "settled_unknown"
-          : "settled";
+    if (k === "denied") {
+      return "settled_denied";
+    }
+    return k === "abandoned" ? "abandoned" : k === "unknown" ? "settled_unknown" : "settled";
   }
   if (r.markers.length > 0) {
     return live ? "dispatched" : "in_doubt";

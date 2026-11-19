@@ -35,6 +35,7 @@ import {
   type AmbientDeps,
   type ContentRef,
   type EventSeq,
+  HeniochosError,
   type JsonValue,
   type RecordRef,
   type Refusal,
@@ -478,8 +479,13 @@ const onlyKept = (request: ModelRequest, names: ReadonlySet<string>): ModelReque
   } as ModelRequest;
 };
 
-/** A stop of the drive: a terminal outcome with the drafts recorded before it, a driver stop, a durable approval wait, or a cancellation to drain. */
-class Stop {
+/**
+ * A stop of the drive: a terminal outcome with the drafts recorded before it, a driver stop, a
+ * durable approval wait, or a cancellation to drain. It is thrown to unwind the drive, so it is an
+ * error of the one family (REQ-PLAT-411; ADR-229), and the drive's own `catch` takes every one: no
+ * `Stop` leaves the kernel.
+ */
+class Stop extends HeniochosError {
   constructor(
     readonly exit:
       | {
@@ -490,7 +496,9 @@ class Stop {
       | { readonly suspended: DriverStop; readonly error?: AppendError }
       | { readonly awaiting: string }
       | { readonly cancel: true },
-  ) {}
+  ) {
+    super("kernel/stop", "the run's drive stopped");
+  }
 }
 const CANCEL = new Stop({ cancel: true });
 /** One admitted input, as its committed record holds it. */
@@ -706,7 +714,8 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       }
     };
     // The run's part sink (D-T61-4): the sandbox's own kinds, on the run's stream after its header and before its terminal.
-    let writer: RunWriter | undefined;
+    // The sink reads it before the header group commits, so it starts `undefined` and is set once.
+    let writer: RunWriter | undefined = undefined;
     const sink: EventSink = {
       async append(group, options) {
         const w = writer;
@@ -734,50 +743,59 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       },
     };
     // In order, each checked only when the ones before it pass: the closure is evaluated once, last.
-    let refusedBy: Refused | undefined = missing
-      ? refusing(
+    const firstRefusal = (): Refused | undefined => {
+      if (missing) {
+        return refusing(
           "admission.unsupported_requirement",
           refusal("seam_missing", `the run env has no ${missing}`, ["env", missing]),
-        )
-      : body === null
-        ? refusing(
-            "admission.definition_invalid",
-            refusal(
-              "definition_invalid",
-              "the strategy binding is not the bound strategy's, or a knob is not a bounded scalar",
-              ["strategy"],
-            ),
-          )
-        : invalid
-          ? refusing("admission.definition_invalid", invalid)
-          : unmet
-            ? refusing(
-                "admission.unsupported_requirement",
-                refusal(
-                  "unsupported_requirement",
-                  `the bound parts cannot meet the strategy's ${unmet} requirement, and no other strategy is tried`,
-                  ["strategy", "requires", unmet],
-                ),
-              )
-            : def.envelope.validation.finalOutput !== undefined && !deps.output
-              ? refusing(
-                  "admission.unsupported_requirement",
-                  refusal(
-                    "unsupported_requirement",
-                    "a declared final output needs the output check bound",
-                    ["envelope", "validation", "finalOutput"],
-                  ),
-                )
-              : unpriced()
-                ? refusing(
-                    "admission.budget_unpriced",
-                    refusal(
-                      "tariff_bound_missing",
-                      "a cost ceiling over a model with no tariff, and no operator override recorded",
-                      ["model"],
-                    ),
-                  )
-                : undefined;
+        );
+      }
+      if (body === null) {
+        return refusing(
+          "admission.definition_invalid",
+          refusal(
+            "definition_invalid",
+            "the strategy binding is not the bound strategy's, or a knob is not a bounded scalar",
+            ["strategy"],
+          ),
+        );
+      }
+      if (invalid) {
+        return refusing("admission.definition_invalid", invalid);
+      }
+      if (unmet) {
+        return refusing(
+          "admission.unsupported_requirement",
+          refusal(
+            "unsupported_requirement",
+            `the bound parts cannot meet the strategy's ${unmet} requirement, and no other strategy is tried`,
+            ["strategy", "requires", unmet],
+          ),
+        );
+      }
+      if (def.envelope.validation.finalOutput !== undefined && !deps.output) {
+        return refusing(
+          "admission.unsupported_requirement",
+          refusal(
+            "unsupported_requirement",
+            "a declared final output needs the output check bound",
+            ["envelope", "validation", "finalOutput"],
+          ),
+        );
+      }
+      if (unpriced()) {
+        return refusing(
+          "admission.budget_unpriced",
+          refusal(
+            "tariff_bound_missing",
+            "a cost ceiling over a model with no tariff, and no operator override recorded",
+            ["model"],
+          ),
+        );
+      }
+      return undefined;
+    };
+    let refusedBy = firstRefusal();
     let grantsBound: RunHeader["grantsBound"];
     let offered = false;
     if (!refusedBy) {
@@ -1102,6 +1120,17 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       await commit([draft("ledger.step.opened", { turn, step, directive }, { turn, step })]);
       const startedAt = clock.now();
       let timeouts = 0;
+      // Committed before the next pull, which is what dispatches the request (ADR-167; D-T44-8).
+      const requested = async (
+        request: ModelRequest,
+        start: Extract<ModelEvent, { type: "start" }>,
+      ) => {
+        const rec = await deps.calls.requested(request, start, deps.credentials?.kind);
+        if (!rec.ok) {
+          throw ending(handle("model.record_refused"));
+        }
+        await commit([rec.value]);
+      };
       for (let attempt = 1; ; attempt += 1) {
         if (ctl.cancel.signal.aborted) {
           throw CANCEL;
@@ -1149,16 +1178,15 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         let drainBy = 0;
         const stop = new AbortController();
         try {
-          const it = env.model
-            .stream(
-              request,
-              {
-                capture: { requestBody: "digest", raw: false },
-                ...(deps.credentials ? { credentials: deps.credentials } : {}),
-              },
-              { signal: AbortSignal.any([stop.signal, ctl.cancel.signal]) },
-            )
-            [Symbol.asyncIterator]();
+          const stream = env.model.stream(
+            request,
+            {
+              capture: { requestBody: "digest", raw: false },
+              ...(deps.credentials ? { credentials: deps.credentials } : {}),
+            },
+            { signal: AbortSignal.any([stop.signal, ctl.cancel.signal]) },
+          );
+          const it = stream[Symbol.asyncIterator]();
           // A pull that lost its race to a deadline or the cancellation stays the one the drain waits on.
           let pull: Promise<IteratorResult<ModelEvent>> | undefined;
           for (;;) {
@@ -1195,12 +1223,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
             }
             const e = r.value.value;
             if (e.type === "start" && !sent && !fired) {
-              // Committed before the next pull, which is what dispatches the request (ADR-167; D-T44-8).
-              const rec = await deps.calls.requested(request, e, deps.credentials?.kind);
-              if (!rec.ok) {
-                throw ending(handle("model.record_refused"));
-              }
-              await commit([rec.value]);
+              await requested(request, e);
               sent = true;
               dispatchedAt = clock.now();
             }
@@ -1714,7 +1737,8 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       }
     }
 
-    try {
+    /** The drive: the strategy's turns and steps, until a stop unwinds it. */
+    async function drive(): Promise<never> {
       const budget = await remaining();
       try {
         state = strategy.init({
@@ -1816,6 +1840,10 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
           }
         }
       }
+    }
+
+    try {
+      return await drive();
     } catch (e) {
       let stop = e instanceof Stop ? e : ended(failure("internal", "kernel_exception"));
       if ("cancel" in stop.exit) {

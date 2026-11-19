@@ -42,13 +42,15 @@ export function compile(text: string): string[] {
     paths,
   };
   const host = ts.createCompilerHost(options);
-  const { getSourceFile, fileExists, readFile } = host;
+  const getSourceFile = host.getSourceFile.bind(host);
+  const fileExists = host.fileExists.bind(host);
+  const readFile = host.readFile.bind(host);
   host.getSourceFile = (f, ...a) =>
     f === file
       ? ts.createSourceFile(f, text, ts.ScriptTarget.Latest, true)
-      : getSourceFile.call(host, f, ...a);
-  host.fileExists = (f) => f === file || fileExists.call(host, f);
-  host.readFile = (f) => (f === file ? text : readFile.call(host, f));
+      : getSourceFile(f, ...a);
+  host.fileExists = (f) => f === file || fileExists(f);
+  host.readFile = (f) => (f === file ? text : readFile(f));
   return ts
     .getPreEmitDiagnostics(ts.createProgram([file], options, host))
     .map((d) => ts.flattenDiagnosticMessageText(d.messageText, " "));

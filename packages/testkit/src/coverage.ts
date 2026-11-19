@@ -222,12 +222,13 @@ export function joinCoverage(index: readonly IndexRow[]): CoverageReport {
       gap("live_layer_without_composed_cell");
     }
     if (noLive) {
-      ((kinds.NONE += 1), (noneGroups[noLive.group] += 1));
+      kinds.NONE += 1;
+      noneGroups[noLive.group] += 1;
     }
     if (live) {
-      ((kinds[live.kind] += 1),
-        (bindings[live.binding] += 1),
-        (legs[live.leg] = (legs[live.leg] ?? 0) + 1));
+      kinds[live.kind] += 1;
+      bindings[live.binding] += 1;
+      legs[live.leg] = (legs[live.leg] ?? 0) + 1;
     }
     rows.push({ requirement: r.id, layer: r.layer, fixture, live, noLive });
   }

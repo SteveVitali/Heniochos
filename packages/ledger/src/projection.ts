@@ -89,8 +89,9 @@ export interface Projector<Row extends JsonValue> {
 }
 
 const encode = (row: JsonValue): string => unwrap(canonicalize(row), PART);
+const order = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 const byRunKey = (a: StoredRow, b: StoredRow) =>
-  a.run === b.run ? (a.key < b.key ? -1 : a.key > b.key ? 1 : 0) : a.run < b.run ? -1 : 1;
+  a.run === b.run ? order(a.key, b.key) : a.run < b.run ? -1 : 1;
 
 /** The in-process projection store. */
 export function createMemoryProjectionStore(): ProjectionStore {
@@ -100,8 +101,11 @@ export function createMemoryProjectionStore(): ProjectionStore {
     string,
     Map<string, { run: string; key: string; seq: number; text: string }>
   >();
-  const at = <V>(m: Map<string, Map<string, V>>, p: string) =>
-    m.get(p) ?? m.set(p, new Map()).get(p)!;
+  const at = <V>(m: Map<string, Map<string, V>>, p: string) => {
+    const table = m.get(p) ?? new Map<string, V>();
+    m.set(p, table);
+    return table;
+  };
   return {
     schema: async (p) => schemas.get(p),
     cursor: async (p, run) => cursors.get(p)?.get(run) ?? 0,

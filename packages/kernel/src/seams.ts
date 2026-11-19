@@ -159,7 +159,7 @@ export type SeamResult<T> =
       readonly errorClass: string;
     };
 const errorClass = (e: unknown): string => {
-  const name = e instanceof Error ? ((e as { code?: unknown }).code ?? e.name) : typeof e;
+  const name: unknown = e instanceof Error ? ((e as { code?: unknown }).code ?? e.name) : typeof e;
   return String(name).replace(/\s+/gu, "_").slice(0, 128) || "unknown";
 };
 

@@ -54,4 +54,4 @@ say({
   key: key.ok ? key.value : null,
 });
 // The attempt's external action, which never returns: the parent kills this process here.
-setInterval(() => {}, 1 << 30);
+setInterval(() => undefined, 1 << 30);

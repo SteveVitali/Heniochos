@@ -232,9 +232,10 @@ describe("several local writers on one store, and independent homes (AC5; REQ-RU
     ).toMatchObject({ ok: false, error: { code: "unavailable", cause: "store_busy" } });
     expect(w.value.head.seq).toBe(2);
     expect(
-      await store
-        .raiseFence({ kind: "run", ref: w.value.run }, 1)
-        .catch((e: { code?: string; retryable?: boolean }) => [e.code, e.retryable]),
+      await store.raiseFence({ kind: "run", ref: w.value.run }, 1).catch((e: unknown) => {
+        const error = e as { code?: string; retryable?: boolean };
+        return [error.code, error.retryable];
+      }),
     ).toEqual(["ledger/store_busy", true]);
     holder.signal();
     expect(await holder.next()).toEqual({ released: true });

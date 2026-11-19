@@ -140,12 +140,10 @@ export function sweepRepository({ root, match, staged = false }) {
       for (const h of hitLines(c.message, match)) {
         F(merge ? "merge-commit" : "commit-message", `commit:${c.sha}`, h.line, h.column);
       }
-      if (merge) {
-        for (const a of mergeResolution(root, c.sha)) {
-          const [h] = hitLines(a.text, match, LOCKFILE.test(a.path));
-          if (h) {
-            F("merge-resolution", `commit:${c.sha}:${safePath(a.path)}`, a.line, h.column);
-          }
+      for (const a of merge ? mergeResolution(root, c.sha) : []) {
+        const [h] = hitLines(a.text, match, LOCKFILE.test(a.path));
+        if (h) {
+          F("merge-resolution", `commit:${c.sha}:${safePath(a.path)}`, a.line, h.column);
         }
       }
     }
@@ -240,13 +238,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         root: { type: "string" },
       },
     });
-    const mode = values.stdin
-      ? "stdin"
-      : values.pack
-        ? "pack"
-        : values.staged
-          ? "pre-commit"
-          : "pre-push";
+    const hook = values.staged ? "pre-commit" : "pre-push";
+    const mode = values.stdin ? "stdin" : values.pack ? "pack" : hook;
     if (positionals.length && mode !== "pack") {
       throw new TypeError("tarballs are named only after --pack");
     }

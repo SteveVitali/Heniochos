@@ -57,7 +57,9 @@ describe("the plan bound by digest (AC4)", () => {
     const bound = unwrap(await createPlanBinder({}, { plans: store }).bind(RUN, r), "compose");
     const text = await store.get(bound.planDigest);
     expect(text).toBeDefined();
-    expect(unwrap(planDigest(JSON.parse(text as string)), "compose")).toBe(r.planDigest);
+    expect(
+      unwrap(planDigest(JSON.parse(text as string) as Parameters<typeof planDigest>[0]), "compose"),
+    ).toBe(r.planDigest);
     expect(bound.binding).toEqual({ ...r.binding, plan: bound.binding.plan });
     expect(bound.binding.plan.digestDomain).toBe("keyed-content@1");
     expect(planBoundDraft(bound)).toEqual({
@@ -75,7 +77,7 @@ describe("the plan bound by digest (AC4)", () => {
     expect(changed.planDigest).not.toBe(first.planDigest);
     expect(await binder.bind(RUN, changed)).toEqual({
       ok: false,
-      error: expect.objectContaining({ code: "plan_already_bound" }),
+      error: expect.objectContaining({ code: "plan_already_bound" }) as unknown,
     });
     expect(store.texts.has(changed.planDigest)).toBe(false);
     expect(unwrap(await binder.bind(RUN, resolved()), "compose")).toBe(first);
@@ -175,7 +177,7 @@ describe("compose's C0 events (AC5)", () => {
           new URL(`${ref.id.slice("heniochos/compose/".length, -2)}.1.json`, SCHEMAS),
           "utf8",
         ),
-      );
+      ) as { readonly $id?: unknown };
       expect(file.$id).toBe(ref.id);
       expect(unwrap(digest(file), "compose")).toBe(ref.digest);
     }

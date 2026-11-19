@@ -115,4 +115,4 @@ for (const { variant, proposal } of input.effects) {
 }
 say({ run: writer.run.run, fence: writer.fence.fence });
 // The attempts' external action, which never returns: the parent kills this process here.
-setInterval(() => {}, 1 << 30);
+setInterval(() => undefined, 1 << 30);

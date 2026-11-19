@@ -332,7 +332,8 @@ export async function rebuildRequest(
   }
   if (
     m?.v !== MANIFEST ||
-    !Array.isArray(m.chunks) ||
+    // Read as `unknown`, so the check does not widen the declared chunks to `any[]`.
+    !Array.isArray(m.chunks as unknown) ||
     m.chunks.length === 0 ||
     m.chunks.length > MANIFEST_LIMIT
   ) {
@@ -487,7 +488,12 @@ export function contentStaging(
     scope,
     capture: (input, options) => store1(input, options),
     async request(segments, options) {
-      if (!Array.isArray(segments) || segments.length === 0 || segments.length > MANIFEST_LIMIT) {
+      // Read as `unknown`, so the check does not widen the declared segments to `any[]`.
+      if (
+        !Array.isArray(segments as unknown) ||
+        segments.length === 0 ||
+        segments.length > MANIFEST_LIMIT
+      ) {
         return err(
           refusal("request_invalid", `a request is 1 to ${MANIFEST_LIMIT} ordered segments`),
         );
@@ -594,7 +600,8 @@ export function contentStaging(
       for (const key of keys) {
         const s = staged.get(key);
         if (s) {
-          ((stagedBytes -= s.blob.byteLength), staged.delete(key));
+          stagedBytes -= s.blob.byteLength;
+          staged.delete(key);
         }
         confirmed.add(key);
       }

@@ -97,6 +97,9 @@ export const KNOB_CASES: readonly Scenario[] = [
       const r = resolved(plan([...FIVE_KINDS, use(COMPACT, { config: { keepLast: 2 } })]));
       const instance = r.plan.instances.find((i) => i.identity.kind === COMPACT.kind);
       const text = unwrap(canonicalize(r.plan), "compose");
+      const isOnlyDigest = (i: NonNullable<typeof instance>) =>
+        i.configDigest === unwrap(configDigest(i.knobs as JsonObject), "compose") &&
+        text.split(i.configDigest).length === 2;
       return [
         {
           name: "an undeclared knob is refused",
@@ -128,11 +131,7 @@ export const KNOB_CASES: readonly Scenario[] = [
         },
         {
           name: "the configuration digest is the only digest of the knobs",
-          holds:
-            instance !== undefined &&
-            instance.configDigest ===
-              unwrap(configDigest(instance.knobs as JsonObject), "compose") &&
-            text.split(instance.configDigest).length === 2,
+          holds: instance !== undefined && isOnlyDigest(instance),
         },
       ];
     },

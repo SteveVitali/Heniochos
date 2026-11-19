@@ -120,9 +120,9 @@ export const EFFECTS_CASES: readonly Scenario[] = [
         name: "every class has an entry, and every plan's delivery is its class's",
         holds: EFFECT_CLASSES.every(
           (c) =>
-            DELIVERY[c] !== undefined &&
+            DELIVERY[c]?.dispatch ===
             derivePlan(spec({ class: c, idempotency: c === "idempotent" ? "natural" : "none" }))
-              .delivery === DELIVERY[c].dispatch,
+              .delivery,
         ),
       },
     ],

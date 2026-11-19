@@ -42,6 +42,30 @@ const productFiles = (dir) =>
     (f) => CODE_FILE.test(f) && !f.endsWith(".d.ts") && !TEST_FILE.test(f),
   );
 
+/** The REQ-PLAT-101 code an import of `file` in a core part earns, or null. */
+function importCode(s, { dir, file, row, rows, curated }) {
+  if (s == null) {
+    return "non-literal-specifier";
+  }
+  if (s.startsWith(".")) {
+    return isInside(dir, resolve(dirname(file), s)) ? null : "relative-import-leaves-package";
+  }
+  if (s.startsWith("node:")) {
+    return isBuiltin(s) ? null : "unknown-builtin";
+  }
+  if (isBuiltin(s)) {
+    return "non-node-builtin";
+  }
+  const pkg = packageOf(s);
+  if (pkg == null) {
+    return "non-package-specifier";
+  }
+  if (pkg.startsWith(`${SCOPE}/`)) {
+    return rows.has(pkg) ? null : "unknown-first-party";
+  }
+  return row.adoption_class !== "composition" && !curated.has(pkg) ? "uncurated-package" : null;
+}
+
 /**
  * REQ-PLAT-101 over every workspace package that is a core row of the graph: only `node:`
  * built-ins, web-standard globals and curated packages; no Bun or Deno API. Compositions may carry
@@ -65,27 +89,9 @@ export function checkCoreImports(root) {
         F("runtime-specific-api", p);
       }
       for (const imp of imports) {
-        const s = imp.specifier;
-        if (s == null) {
-          F("non-literal-specifier", imp);
-        } else if (s.startsWith(".")) {
-          if (!isInside(member.dir, resolve(dirname(file), s))) {
-            F("relative-import-leaves-package", imp);
-          }
-        } else if (s.startsWith("node:")) {
-          if (!isBuiltin(s)) {
-            F("unknown-builtin", imp);
-          }
-        } else if (isBuiltin(s)) {
-          F("non-node-builtin", imp);
-        } else if (packageOf(s) == null) {
-          F("non-package-specifier", imp);
-        } else if (packageOf(s).startsWith(`${SCOPE}/`)) {
-          if (!rows.has(packageOf(s))) {
-            F("unknown-first-party", imp);
-          }
-        } else if (row.adoption_class !== "composition" && !curated.has(packageOf(s))) {
-          F("uncurated-package", imp);
+        const code = importCode(imp.specifier, { dir: member.dir, file, row, rows, curated });
+        if (code) {
+          F(code, imp);
         }
       }
     }

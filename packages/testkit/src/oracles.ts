@@ -112,7 +112,7 @@ export interface RaceCase {
 }
 
 function latch(): { readonly promise: Promise<void>; readonly open: () => void } {
-  let open = (): void => {};
+  let open = (): void => undefined;
   const promise = new Promise<void>((resolve) => (open = resolve));
   return { promise, open };
 }
@@ -144,7 +144,8 @@ export async function raceOracle(c: RaceCase): Promise<readonly KitAssertion[]> 
       const b = contend(s.contenders[1]);
       await Promise.all([a, b].map((x) => Promise.race([x.arrived, x.done])));
       if (!(a.reached && b.reached)) {
-        (a.release(), b.release());
+        a.release();
+        b.release();
         await Promise.all([a.done, b.done]);
         out.push(failed(name, "race-gate-unreached"));
         continue;

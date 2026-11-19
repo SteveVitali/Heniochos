@@ -115,7 +115,7 @@ function hanging(
       request: ModelRequest,
       _call: unknown,
       options?: { signal?: AbortSignal },
-    ): AsyncGenerator<ModelEvent, void> {
+    ): AsyncGenerator<ModelEvent, void, undefined> {
       const plan = plans[requests.push(request) - 1] ?? "ok";
       yield START(request);
       if (plan !== "hang-before-chunk") {
@@ -147,7 +147,9 @@ const REQUEST = (): ExecRequest =>
     writeSet: "none",
   }) as ExecRequest;
 const PROFILE = { fs: { forbid: [] } } as unknown as SandboxProfile;
-const empty = async function* () {};
+const empty = async function* () {
+  // An empty stream: the command writes nothing.
+};
 /** testkit's emulated workspace whose commands run until the kernel's kill reaches their signal, then end `killed`. */
 function killable() {
   const fake = createFakeExec({ placement: "p-1", fence: FENCE }, { random: seededRandom(1) });
@@ -786,18 +788,16 @@ describe("principal input and the steering queue (AC6; SD-130; REQ-KRN-121, REQ-
 
   it("opens the next turn for a follow-up, which the strategy sees at that turn's first decision", async () => {
     const seen: Observation["inputs"][] = [];
-    const yielding = strategy(
-      (o) => (
-        seen.push(o.inputs),
-        o.inputs.length
-          ? step()
-          : o.turn.turn > 1
-            ? ({ kind: "finish", reason: "answered" } as never)
-            : o.last
-              ? ({ kind: "yield_turn" } as never)
-              : step()
-      ),
-    );
+    const yielding = strategy((o) => {
+      seen.push(o.inputs);
+      if (o.inputs.length) {
+        return step();
+      }
+      if (o.turn.turn > 1) {
+        return { kind: "finish", reason: "answered" } as never;
+      }
+      return o.last ? ({ kind: "yield_turn" } as never) : step();
+    });
     const { r, exit } = await sending(
       [{ text: "first" }, { text: "second" }],
       1,
@@ -963,7 +963,7 @@ describe("cancellation and the approval wait (AC7; REQ-KRN-122, REQ-POS-118; D-T
     outcome: {
       kind: "cancelled",
       by,
-      reason: expect.objectContaining({ digestDomain: "keyed-content@1" }),
+      reason: expect.objectContaining({ digestDomain: "keyed-content@1" }) as unknown,
       cause: "operator",
     },
   });
@@ -1177,7 +1177,11 @@ describe("cancellation and the approval wait (AC7; REQ-KRN-122, REQ-POS-118; D-T
       {
         kind: "denied",
         tool: "read",
-        decision: { stream: { kind: "run", ref: RUN }, seq: 1, hash: expect.any(String) },
+        decision: {
+          stream: { kind: "run", ref: RUN },
+          seq: 1,
+          hash: expect.any(String) as unknown,
+        },
       },
     ]);
     expect(tools.executed).toHaveLength(0);

@@ -11,6 +11,7 @@
  * Run inside the bounded worker (bounded.ts), which adds the time bound.
  */
 import {
+  HeniochosError,
   type JsonValue,
   type Refusal,
   type Result,
@@ -56,12 +57,14 @@ const OPTIONS: ParseOptions & DocumentOptions & SchemaOptions = {
 };
 
 type Path = (string | number)[];
-/** The walk stops at the first broken rule by throwing this holder of its refusal (never an error class). */
-interface Stop {
-  readonly stop: Refusal;
+/** The walk stops at the first broken rule by throwing this carrier of its refusal; `parseYaml` catches every one (ADR-230). */
+class Stop extends HeniochosError {
+  constructor(readonly stop: Refusal) {
+    super("documents/yaml_stopped", "the YAML walk stopped at a broken rule");
+  }
 }
 const refuse = (code: YamlRefusalCode, reason: string, path: Path = []): never => {
-  throw { stop: refusal(code, reason, path) } satisfies Stop;
+  throw new Stop(refusal(code, reason, path));
 };
 const isStop = (e: unknown): e is Stop => typeof e === "object" && e !== null && "stop" in e;
 /** A path segment for a mapping entry: its key when that is a plain field name and no credential, else its position, so a path never carries input. */

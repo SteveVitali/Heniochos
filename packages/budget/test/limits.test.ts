@@ -32,7 +32,7 @@ const ignoring =
       afterResponse: (a, u) => keep(g.afterResponse(a, u)),
       onToolOutcome: (o, m) => keep(g.onToolOutcome(o, m)),
       tick: (n) => keep(g.tick(n)),
-      onSpawn: spawns ? async () => ({ carve: {} }) : g.onSpawn,
+      onSpawn: spawns ? async () => ({ carve: {} }) : g.onSpawn.bind(g),
     };
   };
 const exhaustedOn = (dimension: string) => (a: Admission) =>
@@ -84,7 +84,9 @@ describe("every configured limit fires (REQ-POS-1014)", () => {
         { meter: {}, sink: {}, reader: {} } as never,
       );
     expect(refused).toThrow(
-      expect.objectContaining({ refusal: expect.objectContaining({ code: "limit_unsupported" }) }),
+      expect.objectContaining({
+        refusal: expect.objectContaining({ code: "limit_unsupported" }) as unknown,
+      }),
     );
   });
 });

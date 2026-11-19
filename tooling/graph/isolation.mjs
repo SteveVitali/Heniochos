@@ -367,16 +367,20 @@ export function checkIsolation(built, entryGraphs = [], resolvedInstall = null, 
             resolvedInstall.line(field, dep),
           ),
         );
-        if (dep.startsWith(`${SCOPE}/`)) {
-          for (const [rule, code] of edgeRules(context, row, unscope(dep), {
-            dev: field === "devDependencies",
-            optional: field === "optionalDependencies",
-          }).codes) {
-            findings.push(
-              finding(rule, code, resolvedInstall.path, resolvedInstall.line(field, dep)),
-            );
-          }
-        } else if (
+        const isOwn = dep.startsWith(`${SCOPE}/`);
+        const edge = isOwn
+          ? edgeRules(context, row, unscope(dep), {
+              dev: field === "devDependencies",
+              optional: field === "optionalDependencies",
+            }).codes
+          : [];
+        for (const [rule, code] of edge) {
+          findings.push(
+            finding(rule, code, resolvedInstall.path, resolvedInstall.line(field, dep)),
+          );
+        }
+        if (
+          !isOwn &&
           field !== "devDependencies" &&
           !mayCarryThirdParty(row) &&
           !(CORE_THIRD_PARTY[row.package] ?? []).includes(dep)

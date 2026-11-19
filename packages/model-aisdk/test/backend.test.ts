@@ -66,7 +66,7 @@ describe("the provider layer through doStream only, mapped from raw fields (AC1;
                   called.push(String(k)),
                   (v as (...x: unknown[]) => unknown).apply(t, a)
                 )
-              : v)(Reflect.get(t, k, r)),
+              : v)(Reflect.get(t, k, r) as unknown),
       });
     for (const x of [TEXT, TOOL, SERVER_ERROR]) {
       await streamOn(createAiSdkBackend({ languageModel: spy }), [x]);

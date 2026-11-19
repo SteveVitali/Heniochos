@@ -57,6 +57,17 @@ export function bumpSize(from, to) {
   return b[1] > a[1] ? "minor" : "patch";
 }
 
+/** Whether a Node major `line` meets one major-level comparator of a range. */
+const holds = (op, line, major) => {
+  if (op === ">=" || op === ">") {
+    return line >= major;
+  }
+  if (op === "<") {
+    return line < major;
+  }
+  return op === "<=" ? line <= major : line === major;
+};
+
 /** The Node LTS majors an `engines.node` range admits, over the policy's lines and the majors the range names. */
 export function nodeLines(range) {
   if (!range) {
@@ -77,18 +88,7 @@ export function nodeLines(range) {
   const out = new Set();
   for (const comps of clauses) {
     for (const line of universe) {
-      if (
-        comps.length &&
-        comps.every(({ op, major }) =>
-          op === ">=" || op === ">"
-            ? line >= major
-            : op === "<"
-              ? line < major
-              : op === "<="
-                ? line <= major
-                : line === major,
-        )
-      ) {
+      if (comps.length && comps.every(({ op, major }) => holds(op, line, major))) {
         out.add(line);
       }
     }

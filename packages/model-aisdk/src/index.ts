@@ -78,14 +78,12 @@ const safeParse = (text: string): unknown => {
   }
 };
 /** The provider's error type in an error envelope `{ type: "error", error: { type } }` or a bare stream error `{ type, message }`. */
-const errorType = (v: unknown): string | undefined =>
-  isObject(v)
-    ? isObject(v.error)
-      ? str(v.error.type)
-      : v.type !== "error"
-        ? str(v.type)
-        : undefined
-    : undefined;
+const errorType = (v: unknown): string | undefined => {
+  if (!isObject(v)) {
+    return undefined;
+  }
+  return isObject(v.error) ? str(v.error.type) : v.type !== "error" ? str(v.type) : undefined;
+};
 const anthropic = (p: { readonly providerMetadata?: unknown }): JsonObject =>
   isObject(p.providerMetadata) && isObject(p.providerMetadata.anthropic)
     ? p.providerMetadata.anthropic
@@ -209,7 +207,7 @@ function expectedBody(request: ModelRequest, signatures: readonly string[]): str
     readonly content: readonly JsonValue[];
   }[]) {
     const last = turns[turns.length - 1];
-    if (last && last.role === m.role) {
+    if (last?.role === m.role) {
       last.content.push(...m.content);
     } else {
       turns.push({ role: m.role, content: [...m.content] });
@@ -246,7 +244,7 @@ async function* openAiSdk(
   request: ModelRequest,
   ctx: BackendContext,
   languageModel: LanguageModelFactory,
-): AsyncGenerator<BackendPart> {
+): AsyncGenerator<BackendPart, void, undefined> {
   // Continuation data is read back and handed on unchanged (REQ-KRN-310), as the wire backend does.
   const signatures: string[] = [];
   for (const m of request.messages) {
@@ -321,12 +319,13 @@ async function* openAiSdk(
       ),
     };
   }
-  if (model?.specificationVersion !== AISDK_ADOPTION.specificationVersion) {
+  const supported: string = AISDK_ADOPTION.specificationVersion;
+  if (model?.specificationVersion !== supported) {
     return yield {
       type: "refused",
       refusal: refusal(
         "provider_spec_unsupported",
-        `the backend supports provider-spec ${AISDK_ADOPTION.specificationVersion} only`,
+        `the backend supports provider-spec ${supported} only`,
         ["backend"],
       ),
     };
@@ -383,7 +382,7 @@ async function* partsOf(
   stream: ReadableStream<LanguageModelV4StreamPart>,
   ctx: BackendContext,
   seen: { readonly status?: number },
-): AsyncGenerator<BackendPart> {
+): AsyncGenerator<BackendPart, void, undefined> {
   const reader = stream.getReader();
   const tools = new Map<string, number>();
   let next = 0;

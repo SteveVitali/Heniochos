@@ -235,7 +235,9 @@ describe("each limit's tool-batch check point, documented and recorded (AC4; gap
   it("names every dimension and guard in the README table with the point the record carries", () => {
     const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
     const table = Object.fromEntries(
-      [...readme.matchAll(/^\| `(\w+)` \| (before|after|both) \|/gmu)].map((m) => [m[1], m[2]]),
+      [...readme.matchAll(/^\| `(\w+)` \| (before|after|both) \|/gmu)].map(
+        (m) => [m[1] ?? "", m[2]] as const,
+      ),
     );
     expect(table).toEqual({ ...LIMIT_CHECKS });
     for (const d of [...BUDGET_DIMENSIONS, ...Object.keys(POLICY.guards)]) {

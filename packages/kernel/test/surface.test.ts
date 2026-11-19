@@ -59,7 +59,7 @@ describe("the kernel's surface (AC1, AC2)", () => {
       }
       let m: Record<string, Record<string, string> | undefined>;
       try {
-        m = JSON.parse(read(`packages/${dir}/package.json`));
+        m = JSON.parse(read(`packages/${dir}/package.json`)) as typeof m;
       } catch {
         continue;
       }

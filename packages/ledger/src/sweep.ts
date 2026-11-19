@@ -115,32 +115,32 @@ export function createSweeper(deps: SweeperDeps): Sweeper {
     }
     const out: RunStanding[] = [];
     for (const [id, { o, f }] of facts) {
-      const standing: Standing = f.parked
-        ? "parked"
-        : held.has(id)
-          ? "lineage_parked"
-          : o.lease === "live"
-            ? "live"
-            : (await deps.bound?.(o.run))
-              ? "engine_bound"
-              : o.lease === "expired"
-                ? "unproven"
-                : f.head &&
-                    deps.gate &&
-                    (
-                      await deps.gate.check(
-                        {
-                          run: o.run,
-                          moment: "start-up",
-                          head: { kind: "committed", ...f.head },
-                        } as never,
-                        options,
-                      )
-                    ).verdict !== "admit"
-                  ? "gate_refused"
-                  : f.ready
-                    ? "actionable"
-                    : "waiting";
+      // The first rule that holds, each checked only when the ones before it do not.
+      let standing: Standing;
+      if (f.parked) {
+        standing = "parked";
+      } else if (held.has(id)) {
+        standing = "lineage_parked";
+      } else if (o.lease === "live") {
+        standing = "live";
+      } else if (await deps.bound?.(o.run)) {
+        standing = "engine_bound";
+      } else if (o.lease === "expired") {
+        standing = "unproven";
+      } else if (
+        f.head &&
+        deps.gate &&
+        (
+          await deps.gate.check(
+            { run: o.run, moment: "start-up", head: { kind: "committed", ...f.head } } as never,
+            options,
+          )
+        ).verdict !== "admit"
+      ) {
+        standing = "gate_refused";
+      } else {
+        standing = f.ready ? "actionable" : "waiting";
+      }
       out.push({
         run: o.run,
         standing,

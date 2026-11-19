@@ -76,7 +76,7 @@ const keystoreFrame = (
   (m as { channel?: unknown } | null)?.channel === KEYSTORE_CHANNEL;
 
 /** A custody child under the spawn-environment contract: an empty environment, no argument, and its output kept as its log. */
-function custodyChild(): { readonly child: ChildProcess; log(): string } {
+function custodyChild(): { readonly child: ChildProcess; readonly log: () => string } {
   const child = fork(CUSTODY, [], {
     env: {},
     execArgv: [],

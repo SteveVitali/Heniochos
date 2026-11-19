@@ -245,7 +245,7 @@ describe("the wait record and its TTL (REQ-RUN-601, REQ-ARCH-220; Amendment 1, A
         new URL("../../contracts/schemas/ledger/run-suspended.1.json", import.meta.url),
         "utf8",
       ),
-    );
+    ) as unknown;
     expect((digest(schema) as { value: string }).value).toBe(
       WAIT_SCHEMAS["ledger.run.suspended"].digest,
     );

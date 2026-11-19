@@ -166,7 +166,7 @@ describe("admission through the injected seam (AC1; REQ-KRN-126, REQ-POS-221; HO
       0, 0, 1,
     ]);
     expect(a.recorded).toEqual([
-      { ok: false, error: expect.objectContaining({ code: "enforcement_unavailable" }) },
+      { ok: false, error: expect.objectContaining({ code: "enforcement_unavailable" }) as unknown },
     ]);
   });
 
@@ -203,7 +203,7 @@ describe("admission through the injected seam (AC1; REQ-KRN-126, REQ-POS-221; HO
           value: {
             stream: { kind: "run", ref: RUN },
             seq: 3,
-            hash: expect.stringMatching(/^sha256:/u),
+            hash: expect.stringMatching(/^sha256:/u) as unknown,
           },
         },
       ]);
@@ -226,7 +226,7 @@ describe("admission through the injected seam (AC1; REQ-KRN-126, REQ-POS-221; HO
       });
       expect(kinds(r)).toEqual([...HEADER, "ledger.run.refused"]);
       expect(a.recorded).toEqual([
-        { ok: false, error: expect.objectContaining({ code: "bounds_exceeded" }) },
+        { ok: false, error: expect.objectContaining({ code: "bounds_exceeded" }) as unknown },
       ]);
     },
   );
@@ -329,7 +329,7 @@ describe("every effect through the decision point, every command through ExecHan
       {
         kind: "denied",
         tool: "write",
-        decision: expect.objectContaining({ seq: expect.any(Number) }),
+        decision: expect.objectContaining({ seq: expect.any(Number) as unknown }) as unknown,
       },
     ]);
   });
@@ -538,9 +538,9 @@ describe("the sandbox's kernel half (AC4, AC5; REQ-POS-106, REQ-POS-209, REQ-POS
               kind: "tool_error",
               tool: "unsandboxed",
               errorClass: "sandbox_refused",
-              message: expect.any(Object),
+              message: expect.any(Object) as unknown,
             }
-          : { kind: "denied", tool: "unsandboxed", decision: expect.any(Object) },
+          : { kind: "denied", tool: "unsandboxed", decision: expect.any(Object) as unknown },
       ]);
       expect(tools.refusals.map((x) => x.code)).toEqual(
         permit.length ? ["presence_verifier_not_admitted"] : [],
@@ -803,7 +803,7 @@ describe("the owed rows' kernel halves (AC10; D-T48-3, D-T61-4)", () => {
     const codeOf = (p: Promise<unknown>) =>
       p.then(
         () => "appended",
-        (e: { refusal?: Refusal }) => e.refusal?.code,
+        (e: unknown) => (e as { refusal?: Refusal }).refusal?.code,
       );
     let sink: EventSink | undefined;
     const seen: unknown[] = [];

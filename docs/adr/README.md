@@ -234,3 +234,6 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-226](ADR-226-the-lint-and-format-toolchain.md) | The lint and format toolchain: ESLint with typescript-eslint, and Prettier | T65a | Accepted |
 | [ADR-227](ADR-227-the-reference-loops-are-measured-formatted.md) | The reference loops' "about 100 lines" is measured on formatted code, at 280 lines or fewer | T65a | Accepted |
 | [ADR-228](ADR-228-lint-fixes-in-the-first-five-members.md) | Lint fixes in contracts, authority, sandbox, egress and model: the empty-interface rule narrowed, and the correctness fixes | T65b | Accepted |
+| [ADR-229](ADR-229-the-kernel-stop-is-a-heniochos-error.md) | The kernel's drive stop is a HeniochosError | T65c | Accepted |
+| [ADR-230](ADR-230-documents-yaml-error-family-and-abort-rejection.md) | documents-yaml's parse stop is a HeniochosError, and an abort rejects with an Error | T65c | Accepted |
+| [ADR-231](ADR-231-keystore-custody-stop.md) | The keystore ratchet unwinds its transaction with a HeniochosError | T65c | Accepted |

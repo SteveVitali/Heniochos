@@ -315,7 +315,7 @@ describe("unidentified plans and toPlan() (AC6, AC10a; REQ-KRN-206, REQ-KRN-228)
     (knobs: JsonObject) =>
     (r: ModelRequest): ModelRequest => ({
       ...r,
-      system: [...r.system, { type: "text", text: String(knobs.text) }],
+      system: [...r.system, { type: "text", text: String(knobs.text as string) }],
     });
   const unidentified = plan([
     ...FIVE_KINDS,

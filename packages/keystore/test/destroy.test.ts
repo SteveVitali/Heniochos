@@ -20,13 +20,7 @@ import { proofCoversFreeze } from "@heniochos/contracts/authority";
 import { type DestructionReceipt, createKeystore, erasureAppliedBody } from "@heniochos/keystore";
 import { afterAll, describe, expect, it } from "vitest";
 import { CUSTODY_STEPS, type Custody, type CustodyStep, openCustody } from "../src/custody.js";
-import {
-  deriveScopeKeys,
-  openContent,
-  scopeSubject,
-  sealContent,
-  unwrapKey,
-} from "../src/hierarchy.js";
+import { openContent, scopeSubject, sealContent, unwrapKey } from "../src/hierarchy.js";
 import { type Roots, freezeOf, rowsOf, scopeOf, tempRoots, text } from "./support.js";
 
 const all: Roots[] = [];
@@ -77,7 +71,7 @@ describe("keys.db's settings (AC1; REQ-SEC-430)", () => {
     raw.close();
     expect(() => openCustody(config(r), {}, "in-process")).toThrow(
       expect.objectContaining({
-        refusal: expect.objectContaining({ code: "keystore_settings_unenforced" }),
+        refusal: expect.objectContaining({ code: "keystore_settings_unenforced" }) as unknown,
       }),
     );
   });
@@ -154,6 +148,21 @@ describe("destroy and the ratchet (AC1, AC2; REQ-SEC-430, -431)", () => {
       unwrapKey(kek0, place, row?.wrapped as Uint8Array),
     ]).toEqual([32, null]);
     hooked.close();
+  });
+
+  it("stops a ratchet whose live row does not unwrap, refused and rolled back, with no key re-wrapped", () => {
+    const r = roots("ratchet-stop");
+    const core = openCustody(config(r), {}, "in-process");
+    core.handle({ op: "return", lease: keysOf(core, A, "w-stop").lease });
+    core.close();
+    const raw = new DatabaseSync(db(r));
+    raw.exec("UPDATE keys SET wrapped = zeroblob(length(wrapped))");
+    raw.close();
+    const reopened = openCustody(config(r), {}, "in-process");
+    expect(reopened.handle({ op: "ratchet" })).toMatchObject({ code: "key_unwrap_failed" });
+    const epochs = rowsOf(db(r), "SELECT kek_epoch FROM keys").map((x) => x.kek_epoch);
+    expect([epochs.length > 0, epochs.every((e) => e === 0)]).toEqual([true, true]);
+    reopened.close();
   });
 });
 
@@ -326,7 +335,7 @@ describe("the ledger.erasure.applied body (AC3; REQ-PLAT-530)", () => {
       streams: ["control"],
       retention: "audit",
       tier: "C0",
-      maxBodyBytes: expect.any(Number),
+      maxBodyBytes: expect.any(Number) as unknown,
     });
   });
 });

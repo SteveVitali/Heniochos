@@ -581,7 +581,7 @@ export function createFakeExec(config: FakeExecConfig, deps: AmbientDeps = {}): 
         yield options.digests ? { ...entry, digest: sha(bytes) } : entry;
       }
     },
-    close: handle.close,
+    close: () => handle.close(),
   };
 }
 

@@ -12,7 +12,10 @@ const h = (v: unknown) => unwrap(digest(v), "testkit");
 const GOLDEN = JSON.parse(
   readFileSync(new URL("fixtures/bare-loop.golden.json", import.meta.url), "utf8"),
 ) as JsonValue;
-type Doc = Record<string, any>;
+type Doc = Record<string, unknown>;
+/** The object at `path` inside a golden copy, for an edit in place. */
+const node = (g: Doc, ...path: readonly (string | number)[]): Doc =>
+  path.reduce<Doc>((o, k) => o[k] as Doc, g);
 /** A copy of the golden with one edit applied. */
 const edited = (edit: (g: Doc) => void): JsonValue =>
   ((g) => (edit(g), g as JsonValue))(structuredClone(GOLDEN) as Doc);
@@ -46,7 +49,7 @@ describe("golden comparison (AC2)", () => {
   });
 
   it("fails an unreviewed difference, naming its path and never its value", () => {
-    const actual = edited((g) => (g.result.score.raw.greeted = false));
+    const actual = edited((g) => (node(g, "result", "score", "raw").greeted = false));
     const r = compareGolden(GOLDEN, actual);
     expect(r).toEqual({
       outcome: "failed",
@@ -68,7 +71,7 @@ describe("golden comparison (AC2)", () => {
   });
 
   it("passes a difference listed in an explicit reviewed record, and only that difference", () => {
-    const actual = edited((g) => (g.result.score.raw.greeted = false));
+    const actual = edited((g) => (node(g, "result", "score", "raw").greeted = false));
     const rules = [change("/result/score/raw/greeted", true, false)];
     expect(compareGolden(GOLDEN, actual, review(GOLDEN, rules))).toEqual({
       outcome: "passed",
@@ -77,14 +80,14 @@ describe("golden comparison (AC2)", () => {
     expect(
       compareGolden(
         GOLDEN,
-        edited((g) => ((g.result.score.raw.greeted = false), (g.requests = 3))),
+        edited((g) => ((node(g, "result", "score", "raw").greeted = false), (g.requests = 3))),
         review(GOLDEN, rules),
       ).reason,
     ).toBe("golden-difference-unreviewed");
     expect(
       compareGolden(
         GOLDEN,
-        edited((g) => (g.result.score.raw.greeted = "maybe")),
+        edited((g) => (node(g, "result", "score", "raw").greeted = "maybe")),
         review(GOLDEN, rules),
       ).reason,
     ).toBe("golden-difference-unreviewed");
@@ -95,16 +98,16 @@ describe("golden comparison (AC2)", () => {
       [
         "authority",
         "/decisions/0/verdict",
-        (g) => (g.decisions[0].verdict = "ask"),
+        (g) => (node(g, "decisions", 0).verdict = "ask"),
         "/decisions/0/verdict",
         "permit",
         "ask",
       ],
-      ["order", "/events", (g) => g.events.reverse(), "/events", null, null],
+      ["order", "/events", (g) => (g.events as JsonValue[]).reverse(), "/events", null, null],
       [
         "usage",
         "/budget/committed/model_calls",
-        (g) => (g.budget.committed.model_calls = "1"),
+        (g) => (node(g, "budget", "committed").model_calls = "1"),
         "/budget/committed/model_calls",
         "2",
         "1",
@@ -112,7 +115,7 @@ describe("golden comparison (AC2)", () => {
       [
         "deadline",
         "/decisions/0/authorization/expiresAt",
-        (g) => (g.decisions[0].authorization.expiresAt = "1970-01-01T00:02:01.000Z"),
+        (g) => (node(g, "decisions", 0, "authorization").expiresAt = "1970-01-01T00:02:01.000Z"),
         "/decisions/0/authorization/expiresAt",
         "1970-01-01T00:01:01.000Z",
         "1970-01-01T00:02:01.000Z",
@@ -120,9 +123,9 @@ describe("golden comparison (AC2)", () => {
       [
         "digest",
         "/result/terminal/hash",
-        (g) => (g.result.terminal.hash = `sha256:${"0".repeat(64)}`),
+        (g) => (node(g, "result", "terminal").hash = `sha256:${"0".repeat(64)}`),
         "/result/terminal/hash",
-        GOLDEN && (GOLDEN as Doc).result.terminal.hash,
+        GOLDEN && (node(GOLDEN as Doc, "result", "terminal").hash as JsonValue),
         `sha256:${"0".repeat(64)}`,
       ],
     ];
@@ -154,7 +157,7 @@ describe("golden comparison (AC2)", () => {
   });
 
   it("refuses a review for another golden, an incomplete review and a blanket rule: there is no accept-all", () => {
-    const actual = edited((g) => (g.result.score.raw.greeted = false));
+    const actual = edited((g) => (node(g, "result", "score", "raw").greeted = false));
     const rules = [change("/result/score/raw/greeted", true, false)];
     expect(compareGolden(GOLDEN, actual, review(actual, rules)).reason).toBe(
       "review-golden-mismatch",

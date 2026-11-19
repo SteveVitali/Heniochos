@@ -172,6 +172,28 @@ export function entryReport(dtsPath, pkgDir, { name, entry }) {
   );
   const exportedDecls = new Set(exported.flatMap((s) => resolveAlias(s).declarations ?? []));
   const internal = new Map();
+  /** A declaration a public signature names: a third-party one is a leak, and an own unexported one is internal and walked. */
+  const follow = (d, leaks, queue) => {
+    const file = d.getSourceFile().fileName;
+    if (FORBIDDEN_FILE.test(file)) {
+      leaks.add(
+        file
+          .slice(file.lastIndexOf("node_modules/") + 13)
+          .split("/")
+          .slice(0, file.includes("/@types/") ? 3 : 1)
+          .join("/"),
+      );
+    } else if (own(file) && !exportedDecls.has(d) && !ts.isTypeParameterDeclaration(d)) {
+      if (!internal.has(d)) {
+        internal.set(d, {
+          name: ts.getNameOfDeclaration(d)?.getText() ?? "(anonymous)",
+          file: rel(pkgDir, file),
+          signature: print(d),
+        });
+      }
+      queue.push(d);
+    }
+  };
   const exports = {};
   for (const sym of exported) {
     const target = resolveAlias(sym);
@@ -212,25 +234,7 @@ export function entryReport(dtsPath, pkgDir, { name, entry }) {
           leaks.add(spec.text);
         }
         for (const d of ref ? (resolveAlias(ref).declarations ?? []) : []) {
-          const file = d.getSourceFile().fileName;
-          if (FORBIDDEN_FILE.test(file)) {
-            leaks.add(
-              file
-                .slice(file.lastIndexOf("node_modules/") + 13)
-                .split("/")
-                .slice(0, file.includes("/@types/") ? 3 : 1)
-                .join("/"),
-            );
-          } else if (own(file) && !exportedDecls.has(d) && !ts.isTypeParameterDeclaration(d)) {
-            if (!internal.has(d)) {
-              internal.set(d, {
-                name: ts.getNameOfDeclaration(d)?.getText() ?? "(anonymous)",
-                file: rel(pkgDir, file),
-                signature: print(d),
-              });
-            }
-            queue.push(d);
-          }
+          follow(d, leaks, queue);
         }
       }
       ts.forEachChild(node, (child) => void queue.push(child));
@@ -499,9 +503,9 @@ export function checkPublicSignatures(surfaces) {
         }
         if (e.async) {
           seen.add(name);
-          if (!declared.has(name)) {
-            out.push(finding("REQ-DX-129", "async-export-undeclared", path, at));
-          }
+        }
+        if (e.async && !declared.has(name)) {
+          out.push(finding("REQ-DX-129", "async-export-undeclared", path, at));
         }
       }
     }

@@ -109,7 +109,9 @@ describe("authority events over the chain (AC6, REQ-SEC-223)", () => {
       },
     } as unknown as EventDraft;
 
-    const inline = await w.tryAppend([requested({ ...body, requirements: JSON.parse(scopeText) })]);
+    const inline = await w.tryAppend([
+      requested({ ...body, requirements: JSON.parse(scopeText) as unknown }),
+    ]);
     expect(inline).toMatchObject({
       ok: false,
       error: { code: "refused", reason: "content_inline", detail: { code: "slot_inline" } },

@@ -207,7 +207,7 @@ describe("no path runs a tool outside the journal (T37 AC2, REQ-POS-808 supersed
     const seams = {
       writer: {},
       reader: {},
-      lease: { onLost: () => () => {} },
+      lease: { onLost: () => () => undefined },
       decide: {},
       decisionDrafts: () => [],
     } as never;

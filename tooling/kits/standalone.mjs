@@ -173,12 +173,25 @@ function allowedPackages(inputs, members) {
   while (stack.length) {
     for (const e of inputs.graph.edges.filter((x) => x.from === stack.pop())) {
       if (!allowed.has(e.to)) {
-        (allowed.add(e.to), stack.push(e.to));
+        allowed.add(e.to);
+        stack.push(e.to);
       }
     }
   }
   return allowed;
 }
+
+/** The S2 probe's code for a loaded package the part may not load, by its row's package. */
+const LOADED_CODES = new Map([
+  ["kernel", "kernel-module-loaded"],
+  ["compose", "composer-module-loaded"],
+]);
+/** The adopter probe's code for a loaded package an adopter may not load, by its row's package. */
+const ADOPTER_CODES = new Map([
+  ["kernel", "adopter-loads-kernel"],
+  ["compose", "adopter-loads-composer"],
+  ["server", "adopter-loads-server"],
+]);
 
 /** What S2's probe refuses: each workspace package the part may not load, by URL prefix and reason code. */
 export function forbiddenModules(inputs, members) {
@@ -189,13 +202,8 @@ export function forbiddenModules(inputs, members) {
       return [];
     }
     const code =
-      row.package === "kernel"
-        ? "kernel-module-loaded"
-        : row.package === "compose"
-          ? "composer-module-loaded"
-          : isComposition(row)
-            ? "composition-module-loaded"
-            : "undeclared-part-loaded";
+      LOADED_CODES.get(row.package) ??
+      (isComposition(row) ? "composition-module-loaded" : "undeclared-part-loaded");
     return [{ prefix: `${pathToFileURL(m.dir).href}/`, code }];
   });
 }
@@ -377,14 +385,7 @@ function adopterCodes(inputs, loaded) {
     if (!row || !(isComposition(row) || row.package === "compose")) {
       continue;
     }
-    const code =
-      row.package === "kernel"
-        ? "adopter-loads-kernel"
-        : row.package === "compose"
-          ? "adopter-loads-composer"
-          : row.package === "server"
-            ? "adopter-loads-server"
-            : "adopter-loads-composition";
+    const code = ADOPTER_CODES.get(row.package) ?? "adopter-loads-composition";
     if (loaded.some((u) => u.startsWith(`${pathToFileURL(m.dir).href}/`))) {
       codes.add(code);
     }

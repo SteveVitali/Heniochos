@@ -893,20 +893,22 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
     }
     if (outcome.kind !== "committed") {
       const w = writes[outcome.index] as StreamWrite;
-      const error: AppendError =
-        outcome.kind === "superseded"
-          ? { code: "superseded", fence: w.fence, current: outcome.current }
-          : outcome.kind === "closed"
-            ? { code: "closed", terminal: outcome.terminal as EventSeq }
-            : outcome.kind === "conflict"
-              ? { code: "conflict", expected: w.expected.seq, actual: outcome.actual.seq }
-              : refused(
-                  outcome.record,
-                  "intent_duplicate",
-                  "intent_duplicate",
-                  "an intent is unique per run, correlation id and kind; the committed one stands",
-                  ["payload", "correlationId"],
-                );
+      let error: AppendError;
+      if (outcome.kind === "superseded") {
+        error = { code: "superseded", fence: w.fence, current: outcome.current };
+      } else if (outcome.kind === "closed") {
+        error = { code: "closed", terminal: outcome.terminal as EventSeq };
+      } else if (outcome.kind === "conflict") {
+        error = { code: "conflict", expected: w.expected.seq, actual: outcome.actual.seq };
+      } else {
+        error = refused(
+          outcome.record,
+          "intent_duplicate",
+          "intent_duplicate",
+          "an intent is unique per run, correlation id and kind; the committed one stands",
+          ["payload", "correlationId"],
+        );
+      }
       if (error.code === "superseded") {
         writers.get(groups[outcome.index]?.to as object)?.lease.lose("superseded");
       }
@@ -1237,15 +1239,13 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
           return err({ code: "closed", terminal: state.terminal.seq as EventSeq });
         }
         const l = state.lease;
-        const reason = ask.force
-          ? "operator"
-          : !l || l.released
-            ? "released"
-            : store.now() >= l.expiresAt
-              ? "lease_expired"
-              : holderDead(host, l.holder)
-                ? "holder_dead"
-                : undefined;
+        const lapsed = (lease: LeaseRecord) =>
+          store.now() >= lease.expiresAt
+            ? "lease_expired"
+            : holderDead(host, lease.holder)
+              ? "holder_dead"
+              : undefined;
+        const reason = ask.force ? "operator" : !l || l.released ? "released" : lapsed(l);
         if (!reason) {
           return err({
             code: "held",
@@ -1407,19 +1407,15 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
     transact: (groups, context) => transact(groups, context),
     async open() {
       const now = store.now();
+      const unreleased = (l: LeaseRecord) =>
+        holderDead(host, l.holder) ? "holder_dead" : now >= l.expiresAt ? "expired" : "live";
       return (await store.leases()).flatMap(({ stream, lease: l }) =>
         stream.kind !== "run"
           ? []
           : [
               {
                 run: stream.ref,
-                lease: l.released
-                  ? "released"
-                  : holderDead(host, l.holder)
-                    ? "holder_dead"
-                    : now >= l.expiresAt
-                      ? "expired"
-                      : "live",
+                lease: l.released ? "released" : unreleased(l),
                 holder: l.holder,
                 expiresAt: iso(l.expiresAt),
               } as OpenRun,

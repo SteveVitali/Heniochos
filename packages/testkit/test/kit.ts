@@ -171,7 +171,9 @@ export function boundedPartKit(
         name: "label",
         values: ["kit", "other"],
         observe: async (f, v) =>
-          (await guarded(f, { ...GUARD, label: String(v) })).events.map((p) => p.label ?? null),
+          (await guarded(f, { ...GUARD, label: String(v as string) })).events.map(
+            (p) => p.label ?? null,
+          ),
       },
       {
         name: "record",

@@ -38,7 +38,7 @@ const MEMBERS = [
   "streamRecovery",
 ] as const satisfies readonly (keyof ExecutionEnvelopePolicy)[];
 // Every member of the policy is listed: a member T13 adds fails this line until it is.
-const EVERY_MEMBER: Exclude<keyof ExecutionEnvelopePolicy, (typeof MEMBERS)[number]> extends never
+const _EVERY_MEMBER: Exclude<keyof ExecutionEnvelopePolicy, (typeof MEMBERS)[number]> extends never
   ? true
   : never = true;
 

@@ -5,7 +5,7 @@
 // its package's reports print. An export outside `authority` that yields a capability type fails.
 // testkit's stand-ins mint stand-in authorizations for the enforcement points' suites; they pass only
 // while every edge to testkit is a dev edge, so none reaches a composed build. Re-read on LV-11 (T106).
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
 import { finding, readJson } from "../lib/common.mjs";
@@ -116,7 +116,8 @@ export function yields(signature, decls) {
       if (CAPABILITY_TYPES.includes(name)) {
         found.add(name);
       } else if (decls.has(name) && !seen.has(name)) {
-        (seen.add(name), walk(decls.get(name)));
+        seen.add(name);
+        walk(decls.get(name));
       }
     }
   };

@@ -76,7 +76,8 @@ function fence(faulty: boolean, gated = true): RaceSubject {
       await gate();
     }
     if (faulty || state.generation === seen) {
-      ((state.generation = seen + 1), (state.takeovers += 1));
+      state.generation = seen + 1;
+      state.takeovers += 1;
     }
   };
   return {
@@ -140,7 +141,8 @@ describe("the race oracle (AC3)", () => {
       const free = state.holder === 0;
       await Promise.resolve();
       if (free) {
-        ((state.holder = me), (state.takeovers += 1));
+        state.holder = me;
+        state.takeovers += 1;
       }
     };
     const fresh = (): RaceSubject => (
@@ -341,7 +343,10 @@ describe("the mutant harness (AC3)", () => {
     expect(admitForShipping(ok).ok).toBe(true);
     const survived = await run({
       ...GUARD_MUTANTS,
-      mutants: [...GUARD_MUTANTS.mutants, { id: "equivalent", make: GUARD_MUTANTS.original }],
+      mutants: [
+        ...GUARD_MUTANTS.mutants,
+        { id: "equivalent", make: GUARD_MUTANTS.original.bind(GUARD_MUTANTS) },
+      ],
     });
     expect(survived.stages.S3).toMatchObject({
       outcome: "failed",

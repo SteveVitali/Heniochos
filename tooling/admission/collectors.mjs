@@ -122,7 +122,7 @@ export async function collectReadings(
     now = () => new Date(),
     limits = DEFAULT_LIMITS,
     toolchain = [],
-    onDocument = () => {},
+    onDocument = () => undefined,
   } = {},
 ) {
   const npm = closure.artifacts.filter((a) => a.ecosystem === "npm");

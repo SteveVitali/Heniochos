@@ -179,7 +179,8 @@ export function rig() {
       }
       await sink.append(group);
       for (const d of group) {
-        (self.written.push(d.kind), store.confirm(d.payload));
+        self.written.push(d.kind);
+        store.confirm(d.payload);
       }
     },
     async fixture(group: readonly EventDraft[]) {

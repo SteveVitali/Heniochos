@@ -187,7 +187,7 @@ describe("the plain-library adoption check (REQ-KRN-200)", () => {
   it("removes every trap when it returns, even after a throw", async () => {
     const g = globalThis as Any;
     const before = {
-      proto: Object.getPrototypeOf(globalThis),
+      proto: Object.getPrototypeOf(globalThis) as unknown,
       symbolFor: Symbol.for,
       env: Object.getOwnPropertyDescriptor(process, "env"),
       keys: Reflect.ownKeys(globalThis).map(String).sort(),
@@ -205,7 +205,7 @@ describe("the plain-library adoption check (REQ-KRN-200)", () => {
       seams,
     );
     expect({
-      proto: Object.getPrototypeOf(globalThis),
+      proto: Object.getPrototypeOf(globalThis) as unknown,
       symbolFor: Symbol.for,
       env: Object.getOwnPropertyDescriptor(process, "env"),
       keys: Reflect.ownKeys(globalThis).map(String).sort(),

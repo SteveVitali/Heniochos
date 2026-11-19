@@ -224,10 +224,10 @@ const start = (usage?: JsonObject): JsonObject => ({
   type: "message_start",
   message: { id: "msg-test-1", model: `${MODEL.model}-snapshot`, ...(usage ? { usage } : {}) },
 });
-const block = (index: number, content_block: JsonObject): JsonObject => ({
+const block = (index: number, contentBlock: JsonObject): JsonObject => ({
   type: "content_block_start",
   index,
-  content_block,
+  content_block: contentBlock,
 });
 const delta = (index: number, d: JsonObject): JsonObject => ({
   type: "content_block_delta",
@@ -235,9 +235,9 @@ const delta = (index: number, d: JsonObject): JsonObject => ({
   delta: d,
 });
 const close = (index: number): JsonObject => ({ type: "content_block_stop", index });
-const stop = (stop_reason: string | null, usage?: JsonObject): JsonObject => ({
+const stop = (stopReason: string | null, usage?: JsonObject): JsonObject => ({
   type: "message_delta",
-  delta: { stop_reason },
+  delta: { stop_reason: stopReason },
   ...(usage ? { usage } : {}),
 });
 const END: JsonObject = { type: "message_stop" };
@@ -337,13 +337,13 @@ export function usageStream(
   raw: Record<string, unknown> | undefined,
   text = "x",
 ): RecordedExchange {
-  const { output_tokens, ...input } = (raw ?? {}) as Record<string, number>;
+  const { output_tokens: outputTokens, ...input } = (raw ?? {}) as Record<string, number>;
   return sse(200, [
     start(raw ? (input as JsonObject) : undefined),
     block(0, { type: "text", text: "" }),
     ...(text ? [delta(0, { type: "text_delta", text })] : []),
     close(0),
-    stop("end_turn", raw ? { output_tokens: output_tokens as number } : undefined),
+    stop("end_turn", raw ? { output_tokens: outputTokens as number } : undefined),
     END,
   ]);
 }

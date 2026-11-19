@@ -61,7 +61,7 @@ describe("assembly is all or nothing, in dependency order (AC1)", () => {
     expect(creates).toHaveLength(5);
     expect(log.kinds()).toEqual([
       "compose.plan.resolved",
-      ...Array(5).fill("compose.component.placed"),
+      ...Array<string>(5).fill("compose.component.placed"),
     ]);
     expect(log.events[0]?.payload).toMatchObject({
       planDigest: bound.planDigest,

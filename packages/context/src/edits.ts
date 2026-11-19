@@ -148,6 +148,22 @@ const READ_REFUSALS = {
 } as const;
 const decoder = new TextDecoder("utf-8", { fatal: false });
 
+/** `text` with each credential span, in order and never overlapping an earlier one, replaced by its placeholder. */
+const redactSpans = (text: string, spans: ReturnType<typeof findCredentials>): string => {
+  let out = "";
+  let from = 0;
+  for (const s of spans) {
+    if (s.start < from) {
+      continue;
+    }
+    out +=
+      text.slice(from, s.start) +
+      placeholderText({ reason: "credential_pattern", pattern: s.pattern });
+    from = s.end;
+  }
+  return out + text.slice(from);
+};
+
 /**
  * The pre-dispatch pass over `view`'s live items: each renders as its text, or as a typed placeholder
  * whose `replace` edit is drafted to commit before the next request (K2 §7, group 2): a credential-pattern
@@ -201,18 +217,7 @@ export async function prepareHistory(
       if (spans.length === 0) {
         items.push({ item, text });
       } else {
-        let out = "";
-        let from = 0;
-        for (const s of spans) {
-          if (s.start < from) {
-            continue;
-          }
-          out +=
-            text.slice(from, s.start) +
-            placeholderText({ reason: "credential_pattern", pattern: s.pattern });
-          from = s.end;
-        }
-        placed = await place(item, out + text.slice(from), "credential_pattern");
+        placed = await place(item, redactSpans(text, spans), "credential_pattern");
       }
     } else if (read.state === "erased" || read.state === "redacted" || read.state === "expired") {
       placed = await place(

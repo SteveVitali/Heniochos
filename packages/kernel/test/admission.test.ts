@@ -7,6 +7,7 @@ import {
   evaluateClosure,
 } from "@heniochos/contracts/run";
 import { BUDGET_DIMENSIONS } from "@heniochos/contracts/run";
+import type * as RunModule from "@heniochos/contracts/run";
 import { C0_FINITE_DIMENSIONS, resolveExecutionEnvelope } from "@heniochos/budget";
 import { describe, expect, it, vi } from "vitest";
 import { KERNEL_SCHEMAS, LIMIT_CHECKS, admitClosure } from "../src/index.js";
@@ -25,7 +26,7 @@ import {
 } from "./support.js";
 
 vi.mock("@heniochos/contracts/run", async (original) => {
-  const actual = await original<typeof import("@heniochos/contracts/run")>();
+  const actual = await original<typeof RunModule>();
   return { ...actual, evaluateClosure: vi.fn(actual.evaluateClosure) };
 });
 const HEADER = ["ledger.run.created", "compose.plan.bound", "kernel.strategy.bound"];

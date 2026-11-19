@@ -147,13 +147,12 @@ function provenance(a, r, expected, ctx) {
     }
     applied.push(w);
   }
+  const unchanged = prior ? "provenance-expected" : "provenance-fixed";
   const code = !now
     ? "provenance-absence-waived"
     : changes.length
       ? "provenance-reconsented"
-      : prior
-        ? "provenance-expected"
-        : "provenance-fixed";
+      : unchanged;
   return {
     result: "pass",
     code,
@@ -205,15 +204,18 @@ function feed(a, f, ctx) {
   const scoped = a.categories.some((c) => rules.scope.includes(c));
   const entry = f?.entries.find((e) => e.artifact === a.id);
   // An outage, a stale snapshot or one that does not cover the artifact fails closed for both verdicts.
+  // A collected feed that answers: stale past the age bound, or not covering the entry.
+  const unusable = (feed) =>
+    ctx.at - ms(feed.collectedAt) > rules.maxAgeSeconds * 1000
+      ? { result: "stale", code: "feed-stale", source: feed }
+      : !entry
+        ? { result: "absent", code: "feed-not-covering", source: feed }
+        : null;
   const bad = !f
     ? { result: "absent", code: "feed-evidence-missing" }
     : f.error
       ? { result: "unavailable", code: "feed-unavailable", source: f }
-      : ctx.at - ms(f.collectedAt) > rules.maxAgeSeconds * 1000
-        ? { result: "stale", code: "feed-stale", source: f }
-        : !entry
-          ? { result: "absent", code: "feed-not-covering", source: f }
-          : null;
+      : unusable(f);
   if (bad) {
     return { malware: bad, vulnerability: scoped ? bad : null };
   }

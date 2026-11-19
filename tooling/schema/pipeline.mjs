@@ -99,7 +99,7 @@ export function derive(dir, names) {
   const config = ts.getParsedCommandLineOfConfigFile(
     join(dir, "tsconfig.json"),
     {},
-    { ...ts.sys, onUnRecoverableConfigFileDiagnostic() {} },
+    { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => undefined },
   );
   if (!config) {
     throw new Error("tsconfig.json is unreadable");
