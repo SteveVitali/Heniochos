@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.29.0",
+  "version": "0.29.1",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -245,7 +245,9 @@
     "heniochos/journal-limits@1": "04149766f1ace47f",
     "heniochos/kernel/interrupt-applied@1": "3b41fdb6a18083b9",
     "heniochos/kernel/retry-abandoned@1": "17c94c4ad6418d63",
+    "heniochos/kernel/retry-abandoned@2": "314d2a2c59057037",
     "heniochos/kernel/retry-scheduled@1": "2c35f4d3d372f980",
+    "heniochos/kernel/retry-scheduled@2": "8ab949cd3509f4ed",
     "heniochos/kernel/seam-faulted@1": "d72837e1c418c4ca",
     "heniochos/kernel/strategy-bound@1": "cdffdfeb57ffcc35",
     "heniochos/key-destruction-proof@1": "72c780bc093bb9eb",
@@ -257,6 +259,8 @@
     "heniochos/lease-request@1": "aeb191121c30b0f6",
     "heniochos/lease-status@1": "0069bff810acb593",
     "heniochos/ledger/erasure-applied@1": "fc44e15aeec579f1",
+    "heniochos/ledger/input-received@1": "b40d6192a052730b",
+    "heniochos/ledger/input-steered@1": "73c0040901abc86d",
     "heniochos/ledger/maintenance-fence-released@1": "b076f52641a04107",
     "heniochos/ledger/maintenance-fence-taken@1": "4bdecfc56a259527",
     "heniochos/ledger/migration-step-applied@1": "928ccf2aac16e9f8",
@@ -6653,7 +6657,47 @@
       "transport",
       "unknown"
     ],
+    "heniochos/kernel/retry-abandoned@2#/properties/decision/anyOf/1/properties/policy/properties/kind": [
+      "give_up",
+      "retry"
+    ],
+    "heniochos/kernel/retry-abandoned@2#/properties/errorClass": [
+      "aborted",
+      "auth",
+      "content_policy",
+      "context_overflow",
+      "invalid_request",
+      "not_found",
+      "overloaded",
+      "permission",
+      "provider_error",
+      "quota_exhausted",
+      "rate_limited",
+      "timeout",
+      "transport",
+      "unknown"
+    ],
     "heniochos/kernel/retry-scheduled@1#/properties/errorClass": [
+      "aborted",
+      "auth",
+      "content_policy",
+      "context_overflow",
+      "invalid_request",
+      "not_found",
+      "overloaded",
+      "permission",
+      "provider_error",
+      "quota_exhausted",
+      "rate_limited",
+      "timeout",
+      "transport",
+      "unknown"
+    ],
+    "heniochos/kernel/retry-scheduled@2#/properties/decision/anyOf/1/properties/policy/properties/kind": [
+      "give_up",
+      "retry"
+    ],
+    "heniochos/kernel/retry-scheduled@2#/properties/errorClass": [
       "aborted",
       "auth",
       "content_policy",
@@ -6818,6 +6862,10 @@
     "heniochos/ledger/erasure-applied@1#/properties/state": [
       "applied",
       "complete"
+    ],
+    "heniochos/ledger/input-received@1#/properties/whenBusy": [
+      "follow_up",
+      "steer"
     ],
     "heniochos/ledger/maintenance-fence-released@1#/properties/outcome": [
       "completed",
@@ -10221,10 +10269,12 @@
     "kernel.plan.item_closed": "unknown",
     "kernel.plan.item_opened": "unknown",
     "kernel.retry.abandoned": [
-      1
+      1,
+      2
     ],
     "kernel.retry.scheduled": [
-      1
+      1,
+      2
     ],
     "kernel.seam.faulted": [
       1
@@ -10241,8 +10291,12 @@
     "ledger.erasure.applied": [
       1
     ],
-    "ledger.input.received": "unknown",
-    "ledger.input.steered": "unknown",
+    "ledger.input.received": [
+      1
+    ],
+    "ledger.input.steered": [
+      1
+    ],
     "ledger.maintenance.fence_released": [
       1
     ],

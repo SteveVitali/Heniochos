@@ -14,9 +14,10 @@
  * - **The mode** (A-11; REQ-POS-1306): read-only and plan runs keep only tools at or below `observe`
  *   through `effectClassToolset`, and the mode is recorded and handed to the admission seam.
  */
-import { type Decimal, type RecordRef, type Refusal, RefusedError, type Result, type RunRef, type SchemaRef, refusal } from "@heniochos/contracts";
+import { type CallOptions, type Decimal, type RecordRef, type Refusal, RefusedError, type Result, type RunRef, type SchemaRef, refusal } from "@heniochos/contracts";
 import { type Authorization, type CapabilityRequirement, type DecisionContext, GRANTS_BOUND_LIMITS, type GrantsBoundBodyV4, type ProposedEffect } from "@heniochos/contracts/authority";
 import type { Command, ExecHandle, ProbeReport } from "@heniochos/contracts/compute";
+import type { Spawner } from "@heniochos/contracts/coordination";
 import type { CallOutcome, Directive, RunSpec, StrategyBoundBody } from "@heniochos/contracts/harness";
 import type { ModelEvent } from "@heniochos/contracts/model";
 import { BUDGET_METERS, type BudgetDimension, type EventSink } from "@heniochos/contracts/run";
@@ -44,17 +45,18 @@ export interface PlaneCall {
 export type ProposalFacts = { readonly command?: string | readonly string[]; readonly [fact: string]: unknown };
 /** One call as the plane proposes it: the effect the decision point decides, its tool and any command; or the typed outcome of a call that proposes none (an unknown tool, invalid arguments). */
 export type Proposal = { readonly effect: ProposedEffect; readonly tool: string; readonly command?: Command; readonly facts?: ProposalFacts } | { readonly outcome: CallOutcome };
-/** A permitted call's means: its effect, its `Authorization`, and, for a command-requiring strategy, the run's `ExecHandle` under it. */
+/** A permitted call's means: its effect, its `Authorization`, for a command-requiring strategy the run's `ExecHandle` under it, and the run's `Spawner`, whose children a cancellation reaches (T65). */
 export interface Permit {
   readonly effect: ProposedEffect;
   readonly authorization: Authorization;
   readonly exec?: ExecHandle;
+  readonly spawn?: Spawner;
 }
 /** The tools plane (the composition binds it to `tools`' intake and output and the effect gate; T94). */
 export interface ToolPlane {
   propose(call: PlaneCall): Awaitable<Proposal>;
-  /** Runs a permitted call; its only command path is `permit.exec`. One outcome per call. */
-  execute(call: PlaneCall, permit: Permit): Promise<CallOutcome>;
+  /** Runs a permitted call; its only command path is `permit.exec`. One outcome per call; `options.signal` is the kernel's cooperative stop (K1 §5.8, §5.10). */
+  execute(call: PlaneCall, permit: Permit, options?: CallOptions): Promise<CallOutcome>;
   /** The typed tool result of a call the kernel refuses to dispatch (K1 row 24): a weaker sandbox mode at C0. */
   refused(call: PlaneCall, why: Refusal): Awaitable<CallOutcome>;
 }
@@ -107,17 +109,19 @@ export function modeTools(registry: ToolRegistry | undefined): { readonly ids: R
   return { ids, names: new Set((registry?.tools ?? []).filter((t) => ids.has(t.definition.id)).map((t) => mangle(t.definition.model.name))) };
 }
 
-/** What one permit's handle measured: the commands' sandbox time, and whether the backend was lost. */
+/** What one permit's handle measured: the commands' sandbox time, whether the backend was lost, and whether the sandbox killed a command. */
 export interface ExecMeter {
   ms: number;
   lost: boolean;
+  killed?: boolean;
 }
 /**
  * The run's `ExecHandle` under one permit: every command carries the permit's `Authorization`, none runs
  * before `ready` (the materialise hook) resolves, each completion's `ms` is charged, and a handle that
- * throws marks the backend lost. The plane never closes the run's handle.
+ * throws marks the backend lost. `kill` is the kernel's hard stop: it reaches every command's signal, so
+ * the sandbox kills it (K1 §5.10). The plane never closes the run's handle.
  */
-export function permitExec(inner: ExecHandle, authorization: Authorization, ready: () => Promise<Refusal | null>, meter: ExecMeter): ExecHandle {
+export function permitExec(inner: ExecHandle, authorization: Authorization, ready: () => Promise<Refusal | null>, meter: ExecMeter, kill?: AbortSignal): ExecHandle {
   const watched = async <T>(f: () => Promise<T>): Promise<T> => {
     try {
       return await f();
@@ -132,9 +136,11 @@ export function permitExec(inner: ExecHandle, authorization: Authorization, read
     async exec(command, request, options) {
       const held = await ready();
       if (held) return held;
-      const r = await watched(() => inner.exec(command, { ...request, authorization }, options));
+      const signal = kill ? (options?.signal ? AbortSignal.any([options.signal, kill]) : kill) : options?.signal;
+      const r = await watched(() => inner.exec(command, { ...request, authorization }, { ...options, ...(signal ? { signal } : {}) }));
       // A completion with no measured time hides spend: the backend is treated as lost, never as zero.
       if (r.kind === "completed") Number.isSafeInteger(r.completion.ms) && r.completion.ms >= 0 ? (meter.ms += r.completion.ms) : (meter.lost = true);
+      if (r.kind === "completed" && r.completion.exit.kind === "killed") meter.killed = true;
       return r;
     },
     readFile: async (path, options) => (await ready()) ?? watched(() => inner.readFile(path, options)),

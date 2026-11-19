@@ -548,6 +548,36 @@
       ],
       "doc": "5ca880c03683e094"
     },
+    "InputReceivedBody": {
+      "kind": "type",
+      "signature": [
+        "type InputReceivedBody = {",
+        "    readonly principal: string & {",
+        "        readonly identityKind: \"principal\";",
+        "    };",
+        "    readonly request: RequestCommitment;",
+        "    readonly input: ContentRef;",
+        "    readonly operationId: string & {",
+        "        readonly identityKind: \"operation\";",
+        "    };",
+        "    readonly whenBusy: \"follow_up\" | \"steer\";",
+        "};"
+      ],
+      "doc": "85199266a98671da"
+    },
+    "InputSteeredBody": {
+      "kind": "type",
+      "signature": [
+        "type InputSteeredBody = {",
+        "    readonly turn: Ordinal;",
+        "    readonly step: Ordinal;",
+        "    readonly operationId: string & {",
+        "        readonly identityKind: \"operation\";",
+        "    };",
+        "};"
+      ],
+      "doc": "7b2ee0608118f048"
+    },
     "InstructionChangeObservedBody": {
       "kind": "type",
       "signature": [
@@ -819,6 +849,26 @@
       ],
       "doc": "0d83df7c8ec5dd29"
     },
+    "RetryAbandonedBodyV2": {
+      "kind": "type",
+      "signature": [
+        "type RetryAbandonedBodyV2 = {",
+        "    readonly call: Ordinal;",
+        "    readonly attempt: Ordinal;",
+        "    readonly errorClass: \"aborted\" | \"auth\" | \"content_policy\" | \"context_overflow\" | \"invalid_request\" | \"not_found\" | \"overloaded\" | \"permission\" | \"provider_error\" | \"quota_exhausted\" | \"rate_limited\" | \"timeout\" | \"transport\" | \"unknown\";",
+        "    readonly decision: {",
+        "        readonly by: \"policy\";",
+        "    } | {",
+        "        readonly policy: {",
+        "            readonly delayMs?: number;",
+        "            readonly kind: \"give_up\" | \"retry\";",
+        "        };",
+        "        readonly by: \"hook\";",
+        "    };",
+        "};"
+      ],
+      "doc": "ee21de1f91bfcb9f"
+    },
     "RetryScheduledBody": {
       "kind": "type",
       "signature": [
@@ -830,6 +880,28 @@
         "};"
       ],
       "doc": "d4f592a170415311"
+    },
+    "RetryScheduledBodyV2": {
+      "kind": "type",
+      "signature": [
+        "type RetryScheduledBodyV2 = {",
+        "    readonly retryAfterMs?: number;",
+        "    readonly call: Ordinal;",
+        "    readonly attempt: Ordinal;",
+        "    readonly errorClass: \"aborted\" | \"auth\" | \"content_policy\" | \"context_overflow\" | \"invalid_request\" | \"not_found\" | \"overloaded\" | \"permission\" | \"provider_error\" | \"quota_exhausted\" | \"rate_limited\" | \"timeout\" | \"transport\" | \"unknown\";",
+        "    readonly decision: {",
+        "        readonly by: \"policy\";",
+        "    } | {",
+        "        readonly policy: {",
+        "            readonly delayMs?: number;",
+        "            readonly kind: \"give_up\" | \"retry\";",
+        "        };",
+        "        readonly by: \"hook\";",
+        "    };",
+        "    readonly delayMs: number;",
+        "};"
+      ],
+      "doc": "2f5645a48d367fde"
     },
     "Revocation": {
       "kind": "type",

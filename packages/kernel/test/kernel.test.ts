@@ -46,9 +46,11 @@ describe("createKernel as a native participant (AC1, AC2)", () => {
     for await (const e of h.events()) read.push(e.kind);
     expect(read).toEqual(kinds(r));
     await expect(h.done).resolves.toMatchObject({ kind: "completed" });
-    // Steering, follow-up and cancellation are the loop-control slice (T65), and resume is T78's: each refuses, never a silent no-op.
-    await expect(h.send(SPEC.task as never, {} as never)).rejects.toMatchObject({ refusal: { code: "feature_unavailable" } });
-    await expect(h.cancel("stop", "principal")).rejects.toMatchObject({ refusal: { code: "feature_unavailable" } });
+    // After its terminal, the run takes no input and a cancel changes nothing; resume is T78's: each is refused or inert, never a silent change.
+    const ended = kinds(r);
+    await expect(h.send(SPEC.task as never, {} as never)).rejects.toMatchObject({ refusal: expect.objectContaining({ code: expect.any(String) }) });
+    await h.cancel("stop", "principal").catch(() => undefined);
+    expect(kinds(r)).toEqual(ended);
     expect(() => k.resume(h.run, r.env)).toThrow(expect.objectContaining({ refusal: expect.objectContaining({ code: "feature_unavailable" }) }));
   });
 
@@ -261,7 +263,8 @@ describe("the host seams (AC7)", () => {
     expect(r.model.requests.every((q) => q.model.model === "replaced-model")).toBe(true);
     expect(r.model.requests.map((q) => [q.call, q.attempt, q.purpose])).toEqual([[1, 1, "main"], [1, 2, "retry"], [2, 1, "main"]]);
     expect(seen).toEqual(["overloaded@1", "rejected"]);
-    expect(payloadsOf(r, "kernel.retry.scheduled")).toEqual([{ call: 1, attempt: 2, delayMs: 0, errorClass: "overloaded" }]);
+    // A hook's decision is recorded beside the default policy's own (REQ-POS-402; revision 2).
+    expect(payloadsOf(r, "kernel.retry.scheduled")).toEqual([{ call: 1, attempt: 2, delayMs: 0, errorClass: "overloaded", decision: { by: "hook", policy: { kind: "retry", delayMs: 0 } } }]);
     expect(payloadsOf(r, "ledger.turn.opened").map((p) => p["trigger"])).toEqual(["task", "continue"]);
     expect(payloadsOf(r, "ledger.turn.closed").map((p) => p["outcome"])).toEqual([{ kind: "idle", maxTokensHit: true }, { kind: "run_ended", maxTokensHit: false }]);
     turnsClosedOnce(r);
@@ -272,7 +275,7 @@ describe("the host seams (AC7)", () => {
     const { exit } = await runKernel(r);
     expect(exit).toMatchObject({ outcome: { kind: "failed", reason: "model_error", cause: "infrastructure", errorClass: "overloaded" } });
     expect(r.model.requests).toHaveLength(POLICY.retry.maxAttempts);
-    expect(payloadsOf(r, "kernel.retry.abandoned")).toEqual([{ call: 1, attempt: 3, errorClass: "overloaded" }]);
+    expect(payloadsOf(r, "kernel.retry.abandoned")).toEqual([{ call: 1, attempt: 3, errorClass: "overloaded", decision: { by: "policy" } }]);
     oneTerminal(r);
   });
 });

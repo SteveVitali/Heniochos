@@ -30,7 +30,7 @@ import { evidenceSources } from "./sources/evidence.js";
 import { flowSources } from "./sources/flow.js";
 import { harnessSources } from "./sources/harness.js";
 import { identitySources, object } from "./sources/identity.js";
-import { loopBodySources } from "./sources/loop.js";
+import { loopBodySources, loopControlBodySources } from "./sources/loop.js";
 import { measurementSources } from "./sources/measurement.js";
 import { modelSources } from "./sources/model.js";
 import { outcomeSources } from "./sources/outcomes.js";
@@ -132,7 +132,8 @@ type SchemaSources = {
   typeof egressBodySources &
   typeof secretSources &
   typeof secretBodySources &
-  typeof fenceSources;
+  typeof fenceSources &
+  typeof loopControlBodySources;
 /** Every schema source whose public type the pipeline derives, by that type's name. */
 export const schemaSources: SchemaSources = {
   Refusal: RefusalSchema,
@@ -183,6 +184,7 @@ export const schemaSources: SchemaSources = {
   ...secretSources,
   ...secretBodySources,
   ...fenceSources,
+  ...loopControlBodySources,
 };
 
 /** Sources whose public type stays declared by hand because it is recursive (`JsonValue`, in json.ts), bound by a type test. */

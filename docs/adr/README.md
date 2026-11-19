@@ -228,3 +228,6 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-220](ADR-220-sd-128-effective-envelope-recording-and-the-closure-admission-call-site.md) | SD-128 — the effective execution envelope at run start, the closure admission call site, and each limit's tool-batch check point | T64 | Accepted |
 | [ADR-221](ADR-221-the-kernel-s-authority-and-sandbox-seams.md) | The kernel's authority and sandbox seams | T64a | Accepted |
 | [ADR-222](ADR-222-a-11-the-minimal-c0-read-only-and-plan-mode.md) | Amendment 1, A-11 — the minimal C0 structural read-only and plan mode | T64a | Accepted |
+| [ADR-223](ADR-223-sd-129-the-default-retry-policy-and-charged-attempts.md) | SD-129, the default retry policy and its charged, recorded attempts | T65 | Accepted |
+| [ADR-224](ADR-224-sd-130-principal-input-and-the-steering-queue.md) | SD-130, PrincipalInput (operationId, whenBusy) and the steering queue | T65 | Accepted |
+| [ADR-225](ADR-225-deadlines-cancellation-and-the-durable-approval-wait.md) | Deadlines, output validation, cancellation and the durable approval wait | T65 | Accepted |

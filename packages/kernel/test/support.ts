@@ -156,6 +156,10 @@ export interface Turn {
   readonly tag?: string | null;
   /** End the stream without a terminal event. */
   readonly cut?: boolean;
+  /** The provider's retry-after on an error. */
+  readonly retryAfterMs?: number;
+  /** Its tool calls' arguments do not parse. */
+  readonly malformed?: boolean;
 }
 export interface ScriptedModel extends ModelClient {
   readonly requests: ModelRequest[];
@@ -202,8 +206,8 @@ export function scriptedModel(turns: readonly Turn[], ledger?: TestLedger, repla
         : [
             { type: "start", model: request.model, dialect: "anthropic-messages", adapter: { kind: "@heniochos/kernel-test#scripted", version: "0.0.0" }, request: { digest: H("a"), injected: [] }, warnings: [] } as ModelEvent,
             ...(t.text ? [{ type: "text_delta", block: 0, delta: t.text } as ModelEvent] : []),
-            ...(t.calls ?? []).map((name, i): ModelEvent => ({ type: "tool_call", call: `c${n}-${i}`, name, argumentsJson: "{}", parsed: {} })),
-            ...(t.cut ? [] : [t.error ? ({ type: "error", error: { class: t.error, retryable: true }, usage: u, cost: {} } as unknown as ModelEvent) : ({ type: "finish", stop: t.stop ?? (t.calls?.length ? "tool_use" : "end_turn"), rawStop: undefined, usage: u, cost: {}, reasoningBlocks: 0, toolCalls: t.calls?.length ?? 0 } as unknown as ModelEvent)]),
+            ...(t.calls ?? []).map((name, i): ModelEvent => ({ type: "tool_call", call: `c${n}-${i}`, name, argumentsJson: t.malformed ? "{" : "{}", parsed: t.malformed ? { malformed: "{" } : {} })),
+            ...(t.cut ? [] : [t.error ? ({ type: "error", error: { class: t.error, retryable: true, ...(t.retryAfterMs !== undefined ? { retryAfterMs: t.retryAfterMs } : {}) }, usage: u, cost: {} } as unknown as ModelEvent) : ({ type: "finish", stop: t.stop ?? (t.calls?.length ? "tool_use" : "end_turn"), rawStop: undefined, usage: u, cost: {}, reasoningBlocks: 0, toolCalls: t.calls?.length ?? 0 } as unknown as ModelEvent)]),
           ];
       self.recorded.push(events);
       for (const [i, e] of events.entries()) {
@@ -358,3 +362,63 @@ export const runKernel = async (r: Rig, definition: KernelDefinition = DEFINITIO
 export const kinds = (r: Rig) => r.ledger.log.map((e) => e.kind);
 export const payloadsOf = (r: Rig, kind: string) => r.ledger.log.filter((e) => e.kind === kind).map((e) => e.payload as JsonObject);
 export type { Refusal };
+
+/**
+ * A timer over a manual clock (T65): no wall-clock sleep. `auto` settles each sleep at once, the clock
+ * advanced by it; otherwise a sleep waits until `fire` settles the earliest one, the clock moved to its
+ * deadline. `armed` keeps every sleep's milliseconds, in order.
+ */
+export function manualTimer(start = 0, auto = false) {
+  let now = start;
+  const pending: { at: number; ms: number; resolve: () => void }[] = [];
+  const self = {
+    clock: { now: () => now },
+    armed: [] as number[],
+    fired: [] as { ms: number; at: number }[],
+    pending,
+    timer: {
+      sleep(ms: number, signal?: AbortSignal) {
+        self.armed.push(ms);
+        // Auto: settled once the event loop drains, so work that settles meanwhile still wins its race.
+        if (auto)
+          return new Promise<void>((resolve) => {
+            const later = setImmediate(() => ((now += ms), self.fired.push({ ms, at: now }), resolve()));
+            signal?.addEventListener("abort", () => (clearImmediate(later), resolve()), { once: true });
+          });
+        return new Promise<void>((resolve) => {
+          const p = { at: now + ms, ms, resolve };
+          pending.push(p);
+          signal?.addEventListener(
+            "abort",
+            () => {
+              if (pending.includes(p)) pending.splice(pending.indexOf(p), 1);
+              resolve();
+            },
+            { once: true },
+          );
+        });
+      },
+    },
+    /** Settles the earliest pending sleep once the event loop has drained, the clock at its deadline. */
+    fire() {
+      setImmediate(() => {
+        pending.sort((a, b) => a.at - b.at);
+        const p = pending.shift();
+        if (!p) return;
+        now = Math.max(now, p.at);
+        self.fired.push({ ms: p.ms, at: now });
+        p.resolve();
+      });
+    },
+  };
+  return self;
+}
+/** The input port over the stand-ins: each capture a fresh content reference, the request committed under a fixed test key. */
+export function inputPort() {
+  const captured: { mediaType: string; text: string }[] = [];
+  const port: NonNullable<KernelDeps["inputs"]> = {
+    capture: async (_run, c) => (captured.push({ mediaType: c.mediaType, text: new TextDecoder().decode(c.bytes) }), cref(String.fromCharCode(97 + (captured.length % 6)))),
+    commit: requestCommitter(new Uint8Array(32).fill(0x3c), 0),
+  };
+  return { port, captured };
+}
