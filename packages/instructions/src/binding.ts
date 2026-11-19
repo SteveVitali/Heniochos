@@ -54,7 +54,7 @@ export async function revealInstruction(
   options: CallOptions = {},
 ): Promise<Result<{ readonly text: string; readonly drafts: readonly EventDraft[] }, Refusal>> {
   const s = find(bound, id);
-  if (!s || s.entry.item.truncation.state !== "none" || bound.suppressed.has(id)) {
+  if (s?.entry.item.truncation.state !== "none" || bound.suppressed.has(id)) {
     return err(
       refuse(
         "instruction_not_bound",
@@ -119,7 +119,7 @@ export async function observeChanges(
       if (!read.ok) {
         return read;
       }
-      if (s && sha(read.value) === s.fingerprint) {
+      if (sha(read.value) === s?.fingerprint) {
         continue;
       }
       const pending = await deps.content.capture(

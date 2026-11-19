@@ -354,9 +354,9 @@ export const INSTRUCTIONS_CASES: readonly Scenario[] = [
         ...files,
         read: async (root: string, path: readonly string[], identity: string) => {
           if (!swapped && path.join("/") === "zeta-module/AGENTS.md") {
-            (writeFileSync(join(root, "zeta-module/swap.tmp"), "swapped guidance"),
-              renameSync(join(root, "zeta-module/swap.tmp"), join(root, "zeta-module/AGENTS.md")),
-              (swapped = true));
+            writeFileSync(join(root, "zeta-module/swap.tmp"), "swapped guidance");
+            renameSync(join(root, "zeta-module/swap.tmp"), join(root, "zeta-module/AGENTS.md"));
+            swapped = true;
           }
           return files.read(root, path, identity);
         },
@@ -500,7 +500,8 @@ export const INSTRUCTIONS_CASES: readonly Scenario[] = [
             labels.every(
               (l) =>
                 l.state === "ok" &&
-                JSON.parse(new TextDecoder().decode(l.bytes)).integrity === "untrusted",
+                (JSON.parse(new TextDecoder().decode(l.bytes)) as { integrity?: unknown })
+                  .integrity === "untrusted",
             ),
         ),
         c(

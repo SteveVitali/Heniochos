@@ -15,11 +15,23 @@ const root = (p: string) => fileURLToPath(new URL(`../../../${p}`, import.meta.u
 const read = (p: string) => readFileSync(root(p), "utf8");
 const sources = readdirSync(root("packages/instructions/src")).filter((f) => f.endsWith(".ts"));
 
+/** The manifest fields this test reads. */
+interface Manifest {
+  readonly peerDependencies?: unknown;
+  readonly dependencies?: unknown;
+  readonly devDependencies: Record<string, string>;
+  readonly scripts: Record<string, string>;
+  readonly private?: boolean;
+  readonly files?: unknown;
+}
+
 describe("the instructions part's surface", () => {
   it("imports contracts and node built-ins only, and follows the package template", () => {
-    const m = JSON.parse(read("packages/instructions/package.json"));
+    const m = JSON.parse(read("packages/instructions/package.json")) as Manifest;
     // The peer covers exactly contracts' compatibility unit, 0.y before 1.0 (ADR-052), derived from its version, never pinned.
-    const unit = (JSON.parse(read("packages/contracts/package.json")).version as string)
+    const unit = (
+      JSON.parse(read("packages/contracts/package.json")) as { version: string }
+    ).version
       .split(".")
       .slice(0, 2)
       .join(".");
@@ -62,7 +74,7 @@ describe("the instructions part's surface", () => {
         versions: [1],
         tier: "C0",
         intent: false,
-        maxBodyBytes: expect.any(Number),
+        maxBodyBytes: expect.any(Number) as unknown,
       });
       expect((spec?.maxBodyBytes as number) <= 65_536, kind).toBe(true);
     }

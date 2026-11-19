@@ -88,13 +88,8 @@ export function nodeFiles(): InstructionFiles {
             refuse("source_changed", "a listed entry disappeared before it was inspected"),
           );
         }
-        const kind: EntryKind = s.isSymbolicLink()
-          ? "link"
-          : s.isDirectory()
-            ? "directory"
-            : s.isFile()
-              ? "file"
-              : "other";
+        const plain: EntryKind = s.isFile() ? "file" : "other";
+        const kind: EntryKind = s.isSymbolicLink() ? "link" : s.isDirectory() ? "directory" : plain;
         const inside =
           kind === "link"
             ? await realpath(join(at, name)).then(
