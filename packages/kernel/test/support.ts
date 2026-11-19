@@ -8,13 +8,14 @@
 // journal. Each fixture is synthetic; nothing reads the network, the home directory or a secret.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { type AccountRef, type EventEnvelope, type JsonObject, type RecordRef, type Refusal, type RunRef, type StoreScope, check, kindTable, ok, refusal } from "@heniochos/contracts";
-import type { ControlStrategy, Directive, Observation, RunEnv, RunSpec } from "@heniochos/contracts/harness";
+import { type AccountRef, type ContentRef, type EventEnvelope, type JsonObject, type RecordRef, type Refusal, type RunRef, type StoreScope, check, kindTable, ok, refusal } from "@heniochos/contracts";
+import type { CapabilityRequirement, DecisionContext, ProposedEffect } from "@heniochos/contracts/authority";
+import type { CallOutcome, ControlStrategy, Directive, Observation, RunEnv, RunSpec } from "@heniochos/contracts/harness";
 import type { ModelClient, ModelEvent, ModelRequest, UsageRecord } from "@heniochos/contracts/model";
 import type { AppendError, EventDraft, ExecutionEnvelopePolicy, JournalLimits, Ledger, RunHeader, RunWriter } from "@heniochos/contracts/run";
 import { type ExecutionGuard, createBudgetMeter, createExecutionGuard, createMemoryJournal, requestCommitter, resolveExecutionEnvelope } from "@heniochos/budget";
 import { createFakeDecisionPoint, createFakeLedger, sequentialIds, steppedClock } from "@heniochos/testkit";
-import { type CallRecorder, type KernelDefinition, type KernelDeps, KERNEL_SCHEMAS, createKernel } from "../src/index.js";
+import { type CallRecorder, type KernelDefinition, type KernelDeps, KERNEL_SCHEMAS, type AdmissionAnswer, type Permit, type PlaneCall, type Proposal, type ToolPlane, createKernel } from "../src/index.js";
 
 export const SCOPE = { deployment: "dep-1", tenant: "ten-1", store: "store-t51", storeEpoch: 0 } as StoreScope;
 export const RUN_ID = "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a51";
@@ -118,6 +119,7 @@ export function testLedger(): TestLedger {
       const group = [
         d("ledger.run.created", "heniochos/ledger/run-created@1", created),
         ...(header.plan ? [d("compose.plan.bound", "heniochos/compose/plan-bound@1", { run, binding: header.plan })] : []),
+        ...(header.grantsBound ? [{ kind: "authority.grants.bound", schema: header.grantsBound.schema, payload: header.grantsBound.payload } as EventDraft] : []),
         ...(header.strategy ? [{ kind: "kernel.strategy.bound", schema: header.strategy.schema, payload: header.strategy.payload } as EventDraft] : []),
         header.start === "started" ? d("ledger.run.started", "heniochos/ledger/run-started@1", { fence: 1 }) : d("ledger.run.refused", "heniochos/terminal-outcome@1", header.start.refused),
       ];
@@ -223,6 +225,46 @@ export const recorder = (): CallRecorder & { refuse?: boolean } => {
   return r;
 };
 
+/** Captured content by reference (an HMAC content digest; nothing is sealed). */
+export const cref = (c: string): ContentRef => ({ origin: SCOPE, erasureScope: "conv-1.content", epoch: 0, digest: `hmac-sha256:${c.repeat(64)}`, digestDomain: "keyed-content@1", byteLength: 1 }) as unknown as ContentRef;
+export const READ = { kind: "fs.read", scope: { paths: { include: ["/work/**"], except: [] } } } as unknown as CapabilityRequirement;
+/** The n-th proposed effect of the run: requirements `requirements` (default a workspace read), class `observe`. */
+export const proposal = (n: number, requirements: readonly CapabilityRequirement[] = [READ]): ProposedEffect =>
+  ({ origin: "model", effect: { run: RUN, ordinal: n }, args: cref("a"), argsDigest: `hmac-sha256:${"d".repeat(64)}`, requirements, effectClass: "observe", preview: cref("f"), mediation: { origin: "mediated", placement: "host", missing: [], coverage: [], completeness: "unknown" } }) as unknown as ProposedEffect;
+/** An `authority.grants.bound` the admission seam answers with: within every `GRANTS_BOUND_LIMITS` bound, and its committed schema's. */
+export const GRANTS = {
+  schema: { id: "heniochos/approval-continuation/grants-bound-body-v4@1", digest: "sha256:1fb085f29c188049087c58b1a89d9973d4d3734d269f1e86d209e452633b8479" },
+  payload: { grantSetDigest: H("7"), version: 1, vocabularies: { capability: "heniochos/capability@2", policy: "heniochos/policy@1", floor: "heniochos/floor@1" }, floorDigest: H("4"), policyDigests: [H("8")], presets: [], admissionOutcomes: [], enforcement: { probe: { schema: { id: "heniochos/probe-report@1", digest: H("9") }, digest: H("a") }, profileDigest: H("b"), egressDigest: H("c") }, mode: "interactive", standingImports: [] },
+} as unknown as NonNullable<Extract<AdmissionAnswer, { kind: "admitted" }>["grantsBound"]>;
+/** The decision context the rig's provider gives every decision: attached, with a human approver. */
+export const CONTEXT = { run: RUN, principal: "principal-1", generation: { storeEpoch: 0, session: 1, placement: 1, principalPolicy: 1, grants: 1, writer: 1, scopeFreeze: 0 }, policy: { schema: { id: "heniochos/policy@1", digest: H("3") }, digest: H("3") }, residency: "attached", approverEligibility: "human", evaluatedAt: "2026-11-18T00:00:00.000Z", budgetAccount: { scope: SCOPE, id: "acct-subject" }, taintFacts: [] } as unknown as DecisionContext;
+export const okOutcome = (tool: string, label = "x"): CallOutcome => ({ kind: "ok", tool, result: { label } }) as unknown as CallOutcome;
+export interface StandInPlane extends ToolPlane {
+  readonly proposedEffects: ProposedEffect[];
+  readonly executed: { readonly call: PlaneCall; readonly permit: Permit }[];
+  readonly refusals: Refusal[];
+}
+/** A tools plane over the stand-ins: the n-th call proposes `proposal(n, requirements(call))`, with `extra(call)`, and runs as `outcome` says; a refused call is its typed tool error. */
+export function plane(
+  outcome: (tool: string, permit: Permit, call: PlaneCall) => CallOutcome | Promise<CallOutcome> = (tool) => okOutcome(tool),
+  requirements: (call: PlaneCall) => readonly CapabilityRequirement[] = () => [READ],
+  extra: (call: PlaneCall) => Omit<Extract<Proposal, { effect: unknown }>, "effect" | "tool"> = () => ({}),
+): StandInPlane {
+  const self: StandInPlane = {
+    proposedEffects: [],
+    executed: [],
+    refusals: [],
+    propose: (call) => {
+      const effect = proposal(self.proposedEffects.length + 1, requirements(call));
+      self.proposedEffects.push(effect);
+      return { effect, tool: call.tool, ...extra(call) };
+    },
+    execute: async (call, permit) => (self.executed.push({ call, permit }), outcome(call.tool, permit, call)),
+    refused: (call, why) => (self.refusals.push(why), { kind: "tool_error", tool: call.tool, errorClass: "sandbox_refused", message: cref("e") }) as unknown as CallOutcome,
+  };
+  return self;
+}
+
 export type Decide = (o: Observation, kinds: readonly string[]) => Directive;
 const STEP: Directive = { kind: "model_step", purpose: "main", need: { view: "full" }, toolset: "all" } as Directive;
 /** A tool-loop shaped strategy over typed observations: step, dispatch what was proposed, finish on an end of turn. */
@@ -294,7 +336,7 @@ export async function rig(turns: readonly Turn[], over: Partial<KernelDeps> = {}
   await subject.opened;
   const calls = recorder();
   const s = strategy();
-  const env = { sink: { append: async () => Promise.reject(new Error("the kernel appends through its writer")) }, decide: createFakeDecisionPoint({ permit: [] }), budget: subject.meter, model } as unknown as RunEnv;
+  const env = { sink: { append: async () => Promise.reject(new Error("the kernel appends through its writer")) }, decide: createFakeDecisionPoint({ permit: ["fs.read"] }), budget: subject.meter, model } as unknown as RunEnv;
   const deps: KernelDeps = {
     ledger,
     strategy: s,
@@ -302,6 +344,7 @@ export async function rig(turns: readonly Turn[], over: Partial<KernelDeps> = {}
     project: (v) => ({ system: [], messages: [{ role: "user", content: [{ type: "text", text: `step ${v.step}` }] }] }) as ReturnType<KernelDeps["project"]>,
     calls,
     bound: bytesBound,
+    decisions: { context: () => CONTEXT },
     ids: { next: () => RUN_ID },
     clock: steppedClock(0, 1),
     ...over,

@@ -9,12 +9,12 @@ import { BUDGET_DIMENSIONS } from "@heniochos/contracts/run";
 import { type TariffBound, resolveExecutionEnvelope } from "@heniochos/budget";
 import { describe, expect, it } from "vitest";
 import { LIMIT_CHECKS } from "../src/index.js";
-import { DEFINITION, POLICY, RUN, type Rig, bytesBound, kinds, payloadsOf, rig, runKernel, step, strategy, withBudget } from "./support.js";
+import { DEFINITION, POLICY, RUN, type Rig, bytesBound, kinds, okOutcome, payloadsOf, plane, rig, runKernel, step, strategy, withBudget } from "./support.js";
 
 const H = (c: string) => `sha256:${c.repeat(64)}` as const;
 const TARIFF: TariffBound = { priceRecord: H("f"), currency: "USD", rates: [{ input: { coefficient: "1", scale: 3 }, output: { coefficient: "2", scale: 3 } }], change: { kind: "agreed" } };
 const usd = (coefficient: string, scale: number): Decimal => ({ coefficient, scale });
-const okTools = { tools: async (_d: unknown, p: readonly { name: string }[]) => p.map((c) => ({ kind: "ok", tool: c.name, result: { label: "x" } }) as never) };
+const okTools = { tools: plane() };
 /** The rig's model, its responses reporting known usage: `[input, output]` per call. */
 function reporting(r: Rig, counts: (call: number) => readonly [number, number]): ModelClient {
   const ref = { stream: { kind: "run", ref: RUN }, seq: 1, hash: H("1") } as never;
@@ -59,7 +59,7 @@ describe("the guard before every model call, ahead of any wrapper (AC4; REQ-POS-
 
   it("checks the tool-call ceiling before a batch: a batch that would pass it never starts", async () => {
     let dispatched = 0;
-    const r = await rig([{ calls: ["a", "b", "c"] }], { tools: async (_d, p) => ((dispatched += 1), p.map((c) => ({ kind: "ok", tool: c.name, result: { label: "x" } }) as never)) }, withBudget({ tool_calls: 2 }));
+    const r = await rig([{ calls: ["a", "b", "c"] }], { tools: plane((tool) => ((dispatched += 1), okOutcome(tool))) }, withBudget({ tool_calls: 2 }));
     const { exit } = await runKernel(r, { ...DEFINITION, envelope: withBudget({ tool_calls: 2 }) });
     expect(exit).toMatchObject({ outcome: { kind: "budget_exhausted", dimension: "tool_calls", limit: 2, observed: 0 } });
     expect(dispatched).toBe(0);
@@ -92,7 +92,7 @@ describe("token, cost and wall-clock ceilings, each with its own typed exit (AC4
     const policy = withBudget({ turn_wall_ms: 1_000 });
     let now = 0;
     const finishAfterBatch = strategy((o) => (o.outcomes.length ? ({ kind: "finish", reason: "answered" } as never) : o.last?.stop === "tool_use" ? ({ kind: "dispatch", calls: [1] } as never) : step()));
-    const r = await rig([{ calls: ["slow"] }], { strategy: finishAfterBatch, tools: async (_d, p) => ((now += 5_000), p.map((c) => ({ kind: "ok", tool: c.name, result: { label: "x" } }) as never)) }, policy);
+    const r = await rig([{ calls: ["slow"] }], { strategy: finishAfterBatch, tools: plane((tool) => ((now += 5_000), okOutcome(tool))) }, policy);
     r.subject.clock = { now: () => now };
     const { exit } = await runKernel(r, { ...DEFINITION, envelope: policy });
     expect(exit).toMatchObject({ outcome: { kind: "budget_exhausted", dimension: "turn_wall_ms", limit: 1_000, observed: 5_000, overshoot: { value: 4_000, provenance: "measured" } } });
@@ -103,7 +103,7 @@ describe("token, cost and wall-clock ceilings, each with its own typed exit (AC4
     const policy = withBudget({ turn_wall_ms: 1_000 });
     let now = 0;
     let dispatched = 0;
-    const r = await rig([{ calls: ["edit"] }], { tools: async (_d, p) => ((dispatched += 1), p.map((c) => ({ kind: "ok", tool: c.name, result: { label: "x" } }) as never)) }, policy);
+    const r = await rig([{ calls: ["edit"] }], { tools: plane((tool) => ((dispatched += 1), okOutcome(tool))) }, policy);
     r.subject.clock = { now: () => now };
     const slow: ModelClient = { ...r.model, stream: async function* (q, o) { now += 5_000; yield* r.model.stream(q, o); } };
     const { exit } = await runKernel(r, { ...DEFINITION, envelope: policy }, { ...r.env, model: slow });

@@ -59,6 +59,8 @@ export const HANDLING = Object.freeze({
   "authority.deny": go([20], "continue"),
   "authority.ask": go([21], "await_decision"),
   "authority.denied_at_admission": end([22], refused("authority", "denied", "policy")),
+  // The run's decision point throws, or answers no typed decision: no effect can be decided, so the run ends (REQ-DX-151; ADR-221). A host seam's fault is row 29's.
+  "authority.fault": end([20, 29], failed("seam_fault", "infrastructure")),
   "sandbox.completed": go([23], "continue"),
   "sandbox.refused": go([24], "continue"),
   "sandbox.probe_none": end([25], refused("sandbox", "enforcement_unavailable", "infrastructure")),

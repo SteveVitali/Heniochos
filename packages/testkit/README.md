@@ -115,6 +115,9 @@ is given. Any seam the part does not provide is a fake.
   one terminal event, and usage and cost are explicit unknowns.
 - `createFakeExec`: an emulated workspace. It has a built-in `echo` and scripted programs, refuses a
   stale fence, and checks the pre-image before a write.
+- `createFakeProbe`: a sandbox backend's capability record and enforcement probe, the shape run
+  admission binds. Each probe reports the configured level (`full`, `partial` or `none`) for the
+  profile it was given, and runs nothing.
 - `createFakeDecisionPoint`: permits or asks by requirement kind, and denies by default. A permit
   carries an `Authorization` that `verify` binds to its effect and generation.
 - `createFakeBudget`: reserves within integer allocations and refuses past them (`budget_exhausted`).

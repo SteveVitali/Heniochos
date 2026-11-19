@@ -6,7 +6,7 @@ import { BUDGET_DIMENSIONS } from "@heniochos/contracts/run";
 import { C0_FINITE_DIMENSIONS, resolveExecutionEnvelope } from "@heniochos/budget";
 import { describe, expect, it, vi } from "vitest";
 import { KERNEL_SCHEMAS, LIMIT_CHECKS, admitClosure } from "../src/index.js";
-import { DEFINITION, LIMITS, POLICY, RESERVE, kinds, payloadsOf, rig, runKernel, strategy, withBudget } from "./support.js";
+import { DEFINITION, LIMITS, POLICY, RESERVE, kinds, payloadsOf, plane, rig, runKernel, strategy, withBudget } from "./support.js";
 
 vi.mock("@heniochos/contracts/run", async (original) => {
   const actual = await original<typeof import("@heniochos/contracts/run")>();
@@ -30,7 +30,7 @@ describe("a strategy's declared requirements (AC1, REQ-KRN-111; HOST-01i)", () =
   ])("refuses a strategy requiring %s the bound parts cannot meet, with no fallback strategy run", async (name, requires) => {
     const s = strategy();
     const declared = Object.assign(s, { requires: { tools: "none", ...requires } });
-    const r = await rig([{ text: "never" }], { strategy: declared, ...(name === "exec" ? { tools: async () => [] } : {}) });
+    const r = await rig([{ text: "never" }], { strategy: declared, ...(name === "exec" ? { tools: plane() } : {}) });
     const init = vi.spyOn(declared, "init");
     const { exit } = await runKernel(r);
     expect(exit).toMatchObject({ kind: "ended", outcome: { kind: "refused", by: "kernel", reason: "unsupported_requirement", cause: "policy" }, refusal: { code: "unsupported_requirement", path: ["strategy", "requires", name] } });
@@ -39,7 +39,7 @@ describe("a strategy's declared requirements (AC1, REQ-KRN-111; HOST-01i)", () =
   });
 
   it("admits a strategy whose requirements the bound parts meet", async () => {
-    const r = await rig([{ text: "done" }], { strategy: Object.assign(strategy(), { requires: { tools: "non-exec", children: false } }), tools: async () => [] });
+    const r = await rig([{ text: "done" }], { strategy: Object.assign(strategy(), { requires: { tools: "non-exec", children: false } }), tools: plane() });
     expect((await runKernel(r)).exit).toMatchObject({ outcome: { kind: "completed" } });
   });
 });

@@ -1021,6 +1021,7 @@
       "kind": "type",
       "signature": [
         "type StrategyBoundBody = {",
+        "    readonly mode?: \"plan\" | \"read-only\";",
         "    readonly id: `${string}#${string}`;",
         "    readonly version: string;",
         "    readonly knobsHash: `sha256:${string}`;",

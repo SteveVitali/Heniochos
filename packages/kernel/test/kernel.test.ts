@@ -4,7 +4,7 @@ import { RUN_CAUSES } from "@heniochos/contracts/run";
 import { USAGE_PURPOSES } from "@heniochos/contracts/model";
 import { describe, expect, it } from "vitest";
 import { HOST_SEAMS, KERNEL_PRODUCERS, REQUIRED_SEAMS, createKernel } from "../src/index.js";
-import { DEFINITION, POLICY, RUN_ID, SPEC, type Rig, guards, kinds, payloadsOf, rig, runKernel, step, strategy, testLedger, withBudget } from "./support.js";
+import { DEFINITION, POLICY, RUN_ID, SPEC, type Rig, guards, kinds, okOutcome, payloadsOf, plane, rig, runKernel, step, strategy, testLedger, withBudget } from "./support.js";
 
 const TERMINALS = RUN_OUTCOMES.map((o) => `ledger.run.${o}`);
 /** Every run fixture ends with exactly one terminal from the closed set, last, with a reason and a cause class (AC3). */
@@ -89,7 +89,7 @@ describe("the loop (AC3, AC4, AC5, AC8)", () => {
   it("drives a tool turn: dispatch through the bound tools, then the answer; each draft under its registry owner", async () => {
     const outcomes: unknown[] = [];
     const r = await rig([{ calls: ["read", "grep"] }, { text: "done" }], {
-      tools: async (d, proposed) => (d.kind === "dispatch" ? proposed.map((c) => ({ kind: "ok", tool: c.name, result: { label: "fixture" } }) as never) : []),
+      tools: plane((tool) => okOutcome(tool, "fixture")),
       seams: { afterOutcome: (o) => void outcomes.push(o) },
     });
     const { exit } = await runKernel(r);
@@ -117,7 +117,7 @@ describe("the loop (AC3, AC4, AC5, AC8)", () => {
   it("keeps a max_tokens truncation as the turn's outcome after a later normal step; truncated calls are never executed", async () => {
     const outcomes: unknown[] = [];
     let dispatched = 0;
-    const r = await rig([{ calls: ["write"], stop: "max_tokens" }, { text: "fine" }], { tools: async () => ((dispatched += 1), []), seams: { afterOutcome: (o) => void outcomes.push(o) } });
+    const r = await rig([{ calls: ["write"], stop: "max_tokens" }, { text: "fine" }], { tools: plane((tool) => ((dispatched += 1), okOutcome(tool))), seams: { afterOutcome: (o) => void outcomes.push(o) } });
     await runKernel(r);
     expect(dispatched).toBe(0);
     expect(outcomes).toEqual([{ kind: "rejected", rejection: "truncated_arguments", errors: [] }]);
@@ -131,7 +131,7 @@ describe("the loop (AC3, AC4, AC5, AC8)", () => {
     ["model_calls", { model_calls: 2 }, 2],
     ["total_tokens", { total_tokens: 64 }, 0],
   ])("checks the %s ceiling before the next model call and records the terminal reason", async (dimension, dims, calls) => {
-    const r = await rig(Array.from({ length: 10 }, () => ({ calls: ["read"] })), { tools: async (_d, p) => p.map((c) => ({ kind: "ok", tool: c.name, result: { label: "x" } }) as never) }, withBudget(dims));
+    const r = await rig(Array.from({ length: 10 }, () => ({ calls: ["read"] })), { tools: plane() }, withBudget(dims));
     const { exit } = await runKernel(r, { ...DEFINITION, envelope: withBudget(dims) });
     expect(exit).toMatchObject({ outcome: { kind: "budget_exhausted", dimension, cause: "subject" } });
     expect(r.model.requests).toHaveLength(calls);

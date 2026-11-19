@@ -21,7 +21,8 @@ const scope = { turn: ordinal(), step: ordinal() };
 
 /**
  * `kernel.strategy.bound` (K1 §7.1; REQ-KRN-107): the bound strategy's id, version and family, the
- * digest of its resolved knob values, and the values themselves, at most 32 JSON scalars (a string at most 128 characters).
+ * digest of its resolved knob values, and the values themselves, at most 32 JSON scalars (a string at most 128 characters);
+ * and, for a run admitted in one, the minimal C0 read-only or plan mode its tool surface and sandbox follow (REQ-POS-1306; A-11; T64a).
  */
 export const StrategyBoundBodySchema = object(
   {
@@ -30,6 +31,7 @@ export const StrategyBoundBodySchema = object(
     family: StrategyDeclarationSchema.properties.family,
     knobsHash: digest(),
     knobs: Type.Record(Type.String({ pattern: "^_?[a-z][a-zA-Z0-9]{0,63}$" }), Type.Union([Type.String({ maxLength: 128 }), Type.Number(), Type.Boolean(), Type.Null()]), { additionalProperties: false, maxProperties: 32 }),
+    mode: Type.Optional(literals(["read-only", "plan"] as const)),
   },
   "heniochos/kernel/strategy-bound@1",
 );

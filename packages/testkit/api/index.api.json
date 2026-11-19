@@ -740,6 +740,26 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "FakeProbe": {
+      "kind": "interface",
+      "signature": [
+        "interface FakeProbe {",
+        "    readonly capabilities: SandboxCapabilities;",
+        "    probe(profile: SandboxProfile): Promise<ProbeReport>;",
+        "    readonly probed: readonly SandboxProfile[];",
+        "}"
+      ],
+      "doc": "9df606c807e62097"
+    },
+    "FakeProbeConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface FakeProbeConfig {",
+        "    readonly level: ProbeReport[\"level\"];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "FakeProgram": {
       "kind": "interface",
       "signature": [
@@ -1053,7 +1073,7 @@
     "KIT_VERSION": {
       "kind": "const",
       "signature": [
-        "const KIT_VERSION = \"0.7.0\";"
+        "const KIT_VERSION = \"0.8.0\";"
       ],
       "doc": "9a8f045e2e4d364a"
     },
@@ -2352,6 +2372,13 @@
         "function createFakeModel(config: FakeModelConfig, deps?: AmbientDeps): FakeModel;"
       ],
       "doc": "2ca093afb2ecf26b"
+    },
+    "createFakeProbe": {
+      "kind": "function",
+      "signature": [
+        "function createFakeProbe(config: FakeProbeConfig, deps?: AmbientDeps): FakeProbe;"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "createFakeScorer": {
       "kind": "function",
