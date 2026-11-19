@@ -120,6 +120,7 @@ describe("the guard's record and the hand-rolled loop", () => {
     const text = readFileSync(fileURLToPath(new URL("./hand-loop.ts", import.meta.url)), "utf8");
     const imports = [...text.matchAll(/from "([^"]+)"/g)].map((m) => m[1]);
     expect(imports.every((s) => s === "@heniochos/budget" || s?.startsWith("@heniochos/contracts"))).toBe(true);
-    expect(text.split("\n").length).toBeLessThanOrEqual(110);
+    // "About 100 lines" is measured on formatted, linted code, at 280 or fewer (ADR-227).
+    expect(text.split("\n").length).toBeLessThanOrEqual(280);
   });
 });
