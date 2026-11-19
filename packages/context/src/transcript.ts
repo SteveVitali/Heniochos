@@ -240,7 +240,8 @@ function fold(view: TranscriptView, e: EventEnvelope): TranscriptView | undefine
           })),
         };
       }
-      return edit.op === "refresh_prefix" && Array.isArray(edit.tiers)
+      // Read as `unknown`, so the check does not widen the declared tiers to `any[]`.
+      return edit.op === "refresh_prefix" && Array.isArray(edit.tiers as unknown)
         ? { ...view, epoch, prefix: { epoch, tiers: [...edit.tiers], binding: edit.binding } }
         : undefined;
     }
