@@ -68,7 +68,6 @@ import {
   type CallRecorder,
   type KernelDefinition,
   type KernelDeps,
-  KERNEL_SCHEMAS,
   type AdmissionAnswer,
   type Permit,
   type PlaneCall,

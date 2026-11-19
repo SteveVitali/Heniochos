@@ -230,9 +230,11 @@ export function permitExec(
       );
       // A completion with no measured time hides spend: the backend is treated as lost, never as zero.
       if (r.kind === "completed") {
-        Number.isSafeInteger(r.completion.ms) && r.completion.ms >= 0
-          ? (meter.ms += r.completion.ms)
-          : (meter.lost = true);
+        if (Number.isSafeInteger(r.completion.ms) && r.completion.ms >= 0) {
+          meter.ms += r.completion.ms;
+        } else {
+          meter.lost = true;
+        }
       }
       if (r.kind === "completed" && r.completion.exit.kind === "killed") {
         meter.killed = true;

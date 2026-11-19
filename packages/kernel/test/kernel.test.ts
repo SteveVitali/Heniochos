@@ -95,13 +95,13 @@ describe("createKernel as a native participant (AC1, AC2)", () => {
     // After its terminal, the run takes no input and a cancel changes nothing; resume is T78's: each is refused or inert, never a silent change.
     const ended = kinds(r);
     await expect(h.send(SPEC.task as never, {} as never)).rejects.toMatchObject({
-      refusal: expect.objectContaining({ code: expect.any(String) }),
+      refusal: expect.objectContaining({ code: expect.any(String) as unknown }) as unknown,
     });
     await h.cancel("stop", "principal").catch(() => undefined);
     expect(kinds(r)).toEqual(ended);
     expect(() => k.resume(h.run, r.env)).toThrow(
       expect.objectContaining({
-        refusal: expect.objectContaining({ code: "feature_unavailable" }),
+        refusal: expect.objectContaining({ code: "feature_unavailable" }) as unknown,
       }),
     );
   });
@@ -491,7 +491,7 @@ describe("the host seams (AC7)", () => {
         {
           seam: HOST_SEAMS[name as keyof typeof HOST_SEAMS],
           fault,
-          errorClass: fault === "threw" ? expect.any(String) : "malformed_return",
+          errorClass: fault === "threw" ? (expect.any(String) as unknown) : "malformed_return",
         },
       ]);
       oneTerminal(r);
